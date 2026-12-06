@@ -12,6 +12,7 @@ import {
   type JSX,
 } from 'react';
 import { useFlip } from '../../hooks/use-flip.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { Button } from '../button/button.tsx';
@@ -95,6 +96,8 @@ export function Toast({
   onKeyDown,
   onPointerMove,
   onPointerLeave,
+  onFocus,
+  onBlur,
   ...props
 }: ToastProps): JSX.Element {
   const t = tone ?? 'success';
@@ -110,27 +113,24 @@ export function Toast({
   });
   const timer = useRef<DismissTimer | null>(null);
   // Whether the pointer or focus holds the countdown. A countdown that starts while it is held stays paused until release.
-  const holdRef = useRef(false);
+  const pointerHeldRef = useRef(false);
+  const focusHeldRef = useRef(false);
+  const isHeld = () => pointerHeldRef.current || focusHeldRef.current;
+  const syncHold = () => {
+    if (isHeld()) timer.current?.pause();
+    else timer.current?.start();
+  };
   const armed = !inline && t !== 'danger' && duration > 0;
   useEffect(() => {
     if (!armed) return undefined;
     const clock = new DismissTimer(duration, () => dismissRef.current?.());
     timer.current = clock;
-    if (!holdRef.current) clock.start();
+    if (!pointerHeldRef.current && !focusHeldRef.current) clock.start();
     return () => {
       clock.stop();
       timer.current = null;
     };
   }, [armed, duration]);
-  // Pointer movement over the toast or focus inside pauses the countdown; leaving resumes it with the time that was left.
-  // Only real movement counts: a toast that appears under a resting pointer gets a pointerenter (and Chrome may send a
-  // synthetic move with no movement) from the layout change alone, and pausing on that kept it open for as long as the
-  // pointer did not move.
-  const setHold = (on: boolean) => {
-    holdRef.current = on;
-    if (on) timer.current?.pause();
-    else timer.current?.start();
-  };
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
     if (!e.defaultPrevented && e.key === 'Escape') onDismiss?.();
@@ -152,18 +152,32 @@ export function Toast({
         }),
         className,
       )}
+      {...props}
       onPointerMove={(e: PointerEvent<HTMLDivElement>) => {
         onPointerMove?.(e);
-        if (e.movementX !== 0 || e.movementY !== 0) setHold(true);
+        if (e.movementX !== 0 || e.movementY !== 0) {
+          pointerHeldRef.current = true;
+          syncHold();
+        }
       }}
       onPointerLeave={(e: PointerEvent<HTMLDivElement>) => {
         onPointerLeave?.(e);
-        setHold(false);
+        pointerHeldRef.current = false;
+        syncHold();
       }}
-      onFocus={() => setHold(true)}
-      onBlur={() => setHold(false)}
+      onFocus={(e) => {
+        onFocus?.(e);
+        focusHeldRef.current = true;
+        syncHold();
+      }}
+      onBlur={(e) => {
+        onBlur?.(e);
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          focusHeldRef.current = false;
+          syncHold();
+        }
+      }}
       onKeyDown={handleKeyDown}
-      {...props}
     >
       <div data-slot="toast-main" className={toastMain({ size: z })}>
         {t === 'neutral' ? null : (
@@ -266,7 +280,7 @@ export function ToastViewport({ label, className, ...props }: ToastViewportProps
 }
 
 /** Mount once near the app root; toast() feeds it. Newest at the bottom, at most `max` open; a new or removed toast slides the others to their new place (useFlip). */
-export function Toaster({ max = 3, ...props }: ToasterProps): JSX.Element {
+export function Toaster({ max = 3, ref, ...props }: ToasterProps): JSX.Element {
   const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const region = useRef<HTMLDivElement>(null);
   // Over the limit: close the oldest open toast that is not a failure (a failure stays until it is dismissed).
@@ -278,8 +292,9 @@ export function Toaster({ max = 3, ...props }: ToasterProps): JSX.Element {
   }, [items, max]);
   // A closing toast stays in its place until its exit has played: it is left out, so its exit translate is not read as movement.
   useFlip(region, '[data-toast-id]:not([data-state="closed"])', 'toastId');
+  const mergedRef = useMergedRefs(region, ref);
   return (
-    <ToastViewport ref={region} {...props}>
+    <ToastViewport {...props} ref={mergedRef}>
       {items.map(({ id, open, ...item }) => (
         <Toast
           key={id}

@@ -8,6 +8,7 @@ permissions:
   id-token: write
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     name: Build & Publish Public Packages
     runs-on: ubuntu-latest
     steps:
@@ -16,19 +17,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: package.json
-          registry-url: "https://registry.npmjs.org"
+          registry-url: 'https://registry.npmjs.org'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint:strict
+      - run: pnpm fmt:check
+      - run: pnpm knip
       - run: pnpm icons:check
       - run: pnpm tokens:check
       - run: pnpm catalog:check
       - run: pnpm registry:check
+      - run: pnpm check:selftest
       - run: pnpm check:static
       - run: pnpm test:check
+      - run: pnpm depcruise
+      - run: pnpm docs:build
+        env:
+          DOCS_BASE: /caustic/
+          DOCS_ORIGIN: https://caustic-ui.github.io
       - run: pnpm test:install
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - run: pnpm release
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'
+      - run: git push --follow-tags

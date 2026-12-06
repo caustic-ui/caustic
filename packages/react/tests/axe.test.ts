@@ -4,13 +4,20 @@
 // (designOverContrast in color-language.json), and rule ids listed for the component in axe-known.json.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { exampleKeys, renderFixture, startHarness, type Harness } from './support/browser.ts';
 import { fixtureIds } from './support/ids.ts';
 import { axeKnownPath, colourLanguagePath } from './support/paths.ts';
-import { errorLine, isRecord, mapInSequence, stringArray } from './support/values.ts';
+import {
+  errorLine,
+  isRecord,
+  mapInSequence,
+  mapWithConcurrency,
+  stringArray,
+} from './support/values.ts';
 
 const THEMES = ['light', 'dark'] as const;
 type Theme = (typeof THEMES)[number];
@@ -47,6 +54,15 @@ function waivedSlots(id: string): string[] {
 }
 
 const RENDER_LIMIT_MS = 45_000;
+
+function axeConcurrency(): number {
+  const raw = process.env.CAUSTIC_AXE_CONCURRENCY;
+  if (raw !== undefined) {
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return Math.min(8, Math.max(4, availableParallelism() - 2));
+}
 
 /** Rejects when the work takes longer than the limit, so a hung page ends as an error row instead of stalling the sweep. */
 async function withTimeout<T>(ms: number, what: string, work: () => Promise<T>): Promise<T> {
@@ -230,7 +246,7 @@ void describe('axe', () => {
   async function runSweep(theme: Theme): Promise<Row[]> {
     // One fixture that hangs or crashes its page must cost only its own rows: the sweep of the theme is shared by every test of it.
     const rows = (
-      await mapInSequence(fixtureIds(), (id) =>
+      await mapWithConcurrency(fixtureIds(), axeConcurrency(), (id) =>
         sweepFixture(id, theme).catch((error: unknown) => [errorRow(id, theme, 'sweep', error)]),
       )
     ).flat();

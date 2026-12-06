@@ -1,3 +1,4 @@
+'use client';
 import { useRef, type KeyboardEvent } from 'react';
 
 interface RovingOptions {

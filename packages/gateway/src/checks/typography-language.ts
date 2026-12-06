@@ -14,6 +14,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
+import { resolveMigrated } from './spatial-language.ts';
+import {
+  HEADING_BALANCE_UTILS,
+  HEADING_ROLE_RE,
+  KICKER_TRACKING_UTILS,
+  STAT_TABULAR_UTILS,
+  TEXT_NON_COLOR_RE,
+} from '@caustic-ui/catalog';
 
 export type RuleId = 'TL1' | 'TL2' | 'TL3' | 'TL4' | 'TL5' | 'TL6';
 export const RULES: Record<RuleId, string> = {
@@ -43,8 +51,6 @@ export interface RuleHit {
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
-const isStrings = (v: unknown): v is string[] =>
-  Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, string>>> {
   const out: Partial<Record<RuleId, Record<string, string>>> = {};
@@ -71,7 +77,7 @@ export function loadTypographyConfig(path: string = configPath): TypographyConfi
   const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
   const top = isRecord(raw) ? raw : {};
   const cfg: TypographyConfig = {
-    migrated: isStrings(top.migrated) ? top.migrated : [],
+    migrated: resolveMigrated(top.migrated, path),
     designAllow: parseDesignAllow(top.designAllow),
   };
   if (path === configPath) configCache = cfg;
@@ -248,10 +254,7 @@ function extractClasses(src: Source): Occ[] {
 // ── Vocabulary ─────────────────────────────────────────────────────────────────────────────
 
 const ARB_TYPE_RE = /^(?:text|leading)-\[\d+(?:\.\d+)?(?:px|rem|em)?\]$/;
-const HEADING_ROLE_RE = /^text-(?:title(?:-sm|-lg)?|display(?:-lg)?)$/;
 const RAW_MEASURE_RE = /^max-w-\[\d+(?:\.\d+)?ch\]$/;
-const TEXT_NON_COLOR_RE =
-  /^text-(?:caption|small|body|prose|title(?:-sm|-lg)?|stat|display(?:-lg)?|code(?:-sm)?|left|center|right|start|end|justify|balance|pretty|wrap|nowrap|ellipsis|clip)$/;
 
 // ── TL1–TL6 for one component ──────────────────────────────────────────────────────────────
 
@@ -333,17 +336,7 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
     // TL2 · heading-balance (advisory)
     const heading = list.find((o) => HEADING_ROLE_RE.test(o.util));
     if (heading) {
-      const balanced = list.some(
-        (o) =>
-          o.util === 'text-balance' ||
-          o.util === 'truncate' ||
-          o.util === 'whitespace-nowrap' ||
-          o.util === 'tabular-nums' ||
-          o.util === 'cs-display' ||
-          o.util === 'cs-title-1' ||
-          o.util === 'cs-title-2' ||
-          o.util === 'cs-title-3',
-      );
+      const balanced = list.some((o) => HEADING_BALANCE_UTILS.has(o.util));
       if (!balanced) {
         hit({
           rule: 'TL2',
@@ -359,12 +352,7 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
     // TL4 · kicker-tracking
     const upper = list.find((o) => o.util === 'uppercase');
     if (upper) {
-      const hasKicker = list.some(
-        (o) =>
-          o.util === 'tracking-kicker' ||
-          o.util === 'cs-caption' ||
-          o.util === 'tracking-[var(--cs-tracking-kicker)]',
-      );
+      const hasKicker = list.some((o) => KICKER_TRACKING_UTILS.has(o.util));
       if (!hasKicker) {
         hit({
           rule: 'TL4',
@@ -380,7 +368,7 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
     // TL5 · stat-tabular-nums
     const stat = list.find((o) => o.util === 'text-stat');
     if (stat) {
-      const hasTabular = list.some((o) => o.util === 'tabular-nums' || o.util === 'cs-num');
+      const hasTabular = list.some((o) => STAT_TABULAR_UTILS.has(o.util));
       if (!hasTabular) {
         hit({
           rule: 'TL5',

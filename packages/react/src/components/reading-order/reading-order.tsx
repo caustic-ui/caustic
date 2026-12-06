@@ -18,6 +18,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Size, Variant } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -121,6 +122,7 @@ export function ReadingOrder({
   size,
   className,
   children,
+  ref,
   ...props
 }: ReadingOrderProps): JSX.Element {
   const instructionId = useId();
@@ -423,14 +425,16 @@ export function ReadingOrder({
     (a, b) => shown.indexOf(a.props.itemId) - shown.indexOf(b.props.itemId),
   );
 
+  const mergedRef = useMergedRefs(root, ref);
+
   return (
     <OrderContext.Provider value={ctx}>
       <ol
-        ref={root}
         data-slot="reading-order"
         role="list"
         className={cn(readingOrderVariants(), className)}
         {...props}
+        ref={mergedRef}
       >
         {sorted}
       </ol>

@@ -109,16 +109,19 @@ const handleOf = (c: Bezier, i: number): { x: number; y: number } => {
   return i === 0 ? { x: x1, y: y1 } : { x: x2, y: y2 };
 };
 /** A pointer position on the graph in bezier units: x across the graph (0 to 1), y upward (0 at the bottom edge). */
-const toPoint = (e: PointerEvent<SVGSVGElement>) => {
+const toPoint = (e: PointerEvent<SVGSVGElement>): { x: number; y: number } | null => {
   const svg = e.currentTarget;
   const pt = svg.createSVGPoint();
   pt.x = e.clientX;
   pt.y = e.clientY;
   const ctm = svg.getScreenCTM();
-  if (ctm === null)
-    throw new Error('EasingCurve: the graph is not rendered, so it has no screen transform');
-  const q = pt.matrixTransform(ctm.inverse());
-  return { x: q.x / 100, y: (100 - q.y) / 100 };
+  if (ctm === null) return null;
+  try {
+    const q = pt.matrixTransform(ctm.inverse());
+    return { x: q.x / 100, y: (100 - q.y) / 100 };
+  } catch {
+    return null;
+  }
 };
 /** A copy of base with handle i moved to (x, y), each clamped to its range and rounded to three places. */
 const nextBezier = (i: number, x: number, y: number, base: Bezier): Bezier => {
@@ -269,7 +272,7 @@ export function EasingCurve({
           if (!bezierInert) contract.blur('bezier');
         }}
         onPointerDown={(e) => {
-          if (bezierInert) return;
+          if (e.button !== 0 || bezierInert) return;
           e.preventDefault();
           drag.current = i;
           svgRef.current?.setPointerCapture(e.pointerId);
@@ -300,8 +303,9 @@ export function EasingCurve({
           className={easingCurveSvgVariants()}
           onPointerDown={(e) => {
             // A mixed selection draws no handles; pressing the graph creates one curve for the whole selection.
-            if (!bezierMixed || bezierInert) return;
+            if (e.button !== 0 || !bezierMixed || bezierInert) return;
             const q = toPoint(e);
+            if (!q) return;
             drag.current = q.x < 0.5 ? 0 : 1;
             e.currentTarget.setPointerCapture(e.pointerId);
             dragTo(drag.current, q.x, q.y);
@@ -309,6 +313,7 @@ export function EasingCurve({
           onPointerMove={(e) => {
             if (drag.current === null) return;
             const q = toPoint(e);
+            if (!q) return;
             dragTo(drag.current, q.x, q.y);
           }}
           onPointerUp={() => endDrag(true)}

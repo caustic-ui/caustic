@@ -9,7 +9,7 @@ import {
 } from 'react';
 import tokens from '@caustic-ui/tokens/tokens';
 import contrast from '@caustic-ui/tokens/contrast';
-import grammar from '../../../../packages/catalog/dist/grammar.json';
+import grammar from '../../../../packages/catalog/generated/bundles/grammar.json';
 import {
   Bell,
   Check,
@@ -45,7 +45,7 @@ import {
 } from '@caustic-ui/react';
 import { CATEGORY_KINDS, DrawnCheck, Info, KindGlyph } from '@caustic-ui/react/icons';
 import { DotOrb, ProgressOrb } from '@caustic-ui/react/orbs';
-import { foundationPages } from '../data.ts';
+import { componentGroups, foundationPages } from '../data.ts';
 import { hrefFor } from '../router.ts';
 import { isTheme, useSettings } from '../settings.tsx';
 import {
@@ -82,24 +82,12 @@ interface PagePolicyRule {
   readonly rule: string;
 }
 
-interface LayoutFamilyItem {
-  readonly id: string;
-  readonly role: string;
-  readonly defaultWidth: string;
-}
-
-interface LayoutFamilyGroup {
-  readonly group: string;
-  readonly items: readonly LayoutFamilyItem[];
-}
-
 interface PagePoliciesData {
   readonly title: string;
   readonly summary: string;
   readonly pageWidths: readonly PageWidthEntry[];
   readonly shellDimensions: readonly ShellDimensionEntry[];
   readonly policies: readonly PagePolicyRule[];
-  readonly layoutFamilies: readonly LayoutFamilyGroup[];
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -122,18 +110,6 @@ const isShellDimensionEntry = (v: unknown): v is ShellDimensionEntry =>
 const isPagePolicyRule = (v: unknown): v is PagePolicyRule =>
   isObj(v) && typeof v.id === 'string' && typeof v.title === 'string' && typeof v.rule === 'string';
 
-const isLayoutFamilyItem = (v: unknown): v is LayoutFamilyItem =>
-  isObj(v) &&
-  typeof v.id === 'string' &&
-  typeof v.role === 'string' &&
-  typeof v.defaultWidth === 'string';
-
-const isLayoutFamilyGroup = (v: unknown): v is LayoutFamilyGroup =>
-  isObj(v) &&
-  typeof v.group === 'string' &&
-  Array.isArray(v.items) &&
-  v.items.every(isLayoutFamilyItem);
-
 const isPagePoliciesData = (v: unknown): v is PagePoliciesData =>
   isObj(v) &&
   typeof v.title === 'string' &&
@@ -143,14 +119,12 @@ const isPagePoliciesData = (v: unknown): v is PagePoliciesData =>
   Array.isArray(v.shellDimensions) &&
   v.shellDimensions.every(isShellDimensionEntry) &&
   Array.isArray(v.policies) &&
-  v.policies.every(isPagePolicyRule) &&
-  Array.isArray(v.layoutFamilies) &&
-  v.layoutFamilies.every(isLayoutFamilyGroup);
+  v.policies.every(isPagePolicyRule);
 
 const FALLBACK_PAGE_POLICIES: PagePoliciesData = {
   title: 'Page Layouts & Shells (PL1-PL6)',
   summary:
-    'Three layered tiers (6 App & Workspace Shells, 18 SaaS Purpose Layouts, and 8 Core Structural Primitives) governed by semantic page widths, shell chrome proportions, responsive collapse breakpoints, and single-scroll-owner panes.',
+    'App shells, purpose-built page layouts, and core structural primitives share semantic page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
   pageWidths: [
     {
       token: 'page-narrow',
@@ -180,7 +154,8 @@ const FALLBACK_PAGE_POLICIES: PagePoliciesData = {
       token: 'full',
       rem: '100%',
       px: '100%',
-      useCase: 'Full-viewport shells, Kanban boards, calendars, diff studios, infinite canvases',
+      useCase:
+        'Full-viewport shells, Kanban boards, calendars, diff studios, full-bleed workspaces',
     },
   ],
   shellDimensions: [
@@ -212,13 +187,13 @@ const FALLBACK_PAGE_POLICIES: PagePoliciesData = {
       token: 'shell-list',
       cssVar: '--cs-shell-list',
       px: 320,
-      role: 'AutoGrid medium item width and master list pane width in caustic-pro blocks',
+      role: 'AutoGrid medium item width and master list pane width',
     },
     {
       token: 'shell-list-lg',
       cssVar: '--cs-shell-list-lg',
       px: 360,
-      role: 'AutoGrid large item width and wide master list pane in caustic-pro blocks',
+      role: 'AutoGrid large item width and wide master list pane',
     },
     {
       token: 'shell-inspector',
@@ -256,8 +231,8 @@ const FALLBACK_PAGE_POLICIES: PagePoliciesData = {
     },
     {
       id: 'PL5',
-      title: 'Core Structure vs. Domain Blocks',
-      rule: 'Core @caustic-ui/react ships only domain-agnostic Layout Primitives (11) and unified AppShell. Domain shells and SaaS templates live in the private caustic-pro repository outside the MIT Core release.',
+      title: 'Core Structure vs. Product Composition',
+      rule: 'Core @caustic-ui/react ships domain-agnostic Layout Primitives (11) and the unified AppShell. Compose domain-specific workspace shells and page templates in product code from these primitives rather than adding custom shell wrappers.',
     },
     {
       id: 'PL6',
@@ -265,144 +240,11 @@ const FALLBACK_PAGE_POLICIES: PagePoliciesData = {
       rule: 'Custom CSS grid track templates (grid-cols-[...], grid-rows-[...]) are legitimate layout geometry, whereas outer page container widths must always use max-w-page-* tokens.',
     },
   ],
-  layoutFamilies: [
-    {
-      group: 'Core Structural Primitives (11)',
-      items: [
-        {
-          id: 'page-container',
-          role: 'Centered page canvas with semantic widths and gutters',
-          defaultWidth: 'page-lg',
-        },
-        {
-          id: 'bento-grid',
-          role: 'Asymmetric metric and feature grid in tray or standalone mode',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'split-layout',
-          role: 'Two-column responsive split with optional sticky column',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'auto-grid',
-          role: 'Zero-breakpoint intrinsic auto-fill/auto-fit grid constrained by shell width tokens',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'resizable-split',
-          role: 'Interactive draggable/keyboard split composing ResizeHandle with persistence',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'scroll-rail',
-          role: 'Horizontal scroll rail with snap, edge fade masks, and optional step controls',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'cover',
-          role: 'Optical vertical-centering frame with pinned top and bottom bands',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'aspect-frame',
-          role: 'Locked aspect-ratio media frame with Polar double bezel and corner overlays',
-          defaultWidth: 'inherit',
-        },
-        {
-          id: 'masonry-grid',
-          role: 'Pure CSS multi-column masonry flow with item break protection',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'overflow-cluster',
-          role: 'ResizeObserver single-row chip cluster collapsing extras into +N Popover',
-          defaultWidth: 'inherit',
-        },
-        {
-          id: 'switcher',
-          role: 'Container-query row-to-column switcher reacting to parent box width',
-          defaultWidth: 'full',
-        },
-      ],
-    },
-    {
-      group: 'Unified Application Shell (1)',
-      items: [
-        {
-          id: 'app-shell',
-          role: 'Collapsible sidebar + optional 60px AppShellRail, Electron connected/full-span chrome + trafficLightInset, standalone panel triggers, and trailing aside',
-          defaultWidth: 'full',
-        },
-      ],
-    },
-    {
-      group: 'Private Domain Blocks (caustic-pro, 12)',
-      items: [
-        {
-          id: 'master-detail-shell',
-          role: 'Independent scrollable list, detail, and optional inspector panes',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'document-shell',
-          role: 'Page tree, centered prose canvas, and 200px outline rail',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'workbench-layout',
-          role: 'Split prompt or editor pane beside live preview and bottom console',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'auth-layout',
-          role: 'Centered matte card or split form-and-media authentication',
-          defaultWidth: 'page-narrow',
-        },
-        {
-          id: 'wizard-layout',
-          role: 'Multi-step flow with progress header, step body, and footer',
-          defaultWidth: 'page-md',
-        },
-        {
-          id: 'settings-layout',
-          role: 'Sticky 220px section nav, narrow settings stack, and save bar',
-          defaultWidth: 'page-lg',
-        },
-        {
-          id: 'checkout-layout',
-          role: 'Sticky order summary beside payment form and trust footer',
-          defaultWidth: 'page-md',
-        },
-        {
-          id: 'comparison-layout',
-          role: 'Two-tone header, equal-height tier cards, matrix, and FAQ',
-          defaultWidth: 'page-lg',
-        },
-        {
-          id: 'status-page-layout',
-          role: 'Centered uptime portal with health banner and incident log',
-          defaultWidth: 'page-narrow',
-        },
-        {
-          id: 'calendar-layout',
-          role: 'Scheduling workspace with calendar rail, grid, and inspector',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'diff-review-layout',
-          role: 'Code or doc review with decision bar, file tree, and comments',
-          defaultWidth: 'full',
-        },
-        {
-          id: 'catalog-gallery-layout',
-          role: 'Featured band, sticky facet filters, and responsive card grid',
-          defaultWidth: 'page-xl',
-        },
-      ],
-    },
-  ],
 };
+
+const LAYOUT_DIRECTORY_GROUPS = componentGroups.filter(
+  (g) => g.id === 'layout-primitives' || g.id === 'app-shells',
+);
 
 function readPagePolicies(raw: unknown): PagePoliciesData {
   if (isObj(raw)) {
@@ -427,7 +269,7 @@ const PAGE_WIDTH_BAR_PCT: Record<string, number> = {
 
 const grid =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*200)),1fr))] gap-12';
-const card = 'rounded-md bg-surface p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
+const card = 'rounded-md bg-surface p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
 
 /** A color from resolved token data, drawn over a checker so alpha stays visible. */
 const rgba = (c: { hex: string; alpha: number }) =>
@@ -581,11 +423,13 @@ function compactSemanticUse(name: string, raw: string | undefined): string {
   const mapped = COMPACT_SEMANTIC_USE[name];
   if (mapped) return mapped;
   if (!raw) return '';
-  return raw
-    .replace(/\s*Use as `[^`]+`\./g, '')
-    .replace(/\s*Fixed in both themes\./g, '')
-    .split(/[.;]/)[0]
-    ?.trim() ?? '';
+  return (
+    raw
+      .replace(/\s*Use as `[^`]+`\./g, '')
+      .replace(/\s*Fixed in both themes\./g, '')
+      .split(/[.;]/)[0]
+      ?.trim() ?? ''
+  );
 }
 
 function SemanticPage() {
@@ -598,7 +442,7 @@ function SemanticPage() {
     const c = T.resolved[theme][name];
     const ref = T.themes[theme][name];
     return (
-      <div className="flex min-w-0 items-center gap-10">
+      <div className="flex min-w-0 items-center gap-12">
         <Swatch color={c ? rgba(c) : 'transparent'} className="size-28 shrink-0" />
         <div className="grid min-w-0 gap-2">
           <span className="truncate font-mono text-code-sm text-text-secondary">{ref}</span>
@@ -704,17 +548,17 @@ function ContrastPage() {
         return `${r.ratio.toFixed(2)}:1`;
       case 'result':
         return r.pass ? (
-          <span className="inline-flex items-center gap-6 font-ui text-small font-medium text-success-text">
+          <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-success-text">
             <Check className="size-icon-xs" />
             <span>Pass</span>
           </span>
         ) : r.warn ? (
-          <span className="inline-flex items-center gap-6 font-ui text-small font-medium text-warning-text">
+          <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-warning-text">
             <TriangleAlert className="size-icon-xs" />
             <span>Warn</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-6 font-ui text-small font-medium text-danger-text">
+          <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-danger-text">
             <X className="size-icon-xs" />
             <span>Fail</span>
           </span>
@@ -1026,7 +870,7 @@ function TypographyPage() {
                 return (
                   <div
                     key={entry.role}
-                    className="grid items-center gap-12 border-b border-border-subtle px-16 py-14 last:border-b-0 min-[900px]:grid-cols-[15rem_minmax(0,1fr)]"
+                    className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[900px]:grid-cols-[15rem_minmax(0,1fr)]"
                   >
                     <div className="grid gap-4">
                       <div className="flex flex-wrap items-center gap-8">
@@ -1155,7 +999,7 @@ function TypographyPage() {
                 </div>
                 <div className="rounded-md bg-bg-sunken p-8">
                   <div
-                    className={`${spec.maxClass} w-full rounded-sm border border-dashed border-border-strong bg-bg px-14 py-12`}
+                    className={`${spec.maxClass} w-full rounded-sm border border-dashed border-border-strong bg-bg px-16 py-12`}
                   >
                     <p className="m-0 font-ui text-body text-text-secondary text-pretty">
                       {spec.sample}
@@ -1173,13 +1017,13 @@ function TypographyPage() {
               <span className="font-ui text-body font-medium text-text">text-balance</span>
               <Badge variant="soft">title-sm to display-lg</Badge>
             </div>
-            <div className="grid gap-6 rounded-sm bg-bg-sunken p-16">
-              <p className="m-0 max-w-[24ch] font-ui text-title font-normal text-text text-balance">
+            <div className="grid gap-8 rounded-sm bg-bg-sunken p-16">
+              <p className="m-0 max-w-measure-narrow font-ui text-title font-normal text-text text-balance">
                 Calm, neutral interfaces built for focused product work
               </p>
               <p
                 lang="ko"
-                className="m-0 max-w-[22ch] font-ui text-title-sm font-medium text-text-secondary text-balance"
+                className="m-0 max-w-measure-narrow font-ui text-title-sm font-medium text-text-secondary text-balance"
               >
                 한글 제목에서도 어절 단위 균형을 유지합니다
               </p>
@@ -1283,13 +1127,13 @@ function TypographyPage() {
         <div className="grid gap-12 border-t border-border-subtle pt-16">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">TL3 {TL3.title}</h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{TL3.rule}</p>
-          <div className="grid gap-10">
+          <div className="grid gap-12">
             {TL3.pairings.map((pairing) => {
               const tertiarySlot = 'tertiarySlot' in pairing ? pairing.tertiarySlot : undefined;
               return (
                 <div
                   key={pairing.code}
-                  className="grid gap-6 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
+                  className="grid gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-8">
                     <span className="font-ui text-small font-medium text-text">
@@ -1331,12 +1175,7 @@ function TypographyPage() {
             TL4 Wrapping, Numerals &amp; Script Rules
           </h3>
           <Bullets
-            items={[
-              TL4.headingWrap,
-              TL4.descriptionWrap,
-              TL4.tabularNumeralsRule,
-              TL4.hangulRule,
-            ]}
+            items={[TL4.headingWrap, TL4.descriptionWrap, TL4.tabularNumeralsRule, TL4.hangulRule]}
           />
         </div>
       </GovernanceSpec>
@@ -1423,9 +1262,7 @@ function renderBl2ModeCell(row: TableRow, col: TableColumn): ReactNode {
     case 'innerPad':
       return (
         <span className="whitespace-nowrap font-mono text-code-sm text-text tabular-nums">
-          {mode.innerPadPx !== null
-            ? `${mode.innerPadPx}px (${mode.innerPadToken ?? ''})`
-            : 'none'}
+          {mode.innerPadPx !== null ? `${mode.innerPadPx}px (${mode.innerPadToken ?? ''})` : 'none'}
         </span>
       );
     default:
@@ -1538,7 +1375,7 @@ function SpacePage() {
             {Object.entries(SL4.semanticGapAliases).map(([alias, px]) => (
               <div
                 key={alias}
-                className="grid items-center gap-12 border-b border-border-subtle px-16 py-14 last:border-b-0 min-[760px]:grid-cols-[12rem_4.5rem_minmax(0,1fr)]"
+                className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_4.5rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-mono text-code-sm text-text">
                   gap-{alias} / p-{px}
@@ -1582,7 +1419,7 @@ function SpacePage() {
         description="Separate groups with open space first, then opaque surface sheets or 1px hairlines."
       >
         <div className="grid gap-16 min-[900px]:grid-cols-3">
-          <div className={`${card} grid content-between gap-14`}>
+          <div className={`${card} grid content-between gap-12`}>
             <div className="flex items-center justify-between gap-8">
               <span className="font-ui text-body font-medium text-text">Unframed</span>
               <Badge size="xs" variant="soft" className="font-mono">
@@ -1600,14 +1437,14 @@ function SpacePage() {
             </span>
           </div>
 
-          <div className={`${card} grid content-between gap-14`}>
+          <div className={`${card} grid content-between gap-12`}>
             <div className="flex items-center justify-between gap-8">
               <span className="font-ui text-body font-medium text-text">Standalone matte</span>
               <Badge size="xs" variant="soft" className="font-mono">
                 gap-16 · p-card
               </Badge>
             </div>
-            <div className="grid gap-10 rounded-md bg-bg-sunken p-12">
+            <div className="grid gap-12 rounded-md bg-bg-sunken p-12">
               <div className="h-28 rounded-sm bg-surface px-12 py-8 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
                 <div className="h-12 w-1/2 rounded-xs bg-surface-muted" />
               </div>
@@ -1620,7 +1457,7 @@ function SpacePage() {
             </span>
           </div>
 
-          <div className={`${card} grid content-between gap-14`}>
+          <div className={`${card} grid content-between gap-12`}>
             <div className="flex items-center justify-between gap-8">
               <span className="font-ui text-body font-medium text-text">Framed bento</span>
               <Badge size="xs" variant="soft" className="font-mono">
@@ -1699,7 +1536,7 @@ function SpacePage() {
         description="Semantic max-width tiers for centered pages and full-viewport workspaces."
       >
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
-          <div className="flex flex-wrap items-center justify-between gap-12 px-14 py-8">
+          <div className="flex flex-wrap items-center justify-between gap-12 px-16 py-8">
             <SegmentedControl
               aria-label="Preview page width tier"
               size="xs"
@@ -1778,7 +1615,7 @@ function SpacePage() {
               return (
                 <div
                   key={step}
-                  className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
+                  className="grid content-start gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
                 >
                   <div className="flex items-center justify-between gap-8">
                     <Badge size="xs" variant="soft">
@@ -1798,7 +1635,7 @@ function SpacePage() {
           </div>
           <Bullets items={BL1.neverDuplicate} />
           <div className="grid gap-12 min-[760px]:grid-cols-2">
-            <div className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+            <div className="grid content-start gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
               <div className="flex items-center justify-between gap-8">
                 <span className="font-ui text-body font-medium text-text">
                   Symmetric band divider (BL3)
@@ -1812,32 +1649,13 @@ function SpacePage() {
                 {BL3.symmetricBandRule.rule}
               </p>
             </div>
-            <div className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
-              <div className="flex items-center justify-between gap-8">
-                <span className="font-ui text-body font-medium text-text">
-                  Divided footer bleed (BL3)
-                </span>
-                <Mono>{BL3.dividedFooterBleed.verticalPadToken}</Mono>
-              </div>
-              <Mono>{BL3.dividedFooterBleed.bleedFormula}</Mono>
-              <p className="m-0 font-ui text-small text-text-secondary text-pretty">
-                {BL3.dividedFooterBleed.rule}
-              </p>
-              <div className="flex flex-wrap gap-8">
-                {Object.entries(BL3.dividedFooterBleed.bleedTokens).map(([name, px]) => (
-                  <Chip key={name}>
-                    {name} {px}px
-                  </Chip>
-                ))}
-              </div>
-            </div>
-            <div className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+            <div className="grid content-start gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
               <span className="font-ui text-body font-medium text-text">Resting card borders</span>
               <p className="m-0 font-ui text-small text-text-secondary text-pretty">
                 {BL3.cardBorderRule}
               </p>
             </div>
-            <div className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+            <div className="grid content-start gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
               <span className="font-ui text-body font-medium text-text">
                 Table header hairlines
               </span>
@@ -1863,7 +1681,7 @@ function SpacePage() {
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">
             SL2 Tier Jump &amp; SL3 {SL3.title}
           </h3>
-          <div className="flex flex-wrap items-center justify-between gap-12 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+          <div className="flex flex-wrap items-center justify-between gap-12 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
             <div className="grid gap-4">
               <span className="font-ui text-body font-medium text-text">
                 SL2: {SL2.title} ({`>= ${SL2.minTierJumpRatio}x`} tier jump,{' '}
@@ -1888,7 +1706,7 @@ function SpacePage() {
           </h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SL4.rule}</p>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SL1.rule}</p>
-          <div className="flex flex-wrap items-center justify-between gap-12 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+          <div className="flex flex-wrap items-center justify-between gap-12 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
             <span className="font-ui text-small font-medium text-text">
               Forbidden sibling utilities
             </span>
@@ -1904,7 +1722,7 @@ function SpacePage() {
             {SL1.legalMarginExemptions.map((ex, index) => (
               <div
                 key={ex.id}
-                className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
+                className="grid content-start gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
               >
                 <div className="flex items-center justify-between gap-8">
                   <span className="font-ui text-body font-medium text-text">
@@ -1934,7 +1752,7 @@ function SpacePage() {
             {PAGE_POLICIES.policies.map((policy) => (
               <div
                 key={policy.id}
-                className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
+                className="grid content-start gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
               >
                 <div className="flex flex-wrap items-center gap-8">
                   <Badge size="xs" variant="soft">
@@ -1949,29 +1767,29 @@ function SpacePage() {
             ))}
           </div>
           <div className="grid gap-16 pt-4">
-            {PAGE_POLICIES.layoutFamilies.map((family) => (
-              <div key={family.group} className="grid gap-10">
+            {LAYOUT_DIRECTORY_GROUPS.map((group) => (
+              <div key={group.id} className="grid gap-12">
                 <div className="flex flex-wrap items-center justify-between gap-8">
-                  <span className="font-ui text-body font-medium text-text">{family.group}</span>
+                  <span className="font-ui text-body font-medium text-text">{group.title}</span>
                   <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
-                    {family.items.length} components
+                    {group.items.length} components
                   </span>
                 </div>
-                <div className="grid gap-10 min-[760px]:grid-cols-2">
-                  {family.items.map((item) => (
+                <div className="grid gap-12 min-[760px]:grid-cols-2">
+                  {group.items.map((item) => (
                     <a
                       key={item.id}
                       href={hrefFor.component(item.id)}
-                      className="grid content-start gap-6 rounded-md bg-bg p-14 no-underline shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] transition-colors duration-quick hover:bg-fill-hover"
+                      className="grid content-start gap-8 rounded-md bg-bg p-16 no-underline shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] transition-colors duration-quick hover:bg-fill-hover"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-8">
                         <Mono>{item.id}</Mono>
                         <Badge size="xs" variant="soft">
-                          {item.defaultWidth}
+                          {item.scope}
                         </Badge>
                       </div>
                       <span className="font-ui text-small text-text-secondary text-pretty">
-                        {item.role}
+                        {item.intent}
                       </span>
                     </a>
                   ))}
@@ -1990,7 +1808,7 @@ function SpacePage() {
             {moodInvariants.map((inv, index) => (
               <div
                 key={inv.id}
-                className="grid gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] min-[760px]:grid-cols-[2.5rem_minmax(0,1fr)] min-[760px]:items-start"
+                className="grid gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] min-[760px]:grid-cols-[2.5rem_minmax(0,1fr)] min-[760px]:items-start"
               >
                 <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
                   0{index + 1}
@@ -2005,27 +1823,77 @@ function SpacePage() {
             ))}
           </div>
 
-          <div className="grid gap-10">
+          <div className="grid gap-12">
             <span className="font-ui text-small font-medium text-text">
-              Seven Generative Composition Archetypes
+              {archetypes.length} Generative Composition Archetypes
             </span>
             <div className="grid gap-12 min-[760px]:grid-cols-2">
               {archetypes.map((arch) => (
                 <div
                   key={arch.id}
-                  className="grid content-start gap-10 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
+                  className="grid content-start gap-12 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-8">
                     <span className="font-ui text-body font-medium text-text">{arch.name}</span>
-                    <Badge size="xs" variant="soft">
-                      {arch.surfaceMode}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-8">
+                      <Badge size="xs" variant="outline">
+                        {arch.tier}
+                      </Badge>
+                      <Badge size="xs" variant="outline">
+                        {arch.family}
+                      </Badge>
+                      <Badge size="xs" variant="soft">
+                        {arch.surfaceMode}
+                      </Badge>
+                      <Badge size="xs" variant="soft">
+                        {arch.density}
+                      </Badge>
+                      <Badge size="xs" variant="soft">
+                        {arch.pageWidth}
+                      </Badge>
+                    </div>
                   </div>
                   <p className="m-0 font-ui text-small text-text-secondary text-pretty">
                     {arch.summary}
                   </p>
-                  <div className="grid gap-4 border-t border-border-subtle pt-10">
-                    <Mono>{arch.spatialSignature}</Mono>
+                  <div className="grid gap-8 border-t border-border-subtle pt-10">
+                    <div className="flex flex-wrap gap-8">
+                      <Chip>scroll: {arch.scrollModel}</Chip>
+                      <Chip>topology: {arch.topology.kind}</Chip>
+                      <Chip>measure: {arch.measure}</Chip>
+                      <Chip>section: {arch.rhythm.sectionGap}</Chip>
+                      <Chip>block: {arch.rhythm.blockGap}</Chip>
+                      <Chip>lockup: {arch.rhythm.lockupGap}</Chip>
+                      <Chip>pad: {arch.rhythm.containerPad}</Chip>
+                      <Chip>type: {arch.typographyPairings.join(', ')}</Chip>
+                    </div>
+                    <Mono>{arch.topology.tracks}</Mono>
+                    <div className="grid gap-4">
+                      {arch.zones.map((z) => (
+                        <div key={z.slot} className="flex flex-wrap items-center gap-8">
+                          <span className="font-mono text-code-sm text-text">{z.slot}</span>
+                          <Chip>{z.surface}</Chip>
+                          <Chip>{z.emphasis}</Chip>
+                          <Chip>pad: {z.pad}</Chip>
+                        </div>
+                      ))}
+                    </div>
+                    {arch.mixes.length > 0 && (
+                      <span className="font-ui text-caption text-text-secondary text-pretty">
+                        Mixes:{' '}
+                        {arch.mixes
+                          .map(
+                            (m: {
+                              with?: string;
+                              withFamily?: string;
+                              relation: string;
+                              boundary: string;
+                            }) =>
+                              `${m.with ?? `family:${m.withFamily ?? ''}`} (${m.relation}, ${m.boundary})`,
+                          )
+                          .join(' · ')}
+                      </span>
+                    )}
                     <span className="font-ui text-caption text-text-tertiary text-pretty">
                       Best for: {arch.bestFor}
                     </span>
@@ -2035,15 +1903,15 @@ function SpacePage() {
             </div>
           </div>
 
-          <div className="grid gap-10">
+          <div className="grid gap-12">
             <span className="font-ui text-small font-medium text-text">
-              Eight Creative Anti-Patterns
+              {antiPatterns.length} Creative Anti-Patterns
             </span>
             <div className="grid gap-12 min-[760px]:grid-cols-2">
               {antiPatterns.map((ap) => (
                 <div
                   key={ap.id}
-                  className="grid content-start gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
+                  className="grid content-start gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-8">
                     <span className="font-ui text-body font-medium text-text">{ap.name}</span>
@@ -2111,18 +1979,20 @@ function RadiusPage() {
         <div className="grid gap-16 min-[760px]:grid-cols-2">
           <div className="grid gap-8">
             <div className="rounded-lg border border-border-subtle bg-bg-sunken p-4">
-              <div className="flex items-center justify-between gap-8 px-12 py-6">
+              <div className="flex items-center justify-between gap-8 px-12 py-8">
                 <span className="font-ui text-caption text-text-tertiary">Outer · rounded-lg</span>
                 <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
                   18px − 4px
                 </span>
               </div>
-              <div className="flex min-h-80 items-center justify-center rounded-md bg-surface p-20 text-center">
+              <div className="flex min-h-80 items-center justify-center rounded-md bg-surface p-24 text-center">
                 <div className="grid gap-2">
                   <span className="font-ui text-body font-medium text-text">
                     Inner · rounded-md
                   </span>
-                  <span className="font-ui text-small text-text-tertiary">Compact trays &amp; cards</span>
+                  <span className="font-ui text-small text-text-tertiary">
+                    Compact trays &amp; cards
+                  </span>
                 </div>
               </div>
             </div>
@@ -2130,13 +2000,13 @@ function RadiusPage() {
 
           <div className="grid gap-8">
             <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
-              <div className="flex items-center justify-between gap-8 px-12 py-6">
+              <div className="flex items-center justify-between gap-8 px-12 py-8">
                 <span className="font-ui text-caption text-text-tertiary">Outer · rounded-xl</span>
                 <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
                   24px − 4px
                 </span>
               </div>
-              <div className="flex min-h-80 items-center justify-center rounded-lg bg-surface p-20 text-center">
+              <div className="flex min-h-80 items-center justify-center rounded-lg bg-surface p-24 text-center">
                 <div className="grid gap-2">
                   <span className="font-ui text-body font-medium text-text">
                     Inner · rounded-lg
@@ -2173,7 +2043,7 @@ function RadiusPage() {
         </div>
         <div className="grid gap-8 border-t border-border-subtle pt-16">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">GL2 {GL2.title}</h3>
-          <Bullets items={[GL2.formula, GL2.slidingThumbSyncRule]} />
+          <Bullets items={[GL2.formula, GL2.nestingRule]} />
         </div>
       </GovernanceSpec>
     </>
@@ -2205,7 +2075,11 @@ function renderSz1FamilyCell(row: TableRow, col: TableColumn): ReactNode {
   if (!fam) return null;
   switch (col.key) {
     case 'name':
-      return <span className="whitespace-nowrap font-ui text-body font-medium text-text">{fam.name}</span>;
+      return (
+        <span className="whitespace-nowrap font-ui text-body font-medium text-text">
+          {fam.name}
+        </span>
+      );
     case 'scale':
       return (
         <span className="font-mono text-code-sm text-text tabular-nums">
@@ -2225,7 +2099,9 @@ function renderSz1FamilyCell(row: TableRow, col: TableColumn): ReactNode {
         </span>
       );
     default:
-      return <span className="font-ui text-small text-text-secondary text-pretty">{fam.notes}</span>;
+      return (
+        <span className="font-ui text-small text-text-secondary text-pretty">{fam.notes}</span>
+      );
   }
 }
 
@@ -2258,7 +2134,7 @@ const ICON_GLYPHS = {
 
 function SizesPage() {
   const { compact } = useSettings();
-  const { SZ1, SZ2, SZ3 } = G.sizing;
+  const { SZ1, SZ2 } = G.sizing;
   const sz = (name: string) => T.size[name] ?? {};
   const groups = (['field', 'control'] as const).map((g) => ({ g, keys: Object.keys(sz(g)) }));
   const comp = Object.entries(T.size.component ?? {});
@@ -2308,7 +2184,7 @@ function SizesPage() {
                 <span className="font-ui text-body font-medium capitalize text-text">{g}</span>
                 <span className="font-ui text-caption text-text-tertiary">Regular / compact</span>
               </div>
-              <div className="grid gap-10">
+              <div className="grid gap-12">
                 {keys.map((k) => (
                   <div key={k} className="grid grid-cols-[5.5rem_1fr] items-center gap-12">
                     <div className="grid gap-2">
@@ -2347,7 +2223,7 @@ function SizesPage() {
             {FOUR_SIZES.map((s) => (
               <div
                 key={s}
-                className="grid items-center gap-16 border-b border-border-subtle px-16 py-14 last:border-b-0 min-[680px]:grid-cols-[5rem_1fr_1fr]"
+                className="grid items-center gap-16 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[680px]:grid-cols-[5rem_1fr_1fr]"
               >
                 <span className="font-mono text-code-sm text-text">{s}</span>
                 <div className="flex items-center justify-between gap-12">
@@ -2457,15 +2333,15 @@ function SizesPage() {
       >
         <div className="grid gap-16 min-[860px]:grid-cols-2">
           <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
-            <div className="px-12 py-6 font-ui text-caption text-text-tertiary">Row ladder</div>
+            <div className="px-12 py-8 font-ui text-caption text-text-tertiary">Row ladder</div>
             <div className="overflow-hidden rounded-lg bg-surface">
               {ROW_SPECIMENS.map(({ key, px, label, icon: Icon }) => (
                 <div
                   key={key}
-                  className="flex items-center justify-between gap-12 border-b border-border-subtle px-14 last:border-b-0"
+                  className="flex items-center justify-between gap-12 border-b border-border-subtle px-16 last:border-b-0"
                   style={{ height: px }}
                 >
-                  <span className="flex min-w-0 items-center gap-10">
+                  <span className="flex min-w-0 items-center gap-12">
                     <Icon className="size-icon-sm shrink-0 text-text-tertiary" />
                     <span className="truncate font-ui text-small text-text">{label}</span>
                   </span>
@@ -2481,19 +2357,17 @@ function SizesPage() {
             <div className={`${card} grid gap-12 p-16`}>
               <span className="font-ui text-caption text-text-tertiary">Icon scale</span>
               <div className="flex flex-wrap items-end justify-between gap-12">
-                {Object.entries(SZ3.iconScalePx).map(([k, px]) => {
+                {Object.entries(SZ2.iconScalePx).map(([k, px]) => {
                   const Glyph =
                     k === 'xs' || k === 'sm' || k === 'md' || k === 'lg' || k === 'xl'
                       ? ICON_GLYPHS[k]
                       : Search;
                   return (
-                    <div key={k} className="grid justify-items-center gap-6 text-center">
+                    <div key={k} className="grid justify-items-center gap-8 text-center">
                       <span className="flex size-32 items-center justify-center rounded-sm bg-bg text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
                         <Glyph style={{ width: px, height: px }} />
                       </span>
-                      <span className="font-ui text-caption font-medium text-text">
-                        icon-{k}
-                      </span>
+                      <span className="font-ui text-caption font-medium text-text">icon-{k}</span>
                       <span className="font-ui text-caption text-text-tertiary tabular-nums">
                         {px}px
                       </span>
@@ -2552,7 +2426,7 @@ function SizesPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="SZ1–SZ3 · PL2" summary="Coupled sizing families and shell chrome spec">
+      <GovernanceSpec badge="SZ1–SZ2 · PL2" summary="Coupled sizing families and shell chrome spec">
         <div className="grid gap-12">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ1 {SZ1.title}</h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SZ1.rule}</p>
@@ -2566,31 +2440,15 @@ function SizesPage() {
 
         <div className="grid gap-12 border-t border-border-subtle pt-16">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ2 {SZ2.title}</h3>
-          <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SZ2.rule}</p>
-          <div className="grid gap-8 rounded-md bg-bg p-14 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
-            <div className="flex flex-wrap gap-8">
-              {Object.entries(SZ2.stepDownPx).map(([k, step]) => (
-                <Chip key={k}>
-                  {k}: {step.from}px to {step.to}px
-                </Chip>
-              ))}
-            </div>
-            <Mono>{SZ2.selector}</Mono>
-            <span className="font-mono text-code-sm text-text-tertiary">{SZ2.tokenRemap}</span>
-          </div>
-        </div>
-
-        <div className="grid gap-12 border-t border-border-subtle pt-16">
-          <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ3 {SZ3.title}</h3>
           <div className="flex flex-wrap items-center gap-8">
-            <Chip>Hit floor &gt;= {SZ3.hitTargetFloorPx}px</Chip>
-            <Chip>box-sizing: {SZ3.boxSizingInvariant}</Chip>
+            <Chip>Hit floor &gt;= {SZ2.hitTargetFloorPx}px</Chip>
+            <Chip>box-sizing: {SZ2.boxSizingInvariant}</Chip>
           </div>
           <Bullets
             items={[
-              SZ3.iconBoxRule,
-              SZ3.multiLineAlignment,
-              `Every interactive target meets the ${SZ3.hitTargetFloorPx}px floor (min-h-hit / min-w-hit), and global ${SZ3.boxSizingInvariant} ensures 1px borders never inflate coupled heights.`,
+              SZ2.iconBoxRule,
+              SZ2.multiLineAlignment,
+              `Every interactive target meets the ${SZ2.hitTargetFloorPx}px floor (min-h-hit / min-w-hit), and global ${SZ2.boxSizingInvariant} ensures 1px borders never inflate coupled heights.`,
             ]}
           />
         </div>
@@ -2674,7 +2532,7 @@ function ElevationPage() {
       <GovernanceSpec badge="Depth rules" summary="Edge vs shadow pairing and focus ring tokens">
         <div className="grid gap-8">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">Named shadows</h3>
-          <div className="flex flex-wrap gap-6">
+          <div className="flex flex-wrap gap-8">
             {named.map((k) => (
               <Chip key={k}>shadow-{k}</Chip>
             ))}
@@ -2871,7 +2729,7 @@ function MotionPage() {
             {Object.entries(T.motion.duration).map(([k, ms]) => (
               <div
                 key={k}
-                className="grid items-center gap-x-20 gap-y-6 border-b border-border-subtle px-16 py-14 last:border-b-0 min-[700px]:grid-cols-[12.5rem_4.5rem_minmax(0,1fr)]"
+                className="grid items-center gap-x-16 gap-y-8 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[12.5rem_4.5rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-mono text-code-sm text-text">
                   duration-{k}
@@ -2905,7 +2763,7 @@ function MotionPage() {
             {Object.entries(T.motion.easing).map(([k, v]) => (
               <div
                 key={k}
-                className="grid items-baseline gap-x-20 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
+                className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-mono text-code-sm text-text">ease-{k}</span>
                 <div className="grid min-w-0 gap-2">
@@ -2932,7 +2790,7 @@ function MotionPage() {
             {Object.entries(T.motion.spring).map(([k, s]) => (
               <div
                 key={k}
-                className="grid items-baseline gap-x-20 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
+                className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-mono text-code-sm text-text">
                   spring-{k}
@@ -2956,7 +2814,7 @@ function MotionPage() {
             {Object.entries(T.motion.scale).map(([k, n]) => (
               <div
                 key={k}
-                className="grid items-baseline gap-x-20 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
+                className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-mono text-code-sm text-text">
                   scale-{k}
@@ -2967,7 +2825,7 @@ function MotionPage() {
             {Object.entries(T.motion.shift).map(([k, px]) => (
               <div
                 key={k}
-                className="grid items-baseline gap-x-20 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
+                className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-mono text-code-sm text-text">
                   shift-{k}
@@ -2977,7 +2835,7 @@ function MotionPage() {
                 </span>
               </div>
             ))}
-            <div className="grid items-baseline gap-x-20 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]">
+            <div className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]">
               <span className="whitespace-nowrap font-mono text-code-sm text-text">stagger</span>
               <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
                 {T.motion.stagger.step}ms per item, at most {T.motion.stagger.max} items
@@ -3034,7 +2892,7 @@ function IconsPage() {
                 <Mono>{state}</Mono>
               </span>
               {ORB_TONES.map((tone) => (
-                <span key={tone} className="grid justify-items-center gap-6">
+                <span key={tone} className="grid justify-items-center gap-8">
                   <DotOrb
                     state={state}
                     tone={tone}
@@ -3085,7 +2943,7 @@ function IconsPage() {
                 <Mono>{size}</Mono>
               </span>
               {CATEGORY_KINDS.map((kind) => (
-                <span key={kind} className="grid justify-items-center gap-6">
+                <span key={kind} className="grid justify-items-center gap-8">
                   <KindGlyph kind={kind} size={size} title={kind} />
                   <span className="font-mono text-code-sm text-text-tertiary">{kind}</span>
                 </span>

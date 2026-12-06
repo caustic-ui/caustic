@@ -1,0 +1,2136 @@
+{
+  "version": "2.0.0",
+  "generatedFrom": "@caustic-ui/react 2.0.0, @caustic-ui/tokens 2.0.0",
+  "totalArchetypes": 12,
+  "nodes": {
+    "asymmetric-narrative-chapter": {
+      "id": "asymmetric-narrative-chapter",
+      "name": "Asymmetric Narrative Chapter",
+      "tier": "section",
+      "alsoFitsTiers": [],
+      "family": "narrative",
+      "secondaryFamilies": [
+        "showcase"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "spacious",
+      "pageWidth": "page-lg",
+      "measure": "measure-narrow",
+      "scrollModel": "document",
+      "topologyKind": "dual-weighted",
+      "tracks": "minmax(0, 5fr) minmax(0, 7fr)",
+      "zoneSlots": [
+        "copy-rail",
+        "visual-stage"
+      ],
+      "typographyPairings": [
+        "TL3-1"
+      ],
+      "keywords": [
+        "landing",
+        "editorial",
+        "walkthrough",
+        "intro",
+        "overview",
+        "docs",
+        "guide",
+        "story",
+        "split",
+        "preview",
+        "narrative",
+        "chapter"
+      ],
+      "summary": "Asymmetric 5:7 two-column editorial chapter contrasting an unframed copy rail against an elevated matte visual stage.",
+      "bestFor": "Product narrative sections, landing chapters, feature walkthroughs, and docs introductions.",
+      "signature": "section|narrative|dual-weighted|M1/M2|document|copy-rail,visual-stage"
+    },
+    "borderless-ruled-flow": {
+      "id": "borderless-ruled-flow",
+      "name": "Borderless Ruled Flow",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "configuration",
+      "secondaryFamilies": [
+        "reading-viewer"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1",
+      "density": "default",
+      "pageWidth": "page-narrow",
+      "measure": "measure-body",
+      "scrollModel": "document",
+      "topologyKind": "vertical-stack",
+      "tracks": "minmax(0, 1fr)",
+      "zoneSlots": [
+        "section-band",
+        "inline-row"
+      ],
+      "typographyPairings": [
+        "TL3-2"
+      ],
+      "keywords": [
+        "settings",
+        "preferences",
+        "profile",
+        "account",
+        "billing",
+        "form",
+        "config",
+        "configuration",
+        "rules",
+        "workflow"
+      ],
+      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-24 + border-t + pt-24) instead of bordered containers.",
+      "bestFor": "Workspace settings, account preferences, multi-section forms, and configuration pages.",
+      "signature": "section|configuration|vertical-stack|M1|document|inline-row,section-band"
+    },
+    "centered-focus-stage": {
+      "id": "centered-focus-stage",
+      "name": "Centered Focus Stage",
+      "tier": "solo-screen",
+      "alsoFitsTiers": [
+        "section"
+      ],
+      "family": "configuration",
+      "secondaryFamilies": [
+        "narrative"
+      ],
+      "flowAxis": "fixed",
+      "surfaceMode": "M1/M2",
+      "density": "spacious",
+      "pageWidth": "page-narrow",
+      "measure": "measure-narrow",
+      "scrollModel": "viewport-stage",
+      "topologyKind": "centered-focus",
+      "tracks": "minmax(0, 45ch)",
+      "zoneSlots": [
+        "stage-backdrop",
+        "focus-sheet"
+      ],
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "keywords": [
+        "auth",
+        "login",
+        "signin",
+        "signup",
+        "onboarding",
+        "wizard",
+        "verification",
+        "otp",
+        "activation",
+        "invite",
+        "setup",
+        "welcome",
+        "empty"
+      ],
+      "summary": "Optically centered viewport stage isolating one verification, sign-in, or multi-step wizard sheet inside measure-narrow (45ch).",
+      "bestFor": "Authentication, OTP verification, multi-step onboarding wizards, invite acceptance, and empty-workspace activation.",
+      "signature": "solo-screen|configuration|centered-focus|M1/M2|viewport-stage|focus-sheet,stage-backdrop"
+    },
+    "centered-reading-rail": {
+      "id": "centered-reading-rail",
+      "name": "Centered Reading Rail",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "reading-viewer",
+      "secondaryFamilies": [
+        "narrative"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-narrow",
+      "measure": "measure-prose",
+      "scrollModel": "document",
+      "topologyKind": "vertical-stack",
+      "tracks": "minmax(0, 68ch)",
+      "zoneSlots": [
+        "reading-column",
+        "inline-artifact"
+      ],
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "keywords": [
+        "chat",
+        "agent",
+        "session",
+        "transcript",
+        "conversation",
+        "assistant",
+        "thread",
+        "comment",
+        "changelog",
+        "article",
+        "prose"
+      ],
+      "summary": "Single centered 68ch reading column aligning prose, agent transcripts, inline tool blocks, and diffs to one optical scan line.",
+      "bestFor": "Agent sessions, technical articles, changelogs, and long-form reviews.",
+      "signature": "section|reading-viewer|vertical-stack|M1/M2|document|inline-artifact,reading-column"
+    },
+    "chronological-activity-spine": {
+      "id": "chronological-activity-spine",
+      "name": "Chronological Activity Spine",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "reading-viewer",
+      "secondaryFamilies": [
+        "review-triage",
+        "messaging"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1",
+      "density": "default",
+      "pageWidth": "page-md",
+      "measure": "measure-body",
+      "scrollModel": "document",
+      "topologyKind": "gutter-track",
+      "tracks": "minmax(0, 1fr)",
+      "zoneSlots": [
+        "date-band",
+        "event-spine"
+      ],
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "keywords": [
+        "timeline",
+        "activity",
+        "audit",
+        "history",
+        "events",
+        "deployments",
+        "releases",
+        "incidents",
+        "status",
+        "feed",
+        "trace",
+        "runs"
+      ],
+      "summary": "Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with 1px hairlines and tabular timestamps.",
+      "bestFor": "Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.",
+      "signature": "section|reading-viewer|gutter-track|M1|document|date-band,event-spine"
+    },
+    "concentric-bento-tray": {
+      "id": "concentric-bento-tray",
+      "name": "Concentric Bento Tray",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "showcase",
+      "secondaryFamilies": [
+        "analytics"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M3",
+      "density": "default",
+      "pageWidth": "page-lg",
+      "measure": "measure-body",
+      "scrollModel": "document",
+      "topologyKind": "bento-grid",
+      "tracks": "repeat(3, minmax(0, 1fr)) (or custom 12-col CSS grid spans via colSpan)",
+      "zoneSlots": [
+        "outer-tray",
+        "focal-tile",
+        "supporting-tiles"
+      ],
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-3"
+      ],
+      "keywords": [
+        "bento",
+        "showcase",
+        "gallery",
+        "theme",
+        "palette",
+        "catalog",
+        "kpi",
+        "tiles",
+        "cluster",
+        "matrix"
+      ],
+      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-surface sheets (gap-4, rounded-md, p-card).",
+      "bestFor": "Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.",
+      "signature": "section|showcase|bento-grid|M3|document|focal-tile,outer-tray,supporting-tiles"
+    },
+    "contextual-product-shell": {
+      "id": "contextual-product-shell",
+      "name": "Contextual Product Shell",
+      "tier": "app-frame",
+      "alsoFitsTiers": [],
+      "family": "navigation-frame",
+      "secondaryFamilies": [
+        "authoring"
+      ],
+      "flowAxis": "fixed",
+      "surfaceMode": "M2",
+      "density": "compact",
+      "pageWidth": "full",
+      "measure": "none",
+      "scrollModel": "independent-panes",
+      "topologyKind": "tri-pane",
+      "tracks": "248px minmax(0, 1fr) 320px",
+      "zoneSlots": [
+        "top-chrome",
+        "navigation-pane",
+        "work-stage",
+        "inspector-pane"
+      ],
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "keywords": [
+        "shell",
+        "workbench",
+        "editor",
+        "studio",
+        "ide",
+        "sidebar",
+        "inspector",
+        "kanban",
+        "board",
+        "canvas",
+        "builder"
+      ],
+      "summary": "Full-viewport compact multi-pane workbench dividing a sunken central work stage from crisp 248px nav and 320px inspector rails.",
+      "bestFor": "Design editors, code-review studios, visual builders, and multi-pane IDEs.",
+      "signature": "app-frame|navigation-frame|tri-pane|M2|independent-panes|inspector-pane,navigation-pane,top-chrome,work-stage"
+    },
+    "filterable-collection-index": {
+      "id": "filterable-collection-index",
+      "name": "Filterable Collection Index",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "collection",
+      "secondaryFamilies": [
+        "pipeline"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-xl",
+      "measure": "none",
+      "scrollModel": "document",
+      "topologyKind": "header-canvas-footer",
+      "tracks": "minmax(0, 1fr)",
+      "zoneSlots": [
+        "header-toolbar",
+        "collection-grid",
+        "footer-bar"
+      ],
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "keywords": [
+        "directory",
+        "collection",
+        "orders",
+        "members",
+        "inventory",
+        "records",
+        "search",
+        "pagination",
+        "listing",
+        "dataset",
+        "index",
+        "management",
+        "bulk",
+        "table"
+      ],
+      "summary": "Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.",
+      "bestFor": "Order tables, member directories, project lists, asset inventories, and filterable management screens.",
+      "signature": "section|collection|header-canvas-footer|M1/M2|document|collection-grid,footer-bar,header-toolbar"
+    },
+    "master-detail-split": {
+      "id": "master-detail-split",
+      "name": "Master-Detail Split",
+      "tier": "app-frame",
+      "alsoFitsTiers": [
+        "section"
+      ],
+      "family": "review-triage",
+      "secondaryFamilies": [
+        "record-detail",
+        "messaging"
+      ],
+      "flowAxis": "fixed",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "full",
+      "measure": "measure-body",
+      "scrollModel": "independent-panes",
+      "topologyKind": "dual-weighted",
+      "tracks": "minmax(20rem, 22.5rem) minmax(0, 1fr)",
+      "zoneSlots": [
+        "index-rail",
+        "detail-canvas"
+      ],
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "keywords": [
+        "inbox",
+        "triage",
+        "master-detail",
+        "tickets",
+        "issues",
+        "messages",
+        "mail",
+        "notifications",
+        "contacts",
+        "support",
+        "helpdesk",
+        "queue",
+        "runs"
+      ],
+      "summary": "Full-bleed 320px/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.",
+      "bestFor": "Inboxes, support ticket queues, issue triage, run review queues, CRM contact browsers, and notifications.",
+      "signature": "app-frame|review-triage|dual-weighted|M1/M2|independent-panes|detail-canvas,index-rail"
+    },
+    "pinned-footer-comparison-grid": {
+      "id": "pinned-footer-comparison-grid",
+      "name": "Pinned-Footer Comparison Grid",
+      "tier": "section",
+      "alsoFitsTiers": [],
+      "family": "comparison",
+      "secondaryFamilies": [
+        "narrative"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M2",
+      "density": "default",
+      "pageWidth": "page-lg",
+      "measure": "measure-narrow",
+      "scrollModel": "document",
+      "topologyKind": "uniform-grid",
+      "tracks": "repeat(auto-fit, minmax(17.5rem, 1fr))",
+      "zoneSlots": [
+        "peer-sheet",
+        "pinned-footer"
+      ],
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-3"
+      ],
+      "keywords": [
+        "pricing",
+        "comparison",
+        "plans",
+        "tier",
+        "grid",
+        "gallery",
+        "templates",
+        "options",
+        "matrix",
+        "tiers"
+      ],
+      "summary": "Equal-height M2 matte columns in an auto-fit grid with top-ruled action footers horizontally aligned along the bottom edge.",
+      "bestFor": "Plan tiers, model comparisons, review options, template pickers, and tier matrices.",
+      "signature": "section|comparison|uniform-grid|M2|document|peer-sheet,pinned-footer"
+    },
+    "recessed-metric-well": {
+      "id": "recessed-metric-well",
+      "name": "Recessed Metric Well",
+      "tier": "section",
+      "alsoFitsTiers": [],
+      "family": "analytics",
+      "secondaryFamilies": [
+        "ledger"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M2/M3",
+      "density": "default",
+      "pageWidth": "page-xl",
+      "measure": "none",
+      "scrollModel": "document",
+      "topologyKind": "vertical-stack",
+      "tracks": "minmax(0, 1fr)",
+      "zoneSlots": [
+        "kpi-tray",
+        "chart-sheet",
+        "data-grid"
+      ],
+      "typographyPairings": [
+        "TL3-3",
+        "TL3-4"
+      ],
+      "keywords": [
+        "analytics",
+        "dashboard",
+        "metrics",
+        "kpi",
+        "telemetry",
+        "chart",
+        "report",
+        "usage",
+        "quota",
+        "crm",
+        "pipeline",
+        "finance"
+      ],
+      "summary": "Wide analytics stage pairing an M3 KPI tray (tabular-nums) with standalone M2 chart sheets and a light-header data grid.",
+      "bestFor": "Analytics dashboards, billing overviews, usage telemetry, and financial summaries.",
+      "signature": "section|analytics|vertical-stack|M2/M3|document|chart-sheet,data-grid,kpi-tray"
+    },
+    "sticky-rail-workspace": {
+      "id": "sticky-rail-workspace",
+      "name": "Sticky Rail Workspace",
+      "tier": "section",
+      "alsoFitsTiers": [],
+      "family": "ledger",
+      "secondaryFamilies": [
+        "record-detail",
+        "configuration",
+        "reading-viewer"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-md",
+      "measure": "measure-body",
+      "scrollModel": "sticky-companion",
+      "topologyKind": "sticky-sidebar",
+      "tracks": "minmax(0, 1fr) minmax(12.5rem, 20rem)",
+      "zoneSlots": [
+        "primary-flow",
+        "sticky-rail"
+      ],
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "keywords": [
+        "checkout",
+        "summary",
+        "sticky",
+        "rail",
+        "toc",
+        "outline",
+        "documentation",
+        "reference",
+        "metadata",
+        "resource",
+        "invoice",
+        "order",
+        "upgrade"
+      ],
+      "summary": "Asymmetric sticky-companion split pairing an unframed M1 primary flow against a pinned M2 summary or outline rail offset by shell-header-h.",
+      "bestFor": "Checkout and upgrade flows, documentation pages with sticky outlines, invoice reviews, and resource detail screens.",
+      "signature": "section|ledger|sticky-sidebar|M1/M2|sticky-companion|primary-flow,sticky-rail"
+    }
+  },
+  "facets": {
+    "byTier": {
+      "app-frame": [
+        "contextual-product-shell",
+        "master-detail-split"
+      ],
+      "solo-screen": [
+        "centered-focus-stage"
+      ],
+      "section": [
+        "asymmetric-narrative-chapter",
+        "borderless-ruled-flow",
+        "centered-focus-stage",
+        "centered-reading-rail",
+        "chronological-activity-spine",
+        "concentric-bento-tray",
+        "filterable-collection-index",
+        "master-detail-split",
+        "pinned-footer-comparison-grid",
+        "recessed-metric-well",
+        "sticky-rail-workspace"
+      ],
+      "panel": [
+        "borderless-ruled-flow",
+        "centered-reading-rail",
+        "chronological-activity-spine",
+        "concentric-bento-tray",
+        "filterable-collection-index"
+      ]
+    },
+    "byFamily": {
+      "navigation-frame": [
+        "contextual-product-shell"
+      ],
+      "messaging": [
+        "chronological-activity-spine",
+        "master-detail-split"
+      ],
+      "authoring": [
+        "contextual-product-shell"
+      ],
+      "collection": [
+        "filterable-collection-index"
+      ],
+      "pipeline": [
+        "filterable-collection-index"
+      ],
+      "record-detail": [
+        "master-detail-split",
+        "sticky-rail-workspace"
+      ],
+      "review-triage": [
+        "chronological-activity-spine",
+        "master-detail-split"
+      ],
+      "ledger": [
+        "recessed-metric-well",
+        "sticky-rail-workspace"
+      ],
+      "analytics": [
+        "concentric-bento-tray",
+        "recessed-metric-well"
+      ],
+      "configuration": [
+        "borderless-ruled-flow",
+        "centered-focus-stage",
+        "sticky-rail-workspace"
+      ],
+      "reading-viewer": [
+        "borderless-ruled-flow",
+        "centered-reading-rail",
+        "chronological-activity-spine",
+        "sticky-rail-workspace"
+      ],
+      "narrative": [
+        "asymmetric-narrative-chapter",
+        "centered-focus-stage",
+        "centered-reading-rail",
+        "pinned-footer-comparison-grid"
+      ],
+      "showcase": [
+        "asymmetric-narrative-chapter",
+        "concentric-bento-tray"
+      ],
+      "comparison": [
+        "pinned-footer-comparison-grid"
+      ]
+    },
+    "byTopology": {
+      "vertical-stack": [
+        "borderless-ruled-flow",
+        "centered-reading-rail",
+        "recessed-metric-well"
+      ],
+      "horizontal-columns": [],
+      "dual-even": [],
+      "dual-weighted": [
+        "asymmetric-narrative-chapter",
+        "master-detail-split"
+      ],
+      "sticky-sidebar": [
+        "sticky-rail-workspace"
+      ],
+      "tri-pane": [
+        "contextual-product-shell"
+      ],
+      "header-canvas-footer": [
+        "filterable-collection-index"
+      ],
+      "gutter-track": [
+        "chronological-activity-spine"
+      ],
+      "uniform-grid": [
+        "pinned-footer-comparison-grid"
+      ],
+      "bento-grid": [
+        "concentric-bento-tray"
+      ],
+      "masonry": [],
+      "horizontal-strip": [],
+      "centered-focus": [
+        "centered-focus-stage"
+      ]
+    },
+    "bySurface": {
+      "M1": [
+        "borderless-ruled-flow",
+        "chronological-activity-spine"
+      ],
+      "M2": [
+        "contextual-product-shell",
+        "pinned-footer-comparison-grid"
+      ],
+      "M3": [
+        "concentric-bento-tray"
+      ],
+      "M1/M2": [
+        "asymmetric-narrative-chapter",
+        "centered-focus-stage",
+        "centered-reading-rail",
+        "filterable-collection-index",
+        "master-detail-split",
+        "sticky-rail-workspace"
+      ],
+      "M2/M3": [
+        "recessed-metric-well"
+      ]
+    },
+    "byScroll": {
+      "document": [
+        "asymmetric-narrative-chapter",
+        "borderless-ruled-flow",
+        "centered-reading-rail",
+        "chronological-activity-spine",
+        "concentric-bento-tray",
+        "filterable-collection-index",
+        "pinned-footer-comparison-grid",
+        "recessed-metric-well"
+      ],
+      "independent-panes": [
+        "contextual-product-shell",
+        "master-detail-split"
+      ],
+      "sticky-companion": [
+        "sticky-rail-workspace"
+      ],
+      "viewport-stage": [
+        "centered-focus-stage"
+      ]
+    },
+    "byDensity": {
+      "default": [
+        "borderless-ruled-flow",
+        "centered-reading-rail",
+        "chronological-activity-spine",
+        "concentric-bento-tray",
+        "filterable-collection-index",
+        "master-detail-split",
+        "pinned-footer-comparison-grid",
+        "recessed-metric-well",
+        "sticky-rail-workspace"
+      ],
+      "spacious": [
+        "asymmetric-narrative-chapter",
+        "centered-focus-stage"
+      ],
+      "compact": [
+        "contextual-product-shell"
+      ]
+    }
+  },
+  "superGraph": {
+    "navigation-frame": {
+      "family": "navigation-frame",
+      "count": 1,
+      "totalMatches": 1,
+      "archetypeIds": [
+        "contextual-product-shell"
+      ],
+      "primaryTiers": [
+        "app-frame"
+      ],
+      "follows": [],
+      "contains": [
+        "analytics",
+        "collection",
+        "messaging",
+        "reading-viewer",
+        "record-detail",
+        "review-triage"
+      ],
+      "companions": [
+        "reading-viewer"
+      ]
+    },
+    "messaging": {
+      "family": "messaging",
+      "count": 0,
+      "totalMatches": 2,
+      "archetypeIds": [],
+      "primaryTiers": [],
+      "follows": [],
+      "contains": [],
+      "companions": []
+    },
+    "authoring": {
+      "family": "authoring",
+      "count": 0,
+      "totalMatches": 1,
+      "archetypeIds": [],
+      "primaryTiers": [],
+      "follows": [],
+      "contains": [],
+      "companions": []
+    },
+    "collection": {
+      "family": "collection",
+      "count": 1,
+      "totalMatches": 1,
+      "archetypeIds": [
+        "filterable-collection-index"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
+      "follows": [
+        "analytics",
+        "configuration"
+      ],
+      "contains": [],
+      "companions": [
+        "ledger",
+        "review-triage"
+      ]
+    },
+    "pipeline": {
+      "family": "pipeline",
+      "count": 0,
+      "totalMatches": 1,
+      "archetypeIds": [],
+      "primaryTiers": [],
+      "follows": [],
+      "contains": [],
+      "companions": []
+    },
+    "record-detail": {
+      "family": "record-detail",
+      "count": 0,
+      "totalMatches": 2,
+      "archetypeIds": [],
+      "primaryTiers": [],
+      "follows": [],
+      "contains": [],
+      "companions": []
+    },
+    "review-triage": {
+      "family": "review-triage",
+      "count": 1,
+      "totalMatches": 2,
+      "archetypeIds": [
+        "master-detail-split"
+      ],
+      "primaryTiers": [
+        "app-frame"
+      ],
+      "follows": [],
+      "contains": [
+        "messaging",
+        "reading-viewer",
+        "record-detail"
+      ],
+      "companions": [
+        "collection"
+      ]
+    },
+    "ledger": {
+      "family": "ledger",
+      "count": 1,
+      "totalMatches": 2,
+      "archetypeIds": [
+        "sticky-rail-workspace"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
+      "follows": [
+        "comparison"
+      ],
+      "contains": [
+        "configuration",
+        "reading-viewer",
+        "record-detail"
+      ],
+      "companions": [
+        "collection",
+        "configuration",
+        "reading-viewer"
+      ]
+    },
+    "analytics": {
+      "family": "analytics",
+      "count": 1,
+      "totalMatches": 2,
+      "archetypeIds": [
+        "recessed-metric-well"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
+      "follows": [
+        "collection",
+        "configuration",
+        "reading-viewer"
+      ],
+      "contains": [
+        "collection",
+        "ledger",
+        "showcase"
+      ],
+      "companions": []
+    },
+    "configuration": {
+      "family": "configuration",
+      "count": 2,
+      "totalMatches": 3,
+      "archetypeIds": [
+        "borderless-ruled-flow",
+        "centered-focus-stage"
+      ],
+      "primaryTiers": [
+        "section",
+        "solo-screen"
+      ],
+      "follows": [
+        "analytics",
+        "ledger",
+        "narrative"
+      ],
+      "contains": [
+        "ledger"
+      ],
+      "companions": [
+        "ledger"
+      ]
+    },
+    "reading-viewer": {
+      "family": "reading-viewer",
+      "count": 2,
+      "totalMatches": 4,
+      "archetypeIds": [
+        "centered-reading-rail",
+        "chronological-activity-spine"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
+      "follows": [
+        "analytics",
+        "configuration"
+      ],
+      "contains": [
+        "analytics",
+        "configuration",
+        "showcase"
+      ],
+      "companions": [
+        "ledger",
+        "navigation-frame"
+      ]
+    },
+    "narrative": {
+      "family": "narrative",
+      "count": 1,
+      "totalMatches": 4,
+      "archetypeIds": [
+        "asymmetric-narrative-chapter"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
+      "follows": [
+        "comparison",
+        "configuration",
+        "showcase"
+      ],
+      "contains": [],
+      "companions": []
+    },
+    "showcase": {
+      "family": "showcase",
+      "count": 1,
+      "totalMatches": 2,
+      "archetypeIds": [
+        "concentric-bento-tray"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
+      "follows": [
+        "comparison",
+        "configuration",
+        "narrative"
+      ],
+      "contains": [
+        "analytics"
+      ],
+      "companions": []
+    },
+    "comparison": {
+      "family": "comparison",
+      "count": 1,
+      "totalMatches": 1,
+      "archetypeIds": [
+        "pinned-footer-comparison-grid"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
+      "follows": [
+        "analytics",
+        "ledger",
+        "narrative",
+        "showcase"
+      ],
+      "contains": [],
+      "companions": []
+    }
+  },
+  "adj": {
+    "out": {
+      "asymmetric-narrative-chapter": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider."
+        },
+        {
+          "target": "centered-focus-stage",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-64",
+          "source": "curated",
+          "note": "Conclude product narrative with a single centered conversion gate."
+        },
+        {
+          "target": "concentric-bento-tray",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-48 without a horizontal hairline."
+        },
+        {
+          "target": "pinned-footer-comparison-grid",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair narrative problem statement above equal-height comparison columns."
+        }
+      ],
+      "borderless-ruled-flow": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Introduce an unframed settings or documentation flow after an editorial header band."
+        },
+        {
+          "target": "centered-focus-stage",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair multi-step setup inside a focused stage before expanding into full ruled preferences."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place quota/usage M3 metrics above unframed billing or configuration rules."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
+        }
+      ],
+      "centered-focus-stage": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Anchor an unframed narrative chapter above an interactive activation stage."
+        },
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-24",
+          "slot": "focus-sheet",
+          "source": "curated",
+          "note": "Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Hand off completed workspace creation cleanly to plan/checkout confirmation."
+        }
+      ],
+      "centered-reading-rail": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "contains",
+          "relation": "nest-inside",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "slot": "inline-artifact",
+          "source": "curated",
+          "note": "Embed ruled configuration controls inline along a centered reading column."
+        },
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Follow a long-form brief with unframed configuration rows."
+        },
+        {
+          "target": "chronological-activity-spine",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "slot": "inline-artifact",
+          "source": "curated",
+          "note": "Embed structured execution steps inline between conversational prose turns."
+        },
+        {
+          "target": "contextual-product-shell",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Dock the reading rail inside an outer workspace shell with file tree or inspector panes."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Add a sticky outline rail alongside long technical articles."
+        }
+      ],
+      "chronological-activity-spine": [
+        {
+          "target": "recessed-metric-well",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow uptime or deploy frequency summary metrics with the unframed chronological spine."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
+        }
+      ],
+      "concentric-bento-tray": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-48."
+        },
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
+        },
+        {
+          "target": "pinned-footer-comparison-grid",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair visual bento capabilities above standalone plan comparison columns."
+        }
+      ],
+      "contextual-product-shell": [
+        {
+          "target": "centered-reading-rail",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Dock the reading rail inside an outer workspace shell with file tree or inspector panes."
+        },
+        {
+          "target": "centered-reading-rail",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "pane-hairline",
+          "slot": "inspector-pane",
+          "source": "curated",
+          "note": "Host an agent session transcript rail inside the inspector pane or center stage alongside the workbench."
+        },
+        {
+          "target": "master-detail-split",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "pane-hairline",
+          "slot": "work-stage",
+          "source": "curated",
+          "note": "Swap the central stage for a split review queue when navigating workspace issues."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "slot": "work-stage",
+          "source": "curated",
+          "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
+        }
+      ],
+      "filterable-collection-index": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place directory retention settings beneath a horizontal 1:1 divider."
+        },
+        {
+          "target": "master-detail-split",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Open a trailing slide-over or split detail canvas when inspecting a selected directory record."
+        },
+        {
+          "target": "master-detail-split",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-16",
+          "slot": "index-rail",
+          "source": "curated",
+          "note": "Pair compact filter controls with the index-rail without card wrappers."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "source": "curated",
+          "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
+        }
+      ],
+      "master-detail-split": [
+        {
+          "target": "centered-reading-rail",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "slot": "detail-canvas",
+          "source": "curated",
+          "note": "Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure."
+        },
+        {
+          "target": "chronological-activity-spine",
+          "kind": "contains",
+          "relation": "nest-inside",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-24",
+          "slot": "detail-canvas",
+          "source": "curated",
+          "note": "Show chronological step traces inside a selected triage detail canvas."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Open a trailing slide-over or split detail canvas when inspecting a selected directory record."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-16",
+          "slot": "index-rail",
+          "source": "curated",
+          "note": "Pair compact filter controls with the index-rail without card wrappers."
+        }
+      ],
+      "pinned-footer-comparison-grid": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place comparison columns beneath a narrative framing band separated by gap-48."
+        },
+        {
+          "target": "concentric-bento-tray",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow tier sheets with a recessed M3 feature matrix tray."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair usage summary tiers with comparison upgrade cards."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Transition from tier comparison selection straight into a sticky checkout flow."
+        }
+      ],
+      "recessed-metric-well": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair quota telemetry above unframed billing or threshold rules."
+        },
+        {
+          "target": "chronological-activity-spine",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Append an unframed M1 event spine beneath telemetry summaries."
+        },
+        {
+          "target": "concentric-bento-tray",
+          "kind": "contains",
+          "relation": "nest-inside",
+          "boundary": "surface-shift",
+          "gap": "gap-4",
+          "slot": "kpi-tray",
+          "source": "curated",
+          "note": "Serve as the top KPI bezel inside a full analytics dashboard stage."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band."
+        }
+      ],
+      "sticky-rail-workspace": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
+        },
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "slot": "primary-flow",
+          "source": "curated",
+          "note": "Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail."
+        },
+        {
+          "target": "centered-reading-rail",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Add a sticky outline rail alongside long technical articles."
+        },
+        {
+          "target": "chronological-activity-spine",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
+        },
+        {
+          "target": "chronological-activity-spine",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-32",
+          "slot": "primary-flow",
+          "source": "curated",
+          "note": "Display invoice or resource change history inside the primary-flow beside sticky metadata."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "source": "curated",
+          "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
+        },
+        {
+          "target": "pinned-footer-comparison-grid",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Transition from tier selection columns straight into sticky checkout summary."
+        }
+      ]
+    },
+    "in": {
+      "asymmetric-narrative-chapter": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Introduce an unframed settings or documentation flow after an editorial header band."
+        },
+        {
+          "target": "centered-focus-stage",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Anchor an unframed narrative chapter above an interactive activation stage."
+        },
+        {
+          "target": "concentric-bento-tray",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-48."
+        },
+        {
+          "target": "pinned-footer-comparison-grid",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place comparison columns beneath a narrative framing band separated by gap-48."
+        }
+      ],
+      "borderless-ruled-flow": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider."
+        },
+        {
+          "target": "centered-focus-stage",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-24",
+          "slot": "focus-sheet",
+          "source": "curated",
+          "note": "Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider."
+        },
+        {
+          "target": "centered-reading-rail",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Follow a long-form brief with unframed configuration rows."
+        },
+        {
+          "target": "centered-reading-rail",
+          "kind": "nested-in",
+          "relation": "nest-inside",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "slot": "inline-artifact",
+          "source": "curated",
+          "note": "Embed ruled configuration controls inline along a centered reading column."
+        },
+        {
+          "target": "concentric-bento-tray",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place directory retention settings beneath a horizontal 1:1 divider."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair quota telemetry above unframed billing or threshold rules."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "slot": "primary-flow",
+          "source": "curated",
+          "note": "Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail."
+        }
+      ],
+      "centered-focus-stage": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-64",
+          "source": "curated",
+          "note": "Conclude product narrative with a single centered conversion gate."
+        },
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair multi-step setup inside a focused stage before expanding into full ruled preferences."
+        }
+      ],
+      "centered-reading-rail": [
+        {
+          "target": "contextual-product-shell",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Dock the reading rail inside an outer workspace shell with file tree or inspector panes."
+        },
+        {
+          "target": "contextual-product-shell",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "pane-hairline",
+          "slot": "inspector-pane",
+          "source": "curated",
+          "note": "Host an agent session transcript rail inside the inspector pane or center stage alongside the workbench."
+        },
+        {
+          "target": "master-detail-split",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "slot": "detail-canvas",
+          "source": "curated",
+          "note": "Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Add a sticky outline rail alongside long technical articles."
+        }
+      ],
+      "chronological-activity-spine": [
+        {
+          "target": "centered-reading-rail",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "slot": "inline-artifact",
+          "source": "curated",
+          "note": "Embed structured execution steps inline between conversational prose turns."
+        },
+        {
+          "target": "master-detail-split",
+          "kind": "nested-in",
+          "relation": "nest-inside",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-24",
+          "slot": "detail-canvas",
+          "source": "curated",
+          "note": "Show chronological step traces inside a selected triage detail canvas."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Append an unframed M1 event spine beneath telemetry summaries."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-32",
+          "slot": "primary-flow",
+          "source": "curated",
+          "note": "Display invoice or resource change history inside the primary-flow beside sticky metadata."
+        }
+      ],
+      "concentric-bento-tray": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-48 without a horizontal hairline."
+        },
+        {
+          "target": "pinned-footer-comparison-grid",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow tier sheets with a recessed M3 feature matrix tray."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "nested-in",
+          "relation": "nest-inside",
+          "boundary": "surface-shift",
+          "gap": "gap-4",
+          "slot": "kpi-tray",
+          "source": "curated",
+          "note": "Serve as the top KPI bezel inside a full analytics dashboard stage."
+        }
+      ],
+      "contextual-product-shell": [
+        {
+          "target": "centered-reading-rail",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Dock the reading rail inside an outer workspace shell with file tree or inspector panes."
+        }
+      ],
+      "filterable-collection-index": [
+        {
+          "target": "master-detail-split",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Open a trailing slide-over or split detail canvas when inspecting a selected directory record."
+        },
+        {
+          "target": "master-detail-split",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-16",
+          "slot": "index-rail",
+          "source": "curated",
+          "note": "Pair compact filter controls with the index-rail without card wrappers."
+        },
+        {
+          "target": "recessed-metric-well",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "source": "curated",
+          "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
+        }
+      ],
+      "master-detail-split": [
+        {
+          "target": "contextual-product-shell",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "pane-hairline",
+          "slot": "work-stage",
+          "source": "curated",
+          "note": "Swap the central stage for a split review queue when navigating workspace issues."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "source": "curated",
+          "note": "Open a trailing slide-over or split detail canvas when inspecting a selected directory record."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-16",
+          "slot": "index-rail",
+          "source": "curated",
+          "note": "Pair compact filter controls with the index-rail without card wrappers."
+        }
+      ],
+      "pinned-footer-comparison-grid": [
+        {
+          "target": "asymmetric-narrative-chapter",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair narrative problem statement above equal-height comparison columns."
+        },
+        {
+          "target": "concentric-bento-tray",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair visual bento capabilities above standalone plan comparison columns."
+        },
+        {
+          "target": "sticky-rail-workspace",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Transition from tier selection columns straight into sticky checkout summary."
+        }
+      ],
+      "recessed-metric-well": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place quota/usage M3 metrics above unframed billing or configuration rules."
+        },
+        {
+          "target": "chronological-activity-spine",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Follow uptime or deploy frequency summary metrics with the unframed chronological spine."
+        },
+        {
+          "target": "contextual-product-shell",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "slot": "work-stage",
+          "source": "curated",
+          "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested."
+        },
+        {
+          "target": "pinned-footer-comparison-grid",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Pair usage summary tiers with comparison upgrade cards."
+        }
+      ],
+      "sticky-rail-workspace": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
+        },
+        {
+          "target": "centered-focus-stage",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Hand off completed workspace creation cleanly to plan/checkout confirmation."
+        },
+        {
+          "target": "centered-reading-rail",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Add a sticky outline rail alongside long technical articles."
+        },
+        {
+          "target": "chronological-activity-spine",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "source": "curated",
+          "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
+        },
+        {
+          "target": "filterable-collection-index",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "source": "curated",
+          "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
+        },
+        {
+          "target": "pinned-footer-comparison-grid",
+          "kind": "follows",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "source": "curated",
+          "note": "Transition from tier comparison selection straight into a sticky checkout flow."
+        }
+      ]
+    }
+  },
+  "slotCompat": {
+    "centered-focus-stage": {
+      "focus-sheet": {
+        "slot": "focus-sheet",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "configuration",
+          "ledger"
+        ],
+        "compatibleIds": [
+          "borderless-ruled-flow"
+        ]
+      }
+    },
+    "centered-reading-rail": {
+      "inline-artifact": {
+        "slot": "inline-artifact",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "showcase",
+          "analytics"
+        ],
+        "compatibleIds": [
+          "concentric-bento-tray"
+        ]
+      }
+    },
+    "concentric-bento-tray": {
+      "focal-tile": {
+        "slot": "focal-tile",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "analytics",
+          "showcase"
+        ],
+        "compatibleIds": []
+      }
+    },
+    "contextual-product-shell": {
+      "navigation-pane": {
+        "slot": "navigation-pane",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "navigation-frame",
+          "collection"
+        ],
+        "compatibleIds": [
+          "filterable-collection-index"
+        ]
+      },
+      "work-stage": {
+        "slot": "work-stage",
+        "acceptsTiers": [
+          "section",
+          "panel"
+        ],
+        "acceptsFamilies": [],
+        "compatibleIds": [
+          "asymmetric-narrative-chapter",
+          "borderless-ruled-flow",
+          "centered-focus-stage",
+          "centered-reading-rail",
+          "chronological-activity-spine",
+          "concentric-bento-tray",
+          "filterable-collection-index",
+          "master-detail-split",
+          "pinned-footer-comparison-grid",
+          "recessed-metric-well",
+          "sticky-rail-workspace"
+        ]
+      },
+      "inspector-pane": {
+        "slot": "inspector-pane",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "record-detail",
+          "review-triage",
+          "messaging",
+          "reading-viewer"
+        ],
+        "compatibleIds": [
+          "borderless-ruled-flow",
+          "centered-reading-rail",
+          "chronological-activity-spine"
+        ]
+      }
+    },
+    "filterable-collection-index": {
+      "collection-grid": {
+        "slot": "collection-grid",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "collection"
+        ],
+        "compatibleIds": []
+      }
+    },
+    "master-detail-split": {
+      "detail-canvas": {
+        "slot": "detail-canvas",
+        "acceptsTiers": [
+          "panel",
+          "section"
+        ],
+        "acceptsFamilies": [
+          "record-detail",
+          "review-triage",
+          "reading-viewer",
+          "messaging"
+        ],
+        "compatibleIds": [
+          "borderless-ruled-flow",
+          "centered-reading-rail",
+          "chronological-activity-spine",
+          "sticky-rail-workspace"
+        ]
+      }
+    },
+    "recessed-metric-well": {
+      "kpi-tray": {
+        "slot": "kpi-tray",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "analytics"
+        ],
+        "compatibleIds": [
+          "concentric-bento-tray"
+        ]
+      },
+      "data-grid": {
+        "slot": "data-grid",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "collection",
+          "ledger"
+        ],
+        "compatibleIds": [
+          "filterable-collection-index"
+        ]
+      }
+    },
+    "sticky-rail-workspace": {
+      "primary-flow": {
+        "slot": "primary-flow",
+        "acceptsTiers": [
+          "section",
+          "panel"
+        ],
+        "acceptsFamilies": [],
+        "compatibleIds": [
+          "asymmetric-narrative-chapter",
+          "borderless-ruled-flow",
+          "centered-focus-stage",
+          "centered-reading-rail",
+          "chronological-activity-spine",
+          "concentric-bento-tray",
+          "filterable-collection-index",
+          "master-detail-split",
+          "pinned-footer-comparison-grid",
+          "recessed-metric-well"
+        ]
+      },
+      "sticky-rail": {
+        "slot": "sticky-rail",
+        "acceptsTiers": [
+          "panel"
+        ],
+        "acceptsFamilies": [
+          "ledger",
+          "record-detail",
+          "reading-viewer"
+        ],
+        "compatibleIds": [
+          "borderless-ruled-flow",
+          "centered-reading-rail",
+          "chronological-activity-spine"
+        ]
+      }
+    }
+  },
+  "duplicateSignatures": []
+}

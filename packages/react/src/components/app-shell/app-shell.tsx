@@ -427,7 +427,7 @@ export function AppShellAside({
 
 export interface AppShellSidebarTriggerProps extends Omit<
   IconButtonProps,
-  'label' | 'children' | 'tone'
+  'label' | 'children' | 'tone' | 'pressed' | 'defaultPressed' | 'onPressedChange'
 > {
   /** Accessible name for the trigger button. Defaults to "Close sidebar" or "Open sidebar". */
   label?: string;
@@ -462,7 +462,11 @@ export function AppShellSidebarTrigger({
       className={className}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
-        if (typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches) {
+        if (
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(min-width: 900px)').matches
+        ) {
           toggleSidebar();
         } else {
           setMobileNavOpen(!mobileNavOpen);
@@ -477,7 +481,7 @@ export function AppShellSidebarTrigger({
 
 export interface AppShellAsideTriggerProps extends Omit<
   IconButtonProps,
-  'label' | 'children' | 'tone'
+  'label' | 'children' | 'tone' | 'pressed' | 'defaultPressed' | 'onPressedChange'
 > {
   /** Accessible name for the trigger button. Defaults to "Close side panel" or "Open side panel". */
   label?: string;
@@ -519,7 +523,7 @@ export function AppShellAsideTrigger({
 
 export interface AppShellMobileTriggerProps extends Omit<
   IconButtonProps,
-  'label' | 'children' | 'tone'
+  'label' | 'children' | 'tone' | 'pressed' | 'defaultPressed' | 'onPressedChange'
 > {
   /** Accessible name for the trigger button. Default "Open navigation". */
   label?: string;

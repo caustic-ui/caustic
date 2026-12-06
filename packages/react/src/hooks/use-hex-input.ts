@@ -1,3 +1,4 @@
+'use client';
 import type { ChangeEvent, KeyboardEvent } from 'react';
 import { useCommittedValue } from './use-committed-value.ts';
 

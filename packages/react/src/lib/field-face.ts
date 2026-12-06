@@ -43,9 +43,6 @@ export const fieldMinHeightClass = {
   lg: 'min-h-field-lg',
 } as const;
 
-/** Horizontal inset of a field at each size (10, 12, 14, 16). */
-export const fieldPadXClass = { xs: 'px-10', sm: 'px-12', md: 'px-14', lg: 'px-16' } as const;
-
 /** Disabled is a colour (disabled fill, text and edge), not opacity. */
 export const fieldDisabledClass =
   'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:text-text-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';

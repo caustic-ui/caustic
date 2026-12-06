@@ -4,6 +4,7 @@
 // Everything installs from the local pnpm store (`--offline`). Run: pnpm -s test:install
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import {
@@ -130,5 +131,74 @@ void describe('empty Vite app', () => {
     // diff and update on a fresh copy find nothing to do.
     assert.match(caustic(app, ['diff']).stdout, /matches the registry/);
     assert.match(caustic(app, ['update']).stdout, /up to date/);
+  });
+
+  void it('packs all 5 packages and runs the installed caustic CLI binary cleanly', () => {
+    const app = tempApp('cli-5pkg');
+    dirs.push(app);
+    const packs = tempApp('packs-5pkg');
+    dirs.push(packs);
+    for (const pkg of ['tokens', 'icons', 'react', 'catalog', 'cli'])
+      must('pnpm', ['pack', '--pack-destination', packs], join(repo, 'packages', pkg));
+    const tars = readdirSync(packs)
+      .filter((f) => f.endsWith('.tgz'))
+      .map((f) => join(packs, f));
+    assert.equal(tars.length, 5);
+    const overrides: Record<string, string> = {};
+    for (const pkg of ['tokens', 'icons', 'react', 'catalog']) {
+      const tar = tars.find((t) => t.includes(`caustic-ui-${pkg}-`));
+      if (tar) overrides[`@caustic-ui/${pkg}`] = `file:${tar}`;
+    }
+    scaffoldVite(app, { alias: false, overrides });
+    installOffline(app);
+    must('pnpm', ['add', '--offline', ...tars], app);
+    write(app, {
+      'src/index.css': '@import "@caustic-ui/react/styles.css";\n',
+      'src/App.tsx':
+        "import { Button } from '@caustic-ui/react';\nexport const App = () => <Button>Save</Button>;\n",
+    });
+
+    const binPath = join(app, 'node_modules/.bin/caustic');
+    assert.ok(existsSync(binPath), 'installed CLI binary exists');
+    const runBin = (args: string[]) => {
+      const r = spawnSync(binPath, args, { cwd: app, encoding: 'utf8' });
+      assert.equal(
+        r.status,
+        0,
+        `${args.join(' ')} failed (${r.status}):\n${r.stdout}\n${r.stderr}`,
+      );
+      return r.stdout;
+    };
+
+    const infoJson: unknown = JSON.parse(runBin(['info', '--json']));
+    assert.ok(infoJson && typeof infoJson === 'object' && 'catalog' in infoJson);
+
+    const discoverJson: unknown = JSON.parse(runBin(['discover', '--json']));
+    assert.ok(discoverJson && typeof discoverJson === 'object' && 'archetypes' in discoverJson);
+
+    const archJson: unknown = JSON.parse(runBin(['archetypes', '--json']));
+    assert.ok(archJson && typeof archJson === 'object' && 'matches' in archJson);
+
+    const composeJson: unknown = JSON.parse(
+      runBin(['compose', 'asymmetric-narrative-chapter', '--json']),
+    );
+    assert.ok(composeJson && typeof composeJson === 'object' && 'sequence' in composeJson);
+
+    const grammarJson: unknown = JSON.parse(runBin(['grammar', '--json']));
+    assert.ok(grammarJson && typeof grammarJson === 'object' && 'domains' in grammarJson);
+
+    const guideText = runBin(['docs', 'guide']);
+    assert.match(guideText, /## Choosing/);
+
+    const checkJson: unknown = JSON.parse(runBin(['check', 'src', '--json']));
+    assert.ok(
+      checkJson &&
+        typeof checkJson === 'object' &&
+        'summary' in checkJson &&
+        typeof checkJson.summary === 'object' &&
+        checkJson.summary !== null &&
+        'errors' in checkJson.summary &&
+        checkJson.summary.errors === 0,
+    );
   });
 });

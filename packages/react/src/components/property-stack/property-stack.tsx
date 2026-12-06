@@ -564,7 +564,7 @@ export function PropertyStack({
     >
       <div
         data-slot="property-stack-header"
-        className="flex items-center justify-between text-caption font-semibold text-text-secondary"
+        className="flex items-center justify-between text-caption font-medium text-text-secondary"
       >
         <span
           data-slot="property-stack-title"

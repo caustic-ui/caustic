@@ -77,6 +77,8 @@ function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
 export interface RenderSvgOptions {
   size?: number | undefined;
   emphasis?: IconEmphasis | undefined;
+  /** Optional custom SVG <mask> id when inlining multiple instances of the same icon. */
+  maskId?: string | undefined;
 }
 
 /** Renders a GlyphData entry to a clean, standalone SVG string (for Copy SVG, Figma paste, and static export). */
@@ -89,7 +91,7 @@ export function renderGlyphSvg(glyph: GlyphData, options: RenderSvgOptions = {})
   let body = '';
   if (useSolid && glyph.solid) {
     if (glyph.solid.cut && glyph.solid.cut.length > 0) {
-      const maskId = `cs-${glyph.name.toLowerCase()}-cut`;
+      const maskId = options.maskId ?? `cs-${glyph.name.toLowerCase()}-cut`;
       const cuts = glyph.solid.cut.map((p) => serializePrimitive(p, true)).join('');
       const fills = glyph.solid.fill.map((p) => serializePrimitive(p)).join('');
       body += `<defs><mask id="${maskId}"><rect width="24" height="24" fill="white" stroke="none" />${cuts}</mask></defs>`;

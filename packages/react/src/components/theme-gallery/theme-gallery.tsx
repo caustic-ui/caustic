@@ -4,12 +4,15 @@ import {
   createContext,
   useContext,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type ComponentProps,
   type KeyboardEvent,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Shadow, Size, Variant } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -40,6 +43,7 @@ type CardVariant = Exclude<Variant, 'subtle'>;
 interface Ctx {
   value: string;
   select: (id: string) => void;
+  stop: string | null | undefined;
   variant?: CardVariant | undefined;
   radius?: BlockRadius | undefined;
   shadow?: Shadow | undefined;
@@ -75,6 +79,7 @@ export function ThemeGallery({
   size,
   onKeyDown,
   className,
+  ref: forwardedRef,
   ...props
 }: ThemeGalleryProps): JSX.Element {
   const [current, setCurrent] = useControllableState({
@@ -83,9 +88,22 @@ export function ThemeGallery({
     onChange: onValueChange,
   });
   const ref = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(ref, forwardedRef);
+  const [stop, setStop] = useState<string | null | undefined>(undefined);
+  const measure = () => {
+    const items = [
+      ...(ref.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)') ?? []),
+    ];
+    const next =
+      (items.find((el) => el.dataset.value === current) ?? items[0])?.dataset.value ?? null;
+    if (next !== stop) setStop(next);
+  };
+  useLayoutEffect(() => {
+    measure();
+  });
   const galleryCtx = useMemo(
-    () => ({ value: current, select: setCurrent, variant, radius, shadow }),
-    [current, setCurrent, variant, radius, shadow],
+    () => ({ value: current, select: setCurrent, stop, variant, radius, shadow }),
+    [current, setCurrent, stop, variant, radius, shadow],
   );
   // Arrow keys and Home/End select synchronously and move focus, so selection never lags behind roving focus.
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -111,12 +129,12 @@ export function ThemeGallery({
   return (
     <GalleryCtx.Provider value={galleryCtx}>
       <div
-        ref={ref}
         role="radiogroup"
         data-slot="theme-gallery"
         className={cn(themeGalleryVariants({ size }), className)}
-        onKeyDown={handleKeyDown}
         {...props}
+        ref={mergedRef}
+        onKeyDown={handleKeyDown}
       />
     </GalleryCtx.Provider>
   );
@@ -160,6 +178,10 @@ export function ThemeGalleryItem({
 }: ThemeGalleryItemProps): JSX.Element {
   const ctx = useContext(GalleryCtx);
   const selected = checked ?? ctx?.value === themeId;
+  const tabStop =
+    ctx?.stop !== undefined
+      ? ctx.stop === themeId && !disabled
+      : selected || (!ctx?.value && !disabled);
   // The name names the card and the caption describes it (the mini app and the dots are aria-hidden).
   const nameId = useId();
   const captionId = useId();
@@ -173,7 +195,7 @@ export function ThemeGalleryItem({
       aria-checked={selected}
       aria-labelledby={nameId}
       aria-describedby={description !== null && description !== undefined ? captionId : undefined}
-      tabIndex={selected || !ctx?.value ? 0 : -1}
+      tabIndex={tabStop ? 0 : -1}
       disabled={disabled}
       className={cn(
         themeGalleryItemVariants({
@@ -183,6 +205,7 @@ export function ThemeGalleryItem({
         }),
         className,
       )}
+      {...props}
       style={cssVars({
         '--m-bg': preview.background,
         '--m-surf': preview.surface,
@@ -195,7 +218,6 @@ export function ThemeGalleryItem({
         onClick?.(e);
         if (!e.defaultPrevented) ctx?.select(themeId);
       }}
-      {...props}
     >
       {selected && (
         <span

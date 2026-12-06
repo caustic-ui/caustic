@@ -1,7 +1,7 @@
 'use client';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { LoaderCircle } from '../../icons/index.ts';
-import type { ComponentProps, ReactNode, JSX } from 'react';
+import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode, JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
 import type { Radius, Size, Tone } from '../../lib/common-props.ts';
 import { TONES } from '../../lib/common-props.ts';
@@ -11,6 +11,11 @@ import { buttonFrameVariants, buttonVariants, type ButtonVariant } from './butto
 /** Narrows a scope tone (1.0 union) to a 2.0 tone; accent and agent read as neutral. */
 const tone2 = (t: Tone | undefined): Tone | undefined =>
   TONES.find((x) => x === t) ?? (t === undefined ? undefined : 'neutral');
+
+const blockClick = (e: MouseEvent<HTMLButtonElement>) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
 
 export interface ButtonProps extends Omit<ComponentProps<'button'>, 'children'> {
   /** Status colour. Emphasis is the variant: solid neutral is the ink (primary) button. */
@@ -46,6 +51,8 @@ export function Button({
   className,
   children,
   onClick,
+  onKeyDown,
+  type,
   ...props
 }: ButtonProps): JSX.Element {
   // Inside a coloured container (Alert) a button without its own tone takes the container's tone (lib/tone-scope.ts).
@@ -54,6 +61,14 @@ export function Button({
   const variant: ButtonVariant = scoped.variant ?? 'solid';
   const Comp = asChild ? Slot : 'button';
   const inert = disabled || loading;
+  const blockKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+    } else if (!asChild) {
+      onKeyDown?.(e);
+    }
+  };
   return (
     <Comp
       data-slot="button"
@@ -63,13 +78,29 @@ export function Button({
       aria-busy={loading || undefined}
       disabled={asChild ? undefined : disabled}
       aria-disabled={asChild && inert ? true : undefined}
+      type={asChild ? undefined : loading ? 'button' : type}
       className={cn(
         buttonVariants({ tone, variant, size, fieldHeight }),
         buttonFrameVariants({ radius }),
         className,
       )}
-      onClick={inert ? undefined : onClick}
       {...props}
+      {...(asChild && inert
+        ? {
+            onClickCapture: blockClick,
+            onClick: blockClick,
+            onKeyDownCapture: blockKeyDown,
+            onKeyDown: blockKeyDown,
+          }
+        : inert
+          ? {
+              onClick: blockClick,
+              onKeyDown: blockKeyDown,
+            }
+          : {
+              onClick,
+              onKeyDown,
+            })}
     >
       {loading ? (
         <span

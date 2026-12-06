@@ -9,6 +9,7 @@ export function resolveCssColor(css: string, scope: Element | null): (Rgb & { a:
   const host = scope ?? document.body;
   const probe = document.createElement('span');
   probe.style.color = css;
+  if (probe.style.color === '') return null;
   host.appendChild(probe);
   const computed = getComputedStyle(probe).color;
   probe.remove();

@@ -25,7 +25,7 @@ export const cornerRadiusStage: StaticVariantFn = cva(
 export const cornerRadiusShape: StaticVariantFn = cva([
   'relative h-radius-preview-h w-radius-preview-w shrink-0 rounded-(--r) [corner-shape:var(--shape)] bg-surface shadow-[inset_0_0_0_1.5px_var(--cs-color-text)]',
   'transition-[border-radius] duration-quick ease-standard motion-reduce:transition-none',
-  'after:pointer-events-none after:absolute after:inset-0 after:hidden after:rounded-[inherit] after:shadow-[inset_0_0_0_3px_var(--cs-color-text)] after:content-[""] data-editing:after:block data-editing:after:animate-enter',
+  'after:pointer-events-none after:absolute after:inset-0 after:hidden after:rounded-[inherit] after:shadow-[inset_0_0_0_calc(var(--spacing)*3)_var(--cs-color-text)] after:content-[""] data-editing:after:block data-editing:after:animate-enter',
   'data-[editing=tl]:after:[clip-path:inset(0_50%_50%_0)] data-[editing=tr]:after:[clip-path:inset(0_0_50%_50%)]',
   'data-[editing=bl]:after:[clip-path:inset(50%_50%_0_0)] data-[editing=br]:after:[clip-path:inset(50%_0_0_50%)]',
 ]);

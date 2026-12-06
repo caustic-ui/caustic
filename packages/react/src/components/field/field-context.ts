@@ -1,3 +1,4 @@
+'use client';
 import { createContext, useContext, type Context } from 'react';
 import type { FieldSize } from './field.variants.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';

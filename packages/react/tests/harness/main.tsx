@@ -6,7 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import type { Fixture } from '../../src/lib/fixture.ts';
-import catalog from '../../../catalog/dist/catalog.json';
+import catalog from '../../../catalog/generated/bundles/docs-catalog.json';
 import type { RecordedEvent, RenderOptions } from './protocol.ts';
 
 type Json = Record<string, unknown>;

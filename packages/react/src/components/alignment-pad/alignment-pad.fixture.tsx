@@ -18,5 +18,7 @@ export const fixture: Fixture = defineFixture({
   render: (props: Partial<AlignmentPadProps>) => (
     <AlignmentPad label="Alignment" cellLabels={cellLabels} {...props} />
   ),
-  examples: {},
+  examples: {
+    default: () => <AlignmentPad label="Alignment" cellLabels={cellLabels} />,
+  },
 });

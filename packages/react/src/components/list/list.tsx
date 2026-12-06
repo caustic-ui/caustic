@@ -23,6 +23,7 @@ import {
   type Ref,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { defined } from '../../lib/defined.ts';
 import type { BlockRadius, Size } from '../../lib/common-props.ts';
@@ -919,6 +920,9 @@ export interface ListRowHandleProps extends Omit<ComponentProps<'button'>, 'chil
 export function ListRowHandle({
   itemValue,
   className,
+  onKeyDown,
+  onClick,
+  onBlur,
   ...props
 }: ListRowHandleProps): JSX.Element | null {
   const row = useContext(RowContext);
@@ -937,10 +941,19 @@ export function ListRowHandle({
       aria-pressed={picked}
       aria-describedby={reorder.instructionId}
       className={cn(listHandleVariants(), className)}
-      onKeyDown={(e) => reorder.handleKey(e, id)}
-      onClick={() => reorder.handleClick(id)}
-      onBlur={(e) => reorder.handleBlur(id, e.currentTarget)}
       {...props}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (!e.defaultPrevented) reorder.handleKey(e, id);
+      }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) reorder.handleClick(id);
+      }}
+      onBlur={(e) => {
+        onBlur?.(e);
+        reorder.handleBlur(id, e.currentTarget);
+      }}
     >
       <GripVertical aria-hidden />
     </button>
@@ -959,18 +972,24 @@ export function ListRowTray({
   actions: actionsProp,
   controller,
   className,
+  onFocus,
+  ref,
   ...props
 }: ListRowTrayProps): JSX.Element {
   const row = useContext(RowContext);
   const ra = controller ?? row?.actions ?? null;
   const actions = actionsProp ?? ra?.actions ?? [];
+  const mergedRef = useMergedRefs(ra?.trayRef, ref);
   return (
     <div
-      ref={ra?.trayRef}
       data-slot="list-tray"
       className={cn(listTrayVariants(), className)}
-      onFocus={ra?.onTrayFocus}
       {...props}
+      ref={mergedRef}
+      onFocus={(e) => {
+        onFocus?.(e);
+        ra?.onTrayFocus();
+      }}
     >
       {actions.map((a) => (
         <button
@@ -1008,8 +1027,8 @@ export function ListAddRow({ onAdd, className, children, ...props }: ListAddRowP
         type="button"
         data-slot="list-add"
         className={cn(listAddVariants({ rowSize: list.rowSize }), className)}
-        onClick={onAdd}
         {...props}
+        onClick={onAdd}
       >
         <Plus aria-hidden />
         {children}

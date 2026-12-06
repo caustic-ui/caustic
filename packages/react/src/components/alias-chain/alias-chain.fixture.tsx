@@ -10,5 +10,9 @@ export const fixture: Fixture = defineFixture({
       {...props}
     />
   ),
-  examples: {},
+  examples: {
+    default: () => (
+      <AliasChain aria-label="Alias chain" items={['button/bg', 'surface/inverse', 'gray/950']} />
+    ),
+  },
 });

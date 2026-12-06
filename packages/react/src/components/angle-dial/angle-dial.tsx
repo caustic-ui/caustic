@@ -59,6 +59,10 @@ export function AngleDial({
   style,
   onKeyDown,
   onKeyUp,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
   ...props
 }: AngleDialProps): JSX.Element {
   const [current, setCurrent] = useControllableState<number>({
@@ -146,15 +150,27 @@ export function AngleDial({
       aria-valuenow={current}
       aria-valuetext={valueText?.(current)}
       aria-disabled={disabled || undefined}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
+      className={cn(angleDialVariants({ variant, radius, size }), className)}
+      {...props}
+      style={{ ...cssVars({ '--dial-angle': `${current}deg` }), ...style }}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        if (!e.defaultPrevented) down(e);
+      }}
+      onPointerMove={(e) => {
+        onPointerMove?.(e);
+        if (!e.defaultPrevented) move(e);
+      }}
+      onPointerUp={(e) => {
+        onPointerUp?.(e);
+        if (!e.defaultPrevented) up(e);
+      }}
+      onPointerCancel={(e) => {
+        onPointerCancel?.(e);
+        if (!e.defaultPrevented) up(e);
+      }}
       onKeyDown={keyDown}
       onKeyUp={keyUp}
-      className={cn(angleDialVariants({ variant, radius, size }), className)}
-      style={{ ...style, ...cssVars({ '--dial-angle': `${current}deg` }) }}
-      {...props}
     >
       {([0, 90, 180, 270] as const).map((at) => (
         <span

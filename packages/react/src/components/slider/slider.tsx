@@ -1,7 +1,6 @@
 'use client';
 import * as S from '@radix-ui/react-slider';
 import {
-  useCallback,
   useRef,
   useState,
   type ComponentProps,
@@ -9,11 +8,10 @@ import {
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
-  type Ref,
-  type RefCallback,
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import type { BlockRadius, Size, Tone } from '../../lib/common-props.ts';
 import {
@@ -131,19 +129,6 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 const FILL: ReadonlySet<SliderVariant> = new Set<SliderVariant>(['solid']);
 
 /**
- * Hands the root element to the caller's ref. A callback ref receives it and its cleanup is returned; an object ref takes it
- * as its current. The root is a button, a div or the Radix span, so the element is typed as HTMLElement.
- */
-function attachRef(
-  ref: Ref<HTMLElement> | undefined,
-  node: HTMLElement | null,
-): ReturnType<RefCallback<HTMLElement>> {
-  if (typeof ref === 'function') return ref(node);
-  if (ref) ref.current = node;
-  return undefined;
-}
-
-/**
  * Single-thumb horizontal slider: solid fill, color gradient, alpha over a checkerboard, or a ruler. With label and field
  * it is the inspector row (label, slider, synced NumberField). With levels it chooses one of a few named levels on a
  * marked track; dots and bars are the compact discrete forms.
@@ -191,7 +176,7 @@ export function Slider({
   const [preview, setPreview] = useState<number | null>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   // Stable while the caller's ref is, so a callback ref is not called again on every render.
-  const rootRef = useCallback((node: HTMLElement | null) => attachRef(ref, node), [ref]);
+  const rootRef = useMergedRefs<HTMLElement>(ref);
   const fill = FILL.has(variant);
   const vars = {
     ...style,
@@ -231,6 +216,7 @@ export function Slider({
         choose(next);
         e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
       };
+      const { onKeyDown, ...restProps } = props;
       return (
         <div
           role="radiogroup"
@@ -241,9 +227,12 @@ export function Slider({
           aria-disabled={disabled || undefined}
           className={cn(toneVars, sliderDotsVariants(), className)}
           style={style}
-          onKeyDown={onKey}
           onClick={onClick}
-          {...props}
+          {...restProps}
+          onKeyDown={(e) => {
+            onKeyDown?.(e);
+            if (!e.defaultPrevented) onKey(e);
+          }}
           ref={rootRef}
         >
           {Array.from({ length: n }, (_, j) => (
@@ -272,6 +261,7 @@ export function Slider({
       const strip = stripRef.current;
       if (!strip) return;
       const r = strip.getBoundingClientRect();
+      if (r.width === 0) return;
       choose(Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * (n - 1)));
     };
     const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -328,7 +318,7 @@ export function Slider({
           className={sliderControlVariants({ size })}
           onKeyDown={onKey}
           onPointerDown={(e) => {
-            if (inert) return;
+            if (e.button !== 0 || inert) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             fromPointer(e);
           }}
@@ -475,8 +465,17 @@ export function Slider({
             locked={false}
             placeholder={mixedLabel}
             commitMode={commitMode}
-            value={mixed ? null : round(current / fieldScale)}
-            onValueChange={(v) => setCurrent(clamp(round(v * fieldScale), min, max))}
+            value={mixed ? null : round((preview ?? current) / fieldScale)}
+            onValueChange={(v) => {
+              const next = clamp(round(v * fieldScale), min, max);
+              setCurrent(next);
+              onValueCommit?.(next);
+            }}
+            onPreviewChange={(v) => {
+              const next = v === null ? null : clamp(round(v * fieldScale), min, max);
+              setPreview(next);
+              onPreviewChange?.(next);
+            }}
             onDraftChange={(d) =>
               onDraftChange?.({
                 ...d,

@@ -1,3 +1,4 @@
+'use client';
 import { useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
 
 /**

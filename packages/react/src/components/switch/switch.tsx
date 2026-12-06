@@ -52,11 +52,7 @@ export function Switch({
       }}
       {...props}
     >
-      <span
-        data-slot="switch-thumb"
-        data-state={state}
-        className={switchThumb({ size })}
-      />
+      <span data-slot="switch-thumb" data-state={state} className={switchThumb({ size })} />
     </button>
   );
 }

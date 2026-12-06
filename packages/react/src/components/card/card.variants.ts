@@ -30,7 +30,7 @@ type CardVariantAxes = {
  * - outline: transparent schematic container with a crisp 1px border (inset-ring-border; hover:inset-ring-border-strong).
  */
 export const cardVariants: VariantFn<CardVariantAxes> = cva(
-  ['group/card relative flex min-w-0 flex-col font-ui text-text'],
+  ['group/card relative flex min-w-0 flex-col overflow-x-clip font-ui text-text'],
   {
     variants: {
       size: {

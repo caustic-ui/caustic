@@ -13,6 +13,7 @@ import {
   type SyntheticEvent,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 import {
@@ -343,6 +344,7 @@ export function ColorPicker({
   size,
   className,
   onKeyDown,
+  ref,
   ...props
 }: ColorPickerProps): JSX.Element {
   const contract = useFieldContract<
@@ -382,6 +384,7 @@ export function ColorPicker({
   const typesRef = useRef<HTMLDivElement>(null);
   const hueRef = useRef<HTMLDivElement>(null);
   const alphaRef = useRef<HTMLDivElement>(null);
+  const mergedRootRef = useMergedRefs(rootRef, ref);
 
   const release = commitMode === 'release';
   /** A null value is a mixed selection: the plane, hex and alpha show no value. */
@@ -536,6 +539,9 @@ export function ColorPicker({
   const typeMixed = isMixed('paintType');
   const previewMixed = isMixed('plane') || isMixed('hex');
   const tabbable = typeMixed ? 'solid' : (type ?? 'solid');
+  const alphaFieldMixed = isMixed('alphaField') || isMixed('alpha');
+  const alphaFieldDisabled = isDisabled('alphaField') || isDisabled('alpha');
+  const alphaFieldReadOnly = isReadOnly('alphaField') || isReadOnly('alpha');
   const surface = variant ?? (embedded ? 'ghost' : 'solid');
   const rootClass = cn(
     colorPickerVariants({ embedded, variant: surface, shadow, size }),
@@ -546,14 +552,14 @@ export function ColorPicker({
 
   return (
     <div
-      ref={rootRef}
       data-slot="color-picker"
       role={embedded ? 'group' : 'dialog'}
       aria-label={labels.dialog}
       data-embedded={embedded || undefined}
-      {...(embedded ? {} : { tabIndex: -1, onKeyDown: keyDown })}
       className={rootClass}
       {...props}
+      ref={mergedRootRef}
+      {...(embedded ? defined({ onKeyDown }) : { tabIndex: -1, onKeyDown: keyDown })}
     >
       {!embedded && (
         <div data-slot="color-picker-header" className={colorPickerHeaderVariants()}>
@@ -772,7 +778,7 @@ export function ColorPicker({
                 <div
                   data-slot="color-picker-alpha-field"
                   className="w-picker-alpha-w"
-                  {...wrap('alpha')}
+                  {...wrap(isReadOnly('alphaField') ? 'alphaField' : 'alpha')}
                   {...contract.wrapAttrs('alphaField')}
                 >
                   <NumberField
@@ -780,15 +786,12 @@ export function ColorPicker({
                     suffix="%"
                     min={0}
                     max={100}
-                    value={isMixed('alpha') ? null : alphaPct}
+                    value={alphaFieldMixed ? null : alphaPct}
                     placeholder={labels.mixed}
-                    disabled={isDisabled('alpha')}
-                    readOnly={isReadOnly('alpha')}
+                    disabled={alphaFieldDisabled}
+                    readOnly={alphaFieldReadOnly}
                     commitMode={commitMode}
-                    {...contract.inputProps(
-                      'alphaField',
-                      isReadOnly('alpha') || isDisabled('alpha'),
-                    )}
+                    {...contract.inputProps('alphaField', alphaFieldReadOnly || alphaFieldDisabled)}
                     onValueChange={(a) => {
                       commitTo(
                         'alphaField',
@@ -848,19 +851,19 @@ export function ColorPicker({
                     ],
                   ] as const
                 ).map(([key, name, letter, shownValue, max, unit, build]) => (
-                  <div key={key} className="min-w-0" {...contract.wrapAttrs(key)}>
+                  <div key={key} className="min-w-0" {...wrap(key)} {...contract.wrapAttrs(key)}>
                     <NumberField
                       aria-label={name}
                       label={letter}
                       suffix={unit}
                       min={0}
                       max={max}
-                      value={wholeMixed ? null : Math.round(shownValue)}
+                      value={wholeMixed || isMixed(key) ? null : Math.round(shownValue)}
                       placeholder={labels.mixed}
-                      disabled={isDisabled('plane')}
-                      readOnly={isReadOnly('plane')}
+                      disabled={isDisabled(key)}
+                      readOnly={isReadOnly(key)}
                       commitMode={commitMode}
-                      {...contract.inputProps(key, isReadOnly('plane') || isDisabled('plane'))}
+                      {...contract.inputProps(key, isReadOnly(key) || isDisabled(key))}
                       onValueChange={(n) => {
                         commitTo(key, { field: key, value: n }, build(n));
                       }}
@@ -893,7 +896,7 @@ export function ColorPicker({
               >
                 <span
                   data-slot="color-picker-foot-title"
-                  className="text-caption font-semibold text-text-tertiary"
+                  className="text-caption font-medium text-text-tertiary"
                 >
                   {labels.swatchesTitle}
                 </span>
@@ -964,8 +967,13 @@ export function ColorPickerPopover({
   onClose,
   ...props
 }: ColorPickerPopoverProps): JSX.Element {
+  const [isOpen, setIsOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen ?? false,
+    onChange: onOpenChange,
+  });
   return (
-    <P.Root {...defined({ open, defaultOpen, onOpenChange })}>
+    <P.Root open={isOpen} onOpenChange={setIsOpen}>
       <P.Trigger asChild>{anchor}</P.Trigger>
       <P.Portal>
         <P.Content asChild side={side} align={align} sideOffset={10}>
@@ -973,7 +981,7 @@ export function ColorPickerPopover({
             {...props}
             onClose={() => {
               onClose?.();
-              onOpenChange?.(false);
+              setIsOpen(false);
             }}
           />
         </P.Content>

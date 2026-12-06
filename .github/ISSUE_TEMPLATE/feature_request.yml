@@ -1,7 +1,7 @@
 name: Feature or enhancement
 description: Propose a new component improvement, icon glyph, CLI rule, or docs addition.
-title: "[Request]: "
-labels: ["enhancement"]
+title: '[Request]: '
+labels: ['enhancement']
 body:
   - type: dropdown
     id: area

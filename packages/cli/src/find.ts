@@ -1,9 +1,6 @@
-// Weighted lexical routing: a need in plain words → ranked components. Roles only ever add score; a component whose
-// role differs is never hidden, so applied design can still pick it.
-// Weights per query word (times its rarity): name/id 5, keywords and primary roles 3, intent 2, alsoFits and guidance 1.
-// The query is also matched against the role descriptions ("pick one" → choice.single); a matched role adds to its
-// components like one strong word (alsoFits: like one soft word).
-import type { Catalog, CatalogComponent } from '@caustic-ui/catalog';
+// Weighted lexical routing: a need in plain words -> ranked components.
+import type { Catalog, CatalogComponent, Scope } from '@caustic-ui/catalog';
+import type { ScopeFilter } from './discover.ts';
 
 const STOP = new Set([
   'a',
@@ -58,7 +55,6 @@ const STOP = new Set([
   'user',
   'users',
   'component',
-  // Verbs every role description starts with; they say nothing about which role.
   'show',
   'display',
   'make',
@@ -66,14 +62,13 @@ const STOP = new Set([
   'add',
 ]);
 
-function stem(w: string): string {
+export function stem(w: string): string {
   if (w.length > 4 && w.endsWith('ies')) return `${w.slice(0, -3)}y`;
   if (w.length > 4 && /(ss|x|ch|sh)es$/.test(w)) return w.slice(0, -2);
   if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
   if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
   else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
   else if (w.length > 6 && /(al|ion)$/.test(w)) w = w.replace(/(al|ion)$/, '');
-  // approve, approval, approved → approv; a trailing e never decides a match.
   return w.length > 4 && w.endsWith('e') ? w.slice(0, -1) : w;
 }
 
@@ -86,9 +81,36 @@ export function words(text: string): string[] {
     .map(stem);
 }
 
-const set = (...texts: string[]) => new Set(texts.flatMap(words));
+const STUDIO_QUERY_RE =
+  /\b(inspector|swatch|swatches|bezier|constraint|constraints|zoom|token|alias|palette|gradient|studio)\b/i;
 
-/** Inverse document frequency: a word that appears in few entries weighs more. */
+const studioNamesCache = new WeakMap<Catalog, string[]>();
+
+function studioNamesFor(catalog: Catalog): string[] {
+  const cached = studioNamesCache.get(catalog);
+  if (cached) return cached;
+  const names: string[] = [];
+  for (const c of Object.values(catalog.components)) {
+    if (c.scope !== 'studio') continue;
+    names.push(c.id.toLowerCase(), c.name.toLowerCase());
+  }
+  studioNamesCache.set(catalog, names);
+  return names;
+}
+
+export function isStudioQuery(query: string, catalog?: Catalog): boolean {
+  if (STUDIO_QUERY_RE.test(query)) return true;
+  if (!catalog) return false;
+  const lower = query.toLowerCase();
+  return studioNamesFor(catalog).some((name) => lower.includes(name));
+}
+
+/** Tokenizes a user query into normalized lowercase English stems. */
+export function queryWords(text: string): string[] {
+  return words(text);
+}
+
+const set = (...texts: string[]) => new Set(texts.flatMap(words));
 const idf = (df: number, n: number) => Math.log(1 + n / Math.max(df, 1));
 
 type Fields = {
@@ -100,32 +122,37 @@ type Fields = {
 };
 const fieldsOf = (c: CatalogComponent): Fields => ({
   name: set(c.id, c.name),
-  strong: set(...c.keywords, ...c.roles),
+  strong: set(c.category, ...c.keywords),
   intent: set(c.intent),
-  soft: set(...c.alsoFits, ...c.guidance),
+  soft: set(...c.guidance),
   keywords: c.keywords.map((k) => words(k).join(' ')).filter((k) => k.includes(' ')),
 });
 
-export type FindOptions = { role?: string; placement?: string; limit: number };
+export type FindOptions = { category?: string; scope?: ScopeFilter; limit: number };
 export type FindResult = {
   query: string;
-  roles: { role: string; score: number }[];
   results: {
     id: string;
     name: string;
+    scope: Scope;
+    category: string;
     score: number;
-    roles: string[];
-    alsoFits: string[];
-    placement: string[];
     intent: string;
   }[];
   alsoConsider: { id: string; when: string; from: string }[];
 };
 
 export function find(catalog: Catalog, query: string, opts: FindOptions): FindResult {
-  const comps = Object.values(catalog.components);
-  const q = [...new Set(words(query))];
-  const qPhrase = ` ${words(query).join(' ')} `;
+  const scopeFilter = opts.scope ?? 'all';
+  const comps = Object.values(catalog.components).filter(
+    (c) =>
+      (scopeFilter === 'all' || c.scope === scopeFilter) &&
+      (!opts.category || c.category === opts.category),
+  );
+  const preferCore = !opts.scope && !isStudioQuery(query, catalog);
+  const expanded = queryWords(query);
+  const q = [...new Set(expanded)];
+  const qPhrase = ` ${expanded.join(' ')} `;
   const indexed = comps.map((c) => ({ c, f: fieldsOf(c) }));
 
   const compRarity = q.map((word) => {
@@ -134,27 +161,6 @@ export function find(catalog: Catalog, query: string, opts: FindOptions): FindRe
     ).length;
     return { word, rarity: idf(df, comps.length) };
   });
-
-  // Role mapping: query words against each role's id and description.
-  const roleEntries = Object.entries(catalog.roles).map(([role, r]) => ({
-    role,
-    words: set(role, r.description),
-  }));
-  const roleRarity = q.map((word) => ({
-    word,
-    rarity: idf(roleEntries.filter((r) => r.words.has(word)).length, roleEntries.length),
-  }));
-  const roleRaw = roleEntries
-    .map((r) => ({
-      role: r.role,
-      score: roleRarity
-        .filter(({ word }) => r.words.has(word))
-        .reduce((s, { rarity }) => s + rarity, 0),
-    }))
-    .filter((r) => r.score > 0)
-    .toSorted((a, b) => b.score - a.score);
-  const best = roleRaw[0]?.score ?? 0;
-  const matchedRoles = roleRaw.filter((r) => r.score >= best * 0.6).slice(0, 3);
 
   const scored = indexed.map(({ c, f }) => {
     let score = 0;
@@ -173,19 +179,8 @@ export function find(catalog: Catalog, query: string, opts: FindOptions): FindRe
     for (const k of f.keywords) if (qPhrase.includes(` ${k} `)) score += 3;
     const whole = query.trim().toLowerCase();
     if (whole === c.id || whole === c.name.toLowerCase()) score += 10;
-    // A matched role counts like one strong word (3 × a typical rarity of 3), scaled by how well it matched.
-    for (const r of matchedRoles) {
-      const strength = r.score / best;
-      if (c.roles.some((x) => x === r.role)) score += 9 * strength;
-      else if (c.alsoFits.some((x) => x === r.role)) score += 3 * strength;
-    }
-    if (opts.role) {
-      const hit = (rs: string[]) =>
-        rs.some((r) => r === opts.role || r.startsWith(`${opts.role}.`));
-      if (hit(c.roles)) score += 5;
-      else if (hit(c.alsoFits)) score += 2;
-    }
-    if (opts.placement && c.placement.some((p) => p === opts.placement)) score += 2;
+    if (opts.category && score > 0 && c.category === opts.category) score += 5;
+    if (score > 0 && preferCore && c.scope === 'core') score += 1.5;
     return { c, score: Math.round(score * 10) / 10 };
   });
 
@@ -203,14 +198,12 @@ export function find(catalog: Catalog, query: string, opts: FindOptions): FindRe
   }
   return {
     query,
-    roles: matchedRoles.map((r) => ({ role: r.role, score: Math.round(r.score * 10) / 10 })),
     results: ranked.map(({ c, score }) => ({
       id: c.id,
       name: c.name,
+      scope: c.scope,
+      category: c.category,
       score,
-      roles: c.roles,
-      alsoFits: c.alsoFits,
-      placement: c.placement,
       intent: c.intent,
     })),
     alsoConsider: alsoConsider.slice(0, 5),

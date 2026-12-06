@@ -31,5 +31,15 @@ export const fixture: Fixture = defineFixture({
       {...props}
     />
   ),
-  examples: {},
+  examples: {
+    default: () => (
+      <CommandPalette
+        inline
+        label="Command palette"
+        placeholder="Type a command"
+        groups={groups}
+        emptyMessage="No commands found"
+      />
+    ),
+  },
 });

@@ -15,9 +15,10 @@ export function rewriteImports(text: string, registryPath: string, alias: string
     const target = posix.normalize(posix.join(from, spec));
     const bare = dropExtension(target);
     let next: string;
-    if (posix.dirname(target) === from)
-      next = spec.startsWith('./') ? `./${posix.basename(bare)}` : posix.relative(from, bare);
-    else if (alias) next = `${alias.replace(/\/$/, '')}/${bare}`;
+    if (posix.dirname(target) === from) {
+      const rel = posix.relative(from, bare);
+      next = rel ? (rel.startsWith('.') ? rel : `./${rel}`) : `./${posix.basename(bare)}`;
+    } else if (alias) next = `${alias.replace(/\/$/, '')}/${bare}`;
     else {
       const rel = posix.relative(from, bare);
       next = rel.startsWith('.') ? rel : `./${rel}`;

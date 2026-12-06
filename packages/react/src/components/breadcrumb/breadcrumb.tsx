@@ -70,7 +70,10 @@ export function Breadcrumb({
   const entries = Children.toArray(children);
   const keyed = trailKeys(entries);
   const resolvedRadius = radius ?? (variant === 'soft' ? 'full' : undefined);
-  const trail = useMemo<TrailProps>(() => ({ radius: resolvedRadius, size }), [resolvedRadius, size]);
+  const trail = useMemo<TrailProps>(
+    () => ({ radius: resolvedRadius, size }),
+    [resolvedRadius, size],
+  );
   return (
     <TrailCtx.Provider value={trail}>
       <nav
@@ -140,7 +143,7 @@ export function BreadcrumbItem({
 
 export interface BreadcrumbEllipsisProps extends Omit<
   IconButtonProps,
-  'children' | 'size' | 'tone'
+  'children' | 'size' | 'tone' | 'pressed' | 'defaultPressed' | 'onPressedChange'
 > {
   /** Accessible name that says how many entries are hidden, for example "Show 3 more". */
   label: string;

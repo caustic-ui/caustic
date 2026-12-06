@@ -24,7 +24,7 @@ export const autoLayoutColumn: VariantFn<AutoLayoutColumnVariantAxes> = cva('gri
 });
 
 export const autoLayoutHeading: StaticVariantFn = cva(
-  'text-caption font-semibold text-text-tertiary group-aria-disabled/auto-layout:text-text-disabled',
+  'text-caption font-medium text-text-tertiary group-aria-disabled/auto-layout:text-text-disabled',
 );
 
 export const autoLayoutRow: StaticVariantFn = cva(

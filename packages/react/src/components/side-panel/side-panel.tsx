@@ -10,6 +10,7 @@ import {
   type JSX,
 } from 'react';
 import { PanelLeft, PanelRight } from '../../icons/index.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
@@ -136,6 +137,7 @@ export function SidePanel({
   className,
   children,
   onKeyDown,
+  ref: forwardedRef,
   ...props
 }: SidePanelProps): JSX.Element {
   const generated = useId();
@@ -186,10 +188,10 @@ export function SidePanel({
   const customWidth = current !== DEFAULT_WIDTH ? `${current}px` : undefined;
   const hasHeader =
     (title !== null && title !== undefined) || (header !== null && header !== undefined);
+  const mergedRef = useMergedRefs(ref, forwardedRef);
 
   return (
     <aside
-      ref={ref}
       id={panelId}
       data-slot="side-panel"
       data-placement={edge}
@@ -199,7 +201,6 @@ export function SidePanel({
       data-resizing={resizing || undefined}
       aria-label={label}
       inert={isCollapsed}
-      style={cssVars(customWidth === undefined ? {} : { '--side-panel-w': customWidth })}
       className={cn(
         sidePanelVariants({
           placement: edge,
@@ -214,8 +215,10 @@ export function SidePanel({
         isCollapsed ? 'invisible w-0 overflow-hidden opacity-0' : 'w-(--side-panel-w)',
         className,
       )}
-      onKeyDown={handleKeyDown}
       {...props}
+      ref={mergedRef}
+      style={cssVars(customWidth === undefined ? {} : { '--side-panel-w': customWidth })}
+      onKeyDown={handleKeyDown}
     >
       <div
         data-slot="side-panel-header"

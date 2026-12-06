@@ -1,5 +1,5 @@
 {
-  "$comment": "Colour language gate rules CL1-CL7 (FOUNDATION.md, colour language). A component id in 'migrated' makes CL2-CL6 blocking for it; an id in 'slotOnlyBlocking' makes CL1 blocking for it. '*' means every component. Add a batch's ids when that batch is migrated. CL7 (slot contrast pairs) is foundation-wide and blocks only when 'contrastBlocking' is true. All 158 components were migrated on 2026-10-25, so CL1-CL6 block everywhere ('*').",
+  "$comment": "Colour language gate rules CL1-CL7 (FOUNDATION.md, colour language). A component id in 'migrated' makes CL2-CL6 blocking for it; an id in 'slotOnlyBlocking' makes CL1 blocking for it. '*' means every component. CL7 (slot contrast pairs) is foundation-wide and blocks only when 'contrastBlocking' is true. CL1-CL6 block everywhere ('*').",
   "migrated": ["*"],
   "slotOnlyBlocking": ["*"],
   "contrastBlocking": false,
@@ -46,10 +46,6 @@
     "radio-group": {
       "slots": ["radio-group-label"],
       "reason": "A disabled option's label takes disabled.text; WCAG 1.4.3 exempts inactive controls. Owner, 2026-10-25: design over gate."
-    },
-    "plan": {
-      "slots": ["stepper-label"],
-      "reason": "Done steps are dimmed one step past tertiary (text.placeholder) as the owner asked (2026-10-28: \"한단계 더 흐리게\"); dark agent soft measures below 4.5:1."
     },
     "property-stack": {
       "slots": ["stack-row-title", "stack-row-label", "stack-row-meta", "stack-row-icon"],

@@ -133,6 +133,4 @@ export const menuEndVariants: StaticVariantFn = cva(
 );
 
 /** A 1px rule. The list gap spaces it symmetrically from the rows. */
-export const menuSeparatorVariants: StaticVariantFn = cva(
-  'h-px w-full shrink-0 bg-border-subtle',
-);
+export const menuSeparatorVariants: StaticVariantFn = cva('h-px w-full shrink-0 bg-border-subtle');

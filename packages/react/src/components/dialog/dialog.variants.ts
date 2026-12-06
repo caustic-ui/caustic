@@ -131,25 +131,28 @@ type DialogTitleVariantAxes = {
  * Title. Compact frame: title-3. Sectioned centre: title-2. Edge: steps with size; a bottom sheet takes one step up
  * (title-2 at md) next to its 28px top corners.
  */
-export const dialogTitleVariants: VariantFn<DialogTitleVariantAxes> = cva('text-balance text-text', {
-  variants: {
-    placement: { center: '', right: '', left: '', bottom: '' },
-    frame: { compact: 'text-title-sm', sectioned: '' },
-    size: { xs: '', sm: '', md: '', lg: '' },
+export const dialogTitleVariants: VariantFn<DialogTitleVariantAxes> = cva(
+  'text-balance text-text',
+  {
+    variants: {
+      placement: { center: '', right: '', left: '', bottom: '' },
+      frame: { compact: 'text-title-sm', sectioned: '' },
+      size: { xs: '', sm: '', md: '', lg: '' },
+    },
+    compoundVariants: [
+      { placement: 'center', frame: 'sectioned', className: 'text-title-sm' },
+      { placement: ['right', 'left'], size: 'xs', className: 'text-body font-medium' },
+      { placement: ['right', 'left'], size: 'sm', className: 'text-title-sm' },
+      { placement: ['right', 'left'], size: 'md', className: 'text-title-sm' },
+      { placement: ['right', 'left'], size: 'lg', className: 'text-title-sm' },
+      { placement: 'bottom', size: 'xs', className: 'text-title-sm' },
+      { placement: 'bottom', size: 'sm', className: 'text-title-sm' },
+      { placement: 'bottom', size: 'md', className: 'text-title-sm' },
+      { placement: 'bottom', size: 'lg', className: 'text-title-lg' },
+    ],
+    defaultVariants: { placement: 'center', frame: 'compact', size: 'md' },
   },
-  compoundVariants: [
-    { placement: 'center', frame: 'sectioned', className: 'text-title-sm' },
-    { placement: ['right', 'left'], size: 'xs', className: 'text-body font-medium' },
-    { placement: ['right', 'left'], size: 'sm', className: 'text-title-sm' },
-    { placement: ['right', 'left'], size: 'md', className: 'text-title-sm' },
-    { placement: ['right', 'left'], size: 'lg', className: 'text-title-sm' },
-    { placement: 'bottom', size: 'xs', className: 'text-title-sm' },
-    { placement: 'bottom', size: 'sm', className: 'text-title-sm' },
-    { placement: 'bottom', size: 'md', className: 'text-title-sm' },
-    { placement: 'bottom', size: 'lg', className: 'text-title-lg' },
-  ],
-  defaultVariants: { placement: 'center', frame: 'compact', size: 'md' },
-});
+);
 
 type DialogDescriptionVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';

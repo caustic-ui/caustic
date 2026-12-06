@@ -145,7 +145,7 @@ export function DatePicker({
       })}
       aria-haspopup="dialog"
       {...defined({ 'aria-describedby': field?.describedBy })}
-      {...defined({ 'aria-labelledby': field ? `${field.id}-label ${field.id}` : undefined })}
+      {...defined({ 'aria-labelledby': field?.id ? `${field.id}-label ${field.id}` : undefined })}
       {...defined({ onClick: inline ? () => setOpen(!isOpen) : undefined })}
     >
       {text || undefined}
@@ -210,7 +210,12 @@ export function DatePicker({
     );
   }
   return (
-    <div data-slot="date-picker" className={cn(datePickerVariants({ size }), className)} {...props}>
+    <div
+      data-slot="date-picker"
+      className={cn(datePickerVariants({ size }), className)}
+      onKeyDown={onKeyDown}
+      {...props}
+    >
       <Popover.Root open={isOpen} onOpenChange={setOpen}>
         <Popover.Trigger asChild>{trigger}</Popover.Trigger>
         <Popover.Portal>

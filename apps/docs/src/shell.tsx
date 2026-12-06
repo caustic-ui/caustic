@@ -36,6 +36,7 @@ import {
 } from '@caustic-ui/react';
 import {
   agentComponentGroup,
+  catalog,
   componentGroups,
   componentIds,
   coreComponentGroups,
@@ -111,7 +112,7 @@ function SidebarLink({
     <a
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`flex items-center gap-8 px-10 font-ui no-underline transition-colors duration-quick ${
+      className={`flex items-center gap-8 px-8 font-ui no-underline transition-colors duration-quick ${
         topLevel ? 'h-36 rounded-md text-body' : 'h-32 rounded-sm text-small'
       } ${
         current
@@ -146,13 +147,16 @@ function CollapsibleSection({
 }) {
   return (
     <div className="grid gap-2">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="md"
+        radius="md"
         aria-expanded={open}
         onClick={onToggle}
-        className="flex h-36 w-full cursor-pointer items-center justify-between gap-8 rounded-md px-10 text-left font-ui text-body font-normal text-text-secondary transition-colors duration-quick hover:bg-surface hover:text-text"
+        className="w-full justify-between px-8 text-left"
       >
-        <span className="flex min-w-0 items-center gap-6">
+        <span className="flex min-w-0 items-center gap-8">
           {open ? (
             <ChevronDown className="size-icon-xs flex-none text-text-tertiary" />
           ) : (
@@ -160,7 +164,7 @@ function CollapsibleSection({
           )}
           <span className="truncate">{title}</span>
           {badge ? (
-            <span className="rounded-full bg-surface px-6 py-2 font-mono text-caption font-normal text-text-secondary">
+            <span className="rounded-full bg-surface px-8 py-2 font-mono text-caption font-normal text-text-secondary">
               {badge}
             </span>
           ) : null}
@@ -170,15 +174,20 @@ function CollapsibleSection({
             {count}
           </span>
         ) : null}
-      </button>
-      {open ? <div className="grid gap-2 pl-6">{children}</div> : null}
+      </Button>
+      {open ? <div className="grid gap-2 pl-8">{children}</div> : null}
     </div>
   );
 }
 
 const AGENT_LINKS = [
   { key: 'agents', label: 'CLI & setup', href: hrefFor.agents, Icon: Terminal },
-  { key: 'design-language', label: 'Design language', href: hrefFor.designLanguage, Icon: BookOpen },
+  {
+    key: 'design-language',
+    label: 'Design language',
+    href: hrefFor.designLanguage,
+    Icon: BookOpen,
+  },
   { key: 'principles', label: 'Principles', href: hrefFor.principles, Icon: Scale },
 ] as const;
 
@@ -213,11 +222,7 @@ function foundationIcon(slug: string): JSX.Element {
 
 function activeGroupIdOf(route: Route): string | null {
   if (route.page === 'foundation') return 'foundation';
-  if (
-    route.page === 'agents' ||
-    route.page === 'design-language' ||
-    route.page === 'principles'
-  ) {
+  if (route.page === 'agents' || route.page === 'design-language' || route.page === 'principles') {
     return 'agents';
   }
   if (route.page === 'component') {
@@ -276,9 +281,7 @@ function Nav({ route, query }: { route: Route; query: string }) {
       q
         ? foundationPages.filter(
             (p) =>
-              p.title.toLowerCase().includes(q) ||
-              p.slug.includes(q) ||
-              'foundation'.includes(q),
+              p.title.toLowerCase().includes(q) || p.slug.includes(q) || 'foundation'.includes(q),
           )
         : foundationPages,
     [q],
@@ -304,7 +307,12 @@ function Nav({ route, query }: { route: Route; query: string }) {
     <nav aria-label="Documentation" className="grid gap-12">
       {!q ? (
         <div className="grid gap-2">
-          <SidebarLink topLevel href={hrefFor.home} current={isCurrent(route, 'home')} icon={<House />}>
+          <SidebarLink
+            topLevel
+            href={hrefFor.home}
+            current={isCurrent(route, 'home')}
+            icon={<House />}
+          >
             Overview
           </SidebarLink>
           <SidebarLink
@@ -330,14 +338,6 @@ function Nav({ route, query }: { route: Route; query: string }) {
             icon={<Sparkles />}
           >
             Icons
-          </SidebarLink>
-          <SidebarLink
-            topLevel
-            href={hrefFor.blocks}
-            current={isCurrent(route, 'blocks')}
-            icon={<Layers />}
-          >
-            Blocks
           </SidebarLink>
         </div>
       ) : null}
@@ -390,8 +390,8 @@ function Nav({ route, query }: { route: Route; query: string }) {
       ) : null}
 
       {filteredCore.length > 0 ? (
-        <div className="grid gap-6 border-t border-border-subtle pt-12">
-          <span className="px-10 font-ui text-small font-medium text-text-secondary">
+        <div className="grid gap-8 border-t border-border-subtle pt-12">
+          <span className="px-8 font-ui text-small font-medium text-text-secondary">
             Core Primitives
           </span>
           <div className="grid gap-2">
@@ -441,9 +441,7 @@ function Nav({ route, query }: { route: Route; query: string }) {
       ) : null}
 
       {!hasResults ? (
-        <p className="m-0 px-8 font-ui text-body text-text-tertiary">
-          No page matches “{query}”.
-        </p>
+        <p className="m-0 px-8 font-ui text-body text-text-tertiary">No page matches “{query}”.</p>
       ) : null}
     </nav>
   );
@@ -476,19 +474,53 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       {
         label: 'Start',
         items: [
-          { value: hrefFor.home, label: 'Overview', description: 'Docs home and component directory', icon: <House /> },
-          { value: hrefFor.install, label: 'Install', description: 'Setup tokens, Tailwind v4 and CLI', icon: <Download /> },
-          { value: hrefFor.showcase, label: 'Showcase', description: '4 production SaaS sample screens built with Caustic', icon: <LayoutGrid /> },
-          { value: hrefFor.icons, label: 'Icons', description: 'Caustic dedicated G2 squircle icon catalog', icon: <Sparkles /> },
-          { value: hrefFor.blocks, label: 'Blocks', description: 'Private domain shells and SaaS page templates', icon: <Layers /> },
+          {
+            value: hrefFor.home,
+            label: 'Overview',
+            description: 'Docs home and component directory',
+            icon: <House />,
+          },
+          {
+            value: hrefFor.install,
+            label: 'Install',
+            description: 'Setup tokens, Tailwind v4 and CLI',
+            icon: <Download />,
+          },
+          {
+            value: hrefFor.showcase,
+            label: 'Showcase',
+            description: '4 production SaaS sample screens built with Caustic',
+            icon: <LayoutGrid />,
+          },
+          {
+            value: hrefFor.icons,
+            label: 'Icons',
+            description: 'Caustic dedicated G2 squircle icon catalog',
+            icon: <Sparkles />,
+          },
         ],
       },
       {
         label: 'Agents & Grammar',
         items: [
-          { value: hrefFor.agents, label: 'CLI & setup', description: 'Routing catalog, CLI and checks', icon: <Terminal /> },
-          { value: hrefFor.designLanguage, label: 'Design language', description: 'Foundation tokens and decisions', icon: <BookOpen /> },
-          { value: hrefFor.principles, label: 'Principles', description: 'Component rules and usage guide', icon: <Scale /> },
+          {
+            value: hrefFor.agents,
+            label: 'CLI & setup',
+            description: 'Routing catalog, CLI and checks',
+            icon: <Terminal />,
+          },
+          {
+            value: hrefFor.designLanguage,
+            label: 'Design language',
+            description: 'Foundation tokens and decisions',
+            icon: <BookOpen />,
+          },
+          {
+            value: hrefFor.principles,
+            label: 'Principles',
+            description: 'Component rules and usage guide',
+            icon: <Scale />,
+          },
         ],
       },
       {
@@ -503,7 +535,12 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
       {
         label: 'Releases',
         items: [
-          { value: hrefFor.changelog, label: 'Changelog', description: 'Release history', icon: <History /> },
+          {
+            value: hrefFor.changelog,
+            label: 'Changelog',
+            description: 'Release history',
+            icon: <History />,
+          },
         ],
       },
       ...componentGroups.map((g) => ({
@@ -520,7 +557,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 
   return (
     <div className="min-h-screen bg-bg font-ui text-text">
-      <header className="sticky top-0 z-30 flex h-48 items-center gap-12 border-b border-border-subtle bg-bg px-12 min-[900px]:px-20">
+      <header className="sticky top-0 z-30 flex h-48 items-center gap-12 border-b border-border-subtle bg-bg px-12 min-[900px]:px-24">
         <div className="min-[900px]:hidden">
           <IconButton
             size="sm"
@@ -549,12 +586,12 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             className="no-underline max-[640px]:hidden"
           >
             <Badge size="xs" variant="soft" className="font-mono">
-              v1.2
+              v{catalog.version.split('.').slice(0, 2).join('.')}
             </Badge>
           </a>
         </div>
 
-        <div className="ml-auto flex items-center gap-10">
+        <div className="ml-auto flex items-center gap-12">
           <Button
             size="sm"
             variant="soft"

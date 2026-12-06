@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { ChevronLeft, ChevronRight } from '../../icons/index.ts';
 import { cn } from '../../lib/cn.ts';
+import { isMotionReduced } from '../../lib/motion-presets.tsx';
 import { IconButton } from '../icon-button/index.ts';
 import {
   scrollRailContentVariants,
@@ -133,8 +134,10 @@ export function ScrollRail({
     if (!el) return;
     const distance = Math.max(1, Math.round(el.clientWidth * PAGE_STEP_RATIO)) * direction;
     const reduceMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      isMotionReduced() ||
+      (typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     el.scrollBy({ left: distance, behavior: reduceMotion ? 'auto' : 'smooth' });
   }, []);
 

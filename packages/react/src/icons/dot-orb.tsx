@@ -70,7 +70,7 @@ interface Entry {
   hue: Rgb | null;
   plan: Plan;
   /** Re-reads the hue when the canvas class changes, since the colour class sets the hue. */
-  readonly classWatch: MutationObserver;
+  readonly classWatch: MutationObserver | null;
 }
 
 const entries = new Set<Entry>();
@@ -82,7 +82,11 @@ function isDark(): boolean {
   const theme = document.documentElement.dataset.theme;
   if (theme === 'dark') return true;
   if (theme === 'light') return false;
-  return matchMedia('(prefers-color-scheme: dark)').matches;
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
 }
 
 /** The CSS zoom on an element (the app scales `<html>`). 1 when the browser does not report one. */
@@ -242,11 +246,15 @@ function redrawAll(): void {
 function bindEnv(): void {
   if (envBound) return;
   envBound = true;
-  new MutationObserver(redrawAll).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme', 'style', 'class'],
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(redrawAll).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'style', 'class'],
+    });
+  }
+  if (typeof matchMedia === 'function') {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+  }
   window.addEventListener('resize', redrawAll);
   document.addEventListener('visibilitychange', wake);
 }
@@ -255,8 +263,9 @@ let observer: IntersectionObserver | null = null;
 const byCanvas = new WeakMap<Element, Entry>();
 
 /** One observer for all orbs. Off-screen orbs do not draw. Created on first use, so SSR never builds it. */
-function intersection(): IntersectionObserver {
+function intersection(): IntersectionObserver | null {
   if (observer !== null) return observer;
+  if (typeof IntersectionObserver === 'undefined') return null;
   observer = new IntersectionObserver((changes) => {
     for (const change of changes) {
       const entry = byCanvas.get(change.target);
@@ -290,7 +299,7 @@ export function DotOrb(props: DotOrbProps): ReactNode {
       const entry = entryRef.current;
       if (entry === null) return;
       observer?.unobserve(entry.canvas);
-      entry.classWatch.disconnect();
+      entry.classWatch?.disconnect();
       entries.delete(entry);
       byCanvas.delete(entry.canvas);
       entryRef.current = null;
@@ -305,7 +314,10 @@ export function DotOrb(props: DotOrbProps): ReactNode {
     let entry = entryRef.current;
     if (entry === null) {
       bindEnv();
-      const classWatch = new MutationObserver(() => refreshHue(canvas));
+      const classWatch =
+        typeof MutationObserver !== 'undefined'
+          ? new MutationObserver(() => refreshHue(canvas))
+          : null;
       entry = {
         canvas,
         state: props.state,
@@ -320,8 +332,8 @@ export function DotOrb(props: DotOrbProps): ReactNode {
       entries.add(entry);
       byCanvas.set(canvas, entry);
       entryRef.current = entry;
-      intersection().observe(canvas);
-      classWatch.observe(canvas, { attributes: true, attributeFilter: ['class'] });
+      intersection()?.observe(canvas);
+      classWatch?.observe(canvas, { attributes: true, attributeFilter: ['class'] });
     } else {
       if (entry.state !== props.state || entry.size !== props.size) {
         entry.plan = planOf(props.state, props.size);

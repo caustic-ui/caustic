@@ -1,4 +1,4 @@
-// `caustic plan`: recipe match, regions with roles, install and prompt commands; deterministic.
+// `caustic plan`: recipe-free compositional planner (Grammar Archetypes + category-grouped components); deterministic.
 //   pnpm -s test:check
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { planFor, planLines } from '../src/plan.ts';
+import { find, isStudioQuery } from '../src/find.ts';
+import { discover } from '../src/discover.ts';
 import { testCatalog } from './check/cli.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -18,69 +20,177 @@ const run = (...args: string[]) =>
   });
 
 void describe('planFor', () => {
-  void it('matches a recipe and fills its regions with components and roles', () => {
-    const plan = planFor(catalog, 'a dashboard with charts and filters');
-    assert.equal(plan.recipe?.id, 'analytics-dashboard');
-    assert.ok(plan.regions.length > 0);
-    for (const g of plan.regions)
+  void it('matches Grammar Archetypes and category-grouped components without recipes', () => {
+    const plan = planFor(catalog, 'a dashboard with analytics, charts and filters');
+    assert.ok(plan.archetypes.length >= 1);
+    const primary = plan.archetypes[0];
+    assert.equal(primary?.id, 'recessed-metric-well');
+    assert.ok(primary?.pageWidth);
+    assert.ok(primary?.density);
+    assert.ok(primary?.measure);
+    assert.ok(primary?.rhythm.sectionGap);
+    assert.ok(primary?.rhythm.blockGap);
+    assert.ok(primary?.rhythm.lockupGap);
+    assert.ok(primary?.rhythm.containerPad);
+    assert.ok(primary?.scrollModel);
+    assert.ok(primary?.topology.tracks);
+    assert.ok(primary?.zones.length);
+    assert.ok(primary?.typographyPairings.length);
+    const printed = planLines(plan).join('\n');
+    assert.match(printed, /pageWidth:/);
+    assert.match(printed, /density:/);
+    assert.match(printed, /measure:/);
+    assert.match(printed, /scroll:/);
+    assert.match(printed, /rhythm:/);
+    assert.match(printed, /topology:/);
+    assert.match(printed, /zones:/);
+    assert.match(printed, /typography:/);
+    assert.ok(plan.byCategory.length > 0);
+    for (const g of plan.byCategory)
       for (const c of g.components) {
         assert.ok(catalog.components[c.id], c.id);
-        assert.ok(c.role.length > 0);
+        assert.ok(c.category.length > 0);
       }
     assert.match(plan.install.add, /^npx @caustic-ui\/cli add /);
-    assert.ok(plan.prompts.includes('npx @caustic-ui/cli prompt analytics-dashboard'));
     assert.ok(plan.prompts.every((p) => /^npx @caustic-ui\/cli prompt [a-z0-9-]+$/.test(p)));
+    assert.ok(plan.next.some((n) => n.includes('show ')));
   });
-  void it('picks the recipe that fits each requirement', () => {
+
+  void it('routes distinct requirements to appropriate Composition Archetypes', () => {
     assert.equal(
-      planFor(catalog, 'chat with an agent that runs tools and asks for approval').recipe?.id,
-      'agent-session',
+      planFor(catalog, 'chat session with an agent transcript and tool calls').archetypes[0]?.id,
+      'centered-reading-rail',
     );
     assert.equal(
-      planFor(catalog, 'edit a design on a canvas with layers and properties').recipe?.id,
-      'design-editor',
+      planFor(catalog, 'multi-pane code review studio with inspector and sidebar').archetypes[0]
+        ?.id,
+      'contextual-product-shell',
     );
+    assert.equal(
+      planFor(catalog, 'workspace account settings and preferences').archetypes[0]?.id,
+      'borderless-ruled-flow',
+    );
+    assert.equal(
+      planFor(catalog, 'three-step onboarding wizard with OTP verification').archetypes[0]?.id,
+      'centered-focus-stage',
+    );
+    assert.equal(
+      planFor(catalog, 'support ticket inbox and master-detail triage queue').archetypes[0]?.id,
+      'master-detail-split',
+    );
+    assert.equal(
+      planFor(catalog, 'filterable orders directory with search, pagination and empty state')
+        .archetypes[0]?.id,
+      'filterable-collection-index',
+    );
+    assert.equal(
+      planFor(catalog, 'deployment timeline and audit activity history feed').archetypes[0]?.id,
+      'chronological-activity-spine',
+    );
+    assert.equal(
+      planFor(catalog, 'checkout flow with sticky order summary rail and invoice details')
+        .archetypes[0]?.id,
+      'sticky-rail-workspace',
+    );
+    const mixed = planFor(catalog, 'analytics dashboard with filterable orders directory');
+    assert.equal(mixed.archetypes.length, 2);
+    assert.equal(mixed.transitions.length, 1);
+    assert.equal(mixed.transitions[0]?.relation, 'stack-band');
   });
-  void it('falls back to find results when no recipe fits', () => {
-    const plan = planFor(catalog, 'a login form');
-    assert.equal(plan.recipe, null);
-    assert.equal(plan.regions.length, 0);
-    assert.ok(plan.extra.length > 0);
-    assert.match(planLines(plan).join('\n'), /recipe: none close enough/);
+
+  void it('find avoids role-boost noise and scopes studio queries without hardcoded synonym dictionaries', () => {
+    const queue = find(catalog, 'review approval stage queue', { limit: 8 });
+    assert.ok(!queue.results.slice(0, 5).some((r) => r.id === 'cover'));
+    assert.equal(isStudioQuery('color picker with hex swatch and gradient palette', catalog), true);
+    assert.equal(
+      isStudioQuery('multi-pane code review studio with inspector and sidebar', catalog),
+      true,
+    );
+    assert.equal(isStudioQuery('settings with a save bar', catalog), false);
   });
-  void it('gives a recipe with no component chosen no show line with an empty id', () => {
+
+  void it('discover defaults to core scope and hides studio components unless requested', () => {
+    const core = discover(catalog);
+    assert.equal(core.scope, 'core');
+    assert.ok(core.total >= 70 && core.total < 100);
+    assert.ok(core.hiddenStudio > 20);
+    assert.equal(core.totalArchetypes, catalog.archetypes.length);
+    assert.equal(core.archetypes?.length, catalog.archetypes.length);
+    assert.ok((core.archetypes?.length ?? 0) >= 12);
+    assert.equal(
+      isStudioQuery('enterprise expense policy and receipt audit ledger', catalog),
+      false,
+    );
+    const all = discover(catalog, { scope: 'all' });
+    assert.equal(all.total, Object.keys(catalog.components).length);
+    assert.equal(all.hiddenStudio, 0);
+  });
+
+  void it('handles empty components cleanly without emitting an empty show command', () => {
     const bare = { ...catalog, components: {} };
     const plan = planFor(bare, 'an analytics dashboard with filters');
-    assert.equal(plan.recipe?.id, 'analytics-dashboard');
-    assert.equal(plan.regions.flatMap((g) => g.components).length, 0);
+    assert.ok(plan.archetypes.length >= 1);
+    assert.equal(plan.byCategory.length, 0);
     const text = planLines(plan).join('\n');
     assert.doesNotMatch(text, /@caustic-ui\/cli show/);
     assert.doesNotMatch(text, /--depth api/);
-    assert.match(
-      text,
-      /next: npx @caustic-ui\/cli recipes analytics-dashboard; npx @caustic-ui\/cli check <files>/,
-    );
   });
-  void it('is deterministic', () => {
+
+  void it('is deterministic and rejects an empty requirement', () => {
     assert.deepEqual(
       planFor(catalog, 'settings with a save bar'),
       planFor(catalog, 'settings with a save bar'),
     );
-  });
-  void it('rejects an empty requirement', () => {
     assert.throws(() => planFor(catalog, '  '), /needs a requirement/);
+  });
+
+  void it('assigns frame slots by accepts.families and computes transitions in frame/slot order', () => {
+    const plan = planFor(catalog, 'multi-pane code review studio with inspector and sidebar');
+    const frame = plan.archetypes.find((a) => a.tier === 'app-frame');
+    if (frame && plan.archetypes.length > 1) {
+      const nextCompose = plan.next.find((n) => n.includes('compose'));
+      assert.ok(nextCompose);
+      for (const t of plan.transitions) {
+        assert.ok(t.from && t.to);
+      }
+      // Every slotted archetype mentioned in the compose hint must fit its target zone's accepts contract
+      const slotMatches = [...nextCompose.matchAll(/--slot\s+([a-z0-9-]+)=([a-z0-9,-]+)/g)];
+      for (const m of slotMatches) {
+        const slotName = m[1];
+        const ids = (m[2] ?? '').split(',').filter(Boolean);
+        const zone = frame.zones.find((z) => z.slot === slotName);
+        assert.ok(zone, `zone ${slotName} exists on ${frame.id}`);
+        for (const id of ids) {
+          const child = plan.archetypes.find((a) => a.id === id);
+          assert.ok(child);
+          if (zone.accepts?.families?.length) {
+            const fams = new Set([child.family, ...(child.secondaryFamilies ?? [])]);
+            assert.ok(
+              zone.accepts.families.some((f) => fams.has(f)),
+              `${id} fits ${slotName}`,
+            );
+          }
+        }
+      }
+    }
   });
 });
 
-void describe('caustic plan (CLI)', () => {
+void describe('caustic plan & discover (CLI)', () => {
   void it('prints text by default and JSON with --json', () => {
     const text = run('plan', 'an analytics dashboard with filters');
     assert.equal(text.status, 0, text.stderr);
-    assert.match(text.stdout, /recipe: .*analytics-dashboard/);
+    assert.match(text.stdout, /archetypes \(compose and mix per region\):/);
+    assert.match(text.stdout, /components by category:/);
     assert.match(text.stdout, /prompts to run:/);
     const json = run('plan', 'an analytics dashboard with filters', '--json');
-    assert.equal(JSON.parse(json.stdout).recipe.id, 'analytics-dashboard');
+    assert.equal(JSON.parse(json.stdout).archetypes[0].id, 'recessed-metric-well');
+
+    const disc = run('discover', '--json');
+    assert.equal(disc.status, 0, disc.stderr);
+    assert.equal(JSON.parse(disc.stdout).scope, 'core');
   });
+
   void it('exits 1 without a requirement', () => {
     assert.equal(run('plan').status, 1);
   });

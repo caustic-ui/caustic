@@ -2,12 +2,12 @@
 // `<registry>/index.json`. The builder is packages/gateway/src/registry-build.ts; `caustic add` reads the items.
 // CONTRIBUTING.md ("Registry") describes the format for people.
 import { createHash } from 'node:crypto';
+import { posix } from 'node:path';
 
 export const FORMAT_VERSION = 1;
 
-export type ItemKind = 'component' | 'lib' | 'tokens' | 'recipe';
-const isKind = (v: unknown): v is ItemKind =>
-  v === 'component' || v === 'lib' || v === 'tokens' || v === 'recipe';
+export type ItemKind = 'component' | 'lib' | 'tokens';
+const isKind = (v: unknown): v is ItemKind => v === 'component' || v === 'lib' || v === 'tokens';
 
 export type RegistryFile = {
   /** Target path relative to the app's Caustic folder (`dir` in caustic.json). Imports between files use this layout. */
@@ -60,6 +60,15 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === 'string');
+export const isSafeId = (id: string): boolean =>
+  id.length > 0 && id !== '.' && id !== '..' && !/[\\/\0]/.test(id) && !id.includes('..');
+const isSafeFilePath = (p: string): boolean => {
+  if (!p || p.includes('\0') || p === '.' || p === './') return false;
+  if (p.startsWith('/') || p.startsWith('\\') || /^[A-Za-z]:/.test(p)) return false;
+  if (p.split(/[\\/]/).includes('..')) return false;
+  const normalized = posix.normalize(p.replace(/\\/g, '/'));
+  return normalized !== '.' && normalized !== '';
+};
 
 function fail(what: string, why: string): never {
   throw new RegistryFormatError(`${what}: ${why}`);
@@ -88,13 +97,13 @@ export function parseItem(raw: unknown, what = 'registry item'): RegistryItem {
   if (!isRecord(raw)) return fail(what, 'not a JSON object');
   checkVersion(raw, what);
   const { id, kind, title, version, files, dependencies, registryDependencies } = raw;
-  if (typeof id !== 'string' || !id) return fail(what, 'missing id');
+  if (typeof id !== 'string' || !isSafeId(id)) return fail(what, 'invalid or missing id');
   if (!isKind(kind)) return fail(what, `unknown kind ${String(kind)}`);
   if (typeof title !== 'string' || typeof version !== 'string')
     return fail(what, 'missing title or version');
   if (!Array.isArray(files) || !files.length) return fail(what, 'no files');
-  if (!isStringArray(registryDependencies))
-    return fail(what, 'registryDependencies must be a list of ids');
+  if (!isStringArray(registryDependencies) || !registryDependencies.every(isSafeId))
+    return fail(what, 'registryDependencies must be a list of valid ids');
   const parsedFiles: RegistryFile[] = files.map((f) => {
     if (
       !isRecord(f) ||
@@ -103,8 +112,7 @@ export function parseItem(raw: unknown, what = 'registry item'): RegistryItem {
       typeof f.sha256 !== 'string'
     )
       return fail(what, 'a file needs path, content and sha256');
-    if (f.path.startsWith('/') || f.path.split('/').includes('..'))
-      return fail(what, `unsafe file path ${f.path}`);
+    if (!isSafeFilePath(f.path)) return fail(what, `unsafe file path ${f.path}`);
     if (f.encoding !== undefined && f.encoding !== 'base64')
       return fail(
         what,
@@ -136,8 +144,13 @@ export function parseIndex(raw: unknown, what = 'registry index'): RegistryIndex
   const items = raw.items.map((e): RegistryIndexEntry => {
     if (!isRecord(e) || typeof e.id !== 'string' || typeof e.title !== 'string')
       return fail(what, 'an entry needs id and title');
+    if (!isSafeId(e.id)) return fail(what, `invalid entry id ${e.id}`);
     if (!isKind(e.kind)) return fail(what, `unknown kind ${String(e.kind)}`);
-    if (!isStringArray(e.registryDependencies) || !isStringArray(e.files))
+    if (
+      !isStringArray(e.registryDependencies) ||
+      !e.registryDependencies.every(isSafeId) ||
+      !isStringArray(e.files)
+    )
       return fail(what, `entry ${e.id} is malformed`);
     return {
       id: e.id,

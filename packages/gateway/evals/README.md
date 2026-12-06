@@ -1,6 +1,6 @@
 # Agent-context evaluation
 
-A fixed set of 20 briefs (requirement sentences) and a scorer. An agent builds a screen for each brief; `caustic check` and a few static checks score the result. Run it before and after you change what an agent reads (the skill, catalog text, `llms` files, prompts) and compare the two scores.
+A fixed set of 20 briefs (requirement sentences) and a scorer. An agent builds a screen for each brief; `caustic check` and a few static checks score the result. Run it before and after you change what an agent reads (the skill, catalog text, grammar, prompts) and compare the two scores.
 
 Nothing here calls a model. The optional runner only calls a command you provide.
 
@@ -31,7 +31,6 @@ A run directory has one folder per brief:
 {
   "id": "settings-form",
   "requirement": "What the user asks for, as a sentence or two.",
-  "recipe": "workspace-settings",
   "expect": ["field", "input"],
   "forbidHandBuilt": ["button", "input"],
   "notes": "optional"
@@ -40,9 +39,8 @@ A run directory has one folder per brief:
 
 - `expect`: catalog component ids a good answer uses. A component counts as used when any of its exports appears in the code (comments are ignored).
 - `forbidHandBuilt`: components that must not be rebuilt from raw markup. Each id maps to a pattern in `HAND_BUILT` in `lib.ts` (for example `button` to `<button`, `dialog` to `<dialog` or `role="dialog"`).
-- `recipe` is optional and only documents which recipe the brief resembles.
 
-Briefs are validated on load: ids are unique kebab-case, every `expect` id exists in `packages/catalog/dist/catalog.json`, every `forbidHandBuilt` id has a pattern.
+Briefs are validated on load: ids are unique kebab-case, every `expect` id exists in `packages/catalog/generated/bundles/catalog.json`, every `forbidHandBuilt` id has a pattern.
 
 ## Run an evaluation
 
@@ -59,7 +57,7 @@ pnpm eval:score /tmp/run-a
 
 `EVAL_AGENT_CMD` is any shell command. It receives the prompt on standard input and runs with the brief directory (`<run>/<brief-id>`) as its working directory, and it should write its screen files there. The variable is read from the environment only; keep keys and tool names out of the repository. The runner never runs in CI.
 
-The prompt is built from `caustic plan "<requirement>"` and, for recipe briefs, `caustic prompt <recipe> --no-source`.
+The prompt is built from `caustic plan "<requirement>"`.
 
 ## Score formula
 

@@ -24,7 +24,7 @@ import {
   type TableRow,
 } from '@caustic-ui/react';
 import type { Fixture } from '../../../../packages/react/src/lib/fixture.ts';
-import { promptFor } from '../../../../packages/catalog/src/prompt.ts';
+import { promptFor } from '../../../../packages/catalog/src/pipeline/emitters/component-to-prompt.emitter.ts';
 import {
   catalog,
   components,
@@ -39,7 +39,7 @@ import {
   type CatalogProp,
   type CatalogSlot,
 } from '../data.ts';
-import { assetHref, hrefFor } from '../router.ts';
+import { hrefFor } from '../router.ts';
 import { useSettings, type Theme } from '../settings.tsx';
 import {
   Boundary,
@@ -77,7 +77,7 @@ function CodeBlock({ code }: { code: string }) {
     .split('\n')
     .map((text, index) => ({ lineNo: index + 1, text }));
   return (
-    <div className="overflow-x-auto rounded-lg bg-surface p-20">
+    <div className="overflow-x-auto rounded-lg bg-surface p-24">
       <pre className="m-0 font-mono text-code tabular-nums text-text">
         <code>
           {lines.map((entry) => (
@@ -190,7 +190,7 @@ function InstallStrip({ entry }: { entry: CatalogComponent }) {
 
   return (
     <div className="rounded-lg border border-border-subtle bg-bg-sunken p-4">
-      <div className="flex flex-wrap items-center justify-between gap-10 px-12 py-6">
+      <div className="flex flex-wrap items-center justify-between gap-12 px-12 py-8">
         <SegmentedControl
           size="xs"
           aria-label="Install method"
@@ -229,7 +229,7 @@ function ChoiceControl({
 }) {
   const long = choice.values.length > 4 || choice.values.join('').length > 34;
   return (
-    <div className="grid min-w-0 gap-6">
+    <div className="grid min-w-0 gap-8">
       <span className="font-mono text-caption text-text-tertiary">{choice.name}</span>
       {long ? (
         <Select aria-label={choice.name} value={value} onValueChange={onChange}>
@@ -278,7 +278,12 @@ const brief = (v: unknown): string => {
 
 function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
   const { theme: globalTheme } = useSettings();
+  const [prevGlobalTheme, setPrevGlobalTheme] = useState<Theme>(globalTheme);
   const [stageTheme, setStageTheme] = useState<Theme>(globalTheme);
+  if (globalTheme !== prevGlobalTheme) {
+    setPrevGlobalTheme(globalTheme);
+    setStageTheme(globalTheme);
+  }
   const [mode, setMode] = useState<'preview' | 'code'>('preview');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [viewport, setViewport] = useState<ViewportPreset>('full');
@@ -354,7 +359,7 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
       ))}
 
       {switches.length > 0 ? (
-        <div className="grid gap-10 border-t border-border-subtle pt-12">
+        <div className="grid gap-12 border-t border-border-subtle pt-12">
           <span className="font-ui text-caption text-text-tertiary">Booleans</span>
           {switches.map((s) => (
             <label
@@ -385,7 +390,7 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
           </div>
           <ol
             aria-live="polite"
-            className="m-0 grid min-h-48 list-none gap-2 rounded-md bg-bg-sunken p-10 font-mono text-code-sm text-text-secondary"
+            className="m-0 grid min-h-48 list-none gap-2 rounded-md bg-bg-sunken p-12 font-mono text-code-sm text-text-secondary"
           >
             {log.length === 0 ? (
               <li className="text-text-disabled">Interact to log events</li>
@@ -433,7 +438,7 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
   return (
     <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
       {/* Top double-bezel chrome bar */}
-      <div className="flex flex-wrap items-center justify-between gap-12 px-14 py-8">
+      <div className="flex flex-wrap items-center justify-between gap-12 px-16 py-8">
         <SegmentedControl
           size="xs"
           aria-label="Playground view"
@@ -658,7 +663,7 @@ function Examples({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
   const list = Object.entries(fx.examples);
   const isLayout = isLayoutComponent(entry);
   return (
-    <div className="grid min-w-0 gap-20">
+    <div className="grid min-w-0 gap-24">
       {list.map(([name, render]) => {
         const meta = entry.examples.find((e) => e.id === name);
         return (
@@ -707,7 +712,7 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
     switch (column.key) {
       case 'prop':
         return (
-          <span className="inline-flex items-center gap-6 whitespace-nowrap font-mono text-code-sm text-text">
+          <span className="inline-flex items-center gap-8 whitespace-nowrap font-mono text-code-sm text-text">
             {row.id}
             {prop.required ? (
               <span title="Required" className="inline-block size-6 rounded-full bg-text" />
@@ -759,12 +764,17 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
     }
   };
 
+  const subParts = Object.entries(entry.exportProps ?? {}).filter(
+    ([exp, map]) => exp !== entry.name && Object.keys(map).length > 0,
+  );
+  const partMetaMap = new Map(entry.parts.map((pt) => [pt.name, pt]));
+
   return (
     <div className="grid min-w-0 gap-24">
       <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
         <div className="flex items-center justify-between gap-12 px-16 py-8">
           <span className="font-ui text-small text-text-secondary">
-            Props ({visibleProps.length})
+            {entry.name} props ({visibleProps.length})
           </span>
           {deprecatedCount > 0 ? (
             <Button size="xs" variant="ghost" onClick={() => setShowDeprecated((s) => !s)}>
@@ -781,12 +791,86 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
         />
       </div>
 
+      {subParts.map(([partName, partProps]) => {
+        const partEntries = Object.entries(partProps);
+        const visiblePartProps = showDeprecated
+          ? partEntries
+          : partEntries.filter(([, p]) => p.deprecated !== true);
+        const partMap = new Map(visiblePartProps);
+        const partRows: TableRow[] = visiblePartProps.map(([name]) => ({ id: name }));
+        const meta = partMetaMap.get(partName);
+        const renderPartCell = (row: TableRow, column: TableColumn): ReactNode => {
+          const prop = partMap.get(row.id);
+          if (!prop) return null;
+          switch (column.key) {
+            case 'prop':
+              return (
+                <span className="inline-flex items-center gap-8 whitespace-nowrap font-mono text-code-sm text-text">
+                  {row.id}
+                  {prop.required ? (
+                    <span title="Required" className="inline-block size-6 rounded-full bg-text" />
+                  ) : null}
+                  {prop.deprecated ? (
+                    <Badge size="xs" variant="soft">
+                      deprecated
+                    </Badge>
+                  ) : null}
+                </span>
+              );
+            case 'type':
+              return (
+                <span className="break-words font-mono text-code-sm text-text-secondary">
+                  {prop.type}
+                </span>
+              );
+            case 'default':
+              return (
+                <span className="whitespace-nowrap font-mono text-code-sm text-text-tertiary">
+                  {formatDefault(prop.default)}
+                </span>
+              );
+            case 'description':
+              return (
+                <span className="block min-w-224 text-body text-text-secondary">
+                  {prop.description || '—'}
+                </span>
+              );
+            default:
+              return null;
+          }
+        };
+        return (
+          <div key={partName} className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-8 px-16 py-8">
+              <span className="inline-flex flex-wrap items-baseline gap-8 font-mono text-small font-medium text-text">
+                <span>
+                  {partName} ({visiblePartProps.length})
+                </span>
+                {meta?.parent ? (
+                  <span className="font-ui text-caption font-normal text-text-tertiary">
+                    inside {meta.parent}
+                  </span>
+                ) : null}
+              </span>
+              {meta?.description ? (
+                <span className="font-ui text-caption text-text-secondary">{meta.description}</span>
+              ) : null}
+            </div>
+            <Table
+              aria-label={`${partName} props`}
+              radius="lg"
+              columns={propColumns}
+              rows={partRows}
+              renderCell={renderPartCell}
+            />
+          </div>
+        );
+      })}
+
       {events.length > 0 ? (
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
           <div className="px-16 py-8">
-            <span className="font-ui text-small text-text-secondary">
-              Events ({events.length})
-            </span>
+            <span className="font-ui text-small text-text-secondary">Events ({events.length})</span>
           </div>
           <Table
             aria-label="Component events"
@@ -820,9 +904,7 @@ function slotTree(slots: CatalogSlot[]): SlotNode[] {
 
 function SlotList({ nodes, nested = false }: { nodes: SlotNode[]; nested?: boolean }) {
   return (
-    <ul
-      className={`m-0 grid list-none gap-8 p-0 ${nested ? 'border-l border-border pl-16' : ''}`}
-    >
+    <ul className={`m-0 grid list-none gap-8 p-0 ${nested ? 'border-l border-border pl-16' : ''}`}>
       {nodes.map(({ slot, children }) => (
         <li key={`${slot.slot}-${slot.dataSlot}`} className="grid gap-4">
           <div className="flex flex-wrap items-center gap-8">
@@ -871,7 +953,9 @@ function CopyPrompt({ id, compact = false }: { id: string; compact?: boolean }) 
         }}
       >
         {state === 'copied' ? <Check /> : <Copy />}
-        <span>{state === 'copied' ? 'Prompt copied' : state === 'failed' ? 'Failed' : 'Copy prompt'}</span>
+        <span>
+          {state === 'copied' ? 'Prompt copied' : state === 'failed' ? 'Failed' : 'Copy prompt'}
+        </span>
       </Button>
     );
   }
@@ -888,12 +972,6 @@ function CopyPrompt({ id, compact = false }: { id: string; compact?: boolean }) 
       >
         {state === 'copied' ? 'Copied prompt' : state === 'failed' ? 'Copy failed' : 'Copy prompt'}
       </Button>
-      <a
-        href={assetHref(`components/${id}.md`)}
-        className="font-mono text-code-sm text-text-secondary no-underline hover:text-text"
-      >
-        components/{id}.md
-      </a>
     </div>
   );
 }
@@ -956,9 +1034,16 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
   const hasA11y = entry.a11y.notes.length > 0 || entry.a11y.labelRequired;
   const hasAccessibilityBand = hasKeyboard || hasPointer || hasA11y;
   const publicUsedBy = entry.usedBy.filter((u) => isPublicComponent(u));
-  const hasAnatomyBand = entry.slots.length > 0 || publicUsedBy.length > 0;
+  const publicPairs = entry.pairs.filter((pid) => isPublicComponent(pid));
+  const publicConsider = entry.consider.filter((c) => isPublicComponent(c.id));
+  const hasAnatomyBand =
+    entry.slots.length > 0 || publicUsedBy.length > 0 || publicPairs.length > 0;
   const hasPropsOrEvents =
-    Object.keys(entry.props).length > 0 || Object.keys(entry.events).length > 0;
+    Object.keys(entry.props).length > 0 ||
+    Object.keys(entry.events).length > 0 ||
+    Object.entries(entry.exportProps ?? {}).some(
+      ([exp, map]) => exp !== entry.name && Object.keys(map).length > 0,
+    );
   const hasExamples = Boolean(fx && Object.keys(fx.examples).length > 0);
 
   const tocItems: TocItem[] = [
@@ -1036,13 +1121,14 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
         ) : fx ? (
           <Playground key={entry.id} entry={entry} fx={fx} />
         ) : loadError ? (
-          <div role="alert" className="grid gap-12 rounded-lg bg-surface p-20">
+          <div role="alert" className="grid gap-12 rounded-lg bg-surface p-24">
             <div className="grid gap-4">
               <p className="m-0 font-ui text-body font-medium text-text">
                 Failed to load specimen for {entry.name}.
               </p>
               <p className="m-0 font-ui text-small text-text-secondary">
-                A newer version of the docs may have been deployed, or the network request was interrupted.
+                A newer version of the docs may have been deployed, or the network request was
+                interrupted.
               </p>
               <p className="m-0 font-mono text-caption text-text-tertiary">{loadError}</p>
             </div>
@@ -1080,7 +1166,7 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
         <Section
           id="api"
           title="API Reference"
-          description="Root props and events from the component source."
+          description="Root and compound sub-part props and events extracted from the component source."
         >
           <ApiReference entry={entry} />
         </Section>
@@ -1090,13 +1176,13 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
       {hasAnatomyBand ? (
         <Section id="anatomy" title="Anatomy & composition">
           {entry.slots.length > 0 ? (
-            <div className="rounded-lg bg-surface p-20">
+            <div className="rounded-lg bg-surface p-24">
               <SlotList nodes={tree} />
             </div>
           ) : null}
 
           {publicUsedBy.length > 0 ? (
-            <div className="grid gap-10">
+            <div className="grid gap-12">
               <span className="font-ui text-small text-text-tertiary">Used by</span>
               <div className="flex flex-wrap gap-8">
                 {publicUsedBy.map((uid) => {
@@ -1105,9 +1191,28 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
                     <a
                       key={uid}
                       href={hrefFor.component(uid)}
-                      className="rounded-full bg-surface px-12 py-6 font-ui text-small text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
+                      className="rounded-full bg-surface px-12 py-4 font-ui text-small text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
                     >
                       {target?.name ?? uid}
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+          {publicPairs.length > 0 ? (
+            <div className="grid gap-12">
+              <span className="font-ui text-small text-text-tertiary">Commonly paired with</span>
+              <div className="flex flex-wrap gap-8">
+                {publicPairs.map((pid) => {
+                  const target = components[pid];
+                  return (
+                    <a
+                      key={pid}
+                      href={hrefFor.component(pid)}
+                      className="rounded-full bg-surface px-12 py-4 font-ui text-small text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
+                    >
+                      {target?.name ?? pid}
                     </a>
                   );
                 })}
@@ -1121,12 +1226,12 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
       {hasAccessibilityBand ? (
         <Section id="accessibility" title="Accessibility & keyboard">
           {hasKeyboard ? (
-            <div className="rounded-lg bg-surface px-20 py-8">
+            <div className="rounded-lg bg-surface px-24 py-8">
               <dl className="m-0 grid">
                 {keyboard.map(([k, action]) => (
                   <div
                     key={k}
-                    className="grid items-center gap-x-16 gap-y-4 border-b border-border-subtle py-10 last:border-b-0 min-[700px]:grid-cols-[14rem_1fr]"
+                    className="grid items-center gap-x-16 gap-y-4 border-b border-border-subtle py-12 last:border-b-0 min-[700px]:grid-cols-[14rem_1fr]"
                   >
                     <dt className="flex flex-wrap items-center gap-4">
                       {k.split('+').map((part, i) => (
@@ -1144,15 +1249,15 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
           ) : null}
 
           {hasPointer ? (
-            <div className="grid gap-10">
+            <div className="grid gap-12">
               <span className="font-ui text-small text-text-tertiary">Pointer</span>
               <Bullets items={entry.pointer} />
             </div>
           ) : null}
 
           {hasA11y ? (
-            <div className="grid gap-10">
-              <div className="flex items-center gap-10">
+            <div className="grid gap-12">
+              <div className="flex items-center gap-12">
                 <span className="font-ui text-small text-text-tertiary">Accessibility</span>
                 {entry.a11y.labelRequired ? (
                   <Badge size="xs" variant="outline">
@@ -1181,15 +1286,37 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
         )}
 
         {details.map((p) => (
-          <p key={p} className="m-0 max-w-measure-prose font-ui text-body text-text-secondary text-pretty">
+          <p
+            key={p}
+            className="m-0 max-w-measure-prose font-ui text-body text-text-secondary text-pretty"
+          >
             {p}
           </p>
         ))}
 
+        {publicConsider.length > 0 ? (
+          <div className="grid gap-12">
+            <span className="font-ui text-small text-text-tertiary">
+              When to consider another component
+            </span>
+            <ul className="m-0 grid gap-8 pl-20 font-ui text-body text-text-secondary">
+              {publicConsider.map((alt) => (
+                <li key={alt.id}>
+                  Use{' '}
+                  <a href={hrefFor.component(alt.id)} className="text-text underline">
+                    {components[alt.id]?.name ?? alt.id}
+                  </a>{' '}
+                  when {alt.when.replace(/\.$/, '')}.
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         {entry.keywords.length > 0 ? (
           <div className="grid gap-8 pt-4">
             <span className="font-ui text-small text-text-tertiary">Keywords</span>
-            <div className="flex flex-wrap gap-6">
+            <div className="flex flex-wrap gap-8">
               {entry.keywords.map((k) => (
                 <Chip key={k}>{k}</Chip>
               ))}
@@ -1206,9 +1333,9 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
           {prevComp ? (
             <a
               href={hrefFor.component(prevComp.id)}
-              className="group grid gap-6 rounded-lg bg-surface p-20 no-underline transition-colors duration-quick hover:bg-surface-raised"
+              className="group grid gap-8 rounded-lg bg-surface p-24 no-underline transition-colors duration-quick hover:bg-surface-raised"
             >
-              <span className="inline-flex items-center gap-6 text-small text-text-tertiary">
+              <span className="inline-flex items-center gap-8 text-small text-text-tertiary">
                 <ArrowLeft className="size-icon-xs" />
                 <span>Previous</span>
               </span>
@@ -1222,9 +1349,9 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
           {nextComp ? (
             <a
               href={hrefFor.component(nextComp.id)}
-              className="group grid justify-items-end gap-6 rounded-lg bg-surface p-20 text-right no-underline transition-colors duration-quick hover:bg-surface-raised"
+              className="group grid justify-items-end gap-8 rounded-lg bg-surface p-24 text-right no-underline transition-colors duration-quick hover:bg-surface-raised"
             >
-              <span className="inline-flex items-center gap-6 text-small text-text-tertiary">
+              <span className="inline-flex items-center gap-8 text-small text-text-tertiary">
                 <span>Next</span>
                 <ArrowRight className="size-icon-xs" />
               </span>

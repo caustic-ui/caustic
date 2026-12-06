@@ -11,5 +11,7 @@ export const fixture: Fixture = defineFixture({
       </SystemRow>
     </div>
   ),
-  examples: {},
+  examples: {
+    default: () => <SystemRow icon={<Compass />}>Agent grouped the selected layers.</SystemRow>,
+  },
 });

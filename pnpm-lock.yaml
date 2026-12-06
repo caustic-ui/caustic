@@ -85,7 +85,7 @@ importers:
   packages/cli:
     dependencies:
       '@caustic-ui/catalog':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../catalog
       '@caustic-ui/react':
         specifier: workspace:^
@@ -131,7 +131,7 @@ importers:
   packages/react:
     dependencies:
       '@caustic-ui/icons':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../icons
       '@caustic-ui/tokens':
         specifier: workspace:^

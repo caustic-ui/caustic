@@ -1,5 +1,6 @@
 'use client';
 import { useRef, type ComponentProps, type KeyboardEvent, type JSX } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { Radius, Size, Variant } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -55,6 +56,7 @@ export function ColorPickerSwatches({
   className,
   style,
   onKeyDown,
+  ref: forwardedRef,
   ...props
 }: ColorPickerSwatchesProps): JSX.Element {
   const [current, setCurrent] = useControllableState<string>({
@@ -77,18 +79,19 @@ export function ColorPickerSwatches({
     next.focus();
     setCurrent(next.dataset.id ?? '');
   };
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   return (
     <div
-      ref={ref}
       role="radiogroup"
       data-slot="color-picker-swatches"
-      onKeyDown={keyDown}
       className={cn(
         colorPickerSwatchesVariants({ swatchVariant: variant, swatchGap: size }),
         className,
       )}
-      style={{ ...style, ...cssVars({ '--swatch-cols': `repeat(${columns}, minmax(0, 1fr))` }) }}
       {...props}
+      ref={mergedRef}
+      style={{ ...cssVars({ '--swatch-cols': `repeat(${columns}, minmax(0, 1fr))` }), ...style }}
+      onKeyDown={keyDown}
     >
       {items.map((item) => {
         const checked = item.id === current;

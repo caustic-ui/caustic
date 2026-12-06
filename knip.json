@@ -1,0 +1,30 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": [
+    "**/dist/**",
+    "packages/cli/tests/check/fixtures/**",
+    "packages/gateway/evals/fixtures/**"
+  ],
+  "ignoreDependencies": ["axe-core"],
+  "ignoreExportsUsedInFile": true,
+  "rules": {
+    "duplicates": "off"
+  },
+  "workspaces": {
+    ".": {
+      "entry": ["apps/docs/src/entry-server.tsx", "apps/docs/src/styles.css"]
+    },
+    "packages/react": {
+      "entry": ["tests/*.test.{ts,tsx}", "tests/harness/main.tsx", "tests/scenarios/*.scenarios.ts"]
+    },
+    "packages/catalog": {
+      "entry": ["src/specs/entries/*.ts"]
+    },
+    "packages/cli": {
+      "entry": ["tests/**/*.test.ts", "tests/support/*.mjs"]
+    },
+    "packages/gateway": {
+      "entry": ["src/*.ts", "evals/*.ts", "evals/tests/*.test.ts", "tests/*.test.ts"]
+    }
+  }
+}

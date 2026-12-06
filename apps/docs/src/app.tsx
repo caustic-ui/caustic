@@ -7,7 +7,6 @@ import { Shell } from './shell.tsx';
 import { Home } from './pages/home.tsx';
 import { ShowcasePage } from './pages/showcase.tsx';
 import { IconsHubPage } from './pages/icons.tsx';
-import { BlocksPage } from './pages/blocks.tsx';
 import { AgentsPage } from './pages/agents.tsx';
 import { FoundationPage } from './pages/foundation.tsx';
 import { ChangelogPage, DesignLanguagePage, InstallPage, PrinciplesPage } from './pages/docs.tsx';
@@ -27,8 +26,6 @@ function AppShell(): JSX.Element {
           <ShowcasePage />
         ) : route.page === 'icons' ? (
           <IconsHubPage />
-        ) : route.page === 'blocks' ? (
-          <BlocksPage />
         ) : route.page === 'install' ? (
           <InstallPage />
         ) : route.page === 'principles' ? (

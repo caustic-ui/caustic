@@ -1,17 +1,17 @@
-# Docs site, llms.txt, component markdown, and component registry on GitHub Pages.
+# Docs site, compiled grammar markdown, and component registry on GitHub Pages.
 name: pages
 on:
   push:
     branches: [main]
     paths:
-      - "apps/docs/**"
-      - "packages/react/**"
-      - "packages/icons/**"
-      - "packages/tokens/**"
-      - "packages/catalog/**"
-      - "docs/*.md"
-      - "*.md"
-      - ".github/workflows/pages.yml"
+      - 'apps/docs/**'
+      - 'packages/react/**'
+      - 'packages/icons/**'
+      - 'packages/tokens/**'
+      - 'packages/catalog/**'
+      - 'docs/*.md'
+      - '*.md'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read

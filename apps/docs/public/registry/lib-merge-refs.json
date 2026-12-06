@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-merge-refs",
+  "kind": "lib",
+  "title": "lib/merge-refs.ts",
+  "version": "2.0.0",
+  "files": [
+    {
+      "path": "lib/merge-refs.ts",
+      "content": "'use client';\n\nimport { useCallback, useLayoutEffect, useRef, type Ref, type RefCallback } from 'react';\n\n/** Assigns a DOM node or handle to a React callback or mutable object ref, returning any cleanup callback. */\nexport function assignRef<T>(ref: Ref<T> | undefined, value: T | null): (() => void) | undefined {\n  if (typeof ref === 'function') {\n    const cleanup = ref(value);\n    return typeof cleanup === 'function' ? cleanup : undefined;\n  }\n  if (ref && typeof ref === 'object') {\n    ref.current = value;\n  }\n  return undefined;\n}\n\n/** Combines internal and forwarded React refs into a single callback ref, preserving React 19 cleanup callbacks. */\nexport function mergeRefs<T>(...refs: readonly (Ref<T> | undefined)[]): RefCallback<T> {\n  return (node: T | null) => {\n    const cleanups: (() => void)[] = [];\n    let hasCleanup = false;\n    for (const ref of refs) {\n      const cleanup = assignRef(ref, node);\n      if (cleanup) {\n        hasCleanup = true;\n        cleanups.push(cleanup);\n      } else if (node !== null && ref) {\n        // React 19 skips calling callback(null) when a cleanup is returned, so reset non-cleanup refs here.\n        cleanups.push(() => {\n          assignRef(ref, null);\n        });\n      }\n    }\n    if (!hasCleanup) return undefined;\n    return () => {\n      for (const cleanup of cleanups) cleanup();\n    };\n  };\n}\n\n/** Returns a stable callback ref across renders that forwards to the latest refs and preserves React 19 cleanups. */\nexport function useMergedRefs<T>(...refs: readonly (Ref<T> | undefined)[]): RefCallback<T> {\n  const refsRef = useRef(refs);\n  useLayoutEffect(() => {\n    refsRef.current = refs;\n  });\n  return useCallback((node: T | null) => mergeRefs(...refsRef.current)(node), []);\n}\n",
+      "sha256": "aa545e90baff9f3563e2e31977b23f7b0ee2a9f32dac7516048a3d0d9bfde5d4"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

@@ -36,7 +36,7 @@ export const GAPS = ['auto', 'none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
 export type Gap = (typeof GAPS)[number];
 
 /** The common emphasis values, strongest first. A component that has soft also has subtle. */
-export const VARIANTS = ['solid', 'subtle', 'soft', 'outline', 'ghost'] as const;
+const VARIANTS = ['solid', 'subtle', 'soft', 'outline', 'ghost'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
 export const radiusClass: Record<Radius, string> = {

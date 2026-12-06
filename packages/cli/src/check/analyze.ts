@@ -1,7 +1,23 @@
 // Per-file analysis: parses consumer code with the TypeScript compiler API (no type checker, no rendering) and runs the
 // rules over className strings, style objects, @caustic-ui/react imports and the JSX that uses them.
 import ts from 'typescript';
-import type { Catalog, CatalogComponent, CatalogPart, CatalogProp } from '@caustic-ui/catalog';
+import {
+  CONTAINER_FULL_RADIUS_TAGS,
+  HEADING_BALANCE_UTILS,
+  HEADING_ROLE_RE,
+  KICKER_TRACKING_UTILS,
+  OFF_POLAR_SPACING_RE,
+  STAT_TABULAR_UTILS,
+  gapPx,
+  hasTopPadding,
+  isDisabledOpacityClass,
+  isSlotOverrideClass,
+  uniformPadPx,
+  type Catalog,
+  type CatalogComponent,
+  type CatalogPart,
+  type CatalogProp,
+} from '@caustic-ui/catalog';
 import {
   arbitraryValue,
   literalsIn,
@@ -46,8 +62,48 @@ const CLASS_FNS = new Set([
   'cva',
   'tv',
 ]);
-// Exports of @caustic-ui/react that are not components (utilities and hooks); the catalog lists components only.
-const NON_COMPONENT_EXPORTS = new Set(['cn', 'useControllableState', 'useScrub', 'scrubValue']);
+// Exports of @caustic-ui/react that are not components (utilities, motion helpers, context, and hooks); the catalog lists components only.
+export const NON_COMPONENT_EXPORTS: Set<string> = new Set([
+  'cn',
+  'ToneScopeContext',
+  'useToneScope',
+  'useControllableState',
+  'useScrub',
+  'scrubValue',
+  'motionReducedOf',
+  'isMotionReduced',
+  'useMotionReduced',
+  'MotionRoot',
+  'cssBezier',
+  'PRESETS',
+  'Presence',
+  'Collapse',
+  'SwapFade',
+  'PresenceList',
+  'PresenceItem',
+  'ScreenSwap',
+  'ROW_ENTER',
+  'playRowPresence',
+  'flipFrom',
+  'useScreenEnter',
+  'fadeIn',
+  'playRowEnter',
+  'handoffHeight',
+  'handoffHeightOf',
+  'HeightGlide',
+  'useChangedSinceMount',
+  'flipDeltaOf',
+  'useFlipList',
+  'useHeightRatchet',
+  'variantsOf',
+  'surfaceVariantsOf',
+  'surfaceItemVariantsOf',
+  'EASE',
+  'DUR',
+  'SHIFT',
+  'ENTER_BLUR',
+  'SPRING',
+]);
 
 // ---- design grammar helpers ----
 const RAW_MEASURE_RE = /^max-w-\[\d+(?:\.\d+)?ch\]$/;
@@ -57,8 +113,7 @@ const SEMANTIC_MARGIN_VALUE =
   /^(?:px|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl|card|card-sm|panel|section|section-lg|page)$/;
 const SEMANTIC_SPACE_VALUE = /^(?:px|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl)$/;
 const PRIMARY_SCOPE_INTRINSIC = new Set(['section', 'header', 'footer']);
-const PRIMARY_SCOPE_CAUSTIC = new Set(['CardFooter', 'DialogFooter']);
-const CARD_EXPORTS = new Set(['Card', 'WellCard']);
+const DECORATIVE_BUTTON_TONES = new Set(['info', 'success', 'warning']);
 const MAX_CLASS_BRANCHES = 32;
 
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
@@ -231,19 +286,75 @@ export type CatalogIndex = {
   partByExport: Map<string, CatalogPart>;
   byName: Map<string, CatalogComponent>;
   allExports: Set<string>;
+  cardExports: Set<string>;
+  primaryScopeExports: Set<string>;
+  floatingScopeExports: Set<string>;
+  nonCardStructureExports: Set<string>;
 };
+
+const CONTROL_EL_OVERRIDE: Record<string, string> = {
+  'app-tile': 'button',
+  input: 'input',
+  'number-field': 'input',
+  'number-stepper': 'input',
+  'tag-input': 'input',
+  textarea: 'textarea',
+};
+
+const FLOATING_SCOPE_IDS = new Set([
+  'dialog',
+  'sheet',
+  'popover',
+  'side-panel',
+  'command-palette',
+  'floating-bar',
+  'menu',
+  'toast',
+]);
+
+function isNonCardStructureComponent(comp: CatalogComponent): boolean {
+  if (comp.category === 'structure') return comp.id !== 'alert';
+  if (comp.category === 'list') return comp.id !== 'nav-list';
+  if (comp.category === 'data') return comp.id === 'table';
+  if (comp.category === 'navigation') return comp.parts.some((p) => p.name.endsWith('Content'));
+  return false;
+}
 
 export function indexCatalog(catalog: Catalog): CatalogIndex {
   const byExport = new Map<string, CatalogComponent>();
   const partByExport = new Map<string, CatalogPart>();
   const byName = new Map<string, CatalogComponent>();
+  const cardExports = new Set<string>();
+  const primaryScopeExports = new Set<string>();
+  const floatingScopeExports = new Set<string>();
+  const nonCardStructureExports = new Set<string>();
   for (const comp of Object.values(catalog.components)) {
     byName.set(comp.name, comp);
-    for (const e of [comp.name, ...(comp.exports ?? [])])
+    for (const e of [comp.name, ...(comp.exports ?? [])]) {
       if (!byExport.has(e)) byExport.set(e, comp);
+      if (e.endsWith('Header') || e.endsWith('Footer')) primaryScopeExports.add(e);
+    }
+    if (comp.flags?.floating && FLOATING_SCOPE_IDS.has(comp.id)) {
+      floatingScopeExports.add(comp.name);
+    }
     for (const p of comp.parts ?? []) partByExport.set(p.name, p);
+    if (
+      comp.category === 'card' &&
+      (comp.parts.length > 1 || comp.id === 'card' || comp.id.endsWith('-card'))
+    )
+      cardExports.add(comp.name);
+    if (isNonCardStructureComponent(comp)) nonCardStructureExports.add(comp.name);
   }
-  return { byExport, partByExport, byName, allExports: new Set(byExport.keys()) };
+  return {
+    byExport,
+    partByExport,
+    byName,
+    allExports: new Set(byExport.keys()),
+    cardExports,
+    primaryScopeExports,
+    floatingScopeExports,
+    nonCardStructureExports,
+  };
 }
 
 // Raw elements a Caustic component covers, by component name (looked up in the catalog before suggesting).
@@ -430,23 +541,49 @@ export function analyzeFile(
 
   const resolveTag = (tag: ts.JsxTagNameExpression): string | undefined => {
     if (ts.isIdentifier(tag)) return locals.get(tag.text);
-    if (ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression)) {
-      const left = tag.expression.text,
-        right = tag.name.text;
-      if (namespaces.has(left)) return right;
-      const base = locals.get(left);
-      if (base && idx.allExports.has(base + right)) return base + right; // Card.Header → CardHeader
+    if (ts.isPropertyAccessExpression(tag)) {
+      if (ts.isIdentifier(tag.expression)) {
+        const left = tag.expression.text,
+          right = tag.name.text;
+        if (namespaces.has(left)) return right;
+        const base = locals.get(left);
+        if (base && idx.allExports.has(base + right)) return base + right; // Card.Header → CardHeader
+      } else if (
+        ts.isPropertyAccessExpression(tag.expression) &&
+        ts.isIdentifier(tag.expression.expression) &&
+        namespaces.has(tag.expression.expression.text)
+      ) {
+        const base = tag.expression.name.text,
+          right = tag.name.text;
+        if (idx.allExports.has(base + right)) return base + right; // C.Card.Header → CardHeader
+        return `${base}.${right}`;
+      }
     }
     return undefined;
   };
+  const isNamespaceTag = (tag: ts.JsxTagNameExpression): boolean =>
+    ts.isPropertyAccessExpression(tag) &&
+    ((ts.isIdentifier(tag.expression) && namespaces.has(tag.expression.text)) ||
+      (ts.isPropertyAccessExpression(tag.expression) &&
+        ts.isIdentifier(tag.expression.expression) &&
+        namespaces.has(tag.expression.expression.text)));
   const tagText = (tag: ts.JsxTagNameExpression) => tag.getText(sf);
 
-  // ---- local components (for walking up through them) ----
+  // ---- local components & const bindings (for walking up and resolving indirect class/style refs) ----
   const localFns = new Map<string, ts.Node>();
   const usagesOf = new Map<string, ts.Node[]>();
+  const constExprs = new Map<string, ts.Expression>();
+  const constCounts = new Map<string, number>();
   const scan = (n: ts.Node) => {
     if (ts.isFunctionDeclaration(n) && n.name) localFns.set(n.name.text, n);
     if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
+      if (ts.isVariableDeclarationList(n.parent) && n.parent.flags & ts.NodeFlags.Const) {
+        const name = n.name.text;
+        const nextCount = (constCounts.get(name) ?? 0) + 1;
+        constCounts.set(name, nextCount);
+        if (nextCount === 1) constExprs.set(name, n.initializer);
+        else constExprs.delete(name);
+      }
       let init: ts.Node = n.initializer;
       while (ts.isCallExpression(init) && init.arguments[0]) init = init.arguments[0]; // memo(forwardRef(fn))
       if (ts.isArrowFunction(init) || ts.isFunctionExpression(init))
@@ -631,7 +768,7 @@ export function analyzeFile(
         const textual =
           ['content', 'font', 'grid-areas', 'animate', 'transition'].includes(root) ||
           (arb.property &&
-            /^(content|font-family|grid-template-areas|grid-area|transition-property|will-change)$/.test(
+            /^(content|font-family|grid-template-areas|grid-area|transition-property|will-change|(?:-webkit-)?mask-image)$/.test(
               arb.property,
             ));
         const lits = literalsIn(arb.value, { namedColors: !textual });
@@ -649,12 +786,12 @@ export function analyzeFile(
       }
     }
     checkMotionClass(cls, utility, arb, at);
-    if (utility === 'font-semibold') {
+    if (/^font-(?:semibold|bold|extrabold|black)$/.test(utility)) {
       report(
         'typo-semibold-banned',
         at,
         cls,
-        `"${cls}" uses font-semibold, which is disallowed in Caustic typography.`,
+        `"${cls}" uses ${utility}, which is disallowed in Caustic typography.`,
         'Use font-medium (500) for labels and emphasis, or font-normal (400) for headings, body copy, and stats.',
       );
     }
@@ -665,6 +802,41 @@ export function analyzeFile(
         cls,
         `"${cls}" uses a raw character-width measure.`,
         'Use a semantic measure token: max-w-measure-narrow (45ch), max-w-measure-body (60ch), or max-w-measure-prose (68ch).',
+      );
+    }
+    if (OFF_POLAR_SPACING_RE.test(utility)) {
+      report(
+        'layout-polar-ladder',
+        at,
+        cls,
+        `"${cls}" uses an off-Polar intermediate spacing step (6, 10, 14, 20).`,
+        'Snap to the 10-step Polar canonical ladder: 0, 4, 8, 12, 16, 24, 32, 48, 64, 96.',
+      );
+    }
+    if (utility === 'box-content') {
+      report(
+        'geometry-slot-override',
+        at,
+        cls,
+        '"box-content" breaks Caustic border-box layout geometry.',
+        'Keep border-box sizing (the global reset) and size with token utilities.',
+      );
+    } else if (isSlotOverrideClass(utility, variants)) {
+      report(
+        'geometry-slot-override',
+        at,
+        cls,
+        `"${cls}" imposes an unconditional high-specificity descendant text-text override.`,
+        'Let child slots own their own ink hierarchy instead of forcing text-text from an ancestor selector.',
+      );
+    }
+    if (isDisabledOpacityClass(utility, variants)) {
+      report(
+        'color-disabled-opacity',
+        at,
+        cls,
+        `"${cls}" fades disabled UI with opacity instead of disabled semantic tokens.`,
+        'Use disabled color tokens (bg-surface-muted, text-text-disabled, border-border-subtle) instead of opacity-*.',
       );
     }
     const timing = utility.match(/^(duration|delay)-(\d+)$/);
@@ -689,7 +861,7 @@ export function analyzeFile(
             `"${cls}": the Caustic theme has no ${v.variant ? `"${v.variant}:"` : 'such'} variant.`,
             (near.length ? `Nearest variants: ${near.join(', ')}. ` : '') +
               (/^(sm|md|lg|xl|\d?xl|min|max)(-|$)/.test(v.variant ?? '')
-                ? 'The theme has no viewport breakpoints; size with container queries (@container on a parent, then @min-[30rem]:) or the component props.'
+                ? 'The theme has no viewport breakpoints; use Caustic layout primitives (AutoGrid, BentoGrid, SplitLayout, Switcher, PageContainer) or container queries (@container on a parent, then @min-[30rem]:).'
                 : 'Use a variant the theme defines (hover:, focus-visible:, data-[state=open]:, aria-selected:, group-hover: …).'),
           );
         } else {
@@ -715,7 +887,11 @@ export function analyzeFile(
       checkClassToken(m[0], base + m.index);
     }
   };
-  const visitClassExpr = (e: ts.Node | undefined, inFn: boolean): void => {
+  const visitClassExpr = (
+    e: ts.Node | undefined,
+    inFn: boolean,
+    seenIds: Set<string> = new Set(),
+  ): void => {
     if (!e) return;
     if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) {
       if (seenStrings.has(e)) return;
@@ -726,7 +902,7 @@ export function analyzeFile(
       seenStrings.add(e);
       tokensOf(e.head.text, e.head.getStart() + 1, true, false);
       e.templateSpans.forEach((span, i) => {
-        visitClassExpr(span.expression, inFn);
+        visitClassExpr(span.expression, inFn, seenIds);
         const last = i === e.templateSpans.length - 1;
         tokensOf(span.literal.text, span.literal.getStart() + 1, false, last);
       });
@@ -737,23 +913,37 @@ export function analyzeFile(
       ts.isSatisfiesExpression(e) ||
       ts.isNonNullExpression(e)
     ) {
-      visitClassExpr(e.expression, inFn);
+      visitClassExpr(e.expression, inFn, seenIds);
+    } else if (ts.isIdentifier(e) && !seenIds.has(e.text)) {
+      const resolved = constExprs.get(e.text);
+      if (resolved) visitClassExpr(resolved, inFn, new Set(seenIds).add(e.text));
+    } else if (
+      ts.isElementAccessExpression(e) &&
+      ts.isIdentifier(e.expression) &&
+      !seenIds.has(e.expression.text)
+    ) {
+      const resolved = constExprs.get(e.expression.text);
+      if (resolved && ts.isObjectLiteralExpression(resolved)) {
+        const nextSeen = new Set(seenIds).add(e.expression.text);
+        for (const prop of resolved.properties)
+          if (ts.isPropertyAssignment(prop)) visitClassExpr(prop.initializer, inFn, nextSeen);
+      }
     } else if (ts.isConditionalExpression(e)) {
-      visitClassExpr(e.whenTrue, inFn);
-      visitClassExpr(e.whenFalse, inFn);
+      visitClassExpr(e.whenTrue, inFn, seenIds);
+      visitClassExpr(e.whenFalse, inFn, seenIds);
     } else if (ts.isBinaryExpression(e)) {
       const op = e.operatorToken.kind;
-      if (op === ts.SyntaxKind.AmpersandAmpersandToken) visitClassExpr(e.right, inFn);
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken) visitClassExpr(e.right, inFn, seenIds);
       else if (
         op === ts.SyntaxKind.BarBarToken ||
         op === ts.SyntaxKind.QuestionQuestionToken ||
         op === ts.SyntaxKind.PlusToken
       ) {
-        visitClassExpr(e.left, inFn);
-        visitClassExpr(e.right, inFn);
+        visitClassExpr(e.left, inFn, seenIds);
+        visitClassExpr(e.right, inFn, seenIds);
       }
     } else if (ts.isArrayLiteralExpression(e)) {
-      e.elements.forEach((x) => visitClassExpr(x, inFn));
+      e.elements.forEach((x) => visitClassExpr(x, inFn, seenIds));
     } else if (
       ts.isCallExpression(e) &&
       ts.isIdentifier(e.expression) &&
@@ -767,48 +957,76 @@ export function analyzeFile(
           ts.isPropertyAssignment(p) &&
           (ts.isStringLiteral(p.name) || ts.isNoSubstitutionTemplateLiteral(p.name))
         )
-          visitClassExpr(p.name, inFn);
+          visitClassExpr(p.name, inFn, seenIds);
+    }
+  };
+  const visitVariantConfig = (cfg: ts.Expression | undefined, isTv: boolean) => {
+    if (!cfg || !ts.isObjectLiteralExpression(cfg)) return;
+    for (const p of cfg.properties) {
+      if (!ts.isPropertyAssignment(p)) continue;
+      const key =
+        ts.isIdentifier(p.name) || ts.isStringLiteral(p.name) ? p.name.text : p.name.getText(sf);
+      if (isTv && key === 'base') {
+        visitClassExpr(p.initializer, true);
+      } else if (isTv && key === 'slots' && ts.isObjectLiteralExpression(p.initializer)) {
+        for (const s of p.initializer.properties)
+          if (ts.isPropertyAssignment(s)) visitClassExpr(s.initializer, true);
+      } else if (key === 'variants' && ts.isObjectLiteralExpression(p.initializer)) {
+        for (const ax of p.initializer.properties)
+          if (ts.isPropertyAssignment(ax) && ts.isObjectLiteralExpression(ax.initializer))
+            for (const v of ax.initializer.properties) {
+              if (!ts.isPropertyAssignment(v)) continue;
+              if (isTv && ts.isObjectLiteralExpression(v.initializer)) {
+                for (const slotProp of v.initializer.properties)
+                  if (ts.isPropertyAssignment(slotProp)) visitClassExpr(slotProp.initializer, true);
+              } else {
+                visitClassExpr(v.initializer, true);
+              }
+            }
+      } else if (
+        (key === 'compoundVariants' || (isTv && key === 'compoundSlots')) &&
+        ts.isArrayLiteralExpression(p.initializer)
+      ) {
+        for (const el of p.initializer.elements)
+          if (ts.isObjectLiteralExpression(el))
+            for (const q of el.properties)
+              if (ts.isPropertyAssignment(q) && ['className', 'class'].includes(q.name.getText(sf)))
+                visitClassExpr(q.initializer, true);
+      }
     }
   };
   const visitClassCall = (call: ts.CallExpression, fn: string) => {
-    if (fn === 'cva' || fn === 'tv') {
+    if (fn === 'cva') {
       visitClassExpr(call.arguments[0], true);
-      const cfg = call.arguments[1];
-      if (cfg && ts.isObjectLiteralExpression(cfg))
-        for (const p of cfg.properties) {
-          if (!ts.isPropertyAssignment(p)) continue;
-          const key = p.name.getText(sf);
-          if (key === 'variants' && ts.isObjectLiteralExpression(p.initializer)) {
-            for (const ax of p.initializer.properties)
-              if (ts.isPropertyAssignment(ax) && ts.isObjectLiteralExpression(ax.initializer))
-                for (const v of ax.initializer.properties)
-                  if (ts.isPropertyAssignment(v)) visitClassExpr(v.initializer, true);
-          }
-          if (key === 'compoundVariants' && ts.isArrayLiteralExpression(p.initializer)) {
-            for (const el of p.initializer.elements)
-              if (ts.isObjectLiteralExpression(el))
-                for (const q of el.properties)
-                  if (
-                    ts.isPropertyAssignment(q) &&
-                    ['className', 'class'].includes(q.name.getText(sf))
-                  )
-                    visitClassExpr(q.initializer, true);
-          }
-        }
+      visitVariantConfig(call.arguments[1], false);
+      return;
+    }
+    if (fn === 'tv') {
+      const first = call.arguments[0];
+      if (first && ts.isObjectLiteralExpression(first)) {
+        visitVariantConfig(first, true);
+      } else {
+        visitClassExpr(first, true);
+        visitVariantConfig(call.arguments[1], true);
+      }
       return;
     }
     for (const a of call.arguments) visitClassExpr(a, true);
   };
 
-  // ---- per-element class branches (layout-sibling-margin, geometry-depth-double) ----
-  const collectClassBranches = (e: ts.Node | undefined, inFn: boolean): ClassToken[][] => {
+  // ---- per-element class branches (layout-sibling-margin, geometry-depth-double, ported language rules) ----
+  const collectClassBranches = (
+    e: ts.Node | undefined,
+    inFn: boolean,
+    seenIds: Set<string> = new Set(),
+  ): ClassToken[][] => {
     if (!e) return [[]];
     if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e))
       return [parseClassTokens(e.text, e.getStart() + 1, true, true)];
     if (ts.isTemplateExpression(e)) {
       let acc: ClassToken[][] = [parseClassTokens(e.head.text, e.head.getStart() + 1, true, false)];
       e.templateSpans.forEach((span, i) => {
-        acc = mergeClassBranches(acc, collectClassBranches(span.expression, inFn));
+        acc = mergeClassBranches(acc, collectClassBranches(span.expression, inFn, seenIds));
         const last = i === e.templateSpans.length - 1;
         acc = mergeClassBranches(acc, [
           parseClassTokens(span.literal.text, span.literal.getStart() + 1, false, last),
@@ -823,34 +1041,58 @@ export function analyzeFile(
       ts.isSatisfiesExpression(e) ||
       ts.isNonNullExpression(e)
     ) {
-      return collectClassBranches(e.expression, inFn);
+      return collectClassBranches(e.expression, inFn, seenIds);
+    }
+    if (ts.isIdentifier(e) && !seenIds.has(e.text)) {
+      const resolved = constExprs.get(e.text);
+      if (resolved) return collectClassBranches(resolved, inFn, new Set(seenIds).add(e.text));
+      return [[]];
+    }
+    if (
+      ts.isElementAccessExpression(e) &&
+      ts.isIdentifier(e.expression) &&
+      !seenIds.has(e.expression.text)
+    ) {
+      const resolved = constExprs.get(e.expression.text);
+      if (resolved && ts.isObjectLiteralExpression(resolved)) {
+        const nextSeen = new Set(seenIds).add(e.expression.text);
+        const alts: ClassToken[][] = [];
+        for (const prop of resolved.properties) {
+          if (ts.isPropertyAssignment(prop))
+            alts.push(...collectClassBranches(prop.initializer, inFn, nextSeen));
+        }
+        return alts.length ? alts.slice(0, MAX_CLASS_BRANCHES) : [[]];
+      }
+      return [[]];
     }
     if (ts.isConditionalExpression(e)) {
       return [
-        ...collectClassBranches(e.whenTrue, inFn),
-        ...collectClassBranches(e.whenFalse, inFn),
+        ...collectClassBranches(e.whenTrue, inFn, seenIds),
+        ...collectClassBranches(e.whenFalse, inFn, seenIds),
       ].slice(0, MAX_CLASS_BRANCHES);
     }
     if (ts.isBinaryExpression(e)) {
       const op = e.operatorToken.kind;
-      if (op === ts.SyntaxKind.AmpersandAmpersandToken) return collectClassBranches(e.right, inFn);
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken)
+        return collectClassBranches(e.right, inFn, seenIds);
       if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
         return [
-          ...collectClassBranches(e.left, inFn),
-          ...collectClassBranches(e.right, inFn),
+          ...collectClassBranches(e.left, inFn, seenIds),
+          ...collectClassBranches(e.right, inFn, seenIds),
         ].slice(0, MAX_CLASS_BRANCHES);
       }
       if (op === ts.SyntaxKind.PlusToken) {
         return mergeClassBranches(
-          collectClassBranches(e.left, inFn),
-          collectClassBranches(e.right, inFn),
+          collectClassBranches(e.left, inFn, seenIds),
+          collectClassBranches(e.right, inFn, seenIds),
         );
       }
       return [[]];
     }
     if (ts.isArrayLiteralExpression(e)) {
       let acc: ClassToken[][] = [[]];
-      for (const el of e.elements) acc = mergeClassBranches(acc, collectClassBranches(el, inFn));
+      for (const el of e.elements)
+        acc = mergeClassBranches(acc, collectClassBranches(el, inFn, seenIds));
       return acc;
     }
     if (
@@ -861,7 +1103,8 @@ export function analyzeFile(
       e.expression.text !== 'tv'
     ) {
       let acc: ClassToken[][] = [[]];
-      for (const arg of e.arguments) acc = mergeClassBranches(acc, collectClassBranches(arg, true));
+      for (const arg of e.arguments)
+        acc = mergeClassBranches(acc, collectClassBranches(arg, true, seenIds));
       return acc;
     }
     if (ts.isObjectLiteralExpression(e) && inFn) {
@@ -879,15 +1122,35 @@ export function analyzeFile(
     return [[]];
   };
 
-  const checkElementClasses = (init: ts.JsxAttributeValue) => {
+  const checkElementClasses = (
+    init: ts.JsxAttributeValue,
+    owner: { tag?: string | undefined; exp?: string | undefined },
+  ) => {
     const needMargin = usesCaustic && enabled.has('layout-sibling-margin');
     const needDepth = enabled.has('geometry-depth-double');
-    if (!needMargin && !needDepth) return;
+    const needProx = enabled.has('layout-proximity');
+    const needHairline = enabled.has('layout-hairline-padding');
+    const needFullRadius = enabled.has('geometry-container-full-radius');
+    const needHeadingBal = enabled.has('typo-heading-balance');
+    const needKicker = enabled.has('typo-kicker-tracking');
+    const needStat = enabled.has('typo-stat-tabular');
+    if (
+      !needMargin &&
+      !needDepth &&
+      !needProx &&
+      !needHairline &&
+      !needFullRadius &&
+      !needHeadingBal &&
+      !needKicker &&
+      !needStat
+    )
+      return;
     const branches = collectClassBranches(init, false);
 
     if (needMargin) {
       const reported = new Set<string>();
       for (const branch of branches) {
+        if (branch.some((t) => t.utility === 'absolute' || t.utility === 'fixed')) continue;
         const hasTopBorder = branch.some(
           (t) => t.utility === 'border-t' || t.utility.startsWith('border-t-'),
         );
@@ -947,6 +1210,126 @@ export function analyzeFile(
             `${edge.cls} ${elevation.cls}`,
             `Resting edge ("${edge.cls}") and floating shadow ("${elevation.cls}") coexist in the same unprefixed state.`,
             'Use at most one depth cue per state: shadow-edge (or shadow-edge-strong) for resting surfaces, or shadow-sm / shadow-md / shadow-lg for floating surfaces.',
+          );
+          break;
+        }
+      }
+    }
+
+    if (needProx) {
+      for (const branch of branches) {
+        const rest = branch.filter((t) => t.variants.length === 0);
+        let maxGap: { px: number; t: ClassToken } | null = null;
+        let minPad: { px: number; t: ClassToken } | null = null;
+        const negBleeds = new Set<number>();
+        for (const t of rest) {
+          const bleed = t.utility.match(/^-m-(\d+)$/);
+          if (bleed) negBleeds.add(Number(bleed[1]));
+          const g = gapPx(t.utility);
+          if (g !== null && (maxGap === null || g > maxGap.px)) maxGap = { px: g, t };
+          const p = uniformPadPx(t.utility);
+          if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, t };
+        }
+        if (maxGap && minPad && maxGap.px > minPad.px && !negBleeds.has(minPad.px)) {
+          report(
+            'layout-proximity',
+            maxGap.t.at,
+            `${maxGap.t.cls} ${minPad.t.cls}`,
+            `Container gap (${maxGap.t.cls}, ${maxGap.px}px) exceeds its padding (${minPad.t.cls}, ${minPad.px}px), inverting Gestalt proximity.`,
+            'Keep inner gap <= container padding (Law of Proximity / Containment).',
+          );
+          break;
+        }
+      }
+    }
+
+    if (needHairline && owner.exp !== 'Separator') {
+      for (const branch of branches) {
+        const bareBorderT = branch.find((t) => t.utility === 'border-t' && t.variants.length === 0);
+        if (!bareBorderT) continue;
+        const isHairlinePrimitive = branch.some(
+          (t) => t.utility === 'h-px' || t.utility === 'h-0' || t.utility === 'h-[1px]',
+        );
+        const hasPad = branch.some((t) => hasTopPadding(t.utility));
+        if (!isHairlinePrimitive && !hasPad) {
+          report(
+            'layout-hairline-padding',
+            bareBorderT.at,
+            bareBorderT.cls,
+            '"border-t" hairline divider has no pt-*, py-*, or p-* padding on the element.',
+            'Pair border-t with pt-*, py-*, or p-* padding so content breathes below the hairline.',
+          );
+          break;
+        }
+      }
+    }
+
+    if (
+      needFullRadius &&
+      ((owner.tag && CONTAINER_FULL_RADIUS_TAGS.has(owner.tag)) ||
+        (owner.exp && idx.cardExports.has(owner.exp)))
+    ) {
+      for (const branch of branches) {
+        const full = branch.find(
+          (t) =>
+            t.utility === 'rounded-full' &&
+            !t.variants.some((v) => v === 'before' || v === 'after'),
+        );
+        if (full) {
+          report(
+            'geometry-container-full-radius',
+            full.at,
+            full.cls,
+            `Container <${owner.exp ?? owner.tag}> uses rounded-full.`,
+            'Reserve rounded-full for single-piece controls, pills, dots, and tracks; use rounded-md/lg/xl for containers.',
+          );
+          break;
+        }
+      }
+    }
+
+    if (needHeadingBal) {
+      for (const branch of branches) {
+        const heading = branch.find((t) => HEADING_ROLE_RE.test(t.utility));
+        if (heading && !branch.some((t) => HEADING_BALANCE_UTILS.has(t.utility))) {
+          report(
+            'typo-heading-balance',
+            heading.at,
+            heading.cls,
+            `"${heading.cls}" heading omits text-balance, truncate, or whitespace-nowrap.`,
+            'Add text-balance (or truncate / whitespace-nowrap for single-line headings).',
+          );
+          break;
+        }
+      }
+    }
+
+    if (needKicker) {
+      for (const branch of branches) {
+        const upper = branch.find((t) => t.utility === 'uppercase');
+        if (upper && !branch.some((t) => KICKER_TRACKING_UTILS.has(t.utility))) {
+          report(
+            'typo-kicker-tracking',
+            upper.at,
+            upper.cls,
+            '"uppercase" is used without tracking-kicker or cs-caption.',
+            'Pair uppercase with tracking-kicker (or use cs-caption) so Latin kickers open up and Korean resets to 0em.',
+          );
+          break;
+        }
+      }
+    }
+
+    if (needStat) {
+      for (const branch of branches) {
+        const stat = branch.find((t) => t.utility === 'text-stat');
+        if (stat && !branch.some((t) => STAT_TABULAR_UTILS.has(t.utility))) {
+          report(
+            'typo-stat-tabular',
+            stat.at,
+            stat.cls,
+            '"text-stat" is used without tabular-nums.',
+            'Pair text-stat with tabular-nums so figures stay aligned without layout jitter.',
           );
           break;
         }
@@ -1035,28 +1418,16 @@ export function analyzeFile(
   };
 
   const checkComponent = (o: Opening, exp: string, comp: CatalogComponent) => {
-    // Per-export props read from the implementation when the catalog has them; else the component-wide catalog props.
-    const perExport = comp.exportProps?.[exp];
-    const props: Record<string, CatalogProp> = perExport ?? comp.props ?? {};
+    // Every export's props (including events and documented HTML attributes) live on comp.exportProps.
+    const props: Record<string, CatalogProp> = comp.exportProps?.[exp] ?? {};
     const part = idx.partByExport.get(exp);
     const hasSpread = attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a));
 
     // prop-unknown / prop-invalid-value
     if (Object.keys(props).length) {
-      const el = part?.el ?? comp.el;
+      const el = part?.el ?? CONTROL_EL_OVERRIDE[comp.id] ?? comp.el;
       const html = htmlAttributes(el);
-      const known = new Set([
-        ...Object.keys(props),
-        ...Object.keys(comp.events ?? {}),
-        ...(perExport
-          ? []
-          : [
-              ...Object.entries(comp.variants ?? {})
-                .filter(([, v]) => v.owner === 'root')
-                .map(([k]) => k),
-              ...(comp.sizes ? ['size'] : []),
-            ]),
-      ]);
+      const known = new Set(Object.keys(props));
       for (const a of attrsOf(o)) {
         if (!ts.isJsxAttribute(a) || ts.isJsxNamespacedName(a.name)) continue;
         const name = a.name.text;
@@ -1116,7 +1487,7 @@ export function analyzeFile(
     }
 
     // prop-missing-label (the component itself, not its parts)
-    if (exp === comp.name && comp.a11y?.labelRequired && !hasSpread) {
+    if (exp === comp.name && comp.labelRequired && !hasSpread) {
       // A labelling prop of any spelling counts (label, title, inputLabel, uploadLabel, labels={…}, question, legend …),
       // and an id may be the target of <label htmlFor>.
       const labelled = attrsOf(o).some(
@@ -1160,12 +1531,30 @@ export function analyzeFile(
       }
     }
 
+    // compose-decorative-button-tone
+    if (exp === 'Button' && enabled.has('compose-decorative-button-tone')) {
+      const toneAttr = attrNamed(o, 'tone');
+      if (toneAttr) {
+        for (const { value, node } of stringValues(toneAttr)) {
+          if (DECORATIVE_BUTTON_TONES.has(value)) {
+            report(
+              'compose-decorative-button-tone',
+              node.getStart(),
+              firstLine(o.getText(sf)),
+              `<Button tone="${value}"> uses a status color for an interactive button.`,
+              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
+            );
+          }
+        }
+      }
+    }
+
     // layout-card-in-card
-    if (CARD_EXPORTS.has(exp) && enabled.has('layout-card-in-card')) {
+    if (idx.cardExports.has(exp) && enabled.has('layout-card-in-card')) {
       let enclosingCard: string | undefined;
       const cardAncestorTest = (ancestor: Opening): Step => {
         const aExp = resolveTag(ancestor.tagName);
-        if (aExp && CARD_EXPORTS.has(aExp)) {
+        if (aExp && idx.cardExports.has(aExp)) {
           enclosingCard ??= aExp;
           return 'yes';
         }
@@ -1301,7 +1690,7 @@ export function analyzeFile(
     }
 
     const hidden = attrNamed(o, 'aria-hidden');
-    if (isTrue(hidden) && !spread && tabValue !== -1 && !attrNamed(o, 'disabled')) {
+    if (isTrue(hidden) && !spread && tabValue !== -1 && !isTrue(attrNamed(o, 'disabled'))) {
       const exp = intrinsic ? undefined : resolveTag(o.tagName);
       const comp = exp ? idx.byExport.get(exp) : undefined;
       const el = intrinsic ? tag : comp && exp === comp.name ? comp.el : undefined;
@@ -1355,7 +1744,12 @@ export function analyzeFile(
     )
       return o.tagName.text;
     const exp = resolveTag(o.tagName);
-    if (exp && PRIMARY_SCOPE_CAUSTIC.has(exp)) return exp;
+    if (exp && idx.primaryScopeExports.has(exp)) return exp;
+    return undefined;
+  };
+  const floatingScopeName = (o: Opening): string | undefined => {
+    const exp = resolveTag(o.tagName);
+    if (exp && idx.floatingScopeExports.has(exp)) return exp;
     return undefined;
   };
   const isPrimarySolidButton = (o: Opening): boolean => {
@@ -1386,22 +1780,76 @@ export function analyzeFile(
     }
     return { maxCount, buttons };
   };
+  const countFloatingOuterTrigger = (o: Opening, scopeRoot: ts.Node): PrimaryCount => {
+    const parts: PrimaryCount[] = [];
+    for (const p of o.attributes.properties) {
+      if (
+        ts.isJsxAttribute(p) &&
+        ts.isIdentifier(p.name) &&
+        (p.name.text === 'trigger' || p.name.text === 'anchor')
+      ) {
+        parts.push(countPrimaryButtons(p, scopeRoot));
+      }
+    }
+    return combinePrimary(parts);
+  };
+  const countFloatingInnerAttributes = (o: Opening, scopeRoot: ts.Node): PrimaryCount => {
+    const parts: PrimaryCount[] = [];
+    for (const p of o.attributes.properties) {
+      if (
+        !ts.isJsxAttribute(p) ||
+        !ts.isIdentifier(p.name) ||
+        (p.name.text !== 'trigger' && p.name.text !== 'anchor')
+      ) {
+        parts.push(countPrimaryButtons(p, scopeRoot));
+      }
+    }
+    return combinePrimary(parts);
+  };
+  const collectReturnExprs = (node: ts.Node, out: ts.Expression[]): void => {
+    if (ts.isReturnStatement(node)) {
+      if (node.expression) out.push(node.expression);
+      return;
+    }
+    if (
+      ts.isFunctionDeclaration(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isArrowFunction(node)
+    ) {
+      return;
+    }
+    ts.forEachChild(node, (ch) => collectReturnExprs(ch, out));
+  };
   const countPrimaryButtons = (node: ts.Node, scopeRoot: ts.Node): PrimaryCount => {
     if (ts.isJsxElement(node)) {
       if (node !== scopeRoot && primaryScopeName(node.openingElement)) return EMPTY_PRIMARY;
+      if (node !== scopeRoot && floatingScopeName(node.openingElement)) {
+        return countFloatingOuterTrigger(node.openingElement, scopeRoot);
+      }
       const parts: PrimaryCount[] = [];
       if (node !== scopeRoot && isPrimarySolidButton(node.openingElement))
         parts.push({ maxCount: 1, buttons: [node.openingElement] });
-      if (node !== scopeRoot)
+      if (node === scopeRoot && floatingScopeName(node.openingElement)) {
+        parts.push(countFloatingInnerAttributes(node.openingElement, scopeRoot));
+      } else {
         parts.push(countPrimaryButtons(node.openingElement.attributes, scopeRoot));
+      }
       for (const child of node.children) parts.push(countPrimaryButtons(child, scopeRoot));
       return combinePrimary(parts);
     }
     if (ts.isJsxSelfClosingElement(node)) {
       if (node !== scopeRoot && primaryScopeName(node)) return EMPTY_PRIMARY;
+      if (node !== scopeRoot && floatingScopeName(node)) {
+        return countFloatingOuterTrigger(node, scopeRoot);
+      }
       const parts: PrimaryCount[] = [];
-      if (isPrimarySolidButton(node)) parts.push({ maxCount: 1, buttons: [node] });
-      parts.push(countPrimaryButtons(node.attributes, scopeRoot));
+      if (node !== scopeRoot && isPrimarySolidButton(node))
+        parts.push({ maxCount: 1, buttons: [node] });
+      if (node === scopeRoot && floatingScopeName(node)) {
+        parts.push(countFloatingInnerAttributes(node, scopeRoot));
+      } else {
+        parts.push(countPrimaryButtons(node.attributes, scopeRoot));
+      }
       return combinePrimary(parts);
     }
     if (ts.isJsxFragment(node))
@@ -1439,56 +1887,251 @@ export function analyzeFile(
     }
     if (ts.isArrayLiteralExpression(node))
       return combinePrimary(node.elements.map((el) => countPrimaryButtons(el, scopeRoot)));
+    if (ts.isCallExpression(node)) {
+      if (
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === 'map' &&
+        node.arguments[0] &&
+        (ts.isArrowFunction(node.arguments[0]) || ts.isFunctionExpression(node.arguments[0]))
+      ) {
+        const inner = countPrimaryButtons(node.arguments[0].body, scopeRoot);
+        if (inner.maxCount > 0)
+          return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+      }
+      return EMPTY_PRIMARY;
+    }
+    if (ts.isBlock(node)) {
+      const rets: ts.Expression[] = [];
+      for (const st of node.statements) collectReturnExprs(st, rets);
+      let best = EMPTY_PRIMARY;
+      for (const expr of rets) {
+        const res = countPrimaryButtons(expr, scopeRoot);
+        if (res.maxCount > best.maxCount) best = res;
+      }
+      return best;
+    }
     return EMPTY_PRIMARY;
   };
-  const checkMultiPrimary = (el: ts.JsxElement) => {
+  const checkMultiPrimary = (el: ts.JsxElement | ts.JsxSelfClosingElement) => {
     if (!usesCaustic || !enabled.has('compose-multi-primary')) return;
-    const scopeName = primaryScopeName(el.openingElement);
+    const open = ts.isJsxElement(el) ? el.openingElement : el;
+    const scopeName = primaryScopeName(open) ?? floatingScopeName(open);
     if (!scopeName) return;
     const { maxCount, buttons } = countPrimaryButtons(el, el);
     if (maxCount < 2) return;
-    for (const extra of buttons.slice(1)) {
+    const toReport = buttons.length >= 2 ? buttons.slice(1) : buttons;
+    for (const extra of toReport) {
       report(
         'compose-multi-primary',
         extra.getStart(),
         firstLine(extra.getText(sf)),
         `Multiple primary solid <Button> actions (${maxCount}) inside the same <${scopeName}> scope.`,
-        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="soft" or variant="ghost".',
+        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="soft" or variant="ghost".',
       );
     }
   };
 
-  // ---- walk ----
-  const visit = (n: ts.Node) => {
-    if (ts.isJsxAttribute(n) && ts.isIdentifier(n.name)) {
-      const name = n.name.text;
-      if (/^(className|class)$|ClassName$/.test(name) && n.initializer) {
-        visitClassExpr(n.initializer, false);
-        checkElementClasses(n.initializer);
+  // ---- Card Soup, NavList mixed leading, and unconstrained <img> ----
+  let cardCount = 0;
+  let firstCardNode: Opening | undefined;
+  let hasNonCardStructure = false;
+  let numberedTitleCount = 0;
+  const checkCardSoup = () => {
+    if (!usesCaustic || !enabled.has('layout-card-soup') || !firstCardNode) return;
+    if ((cardCount >= 4 && !hasNonCardStructure) || numberedTitleCount >= 3) {
+      report(
+        'layout-card-soup',
+        firstCardNode.getStart(),
+        firstLine(firstCardNode.getText(sf)),
+        `File renders ${cardCount} <Card>/<WellCard> containers${numberedTitleCount >= 3 ? ` with ${numberedTitleCount} numbered titles` : ' without Table/List/SectionHeader variety'} (Card Soup).`,
+        'Default to M1 Unframed layout (bg-bg + <SectionHeader> + gap-24/gap-48) or <Table>/<List>/<SettingsList>; reserve <Card> for discrete summary tiles or grouped settings.',
+      );
+    }
+  };
+
+  const collectNavItems = (node: ts.Node, out: Opening[]) => {
+    if (ts.isJsxElement(node)) {
+      const exp = resolveTag(node.openingElement.tagName);
+      if (exp === 'NavListItem') {
+        out.push(node.openingElement);
+        return;
       }
+      if (exp === 'NavListGroup') return;
+      for (const ch of node.children) collectNavItems(ch, out);
+    } else if (ts.isJsxSelfClosingElement(node)) {
+      if (resolveTag(node.tagName) === 'NavListItem') out.push(node);
+    } else if (ts.isJsxFragment(node)) {
+      for (const ch of node.children) collectNavItems(ch, out);
+    } else if (ts.isJsxExpression(node) && node.expression) {
+      collectNavItems(node.expression, out);
+    } else if (ts.isArrayLiteralExpression(node)) {
+      for (const el of node.elements) collectNavItems(el, out);
+    } else if (ts.isCallExpression(node)) {
+      for (const arg of node.arguments)
+        if (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg)) collectNavItems(arg.body, out);
+    } else if (ts.isBlock(node)) {
+      for (const st of node.statements)
+        if (ts.isReturnStatement(st) && st.expression) collectNavItems(st.expression, out);
+    }
+  };
+
+  const checkNavListGroup = (el: ts.JsxElement) => {
+    if (!usesCaustic || !enabled.has('navlist-mixed-leading')) return;
+    const exp = resolveTag(el.openingElement.tagName);
+    if (exp !== 'NavListGroup' && exp !== 'NavList') return;
+    const items: Opening[] = [];
+    for (const ch of el.children) collectNavItems(ch, items);
+    if (items.length < 2) return;
+    const hasLeadAttr = (o: Opening) =>
+      Boolean(attrNamed(o, 'status') || attrNamed(o, 'icon') || attrNamed(o, 'leading'));
+    const withLead = items.filter(hasLeadAttr);
+    const withoutLead = items.filter((o) => !hasLeadAttr(o));
+    if (withLead.length > 0 && withoutLead.length > 0 && withoutLead[0]) {
+      report(
+        'navlist-mixed-leading',
+        withoutLead[0].getStart(),
+        firstLine(withoutLead[0].getText(sf)),
+        `<${exp}> mixes NavListItem rows with status/icon/leading and rows without a leading slot, misaligning label start positions.`,
+        'Give every sibling NavListItem in the same group an icon/status/leading slot or omit leading marks across the group.',
+      );
+    }
+  };
+
+  const aspectAncestorTest = (ancestor: Opening): Step => {
+    const exp = resolveTag(ancestor.tagName);
+    if (exp === 'AspectFrame') return 'yes';
+    return 'nested';
+  };
+  const checkUnconstrainedImg = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('media-unconstrained-img')) return;
+    if (!isIntrinsic(o.tagName) || !ts.isIdentifier(o.tagName) || o.tagName.text !== 'img') return;
+    if (attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a))) return;
+    if (attrNamed(o, 'height')) return;
+    if (contextOf(elementOf(o), aspectAncestorTest, 'no') === 'yes') return;
+    const clsAttr = attrNamed(o, 'className');
+    if (clsAttr) {
+      const nonBounding = new Set(['h-auto', 'aspect-auto', 'max-h-none', 'size-auto']);
+      const branches = collectClassBranches(clsAttr.initializer, false);
       if (
-        name === 'style' &&
-        n.initializer &&
-        ts.isJsxExpression(n.initializer) &&
-        n.initializer.expression &&
-        ts.isObjectLiteralExpression(n.initializer.expression)
+        branches.some((b) =>
+          b.some(
+            (t) => /^(?:aspect-|h-|max-h-|size-)/.test(t.utility) && !nonBounding.has(t.utility),
+          ),
+        )
       )
-        checkStyle(n.initializer.expression);
+        return;
+    }
+    const styleAttr = attrNamed(o, 'style');
+    if (
+      styleAttr?.initializer &&
+      ts.isJsxExpression(styleAttr.initializer) &&
+      styleAttr.initializer.expression &&
+      ts.isObjectLiteralExpression(styleAttr.initializer.expression)
+    ) {
+      const hasBound = styleAttr.initializer.expression.properties.some(
+        (p) =>
+          ts.isPropertyAssignment(p) &&
+          ts.isIdentifier(p.name) &&
+          /^(height|maxHeight|aspectRatio)$/.test(p.name.text),
+      );
+      if (hasBound) return;
+    }
+    report(
+      'media-unconstrained-img',
+      o.getStart(),
+      firstLine(o.getText(sf)),
+      '<img> has no <AspectFrame> wrapper or height/aspect constraint, which can distort card grids.',
+      'Wrap preview images in <AspectFrame ratio="16/9"> (or 4/3) or constrain with aspect-*/h-*/max-h-*.',
+    );
+  };
+
+  // ---- walk ----
+  const seenStyleObjects = new Set<ts.ObjectLiteralExpression>();
+  const visit = (n: ts.Node) => {
+    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
+      const tagName = ts.isIdentifier(n.tagName) ? n.tagName.text : undefined;
+      const exp = resolveTag(n.tagName);
+      if (exp && idx.cardExports.has(exp)) {
+        cardCount++;
+        firstCardNode ??= n;
+      }
+      if (exp && idx.nonCardStructureExports.has(exp)) hasNonCardStructure = true;
+      if (
+        (exp === 'CardTitle' || (tagName && /^h[1-4]$/.test(tagName))) &&
+        ts.isJsxOpeningElement(n)
+      ) {
+        const textContent = n.parent.children
+          .filter(ts.isJsxText)
+          .map((t) => t.text.trim())
+          .join(' ');
+        if (/^\d+\.\s+\S/.test(textContent)) numberedTitleCount++;
+      }
+      for (const a of attrsOf(n)) {
+        if (!ts.isJsxAttribute(a) || !ts.isIdentifier(a.name)) continue;
+        const attrName = a.name.text;
+        if (/^(className|class)$|ClassName$/.test(attrName) && a.initializer) {
+          visitClassExpr(a.initializer, false);
+          checkElementClasses(a.initializer, {
+            tag: isIntrinsic(n.tagName) ? tagName : undefined,
+            exp,
+          });
+        }
+        if (
+          attrName === 'style' &&
+          a.initializer &&
+          ts.isJsxExpression(a.initializer) &&
+          a.initializer.expression
+        ) {
+          const expr = a.initializer.expression;
+          if (ts.isObjectLiteralExpression(expr) && !seenStyleObjects.has(expr)) {
+            seenStyleObjects.add(expr);
+            checkStyle(expr);
+          } else if (ts.isIdentifier(expr)) {
+            const resolved = constExprs.get(expr.text);
+            if (
+              resolved &&
+              ts.isObjectLiteralExpression(resolved) &&
+              !seenStyleObjects.has(resolved)
+            ) {
+              seenStyleObjects.add(resolved);
+              checkStyle(resolved);
+            }
+          }
+        }
+      }
+      checkA11y(n);
+      checkUnconstrainedImg(n);
+      if (isIntrinsic(n.tagName)) checkRaw(n);
+      else if (exp) {
+        const comp = idx.byExport.get(exp);
+        if (comp) checkComponent(n, exp, comp);
+        else if (isNamespaceTag(n.tagName) && !NON_COMPONENT_EXPORTS.has(exp)) {
+          const near = closest(exp.replace('.', ''), idx.allExports, 3);
+          const fix = near.length
+            ? `Did you mean ${near.join(', ')}? Run \`${run('find "<need>"')}\` to pick a component.`
+            : `Run \`${run('list')}\` or \`${run('find "<need>"')}\` to pick a component that exists.`;
+          report(
+            'component-unknown',
+            n.tagName.getStart(),
+            tagText(n.tagName),
+            `"${exp}" is not exported by @caustic-ui/react.`,
+            fix,
+            /^[A-Z]/.test(exp) ? undefined : 'advisory',
+          );
+        }
+      }
     }
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && CLASS_FNS.has(n.expression.text))
       visitClassCall(n, n.expression.text);
-    if (ts.isJsxElement(n)) checkMultiPrimary(n);
-    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
-      checkA11y(n);
-      if (isIntrinsic(n.tagName)) checkRaw(n);
-      else {
-        const exp = resolveTag(n.tagName);
-        const comp = exp ? idx.byExport.get(exp) : undefined;
-        if (exp && comp) checkComponent(n, exp, comp);
-      }
+    if (ts.isJsxElement(n)) {
+      checkMultiPrimary(n);
+      checkNavListGroup(n);
+    } else if (ts.isJsxSelfClosingElement(n)) {
+      checkMultiPrimary(n);
     }
     ts.forEachChild(n, visit);
   };
   visit(sf);
+  checkCardSoup();
   return findings;
 }

@@ -8,7 +8,6 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
-import { SegmentedControl, SegmentedControlItem, Switch } from '@caustic-ui/react';
 
 // Global display controls: theme and density. They write to <html> so every
 // component (and the foundation pages) reacts through tokens, never through props.
@@ -109,38 +108,4 @@ export function useSettings(): Ctx {
   const c = useContext(SettingsContext);
   if (!c) throw new Error('SettingsProvider missing');
   return c;
-}
-
-/** Theme and density in one row (or stacked in the mobile drawer). */
-export function Controls({ stacked = false }: { stacked?: boolean }): JSX.Element {
-  const { theme, compact, set } = useSettings();
-  const row = stacked ? 'grid gap-6' : 'flex items-center gap-8';
-  const label = 'text-caption font-medium uppercase text-text-tertiary';
-  return (
-    <div className={stacked ? 'grid gap-12' : 'flex items-center gap-16'}>
-      <div className={row}>
-        <span className={label}>Theme</span>
-        <SegmentedControl
-          size="xs"
-          aria-label="Theme"
-          value={theme}
-          onValueChange={(v) => {
-            if (isTheme(v)) set({ theme: v });
-          }}
-        >
-          <SegmentedControlItem value="light">Light</SegmentedControlItem>
-          <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
-        </SegmentedControl>
-      </div>
-      <div className={row}>
-        <span className={label}>Compact</span>
-        <Switch
-          size="sm"
-          aria-label="Compact density"
-          checked={compact}
-          onCheckedChange={(v) => set({ compact: v })}
-        />
-      </div>
-    </div>
-  );
 }

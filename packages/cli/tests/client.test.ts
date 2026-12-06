@@ -36,29 +36,49 @@ void describe('init --client', () => {
     assert.equal(r.status, 0, r.stderr);
     const text = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
     assert.match(text, /^<!-- caustic:begin/);
-    assert.match(text, /Do not guess names/);
+    assert.match(text, /## For agents/);
     for (const c of [
+      'npx @caustic-ui/cli discover',
+      'npx @caustic-ui/cli plan',
+      'Grammar Archetypes + category-grouped components',
       'npx @caustic-ui/cli prompt',
       'npx @caustic-ui/cli info',
       'npx @caustic-ui/cli find',
       'npx @caustic-ui/cli check',
-      'npx @caustic-ui/cli docs llms',
+      'npx @caustic-ui/cli docs guide',
     ])
       assert.ok(text.includes(c), c);
     assert.ok(existsSync(join(dir, 'caustic.json')));
   });
   void it('links the bundled docs when @caustic-ui/catalog is installed in the app', () => {
     const dir = tmp();
-    mkdirSync(join(dir, 'node_modules/@caustic-ui/catalog/dist'), { recursive: true });
-    writeFileSync(join(dir, 'node_modules/@caustic-ui/catalog/dist/llms.txt'), 'index\n');
+    mkdirSync(join(dir, 'node_modules/@caustic-ui/catalog/generated/contexts'), {
+      recursive: true,
+    });
+    writeFileSync(
+      join(dir, 'node_modules/@caustic-ui/catalog/generated/contexts/guide.md'),
+      'guide\n',
+    );
     assert.equal(run(dir, 'init', '--client', 'agents', '--no-skill').status, 0);
     const text = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
-    const base = 'node_modules/@caustic-ui/catalog/dist';
-    for (const f of ['guide.md#choosing', 'tokens.md', 'DESIGN.md', 'guide.md#checking'])
+    const base = 'node_modules/@caustic-ui/catalog/generated/contexts';
+    for (const f of ['guide.md#choosing', 'grammar.md', 'guide.md#checking'])
       assert.ok(text.includes(`(${base}/${f})`), f);
-    assert.ok(text.includes(`The full index is \`${base}/llms.txt\``), 'index line');
-    assert.ok(text.includes(`\`${base}/components/<id>.md\``), 'component files');
-    assert.ok(!text.includes('docs guide'), 'no command where a link works');
+    assert.ok(
+      text.includes(
+        `Grammar \`${base}/grammar.md\`, guide \`${base}/guide.md\`; token values \`npx @caustic-ui/cli tokens --values\``,
+      ),
+      'index line',
+    );
+    assert.ok(!text.includes('DESIGN.md'), 'no DESIGN.md reference');
+    assert.ok(!text.includes('llms.txt'), 'no llms.txt reference');
+    assert.ok(!text.includes(`${base}/components/`), 'no component markdown dir');
+    const [header = '', commandsAndFooter = ''] = text.split('### Commands');
+    assert.ok(!header.includes('docs guide'), 'no command where a link works');
+    assert.ok(
+      !commandsAndFooter.includes('guide `npx @caustic-ui/cli docs guide`'),
+      'no command in footer where a link works',
+    );
   });
   void it('names the CLI commands instead of links when @caustic-ui/catalog is not installed', () => {
     const dir = tmp();
@@ -66,12 +86,12 @@ void describe('init --client', () => {
     const text = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
     assert.ok(!text.includes('node_modules/'), 'no path into node_modules');
     assert.ok(!/\]\([^)]*\.md/.test(text), 'no markdown link to a doc file');
+    assert.ok(!text.includes('DESIGN.md'), 'no DESIGN.md reference');
+    assert.ok(!text.includes('llms.txt'), 'no llms.txt reference');
     for (const c of [
       '`npx @caustic-ui/cli docs guide`',
-      '`npx @caustic-ui/cli docs tokens`',
-      '`npx @caustic-ui/cli docs design`',
-      'The full index is `npx @caustic-ui/cli docs llms`',
-      '`npx @caustic-ui/cli show <id> --depth full`',
+      'Grammar `npx @caustic-ui/cli grammar`, guide `npx @caustic-ui/cli docs guide`; token values `npx @caustic-ui/cli tokens --values`',
+      '`npx @caustic-ui/cli show <id> --depth api`',
       '`npx @caustic-ui/cli prompt <id>`',
     ])
       assert.ok(text.includes(c), c);
@@ -132,21 +152,30 @@ void describe('init --client', () => {
     assert.equal(readFileSync(join(dir, 'caustic.json'), 'utf8'), before);
     assert.ok(existsSync(join(dir, 'AGENTS.md')));
   });
-  void it('writes the caustic MCP entry to .mcp.json (claude) and .cursor/mcp.json (cursor)', () => {
-    const cases: Array<[string, string]> = [
-      ['claude', '.mcp.json'],
-      ['cursor', '.cursor/mcp.json'],
+  void it('writes the caustic MCP entry to .mcp.json (claude), .cursor/mcp.json (cursor), and .vscode/mcp.json (vscode)', () => {
+    const cases: Array<[string, string, string]> = [
+      ['claude', '.mcp.json', 'mcpServers'],
+      ['cursor', '.cursor/mcp.json', 'mcpServers'],
+      ['vscode', '.vscode/mcp.json', 'servers'],
     ];
-    for (const [client, file] of cases) {
+    for (const [client, file, rootKey] of cases) {
       const dir = tmp();
       assert.equal(run(dir, 'init', '--client', client, '--no-skill').status, 0);
       const text = readFileSync(join(dir, file), 'utf8');
       assert.equal(
         text,
-        `${JSON.stringify({ mcpServers: { caustic: { command: 'npx', args: MCP_ARGS } } }, null, 2)}\n`,
+        `${JSON.stringify({ [rootKey]: { caustic: { command: 'npx', args: MCP_ARGS } } }, null, 2)}\n`,
         client,
       );
     }
+  });
+  void it('auto-detects existing client files when --client is omitted', () => {
+    const dir = tmp();
+    writeFileSync(join(dir, 'CLAUDE.md'), '# Project\n');
+    const r = run(dir, 'init', '--no-skill');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /<!-- caustic:begin/);
+    assert.ok(existsSync(join(dir, '.mcp.json')));
   });
   void it('writes no MCP file for agents', () => {
     const dir = tmp();
@@ -216,6 +245,25 @@ void describe('init --client', () => {
     assert.equal(readFileSync(join(dir, '.cursor/mcp.json'), 'utf8'), first);
     assert.match(again.stdout, /already up to date: \.cursor\/mcp\.json/);
   });
+  void it('installs the skill to client-specific folder when --dir is omitted', () => {
+    const curDir = tmp();
+    const agDir = tmp();
+    assert.equal(run(curDir, 'init', '--client', 'cursor').status, 0);
+    assert.ok(existsSync(join(curDir, '.cursor/skills/caustic/SKILL.md')));
+    assert.equal(run(agDir, 'init', '--client', 'agents').status, 0);
+    assert.ok(existsSync(join(agDir, '.agents/skills/caustic/SKILL.md')));
+  });
+  void it('pre-validates auto-detected clients before writing caustic.json or copying the skill', () => {
+    const dir = tmp();
+    writeFileSync(join(dir, 'CLAUDE.md'), '# Project\n');
+    writeFileSync(join(dir, '.mcp.json'), '{ "mcpServers": ');
+    const r = run(dir, 'init');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /not valid JSON/);
+    assert.equal(existsSync(join(dir, 'caustic.json')), false);
+    assert.equal(existsSync(join(dir, '.claude/skills/caustic')), false);
+    assert.equal(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), '# Project\n');
+  });
 });
 
 void describe('MCP SDK version', () => {
@@ -229,7 +277,7 @@ void describe('MCP SDK version', () => {
       typeof peers === 'object' && peers !== null && '@modelcontextprotocol/sdk' in peers
         ? peers['@modelcontextprotocol/sdk']
         : undefined;
-    assert.equal(peer, MCP_SDK_VERSION);
+    assert.equal(peer, `^${MCP_SDK_VERSION}`);
   });
   void it('the commands block names the package, so the commands run without the bin on PATH', () => {
     for (const mode of ['files', 'commands'] as const) {

@@ -87,6 +87,7 @@ export function IconButton({
       )}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
+        if (e.defaultPrevented) return;
         if (toggle) setOn(!on);
       }}
       {...props}

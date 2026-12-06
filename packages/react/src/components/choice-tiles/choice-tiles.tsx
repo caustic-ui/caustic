@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Gap, Shadow } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -103,6 +104,7 @@ export function ChoiceTiles({
   className,
   onKeyDown,
   children,
+  ref: forwardedRef,
   ...props
 }: ChoiceTilesProps): JSX.Element {
   const [current, setCurrent] = useControllableState<string | string[]>({
@@ -153,18 +155,19 @@ export function ChoiceTiles({
     }),
     [type, current, select, disabled, check, variant, radius, shadow, size, selection],
   );
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   return (
     <TilesCtx.Provider value={tiles}>
       <div
-        ref={ref}
         role={type === 'single' ? 'radiogroup' : 'group'}
         aria-disabled={disabled || undefined}
         data-slot="choice-tiles"
         data-type={type}
         data-columns={columns}
         className={cn(choiceTilesVariants({ columns, gap }), className)}
-        onKeyDown={handleKeyDown}
         {...props}
+        ref={mergedRef}
+        onKeyDown={handleKeyDown}
       >
         {children}
       </div>

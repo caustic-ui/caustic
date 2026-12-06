@@ -7,11 +7,13 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, posix, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import {
   FORMAT_VERSION,
@@ -23,7 +25,6 @@ import {
 } from '@caustic-ui/cli/registry-item';
 import { componentsDir, reactSrc, root, tokensDist } from './paths.ts';
 import { assertShippable } from './registry-ext.ts';
-import { recipeItems } from './registry-recipes.ts';
 
 const outDir = join(root, 'apps/docs/public/registry');
 const reactDir = join(root, 'packages/react');
@@ -99,6 +100,7 @@ function collectDrafts(): Draft[] {
     draftFile(join(iconsPkgSrc, f), `icons/caustic/${f}`),
   );
   const causticEntryContent = [
+    "'use client';",
     "export type { CausticIcon, CausticIconProps, GlyphData, IconEmphasis, SolidSpec, SvgPrimitive } from './types.ts';",
     "export { IconEmphasisProvider, useIconEmphasis, type IconEmphasisProviderProps } from './emphasis.tsx';",
     "export { createCausticIcon } from './create-icon.tsx';",
@@ -250,12 +252,6 @@ function build(): { items: RegistryItem[]; index: RegistryIndex } {
       registryDependencies: [...registryDeps].toSorted(),
     });
   }
-  items.push(
-    ...recipeItems(
-      new Set(items.filter((i) => i.kind === 'component').map((i) => i.id)),
-      reactPkg.version,
-    ),
-  );
   items.sort((a, b) => a.id.localeCompare(b.id));
   const index: RegistryIndex = {
     formatVersion: FORMAT_VERSION,
@@ -318,4 +314,6 @@ function main() {
   console.log(`wrote ${wanted.size - 1} items to ${relative(root, outDir)}`);
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  main();
+}

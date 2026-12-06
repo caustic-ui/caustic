@@ -106,7 +106,16 @@ export function ShowcasePage(): JSX.Element {
     if (!fullscreen) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const onFullscreenKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setAppPaletteOpen((prev) => !prev);
+      }
+    };
+    document.addEventListener('keydown', onFullscreenKey, { capture: true });
     return () => {
+      document.removeEventListener('keydown', onFullscreenKey, { capture: true });
       document.body.style.overflow = prevOverflow;
     };
   }, [fullscreen]);
@@ -186,7 +195,7 @@ export function ShowcasePage(): JSX.Element {
                       {activeWorkspace.name}
                     </span>
                   </span>
-                  <span className="flex shrink-0 items-center gap-6">
+                  <span className="flex shrink-0 items-center gap-4">
                     <Badge variant="soft" size="xs">
                       {activeWorkspace.tier}
                     </Badge>
@@ -278,7 +287,7 @@ export function ShowcasePage(): JSX.Element {
                   variant="ghost"
                   size="xs"
                   radius="sm"
-                  className="px-6"
+                  className="px-8"
                   onClick={() => selectScreen('onboarding')}
                 >
                   Upgrade
@@ -300,7 +309,7 @@ export function ShowcasePage(): JSX.Element {
             <span className="truncate text-small font-medium text-text">{activeScreenLabel}</span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-10">
+          <div className="flex shrink-0 items-center gap-12">
             <Button
               variant="soft"
               size="xs"
@@ -310,14 +319,16 @@ export function ShowcasePage(): JSX.Element {
               aria-label="Search Lumen Cloud workspace"
             >
               <span className="hidden min-[640px]:inline">Quick jump</span>
-              <Kbd size="xs" className="hidden min-[640px]:inline-flex">
-                ⌘K
-              </Kbd>
+              {fullscreen ? (
+                <Kbd size="xs" className="hidden min-[640px]:inline-flex">
+                  ⌘K
+                </Kbd>
+              ) : null}
             </Button>
 
             {fullscreen ? (
               <>
-                <div className="hidden items-center gap-8 rounded-full border border-border-subtle bg-surface px-10 py-4 min-[720px]:flex">
+                <div className="hidden items-center gap-8 rounded-full border border-border-subtle bg-surface px-12 py-4 min-[720px]:flex">
                   <span className="text-caption text-text-secondary">Simulate loading</span>
                   <Switch
                     aria-label="Simulate loading state"
@@ -352,9 +363,9 @@ export function ShowcasePage(): JSX.Element {
           ) : screen === 'team' ? (
             <TeamScreen loading={simulateLoading} />
           ) : screen === 'settings' ? (
-            <SettingsScreen />
+            <SettingsScreen loading={simulateLoading} />
           ) : (
-            <OnboardingScreen />
+            <OnboardingScreen loading={simulateLoading} />
           )}
         </AppShellMain>
       </AppShell>
@@ -376,7 +387,12 @@ export function ShowcasePage(): JSX.Element {
   }
 
   return (
-    <PageContainer width="xl" density="compact" gutters="product" className="gap-16 py-24 min-[900px]:py-32">
+    <PageContainer
+      width="xl"
+      density="compact"
+      gutters="product"
+      className="gap-16 py-24 min-[900px]:py-32"
+    >
       {/* Quiet Showcase Utility Bar */}
       <div className="flex flex-wrap items-center justify-between gap-12 px-2">
         <div className="flex items-center gap-8">

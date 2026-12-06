@@ -2,7 +2,7 @@ import type { CausticIcon, CausticIconProps, IconEmphasis } from '@caustic-ui/ic
 
 export type { IconEmphasis };
 
-/** The props every caustic icon takes. Compatible with lucide-react call sites. */
+/** The props every caustic icon takes (standard size, color, strokeWidth call sites). */
 export type IconProps = CausticIconProps;
 
 /** A caustic icon component (React 19; ref is a regular prop). */

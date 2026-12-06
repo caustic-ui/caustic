@@ -18,10 +18,11 @@ import {
 } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { defined } from '../../lib/defined.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { radiusClass, type BlockRadius, type Shadow } from '../../lib/common-props.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
-import { useFieldContext } from '../field/field-context.ts';
+import { FieldContext, useFieldContext } from '../field/field-context.ts';
 import { Input, type InputProps } from '../input/input.tsx';
 import type { FieldSize } from '../input/input.variants.ts';
 import {
@@ -109,7 +110,9 @@ export interface ComboboxProps extends Omit<
   | 'radius'
   | 'shadow'
   | 'width'
+  | 'onKeyDown'
 > {
+  onKeyDown?: ((e: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) => void) | undefined;
   /** Face of the field, as Input and Select: outline (default, matte surface with subtle edge) or ghost (bare inline field). Unset inside a Field = the Field's variant. */
   variant?: ComboboxVariant | undefined;
   /** Field height 32, 36, 40, 44 (xs, sm, md, lg). Default md; unset inside a Field = the Field's size. */
@@ -281,6 +284,8 @@ export function Combobox({
   shadow,
   size: sizeProp,
   disabled,
+  invalid,
+  id,
   placeholder,
   className,
   children,
@@ -288,6 +293,7 @@ export function Combobox({
   onFocus,
   onBlur,
   'aria-label': ariaLabel,
+  ref,
   ...props
 }: ComboboxProps): JSX.Element {
   const popup = mode === 'popup';
@@ -321,6 +327,8 @@ export function Combobox({
   const [active, setActive] = useState(-1);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const mergedSearchRef = useMergedRefs(searchInputRef, ref);
   const listId = useId();
 
   const declared: ComboboxOptionData[] = [
@@ -347,7 +355,8 @@ export function Combobox({
   const matches = sections.flatMap((s) => s.options);
   const all = [...declared, ...(groups ?? []).flatMap((g) => g.options)];
   const chosenOption = mixed ? undefined : all.find((o) => o.value === val && val !== '');
-  const blocked = disabled === true;
+  const blocked = Boolean(disabled || field?.disabled);
+  const isInvalid = invalid ?? field?.invalid;
   const panelOnly = popup && trigger === null;
 
   const auto = (inline || focused) && text !== '';
@@ -355,7 +364,7 @@ export function Combobox({
   const showList = popup
     ? wanted
     : wanted && (matches.length > 0 || (emptyMessage !== null && emptyMessage !== undefined));
-  const focusInput = () => rootRef.current?.querySelector<HTMLInputElement>('input')?.focus();
+  const focusInput = () => searchInputRef.current?.focus();
   const optionId = (i: number) => `${listId}-${i}`;
 
   const setOpen = (next: boolean) => {
@@ -552,7 +561,10 @@ export function Combobox({
                 <div
                   id={headingId}
                   data-slot="combobox-heading"
-                  className={cn(menuHeadingVariants({ caps: true, size: size ?? 'md' }), 'tracking-kicker')}
+                  className={cn(
+                    menuHeadingVariants({ caps: true, size: size ?? 'md' }),
+                    'tracking-kicker',
+                  )}
                 >
                   {s.label}
                 </div>
@@ -594,10 +606,13 @@ export function Combobox({
           <Popover.Anchor asChild>
             <div>
               <Input
+                ref={mergedSearchRef}
                 prefix={<Search aria-hidden className="size-icon-sm" />}
                 autoComplete="off"
                 aria-label={ariaLabel}
                 {...defined({
+                  id,
+                  invalid,
                   variant,
                   size,
                   disabled,
@@ -670,15 +685,18 @@ export function Combobox({
     trigger === undefined ? (
       <PickerTrigger
         ref={triggerRef}
+        id={id ?? field?.id}
         data-slot="combobox-trigger"
         variant="bare"
         trailing={<PickerTriggerChevron kind="dropdown" />}
         aria-haspopup="dialog"
         aria-label={triggerLabel ? triggerLabel(shownLabel) : ariaLabel}
         aria-controls={wanted ? `${listId}-panel` : undefined}
-        invalid={field?.invalid}
+        aria-describedby={field?.describedBy}
+        aria-required={field?.required || undefined}
+        invalid={isInvalid}
         open={wanted}
-        disabled={disabled}
+        disabled={blocked}
         data-mixed={mixed || undefined}
         className={cn(
           selectTriggerVariants({ variant: variant ?? 'outline', size }),
@@ -686,7 +704,13 @@ export function Combobox({
         )}
         onClick={inline ? () => setOpen(!wanted) : undefined}
         onKeyDown={(e) => {
-          if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !wanted && !blocked) {
+          onKeyDown?.(e);
+          if (
+            !e.defaultPrevented &&
+            (e.key === 'ArrowDown' || e.key === 'ArrowUp') &&
+            !wanted &&
+            !blocked
+          ) {
             e.preventDefault();
             setOpen(true);
           }
@@ -718,29 +742,32 @@ export function Combobox({
           if (e.target === e.currentTarget) focusInput();
         }}
       >
-        <Input
-          variant="outline"
-          size="xs"
-          prefix={<Search aria-hidden="true" className="size-icon-sm" />}
-          placeholder={placeholder}
-          aria-label={searchLabel ?? ariaLabel}
-          autoComplete="off"
-          autoFocus={!inline}
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={active >= 0 && matches[active] ? optionId(active) : undefined}
-          value={text}
-          onValueChange={(v) => {
-            setText(v);
-            setActive(-1);
-          }}
-          onKeyDown={handleKeyDown}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          {...props}
-        />
+        <FieldContext.Provider value={null}>
+          <Input
+            ref={mergedSearchRef}
+            variant="outline"
+            size="xs"
+            prefix={<Search aria-hidden="true" className="size-icon-sm" />}
+            placeholder={placeholder}
+            aria-label={searchLabel ?? ariaLabel}
+            autoComplete="off"
+            autoFocus={!inline && !panelOnly}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={active >= 0 && matches[active] ? optionId(active) : undefined}
+            value={text}
+            onValueChange={(v) => {
+              setText(v);
+              setActive(-1);
+            }}
+            onKeyDown={handleKeyDown}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            {...props}
+          />
+        </FieldContext.Provider>
       </div>
       {listNode}
       {footer !== null && footer !== undefined && (
@@ -757,7 +784,7 @@ export function Combobox({
     'aria-label': popupLabel ?? ariaLabel,
   };
 
-  if (inline) {
+  if (inline || panelOnly) {
     return (
       <div
         ref={rootRef}

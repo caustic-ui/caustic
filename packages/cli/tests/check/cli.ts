@@ -1,4 +1,4 @@
-// Runs `check` with the generated catalog (packages/catalog/dist/catalog.json), for the tests and manual scans.
+// Runs `check` with the generated catalog (packages/catalog/generated/bundles/catalog.json), for the tests and manual scans.
 //   tsx packages/cli/tests/check/cli.ts [--json] [--advisory] [--rules a,b] <files…>
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,9 +7,9 @@ import { check } from '../../src/check/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export function testCatalog() {
-  const dist = join(here, '../../../catalog/dist/catalog.json');
-  if (!existsSync(dist)) throw new Error(`${dist} is missing: run \`pnpm catalog\` first.`);
-  return JSON.parse(readFileSync(dist, 'utf8'));
+  const bundle = join(here, '../../../catalog/generated/bundles/catalog.json');
+  if (!existsSync(bundle)) throw new Error(`${bundle} is missing: run \`pnpm catalog\` first.`);
+  return JSON.parse(readFileSync(bundle, 'utf8'));
 }
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {

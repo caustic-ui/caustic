@@ -1,6 +1,7 @@
 // Behaviour scenarios from tests/scenarios/<id>.scenarios.ts. Each scenario renders its fixture with the scenario's props,
 // performs the steps in the browser and then checks the expectations: event calls and payloads, attributes, focus and visibility.
 // One page is reused for the scenarios of one component.
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { after, before, describe, test } from 'node:test';
@@ -9,9 +10,18 @@ import type { Locator, Page } from 'playwright';
 import { renderFixture, startHarness, type Harness } from './support/browser.ts';
 import { scenarioIds } from './support/ids.ts';
 import { scenariosDir } from './support/paths.ts';
-import { errorLine, isRecord, mapInSequence } from './support/values.ts';
+import { errorLine, isRecord, mapInSequence, mapWithConcurrency } from './support/values.ts';
 import type { Expectation, Scenario, Step } from './scenario-types.ts';
 import type { RecordedEvent } from './harness/protocol.ts';
+
+function scenarioConcurrency(): number {
+  const raw = process.env.CAUSTIC_SCENARIOS_CONCURRENCY;
+  if (raw !== undefined) {
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
+  return Math.min(8, Math.max(4, availableParallelism() - 2));
+}
 
 const CASE = '[data-case="default"]';
 
@@ -147,36 +157,47 @@ async function loadScenarios(id: string): Promise<Scenario[]> {
 const suites = await Promise.all(
   scenarioIds().map(async (id) => ({ id, scenarios: await loadScenarios(id) })),
 );
+const tasks = suites.flatMap(({ id, scenarios }) =>
+  scenarios.map((scenario) => ({ id, scenario })),
+);
 
 void describe('behaviour scenarios', () => {
   let harness: Harness | undefined;
-  let active: { id: string; page: Page } | undefined;
+  let sweepPromise: Promise<string[][]> | undefined;
 
   before(async () => {
     harness = await startHarness();
   });
 
   after(async () => {
-    if (active) await active.page.close();
     await harness?.close();
   });
 
-  /** A fresh page for every scenario: state left by one scenario (an open picker, a focused field) must not reach the next one. */
-  async function pageFor(id: string): Promise<Page> {
+  async function runOne(id: string, scenario: Scenario): Promise<string[]> {
     if (!harness) throw new Error('harness is not started');
-    if (active) await active.page.close();
+    // Fresh isolated page per scenario: state left by one scenario (open picker, focus) never reaches another.
     const page = await harness.newPage({ theme: 'light' });
-    active = { id, page };
-    return page;
+    try {
+      return await runScenario(page, id, scenario);
+    } finally {
+      await page.close();
+    }
   }
 
-  for (const { id, scenarios } of suites) {
-    for (const scenario of scenarios) {
-      void test(`${id}: ${scenario.name}`, async () => {
-        const page = await pageFor(id);
-        const problems = await runScenario(page, id, scenario);
-        assert.equal(problems.length, 0, problems.join('\n'));
-      });
+  function sweep(): Promise<string[][]> {
+    if (!sweepPromise) {
+      sweepPromise = mapWithConcurrency(tasks, scenarioConcurrency(), ({ id, scenario }) =>
+        runOne(id, scenario),
+      );
     }
+    return sweepPromise;
+  }
+
+  for (const [index, task] of tasks.entries()) {
+    void test(`${task.id}: ${task.scenario.name}`, async () => {
+      const results = await sweep();
+      const problems = results[index] ?? ['scenario result missing'];
+      assert.equal(problems.length, 0, problems.join('\n'));
+    });
   }
 });

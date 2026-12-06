@@ -1,4 +1,4 @@
-// `caustic prompt <id|recipe>`: one prompt that installs a component or builds a screen. The text comes from
+// `caustic prompt <id>`: one prompt that installs and fits a component. The text comes from
 // @caustic-ui/catalog (the same generator the documentation site's "Copy prompt" button uses); this file finds the component
 // source to include and prints the result.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { promptFor, type Catalog, type SourceFile } from '@caustic-ui/catalog';
 import { closest, str, UsageError, type Parsed } from './args.ts';
 import { CONFIG_FILE, readConfig, type CausticConfig } from './registry/config.ts';
 import { run } from './run.ts';
+import { component } from './show.ts';
 
 const isFile = (v: unknown): v is { path: string; content: string } =>
   typeof v === 'object' &&
@@ -119,39 +120,51 @@ function readRegistryDir(
   cwd: string,
 ): SourceFile[] | undefined {
   if (!registry || /^https?:/.test(registry)) return undefined;
-  const dir = registry.startsWith('file:') ? fileURLToPath(registry) : resolve(cwd, registry);
+  let dir: string;
+  if (registry.startsWith('file:')) {
+    try {
+      dir = fileURLToPath(registry);
+    } catch (e) {
+      throw new UsageError(
+        `invalid --registry file URL "${registry}": ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+  } else {
+    dir = resolve(cwd, registry);
+  }
   return readRegistryItem(join(dir, `${id}.json`));
 }
 
-/** Where the source of one component comes from, in order: the app's own copy (caustic.json says where `caustic add` put
- *  it), the source that ships with the package, a registry folder (`--registry <dir>` or CAUSTIC_REGISTRY). Undefined when
- *  none has it. */
+/** Where the source of one component comes from, in order: explicit `--registry` (when passed), the app's own copy
+ *  (caustic.json says where `caustic add` put it), the source that ships with the package, or `CAUSTIC_REGISTRY`.
+ *  Undefined when none has it. */
 export function readComponentSource(
   id: string,
   cwd: string,
   registry?: string,
 ): SourceFile[] | undefined {
   return (
+    (registry ? readRegistryDir(id, registry, cwd) : undefined) ??
     readInstalled(id, cwd) ??
     readBundled(id, cwd) ??
-    readRegistryDir(id, registry ?? process.env.CAUSTIC_REGISTRY, cwd)
+    readRegistryDir(id, process.env.CAUSTIC_REGISTRY, cwd)
   );
 }
 
 export function promptCommand(catalog: Catalog, p: Parsed, asJson: boolean): void {
-  const id = p.positionals[0];
-  if (!id || p.positionals.length > 1)
-    throw new UsageError(`prompt needs one component or recipe id: ${run('prompt button')}`);
+  const raw = p.positionals[0];
+  if (!raw || p.positionals.length > 1)
+    throw new UsageError(`prompt needs one component id: ${run('prompt button')}`);
+  const comp = component(catalog, raw);
   const noSource = Boolean(p.flags['no-source']);
-  const source =
-    noSource || !catalog.components[id]
-      ? undefined
-      : readComponentSource(id, process.cwd(), str(p.flags.registry));
-  const prompt = promptFor(catalog, id, source ? { source } : {});
+  const source = noSource
+    ? undefined
+    : readComponentSource(comp.id, process.cwd(), str(p.flags.registry));
+  const prompt = promptFor(catalog, comp.id, source ? { source } : {});
   if (!prompt)
     throw new UsageError(
-      `unknown component or recipe "${id}"; to search by need: ${run(`find "${id}"`)}`,
-      closest(id, [...Object.keys(catalog.components), ...Object.keys(catalog.recipes)]),
+      `unknown component "${raw}"; to search by need: ${run(`find "${raw}"`)}`,
+      closest(raw, Object.keys(catalog.components)),
     );
   if (asJson)
     process.stdout.write(

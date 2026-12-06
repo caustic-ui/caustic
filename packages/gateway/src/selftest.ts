@@ -771,7 +771,9 @@ const spatialCases: SpatialCase[] = [
     rule: 'SL4',
     hit: false,
     name: 'container gap <= padding',
-    src: v("export const cardVariants = cva('flex flex-col', { variants: { size: { md: 'gap-16 p-24' } } });"),
+    src: v(
+      "export const cardVariants = cva('flex flex-col', { variants: { size: { md: 'gap-16 p-24' } } });",
+    ),
   },
   {
     rule: 'SL4',
@@ -783,7 +785,9 @@ const spatialCases: SpatialCase[] = [
     rule: 'SL4',
     hit: true,
     name: 'container gap-24 exceeds p-12',
-    src: v("export const cardVariants = cva('flex flex-col', { variants: { size: { md: 'gap-24 p-12' } } });"),
+    src: v(
+      "export const cardVariants = cva('flex flex-col', { variants: { size: { md: 'gap-24 p-12' } } });",
+    ),
   },
   {
     rule: 'SL5',
@@ -841,7 +845,9 @@ const typographyCases: TypographyCase[] = [
     rule: 'TL2',
     hit: false,
     name: 'heading with text-balance in cva base',
-    src: v("export const x = cva('text-balance', { variants: { size: { lg: 'text-title-lg' } } });"),
+    src: v(
+      "export const x = cva('text-balance', { variants: { size: { lg: 'text-title-lg' } } });",
+    ),
   },
   {
     rule: 'TL2',
@@ -895,7 +901,9 @@ const typographyCases: TypographyCase[] = [
     rule: 'TL6',
     hit: false,
     name: 'placeholder uses text-placeholder or text-disabled',
-    src: v("export const x = cva('placeholder:text-text-placeholder disabled:placeholder:text-text-disabled');"),
+    src: v(
+      "export const x = cva('placeholder:text-text-placeholder disabled:placeholder:text-text-disabled');",
+    ),
   },
   {
     rule: 'TL6',

@@ -12,6 +12,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
+import { resolveMigrated } from './spatial-language.ts';
+import {
+  CONTAINER_FULL_RADIUS_TAGS,
+  SIZE_SCALE_ORDER,
+  TYPE_ROLE_PX,
+  isSlotOverrideClass,
+} from '@caustic-ui/catalog';
 
 export type RuleId = 'GL1' | 'GL2' | 'GL3' | 'GL4';
 export const RULES: Record<RuleId, string> = {
@@ -68,7 +75,7 @@ export function loadGeometryConfig(path: string = configPath): GeometryConfig {
   const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
   const top = isRecord(raw) ? raw : {};
   const cfg: GeometryConfig = {
-    migrated: isStrings(top.migrated) ? top.migrated : [],
+    migrated: resolveMigrated(top.migrated, path),
     singlePieceFullAllow: isStrings(top.singlePieceFullAllow) ? top.singlePieceFullAllow : [],
     designAllow: parseDesignAllow(top.designAllow),
   };
@@ -309,41 +316,10 @@ const FLOATING_SHADOW_RE = /^shadow-(?:sm|md|lg|[1-5]|card|lift)$/;
 const STATE_VARIANT_RE = /^(?:hover|focus|focus-visible|focus-within|active|disabled|group-)/;
 const PSEUDO_VARIANT_RE = /^(?:before|after)$/;
 
-const CONTAINER_TAGS = new Set([
-  'ul',
-  'ol',
-  'nav',
-  'section',
-  'article',
-  'aside',
-  'main',
-  'form',
-  'table',
-]);
-
 const SINGLE_PIECE_CVA_RE =
   /dot|mark|badge|pill|thumb|track|bar|caret|radio|check|remove|close|clear|indicator|ring|orb|avatar|button|trigger|handle|icon|groove|major|tick/i;
 const SINGLE_PIECE_SIZE_RE =
   /^(?:size-radio-dot|size-check|size-presence|size-2|size-4|size-8|size-12|size-16|size-20|w-2|h-control-compact-xs)$/;
-
-const DATA_SLOT_VARIANT_RE = /^\[&_\[data-slot=[^\]]+\]\]$/;
-const DATA_SLOT_STATE_RE = /disabled|hover|focus|selected|checked/;
-
-const SIZE_ORDER = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
-const TEXT_ROLE_PX: Record<string, number> = {
-  'text-caption': 12,
-  'text-code-sm': 12,
-  'text-small': 13,
-  'text-code': 13,
-  'text-body': 14,
-  'text-prose': 16,
-  'text-title-sm': 16,
-  'text-title': 20,
-  'text-title-lg': 24,
-  'text-stat': 30,
-  'text-display': 36,
-  'text-display-lg': 48,
-};
 
 const HEIGHT_STEP_RE = /^(?:min-)?h-(field|control|row)-(xs|sm|md|lg|xl|2xl)$/;
 
@@ -404,7 +380,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
   for (const o of occs) {
     // GL2 · container-no-full-radius
     if (o.util === 'rounded-full' && !o.variants.some((v) => PSEUDO_VARIANT_RE.test(v))) {
-      if (o.jsxTag !== undefined && CONTAINER_TAGS.has(o.jsxTag)) {
+      if (o.jsxTag !== undefined && CONTAINER_FULL_RADIUS_TAGS.has(o.jsxTag)) {
         hit({
           rule: 'GL2',
           where: o.where,
@@ -439,11 +415,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
         fix: 'Keep border-box sizing (the global reset) and size with token utilities.',
       });
     }
-    if (
-      o.util === 'text-text' &&
-      o.variants.some((v) => DATA_SLOT_VARIANT_RE.test(v)) &&
-      !o.variants.some((v) => DATA_SLOT_STATE_RE.test(v))
-    ) {
+    if (isSlotOverrideClass(o.util, o.variants)) {
       hit({
         rule: 'GL3',
         where: o.where,
@@ -457,10 +429,10 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
   // GL4 · size-family-coupling
   for (const ladder of sizeLadders) {
     const ordered = ladder.entries
-      .filter((e) => SIZE_ORDER.some((s) => s === e.key))
+      .filter((e) => SIZE_SCALE_ORDER.some((s) => s === e.key))
       .toSorted((a, b) => {
-        const ai = SIZE_ORDER.findIndex((s) => s === a.key);
-        const bi = SIZE_ORDER.findIndex((s) => s === b.key);
+        const ai = SIZE_SCALE_ORDER.findIndex((s) => s === a.key);
+        const bi = SIZE_SCALE_ORDER.findIndex((s) => s === b.key);
         return ai - bi;
       });
     if (ordered.length < 2) continue;
@@ -470,9 +442,9 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
     for (const e of ordered) {
       const role = e.classes
         .map((c) => splitClass(c))
-        .find((p) => p.variants.length === 0 && p.util in TEXT_ROLE_PX)?.util;
+        .find((p) => p.variants.length === 0 && p.util in TYPE_ROLE_PX)?.util;
       if (role !== undefined) {
-        const px = TEXT_ROLE_PX[role];
+        const px = TYPE_ROLE_PX[role];
         if (px !== undefined) textSteps.push({ key: e.key, role, px, where: e.where });
       }
     }
@@ -504,8 +476,13 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
     }
 
     // 2. Check monotonic height family ladder
-    const heightSteps: { key: string; family: string; stepIdx: number; cls: string; where: string }[] =
-      [];
+    const heightSteps: {
+      key: string;
+      family: string;
+      stepIdx: number;
+      cls: string;
+      where: string;
+    }[] = [];
     for (const e of ordered) {
       for (const rawCls of e.classes) {
         const { variants, util } = splitClass(rawCls);
@@ -514,7 +491,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
         if (m) {
           const family = m[1] ?? '';
           const step = m[2] ?? '';
-          const stepIdx = SIZE_ORDER.findIndex((s) => s === step);
+          const stepIdx = SIZE_SCALE_ORDER.findIndex((s) => s === step);
           if (stepIdx >= 0) {
             heightSteps.push({ key: e.key, family, stepIdx, cls: rawCls, where: e.where });
             break;

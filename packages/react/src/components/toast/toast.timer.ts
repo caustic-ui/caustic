@@ -6,11 +6,27 @@ export interface DismissClock {
 }
 
 // The page clock hands out numeric ids, so the system clock narrows the opaque id to a number before it clears.
+const handles = new Map<symbol, ReturnType<typeof globalThis.setTimeout>>();
+
 const system: DismissClock = {
   now: () => performance.now(),
-  setTimeout: (run, ms) => window.setTimeout(run, ms),
+  setTimeout: (run, ms) => {
+    const key = Symbol('dismiss');
+    handles.set(
+      key,
+      globalThis.setTimeout(() => {
+        handles.delete(key);
+        run();
+      }, ms),
+    );
+    return key;
+  },
   clearTimeout: (id) => {
-    if (typeof id === 'number') window.clearTimeout(id);
+    if (typeof id !== 'symbol') return;
+    const handle = handles.get(id);
+    if (handle === undefined) return;
+    handles.delete(id);
+    globalThis.clearTimeout(handle);
   },
 };
 

@@ -52,12 +52,14 @@ export const avatarVariants: VariantFn<AvatarVariantAxes> = cva(
       {
         variant: 'outline',
         tone: 'neutral',
-        className: 'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
+        className:
+          'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
       },
       {
         variant: 'outline',
         tone: 'accent',
-        className: 'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
+        className:
+          'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
       },
       {
         variant: 'outline',

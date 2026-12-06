@@ -16,7 +16,6 @@ export type Route =
   | { page: 'home' }
   | { page: 'showcase' }
   | { page: 'icons' }
-  | { page: 'blocks' }
   | { page: 'install' }
   | { page: 'principles' }
   | { page: 'design-language' }
@@ -40,7 +39,6 @@ function parseSegments(segments: readonly string[]): Route {
   const second = segments[1];
   if (head === 'showcase') return { page: 'showcase' };
   if (head === 'icons') return { page: 'icons' };
-  if (head === 'blocks') return { page: 'blocks' };
   if (head === 'agents') return { page: 'agents' };
   const doc = docPages.find((p) => p === head);
   if (doc) return { page: doc };
@@ -53,14 +51,12 @@ export function parsePath(pathname: string, base: string = BASE_URL): Route {
   const normBase = normalizeBase(base);
   const trimmedBase = normBase.length > 1 ? normBase.slice(0, -1) : '';
   const stripped =
-    trimmedBase && pathname.startsWith(trimmedBase)
-      ? pathname.slice(trimmedBase.length)
-      : pathname;
+    trimmedBase && pathname.startsWith(trimmedBase) ? pathname.slice(trimmedBase.length) : pathname;
   const segments = stripped.split('/').filter(Boolean);
   return parseSegments(segments);
 }
 
-export function parseHashRoute(hash: string): Route | null {
+function parseHashRoute(hash: string): Route | null {
   if (!hash.startsWith('#/')) return null;
   const segments = hash.slice(2).split('/').filter(Boolean);
   return parseSegments(segments);
@@ -89,7 +85,6 @@ export const hrefFor: {
   readonly home: string;
   readonly showcase: string;
   readonly icons: string;
-  readonly blocks: string;
   readonly agents: string;
   readonly install: string;
   readonly principles: string;
@@ -101,7 +96,6 @@ export const hrefFor: {
   home: BASE_URL,
   showcase: `${BASE_URL}showcase`,
   icons: `${BASE_URL}icons`,
-  blocks: `${BASE_URL}blocks`,
   agents: `${BASE_URL}agents`,
   install: `${BASE_URL}install`,
   principles: `${BASE_URL}principles`,

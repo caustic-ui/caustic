@@ -5,10 +5,13 @@ import {
   useCallback,
   useContext,
   useId,
+  useLayoutEffect,
   useMemo,
   useState,
   type ComponentProps,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
@@ -47,7 +50,11 @@ const MenuContext = createContext<MenuContextValue>({
   size: 'xs',
   reduced: false,
 });
-const GroupContext = createContext<string | undefined>(undefined);
+interface MenuGroupContextValue {
+  defaultId: string;
+  setHeadingId: Dispatch<SetStateAction<string | undefined>>;
+}
+const GroupContext = createContext<MenuGroupContextValue | null>(null);
 
 export interface MenuItemProps extends Omit<ComponentProps<'button'>, 'onSelect' | 'color'> {
   /** Marks the chosen item (fill-selected; the check goes in the icon slot); sets aria-checked on radio / checkbox roles. */
@@ -336,10 +343,18 @@ export function MenuItem({
 /** Group heading label (non-interactive). Use inside MenuGroup so the group is labelled by it. */
 export function MenuHeading({ className, id, ...props }: ComponentProps<'div'>): JSX.Element {
   const group = useContext(GroupContext);
+  const resolvedId = id ?? group?.defaultId;
+  useLayoutEffect(() => {
+    if (!group || !resolvedId) return undefined;
+    group.setHeadingId(resolvedId);
+    return () => {
+      group.setHeadingId((prev) => (prev === resolvedId ? undefined : prev));
+    };
+  }, [group, resolvedId]);
   return (
     <div
       data-slot="menu-heading"
-      id={id ?? group}
+      id={resolvedId}
       className={cn(
         menuHeadingVariants({ caps: true, size: useContext(MenuContext).size }),
         className,
@@ -350,12 +365,14 @@ export function MenuHeading({ className, id, ...props }: ComponentProps<'div'>):
 }
 
 export function MenuGroup({ className, children, ...props }: ComponentProps<'div'>): JSX.Element {
-  const id = useId();
+  const defaultId = useId();
+  const [headingId, setHeadingId] = useState<string | undefined>(undefined);
+  const groupCtx = useMemo<MenuGroupContextValue>(() => ({ defaultId, setHeadingId }), [defaultId]);
   return (
-    <GroupContext.Provider value={id}>
+    <GroupContext.Provider value={groupCtx}>
       <div
         role="group"
-        aria-labelledby={id}
+        aria-labelledby={headingId}
         className={cn('flex flex-col gap-4', className)}
         {...props}
       >

@@ -1,165 +1,398 @@
-// `caustic plan "<requirement>"`: a screen composition for a requirement in words. It matches the requirement against the
-// recipes, fills each region with the components the recipe suggests (and says which role each one plays), adds the best
-// `find` matches the recipe does not cover, and lists the commands to run. Deterministic: lexical matching over the
-// catalog, no network, no model.
-import type { Catalog, CatalogComponent } from '@caustic-ui/catalog';
+// `caustic plan "<requirement>"`: recipe-free compositional screen planner.
+// Routes a requirement in plain words to primary/complementary vendorless Zone Blueprints + category-grouped components.
+// Deterministic: IDF lexical matching over the catalog, no network, no fixed TSX templates.
+import type {
+  ArchetypeGraph,
+  Catalog,
+  CatalogArchetype,
+  CatalogComponent,
+  Scope,
+} from '@caustic-ui/catalog';
 import { UsageError } from './args.ts';
-import { find, words } from './find.ts';
+import { find, isStudioQuery, queryWords, words } from './find.ts';
+import { graphForCatalog } from './info.ts';
 import { run } from './run.ts';
 
-type PlanComponent = {
+export type PlanComponent = {
   id: string;
   name: string;
-  role: string;
+  scope: Scope;
+  category: string;
   intent: string;
-  source: 'recipe' | 'find';
+  consider: { id: string; when: string }[];
+  pairs: string[];
+  source: 'find';
 };
-type PlanRegion = {
-  placement: string;
-  purpose: string;
-  roles: string[];
+
+export type PlannedArchetype = {
+  id: string;
+  name: string;
+  tier: CatalogArchetype['tier'];
+  alsoFitsTiers?: CatalogArchetype['alsoFitsTiers'] | undefined;
+  family: CatalogArchetype['family'];
+  secondaryFamilies?: CatalogArchetype['secondaryFamilies'] | undefined;
+  flowAxis?: CatalogArchetype['flowAxis'] | undefined;
+  surfaceMode: CatalogArchetype['surfaceMode'];
+  density: CatalogArchetype['density'];
+  pageWidth: CatalogArchetype['pageWidth'];
+  measure: CatalogArchetype['measure'];
+  scrollModel: CatalogArchetype['scrollModel'];
+  rhythm: CatalogArchetype['rhythm'];
+  typographyPairings: CatalogArchetype['typographyPairings'];
+  topology: CatalogArchetype['topology'];
+  zones: CatalogArchetype['zones'];
+  summary: string;
+  spatialSignature: string;
+  mixes: CatalogArchetype['mixes'];
+  avoid: string[];
+  score: number;
+};
+
+export type PlanTransition = {
+  from: string;
+  to: string;
+  relation: CatalogArchetype['mixes'][number]['relation'];
+  boundary: CatalogArchetype['mixes'][number]['boundary'];
+  gap?: string | undefined;
+  note: string;
+};
+
+export type PlanCategoryGroup = {
+  category: string;
   components: PlanComponent[];
 };
+
 export type Plan = {
   requirement: string;
-  /** The recipe the requirement matched, or null when none was close enough. */
-  recipe: { id: string; title: string; intent: string; score: number } | null;
-  /** Other recipes that matched a little, best first. */
-  alsoRecipes: { id: string; title: string; score: number }[];
-  regions: PlanRegion[];
-  /** Components from `find` that the recipe's regions do not include (or all matches when no recipe matched). */
-  extra: PlanComponent[];
+  archetypes: PlannedArchetype[];
+  transitions: PlanTransition[];
+  byCategory: PlanCategoryGroup[];
   notes: string[];
-  install: { npm: string; add: string; recipe?: string };
+  install: { npm: string; add: string };
   prompts: string[];
   next: string[];
 };
 
-/** A recipe must reach this score to be used as the starting layout. */
-const MIN_RECIPE_SCORE = 6;
 const MAX_PROMPTS = 6;
-const MAX_EXTRA = 4;
-
 const wordSet = (...texts: string[]) => new Set(texts.flatMap(words));
 
-function scoreRecipes(
-  catalog: Catalog,
-  query: string,
-): { id: string; title: string; intent: string; score: number }[] {
-  const q = [...new Set(words(query))];
-  const recipes = Object.values(catalog.recipes);
-  const fields = recipes.map((r) => ({
-    r,
-    head: wordSet(r.id, r.title),
-    intent: wordSet(r.intent),
-    body: wordSet(...r.regions.map((g) => g.purpose), ...r.notes),
+function toPlannedArchetype(a: CatalogArchetype, score: number): PlannedArchetype {
+  return {
+    id: a.id,
+    name: a.name,
+    tier: a.tier,
+    ...(a.alsoFitsTiers ? { alsoFitsTiers: [...a.alsoFitsTiers] } : {}),
+    family: a.family,
+    ...(a.secondaryFamilies ? { secondaryFamilies: [...a.secondaryFamilies] } : {}),
+    ...(a.flowAxis ? { flowAxis: a.flowAxis } : {}),
+    surfaceMode: a.surfaceMode,
+    density: a.density,
+    pageWidth: a.pageWidth,
+    measure: a.measure,
+    scrollModel: a.scrollModel,
+    rhythm: { ...a.rhythm },
+    typographyPairings: [...a.typographyPairings],
+    topology: { ...a.topology },
+    zones: a.zones.map((z) => ({ ...z })),
+    summary: a.summary,
+    spatialSignature: a.spatialSignature,
+    mixes: a.mixes.map((m) => ({ ...m })),
+    avoid: [...a.avoid],
+    score,
+  };
+}
+
+function scoreArchetypes(catalog: Catalog, query: string): PlannedArchetype[] {
+  const archetypes = catalog.archetypes ?? [];
+  if (!archetypes.length) return [];
+  const q = [...new Set(queryWords(query))];
+  const fields = archetypes.map((a) => ({
+    a,
+    head: wordSet(a.id, a.name),
+    strong: wordSet(
+      ...a.keywords,
+      a.tier,
+      a.family,
+      ...(a.secondaryFamilies ?? []),
+      a.topology.kind,
+      a.scrollModel,
+      ...a.zones.map((z) => z.slot),
+    ),
+    body: wordSet(a.bestFor, a.summary, ...a.zones.map((z) => z.role)),
   }));
   const idf = new Map(
     q.map((w) => {
-      const df = fields.filter((f) => f.head.has(w) || f.intent.has(w) || f.body.has(w)).length;
-      return [w, Math.log(1 + recipes.length / Math.max(df, 1))];
+      const df = fields.filter((f) => f.head.has(w) || f.strong.has(w) || f.body.has(w)).length;
+      return [w, Math.log(1 + archetypes.length / Math.max(df, 1))];
     }),
   );
   return fields
-    .map((f) => ({
-      id: f.r.id,
-      title: f.r.title,
-      intent: f.r.intent,
-      score:
+    .map((f): PlannedArchetype => {
+      const score =
         Math.round(
           q.reduce(
             (s, w) =>
               s +
-              (f.head.has(w) ? 4 : f.intent.has(w) ? 2 : f.body.has(w) ? 1 : 0) * (idf.get(w) ?? 0),
+              (f.head.has(w) ? 4 : f.strong.has(w) ? 3 : f.body.has(w) ? 1.5 : 0) *
+                (idf.get(w) ?? 0),
             0,
           ) * 10,
-        ) / 10,
-    }))
-    .filter((r) => r.score > 0)
+        ) / 10;
+      return toPlannedArchetype(f.a, score);
+    })
     .toSorted((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }
 
-/** The role a component plays in a region: the first of its roles the region asks for, else its primary role. */
-function roleIn(c: CatalogComponent, regionRoles: readonly string[]): string {
-  return (
-    c.roles.find((r) => regionRoles.includes(r)) ??
-    c.alsoFits.find((r) => regionRoles.includes(r)) ??
-    c.roles[0] ??
-    '-'
-  );
+function toPlanComponent(c: CatalogComponent, category: string): PlanComponent {
+  return {
+    id: c.id,
+    name: c.name,
+    scope: c.scope,
+    category,
+    intent: c.intent,
+    consider: [...c.consider],
+    pairs: [...c.pairs],
+    source: 'find',
+  };
 }
 
-const entry = (
-  c: CatalogComponent,
-  role: string,
-  source: PlanComponent['source'],
-): PlanComponent => ({ id: c.id, name: c.name, role, intent: c.intent, source });
+function mixMatchesTarget(
+  source: PlannedArchetype,
+  candidate: PlannedArchetype,
+  graph?: ArchetypeGraph,
+): PlanTransition | undefined {
+  if (graph) {
+    const edge = (graph.adj.out[source.id] ?? []).find((e) => e.target === candidate.id);
+    if (edge) {
+      return {
+        from: source.id,
+        to: candidate.id,
+        relation: edge.relation,
+        boundary: edge.boundary,
+        ...(edge.gap ? { gap: edge.gap } : {}),
+        note: edge.note,
+      };
+    }
+  }
+  const candFams = new Set<string>([candidate.family, ...(candidate.secondaryFamilies ?? [])]);
+  const direct = source.mixes.find(
+    (m) => m.with === candidate.id || (m.withFamily !== undefined && candFams.has(m.withFamily)),
+  );
+  if (!direct) return undefined;
+  return {
+    from: source.id,
+    to: candidate.id,
+    relation: direct.relation,
+    boundary: direct.boundary,
+    ...(direct.gap ? { gap: direct.gap } : {}),
+    note: direct.note,
+  };
+}
 
-export function planFor(catalog: Catalog, requirement: string): Plan {
+function fitsZone(
+  z: CatalogArchetype['zones'][number],
+  a: PlannedArchetype,
+  requirePrimaryTier: boolean,
+): boolean {
+  if (!z.accepts) return false;
+  const aTiers = requirePrimaryTier ? [a.tier] : [a.tier, ...(a.alsoFitsTiers ?? [])];
+  const aFams = new Set([a.family, ...(a.secondaryFamilies ?? [])]);
+  const tierOk = !z.accepts.tiers?.length || z.accepts.tiers.some((t) => aTiers.includes(t));
+  const famOk = !z.accepts.families?.length || z.accepts.families.some((f) => aFams.has(f));
+  return tierOk && famOk;
+}
+
+function assignFrameSlots(
+  frame: PlannedArchetype,
+  children: readonly PlannedArchetype[],
+): {
+  slotMap: Record<string, string[]>;
+  slotGroups: { slot: string; items: PlannedArchetype[] }[];
+  unslotted: PlannedArchetype[];
+} {
+  const bySlot = new Map<string, PlannedArchetype[]>();
+  const unslotted: PlannedArchetype[] = [];
+  for (const child of children) {
+    const zone =
+      frame.zones.find((z) => fitsZone(z, child, true)) ??
+      frame.zones.find((z) => fitsZone(z, child, false));
+    if (zone) {
+      const list = bySlot.get(zone.slot) ?? [];
+      list.push(child);
+      bySlot.set(zone.slot, list);
+    } else {
+      unslotted.push(child);
+    }
+  }
+  const slotMap: Record<string, string[]> = {};
+  const slotGroups: { slot: string; items: PlannedArchetype[] }[] = [];
+  for (const z of frame.zones) {
+    const items = bySlot.get(z.slot);
+    if (items && items.length > 0) {
+      slotMap[z.slot] = items.map((a) => a.id);
+      slotGroups.push({ slot: z.slot, items });
+    }
+  }
+  return { slotMap, slotGroups, unslotted };
+}
+
+export function planFor(
+  catalog: Catalog,
+  requirement: string,
+  opts: { mode?: 'cli' | 'mcp'; graph?: ArchetypeGraph } = {},
+): Plan {
   const requirementText = requirement.trim();
   if (!requirementText)
     throw new UsageError(
       `plan needs a requirement in words: ${run('plan "a settings screen with sections and a save bar"')}`,
     );
-  const ranked = scoreRecipes(catalog, requirementText);
-  const top = ranked[0] && ranked[0].score >= MIN_RECIPE_SCORE ? ranked[0] : undefined;
-  const recipe = top ? catalog.recipes[top.id] : undefined;
 
-  const regions: PlanRegion[] = (recipe?.regions ?? []).map((g) => ({
-    placement: g.placement,
-    purpose: g.purpose,
-    roles: [...g.roles],
-    components: g.suggested
-      .map((id) => catalog.components[id])
-      .filter((c): c is CatalogComponent => Boolean(c))
-      .map((c) => entry(c, roleIn(c, g.roles), 'recipe')),
-  }));
-  const inRecipe = new Set(regions.flatMap((g) => g.components.map((c) => c.id)));
-  const found = find(catalog, requirementText, { limit: MAX_EXTRA + inRecipe.size });
-  const extra = found.results
-    .filter((r) => !inRecipe.has(r.id))
-    .slice(0, recipe ? MAX_EXTRA : 6)
-    .flatMap((r) => {
-      const c = catalog.components[r.id];
-      return c ? [entry(c, c.roles[0] ?? '-', 'find')] : [];
-    });
+  const resolvedGraph = opts.graph ?? graphForCatalog(catalog);
 
-  const ids = [
+  const rankedArchetypes = scoreArchetypes(catalog, requirementText);
+  const picked: PlannedArchetype[] = [];
+  const transitions: PlanTransition[] = [];
+  const primary = rankedArchetypes[0];
+  if (primary && primary.score > 0) {
+    picked.push(primary);
+    const minSecondaryScore = Math.max(1.5, primary.score * 0.4);
+    for (const candidate of rankedArchetypes) {
+      if (picked.length >= 4) break;
+      if (picked.some((p) => p.id === candidate.id)) continue;
+      if (candidate.score < minSecondaryScore) continue;
+      if (candidate.tier === 'app-frame' && picked.some((p) => p.tier === 'app-frame')) continue;
+      const connected = picked.some(
+        (p) =>
+          Boolean(mixMatchesTarget(p, candidate, resolvedGraph)) ||
+          Boolean(mixMatchesTarget(candidate, p, resolvedGraph)),
+      );
+      if (connected || (candidate.score >= primary.score * 0.65 && picked.length < 3)) {
+        picked.push(candidate);
+      }
+    }
+  } else {
+    // Fallback to M1 borderless-ruled-flow when no strong archetype match exists.
+    const fallback: CatalogArchetype | undefined =
+      (catalog.archetypes ?? []).find((a) => a.id === 'borderless-ruled-flow') ??
+      catalog.archetypes?.[0];
+    if (fallback) picked.push(toPlannedArchetype(fallback, 0));
+  }
+
+  const pickedFrame = picked.find((a) => a.tier === 'app-frame');
+  const pickedNonFrames = picked.filter((a) => a.id !== pickedFrame?.id);
+  const slotted = pickedFrame ? assignFrameSlots(pickedFrame, pickedNonFrames) : undefined;
+  if (pickedFrame && slotted) {
+    for (const group of slotted.slotGroups) {
+      for (const child of group.items) {
+        const edge = mixMatchesTarget(pickedFrame, child, resolvedGraph);
+        if (edge) transitions.push(edge);
+      }
+      for (let i = 0; i + 1 < group.items.length; i++) {
+        const from = group.items[i];
+        const to = group.items[i + 1];
+        if (!from || !to) continue;
+        const edge = mixMatchesTarget(from, to, resolvedGraph);
+        if (edge) transitions.push(edge);
+      }
+    }
+    for (let i = 0; i + 1 < slotted.unslotted.length; i++) {
+      const from = slotted.unslotted[i];
+      const to = slotted.unslotted[i + 1];
+      if (!from || !to) continue;
+      const edge = mixMatchesTarget(from, to, resolvedGraph);
+      if (edge) transitions.push(edge);
+    }
+  } else {
+    for (let i = 0; i + 1 < picked.length; i++) {
+      const from = picked[i];
+      const to = picked[i + 1];
+      if (!from || !to) continue;
+      const edge = mixMatchesTarget(from, to, resolvedGraph);
+      if (edge) transitions.push(edge);
+    }
+  }
+
+  const found = find(catalog, requirementText, {
+    scope: isStudioQuery(requirementText, catalog) ? 'all' : 'core',
+    limit: 8,
+  });
+  const chosen = new Map<string, PlanComponent>();
+  for (const r of found.results) {
+    const c = catalog.components[r.id];
+    if (!c || chosen.has(r.id)) continue;
+    chosen.set(r.id, toPlanComponent(c, c.category));
+  }
+
+  const categoryGroups = new Map<string, PlanComponent[]>();
+  for (const item of chosen.values()) {
+    const list = categoryGroups.get(item.category) ?? [];
+    list.push(item);
+    categoryGroups.set(item.category, list);
+  }
+  const byCategory: PlanCategoryGroup[] = [...categoryGroups.entries()].map(
+    ([category, components]) => ({
+      category,
+      components,
+    }),
+  );
+
+  const ids = [...chosen.keys()];
+  const avoidNotes = picked.flatMap((a) => a.avoid);
+  const notes = [
     ...new Set([
-      ...regions.flatMap((g) => g.components.map((c) => c.id)),
-      ...extra.map((c) => c.id),
+      'Compose freely from vendorless Zone Blueprints (topology + zones + transitions) instead of fixed recipes.',
+      ...avoidNotes,
     ]),
   ];
-  const prompts = [
-    ...(top ? [run(`prompt ${top.id}`)] : []),
-    ...ids.slice(0, MAX_PROMPTS).map((id) => run(`prompt ${id}`)),
-  ];
-  // A show line needs at least one component id; a recipe with none chosen gets no such line.
-  const next = top
+  const isMcp = opts.mode === 'mcp';
+  const prompts = ids
+    .slice(0, MAX_PROMPTS)
+    .map((id) => (isMcp ? `prompt({ id: "${id}" })` : run(`prompt ${id}`)));
+  const pickedIds = picked.map((a) => a.id);
+  const slotEntries = slotted ? Object.entries(slotted.slotMap) : [];
+  const unslottedIds = slotted ? slotted.unslotted.map((a) => a.id) : [];
+  const composeNext = pickedFrame
+    ? slotEntries.length > 0
+      ? isMcp
+        ? `compose_archetypes({ root: "${pickedFrame.id}", slots: ${JSON.stringify(slotted?.slotMap)}${unslottedIds.length ? `, sequence: ${JSON.stringify(unslottedIds)}` : ''} })`
+        : run(
+            `compose --root ${pickedFrame.id} ${slotEntries.map(([s, sIds]) => `--slot ${s}=${sIds.join(',')}`).join(' ')}${unslottedIds.length ? ` ${unslottedIds.join(' ')}` : ''}`,
+          )
+      : isMcp
+        ? `compose_archetypes({ root: "${pickedFrame.id}"${unslottedIds.length ? `, sequence: ${JSON.stringify(unslottedIds)}` : ''} })`
+        : run(
+            `compose --root ${pickedFrame.id}${unslottedIds.length ? ` ${unslottedIds.join(' ')}` : ''}`,
+          )
+    : pickedIds.length > 0
+      ? isMcp
+        ? `compose_archetypes({ ids: ${JSON.stringify(pickedIds)} })`
+        : run(`compose ${pickedIds.join(' ')}`)
+      : undefined;
+  const next = isMcp
     ? [
-        run(`recipes ${top.id}`),
-        ...(ids.length ? [run(`show ${ids.slice(0, 4).join(' ')} --depth api`)] : []),
-        run('check <files>'),
+        'discover_components({})',
+        ...(composeNext ? [composeNext] : []),
+        ...(ids.length ? [`component_info({ id: "${ids[0]}", depth: "api" })`] : []),
+        'grammar({ domain: "spatial" })',
+        'check({ files: [...] })',
       ]
-    : [run('roles'), run(`find "${requirementText}"`), run('check <files>')];
+    : [
+        run('discover'),
+        ...(composeNext ? [composeNext] : []),
+        ...(ids.length ? [run(`show ${ids.slice(0, 5).join(' ')} --depth api`)] : []),
+        run('grammar spatial'),
+        run('check <files>'),
+      ];
+
   return {
     requirement: requirementText,
-    recipe: top ? { id: top.id, title: top.title, intent: top.intent, score: top.score } : null,
-    alsoRecipes: ranked
-      .filter((r) => r.id !== top?.id)
-      .slice(0, 2)
-      .map((r) => ({ id: r.id, title: r.title, score: r.score })),
-    regions,
-    extra,
-    notes: recipe
-      ? [...recipe.notes]
-      : [
-          'No recipe fits this requirement. Write the regions yourself (placement, purpose, roles), then fill each with the components below.',
-        ],
+    archetypes: picked,
+    transitions,
+    byCategory,
+    notes,
     install: {
       npm: 'npm install @caustic-ui/react @caustic-ui/tokens',
       add: ids.length ? run(`add ${ids.join(' ')}`) : '',
-      ...(top ? { recipe: run(`add recipe-${top.id}`) } : {}),
     },
     prompts,
     next,
@@ -168,28 +401,49 @@ export function planFor(catalog: Catalog, requirement: string): Plan {
 
 export function planLines(plan: Plan): string[] {
   const L = [`plan for "${plan.requirement}"`];
-  if (plan.recipe)
-    L.push(`recipe: ${plan.recipe.title} (${plan.recipe.id}): ${plan.recipe.intent}`);
-  else L.push('recipe: none close enough');
-  if (plan.alsoRecipes.length)
-    L.push(`also related: ${plan.alsoRecipes.map((r) => r.id).join(', ')}`);
-  for (const g of plan.regions) {
-    L.push('', `${g.placement}: ${g.purpose}`, `  roles: ${g.roles.join(', ')}`);
-    for (const c of g.components) L.push(`  - ${c.id} (${c.role}): ${c.intent}`);
+  if (plan.archetypes.length) {
+    L.push('', 'archetypes (compose and mix per region):');
+    for (const a of plan.archetypes) {
+      L.push(
+        `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel}, score ${a.score}): ${a.summary}`,
+        `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
+        `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow})` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
+        `      typography: ${a.typographyPairings.join(', ')}`,
+        `      spatial: ${a.spatialSignature}`,
+        `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, pad=${z.pad}${z.measure ? `, ${z.measure}` : ''})`).join(' | ')}`,
+      );
+    }
   }
-  if (plan.extra.length) {
-    L.push(
-      '',
-      plan.regions.length ? 'also fits the requirement:' : 'components that fit the requirement:',
-    );
-    for (const c of plan.extra) L.push(`  - ${c.id} (${c.role}): ${c.intent}`);
+  if (plan.transitions.length) {
+    L.push('', 'transitions:');
+    for (const t of plan.transitions) {
+      L.push(
+        `  - ${t.from} -> ${t.to} [${t.relation}, boundary: ${t.boundary}${t.gap ? `, gap: ${t.gap}` : ''}]: ${t.note}`,
+      );
+    }
   }
-  L.push('', 'notes:', ...plan.notes.map((n) => `  - ${n}`));
-  L.push('', 'install:', `  ${plan.install.npm}   (import from the package)`);
-  if (plan.install.add) L.push(`  ${plan.install.add}   (or copy the sources)`);
-  if (plan.install.recipe)
-    L.push(`  ${plan.install.recipe}   (the recipe and every component it names)`);
-  if (plan.prompts.length) L.push('', 'prompts to run:', ...plan.prompts.map((p) => `  ${p}`));
-  L.push('', `next: ${plan.next.join('; ')}`);
+  if (plan.byCategory.length) {
+    L.push('', 'components by category:');
+    for (const g of plan.byCategory) {
+      L.push(`  ${g.category}`);
+      for (const c of g.components) {
+        L.push(`    - ${c.id} (${c.name}, ${c.scope}): ${c.intent}`);
+      }
+    }
+  }
+  if (plan.notes.length) {
+    L.push('', 'notes:', ...plan.notes.map((n) => `  - ${n}`));
+  }
+  L.push(
+    '',
+    'install:',
+    `  ${plan.install.npm}`,
+    ...(plan.install.add ? [`  or copy source: ${plan.install.add}`] : []),
+    '',
+    'prompts to run:',
+    ...plan.prompts.map((p) => `  ${p}`),
+    '',
+    `next: ${plan.next.join('; ')}`,
+  );
   return L;
 }

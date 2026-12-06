@@ -80,9 +80,9 @@ type FloatingBarSeparatorVariantAxes = { orientation?: 'horizontal' | 'vertical'
 // The divider role (PROPOSAL E15): the border token, short (16px across the bar) with 8px either side along the bar, so it
 // groups the tools without cutting the capsule.
 export const floatingBarSeparatorVariants: VariantFn<FloatingBarSeparatorVariantAxes> = cva(
-  'shrink-0 bg-border',
+  'inline-flex shrink-0 items-center justify-center',
   {
-    variants: { orientation: { horizontal: 'mx-8 h-16 w-px', vertical: 'my-8 h-px w-16' } },
+    variants: { orientation: { horizontal: 'px-8', vertical: 'py-8' } },
     defaultVariants: { orientation: 'horizontal' },
   },
 );
@@ -143,5 +143,5 @@ export const floatingBarShortcutVariants: VariantFn<FloatingBarShortcutVariantAx
 
 /** The count on an item: a small pill on the top end corner, above the icon, in the ink fill (inverse), with no ring. */
 export const floatingBarBadgeVariants: StaticVariantFn = cva(
-  'pointer-events-none absolute -top-2 -end-2 inline-flex h-14 min-w-14 items-center justify-center rounded-full bg-surface-inverse px-2 font-ui text-caption font-semibold tabular-nums text-text-inverse',
+  'pointer-events-none absolute -top-2 -end-2 inline-flex h-14 min-w-14 items-center justify-center rounded-full bg-surface-inverse px-2 font-ui text-caption font-medium tabular-nums text-text-inverse',
 );

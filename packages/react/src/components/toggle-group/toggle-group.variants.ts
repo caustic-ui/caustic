@@ -1,10 +1,6 @@
 import { cva } from 'class-variance-authority';
 import type { IndicatorShape } from '../../hooks/use-indicator.ts';
-import {
-  concentricInnerRadiusClass,
-  radiusClass,
-  type Radius,
-} from '../../lib/common-props.ts';
+import { concentricInnerRadiusClass, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 /** Track treatment: solid (default, recessed bg-bg-sunken track) or ghost (bare trackless). */

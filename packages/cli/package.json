@@ -1,7 +1,7 @@
 {
   "name": "@caustic-ui/cli",
-  "version": "1.2.0",
-  "description": "caustic: query the Caustic component catalog (list, find, show, roles, recipes, tokens) and check code against it.",
+  "version": "2.0.0",
+  "description": "caustic: query the Caustic component catalog (discover, list, find, show, plan, tokens, grammar) and check code against it.",
   "homepage": "https://caustic-ui.github.io/caustic/",
   "bugs": "https://github.com/caustic-ui/caustic/issues",
   "license": "MIT",
@@ -15,7 +15,6 @@
   },
   "files": [
     "dist",
-    "skills",
     "README.md"
   ],
   "type": "module",
@@ -29,12 +28,12 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "prepack": "rm -rf skills && mkdir -p skills && cp -r ../../skills/caustic skills/caustic && pnpm build",
+    "build": "node -e \"const fs=require('node:fs');fs.rmSync('dist',{recursive:true,force:true});\" && tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/bin.js',0o755);\"",
+    "prepack": "pnpm build",
     "prepublishOnly": "node -e \"if(!String(process.env.npm_config_user_agent||'').startsWith('pnpm/')){console.error('Publish with pnpm (pnpm publish or pnpm release); npm ships src exports and workspace: ranges.');process.exit(1)}\""
   },
   "dependencies": {
-    "@caustic-ui/catalog": "workspace:*",
+    "@caustic-ui/catalog": "workspace:^",
     "@tailwindcss/node": "4.3.3",
     "typescript": "5.9.3"
   },
@@ -44,7 +43,7 @@
   },
   "peerDependencies": {
     "@caustic-ui/react": "workspace:^",
-    "@modelcontextprotocol/sdk": "1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "peerDependenciesMeta": {
     "@caustic-ui/react": {

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "version": "1.2.0",
+  "version": "2.0.0",
   "items": [
     {
       "id": "accordion",
@@ -391,88 +391,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-merge-refs",
         "popover"
-      ]
-    },
-    {
-      "id": "canvas-comment",
-      "kind": "component",
-      "title": "canvas-comment",
-      "files": [
-        "components/canvas-comment/canvas-comment.tsx",
-        "components/canvas-comment/canvas-comment.variants.ts",
-        "components/canvas-comment/index.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "hook-use-controllable-state",
-        "hook-use-presence",
-        "lib-cn",
-        "lib-common-props",
-        "lib-cva-types",
-        "lib-defined",
-        "lib-overlay-rect"
-      ]
-    },
-    {
-      "id": "canvas-guide",
-      "kind": "component",
-      "title": "canvas-guide",
-      "files": [
-        "components/canvas-guide/canvas-guide.tsx",
-        "components/canvas-guide/canvas-guide.variants.ts",
-        "components/canvas-guide/index.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "lib-cn",
-        "lib-common-props",
-        "lib-cva-types",
-        "lib-overlay-rect"
-      ]
-    },
-    {
-      "id": "canvas-ruler",
-      "kind": "component",
-      "title": "canvas-ruler",
-      "files": [
-        "components/canvas-ruler/canvas-ruler.tsx",
-        "components/canvas-ruler/canvas-ruler.variants.ts",
-        "components/canvas-ruler/index.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "lib-cn",
-        "lib-common-props",
-        "lib-css-vars",
-        "lib-cva-types"
-      ]
-    },
-    {
-      "id": "canvas-selection",
-      "kind": "component",
-      "title": "canvas-selection",
-      "files": [
-        "components/canvas-selection/canvas-selection.tsx",
-        "components/canvas-selection/canvas-selection.variants.ts",
-        "components/canvas-selection/index.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "lib-cn",
-        "lib-common-props",
-        "lib-css-vars",
-        "lib-cva-types",
-        "lib-defined",
-        "lib-overlay-rect"
       ]
     },
     {
@@ -616,7 +536,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -636,7 +557,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -690,6 +612,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-merge-refs",
         "number-field",
         "segmented-control",
         "slider"
@@ -758,6 +681,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-field-face",
+        "lib-merge-refs",
         "menu",
         "picker-trigger",
         "select"
@@ -1064,6 +988,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-merge-refs",
         "loading-indicator",
         "progress"
       ]
@@ -1085,7 +1010,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -1108,26 +1034,6 @@
         "lib-cva-types",
         "number-field",
         "slider"
-      ]
-    },
-    {
-      "id": "frame-label",
-      "kind": "component",
-      "title": "frame-label",
-      "files": [
-        "components/frame-label/frame-label.tsx",
-        "components/frame-label/frame-label.variants.ts",
-        "components/frame-label/index.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "icons",
-        "lib-cn",
-        "lib-common-props",
-        "lib-cva-types",
-        "lib-overlay-rect"
       ]
     },
     {
@@ -1162,6 +1068,7 @@
         "lib-cva-types",
         "lib-field-face",
         "lib-gradient-math",
+        "lib-merge-refs",
         "number-field",
         "segmented-control"
       ]
@@ -1380,7 +1287,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
-        "lib-field-face"
+        "lib-field-face",
+        "lib-merge-refs"
       ]
     },
     {
@@ -1422,28 +1330,6 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
-      ]
-    },
-    {
-      "id": "layer-tree",
-      "kind": "component",
-      "title": "layer-tree",
-      "files": [
-        "components/layer-tree/index.ts",
-        "components/layer-tree/layer-tree.tsx",
-        "components/layer-tree/layer-tree.variants.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "hook-use-controllable-state",
-        "hook-use-flip",
-        "icons",
-        "lib-cn",
-        "lib-common-props",
-        "lib-css-vars",
         "lib-cva-types"
       ]
     },
@@ -1577,6 +1463,16 @@
       "registryDependencies": []
     },
     {
+      "id": "lib-merge-refs",
+      "kind": "lib",
+      "title": "lib/merge-refs.ts",
+      "files": [
+        "lib/merge-refs.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "lib-motion",
       "kind": "lib",
       "title": "lib/motion.ts",
@@ -1601,16 +1497,6 @@
       "registryDependencies": [
         "lib-motion"
       ]
-    },
-    {
-      "id": "lib-overlay-rect",
-      "kind": "lib",
-      "title": "lib/overlay-rect.ts",
-      "files": [
-        "lib/overlay-rect.ts"
-      ],
-      "dependencies": {},
-      "registryDependencies": []
     },
     {
       "id": "lib-react-svg-compat",
@@ -1660,6 +1546,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-merge-refs",
         "lib-motion-presets"
       ]
     },
@@ -2115,7 +2002,8 @@
         "hook-use-controllable-state",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2137,207 +2025,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
-      ]
-    },
-    {
-      "id": "recipe-agent-session",
-      "kind": "recipe",
-      "title": "Agent session (screen recipe)",
-      "files": [
-        "recipes/agent-session.md"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "activity-tree",
-        "agent-request",
-        "button",
-        "change-detail",
-        "chip",
-        "choice-group",
-        "code-diff",
-        "combobox",
-        "composer",
-        "context-analytics",
-        "icon-button",
-        "menu",
-        "message",
-        "nav-list",
-        "policy-findings",
-        "scroll-area",
-        "side-panel",
-        "thinking",
-        "timeline",
-        "tool-call"
-      ]
-    },
-    {
-      "id": "recipe-analytics-dashboard",
-      "kind": "recipe",
-      "title": "Analytics dashboard (screen recipe)",
-      "files": [
-        "recipes/analytics-dashboard.md"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "alert",
-        "avatar",
-        "badge",
-        "button",
-        "card",
-        "chip",
-        "combobox",
-        "date-picker",
-        "empty-state",
-        "icon-button",
-        "input",
-        "menu",
-        "pagination",
-        "progress",
-        "section-header",
-        "segmented-control",
-        "select",
-        "skeleton",
-        "table",
-        "tag-input",
-        "timeline"
-      ]
-    },
-    {
-      "id": "recipe-canvas-review",
-      "kind": "recipe",
-      "title": "Canvas review (screen recipe)",
-      "files": [
-        "recipes/canvas-review.md"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "agent-request",
-        "canvas-comment",
-        "canvas-selection",
-        "change-detail",
-        "floating-bar",
-        "frame-label",
-        "number-stepper",
-        "policy-findings",
-        "reading-order",
-        "segmented-control",
-        "side-panel",
-        "token-diff",
-        "tooltip"
-      ]
-    },
-    {
-      "id": "recipe-design-editor",
-      "kind": "recipe",
-      "title": "Design editor (screen recipe)",
-      "files": [
-        "recipes/design-editor.md"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "auto-layout",
-        "avatar",
-        "badge",
-        "button",
-        "button-group",
-        "canvas-comment",
-        "canvas-guide",
-        "canvas-ruler",
-        "canvas-selection",
-        "corner-radius",
-        "floating-bar",
-        "frame-label",
-        "icon-button",
-        "input",
-        "kbd",
-        "layer-tree",
-        "nav-list",
-        "number-field",
-        "number-stepper",
-        "position-size",
-        "property-stack",
-        "section-header",
-        "segmented-control",
-        "side-panel",
-        "slider",
-        "tabs",
-        "tooltip"
-      ]
-    },
-    {
-      "id": "recipe-design-to-code",
-      "kind": "recipe",
-      "title": "Design to code (screen recipe)",
-      "files": [
-        "recipes/design-to-code.md"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "agent-request",
-        "code-diff",
-        "frame-label",
-        "message",
-        "side-panel",
-        "thinking",
-        "tool-call"
-      ]
-    },
-    {
-      "id": "recipe-theme-editor",
-      "kind": "recipe",
-      "title": "Theme and token editor (screen recipe)",
-      "files": [
-        "recipes/theme-editor.md"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "alias-chain",
-        "button",
-        "color-picker",
-        "color-tile",
-        "color-well",
-        "dialog",
-        "input",
-        "inspector-bindings",
-        "side-panel",
-        "tabs",
-        "theme-gallery",
-        "token-diff"
-      ]
-    },
-    {
-      "id": "recipe-workspace-settings",
-      "kind": "recipe",
-      "title": "Workspace settings (screen recipe)",
-      "files": [
-        "recipes/workspace-settings.md"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "alert",
-        "avatar",
-        "badge",
-        "button",
-        "card",
-        "checkbox",
-        "dialog",
-        "field",
-        "file-upload",
-        "icon-button",
-        "input",
-        "list-description",
-        "menu",
-        "nav-list",
-        "progress",
-        "radio-group",
-        "section-header",
-        "select",
-        "switch",
-        "table",
-        "tag-input",
-        "toast",
-        "toggle-group"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2357,6 +2046,7 @@
         "lib-cn",
         "lib-css-vars",
         "lib-cva-types",
+        "lib-merge-refs",
         "resize-handle"
       ]
     },
@@ -2411,7 +2101,8 @@
         "icon-button",
         "icons",
         "lib-cn",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-motion-presets"
       ]
     },
     {
@@ -2451,7 +2142,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2478,6 +2170,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-field-face",
+        "lib-merge-refs",
         "lib-motion",
         "lib-motion-presets",
         "menu",
@@ -2566,6 +2259,7 @@
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
+        "lib-merge-refs",
         "resize-handle",
         "scroll-area"
       ]
@@ -2608,6 +2302,7 @@
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
+        "lib-merge-refs",
         "number-field"
       ]
     },
@@ -2806,7 +2501,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2830,7 +2526,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
-        "lib-field-face"
+        "lib-field-face",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2897,7 +2594,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2965,7 +2663,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2989,6 +2688,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-merge-refs",
         "tooltip"
       ]
     },

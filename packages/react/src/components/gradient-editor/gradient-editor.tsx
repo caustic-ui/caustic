@@ -502,6 +502,7 @@ export function GradientEditor({
           : { w: el.clientWidth, h: el.clientHeight },
       );
     measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
@@ -1045,7 +1046,8 @@ export function GradientEditor({
                 data-selected={(present && sel === i) || undefined}
                 inert={!present || undefined}
                 aria-hidden={!present || undefined}
-                onClick={() => select(i)}
+                onPointerDownCapture={() => select(i)}
+                onFocusCapture={() => select(i)}
                 onAnimationEnd={(e) => {
                   if (!present && e.target === e.currentTarget) exited(key);
                 }}

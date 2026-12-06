@@ -12,6 +12,7 @@ import {
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import type { Gap } from '../../lib/common-props.ts';
 import { useFlip } from '../../hooks/use-flip.ts';
 import { usePresence } from '../../hooks/use-presence.ts';
@@ -97,11 +98,7 @@ export function FileUpload({
   const [mounted] = useState(() => new Set(files.map((f) => f.id)));
   const { entries, exited } = usePresence(files, (f) => f.id);
   useFlip(root, ':scope > ul > [data-flip-id]', 'flipId');
-  const setRoot = (el: HTMLDivElement | null) => {
-    root.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) ref.current = el;
-  };
+  const setRoot = useMergedRefs(root, ref);
   const report = (list: FileList | null) => {
     const picked = Array.from(list ?? []);
     if (picked.length) onFilesSelected?.(multiple ? picked : picked.slice(0, 1));
@@ -158,7 +155,10 @@ export function FileUpload({
           <Upload />
         </span>
         <div className="grid justify-items-center gap-4">
-          <b data-slot="file-upload-dropzone-label" className="text-body font-medium text-balance text-text">
+          <b
+            data-slot="file-upload-dropzone-label"
+            className="text-body font-medium text-balance text-text"
+          >
             {label}{' '}
             <u
               data-slot="file-upload-dropzone-browse"
@@ -197,7 +197,7 @@ export function FileUpload({
               aria-hidden={!present || undefined}
               inert={!present || undefined}
               onAnimationEnd={(e: AnimationEvent<HTMLLIElement>) => {
-                if (e.target === e.currentTarget) exited(key);
+                if (!present && e.target === e.currentTarget) exited(key);
               }}
               data-slot="file-upload-item"
               data-status={f.status}

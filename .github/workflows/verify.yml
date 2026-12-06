@@ -25,6 +25,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint:strict
+      - run: pnpm fmt:check
+      - run: pnpm knip
       - run: pnpm icons:check
       - run: pnpm tokens:check
       - run: pnpm catalog:check
@@ -34,6 +36,9 @@ jobs:
       - run: pnpm test:check
       - run: pnpm depcruise
       - run: pnpm docs:build
+        env:
+          DOCS_BASE: /caustic/
+          DOCS_ORIGIN: https://caustic-ui.github.io
       - run: pnpm build
 
   browser:

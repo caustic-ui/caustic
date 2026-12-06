@@ -52,7 +52,7 @@ export const gradientHandleVariants: VariantFn<GradientHandleVariantAxes> = cva(
         false:
           'bg-canvas-handle shadow-thumb-sm focus-visible:shadow-focus data-[on-stop]:not-focus-visible:shadow-none data-[disabled]:bg-surface-muted data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
         // The ring is --ring wide: 3px, 2px inside a stop diamond.
-        true: '[--ring:calc(var(--spacing)*3)] data-[on-stop]:[--ring:calc(var(--spacing)*2)] bg-transparent shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle),var(--cs-elevation-thumb-sm)] focus-visible:shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle),var(--cs-focus)] data-[on-stop]:not-focus-visible:shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle)] data-[disabled]:shadow-[inset_0_0_0_3px_var(--cs-color-surface-muted),inset_0_0_0_4px_var(--cs-color-border-subtle)]',
+        true: '[--ring:calc(var(--spacing)*3)] data-[on-stop]:[--ring:calc(var(--spacing)*2)] bg-transparent shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle),var(--cs-elevation-thumb-sm)] focus-visible:shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle),var(--cs-focus)] data-[on-stop]:not-focus-visible:shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle)] data-[disabled]:shadow-[inset_0_0_0_calc(var(--spacing)*3)_var(--cs-color-surface-muted),inset_0_0_0_calc(var(--spacing)*4)_var(--cs-color-border-subtle)]',
       },
       // A mixed handle has no position to show; it stays reachable and appears while focused.
       mixed: { true: 'opacity-0 focus-visible:opacity-100', false: '' },
@@ -66,7 +66,7 @@ export const gradientHandleVariants: VariantFn<GradientHandleVariantAxes> = cva(
 export const gradientDotVariants: StaticVariantFn = cva([
   'absolute top-(--dy) left-(--dx) size-14 -translate-1/2 rotate-45 cursor-grab touch-none rounded-xs bg-(--stop-color) transition-control active:cursor-grabbing',
   'shadow-[0_0_0_1.5px_var(--cs-color-canvas-handle),var(--cs-elevation-thumb),var(--cs-elevation-thumb-sm)]',
-  'data-[selected]:shadow-[0_0_0_1.5px_var(--cs-color-canvas-handle),0_0_0_3px_var(--cs-color-surface-inverse),var(--cs-elevation-thumb),var(--cs-elevation-thumb-sm)]',
+  'data-[selected]:shadow-[0_0_0_1.5px_var(--cs-color-canvas-handle),0_0_0_calc(var(--spacing)*3)_var(--cs-color-surface-inverse),var(--cs-elevation-thumb),var(--cs-elevation-thumb-sm)]',
   'data-[disabled]:pointer-events-none',
 ]);
 
@@ -83,7 +83,7 @@ export const gradientStopsVariants: StaticVariantFn = cva('grid min-w-0 content-
 
 /** Section titles of the stops column ("Stops", "Start & end"): one type, ui-xs semibold tertiary. */
 export const gradientSectionTitleVariants: StaticVariantFn = cva(
-  'text-caption font-semibold text-text-tertiary',
+  'text-caption font-medium text-text-tertiary',
 );
 
 type GradientRowVariantAxes = { enter?: boolean; leaving?: boolean };
@@ -105,5 +105,5 @@ export const gradientRowVariants: VariantFn<GradientRowVariantAxes> = cva(
 );
 
 export const gradientSummaryVariants: StaticVariantFn = cva(
-  'flex h-control-sm cursor-pointer list-none items-center gap-4 text-caption font-semibold text-text-tertiary outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden',
+  'flex h-control-sm cursor-pointer list-none items-center gap-4 text-caption font-medium text-text-tertiary outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden',
 );

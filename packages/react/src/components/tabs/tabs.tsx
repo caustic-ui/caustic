@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { Radius, Gap } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -111,6 +112,9 @@ export function Tabs({
 export function TabsList({
   className,
   children,
+  onPointerDownCapture,
+  onKeyDownCapture,
+  ref: forwardedRef,
   ...props
 }: ComponentProps<typeof T.List>): JSX.Element {
   const ctx = useContext(TabsCtx);
@@ -138,15 +142,22 @@ export function TabsList({
     const timer = window.setTimeout(() => setMoves(0), snappyMs() + 50);
     return () => window.clearTimeout(timer);
   }, [moves]);
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   return (
     <T.List
-      ref={ref}
-      onPointerDownCapture={() => setPicked(true)}
-      onKeyDownCapture={() => setPicked(false)}
       data-slot="tabs-list"
       data-moving={moves ? '' : undefined}
       className={cn(tabsListVariants({ variant, gap: ctx.gap ?? 'auto' }), className)}
       {...props}
+      ref={mergedRef}
+      onPointerDownCapture={(e) => {
+        onPointerDownCapture?.(e);
+        setPicked(true);
+      }}
+      onKeyDownCapture={(e) => {
+        onKeyDownCapture?.(e);
+        setPicked(false);
+      }}
     >
       {box && (
         <span

@@ -8,21 +8,29 @@ export function splitVariants(cls: string): {
   utility: string;
   important: boolean;
 } {
+  let important = false;
+  let rest = cls;
+  if (rest.startsWith('!')) {
+    important = true;
+    rest = rest.slice(1);
+  }
   const parts: string[] = [];
   let depth = 0,
     start = 0;
-  for (let i = 0; i < cls.length; i++) {
-    const ch = cls[i];
+  for (let i = 0; i < rest.length; i++) {
+    const ch = rest[i];
     if (ch === '[' || ch === '(') depth++;
     else if (ch === ']' || ch === ')') depth = Math.max(0, depth - 1);
     else if (ch === ':' && depth === 0) {
-      parts.push(cls.slice(start, i));
+      parts.push(rest.slice(start, i));
       start = i + 1;
     }
   }
-  let utility = cls.slice(start);
-  const important = utility.startsWith('!') || utility.endsWith('!');
-  utility = utility.replace(/^!|!$/g, '');
+  let utility = rest.slice(start);
+  if (utility.startsWith('!') || utility.endsWith('!')) {
+    important = true;
+    utility = utility.replace(/^!|!$/g, '');
+  }
   return { variants: parts, utility, important };
 }
 
@@ -309,13 +317,14 @@ export function looksLikeUtility(cls: string, vocabulary: Map<string, Set<string
 
 /** The arbitrary value of a utility (`[...]`), or of an arbitrary property `[prop:value]`. */
 export function arbitraryValue(utility: string): { value: string; property?: string } | undefined {
-  const prop = utility.match(/^\[([a-z-]+):(.+)\]$/);
+  const base = utility.replace(/\](?:\/(?:[\w.%-]+|\[[^\]]+\]|\([^)]+\)))?$/, ']');
+  const prop = base.match(/^\[([a-z-]+):(.+)\]$/);
   if (prop)
     return {
       property: defined(prop[1], 'property of an arbitrary property'),
       value: defined(prop[2], 'value of an arbitrary property'),
     };
-  const m = utility.match(/-\[(.+)\]$/);
+  const m = base.match(/-\[(.+)\]$/);
   return m ? { value: defined(m[1], 'value of an arbitrary value') } : undefined;
 }
 
@@ -417,4 +426,6 @@ export const NON_COLOR_PROPS: Set<string> = new Set([
   'viewTransitionName',
   'anchorName',
   'positionAnchor',
+  'maskImage',
+  'WebkitMaskImage',
 ]);

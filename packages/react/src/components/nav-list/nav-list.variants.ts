@@ -1,10 +1,5 @@
 import { cva } from 'class-variance-authority';
-import {
-  gapClass,
-  radiusClass,
-  type Radius,
-  type Gap,
-} from '../../lib/common-props.ts';
+import { gapClass, radiusClass, type Radius, type Gap } from '../../lib/common-props.ts';
 import { optionRowSize } from '../menu/menu.variants.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
@@ -137,8 +132,7 @@ export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
         sessions: 'rounded-md text-text-secondary hover:text-text transition-control',
       },
       variant: {
-        ghost:
-          'aria-[current=page]:bg-surface aria-[current=page]:hover:bg-surface',
+        ghost: 'aria-[current=page]:bg-surface aria-[current=page]:hover:bg-surface',
         soft: 'aria-[current=page]:bg-surface-raised aria-[current=page]:hover:bg-surface-raised',
       },
       size: optionRowSize,

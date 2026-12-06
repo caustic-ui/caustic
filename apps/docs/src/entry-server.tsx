@@ -16,7 +16,6 @@ export function getAllPrerenderRoutes(): Route[] {
     { page: 'install' },
     { page: 'showcase' },
     { page: 'icons' },
-    { page: 'blocks' },
     { page: 'agents' },
     { page: 'design-language' },
     { page: 'principles' },

@@ -1,11 +1,13 @@
 node_modules/
 dist-docs/
 packages/gateway/reports/
+.idea/
 *.log
-# release builds (pnpm --filter @caustic-ui/catalog --filter @caustic-ui/cli build); catalog.json and llms.txt stay committed
-packages/catalog/dist/lib/
+# release builds (pnpm --filter @caustic-ui/catalog --filter @caustic-ui/cli build)
+packages/catalog/dist/
 packages/cli/dist/
 packages/cli/skills/
+packages/icons/dist/
 packages/react/dist/
 
 # Backups left by BSD sed -i -E

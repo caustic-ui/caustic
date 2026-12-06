@@ -109,5 +109,13 @@ export const fixture: Fixture = defineFixture({
       </SettingsList>
     );
   },
-  examples: {},
+  examples: {
+    default: () => (
+      <SettingsList title="Preferences" description="Application defaults.">
+        <SettingsRow label="Auto-save" labelId="auto-save-ex">
+          <Switch aria-labelledby="auto-save-ex" size="sm" defaultChecked />
+        </SettingsRow>
+      </SettingsList>
+    ),
+  },
 });

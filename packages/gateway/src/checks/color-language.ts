@@ -98,7 +98,7 @@ const SLOT_RE = new RegExp(
 );
 const NEUTRAL_RE = /^neutral-(hover|pressed|selected|selected-hover|track|well)$/;
 const RAMP_RE =
-  /^(?:(?:neutral|accent|success|warning|danger|info|agent(?:-\d)?|extra-\d|canvas-guide|mint|amber|coral|iris)-(?:light|dark)-\d{1,2}|(?:neutral|accent|mint|amber|coral|iris|white|black)-\d{1,3})$/;
+  /^(?:(?:neutral|accent|success|warning|danger|info|agent(?:-\d)?|extra-\d|mint|amber|coral|iris)-(?:light|dark)-\d{1,2}|(?:neutral|accent|mint|amber|coral|iris|white|black)-\d{1,3})$/;
 /** Legacy name → the slot that replaces it (§3 old → new). Same-name aliases (danger-soft, accent-tint…) are slots, not legacy.
  *  Only names the token build no longer defines belong here: fill-hover, fill-pressed, fill-selected and text-disabled are the
  *  current interaction and text tokens (FOUNDATION colour list; theme.css --color-*), so they are not legacy. */

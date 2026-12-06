@@ -3,7 +3,7 @@
   "id": "progress",
   "kind": "component",
   "title": "progress",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "files": [
     {
       "path": "components/progress/index.ts",

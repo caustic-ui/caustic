@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
+import { gapPx, hasTopPadding, OFF_POLAR_SPACING_RE, uniformPadPx } from '@caustic-ui/catalog';
 
 export type RuleId = 'SL1' | 'SL2' | 'SL3' | 'SL4' | 'SL5';
 export const RULES: Record<RuleId, string> = {
@@ -48,9 +49,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const isStrings = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === 'string');
 
-function parseDesignAllow(
-  raw: unknown,
-): Partial<Record<RuleId, Record<string, DesignAllowEntry>>> {
+function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, DesignAllowEntry>>> {
   const out: Partial<Record<RuleId, Record<string, DesignAllowEntry>>> = {};
   if (!isRecord(raw)) return out;
   const ruleIds: readonly RuleId[] = ['SL1', 'SL2', 'SL3', 'SL4', 'SL5'];
@@ -85,14 +84,36 @@ function parseOpticalBleedAllow(raw: unknown): Record<string, string[]> {
 }
 
 const configPath = join(dirname(fileURLToPath(import.meta.url)), '../spatial-language.json');
+const sharedMigratedPath = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../migrated-components.json',
+);
 let configCache: SpatialConfig | undefined;
+let sharedMigratedCache: string[] | undefined;
+
+export function resolveMigrated(raw: unknown, sourceConfigPath?: string): string[] {
+  if (isStrings(raw)) return raw;
+  if (raw !== '$shared') return [];
+  const target = sourceConfigPath
+    ? join(dirname(sourceConfigPath), 'migrated-components.json')
+    : sharedMigratedPath;
+  if (target === sharedMigratedPath && sharedMigratedCache) return sharedMigratedCache;
+  const parsed: unknown = JSON.parse(readFileSync(target, 'utf8'));
+  const list = isStrings(parsed)
+    ? parsed
+    : isRecord(parsed) && isStrings(parsed.migrated)
+      ? parsed.migrated
+      : [];
+  if (target === sharedMigratedPath) sharedMigratedCache = list;
+  return list;
+}
 
 export function loadSpatialConfig(path: string = configPath): SpatialConfig {
   if (path === configPath && configCache) return configCache;
   const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
   const top = isRecord(raw) ? raw : {};
   const cfg: SpatialConfig = {
-    migrated: isStrings(top.migrated) ? top.migrated : [],
+    migrated: resolveMigrated(top.migrated, path),
     opticalBleedAllow: parseOpticalBleedAllow(top.opticalBleedAllow),
     designAllow: parseDesignAllow(top.designAllow),
   };
@@ -299,43 +320,7 @@ const POSITIVE_MARGIN_RE = /^m([trblxyse])?-(\d+)$/;
 const SPACE_BETWEEN_RE = /^space-[xy]-(\d+)$/;
 const LEGACY_SPACE_RE =
   /^(?:gap(?:-[xy])?-gap-|p[xytrblse]?-pad-|(?:p[xytrblse]?-|cs-)?inset-(?:compact|regular)\b)/;
-const OFF_POLAR_RE = /^(?:gap(?:-[xy])?|p[xy]?)-(6|10|14|20)$/;
 const PSEUDO_VARIANT_RE = /^(?:before|after)$/;
-
-const SEMANTIC_GAP_PX: Record<string, number> = {
-  'gap-xs': 4,
-  'gap-sm': 8,
-  'gap-md': 12,
-  'gap-lg': 16,
-  'gap-xl': 24,
-  'gap-2xl': 32,
-  'gap-3xl': 48,
-  'gap-4xl': 64,
-  'gap-5xl': 96,
-};
-
-const SEMANTIC_PAD_PX: Record<string, number> = {
-  'p-card-sm': 16,
-  'p-card': 24,
-  'p-panel': 24,
-};
-
-function gapPx(util: string): number | null {
-  if (util in SEMANTIC_GAP_PX) return SEMANTIC_GAP_PX[util] ?? null;
-  const m = util.match(/^gap(?:-[xy])?-(\d+)$/);
-  return m ? Number(m[1]) : null;
-}
-
-function uniformPadPx(util: string): number | null {
-  if (util in SEMANTIC_PAD_PX) return SEMANTIC_PAD_PX[util] ?? null;
-  const m = util.match(/^p-(\d+)$/);
-  return m ? Number(m[1]) : null;
-}
-
-function hasTopPadding(util: string): boolean {
-  if (/^(?:pt|py|p)-0$/.test(util) || util === 'p-px') return false;
-  return /^(?:pt|py|p)-(?:\d+|card|card-sm|panel|section|section-lg|inset|\[|\()/.test(util);
-}
 
 // ── SL1–SL5 for one component ──────────────────────────────────────────────────────────────
 
@@ -415,7 +400,11 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
       }
 
       // SL3 · polar-space-ladder: off-Polar intermediate steps 6, 10, 14, 20 on gap/p/px/py
-      if (OFF_POLAR_RE.test(o.util) && !sl3Tokens.includes(o.cls) && !sl3Tokens.includes(o.util)) {
+      if (
+        OFF_POLAR_SPACING_RE.test(o.util) &&
+        !sl3Tokens.includes(o.cls) &&
+        !sl3Tokens.includes(o.util)
+      ) {
         hit({
           rule: 'SL3',
           where: o.where,
@@ -460,10 +449,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
     // SL5 · hairline-rule (advisory): bare border-t without top/vertical/all padding
     if (id !== 'separator') {
       const bareBorderT = list.find(
-        (o) =>
-          o.util === 'border-t' &&
-          o.variants.length === 0 &&
-          !o.isFlushVariant,
+        (o) => o.util === 'border-t' && o.variants.length === 0 && !o.isFlushVariant,
       );
       if (bareBorderT) {
         const isHairlinePrimitive = list.some(
@@ -478,7 +464,8 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
             rule: 'SL5',
             where: bareBorderT.where,
             actual: bareBorderT.cls,
-            message: '"border-t" hairline divider has no pt-*, py-*, or p-* padding on the element.',
+            message:
+              '"border-t" hairline divider has no pt-*, py-*, or p-* padding on the element.',
             fix: 'Pair border-t with pt-*, py-*, or p-* padding so content breathes below the hairline.',
             advisory: true,
           });

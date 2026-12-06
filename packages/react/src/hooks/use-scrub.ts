@@ -1,3 +1,4 @@
+'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 
 /**
@@ -67,6 +68,7 @@ export function useScrub(
     scrubbing,
     handlers: {
       onPointerDown: (e: PointerEvent<HTMLElement>) => {
+        if (e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
         origin.current = { x: e.clientX, v: get(), moved: false };

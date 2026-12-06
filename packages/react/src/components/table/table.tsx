@@ -87,7 +87,7 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
 }
 
 const pageButton =
-  'inline-flex h-control-md min-w-control-md items-center justify-center gap-4 rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-sm';
+  'inline-flex h-control-md min-w-control-md items-center justify-center gap-4 rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-sm';
 /** The current page is a calm matte raised thumb with a subtle edge; focus keeps the edge. */
 const pageCurrent =
   'bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus)]';
@@ -376,8 +376,11 @@ export function Table({
                 type="button"
                 data-slot="table-page-prev"
                 aria-label="Previous page"
+                disabled={page <= 1}
                 className={pageButton}
-                onClick={() => onPageChange?.(Math.max(1, page - 1))}
+                onClick={() => {
+                  if (page > 1) onPageChange?.(page - 1);
+                }}
               >
                 <ChevronLeft aria-hidden />
               </button>
@@ -397,8 +400,11 @@ export function Table({
                 type="button"
                 data-slot="table-page-next"
                 aria-label="Next page"
+                disabled={page >= pageCount}
                 className={pageButton}
-                onClick={() => onPageChange?.(Math.min(pageCount, page + 1))}
+                onClick={() => {
+                  if (page < pageCount) onPageChange?.(page + 1);
+                }}
               >
                 <ChevronRight aria-hidden />
               </button>

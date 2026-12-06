@@ -10,5 +10,13 @@ export const fixture: Fixture = defineFixture({
       <RadioGroupItem value="fixed">Fixed</RadioGroupItem>
     </RadioGroup>
   ),
-  examples: {},
+  examples: {
+    default: () => (
+      <RadioGroup aria-label="Layout sizing" defaultValue="fixed">
+        <RadioGroupItem value="hug">Hug</RadioGroupItem>
+        <RadioGroupItem value="fill">Fill</RadioGroupItem>
+        <RadioGroupItem value="fixed">Fixed</RadioGroupItem>
+      </RadioGroup>
+    ),
+  },
 });

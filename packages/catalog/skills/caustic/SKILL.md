@@ -1,0 +1,113 @@
+---
+name: caustic
+version: 2.0.0
+description: "Use when building or editing UI with the Caustic design system (@caustic-ui/react): product apps, workspaces, agent sessions, dashboards, settings, forms, or editorial pages. Finds the right Caustic components and Composition Archetypes with the `caustic` CLI, expands their API only as needed, styles with Caustic tokens, and checks the result with `npx @caustic-ui/cli check`. Not for UI that does not use Caustic."
+---
+
+Caustic is a React component library and compiled design language for high-craft product UI and agent workflows: monochrome ink first, opaque matte surfaces, and disciplined spatial rhythm. This skill gets you from a brief to a screen built from the right Caustic components, without reading the whole library.
+
+You never need the Caustic source. Everything you need comes from the `caustic` CLI (package `@caustic-ui/cli`; run it as
+`npx @caustic-ui/cli` when it is not on PATH) and the references next to this file.
+
+## When to use it
+
+- The project depends on `@caustic-ui/react`, or the user asks for a Caustic screen, component or mockup.
+- You are about to write JSX that imports from `@caustic-ui/react`, or to review code that does.
+- You need to know which Caustic component fits a need ("a mode switch in a toolbar", "an approval from the agent").
+
+## Setup
+
+Before you write any code, run `npx @caustic-ui/cli info` (add `--json` to parse it). It lists the installed Caustic packages and
+their versions, the catalog version and digest, the tokens version and whether this skill is up to date. Use it to
+learn what is installed instead of guessing, and stop to tell the user when `@caustic-ui/react` or `@caustic-ui/tokens` is
+missing. Then run `npx @caustic-ui/cli` once for the component count, categories and the next commands. Neither changes anything.
+If a command exits with 2, the catalog could not be read: report that, do not guess the API.
+
+When you cannot run the CLI (`discover`, `show`, `grammar`, `tokens --values`) or the MCP server, `@caustic-ui/catalog`
+bundles `grammar.md`, `guide.md`, `archetype-graph.json`, and `catalog.json` (plus `agent-index.json` and `docs-catalog.json`).
+
+### Fonts
+
+`@caustic-ui/tokens` is 100% pure MIT: it ships zero font binaries and emits zero remote `@import` calls in `caustic.css` or `styles.css` (safe for Electron CSP and offline apps). Run `npx @caustic-ui/cli fonts [cdn|local|next|system]` (or pass `--fonts <mode>` to `npx @caustic-ui/cli init`) to set up **Geist**, **Geist Mono**, and **SUIT Variable** (Hangul):
+
+- `cdn`: Google Fonts + jsDelivr `<link>` tags for standard web apps.
+- `next`: `next/font/google` (`Geist`, `Geist_Mono`) + `--cs-font-*` CSS wiring + SUIT Variable.
+- `local`: downloads `SUIT-Variable.woff2` (v2.0.5, SHA-256 verified) + `OFL.txt` locally, writes `fonts.css`, and guides local `geist` / `@fontsource-variable/geist` install for Electron/offline apps.
+- `system`: zero external requests, using OS native fallbacks (`Apple SD Gothic Neo`, `Malgun Gothic`, `system-ui`).
+
+Read a reference only when the step below sends you to it.
+
+## Workflow
+
+1. **Discover & Navigate (3-Hop Archetype Graph).** Run `npx @caustic-ui/cli discover` for a zero-blindspot map of core components by category and the Hop 0 Archetype Super-Graph (14 functional families across `app-frame`, `solo-screen`, `section`, `panel` tiers). Then run `npx @caustic-ui/cli archetypes --family <f> [--tier t] [--after id] [--inside id]` (Hop 1) to pick exact archetype IDs, and `npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id1,id2]` (Hop 2) to get multi-band / nested Zone Blueprints, transition boundaries, rhythm checks, and derived layout primitives (or `npx @caustic-ui/cli plan "<requirement>"` for single-pass lexical matching). Inspect `npx @caustic-ui/cli grammar` (M1/M2/M3 surface modes, Ink-first, 1px Polar scale, Card Soup ban).
+2. **Route.** For any need inside a region, `npx @caustic-ui/cli find "<need>"` ranks fitting components;
+   `npx @caustic-ui/cli list --tree` shows the set by category.
+   Narrow with `--scope core|studio|all`, `--category`. → [reference/routing.md](reference/routing.md)
+3. **Expand.** Run `npx @caustic-ui/cli show <id…> --depth api` for all chosen components to get full Root **and Compound Sub-part** props, defaults, `labelRequired`, guidance, and `consider` alternatives before writing JSX.
+   → [reference/composition.md](reference/composition.md)
+4. **Build.** Compose parts inside their parents, pass labels, style with 1px Polar token utilities only, use layout primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `PageContainer`) instead of custom CSS grids or `md:` breakpoints, keep primary CTA neutral ink (`variant="solid"`) and step secondary actions down to `variant="soft"` or `variant="ghost"` (never decorative `tone="info|success|warning"`), and never nest `<Card>` inside `<Card>` or wrap plain sections in Card Soup.
+   → [reference/tokens.md](reference/tokens.md)
+5. **Check.** `npx @caustic-ui/cli check <files…>`. Fix every error; read each warning and fix it or say why it stays. Each
+   finding names its rule and a fix. → [reference/check.md](reference/check.md)
+6. **Critique.** One short pass against the Caustic Design Grammar: hierarchy, density, ink first, depth, agent screens,
+   focus. Fix what it finds, then run `npx @caustic-ui/cli check` again. → [reference/critique.md](reference/critique.md)
+
+Keep the loop small: route and expand only what the current region needs, and check before you critique.
+
+## Commands
+
+| Command | What it gives | Read |
+|---|---|---|
+| `npx @caustic-ui/cli info [--json]` | Installed packages and versions, catalog digest, tokens version, skill version. Run it first | this file |
+| `npx @caustic-ui/cli discover [--scope core\|studio\|all] [--category c]` | Ultra-compact map of components by category + Hop 0 Archetype Super-Graph | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--after id] [--inside id]` | Hop 1 faceted filter & graph-neighbor walk over archetypes | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli compose <id…> [--slot name=id1,id2]` | Hop 2 assemble multi-band or nested blueprints with transition boundaries and diagnostics | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli plan "<requirement>" [--json]` | Legacy single-pass lexical planner: Grammar Archetypes and category-grouped components | this file |
+| `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | Every component, one line each (id, category, intent) | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c]` | Ranked fits for a need, plus "also consider" siblings | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
+| `npx @caustic-ui/cli grammar [domain]` | 7-domain design grammar (`boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `page-layout`) | this file |
+| `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |
+| `npx @caustic-ui/cli tokens --values [group]` | Semantic colors (light/dark), elevation/shadow, and motion values with usage notes | [tokens](reference/tokens.md) |
+| `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path]` | Configure Geist, Geist Mono, and SUIT Variable (auto-detects Electron, Next.js, or web) | [tokens](reference/tokens.md) |
+| `npx @caustic-ui/cli prompt <id>` | A ready prompt: install paths, fit rules, what not to change, checks and the source | this file |
+| `npx @caustic-ui/cli mcp` | The same lookups as a local MCP server on stdio (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `prompt`, `tokens`, `grammar`, `check`, `plan`, `info`). Run as `npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | this file |
+| `npx @caustic-ui/cli add <id…>`, `npx @caustic-ui/cli diff`, `npx @caustic-ui/cli update` | Copy components from the registry into the app, compare copies, bring them up to date. Needs `caustic.json` from `npx @caustic-ui/cli init` | this file |
+| `npx @caustic-ui/cli init --client claude\|agents\|cursor\|vscode [--dry-run]` | Writes the Caustic Constitution block into CLAUDE.md, AGENTS.md or `.cursor/rules/caustic.mdc`, and sets `mcp` config | this file |
+| `npx @caustic-ui/cli check <files…> [--json] [--rules a,b]` | Static check of your code against tokens and component APIs | [check](reference/check.md) |
+
+Every command takes `--json` when you want to parse the output. The bundled context and data live in
+`@caustic-ui/catalog/grammar.md`, `@caustic-ui/catalog/guide.md`, and `@caustic-ui/catalog/catalog.json`.
+
+## Routing rules
+
+Categories and keywords guide discovery; `intent` and `consider` confirm the fit.
+
+- **Categories guide.** Route a need with `find "<need>"` or inspect a category via `discover` / `list --category <c>` to compare sibling components.
+- **`consider` is a suggestion.** "Also consider Tabs when the choice swaps a whole panel" means look at Tabs too, not
+  that the first component is wrong. Read the `when` and decide.
+- **Applied fit is real.** A component may serve a secondary use beyond its primary example (a segmented control can act as
+  local navigation). When you adapt one beyond its usual intent, say why in one line (in your reply or a code comment).
+- **Use the whole tree.** Before you hand-build something, check `npx @caustic-ui/cli list --tree` for a component that already
+  does it. Before you settle on the obvious component, check other components in the same category. Do not force a
+  component into a place just to use more of the library.
+- **Composition first.** If a component lists parts, use them; if it is built from other Caustic components, do not
+  rebuild those by hand.
+
+## Defaults, not bans
+
+Some layouts are where every generator lands. They are defaults to question, not errors:
+
+- A page made only of `Card` and `Button`. Ask which regions want a `Table`, a `List`, a `SectionHeader` with plain
+  content, a `SidePanel`, or no container at all.
+- A grid of same-size cards with an icon, a heading and a line of text as the page structure.
+- A big number with a small label as the hero of every section (a big number belongs where it really matters).
+- A modal for a task that needs neither interruption nor protected focus; prefer inline or a side panel.
+- A solid fill on several buttons in one region.
+
+If the brief asks for one of these, build it and keep it. If it does not, pick deliberately.
+
+## Output
+
+When you finish, say which Composition Archetypes you used, any component you adapted beyond its usual intent and why, and the
+last `npx @caustic-ui/cli check` summary.

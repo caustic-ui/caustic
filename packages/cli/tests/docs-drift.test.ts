@@ -1,0 +1,203 @@
+// Drift prevention CI test: verifies Token SSOT <-> generated scales <-> rules-core <-> grammar parity,
+// Progressive Disclosure bundle isolation, Compound Sub-part exportProps completeness, and zero doc poisons.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { describe, it } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  POLAR_CANONICAL_STEPS_PX,
+  SEMANTIC_GAP_PX,
+  loadArchetypeGraph,
+  type AgentIndex,
+  type DocsCatalog,
+} from '@caustic-ui/catalog';
+import { TOKEN_USE } from '../src/info.ts';
+import { testCatalog } from './check/cli.ts';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repo = join(here, '../../..');
+const catalog = testCatalog();
+
+void describe('docs and CLI drift guard', () => {
+  void it('contains zero legacy spacing, font-semibold, Button outline, or accent/agent poisons', () => {
+    const skillFiles = [
+      'packages/catalog/skills/caustic/SKILL.md',
+      'packages/catalog/skills/caustic/reference/routing.md',
+      'packages/catalog/skills/caustic/reference/composition.md',
+      'packages/catalog/skills/caustic/reference/tokens.md',
+      'packages/catalog/skills/caustic/reference/critique.md',
+      'packages/catalog/skills/caustic/reference/check.md',
+    ].map((f) => ({ name: f, text: readFileSync(join(repo, f), 'utf8') }));
+
+    const themeText = readFileSync(join(repo, 'packages/cli/src/check/theme.ts'), 'utf8');
+    const allowlist: { fontWeights: string[] } = JSON.parse(
+      readFileSync(join(repo, 'packages/tokens/dist/allowlist.json'), 'utf8'),
+    );
+
+    assert.equal(existsSync(join(repo, 'DESIGN.md')), false, 'repo-root DESIGN.md removed');
+    assert.equal(
+      existsSync(join(repo, 'packages/catalog/generated/contexts/DESIGN.md')),
+      false,
+      'generated/contexts/DESIGN.md removed',
+    );
+    assert.doesNotMatch(TOKEN_USE.spacing ?? '', /1 step = 4px|\bspace-[xy]-/);
+    assert.doesNotMatch(TOKEN_USE.font ?? '', /\|\s*semibold\b/);
+    assert.ok(!allowlist.fontWeights.includes('semibold'), 'allowlist.json must exclude semibold');
+
+    for (const f of [
+      ...skillFiles,
+      {
+        name: 'packages/catalog/generated/contexts/grammar.md',
+        text: readFileSync(join(repo, 'packages/catalog/generated/contexts/grammar.md'), 'utf8'),
+      },
+    ]) {
+      assert.doesNotMatch(f.text, /1 step = 4px/, f.name);
+      assert.doesNotMatch(f.text, /variant="outline"/, f.name);
+      assert.doesNotMatch(f.text, /outline or ghost/, f.name);
+    }
+
+    assert.ok(catalog.tokens.size.includes('page-lg'));
+    assert.ok(catalog.tokens.size.includes('measure-prose'));
+    assert.doesNotMatch(
+      catalog.components['app-shell']?.exportProps.AppShellSidebarTrigger?.variant?.description ??
+        '',
+      /flat.*inset.*connected/,
+    );
+    assert.equal(catalog.components.message?.exportProps.MessageCode?.children, undefined);
+    assert.ok(catalog.components.tabs?.exportProps.TabsTrigger?.disabled);
+    assert.doesNotMatch(
+      catalog.components.button?.exportProps.Button?.size?.description ?? '',
+      /24, 28, 32, 40\./,
+    );
+
+    const graph = loadArchetypeGraph(
+      join(repo, 'packages/catalog/generated/bundles/archetype-graph.json'),
+    );
+    assert.deepEqual(graph.duplicateSignatures, []);
+
+    assert.doesNotMatch(skillFiles[1]?.text ?? '', /`font-semibold` \|/, 'tokens.md Family row');
+    assert.doesNotMatch(themeText, /:\s*'(?:accent|agent)'/, 'theme.ts legacy TONE_OF_HUE');
+  });
+
+  void it('keeps Token SSOT, rules-core, and grammar SL4 scales aligned', async () => {
+    const tokensMod = (await import(join(repo, 'packages/tokens/dist/tokens.mjs'))).default;
+    const grammarJson: { domains: { spatial: { SL4: { canonicalLadderPx: number[] } } } } =
+      JSON.parse(
+        readFileSync(join(repo, 'packages/catalog/generated/bundles/grammar.json'), 'utf8'),
+      );
+    assert.deepEqual([...POLAR_CANONICAL_STEPS_PX], tokensMod.spaceCanonical);
+    assert.deepEqual(
+      [...grammarJson.domains.spatial.SL4.canonicalLadderPx],
+      tokensMod.spaceCanonical,
+    );
+    for (const [k, v] of Object.entries(SEMANTIC_GAP_PX)) {
+      assert.equal(tokensMod.spaceSemantic[k], v);
+    }
+  });
+
+  void it('enforces Progressive Disclosure separation across agent-index, catalog, and docs-catalog', () => {
+    const agentIndex: AgentIndex = JSON.parse(
+      readFileSync(join(repo, 'packages/catalog/generated/bundles/agent-index.json'), 'utf8'),
+    );
+    const docsCatalog: DocsCatalog = JSON.parse(
+      readFileSync(join(repo, 'packages/catalog/generated/bundles/docs-catalog.json'), 'utf8'),
+    );
+
+    assert.equal('recipes' in catalog, false);
+    assert.equal('placements' in catalog, false);
+    assert.equal('roles' in catalog, false);
+    assert.equal('roles' in agentIndex, false);
+    assert.ok(catalog.archetypes.length >= 12);
+    assert.equal(agentIndex.archetypes.length, catalog.archetypes.length);
+    for (const arch of [...catalog.archetypes, ...agentIndex.archetypes]) {
+      assert.ok(arch.tier, `${arch.id} missing tier`);
+      assert.ok(arch.family, `${arch.id} missing family`);
+      assert.ok(arch.topology.kind, `${arch.id} missing topology.kind`);
+      assert.ok(arch.pageWidth, `${arch.id} missing pageWidth`);
+      assert.ok(arch.density, `${arch.id} missing density`);
+      assert.ok(arch.measure, `${arch.id} missing measure`);
+      assert.ok(arch.rhythm.sectionGap, `${arch.id} missing rhythm.sectionGap`);
+      assert.ok(arch.rhythm.blockGap, `${arch.id} missing rhythm.blockGap`);
+      assert.ok(arch.rhythm.lockupGap, `${arch.id} missing rhythm.lockupGap`);
+      assert.ok(arch.rhythm.containerPad, `${arch.id} missing rhythm.containerPad`);
+      assert.ok(arch.rhythm.dividerRule, `${arch.id} missing rhythm.dividerRule`);
+      assert.ok(arch.scrollModel, `${arch.id} missing scrollModel`);
+      assert.ok(arch.topology.tracks, `${arch.id} missing topology.tracks`);
+      assert.ok(arch.zones.length >= 1, `${arch.id} missing zones`);
+      assert.ok(Array.isArray(arch.mixes), `${arch.id} missing mixes`);
+      assert.equal(
+        Object.hasOwn(arch, 'layoutPrimitives'),
+        false,
+        `${arch.id} must be vendorless (no layoutPrimitives)`,
+      );
+      assert.ok(arch.typographyPairings.length > 0, `${arch.id} missing typographyPairings`);
+    }
+
+    for (const comp of Object.values(catalog.components)) {
+      for (const forbidden of [
+        'props',
+        'variants',
+        'sizes',
+        'events',
+        'examples',
+        'slots',
+        'keyboard',
+        'pointer',
+        'a11y',
+        'uses',
+        'usedBy',
+        'placement',
+        'roles',
+        'alsoFits',
+      ]) {
+        assert.equal(
+          Object.hasOwn(comp, forbidden),
+          false,
+          `${comp.id} unexpectedly has ${forbidden}`,
+        );
+      }
+    }
+
+    // Compound Sub-part props are complete in both agent catalog and docs catalog.
+    assert.ok(catalog.components.dialog?.exportProps.DialogHeader);
+    assert.ok(catalog.components.dialog?.exportProps.DialogTitle);
+    assert.ok(catalog.components.tabs?.exportProps.TabsContent);
+    assert.ok(catalog.components.button?.exportProps.Button?.disabled);
+    assert.ok(Array.isArray(docsCatalog.components.button?.examples));
+    assert.ok(Array.isArray(docsCatalog.components.dialog?.slots));
+  });
+
+  void it('renders check-rules without double periods and uses v2.0/v1.x version copy', async () => {
+    const checkRulesMod: unknown = await import(
+      pathToFileURL(join(repo, 'packages/catalog/src/rules/check-rules.ts')).href
+    );
+    const emitterMod: unknown = await import(
+      pathToFileURL(
+        join(repo, 'packages/catalog/src/pipeline/emitters/rules-to-check-md.emitter.ts'),
+      ).href
+    );
+    const rulesList =
+      typeof checkRulesMod === 'object' && checkRulesMod !== null
+        ? Reflect.get(checkRulesMod, 'CHECK_RULES')
+        : undefined;
+    const renderFn =
+      typeof emitterMod === 'object' && emitterMod !== null
+        ? Reflect.get(emitterMod, 'renderCheckMarkdown')
+        : undefined;
+    assert.ok(Array.isArray(rulesList));
+    assert.equal(typeof renderFn, 'function');
+    const mismatch: unknown = rulesList.find(
+      (r: unknown) =>
+        typeof r === 'object' && r !== null && Reflect.get(r, 'id') === 'cli-version-mismatch',
+    );
+    assert.ok(typeof mismatch === 'object' && mismatch !== null);
+    const why = Reflect.get(mismatch, 'why');
+    assert.equal(typeof why, 'string');
+    assert.match(String(why), /v2\.0/);
+    assert.match(String(why), /v1\.x/);
+    const md: unknown = typeof renderFn === 'function' ? renderFn(rulesList) : '';
+    assert.equal(typeof md, 'string');
+    assert.doesNotMatch(String(md), /^Severity: .*\.\.$/m);
+  });
+});

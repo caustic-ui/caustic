@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Shadow, Variant } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -47,7 +48,7 @@ export interface FloatingBarProps extends Omit<ComponentProps<'div'>, 'aria-labe
   children: ReactNode;
 }
 
-/** A capsule toolbar floating over the canvas. Compose with FloatingBarGroup, FloatingBarItem and FloatingBarSeparator. */
+/** A capsule toolbar floating over a workspace or stage. Compose with FloatingBarGroup, FloatingBarItem and FloatingBarSeparator. */
 export function FloatingBar({
   label,
   size = 'lg',
@@ -59,6 +60,7 @@ export function FloatingBar({
   children,
   onKeyDown,
   onFocus,
+  ref: forwardedRef,
   ...props
 }: FloatingBarProps): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
@@ -103,11 +105,12 @@ export function FloatingBar({
   // A ghost capsule sits flat: unless a shadow is given, the elevation drops with the variant.
   const elevation = shadow ?? (variant === 'ghost' ? 'none' : undefined);
 
+  const mergedRef = useMergedRefs(ref, forwardedRef);
+
   return (
     <SizeContext.Provider value={size}>
       <OrientationContext.Provider value={orientation}>
         <div
-          ref={ref}
           data-slot="floating-bar"
           data-size={size}
           role="toolbar"
@@ -117,9 +120,10 @@ export function FloatingBar({
             floatingBarVariants({ size, orientation, variant, radius, shadow: elevation }),
             className,
           )}
+          {...props}
+          ref={mergedRef}
           onKeyDown={handleKeyDown}
           onFocus={handleFocus}
-          {...props}
         >
           {children}
         </div>
@@ -240,6 +244,11 @@ export function FloatingBarSeparator({
       aria-orientation={orientation === 'vertical' ? 'horizontal' : 'vertical'}
       className={cn(floatingBarSeparatorVariants({ orientation }), className)}
       {...props}
-    />
+    >
+      <span
+        aria-hidden
+        className={orientation === 'vertical' ? 'h-px w-16 bg-border' : 'h-16 w-px bg-border'}
+      />
+    </span>
   );
 }

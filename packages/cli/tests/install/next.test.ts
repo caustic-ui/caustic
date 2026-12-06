@@ -93,11 +93,7 @@ function workspaceYaml(overrides: Record<string, string>): string {
   return `packages: []\nminimumReleaseAge: 0\n${entries ? `overrides:\n${entries}\n` : ''}`;
 }
 
-function scaffold(
-  app: string,
-  router: 'app' | 'pages',
-  overrides: Record<string, string> = {},
-) {
+function scaffold(app: string, router: 'app' | 'pages', overrides: Record<string, string> = {}) {
   const files: Record<string, string> = {
     'pnpm-workspace.yaml': workspaceYaml(overrides),
     'package.json': JSON.stringify(
@@ -238,8 +234,16 @@ void describe('Next.js App Router & Pages Router', { skip: !enabled }, () => {
       0,
     );
     const added = JSON.parse(
-      caustic(app, ['add', 'button', 'badge', 'field', 'input', 'segmented-control', 'toast', '--json'])
-        .stdout,
+      caustic(app, [
+        'add',
+        'button',
+        'badge',
+        'field',
+        'input',
+        'segmented-control',
+        'toast',
+        '--json',
+      ]).stdout,
     );
     must(added.installCommand[0], added.installCommand.slice(1), app);
     write(app, {
@@ -297,8 +301,16 @@ void describe('Next.js App Router & Pages Router', { skip: !enabled }, () => {
       0,
     );
     const added = JSON.parse(
-      caustic(app, ['add', 'button', 'badge', 'field', 'input', 'segmented-control', 'toast', '--json'])
-        .stdout,
+      caustic(app, [
+        'add',
+        'button',
+        'badge',
+        'field',
+        'input',
+        'segmented-control',
+        'toast',
+        '--json',
+      ]).stdout,
     );
     must(added.installCommand[0], added.installCommand.slice(1), app);
     write(app, {

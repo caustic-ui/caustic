@@ -30,7 +30,6 @@
       "toast",
       "floating-bar",
       "date-picker",
-      "canvas-comment",
       "color-picker",
       "combobox",
       "sheet",
@@ -56,8 +55,6 @@
   },
   "floating": {
     "calendar": true,
-    "canvas-comment": true,
-    "canvas-ruler": true,
     "color-picker": true,
     "combobox": true,
     "command-palette": true,
@@ -65,7 +62,6 @@
     "dialog": true,
     "floating-bar": true,
     "gradient-editor": true,
-    "layer-tree": true,
     "menu": true,
     "popover": true,
     "select": true,
@@ -79,16 +75,12 @@
     "avatar": {
       "kind": ["agent"]
     },
-    "canvas-comment": {
-      "author": ["agent"]
-    },
     "chip": {
       "live": ["true"]
     },
     "combobox": {
       "shimmer": ["true"]
     },
-    "layer-tree": true,
     "nav-list": {
       "status": ["running"]
     },

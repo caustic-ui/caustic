@@ -73,7 +73,11 @@ void describe('zero-redistribution token & registry invariants', () => {
 
 void describe('detectFontMode', () => {
   void it('detects electron (local), next (next), and plain web (cdn)', () => {
-    const cases: Array<{ deps?: Record<string, string>; devDeps?: Record<string, string>; expected: string }> = [
+    const cases: Array<{
+      deps?: Record<string, string>;
+      devDeps?: Record<string, string>;
+      expected: string;
+    }> = [
       { devDeps: { electron: '^35.0.0' }, expected: 'local' },
       { deps: { next: '16.3.1' }, expected: 'next' },
       { deps: { next: '16.3.1' }, devDeps: { electron: '^35.0.0' }, expected: 'local' },
@@ -125,7 +129,10 @@ void describe('caustic fonts CLI modes', () => {
       assert.match(sysText.stdout, /Malgun Gothic/);
 
       // Auto-detect in an Electron app recommends `fonts local` without downloading or writing files.
-      writeFileSync(join(dir, 'package.json'), JSON.stringify({ devDependencies: { electron: '35.0.0' } }));
+      writeFileSync(
+        join(dir, 'package.json'),
+        JSON.stringify({ devDependencies: { electron: '35.0.0' } }),
+      );
       const auto = run(dir, 'fonts', '--json');
       assert.equal(auto.status, 0, auto.stderr);
       const autoJson: unknown = JSON.parse(auto.stdout);
@@ -251,6 +258,18 @@ void describe('setupLocalFonts (SHA-256 verification and HTTP handling)', () => 
         rmSync(badApp, { recursive: true, force: true });
       }
 
+      // 4b. Parent-relative --dir formats cssImport cleanly without ./../
+      const relParentApp = join(app, 'nested/app');
+      mkdirSync(relParentApp, { recursive: true });
+      const relRes = await setupLocalFonts({
+        cwd: relParentApp,
+        dir: '../shared-fonts',
+        woff2Url: `${base}/SUIT-Variable.woff2`,
+        licenseUrl: `${base}/LICENSE`,
+        expectedSha256: payloadSha,
+      });
+      assert.equal(relRes.cssImport, '../shared-fonts/fonts.css');
+
       // 5. HTTP 404 fails cleanly with FontError
       const errApp = tmp();
       serveMissing = true;
@@ -292,7 +311,10 @@ void describe('caustic init --fonts integration', () => {
       assert.equal(existsSync(join(dir, 'fonts/suit')), false);
 
       // Plain init includes recommendedFonts in JSON
-      writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { next: '16.3.1' } }));
+      writeFileSync(
+        join(dir, 'package.json'),
+        JSON.stringify({ dependencies: { next: '16.3.1' } }),
+      );
       const plain = run(dir, 'init', '--no-skill', '--json');
       assert.equal(plain.status, 0, plain.stderr);
       const plainJson: unknown = JSON.parse(plain.stdout);

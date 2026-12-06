@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "2.0.0",
   "hueSweep": [],
   "results": [
     {
@@ -388,25 +388,13 @@
     },
     {
       "theme": "light",
-      "fg": "canvas-guide-on",
-      "bg": "category-pink",
-      "min": 4.5,
-      "ratio": 4.57,
-      "pass": true,
-      "warn": false,
-      "note": "label on a canvas smart guide",
-      "sweep": false,
-      "worstHue": null
-    },
-    {
-      "theme": "light",
       "fg": "info-on",
       "bg": "info-solid",
       "min": 4.5,
       "ratio": 7.2,
       "pass": true,
       "warn": false,
-      "note": "label on the info fill (canvas selection label)",
+      "note": "label on an info solid fill",
       "sweep": false,
       "worstHue": null
     },
@@ -418,7 +406,7 @@
       "ratio": 5.89,
       "pass": true,
       "warn": false,
-      "note": "info text on the strip (canvas ruler band label)",
+      "note": "info text on the surface",
       "sweep": false,
       "worstHue": null
     },
@@ -430,7 +418,7 @@
       "ratio": 5.89,
       "pass": true,
       "warn": false,
-      "note": "info text on the raised strip (canvas ruler band label)",
+      "note": "info text on the raised surface",
       "sweep": false,
       "worstHue": null
     },
@@ -1408,25 +1396,13 @@
     },
     {
       "theme": "dark",
-      "fg": "canvas-guide-on",
-      "bg": "category-pink",
-      "min": 4.5,
-      "ratio": 4.57,
-      "pass": true,
-      "warn": false,
-      "note": "label on a canvas smart guide",
-      "sweep": false,
-      "worstHue": null
-    },
-    {
-      "theme": "dark",
       "fg": "info-on",
       "bg": "info-solid",
       "min": 4.5,
       "ratio": 7.2,
       "pass": true,
       "warn": false,
-      "note": "label on the info fill (canvas selection label)",
+      "note": "label on an info solid fill",
       "sweep": false,
       "worstHue": null
     },
@@ -1438,7 +1414,7 @@
       "ratio": 9.66,
       "pass": true,
       "warn": false,
-      "note": "info text on the strip (canvas ruler band label)",
+      "note": "info text on the surface",
       "sweep": false,
       "worstHue": null
     },
@@ -1450,7 +1426,7 @@
       "ratio": 9.06,
       "pass": true,
       "warn": false,
-      "note": "info text on the raised strip (canvas ruler band label)",
+      "note": "info text on the raised surface",
       "sweep": false,
       "worstHue": null
     },

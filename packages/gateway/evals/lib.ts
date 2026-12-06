@@ -7,13 +7,12 @@ import { fileURLToPath } from 'node:url';
 export const root: string = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 export const evalsDir: string = dirname(fileURLToPath(import.meta.url));
 export const briefsFile: string = join(evalsDir, 'briefs.json');
-export const catalogFile: string = join(root, 'packages/catalog/dist/catalog.json');
+export const catalogFile: string = join(root, 'packages/catalog/generated/bundles/catalog.json');
 const cliBin = join(root, 'packages/cli/src/bin.ts');
 
 export type Brief = {
   id: string;
   requirement: string;
-  recipe?: string;
   expect: string[];
   forbidHandBuilt: string[];
   notes?: string;
@@ -41,7 +40,6 @@ export const HAND_BUILT: Record<string, RegExp> = {
 
 export type Catalog = {
   components: Record<string, { exports?: string[] }>;
-  recipes: Record<string, unknown>;
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -51,12 +49,12 @@ const isStrings = (v: unknown): v is string[] =>
 
 export function loadCatalog(): Catalog {
   const raw: unknown = JSON.parse(readFileSync(catalogFile, 'utf8'));
-  if (!isRecord(raw) || !isRecord(raw.components) || !isRecord(raw.recipes))
+  if (!isRecord(raw) || !isRecord(raw.components))
     throw new Error(`${catalogFile} is not a catalog (run \`pnpm catalog\`).`);
   const components: Catalog['components'] = {};
   for (const [id, c] of Object.entries(raw.components))
     components[id] = { exports: isRecord(c) && isStrings(c.exports) ? c.exports : [] };
-  return { components, recipes: raw.recipes };
+  return { components };
 }
 
 /** Reads and validates briefs.json (or another file). Throws with every problem listed. */
@@ -90,14 +88,11 @@ export function loadBriefs(file: string = briefsFile, catalog: Catalog = loadCat
         problems.push(
           `${id}: forbidHandBuilt "${c}" has no pattern (known: ${Object.keys(HAND_BUILT).join(', ')}).`,
         );
-    if (typeof b.recipe === 'string' && !catalog.recipes[b.recipe])
-      problems.push(`${id}: recipe "${b.recipe}" is not in the catalog.`);
     briefs.push({
       id,
       requirement,
       expect,
       forbidHandBuilt,
-      ...(typeof b.recipe === 'string' ? { recipe: b.recipe } : {}),
       ...(typeof b.notes === 'string' ? { notes: b.notes } : {}),
     });
   });

@@ -1,3 +1,4 @@
+'use client';
 // Caustic icons: one import path for every glyph. Powered by @caustic-ui/icons (MIT, zero runtime deps):
 // 24x24 G2 squircle geometry, 1.5px stroke default, 1.25px muted, Optical Solid selected.
 //

@@ -273,11 +273,7 @@ function renderCustomerRowActions(row: TableRow): JSX.Element {
     <Menu
       align="end"
       trigger={
-        <IconButton
-          size="xs"
-          variant="ghost"
-          label={`Actions for ${customer?.name ?? row.id}`}
-        >
+        <IconButton size="xs" variant="ghost" label={`Actions for ${customer?.name ?? row.id}`}>
           <Ellipsis />
         </IconButton>
       }
@@ -722,10 +718,7 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
               const st = STATUS_META[customer.status];
               return (
                 <Badge variant="soft" tone={st.tone} size="xs">
-                  <span
-                    aria-hidden="true"
-                    className={`size-6 rounded-full ${st.dotClass}`}
-                  />
+                  <span aria-hidden="true" className={`size-6 rounded-full ${st.dotClass}`} />
                   {st.label}
                 </Badge>
               );

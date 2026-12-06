@@ -77,7 +77,9 @@ export function Thinking({
         )}
       </span>
       {live ? (
-        <ShimmerText className="shrink-0 font-medium text-balance tabular-nums">{label}</ShimmerText>
+        <ShimmerText className="shrink-0 font-medium text-balance tabular-nums">
+          {label}
+        </ShimmerText>
       ) : (
         <span data-slot="thinking-label" className={thinkingVerbVariants()}>
           {label}

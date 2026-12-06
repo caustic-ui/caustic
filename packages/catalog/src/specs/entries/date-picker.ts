@@ -1,0 +1,65 @@
+import { defineEntry, type CatalogEntryInput } from '../../schema/catalog.schema.ts';
+
+export const entry: CatalogEntryInput = defineEntry({
+  id: 'date-picker',
+  intent: 'Choose a date or a date range in a form, from a field that opens a calendar panel.',
+  keywords: ['datepicker', 'date field', 'date range', 'date input', 'publish date', 'schedule'],
+  pairs: ['field', 'button'],
+  consider: [{ id: 'calendar', when: 'the month grid should stay open on the page or in a panel' }],
+  guidance: [
+    'Values are ISO date strings; the trigger formats them in English, as in Oct 8 – Oct 14, 2026.',
+    'In range mode the panel stays open between the start and the end; a shortcut sets both at once.',
+  ],
+  category: 'form',
+  labelRequired: true,
+  props: {
+    variant:
+      'Common prop. Forwarded to the PickerTrigger: outline (default matte field) or ghost (bare inline trigger).',
+    shadow:
+      'Elevation of the calendar panel, the floating popup (elevation token). Unset keeps the Calendar own elevation (4).',
+    radius:
+      'Common prop. Forwarded to the PickerTrigger: corner radius of the trigger. Unset = xl.',
+    size: 'Common prop. Forwarded to the PickerTrigger (its height and type step); it also steps the gap between the trigger and the inline panel: xs 8, sm 12, md and lg 16.',
+    mode: 'One date or a start–end range.',
+    value: 'Controlled value: ISO date (single) or { from, to } (range).',
+    defaultValue: 'Uncontrolled initial value.',
+    open: 'Controlled panel visibility.',
+    defaultOpen: 'Uncontrolled initial panel visibility.',
+    placeholder: 'Shown in the trigger until a value exists.',
+    shortcuts: 'Passed to the Calendar footer.',
+    today: 'Override of today (ISO date).',
+    disabled: 'Disables the trigger.',
+    invalid: 'Danger trigger edge; also taken from an enclosing Field with an error.',
+    name: 'Form field name (ISO value; range as from/to pair of hidden inputs name-from / name-to).',
+    formatRangeLength:
+      'Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default “N days” (“1 day”); false hides it.',
+    inline:
+      'Render the Calendar in place under the trigger, open, without portal or positioning. For docs and examples.',
+  },
+  events: {
+    onValueChange:
+      'the selection changes (range: after each of the two presses; the panel closes after the end is chosen)',
+    onOpenChange: 'the trigger opens it; Escape, a completed choice or an outside press closes it',
+  },
+  docs: {
+    keyboard: {
+      Enter: 'on the trigger: open the panel and focus the selected day (else today)',
+      Space: 'on the trigger: open the panel',
+      ArrowDown: 'on the trigger: open the panel',
+      Escape: 'close the panel and return focus to the trigger',
+      Tab: 'moves out of the panel and closes it (the panel is not a focus trap)',
+    },
+    pointer: [
+      'pressing the trigger toggles the panel',
+      'choosing a single date, or the end of a range, closes the panel',
+      'pressing a shortcut sets the value and closes the panel',
+      'pressing outside closes it',
+    ],
+    a11yNotes: [
+      'Trigger aria-haspopup="dialog"; the panel is role="dialog" aria-label “Choose dates” (“Choose a date” in single mode) and returns focus to the trigger on close.',
+      'Wrap in Field for the visible label. The trigger’s accessible name is label + current value.',
+      'The calendar icon is aria-hidden.',
+      'Typing a date into the trigger is not supported; a keyboard user uses the calendar grid.',
+    ],
+  },
+});

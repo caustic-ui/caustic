@@ -56,7 +56,7 @@ type ColorTileMarkVariantAxes = { result?: 'pass' | 'fail' };
 export const colorTileMarkVariants: VariantFn<ColorTileMarkVariantAxes> = cva(
   'inline-flex items-baseline gap-4',
   {
-    variants: { result: { pass: 'font-semibold', fail: 'font-normal line-through decoration-1' } },
+    variants: { result: { pass: 'font-medium', fail: 'font-normal line-through decoration-1' } },
     defaultVariants: { result: 'pass' },
   },
 );

@@ -267,7 +267,9 @@ root.push(
 root.push('', '  /* primitives: gray, hues and alpha (theme-free) */');
 for (const [name, c] of Object.entries(T.primitives)) root.push(v(name, oklch(c)));
 for (const a of T.alphaSteps) {
-  root.push(v(`black-a${a}`, oklch(a === 50 ? [0, 0, 0] : T.primitives['gray-light-950'], a / 100)));
+  root.push(
+    v(`black-a${a}`, oklch(a === 50 ? [0, 0, 0] : T.primitives['gray-light-950'], a / 100)),
+  );
   root.push(v(`white-a${a}`, oklch([1, 0, 0], a / 100)));
 }
 const SPECTRUM = ['purple', 'cobalt', 'teal'];
@@ -1108,11 +1110,16 @@ ${fillDecls('surface-inverse').join('\n')}
 
 // Named theme scales for tailwind-merge, so conflicting Caustic utilities resolve (last wins).
 function twMergeScales() {
-  const theme = tailwindTheme();
-  const names = (ns) =>
-    [...theme.matchAll(new RegExp(`--${ns}-([a-z0-9-]+):`, 'g'))]
-      .map((m) => m[1])
-      .filter((n) => !n.includes('--'));
+  const fullTheme = tailwindTheme();
+  const cutoff = fullTheme.indexOf('/* Caustic utilities:');
+  const theme = cutoff > 0 ? fullTheme.slice(0, cutoff) : fullTheme;
+  const names = (ns) => [
+    ...new Set(
+      [...theme.matchAll(new RegExp(`--${ns}-([a-z0-9-]+):`, 'g'))]
+        .map((m) => m[1])
+        .filter((n) => !n.includes('--')),
+    ),
+  ];
   return {
     spacing: names('spacing'),
     text: names('text'),
@@ -1120,6 +1127,10 @@ function twMergeScales() {
     shadow: names('shadow'),
     blur: names('blur'),
     color: names('color'),
+    container: names('container'),
+    duration: names('transition-duration'),
+    ease: names('ease'),
+    animate: names('animate'),
   };
 }
 
@@ -1131,9 +1142,9 @@ function allowlist() {
     durationNames: [...UI_DURATIONS, ...Object.keys(T.motion.spring)],
     zIndex: Object.values(T.z),
     opacity: [0, 100, ...Object.values(T.opacity).map((o) => Math.round(o * 100))],
-    fontWeights: ['normal', 'medium', 'semibold'],
+    fontWeights: ['normal', 'medium'],
     arbitraryPx: ['0.5px', '1px', '1.5px', '2px'],
-    semanticColors: Object.keys(T.themes.light).map(kebab),
+    semanticColors: [...Object.keys(T.themes.light).map(kebab), 'tint-hover', 'tint-pressed'],
     textRoles: Object.keys(T.type),
     radii: [...Object.keys(T.radius), 'window', 'panel', 'toolbar', 'toolbar-item', 'toast'],
   };

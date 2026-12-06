@@ -45,7 +45,7 @@ export const contextAnalyticsRound: VariantFn<ContextAnalyticsRoundVariantAxes> 
       },
       radius: radiusClass,
       selected: {
-        true: 'shadow-[0_0_0_1px_var(--cs-color-surface),0_0_0_3px_var(--cs-color-surface-inverse)]',
+        true: 'shadow-[0_0_0_1px_var(--cs-color-surface),0_0_0_calc(var(--spacing)*3)_var(--cs-color-surface-inverse)]',
         false: '',
       },
     },

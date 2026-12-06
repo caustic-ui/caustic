@@ -62,11 +62,7 @@ const fixed = {
   'swatch-edge':
     'Hairline around a color swatch so a light swatch stays visible on a light surface. Fixed in both themes.',
   'control-thumb': 'Thumb of a switch or slider. Stays light in both themes.',
-  'canvas-handle': 'Fill of a selection handle on a design canvas. Fixed in both themes.',
-  'canvas-guide-on': 'Label color on a canvas smart guide. Fixed in both themes.',
-  'canvas-hover': 'Outline of the element under the pointer on a design canvas.',
-  'canvas-marquee': 'Fill of the drag-selection rectangle on a design canvas.',
-  'canvas-artboard': 'Fill of an artboard or frame on a design canvas. Paper in both themes.',
+  'canvas-handle': 'Fill of a vector/gradient editor stop handle. Fixed in both themes.',
 };
 
 const statusUse = (tone, suffix) => {

@@ -1,14 +1,16 @@
 // `caustic check <files…>`: static analysis of consumer code against the Caustic tokens and the component catalog.
 // Writes its own output (human on stderr, --json on stdout, --github annotations on stdout) and returns the exit code:
 // 0 no errors, 1 errors found, 2 the input, the config or the theme could not be read.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import type { Catalog } from '@caustic-ui/catalog';
 import { analyzeFile, indexCatalog, type RawFinding } from './analyze.ts';
+import { analyzeCssFile } from './css.ts';
 import { docsFor, isRuleId, ruleIds, rules, type RuleId, type Severity } from './rules.ts';
 import { readConfig as readCausticJson } from '../registry/config.ts';
 import { findStyles, loadTheme, type Theme } from './theme.ts';
 import { defined } from './text.ts';
+import { catalogFile, collectInfo } from '../info.ts';
 import { run as npx } from '../run.ts';
 
 export type CheckOptions = {
@@ -41,7 +43,7 @@ export type CheckSummary = {
 
 export { rules } from './rules.ts';
 
-const EXTENSIONS = /\.(tsx|jsx|ts|js|mjs|cjs|mts|cts)$/;
+const EXTENSIONS = /\.(tsx|jsx|ts|js|mjs|cjs|mts|cts|css)$/;
 const SKIP_DIRS = new Set([
   'node_modules',
   'dist',
@@ -78,7 +80,11 @@ export async function check(
     return result.summary.errors > 0 ? 1 : 0;
   } catch (e) {
     if (e instanceof InputError) {
-      process.stderr.write(`caustic check: ${e.message}\n`);
+      if (opts.json) {
+        process.stdout.write(JSON.stringify({ error: e.message }, null, 2) + '\n');
+      } else {
+        process.stderr.write(`caustic check: ${e.message}\n`);
+      }
       return 2;
     }
     throw e;
@@ -86,6 +92,8 @@ export async function check(
 }
 
 /** The analysis without output, for tests and other callers. Throws InputError for exit-2 conditions. */
+const majorMinor = (v: string | undefined): string | undefined => v?.match(/^(\d+\.\d+)/)?.[1];
+
 export async function run(
   files: string[],
   opts: CheckOptions,
@@ -99,7 +107,34 @@ export async function run(
   if (!files.length)
     throw new InputError(`no files given. Usage: ${npx('check <files or directories…>')}`);
 
-  const paths = collect(files, opts.cwd).filter((f) => !config.ignore(relPath(opts.cwd, f)));
+  const copiedDir = copiedRootDir(opts.cwd);
+  const copiedRel = copiedDir ? toPosix(relative(real(opts.cwd), copiedDir)) : undefined;
+  const explicitFiles = new Set<string>();
+  const explicitDirs: string[] = [];
+  for (const input of files) {
+    const p = resolve(opts.cwd, input);
+    if (!existsSync(p)) continue;
+    const rp = relPath(opts.cwd, p);
+    const st = statSync(p);
+    if (st.isFile()) explicitFiles.add(rp);
+    else if (
+      st.isDirectory() &&
+      copiedRel !== undefined &&
+      (rp === copiedRel || rp.startsWith(`${copiedRel}/`))
+    ) {
+      explicitDirs.push(rp);
+    }
+  }
+  const paths = collect(files, opts.cwd).filter((f) => {
+    const rf = relPath(opts.cwd, f);
+    if (config.ignore(rf)) return false;
+    if (copiedRel !== undefined && (rf === copiedRel || rf.startsWith(`${copiedRel}/`))) {
+      const isExplicit =
+        explicitFiles.has(rf) || explicitDirs.some((d) => rf === d || rf.startsWith(`${d}/`));
+      if (!isExplicit) return false;
+    }
+    return true;
+  });
   let theme: Theme | undefined;
   if (selected.has('token-unknown-class')) {
     const styles = findStyles(opts.cwd);
@@ -118,6 +153,30 @@ export async function run(
   const copied = copiedModules(opts.cwd);
   const findings: Finding[] = [];
   let suppressed = 0;
+
+  if (selected.has('cli-version-mismatch')) {
+    const info = collectInfo(catalog, catalogFile(), opts.cwd);
+    const cliVer = info.cli.version ?? catalog.version;
+    const cliMm = majorMinor(cliVer);
+    for (const pkgName of ['@caustic-ui/react', '@caustic-ui/tokens'] as const) {
+      const pkg = info.packages[pkgName];
+      const pkgMm = majorMinor(pkg?.installed);
+      if (pkg && cliMm && pkgMm && pkgMm !== cliMm) {
+        findings.push({
+          rule: 'cli-version-mismatch',
+          severity: 'warning',
+          file: 'package.json',
+          line: 1,
+          column: 1,
+          snippet: `${pkgName}@${pkg.installed} vs @caustic-ui/cli@${cliVer}`,
+          message: `Installed ${pkgName} (${pkg.installed}) does not match @caustic-ui/cli (${cliVer}).`,
+          fix: `Align @caustic-ui/cli and ${pkgName} to the same minor version before trusting check results.`,
+          docs: docsFor('cli-version-mismatch'),
+        });
+      }
+    }
+  }
+
   for (const file of paths) {
     let text: string;
     try {
@@ -127,7 +186,10 @@ export async function run(
     }
     const rel = relPath(opts.cwd, file);
     const lines = text.split('\n');
-    for (const f of analyzeFile(file, text, idx, theme, selected, copied)) {
+    const rawFindings = file.endsWith('.css')
+      ? analyzeCssFile(rel, text, selected)
+      : analyzeFile(file, text, idx, theme, selected, copied);
+    for (const f of rawFindings) {
       const s = suppression(lines, f);
       if (s === 'ok') {
         suppressed++;
@@ -155,6 +217,24 @@ export async function run(
   };
 }
 
+function copiedRootDir(cwd: string): string | undefined {
+  let config;
+  try {
+    config = readCausticJson(cwd);
+  } catch {
+    return undefined;
+  }
+  const normalized = toPosix(config.dir).replace(/^\.\//, '').replace(/\/+$/, '');
+  if (!normalized || normalized === '.') return undefined;
+  const resolved = real(resolve(cwd, normalized));
+  const root = real(cwd);
+  const relToRoot = toPosix(relative(resolved, root));
+  if (relToRoot === '' || (!relToRoot.startsWith('..') && !isAbsolute(relToRoot))) {
+    return undefined;
+  }
+  return resolved;
+}
+
 /** Components copied by `caustic add` are imported from `<alias>/components/<id>` or a relative path ending in `<dir>/components/<id>`; they count as Caustic imports. */
 function copiedModules(cwd: string): RegExp | undefined {
   let config;
@@ -163,11 +243,16 @@ function copiedModules(cwd: string): RegExp | undefined {
   } catch {
     return undefined;
   }
+  const dir = toPosix(config.dir).replace(/\/+$/, '');
+  const alias = toPosix(config.alias).replace(/\/+$/, '');
+  const leaf = dir.split('/').pop() || dir;
   const tail = `components/[a-z0-9-]+(?:/index)?$`;
   const parts = [
-    `(?:\\.{1,2}/)+(?:[^'"]*/)?${escapeRegExp(config.dir.split('/').pop() ?? config.dir)}/${tail}`,
+    leaf && leaf !== '.'
+      ? `(?:\\.{1,2}/)+(?:[^'"]*/)?${escapeRegExp(leaf)}/${tail}`
+      : `(?:\\.{1,2}/)+${tail}`,
   ];
-  if (config.alias) parts.push(`${escapeRegExp(config.alias)}/${tail}`);
+  if (alias) parts.push(`${escapeRegExp(alias)}/${tail}`);
   return new RegExp(`^(?:${parts.join('|')})`);
 }
 
@@ -185,7 +270,16 @@ function selectRules(list: string[] | undefined): Set<RuleId> {
   return new Set(ids.filter(isRuleId));
 }
 
-const relPath = (cwd: string, f: string) => relative(cwd, f).replace(/\\/g, '/') || f;
+const real = (p: string): string => {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+};
+
+const toPosix = (p: string): string => p.split('\\').join('/');
+const relPath = (cwd: string, f: string) => toPosix(relative(real(cwd), real(f))) || toPosix(f);
 
 function collect(inputs: string[], cwd: string): string[] {
   const out = new Set<string>();
@@ -233,7 +327,8 @@ function readConfig(cwd: string): { ignoreRules: string[]; ignore: (rel: string)
 
 /** Minimal glob: ** any path, * any name part, ? one character; a pattern without a slash matches a name anywhere. */
 export function globToRegExp(glob: string): RegExp {
-  let g = glob.replace(/^\.\//, '');
+  let g = toPosix(glob).replace(/^\.\//, '').replace(/\/+$/, '');
+  if (!g) return /(?!)/;
   if (!g.includes('/')) g = '**/' + g;
   let re = '';
   for (let i = 0; i < g.length; i++) {

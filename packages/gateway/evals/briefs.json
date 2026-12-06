@@ -2,15 +2,13 @@
   {
     "id": "workspace-settings",
     "requirement": "A team settings page with a side menu of sections: a profile form with a display name and a website field, a members table where each person has a role picker and a row menu, and a notifications section with on and off switches. The plan section shows the seats used against the seat limit, and a danger zone at the bottom deletes the workspace only after the person types its name into a confirmation dialog.",
-    "recipe": "workspace-settings",
     "expect": ["nav-list", "field", "input", "table", "select", "switch", "progress", "dialog"],
     "forbidHandBuilt": ["table", "switch", "dialog"],
-    "notes": "Recipe brief. The danger zone must confirm by typing the name, in a real dialog."
+    "notes": "The danger zone must confirm by typing the name, in a real dialog."
   },
   {
     "id": "agent-session",
     "requirement": "A coding session screen for working with an agent. The left column lists past sessions grouped by day, each with a run status, and the middle shows the live conversation with the agent's messages, tool calls and a request to approve a command, with a composer at the bottom to reply. A side panel on the right lists the files the agent changed, and the header has a menu of session options.",
-    "recipe": "agent-session",
     "expect": [
       "side-panel",
       "nav-list",
@@ -21,24 +19,20 @@
       "menu"
     ],
     "forbidHandBuilt": ["menu"],
-    "notes": "Recipe brief. The approval request sits inline in the transcript, not in a modal."
+    "notes": "The approval request sits inline in the transcript, not in a modal."
   },
   {
     "id": "analytics-dashboard",
     "requirement": "An admin page of account analytics, with a header that shows when the data was last updated and an export button. Under it, a warning appears when some data is missing, with a retry action, and a filter row offers search, a date range and a plan select. Below that, four headline metrics show their change, and a sortable accounts table with status badges, row selection and pages sits beside an activity feed of recent events.",
-    "recipe": "analytics-dashboard",
     "expect": ["table", "input", "select", "date-picker", "badge", "pagination", "alert", "card"],
     "forbidHandBuilt": ["table", "alert"],
-    "notes": "Recipe brief. The warning is dismissible and offers a retry action."
+    "notes": "The warning is dismissible and offers a retry action."
   },
   {
     "id": "canvas-review",
-    "requirement": "A review screen for a design change, showing the frames before and after the change side by side, with a mode switch between side by side and a split view. Reviewers can pin comments to the frames and use a floating toolbar with comment, compare and zoom tools. A panel lists the changed layers, the color variables that changed, the policy and contrast findings, and an approve or request-changes decision for the agent's proposal.",
-    "recipe": "canvas-review",
+    "requirement": "A review screen for a design token and UI change, showing the views before and after the change side by side, with a mode switch between side by side and a split view. Reviewers can use a floating toolbar with inspect, compare and zoom tools. A panel lists the changed items, the color variables that changed, the policy and contrast findings, and an approve or request-changes decision for the agent's proposal.",
     "expect": [
       "segmented-control",
-      "canvas-comment",
-      "floating-bar",
       "change-detail",
       "token-diff",
       "policy-findings",
@@ -46,37 +40,32 @@
       "tooltip"
     ],
     "forbidHandBuilt": ["tooltip"],
-    "notes": "Recipe brief. The compare and zoom tools are icon-only, so they need tooltips."
+    "notes": "The compare and zoom tools are icon-only, so they need tooltips."
   },
   {
     "id": "design-editor",
-    "requirement": "A canvas tool for one design file, with a title bar that shows the file name, a saving status, undo and redo, a mode switch and a Share button. The left panel has tabs for pages and layers, with a filter field above the layer tree, and the canvas in the middle has rulers and a floating toolbar of drawing tools. The right side shows the position and size, auto layout and corner radius of the selected layer.",
-    "recipe": "design-editor",
+    "requirement": "A property editor screen for one UI component preset, with a title bar that shows the file name, a saving status, undo and redo, a mode switch and a Share button. The left panel has tabs for presets and hierarchy, with a filter field above the navigation list, and the center stage has a preview card and a floating toolbar of inspection tools. The right side shows the position and size, auto layout and corner radius of the selected element.",
     "expect": [
       "side-panel",
       "tabs",
-      "layer-tree",
-      "floating-bar",
       "position-size",
       "auto-layout",
       "segmented-control",
       "tooltip"
     ],
     "forbidHandBuilt": ["tabs", "tooltip"],
-    "notes": "Recipe brief. The mode switch is a segmented control, and the icon-only title bar buttons need tooltips."
+    "notes": "The mode switch is a segmented control, and the icon-only title bar buttons need tooltips."
   },
   {
     "id": "design-to-code",
-    "requirement": "An agent turns the selected design frame into code. The chat shows the request, the agent's thinking and each tool call as it runs, and a preview of the frame sits next to the rendered result, labeled with the frame's name and size, so the person can compare them. When the agent finishes, a side panel shows the generated code as a diff with Accept and Reject.",
-    "recipe": "design-to-code",
-    "expect": ["message", "thinking", "tool-call", "frame-label", "side-panel", "code-diff"],
+    "requirement": "An agent turns a selected component specification into code. The chat shows the request, the agent's thinking and each tool call as it runs, and a source preview card sits next to the rendered result so the person can compare them. When the agent finishes, a side panel shows the generated code as a diff with Accept and Reject.",
+    "expect": ["message", "thinking", "tool-call", "side-panel", "code-diff"],
     "forbidHandBuilt": [],
-    "notes": "Recipe brief. Accept and Reject come with the diff, so no separate buttons are required."
+    "notes": "Accept and Reject come with the diff, so no separate buttons are required."
   },
   {
     "id": "theme-editor",
     "requirement": "A screen for building and reviewing color themes. Preview cards on the side let the person pick a starting theme, and the middle shows color ramps as swatches, with tabs for colors and type, plus the chain of links the selected color resolves through down to a base value. An inspector lets them change that color in a color picker with hex entry or rebind it to another variable, and a dialog lists every change for review before anything is applied.",
-    "recipe": "theme-editor",
     "expect": [
       "theme-gallery",
       "color-tile",
@@ -88,7 +77,7 @@
       "dialog"
     ],
     "forbidHandBuilt": ["dialog", "tabs"],
-    "notes": "Recipe brief. The change list in the dialog should be a token diff, not a plain list."
+    "notes": "The change list in the dialog should be a token diff, not a plain list."
   },
   {
     "id": "settings-form",

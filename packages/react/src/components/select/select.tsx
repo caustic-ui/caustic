@@ -8,13 +8,17 @@ import {
   useCallback,
   useContext,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ComponentProps,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { defined } from '../../lib/defined.ts';
 import type { Size } from '../../lib/common-props.ts';
@@ -55,7 +59,11 @@ const SelectContext = createContext<SelectContextValue>({
   size: undefined,
   reduced: false,
 });
-const GroupContext = createContext<string | undefined>(undefined);
+interface SelectGroupContextValue {
+  defaultId: string;
+  setHeadingId: Dispatch<SetStateAction<string | undefined>>;
+}
+const GroupContext = createContext<SelectGroupContextValue | null>(null);
 
 export interface SelectOptionProps extends Omit<ComponentProps<'div'>, 'children' | 'onSelect'> {
   value: string;
@@ -182,6 +190,9 @@ export function Select({
   size: sizeProp,
   className,
   children,
+  onClick,
+  id,
+  ref,
   ...props
 }: SelectProps): JSX.Element {
   const [val, setVal] = useControllableState<string>({
@@ -201,6 +212,9 @@ export function Select({
   const surface = menuSurfaceVariants({ enter: 'none' });
   const field = useFieldContext();
   const size = sizeProp ?? field?.size;
+  const isInvalid = invalid ?? field?.invalid ?? false;
+  const isDisabled = disabled ?? field?.disabled ?? false;
+  const mergedTriggerRef = useMergedRefs(triggerRef, ref);
   const trigger = selectTriggerVariants({ variant: variant ?? field?.variant ?? 'outline', size });
   const onKeyDown = useRovingItems({
     selector: OPTIONS,
@@ -228,7 +242,7 @@ export function Select({
       <SelectContext.Provider value={ctxValue}>
         {/* The Select owns the value (controlled or not), so the trigger label follows every choice even while the listbox is unmounted. */}
         <RS.Root
-          {...defined({ disabled, name })}
+          {...defined({ disabled: isDisabled, name })}
           value={val}
           onValueChange={setVal}
           open={isOpen}
@@ -236,18 +250,22 @@ export function Select({
         >
           <RS.Trigger asChild>
             <PickerTrigger
-              id={field?.id}
+              id={id ?? field?.id}
               data-slot="select-trigger"
               variant="bare"
               trailing={<PickerTriggerChevron />}
-              invalid={invalid}
-              disabled={disabled}
+              invalid={isInvalid}
+              disabled={isDisabled}
+              aria-describedby={field?.describedBy}
+              aria-required={field?.required || undefined}
               className={cn(
                 trigger,
                 '[&[data-placeholder]_[data-slot=picker-trigger-value]]:text-text-tertiary',
                 className,
               )}
+              onClick={onClick}
               {...props}
+              ref={mergedTriggerRef}
             >
               {/* The listbox mounts only while open (it animates in and out), so Radix cannot copy the chosen item's text
                   while closed. The label is read from the static children instead. */}
@@ -288,21 +306,26 @@ export function Select({
   return (
     <SelectContext.Provider value={ctxValue}>
       <PickerTrigger
-        ref={triggerRef}
-        id={field?.id}
+        id={id ?? field?.id}
         data-slot="select-trigger"
         variant="bare"
         role="combobox"
         trailing={<PickerTriggerChevron />}
         open={isOpen}
-        invalid={invalid}
-        disabled={disabled}
+        invalid={isInvalid}
+        disabled={isDisabled}
         aria-haspopup="listbox"
         aria-controls={isOpen ? listId : undefined}
+        aria-describedby={field?.describedBy}
+        aria-required={field?.required || undefined}
         placeholder={placeholder}
-        onClick={() => setOpen(!isOpen)}
         className={cn(trigger, className)}
         {...props}
+        ref={mergedTriggerRef}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) setOpen(!isOpen);
+        }}
       >
         {label}
       </PickerTrigger>
@@ -449,16 +472,21 @@ export function SelectOption({
 }
 
 export function SelectGroup({ children, ...props }: ComponentProps<'div'>): JSX.Element {
-  const id = useId();
+  const defaultId = useId();
+  const [headingId, setHeadingId] = useState<string | undefined>(undefined);
   const ctx = useContext(SelectContext);
+  const groupCtx = useMemo<SelectGroupContextValue>(
+    () => ({ defaultId, setHeadingId }),
+    [defaultId],
+  );
   return (
-    <GroupContext.Provider value={id}>
+    <GroupContext.Provider value={groupCtx}>
       {ctx.inline ? (
-        <div role="group" aria-labelledby={id} data-slot="select-group" {...props}>
+        <div role="group" aria-labelledby={headingId} data-slot="select-group" {...props}>
           {children}
         </div>
       ) : (
-        <RS.Group data-slot="select-group" aria-labelledby={id} {...props}>
+        <RS.Group data-slot="select-group" aria-labelledby={headingId} {...props}>
           {children}
         </RS.Group>
       )}
@@ -469,10 +497,18 @@ export function SelectGroup({ children, ...props }: ComponentProps<'div'>): JSX.
 export function SelectHeading({ className, id, ...props }: ComponentProps<'div'>): JSX.Element {
   const group = useContext(GroupContext);
   const ctx = useContext(SelectContext);
+  const resolvedId = id ?? group?.defaultId;
+  useLayoutEffect(() => {
+    if (!group || !resolvedId) return undefined;
+    group.setHeadingId(resolvedId);
+    return () => {
+      group.setHeadingId((prev) => (prev === resolvedId ? undefined : prev));
+    };
+  }, [group, resolvedId]);
   return (
     <div
       data-slot="select-heading"
-      id={id ?? group}
+      id={resolvedId}
       className={cn(menuHeadingVariants({ size: ctx.size ?? 'md' }), 'text-small', className)}
       {...props}
     />

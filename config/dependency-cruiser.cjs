@@ -1,7 +1,7 @@
 /**
  * Package boundaries.
  * tokens imports nothing internal. react imports only tokens. catalog reads react sources only from
- * build scripts (src/build.ts, src/lib/**), never from the runtime entry. gateway and cli may read
+ * pipeline scripts (src/pipeline/**), never from the runtime entry. gateway and cli may read
  * everything below them; nothing imports gateway, cli or the docs app.
  */
 module.exports = {
@@ -34,7 +34,7 @@ module.exports = {
     {
       name: 'catalog-reads-react-only-in-build',
       severity: 'error',
-      from: { path: '^packages/catalog/src/', pathNot: '^packages/catalog/src/(build|lib/)[^/]*' },
+      from: { path: '^packages/catalog/src/', pathNot: '^packages/catalog/src/pipeline/' },
       to: { path: '^packages/react/' },
     },
     {
@@ -70,6 +70,6 @@ module.exports = {
     doNotFollow: { path: 'node_modules' },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: 'tsconfig.json' },
-    exclude: { path: '(dist|dist-docs|reports)/' },
+    exclude: { path: '(dist|dist-docs|reports|packages/catalog/generated)/' },
   },
 };

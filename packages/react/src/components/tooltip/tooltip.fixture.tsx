@@ -25,5 +25,17 @@ export const fixture: Fixture = defineFixture({
       </Tooltip>
     </div>
   ),
-  examples: {},
+  examples: {
+    default: () => (
+      <Tooltip content="Undo last edit" shortcut="⌘Z">
+        <button
+          type="button"
+          aria-label="Undo"
+          className="inline-grid size-control-md place-items-center rounded-sm text-text-secondary [&_svg]:size-icon-md"
+        >
+          <Undo2 />
+        </button>
+      </Tooltip>
+    ),
+  },
 });

@@ -1,3 +1,4 @@
+'use client';
 import { useCallback, useLayoutEffect, useState } from 'react';
 
 export interface PresenceEntry<T> {

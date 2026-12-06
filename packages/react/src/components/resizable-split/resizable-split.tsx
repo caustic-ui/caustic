@@ -7,16 +7,19 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ComponentProps,
+  type Dispatch,
+  type SetStateAction,
   type JSX,
-  type Ref,
 } from 'react';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { cn } from '../../lib/cn.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { ResizeHandle } from '../resize-handle/index.ts';
 import {
   resizableSplitHandleVariants,
@@ -30,20 +33,17 @@ import {
 interface ResizableSplitContextValue {
   primaryId: string;
   collapsed: boolean;
+  setCustomPrimaryId: Dispatch<SetStateAction<string | undefined>>;
 }
 
 const ResizableSplitContext = createContext<ResizableSplitContextValue>({
   primaryId: '',
   collapsed: false,
+  setCustomPrimaryId: () => {},
 });
 
 const FALLBACK_TRACK_PX = 1000;
 const HANDLE_SIZE_PX = 8;
-
-function assignRef<T>(ref: Ref<T> | undefined, node: T | null): void {
-  if (typeof ref === 'function') ref(node);
-  else if (ref) ref.current = node;
-}
 
 function roundRatio(value: number): number {
   return Math.round(value * 10000) / 10000;
@@ -122,18 +122,14 @@ export function ResizableSplit({
   const currentRatio = clampRatio(rawRatio);
   const isCollapsed = collapsible && currentRatio === 0;
 
-  const primaryId = useId();
+  const generatedPrimaryId = useId();
+  const [customPrimaryId, setCustomPrimaryId] = useState<string | undefined>(undefined);
+  const primaryId = customPrimaryId ?? generatedPrimaryId;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
   const [containerPx, setContainerPx] = useState(0);
 
-  const attachRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      rootRef.current = node;
-      assignRef(ref, node);
-    },
-    [ref],
-  );
+  const attachRef = useMergedRefs(rootRef, ref);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -236,7 +232,7 @@ export function ResizableSplit({
   );
 
   const ctx = useMemo<ResizableSplitContextValue>(
-    () => ({ primaryId, collapsed: isCollapsed }),
+    () => ({ primaryId, collapsed: isCollapsed, setCustomPrimaryId }),
     [primaryId, isCollapsed],
   );
 
@@ -307,7 +303,13 @@ export function ResizableSplitPrimary({
   className,
   ...props
 }: ResizableSplitPrimaryProps): JSX.Element {
-  const { primaryId, collapsed } = useContext(ResizableSplitContext);
+  const { primaryId, collapsed, setCustomPrimaryId } = useContext(ResizableSplitContext);
+  useLayoutEffect(() => {
+    setCustomPrimaryId(id);
+    return () => {
+      setCustomPrimaryId((prev) => (prev === id ? undefined : prev));
+    };
+  }, [id, setCustomPrimaryId]);
   return (
     <div
       id={id ?? primaryId}

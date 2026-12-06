@@ -1,4 +1,4 @@
-// `caustic mcp`: the stdio server answers list, find, info, prompt, tokens, check and plan.
+// `caustic mcp`: the stdio server answers discover, list, find, info, prompt, tokens, grammar, check, plan, and docs.
 //   pnpm -s test:check
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -7,6 +7,9 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { testCatalog } from './check/cli.ts';
+
+const expectedArchetypeCount = testCatalog().archetypes.length;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '../../..');
@@ -33,7 +36,6 @@ type Json = Record<string, unknown>;
 const isRecord = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Narrowing helpers for parsed tool results: a wrong shape fails the test with the value that came back. */
 function record(v: unknown): Json {
   if (!isRecord(v)) throw new Error(`expected an object, got ${JSON.stringify(v)}`);
   return v;
@@ -52,7 +54,6 @@ function num(v: unknown): number {
 }
 const field = (v: unknown, key: string): unknown => record(v)[key];
 
-/** Calls a tool. A tool error comes back as `isError` with its message in `body`; a result is parsed into `data`. */
 async function call(
   name: string,
   args: Json,
@@ -66,36 +67,76 @@ async function call(
 }
 
 void describe('caustic mcp', () => {
-  void it('lists the tools', async () => {
+  void it('lists the progressive-disclosure tools without recipes or roles', async () => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name).toSorted(), [
       'check',
       'component_info',
+      'compose_archetypes',
+      'discover_components',
+      'docs',
       'find_components',
       'grammar',
+      'info',
+      'list_archetypes',
       'list_components',
       'plan',
       'prompt',
       'tokens',
     ]);
+    assert.equal(
+      tools.some((t) => t.name === 'roles'),
+      false,
+    );
+    assert.match(client.getInstructions() ?? '', /Surface discipline/);
   });
-  void it('lists and finds components', async () => {
-    const all = await call('list_components', {});
+
+  void it('discovers, lists and finds components', async () => {
+    const disc = await call('discover_components', {});
+    assert.equal(field(disc.data, 'scope'), 'core');
+    assert.equal(list(field(disc.data, 'archetypes')).length, expectedArchetypeCount);
+
+    const all = await call('list_components', { scope: 'all' });
     assert.ok(list(all.data).some((c) => isRecord(c) && c.id === 'button'));
-    const found = await call('find_components', { need: 'pick one of a few modes', limit: 3 });
-    assert.equal(list(field(found.data, 'results')).length, 3);
+    const byCategory = await call('list_components', { category: 'form' });
+    assert.ok(list(byCategory.data).length > 0);
+    assert.ok(list(byCategory.data).every((c) => isRecord(c) && c.category === 'form'));
+    const badCategory = await call('list_components', { category: 'nope-category' });
+    assert.equal(badCategory.isError, true);
+    const found = await call('find_components', {
+      need: 'pick one of a few modes',
+      category: 'form',
+      limit: 3,
+    });
+    const foundResults = list(field(found.data, 'results'));
+    assert.equal(foundResults.length, 3);
+    assert.ok(
+      foundResults.every(
+        (c) =>
+          isRecord(c) && typeof c.category === 'string' && !('roles' in c) && !('alsoFits' in c),
+      ),
+    );
   });
-  void it('returns component info and reports unknown ids as tool errors', async () => {
-    const info = await call('component_info', { id: 'button', depth: 'api' });
-    assert.equal(field(info.data, 'id'), 'button');
-    assert.ok(field(info.data, 'props'));
+
+  void it('returns Root + Compound Sub-part exportProps at depth api and reports unknown ids', async () => {
+    const info = await call('component_info', { id: 'dialog', depth: 'api' });
+    assert.equal(field(info.data, 'id'), 'dialog');
+    const expProps = record(field(info.data, 'exportProps'));
+    assert.ok(expProps.Dialog);
+    assert.ok(expProps.DialogTitle);
+    assert.equal(field(info.data, 'labelRequired'), true);
+    assert.ok(Array.isArray(field(info.data, 'guidance')));
+    assert.ok(Array.isArray(field(info.data, 'consider')));
+    assert.ok(Array.isArray(field(info.data, 'pairs')));
+
     const bad = await call('component_info', { id: 'nope-nope' });
     assert.equal(bad.isError, true);
     assert.match(text(bad.body), /unknown component/);
   });
-  void it('builds a prompt, tokens, a plan', async () => {
-    const prompt = await call('prompt', { id: 'agent-session' });
-    assert.equal(field(prompt.data, 'kind'), 'recipe');
+
+  void it('builds a component prompt, tokens, and a compositional plan', async () => {
+    const prompt = await call('prompt', { id: 'button' });
+    assert.equal(field(prompt.data, 'kind'), 'component');
     const names = await call('tokens', { group: 'radius' });
     assert.ok(list(field(names.data, 'names')).length > 0);
     const fontTokens = await call('tokens', { group: 'font' });
@@ -110,16 +151,29 @@ void describe('caustic mcp', () => {
         (t) => isRecord(t) && Boolean(t.dark),
       ),
     );
+    const shadowValues = await call('tokens', { values: true, group: 'shadow', theme: 'light' });
+    const elevation = record(field(shadowValues.data, 'elevation'));
+    assert.ok(isRecord(elevation.light) && !('dark' in elevation));
+    const motionValues = await call('tokens', { values: true, group: 'motion' });
+    assert.ok(isRecord(field(motionValues.data, 'motion')));
+    const allValues = await call('tokens', { values: true });
+    assert.ok(isRecord(field(allValues.data, 'tokens')));
+    assert.ok(isRecord(field(allValues.data, 'elevation')));
+    assert.ok(isRecord(field(allValues.data, 'motion')));
     const plan = await call('plan', { requirement: 'an analytics dashboard with filters' });
-    assert.equal(field(field(plan.data, 'recipe'), 'id'), 'analytics-dashboard');
+    const archetypes = list(field(plan.data, 'archetypes'));
+    assert.ok(archetypes.length >= 1);
+    assert.equal(field(archetypes[0], 'id'), 'recessed-metric-well');
   });
+
   void it('checks files', async () => {
     const r = await call('check', { files: [fixture], rules: ['token-unknown-class'] });
     assert.ok(num(field(field(r.data, 'summary'), 'files')) > 0);
     assert.ok(Array.isArray(field(r.data, 'findings')));
     assert.equal((await call('check', { files: [] })).isError, true);
   });
-  void it('exposes design grammar via tool and resources', async () => {
+
+  void it('exposes design grammar, context docs, and agent-index via tools and resources', async () => {
     const full = await call('grammar', {});
     assert.equal(full.isError, false);
     assert.equal(field(full.data, 'version'), '2.0.0');
@@ -129,30 +183,153 @@ void describe('caustic mcp', () => {
     assert.equal(field(domain.data, 'id'), 'typography');
     const tl4 = record(field(domain.data, 'TL4'));
     const tl4Modes = record(field(tl4.fontSetup, 'modes'));
-    for (const m of ['cdn', 'next', 'local', 'system']) assert.equal(typeof tl4Modes[m], 'string', m);
+    for (const m of ['cdn', 'next', 'local', 'system'])
+      assert.equal(typeof tl4Modes[m], 'string', m);
 
     const md = await call('grammar', { domain: 'geometry', format: 'markdown' });
     assert.match(text(field(md.data, 'text')), /^## Domain E: Geometry/);
+
+    const pageLayout = await call('grammar', { domain: 'page-layout', format: 'markdown' });
+    assert.match(text(field(pageLayout.data, 'text')), /^## Domain G: Page Layout/);
 
     const bad = await call('grammar', { domain: 'nope' });
     assert.equal(bad.isError, true);
     assert.match(text(bad.body), /unknown grammar domain/);
 
+    const infoRes = await call('info', {});
+    assert.ok(field(infoRes.data, 'catalog'));
+    const docsRes = await call('docs', { name: 'guide' });
+    assert.match(text(field(docsRes.data, 'text')), /## Choosing/);
+
     const { resources } = await client.listResources();
     assert.deepEqual(resources.map((r) => r.uri).toSorted(), [
+      'caustic://agent-index.json',
+      'caustic://archetype-graph.json',
       'caustic://grammar',
       'caustic://grammar.md',
+      'caustic://guide.md',
     ]);
-    const jsonRes = await client.readResource({ uri: 'caustic://grammar' });
-    const jsonEntry = jsonRes.contents[0];
-    assert.ok(jsonEntry && 'text' in jsonEntry);
-    const parsed: unknown = JSON.parse(jsonEntry.text);
-    assert.equal(field(parsed, 'version'), '2.0.0');
+    const archList = await call('list_archetypes', { family: 'narrative' });
+    assert.equal(archList.isError, false);
+    assert.ok(list(field(archList.data, 'matches')).length >= 1);
+    assert.equal(typeof field(archList.data, 'hasMore'), 'boolean');
+    assert.equal(typeof field(archList.data, 'returned'), 'number');
+    assert.equal(
+      'signature' in record(field(list(field(archList.data, 'matches'))[0], 'node')),
+      false,
+    );
 
-    const mdRes = await client.readResource({ uri: 'caustic://grammar.md' });
+    const badQueryKey = await call('list_archetypes', { bogusKey: 'x' });
+    assert.equal(badQueryKey.isError, true);
+
+    const badLimit = await call('list_archetypes', { limit: 0 });
+    assert.equal(badLimit.isError, true);
+
+    const strSlotCompose = await call('compose_archetypes', {
+      root: 'contextual-product-shell',
+      slots: { 'work-stage': 'recessed-metric-well' },
+    });
+    assert.equal(strSlotCompose.isError, false);
+    assert.equal(list(field(strSlotCompose.data, 'slots')).length, 1);
+
+    const badComposeKey = await call('compose_archetypes', { slot: 'work-stage' });
+    assert.equal(badComposeKey.isError, true);
+
+    const colorValues = await call('tokens', { values: true, group: 'color', theme: 'light' });
+    assert.equal(colorValues.isError, false);
+    assert.ok(record(field(colorValues.data, 'tokens')).surface);
+
+    const mcpPlan = await call('plan', { requirement: 'an analytics dashboard with filters' });
+    assert.ok(
+      list(field(mcpPlan.data, 'next')).some((n) => text(n).includes('compose_archetypes')),
+    );
+    assert.ok(list(field(mcpPlan.data, 'prompts')).every((p) => text(p).startsWith('prompt(')));
+    assert.match(client.getInstructions() ?? '', /discover_components/);
+
+    const badPlanKey = await call('plan', { bogus: 'x' });
+    assert.equal(badPlanKey.isError, true);
+
+    const badCompErr = await call('component_info', { id: 'nonexistent-widget' });
+    assert.equal(badCompErr.isError, true);
+    assert.match(text(badCompErr.body), /find_components/);
+
+    const composed = await call('compose_archetypes', {
+      ids: [
+        'asymmetric-narrative-chapter',
+        'concentric-bento-tray',
+        'pinned-footer-comparison-grid',
+      ],
+    });
+    assert.equal(composed.isError, false);
+    assert.equal(list(field(composed.data, 'sequence')).length, 3);
+    assert.equal(list(field(composed.data, 'transitions')).length, 2);
+
+    const idxRes = await client.readResource({ uri: 'caustic://agent-index.json' });
+    const idxEntry = idxRes.contents[0];
+    assert.ok(idxEntry && 'text' in idxEntry);
+    const idxParsed: unknown = JSON.parse(idxEntry.text);
+    assert.equal(list(field(idxParsed, 'archetypes')).length, expectedArchetypeCount);
+
+    const mdRes = await client.readResource({ uri: 'caustic://guide.md' });
     const mdEntry = mdRes.contents[0];
     assert.ok(mdEntry && 'text' in mdEntry);
-    assert.match(mdEntry.text, /^# Caustic Design Grammar/);
+    assert.match(mdEntry.text, /## Choosing/);
+
+    await assert.rejects(
+      () => client.readResource({ uri: 'caustic://nope.json' }),
+      /unknown resource/,
+    );
+
+    const badTokenTheme = await call('tokens', { values: true, group: 'text', theme: 'blue' });
+    assert.equal(badTokenTheme.isError, true);
+    assert.match(text(badTokenTheme.body), /--theme must be light or dark/);
+
+    const badDiscoverKey = await call('discover_components', { nope: true });
+    assert.equal(badDiscoverKey.isError, true);
+
+    const badFindLimit = await call('find_components', { need: 'button', limit: 0 });
+    assert.equal(badFindLimit.isError, true);
+
+    const badCheckRules = await call('check', { files: [fixture], rules: 'not-an-array' });
+    assert.equal(badCheckRules.isError, true);
+
+    const pascalPrompt = await call('prompt', { id: 'Button', source: false });
+    assert.equal(pascalPrompt.isError, false);
+    assert.equal(field(pascalPrompt.data, 'id'), 'button');
+
+    const badPromptId = await call('prompt', { id: 'Buton' });
+    assert.equal(badPromptId.isError, true);
+    assert.match(text(badPromptId.body), /button/);
+
+    assert.equal((await call('tokens', { theme: 'sepia' })).isError, true);
+    assert.equal((await call('tokens', { group: 123 })).isError, true);
+    assert.equal((await call('tokens', { values: 'true' })).isError, true);
+    assert.equal((await call('prompt', { id: 'button', source: 'false' })).isError, true);
+    assert.equal((await call('check', { files: [fixture], advisory: 'yes' })).isError, true);
+    assert.equal((await call('check', { files: [fixture], rules: [''] })).isError, true);
+    assert.equal((await call('check', { files: [fixture], rules: ['   '] })).isError, true);
+    assert.equal((await call('list_archetypes', { family: 123 })).isError, true);
+    assert.equal(
+      (
+        await call('list_archetypes', {
+          scroll: 'document',
+          scrollModel: 'independent-panes',
+        })
+      ).isError,
+      true,
+    );
+    assert.equal(
+      (
+        await call('compose_archetypes', {
+          root: 'contextual-product-shell',
+          slots: {
+            'work-stage': ['recessed-metric-well'],
+            ' work-stage ': ['filterable-collection-index'],
+          },
+        })
+      ).isError,
+      true,
+    );
   });
 });
 

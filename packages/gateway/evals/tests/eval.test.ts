@@ -19,7 +19,7 @@ void describe('eval briefs', () => {
   void it('validates: 20 unique briefs whose components exist in the catalog', () => {
     const briefs = loadBriefs();
     assert.equal(briefs.length, 20);
-    assert.equal(briefs.filter((b) => b.recipe).length, 7);
+    assert.ok(briefs.every((b) => Array.isArray(b.forbidHandBuilt)));
     assert.ok(briefs.every((b) => b.expect.length >= 4 && b.requirement.length > 40));
   });
 });
@@ -38,11 +38,11 @@ void describe('eval score', () => {
       score.results.map((r) => [r.id, r.score]),
       [
         ['settings-form', 100],
-        ['approval-in-chat', 24],
+        ['approval-in-chat', 22],
         ['data-table-filters', 90],
       ],
     );
-    assert.equal(score.total, 71.3);
+    assert.equal(score.total, 70.7);
     assert.deepEqual(score.missing, []);
   });
 
@@ -62,6 +62,7 @@ void describe('eval score', () => {
       'token-unknown-class': 1,
       'prop-unknown': 1,
       'compose-reinvented': 1,
+      'layout-polar-ladder': 1,
     });
     assert.deepEqual(r.handBuilt, [{ component: 'button', hits: 1 }]);
     assert.equal(r.composeReinvented, 1);

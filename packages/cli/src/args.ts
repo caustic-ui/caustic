@@ -1,15 +1,19 @@
 // Hand-rolled argv parsing: `--flag`, `--key value`, `--key=value`, `-h`. `--` ends the flags.
 
 export class UsageError extends Error {
-  constructor(
-    message: string,
-    readonly suggestions: string[] = [],
-  ) {
+  readonly suggestions: string[];
+
+  constructor(message: string, suggestions: string[] = []) {
     super(message);
+    this.suggestions = suggestions;
   }
 }
 
-export type Parsed = { positionals: string[]; flags: Record<string, string | true> };
+export type Parsed = {
+  positionals: string[];
+  flags: Record<string, string | true>;
+  multiFlags?: Record<string, string[]> | undefined;
+};
 
 /** `bools` take no value; `values` take one. Anything else is a usage error. */
 export function parseArgs(
@@ -19,6 +23,7 @@ export function parseArgs(
 ): Parsed {
   const positionals: string[] = [];
   const flags: Record<string, string | true> = {};
+  const multiFlags: Record<string, string[]> = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === undefined) throw new Error(`parseArgs: no argument at index ${i}`);
@@ -44,6 +49,7 @@ export function parseArgs(
       if (value === undefined || value === '' || (eq === -1 && value.startsWith('--')))
         throw new UsageError(`--${key} needs a value`);
       flags[key] = value;
+      multiFlags[key] = [...(multiFlags[key] ?? []), value];
     } else {
       throw new UsageError(
         `unknown option --${key}`,
@@ -51,7 +57,7 @@ export function parseArgs(
       );
     }
   }
-  return { positionals, flags };
+  return { positionals, flags, multiFlags };
 }
 
 export const str = (v: string | true | undefined): string | undefined =>

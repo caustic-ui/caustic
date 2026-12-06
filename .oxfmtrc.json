@@ -13,6 +13,8 @@
     "**/node_modules/**",
     "packages/gateway/reports/**",
     "packages/catalog/dist/**",
+    "packages/catalog/generated/**",
+    "packages/catalog/src/rules/token-scales.generated.ts",
     "packages/icons/src/icons.ts",
     "packages/icons/src/glyph-map.ts",
     "packages/icons/src/meta.ts",

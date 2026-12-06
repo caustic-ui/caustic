@@ -1,10 +1,6 @@
 import { cva } from 'class-variance-authority';
 import type { IndicatorShape } from '../../hooks/use-indicator.ts';
-import {
-  concentricInnerRadiusClass,
-  radiusClass,
-  type Radius,
-} from '../../lib/common-props.ts';
+import { concentricInnerRadiusClass, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 /** Track treatment: solid (default, recessed bg-track-surface track with matte active thumb) or ghost (bare trackless tabs). */
@@ -67,7 +63,8 @@ export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
     variants: {
       variant: {
         // Solid: matte raised active thumb with subtle hairline rim. Ghost: flat selection fill.
-        solid: 'data-[state=checked]:bg-track-thumb data-[state=checked]:inset-ring data-[state=checked]:inset-ring-border-subtle',
+        solid:
+          'data-[state=checked]:bg-track-thumb data-[state=checked]:inset-ring data-[state=checked]:inset-ring-border-subtle',
         ghost: 'data-[state=checked]:bg-fill-selected',
       },
       size: {

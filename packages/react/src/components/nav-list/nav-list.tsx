@@ -1,6 +1,7 @@
 'use client';
 import { Check, ChevronRight, IconEmphasisProvider, Plus } from '../../icons/index.ts';
 import {
+  Children,
   cloneElement,
   createContext,
   isValidElement,
@@ -59,6 +60,20 @@ const NavContext = createContext<{
 
 /** Nesting depth of the list an entry sits in: 1 = a top-level item, 2 = a sub-item, 3 = a sub-item of a sub-item (the last level). */
 const DepthContext = createContext(1);
+
+/** Whether at least one sibling NavListItem in the enclosing NavListGroup renders a leading slot. */
+const GroupLeadingContext = createContext(false);
+
+function hasLeadingProp(node: ReactNode): boolean {
+  if (!isValidElement(node)) return false;
+  const props: unknown = node.props;
+  if (typeof props !== 'object' || props === null) return false;
+  return (
+    ('status' in props && props.status !== undefined && props.status !== null) ||
+    ('icon' in props && props.icon !== undefined && props.icon !== null) ||
+    ('leading' in props && props.leading !== undefined && props.leading !== null)
+  );
+}
 
 /**
  * An expanded row's sub-list. It stays mounted and opens with reveal, so closing animates; closed it is inert and hidden from
@@ -271,6 +286,10 @@ export function NavListGroup({
 }: NavListGroupProps): JSX.Element {
   const headingId = useId();
   const { kind, gap } = useContext(NavContext);
+  const groupHasLeading = useMemo(
+    () => Children.toArray(children).some(hasLeadingProp),
+    [children],
+  );
   const action =
     headingAction ??
     (addLabel !== null && addLabel !== undefined ? (
@@ -290,15 +309,17 @@ export function NavListGroup({
           )}
         </div>
       )}
-      <ul
-        data-slot="nav-list-group"
-        role="list"
-        aria-labelledby={heading !== null && heading !== undefined ? headingId : undefined}
-        className={cn(navListGroup({ kind, gap }), className)}
-        {...props}
-      >
-        {children}
-      </ul>
+      <GroupLeadingContext.Provider value={groupHasLeading}>
+        <ul
+          data-slot="nav-list-group"
+          role="list"
+          aria-labelledby={heading !== null && heading !== undefined ? headingId : undefined}
+          className={cn(navListGroup({ kind, gap }), className)}
+          {...props}
+        >
+          {children}
+        </ul>
+      </GroupLeadingContext.Provider>
     </>
   );
 }
@@ -326,6 +347,7 @@ export function NavListItem({
 }: NavListItemProps): JSX.Element {
   const subId = useId();
   const { kind, variant, size } = useContext(NavContext);
+  const groupHasLeading = useContext(GroupLeadingContext);
   const disclosure = sub !== null && sub !== undefined;
   const [open, setOpen] = useControllableState({
     value: expanded,
@@ -370,6 +392,14 @@ export function NavListItem({
       <span data-slot="nav-list-leading" className={navListLeading()}>
         {leading}
       </span>
+    );
+  else if (groupHasLeading)
+    lead = (
+      <span
+        data-slot="nav-list-leading-spacer"
+        aria-hidden="true"
+        className={navListIcon({ kind, size })}
+      />
     );
   const inner = (
     <>

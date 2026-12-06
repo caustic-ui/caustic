@@ -1,10 +1,6 @@
 import { cva } from 'class-variance-authority';
 import { gapClass, radiusClass, type Radius, type Gap } from '../../lib/common-props.ts';
-import {
-  fieldFaceVarClass,
-  fieldMinHeightClass,
-  type FieldVariant,
-} from '../../lib/field-face.ts';
+import { fieldFaceVarClass, fieldMinHeightClass, type FieldVariant } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 type TagInputVariantAxes = {

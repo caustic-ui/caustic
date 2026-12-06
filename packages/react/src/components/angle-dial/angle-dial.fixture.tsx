@@ -6,5 +6,7 @@ export const fixture: Fixture = defineFixture({
   render: (props) => (
     <AngleDial label="Angle" valueText={(d) => `${d} degrees`} defaultValue={90} {...props} />
   ),
-  examples: {},
+  examples: {
+    default: () => <AngleDial label="Angle" valueText={(d) => `${d} degrees`} defaultValue={90} />,
+  },
 });

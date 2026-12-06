@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -72,6 +73,7 @@ interface Ctx {
   size?: TimelineSize | undefined;
   single: boolean;
   value: string;
+  stop: string | null | undefined;
   select: (id: string) => void;
   /** False until the list has painted once: entries mounted before that do not rise in. */
   settled: { readonly current: boolean };
@@ -79,6 +81,7 @@ interface Ctx {
 const TimelineContext = createContext<Ctx>({
   single: false,
   value: '',
+  stop: undefined,
   select: () => {},
   settled: { current: true },
 });
@@ -126,9 +129,24 @@ export function Timeline({
   });
   const listRef = useRef<HTMLOListElement>(null);
   const settled = useRef(false);
+  const [stop, setStop] = useState<string | null | undefined>(undefined);
   useEffect(() => {
     settled.current = true;
   }, []);
+  const measure = () => {
+    if (!single) return;
+    const items = [
+      ...(listRef.current?.querySelectorAll<HTMLElement>(
+        '[role="option"]:not([aria-disabled="true"]):not(:disabled)',
+      ) ?? []),
+    ];
+    const next =
+      (items.find((el) => el.dataset.itemId === current) ?? items[0])?.dataset.itemId ?? null;
+    if (next !== stop) setStop(next);
+  };
+  useLayoutEffect(() => {
+    measure();
+  });
   // Entries that appear or disappear slide their neighbours. Entries without an itemId are not tracked.
   useFlip(listRef, '[data-slot="timeline-item"][data-item-id]:not([data-item-id=""])', 'itemId');
   // Selection follows focus: arrows and Home/End choose the entry they move to.
@@ -152,8 +170,8 @@ export function Timeline({
     if (next.dataset.itemId !== undefined) setCurrent(next.dataset.itemId);
   };
   const ctxValue = useMemo(
-    () => ({ itemGap, variant, size, single, value: current, select: setCurrent, settled }),
-    [itemGap, variant, size, single, current, setCurrent, settled],
+    () => ({ itemGap, variant, size, single, value: current, stop, select: setCurrent, settled }),
+    [itemGap, variant, size, single, current, stop, setCurrent, settled],
   );
   return (
     <TimelineContext.Provider value={ctxValue}>
@@ -242,6 +260,7 @@ function NodeItem({
   selected: selectedProp,
   children,
   className,
+  style,
   ...props
 }: TimelineItemProps) {
   const ctx = useContext(TimelineContext);
@@ -259,13 +278,18 @@ function NodeItem({
       data-layout="node"
       data-item-id={itemId}
       aria-current={selected ? 'true' : undefined}
-      style={gapVar(
-        ctx.itemGap === null || ctx.itemGap === undefined || ctx.itemGap === 'auto'
-          ? NODE_GAP[size]
-          : GAP_PX[ctx.itemGap],
-      )}
       className={cn(timelineItemVariants({ size, rise }), className)}
       {...props}
+      style={{
+        ...cssVars({
+          '--timeline-gap': `${
+            ctx.itemGap === null || ctx.itemGap === undefined || ctx.itemGap === 'auto'
+              ? NODE_GAP[size]
+              : GAP_PX[ctx.itemGap]
+          }px`,
+        }),
+        ...style,
+      }}
     >
       <span
         data-slot="timeline-spine"
@@ -298,7 +322,9 @@ function NodeItem({
             {detail}
           </span>
         )}
-        {children !== null && children !== undefined && <div className="text-pretty">{children}</div>}
+        {children !== null && children !== undefined && (
+          <div className="text-pretty">{children}</div>
+        )}
         {quote !== null && quote !== undefined && (
           <div data-slot="timeline-quote" className={cn(timelineQuoteVariants())}>
             {quote}
@@ -340,12 +366,17 @@ function RowItem({
   const variant = ctx.variant ?? 'solid';
   const size = ctx.size ?? 'md';
   const chosen = selectedProp ?? ctx.value === itemId;
+  const itemDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
+  const tabStop =
+    ctx.stop !== undefined
+      ? ctx.stop === itemId && !itemDisabled
+      : chosen || (!ctx.value && !itemDisabled);
   // The chosen row's orb is drawn in the row's text colour, so it follows the title in every variant (solid inverts both).
   const [rise] = useState(() => ctx.settled.current);
   return (
     <li
       role="option"
-      tabIndex={chosen || !ctx.value ? 0 : -1}
+      tabIndex={tabStop ? 0 : -1}
       aria-selected={chosen}
       data-slot="timeline-item"
       data-layout="row"
@@ -391,7 +422,9 @@ function RowItem({
             {detail}
           </span>
         )}
-        {children !== null && children !== undefined && <div className="text-pretty">{children}</div>}
+        {children !== null && children !== undefined && (
+          <div className="text-pretty">{children}</div>
+        )}
         {quote !== null && quote !== undefined && (
           <div data-slot="timeline-quote" className={cn(timelineQuoteVariants())}>
             {quote}
@@ -430,6 +463,7 @@ function MarkerItem({
   selected: selectedProp,
   children,
   className,
+  style,
   ...props
 }: TimelineItemProps) {
   const ctx = useContext(TimelineContext);
@@ -444,13 +478,18 @@ function MarkerItem({
       data-layout="marker"
       data-item-id={itemId}
       aria-current={selected ? 'true' : undefined}
-      style={gapVar(
-        ctx.itemGap === null || ctx.itemGap === undefined || ctx.itemGap === 'auto'
-          ? MARKER_GAP[size]
-          : GAP_PX[ctx.itemGap],
-      )}
       className={cn(timelineMarkerItemVariants({ size, rise }), className)}
       {...props}
+      style={{
+        ...cssVars({
+          '--timeline-gap': `${
+            ctx.itemGap === null || ctx.itemGap === undefined || ctx.itemGap === 'auto'
+              ? MARKER_GAP[size]
+              : GAP_PX[ctx.itemGap]
+          }px`,
+        }),
+        ...style,
+      }}
     >
       <span
         data-slot="timeline-spine"
@@ -486,7 +525,9 @@ function MarkerItem({
             {detail}
           </span>
         )}
-        {children !== null && children !== undefined && <div className="text-pretty">{children}</div>}
+        {children !== null && children !== undefined && (
+          <div className="text-pretty">{children}</div>
+        )}
         {quote !== null && quote !== undefined && (
           <div data-slot="timeline-quote" className={cn(timelineQuoteVariants())}>
             {quote}

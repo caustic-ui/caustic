@@ -1,5 +1,6 @@
 'use client';
 import { useRef, type ComponentProps, type ReactNode, type JSX } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { useFieldContext } from '../field/field-context.ts';
 import {
@@ -51,6 +52,7 @@ export function Input({
   onValueChange,
   className,
   containerClassName,
+  ref: forwardedRef,
   ...props
 }: InputProps): JSX.Element {
   const field = useFieldContext();
@@ -59,6 +61,7 @@ export function Input({
   const ref = useRef<HTMLInputElement>(null);
   const isInvalid = invalid ?? field?.invalid ?? false;
   const isDisabled = disabled ?? field?.disabled ?? false;
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   return (
     <div
       data-slot="input"
@@ -97,7 +100,6 @@ export function Input({
         </span>
       )}
       <input
-        ref={ref}
         data-slot="input-control"
         id={id ?? field?.id}
         aria-invalid={isInvalid || undefined}
@@ -116,6 +118,7 @@ export function Input({
           onValueChange?.(e.target.value);
         }}
         {...props}
+        ref={mergedRef}
       />
       {suffix !== null && suffix !== undefined && (
         <span

@@ -39,21 +39,99 @@ const mdTable = (headers: readonly string[], rows: readonly (readonly string[])[
   return [head, sep, ...body].join('\n');
 };
 
+const joinNonEmpty = (parts: readonly (string | undefined)[]): string =>
+  parts.filter((p): p is string => Boolean(p)).join(' — ');
+
+function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string[] {
+  const bullets: string[] = [];
+  if (id === 'TL1') {
+    const minFloor = getNumber(ruleObj, 'minFloorPx');
+    const respRule = getString(ruleObj, 'responsiveRule');
+    if (minFloor) bullets.push(`- **Minimum floor:** ${minFloor}px across UI and code scales.`);
+    if (respRule) bullets.push(`- **Responsive scaling:** ${respRule}`);
+  } else if (id === 'TL2') {
+    const weights = getRecord(ruleObj, 'weights');
+    const regular = getRecord(weights, 'regular');
+    const medium = getRecord(weights, 'medium');
+    if (regular.utility) {
+      bullets.push(
+        `- **Regular (${getNumber(regular, 'value')}, \`${getString(regular, 'utility')}\`):** ${getString(regular, 'uses')}`,
+      );
+    }
+    if (medium.utility) {
+      bullets.push(
+        `- **Medium (${getNumber(medium, 'value')}, \`${getString(medium, 'utility')}\`):** ${getString(medium, 'uses')}`,
+      );
+    }
+    const slotRule = getString(ruleObj, 'slotSpecificityRule');
+    if (slotRule) bullets.push(`- **Slot contrast hierarchy:** ${slotRule}`);
+  } else if (id === 'TL4') {
+    for (const [k, label] of [
+      ['headingWrap', 'Heading wrap'],
+      ['descriptionWrap', 'Description wrap'],
+      ['tabularNumeralsRule', 'Tabular numerals'],
+      ['hangulRule', 'Hangul tracking'],
+      ['monospaceRule', 'Monospace usage'],
+    ] as const) {
+      const val = getProp(ruleObj, k);
+      if (typeof val === 'string' && val) bullets.push(`- **${label}:** ${val}`);
+      else if (isRecord(val)) {
+        const text = joinNonEmpty([getString(val, 'utility'), getString(val, 'rule')]);
+        if (text) bullets.push(`- **${label}:** ${text}`);
+      }
+    }
+  } else if (id === 'BL3') {
+    const sym = getRecord(ruleObj, 'symmetricBandRule');
+    if (sym.rule)
+      bullets.push(
+        `- **Symmetric band divider:** ${getString(sym, 'rule')} (\`${getString(sym, 'classes')}\`).`,
+      );
+    if (ruleObj.cardBorderRule)
+      bullets.push(`- **Resting card borders:** ${getString(ruleObj, 'cardBorderRule')}`);
+    if (ruleObj.tableHeaderRule)
+      bullets.push(`- **Table headers:** ${getString(ruleObj, 'tableHeaderRule')}`);
+  } else if (id === 'GL1') {
+    const mult = getNumber(ruleObj, 'squircleMultiplier');
+    if (mult) bullets.push(`- **Squircle corner multiplier:** ${mult}× continuous curvature.`);
+    if (ruleObj.fullRadiusRule)
+      bullets.push(`- **Full radius rule:** ${getString(ruleObj, 'fullRadiusRule')}`);
+  } else if (id === 'GL2') {
+    if (ruleObj.formula) bullets.push(`- **Formula:** \`${getString(ruleObj, 'formula')}\``);
+    if (ruleObj.nestingRule)
+      bullets.push(`- **Nesting rule:** ${getString(ruleObj, 'nestingRule')}`);
+  } else if (id === 'SZ2') {
+    for (const [k, label] of [
+      ['iconBoxRule', 'Icon box rule'],
+      ['multiLineAlignment', 'Multi-line alignment'],
+      ['boxSizingInvariant', 'Box-sizing invariant'],
+    ] as const) {
+      const val = getString(ruleObj, k);
+      if (val) bullets.push(`- **${label}:** ${val}`);
+    }
+    const hitFloor = getNumber(ruleObj, 'hitTargetFloorPx');
+    if (hitFloor) bullets.push(`- **Minimum hit target:** ${hitFloor}px.`);
+  }
+  return bullets;
+}
+
 function renderRuleSection(id: string, ruleObj: unknown): string {
-  const title = getString(ruleObj, 'title');
-  const rule = getString(ruleObj, 'rule');
+  const rec = isRecord(ruleObj) ? ruleObj : {};
+  const title = getString(rec, 'title');
+  const rule = getString(rec, 'rule');
   const lines = [`### ${id}: ${title}`];
   if (rule) lines.push('', rule);
+  const details = renderRuleDetails(id, rec);
+  if (details.length > 0) lines.push('', ...details);
   return lines.join('\n');
 }
 
 export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string> {
   const files = new Map<string, string>();
-  const grammar = readJson(join(repoRoot, 'packages/catalog/dist/grammar.json'));
+  const grammar = readJson(join(repoRoot, 'packages/catalog/generated/bundles/grammar.json'));
   const contrast = readJson(join(repoRoot, 'packages/tokens/dist/contrast.json'));
   const domains = getRecord(grammar, 'domains');
   const meta = getRecord(tokens, 'meta');
-  const version = getString(meta, 'version', '1.0.0');
+  const version = getString(meta, 'version', '2.0.0');
 
   // Direct copies of canonical docs
   for (const [out, src] of [
@@ -88,7 +166,8 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           ['Step', 'Light L', 'Dark L'],
           grayLight.map(([step, l], i) => {
             const darkEntry = grayDark[i];
-            const darkVal = darkEntry && typeof darkEntry[1] === 'number' ? String(darkEntry[1]) : '—';
+            const darkVal =
+              darkEntry && typeof darkEntry[1] === 'number' ? String(darkEntry[1]) : '—';
             return [`\`${step}\``, String(l), darkVal];
           }),
         ),
@@ -129,14 +208,18 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
   // 3. foundation/contrast.md
   {
     const results = getArray(contrast, 'results');
-    const failing = results.filter((r) => getProp(r, 'pass') === false).length;
-    const warning = results.filter((r) => getProp(r, 'warn') === true).length;
+    const warning = results.filter(
+      (r) => getProp(r, 'pass') === false && getProp(r, 'warn') === true,
+    ).length;
+    const failing = results.filter(
+      (r) => getProp(r, 'pass') === false && getProp(r, 'warn') !== true,
+    ).length;
     const rows = results.map((r) => [
       getString(r, 'theme'),
       `\`${getString(r, 'fg')}\` on \`${getString(r, 'bg')}\``,
       `${getNumber(r, 'ratio').toFixed(2)}:1`,
       `${getNumber(r, 'min')}:1`,
-      getProp(r, 'pass') === true ? (getProp(r, 'warn') === true ? 'WARN' : 'PASS') : 'FAIL',
+      getProp(r, 'pass') === true ? 'PASS' : getProp(r, 'warn') === true ? 'WARN' : 'FAIL',
       getString(r, 'note'),
     ]);
     files.set(
@@ -168,12 +251,15 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         `${String(spec[4] ?? '')}em`,
       ];
     });
-    const measureRows = Object.entries(measure).map(([k, v]) => [`\`max-w-measure-${k}\``, String(v)]);
+    const measureRows = Object.entries(measure).map(([k, v]) => [
+      `\`max-w-measure-${k}\``,
+      String(v),
+    ]);
     const tl3Pairings = getArray(getRecord(typoDomain, 'TL3'), 'pairings').map((p) => [
-      `\`${getString(p, 'id')}\``,
-      `\`${getString(p, 'primary')}\``,
-      `\`${getString(p, 'secondary')}\``,
-      getString(p, 'intent'),
+      `\`${getString(p, 'code')}\` ${getString(p, 'name')}`,
+      `\`${getString(p, 'primarySlot')}\``,
+      `\`${getString(p, 'secondarySlot')}\``,
+      getString(p, 'gapRule'),
     ]);
     files.set(
       'foundation/typography.md',
@@ -199,7 +285,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         renderRuleSection('TL3', getProp(typoDomain, 'TL3')),
         '',
         ...(tl3Pairings.length > 0
-          ? [mdTable(['Pairing', 'Primary', 'Secondary', 'Intent'], tl3Pairings), '']
+          ? [mdTable(['Pairing', 'Primary Slot', 'Secondary Slot', 'Gap Rule'], tl3Pairings), '']
           : []),
         renderRuleSection('TL4', getProp(typoDomain, 'TL4')),
         '',
@@ -220,17 +306,30 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
     const sl3 = getRecord(spatial, 'SL3');
     const sl3Rows = getArray(sl3, 'matrix').map((m) => [
       getString(m, 'relationship'),
-      `\`${getString(m, 'utility')}\``,
-      getString(m, 'px'),
+      `\`${getString(m, 'tier')}\``,
+      getString(m, 'productDefault'),
+      getString(m, 'spacious'),
+      getString(m, 'compact'),
     ]);
     const bl2 = getRecord(boundary, 'BL2');
-    const bl2Rows = getArray(bl2, 'modes').map((m) => [
-      `\`${getString(m, 'mode')}\``,
-      getString(m, 'outerSurface'),
-      getString(m, 'innerSurface'),
-      `\`${getString(m, 'gap')}\``,
-      getString(m, 'boundaryCue'),
-    ]);
+    const bl2Rows = getArray(bl2, 'modes').map((m) => {
+      const bezelTok = getProp(m, 'outerBezelToken');
+      const bezelPx = getProp(m, 'outerBezelPx');
+      const innerTok = getProp(m, 'innerPadToken');
+      const innerPx = getProp(m, 'innerPadPx');
+      return [
+        `\`${getString(m, 'code')}\` ${getString(m, 'name')}`,
+        getString(m, 'surfaces'),
+        typeof bezelTok === 'string' && typeof bezelPx === 'number'
+          ? `${bezelPx}px (\`${bezelTok}\`)`
+          : 'none',
+        getString(m, 'gapTokens'),
+        typeof innerTok === 'string' && typeof innerPx === 'number'
+          ? `${innerPx}px (\`${innerTok}\`)`
+          : 'none',
+        getString(m, 'concentricRule'),
+      ];
+    });
     const pageWidths = getArray(policiesData, 'pageWidths').map((w) => [
       `\`max-w-${getString(w, 'token')}\``,
       getString(w, 'rem'),
@@ -252,14 +351,18 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         '## Numeric Scale & Semantic Spacing',
         '',
-        `Numeric steps (px): ${Object.entries(space).map(([k, v]) => `\`${k}\` (${String(v)}px)`).join(', ')}`,
+        `Numeric steps (px): ${Object.entries(space)
+          .map(([k, v]) => `\`${k}\` (${String(v)}px)`)
+          .join(', ')}`,
         '',
         mdTable(
           ['Semantic Token', 'px'],
           Object.entries(spaceSemantic).map(([k, v]) => [`\`${k}\``, `${String(v)}px`]),
         ),
         '',
-        `Hairline stroke tokens (never spacing): ${Object.entries(stroke).map(([k, v]) => `\`${k}\` (${String(v)}px)`).join(', ')}`,
+        `Hairline stroke tokens (never spacing): ${Object.entries(stroke)
+          .map(([k, v]) => `\`${k}\` (${String(v)}px)`)
+          .join(', ')}`,
         '',
         '## Governance: Spatial Laws (SL1–SL4)',
         '',
@@ -269,7 +372,12 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         renderRuleSection('SL3', sl3),
         '',
-        ...(sl3Rows.length > 0 ? [mdTable(['Relationship', 'Utility', 'Px'], sl3Rows), ''] : []),
+        ...(sl3Rows.length > 0
+          ? [
+              mdTable(['Relationship', 'Tier', 'Product Default', 'Spacious', 'Compact'], sl3Rows),
+              '',
+            ]
+          : []),
         renderRuleSection('SL4', getProp(spatial, 'SL4')),
         '',
         '## Governance: Boundary Escalation (BL1–BL3)',
@@ -279,17 +387,27 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         renderRuleSection('BL2', bl2),
         '',
         ...(bl2Rows.length > 0
-          ? [mdTable(['Mode', 'Outer', 'Inner', 'Gap', 'Boundary'], bl2Rows), '']
+          ? [
+              mdTable(
+                ['Mode', 'Surfaces', 'Outer Bezel', 'Gap', 'Inner Pad', 'Concentric'],
+                bl2Rows,
+              ),
+              '',
+            ]
           : []),
         renderRuleSection('BL3', getProp(boundary, 'BL3')),
         '',
         '## Page Widths & Shell Policies (PL1–PL6)',
         '',
-        ...(pageWidths.length > 0 ? [mdTable(['Token', 'rem', 'px', 'Use case'], pageWidths), ''] : []),
+        ...(pageWidths.length > 0
+          ? [mdTable(['Token', 'rem', 'px', 'Use case'], pageWidths), '']
+          : []),
         ...(pagePolicies.length > 0 ? [mdTable(['ID', 'Policy', 'Rule'], pagePolicies), ''] : []),
         '## Composition Mood Invariants',
         '',
-        ...getArray(composition, 'moodInvariants').map((m) => `- **${getString(m, 'name')}**: ${getString(m, 'rule')}`),
+        ...getArray(composition, 'moodInvariants').map(
+          (m) => `- **${getString(m, 'title')}**: ${getString(m, 'rule')}`,
+        ),
         '',
       ].join('\n'),
     );
@@ -343,11 +461,15 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Sizes — Caustic (${version})`,
         '',
-        'Control heights, list row heights, icon boxes, and shell chrome dimensions (SZ1–SZ3, PL2).',
+        'Control heights, list row heights, icon boxes, and shell chrome dimensions (SZ1–SZ2, PL2).',
         '',
         '## Control & Field Heights',
         '',
         mdTable(['Step', 'Height'], rows('control')),
+        '',
+        '### Field Heights',
+        '',
+        mdTable(['Step', 'Height'], rows('field')),
         '',
         '## Row Heights',
         '',
@@ -361,16 +483,18 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         mdTable(
           ['Token', 'CSS Var', 'Px'],
-          Object.entries(shell).map(([k, v]) => [`\`shell-${k}\``, `\`--cs-shell-${k}\``, `${String(v)}px`]),
+          Object.entries(shell).map(([k, v]) => [
+            `\`shell-${k}\``,
+            `\`--cs-shell-${k}\``,
+            `${String(v)}px`,
+          ]),
         ),
         '',
-        '## Governance (SZ1–SZ3)',
+        '## Governance (SZ1–SZ2)',
         '',
         renderRuleSection('SZ1', getProp(sizing, 'SZ1')),
         '',
         renderRuleSection('SZ2', getProp(sizing, 'SZ2')),
-        '',
-        renderRuleSection('SZ3', getProp(sizing, 'SZ3')),
         '',
       ].join('\n'),
     );
@@ -467,7 +591,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '## Springs',
         '',
         mdTable(
-          ['Name', 'Stiffness', 'Damping'],
+          ['Name', 'Stiffness', 'Damping Ratio (ζ)'],
           Object.entries(spring).map(([k, v]) => [
             `\`${k}\``,
             String(getNumber(v, 'stiffness')),

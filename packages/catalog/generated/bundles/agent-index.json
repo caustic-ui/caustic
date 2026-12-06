@@ -1,0 +1,4903 @@
+{
+  "version": "2.0.0",
+  "generatedFrom": "@caustic-ui/react 2.0.0, @caustic-ui/tokens 2.0.0",
+  "archetypes": [
+    {
+      "id": "asymmetric-narrative-chapter",
+      "name": "Asymmetric Narrative Chapter",
+      "tier": "section",
+      "family": "narrative",
+      "secondaryFamilies": [
+        "showcase"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "spacious",
+      "pageWidth": "page-lg",
+      "measure": "measure-narrow",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-48",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-0",
+        "containerPad": "none",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-1"
+      ],
+      "topology": {
+        "kind": "dual-weighted",
+        "tracks": "minmax(0, 5fr) minmax(0, 7fr)",
+        "gap": "gap-32",
+        "align": "items-center",
+        "collapseBelow": "900px"
+      },
+      "zones": [
+        {
+          "slot": "copy-rail",
+          "surface": "bg-bg",
+          "emphasis": "supporting",
+          "pad": "none",
+          "measure": "measure-narrow",
+          "typography": "TL3-1",
+          "border": "none",
+          "role": "Unframed editorial 2-tone narrative copy rail holding heading, concise lead, and single primary action."
+        },
+        {
+          "slot": "visual-stage",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "radius": "md",
+          "border": "none",
+          "span": "aspect 16/10 or 4/3 framed visual stage",
+          "role": "Elevated matte canvas anchoring an interactive preview, live telemetry stage, or 1px diagram."
+        }
+      ],
+      "summary": "Asymmetric 5:7 two-column editorial chapter contrasting an unframed copy rail against an elevated matte visual stage.",
+      "spatialSignature": "page-lg, spacious, 5:7 split, M1 copy-rail (measure-narrow) + M2 visual-stage, TL3-1",
+      "bestFor": "Product narrative sections, landing chapters, feature walkthroughs, and docs introductions.",
+      "keywords": [
+        "landing",
+        "editorial",
+        "walkthrough",
+        "intro",
+        "overview",
+        "docs",
+        "guide",
+        "story",
+        "split",
+        "preview",
+        "narrative",
+        "chapter"
+      ],
+      "mixes": [
+        {
+          "with": "concentric-bento-tray",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-48 without a horizontal hairline."
+        },
+        {
+          "with": "borderless-ruled-flow",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "note": "Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider."
+        },
+        {
+          "with": "pinned-footer-comparison-grid",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Pair narrative problem statement above equal-height comparison columns."
+        },
+        {
+          "with": "centered-focus-stage",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-64",
+          "note": "Conclude product narrative with a single centered conversion gate."
+        }
+      ],
+      "avoid": [
+        "Symmetric 50/50 text walls without focal hierarchy or figure-ground contrast between rail and stage",
+        "Wrapping the copy rail inside a bordered container when the background surface already holds the hierarchy"
+      ]
+    },
+    {
+      "id": "concentric-bento-tray",
+      "name": "Concentric Bento Tray",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "showcase",
+      "secondaryFamilies": [
+        "analytics"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M3",
+      "density": "default",
+      "pageWidth": "page-lg",
+      "measure": "measure-body",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-32",
+        "blockGap": "gap-4",
+        "lockupGap": "gap-4",
+        "containerPad": "p-card",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-3"
+      ],
+      "topology": {
+        "kind": "bento-grid",
+        "tracks": "repeat(3, minmax(0, 1fr)) (or custom 12-col CSS grid spans via colSpan)",
+        "gap": "gap-4",
+        "align": "items-stretch",
+        "collapseBelow": "900px"
+      },
+      "zones": [
+        {
+          "slot": "outer-tray",
+          "surface": "bg-bg-sunken",
+          "emphasis": "chrome",
+          "pad": "p-4",
+          "radius": "lg",
+          "border": "concentric-tray",
+          "role": "Recessed outer bezel (bg-bg-sunken + 1px subtle border + p-4) tightly framing inner matte tiles."
+        },
+        {
+          "slot": "focal-tile",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "measure": "measure-body",
+          "radius": "md",
+          "typography": "TL3-1",
+          "border": "none",
+          "span": "col-span-7 on row 1 (or dominant asymmetric span)",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "analytics",
+              "showcase"
+            ]
+          },
+          "role": "Hero bento sheet carrying rich interactive visual or primary feature narrative with concentric md corners."
+        },
+        {
+          "slot": "supporting-tiles",
+          "surface": "bg-surface",
+          "emphasis": "supporting",
+          "pad": "p-card",
+          "measure": "measure-narrow",
+          "radius": "md",
+          "typography": "TL3-3",
+          "border": "none",
+          "span": "col-span-5 on row 1, col-span-4 each on row 2",
+          "role": "Peer asymmetric matte sheets presenting secondary metrics, compact visuals, or short claims."
+        }
+      ],
+      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-surface sheets (gap-4, rounded-md, p-card).",
+      "spatialSignature": "page-lg, M3 12-col bento, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3",
+      "bestFor": "Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.",
+      "keywords": [
+        "bento",
+        "showcase",
+        "gallery",
+        "theme",
+        "palette",
+        "catalog",
+        "kpi",
+        "tiles",
+        "cluster",
+        "matrix"
+      ],
+      "mixes": [
+        {
+          "with": "asymmetric-narrative-chapter",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-48."
+        },
+        {
+          "with": "recessed-metric-well",
+          "slot": "kpi-tray",
+          "relation": "nest-inside",
+          "boundary": "surface-shift",
+          "gap": "gap-4",
+          "note": "Serve as the top KPI bezel inside a full analytics dashboard stage."
+        },
+        {
+          "with": "borderless-ruled-flow",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
+        },
+        {
+          "with": "pinned-footer-comparison-grid",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Pair visual bento capabilities above standalone plan comparison columns."
+        }
+      ],
+      "avoid": [
+        "Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or bezel larger than 4px",
+        "Uniform 3x3 equal grid squares that lose asymmetric focal hierarchy or card clutter outside the tray"
+      ]
+    },
+    {
+      "id": "borderless-ruled-flow",
+      "name": "Borderless Ruled Flow",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "configuration",
+      "secondaryFamilies": [
+        "reading-viewer"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1",
+      "density": "default",
+      "pageWidth": "page-narrow",
+      "measure": "measure-body",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-48",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-4",
+        "containerPad": "none",
+        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+      },
+      "typographyPairings": [
+        "TL3-2"
+      ],
+      "topology": {
+        "kind": "vertical-stack",
+        "tracks": "minmax(0, 1fr)",
+        "gap": "gap-48",
+        "align": "items-stretch"
+      },
+      "zones": [
+        {
+          "slot": "section-band",
+          "surface": "bg-bg",
+          "emphasis": "primary",
+          "pad": "none",
+          "measure": "measure-body",
+          "typography": "TL3-2",
+          "border": "divider-top",
+          "role": "Unframed vertical section sitting directly on canvas separated by symmetric 24px-above / 24px-below 1px hairlines."
+        },
+        {
+          "slot": "inline-row",
+          "surface": "bg-bg",
+          "emphasis": "supporting",
+          "pad": "none",
+          "measure": "measure-body",
+          "typography": "TL3-2",
+          "border": "none",
+          "span": "label-description lockup paired cleanly with trailing control",
+          "role": "Compact single setting or preference row aligned without outer box borders."
+        }
+      ],
+      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-24 + border-t + pt-24) instead of bordered containers.",
+      "spatialSignature": "page-narrow, M1 single column, gap-48 sections, 1:1 ruled bands, measure-body, TL3-2",
+      "bestFor": "Workspace settings, account preferences, multi-section forms, and configuration pages.",
+      "keywords": [
+        "settings",
+        "preferences",
+        "profile",
+        "account",
+        "billing",
+        "form",
+        "config",
+        "configuration",
+        "rules",
+        "workflow"
+      ],
+      "mixes": [
+        {
+          "with": "asymmetric-narrative-chapter",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "note": "Introduce an unframed settings or documentation flow after an editorial header band."
+        },
+        {
+          "with": "centered-reading-rail",
+          "slot": "inline-artifact",
+          "relation": "nest-inside",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "note": "Embed ruled configuration controls inline along a centered reading column."
+        },
+        {
+          "with": "recessed-metric-well",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Place quota/usage M3 metrics above unframed billing or configuration rules."
+        },
+        {
+          "with": "sticky-rail-workspace",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
+        },
+        {
+          "with": "centered-focus-stage",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-48",
+          "note": "Pair multi-step setup inside a focused stage before expanding into full ruled preferences."
+        }
+      ],
+      "avoid": [
+        "Boxing every settings section or form group in bordered surface containers when hairlines suffice",
+        "Adding a top hairline without symmetric gap-24 above and pt-24 below (violates BL3)"
+      ]
+    },
+    {
+      "id": "recessed-metric-well",
+      "name": "Recessed Metric Well",
+      "tier": "section",
+      "family": "analytics",
+      "secondaryFamilies": [
+        "ledger"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M2/M3",
+      "density": "default",
+      "pageWidth": "page-xl",
+      "measure": "none",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-48",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-4",
+        "containerPad": "p-card",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-3",
+        "TL3-4"
+      ],
+      "topology": {
+        "kind": "vertical-stack",
+        "tracks": "minmax(0, 1fr)",
+        "gap": "gap-48",
+        "align": "items-stretch"
+      },
+      "zones": [
+        {
+          "slot": "kpi-tray",
+          "surface": "bg-bg-sunken",
+          "emphasis": "focal",
+          "pad": "p-4",
+          "radius": "lg",
+          "typography": "TL3-3",
+          "border": "concentric-tray",
+          "span": "3 to 4 equal matte stat sheets spaced by gap-4",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "analytics"
+            ]
+          },
+          "role": "M3 recessed horizontal metric bezel holding light-weight tabular KPI figures and deltas."
+        },
+        {
+          "slot": "chart-sheet",
+          "surface": "bg-surface",
+          "emphasis": "primary",
+          "pad": "p-card",
+          "radius": "md",
+          "border": "none",
+          "span": "full width or 2-column chart split spaced by gap-24",
+          "role": "Standalone matte visualization canvas using semantic category colors strictly for data series."
+        },
+        {
+          "slot": "data-grid",
+          "surface": "bg-surface",
+          "emphasis": "supporting",
+          "pad": "p-card",
+          "radius": "md",
+          "typography": "TL3-4",
+          "border": "divider-bottom",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "collection",
+              "ledger"
+            ]
+          },
+          "role": "Structured tabular breakdown with light header row and 1px horizontal row dividers."
+        }
+      ],
+      "summary": "Wide analytics stage pairing an M3 KPI tray (tabular-nums) with standalone M2 chart sheets and a light-header data grid.",
+      "spatialSignature": "page-xl, M3 p-4/gap-4 kpi-tray + M2 gap-24 chart/data sheets, TL3-3 stat + TL3-4 grid",
+      "bestFor": "Analytics dashboards, billing overviews, usage telemetry, and financial summaries.",
+      "keywords": [
+        "analytics",
+        "dashboard",
+        "metrics",
+        "kpi",
+        "telemetry",
+        "chart",
+        "report",
+        "usage",
+        "quota",
+        "crm",
+        "pipeline",
+        "finance"
+      ],
+      "mixes": [
+        {
+          "with": "filterable-collection-index",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band."
+        },
+        {
+          "with": "chronological-activity-spine",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Append an unframed M1 event spine beneath telemetry summaries."
+        },
+        {
+          "with": "concentric-bento-tray",
+          "slot": "kpi-tray",
+          "relation": "contains",
+          "boundary": "surface-shift",
+          "gap": "gap-4",
+          "note": "Compose asymmetric KPI + chart sub-tiles inside the top recessed tray."
+        },
+        {
+          "with": "borderless-ruled-flow",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Pair quota telemetry above unframed billing or threshold rules."
+        },
+        {
+          "with": "contextual-product-shell",
+          "slot": "work-stage",
+          "relation": "nest-inside",
+          "boundary": "pane-hairline",
+          "note": "Host recessed telemetry stage inside the center work-stage of a full workspace chrome."
+        }
+      ],
+      "avoid": [
+        "Rendering raw HTML numbers without tabular-nums on KPI tiles or numeric data columns",
+        "Painting data-grid column headers with heavy sunken background fills instead of light 1px bottom dividers"
+      ]
+    },
+    {
+      "id": "pinned-footer-comparison-grid",
+      "name": "Pinned-Footer Comparison Grid",
+      "tier": "section",
+      "family": "comparison",
+      "secondaryFamilies": [
+        "narrative"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M2",
+      "density": "default",
+      "pageWidth": "page-lg",
+      "measure": "measure-narrow",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-48",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-16",
+        "containerPad": "p-card",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-3"
+      ],
+      "topology": {
+        "kind": "uniform-grid",
+        "tracks": "repeat(auto-fit, minmax(17.5rem, 1fr))",
+        "gap": "gap-24",
+        "align": "items-stretch"
+      },
+      "zones": [
+        {
+          "slot": "peer-sheet",
+          "surface": "bg-surface",
+          "emphasis": "primary",
+          "pad": "p-card",
+          "measure": "measure-narrow",
+          "radius": "md",
+          "typography": "TL3-1",
+          "border": "none",
+          "span": "equal-height vertical flex column with flex-1 body",
+          "role": "Standalone matte comparison sheet framing tier headline, price figure, and feature list."
+        },
+        {
+          "slot": "pinned-footer",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "radius": "md",
+          "typography": "TL3-3",
+          "border": "divider-top",
+          "span": "mt-auto action band aligned cleanly across all sibling columns",
+          "role": "Bottom-locked footer carrying a single solid primary CTA on the recommended tier and quiet secondary triggers elsewhere."
+        }
+      ],
+      "summary": "Equal-height M2 matte columns in an auto-fit grid with top-ruled action footers horizontally aligned along the bottom edge.",
+      "spatialSignature": "page-lg, auto-fit 17.5rem+ M2 grid, gap-24, p-card, bottom-pinned divided footers, TL3-1/TL3-3",
+      "bestFor": "Plan tiers, model comparisons, review options, template pickers, and tier matrices.",
+      "keywords": [
+        "pricing",
+        "comparison",
+        "plans",
+        "tier",
+        "grid",
+        "gallery",
+        "templates",
+        "options",
+        "matrix",
+        "tiers"
+      ],
+      "mixes": [
+        {
+          "with": "asymmetric-narrative-chapter",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Place comparison columns beneath a narrative framing band separated by gap-48."
+        },
+        {
+          "with": "concentric-bento-tray",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Follow tier sheets with a recessed M3 feature matrix tray."
+        },
+        {
+          "with": "sticky-rail-workspace",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Transition from tier comparison selection straight into a sticky checkout flow."
+        },
+        {
+          "with": "recessed-metric-well",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Pair usage summary tiers with comparison upgrade cards."
+        }
+      ],
+      "avoid": [
+        "Nesting bordered sheets inside peer sheets or placing solid high-contrast CTAs on every column simultaneously",
+        "Allowing unconstrained media heights or variable bullet counts to desynchronize footer baselines"
+      ]
+    },
+    {
+      "id": "contextual-product-shell",
+      "name": "Contextual Product Shell",
+      "tier": "app-frame",
+      "family": "navigation-frame",
+      "secondaryFamilies": [
+        "authoring"
+      ],
+      "flowAxis": "fixed",
+      "surfaceMode": "M2",
+      "density": "compact",
+      "pageWidth": "full",
+      "measure": "none",
+      "scrollModel": "independent-panes",
+      "rhythm": {
+        "sectionGap": "gap-24",
+        "blockGap": "gap-8",
+        "lockupGap": "gap-2",
+        "containerPad": "p-16",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "topology": {
+        "kind": "tri-pane",
+        "tracks": "248px minmax(0, 1fr) 320px",
+        "gap": "gap-0",
+        "align": "items-stretch",
+        "collapseBelow": "900px"
+      },
+      "zones": [
+        {
+          "slot": "top-chrome",
+          "surface": "bg-bg",
+          "emphasis": "chrome",
+          "pad": "p-12",
+          "border": "divider-bottom",
+          "span": "h-48 sticky shell chrome bar",
+          "role": "Compact top workspace bar hosting context switcher, global search trigger, and primary publish action."
+        },
+        {
+          "slot": "navigation-pane",
+          "surface": "bg-bg",
+          "emphasis": "supporting",
+          "pad": "p-12",
+          "typography": "TL3-2",
+          "border": "hairline",
+          "span": "w-shell-sidebar-md (248px) collapsible left rail",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "navigation-frame",
+              "collection"
+            ]
+          },
+          "role": "Tree or workspace hierarchy rail with independent vertical scroll."
+        },
+        {
+          "slot": "work-stage",
+          "surface": "bg-bg-sunken",
+          "emphasis": "focal",
+          "pad": "p-16",
+          "border": "none",
+          "span": "minmax(0, 1fr) flex-1 central viewport stage",
+          "accepts": {
+            "tiers": [
+              "section",
+              "panel"
+            ]
+          },
+          "role": "Quiet sunken central workspace framing canvas, code diff, or multi-column board."
+        },
+        {
+          "slot": "inspector-pane",
+          "surface": "bg-surface",
+          "emphasis": "supporting",
+          "pad": "p-16",
+          "typography": "TL3-4",
+          "border": "hairline",
+          "span": "w-shell-inspector (320px) trailing contextual inspector",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "record-detail",
+              "review-triage",
+              "messaging",
+              "reading-viewer"
+            ]
+          },
+          "role": "Compact property inspector with dense 28px/32px controls and tabular numerals."
+        }
+      ],
+      "summary": "Full-viewport compact multi-pane workbench dividing a sunken central work stage from crisp 248px nav and 320px inspector rails.",
+      "spatialSignature": "full, compact, 248px + 1fr + 320px shell, independent single scroll panes (PL4), TL3-2/TL3-4",
+      "bestFor": "Design editors, code-review studios, visual builders, and multi-pane IDEs.",
+      "keywords": [
+        "shell",
+        "workbench",
+        "editor",
+        "studio",
+        "ide",
+        "sidebar",
+        "inspector",
+        "kanban",
+        "board",
+        "canvas",
+        "builder"
+      ],
+      "mixes": [
+        {
+          "with": "centered-reading-rail",
+          "slot": "inspector-pane",
+          "relation": "contains",
+          "boundary": "pane-hairline",
+          "note": "Host an agent session transcript rail inside the inspector pane or center stage alongside the workbench."
+        },
+        {
+          "with": "master-detail-split",
+          "slot": "work-stage",
+          "relation": "contains",
+          "boundary": "pane-hairline",
+          "note": "Swap the central stage for a split review queue when navigating workspace issues."
+        },
+        {
+          "with": "recessed-metric-well",
+          "slot": "work-stage",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
+        }
+      ],
+      "avoid": [
+        "Creating nested conflicting scrollbars inside panes instead of giving each pane min-h-0 flex-1 overflow-y-auto",
+        "Using relaxed 40px controls and bloated 24px+ padding inside dense compact inspector rails"
+      ]
+    },
+    {
+      "id": "centered-reading-rail",
+      "name": "Centered Reading Rail",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "reading-viewer",
+      "secondaryFamilies": [
+        "narrative"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-narrow",
+      "measure": "measure-prose",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-32",
+        "blockGap": "gap-16",
+        "lockupGap": "gap-4",
+        "containerPad": "p-card",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "topology": {
+        "kind": "vertical-stack",
+        "tracks": "minmax(0, 68ch)",
+        "gap": "gap-32",
+        "align": "items-stretch"
+      },
+      "zones": [
+        {
+          "slot": "reading-column",
+          "surface": "bg-bg",
+          "emphasis": "primary",
+          "pad": "none",
+          "measure": "measure-prose",
+          "typography": "TL3-1",
+          "border": "none",
+          "role": "Unframed single-column prose, changelog narrative, or conversational turns pinned to measure-prose (68ch)."
+        },
+        {
+          "slot": "inline-artifact",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "measure": "measure-prose",
+          "radius": "md",
+          "typography": "TL3-2",
+          "border": "none",
+          "span": "inline turn, execution block, code diff, or approval prompt inside the same 68ch scan line",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "showcase",
+              "analytics"
+            ]
+          },
+          "role": "Grounded matte block elevating interactive tool calls or inline approvals without modal interruption."
+        }
+      ],
+      "summary": "Single centered 68ch reading column aligning prose, agent transcripts, inline tool blocks, and diffs to one optical scan line.",
+      "spatialSignature": "page-narrow, measure-prose (68ch), gap-32 turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2",
+      "bestFor": "Agent sessions, technical articles, changelogs, and long-form reviews.",
+      "keywords": [
+        "chat",
+        "agent",
+        "session",
+        "transcript",
+        "conversation",
+        "assistant",
+        "thread",
+        "comment",
+        "changelog",
+        "article",
+        "prose"
+      ],
+      "mixes": [
+        {
+          "with": "contextual-product-shell",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "note": "Dock the reading rail inside an outer workspace shell with file tree or inspector panes."
+        },
+        {
+          "with": "chronological-activity-spine",
+          "slot": "inline-artifact",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "note": "Embed structured execution steps inline between conversational prose turns."
+        },
+        {
+          "with": "sticky-rail-workspace",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "note": "Add a sticky outline rail alongside long technical articles."
+        },
+        {
+          "with": "borderless-ruled-flow",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-32",
+          "note": "Follow a long-form brief with unframed configuration rows."
+        }
+      ],
+      "avoid": [
+        "Allowing conversational turns or prose blocks to stretch wide past measure-prose (68ch)",
+        "Interrupting the inline scan flow with blocking modal overlays for routine single-step approvals"
+      ]
+    },
+    {
+      "id": "centered-focus-stage",
+      "name": "Centered Focus Stage",
+      "tier": "solo-screen",
+      "alsoFitsTiers": [
+        "section"
+      ],
+      "family": "configuration",
+      "secondaryFamilies": [
+        "narrative"
+      ],
+      "flowAxis": "fixed",
+      "surfaceMode": "M1/M2",
+      "density": "spacious",
+      "pageWidth": "page-narrow",
+      "measure": "measure-narrow",
+      "scrollModel": "viewport-stage",
+      "rhythm": {
+        "sectionGap": "gap-32",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-4",
+        "containerPad": "p-card",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "topology": {
+        "kind": "centered-focus",
+        "tracks": "minmax(0, 45ch)",
+        "gap": "gap-24",
+        "align": "items-center"
+      },
+      "zones": [
+        {
+          "slot": "stage-backdrop",
+          "surface": "bg-bg",
+          "emphasis": "chrome",
+          "pad": "p-24",
+          "border": "none",
+          "span": "full-viewport optical vertical center (slightly above geometric middle)",
+          "role": "Calm distraction-free neutral backdrop isolating one high-focus interaction."
+        },
+        {
+          "slot": "focus-sheet",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "measure": "measure-narrow",
+          "radius": "md",
+          "typography": "TL3-1",
+          "border": "none",
+          "span": "max-w-measure-narrow (45ch) standalone matte sheet",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "configuration",
+              "ledger"
+            ]
+          },
+          "role": "Single centered matte frame holding sign-in fields, verification code cells, multi-step progress, or empty activation."
+        }
+      ],
+      "summary": "Optically centered viewport stage isolating one verification, sign-in, or multi-step wizard sheet inside measure-narrow (45ch).",
+      "spatialSignature": "viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-24, TL3-1/TL3-2",
+      "bestFor": "Authentication, OTP verification, multi-step onboarding wizards, invite acceptance, and empty-workspace activation.",
+      "keywords": [
+        "auth",
+        "login",
+        "signin",
+        "signup",
+        "onboarding",
+        "wizard",
+        "verification",
+        "otp",
+        "activation",
+        "invite",
+        "setup",
+        "welcome",
+        "empty"
+      ],
+      "mixes": [
+        {
+          "with": "borderless-ruled-flow",
+          "slot": "focus-sheet",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-24",
+          "note": "Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider."
+        },
+        {
+          "with": "asymmetric-narrative-chapter",
+          "relation": "stack-band",
+          "boundary": "space-only",
+          "gap": "gap-48",
+          "note": "Anchor an unframed narrative chapter above an interactive activation stage."
+        },
+        {
+          "with": "sticky-rail-workspace",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Hand off completed workspace creation cleanly to plan/checkout confirmation."
+        }
+      ],
+      "avoid": [
+        "Stretching authentication or wizard fields wider than measure-narrow (45ch)",
+        "Placing competing high-emphasis solid actions inside the single focus gate"
+      ]
+    },
+    {
+      "id": "master-detail-split",
+      "name": "Master-Detail Split",
+      "tier": "app-frame",
+      "alsoFitsTiers": [
+        "section"
+      ],
+      "family": "review-triage",
+      "secondaryFamilies": [
+        "record-detail",
+        "messaging"
+      ],
+      "flowAxis": "fixed",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "full",
+      "measure": "measure-body",
+      "scrollModel": "independent-panes",
+      "rhythm": {
+        "sectionGap": "gap-24",
+        "blockGap": "gap-16",
+        "lockupGap": "gap-4",
+        "containerPad": "p-card",
+        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+      },
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "topology": {
+        "kind": "dual-weighted",
+        "tracks": "minmax(20rem, 22.5rem) minmax(0, 1fr)",
+        "gap": "gap-0",
+        "align": "items-stretch",
+        "collapseBelow": "900px"
+      },
+      "zones": [
+        {
+          "slot": "index-rail",
+          "surface": "bg-bg",
+          "emphasis": "supporting",
+          "pad": "p-12",
+          "typography": "TL3-2",
+          "border": "hairline",
+          "span": "w-shell-list (320px-360px) scrollable scannable queue rail",
+          "role": "Dense unboxed row index with quiet active selection fill, status indicator, and single scroll owner."
+        },
+        {
+          "slot": "detail-canvas",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "measure": "measure-body",
+          "typography": "TL3-2",
+          "border": "none",
+          "span": "flex-1 independently scrolling selected item canvas constrained to measure-body",
+          "accepts": {
+            "tiers": [
+              "panel",
+              "section"
+            ],
+            "families": [
+              "record-detail",
+              "review-triage",
+              "reading-viewer",
+              "messaging"
+            ]
+          },
+          "role": "Primary matte reading and decision canvas featuring item header, primary action bar, and hairline-ruled detail bands."
+        }
+      ],
+      "summary": "Full-bleed 320px/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.",
+      "spatialSignature": "full, 320px-360px bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4",
+      "bestFor": "Inboxes, support ticket queues, issue triage, run review queues, CRM contact browsers, and notifications.",
+      "keywords": [
+        "inbox",
+        "triage",
+        "master-detail",
+        "tickets",
+        "issues",
+        "messages",
+        "mail",
+        "notifications",
+        "contacts",
+        "support",
+        "helpdesk",
+        "queue",
+        "runs"
+      ],
+      "mixes": [
+        {
+          "with": "chronological-activity-spine",
+          "slot": "detail-canvas",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-24",
+          "note": "Render the selected item execution log or reply history inside detail-canvas beneath a 1:1 divider."
+        },
+        {
+          "with": "filterable-collection-index",
+          "slot": "index-rail",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-16",
+          "note": "Pair compact filter controls with the index-rail without card wrappers."
+        },
+        {
+          "with": "contextual-product-shell",
+          "slot": "work-stage",
+          "relation": "nest-inside",
+          "boundary": "pane-hairline",
+          "note": "Mount inside the main workspace chrome work-stage when paired with a far-left navigation rail."
+        },
+        {
+          "with": "centered-reading-rail",
+          "slot": "detail-canvas",
+          "relation": "contains",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "note": "Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure."
+        }
+      ],
+      "avoid": [
+        "Wrapping every item inside the master index-rail in standalone bordered boxes instead of subtle selection tint on bg-bg",
+        "Creating nested double scrollbars instead of independent single scroll containers per pane (PL4)"
+      ]
+    },
+    {
+      "id": "filterable-collection-index",
+      "name": "Filterable Collection Index",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "collection",
+      "secondaryFamilies": [
+        "pipeline"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-xl",
+      "measure": "none",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-32",
+        "blockGap": "gap-16",
+        "lockupGap": "gap-4",
+        "containerPad": "none",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "topology": {
+        "kind": "header-canvas-footer",
+        "tracks": "minmax(0, 1fr)",
+        "gap": "gap-16",
+        "align": "items-stretch"
+      },
+      "zones": [
+        {
+          "slot": "header-toolbar",
+          "surface": "bg-bg",
+          "emphasis": "supporting",
+          "pad": "none",
+          "typography": "TL3-2",
+          "border": "none",
+          "span": "unframed titlebar + search field + filter triggers + active chip strip",
+          "role": "Open control strip sitting directly on background without a box wrapper, carrying one solid creation CTA."
+        },
+        {
+          "slot": "collection-grid",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "none",
+          "radius": "md",
+          "typography": "TL3-4",
+          "border": "divider-bottom",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "collection"
+            ]
+          },
+          "role": "Clean matte data surface with light border-b column headers, 1px horizontal row dividers, and tabular numbers."
+        },
+        {
+          "slot": "footer-bar",
+          "surface": "bg-bg",
+          "emphasis": "chrome",
+          "pad": "none",
+          "typography": "TL3-2",
+          "border": "none",
+          "role": "Quiet bottom summary count and page navigation bar aligned below the collection."
+        }
+      ],
+      "summary": "Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.",
+      "spatialSignature": "page-xl, M1 header-toolbar + gap-16 + M2 collection-grid + footer-bar, TL3-2/TL3-4",
+      "bestFor": "Order tables, member directories, project lists, asset inventories, and filterable management screens.",
+      "keywords": [
+        "directory",
+        "collection",
+        "orders",
+        "members",
+        "inventory",
+        "records",
+        "search",
+        "pagination",
+        "listing",
+        "dataset",
+        "index",
+        "management",
+        "bulk",
+        "table"
+      ],
+      "mixes": [
+        {
+          "with": "recessed-metric-well",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested."
+        },
+        {
+          "with": "master-detail-split",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "note": "Open a trailing slide-over or split detail canvas when inspecting a selected directory record."
+        },
+        {
+          "with": "sticky-rail-workspace",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
+        },
+        {
+          "with": "borderless-ruled-flow",
+          "relation": "stack-band",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "note": "Place directory retention settings beneath a horizontal 1:1 divider."
+        }
+      ],
+      "avoid": [
+        "Injecting decorative KPI trays above an operational directory when no summary telemetry was requested",
+        "Boxing the search and filter toolbar inside an outer matte sheet instead of letting it rest on bg-bg"
+      ]
+    },
+    {
+      "id": "chronological-activity-spine",
+      "name": "Chronological Activity Spine",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "panel"
+      ],
+      "family": "reading-viewer",
+      "secondaryFamilies": [
+        "review-triage",
+        "messaging"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1",
+      "density": "default",
+      "pageWidth": "page-md",
+      "measure": "measure-body",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-32",
+        "blockGap": "gap-16",
+        "lockupGap": "gap-4",
+        "containerPad": "none",
+        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+      },
+      "typographyPairings": [
+        "TL3-2",
+        "TL3-4"
+      ],
+      "topology": {
+        "kind": "gutter-track",
+        "tracks": "minmax(0, 1fr)",
+        "gap": "gap-32",
+        "align": "items-stretch"
+      },
+      "zones": [
+        {
+          "slot": "date-band",
+          "surface": "bg-bg",
+          "emphasis": "supporting",
+          "pad": "none",
+          "measure": "measure-body",
+          "typography": "TL3-2",
+          "border": "divider-top",
+          "role": "Chronological group heading separated from prior days or releases by a symmetric 1:1 hairline."
+        },
+        {
+          "slot": "event-spine",
+          "surface": "bg-bg",
+          "emphasis": "focal",
+          "pad": "none",
+          "measure": "measure-body",
+          "typography": "TL3-4",
+          "border": "none",
+          "span": "continuous 1px vertical track anchoring status markers, actor lockups, and right-aligned tabular timestamps",
+          "role": "Unframed vertical spine connecting deployment steps, audit events, or execution traces cleanly on background."
+        }
+      ],
+      "summary": "Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with 1px hairlines and tabular timestamps.",
+      "spatialSignature": "page-md, M1 unframed vertical spine, measure-body, gap-32 bands, gap-16 entries, tabular-nums, TL3-2/TL3-4",
+      "bestFor": "Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.",
+      "keywords": [
+        "timeline",
+        "activity",
+        "audit",
+        "history",
+        "events",
+        "deployments",
+        "releases",
+        "incidents",
+        "status",
+        "feed",
+        "trace",
+        "runs"
+      ],
+      "mixes": [
+        {
+          "with": "recessed-metric-well",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Follow uptime or deploy frequency summary metrics with the unframed chronological spine."
+        },
+        {
+          "with": "master-detail-split",
+          "slot": "detail-canvas",
+          "relation": "nest-inside",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-24",
+          "note": "Show chronological step traces inside a selected triage detail canvas."
+        },
+        {
+          "with": "sticky-rail-workspace",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
+        },
+        {
+          "with": "centered-reading-rail",
+          "slot": "inline-artifact",
+          "relation": "nest-inside",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "note": "Embed compact step trace spines inline within long-form postmortems."
+        }
+      ],
+      "avoid": [
+        "Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet 1px spine",
+        "Omitting tabular-nums on timestamps or painting neutral activity rows with decorative status fills"
+      ]
+    },
+    {
+      "id": "sticky-rail-workspace",
+      "name": "Sticky Rail Workspace",
+      "tier": "section",
+      "family": "ledger",
+      "secondaryFamilies": [
+        "record-detail",
+        "configuration",
+        "reading-viewer"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-md",
+      "measure": "measure-body",
+      "scrollModel": "sticky-companion",
+      "rhythm": {
+        "sectionGap": "gap-48",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-4",
+        "containerPad": "p-card",
+        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+      },
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "topology": {
+        "kind": "sticky-sidebar",
+        "tracks": "minmax(0, 1fr) minmax(12.5rem, 20rem)",
+        "gap": "gap-32",
+        "align": "items-start",
+        "collapseBelow": "1024px",
+        "stickyOffset": "var(--cs-shell-header-h, 48px)"
+      },
+      "zones": [
+        {
+          "slot": "primary-flow",
+          "surface": "bg-bg",
+          "emphasis": "primary",
+          "pad": "none",
+          "measure": "measure-body",
+          "typography": "TL3-1",
+          "border": "divider-top",
+          "span": "minmax(0, 1fr) scrollable left/center unframed section stack separated by 1:1 hairlines",
+          "accepts": {
+            "tiers": [
+              "section",
+              "panel"
+            ]
+          },
+          "role": "Unframed primary decision, configuration, or long-form content stream resting directly on background."
+        },
+        {
+          "slot": "sticky-rail",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "measure": "measure-narrow",
+          "radius": "md",
+          "typography": "TL3-2",
+          "border": "none",
+          "span": "200px (shell-toc) or 320px (shell-inspector) sticky companion column offset by 48px",
+          "accepts": {
+            "tiers": [
+              "panel"
+            ],
+            "families": [
+              "ledger",
+              "record-detail",
+              "reading-viewer"
+            ]
+          },
+          "role": "Elevated matte summary, pricing ledger, or sticky outline rail holding itemized totals and the single primary action."
+        }
+      ],
+      "summary": "Asymmetric sticky-companion split pairing an unframed M1 primary flow against a pinned M2 summary or outline rail offset by shell-header-h.",
+      "spatialSignature": "page-md, sticky-companion 1fr + 320px/200px, M1 primary-flow + M2 sticky-rail, sticky top-shell-header-h, TL3-1/TL3-2",
+      "bestFor": "Checkout and upgrade flows, documentation pages with sticky outlines, invoice reviews, and resource detail screens.",
+      "keywords": [
+        "checkout",
+        "summary",
+        "sticky",
+        "rail",
+        "toc",
+        "outline",
+        "documentation",
+        "reference",
+        "metadata",
+        "resource",
+        "invoice",
+        "order",
+        "upgrade"
+      ],
+      "mixes": [
+        {
+          "with": "borderless-ruled-flow",
+          "slot": "primary-flow",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-48",
+          "note": "Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail."
+        },
+        {
+          "with": "pinned-footer-comparison-grid",
+          "relation": "stack-band",
+          "boundary": "surface-shift",
+          "gap": "gap-48",
+          "note": "Transition from tier selection columns straight into sticky checkout summary."
+        },
+        {
+          "with": "chronological-activity-spine",
+          "slot": "primary-flow",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-32",
+          "note": "Display invoice or resource change history inside the primary-flow beside sticky metadata."
+        },
+        {
+          "with": "centered-reading-rail",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-32",
+          "note": "Attach a sticky outline rail beside a 68ch documentation column."
+        },
+        {
+          "with": "filterable-collection-index",
+          "relation": "companion-pane",
+          "boundary": "space-only",
+          "gap": "gap-24",
+          "note": "Pair line-item collections alongside a sticky summary ledger."
+        }
+      ],
+      "avoid": [
+        "Wrapping both primary-flow and sticky-rail in equal-weight matte sheets so neither side holds hierarchy",
+        "Omitting shell-header-h sticky top offset or placing overflow-hidden on an ancestor that disables sticky positioning"
+      ]
+    }
+  ],
+  "components": {
+    "accordion": {
+      "id": "accordion",
+      "name": "Accordion",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Fold a long page, FAQ or settings group into titled sections that open in place.",
+      "keywords": [
+        "collapse",
+        "collapsible",
+        "expander",
+        "disclosure",
+        "faq",
+        "details"
+      ],
+      "pairs": [
+        "badge",
+        "section-header"
+      ],
+      "consider": [
+        {
+          "id": "tabs",
+          "when": "the sections are peers and people look at one view at a time"
+        }
+      ]
+    },
+    "activity-tree": {
+      "id": "activity-tree",
+      "name": "ActivityTree",
+      "scope": "core",
+      "category": "agent",
+      "intent": "Show an agent run as its plan steps with each tool call nested under the step that made it.",
+      "keywords": [
+        "run log",
+        "trace",
+        "execution tree",
+        "task tree",
+        "agent steps",
+        "worker status"
+      ],
+      "pairs": [
+        "tool-call",
+        "message",
+        "timeline"
+      ],
+      "consider": [
+        {
+          "id": "stepper",
+          "when": "people only need the steps and their progress, not the calls behind them"
+        },
+        {
+          "id": "tool-call",
+          "when": "one call is shown on its own in the transcript, with its result"
+        },
+        {
+          "id": "timeline",
+          "when": "the view is a history of finished checkpoints or revisions"
+        }
+      ]
+    },
+    "agent-request": {
+      "id": "agent-request",
+      "name": "AgentRequest",
+      "scope": "core",
+      "category": "agent",
+      "intent": "Let the agent ask the person to decide inline: build a proposed plan, review a batch of changes, or allow an action.",
+      "keywords": [
+        "approval",
+        "permission prompt",
+        "confirm",
+        "proposal",
+        "review changes",
+        "human in the loop",
+        "consent"
+      ],
+      "pairs": [
+        "message",
+        "token-diff",
+        "chip",
+        "choice-group",
+        "composer"
+      ],
+      "consider": [
+        {
+          "id": "dialog",
+          "when": "the decision must block the whole app until it is answered"
+        },
+        {
+          "id": "choice-group",
+          "when": "the agent asks a clarifying question with a few answer options"
+        },
+        {
+          "id": "alert",
+          "when": "the agent reports something that needs no decision"
+        }
+      ]
+    },
+    "alert": {
+      "id": "alert",
+      "name": "Alert",
+      "scope": "core",
+      "category": "structure",
+      "intent": "A message about the current context that stays on the page, inline in a card, panel or form.",
+      "keywords": [
+        "banner",
+        "callout",
+        "notice",
+        "message bar",
+        "inline message",
+        "warning"
+      ],
+      "pairs": [
+        "button",
+        "card",
+        "field"
+      ],
+      "consider": [
+        {
+          "id": "toast",
+          "when": "the message confirms an action and can go away on its own"
+        },
+        {
+          "id": "empty-state",
+          "when": "the region has nothing in it yet and needs a way forward"
+        }
+      ]
+    },
+    "alias-chain": {
+      "id": "alias-chain",
+      "name": "AliasChain",
+      "scope": "studio",
+      "category": "data",
+      "intent": "Show how a design token resolves, step by step, down to the primitive it reads from.",
+      "keywords": [
+        "token alias",
+        "reference chain",
+        "resolution path",
+        "token reference",
+        "inheritance"
+      ],
+      "pairs": [
+        "inspector-bindings",
+        "color-tile",
+        "token-diff"
+      ],
+      "consider": [
+        {
+          "id": "breadcrumb",
+          "when": "the path is a place to navigate rather than a token"
+        }
+      ]
+    },
+    "alignment-pad": {
+      "id": "alignment-pad",
+      "name": "AlignmentPad",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Pick where children sit inside an auto-layout frame on a 3×3 grid; the chosen cell also shows the flow direction.",
+      "keywords": [
+        "alignment matrix",
+        "align items",
+        "justify content",
+        "anchor point",
+        "origin picker",
+        "nine grid"
+      ],
+      "pairs": [
+        "auto-layout",
+        "number-field",
+        "segmented-control"
+      ],
+      "consider": [
+        {
+          "id": "button-group",
+          "when": "aligning selected layers to each other rather than children inside a frame"
+        },
+        {
+          "id": "constraints-control",
+          "when": "pinning a frame to its parent instead of placing its children"
+        }
+      ]
+    },
+    "angle-dial": {
+      "id": "angle-dial",
+      "name": "AngleDial",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Set a direction or rotation by dragging a needle around a small dial, next to an angle field.",
+      "keywords": [
+        "rotation knob",
+        "angle picker",
+        "direction",
+        "knob",
+        "gradient angle",
+        "degrees"
+      ],
+      "pairs": [
+        "number-field",
+        "gradient-editor",
+        "icon-button"
+      ],
+      "consider": [
+        {
+          "id": "number-field",
+          "when": "an exact typed angle is all that is needed"
+        },
+        {
+          "id": "slider",
+          "when": "the value is a bounded linear range rather than a direction"
+        }
+      ]
+    },
+    "app-shell": {
+      "id": "app-shell",
+      "name": "AppShell",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Frame a web or desktop workspace with an optional icon rail, collapsible sidebar, sticky 48px header, fluid main stage and optional trailing aside.",
+      "keywords": [
+        "console shell",
+        "desktop shell",
+        "connected chrome",
+        "dual rail",
+        "sidebar layout",
+        "inset shell",
+        "titlebar",
+        "mobile drawer"
+      ],
+      "pairs": [
+        "nav-list",
+        "breadcrumb",
+        "page-container",
+        "side-panel",
+        "sheet",
+        "section-header"
+      ],
+      "consider": [
+        {
+          "id": "split-layout",
+          "when": "the screen only needs a two-column split inside an existing page rather than full application chrome"
+        },
+        {
+          "id": "side-panel",
+          "when": "only one docked resizable panel is needed inside an existing workspace layout"
+        },
+        {
+          "id": "page-container",
+          "when": "the page uses a centered reading or marketing layout without persistent navigation rails"
+        }
+      ]
+    },
+    "app-tile": {
+      "id": "app-tile",
+      "name": "AppTile",
+      "scope": "core",
+      "category": "card",
+      "intent": "A tile card for one app, plugin or link: glyph, name, two-line description. Free trailing slot (put a Menu there) and meta slot.",
+      "keywords": [
+        "app tile",
+        "plugin tile",
+        "link card",
+        "clickable card",
+        "launcher",
+        "app grid",
+        "home grid"
+      ],
+      "pairs": [
+        "badge",
+        "menu",
+        "icon-button"
+      ],
+      "consider": [
+        {
+          "id": "card",
+          "when": "the card carries more content than a glyph, a name and two lines, or is not a target"
+        },
+        {
+          "id": "choice-group",
+          "when": "pressing the tile selects it among options instead of leaving"
+        }
+      ]
+    },
+    "aspect-frame": {
+      "id": "aspect-frame",
+      "name": "AspectFrame",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Lock media, video or preview surfaces to a fixed aspect ratio with an optional sunken double-bezel frame and corner overlays.",
+      "keywords": [
+        "aspect ratio",
+        "media frame",
+        "thumbnail",
+        "video container",
+        "bezel",
+        "overlay"
+      ],
+      "pairs": [
+        "card",
+        "badge",
+        "button",
+        "bento-grid"
+      ],
+      "consider": [
+        {
+          "id": "card",
+          "when": "grouping titled text content and actions rather than a ratio-locked media surface"
+        }
+      ]
+    },
+    "auto-grid": {
+      "id": "auto-grid",
+      "name": "AutoGrid",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Arrange homogeneous cards or tiles in an intrinsic responsive grid driven by a minimum item width without viewport breakpoints.",
+      "keywords": [
+        "auto fill",
+        "auto fit",
+        "card grid",
+        "responsive grid",
+        "gallery",
+        "tiles"
+      ],
+      "pairs": [
+        "card",
+        "well-card",
+        "page-container",
+        "section-header"
+      ],
+      "consider": [
+        {
+          "id": "bento-grid",
+          "when": "cells span multiple columns or rows in an asymmetric dashboard tray"
+        },
+        {
+          "id": "scroll-rail",
+          "when": "items should stay on one horizontal row with snapping rather than wrapping vertically"
+        }
+      ]
+    },
+    "auto-layout": {
+      "id": "auto-layout",
+      "name": "AutoLayout",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "The auto-layout section of an inspector: flow, alignment, gap, distribution, wrap, padding, clip and grid tracks of a frame.",
+      "keywords": [
+        "flexbox",
+        "stack layout",
+        "autolayout",
+        "spacing",
+        "padding",
+        "gap",
+        "frame layout",
+        "layout grid"
+      ],
+      "pairs": [
+        "side-panel",
+        "position-size",
+        "constraints-control"
+      ],
+      "consider": [
+        {
+          "id": "alignment-pad",
+          "when": "only the alignment pick is needed, not the whole layout section"
+        },
+        {
+          "id": "grid-tracks",
+          "when": "editing grid columns or rows outside a full layout section"
+        }
+      ]
+    },
+    "avatar": {
+      "id": "avatar",
+      "name": "Avatar",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "Show who someone is with an identity colour and initials, or mark the agent with its spectrum core.",
+      "keywords": [
+        "profile picture",
+        "user icon",
+        "initials",
+        "persona",
+        "avatar stack",
+        "collaborators",
+        "facepile"
+      ],
+      "pairs": [
+        "message",
+        "list",
+        "badge",
+        "tooltip"
+      ],
+      "consider": []
+    },
+    "badge": {
+      "id": "badge",
+      "name": "Badge",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "A small read-only label for a status, a count, a design token name or a contrast result.",
+      "keywords": [
+        "tag",
+        "pill",
+        "lozenge",
+        "status label",
+        "counter",
+        "token chip",
+        "contrast chip",
+        "new label"
+      ],
+      "pairs": [
+        "list",
+        "table",
+        "tabs",
+        "card",
+        "menu"
+      ],
+      "consider": [
+        {
+          "id": "chip",
+          "when": "the token can be clicked, toggled or removed"
+        },
+        {
+          "id": "kbd",
+          "when": "it shows a key or shortcut"
+        }
+      ]
+    },
+    "bento-grid": {
+      "id": "bento-grid",
+      "name": "BentoGrid",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Arrange metric and feature cards in a responsive asymmetric grid as a nested sunken tray or standalone layout.",
+      "keywords": [
+        "bento",
+        "grid",
+        "tray",
+        "masonry",
+        "kpi grid",
+        "dashboard grid"
+      ],
+      "pairs": [
+        "card",
+        "well-card",
+        "auto-grid",
+        "page-container"
+      ],
+      "consider": [
+        {
+          "id": "auto-grid",
+          "when": "all cards share uniform width without spanning cells"
+        },
+        {
+          "id": "card",
+          "when": "placing one standalone surface rather than a multi-tile grid arrangement"
+        }
+      ]
+    },
+    "breadcrumb": {
+      "id": "breadcrumb",
+      "name": "Breadcrumb",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "Show where the current page sits in a hierarchy, with links back up to its ancestors.",
+      "keywords": [
+        "breadcrumbs",
+        "path",
+        "trail",
+        "location",
+        "crumbs",
+        "hierarchy"
+      ],
+      "pairs": [
+        "tabs",
+        "section-header",
+        "icon-button"
+      ],
+      "consider": [
+        {
+          "id": "tabs",
+          "when": "the user moves between siblings rather than up the hierarchy"
+        },
+        {
+          "id": "nav-list",
+          "when": "a side column lists the places to go"
+        }
+      ]
+    },
+    "button": {
+      "id": "button",
+      "name": "Button",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "Run one action with a text label, from the main submit of a form to quiet commands in a row.",
+      "keywords": [
+        "CTA",
+        "call to action",
+        "submit",
+        "primary button",
+        "command",
+        "save",
+        "confirm"
+      ],
+      "pairs": [
+        "icon-button",
+        "button-group",
+        "dialog",
+        "field",
+        "tooltip",
+        "kbd"
+      ],
+      "consider": [
+        {
+          "id": "icon-button",
+          "when": "the action is clear from an icon alone"
+        },
+        {
+          "id": "button-group",
+          "when": "several related actions sit together in a row"
+        },
+        {
+          "id": "chip",
+          "when": "it is a quick option or filter rather than a command"
+        }
+      ]
+    },
+    "button-group": {
+      "id": "button-group",
+      "name": "ButtonGroup",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "Keep a row of related plain actions together on a small inset track, like the align bar of an inspector.",
+      "keywords": [
+        "align bar",
+        "alignment buttons",
+        "attached buttons",
+        "button bar",
+        "action group",
+        "distribute"
+      ],
+      "pairs": [
+        "icon-button",
+        "button",
+        "section-header",
+        "tooltip"
+      ],
+      "consider": [
+        {
+          "id": "toggle-group",
+          "when": "items stay pressed to show a state"
+        },
+        {
+          "id": "segmented-control",
+          "when": "the row picks one mode among several"
+        }
+      ]
+    },
+    "calendar": {
+      "id": "calendar",
+      "name": "Calendar",
+      "scope": "core",
+      "category": "form",
+      "intent": "Pick a date or a date range on a month grid that is shown open, with quick-pick shortcuts.",
+      "keywords": [
+        "month view",
+        "day picker",
+        "date grid",
+        "range picker",
+        "datepicker panel",
+        "schedule"
+      ],
+      "pairs": [
+        "date-picker",
+        "popover",
+        "chip"
+      ],
+      "consider": [
+        {
+          "id": "date-picker",
+          "when": "the date belongs in a form field that opens the calendar on demand"
+        }
+      ]
+    },
+    "caption": {
+      "id": "caption",
+      "name": "Caption",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "One or two sentences of description under a section title or beside a control, muted for hints and meta.",
+      "keywords": [
+        "helper text",
+        "subtitle",
+        "footnote",
+        "help text",
+        "muted text",
+        "secondary text",
+        "meta text",
+        "paragraph",
+        "body text"
+      ],
+      "pairs": [
+        "field",
+        "settings-list",
+        "switch",
+        "number-field"
+      ],
+      "consider": [
+        {
+          "id": "section-header",
+          "when": "the text is a section title rather than a sentence under one"
+        },
+        {
+          "id": "alert",
+          "when": "the message is a result or a problem that needs its own box and an icon"
+        },
+        {
+          "id": "tooltip",
+          "when": "the help belongs behind an icon and shows on demand instead of taking room on the page"
+        }
+      ]
+    },
+    "card": {
+      "id": "card",
+      "name": "Card",
+      "scope": "core",
+      "category": "card",
+      "intent": "Group related content into one static surface with a header, a body and a footer.",
+      "keywords": [
+        "tile",
+        "panel",
+        "box",
+        "surface",
+        "feature card"
+      ],
+      "pairs": [
+        "button",
+        "badge",
+        "avatar",
+        "section-header",
+        "list"
+      ],
+      "consider": [
+        {
+          "id": "app-tile",
+          "when": "the whole card is one link or one action"
+        },
+        {
+          "id": "choice-group",
+          "when": "the cards are options of a set that the user picks from"
+        },
+        {
+          "id": "well-card",
+          "when": "one figure or short list should sit in a sunken double bezel"
+        }
+      ]
+    },
+    "change-detail": {
+      "id": "change-detail",
+      "name": "ChangeDetail",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "List the changes in one revision: modified, added or deleted, on which layer or property, with the old and new values.",
+      "keywords": [
+        "changelog",
+        "revision diff",
+        "version history",
+        "audit log",
+        "before after",
+        "what changed"
+      ],
+      "pairs": [
+        "timeline",
+        "activity-tree",
+        "token-diff"
+      ],
+      "consider": [
+        {
+          "id": "token-diff",
+          "when": "the change is a flat before and after list of token values"
+        },
+        {
+          "id": "code-diff",
+          "when": "the change is line-level code"
+        }
+      ]
+    },
+    "channel-slider": {
+      "id": "channel-slider",
+      "name": "ChannelSlider",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Edit a colour channel by channel in OKLCH, HSL or hex, each track painting the real range of its channel.",
+      "keywords": [
+        "color sliders",
+        "oklch",
+        "lch",
+        "hsl",
+        "color channels",
+        "lightness",
+        "chroma",
+        "hue",
+        "token color"
+      ],
+      "pairs": [
+        "color-well",
+        "input",
+        "alias-chain"
+      ],
+      "consider": [
+        {
+          "id": "color-picker",
+          "when": "picking a paint visually on a plane with page swatches"
+        },
+        {
+          "id": "input",
+          "when": "only the hex digits need editing (prefix \"#\")"
+        }
+      ]
+    },
+    "checkbox": {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "scope": "core",
+      "category": "form",
+      "intent": "Mark options on or off in a form that is saved, with a mixed state for a partly checked set.",
+      "keywords": [
+        "tick box",
+        "check mark",
+        "select all",
+        "indeterminate",
+        "tri-state",
+        "opt in"
+      ],
+      "pairs": [
+        "field",
+        "button",
+        "table",
+        "list"
+      ],
+      "consider": [
+        {
+          "id": "switch",
+          "when": "the setting takes effect at once, with no save step"
+        },
+        {
+          "id": "choice-group",
+          "when": "each option needs a description, a price or a larger target"
+        }
+      ]
+    },
+    "chip": {
+      "id": "chip",
+      "name": "Chip",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "A compact token for a filter, a quick option, a toggle or a removable reference to a frame or file.",
+      "keywords": [
+        "filter chip",
+        "tag",
+        "pill",
+        "token",
+        "quick reply",
+        "suggestion chip",
+        "attachment",
+        "reference"
+      ],
+      "pairs": [
+        "tag-input",
+        "composer",
+        "calendar",
+        "badge"
+      ],
+      "consider": [
+        {
+          "id": "badge",
+          "when": "the label is read-only status or a count"
+        },
+        {
+          "id": "tag-input",
+          "when": "the user types the values in"
+        },
+        {
+          "id": "segmented-control",
+          "when": "exactly one of a few options is chosen"
+        }
+      ]
+    },
+    "choice-group": {
+      "id": "choice-group",
+      "name": "ChoiceGroup",
+      "scope": "core",
+      "category": "form",
+      "intent": "Pick one or several options from a short set shown at once as answer rows (the default) or cards with room to explain.",
+      "keywords": [
+        "choice cards",
+        "radio cards",
+        "pricing plans",
+        "plan picker",
+        "selectable cards",
+        "clarifying question"
+      ],
+      "pairs": [
+        "field",
+        "button",
+        "dialog",
+        "message"
+      ],
+      "consider": [
+        {
+          "id": "choice-tiles",
+          "when": "a few short options fit best as a grid of equal tiles (an export format, an import source)"
+        },
+        {
+          "id": "radio-group",
+          "when": "plain labels are enough and the list sits in a dense form"
+        },
+        {
+          "id": "segmented-control",
+          "when": "it is a compact switch between a few short modes"
+        },
+        {
+          "id": "select",
+          "when": "there are many options and space is tight"
+        }
+      ]
+    },
+    "choice-tiles": {
+      "id": "choice-tiles",
+      "name": "ChoiceTiles",
+      "scope": "core",
+      "category": "form",
+      "intent": "Pick one or several options from a short set shown at once as a grid of equal tiles, such as an export format or an import source.",
+      "keywords": [
+        "option tiles",
+        "format picker",
+        "export format",
+        "import source",
+        "tile picker",
+        "selectable tiles"
+      ],
+      "pairs": [
+        "field",
+        "button",
+        "dialog"
+      ],
+      "consider": [
+        {
+          "id": "choice-group",
+          "when": "the options need a sentence, a price or an agent question"
+        },
+        {
+          "id": "segmented-control",
+          "when": "it is a compact switch between a few short modes"
+        },
+        {
+          "id": "select",
+          "when": "there are many options and space is tight"
+        }
+      ]
+    },
+    "code-diff": {
+      "id": "code-diff",
+      "name": "CodeDiff",
+      "scope": "core",
+      "category": "agent",
+      "intent": "Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.",
+      "keywords": [
+        "patch",
+        "changes",
+        "unified diff",
+        "pull request",
+        "code review",
+        "changeset",
+        "added removed lines"
+      ],
+      "pairs": [
+        "tool-call",
+        "agent-request",
+        "message"
+      ],
+      "consider": [
+        {
+          "id": "token-diff",
+          "when": "the change is a set of token values rather than lines of code"
+        }
+      ]
+    },
+    "color-picker": {
+      "id": "color-picker",
+      "name": "ColorPicker",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Pick one paint in a popover: a saturation and brightness plane, hue and alpha, eyedropper, hex fields and page swatches.",
+      "keywords": [
+        "colour picker",
+        "color chooser",
+        "eyedropper",
+        "swatches",
+        "hsv",
+        "paint picker",
+        "fill picker"
+      ],
+      "pairs": [
+        "color-well",
+        "paint-well",
+        "gradient-editor",
+        "popover"
+      ],
+      "consider": [
+        {
+          "id": "channel-slider",
+          "when": "a token colour is tuned precisely, channel by channel"
+        },
+        {
+          "id": "gradient-editor",
+          "when": "the paint is a gradient rather than a flat colour"
+        }
+      ]
+    },
+    "color-tile": {
+      "id": "color-tile",
+      "name": "ColorTile",
+      "scope": "studio",
+      "category": "data",
+      "intent": "Show a colour token as a swatch with its value and its contrast against white and black.",
+      "keywords": [
+        "swatch",
+        "color chip",
+        "palette",
+        "contrast check",
+        "wcag",
+        "color token"
+      ],
+      "pairs": [
+        "alias-chain"
+      ],
+      "consider": [
+        {
+          "id": "color-well",
+          "when": "people should pick or edit the colour"
+        }
+      ]
+    },
+    "color-well": {
+      "id": "color-well",
+      "name": "ColorWell",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "A swatch of the current paint: flat colour, gradient or translucent colour, with a mixed look for multi-selections.",
+      "keywords": [
+        "swatch",
+        "color chip",
+        "color sample",
+        "color preview",
+        "paint swatch"
+      ],
+      "pairs": [
+        "color-picker",
+        "paint-well",
+        "stack-row"
+      ],
+      "consider": [
+        {
+          "id": "color-tile",
+          "when": "showing a palette colour with its name and value"
+        },
+        {
+          "id": "paint-well",
+          "when": "the row also needs the hex digits and alpha"
+        }
+      ]
+    },
+    "combobox": {
+      "id": "combobox",
+      "name": "Combobox",
+      "scope": "core",
+      "category": "form",
+      "intent": "Choose from a long list by typing to filter it, inline in a form or from a compact trigger.",
+      "keywords": [
+        "autocomplete",
+        "typeahead",
+        "searchable select",
+        "autosuggest",
+        "font picker",
+        "model picker",
+        "filter list"
+      ],
+      "pairs": [
+        "field",
+        "picker-trigger",
+        "badge",
+        "popover"
+      ],
+      "consider": [
+        {
+          "id": "select",
+          "when": "there are about seven options or fewer and typing adds nothing"
+        },
+        {
+          "id": "tag-input",
+          "when": "the user enters several free values rather than one from a list"
+        },
+        {
+          "id": "menu",
+          "when": "the list holds commands to run, not a value to keep"
+        }
+      ]
+    },
+    "command-palette": {
+      "id": "command-palette",
+      "name": "CommandPalette",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "Let the person run any command or jump anywhere by typing, from a global shortcut, with commands in groups and their shortcuts shown.",
+      "keywords": [
+        "command menu",
+        "command k",
+        "quick open",
+        "spotlight",
+        "action search",
+        "palette"
+      ],
+      "pairs": [
+        "kbd",
+        "dialog",
+        "combobox"
+      ],
+      "consider": [
+        {
+          "id": "combobox",
+          "when": "the person picks one value for a field rather than running a command"
+        },
+        {
+          "id": "menu",
+          "when": "the commands are few and belong to one trigger or one object"
+        }
+      ]
+    },
+    "composer": {
+      "id": "composer",
+      "name": "Composer",
+      "scope": "core",
+      "category": "agent",
+      "intent": "The box where a person writes to the agent: attachments inside the box above the text, attach, footer chips (model, effort) and send or stop.",
+      "keywords": [
+        "prompt box",
+        "chat input",
+        "ask bar",
+        "message input",
+        "prompt field",
+        "omnibox",
+        "chat box"
+      ],
+      "pairs": [
+        "message",
+        "menu",
+        "popover",
+        "context-analytics",
+        "chip"
+      ],
+      "consider": [
+        {
+          "id": "textarea",
+          "when": "the text is a plain multi-line form field with no agent around it"
+        },
+        {
+          "id": "input",
+          "when": "a single-line question or search is enough"
+        }
+      ]
+    },
+    "constraints-control": {
+      "id": "constraints-control",
+      "name": "ConstraintsControl",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Pin a frame to its parent with a box of pins and two matching selects, plus a note on what resizing will do.",
+      "keywords": [
+        "pinning",
+        "anchors",
+        "resizing",
+        "responsive",
+        "layout constraints"
+      ],
+      "pairs": [
+        "position-size",
+        "auto-layout",
+        "button-group"
+      ],
+      "consider": [
+        {
+          "id": "alignment-pad",
+          "when": "placing children inside an auto-layout frame instead"
+        },
+        {
+          "id": "position-size",
+          "when": "editing the frame position and size themselves"
+        }
+      ]
+    },
+    "context-analytics": {
+      "id": "context-analytics",
+      "name": "ContextAnalytics",
+      "scope": "core",
+      "category": "agent",
+      "intent": "Show how much of the model context window a session uses, per round and by what fills it.",
+      "keywords": [
+        "token usage",
+        "context window",
+        "token budget",
+        "usage chart",
+        "quota",
+        "context breakdown"
+      ],
+      "pairs": [
+        "composer",
+        "popover",
+        "card"
+      ],
+      "consider": [
+        {
+          "id": "progress",
+          "when": "a single bar of how full the window is will do"
+        }
+      ]
+    },
+    "copy-line": {
+      "id": "copy-line",
+      "name": "CopyLine",
+      "scope": "core",
+      "category": "form",
+      "intent": "Text the person copies in one go: a command, a URL or a key name on one line, or a block of code.",
+      "keywords": [
+        "clipboard",
+        "copy button",
+        "code block",
+        "snippet",
+        "monospace",
+        "copy to clipboard",
+        "code well",
+        "terminal line",
+        "config block",
+        "copy text"
+      ],
+      "pairs": [
+        "list-description",
+        "field",
+        "button",
+        "alert",
+        "card"
+      ],
+      "consider": [
+        {
+          "id": "input",
+          "when": "the value is edited or selected around, not only copied in one go"
+        },
+        {
+          "id": "kbd",
+          "when": "the text is a key or a shortcut the person presses, not text to copy"
+        },
+        {
+          "id": "code-diff",
+          "when": "the lines show a change to review rather than text to copy"
+        }
+      ]
+    },
+    "corner-radius": {
+      "id": "corner-radius",
+      "name": "CornerRadius",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Edit the corner radius of a shape: one value, corner smoothing, and four independent corners behind a toggle.",
+      "keywords": [
+        "border radius",
+        "rounded corners",
+        "squircle",
+        "smoothing",
+        "corner shape"
+      ],
+      "pairs": [
+        "position-size",
+        "side-panel",
+        "stroke-editor"
+      ],
+      "consider": [
+        {
+          "id": "number-field",
+          "when": "a single radius value is all that is needed"
+        }
+      ]
+    },
+    "cover": {
+      "id": "cover",
+      "name": "Cover",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Center one focal element vertically inside a full-height or fixed-height container while optionally pinning top and bottom bands to the edges.",
+      "keywords": [
+        "vertical center",
+        "hero",
+        "full height",
+        "splash",
+        "centered layout",
+        "empty stage"
+      ],
+      "pairs": [
+        "card",
+        "empty-state",
+        "button",
+        "page-container"
+      ],
+      "consider": [
+        {
+          "id": "page-container",
+          "when": "content flows naturally from top to bottom with a horizontal max-width constraint"
+        },
+        {
+          "id": "split-layout",
+          "when": "the screen pairs two side-by-side columns rather than centering one focal block"
+        }
+      ]
+    },
+    "date-picker": {
+      "id": "date-picker",
+      "name": "DatePicker",
+      "scope": "core",
+      "category": "form",
+      "intent": "Choose a date or a date range in a form, from a field that opens a calendar panel.",
+      "keywords": [
+        "datepicker",
+        "date field",
+        "date range",
+        "date input",
+        "publish date",
+        "schedule"
+      ],
+      "pairs": [
+        "field",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "calendar",
+          "when": "the month grid should stay open on the page or in a panel"
+        }
+      ]
+    },
+    "dialog": {
+      "id": "dialog",
+      "name": "Dialog",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "Ask for a decision, a short input or a form on top of the page, centred.",
+      "keywords": [
+        "modal",
+        "confirm",
+        "alert dialog",
+        "prompt",
+        "popup",
+        "lightbox"
+      ],
+      "pairs": [
+        "button",
+        "field",
+        "input",
+        "tag-input",
+        "token-diff"
+      ],
+      "consider": [
+        {
+          "id": "sheet",
+          "when": "the task belongs at the right, left or bottom edge with the page still in view"
+        },
+        {
+          "id": "popover",
+          "when": "a few compact controls belong next to the element that opened them"
+        },
+        {
+          "id": "alert",
+          "when": "the message needs no decision and can stay on the page"
+        }
+      ]
+    },
+    "easing-curve": {
+      "id": "easing-curve",
+      "name": "EasingCurve",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Edit a cubic-bezier easing by dragging handles on a graph, with the four cubic-bezier control point fields and the duration below it.",
+      "keywords": [
+        "bezier",
+        "timing function",
+        "transition",
+        "animation curve",
+        "ease in out",
+        "cubic-bezier",
+        "motion"
+      ],
+      "pairs": [
+        "number-field",
+        "dialog"
+      ],
+      "consider": []
+    },
+    "empty-state": {
+      "id": "empty-state",
+      "name": "EmptyState",
+      "scope": "core",
+      "category": "structure",
+      "intent": "What a region shows when it has nothing yet or no results: why it is empty and what to do next.",
+      "keywords": [
+        "blank slate",
+        "zero state",
+        "no results",
+        "placeholder",
+        "first run",
+        "onboarding"
+      ],
+      "pairs": [
+        "button",
+        "card",
+        "list",
+        "table"
+      ],
+      "consider": [
+        {
+          "id": "skeleton",
+          "when": "the content is on its way and only needs a loading shape"
+        },
+        {
+          "id": "alert",
+          "when": "the region has content but something about it needs a notice"
+        }
+      ]
+    },
+    "field": {
+      "id": "field",
+      "name": "Field",
+      "scope": "core",
+      "category": "form",
+      "intent": "Wrap a form control with its label, hint, error or success message, required mark and character count.",
+      "keywords": [
+        "form field",
+        "form item",
+        "label",
+        "helper text",
+        "validation message",
+        "error text",
+        "fieldset",
+        "form control"
+      ],
+      "pairs": [
+        "input",
+        "textarea",
+        "select",
+        "combobox",
+        "date-picker",
+        "otp-input"
+      ],
+      "consider": []
+    },
+    "file-upload": {
+      "id": "file-upload",
+      "name": "FileUpload",
+      "scope": "core",
+      "category": "form",
+      "intent": "Collect files through a drop zone and list each one with its upload progress, completion or failure.",
+      "keywords": [
+        "dropzone",
+        "drag and drop",
+        "attachment",
+        "uploader",
+        "file picker",
+        "attach files",
+        "upload queue"
+      ],
+      "pairs": [
+        "field",
+        "dialog",
+        "button",
+        "progress"
+      ],
+      "consider": [
+        {
+          "id": "composer",
+          "when": "files are attached to a message for the agent"
+        }
+      ]
+    },
+    "floating-bar": {
+      "id": "floating-bar",
+      "name": "FloatingBar",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "A compact floating toolbar capsule that groups icon tools, toggles, and shortcuts over a workspace or stage.",
+      "keywords": [
+        "toolbar",
+        "floating toolbar",
+        "action bar",
+        "tool capsule",
+        "dock",
+        "quick actions",
+        "command bar"
+      ],
+      "pairs": [
+        "icon-button",
+        "tooltip",
+        "popover",
+        "separator"
+      ],
+      "consider": [
+        {
+          "id": "button-group",
+          "when": "inline buttons share an outline border rather than floating in a capsule"
+        },
+        {
+          "id": "segmented-control",
+          "when": "choices switch mutually exclusive views or modes in place"
+        },
+        {
+          "id": "toggle-group",
+          "when": "text-labelled toggle buttons align without capsule elevation"
+        }
+      ]
+    },
+    "font-options": {
+      "id": "font-options",
+      "name": "FontOptions",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Tune a font's variable axes, with a live sample set in the current face.",
+      "keywords": [
+        "variable font",
+        "font axes",
+        "weight axis",
+        "optical size",
+        "typography"
+      ],
+      "pairs": [
+        "text-properties",
+        "side-panel",
+        "combobox"
+      ],
+      "consider": [
+        {
+          "id": "text-properties",
+          "when": "editing weight, size, spacing and alignment of the text layer"
+        }
+      ]
+    },
+    "gradient-editor": {
+      "id": "gradient-editor",
+      "name": "GradientEditor",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Edit a gradient on its preview: drag handles and stops, switch linear, radial or angular, set the angle, tune each stop.",
+      "keywords": [
+        "color stops",
+        "linear gradient",
+        "radial gradient",
+        "conic gradient",
+        "angular",
+        "gradient picker"
+      ],
+      "pairs": [
+        "color-picker",
+        "paint-well",
+        "property-stack",
+        "angle-dial"
+      ],
+      "consider": [
+        {
+          "id": "color-picker",
+          "when": "the paint is a single flat colour"
+        }
+      ]
+    },
+    "grid-tracks": {
+      "id": "grid-tracks",
+      "name": "GridTracks",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Edit the columns or rows of a grid layout: one row per track with a size and unit (fr, px, Auto), plus remove and a footer slot for an add Button.",
+      "keywords": [
+        "grid columns",
+        "grid rows",
+        "css grid",
+        "track sizes",
+        "fr units",
+        "layout grid"
+      ],
+      "pairs": [
+        "auto-layout",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "auto-layout",
+          "when": "the whole layout section is needed, not only the tracks"
+        }
+      ]
+    },
+    "icon-button": {
+      "id": "icon-button",
+      "name": "IconButton",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "Run one action, or flip one option on and off, from an icon alone in toolbars, headers and rows.",
+      "keywords": [
+        "icon only button",
+        "tool button",
+        "toggle button",
+        "icon toggle",
+        "send button",
+        "close button",
+        "more button"
+      ],
+      "pairs": [
+        "tooltip",
+        "button-group",
+        "section-header",
+        "menu",
+        "kbd"
+      ],
+      "consider": [
+        {
+          "id": "button",
+          "when": "a text label makes the action clearer"
+        },
+        {
+          "id": "toggle-group",
+          "when": "several related toggles sit together"
+        },
+        {
+          "id": "button-group",
+          "when": "a row of related actions belongs on one track"
+        }
+      ]
+    },
+    "input": {
+      "id": "input",
+      "name": "Input",
+      "scope": "core",
+      "category": "form",
+      "intent": "Enter or edit one line of text, optionally with a prefix, a suffix or attached add-on segments.",
+      "keywords": [
+        "text field",
+        "text box",
+        "textfield",
+        "search field",
+        "url field",
+        "input group",
+        "email field",
+        "hex code",
+        "color code",
+        "hex color"
+      ],
+      "pairs": [
+        "field",
+        "button",
+        "icon-button",
+        "kbd"
+      ],
+      "consider": [
+        {
+          "id": "textarea",
+          "when": "the text may run longer than one line"
+        },
+        {
+          "id": "number-field",
+          "when": "the value is a number with a unit, steps or scrubbing"
+        },
+        {
+          "id": "combobox",
+          "when": "the text should be matched against a list of suggestions"
+        },
+        {
+          "id": "paint-well",
+          "when": "the hex sits with a swatch and alpha in a fill row"
+        }
+      ]
+    },
+    "inspector-bindings": {
+      "id": "inspector-bindings",
+      "name": "InspectorBindings",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Show and edit which design tokens the selected properties are bound to, with unbind, a mixed state and a bind row.",
+      "keywords": [
+        "token binding",
+        "variables",
+        "design tokens",
+        "linked styles",
+        "detach",
+        "styles"
+      ],
+      "pairs": [
+        "alias-chain",
+        "badge",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "badge",
+          "when": "a read-only token chip in a list or alias chain is enough"
+        }
+      ]
+    },
+    "kbd": {
+      "id": "kbd",
+      "name": "Kbd",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "Show a keyboard key or shortcut chord inline with text, menus or tooltips.",
+      "keywords": [
+        "keyboard shortcut",
+        "hotkey",
+        "keycap",
+        "key binding",
+        "accelerator",
+        "key"
+      ],
+      "pairs": [
+        "tooltip",
+        "menu",
+        "button",
+        "input"
+      ],
+      "consider": [
+        {
+          "id": "badge",
+          "when": "it shows a status, a count or a token name"
+        }
+      ]
+    },
+    "list": {
+      "id": "list",
+      "name": "List",
+      "scope": "core",
+      "category": "list",
+      "intent": "Rows in a rounded container for settings, people, media or collections, with selection, reorder and row actions.",
+      "keywords": [
+        "grouped list",
+        "inset list",
+        "table view",
+        "rows",
+        "settings list",
+        "reorderable",
+        "queue"
+      ],
+      "pairs": [
+        "section-header",
+        "switch",
+        "avatar",
+        "badge",
+        "icon-button",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "nav-list",
+          "when": "the rows move between pages in a sidebar"
+        },
+        {
+          "id": "table",
+          "when": "the items have several columns to compare or sort"
+        },
+        {
+          "id": "select",
+          "when": "a long choice set should stay closed until opened"
+        },
+        {
+          "id": "menu",
+          "when": "the list floats over the page as actions"
+        }
+      ]
+    },
+    "list-description": {
+      "id": "list-description",
+      "name": "ListDescription",
+      "scope": "core",
+      "category": "list",
+      "intent": "Show facts about one object as label and value pairs, with an optional copy button.",
+      "keywords": [
+        "key value",
+        "description list",
+        "definition list",
+        "metadata",
+        "details",
+        "properties"
+      ],
+      "pairs": [
+        "badge",
+        "card",
+        "section-header"
+      ],
+      "consider": [
+        {
+          "id": "table",
+          "when": "there are many facts or several objects to compare"
+        }
+      ]
+    },
+    "list-row-button": {
+      "id": "list-row-button",
+      "name": "ListRowButton",
+      "scope": "core",
+      "category": "list",
+      "intent": "One list row that is a whole button, for opening a view or selecting an item, with an optional value and chevron.",
+      "keywords": [
+        "drill in",
+        "chevron row",
+        "menu row",
+        "settings row",
+        "nav row",
+        "option row",
+        "destructive row",
+        "selectable row",
+        "file row",
+        "member row"
+      ],
+      "pairs": [
+        "side-panel",
+        "badge",
+        "avatar",
+        "icon-button"
+      ],
+      "consider": [
+        {
+          "id": "menu",
+          "when": "the row is a choice inside a floating menu rather than a row on the page"
+        },
+        {
+          "id": "list",
+          "when": "the rows are read-only or scanned, not each a way into a view"
+        },
+        {
+          "id": "settings-list",
+          "when": "each row sets one value with a control on the same line"
+        },
+        {
+          "id": "nav-list",
+          "when": "the rows form a sidebar of pages or sessions with groups and counts"
+        }
+      ]
+    },
+    "loading-indicator": {
+      "id": "loading-indicator",
+      "name": "LoadingIndicator",
+      "scope": "core",
+      "category": "data",
+      "intent": "Show that work is running when the amount is unknown: a bar with a sliding fill, or a small ring.",
+      "keywords": [
+        "spinner",
+        "loader",
+        "loading bar",
+        "busy indicator",
+        "activity indicator",
+        "indeterminate"
+      ],
+      "pairs": [
+        "button",
+        "file-upload",
+        "alert",
+        "skeleton"
+      ],
+      "consider": [
+        {
+          "id": "progress",
+          "when": "you know how far the work has gone"
+        },
+        {
+          "id": "skeleton",
+          "when": "a region is loading and its layout is already known"
+        }
+      ]
+    },
+    "masonry-grid": {
+      "id": "masonry-grid",
+      "name": "MasonryGrid",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Pack variable-height cards, notes or media tiles into a responsive multi-column flow without uneven row gaps.",
+      "keywords": [
+        "masonry",
+        "columns",
+        "pinterest",
+        "waterfall",
+        "gallery",
+        "variable height"
+      ],
+      "pairs": [
+        "card",
+        "well-card",
+        "aspect-frame",
+        "page-container"
+      ],
+      "consider": [
+        {
+          "id": "bento-grid",
+          "when": "tiles align to an explicit row-first grid with spanning hero cells or a sunken bezel tray"
+        }
+      ]
+    },
+    "menu": {
+      "id": "menu",
+      "name": "Menu",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A floating list of actions and choices opened from a button, with icons, shortcuts and groups.",
+      "keywords": [
+        "dropdown",
+        "context menu",
+        "action menu",
+        "overflow menu",
+        "kebab",
+        "more menu"
+      ],
+      "pairs": [
+        "icon-button",
+        "button",
+        "kbd",
+        "picker-trigger"
+      ],
+      "consider": [
+        {
+          "id": "select",
+          "when": "the choice is a form value rather than a command"
+        },
+        {
+          "id": "combobox",
+          "when": "the list is long enough that people need to search it"
+        },
+        {
+          "id": "popover",
+          "when": "the floating panel holds controls rather than a list"
+        }
+      ]
+    },
+    "message": {
+      "id": "message",
+      "name": "Message",
+      "scope": "core",
+      "category": "agent",
+      "intent": "One turn of the agent conversation: the person in a bubble, the agent in prose with a meta row to copy or retry.",
+      "keywords": [
+        "chat bubble",
+        "reply",
+        "turn",
+        "chat message",
+        "response",
+        "assistant message",
+        "transcript"
+      ],
+      "pairs": [
+        "thinking",
+        "tool-call",
+        "composer",
+        "agent-request"
+      ],
+      "consider": [
+        {
+          "id": "timeline",
+          "when": "the turns are a feed of who did what, not a conversation"
+        }
+      ]
+    },
+    "nav-list": {
+      "id": "nav-list",
+      "name": "NavList",
+      "scope": "core",
+      "category": "list",
+      "intent": "A sidebar column of nav items, workspace pages or agent sessions, with groups, counts and nesting.",
+      "keywords": [
+        "sidebar nav",
+        "side navigation",
+        "nav menu",
+        "page list",
+        "session list",
+        "tree nav"
+      ],
+      "pairs": [
+        "side-panel",
+        "icon-button",
+        "menu",
+        "kbd"
+      ],
+      "consider": [
+        {
+          "id": "list",
+          "when": "the rows are settings or content rather than places to go"
+        },
+        {
+          "id": "tabs",
+          "when": "a few views switch inside one panel"
+        }
+      ]
+    },
+    "number-field": {
+      "id": "number-field",
+      "name": "NumberField",
+      "scope": "core",
+      "category": "inspector",
+      "intent": "The value field for numbers: scrub the label, step with arrows, commit on Enter, with empty, locked, read-only and invalid states.",
+      "keywords": [
+        "numeric input",
+        "scrubber",
+        "spinner",
+        "dimension",
+        "spin button"
+      ],
+      "pairs": [
+        "side-panel",
+        "position-size",
+        "slider",
+        "field"
+      ],
+      "consider": [
+        {
+          "id": "slider",
+          "when": "a bounded range is easier to judge by position than by number"
+        },
+        {
+          "id": "number-stepper",
+          "when": "a small quantity is changed with − and + buttons, as in a form"
+        },
+        {
+          "id": "input",
+          "when": "the digits are free text such as a phone number or an ID"
+        }
+      ]
+    },
+    "number-stepper": {
+      "id": "number-stepper",
+      "name": "NumberStepper",
+      "scope": "core",
+      "category": "inspector",
+      "intent": "A numeric field with − and + buttons around a centred value, such as a form quantity or a zoom level. step sets what each press changes.",
+      "keywords": [
+        "stepper",
+        "quantity",
+        "plus minus",
+        "increment",
+        "spinner",
+        "zoom",
+        "zoom level",
+        "magnification",
+        "scale"
+      ],
+      "pairs": [
+        "field",
+        "menu",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "number-field",
+          "when": "the value is scrubbed or typed in an inspector and buttons are not needed (a percent there is suffix=\"%\")"
+        },
+        {
+          "id": "slider",
+          "when": "the scale is set by dragging across a range"
+        }
+      ]
+    },
+    "otp-input": {
+      "id": "otp-input",
+      "name": "OtpInput",
+      "scope": "core",
+      "category": "form",
+      "intent": "Enter a short verification code one character per cell; pasting fills every cell.",
+      "keywords": [
+        "one-time password",
+        "verification code",
+        "2FA",
+        "MFA",
+        "pin code",
+        "pin input",
+        "auth code",
+        "sign-in code"
+      ],
+      "pairs": [
+        "field",
+        "button",
+        "dialog"
+      ],
+      "consider": [
+        {
+          "id": "input",
+          "when": "the code is long, free form or pasted from elsewhere as one string"
+        }
+      ]
+    },
+    "overflow-cluster": {
+      "id": "overflow-cluster",
+      "name": "OverflowCluster",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Display a single horizontal row of badges, chips or inline items and collapse overflow into an interactive +N popover.",
+      "keywords": [
+        "overflow",
+        "cluster",
+        "truncate",
+        "tags",
+        "chips",
+        "more",
+        "collapse"
+      ],
+      "pairs": [
+        "badge",
+        "chip",
+        "avatar",
+        "button",
+        "popover"
+      ],
+      "consider": [
+        {
+          "id": "tag-input",
+          "when": "users add or remove tags directly inside an editable field rather than viewing a read-only strip"
+        }
+      ]
+    },
+    "page-container": {
+      "id": "page-container",
+      "name": "PageContainer",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Center a page layout with semantic max-width bounds, responsive gutters and vertical band spacing.",
+      "keywords": [
+        "container",
+        "wrapper",
+        "max-width",
+        "gutter",
+        "page wrapper",
+        "shell"
+      ],
+      "pairs": [
+        "section-header",
+        "bento-grid",
+        "split-layout",
+        "card"
+      ],
+      "consider": [
+        {
+          "id": "cover",
+          "when": "centering content vertically across a full viewport or dialog height"
+        }
+      ]
+    },
+    "pagination": {
+      "id": "pagination",
+      "name": "Pagination",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "Move between pages of a long result, with page numbers and Prev and Next.",
+      "keywords": [
+        "pager",
+        "page numbers",
+        "next page",
+        "previous page",
+        "paging",
+        "results"
+      ],
+      "pairs": [
+        "table",
+        "list",
+        "card"
+      ],
+      "consider": [
+        {
+          "id": "scroll-area",
+          "when": "the result reads better as one continuous scroll"
+        }
+      ]
+    },
+    "paint-well": {
+      "id": "paint-well",
+      "name": "PaintWell",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "One solid paint in a row: a color swatch, its hex digits and alpha, with token-bound, mixed and invalid looks.",
+      "keywords": [
+        "fill",
+        "fill color",
+        "color row",
+        "solid paint",
+        "color field",
+        "opacity"
+      ],
+      "pairs": [
+        "color-picker",
+        "property-stack",
+        "stroke-editor"
+      ],
+      "consider": [
+        {
+          "id": "property-stack",
+          "when": "a layer has several paints with order and visibility"
+        },
+        {
+          "id": "color-well",
+          "when": "only the swatch is needed"
+        }
+      ]
+    },
+    "picker-trigger": {
+      "id": "picker-trigger",
+      "name": "PickerTrigger",
+      "scope": "core",
+      "category": "form",
+      "intent": "A field-looking button that shows the current value and opens a picker, menu or popover.",
+      "keywords": [
+        "dropdown button",
+        "select trigger",
+        "menu button",
+        "dropdown field",
+        "inspector select",
+        "popup button"
+      ],
+      "pairs": [
+        "popover",
+        "menu",
+        "field",
+        "calendar"
+      ],
+      "consider": [
+        {
+          "id": "select",
+          "when": "you need a list of values with the listbox built in"
+        },
+        {
+          "id": "combobox",
+          "when": "the list is long enough to search"
+        },
+        {
+          "id": "button",
+          "when": "pressing it runs an action rather than choosing a value"
+        }
+      ]
+    },
+    "policy-findings": {
+      "id": "policy-findings",
+      "name": "PolicyFindings",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "The result of a policy or lint check: counts of errors, warnings and passes, then one row per finding with its action.",
+      "keywords": [
+        "lint",
+        "audit",
+        "design linter",
+        "violations",
+        "rule check",
+        "issues",
+        "problems",
+        "validation report"
+      ],
+      "pairs": [
+        "alert",
+        "chip"
+      ],
+      "consider": [
+        {
+          "id": "alert",
+          "when": "there is a single message rather than a list of findings"
+        }
+      ]
+    },
+    "popover": {
+      "id": "popover",
+      "name": "Popover",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls on press.",
+      "keywords": [
+        "flyout",
+        "popup",
+        "callout",
+        "dropdown panel",
+        "peek"
+      ],
+      "pairs": [
+        "button",
+        "icon-button",
+        "number-field",
+        "color-picker"
+      ],
+      "consider": [
+        {
+          "id": "dialog",
+          "when": "the panel asks for a blocking decision"
+        },
+        {
+          "id": "menu",
+          "when": "the panel is a list of actions"
+        },
+        {
+          "id": "tooltip",
+          "when": "it only names an icon control or shows its shortcut"
+        }
+      ]
+    },
+    "position-size": {
+      "id": "position-size",
+      "name": "PositionSize",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "The geometry block of an inspector: X and Y, width and height with Fixed, Hug or Fill, ratio lock, rotation and flips.",
+      "keywords": [
+        "transform",
+        "dimensions",
+        "coordinates",
+        "frame size",
+        "rotation",
+        "resize",
+        "hug contents",
+        "fill container"
+      ],
+      "pairs": [
+        "side-panel",
+        "constraints-control",
+        "auto-layout",
+        "corner-radius"
+      ],
+      "consider": [
+        {
+          "id": "number-field",
+          "when": "only one or two geometry values are needed outside an inspector"
+        }
+      ]
+    },
+    "progress": {
+      "id": "progress",
+      "name": "Progress",
+      "scope": "core",
+      "category": "data",
+      "intent": "Show how far a known amount has gone: work that is running, or a measurement against a limit such as a budget or a quota.",
+      "keywords": [
+        "progress bar",
+        "gauge",
+        "meter",
+        "budget bar",
+        "quota",
+        "usage meter",
+        "limit",
+        "ring progress"
+      ],
+      "pairs": [
+        "button",
+        "file-upload",
+        "alert"
+      ],
+      "consider": [
+        {
+          "id": "loading-indicator",
+          "when": "the amount is unknown"
+        },
+        {
+          "id": "stepper",
+          "when": "the progress is a sequence of named steps"
+        }
+      ]
+    },
+    "property-stack": {
+      "id": "property-stack",
+      "name": "PropertyStack",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "A stack of fills or effects on a layer: paints with opacity and visibility, or effects to pick for editing.",
+      "keywords": [
+        "fills",
+        "multiple fills",
+        "effects list",
+        "shadows",
+        "appearance",
+        "paint layers",
+        "styles"
+      ],
+      "pairs": [
+        "stack-row",
+        "color-picker",
+        "paint-well",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "stroke-editor",
+          "when": "the stroke weight, dash and caps are edited too"
+        },
+        {
+          "id": "paint-well",
+          "when": "there is only one solid paint to edit"
+        }
+      ]
+    },
+    "radio-group": {
+      "id": "radio-group",
+      "name": "RadioGroup",
+      "scope": "core",
+      "category": "form",
+      "intent": "Pick exactly one option from a short list that stays visible, as plain form radios.",
+      "keywords": [
+        "radio buttons",
+        "option buttons",
+        "single choice",
+        "radio list",
+        "exclusive options"
+      ],
+      "pairs": [
+        "field",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "choice-group",
+          "when": "each option needs a description, a price or a larger target"
+        },
+        {
+          "id": "segmented-control",
+          "when": "it switches between a few short modes in a compact space"
+        },
+        {
+          "id": "select",
+          "when": "there are many options or little room"
+        }
+      ]
+    },
+    "reading-order": {
+      "id": "reading-order",
+      "name": "ReadingOrder",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Show and reorder the order a screen reader reads the elements of a frame, flagging items read out of visual order.",
+      "keywords": [
+        "accessibility",
+        "a11y",
+        "tab order",
+        "focus order",
+        "screen reader",
+        "dom order",
+        "reorder"
+      ],
+      "pairs": [
+        "policy-findings",
+        "badge"
+      ],
+      "consider": [
+        {
+          "id": "list",
+          "when": "reordering a list that is not about reading order"
+        }
+      ]
+    },
+    "resizable-split": {
+      "id": "resizable-split",
+      "name": "ResizableSplit",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Split a workspace into two user-resizable panels with pointer dragging, keyboard arrow stepping, double-click reset and optional persistence.",
+      "keywords": [
+        "split pane",
+        "draggable divider",
+        "splitter",
+        "resizable panels",
+        "workspace split"
+      ],
+      "pairs": [
+        "card",
+        "scroll-area",
+        "resize-handle",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "split-layout",
+          "when": "the two columns have fixed responsive proportions and should not be dragged by the user"
+        },
+        {
+          "id": "side-panel",
+          "when": "a single collapsible side region needs a built-in header, shortcut and complementary landmark"
+        }
+      ]
+    },
+    "resize-handle": {
+      "id": "resize-handle",
+      "name": "ResizeHandle",
+      "scope": "core",
+      "category": "structure",
+      "intent": "A draggable, keyboard-operable divider that sets the size of the panel next to it.",
+      "keywords": [
+        "splitter",
+        "gutter",
+        "sash",
+        "pane resizer",
+        "drag handle",
+        "split view"
+      ],
+      "pairs": [
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "separator",
+          "when": "the line only divides and is never dragged"
+        },
+        {
+          "id": "side-panel",
+          "when": "you need a whole resizable panel; it already includes the handle"
+        }
+      ]
+    },
+    "scroll-area": {
+      "id": "scroll-area",
+      "name": "ScrollArea",
+      "scope": "core",
+      "category": "structure",
+      "intent": "A scroll container with a thin themed scrollbar and an optional edge fade, keeping native scrolling.",
+      "keywords": [
+        "scrollbar",
+        "overflow",
+        "scroll view",
+        "scroll container",
+        "scrollable"
+      ],
+      "pairs": [
+        "side-panel",
+        "table",
+        "list",
+        "code-diff"
+      ],
+      "consider": [
+        {
+          "id": "side-panel",
+          "when": "you need a full panel with a header and a scrolling body"
+        }
+      ]
+    },
+    "scroll-rail": {
+      "id": "scroll-rail",
+      "name": "ScrollRail",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Present a horizontal row of cards or tiles with CSS scroll-snap, automatic overflow fade masks and optional Previous and Next controls.",
+      "keywords": [
+        "carousel",
+        "horizontal scroll",
+        "snap rail",
+        "card strip",
+        "shelf",
+        "scroller"
+      ],
+      "pairs": [
+        "card",
+        "well-card",
+        "section-header",
+        "icon-button"
+      ],
+      "consider": [
+        {
+          "id": "auto-grid",
+          "when": "all items should wrap into multi-row columns visible at once rather than scrolling horizontally"
+        },
+        {
+          "id": "scroll-area",
+          "when": "vertical or two-axis scrolling with a themed visible scrollbar is needed"
+        }
+      ]
+    },
+    "section-header": {
+      "id": "section-header",
+      "name": "SectionHeader",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Open a page, section or grouped list with a title, one sentence of description and one action.",
+      "keywords": [
+        "page header",
+        "section title",
+        "heading",
+        "list header",
+        "eyebrow",
+        "title row"
+      ],
+      "pairs": [
+        "button",
+        "list",
+        "card",
+        "segmented-control"
+      ],
+      "consider": []
+    },
+    "segmented-control": {
+      "id": "segmented-control",
+      "name": "SegmentedControl",
+      "scope": "core",
+      "category": "form",
+      "intent": "Switch between two to five short, mutually exclusive views or modes in place.",
+      "keywords": [
+        "mode switch",
+        "view switch",
+        "toggle buttons",
+        "pill switch"
+      ],
+      "pairs": [
+        "tabs",
+        "section-header"
+      ],
+      "consider": [
+        {
+          "id": "tabs",
+          "when": "the choice swaps a whole panel of content under it"
+        },
+        {
+          "id": "select",
+          "when": "there are more than five options or the labels are long"
+        },
+        {
+          "id": "toggle-group",
+          "when": "several options can be on at once"
+        }
+      ]
+    },
+    "select": {
+      "id": "select",
+      "name": "Select",
+      "scope": "core",
+      "category": "form",
+      "intent": "Choose one value from a short list, about seven options or fewer, from a field that opens a listbox.",
+      "keywords": [
+        "dropdown",
+        "drop-down",
+        "picklist",
+        "listbox",
+        "select box",
+        "option list",
+        "choose one"
+      ],
+      "pairs": [
+        "field",
+        "picker-trigger"
+      ],
+      "consider": [
+        {
+          "id": "combobox",
+          "when": "there are more than about seven options or the user knows part of the name"
+        },
+        {
+          "id": "radio-group",
+          "when": "the options should stay visible for comparison"
+        },
+        {
+          "id": "segmented-control",
+          "when": "two to five short modes switch in place"
+        },
+        {
+          "id": "menu",
+          "when": "the entries are commands rather than a value to keep"
+        }
+      ]
+    },
+    "separator": {
+      "id": "separator",
+      "name": "Separator",
+      "scope": "core",
+      "category": "structure",
+      "intent": "A thin rule that divides rows, toolbar groups or inline items, optionally with a centred label.",
+      "keywords": [
+        "divider",
+        "rule",
+        "hr",
+        "hairline",
+        "line",
+        "spacer"
+      ],
+      "pairs": [
+        "button-group",
+        "menu",
+        "card"
+      ],
+      "consider": [
+        {
+          "id": "resize-handle",
+          "when": "people should drag the line to resize the panels on each side"
+        }
+      ]
+    },
+    "settings-list": {
+      "id": "settings-list",
+      "name": "SettingsList",
+      "scope": "core",
+      "category": "list",
+      "intent": "A settings section: a title over a surface of rows, each pairing a label with its control.",
+      "keywords": [
+        "preferences",
+        "preference row",
+        "config panel",
+        "options group",
+        "control row",
+        "form rows",
+        "switch row",
+        "toggle row",
+        "prefs",
+        "grouped rows"
+      ],
+      "pairs": [
+        "switch",
+        "select",
+        "number-field",
+        "segmented-control",
+        "button",
+        "alert"
+      ],
+      "consider": [
+        {
+          "id": "list-row-button",
+          "when": "the rows open a view or select an item rather than set a value"
+        },
+        {
+          "id": "field",
+          "when": "one form field with its own label, help text and error, such as in a dialog"
+        },
+        {
+          "id": "accordion",
+          "when": "the sections should collapse to save room on a long page"
+        }
+      ]
+    },
+    "sheet": {
+      "id": "sheet",
+      "name": "Sheet",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A panel that slides in at the right, left or bottom edge for settings, filters or a short sharing flow.",
+      "keywords": [
+        "drawer",
+        "bottom sheet",
+        "side sheet",
+        "slide-over",
+        "offcanvas",
+        "filters panel"
+      ],
+      "pairs": [
+        "button",
+        "checkbox",
+        "switch",
+        "input"
+      ],
+      "consider": [
+        {
+          "id": "dialog",
+          "when": "the task is a blocking decision that belongs in the centre"
+        },
+        {
+          "id": "side-panel",
+          "when": "the panel stays docked beside the stage instead of overlaying it"
+        }
+      ]
+    },
+    "shimmer-text": {
+      "id": "shimmer-text",
+      "name": "ShimmerText",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "Quiet text with a light band sweeping across it, for the live verb beside a working indicator.",
+      "keywords": [
+        "loading text",
+        "shine effect",
+        "text sweep",
+        "animated text",
+        "working verb",
+        "busy label",
+        "status verb",
+        "live label",
+        "pending text",
+        "moving text"
+      ],
+      "pairs": [
+        "thinking",
+        "tool-call",
+        "loading-indicator"
+      ],
+      "consider": [
+        {
+          "id": "skeleton",
+          "when": "a longer text or a block of content is loading and has a shape to hold"
+        },
+        {
+          "id": "progress",
+          "when": "the wait is measured, so the amount done can be shown"
+        }
+      ]
+    },
+    "side-panel": {
+      "id": "side-panel",
+      "name": "SidePanel",
+      "scope": "core",
+      "category": "structure",
+      "intent": "The frame of a side region: a header, a scrolling body and a footer, with resize and collapse.",
+      "keywords": [
+        "sidebar",
+        "dock",
+        "pane",
+        "inspector panel",
+        "drawer",
+        "aside"
+      ],
+      "pairs": [
+        "nav-list",
+        "scroll-area",
+        "tabs"
+      ],
+      "consider": [
+        {
+          "id": "sheet",
+          "when": "the panel opens over the page for a short task and then closes"
+        }
+      ]
+    },
+    "skeleton": {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "Hold the place of loading content with a soft shimmering block of the same shape.",
+      "keywords": [
+        "shimmer",
+        "placeholder",
+        "loading state",
+        "ghost content",
+        "content loader",
+        "skeleton screen"
+      ],
+      "pairs": [
+        "card",
+        "list",
+        "avatar",
+        "table"
+      ],
+      "consider": [
+        {
+          "id": "progress",
+          "when": "the amount is known or a task is running"
+        },
+        {
+          "id": "thinking",
+          "when": "the wait is for the agent to reply"
+        }
+      ]
+    },
+    "slider": {
+      "id": "slider",
+      "name": "Slider",
+      "scope": "core",
+      "category": "form",
+      "intent": "Set a number on a range by dragging, or step through a few named levels.",
+      "keywords": [
+        "range slider",
+        "range input",
+        "fader",
+        "scrubber",
+        "opacity slider",
+        "hue slider",
+        "step slider",
+        "level picker",
+        "effort"
+      ],
+      "pairs": [
+        "number-field",
+        "property-stack",
+        "section-header",
+        "color-picker"
+      ],
+      "consider": [
+        {
+          "id": "number-field",
+          "when": "the exact value matters more than the feel of dragging"
+        },
+        {
+          "id": "segmented-control",
+          "when": "a few levels should all be readable as labels at once"
+        },
+        {
+          "id": "channel-slider",
+          "when": "it edits one channel of a colour inside a colour picker"
+        }
+      ]
+    },
+    "split-layout": {
+      "id": "split-layout",
+      "name": "SplitLayout",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Arrange two related regions side by side with equal or asymmetric tracks, responsive stacking and an optional sticky column.",
+      "keywords": [
+        "two column",
+        "grid",
+        "split",
+        "aside",
+        "sticky rail",
+        "master detail"
+      ],
+      "pairs": [
+        "card",
+        "section-header",
+        "nav-list",
+        "settings-list"
+      ],
+      "consider": [
+        {
+          "id": "resizable-split",
+          "when": "the divider needs interactive pointer/keyboard drag resizing or persistence"
+        },
+        {
+          "id": "switcher",
+          "when": "side-by-side layout depends on parent container width rather than viewport breakpoints"
+        }
+      ]
+    },
+    "stack-row": {
+      "id": "stack-row",
+      "name": "StackRow",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "One line of a paint or effect stack: a swatch or icon, a name and detail, an optional opacity field, show and remove.",
+      "keywords": [
+        "layer row",
+        "fill row",
+        "effect row",
+        "list item",
+        "property row"
+      ],
+      "pairs": [
+        "property-stack",
+        "color-well",
+        "number-field"
+      ],
+      "consider": [
+        {
+          "id": "property-stack",
+          "when": "building a whole fill or effects section"
+        },
+        {
+          "id": "list",
+          "when": "rows sit outside an inspector"
+        }
+      ]
+    },
+    "stepper": {
+      "id": "stepper",
+      "name": "Stepper",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "Show progress through a sequence of steps, such as a wizard or onboarding.",
+      "keywords": [
+        "steps",
+        "wizard",
+        "step indicator",
+        "progress steps",
+        "onboarding",
+        "stage",
+        "approval"
+      ],
+      "pairs": [
+        "dialog",
+        "button",
+        "card",
+        "progress"
+      ],
+      "consider": [
+        {
+          "id": "activity-tree",
+          "when": "it is the live run of the agent, with its tool calls under each step"
+        },
+        {
+          "id": "tabs",
+          "when": "the user moves freely between sections in any order"
+        },
+        {
+          "id": "timeline",
+          "when": "it records what already happened, newest first"
+        }
+      ]
+    },
+    "stroke-editor": {
+      "id": "stroke-editor",
+      "name": "StrokeEditor",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "Edit a stroke: its paint, weight and position, dash pattern and line cap, and independent widths per side.",
+      "keywords": [
+        "border",
+        "outline",
+        "stroke width",
+        "dashed line",
+        "line cap",
+        "border width"
+      ],
+      "pairs": [
+        "property-stack",
+        "paint-well",
+        "side-panel",
+        "corner-radius"
+      ],
+      "consider": [
+        {
+          "id": "property-stack",
+          "when": "a layer carries several stroke paints in a list"
+        }
+      ]
+    },
+    "switch": {
+      "id": "switch",
+      "name": "Switch",
+      "scope": "core",
+      "category": "form",
+      "intent": "Turn a setting on or off with an effect that applies at once, with no save step.",
+      "keywords": [
+        "toggle",
+        "toggle switch",
+        "on/off",
+        "light switch",
+        "preference",
+        "enable"
+      ],
+      "pairs": [
+        "field",
+        "list",
+        "card",
+        "section-header"
+      ],
+      "consider": [
+        {
+          "id": "checkbox",
+          "when": "the change waits for the form to be saved"
+        },
+        {
+          "id": "icon-button",
+          "when": "the toggle lives in a toolbar or row as an icon"
+        }
+      ]
+    },
+    "switcher": {
+      "id": "switcher",
+      "name": "Switcher",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Flip a group of sibling items directly between a vertical stack and a horizontal row based on its own container width.",
+      "keywords": [
+        "container query",
+        "responsive",
+        "row",
+        "stack",
+        "horizontal",
+        "vertical",
+        "flex"
+      ],
+      "pairs": [
+        "card",
+        "well-card",
+        "field",
+        "button",
+        "aspect-frame"
+      ],
+      "consider": [
+        {
+          "id": "split-layout",
+          "when": "arranging two asymmetric page columns with sticky behaviour keyed to viewport breakpoints"
+        },
+        {
+          "id": "bento-grid",
+          "when": "building a multi-row asymmetric card grid with explicit column or row spans"
+        }
+      ]
+    },
+    "system-row": {
+      "id": "system-row",
+      "name": "SystemRow",
+      "scope": "core",
+      "category": "agent",
+      "intent": "Show something the system did in a chat transcript as one quiet line with a muted icon and at most one action.",
+      "keywords": [
+        "system message",
+        "event row",
+        "transcript event",
+        "signal",
+        "handover",
+        "notice line"
+      ],
+      "pairs": [
+        "message",
+        "activity-tree"
+      ],
+      "consider": [
+        {
+          "id": "message",
+          "when": "the line is spoken by a person or the agent"
+        },
+        {
+          "id": "alert",
+          "when": "the notice needs attention and should stay visible above the transcript"
+        }
+      ]
+    },
+    "table": {
+      "id": "table",
+      "name": "Table",
+      "scope": "core",
+      "category": "data",
+      "intent": "A data table with sortable columns, row selection, row actions, a toolbar and a pager.",
+      "keywords": [
+        "data grid",
+        "datatable",
+        "grid",
+        "spreadsheet",
+        "rows and columns",
+        "records",
+        "queue"
+      ],
+      "pairs": [
+        "input",
+        "button",
+        "badge",
+        "avatar",
+        "section-header",
+        "empty-state"
+      ],
+      "consider": [
+        {
+          "id": "list",
+          "when": "the items read better as rows without columns"
+        },
+        {
+          "id": "list-description",
+          "when": "the facts all describe one object"
+        }
+      ]
+    },
+    "tabs": {
+      "id": "tabs",
+      "name": "Tabs",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "Switch between sibling panels of content under the same heading.",
+      "keywords": [
+        "tab bar",
+        "tab strip",
+        "tabbed panel",
+        "pivot",
+        "sections",
+        "view switcher"
+      ],
+      "pairs": [
+        "badge",
+        "section-header",
+        "breadcrumb",
+        "scroll-area"
+      ],
+      "consider": [
+        {
+          "id": "segmented-control",
+          "when": "the choice switches a view or mode of the same content"
+        },
+        {
+          "id": "nav-list",
+          "when": "there are many sections listed in a side column"
+        },
+        {
+          "id": "breadcrumb",
+          "when": "the user moves up a hierarchy rather than across siblings"
+        }
+      ]
+    },
+    "tag-input": {
+      "id": "tag-input",
+      "name": "TagInput",
+      "scope": "core",
+      "category": "form",
+      "intent": "Enter a list of short free values as removable tags, such as keywords or email addresses.",
+      "keywords": [
+        "tags",
+        "token input",
+        "chips input",
+        "multi-value",
+        "recipients",
+        "labels",
+        "keywords field"
+      ],
+      "pairs": [
+        "field",
+        "chip",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "combobox",
+          "when": "values come from a fixed list rather than free text"
+        },
+        {
+          "id": "badge",
+          "when": "the tags are only shown, not edited"
+        }
+      ]
+    },
+    "text-properties": {
+      "id": "text-properties",
+      "name": "TextProperties",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "The text section of an inspector: weight and size, line height, letter spacing, alignment, resizing and case.",
+      "keywords": [
+        "typography",
+        "font size",
+        "line height",
+        "letter spacing",
+        "text align",
+        "text style",
+        "type settings"
+      ],
+      "pairs": [
+        "font-options",
+        "combobox",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "font-options",
+          "when": "editing variable axes and OpenType features"
+        },
+        {
+          "id": "combobox",
+          "when": "picking the font family, which sits above this section"
+        }
+      ]
+    },
+    "textarea": {
+      "id": "textarea",
+      "name": "Textarea",
+      "scope": "core",
+      "category": "form",
+      "intent": "Enter free text longer than one line in a form, such as a description or a note.",
+      "keywords": [
+        "multiline",
+        "text area",
+        "comment box",
+        "notes",
+        "description field",
+        "reply field"
+      ],
+      "pairs": [
+        "field"
+      ],
+      "consider": [
+        {
+          "id": "input",
+          "when": "the value fits on one line"
+        },
+        {
+          "id": "composer",
+          "when": "it is the prompt box of an agent conversation with send, attachments and a model"
+        }
+      ]
+    },
+    "theme-gallery": {
+      "id": "theme-gallery",
+      "name": "ThemeGallery",
+      "scope": "studio",
+      "category": "inspector",
+      "intent": "A grid of theme cards, each a miniature app in the theme's own colours and radius, to pick a theme to preview.",
+      "keywords": [
+        "themes",
+        "theme picker",
+        "skins",
+        "color schemes",
+        "presets",
+        "templates",
+        "style picker"
+      ],
+      "pairs": [
+        "input",
+        "segmented-control",
+        "dialog"
+      ],
+      "consider": [
+        {
+          "id": "segmented-control",
+          "when": "switching between two or three modes such as light and dark"
+        },
+        {
+          "id": "select",
+          "when": "the themes need no visual preview"
+        }
+      ]
+    },
+    "thinking": {
+      "id": "thinking",
+      "name": "Thinking",
+      "scope": "core",
+      "category": "agent",
+      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
+      "keywords": [
+        "reasoning",
+        "chain of thought",
+        "thoughts",
+        "scratchpad",
+        "deliberation",
+        "working"
+      ],
+      "pairs": [
+        "message",
+        "tool-call"
+      ],
+      "consider": [
+        {
+          "id": "tool-call",
+          "when": "the agent is running a tool rather than reasoning"
+        },
+        {
+          "id": "accordion",
+          "when": "the collapsible text is ordinary content, not agent reasoning"
+        }
+      ]
+    },
+    "timeline": {
+      "id": "timeline",
+      "name": "Timeline",
+      "scope": "core",
+      "category": "agent",
+      "intent": "A newest-first history on one spine: checkpoints, a revision to pick, or a feed of who did what.",
+      "keywords": [
+        "version history",
+        "checkpoints",
+        "revision history",
+        "activity feed",
+        "audit log",
+        "changelog",
+        "undo history"
+      ],
+      "pairs": [
+        "avatar",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "activity-tree",
+          "when": "the view is a live run with tool calls nested under plan steps"
+        },
+        {
+          "id": "list",
+          "when": "the items have no time order worth a spine"
+        },
+        {
+          "id": "stepper",
+          "when": "the items are steps still to come rather than things that happened"
+        }
+      ]
+    },
+    "toast": {
+      "id": "toast",
+      "name": "Toast",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A short confirmation or error that floats in at the bottom end of the screen and leaves on its own.",
+      "keywords": [
+        "snackbar",
+        "notification",
+        "flash message",
+        "notice",
+        "popup message"
+      ],
+      "pairs": [
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "alert",
+          "when": "the message must stay until the situation changes"
+        }
+      ]
+    },
+    "toggle-group": {
+      "id": "toggle-group",
+      "name": "ToggleGroup",
+      "scope": "core",
+      "category": "form",
+      "intent": "A row of icon toggles that keep state: several on at once, like formatting, or one of a few, like alignment.",
+      "keywords": [
+        "toggle buttons",
+        "formatting bar",
+        "text style",
+        "bold italic",
+        "alignment toggles",
+        "pressed buttons"
+      ],
+      "pairs": [
+        "tooltip",
+        "text-properties",
+        "separator"
+      ],
+      "consider": [
+        {
+          "id": "button-group",
+          "when": "the items are actions and nothing stays pressed"
+        },
+        {
+          "id": "segmented-control",
+          "when": "the options are text labels for a view or mode"
+        },
+        {
+          "id": "icon-button",
+          "when": "there is a single toggle on its own"
+        }
+      ]
+    },
+    "token-diff": {
+      "id": "token-diff",
+      "name": "TokenDiff",
+      "scope": "studio",
+      "category": "data",
+      "intent": "A compact before and after list of token changes: the name, the old value and the new value.",
+      "keywords": [
+        "diff",
+        "changes",
+        "before after",
+        "change list",
+        "changeset",
+        "review"
+      ],
+      "pairs": [
+        "dialog",
+        "agent-request",
+        "change-detail",
+        "alias-chain"
+      ],
+      "consider": [
+        {
+          "id": "code-diff",
+          "when": "the change is to code rather than token values"
+        }
+      ]
+    },
+    "tool-call": {
+      "id": "tool-call",
+      "name": "ToolCall",
+      "scope": "core",
+      "category": "agent",
+      "intent": "One tool the agent ran, shown in the transcript as a single quiet line: running, waiting, done, failed or blocked, opening to its result.",
+      "keywords": [
+        "function call",
+        "tool use",
+        "action",
+        "step",
+        "command run",
+        "api call"
+      ],
+      "pairs": [
+        "message",
+        "thinking",
+        "code-diff",
+        "activity-tree"
+      ],
+      "consider": [
+        {
+          "id": "activity-tree",
+          "when": "many calls are grouped under the plan steps that made them"
+        },
+        {
+          "id": "progress",
+          "when": "the work is not an agent tool, just a running task"
+        }
+      ]
+    },
+    "tooltip": {
+      "id": "tooltip",
+      "name": "Tooltip",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "Name an icon-only control and show its keyboard shortcut on hover or focus.",
+      "keywords": [
+        "hint",
+        "hover text",
+        "info tip",
+        "title text",
+        "label tip"
+      ],
+      "pairs": [
+        "icon-button",
+        "kbd",
+        "button-group"
+      ],
+      "consider": [
+        {
+          "id": "popover",
+          "when": "the content is longer or holds links or controls"
+        }
+      ]
+    },
+    "well-card": {
+      "id": "well-card",
+      "name": "WellCard",
+      "scope": "core",
+      "category": "card",
+      "intent": "The double-bezel card: a shell with a lighter title, an inner panel for one figure, chart or short list, and a footer, with the two faces in opposite colours.",
+      "keywords": [
+        "well",
+        "double bezel",
+        "sunken panel",
+        "figure panel",
+        "usage panel",
+        "inset panel"
+      ],
+      "pairs": [
+        "card",
+        "badge",
+        "icon-button",
+        "progress"
+      ],
+      "consider": [
+        {
+          "id": "card",
+          "when": "the content is general and needs no sunken panel"
+        }
+      ]
+    }
+  }
+}

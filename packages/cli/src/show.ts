@@ -1,4 +1,5 @@
 // What `caustic show` and the MCP `component_info` tool return for one component, shared by cli.ts and mcp.ts.
+// Exposes Root AND all Compound Sub-part props from `exportProps` so sub-part APIs are never hidden.
 import type { Catalog, CatalogComponent, CatalogPart } from '@caustic-ui/catalog';
 import { closest, UsageError } from './args.ts';
 import { run } from './run.ts';
@@ -28,28 +29,27 @@ export function component(catalog: Catalog, idOrName: string): CatalogComponent 
   );
 }
 
-/** The brief fields that every depth of showData returns; the api and full depths add to them. */
 type ComponentBrief = Pick<
   CatalogComponent,
-  'id' | 'name' | 'category' | 'intent' | 'roles' | 'alsoFits' | 'placement' | 'import'
+  'id' | 'name' | 'scope' | 'category' | 'intent' | 'import'
 > & {
-  parts: Pick<CatalogPart, 'name' | 'slot' | 'el' | 'parent'>[];
+  parts: Pick<CatalogPart, 'name' | 'slot' | 'el' | 'parent' | 'required' | 'description'>[];
 };
 
 export function showData(c: CatalogComponent, depth: Depth): ComponentBrief {
-  const brief = {
+  const brief: ComponentBrief = {
     id: c.id,
     name: c.name,
+    scope: c.scope,
     category: c.category,
     intent: c.intent,
-    roles: c.roles,
-    alsoFits: c.alsoFits,
-    placement: c.placement,
     import: c.import,
     parts: c.parts.map((p) => ({
       name: p.name,
       slot: p.slot,
       el: p.el,
+      required: p.required,
+      description: p.description,
       ...(p.parent ? { parent: p.parent } : {}),
     })),
   };
@@ -58,28 +58,11 @@ export function showData(c: CatalogComponent, depth: Depth): ComponentBrief {
     ...brief,
     exports: c.exports,
     exportProps: c.exportProps,
-    props: Object.fromEntries(
-      Object.entries(c.props).map(([k, v]) => [
-        k,
-        {
-          type: v.type,
-          ...(v.default !== undefined ? { default: v.default } : {}),
-          required: v.required,
-          ...(v.values ? { values: v.values } : {}),
-          ...(v.deprecated ? { deprecated: true } : {}),
-        },
-      ]),
-    ),
-    variants: Object.fromEntries(
-      Object.entries(c.variants).map(([k, v]) => [
-        k,
-        { values: v.values, default: v.default, owner: v.owner },
-      ]),
-    ),
-    ...(c.sizes ? { sizes: c.sizes } : {}),
-    events: c.events,
-    a11y: { labelRequired: c.a11y.labelRequired },
+    labelRequired: c.labelRequired,
     flags: c.flags,
+    guidance: c.guidance,
+    consider: c.consider,
+    pairs: c.pairs,
   };
   if (depth === 'api') return api;
   return c;

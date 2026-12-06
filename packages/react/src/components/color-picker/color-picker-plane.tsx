@@ -74,6 +74,10 @@ export function ColorPickerPlane({
   size,
   className,
   style,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
   ...props
 }: ColorPickerPlaneProps): JSX.Element {
   const [current, setCurrent] = useControllableState<PlaneValue>({
@@ -147,13 +151,25 @@ export function ColorPickerPlane({
     <div
       data-slot="color-picker-plane"
       data-disabled={disabled || undefined}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
       className={cn(colorPickerPlaneVariants({ frame: variant, radius }), className)}
-      style={vars}
       {...props}
+      style={vars}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        if (!e.defaultPrevented) down(e);
+      }}
+      onPointerMove={(e) => {
+        onPointerMove?.(e);
+        if (!e.defaultPrevented) move(e);
+      }}
+      onPointerUp={(e) => {
+        onPointerUp?.(e);
+        if (!e.defaultPrevented) up(e);
+      }}
+      onPointerCancel={(e) => {
+        onPointerCancel?.(e);
+        if (!e.defaultPrevented) up(e);
+      }}
     >
       <span
         data-slot="color-picker-plane-thumb"

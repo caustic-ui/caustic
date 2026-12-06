@@ -1,4 +1,4 @@
-// Runtime DOM geometry sweep over the 72 public component fixtures (default case, Light theme).
+// Runtime DOM geometry sweep over the public component fixtures (default case, Light theme).
 // Checks four invariants inside the rendered fixture container:
 //   1. hit-target-floor: visible interactive controls meet the >= 24px pointer target floor.
 //   2. typography-floor: visible text-bearing elements meet the >= 12px computed font-size floor.
@@ -45,7 +45,7 @@ interface KnownException {
   target?: string;
 }
 
-/** Public component filter mirroring apps/docs/src/data.ts (72 public SaaS + Agentic components). */
+/** Public component filter mirroring apps/docs/src/data.ts (85 public SaaS + Agentic components). */
 const EXCLUDED_TOKEN_AUDIT_IDS: ReadonlySet<string> = new Set([
   'color-tile',
   'alias-chain',
@@ -58,14 +58,13 @@ const EXCLUDED_TOKEN_AUDIT_IDS: ReadonlySet<string> = new Set([
 const KEEP_INSPECTOR_IDS: ReadonlySet<string> = new Set(['number-field', 'number-stepper']);
 
 function publicFixtureIds(): string[] {
-  const catalogPath = join(repoRoot, 'packages/catalog/dist/catalog.json');
+  const catalogPath = join(repoRoot, 'packages/catalog/generated/bundles/catalog.json');
   const raw: unknown = JSON.parse(readFileSync(catalogPath, 'utf8'));
   const components = isRecord(raw) && isRecord(raw.components) ? raw.components : {};
   const publicIds = new Set<string>();
   for (const [id, entry] of Object.entries(components)) {
     if (!isRecord(entry) || typeof entry.category !== 'string') continue;
     if (EXCLUDED_TOKEN_AUDIT_IDS.has(id)) continue;
-    if (entry.category === 'canvas') continue;
     if (entry.category === 'inspector' && !KEEP_INSPECTOR_IDS.has(id)) continue;
     publicIds.add(id);
   }

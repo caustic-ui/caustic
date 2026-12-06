@@ -16,10 +16,8 @@ export const SUIT_FONT_HREF =
   'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css';
 export const SUIT_WOFF2_URL =
   'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.woff2';
-export const SUIT_LICENSE_URL =
-  'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/LICENSE';
-export const SUIT_WOFF2_SHA256 =
-  'aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23';
+export const SUIT_LICENSE_URL = 'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/LICENSE';
+export const SUIT_WOFF2_SHA256 = 'aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23';
 export const HANGUL_UNICODE_RANGE =
   'U+1100-11FF, U+3000-303F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF, U+FF00-FFEF';
 
@@ -56,11 +54,7 @@ function readPackageDeps(cwd: string): Set<string> {
 
 export function detectFontMode(cwd: string): { mode: FontMode; reason: string } {
   const deps = readPackageDeps(cwd);
-  if (
-    deps.has('electron') ||
-    deps.has('electron-builder') ||
-    deps.has('@electron-forge/cli')
-  ) {
+  if (deps.has('electron') || deps.has('electron-builder') || deps.has('@electron-forge/cli')) {
     return {
       mode: 'local',
       reason: 'electron detected in package.json (CSP-safe offline self-hosting)',
@@ -129,7 +123,8 @@ export function fontSetupGuidance(): FontSetupGuidance {
     hangulUnicodeRange: HANGUL_UNICODE_RANGE,
     modes: {
       cdn: {
-        summary: 'Standard web apps: load Geist & Geist Mono via Google Fonts and SUIT Variable v2.0.5 via jsDelivr.',
+        summary:
+          'Standard web apps: load Geist & Geist Mono via Google Fonts and SUIT Variable v2.0.5 via jsDelivr.',
         snippets: [
           {
             label: 'index.html <head>',
@@ -147,7 +142,8 @@ export function fontSetupGuidance(): FontSetupGuidance {
         ],
       },
       next: {
-        summary: 'Next.js apps: load Geist and Geist_Mono with next/font/google, bind --cs-font-* variables, and load SUIT Variable.',
+        summary:
+          'Next.js apps: load Geist and Geist_Mono with next/font/google, bind --cs-font-* variables, and load SUIT Variable.',
         snippets: [
           {
             label: 'app/layout.tsx',
@@ -217,7 +213,8 @@ export function fontSetupGuidance(): FontSetupGuidance {
         ],
       },
       system: {
-        summary: 'Zero external font requests: use OS native sans/monospace faces with Hangul tracking intact.',
+        summary:
+          'Zero external font requests: use OS native sans/monospace faces with Hangul tracking intact.',
         snippets: [
           {
             label: 'No extra imports needed',
@@ -264,7 +261,7 @@ const sha256Hex = (data: Buffer) => createHash('sha256').update(data).digest('he
 async function fetchBytes(url: string, label: string): Promise<Buffer> {
   let res: Response;
   try {
-    res = await globalThis.fetch(url);
+    res = await globalThis.fetch(url, { signal: AbortSignal.timeout(15_000) });
   } catch (e) {
     throw new FontError(
       `failed to download ${label} from ${url}: ${e instanceof Error ? e.message : String(e)}`,
@@ -290,7 +287,9 @@ export async function setupLocalFonts(opts: LocalFontOptions): Promise<LocalFont
   const force = Boolean(opts.force);
 
   if (existsSync(cssPath) && !force && readFileSync(cssPath, 'utf8') !== cssContent) {
-    throw new UsageError(`${relDir}/fonts.css already exists and differs; pass --force to overwrite`);
+    throw new UsageError(
+      `${relDir}/fonts.css already exists and differs; pass --force to overwrite`,
+    );
   }
 
   let woff2Bytes: Buffer | undefined;
@@ -319,20 +318,21 @@ export async function setupLocalFonts(opts: LocalFontOptions): Promise<LocalFont
     writeFileSync(cssPath, cssContent);
   }
 
-  const cssImport = relDir.startsWith('src/')
-    ? `./${relDir.slice(4)}/fonts.css`
-    : `./${relDir}/fonts.css`;
+  const cssImport =
+    relDir === '.'
+      ? './fonts.css'
+      : relDir.startsWith('src/')
+        ? `./${relDir.slice(4)}/fonts.css`
+        : relDir.startsWith('..')
+          ? `${relDir}/fonts.css`
+          : `./${relDir}/fonts.css`;
 
   return {
     mode: 'local',
     detected: false,
     applied: true,
     dir: relDir,
-    files: [
-      `${relDir}/SUIT-Variable.woff2`,
-      `${relDir}/OFL.txt`,
-      `${relDir}/fonts.css`,
-    ],
+    files: [`${relDir}/SUIT-Variable.woff2`, `${relDir}/OFL.txt`, `${relDir}/fonts.css`],
     sha256: expected,
     verified: true,
     downloaded: Boolean(woff2Bytes),
@@ -398,7 +398,10 @@ export async function runFonts(opts: RunFontsOptions): Promise<FontsCommandResul
       snippets: modeInfo.snippets,
       notes:
         detected.mode === 'local'
-          ? [`Run \`${run('fonts local')}\` to download SUIT-Variable.woff2 and write fonts.css.`, ...modeInfo.notes]
+          ? [
+              `Run \`${run('fonts local')}\` to download SUIT-Variable.woff2 and write fonts.css.`,
+              ...modeInfo.notes,
+            ]
           : modeInfo.notes,
     };
   }

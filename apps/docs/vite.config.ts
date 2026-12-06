@@ -17,7 +17,11 @@ const base = withLead.endsWith('/') ? withLead : `${withLead}/`;
 export default defineConfig({
   root: here,
   base,
-  plugins: [react(), tailwindcss(), catalogMarkdown(resolve(repo, 'packages/catalog/dist'), repo)],
+  plugins: [
+    react(),
+    tailwindcss(),
+    catalogMarkdown(resolve(repo, 'packages/catalog/generated/contexts'), repo),
+  ],
   resolve: {
     alias: [
       { find: /^@caustic-ui\/icons$/, replacement: pkg('icons/src/index.ts') },

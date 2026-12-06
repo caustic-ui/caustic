@@ -75,7 +75,8 @@ export const stepperItem: VariantFn<StepperItemVariantAxes> = cva('relative min-
 });
 
 /** The head of a step: mark and text column, aligned flush with the groove bar start. */
-export const stepperHeadClass = 'flex w-full min-w-0 items-start text-start gap-(--stepper-head-gap)';
+export const stepperHeadClass =
+  'flex w-full min-w-0 items-start text-start gap-(--stepper-head-gap)';
 
 type StepperRailVariantAxes = { orientation?: 'horizontal' | 'vertical' };
 
@@ -107,7 +108,11 @@ export const stepperMajor: VariantFn<StepperMajorVariantAxes> = cva(
     compoundVariants: [
       { orientation: 'horizontal', lit: true, className: 'w-2' },
       { orientation: 'horizontal', lit: false, className: 'w-px' },
-      { orientation: 'vertical', lit: true, className: 'top-[calc(var(--stepper-line)/2-1px)] h-2' },
+      {
+        orientation: 'vertical',
+        lit: true,
+        className: 'top-[calc(var(--stepper-line)/2-1px)] h-2',
+      },
       { orientation: 'vertical', lit: false, className: 'h-px' },
     ],
     defaultVariants: { orientation: 'horizontal', lit: false },

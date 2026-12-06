@@ -1,14 +1,22 @@
+import { Component, isValidElement, useEffect, useState, type JSX, type ReactNode } from 'react';
 import {
-  Component,
-  isValidElement,
-  useEffect,
-  useState,
-  type JSX,
-  type ReactNode,
-} from 'react';
-import { createPortal } from 'react-dom';
-import { Check, ChevronRight, Copy, FileText, Maximize2, Minimize2, Moon, Sun } from '@caustic-ui/icons';
-import { Badge, Button, SegmentedControl, SegmentedControlItem } from '@caustic-ui/react';
+  Check,
+  ChevronRight,
+  Copy,
+  FileText,
+  Maximize2,
+  Minimize2,
+  Moon,
+  Sun,
+} from '@caustic-ui/icons';
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogTitle,
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@caustic-ui/react';
 import { assetHref } from './router.ts';
 import { useSettings, type Theme } from './settings.tsx';
 
@@ -36,16 +44,10 @@ export class Boundary extends Component<
   }
 }
 
-export function Page({
-  aside,
-  children,
-}: {
-  aside?: ReactNode;
-  children: ReactNode;
-}): JSX.Element {
+export function Page({ aside, children }: { aside?: ReactNode; children: ReactNode }): JSX.Element {
   if (aside) {
     return (
-      <div className="mx-auto grid w-full min-w-0 max-w-page-lg grid-cols-[minmax(0,1fr)] items-start gap-section px-20 py-36 min-[900px]:px-page min-[900px]:py-48 min-[1280px]:grid-cols-[minmax(0,var(--cs-page-narrow))_var(--cs-shell-toc)] min-[1280px]:justify-between">
+      <div className="mx-auto grid w-full min-w-0 max-w-page-lg grid-cols-[minmax(0,1fr)] items-start gap-section px-24 py-36 min-[900px]:px-page min-[900px]:py-48 min-[1280px]:grid-cols-[minmax(0,var(--cs-page-narrow))_var(--cs-shell-toc)] min-[1280px]:justify-between">
         <article className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-section">
           {children}
         </article>
@@ -56,7 +58,7 @@ export function Page({
     );
   }
   return (
-    <article className="mx-auto grid w-full min-w-0 max-w-page-narrow grid-cols-[minmax(0,1fr)] content-start gap-section px-20 py-36 min-[900px]:px-page min-[900px]:py-48">
+    <article className="mx-auto grid w-full min-w-0 max-w-page-narrow grid-cols-[minmax(0,1fr)] content-start gap-section px-24 py-36 min-[900px]:px-page min-[900px]:py-48">
       {children}
     </article>
   );
@@ -76,16 +78,14 @@ export function PageHeader({
   actions?: ReactNode;
 }): JSX.Element {
   return (
-    <header className="grid gap-14">
+    <header className="grid gap-12">
       {eyebrow ? (
         <div className="flex flex-wrap items-center gap-8 text-small text-text-tertiary">
           {eyebrow}
         </div>
       ) : null}
       <div className="flex flex-wrap items-baseline justify-between gap-16">
-        <h1 className="m-0 font-ui text-display font-normal text-text text-balance">
-          {title}
-        </h1>
+        <h1 className="m-0 font-ui text-display font-normal text-text text-balance">{title}</h1>
         {actions ? <div className="flex flex-wrap items-center gap-8">{actions}</div> : null}
       </div>
       {lead ? (
@@ -115,10 +115,10 @@ export function Section({
     <section
       id={id}
       data-section={id}
-      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-20 pt-16"
+      className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-24 pt-16"
     >
       <div className="flex flex-wrap items-end justify-between gap-12">
-        <div className="grid gap-6">
+        <div className="grid gap-8">
           <h2 className="m-0 font-ui text-title-lg font-normal text-text text-balance">{title}</h2>
           {description ? (
             <p className="m-0 max-w-measure-body font-ui text-body text-text-secondary text-pretty">
@@ -163,7 +163,7 @@ export function ViewportSwitcher({
   );
 }
 
-/** Full-viewport preview portal with ESC close and body scroll lock. */
+/** Full-viewport preview dialog with ESC close and body scroll lock. */
 export function FullscreenOverlay({
   open,
   onClose,
@@ -178,35 +178,24 @@ export function FullscreenOverlay({
   subtitle?: string;
   toolbar?: ReactNode;
   children: ReactNode;
-}): JSX.Element | null {
-  useEffect(() => {
-    if (!open) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open, onClose]);
-
-  if (!open || typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
+}): JSX.Element {
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      radius="none"
+      shadow="none"
       aria-label={`${title} fullscreen preview`}
-      className="fixed inset-0 z-50 flex flex-col bg-bg text-text"
+      aria-describedby={undefined}
+      className="inset-0 top-0 left-0 flex h-dvh max-h-none w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 border-0 bg-bg p-0 text-text"
     >
       <header className="flex h-shell-header-h shrink-0 items-center justify-between gap-12 border-b border-border-subtle bg-bg-sunken px-16">
-        <div className="flex min-w-0 items-center gap-10">
-          <span className="truncate font-ui text-small font-medium text-text">{title}</span>
+        <div className="flex min-w-0 items-center gap-12">
+          <DialogTitle asChild>
+            <span className="truncate font-ui text-small font-medium text-text">{title}</span>
+          </DialogTitle>
           {subtitle ? (
             <span className="hidden font-mono text-code-sm text-text-tertiary min-[640px]:inline">
               {subtitle}
@@ -215,20 +204,14 @@ export function FullscreenOverlay({
         </div>
         <div className="flex flex-wrap items-center gap-8">
           {toolbar}
-          <Button
-            size="xs"
-            variant="soft"
-            onClick={onClose}
-            aria-label="Exit fullscreen preview"
-          >
+          <Button size="xs" variant="soft" onClick={onClose} aria-label="Exit fullscreen preview">
             <Minimize2 />
             <span>Esc</span>
           </Button>
         </div>
       </header>
       <div className="flex min-h-0 flex-1 overflow-hidden">{children}</div>
-    </div>,
-    document.body,
+    </Dialog>
   );
 }
 
@@ -271,7 +254,7 @@ export function Specimen({
     <figure className="m-0 min-w-0 rounded-xl border border-border-subtle bg-bg-sunken p-4">
       <figcaption className="flex flex-wrap items-center justify-between gap-12 px-16 py-8">
         <span className="font-ui text-small text-text-secondary">{title}</span>
-        <div className="flex flex-wrap items-center gap-10">
+        <div className="flex flex-wrap items-center gap-12">
           {meta ? <span className="font-mono text-code-sm text-text-tertiary">{meta}</span> : null}
           {actions}
           {fullscreenable ? (
@@ -292,7 +275,7 @@ export function Specimen({
         className={
           flush
             ? 'relative min-w-0 overflow-x-auto rounded-lg bg-bg text-text'
-            : 'relative grid min-w-0 content-start gap-16 overflow-x-auto rounded-lg bg-bg px-20 py-28 text-text min-[900px]:px-28'
+            : 'relative grid min-w-0 content-start gap-16 overflow-x-auto rounded-lg bg-bg px-24 py-28 text-text min-[900px]:px-28'
         }
       >
         {isFullscreen ? (
@@ -366,9 +349,17 @@ export interface TocItem {
 }
 
 /** Sticky right-side "On this page" table of contents with active scroll indicator. */
-export function TocRail({ items, footer }: { items: readonly TocItem[]; footer?: ReactNode }): JSX.Element {
+export function TocRail({
+  items,
+  footer,
+}: {
+  items: readonly TocItem[];
+  footer?: ReactNode;
+}): JSX.Element {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? '');
-  const currentActive = items.some((item) => item.id === activeId) ? activeId : (items[0]?.id ?? '');
+  const currentActive = items.some((item) => item.id === activeId)
+    ? activeId
+    : (items[0]?.id ?? '');
 
   useEffect(() => {
     if (items.length === 0 || typeof IntersectionObserver === 'undefined') return undefined;
@@ -397,34 +388,37 @@ export function TocRail({ items, footer }: { items: readonly TocItem[]; footer?:
   }, [items]);
 
   return (
-    <nav aria-label="On this page" className="grid gap-14">
+    <nav aria-label="On this page" className="grid gap-12">
       <span className="font-ui text-small text-text-tertiary">On this page</span>
       <ul className="m-0 grid list-none gap-2 border-l border-border-subtle p-0">
         {items.map((item) => {
           const active = item.id === currentActive;
           return (
             <li key={item.id}>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                radius="none"
+                size="xs"
                 onClick={() => {
                   setActiveId(item.id);
                   document
                     .querySelector(`[data-section="${item.id}"]`)
                     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-                className={`-ml-px block w-full cursor-pointer border-l py-4 pl-12 text-left font-ui text-small transition-colors duration-quick ${
+                className={`-ml-px h-auto w-full justify-start border-l py-4 pr-0 pl-12 text-left font-ui text-small whitespace-normal hover:bg-transparent active:bg-transparent ${
                   active
                     ? 'border-text text-text'
                     : 'border-transparent text-text-tertiary hover:text-text-secondary'
                 }`}
               >
                 {item.title}
-              </button>
+              </Button>
             </li>
           );
         })}
       </ul>
-      {footer ? <div className="border-t border-border-subtle pt-14">{footer}</div> : null}
+      {footer ? <div className="border-t border-border-subtle pt-12">{footer}</div> : null}
     </nav>
   );
 }
@@ -540,7 +534,7 @@ export function SpecActions({
       </Button>
       <a
         href={href}
-        className="inline-flex h-control-xs items-center gap-6 rounded-full bg-surface px-10 font-mono text-caption text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
+        className="inline-flex h-control-xs items-center gap-8 rounded-full bg-surface px-12 font-mono text-caption text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
       >
         <FileText className="size-icon-xs" />
         <span>{viewLabel}</span>
@@ -567,7 +561,7 @@ export function GovernanceSpec({
       data-section="governance-spec"
       className="group rounded-lg border border-border-subtle bg-bg-sunken p-4"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-12 rounded-md px-14 py-10 font-ui text-small font-medium text-text-secondary transition-colors duration-quick hover:bg-surface hover:text-text [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-12 rounded-md px-16 py-12 font-ui text-small font-medium text-text-secondary transition-colors duration-quick hover:bg-surface hover:text-text [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-8">
           <ChevronRight className="size-icon-sm flex-none text-text-tertiary transition-transform duration-quick group-open:rotate-90" />
           <span className="truncate">{title}</span>
@@ -583,7 +577,9 @@ export function GovernanceSpec({
           </span>
         ) : null}
       </summary>
-      <div className="mt-4 grid min-w-0 gap-20 rounded-md bg-surface p-20">{children}</div>
+      <div className="pt-4">
+        <div className="grid min-w-0 gap-24 rounded-md bg-surface p-24">{children}</div>
+      </div>
     </details>
   );
 }

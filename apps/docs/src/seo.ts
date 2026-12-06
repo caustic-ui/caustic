@@ -1,5 +1,5 @@
 import { components, componentIds, foundationPages } from './data.ts';
-import { normalizeBase, type Route } from './router.ts';
+import { type Route } from './router.ts';
 
 export interface PageMeta {
   readonly title: string;
@@ -34,32 +34,26 @@ export function metaForRoute(route: Route): PageMeta {
         title: SITE_TITLE,
         description: DEFAULT_DESCRIPTION,
         canonicalPath: '',
-        markdownPath: 'llms.txt',
+        markdownPath: 'grammar.md',
         schemaType: 'WebSite',
       };
     case 'showcase':
       return {
         title: 'Showcase - Caustic docs',
-        description: 'Interactive SaaS workspace screens composed from Caustic primitives and tokens.',
+        description:
+          'Interactive SaaS workspace screens composed from Caustic primitives and tokens.',
         canonicalPath: 'showcase',
-        markdownPath: 'llms.txt',
+        markdownPath: 'grammar.md',
         schemaType: 'TechArticle',
       };
     case 'icons':
       return {
         title: 'Icons - Caustic docs',
-        description: '330 MIT-licensed icons across outline and solid variants in @caustic-ui/icons.',
+        description:
+          '330 MIT-licensed icons across outline and solid variants in @caustic-ui/icons.',
         canonicalPath: 'icons',
-        markdownPath: 'llms.txt',
+        markdownPath: 'grammar.md',
         schemaType: 'SoftwareSourceCode',
-      };
-    case 'blocks':
-      return {
-        title: 'Blocks - Caustic docs',
-        description: 'Production SaaS workspace shells and composition blocks powered by Caustic.',
-        canonicalPath: 'blocks',
-        markdownPath: 'llms.txt',
-        schemaType: 'TechArticle',
       };
     case 'install':
       return {
@@ -72,15 +66,17 @@ export function metaForRoute(route: Route): PageMeta {
     case 'agents':
       return {
         title: 'For agents - Caustic docs',
-        description: 'Agent design grammar, CLI discovery, MCP server, static check rules, and machine-readable markdown specs.',
+        description:
+          'Agent design grammar, CLI discovery, MCP server, static check rules, and machine-readable markdown specs.',
         canonicalPath: 'agents',
-        markdownPath: 'llms.txt',
+        markdownPath: 'grammar.md',
         schemaType: 'TechArticle',
       };
     case 'design-language':
       return {
         title: 'Design language - Caustic docs',
-        description: 'Canonical Caustic design language specification, Design Grammar v2 rules, and semantic token architecture.',
+        description:
+          'Canonical Caustic design language specification, Design Grammar v2 rules, and semantic token architecture.',
         canonicalPath: 'design-language',
         markdownPath: 'design-language.md',
         schemaType: 'TechArticle',
@@ -88,7 +84,8 @@ export function metaForRoute(route: Route): PageMeta {
     case 'principles':
       return {
         title: 'Principles - Caustic docs',
-        description: 'Component selection, composition grammar, accessibility contracts, and critique rules for agents and engineers.',
+        description:
+          'Component selection, composition grammar, accessibility contracts, and critique rules for agents and engineers.',
         canonicalPath: 'principles',
         markdownPath: 'principles.md',
         schemaType: 'TechArticle',
@@ -117,7 +114,6 @@ export function metaForRoute(route: Route): PageMeta {
         title: `${entry?.name ?? route.id} - Caustic docs`,
         description: entry?.intent ?? DEFAULT_DESCRIPTION,
         canonicalPath: `c/${route.id}`,
-        markdownPath: `components/${route.id}.md`,
         schemaType: 'SoftwareSourceCode',
       };
     }
@@ -126,30 +122,8 @@ export function metaForRoute(route: Route): PageMeta {
         title: SITE_TITLE,
         description: DEFAULT_DESCRIPTION,
         canonicalPath: '',
-        markdownPath: 'llms.txt',
+        markdownPath: 'grammar.md',
         schemaType: 'WebSite',
       };
   }
-}
-
-export function buildJsonLd(meta: PageMeta, origin: string, base: string): string {
-  const cleanOrigin = origin.replace(/\/+$/, '');
-  const normBase = normalizeBase(base);
-  const url = `${cleanOrigin}${normBase}${meta.canonicalPath}`;
-  const doc: Record<string, unknown> = {
-    '@context': 'https://schema.org',
-    '@type': meta.schemaType,
-    name: meta.title,
-    description: meta.description,
-    url,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: 'Caustic Design System',
-      url: `${cleanOrigin}${normBase}`,
-    },
-  };
-  if (meta.markdownPath) {
-    doc['mainEntityOfPage'] = `${cleanOrigin}${normBase}${meta.markdownPath}`;
-  }
-  return JSON.stringify(doc);
 }

@@ -1,6 +1,6 @@
 {
   "name": "@caustic-ui/icons",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Caustic dedicated icon set: G2 squircle geometry with optical solid emphasis, zero runtime dependencies.",
   "homepage": "https://caustic-ui.github.io/caustic/",
   "bugs": "https://github.com/caustic-ui/caustic/issues",
@@ -59,5 +59,8 @@
   },
   "peerDependencies": {
     "react": "^19"
+  },
+  "engines": {
+    "node": ">=20.10.0"
   }
 }

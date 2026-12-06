@@ -52,7 +52,7 @@ type ChangeDetailKindVariantAxes = {
  *  1px status edge and semibold status text, so the tag reads at a glance in both themes; solid fills with the status solid
  *  and its on-colour; outline and ghost drop the fill. A fixed 40px width keeps MOD, ADD and DEL, and so every path, in one column. */
 export const changeDetailKindVariants: VariantFn<ChangeDetailKindVariantAxes> = cva(
-  'inline-grid w-40 place-items-center self-start rounded-xs px-6 text-caption font-semibold',
+  'inline-grid w-40 place-items-center self-start rounded-xs px-6 text-caption font-medium',
   {
     variants: {
       kind: {

@@ -1,14 +1,16 @@
 // `caustic check` rules against the fixtures: one bad file per rule plus a clean file that must stay silent.
 //   pnpm -s test:check     (tsx --test packages/cli/tests/check/check.test.ts)
-// Uses the generated packages/catalog/dist/catalog.json (run `pnpm catalog` first).
+// Uses the generated packages/catalog/generated/bundles/catalog.json (run `pnpm catalog` first).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, globToRegExp, rules, run, type Finding } from '../../src/check/index.ts';
+import { NON_COMPONENT_EXPORTS } from '../../src/check/analyze.ts';
+import { loadTheme } from '../../src/check/theme.ts';
 import { testCatalog } from './cli.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -51,7 +53,10 @@ void describe('caustic check', () => {
     assert.match(tp.fix, /text-text-inverse/);
     assert.match(surfase.fix, /bg-surface-muted/);
     assert.match(padding.message, /"md:" variant/);
-    assert.equal(tp.docs, 'skills/caustic/reference/check.md#token-unknown-class');
+    assert.equal(
+      tp.docs,
+      'https://github.com/caustic-ui/caustic/blob/main/packages/catalog/skills/caustic/reference/check.md#token-unknown-class',
+    );
   });
 
   void it('token-literal: colours are errors; lengths are warnings except on type, radius and shadow', async () => {
@@ -92,7 +97,11 @@ void describe('caustic check', () => {
           '}',
         ].join('\n'),
       );
-      const r = await run([file], { cwd: dir, rules: ['token-literal', 'token-unknown-class'] }, catalog);
+      const r = await run(
+        [file],
+        { cwd: dir, rules: ['token-literal', 'token-unknown-class'] },
+        catalog,
+      );
       assert.deepEqual(
         r.findings.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
         [
@@ -408,8 +417,11 @@ void describe('caustic check', () => {
     }
   });
 
-  void it('every rule has its section in skills/caustic/reference/check.md', () => {
-    const doc = readFileSync(join(here, '../../../../skills/caustic/reference/check.md'), 'utf8');
+  void it('every rule has its section in packages/catalog/skills/caustic/reference/check.md', () => {
+    const doc = readFileSync(
+      join(here, '../../../catalog/skills/caustic/reference/check.md'),
+      'utf8',
+    );
     const marked: string[] = [...doc.matchAll(/<!-- rule:([a-z0-9-]+) -->/g)].map(
       (m) => m[1] ?? '',
     );
@@ -460,7 +472,7 @@ void describe('caustic check', () => {
     assert.equal(exec('missing.tsx').status, 2);
     const list = exec('--list-rules', '--json');
     assert.equal(list.status, 0);
-    assert.equal(JSON.parse(list.stdout).rules.length, 22);
+    assert.equal(JSON.parse(list.stdout).rules.length, rules.length);
   });
 
   void it('check() returns the exit code', async (t) => {
@@ -469,5 +481,448 @@ void describe('caustic check', () => {
     assert.equal(await check([join(fixtures, 'clean.tsx')], { cwd: fixtures }, catalog), 0);
     assert.equal(await check([join(fixtures, 'token-literal.tsx')], { cwd: fixtures }, catalog), 1);
     assert.equal(await check([], { cwd: fixtures }, catalog), 2);
+  });
+
+  void it('catches AST indirect const/map/style bypasses and self-closing / .map() multi-primary', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'caustic-ast-bypass-'));
+    try {
+      const file = join(dir, 'Bypass.tsx');
+      writeFileSync(
+        file,
+        [
+          "import { Button, SectionHeader } from '@caustic-ui/react';",
+          "const indirectCls = 'bg-blue-500 mt-16 font-semibold';",
+          "const TONE_MAP: Record<string, string> = { info: 'gap-6 text-stat' };",
+          "const badStyle = { color: '#ff0000', padding: 13 };",
+          'export function Bypass({ items }: { items: string[] }) {',
+          '  return (',
+          '    <div>',
+          '      <div className={indirectCls} style={badStyle} />',
+          "      <div className={TONE_MAP['info']} />",
+          '      <SectionHeader title="Queue" action={<><Button>One</Button><Button>Two</Button></>} />',
+          '      <section>{items.map((x) => <Button key={x}>{x}</Button>)}</section>',
+          '    </div>',
+          '  );',
+          '}',
+        ].join('\n'),
+      );
+      const r = await run([file], { cwd: dir, advisory: true }, catalog);
+      const rulesFound = new Set(r.findings.map((f) => f.rule));
+      for (const expected of [
+        'token-unknown-class',
+        'layout-sibling-margin',
+        'typo-semibold-banned',
+        'token-literal',
+        'layout-polar-ladder',
+        'typo-stat-tabular',
+        'compose-multi-primary',
+      ] as const) {
+        assert.ok(rulesFound.has(expected), `missing ${expected} in ${[...rulesFound].join(',')}`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  void it('catches ported gateway language rules, Card Soup, decorative Button tone, NavList mixed leading, raw img, CSS grids, and version mismatch', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'caustic-gov-'));
+    try {
+      mkdirSync(join(dir, 'node_modules/@caustic-ui/react'), { recursive: true });
+      writeFileSync(
+        join(dir, 'node_modules/@caustic-ui/react/package.json'),
+        JSON.stringify({ name: '@caustic-ui/react', version: '99.0.0' }),
+      );
+      writeFileSync(
+        join(dir, 'styles.css'),
+        '.lk-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }\n@media (min-width: 768px) { .x { color: #123456; } }\n',
+      );
+      const file = join(dir, 'Screen.tsx');
+      writeFileSync(
+        file,
+        [
+          "import { Button, Card, CardBody, NavList, NavListGroup, NavListItem } from '@caustic-ui/react';",
+          'export function Screen() {',
+          '  return (',
+          '    <div className="gap-24 p-12 disabled:opacity-50">',
+          '      <div className="border-t">Hairline</div>',
+          '      <h2 className="text-title">Heading</h2>',
+          '      <span className="uppercase">Kicker</span>',
+          '      <ul className="rounded-full box-content [&_[data-slot=label]]:text-text"><li>a</li></ul>',
+          '      <NavList aria-label="Main">',
+          '        <NavListGroup>',
+          '          <NavListItem status="review">One</NavListItem>',
+          '          <NavListItem>Two</NavListItem>',
+          '        </NavListGroup>',
+          '      </NavList>',
+          '      <Button tone="info">Save</Button>',
+          '      <Card><CardBody><img src="/a.png" alt="a" /></CardBody></Card>',
+          '      <Card><CardBody>2</CardBody></Card>',
+          '      <Card><CardBody>3</CardBody></Card>',
+          '      <Card><CardBody>4</CardBody></Card>',
+          '    </div>',
+          '  );',
+          '}',
+        ].join('\n'),
+      );
+      const r = await run([dir], { cwd: dir, advisory: true }, catalog);
+      const rulesFound = new Set(r.findings.map((f) => f.rule));
+      for (const expected of [
+        'cli-version-mismatch',
+        'css-custom-layout',
+        'layout-proximity',
+        'layout-hairline-padding',
+        'color-disabled-opacity',
+        'typo-heading-balance',
+        'typo-kicker-tracking',
+        'geometry-container-full-radius',
+        'geometry-slot-override',
+        'navlist-mixed-leading',
+        'compose-decorative-button-tone',
+        'media-unconstrained-img',
+        'layout-card-soup',
+      ] as const) {
+        assert.ok(rulesFound.has(expected), `missing ${expected} in ${[...rulesFound].join(',')}`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+  void it('ignoreFiles suppresses matching files even when passed via a symlinked directory', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'caustic-sym-'));
+    const realDir = join(root, 'real');
+    const linkDir = join(root, 'link');
+    try {
+      mkdirSync(join(realDir, 'src'), { recursive: true });
+      mkdirSync(join(realDir, '.caustic'), { recursive: true });
+      symlinkSync(realDir, linkDir);
+      writeFileSync(
+        join(realDir, '.caustic/config.json'),
+        JSON.stringify({ ignoreFiles: ['src/Ignored.tsx'] }),
+      );
+      writeFileSync(
+        join(realDir, 'src/Ignored.tsx'),
+        'export const Ignored = () => <div className="bg-[#ff0000]">bad</div>;\n',
+      );
+      const r = await run(
+        [join(linkDir, 'src/Ignored.tsx')],
+        { cwd: realDir, rules: ['token-literal'] },
+        catalog,
+      );
+      assert.equal(r.summary.files, 0);
+      assert.equal(r.findings.length, 0);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  void it('every runtime export of @caustic-ui/react is in the catalog or NON_COMPONENT_EXPORTS', async () => {
+    const reactEntry = pathToFileURL(join(here, '../../../react/src/index.ts')).href;
+    const reactPkg: Record<string, unknown> = await import(reactEntry);
+    const catalogExports = new Set<string>();
+    for (const comp of Object.values(catalog.components)) {
+      catalogExports.add(comp.name);
+      for (const exp of comp.exports ?? []) catalogExports.add(exp);
+    }
+    const uncovered = Object.keys(reactPkg).filter(
+      (name) => !catalogExports.has(name) && !NON_COMPONENT_EXPORTS.has(name),
+    );
+    assert.deepEqual(uncovered, []);
+  });
+
+  void it('skips caustic.json copied dir unless a file inside it is explicitly targeted', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'caustic-copydir-'));
+    try {
+      mkdirSync(join(dir, 'src/caustic/components/button'), { recursive: true });
+      writeFileSync(
+        join(dir, 'caustic.json'),
+        JSON.stringify({
+          formatVersion: 1,
+          registry: 'https://caustic-ui.github.io/caustic/registry',
+          dir: 'src/caustic',
+          alias: '@/caustic',
+          css: 'src/index.css',
+          installed: {},
+        }),
+      );
+      writeFileSync(
+        join(dir, 'src/caustic/components/button/button.tsx'),
+        'export const Copied = () => <div className="bg-[#ff0000]">bad</div>;\n',
+      );
+      writeFileSync(
+        join(dir, 'src/App.tsx'),
+        'export const App = () => <div className="bg-surface text-text">ok</div>;\n',
+      );
+      const scannedDir = await run(['src'], { cwd: dir, rules: ['token-literal'] }, catalog);
+      assert.equal(scannedDir.summary.files, 1);
+      assert.equal(scannedDir.findings.length, 0);
+
+      const scannedFile = await run(
+        ['src/caustic/components/button/button.tsx'],
+        { cwd: dir, rules: ['token-literal'] },
+        catalog,
+      );
+      assert.equal(scannedFile.summary.files, 1);
+      assert.equal(scannedFile.findings.length, 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  void it('handles CSS false positives, mask-image, Allman :root, floating Dialog scopes, img height, and banned weights', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'caustic-wave31-'));
+    try {
+      writeFileSync(
+        join(dir, 'caustic-copy.css'),
+        '/* Caustic foundation 2.0.0 — tokens. Generated; edit packages/tokens/src/tokens.mjs, then run pnpm tokens. */\n.a { color: #ff0000; }\n',
+      );
+      writeFileSync(
+        join(dir, 'app.css'),
+        [
+          ':root',
+          '{',
+          '  --custom: #abcdef;',
+          '}',
+          '#dead { mask-image: url(#clip0); }',
+          '.split { grid-template-columns: minmax(0, 1fr) 240px; }',
+          '.auto { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }',
+        ].join('\n'),
+      );
+      writeFileSync(
+        join(dir, 'Screen.tsx'),
+        [
+          "import { Button, Dialog } from '@caustic-ui/react';",
+          'export function Screen() {',
+          '  return (',
+          '    <section>',
+          '      <Button>Primary</Button>',
+          '      <Dialog open trigger={<Button variant="outline">Open</Button>}>',
+          '        <Button>Confirm inside Dialog</Button>',
+          '      </Dialog>',
+          '      <div className="[mask-image:linear-gradient(black,transparent)]" style={{ maskImage: "linear-gradient(to bottom, black, transparent)" }} />',
+          '      <img src="/a.png" width={120} height={40} alt="a" />',
+          '      <span className="font-bold">Bold</span>',
+          '    </section>',
+          '  );',
+          '}',
+        ].join('\n'),
+      );
+      const r = await run(
+        [dir],
+        {
+          cwd: dir,
+          rules: [
+            'css-custom-layout',
+            'token-literal',
+            'compose-multi-primary',
+            'media-unconstrained-img',
+            'typo-semibold-banned',
+          ],
+        },
+        catalog,
+      );
+      assert.deepEqual(
+        r.findings.map((f) => `${f.file}:${f.rule}:${f.snippet}`),
+        ['Screen.tsx:typo-semibold-banned:font-bold'],
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  void it('loadTheme resolves tailwindcss fallback and evicts rejected cache entries', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'caustic-theme-fallback-'));
+    const stylesPath = join(dir, 'styles.css');
+    try {
+      await assert.rejects(() => loadTheme(stylesPath));
+      writeFileSync(stylesPath, '@import "tailwindcss";\n@theme { --color-brand: #112233; }\n');
+      const theme = await loadTheme(stylesPath);
+      assert.equal(theme.verdict('bg-brand'), null);
+      assert.ok(theme.verdict('bg-nope'));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  void it('handles single-line multi-decl CSS, nested :root, descendant [data-theme], grid !important/named-lines/repeat, var(--cs-), and multiline selectors', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'caustic-css-fixes-'));
+    try {
+      writeFileSync(
+        join(dir, 'app.css'),
+        [
+          '@layer base {',
+          '  :root {',
+          '    --token-a: #111111;',
+          '  }',
+          '  .card { color: #222222; }',
+          '}',
+          '[data-theme="dark"] { --token-b: #333333; }',
+          '[data-theme="dark"] .card { color: #444444; }',
+          '.inline-multi { margin: 0; color: #555555; }',
+          '.mixed-var { border-color: color-mix(in srgb, var(--cs-color-accent), #666666); }',
+          '.ok-var { color: var(--cs-color-text); }',
+          'a:hover #cafe,',
+          '.link { color: inherit; }',
+          '.multi-line-val {',
+          '  background:',
+          '    linear-gradient(#777777, #888888);',
+          '}',
+          '.ok-grid-important { grid-template-columns: 1fr 1fr !important; }',
+          '.ok-grid-named { grid-template-columns: [side-a] 240px [side-b main-a] 1fr [main-b]; }',
+          '.bad-grid-repeat { grid-template-columns: 240px repeat(3, 1fr); }',
+        ].join('\n'),
+      );
+      const r = await run(
+        [dir],
+        { cwd: dir, rules: ['token-literal', 'css-custom-layout'] },
+        catalog,
+      );
+      assert.deepEqual(
+        r.findings.map((f) => `${f.rule}:${f.snippet}`),
+        [
+          'token-literal:#222222',
+          'token-literal:#444444',
+          'token-literal:#555555',
+          'token-literal:#666666',
+          'token-literal:#777777',
+          'css-custom-layout:grid-template-columns: 240px repeat(3, 1fr)',
+        ],
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  void it('covers class modifiers, leading !, floating/map/if-else/SectionHeader primary scopes, tv(), img auto, namespace JSX, disabled={false}, html tags, and copiedDir globs', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'caustic-check-fixes-'));
+    try {
+      mkdirSync(join(dir, 'src/caustic/components/button'), { recursive: true });
+      mkdirSync(join(dir, 'src/generated'), { recursive: true });
+      writeFileSync(
+        join(dir, 'caustic.json'),
+        JSON.stringify({
+          formatVersion: 1,
+          registry: 'https://caustic-ui.github.io/caustic/registry',
+          dir: 'src/caustic/',
+          alias: '@/caustic/',
+          css: 'src/index.css',
+          installed: {},
+        }),
+      );
+      writeFileSync(
+        join(dir, 'src/caustic/components/button/button.tsx'),
+        'export const CopiedBtn = () => <div className="bg-[#123456]">bad</div>;\n',
+      );
+      writeFileSync(
+        join(dir, 'src/generated/Gen.tsx'),
+        'export const Gen = () => <div className="bg-[#123456]">ignored</div>;\n',
+      );
+      writeFileSync(join(dir, '.caustic/config.json').replace('.caustic/config.json', 'noop'), '');
+      mkdirSync(join(dir, '.caustic'), { recursive: true });
+      writeFileSync(
+        join(dir, '.caustic/config.json'),
+        JSON.stringify({ ignoreFiles: ['src/generated/'] }),
+      );
+      writeFileSync(
+        join(dir, 'src/Screen.tsx'),
+        [
+          "import * as C from '@caustic-ui/react';",
+          "import { Badge, Button, Card, Dialog, Input, SectionHeader, Tooltip } from '@caustic-ui/react';",
+          "import { tv } from 'tailwind-variants';",
+          "const cardTv = tv({ base: 'bg-[#112233]', slots: { label: 'font-bold' }, variants: { s: { sm: 'dark:bg-surface' } }, compoundVariants: [{ className: 'text-[15px]' }] });",
+          'export function Screen({ items, cond }: { items: string[]; cond: boolean }) {',
+          '  return (',
+          '    <div>',
+          '      <div className="bg-[#ff0000]/50 text-[14px]/6 !dark:bg-surface !hover:bg-[#abcdef]" />',
+          '      <Dialog open trigger={<Button>Open</Button>} />',
+          '      <section><Tooltip content="tip"><Button>One</Button></Tooltip><Button>Two</Button></section>',
+          '      <section>{items.map((x) => { if (cond) { return <Button key={x}>MapBtn</Button>; } else { return null; } })}</section>',
+          '      <SectionHeader title="T" action={<><Button>A</Button><Button>B</Button></>}>Body</SectionHeader>',
+          '      <img src="/a.png" alt="a" className="h-auto aspect-auto max-h-none size-auto" />',
+          '      <C.NonExistent />',
+          '      <C.Card><C.Card.Header /></C.Card>',
+          '      <button disabled={false} aria-hidden="true">Bad</button>',
+          '      <Card href="/bad" />',
+          '      <Badge disabled>Bad</Badge>',
+          '      <Input aria-label="Search" placeholder="Find" type="email" />',
+          '    </div>',
+          '  );',
+          '}',
+        ].join('\n'),
+      );
+
+      assert.equal(globToRegExp('src/generated/').test('src/generated/Gen.tsx'), true);
+
+      const r = await run(
+        ['src'],
+        {
+          cwd: dir,
+          rules: [
+            'token-literal',
+            'token-dark-variant',
+            'typo-semibold-banned',
+            'compose-multi-primary',
+            'media-unconstrained-img',
+            'component-unknown',
+            'a11y-aria-hidden-focusable',
+            'prop-unknown',
+          ],
+        },
+        catalog,
+      );
+      const summary = r.findings.map((f) => `${f.rule}:${f.snippet}`);
+      assert.ok(summary.includes('token-literal:bg-[#ff0000]/50'), summary.join('\n'));
+      assert.ok(summary.includes('token-literal:text-[14px]/6'), summary.join('\n'));
+      assert.ok(summary.includes('token-dark-variant:!dark:bg-surface'), summary.join('\n'));
+      assert.ok(summary.includes('token-literal:!hover:bg-[#abcdef]'), summary.join('\n'));
+      assert.ok(summary.includes('token-literal:bg-[#112233]'), summary.join('\n'));
+      assert.ok(summary.includes('typo-semibold-banned:font-bold'), summary.join('\n'));
+      assert.ok(summary.includes('token-dark-variant:dark:bg-surface'), summary.join('\n'));
+      assert.ok(summary.includes('token-literal:text-[15px]'), summary.join('\n'));
+      assert.ok(
+        summary.includes(
+          'media-unconstrained-img:<img src="/a.png" alt="a" className="h-auto aspect-auto max-h-none size-auto" />',
+        ),
+        summary.join('\n'),
+      );
+      assert.ok(summary.includes('component-unknown:C.NonExistent'), summary.join('\n'));
+      assert.ok(!summary.some((s) => s.includes('C.Card.Header')), summary.join('\n'));
+      assert.ok(
+        summary.includes('a11y-aria-hidden-focusable:<button disabled={false} aria-hidden="true">'),
+        summary.join('\n'),
+      );
+      assert.ok(summary.includes('prop-unknown:href="/bad"'), summary.join('\n'));
+      assert.ok(summary.includes('prop-unknown:disabled'), summary.join('\n'));
+      assert.ok(
+        !summary.some((s) => s.includes('placeholder="Find"') || s.includes('type="email"')),
+        summary.join('\n'),
+      );
+      assert.equal(summary.filter((s) => s.startsWith('compose-multi-primary:')).length, 3);
+
+      // Explicitly passing a directory inside copiedDir checks its files
+      const explicitDirRun = await run(
+        ['src/caustic/components/button'],
+        { cwd: dir, rules: ['token-literal'] },
+        catalog,
+      );
+      assert.equal(explicitDirRun.summary.files, 1);
+      assert.equal(explicitDirRun.findings.length, 1);
+
+      // copiedRootDir rejects dir: '.' or '../'
+      writeFileSync(
+        join(dir, 'caustic.json'),
+        JSON.stringify({
+          formatVersion: 1,
+          registry: 'https://caustic-ui.github.io/caustic/registry',
+          dir: '..',
+          alias: '',
+          css: 'src/index.css',
+          installed: {},
+        }),
+      );
+      const parentDirRun = await run(['src'], { cwd: dir, rules: ['token-literal'] }, catalog);
+      assert.ok(parentDirRun.summary.files >= 2);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

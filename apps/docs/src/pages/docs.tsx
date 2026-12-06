@@ -72,7 +72,7 @@ export function PrinciplesPage(): JSX.Element {
       eyebrow="Agents & Grammar"
       actions={<SpecActions mdPath="principles.md" />}
     >
-      <div className="flex flex-wrap items-center gap-x-16 gap-y-6 border-b border-border-subtle pb-12 font-ui text-small text-text-secondary">
+      <div className="flex flex-wrap items-center gap-x-16 gap-y-8 border-b border-border-subtle pb-12 font-ui text-small text-text-secondary">
         <span className="text-text-tertiary">Related specs:</span>
         <a href={hrefFor.agents} className="text-text-secondary hover:text-text">
           CLI &amp; setup
@@ -117,15 +117,13 @@ export function DesignLanguagePage(): JSX.Element {
 }
 
 const installSections = new Set([
-  'Requirements',
-  'Install from npm',
-  'Install with the registry',
-  'Set up your coding agent',
+  'Quick Start',
+  'Native Agent Harness: CLI + MCP Server',
+  'Packages (MIT Core)',
 ]);
 
 const kindLabels: Record<string, string> = {
   component: 'components',
-  recipe: 'screen recipes',
   lib: 'shared helpers',
   tokens: 'style and token files',
 };
@@ -161,7 +159,7 @@ export function InstallPage(): JSX.Element {
           Run <Mono>npx @caustic-ui/cli fonts</Mono> (or pass <Mono>--fonts</Mono> to{' '}
           <Mono>init</Mono>) to configure your runtime:
         </p>
-        <ul className="m-0 grid gap-6 pl-20 font-ui text-body text-text-secondary">
+        <ul className="m-0 grid gap-8 pl-20 font-ui text-body text-text-secondary">
           <li>
             <Mono>cdn</Mono>: HTML <Mono>&lt;link&gt;</Mono> snippets for Geist / Geist Mono (Google
             Fonts) and SUIT Variable v2.0.5 (jsDelivr).

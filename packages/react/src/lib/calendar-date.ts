@@ -21,6 +21,10 @@ function toIso(d: Date): IsoDate {
 
 export const monthOf = (iso: IsoDate): string => iso.slice(0, 7);
 
+export function utcTodayIso(): IsoDate {
+  return toIso(new Date());
+}
+
 export function todayIso(): IsoDate {
   const d = new Date();
   return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

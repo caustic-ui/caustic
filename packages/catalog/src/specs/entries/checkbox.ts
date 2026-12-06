@@ -1,0 +1,38 @@
+import { defineEntry, type CatalogEntryInput } from '../../schema/catalog.schema.ts';
+
+export const entry: CatalogEntryInput = defineEntry({
+  id: 'checkbox',
+  intent:
+    'Mark options on or off in a form that is saved, with a mixed state for a partly checked set.',
+  keywords: ['tick box', 'check mark', 'select all', 'indeterminate', 'tri-state', 'opt in'],
+  pairs: ['field', 'button', 'table', 'list'],
+  consider: [
+    { id: 'switch', when: 'the setting takes effect at once, with no save step' },
+    { id: 'choice-group', when: 'each option needs a description, a price or a larger target' },
+  ],
+  guidance: [
+    'Use the mixed state on a parent checkbox when only some of its children are checked.',
+  ],
+  category: 'form',
+  labelRequired: true,
+  props: {
+    checked: 'Controlled state.',
+    defaultChecked: 'Uncontrolled initial state.',
+    tone: 'Colour of the checked and mixed box. neutral is ink.',
+    size: 'Box and mark: xs 14 / 10, sm 16 / 12, md 18 / 14 (size-check, the radio size), lg 20 / 16 (default).',
+    disabled: 'Disables the box.',
+    invalid: 'Danger edge, shown together with the focus ring; sets aria-invalid.',
+  },
+  events: {
+    onCheckedChange: 'the user toggles it; mixed becomes checked',
+  },
+  variants: {
+    tone: 'Colour of the checked and mixed box. neutral is ink (surface-inverse fill with text-inverse mark); status tones colour the checked/mixed fill only. The unchecked box keeps border-strong in every tone.',
+  },
+  docs: {
+    keyboard: {
+      Space: 'toggle',
+    },
+    a11yNotes: ['Boundary is 3:1 against the surface (border-strong).'],
+  },
+});

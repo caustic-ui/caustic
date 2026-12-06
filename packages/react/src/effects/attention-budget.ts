@@ -1,3 +1,4 @@
+'use client';
 // Caps how many moving orbs show at once, per kind. The first to join a kind's queue takes a slot.
 // When one leaves, the next in line takes it. Orbs past the cap stay still in the same pose.
 // The queue lives in this module, so the cap holds across every component.

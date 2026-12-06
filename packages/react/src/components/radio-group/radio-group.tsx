@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import type { Gap, Size, Tone } from '../../lib/common-props.ts';
@@ -61,6 +62,8 @@ export function RadioGroup({
   gap,
   className,
   children,
+  onKeyDown: userOnKeyDown,
+  ref: forwardedRef,
   ...props
 }: RadioGroupProps): JSX.Element {
   const [current, setCurrent] = useControllableState({
@@ -87,6 +90,8 @@ export function RadioGroup({
   });
   // Arrow keys move selection between items (roving tabindex).
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    userOnKeyDown?.(e);
+    if (e.defaultPrevented) return;
     const keys =
       orientation === 'horizontal' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
     const alt =
@@ -106,17 +111,18 @@ export function RadioGroup({
     () => ({ value: current, select: setCurrent, disabled, stop, tone, size }),
     [current, setCurrent, disabled, stop, tone, size],
   );
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   return (
     <RadioCtx.Provider value={context}>
       <div
-        ref={ref}
         role="radiogroup"
         data-slot="radio-group"
         aria-orientation={orientation}
         aria-disabled={disabled || undefined}
-        onKeyDown={onKeyDown}
         className={cn(radioGroupVariants({ orientation, size, gap }), className)}
         {...props}
+        ref={mergedRef}
+        onKeyDown={onKeyDown}
       >
         {children}
       </div>
@@ -137,6 +143,7 @@ export function RadioGroupItem({
   className,
   children,
   description,
+  onClick: userOnClick,
   ...props
 }: RadioGroupItemProps): JSX.Element {
   const ctx = useContext(RadioCtx);
@@ -155,9 +162,12 @@ export function RadioGroupItem({
       aria-checked={checked}
       tabIndex={tabStop ? 0 : -1}
       disabled={off}
-      onClick={() => ctx?.select(value)}
       className={cn(radioItemVariants({ tone: ctx?.tone, size: ctx?.size }), className)}
       {...props}
+      onClick={(e) => {
+        userOnClick?.(e);
+        if (!e.defaultPrevented) ctx?.select(value);
+      }}
     >
       {checked && (
         <span

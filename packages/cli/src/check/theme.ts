@@ -1,10 +1,10 @@
 // The Caustic theme as a Tailwind 4 design system: proves a class against the shipped stylesheet (@caustic-ui/react
 // styles.css with its @source lines removed, as the gateway's tw.ts does) and suggests the nearest token utilities.
-import { __unstable__loadDesignSystem } from '@tailwindcss/node';
+import { type __unstable__loadDesignSystem, loadModule } from '@tailwindcss/node';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readConfig } from '../registry/config.ts';
 import { closest, defined, distance } from './text.ts';
 import { PALETTE, splitVariants, utilityRoot } from './classes.ts';
@@ -21,11 +21,11 @@ const TONE_OF_HUE: Record<string, string> = {
   teal: 'success',
   cyan: 'info',
   sky: 'info',
-  blue: 'accent',
-  indigo: 'accent',
-  violet: 'agent',
-  purple: 'agent',
-  fuchsia: 'agent',
+  blue: 'info',
+  indigo: 'info',
+  violet: 'category-purple',
+  purple: 'category-purple',
+  fuchsia: 'category-pink',
   pink: 'danger',
   slate: 'neutral',
   gray: 'neutral',
@@ -73,10 +73,101 @@ const cache = new Map<string, Promise<Theme>>();
 export function loadTheme(stylesPath: string): Promise<Theme> {
   let t = cache.get(stylesPath);
   if (!t) {
-    t = build(stylesPath);
+    t = build(stylesPath).catch((e) => {
+      cache.delete(stylesPath);
+      throw e;
+    });
     cache.set(stylesPath, t);
   }
   return t;
+}
+
+const cliReq = createRequire(import.meta.url);
+const twReq = createRequire(cliReq.resolve('@tailwindcss/node'));
+
+function isDesignSystem(v: unknown): v is DesignSystem {
+  return (
+    typeof v === 'object' &&
+    v !== null &&
+    'theme' in v &&
+    'candidatesToCss' in v &&
+    typeof v.candidatesToCss === 'function' &&
+    'getVariants' in v &&
+    typeof v.getVariants === 'function' &&
+    'getClassList' in v &&
+    typeof v.getClassList === 'function'
+  );
+}
+
+function readStylesheetFile(filePath: string): { path: string; base: string; content: string } {
+  return {
+    path: filePath,
+    base: dirname(filePath),
+    content: readFileSync(filePath, 'utf8'),
+  };
+}
+
+/** Resolves CSS `@import`s from `base` first, falling back to `@caustic-ui/cli`'s own `tailwindcss` dependency. */
+async function resolveStylesheet(
+  id: string,
+  base: string,
+): Promise<{ path: string; base: string; content: string }> {
+  if (id.startsWith('.') || id.startsWith('/')) {
+    const abs = resolve(base, id);
+    if (existsSync(abs)) return readStylesheetFile(abs);
+    if (!abs.endsWith('.css') && existsSync(`${abs}.css`)) return readStylesheetFile(`${abs}.css`);
+    throw new Error(`Could not resolve '${id}' from '${base}'`);
+  }
+  const specs =
+    id === 'tailwindcss'
+      ? ['tailwindcss/index.css']
+      : id.startsWith('tailwindcss/') && !id.endsWith('.css')
+        ? [`${id}.css`, id]
+        : [id];
+  const resolvers = [createRequire(join(base, 'package.json')), twReq, cliReq];
+  for (const req of resolvers) {
+    for (const spec of specs) {
+      try {
+        const resolved = req.resolve(spec);
+        if (existsSync(resolved) && resolved.endsWith('.css')) return readStylesheetFile(resolved);
+      } catch {
+        /* try next resolver */
+      }
+    }
+  }
+  throw new Error(`Could not resolve '${id}' from '${base}'`);
+}
+
+async function loadDesignSystemWithFallback(css: string, base: string): Promise<DesignSystem> {
+  const twPkgDir = dirname(twReq.resolve('tailwindcss/package.json'));
+  const twEsm = join(twPkgDir, 'dist/lib.mjs');
+  const twEntry = existsSync(twEsm) ? twEsm : twReq.resolve('tailwindcss');
+  const twMod: unknown = await import(pathToFileURL(twEntry).href);
+  const twDefault: unknown =
+    typeof twMod === 'object' && twMod !== null ? Reflect.get(twMod, 'default') : undefined;
+  const loader: unknown =
+    (typeof twMod === 'object' && twMod !== null
+      ? Reflect.get(twMod, '__unstable__loadDesignSystem')
+      : undefined) ??
+    ((typeof twDefault === 'object' || typeof twDefault === 'function') && twDefault !== null
+      ? Reflect.get(twDefault, '__unstable__loadDesignSystem')
+      : undefined);
+  if (typeof loader !== 'function') {
+    throw new Error('caustic check: could not load tailwindcss __unstable__loadDesignSystem.');
+  }
+  const raw: unknown = await loader(css, {
+    base,
+    loadModule(id: string, fromBase: string) {
+      return loadModule(id, fromBase, () => {});
+    },
+    loadStylesheet(id: string, fromBase: string) {
+      return resolveStylesheet(id, fromBase);
+    },
+  });
+  if (!isDesignSystem(raw)) {
+    throw new Error('caustic check: loaded Tailwind design system has unexpected shape.');
+  }
+  return raw;
 }
 
 /** The theme's value map. Tailwind keeps it private, so it is read here and checked before use. */
@@ -86,7 +177,7 @@ function themeValues(theme: object): Map<string, unknown> | undefined {
 
 async function build(stylesPath: string): Promise<Theme> {
   const css = readFileSync(stylesPath, 'utf8').replace(/@source[^;]*;/g, '');
-  const ds: DesignSystem = await __unstable__loadDesignSystem(css, { base: dirname(stylesPath) });
+  const ds: DesignSystem = await loadDesignSystemWithFallback(css, dirname(stylesPath));
   const compiles = (c: string) => {
     const found = ds.candidatesToCss([c])[0];
     return found !== null && found !== undefined;
@@ -162,7 +253,7 @@ async function build(stylesPath: string): Promise<Theme> {
         : [];
       const ranked = [
         ...keep.toSorted((a, b) => a.length - b.length || a.localeCompare(b)).slice(0, 3),
-        ...(hue ? [] : closest(bare, pool, 3)),
+        ...(hue && keep.length > 0 ? [] : closest(bare, pool, 3)),
       ];
       return [...new Set(ranked)].slice(0, 3).map((n) => prefix + (important ? '!' : '') + n);
     },

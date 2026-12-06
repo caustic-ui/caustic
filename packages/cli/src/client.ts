@@ -9,7 +9,7 @@ import { UsageError } from './args.ts';
 import { unifiedDiff } from './registry/rewrite.ts';
 import { run } from './run.ts';
 
-const CLIENTS = ['claude', 'agents', 'cursor'] as const;
+const CLIENTS = ['claude', 'agents', 'cursor', 'vscode'] as const;
 export type Client = (typeof CLIENTS)[number];
 
 const BEGIN =
@@ -20,10 +20,11 @@ const FILES: Record<Client, string> = {
   claude: 'CLAUDE.md',
   agents: 'AGENTS.md',
   cursor: '.cursor/rules/caustic.mdc',
+  vscode: 'AGENTS.md',
 };
 const CURSOR_FRONT =
   '---\ndescription: Build UI with the Caustic component library\nalwaysApply: true\n---\n';
-const DOCS = 'node_modules/@caustic-ui/catalog/dist';
+const DOCS = 'node_modules/@caustic-ui/catalog/generated/contexts';
 /** The MCP SDK version @caustic-ui/cli declares as its optional peer (a test keeps the two equal). */
 export const MCP_SDK_VERSION = '1.32.2';
 /** The arguments that run `caustic mcp`. The MCP SDK is an optional peer of @caustic-ui/cli, so both packages are named, the SDK at the peer version. */
@@ -43,7 +44,19 @@ const MCP_SERVER: { command: string; args: string[] } = { command: 'npx', args: 
 const MCP_FILES: Partial<Record<Client, string>> = {
   claude: '.mcp.json',
   cursor: '.cursor/mcp.json',
+  vscode: '.vscode/mcp.json',
 };
+
+/** Detects coding agent client configs already present in a project directory. */
+export function detectClients(cwd: string): Client[] {
+  const found: Client[] = [];
+  if (existsSync(join(cwd, 'CLAUDE.md')) || existsSync(join(cwd, '.mcp.json')))
+    found.push('claude');
+  if (existsSync(join(cwd, '.cursor'))) found.push('cursor');
+  if (existsSync(join(cwd, '.vscode'))) found.push('vscode');
+  if (existsSync(join(cwd, 'AGENTS.md')) && !found.includes('vscode')) found.push('agents');
+  return found;
+}
 
 export function parseClient(value: string): Client {
   const hit = CLIENTS.find((c) => c === value);
@@ -65,20 +78,13 @@ function headerFor(links: BlockLinks): string[] {
   const header = AGENT_HEADER.map((l) => l.replace(/`caustic (?=[a-z])/g, '`npx @caustic-ui/cli '));
   if (links === 'files') {
     return header.map((l) =>
-      l
-        .replace(/\]\((guide|tokens|DESIGN)\.md/g, (_m, name: string) => `](${DOCS}/${name}.md`)
-        .replace(/`components\/<id>\.md`/g, `\`${DOCS}/components/<id>.md\``)
-        .replace(/`recipes\/<id>\.md`/g, `\`${DOCS}/recipes/<id>.md\``),
+      l.replace(/\]\((guide|grammar)\.md/g, (_m, name: string) => `](${DOCS}/${name}.md`),
     );
   }
   return header.map((l) =>
-    l
-      .replace(
-        /\[[^\]]*\]\((guide|tokens|DESIGN)\.md[^)]*\)/g,
-        (_m, name: string) => `\`${run(`docs ${name.toLowerCase()}`)}\``,
-      )
-      .replace(/`components\/<id>\.md`/g, `\`${run('show <id> --depth full')}\``)
-      .replace(/`recipes\/<id>\.md`/g, `\`${run('prompt <id>')}\``),
+    l.replace(/\[[^\]]*\]\((guide|grammar)\.md[^)]*\)/g, (_m, name: string) =>
+      name === 'grammar' ? `\`${run('grammar')}\`` : `\`${run(`docs ${name.toLowerCase()}`)}\``,
+    ),
   );
 }
 
@@ -90,18 +96,23 @@ export function causticBlock(links: BlockLinks = 'files'): string {
     '',
     '### Commands',
     '',
-    `- \`${run('prompt <id|recipe>')}\`: one prompt that installs a component or builds a screen, with the rules and the source.`,
+    `- \`${run('discover [--scope core|studio|all]')}\`: compact directory of components + Hop 0 Archetype Super-Graph.`,
+    `- \`${run('archetypes [--family f] [--tier t] [--after id] [--inside id]')}\`: Hop 1 graph/facet walk across archetypes.`,
+    `- \`${run('compose <id1> <id2…> [--slot name=id1,id2]')}\`: Hop 2 multi-band / nested Zone Blueprint + transition boundaries + layout primitives.`,
+    `- \`${run('plan "<requirement>"')}\`: compose Grammar Archetypes + category-grouped components for any screen.`,
+    `- \`${run('find "<need>" [--scope core|studio|all]')}\`: route a need in words to fitting components.`,
+    `- \`${run('show <id...> --depth api')}\`: full Root and Compound Sub-part props, variants, defaults, and guidance.`,
+    `- \`${run('prompt <id>')}\`: one prompt that installs and fits a component with its source.`,
     `- \`${run('info')}\`: installed versions, catalog digest, tokens and skill. Run it first.`,
+    `- \`${run('grammar [domain]')}\`: 7-domain design grammar (boundary, spatial, sizing, typography, geometry, composition, page-layout).`,
     `- \`${run('fonts [cdn|local|next|system]')}\`: configure Geist and SUIT Variable fonts for web, Next.js, Electron/offline, or system fallback.`,
-    `- \`${run('find "<need>"')}\`: route a need in words to fitting components.`,
-    `- \`${run('plan "<requirement>"')}\`: a screen composition with components, install commands and prompts.`,
     `- \`${MCP_RUN}\`: the same lookups as a local MCP server on stdio.`,
     `- \`${run('check <files>')}\`: check code against the tokens and the component API.`,
-    `- \`${run('docs <guide|tokens|design|llms|llms-full>')}\`: a bundled doc as plain text.`,
+    `- \`${run('docs guide')}\`: the bundled guide as plain text.`,
     '',
     links === 'files'
-      ? `The full index is \`${DOCS}/llms.txt\`; every component has its own file under \`${DOCS}/components/\`.`
-      : `The full index is \`${run('docs llms')}\`; \`${run('show <id> --depth full')}\` prints one component.`,
+      ? `Grammar \`${DOCS}/grammar.md\`, guide \`${DOCS}/guide.md\`; token values \`${run('tokens --values')}\`; \`${run('show <id> --depth api')}\` prints full component API.`
+      : `Grammar \`${run('grammar')}\`, guide \`${run('docs guide')}\`; token values \`${run('tokens --values')}\`; \`${run('show <id> --depth api')}\` prints full API.`,
     END,
   ].join('\n');
 }
@@ -155,8 +166,9 @@ function saveEdit(cwd: string, e: Edit): void {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** The MCP config with `mcpServers.caustic` set; every other key and server is kept. Throws when the file is not a JSON object. */
+/** The MCP config with `mcpServers.caustic` (or VS Code `servers.caustic`) set; every other key and server is kept. Throws when the file is not a JSON object. */
 function mergeMcpServer(existing: string | undefined, file: string): string {
+  const key = file === '.vscode/mcp.json' ? 'servers' : 'mcpServers';
   let root: Record<string, unknown> = {};
   if (existing !== undefined && existing.trim() !== '') {
     let parsed: unknown;
@@ -171,10 +183,10 @@ function mergeMcpServer(existing: string | undefined, file: string): string {
       throw new UsageError(`${file} must hold a JSON object; it was left untouched`);
     root = parsed;
   }
-  const servers = root.mcpServers ?? {};
+  const servers = root[key] ?? {};
   if (!isRecord(servers))
-    throw new UsageError(`mcpServers in ${file} must be a JSON object; it was left untouched`);
-  return `${JSON.stringify({ ...root, mcpServers: { ...servers, caustic: MCP_SERVER } }, null, 2)}\n`;
+    throw new UsageError(`${key} in ${file} must be a JSON object; it was left untouched`);
+  return `${JSON.stringify({ ...root, [key]: { ...servers, caustic: MCP_SERVER } }, null, 2)}\n`;
 }
 
 function mcpEdit(cwd: string, file: string): Edit {
@@ -190,7 +202,7 @@ export function writeClient(
 ): ClientResult {
   const file = FILES[client];
   const existing = readOptional(join(cwd, file));
-  const installed = existsSync(join(cwd, DOCS, 'llms.txt'));
+  const installed = existsSync(join(cwd, DOCS, 'guide.md'));
   const instruction: Edit = {
     file,
     existing,

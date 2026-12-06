@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Gap } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -90,7 +91,7 @@ export interface ChoiceGroupProps extends Omit<
   columns?: Columns;
   radius?: BlockRadius;
   size?: ChoiceSize;
-  /** Labels the group and renders above the items in the voice serif (the agent's question). */
+  /** Labels the group and renders above the items in the UI sans family (the prompt question). */
   question?: ReactNode;
 }
 
@@ -114,6 +115,7 @@ export function ChoiceGroup({
   className,
   onKeyDown,
   children,
+  ref: forwardedRef,
   ...props
 }: ChoiceGroupProps): JSX.Element {
   const resolved: ChoiceLayout = layout ?? 'answer';
@@ -171,10 +173,10 @@ export function ChoiceGroup({
     }),
     [resolved, type, current, select, disabled, variant, radius, size, selection],
   );
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   return (
     <GroupCtx.Provider value={group}>
       <div
-        ref={ref}
         role={type === 'single' ? 'radiogroup' : 'group'}
         aria-disabled={disabled || undefined}
         aria-labelledby={named ? questionId : undefined}
@@ -183,8 +185,9 @@ export function ChoiceGroup({
         data-type={type}
         data-columns={cols}
         className={cn(choiceGroupVariants({ layout: resolved, columns: cols, gap }), className)}
-        onKeyDown={handleKeyDown}
         {...props}
+        ref={mergedRef}
+        onKeyDown={handleKeyDown}
       >
         {question !== null && question !== undefined && (
           <span

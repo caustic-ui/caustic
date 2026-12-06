@@ -1,6 +1,7 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { componentsDir, scenariosDir } from './paths.ts';
+import { componentsDir, repoRoot, scenariosDir } from './paths.ts';
+import { isRecord } from './values.ts';
 
 /** Optional CAUSTIC_ONLY=a,b limits the run to those component ids (for local iteration). */
 function only(ids: string[]): string[] {
@@ -28,12 +29,22 @@ export function fixtureIds(): string[] {
   );
 }
 
-/** Ids that have a scenario file (tests/scenarios/<id>.scenarios.ts), sorted. */
+function catalogComponentIds(): Set<string> | undefined {
+  const path = join(repoRoot, 'packages/catalog/generated/bundles/docs-catalog.json');
+  if (!existsSync(path)) return undefined;
+  const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  const components = isRecord(raw) && isRecord(raw.components) ? raw.components : undefined;
+  return components ? new Set(Object.keys(components)) : undefined;
+}
+
+/** Ids that have a scenario file (tests/scenarios/<id>.scenarios.ts) and belong to the catalog, sorted. */
 export function scenarioIds(): string[] {
+  const catalogIds = catalogComponentIds();
   return only(
     readdirSync(scenariosDir)
       .filter((file) => file.endsWith('.scenarios.ts'))
       .map((file) => file.slice(0, -'.scenarios.ts'.length))
+      .filter((id) => !catalogIds || catalogIds.has(id))
       .toSorted(),
   );
 }

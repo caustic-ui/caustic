@@ -85,20 +85,38 @@ function applyPageMeta(template: string, html: string, meta: PageMeta): string {
 
   const out = template
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
-    .replace(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${desc}" />`)
-    .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${title}" />`)
+    .replace(
+      /<meta name="description" content="[^"]*"\s*\/?>/,
+      `<meta name="description" content="${desc}" />`,
+    )
+    .replace(
+      /<meta property="og:title" content="[^"]*"\s*\/?>/,
+      `<meta property="og:title" content="${title}" />`,
+    )
     .replace(
       /<meta property="og:description" content="[^"]*"\s*\/?>/,
       `<meta property="og:description" content="${desc}" />`,
     )
-    .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`)
-    .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${escapeHtml(ogImageUrl)}" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${title}" />`)
+    .replace(
+      /<meta property="og:url" content="[^"]*"\s*\/?>/,
+      `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
+    )
+    .replace(
+      /<meta property="og:image" content="[^"]*"\s*\/?>/,
+      `<meta property="og:image" content="${escapeHtml(ogImageUrl)}" />`,
+    )
+    .replace(
+      /<meta name="twitter:title" content="[^"]*"\s*\/?>/,
+      `<meta name="twitter:title" content="${title}" />`,
+    )
     .replace(
       /<meta name="twitter:description" content="[^"]*"\s*\/?>/,
       `<meta name="twitter:description" content="${desc}" />`,
     )
-    .replace(/<meta name="twitter:image" content="[^"]*"\s*\/?>/, `<meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />`)
+    .replace(
+      /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
+      `<meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />`,
+    )
     .replace('<!--caustic-seo-head-->', seoTags)
     .replace(
       '<div id="root"></div>',
@@ -148,11 +166,7 @@ async function main(): Promise<void> {
 
   // Include key machine-readable endpoints alongside HTML routes in sitemap.xml
   const extraMarkdownUrls = [
-    'llms.txt',
-    'llms-full.txt',
     'guide.md',
-    'tokens.md',
-    'DESIGN.md',
     'grammar.md',
     'design-language.md',
     'principles.md',

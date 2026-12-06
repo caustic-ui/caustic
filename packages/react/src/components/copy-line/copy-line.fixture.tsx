@@ -24,5 +24,12 @@ export const fixture: Fixture = defineFixture({
       </div>
     );
   },
-  examples: {},
+  examples: {
+    default: () => (
+      <div className="grid w-full gap-12">
+        <CopyLine text={COMMAND} />
+        <CodeBlock text={CONFIG} />
+      </div>
+    ),
+  },
 });

@@ -115,7 +115,8 @@ const SizeCtx = createContext<CodeSize | undefined>(undefined);
 function countKind(children: ReactNode, kind: CodeDiffKind): number {
   return Children.toArray(children).reduce<number>((n, c) => {
     if (!isValidElement<{ kind?: CodeDiffKind; children?: ReactNode }>(c)) return n;
-    if (c.type === Fragment) return n + countKind(c.props.children, kind);
+    if (c.type === Fragment || c.type === CodeDiffHunk)
+      return n + countKind(c.props.children, kind);
     return n + (c.props.kind === kind ? 1 : 0);
   }, 0);
 }
@@ -145,6 +146,7 @@ export function CodeDiff({
     if (!el) return undefined;
     const measure = () => setOverflows(el.scrollWidth > el.clientWidth);
     measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();

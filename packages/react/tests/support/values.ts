@@ -18,6 +18,38 @@ export async function mapInSequence<T, R>(
   return results;
 }
 
+/**
+ * Runs `work` across `items` using up to `concurrency` parallel workers while preserving `items` order.
+ */
+export async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  concurrency: number,
+  work: (item: T) => Promise<R>,
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const limit = Math.max(1, Math.min(Math.floor(concurrency), items.length));
+  const slots: ({ value: R } | undefined)[] = Array.from({ length: items.length }, () => undefined);
+  let nextIndex = 0;
+
+  async function worker(): Promise<void> {
+    if (nextIndex >= items.length) return;
+    const index = nextIndex;
+    nextIndex += 1;
+    const item = items[index];
+    if (item !== undefined) {
+      slots[index] = { value: await work(item) };
+    }
+    await worker();
+  }
+
+  await Promise.all(Array.from({ length: limit }, () => worker()));
+  const out: R[] = [];
+  for (const slot of slots) {
+    if (slot) out.push(slot.value);
+  }
+  return out;
+}
+
 export function isRecord(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

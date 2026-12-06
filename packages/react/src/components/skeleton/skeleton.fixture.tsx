@@ -9,5 +9,12 @@ export const fixture: Fixture = defineFixture({
       <Skeleton {...props} />
     </div>
   ),
-  examples: {},
+  examples: {
+    default: () => (
+      <div className="flex w-240 flex-col gap-8">
+        <Skeleton className="h-16 w-160" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    ),
+  },
 });

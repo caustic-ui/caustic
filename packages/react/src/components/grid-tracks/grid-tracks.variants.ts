@@ -21,7 +21,7 @@ export const gridTracksList: VariantFn<GridTracksListVariantAxes> = cva('grid', 
 });
 
 export const gridTracksHeading: StaticVariantFn = cva(
-  'text-caption font-semibold text-text-tertiary group-aria-disabled/grid-tracks:text-text-disabled',
+  'text-caption font-medium text-text-tertiary group-aria-disabled/grid-tracks:text-text-disabled',
 );
 
 type GridTracksRowVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
@@ -122,7 +122,7 @@ export const gridTracksUnitItem: VariantFn<GridTracksUnitItemVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'h-control-xs min-w-28 rounded-xs px-6 text-caption font-semibold',
+        xs: 'h-control-xs min-w-28 rounded-xs px-6 text-caption font-medium',
         sm: 'h-control-sm min-w-32 rounded-sm text-caption',
         md: 'h-control-md min-w-40 rounded-sm text-small',
         lg: 'h-control-lg min-w-32 rounded-sm px-6 text-body',

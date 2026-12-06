@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { clamp } from '../../lib/color-math.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -63,6 +64,8 @@ export function GradientEditorStrip({
   onSelectedChange,
   className,
   style,
+  onPointerDown,
+  ref,
   ...props
 }: GradientEditorStripProps): JSX.Element {
   const [current, setCurrent] = useControllableState<number | undefined>({
@@ -148,21 +151,25 @@ export function GradientEditorStrip({
     const position = clamp(target, 0, 100);
     if (position !== at) move(index, position);
   };
+  const mergedRef = useMergedRefs(rootRef, ref);
   return (
     <div
-      ref={rootRef}
       role="group"
       aria-label="Gradient stops"
       data-slot="gradient-editor-strip"
       data-disabled={disabled || undefined}
-      onPointerDown={addAt}
       className={cn(
         gradientStripVariants({ barSize: size }),
         gradientStripFrameVariants({ stripRadius: radius }),
         className,
       )}
-      style={{ ...style, ...cssVars({ '--gradient': ramp }) }}
       {...props}
+      ref={mergedRef}
+      style={{ ...cssVars({ '--gradient': ramp }), ...style }}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        if (!e.defaultPrevented) addAt(e);
+      }}
     >
       <div
         data-slot="gradient-editor-strip-bar"

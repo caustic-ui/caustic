@@ -197,8 +197,8 @@ export const semantic = {
   'syntax-function': ['cobalt-500', 'cobalt-300'],
   'syntax-type': ['teal-500', 'teal-300'],
   'syntax-comment': ['gray-light-600', 'gray-dark-700'],
-  // Fixed colours for media, swatches and the design canvas (reserve tools). They do not follow the theme on purpose:
-  // text on a photo stays white, a swatch keeps a black hairline, an artboard is paper.
+  // Fixed colours for media, swatches, and editor handles. They do not follow the theme on purpose:
+  // text on a photo stays white, and a swatch keeps a subtle black hairline.
   'media-on': both('white/1'),
   'media-on-muted': both('white/0.82'),
   'media-scrim': both('black/0.55'),
@@ -206,10 +206,6 @@ export const semantic = {
   'swatch-edge': both('black/0.1'),
   'control-thumb': both('gray-light-50'),
   'canvas-handle': both('gray-light-50'),
-  'canvas-guide-on': both('pink-900'),
-  'canvas-hover': both('blue-400/0.6'),
-  'canvas-marquee': both('blue-400/0.14'),
-  'canvas-artboard': both('gray-light-50'),
 };
 
 const themeOf = (i) =>
@@ -260,10 +256,9 @@ export const contrastRules = [
     4.5,
     'initials on a category mark (avatar)',
   ]),
-  ['canvas-guide-on', 'category-pink', 4.5, 'label on a canvas smart guide'],
-  ['info-on', 'info-solid', 4.5, 'label on the info fill (canvas selection label)'],
-  ['info-text', 'surface', 4.5, 'info text on the strip (canvas ruler band label)'],
-  ['info-text', 'surface-raised', 4.5, 'info text on the raised strip (canvas ruler band label)'],
+  ['info-on', 'info-solid', 4.5, 'label on an info solid fill'],
+  ['info-text', 'surface', 4.5, 'info text on the surface'],
+  ['info-text', 'surface-raised', 4.5, 'info text on the raised surface'],
   ['text', 'bg-sunken', 4.5, 'text on a sunken area', 'warn'],
   ['text-secondary', 'bg-sunken', 4.5, 'secondary text on a sunken area', 'warn'],
   ['text', 'fill-selected@surface', 4.5, 'selected row', 'warn'],

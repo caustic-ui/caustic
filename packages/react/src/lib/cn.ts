@@ -14,6 +14,12 @@ const twMerge = extendTailwindMerge({
       shadow: scales.shadow,
       blur: scales.blur,
       color: scales.color,
+      container: scales.container,
+      ease: scales.ease,
+      animate: scales.animate,
+    },
+    classGroups: {
+      duration: [{ duration: scales.duration }],
     },
   },
 });

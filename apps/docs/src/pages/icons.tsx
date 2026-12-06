@@ -33,8 +33,8 @@ const DOMAIN_LABELS: Record<IconDomain, string> = {
   editor: 'Editor Compat',
 };
 
-const PUBLIC_DOMAINS: readonly IconDomain[] = ICON_DOMAINS.filter((d) => d !== 'editor');
-const PUBLIC_ICON_META: readonly IconMeta[] = iconMeta.filter((m) => m.domain !== 'editor');
+const PUBLIC_DOMAINS: readonly IconDomain[] = ICON_DOMAINS;
+const PUBLIC_ICON_META: readonly IconMeta[] = iconMeta;
 const publicIconCount = PUBLIC_ICON_META.length;
 
 const SIZES = ['14', '16', '20', '24'] as const;
@@ -137,23 +137,23 @@ export function IconsHubPage(): JSX.Element {
 
       <div className="grid gap-12 min-[720px]:grid-cols-2">
         <CopyLine text="pnpm add @caustic-ui/icons" copyLabel="Copy pnpm add command" />
-        <CopyLine text="npx caustic add icons" copyLabel="Copy caustic add command" />
+        <CopyLine text="npx @caustic-ui/cli add icons" copyLabel="Copy caustic add command" />
       </div>
 
       {selectedMeta ? (
         <Card>
           <CardBody>
-            <div className="grid gap-20 min-[780px]:grid-cols-[auto_minmax(0,1fr)] min-[780px]:items-center">
+            <div className="grid gap-24 min-[780px]:grid-cols-[auto_minmax(0,1fr)] min-[780px]:items-center">
               <div className="flex flex-wrap items-center gap-12">
                 <div className="flex size-80 items-center justify-center rounded-lg bg-surface-raised text-text shadow-edge">
                   <IconByName name={selectedMeta.name} size={40} emphasis={emphasis} />
                 </div>
-                <div className="grid gap-6">
-                  <div className="flex items-center gap-10">
+                <div className="grid gap-8">
+                  <div className="flex items-center gap-12">
                     {EMPHASES.map((e) => (
                       <div
                         key={e}
-                        className="flex flex-col items-center gap-4 rounded-sm bg-surface-raised px-10 py-8 text-text"
+                        className="flex flex-col items-center gap-4 rounded-sm bg-surface-raised px-12 py-8 text-text"
                       >
                         <IconByName name={selectedMeta.name} size={20} emphasis={e} />
                         <span className="font-mono text-code-sm text-text-tertiary">{e}</span>
@@ -171,7 +171,7 @@ export function IconsHubPage(): JSX.Element {
                 </div>
               </div>
 
-              <div className="grid min-w-0 gap-10">
+              <div className="grid min-w-0 gap-12">
                 <div className="flex flex-wrap items-center gap-8">
                   <span className="font-ui text-title font-medium text-text">
                     {selectedMeta.name}
@@ -181,7 +181,7 @@ export function IconsHubPage(): JSX.Element {
                     {selectedMeta.hasSolid ? 'Optical Solid' : 'Weight Step'}
                   </Badge>
                 </div>
-                <div className="flex flex-wrap gap-6 text-small text-text-tertiary">
+                <div className="flex flex-wrap gap-8 text-small text-text-tertiary">
                   {selectedMeta.tags.map((tag) => (
                     <span key={tag} className="font-mono text-code-sm">
                       #{tag}
@@ -218,7 +218,7 @@ export function IconsHubPage(): JSX.Element {
         description="Search by icon name, domain, or keyword. Click any glyph to inspect Optical Solid states and copy JSX or SVG."
       >
         <div className="grid gap-12">
-          <div className="flex flex-wrap items-center gap-10">
+          <div className="flex flex-wrap items-center gap-12">
             <div className="min-w-shell-sidebar-sm flex-1">
               <Input
                 value={query}
@@ -252,7 +252,7 @@ export function IconsHubPage(): JSX.Element {
             </SegmentedControl>
           </div>
 
-          <div className="flex flex-wrap gap-6" role="group" aria-label="Filter by domain">
+          <div className="flex flex-wrap gap-8" role="group" aria-label="Filter by domain">
             <Button
               size="xs"
               variant={domain === 'all' ? 'solid' : 'soft'}
@@ -281,21 +281,24 @@ export function IconsHubPage(): JSX.Element {
             {filtered.map((item) => {
               const active = selectedMeta?.name === item.name;
               return (
-                <button
+                <Button
                   key={item.name}
                   type="button"
+                  variant="ghost"
+                  radius="md"
+                  aria-pressed={active}
                   onClick={() => setSelectedName(item.name)}
                   className={
                     active
-                      ? 'flex flex-col items-center justify-center gap-8 rounded-md bg-surface-raised px-8 py-14 text-text shadow-edge-strong transition-colors'
-                      : 'flex flex-col items-center justify-center gap-8 rounded-md bg-surface px-8 py-14 text-text shadow-edge transition-colors hover:bg-fill-hover'
+                      ? 'h-auto w-full flex-col gap-8 bg-surface-raised px-8 py-12 text-text shadow-edge-strong hover:bg-surface-raised [&_svg]:size-auto'
+                      : 'h-auto w-full flex-col gap-8 bg-surface px-8 py-12 text-text shadow-edge hover:bg-fill-hover [&_svg]:size-auto'
                   }
                 >
                   <IconByName name={item.name} size={size} />
                   <span className="max-w-full truncate font-mono text-code-sm text-text-secondary">
                     {item.name}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>

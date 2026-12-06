@@ -1,3 +1,4 @@
+'use client';
 // The motion surface for UI code. Import motion from this file and motion-presets.tsx, not from motion/react directly.
 // Character: "crystal". It starts fast, settles softly at the end, and never overshoots.
 // Bezier y control points stay within 0..1, and the spring is critically damped (bounce 0).

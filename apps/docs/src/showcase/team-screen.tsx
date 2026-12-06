@@ -1,12 +1,5 @@
 import { useMemo, useState, type JSX } from 'react';
-import {
-  KeyRound,
-  Search,
-  Shield,
-  SlidersHorizontal,
-  UserPlus,
-  Users,
-} from '@caustic-ui/icons';
+import { KeyRound, Search, Shield, SlidersHorizontal, UserPlus, Users } from '@caustic-ui/icons';
 import {
   Avatar,
   Badge,
@@ -327,186 +320,190 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
         {/* Left: Workspace Directory */}
         <BentoItem colSpan={2}>
           <div className="grid content-start gap-24">
-          {loading ? (
-            <div className="grid gap-16 rounded-md border border-border-subtle bg-surface p-24">
-              <div className="flex items-center justify-between">
-                <LoadingIndicator layout="ring" size="sm" label="Loading team directory" />
-                <span className="font-mono text-caption text-text-tertiary">Syncing SAML…</span>
+            {loading ? (
+              <div className="grid gap-16 rounded-md border border-border-subtle bg-surface p-24">
+                <div className="flex items-center justify-between">
+                  <LoadingIndicator layout="ring" size="sm" label="Loading team directory" />
+                  <span className="font-mono text-caption text-text-tertiary">Syncing SAML…</span>
+                </div>
+                {[0, 1, 2, 3].map((k) => (
+                  <div key={k} className="flex items-center gap-12 py-8">
+                    <Skeleton width={32} height={32} radius="full" />
+                    <div className="grid flex-1 gap-8">
+                      <Skeleton width="45%" height={12} />
+                      <Skeleton width="30%" height={10} />
+                    </div>
+                  </div>
+                ))}
               </div>
-              {[0, 1, 2, 3].map((k) => (
-                <div key={k} className="flex items-center gap-12 py-8">
-                  <Skeleton width={32} height={32} radius="full" />
-                  <div className="grid flex-1 gap-8">
-                    <Skeleton width="45%" height={12} />
-                    <Skeleton width="30%" height={10} />
+            ) : filtered.length === 0 ? (
+              <div className="rounded-md border border-border-subtle bg-surface p-24">
+                <EmptyState
+                  size="sm"
+                  variant="dashed"
+                  icon={<Users />}
+                  title="No matching team members"
+                  description="Try clearing the search query or relaxing the role and 2FA filters."
+                  actions={[
+                    {
+                      label: 'Reset filters',
+                      onClick: resetFilters,
+                    },
+                  ]}
+                />
+              </div>
+            ) : (
+              <>
+                <List variant="grouped" heading="Workspace directory" headingEnd={filtered.length}>
+                  {filtered.map((member) => (
+                    <ListRow
+                      key={member.id}
+                      leading={
+                        <Tooltip
+                          content={member.online ? 'Online now' : `Last seen ${member.lastActive}`}
+                        >
+                          <span className="inline-flex">
+                            <Avatar
+                              name={member.name}
+                              color={member.color}
+                              size="sm"
+                              presence={member.online}
+                            />
+                          </span>
+                        </Tooltip>
+                      }
+                      title={member.name}
+                      description={member.email}
+                      value={member.lastActive}
+                      end={
+                        <Badge
+                          size="xs"
+                          variant={member.role === 'Owner' ? 'solid' : 'soft'}
+                          tone={member.mfaEnabled ? 'neutral' : 'warning'}
+                        >
+                          {member.role}
+                        </Badge>
+                      }
+                      navigates
+                      onClick={() => setActiveMemberId(member.id)}
+                    />
+                  ))}
+                </List>
+
+                <div className="grid gap-12">
+                  <span className="px-4 font-ui text-caption font-medium text-text-tertiary">
+                    Access policies
+                  </span>
+                  <div className="grid gap-8">
+                    <ListRowButton
+                      variant="soft"
+                      size="sm"
+                      icon={<Shield />}
+                      meta="3 members"
+                      value="Scoped keys"
+                      chevron
+                      onClick={() => setActiveMemberId(members[0]?.id ?? null)}
+                    >
+                      Production key rotation rights
+                    </ListRowButton>
+                    <ListRowButton
+                      variant="ghost"
+                      size="sm"
+                      icon={<KeyRound />}
+                      meta="Okta SAML 2.0"
+                      value="Synced"
+                      chevron
+                      onClick={() =>
+                        toast({
+                          tone: 'info',
+                          title: 'Identity provider healthy',
+                          description: 'Last Okta directory sync completed 6 minutes ago.',
+                        })
+                      }
+                    >
+                      SSO group sync mapping
+                    </ListRowButton>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="rounded-md border border-border-subtle bg-surface p-24">
-              <EmptyState
-                size="sm"
-                variant="dashed"
-                icon={<Users />}
-                title="No matching team members"
-                description="Try clearing the search query or relaxing the role and 2FA filters."
-                actions={[
-                  {
-                    label: 'Reset filters',
-                    onClick: resetFilters,
-                  },
-                ]}
-              />
-            </div>
-          ) : (
-            <>
-              <List variant="grouped" heading="Workspace directory" headingEnd={filtered.length}>
-                {filtered.map((member) => (
-                  <ListRow
-                    key={member.id}
-                    leading={
-                      <Tooltip
-                        content={member.online ? 'Online now' : `Last seen ${member.lastActive}`}
-                      >
-                        <span className="inline-flex">
-                          <Avatar
-                            name={member.name}
-                            color={member.color}
-                            size="sm"
-                            presence={member.online}
-                          />
-                        </span>
-                      </Tooltip>
-                    }
-                    title={member.name}
-                    description={member.email}
-                    value={member.lastActive}
-                    end={
-                      <Badge
-                        size="xs"
-                        variant={member.role === 'Owner' ? 'solid' : 'soft'}
-                        tone={member.mfaEnabled ? 'neutral' : 'warning'}
-                      >
-                        {member.role}
-                      </Badge>
-                    }
-                    navigates
-                    onClick={() => setActiveMemberId(member.id)}
-                  />
-                ))}
-              </List>
-
-              <div className="grid gap-12">
-                <span className="px-4 font-ui text-caption font-medium text-text-tertiary">
-                  Access policies
-                </span>
-                <div className="grid gap-8">
-                  <ListRowButton
-                    variant="soft"
-                    size="sm"
-                    icon={<Shield />}
-                    meta="3 members"
-                    value="Scoped keys"
-                    chevron
-                    onClick={() => setActiveMemberId(members[0]?.id ?? null)}
-                  >
-                    Production key rotation rights
-                  </ListRowButton>
-                  <ListRowButton
-                    variant="ghost"
-                    size="sm"
-                    icon={<KeyRound />}
-                    meta="Okta SAML 2.0"
-                    value="Synced"
-                    chevron
-                    onClick={() =>
-                      toast({
-                        tone: 'info',
-                        title: 'Identity provider healthy',
-                        description: 'Last Okta directory sync completed 6 minutes ago.',
-                      })
-                    }
-                  >
-                    SSO group sync mapping
-                  </ListRowButton>
-                </div>
-              </div>
-            </>
-          )}
+              </>
+            )}
           </div>
         </BentoItem>
 
         {/* Right: Audit Trail + Access Posture */}
         <BentoItem colSpan={1}>
           <div className="grid content-start gap-24">
-          <Card variant="surface" radius="md" size="md">
-            <CardHeader>
-              <CardHeading>
-                <CardTitle className="text-title-sm font-medium text-text">Audit trail</CardTitle>
-              </CardHeading>
-              {loading ? <LoadingIndicator layout="ring" size="xs" label="Syncing events" /> : null}
-            </CardHeader>
-            <CardBody>
-              <Timeline aria-label="Workspace audit log">
-                <TimelineItem
-                  marker={<Avatar name="Mina Kang" color="coral" size="xs" />}
-                  time="2m ago"
-                >
-                  <TimelineStrong>Mina Kang</TimelineStrong> published billing meter{' '}
-                  <TimelineStrong>token_completions</TimelineStrong>
-                </TimelineItem>
-                <TimelineItem
-                  marker={<Avatar name="Jun Seo" color="iris" size="xs" />}
-                  time="38m ago"
-                  detail="Key prefix pk_live_8a9f rotated with 10m overlap."
-                >
-                  <TimelineStrong>Jun Seo</TimelineStrong> rotated production signing secret
-                </TimelineItem>
-                <TimelineItem
-                  marker={<Avatar name="Clara Lindqvist" color="mint" size="xs" />}
-                  time="2h ago"
-                >
-                  <TimelineStrong>Clara Lindqvist</TimelineStrong> enabled EU Frankfurt failover
-                </TimelineItem>
-                <TimelineItem
-                  marker={<Avatar name="David Okafor" color="amber" size="xs" />}
-                  time="Yesterday"
-                >
-                  <TimelineStrong>David Okafor</TimelineStrong> exported November ledger archive
-                </TimelineItem>
-              </Timeline>
-            </CardBody>
-          </Card>
+            <Card variant="surface" radius="md" size="md">
+              <CardHeader>
+                <CardHeading>
+                  <CardTitle className="text-title-sm font-medium text-text">Audit trail</CardTitle>
+                </CardHeading>
+                {loading ? (
+                  <LoadingIndicator layout="ring" size="xs" label="Syncing events" />
+                ) : null}
+              </CardHeader>
+              <CardBody>
+                <Timeline aria-label="Workspace audit log">
+                  <TimelineItem
+                    marker={<Avatar name="Mina Kang" color="coral" size="xs" />}
+                    time="2m ago"
+                  >
+                    <TimelineStrong>Mina Kang</TimelineStrong> published billing meter{' '}
+                    <TimelineStrong>token_completions</TimelineStrong>
+                  </TimelineItem>
+                  <TimelineItem
+                    marker={<Avatar name="Jun Seo" color="iris" size="xs" />}
+                    time="38m ago"
+                    detail="Key prefix pk_live_8a9f rotated with 10m overlap."
+                  >
+                    <TimelineStrong>Jun Seo</TimelineStrong> rotated production signing secret
+                  </TimelineItem>
+                  <TimelineItem
+                    marker={<Avatar name="Clara Lindqvist" color="mint" size="xs" />}
+                    time="2h ago"
+                  >
+                    <TimelineStrong>Clara Lindqvist</TimelineStrong> enabled EU Frankfurt failover
+                  </TimelineItem>
+                  <TimelineItem
+                    marker={<Avatar name="David Okafor" color="amber" size="xs" />}
+                    time="Yesterday"
+                  >
+                    <TimelineStrong>David Okafor</TimelineStrong> exported November ledger archive
+                  </TimelineItem>
+                </Timeline>
+              </CardBody>
+            </Card>
 
-          <Card variant="outline" radius="md" size="md">
-            <CardHeader>
-              <CardHeading>
-                <CardTitle className="text-title-sm font-medium text-text">
-                  Access posture
-                </CardTitle>
-              </CardHeading>
-              <Badge variant="soft" tone="success" size="xs">
-                Healthy
-              </Badge>
-            </CardHeader>
-            <CardBody className="grid gap-12">
-              <div className="flex items-center justify-between border-b border-border-subtle pb-12 text-small">
-                <span className="text-text-secondary">Seat allocation</span>
-                <span className="font-mono tabular-nums text-text">{members.length} / 6 seats</span>
-              </div>
-              <div className="flex items-center justify-between border-b border-border-subtle pb-12 text-small">
-                <span className="text-text-secondary">2FA enrollment</span>
-                <span className="font-mono tabular-nums text-text">
-                  {mfaCount} of {members.length} enrolled
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-small">
-                <span className="text-text-secondary">SAML identity provider</span>
-                <span className="text-text">Okta Enterprise</span>
-              </div>
-            </CardBody>
-          </Card>
+            <Card variant="outline" radius="md" size="md">
+              <CardHeader>
+                <CardHeading>
+                  <CardTitle className="text-title-sm font-medium text-text">
+                    Access posture
+                  </CardTitle>
+                </CardHeading>
+                <Badge variant="soft" tone="success" size="xs">
+                  Healthy
+                </Badge>
+              </CardHeader>
+              <CardBody className="grid gap-12">
+                <div className="flex items-center justify-between border-b border-border-subtle pb-12 text-small">
+                  <span className="text-text-secondary">Seat allocation</span>
+                  <span className="font-mono tabular-nums text-text">
+                    {members.length} / 6 seats
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-b border-border-subtle pb-12 text-small">
+                  <span className="text-text-secondary">2FA enrollment</span>
+                  <span className="font-mono tabular-nums text-text">
+                    {mfaCount} of {members.length} enrolled
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-small">
+                  <span className="text-text-secondary">SAML identity provider</span>
+                  <span className="text-text">Okta Enterprise</span>
+                </div>
+              </CardBody>
+            </Card>
           </div>
         </BentoItem>
       </BentoGrid>

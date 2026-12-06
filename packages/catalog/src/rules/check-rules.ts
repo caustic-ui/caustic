@@ -1,0 +1,431 @@
+// Single source of truth for the `npx @caustic-ui/cli check` rule set:
+// ids, severities, one-line summaries, and full documentation rendered into skills/caustic/reference/check.md.
+
+export type CheckSeverity = 'error' | 'warning' | 'advisory';
+
+export type CheckRuleId =
+  | 'token-unknown-class'
+  | 'token-literal'
+  | 'token-dark-variant'
+  | 'component-unknown'
+  | 'prop-unknown'
+  | 'prop-invalid-value'
+  | 'prop-deprecated'
+  | 'prop-missing-label'
+  | 'compose-outside-parent'
+  | 'compose-reinvented'
+  | 'compose-multi-primary'
+  | 'layout-sibling-margin'
+  | 'layout-card-in-card'
+  | 'layout-card-soup'
+  | 'layout-polar-ladder'
+  | 'layout-proximity'
+  | 'layout-hairline-padding'
+  | 'typo-semibold-banned'
+  | 'typo-raw-measure'
+  | 'typo-heading-balance'
+  | 'typo-kicker-tracking'
+  | 'typo-stat-tabular'
+  | 'geometry-depth-double'
+  | 'geometry-container-full-radius'
+  | 'geometry-slot-override'
+  | 'color-disabled-opacity'
+  | 'compose-decorative-button-tone'
+  | 'navlist-mixed-leading'
+  | 'media-unconstrained-img'
+  | 'css-custom-layout'
+  | 'cli-version-mismatch'
+  | 'motion-literal'
+  | 'motion-overshoot'
+  | 'a11y-click-on-static'
+  | 'a11y-tabindex-positive'
+  | 'a11y-img-alt'
+  | 'a11y-aria-hidden-focusable';
+
+export type CheckRule = {
+  id: CheckRuleId;
+  severity: CheckSeverity;
+  description: string;
+  severityNote?: string;
+  catches: string;
+  extra?: string;
+  why: string;
+  fix: string;
+};
+
+export const CHECK_RULES: CheckRule[] = [
+  {
+    id: 'token-unknown-class',
+    severity: 'error',
+    description: 'A className utility that the Caustic theme does not produce.',
+    catches:
+      'a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `md:p-4` (the theme has no viewport breakpoints).',
+    why: "The Caustic theme replaces Tailwind's palette and scales. An unknown utility either compiles to nothing or bypasses the tokens, so the screen drifts from the system and breaks in the other theme.",
+    fix: 'Use the token utility for the same job: `bg-danger-solid`, `p-4` or `p-8`, `text-text-secondary`, `text-small`, `shadow-md`. `npx @caustic-ui/cli tokens <group>` lists what exists. If no token fits, use the nearest one rather than a literal.',
+  },
+  {
+    id: 'token-literal',
+    severity: 'error',
+    description:
+      'A literal colour (error) or px/rem length in an arbitrary value or a style object; lengths are warnings except on type, radius and shadow (hairlines and custom properties allowed).',
+    severityNote:
+      '`error` for colours and for lengths where a token exists; `warning` for other lengths.',
+    catches:
+      "a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`).",
+    extra: [
+      '| Literal | Severity | Examples |',
+      '|---|---|---|',
+      "| Colour (hex, `rgb()`, `hsl()`, `oklch()`, named colours) | `error` | `bg-[#0a84ff]`, `style={{ color: 'red' }}` |",
+      '| Length on type, radius or shadow | `error` | `text-[16px]`, `leading-[20px]`, `rounded-[28px]`, `shadow-[0_4px_12px_…]`, `style={{ fontSize: 13 }}` |',
+      '| Other length (layout widths, heights, grid tracks, offsets) | `warning` | `max-w-[42rem]`, `grid-cols-[1fr_340px]`, `top-[42px]` |',
+      '',
+      "Layout lengths are warnings because a screen's own widths and tracks are legitimate; still prefer a size token (`w-(--cs-size-…)`, `max-w-…`) when one fits.",
+    ].join('\n'),
+    why: 'Literals do not follow the theme or density, and they skip the contrast guarantees the tokens carry.',
+    fix: "Replace the literal with a utility, or reference a token in the arbitrary value: `w-(--cs-size-color-picker-w)`, `shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]`. For runtime data (a colour the user picked), set a custom property in `style` and read it with a utility: `style={{ '--swatch': color }}` and `bg-(--swatch)`.",
+  },
+  {
+    id: 'token-dark-variant',
+    severity: 'error',
+    description: 'The dark: variant; theming is automatic through the semantic tokens.',
+    catches: 'any `dark:` variant.',
+    why: 'Every Caustic colour token has a light and a dark value. A `dark:` override fights the tokens and usually breaks contrast in one theme.',
+    fix: 'Delete the `dark:` class and use the semantic token that already adapts (`bg-surface`, `text-text-secondary`). To force a theme, set `data-theme` on `<html>`.',
+  },
+  {
+    id: 'component-unknown',
+    severity: 'error',
+    description: 'A named import from @caustic-ui/react that the catalog does not export.',
+    catches:
+      'an import from `@caustic-ui/react` that the package does not export: a misspelled name, a part that does not exist (`CardSubtitle`), a component from another library.',
+    why: 'It fails at build time, or it hides a guess about the API.',
+    fix: 'Find the real name: `npx @caustic-ui/cli find "<need>"` or `npx @caustic-ui/cli show <id> --depth api` (its `exports` list has every part). If nothing exists, build it from tokens rather than inventing an export.',
+  },
+  {
+    id: 'prop-unknown',
+    severity: 'error',
+    description: 'A prop the Caustic component does not accept.',
+    catches:
+      'a prop the component or part does not accept, for example `<Button kind="primary">` or a part prop set on the root.',
+    why: 'Unknown props are dropped or end up on the DOM; the intended effect does not happen.',
+    fix: 'Check `npx @caustic-ui/cli show <id> --depth api`. Emphasis usually maps to the style props `variant`, `size`, `radius`, and where the component has them `tone`, `shadow`. Part props belong on the part (`<CardTitle as="h3">`).',
+  },
+  {
+    id: 'prop-invalid-value',
+    severity: 'error',
+    description: "A string literal outside the prop's values (variant, size, tone …).",
+    catches:
+      'a literal value outside the prop\'s allowed set: `size="huge"`, `tone="primary"`, `variant="filled"`.',
+    why: 'The component has no style for it and falls back silently.',
+    fix: 'Use one of the values the finding lists. Common mappings: primary → the default Button (ink, solid); secondary → `variant="soft"`; subtle → `variant="ghost"`; destructive → `tone="danger"`.',
+  },
+  {
+    id: 'prop-deprecated',
+    severity: 'advisory',
+    description:
+      'A prop or value the catalog marks deprecated; it still works, the current name is preferred.',
+    severityNote: '`advisory` (shown with `--advisory`).',
+    catches:
+      'a prop or a value the catalog marks deprecated, for example a legacy tone such as `<Button tone="secondary">` or a renamed prop.',
+    why: 'It still works, but it is kept only for older code; the current name says the same thing in the current vocabulary and will outlive it.',
+    fix: 'Use the current name the finding gives (for legacy tones, the `tone` + `variant` pair, such as `tone="neutral" variant="soft"` for secondary). `npx @caustic-ui/cli show <id> --depth api` lists the current props and values.',
+  },
+  {
+    id: 'prop-missing-label',
+    severity: 'warning',
+    description:
+      'A component that needs an accessible name has no aria-label, aria-labelledby, label, title or text.',
+    catches:
+      'a component that needs an accessible name and has none: an icon-only button, a slider, a list or tree without `aria-label`, `aria-labelledby`, `label`, `title` or visible text. A raw `<button>` whose only content is an icon (an `svg` or a component imported from an icon package) counts too.',
+    why: 'Screen readers announce it as an unnamed control; keyboard users cannot tell controls apart.',
+    fix: 'Add the name the component asks for (`npx @caustic-ui/cli show <id> --depth api` → `a11y`): `<IconButton label="Undo">`, `aria-label` on a raw button, `<Slider aria-label="Opacity">`, or `aria-labelledby` pointing at a visible heading.',
+  },
+  {
+    id: 'compose-outside-parent',
+    severity: 'error',
+    description: 'A compound part rendered outside its parent component.',
+    catches:
+      'a compound part rendered outside its parent: `TabsTrigger` without `TabsList`, `DialogFooter` outside `Dialog`, `MenuItem` outside `Menu`.',
+    why: "Parts read their parent's context; outside it they lose state, keyboard handling or layout.",
+    fix: "Move the part inside its parent (the finding names it; `npx @caustic-ui/cli show <id> --depth api` lists every part's `parent`). If you only wanted the look, use a component meant to stand alone, such as `SectionHeader` instead of a `CardHeader` without a `Card`.",
+  },
+  {
+    id: 'compose-reinvented',
+    severity: 'warning',
+    description: 'Raw HTML that a Caustic component covers, in a file that already uses Caustic.',
+    catches:
+      'raw HTML that a Caustic component already covers: `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, `role="tab"` and similar, in a file that already uses Caustic. The finding names the component to use.',
+    why: 'The hand-built version misses the tokens, states, focus treatment and keyboard behaviour the component has, and drifts from the rest of the screen.',
+    fix: 'Use the named component: `Button` or `IconButton`, `Input`, `Checkbox`, `Switch`, `Select`, `Textarea`, `Dialog`, `Tabs`. When the raw element is right (a native file input wrapped by your own logic, a form `<button>` in a non-Caustic area), suppress the line with a reason.',
+  },
+  {
+    id: 'compose-multi-primary',
+    severity: 'warning',
+    description:
+      'Two or more non-danger solid <Button> elements inside the same <section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, or <DialogFooter> scope.',
+    catches:
+      'two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`) pass.',
+    why: 'Every viewport band needs one clear primary action. Multiple solid ink buttons compete for attention and flatten the hierarchy of the screen.',
+    fix: 'Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"` or `variant="ghost"`.',
+  },
+  {
+    id: 'compose-decorative-button-tone',
+    severity: 'warning',
+    description:
+      '<Button> using status tone="info|success|warning" for a general CTA instead of neutral ink.',
+    catches: '`<Button tone="info">`, `<Button tone="success">`, or `<Button tone="warning">`.',
+    why: 'Caustic follows an ink-first hierarchy: interactive buttons stay neutral ink (`surface-inverse`) or `tone="danger"` for destructive actions; status colors belong on `Badge` or `Alert`, not general CTA buttons.',
+    fix: 'Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, or `"ghost"`.',
+  },
+  {
+    id: 'layout-sibling-margin',
+    severity: 'warning',
+    description:
+      'A positive sibling margin (mt-*, mb-*, ml-*, mr-*, ms-*, me-*, space-x-*, space-y-*) on a JSX element; space siblings with parent flex/grid gap-* instead.',
+    catches:
+      'positive sibling margin utilities (`mt-*`, `mb-*`, `ml-*`, `mr-*`, `ms-*`, `me-*`, `m-*`, `mx-*`, `my-*`, `space-x-*`, `space-y-*`) on JSX elements in files that use Caustic. Zero resets (`m-0`, `mx-0`, `my-0`), auto alignment (`mt-auto`, `ms-auto`, `mx-auto`), negative optical or divider bleeds (`-mx-*`, `-mb-*`, `-mt-*`, `-mr-*`, `-ms-*`), and symmetric divider bands (`border-t` paired with matching `pt-X` and `mt-X` on the same element) pass.',
+    why: "Sibling spacing belongs to the parent container's flex or grid `gap-*` so every child stays reusable across layouts and hierarchy steps stay consistent.",
+    fix: 'Remove the margin or `space-*` class and set `gap-*` on the enclosing flex or grid container (for example `flex flex-col gap-16` or `grid gap-24`).',
+  },
+  {
+    id: 'layout-card-in-card',
+    severity: 'error',
+    description: '<Card> or <WellCard> nested inside another <Card> or <WellCard>.',
+    catches:
+      'a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX.',
+    why: 'Stacking framed surfaces inside framed surfaces creates visual clutter ("card soup"), shrinks usable content width, and breaks the boundary escalation order (Space, then Surface, then 1px Hairline).',
+    fix: 'Separate groups inside a card with spacing (`gap-16` or `gap-24`) or a symmetric 1px hairline divider (`border-t border-border-subtle pt-24`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-4 gap-4`) instead of nesting one card inside another.',
+  },
+  {
+    id: 'layout-card-soup',
+    severity: 'warning',
+    description:
+      'Excessive <Card> wrapping or numbered card sections where M1 unframed SectionHeader, Table, or List fits.',
+    catches:
+      'screens or components with four or more `<Card>` / `<WellCard>` wrappers lacking `Table`/`List`/`SettingsList` variety, or three or more numbered card section headings.',
+    why: "Defaulting every block to a framed card creates Card Soup and breaks Caustic's M1 Unframed hierarchy.",
+    fix: 'Use M1 Unframed (`bg-bg` + `<SectionHeader>` + `gap-24`/`gap-48`) or `<Table>`/`<List>`/`<SettingsList>` where appropriate.',
+  },
+  {
+    id: 'layout-polar-ladder',
+    severity: 'warning',
+    description:
+      'An off-Polar intermediate spacing step (6, 10, 14, 20) on gap/p/px/py instead of the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96).',
+    catches:
+      'off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, `p-*`, `px-*`, or `py-*`.',
+    why: 'Caustic spacing locks onto the 10-step canonical Polar ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`) so hierarchy jumps stay consistent.',
+    fix: 'Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`).',
+  },
+  {
+    id: 'layout-proximity',
+    severity: 'warning',
+    description:
+      'Container inner gap exceeds its uniform padding (gap > p), inverting Gestalt proximity.',
+    catches: 'a container whose internal `gap-*` is larger than its uniform `p-*` padding.',
+    why: 'When internal gap exceeds outer padding, items appear visually closer to outside siblings than to each other (Proximity Inversion).',
+    fix: "Keep internal `gap-*` smaller than or equal to the container's `p-*` padding.",
+  },
+  {
+    id: 'layout-hairline-padding',
+    severity: 'advisory',
+    description: 'border-t hairline divider without pt-*, py-*, or p-* top padding.',
+    catches: 'a bare `border-t` divider without `pt-*`, `py-*`, or `p-*` top padding.',
+    why: 'Content pressed directly against a top hairline loses breathing room.',
+    fix: 'Pair `border-t` with matching `pt-*`, `py-*`, or `p-*` padding.',
+  },
+  {
+    id: 'typo-semibold-banned',
+    severity: 'warning',
+    description:
+      'font-semibold, font-bold, font-extrabold, or font-black in a class string; Caustic typography uses font-normal (400) and font-medium (500) only.',
+    catches: '`font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings.',
+    why: 'Caustic establishes typographic hierarchy through type scale, measure, and four-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.',
+    fix: 'Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats.',
+  },
+  {
+    id: 'typo-raw-measure',
+    severity: 'warning',
+    description:
+      'A raw max-w-[Nch] measure; use max-w-measure-narrow, max-w-measure-body, or max-w-measure-prose.',
+    catches:
+      'raw character-width arbitrary measures such as `max-w-[45ch]`, `max-w-[60ch]`, or `max-w-[65ch]`.',
+    why: 'Ad-hoc `ch` widths drift across screens and break shared reading line lengths.',
+    fix: 'Use one of the semantic measure tokens: `max-w-measure-narrow` (45ch), `max-w-measure-body` (60ch), or `max-w-measure-prose` (68ch).',
+  },
+  {
+    id: 'typo-heading-balance',
+    severity: 'advisory',
+    description:
+      'A text-title* or text-display* heading omitting text-balance, truncate, or whitespace-nowrap.',
+    catches:
+      '`text-title*` or `text-display*` headings that omit `text-balance`, `truncate`, or `whitespace-nowrap`.',
+    why: 'Multi-line display headings wrap unevenly without `text-balance`.',
+    fix: 'Add `text-balance` (or `truncate` / `whitespace-nowrap` for single-line headings).',
+  },
+  {
+    id: 'typo-kicker-tracking',
+    severity: 'warning',
+    description: 'uppercase text without tracking-kicker or cs-caption.',
+    catches: '`uppercase` text without `tracking-kicker` or `cs-caption`.',
+    why: 'Uppercase labels need `tracking-kicker` (0.05em Latin, 0em Korean) for legibility.',
+    fix: 'Pair `uppercase` with `tracking-kicker` or `cs-caption`.',
+  },
+  {
+    id: 'typo-stat-tabular',
+    severity: 'warning',
+    description: 'text-stat without tabular-nums.',
+    catches: '`text-stat` metrics missing `tabular-nums`.',
+    why: 'Proportional numerals cause alignment jitter across metric cards and tables.',
+    fix: 'Pair `text-stat` with `tabular-nums`.',
+  },
+  {
+    id: 'geometry-depth-double',
+    severity: 'error',
+    description:
+      'shadow-edge or shadow-edge-strong coexisting with shadow-sm, shadow-md, or shadow-lg in the same unprefixed state on a JSX element.',
+    catches:
+      'a resting hairline edge (`shadow-edge` or `shadow-edge-strong`) coexisting with a floating elevation shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) in the same unprefixed state on a JSX element. State-prefixed combinations (such as `shadow-edge hover:shadow-md`) and mutually exclusive conditional branches pass.',
+    why: 'Every surface carries at most one depth cue per state: a hairline edge for resting surfaces, or one elevation shadow for floating layers. Combining both produces muddy double outlines.',
+    fix: 'Keep `shadow-edge` (or `shadow-edge-strong`) for resting surfaces, or use a single floating shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) for elevated overlays, never both in the same state.',
+  },
+  {
+    id: 'geometry-container-full-radius',
+    severity: 'warning',
+    description:
+      'A multi-child container element using rounded-full (reserved for single-piece controls, pills, dots, and tracks).',
+    catches:
+      'multi-child containers (`ul`, `ol`, `nav`, `section`, `article`, `aside`, `main`, `form`, `table`, `Card`, `WellCard`) using `rounded-full`.',
+    why: '`rounded-full` is reserved for single-piece pills, badges, buttons, dots, and tracks.',
+    fix: 'Use a squircle radius token (`rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl`).',
+  },
+  {
+    id: 'geometry-slot-override',
+    severity: 'warning',
+    description:
+      'box-content or an unconditional [&_[data-slot=...]] ink override fighting component slot hierarchy.',
+    catches: '`box-content` or unconditional `[&_[data-slot=...]]` text color overrides.',
+    why: 'Caustic components rely on `border-box` and child-owned four-tier ink hierarchy.',
+    fix: 'Keep `border-box` sizing and let child slots own their own ink color tokens.',
+  },
+  {
+    id: 'color-disabled-opacity',
+    severity: 'warning',
+    description:
+      'disabled:opacity-* fading instead of using the disabled semantic tokens (bg-surface-muted, text-text-disabled).',
+    catches: '`disabled:opacity-*` (below 100).',
+    why: 'Disabled states use dedicated semantic color tokens rather than fading via opacity.',
+    fix: 'Use `disabled:bg-surface-muted` and `disabled:text-text-disabled`.',
+  },
+  {
+    id: 'navlist-mixed-leading',
+    severity: 'warning',
+    description:
+      'Sibling <NavListItem> entries in the same group mixing status/icon/leading marks with bare labels.',
+    catches:
+      'a `NavListGroup` or `NavList` where some `NavListItem` siblings pass `status`, `icon`, or `leading` and others omit all three.',
+    why: 'Missing leading slots shift label X positions out of vertical alignment.',
+    fix: 'Pass consistent leading marks across siblings in the group or omit them on all items.',
+  },
+  {
+    id: 'media-unconstrained-img',
+    severity: 'warning',
+    description:
+      'Raw <img> inside a Caustic card/grid without <AspectFrame> or height/aspect constraints.',
+    catches:
+      'raw `<img>` elements outside `<AspectFrame>` without `aspect-*`, `h-*`, `max-h-*`, or `size-*` constraints.',
+    why: 'Unconstrained portrait or tall images blow out card grids and create large empty whitespace gaps.',
+    fix: 'Wrap preview images in `<AspectFrame ratio="16/9">` (or `4/3`) or apply explicit height/aspect tokens.',
+  },
+  {
+    id: 'css-custom-layout',
+    severity: 'warning',
+    description:
+      'Custom CSS grid-template-columns or @media viewport breakpoint bypassing Caustic layout primitives.',
+    catches:
+      'consumer `.css` files defining fixed multi-column `grid-template-columns` or `@media` viewport breakpoints.',
+    why: "Hand-written CSS grids bypass Caustic's responsive layout primitives and cause narrow-viewport card overflow.",
+    fix: 'Replace custom CSS grids and `@media` rules with `<AutoGrid>`, `<BentoGrid>`, `<SplitLayout>`, `<Switcher>`, or `@container` queries.',
+  },
+  {
+    id: 'cli-version-mismatch',
+    severity: 'warning',
+    description:
+      'Installed @caustic-ui/react or @caustic-ui/tokens major/minor version differs from the CLI catalog.',
+    catches:
+      'a major/minor version mismatch between `@caustic-ui/cli` and installed `@caustic-ui/react` or `@caustic-ui/tokens`.',
+    why: 'Checking v2.0 code against a v1.x CLI catalog hides API errors and misses new rules.',
+    fix: 'Align `@caustic-ui/cli` with the installed `@caustic-ui/react` minor version.',
+  },
+  {
+    id: 'motion-literal',
+    severity: 'warning',
+    description:
+      'A literal duration, delay or cubic-bezier easing in an arbitrary class or an inline transition/animation style, instead of the motion tokens.',
+    catches:
+      "a hard-coded duration, delay or cubic-bezier curve where a motion token exists: `duration-[300ms]`, `delay-[0.2s]`, `ease-[cubic-bezier(0.4,0,0.2,1)]`, `animate-[spin_1s_linear_infinite]`, `[transition:opacity_200ms]`, and an inline style such as `style={{ transition: 'opacity 200ms ease-out', animationDuration: 400 }}`. References (`duration-[var(--cs-duration-base)]`), zero values and token utilities pass. A plain numeric `duration-200` is reported by `token-literal`.",
+    why: 'Literal timings do not move with the motion scale, so the screen feels different from the components around it. Reduced motion already stops every animation and transition globally, so it does not need its own check.',
+    fix: 'Use `duration-quick`, `swift`, `base`, `gentle` or `slow`, and `ease-standard`, `ease-out`, `ease-in-out` or `ease-drawer`; a spring is the pair `ease-spring duration-spring`. In `style`, use `var(--cs-duration-base)` and `var(--cs-ease-standard)`.',
+  },
+  {
+    id: 'motion-overshoot',
+    severity: 'warning',
+    description:
+      'An easing curve that overshoots its target (a cubic-bezier or linear() above 1 or below 0) outside the ease-spring-soft token.',
+    catches:
+      'an easing that passes its target and settles back: a `cubic-bezier()` whose y values go above 1 or below 0, or a `linear()` with a stop above 1, in an arbitrary class (`ease-[cubic-bezier(0.34,1.56,0.64,1)]`) or an inline style (`transitionTimingFunction`).',
+    why: 'Nothing in the system passes its target. The one allowed overshoot is a directly manipulated input (a slider thumb), and it goes through the `ease-spring-soft` token so it stays the same everywhere.',
+    fix: 'Use `ease-spring-soft` on a directly manipulated input. Everywhere else use `ease-standard`, `ease-out` or `ease-in-out`, or the pair `ease-spring duration-spring` for a spring.',
+  },
+  {
+    id: 'a11y-click-on-static',
+    severity: 'warning',
+    description:
+      'An onClick on a non-interactive element (div, span, li …) without a role and a tabIndex, so keyboard users cannot reach it.',
+    catches:
+      'an `onClick` on a plain element (`div`, `span`, `li`, `p`, `section`, headings, table cells) that lacks a `role` or a `tabIndex`. Elements with `role="presentation"` or `role="none"`, `aria-hidden`, a spread of props, an `onKeyDown` or `onKeyUp` handler on the same element, or a handler that only calls `stopPropagation()` or `preventDefault()` pass.',
+    why: 'Keyboard and screen reader users cannot reach or activate a click target that is not focusable and has no role.',
+    fix: 'Use a `Button` (or a link). If the element must stay plain, add `role="button"`, `tabIndex={0}` and an `onKeyDown` handler for Enter and Space.',
+  },
+  {
+    id: 'a11y-tabindex-positive',
+    severity: 'warning',
+    description: 'A tabIndex above 0, which overrides the natural focus order.',
+    catches: 'a `tabIndex` above 0 (`tabIndex={3}`, `tabIndex="1"`) on any element or component.',
+    why: 'A positive tabIndex pulls the element ahead of everything else in the page, so the focus order no longer follows the reading order.',
+    fix: 'Use `tabIndex={0}` to make an element focusable in document order, `tabIndex={-1}` for focus set from code, and reorder the markup to change the order.',
+  },
+  {
+    id: 'a11y-img-alt',
+    severity: 'error',
+    description: 'An <img> without an alt attribute (use alt="" for a decorative image).',
+    catches:
+      'an `<img>` with no `alt` attribute. A spread of props and `role="presentation"` pass.',
+    why: 'Without `alt` a screen reader reads the file name. The attribute is always required; an empty one is the way to mark a decorative image.',
+    fix: 'Add `alt="…"` that says what the image shows, or `alt=""` when it is decorative.',
+  },
+  {
+    id: 'a11y-aria-hidden-focusable',
+    severity: 'error',
+    description:
+      'aria-hidden on an element that can take focus, which leaves keyboard users on an element screen readers skip.',
+    catches:
+      '`aria-hidden` (bare, `"true"` or `{true}`) on an element that can take focus: a `button`, `a[href]`, `input` (except `type="hidden"`), `select`, `textarea`, an element with `tabIndex` 0 or more, or a Caustic component that renders one of these. `tabIndex={-1}` and `disabled` pass.',
+    why: 'Keyboard focus lands on an element that assistive technology skips, so the user is in a place no one announces.',
+    fix: 'Remove aria-hidden, or take the element out of the tab order as well (`tabIndex={-1}` and `disabled`, or render it only while it is visible).',
+  },
+];
+
+export const CHECK_RULE_IDS: CheckRuleId[] = CHECK_RULES.map((r) => r.id);
+const ruleIdSet = new Set<string>(CHECK_RULE_IDS);
+
+/** Whether a string (from the command line or .caustic/config.json) names a rule of this set. */
+export function isCheckRuleId(value: string): value is CheckRuleId {
+  return ruleIdSet.has(value);
+}
+
+export const checkRuleById: Map<CheckRuleId, CheckRule> = new Map(
+  CHECK_RULES.map((r) => [r.id, r]),
+);
+
+export const checkRuleDocsFor = (id: string): string =>
+  `https://github.com/caustic-ui/caustic/blob/main/packages/catalog/skills/caustic/reference/check.md#${id}`;

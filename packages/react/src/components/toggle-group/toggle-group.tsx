@@ -8,10 +8,13 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import type { Radius, Size } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -82,6 +85,9 @@ export function ToggleGroup({
   disabled,
   className,
   children,
+  onPointerDownCapture,
+  onKeyDownCapture,
+  ref: forwardedRef,
   ...props
 }: ToggleGroupProps): JSX.Element {
   const [current, setCurrent] = useControllableState<string | string[]>({
@@ -90,6 +96,7 @@ export function ToggleGroup({
     onChange: onValueChange,
   });
   const ref = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   const single = type === 'single';
   // Single groups only: the on item's box, where the thumb is drawn once measured; null until then.
   const box = useIndicator(
@@ -129,11 +136,17 @@ export function ToggleGroup({
     orientation,
     ...defined({ disabled }),
     className: root,
-    ref,
-    onPointerDownCapture: () => setPicked(true),
-    onKeyDownCapture: () => setPicked(false),
     'data-moving': moves ? '' : undefined,
     ...props,
+    ref: mergedRef,
+    onPointerDownCapture: (e: PointerEvent<HTMLDivElement>) => {
+      onPointerDownCapture?.(e);
+      setPicked(true);
+    },
+    onKeyDownCapture: (e: KeyboardEvent<HTMLDivElement>) => {
+      onKeyDownCapture?.(e);
+      setPicked(false);
+    },
   };
   const thumb = single && box && (
     <span

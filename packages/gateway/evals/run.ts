@@ -21,10 +21,9 @@ function cli(args: string[]): string {
   return r.stdout;
 }
 
-/** The prompt an agent receives for one brief: the task, the library's own plan and recipe prompt, and the rules. */
+/** The prompt an agent receives for one brief: the task, the library's own compositional plan, and the rules. */
 export function renderPrompt(brief: Brief): string {
   const plan = cli(['plan', brief.requirement]).trim();
-  const recipe = brief.recipe ? cli(['prompt', brief.recipe, '--no-source']).trim() : '';
   return [
     `# Task: ${brief.id}`,
     '',
@@ -40,7 +39,6 @@ export function renderPrompt(brief: Brief): string {
     plan,
     '```',
     '',
-    ...(recipe ? ['## Recipe prompt', '', recipe, ''] : []),
     '## Rules',
     '',
     '- Write the screen into this directory, one or more .tsx files, exporting the screen component.',

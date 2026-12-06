@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SPACE_CANONICAL_PX } from '@caustic-ui/catalog';
 import type { Collector } from '../report.ts';
 import { root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
@@ -44,7 +45,6 @@ function cssBlock(css: string, selector: string): string | null {
   return null;
 }
 
-const CANONICAL_SPACE = [0, 4, 8, 12, 16, 24, 32, 48, 64, 96] as const;
 const INVALID_OPENTYPE_RE = /["'](cv\d{2})["']/g;
 
 function checkMonotonicLadder(
@@ -209,7 +209,7 @@ export async function g0(c: Collector): Promise<void> {
       prev = v;
       spaceValues.add(v);
     }
-    const canonicalToCheck = spaceCanonical ?? [...CANONICAL_SPACE];
+    const canonicalToCheck = spaceCanonical ?? [...SPACE_CANONICAL_PX];
     let prevCan = Number.NEGATIVE_INFINITY;
     for (const step of canonicalToCheck) {
       if (!Number.isInteger(step) || step <= prevCan)
@@ -226,7 +226,7 @@ export async function g0(c: Collector): Promise<void> {
         });
       prevCan = step;
     }
-    for (const required of CANONICAL_SPACE) {
+    for (const required of SPACE_CANONICAL_PX) {
       if (!spaceValues.has(required))
         c.fail({
           gate: 'G0',
@@ -256,7 +256,8 @@ export async function g0(c: Collector): Promise<void> {
   // 6. G0-T1 · Typography floor (12px min), integer line-heights, and [lang|="ko"] tracking coverage.
   const tokensCssPath = join(tokensDist, 'caustic.tokens.css');
   const tokensCss = existsSync(tokensCssPath) ? readFileSync(tokensCssPath, 'utf8') : '';
-  const koBlock = cssBlock(tokensCss, ':where([lang|="ko"])') ?? cssBlock(tokensCss, '[lang|="ko"]');
+  const koBlock =
+    cssBlock(tokensCss, ':where([lang|="ko"])') ?? cssBlock(tokensCss, '[lang|="ko"]');
   if (koBlock === null) {
     c.fail({
       gate: 'G0',
@@ -311,7 +312,14 @@ export async function g0(c: Collector): Promise<void> {
 
   // 8. G0-G1 · Geometry ladders strictly monotonic (radius, control, field, row) and --cs-hit-min >= 24.
   checkMonotonicLadder(c, 'radius', t.raw.radius, ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'full']);
-  checkMonotonicLadder(c, 'size.control', t.raw.size.control, ['xs', 'sm', 'md', 'lg', 'xl', '2xl']);
+  checkMonotonicLadder(c, 'size.control', t.raw.size.control, [
+    'xs',
+    'sm',
+    'md',
+    'lg',
+    'xl',
+    '2xl',
+  ]);
   checkMonotonicLadder(c, 'size.field', t.raw.size.field, ['xs', 'sm', 'md', 'lg']);
   checkMonotonicLadder(c, 'size.row', numberMap(getProp(t.raw.size, 'row')), [
     'sm',

@@ -1,7 +1,7 @@
 {
   "name": "@caustic-ui/catalog",
-  "version": "1.2.0",
-  "description": "Routing catalog of the Caustic components for agents: roles, intent, placement and the derived API.",
+  "version": "2.0.0",
+  "description": "Routing catalog of the Caustic components for agents: categories, intent, keywords, and the derived API.",
   "homepage": "https://caustic-ui.github.io/caustic/",
   "bugs": "https://github.com/caustic-ui/caustic/issues",
   "license": "MIT",
@@ -11,22 +11,22 @@
     "directory": "packages/catalog"
   },
   "files": [
-    "dist"
+    "dist",
+    "generated",
+    "skills"
   ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./catalog.json": "./dist/catalog.json",
-    "./grammar.json": "./dist/grammar.json",
-    "./grammar.md": "./dist/grammar.md",
-    "./llms.txt": "./dist/llms.txt",
-    "./llms-full.txt": "./dist/llms-full.txt",
-    "./DESIGN.md": "./dist/DESIGN.md",
-    "./guide.md": "./dist/guide.md",
-    "./tokens.md": "./dist/tokens.md",
-    "./components/*": "./dist/components/*",
-    "./roles/*": "./dist/roles/*",
-    "./recipes/*": "./dist/recipes/*"
+    "./agent-index.json": "./generated/bundles/agent-index.json",
+    "./archetype-graph.json": "./generated/bundles/archetype-graph.json",
+    "./catalog.json": "./generated/bundles/catalog.json",
+    "./docs-catalog.json": "./generated/bundles/docs-catalog.json",
+    "./grammar.json": "./generated/bundles/grammar.json",
+    "./grammar.md": "./generated/contexts/grammar.md",
+    "./guide.md": "./generated/contexts/guide.md",
+    "./skills/*": "./skills/*",
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "exports": {
@@ -34,24 +34,22 @@
         "types": "./dist/lib/index.d.ts",
         "default": "./dist/lib/index.js"
       },
-      "./catalog.json": "./dist/catalog.json",
-      "./grammar.json": "./dist/grammar.json",
-      "./grammar.md": "./dist/grammar.md",
-      "./llms.txt": "./dist/llms.txt",
-      "./llms-full.txt": "./dist/llms-full.txt",
-      "./DESIGN.md": "./dist/DESIGN.md",
-      "./guide.md": "./dist/guide.md",
-      "./tokens.md": "./dist/tokens.md",
-      "./components/*": "./dist/components/*",
-      "./roles/*": "./dist/roles/*",
-      "./recipes/*": "./dist/recipes/*"
+      "./agent-index.json": "./generated/bundles/agent-index.json",
+      "./archetype-graph.json": "./generated/bundles/archetype-graph.json",
+      "./catalog.json": "./generated/bundles/catalog.json",
+      "./docs-catalog.json": "./generated/bundles/docs-catalog.json",
+      "./grammar.json": "./generated/bundles/grammar.json",
+      "./grammar.md": "./generated/contexts/grammar.md",
+      "./guide.md": "./generated/contexts/guide.md",
+      "./skills/*": "./skills/*",
+      "./package.json": "./package.json"
     },
     "access": "public"
   },
   "scripts": {
-    "catalog": "tsx src/build.ts",
-    "catalog:check": "tsx src/build.ts --check",
-    "build": "tsc -p tsconfig.build.json",
+    "catalog": "tsx src/pipeline/build.ts",
+    "catalog:check": "tsx src/pipeline/build.ts --check",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "prepack": "pnpm build",
     "prepublishOnly": "node -e \"if(!String(process.env.npm_config_user_agent||'').startsWith('pnpm/')){console.error('Publish with pnpm (pnpm publish or pnpm release); npm ships src exports and workspace: ranges.');process.exit(1)}\""
   },
@@ -60,5 +58,8 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.10.0"
   }
 }

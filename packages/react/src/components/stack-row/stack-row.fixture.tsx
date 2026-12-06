@@ -43,5 +43,19 @@ export const fixture: Fixture = defineFixture({
       {...props}
     />
   ),
-  examples: {},
+  examples: {
+    default: () => (
+      <StackRow
+        hideLabel="Hide"
+        showLabel="Show"
+        removeLabel="Remove"
+        moveUpLabel="Move up"
+        moveDownLabel="Move down"
+        title="Layer"
+        meta="Group"
+        lead="icon"
+        leading={<SquareStack />}
+      />
+    ),
+  },
 });

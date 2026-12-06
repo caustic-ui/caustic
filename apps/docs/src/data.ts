@@ -1,14 +1,13 @@
 /// <reference types="vite/client" />
-// Everything the docs read: the routing catalog (components, functional taxonomy, usage), fixtures (lazy) and the navigation model.
-// The catalog is the generated packages/catalog/dist/catalog.json, read here as plain data.
-import catalogJson from '../../../packages/catalog/dist/catalog.json';
+// Everything the docs read: the Human Docs catalog (packages/catalog/generated/bundles/docs-catalog.json), fixtures (lazy) and navigation.
+import catalogJson from '../../../packages/catalog/generated/bundles/docs-catalog.json';
 import type {
-  Catalog,
-  CatalogComponent,
+  DocsCatalog as Catalog,
+  DocsCatalogComponent as CatalogComponent,
   CatalogProp,
   CatalogSlot,
-} from '../../../packages/catalog/src/schema.ts';
-import type { SourceFile } from '../../../packages/catalog/src/prompt.ts';
+} from '../../../packages/catalog/src/schema/catalog.schema.ts';
+import type { SourceFile } from '../../../packages/catalog/src/pipeline/emitters/component-to-prompt.emitter.ts';
 import type { Fixture } from '../../../packages/react/src/lib/fixture.ts';
 import { isChunkLoadError, triggerChunkReload } from './chunk-recovery.ts';
 
@@ -76,9 +75,7 @@ function isCatalog(v: unknown): v is Catalog {
   return (
     isRecord(v) &&
     typeof v.version === 'string' &&
-    isRecord(v.roles) &&
-    isRecord(v.placements) &&
-    isRecord(v.recipes) &&
+    Array.isArray(v.archetypes) &&
     isRecord(v.tokens) &&
     isRecord(v.components) &&
     Object.values(v.components).every(isEntry)
@@ -88,7 +85,7 @@ function isCatalog(v: unknown): v is Catalog {
 const raw: unknown = catalogJson;
 if (!isCatalog(raw))
   throw new Error(
-    'packages/catalog/dist/catalog.json does not match the catalog shape. Rebuild it with the catalog build.',
+    'packages/catalog/generated/bundles/docs-catalog.json does not match the catalog shape. Rebuild it with the catalog build.',
   );
 export const catalog: Catalog = raw;
 
@@ -96,24 +93,8 @@ export const catalog: Catalog = raw;
 
 export const components: Record<string, CatalogComponent> = catalog.components;
 
-/** Canvas & Design-Editor / Token-Audit components excluded from the public SaaS + Agentic docs catalog. */
-const EXCLUDED_TOKEN_AUDIT_IDS: ReadonlySet<string> = new Set([
-  'color-tile',
-  'alias-chain',
-  'token-diff',
-  'change-detail',
-  'policy-findings',
-  'reading-order',
-]);
-
-/** General SaaS numeric inputs that stay public even though their catalog category is inspector. */
-const KEEP_INSPECTOR_IDS: ReadonlySet<string> = new Set(['number-field', 'number-stepper']);
-
-export function isExcludedPublicComponent(entry: CatalogComponent): boolean {
-  if (EXCLUDED_TOKEN_AUDIT_IDS.has(entry.id)) return true;
-  if (entry.category === 'canvas') return true;
-  if (entry.category === 'inspector' && !KEEP_INSPECTOR_IDS.has(entry.id)) return true;
-  return false;
+function isExcludedPublicComponent(entry: CatalogComponent): boolean {
+  return entry.scope !== 'core';
 }
 
 const allEntries = Object.values(components).toSorted((a, b) =>
@@ -183,15 +164,7 @@ const TAXONOMY_DEFS: readonly TaxonomyDef[] = [
     id: 'layout-chrome',
     title: 'Layout & Chrome',
     section: 'core',
-    ids: [
-      'screen-header',
-      'section-header',
-      'caption',
-      'separator',
-      'scroll-area',
-      'side-panel',
-      'resize-handle',
-    ],
+    ids: ['section-header', 'caption', 'separator', 'scroll-area', 'side-panel', 'resize-handle'],
   },
   {
     id: 'layout-primitives',
@@ -227,13 +200,13 @@ const TAXONOMY_DEFS: readonly TaxonomyDef[] = [
     id: 'navigation',
     title: 'Navigation',
     section: 'core',
-    ids: ['tabs', 'breadcrumb', 'pagination', 'stepper', 'nav-list', 'list-navigation'],
+    ids: ['tabs', 'breadcrumb', 'pagination', 'stepper', 'nav-list'],
   },
   {
     id: 'overlays',
     title: 'Overlays',
     section: 'core',
-    ids: ['dialog', 'sheet', 'popover', 'menu', 'tooltip', 'command-palette'],
+    ids: ['dialog', 'sheet', 'popover', 'menu', 'tooltip', 'command-palette', 'floating-bar'],
   },
   {
     id: 'status-display',
@@ -279,10 +252,7 @@ export function isAgentComponent(entry: CatalogComponent): boolean {
   return idToGroupDef.get(entry.id)?.section === 'agent';
 }
 
-const LAYOUT_GROUP_IDS: ReadonlySet<string> = new Set([
-  'layout-primitives',
-  'app-shells',
-]);
+const LAYOUT_GROUP_IDS: ReadonlySet<string> = new Set(['layout-primitives', 'app-shells']);
 
 /** Whether a catalog entry belongs to the Layout & Shells taxonomy groups. */
 export function isLayoutComponent(entry: CatalogComponent): boolean {
@@ -320,7 +290,6 @@ export const agentComponentGroup: ComponentGroup | undefined = componentGroups.f
 );
 export const publicComponentOrder: CatalogComponent[] = componentGroups.flatMap((g) => g.items);
 export const componentIds: string[] = publicComponentOrder.map((e) => e.id);
-export const categoryNames: string[] = coreComponentGroups.map((g) => g.title);
 
 // ───────────────────────── Fixtures (lazy single chunk)
 

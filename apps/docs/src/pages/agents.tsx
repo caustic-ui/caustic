@@ -1,7 +1,7 @@
 import type { ReactNode, JSX } from 'react';
 import { Fragment } from 'react';
 import { Table, type TableColumn, type TableRow } from '@caustic-ui/react';
-import { catalog, categoryNames, componentIds } from '../data.ts';
+import { catalog, componentIds } from '../data.ts';
 import { assetHref, hrefFor } from '../router.ts';
 import { Bullets, Mono, Page, PageHeader, Section, SpecActions } from '../ui.tsx';
 
@@ -12,7 +12,7 @@ function Code({ label, children }: { label: string; children: string }) {
   return (
     <pre
       aria-label={label}
-      className="m-0 overflow-x-auto rounded-md bg-bg-sunken px-16 py-14 font-mono text-code text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
+      className="m-0 overflow-x-auto rounded-md bg-bg-sunken px-16 py-12 font-mono text-code text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
     >
       <code>{children}</code>
     </pre>
@@ -27,14 +27,30 @@ const commandColumns: TableColumn[] = [
 const commandRows: TableRow[] = [
   {
     id: 'status',
-    command: 'caustic',
+    command: 'npx @caustic-ui/cli',
     gives:
-      'Status: catalog version, component count, roles and the next commands. Changes nothing.',
+      'Status: catalog version, component count, archetypes and the next commands. Changes nothing.',
+  },
+  {
+    id: 'discover',
+    command: 'npx @caustic-ui/cli discover [--scope core|studio|all]',
+    gives: 'Ultra-compact map of components by category plus the Hop 0 Archetype Super-Graph.',
+  },
+  {
+    id: 'archetypes',
+    command: 'npx @caustic-ui/cli archetypes [--family f] [--tier t] [--after id] [--inside id]',
+    gives: 'Hop 1 faceted filter and graph traversal across Composition Archetypes.',
+  },
+  {
+    id: 'compose',
+    command: 'npx @caustic-ui/cli compose <id1> <id2…> [--slot name=id1,id2]',
+    gives:
+      'Hop 2 multi-band or nested Zone Blueprint assembler with transition boundaries, diagnostics, and layout primitives.',
   },
   {
     id: 'list',
     command: 'npx @caustic-ui/cli list --tree',
-    gives: 'Every component by category and role, one line each, so nothing stays invisible.',
+    gives: 'Every component by category, one line each, so nothing stays invisible.',
   },
   {
     id: 'find',
@@ -44,17 +60,14 @@ const commandRows: TableRow[] = [
   {
     id: 'show',
     command: 'npx @caustic-ui/cli show <ids> --depth brief|api|full',
-    gives: 'Progressive detail: intent and fit, then props and parts, then examples with code.',
+    gives:
+      'Progressive detail: intent and fit, then Root and Compound Sub-part props, guidance, and consider alternatives.',
   },
   {
-    id: 'roles',
-    command: 'npx @caustic-ui/cli roles [role]',
-    gives: 'The role taxonomy, or the components that serve one role.',
-  },
-  {
-    id: 'recipes',
-    command: 'npx @caustic-ui/cli recipes [id]',
-    gives: 'Screen recipes: regions, roles and the components that usually fill them.',
+    id: 'grammar',
+    command: 'npx @caustic-ui/cli grammar [domain]',
+    gives:
+      'Typed 7-domain Design Grammar (boundary, spatial, sizing, typography, geometry, composition, page-layout).',
   },
   {
     id: 'tokens',
@@ -63,9 +76,9 @@ const commandRows: TableRow[] = [
   },
   {
     id: 'prompt',
-    command: 'npx @caustic-ui/cli prompt <id|recipe>',
+    command: 'npx @caustic-ui/cli prompt <id>',
     gives:
-      'One prompt that installs and fits a component or a screen: both install paths, fit rules, what not to change, checks and the source.',
+      'One prompt that installs and fits a component: both install paths, fit rules, what not to change, checks and the source.',
   },
   {
     id: 'info',
@@ -88,26 +101,24 @@ const commandRows: TableRow[] = [
     id: 'plan',
     command: 'npx @caustic-ui/cli plan "<requirement>"',
     gives:
-      'A screen composition for a requirement: the matching recipe, regions with components and roles, install commands and prompts.',
+      'Compositional screen planner: primary/complementary Grammar Archetypes, category-grouped components, install commands and prompts.',
   },
   {
     id: 'mcp',
-    command:
-      'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 npx @caustic-ui/cli mcp',
+    command: 'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
     gives:
-      'A local MCP server on stdio with the same lookups: list, find, info, prompt, tokens, check and plan.',
+      'A local MCP server on stdio with 13 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, component_info, prompt, tokens, grammar, check, docs, info and plan.',
   },
   {
     id: 'client',
-    command: 'npx @caustic-ui/cli init --client claude|agents|cursor',
+    command: 'npx @caustic-ui/cli init --client claude|agents|cursor|vscode',
     gives:
-      'Writes a marked Caustic block into CLAUDE.md, AGENTS.md or .cursor/rules/caustic.mdc, with the MCP setup. Run it again to refresh the block.',
+      'Writes the Caustic Constitution block into CLAUDE.md, AGENTS.md or .cursor/rules/caustic.mdc, with the MCP setup (.mcp.json, .cursor/mcp.json, .vscode/mcp.json). Run it again to refresh the block.',
   },
   {
     id: 'add',
     command: 'npx @caustic-ui/cli add <ids>',
-    gives:
-      'Copies components, or a whole screen with add recipe-<id>, from the registry into the app, with what they depend on.',
+    gives: 'Copies components from the registry into the app, with what they depend on.',
   },
   {
     id: 'check',
@@ -124,43 +135,40 @@ const renderCommand = (row: TableRow, column: TableColumn): ReactNode =>
     <span className="text-text-secondary">{String(row.gives)}</span>
   );
 
-const recipeId = 'design-editor';
-const recipe = catalog.recipes[recipeId];
-const recipeLines = recipe
-  ? [
-      `${recipe.title} (${recipeId})`,
-      ...recipe.regions.map((region) => `  ${region.placement}: ${region.purpose}`),
-    ]
-  : [];
-
 const session = `$ npx @caustic-ui/cli
-Caustic catalog ${catalog.version}, ${componentIds.length} components, ${Object.keys(catalog.roles).length} roles, ${Object.keys(catalog.recipes).length} recipes, ${categoryNames.length} categories
+Caustic catalog ${catalog.version}, ${Object.keys(catalog.components).length} components (${componentIds.length} core, ${Object.keys(catalog.components).length - componentIds.length} studio), ${catalog.archetypes.length} archetypes
 next:
-  npx @caustic-ui/cli list --tree               the whole component set by category and role
-  npx @caustic-ui/cli find "<need>"             route a need to fitting components
-  npx @caustic-ui/cli show <id…> --depth api    props, variants, events (full: + example code)
-  npx @caustic-ui/cli roles | recipes | tokens  the role taxonomy, screen layouts, token utilities
-  npx @caustic-ui/cli prompt <id|recipe>        a ready prompt that installs and fits a component or a screen
-  npx @caustic-ui/cli plan "<requirement>"      a screen composition: recipe, components, install, prompts
-  npx @caustic-ui/cli info                      installed versions, catalog digest, tokens and skill
-  npx @caustic-ui/cli check <files…>            check code against the tokens and the component API
+  npx @caustic-ui/cli discover                 compact directory of core components + Hop 0 Archetype Super-Graph
+  npx @caustic-ui/cli archetypes --family <f>  Hop 1 filter & graph traversal across archetypes
+  npx @caustic-ui/cli compose <id1> <id2…>     Hop 2 multi-band / slot-tree blueprint + transition rules
+  npx @caustic-ui/cli plan "<requirement>"     compose Grammar Archetypes + category-grouped components for a screen
+  npx @caustic-ui/cli find "<need>"            route a need to fitting components
+  npx @caustic-ui/cli show <id…> --depth api   full Root + Compound Sub-part props, variants, and guidance
+  npx @caustic-ui/cli tokens | grammar         the tokens and 7-domain design grammar
+  npx @caustic-ui/cli prompt <id>              a ready prompt that installs and fits a component
+  npx @caustic-ui/cli info                     installed versions, catalog digest, tokens and skill
+  npx @caustic-ui/cli check <files…>           check code against the tokens and the component API
 
-$ npx @caustic-ui/cli recipes ${recipeId}
-${recipeLines.join('\n')}
+$ npx @caustic-ui/cli plan "a workspace settings page with billing quota and danger zone"
+archetypes:
+  - borderless-ruled-flow (M1): Unframed vertical sections separated by symmetric 1:1 hairlines
 
 $ npx @caustic-ui/cli find "mode switch in the titlebar" --limit 2
 find "mode switch in the titlebar"
- 1. segmented-control  SegmentedControl, choice.single (+navigation.local, input.pick)
+ 1. segmented-control  SegmentedControl (form)
       Switch between two to five short, mutually exclusive views or modes in place.
- 2. switch             Switch, choice.toggle (+property.editor)
-      Turn a setting on or off with an effect that applies at once, with no save step.
+ 2. app-shell          AppShell (structure)
+      Frame a web or desktop workspace with an optional icon rail, collapsible sidebar, sticky 48px header, fluid main stage and optional trailing aside.
 also consider:
   - tabs: the choice swaps a whole panel of content under it (from segmented-control)
   - select: there are more than five options or the labels are long (from segmented-control)
-next: npx @caustic-ui/cli show segmented-control switch --depth api
+  - toggle-group: several options can be on at once (from segmented-control)
+  - split-layout: the screen only needs a two-column split inside an existing page rather than full application chrome (from app-shell)
+  - side-panel: only one docked resizable panel is needed inside an existing workspace layout (from app-shell)
+next: npx @caustic-ui/cli show segmented-control app-shell --depth api
 
-$ npx @caustic-ui/cli show segmented-control layer-tree side-panel --depth api
-…props, parts, events, keyboard and label requirements…
+$ npx @caustic-ui/cli show segmented-control nav-list side-panel --depth api
+…props, parts, guidance, consider alternatives, and label requirements…
 
 $ npx @caustic-ui/cli check src/editor.tsx
 src/editor.tsx
@@ -169,7 +177,10 @@ src/editor.tsx
 1 error, 0 warnings`;
 
 const workflow: { name: string; text: ReactNode }[] = [
-  { name: 'Shape', text: 'Split the screen into regions, or start from a recipe.' },
+  {
+    name: 'Discover & Shape',
+    text: 'Run discover or plan to select primary/complementary Grammar Archetypes and layout primitives without locking into rigid templates.',
+  },
   {
     name: 'Route',
     text: (
@@ -210,7 +221,9 @@ export function AgentsPage(): JSX.Element {
         eyebrow="Agents & Grammar"
         title="Building with Caustic"
         lead="Route UI requirements to components, expand props on demand, and verify tokens and component APIs offline with the CLI and MCP server."
-        actions={<SpecActions mdPath="llms.txt" copyLabel="Copy llms.txt" viewLabel="llms.txt" />}
+        actions={
+          <SpecActions mdPath="grammar.md" copyLabel="Copy grammar.md" viewLabel="grammar.md" />
+        }
       />
 
       <Section
@@ -225,38 +238,24 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
         <Bullets
           items={[
             <Fragment key="skill">
-              The skill lives in <Mono>skills/caustic/</Mono>: <Mono>SKILL.md</Mono> holds the
-              workflow and command map, with references loaded per step (routing, composition,
-              tokens, check rules, critique, recipes).
+              The skill lives in <Mono>packages/catalog/skills/caustic/</Mono>:{' '}
+              <Mono>SKILL.md</Mono> holds the workflow and command map, with references loaded per
+              step (routing, composition, tokens, check rules, critique).
             </Fragment>,
             <Fragment key="init">
               <Mono>npx @caustic-ui/cli init</Mono> installs into{' '}
               <Mono>.claude/skills/caustic/</Mono> (use <Mono>--dir</Mono> for another skills
-              folder). <Mono>npx @caustic-ui/cli init --client claude</Mono> (or{' '}
-              <Mono>agents</Mono>, <Mono>cursor</Mono>) writes the Caustic block into{' '}
-              <Mono>CLAUDE.md</Mono>, <Mono>AGENTS.md</Mono>, or <Mono>.cursor/rules/caustic.mdc</Mono>.{' '}
+              folder). <Mono>npx @caustic-ui/cli init --client claude</Mono> (or <Mono>agents</Mono>
+              , <Mono>cursor</Mono>, <Mono>vscode</Mono>) writes the Caustic block into{' '}
+              <Mono>CLAUDE.md</Mono>, <Mono>AGENTS.md</Mono>, or{' '}
+              <Mono>.cursor/rules/caustic.mdc</Mono> and configures MCP in <Mono>.mcp.json</Mono>,{' '}
+              <Mono>.cursor/mcp.json</Mono>, or <Mono>.vscode/mcp.json</Mono>.{' '}
               <Mono>@caustic-ui/react</Mono> also ships <Mono>AGENTS.md</Mono>.
             </Fragment>,
             <Fragment key="plain-text">
               Plain-text endpoints served by this site:{' '}
-              <a href={assetHref('llms.txt')}>
-                <Mono>/llms.txt</Mono>
-              </a>
-              ,{' '}
-              <a href={assetHref('llms-full.txt')}>
-                <Mono>/llms-full.txt</Mono>
-              </a>
-              ,{' '}
               <a href={assetHref('guide.md')}>
                 <Mono>/guide.md</Mono>
-              </a>
-              ,{' '}
-              <a href={assetHref('tokens.md')}>
-                <Mono>/tokens.md</Mono>
-              </a>
-              ,{' '}
-              <a href={assetHref('DESIGN.md')}>
-                <Mono>/DESIGN.md</Mono>
               </a>
               ,{' '}
               <a href={assetHref('grammar.md')}>
@@ -270,13 +269,12 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
               <a href={assetHref('principles.md')}>
                 <Mono>/principles.md</Mono>
               </a>
-              ,{' '}
+              , and{' '}
               <a href={assetHref('foundation/space.md')}>
                 <Mono>/foundation/&lt;slug&gt;.md</Mono>
-              </a>
-              , and <Mono>/components/&lt;id&gt;.md</Mono> (or <Mono>Accept: text/markdown</Mono>{' '}
-              on <Mono>/components/&lt;id&gt;</Mono> when supported). The same data is packaged in{' '}
-              <Mono>@caustic-ui/catalog</Mono> and <Mono>catalog.json</Mono>.
+              </a>{' '}
+              (or <Mono>Accept: text/markdown</Mono> on <Mono>/foundation/&lt;slug&gt;</Mono> when
+              supported). The same data is packaged in <Mono>@caustic-ui/catalog</Mono>.
             </Fragment>,
           ]}
         />
@@ -290,7 +288,7 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
         <div className="grid grid-cols-1 gap-12 min-[640px]:grid-cols-3">
           <a
             href={hrefFor.designLanguage}
-            className="grid gap-6 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
+            className="grid gap-8 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
           >
             <span className="font-ui text-title-sm font-medium text-text">Design language</span>
             <span className="font-ui text-small text-text-secondary">
@@ -299,7 +297,7 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
           </a>
           <a
             href={hrefFor.principles}
-            className="grid gap-6 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
+            className="grid gap-8 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
           >
             <span className="font-ui text-title-sm font-medium text-text">Principles</span>
             <span className="font-ui text-small text-text-secondary">
@@ -308,7 +306,7 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
           </a>
           <a
             href={hrefFor.foundation('space')}
-            className="grid gap-6 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
+            className="grid gap-8 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
           >
             <span className="font-ui text-title-sm font-medium text-text">Foundations</span>
             <span className="font-ui text-small text-text-secondary">
@@ -344,13 +342,13 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
       <Section
         id="routing"
         title="Fit, not prohibition"
-        description="Roles guide component selection without blocking valid overrides."
+        description="Categories, keywords, and intent guide component selection without blocking valid overrides."
       >
         <Bullets
           items={[
-            'Every component defines primary roles (choice.single, agent.request, property.editor) plus secondary applied roles.',
+            'Every component carries a category, keywords, and an explicit consumer intent to match tasks in plain words.',
             '“Also consider” highlights sibling components for adjacent use cases.',
-            'A brief may adapt a component to another role while preserving its accessibility contract and documenting why.',
+            'A brief may adapt a component beyond its usual intent while preserving its accessibility contract and documenting why.',
             'Flag uniform card-and-button layouts during critique rather than treating them as defaults.',
           ]}
         />
@@ -359,7 +357,7 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
       <Section
         id="session"
         title="An example session"
-        description="An agent building a design editor screen."
+        description="An agent planning and building a workspace settings screen."
       >
         <Code label="Example session">{session}</Code>
       </Section>

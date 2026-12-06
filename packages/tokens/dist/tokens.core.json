@@ -1,5 +1,5 @@
 {
-  "$description": "Caustic 1.2.0 primitives: gray and hue steps",
+  "$description": "Caustic 2.0.0 primitives: gray and hue steps",
   "color": {
     "gray-light": {
       "50": {

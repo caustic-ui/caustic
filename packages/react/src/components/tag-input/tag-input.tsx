@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { Gap, Radius } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -70,8 +71,10 @@ export function TagInput({
   id,
   onValueChange,
   onKeyDown,
+  onPaste,
   className,
   containerClassName,
+  ref,
   ...props
 }: TagInputProps): JSX.Element {
   const field = useFieldContext();
@@ -97,6 +100,7 @@ export function TagInput({
   const keys: readonly string[] = typeof delimiters === 'string' ? [delimiters] : delimiters;
   const isInvalid = invalid ?? field?.invalid ?? false;
   const isDisabled = disabled ?? field?.disabled ?? false;
+  const mergedControlRef = useMergedRefs(control, ref);
 
   const add = (items: string[]) => {
     const next = [...tags];
@@ -170,7 +174,7 @@ export function TagInput({
           inert={!present || isDisabled || undefined}
           aria-hidden={!present || undefined}
           onAnimationEnd={(e) => {
-            if (e.target === e.currentTarget) exited(key);
+            if (!present && e.target === e.currentTarget) exited(key);
           }}
           onRemove={() => {
             remove(item.index);
@@ -181,7 +185,6 @@ export function TagInput({
         </Chip>
       ))}
       <input
-        ref={control}
         data-slot="tag-input-control"
         data-flip-id="control"
         id={id ?? field?.id}
@@ -194,10 +197,14 @@ export function TagInput({
           'h-tag-input-row min-w-tag-input-min flex-1 border-0 bg-transparent px-4 text-text outline-none placeholder:text-text-placeholder disabled:text-text-disabled disabled:placeholder:text-text-disabled',
           className,
         )}
+        {...props}
+        ref={mergedControlRef}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={keyDown}
-        onPaste={paste}
-        {...props}
+        onPaste={(e) => {
+          onPaste?.(e);
+          if (!e.defaultPrevented) paste(e);
+        }}
       />
       <span aria-live="polite" className="sr-only">
         {note}

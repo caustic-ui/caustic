@@ -20,10 +20,14 @@ export const switchVariants: VariantFn<SwitchVariantAxes> = cva(
   {
     variants: {
       tone: {
-        neutral: '[--tone-solid:var(--cs-color-surface-inverse)] [--thumb-on:var(--cs-color-text-inverse)]',
-        success: '[--tone-solid:var(--cs-color-success-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
-        warning: '[--tone-solid:var(--cs-color-warning-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
-        danger: '[--tone-solid:var(--cs-color-danger-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
+        neutral:
+          '[--tone-solid:var(--cs-color-surface-inverse)] [--thumb-on:var(--cs-color-text-inverse)]',
+        success:
+          '[--tone-solid:var(--cs-color-success-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
+        warning:
+          '[--tone-solid:var(--cs-color-warning-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
+        danger:
+          '[--tone-solid:var(--cs-color-danger-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
         info: '[--tone-solid:var(--cs-color-info-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
       },
       // Four tracks: xs 28 × 16, sm 34 × 20, md 40 × 24 (default), lg 48 × 28. Capsule thumb inset 2px.

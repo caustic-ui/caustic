@@ -11,5 +11,7 @@ export const fixture: Fixture = defineFixture({
       </ShimmerText>
     </div>
   ),
-  examples: {},
+  examples: {
+    default: () => <ShimmerText active>Thinking</ShimmerText>,
+  },
 });

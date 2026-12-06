@@ -38,7 +38,7 @@ const OPTIMIZE_INCLUDE = [
   'react-dom/client',
   'class-variance-authority',
   'tailwind-merge',
-  '@solar-icons/react',
+  '@caustic-ui/icons',
   '@radix-ui/react-slot',
   '@radix-ui/react-dialog',
   '@radix-ui/react-accordion',

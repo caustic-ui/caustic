@@ -63,17 +63,20 @@ export const emptyStateIcon: VariantFn<EmptyStateIconVariantAxes> = cva(
 type EmptyStateTitleVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /** The title: sans in the root ink. Calm medium/normal weights override the bold default of <b>. */
-export const emptyStateTitle: VariantFn<EmptyStateTitleVariantAxes> = cva('text-balance text-text', {
-  variants: {
-    size: {
-      xs: 'text-body font-medium',
-      sm: 'text-title-sm font-medium',
-      md: 'text-title-sm font-medium',
-      lg: 'text-title-lg font-normal',
+export const emptyStateTitle: VariantFn<EmptyStateTitleVariantAxes> = cva(
+  'text-balance text-text',
+  {
+    variants: {
+      size: {
+        xs: 'text-body font-medium',
+        sm: 'text-title-sm font-medium',
+        md: 'text-title-sm font-medium',
+        lg: 'text-title-lg font-normal',
+      },
     },
+    defaultVariants: { size: 'md' },
   },
-  defaultVariants: { size: 'md' },
-});
+);
 
 /** Reason and next step: secondary body text at measure-narrow (45ch). */
 export const emptyStateDescription: StaticVariantFn = cva(

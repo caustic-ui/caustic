@@ -3,7 +3,7 @@
   "id": "kbd",
   "kind": "component",
   "title": "kbd",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "files": [
     {
       "path": "components/kbd/index.ts",

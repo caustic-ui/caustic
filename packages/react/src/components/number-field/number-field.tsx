@@ -193,6 +193,7 @@ export function NumberField({
             : {
                 ...handlers,
                 onPointerDown: (e: PointerEvent<HTMLElement>) => {
+                  if (e.button !== 0) return;
                   onScrubStart?.();
                   handlers.onPointerDown(e);
                 },

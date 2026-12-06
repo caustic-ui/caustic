@@ -33,7 +33,7 @@ function Usage(props: WellCardProps) {
         <div className="grid gap-4">
           <span className="font-ui text-stat tabular-nums text-text">
             3,912{' '}
-            <small className="text-body font-medium leading-[inherit] tracking-normal text-text-tertiary">
+            <small className="text-body font-medium leading-[inherit] text-text-tertiary">
               rounds
             </small>
           </span>

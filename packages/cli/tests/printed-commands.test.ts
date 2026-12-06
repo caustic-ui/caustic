@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const bin = fileURLToPath(new URL('../src/bin.ts', import.meta.url));
 const SUBCOMMANDS =
-  'list|find|show|roles|recipes|tokens|grammar|fonts|prompt|plan|mcp|info|docs|check|init|login|logout|add|diff|update|help';
+  'discover|archetypes|compose|list|find|show|tokens|grammar|fonts|prompt|plan|mcp|info|docs|check|init|add|diff|update|help';
 // A bare `caustic <subcommand>` that is not preceded by `@` or `/` (as in `@caustic-ui/cli`) nor part of `caustic.json`.
 const BARE = new RegExp(`(^|[^@/\\w-])caustic (${SUBCOMMANDS})\\b`, 'm');
 
@@ -23,8 +23,9 @@ void test('printed hints never start a command with the bare bin name', () => {
     ['find', 'pick one of a few modes'],
     ['show', 'button'],
     ['show', 'nope-component'],
-    ['roles'],
-    ['recipes'],
+    ['discover'],
+    ['archetypes'],
+    ['compose', 'asymmetric-narrative-chapter'],
     ['tokens'],
     ['grammar'],
     ['fonts'],
@@ -41,21 +42,14 @@ void test('printed hints never start a command with the bare bin name', () => {
   }
 });
 
-void test('the shipped guide and llms files never give a bare command', () => {
+void test('the shipped guide and grammar files never give a bare command', () => {
   // Headings name a command (`#### \`caustic check\``) and the MCP line runs the bin through npx -p; both are fine.
-  const dist = new URL('../../catalog/dist/', import.meta.url);
-  for (const name of [
-    'guide.md',
-    'llms.txt',
-    'llms-full.txt',
-    'DESIGN.md',
-    'tokens.md',
-    'grammar.md',
-  ]) {
-    const lines = readFileSync(new URL(name, dist), 'utf8').split('\n');
+  const contexts = new URL('../../catalog/generated/contexts/', import.meta.url);
+  for (const name of ['guide.md', 'grammar.md']) {
+    const lines = readFileSync(new URL(name, contexts), 'utf8').split('\n');
     const bare = lines.filter(
       (line) => !line.startsWith('#') && !line.includes('npx -y -p') && BARE.test(line),
     );
-    assert.deepEqual(bare, [], `bare command in catalog/dist/${name}`);
+    assert.deepEqual(bare, [], `bare command in catalog/generated/contexts/${name}`);
   }
 });

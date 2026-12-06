@@ -40,11 +40,7 @@ export default {
     "media-shade": "Solid black shade for media letterboxing. Fixed in both themes.",
     "swatch-edge": "Hairline around a color swatch so a light swatch stays visible on a light surface. Fixed in both themes.",
     "control-thumb": "Thumb of a switch or slider. Stays light in both themes.",
-    "canvas-handle": "Fill of a selection handle on a design canvas. Fixed in both themes.",
-    "canvas-guide-on": "Label color on a canvas smart guide. Fixed in both themes.",
-    "canvas-hover": "Outline of the element under the pointer on a design canvas.",
-    "canvas-marquee": "Fill of the drag-selection rectangle on a design canvas.",
-    "canvas-artboard": "Fill of an artboard or frame on a design canvas. Paper in both themes.",
+    "canvas-handle": "Fill of a vector/gradient editor stop handle. Fixed in both themes.",
     "success": "Mark for success: a completed action, an added line, an enabled state. Draws dots, icons and chart marks, never body text.",
     "success-text": "Text and icon ink for success on `bg`, `surface` or the success wash.",
     "success-wash": "Pale fill behind success content: an alert, a badge or a diff line.",
@@ -216,15 +212,11 @@ export default {
     "media-shade": "fixed",
     "swatch-edge": "fixed",
     "control-thumb": "fixed",
-    "canvas-handle": "fixed",
-    "canvas-guide-on": "fixed",
-    "canvas-hover": "fixed",
-    "canvas-marquee": "fixed",
-    "canvas-artboard": "fixed"
+    "canvas-handle": "fixed"
   },
   "meta": {
     "name": "Caustic",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "prefix": "cs"
   },
   "gray": {
@@ -1423,22 +1415,6 @@ export default {
     "canvas-handle": [
       "gray-light-50",
       "gray-light-50"
-    ],
-    "canvas-guide-on": [
-      "pink-900",
-      "pink-900"
-    ],
-    "canvas-hover": [
-      "blue-400/0.6",
-      "blue-400/0.6"
-    ],
-    "canvas-marquee": [
-      "blue-400/0.14",
-      "blue-400/0.14"
-    ],
-    "canvas-artboard": [
-      "gray-light-50",
-      "gray-light-50"
     ]
   },
   "themes": {
@@ -1543,11 +1519,7 @@ export default {
       "media-shade": "black/1",
       "swatch-edge": "black/0.1",
       "control-thumb": "gray-light-50",
-      "canvas-handle": "gray-light-50",
-      "canvas-guide-on": "pink-900",
-      "canvas-hover": "blue-400/0.6",
-      "canvas-marquee": "blue-400/0.14",
-      "canvas-artboard": "gray-light-50"
+      "canvas-handle": "gray-light-50"
     },
     "dark": {
       "bg": "gray-dark-50",
@@ -1650,11 +1622,7 @@ export default {
       "media-shade": "black/1",
       "swatch-edge": "black/0.1",
       "control-thumb": "gray-light-50",
-      "canvas-handle": "gray-light-50",
-      "canvas-guide-on": "pink-900",
-      "canvas-hover": "blue-400/0.6",
-      "canvas-marquee": "blue-400/0.14",
-      "canvas-artboard": "gray-light-50"
+      "canvas-handle": "gray-light-50"
     }
   },
   "resolved": {
@@ -2062,22 +2030,6 @@ export default {
       "canvas-handle": {
         "hex": "#ffffff",
         "alpha": 1
-      },
-      "canvas-guide-on": {
-        "hex": "#450030",
-        "alpha": 1
-      },
-      "canvas-hover": {
-        "hex": "#2d90c1",
-        "alpha": 0.6
-      },
-      "canvas-marquee": {
-        "hex": "#2d90c1",
-        "alpha": 0.14
-      },
-      "canvas-artboard": {
-        "hex": "#ffffff",
-        "alpha": 1
       }
     },
     "dark": {
@@ -2482,22 +2434,6 @@ export default {
         "alpha": 1
       },
       "canvas-handle": {
-        "hex": "#ffffff",
-        "alpha": 1
-      },
-      "canvas-guide-on": {
-        "hex": "#450030",
-        "alpha": 1
-      },
-      "canvas-hover": {
-        "hex": "#2d90c1",
-        "alpha": 0.6
-      },
-      "canvas-marquee": {
-        "hex": "#2d90c1",
-        "alpha": 0.14
-      },
-      "canvas-artboard": {
         "hex": "#ffffff",
         "alpha": 1
       }
@@ -3264,28 +3200,22 @@ export default {
       "initials on a category mark (avatar)"
     ],
     [
-      "canvas-guide-on",
-      "category-pink",
-      4.5,
-      "label on a canvas smart guide"
-    ],
-    [
       "info-on",
       "info-solid",
       4.5,
-      "label on the info fill (canvas selection label)"
+      "label on an info solid fill"
     ],
     [
       "info-text",
       "surface",
       4.5,
-      "info text on the strip (canvas ruler band label)"
+      "info text on the surface"
     ],
     [
       "info-text",
       "surface-raised",
       4.5,
-      "info text on the raised strip (canvas ruler band label)"
+      "info text on the raised surface"
     ],
     [
       "text",

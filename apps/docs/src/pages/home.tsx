@@ -57,10 +57,10 @@ export function Home(): JSX.Element {
       {/* Hero header */}
       <header className="grid gap-24">
         <div className="grid gap-4">
-          <h1 className="m-0 font-ui text-display font-normal text-text text-balance max-[899px]:text-stat">
+          <h1 className="m-0 font-ui text-display font-normal text-text text-balance tabular-nums max-[899px]:text-stat">
             The UI system built for SaaS
           </h1>
-          <p className="m-0 font-ui text-display font-normal text-text-secondary text-balance max-[899px]:text-stat">
+          <p className="m-0 font-ui text-display font-normal text-text-secondary text-balance tabular-nums max-[899px]:text-stat">
             and the coding agents building it.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function Home(): JSX.Element {
           routing catalog, and static token linter.
         </p>
 
-        <div className="flex flex-wrap items-center gap-10">
+        <div className="flex flex-wrap items-center gap-12">
           <Button
             size="lg"
             variant="solid"
@@ -106,13 +106,13 @@ export function Home(): JSX.Element {
               <span className="font-ui text-small text-text-secondary">Caustic CLI</span>
             </div>
 
-            <div className="flex items-center gap-10">
+            <div className="flex items-center gap-12">
               <span className="font-mono text-code-sm text-text-tertiary">zsh</span>
               <CopyButton text={QUICK_START_COPY} label="Copy quick start commands" />
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg bg-surface p-20">
+          <div className="overflow-x-auto rounded-lg bg-surface p-24">
             <pre className="m-0 font-mono text-code tabular-nums">
               <code>
                 {QUICK_START_LINES.map((line) => (
@@ -149,10 +149,7 @@ export function Home(): JSX.Element {
       >
         <div className="grid grid-cols-1 gap-12 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
           {coreComponentGroups.map((group) => (
-            <div
-              key={group.id}
-              className="grid content-start gap-14 rounded-lg bg-surface p-20"
-            >
+            <div key={group.id} className="grid content-start gap-16 rounded-lg bg-surface p-24">
               <div className="flex items-baseline justify-between gap-8 border-b border-border-subtle pb-10">
                 <h3 className="m-0 font-ui text-title-sm font-medium text-text">{group.title}</h3>
                 <span className="font-mono text-caption tabular-nums text-text-tertiary">
@@ -160,7 +157,7 @@ export function Home(): JSX.Element {
                 </span>
               </div>
 
-              <ul className="m-0 grid list-none gap-6 p-0">
+              <ul className="m-0 grid list-none gap-8 p-0">
                 {group.items.map((comp) => (
                   <li key={comp.id}>
                     <a
@@ -188,13 +185,13 @@ export function Home(): JSX.Element {
             <a
               key={card.title}
               href={card.href}
-              className="group grid content-between gap-12 rounded-lg bg-surface p-20 no-underline transition-colors duration-quick hover:bg-surface-raised"
+              className="group grid content-between gap-12 rounded-lg bg-surface p-24 no-underline transition-colors duration-quick hover:bg-surface-raised"
             >
-              <div className="grid gap-6">
+              <div className="grid gap-8">
                 <span className="font-ui text-title font-normal text-text">{card.title}</span>
                 <span className="font-ui text-body text-text-secondary">{card.desc}</span>
               </div>
-              <span className="inline-flex items-center gap-6 font-ui text-small text-text-tertiary group-hover:text-text">
+              <span className="inline-flex items-center gap-8 font-ui text-small text-text-tertiary group-hover:text-text">
                 <span>Read</span>
                 <ArrowRight className="size-icon-xs" />
               </span>
@@ -202,7 +199,7 @@ export function Home(): JSX.Element {
           ))}
         </div>
 
-        <div className="grid gap-16 rounded-lg bg-surface p-20">
+        <div className="grid gap-16 rounded-lg bg-surface p-24">
           <div className="flex items-baseline justify-between gap-8 border-b border-border-subtle pb-10">
             <h3 className="m-0 font-ui text-title-sm font-medium text-text">Foundation tokens</h3>
             <span className="font-mono text-caption tabular-nums text-text-tertiary">
@@ -214,7 +211,7 @@ export function Home(): JSX.Element {
               <a
                 key={p.slug}
                 href={hrefFor.foundation(p.slug)}
-                className="rounded-full bg-bg-sunken px-12 py-6 font-ui text-small text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
+                className="rounded-full bg-bg-sunken px-12 py-4 font-ui text-small text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
               >
                 {p.title}
               </a>
@@ -223,9 +220,9 @@ export function Home(): JSX.Element {
         </div>
 
         {agentComponentGroup ? (
-          <div className="grid gap-16 rounded-lg bg-surface p-20">
+          <div className="grid gap-16 rounded-lg bg-surface p-24">
             <div className="flex flex-wrap items-center justify-between gap-8 border-b border-border-subtle pb-10">
-              <div className="flex items-center gap-10">
+              <div className="flex items-center gap-12">
                 <h3 className="m-0 font-ui text-title-sm font-medium text-text">
                   {agentComponentGroup.title}
                 </h3>
@@ -242,7 +239,7 @@ export function Home(): JSX.Element {
                 <a
                   key={comp.id}
                   href={hrefFor.component(comp.id)}
-                  className="rounded-full bg-bg-sunken px-12 py-6 font-ui text-small text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
+                  className="rounded-full bg-bg-sunken px-12 py-4 font-ui text-small text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
                 >
                   {comp.name}
                 </a>

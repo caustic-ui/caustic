@@ -9,11 +9,27 @@ Node and pnpm versions come from `package.json` (`engines`, `packageManager`). T
 - `pnpm install --frozen-lockfile`: install.
 - `pnpm typecheck`: TypeScript check.
 - `pnpm tokens` / `pnpm tokens:check`: build the design tokens, or check the contrast rules and that the committed `packages/tokens/dist` matches a fresh build (run `pnpm tokens` after a token or version change).
-- `pnpm registry`, `pnpm catalog` / `pnpm catalog:check`: regenerate or verify the component registry and the agent catalog.
+- `pnpm icons` / `pnpm icons:check`: generate or verify the committed `@caustic-ui/icons` SVG/TS/JSON metadata (330 glyphs).
+- `pnpm registry:build` / `pnpm registry:check`, `pnpm catalog` / `pnpm catalog:check`: regenerate or verify the component registry (`apps/docs/public/registry/`) and the agent catalog (`packages/catalog/generated/`).
 - `pnpm check`: the full check, in order: G0 (foundation), G2 (static rules, `pnpm check:static [id…]`) and the unit tests. `pnpm check:selftest` tests the rules themselves.
-- `pnpm test`: the unit tests (axe in both themes, behaviour scenarios, reduced motion, dialog portal). Slow; run it once at the end. `pnpm test:check` tests only the CLI's `caustic check`.
-- `pnpm lint`, `pnpm fmt:check`, `pnpm knip`, `pnpm depcruise`: code quality (`lint` and `depcruise` are in warn mode; `fmt:check` and `knip` still fail on existing code, so none of them is required yet).
+- `pnpm test`: the full React browser suite (axe, geometry, scenarios, reduced motion, portals) plus CLI `check` tests. Run at the end of cross-package or pre-merge changes.
+- Purpose-scoped tests (pick based on what changed — see table below):
+  - `pnpm test:catalog` (alias `pnpm test:check`): CLI `check`, MCP, registry, plan, prompt, client, agent-context, and docs-drift tests (~7s).
+  - `pnpm test:behavior`: React interaction scenarios, focus/portal, reduced motion, stepper loop, and tone scope tests (scenarios parallelized across 6–8 workers; override with `CAUSTIC_SCENARIOS_CONCURRENCY=N`).
+  - `pnpm test:geometry`: runtime DOM hit-target (>= 24px), 12px type floor, concentric radius, and box-sizing sweep across public components.
+  - `pnpm test:a11y`: Playwright + `axe-core` WCAG contrast & landmark/ARIA sweep in light and dark themes (parallelized across 6–8 workers; override with `CAUSTIC_AXE_CONCURRENCY=N`).
+- `pnpm lint:strict`, `pnpm fmt:check`, `pnpm knip`, `pnpm depcruise`: code quality checks (`oxlint --deny-warnings`, `oxfmt --check`, `knip`, and `dependency-cruiser`; all four pass with zero warnings/errors and are required before merge).
 - `pnpm docs:dev` / `pnpm docs:build`: documentation site.
+
+### When to run which test
+
+| Change scope | Required checks |
+|---|---|
+| `packages/tokens/**`, `*.variants.ts`, sizing/radius/color CSS | `pnpm tokens:check` · `pnpm check:static` · `pnpm test:geometry` · `pnpm test:a11y` |
+| `packages/catalog/**`, `packages/cli/**`, skills, MCP, grammar/archetypes | `pnpm catalog:check` · `pnpm depcruise` · `pnpm test:catalog` |
+| `packages/react/src/components/**` behavior, state, keyboard, portals | `pnpm check:static` · `pnpm test:behavior` (+ `pnpm test:a11y` if markup/ARIA/colors changed) |
+| `apps/docs/**` | `pnpm typecheck` · `pnpm docs:build` |
+| Cross-package refactor / pre-merge / release | `pnpm build` · `pnpm typecheck` · `pnpm test:catalog` · `pnpm test` |
 
 ## Rules
 

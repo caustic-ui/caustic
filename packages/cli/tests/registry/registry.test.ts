@@ -2,27 +2,26 @@
 //   pnpm -s test:check
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from '../../src/args.ts';
 import {
-  AUTH_COMMANDS,
   INIT_FLAGS,
   REGISTRY_COMMANDS,
-  authCommand,
   initProject,
   registryCommand,
 } from '../../src/registry/commands.ts';
 import {
   FORMAT_VERSION,
+  parseIndex,
   parseItem,
   RegistryFormatError,
   sha256,
   type RegistryItem,
 } from '../../src/registry/item.ts';
+import { openRegistry, RegistryUnavailableError } from '../../src/registry/source.ts';
 import { rewriteImports, unifiedDiff } from '../../src/registry/rewrite.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -88,12 +87,6 @@ async function run(argv: string[]): Promise<{ code: number; out: string }> {
       const p = parseArgs(rest, ['json', 'force', ...INIT_FLAGS.bools], [...INIT_FLAGS.values]);
       await initProject(p, String(p.flags.cwd));
       return { code: 0, out: '' };
-    }
-    if (name === 'login' || name === 'logout') {
-      const spec = AUTH_COMMANDS[name];
-      const p = parseArgs(rest, ['json', ...spec.bools], [...spec.values]);
-      const code = authCommand(name, p);
-      return { code, out: chunks.join('') };
     }
     if (name !== 'add' && name !== 'diff' && name !== 'update')
       throw new Error(`unknown command ${name}`);
@@ -170,6 +163,83 @@ void describe('registry items', () => {
       RegistryFormatError,
     );
     assert.throws(() => parseItem({ ...good, formatVersion: 2 }), /not supported/);
+  });
+
+  void it('rejects empty/dot/null f.path, unsafe id/registryDependencies, and invalid file: URLs', async () => {
+    for (const badPath of ['', '.', './', './.', 'lib/a\0b.ts']) {
+      const content = 'export const x = 1;\n';
+      assert.throws(
+        () =>
+          parseItem({
+            formatVersion: FORMAT_VERSION,
+            id: 'a',
+            kind: 'lib',
+            title: 'a',
+            version: '1.0.0',
+            dependencies: {},
+            registryDependencies: [],
+            files: [{ path: badPath, content, sha256: sha256(content) }],
+          }),
+        RegistryFormatError,
+      );
+    }
+    const validFile = {
+      path: 'lib/a.ts',
+      content: 'export const x = 1;\n',
+      sha256: sha256('export const x = 1;\n'),
+    };
+    for (const badId of ['', '.', '..', 'a/b', 'a\\b', 'a..b', 'a\0b']) {
+      assert.throws(
+        () =>
+          parseItem({
+            formatVersion: FORMAT_VERSION,
+            id: badId,
+            kind: 'lib',
+            title: 'a',
+            version: '1.0.0',
+            dependencies: {},
+            registryDependencies: [],
+            files: [validFile],
+          }),
+        RegistryFormatError,
+      );
+      assert.throws(
+        () =>
+          parseItem({
+            formatVersion: FORMAT_VERSION,
+            id: 'ok',
+            kind: 'lib',
+            title: 'a',
+            version: '1.0.0',
+            dependencies: {},
+            registryDependencies: [badId],
+            files: [validFile],
+          }),
+        RegistryFormatError,
+      );
+      assert.throws(
+        () =>
+          parseIndex({
+            formatVersion: FORMAT_VERSION,
+            version: '1.0.0',
+            items: [
+              {
+                id: badId,
+                kind: 'lib',
+                title: 'a',
+                files: ['lib/a.ts'],
+                dependencies: {},
+                registryDependencies: [],
+              },
+            ],
+          }),
+        RegistryFormatError,
+      );
+    }
+    await assert.rejects(
+      () => openRegistry('file://not-a-valid-host/path').index(),
+      RegistryUnavailableError,
+    );
   });
 });
 
@@ -286,6 +356,44 @@ void describe('init, add, diff, update (synthetic registry)', () => {
     assert.match(read(app, 'src/caustic/lib/util.ts'), /util = 2/);
   });
 
+  void it('updates existing CSS entry in place without duplicating on repeat runs', async () => {
+    const appTw = tmp();
+    const appCustom = tmp();
+    try {
+      mkdirSync(join(appTw, 'src'), { recursive: true });
+      writeFileSync(
+        join(appTw, 'package.json'),
+        JSON.stringify({ dependencies: { react: '19.0.0' } }),
+      );
+      writeFileSync(join(appTw, 'src/index.css'), '@import "tailwindcss";\nbody { margin: 0; }\n');
+      await run(['init', '--cwd', appTw, '--registry', regDir, '--no-skill']);
+      const twOut = await run(['add', 'thing', '--cwd', appTw]);
+      assert.equal(twOut.code, 0);
+      assert.equal(
+        read(appTw, 'src/index.css'),
+        '@import "./caustic/styles.css";\nbody { margin: 0; }\n',
+      );
+
+      mkdirSync(join(appCustom, 'src'), { recursive: true });
+      writeFileSync(
+        join(appCustom, 'package.json'),
+        JSON.stringify({ dependencies: { react: '19.0.0' } }),
+      );
+      writeFileSync(join(appCustom, 'src/index.css'), ':root { color: black; }\n');
+      await run(['init', '--cwd', appCustom, '--registry', regDir, '--no-skill']);
+      await run(['add', 'thing', '--cwd', appCustom]);
+      assert.equal(
+        read(appCustom, 'src/index.css'),
+        '@import "./caustic/styles.css";\n:root { color: black; }\n',
+      );
+      await run(['add', 'thing', '--force', '--cwd', appCustom]);
+      assert.equal(read(appCustom, 'src/index.css').split('./caustic/styles.css').length, 2);
+    } finally {
+      rmSync(appTw, { recursive: true, force: true });
+      rmSync(appCustom, { recursive: true, force: true });
+    }
+  });
+
   void it('cleans up', () => {
     rmSync(regDir, { recursive: true, force: true });
     rmSync(app, { recursive: true, force: true });
@@ -324,122 +432,126 @@ void describe('add from the built registry', () => {
   );
 });
 
-void describe('authenticated Pro registry (login / add pro/* / logout)', () => {
-  void it('authenticates with Bearer token and resolves Pro + Core dependencies', async () => {
-    const coreDir = tmp();
-    const proDir = tmp();
+void describe('registry atomic update, dependency failure propagation, cssStep self-import, and alias detection', () => {
+  void it('blocks dependents when dependency clashes in add, updates atomically per item, treats unrecorded diff as conflict, skips self-import css, and resolves extended tsconfig aliases', async () => {
+    const reg = tmp();
     const app = tmp();
-    const authDir = tmp();
-    const authFile = join(authDir, 'auth.json');
-    const prevAuthFile = process.env.CAUSTIC_AUTH_FILE;
-    const prevKey = process.env.CAUSTIC_LICENSE_KEY;
-    const prevProReg = process.env.CAUSTIC_PRO_REGISTRY;
-    delete process.env.CAUSTIC_LICENSE_KEY;
-    delete process.env.CAUSTIC_PRO_REGISTRY;
-    process.env.CAUSTIC_AUTH_FILE = authFile;
-
-    writeRegistry(coreDir, [
-      item('button', { 'components/button/button.tsx': 'export const Button = () => null;\n' }),
-      item('styles', { 'styles.css': '@import "tailwindcss";\n' }),
-    ]);
-    writeRegistry(proDir, [
-      item('_internal', { 'blocks/_internal/cn.ts': 'export const cn = () => "";\n' }),
-      item(
-        'pro-billing',
-        {
-          'blocks/pro-billing/pro-billing.tsx':
-            "import { cn } from '../../_internal/cn.ts';\nexport const ProBilling = () => cn();\n",
-        },
-        ['_internal', 'button'],
-      ),
-    ]);
-
-    const expectedToken = 'test_pro_key_1234';
-    const server = createServer((req, res) => {
-      if (req.headers.authorization !== `Bearer ${expectedToken}`) {
-        res.statusCode = 401;
-        res.setHeader('content-type', 'application/json');
-        res.end(JSON.stringify({ error: 'Unauthorized' }));
-        return;
-      }
-      const name = (req.url ?? '/index.json').replace(/^\//, '');
-      const file = join(proDir, name);
-      if (!existsSync(file)) {
-        res.statusCode = 404;
-        res.end('{}');
-        return;
-      }
-      res.statusCode = 200;
-      res.setHeader('content-type', 'application/json');
-      res.end(readFileSync(file, 'utf8'));
-    });
-
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
-    const address = server.address();
-    const port = typeof address === 'object' && address !== null ? address.port : 0;
-    const proUrl = `http://127.0.0.1:${port}`;
-
     try {
-      writeFileSync(join(app, 'package.json'), '{}');
-      await run(['init', '--cwd', app, '--registry', coreDir]);
+      const regItems = [
+        item('dep-a', { 'lib/dep-a.ts': 'export const a = 1;\n' }, [], '1.0.0'),
+        item(
+          'comp-b',
+          {
+            'components/comp-b/b.tsx': 'export const B = 1;\n',
+            'components/comp-b/c.tsx': 'export const C = 1;\n',
+          },
+          ['dep-a'],
+          '1.0.0',
+        ),
+        item('styles', { 'styles.css': '@import "tailwindcss";\n' }, [], '1.0.0'),
+      ];
+      writeRegistry(reg, regItems);
 
-      // 1. Unauthenticated Pro add fails cleanly
-      process.env.CAUSTIC_PRO_REGISTRY = proUrl;
-      const errWrite = process.stderr.write.bind(process.stderr);
-      const errs: string[] = [];
-      process.stderr.write = (chunk: string | Uint8Array) => {
-        errs.push(String(chunk));
-        return true;
-      };
-      let unauthCode = 0;
+      // 1. Extended tsconfig with "@/*": ["*"] and longest prefix match + dir === "."
+      mkdirSync(join(app, 'config'), { recursive: true });
+      mkdirSync(join(app, 'src'), { recursive: true });
+      writeFileSync(
+        join(app, 'config/tsconfig.base.json'),
+        JSON.stringify({
+          compilerOptions: {
+            baseUrl: '..',
+            paths: { '@/*': ['*'], '@ui/*': ['src/*'] },
+          },
+        }),
+      );
+      writeFileSync(
+        join(app, 'tsconfig.json'),
+        JSON.stringify({ extends: './config/tsconfig.base.json' }),
+      );
+      await run(['init', '--cwd', app, '--registry', reg, '--target', '.', '--css', 'styles.css']);
+      const rootCfg = JSON.parse(read(app, 'caustic.json'));
+      assert.equal(rootCfg.alias, '@');
+
+      // 2. add with conflicting dependency does not install dependent item
+      mkdirSync(join(app, 'lib'), { recursive: true });
+      writeFileSync(join(app, 'lib/dep-a.ts'), '// user file\n');
+      const clashAdd = await run(['add', 'comp-b', '--cwd', app, '--json']);
+      assert.equal(clashAdd.code, 1);
+      assert.equal(existsSync(join(app, 'components/comp-b/b.tsx')), false);
+      const afterClashCfg = JSON.parse(read(app, 'caustic.json'));
+      assert.equal(afterClashCfg.installed['dep-a'], undefined);
+      assert.equal(afterClashCfg.installed['comp-b'], undefined);
+
+      // 3. cssStep avoids self-import when css === styles.css
+      assert.equal(read(app, 'styles.css'), '@import "tailwindcss";\n');
+
+      // 4. Clean install of comp-b, then test atomic update + unrecorded conflict + dep failure
+      const app2 = tmp();
       try {
-        unauthCode = (await run(['add', 'pro/pro-billing', '--cwd', app])).code;
+        mkdirSync(join(app2, 'src'), { recursive: true });
+        writeFileSync(
+          join(app2, 'tsconfig.json'),
+          JSON.stringify({ compilerOptions: { paths: { '@/*': ['*'] } } }),
+        );
+        await run(['init', '--cwd', app2, '--registry', reg]);
+        assert.equal(JSON.parse(read(app2, 'caustic.json')).alias, '@/src/caustic');
+        assert.equal((await run(['add', 'comp-b', '--cwd', app2])).code, 0);
+
+        // Edit comp-b/c.tsx locally and bump both b.tsx and c.tsx + dep-a in registry
+        writeFileSync(join(app2, 'src/caustic/components/comp-b/c.tsx'), '// local edit\n');
+        writeRegistry(reg, [
+          item('dep-a', { 'lib/dep-a.ts': 'export const a = 2;\n' }, [], '1.1.0'),
+          item(
+            'comp-b',
+            {
+              'components/comp-b/b.tsx': 'export const B = 2;\n',
+              'components/comp-b/c.tsx': 'export const C = 2;\n',
+            },
+            ['dep-a'],
+            '1.1.0',
+          ),
+          item('styles', { 'styles.css': '@import "tailwindcss";\n' }, [], '1.0.0'),
+        ]);
+        const atomicRes = await run(['update', 'comp-b', '--cwd', app2]);
+        assert.equal(atomicRes.code, 1);
+        // b.tsx MUST NOT be updated when c.tsx conflicted
+        assert.equal(read(app2, 'src/caustic/components/comp-b/b.tsx'), 'export const B = 1;\n');
+
+        // Unrecorded file on disk with different bytes => conflict
+        writeFileSync(join(app2, 'src/caustic/lib/extra.ts'), '// local unrecorded\n');
+        writeRegistry(reg, [
+          item(
+            'dep-a',
+            {
+              'lib/dep-a.ts': 'export const a = 2;\n',
+              'lib/extra.ts': 'export const extra = 2;\n',
+            },
+            [],
+            '1.2.0',
+          ),
+          item(
+            'comp-b',
+            {
+              'components/comp-b/b.tsx': 'export const B = 2;\n',
+              'components/comp-b/c.tsx': 'export const C = 2;\n',
+            },
+            ['dep-a'],
+            '1.2.0',
+          ),
+          item('styles', { 'styles.css': '@import "tailwindcss";\n' }, [], '1.0.0'),
+        ]);
+        // Force-less update of all items: dep-a conflicts on extra.ts, so comp-b (dep on dep-a) is skipped
+        const depFailRes = await run(['update', '--cwd', app2]);
+        assert.equal(depFailRes.code, 1);
+        assert.match(depFailRes.out, /refused src\/caustic\/lib\/extra\.ts/);
+        assert.equal(read(app2, 'src/caustic/lib/dep-a.ts'), 'export const a = 1;\n');
+        assert.equal(read(app2, 'src/caustic/components/comp-b/b.tsx'), 'export const B = 1;\n');
       } finally {
-        process.stderr.write = errWrite;
+        rmSync(app2, { recursive: true, force: true });
       }
-      assert.equal(unauthCode, 2);
-      assert.match(errs.join(''), /401/);
-
-      // 2. Login stores masked token + proRegistry
-      delete process.env.CAUSTIC_PRO_REGISTRY;
-      const loginOut = await run(['login', expectedToken, '--registry', proUrl]);
-      assert.equal(loginOut.code, 0);
-      assert.ok(existsSync(authFile));
-      assert.doesNotMatch(loginOut.out, new RegExp(expectedToken));
-      assert.match(loginOut.out, /1234/);
-
-      // 3. Authenticated add pro/pro-billing installs Pro block, Pro _internal, and Core button
-      const addRes = await run(['add', 'pro/pro-billing', '--cwd', app, '--json']);
-      assert.equal(addRes.code, 0);
-      const parsed = JSON.parse(addRes.out);
-      assert.ok(parsed.items.includes('pro/pro-billing'));
-      assert.ok(parsed.items.includes('pro/_internal'));
-      assert.ok(parsed.items.includes('button'));
-      assert.ok(existsSync(join(app, 'caustic/blocks/pro-billing/pro-billing.tsx')));
-      assert.ok(existsSync(join(app, 'caustic/blocks/_internal/cn.ts')));
-      assert.ok(existsSync(join(app, 'caustic/components/button/button.tsx')));
-
-      // 4. diff matches across both Pro and Core items
-      const diffRes = await run(['diff', '--cwd', app]);
-      assert.equal(diffRes.code, 0);
-      assert.match(diffRes.out, /the app matches the registry/);
-
-      // 5. Logout deletes credentials
-      const logoutRes = await run(['logout']);
-      assert.equal(logoutRes.code, 0);
-      assert.ok(!existsSync(authFile));
     } finally {
-      server.close();
-      if (prevAuthFile === undefined) delete process.env.CAUSTIC_AUTH_FILE;
-      else process.env.CAUSTIC_AUTH_FILE = prevAuthFile;
-      if (prevKey === undefined) delete process.env.CAUSTIC_LICENSE_KEY;
-      else process.env.CAUSTIC_LICENSE_KEY = prevKey;
-      if (prevProReg === undefined) delete process.env.CAUSTIC_PRO_REGISTRY;
-      else process.env.CAUSTIC_PRO_REGISTRY = prevProReg;
-      rmSync(coreDir, { recursive: true, force: true });
-      rmSync(proDir, { recursive: true, force: true });
+      rmSync(reg, { recursive: true, force: true });
       rmSync(app, { recursive: true, force: true });
-      rmSync(authDir, { recursive: true, force: true });
     }
   });
 });

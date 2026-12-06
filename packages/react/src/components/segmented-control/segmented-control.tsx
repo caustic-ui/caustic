@@ -13,6 +13,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { useIndicator } from '../../hooks/use-indicator.ts';
@@ -86,6 +87,9 @@ export function SegmentedControl({
   disabled = false,
   className,
   children,
+  onPointerDownCapture,
+  onKeyDownCapture,
+  ref: forwardedRef,
   ...props
 }: SegmentedControlProps): JSX.Element {
   const [current, setCurrent] = useControllableState({
@@ -140,17 +144,10 @@ export function SegmentedControl({
     () => ({ variant, radius, size, orientation }),
     [variant, radius, size, orientation],
   );
+  const mergedRef = useMergedRefs(ref, forwardedRef);
   return (
     <SegCtx.Provider value={segCtx}>
       <R.Root
-        ref={ref}
-        onKeyDown={handleKeyDown}
-        onPointerDownCapture={() => {
-          pointer.current = true;
-        }}
-        onKeyDownCapture={() => {
-          pointer.current = false;
-        }}
         data-slot="segmented-control"
         data-size={size}
         data-variant={variant}
@@ -165,6 +162,16 @@ export function SegmentedControl({
           className,
         )}
         {...props}
+        ref={mergedRef}
+        onKeyDown={handleKeyDown}
+        onPointerDownCapture={(e) => {
+          onPointerDownCapture?.(e);
+          pointer.current = true;
+        }}
+        onKeyDownCapture={(e) => {
+          onKeyDownCapture?.(e);
+          pointer.current = false;
+        }}
       >
         {box && (
           <span

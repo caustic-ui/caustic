@@ -84,7 +84,8 @@ export function Chip({
   });
   // A chip is a toggle OR removable, never both: a toggle chip ignores onRemove (a button cannot contain the × button).
   const removable = onRemove !== undefined && !toggle;
-  const interactive = toggle || onClick !== undefined;
+  const clickableWithRemove = removable && onClick !== undefined;
+  const interactive = toggle || (onClick !== undefined && !removable);
   const hue: Tone | 'category' = tone ?? 'neutral';
   const corner: Radius = radius ?? 'full';
   // The token form is any corner below full (the removable reference). The pill is full.
@@ -96,7 +97,7 @@ export function Chip({
   const hueClass = key !== undefined && key !== 'block' ? chipCategoryClass(emphasis, key) : '';
   const colour: Tone | 'category' = hue === 'category' && hueClass === '' ? 'neutral' : hue;
 
-  const content = (
+  const body = (
     <>
       {/* The on state is carried by aria-pressed and this check, never by the fill alone. */}
       {toggle && on ? (
@@ -131,17 +132,38 @@ export function Chip({
           {count}
         </span>
       ) : null}
-      {removable ? (
+    </>
+  );
+
+  const removeButton = removable ? (
+    <button
+      type="button"
+      data-slot="chip-remove"
+      aria-label={typeof children === 'string' ? `${removeLabel} ${children}` : removeLabel}
+      disabled={props.disabled}
+      className={chipRemoveVariants({ size: sz, token })}
+      onClick={onRemove}
+    >
+      <X aria-hidden />
+    </button>
+  ) : null;
+
+  const content = (
+    <>
+      {clickableWithRemove ? (
         <button
           type="button"
-          data-slot="chip-remove"
-          aria-label={typeof children === 'string' ? `${removeLabel} ${children}` : removeLabel}
-          className={chipRemoveVariants({ size: sz, token })}
-          onClick={onRemove}
+          data-slot="chip-action"
+          disabled={props.disabled}
+          className="inline-flex min-w-0 cursor-pointer items-center gap-[inherit] rounded-[inherit] outline-none focus-visible:shadow-focus disabled:pointer-events-none"
+          onClick={onClick}
         >
-          <X aria-hidden />
+          {body}
         </button>
-      ) : null}
+      ) : (
+        body
+      )}
+      {removeButton}
     </>
   );
 
@@ -170,6 +192,7 @@ export function Chip({
         aria-pressed={toggle ? on : undefined}
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
+          if (e.defaultPrevented) return;
           if (toggle) setOn(!on);
         }}
         {...props}
@@ -179,7 +202,13 @@ export function Chip({
     );
   }
   return (
-    <span data-slot="chip" {...common} {...props} onClick={onClick}>
+    <span
+      data-slot="chip"
+      data-disabled={props.disabled || undefined}
+      {...common}
+      {...props}
+      onClick={clickableWithRemove ? undefined : onClick}
+    >
       {content}
     </span>
   );

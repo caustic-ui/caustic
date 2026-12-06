@@ -1,7 +1,7 @@
 name: Bug report
 description: Report a bug in Caustic components, tokens, icons, CLI, or docs.
-title: "[Bug]: "
-labels: ["bug"]
+title: '[Bug]: '
+labels: ['bug']
 body:
   - type: markdown
     attributes:
@@ -12,26 +12,26 @@ body:
       label: Package
       multiple: false
       options:
-        - "@caustic-ui/react"
-        - "@caustic-ui/icons"
-        - "@caustic-ui/tokens"
-        - "@caustic-ui/cli"
-        - "@caustic-ui/catalog"
-        - "Docs site"
+        - '@caustic-ui/react'
+        - '@caustic-ui/icons'
+        - '@caustic-ui/tokens'
+        - '@caustic-ui/cli'
+        - '@caustic-ui/catalog'
+        - 'Docs site'
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      placeholder: "e.g. 1.2.0"
+      placeholder: 'e.g. 2.0.0'
     validations:
       required: true
   - type: input
     id: component
     attributes:
       label: Component or CLI command
-      placeholder: "e.g. AppShell, Button, caustic check"
+      placeholder: 'e.g. AppShell, Button, caustic check'
   - type: dropdown
     id: environment
     attributes:

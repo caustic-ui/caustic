@@ -6,10 +6,12 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type KeyboardEvent,
   type JSX,
 } from 'react';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Shadow, Size } from '../../lib/common-props.ts';
 import {
@@ -24,6 +26,7 @@ import {
   normalizeRange,
   shiftMonth,
   todayIso,
+  utcTodayIso,
   weekday,
   weekdayNames,
   type DateRange,
@@ -88,6 +91,8 @@ export interface CalendarProps extends Omit<ComponentProps<'div'>, 'defaultValue
 const asRange = (v: DateValue | null): DateRange | null =>
   v === null || v === undefined ? null : typeof v === 'string' ? { from: v } : v;
 
+const subscribeNoop = () => () => {};
+
 /** Month grid for one date or a date range. Dates are ISO strings; no Date objects cross the API. */
 export function Calendar({
   mode = 'range',
@@ -107,9 +112,11 @@ export function Calendar({
   shadow,
   size,
   className,
+  ref,
   ...props
 }: CalendarProps): JSX.Element {
-  const today = todayProp ?? todayIso();
+  const localToday = useSyncExternalStore(subscribeNoop, todayIso, utcTodayIso);
+  const today = todayProp ?? localToday;
   const [selection, setSelection] = useControllableState<DateValue | null>({
     value,
     defaultValue: defaultValue ?? null,
@@ -234,9 +241,10 @@ export function Calendar({
     }
   };
 
+  const mergedRef = useMergedRefs(root, ref);
+
   return (
     <div
-      ref={root}
       data-slot="calendar"
       data-mode={mode}
       className={cn(
@@ -248,6 +256,7 @@ export function Calendar({
         className,
       )}
       {...props}
+      ref={mergedRef}
     >
       <div data-slot="calendar-header" className={calendarHeaderVariants()}>
         <IconButton
@@ -428,7 +437,12 @@ function MonthYearPicker({
       aria-label="Choose month and year"
       anchor={
         <button type="button" data-slot="calendar-title-button" className={calendarTitleVariants()}>
-          <b id={titleId} data-slot="calendar-title" aria-live="polite" className="font-medium text-balance">
+          <b
+            id={titleId}
+            data-slot="calendar-title"
+            aria-live="polite"
+            className="font-medium text-balance"
+          >
             {formatMonthTitle(month)}
           </b>
           <ChevronDown

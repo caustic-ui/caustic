@@ -69,8 +69,7 @@
   ],
   "fontWeights": [
     "normal",
-    "medium",
-    "semibold"
+    "medium"
   ],
   "arbitraryPx": [
     "0.5px",
@@ -180,10 +179,8 @@
     "swatch-edge",
     "control-thumb",
     "canvas-handle",
-    "canvas-guide-on",
-    "canvas-hover",
-    "canvas-marquee",
-    "canvas-artboard"
+    "tint-hover",
+    "tint-pressed"
   ],
   "textRoles": [
     "caption",

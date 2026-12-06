@@ -4,28 +4,94 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
-import type { Catalog } from '@caustic-ui/catalog';
+import {
+  buildArchetypeGraph,
+  bundlesDir,
+  catalogPath as catalogBundlePath,
+  contextsDir,
+  loadArchetypeGraph,
+  skillsDir,
+  type ArchetypeGraph,
+  type Catalog,
+} from '@caustic-ui/catalog';
 import { run } from './run.ts';
 
 /** The catalog file the CLI reads: CAUSTIC_CATALOG, else the one @caustic-ui/catalog ships. */
 export function catalogFile(): string | undefined {
+  if (process.env.CAUSTIC_CATALOG) return process.env.CAUSTIC_CATALOG;
   try {
-    return (
-      process.env.CAUSTIC_CATALOG ??
-      createRequire(import.meta.url).resolve('@caustic-ui/catalog/catalog.json')
-    );
+    return catalogBundlePath();
   } catch {
     return undefined;
   }
 }
+
+/** Resolves a bundled JSON file from custom CAUSTIC_CATALOG dir or @caustic-ui/catalog/generated/bundles. */
+export function bundleFile(file: string): string | undefined {
+  const candidates: string[] = [];
+  const custom = process.env.CAUSTIC_CATALOG;
+  if (custom) candidates.push(join(dirname(custom), file));
+  try {
+    const shipped = join(bundlesDir(), file);
+    if (!candidates.includes(shipped)) candidates.push(shipped);
+  } catch {
+    /* @caustic-ui/catalog not resolvable */
+  }
+  return candidates.find((p) => existsSync(p));
+}
+
+/** Resolves a bundled Markdown context file from @caustic-ui/catalog/generated/contexts or custom --catalog/CAUSTIC_CATALOG fallback. */
+export function contextFile(file: string): string | undefined {
+  const candidates: string[] = [];
+  const custom = process.env.CAUSTIC_CATALOG;
+  if (custom) {
+    candidates.push(join(dirname(custom), '../contexts', file));
+    candidates.push(join(dirname(custom), file));
+  }
+  try {
+    const shipped = join(contextsDir(), file);
+    if (!candidates.includes(shipped)) candidates.push(shipped);
+  } catch {
+    /* @caustic-ui/catalog not resolvable */
+  }
+  return candidates.find((p) => existsSync(p));
+}
+
+export const TOKEN_USE: Record<string, string> = {
+  color: 'bg-* text-* border-* fill-* stroke-* ring-* outline-* divide-*',
+  size: 'h-* w-* size-* min-h-* min-w-* max-h-* max-w-* (named sizes; also p-*, gap-* where a size fits)',
+  spacing:
+    'p-* m-* gap-* inset-* (1px scale; canonical Polar steps 0, 4, 8, 12, 16, 24, 32, 48, 64, 96; space siblings with parent gap-*, never space-*)',
+  radius: 'rounded-*',
+  shadow: 'shadow-*',
+  text: 'text-* (a type role sets size, line height, tracking and weight)',
+  font: 'font-* (ui | mono family; normal (400) | medium (500) weight; never font-semibold)',
+  motion: 'full utilities: duration-*, ease-*, animate-*',
+  material: 'full utilities (glass and the agent spectrum only where a component allows them)',
+};
 
 export type GrammarDoc = {
   version: string;
   title: string;
   summary: string;
   domains: Record<string, Record<string, unknown>>;
+  pagePolicies?: Record<string, unknown>;
 };
+
+export function grammarDomainNames(g: GrammarDoc): string[] {
+  return [...Object.keys(g.domains), ...(g.pagePolicies ? ['page-layout'] : [])];
+}
+
+export function resolveGrammarDomain(
+  g: GrammarDoc,
+  domain: string,
+): { key: string; section: Record<string, unknown> } | undefined {
+  const section = g.domains[domain];
+  if (section) return { key: domain, section };
+  if ((domain === 'page-layout' || domain === 'pagePolicies') && g.pagePolicies)
+    return { key: 'page-layout', section: g.pagePolicies };
+  return undefined;
+}
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -36,23 +102,103 @@ function isGrammarDoc(v: unknown): v is GrammarDoc {
   if (typeof v.version !== 'string' || typeof v.title !== 'string' || typeof v.summary !== 'string')
     return false;
   if (!isRecord(v.domains)) return false;
-  return Object.values(v.domains).every(isRecord);
+  if (!Object.values(v.domains).every(isRecord)) return false;
+  if ('pagePolicies' in v && v.pagePolicies !== undefined && !isRecord(v.pagePolicies))
+    return false;
+  return true;
 }
 
-/** The compiled grammar file (grammar.json or grammar.md) next to catalog.json in @caustic-ui/catalog. */
+/** The compiled grammar file (grammar.json in bundles/ or grammar.md in contexts/) shipped by @caustic-ui/catalog. */
 export function grammarFile(format: 'json' | 'md'): string | undefined {
-  const file = `grammar.${format}`;
-  const candidates: string[] = [];
-  const primary = catalogFile();
-  if (primary) candidates.push(join(dirname(primary), file));
-  try {
-    const shipped = createRequire(import.meta.url).resolve('@caustic-ui/catalog/catalog.json');
-    const fallback = join(dirname(shipped), file);
-    if (!candidates.includes(fallback)) candidates.push(fallback);
-  } catch {
-    /* @caustic-ui/catalog not resolvable */
+  return format === 'json' ? bundleFile('grammar.json') : contextFile('grammar.md');
+}
+
+function archetypeGraphFile(): string | undefined {
+  return bundleFile('archetype-graph.json');
+}
+
+const graphByCatalog = new WeakMap<Catalog, { key: string; graph: ArchetypeGraph }>();
+const graphByDigest = new Map<string, ArchetypeGraph>();
+
+function sameStringList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+function isGraphSynchronized(loaded: ArchetypeGraph, catalog: Catalog): boolean {
+  const archs = catalog.archetypes ?? [];
+  if (
+    loaded.version !== catalog.version ||
+    loaded.generatedFrom !== catalog.generatedFrom ||
+    loaded.totalArchetypes !== archs.length ||
+    Object.keys(loaded.nodes).length !== archs.length
+  ) {
+    return false;
   }
-  return candidates.find((p) => existsSync(p));
+  return archs.every((a) => {
+    const n = loaded.nodes[a.id];
+    if (!n) return false;
+    return (
+      n.name === a.name &&
+      n.tier === a.tier &&
+      sameStringList(n.alsoFitsTiers, a.alsoFitsTiers ?? []) &&
+      n.family === a.family &&
+      sameStringList(n.secondaryFamilies, a.secondaryFamilies ?? []) &&
+      n.surfaceMode === a.surfaceMode &&
+      n.density === a.density &&
+      n.pageWidth === a.pageWidth &&
+      n.scrollModel === a.scrollModel &&
+      n.topologyKind === a.topology.kind &&
+      sameStringList(
+        n.zoneSlots,
+        a.zones.map((z) => z.slot),
+      ) &&
+      n.summary === a.summary &&
+      n.bestFor === a.bestFor
+    );
+  });
+}
+
+/**
+ * Returns the archetype graph synchronized with `catalog`: memoized by catalog reference and digest,
+ * reading a co-located `archetype-graph.json` when fresh across all node/version fields,
+ * otherwise compiling a fresh graph in-memory.
+ */
+export function graphForCatalog(catalog: Catalog): ArchetypeGraph {
+  const archs = catalog.archetypes ?? [];
+  const custom = process.env.CAUSTIC_CATALOG ?? '';
+  const digest = sha256(
+    `${custom}\0${catalog.version}\0${catalog.generatedFrom}\0${JSON.stringify(archs)}`,
+  );
+  const refHit = graphByCatalog.get(catalog);
+  if (refHit && refHit.key === digest) return refHit.graph;
+  const digestHit = graphByDigest.get(digest);
+  if (digestHit) {
+    graphByCatalog.set(catalog, { key: digest, graph: digestHit });
+    return digestHit;
+  }
+
+  let graph: ArchetypeGraph | undefined;
+  const colocated = custom ? join(dirname(custom), 'archetype-graph.json') : undefined;
+  const path =
+    colocated && existsSync(colocated) ? colocated : custom ? undefined : archetypeGraphFile();
+  if (path) {
+    try {
+      const loaded = loadArchetypeGraph(path);
+      if (isGraphSynchronized(loaded, catalog)) {
+        graph = loaded;
+      }
+    } catch {
+      /* rebuild from catalog */
+    }
+  }
+  graph ??= buildArchetypeGraph(archs, catalog.version, catalog.generatedFrom);
+  graphByCatalog.set(catalog, { key: digest, graph });
+  if (graphByDigest.size >= 8) {
+    const oldest = graphByDigest.keys().next().value;
+    if (oldest !== undefined) graphByDigest.delete(oldest);
+  }
+  graphByDigest.set(digest, graph);
+  return graph;
 }
 
 /** Reads and validates the compiled grammar.json shipped by @caustic-ui/catalog. */
@@ -81,7 +227,7 @@ export function readGrammarMarkdown(): string {
 export function grammarDomainMarkdown(md: string, domainTitle: string): string {
   const lines = md.split('\n');
   const start = lines.findIndex((line) => line.startsWith('## ') && line.includes(domainTitle));
-  if (start < 0) return md;
+  if (start < 0) throw new Error(`grammar section "${domainTitle}" was not found in grammar.md`);
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
     if (lines[i]?.startsWith('## ')) {
@@ -92,7 +238,7 @@ export function grammarDomainMarkdown(md: string, domainTitle: string): string {
   return `${lines.slice(start, end).join('\n').trimEnd()}\n`;
 }
 
-const PACKAGES = ['react', 'tokens', 'catalog', 'cli'] as const;
+const PACKAGES = ['react', 'icons', 'tokens', 'catalog', 'cli'] as const;
 
 type Found = { version: string; path: string; source: 'node_modules' | 'workspace' };
 
@@ -174,11 +320,22 @@ function skillVersion(dir: string): string | undefined {
   return /^version:\s*"?([^"\n]+)"?\s*$/m.exec(head)?.[1]?.trim();
 }
 
-/** The skill folder this CLI ships (the repo's skills/ folder, or skills/ inside the package). */
-function bundledSkill(): string | undefined {
-  for (const dir of ancestors(dirname(fileURLToPath(import.meta.url)))) {
-    const candidate = join(dir, 'skills/caustic');
-    if (existsSync(join(candidate, 'SKILL.md'))) return candidate;
+/** The skill folder this CLI ships (packages/catalog/skills/caustic in the monorepo, or skills/ inside the package). */
+export function bundledSkill(): string | undefined {
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const dir of ancestors(here)) {
+    const monorepo = join(dir, 'packages/catalog/skills/caustic');
+    if (existsSync(join(monorepo, 'SKILL.md'))) return monorepo;
+  }
+  try {
+    const pkgSkill = join(skillsDir(), 'caustic');
+    if (existsSync(join(pkgSkill, 'SKILL.md'))) return pkgSkill;
+  } catch {
+    /* @caustic-ui/catalog skills not resolvable */
+  }
+  for (const dir of ancestors(here)) {
+    const packed = join(dir, 'skills/caustic');
+    if (existsSync(join(packed, 'SKILL.md'))) return packed;
   }
   return undefined;
 }
@@ -196,8 +353,7 @@ export type Info = {
     version: string;
     generatedFrom: string;
     components: number;
-    roles: number;
-    recipes: number;
+    archetypes: number;
     digest: string;
     path: string | undefined;
   };
@@ -253,8 +409,7 @@ export function collectInfo(catalog: Catalog, catalogPath: string | undefined, c
       version: catalog.version,
       generatedFrom: catalog.generatedFrom,
       components: Object.keys(catalog.components).length,
-      roles: Object.keys(catalog.roles).length,
-      recipes: Object.keys(catalog.recipes).length,
+      archetypes: catalog.archetypes?.length ?? 0,
       digest:
         catalogPath && existsSync(catalogPath)
           ? `sha256:${sha256(readFileSync(catalogPath))}`
@@ -279,7 +434,7 @@ export function infoLines(i: Info): string[] {
     );
   lines.push(
     '',
-    `catalog: ${i.catalog.version}, ${i.catalog.components} components, ${i.catalog.roles} roles, ${i.catalog.recipes} recipes`,
+    `catalog: ${i.catalog.version}, ${i.catalog.components} components, ${i.catalog.archetypes} archetypes`,
     `  built from ${i.catalog.generatedFrom}`,
     `  digest ${i.catalog.digest.slice(0, 19)}`,
   );
@@ -293,6 +448,9 @@ export function infoLines(i: Info): string[] {
       `skill: ${i.skill.path}, ${i.skill.version ? `version ${i.skill.version}, ` : ''}digest sha256:${i.skill.digest.slice(0, 12)}${i.skill.upToDate === null ? '' : i.skill.upToDate ? ', matches the skill this CLI ships' : `, differs from the skill this CLI ships (${run('init --force')} updates it)`}`,
     );
   else lines.push('', `skill: not installed (${run('init')} installs it)`);
-  lines.push('', `next: ${run('find "<need>"')}; ${run('list --tree')}`);
+  lines.push(
+    '',
+    `next: ${run('discover')}; ${run('archetypes --family <f>')}; ${run('find "<need>"')}`,
+  );
   return lines;
 }

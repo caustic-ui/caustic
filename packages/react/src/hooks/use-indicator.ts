@@ -1,3 +1,4 @@
+'use client';
 import { useLayoutEffect, useState, type RefObject } from 'react';
 
 export type IndicatorShape = 'squircle' | 'full' | 'none';
@@ -43,9 +44,7 @@ export function useIndicator(
       const x = direct
         ? sel.offsetLeft
         : Math.round((s?.left ?? 0) - (c?.left ?? 0) - el.clientLeft);
-      const y = direct
-        ? sel.offsetTop
-        : Math.round((s?.top ?? 0) - (c?.top ?? 0) - el.clientTop);
+      const y = direct ? sel.offsetTop : Math.round((s?.top ?? 0) - (c?.top ?? 0) - el.clientTop);
       const w = direct
         ? sel.offsetWidth
         : Math.round((s?.right ?? 0) - (c?.left ?? 0) - el.clientLeft) - x;

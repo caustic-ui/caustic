@@ -88,7 +88,7 @@ export const themeGalleryActionVariants: StaticVariantFn = cva(
 export const themeGalleryMetaVariants: StaticVariantFn = cva(
   'flex items-start justify-between gap-8 px-12 pt-4 pb-12',
 );
-export const themeGalleryNameVariants: StaticVariantFn = cva('text-body font-semibold text-text');
+export const themeGalleryNameVariants: StaticVariantFn = cva('text-body font-medium text-text');
 export const themeGalleryCaptionVariants: StaticVariantFn = cva(
   'text-small font-normal text-text-tertiary',
 );
