@@ -39,6 +39,7 @@ export interface StackRowProps extends Omit<ComponentProps<'div'>, 'title' | 'hi
   hidden?: boolean | undefined;
   /** Accessible-name suffix for the actions ("Hide" + suffix), e.g. the row name as text. */
   actionLabel?: string | undefined;
+  /** Disables the row and all of its actions. */
   disabled?: boolean;
   /** aria-label stem of the visibility action while visible (e.g. "Hide"). */
   hideLabel: string;
@@ -60,7 +61,9 @@ export interface StackRowProps extends Omit<ComponentProps<'div'>, 'title' | 'hi
   moveDownDisabled?: boolean | undefined;
   /** The row is being written or held elsewhere: every action is inert and aria-busy. */
   readOnly?: boolean | undefined;
+  /** Called when the visibility action toggles the hidden state. */
   onHiddenChange?: (hidden: boolean) => void;
+  /** Called when the remove action is activated. */
   onRemove?: () => void;
 }
 

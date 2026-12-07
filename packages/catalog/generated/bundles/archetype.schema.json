@@ -1,0 +1,1115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Caustic CompositionArchetype IR Schema",
+  "version": "2.0.0",
+  "archetype": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "name": {
+        "type": "string"
+      },
+      "tier": {
+        "type": "string",
+        "enum": [
+          "app-frame",
+          "solo-screen",
+          "section",
+          "panel"
+        ]
+      },
+      "alsoFitsTiers": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "app-frame",
+            "solo-screen",
+            "section",
+            "panel"
+          ]
+        }
+      },
+      "family": {
+        "type": "string",
+        "enum": [
+          "navigation-frame",
+          "messaging",
+          "authoring",
+          "collection",
+          "pipeline",
+          "record-detail",
+          "review-triage",
+          "ledger",
+          "analytics",
+          "configuration",
+          "reading-viewer",
+          "narrative",
+          "showcase",
+          "comparison"
+        ]
+      },
+      "secondaryFamilies": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "navigation-frame",
+            "messaging",
+            "authoring",
+            "collection",
+            "pipeline",
+            "record-detail",
+            "review-triage",
+            "ledger",
+            "analytics",
+            "configuration",
+            "reading-viewer",
+            "narrative",
+            "showcase",
+            "comparison"
+          ]
+        }
+      },
+      "flowAxis": {
+        "type": "string",
+        "enum": [
+          "vertical",
+          "horizontal",
+          "both",
+          "fixed"
+        ]
+      },
+      "surfaceMode": {
+        "type": "string",
+        "enum": [
+          "M1",
+          "M2",
+          "M3",
+          "M1/M2",
+          "M2/M3"
+        ]
+      },
+      "density": {
+        "type": "string",
+        "enum": [
+          "default",
+          "spacious",
+          "compact"
+        ]
+      },
+      "pageWidth": {
+        "type": "string",
+        "enum": [
+          "page-narrow",
+          "page-md",
+          "page-lg",
+          "page-xl",
+          "full"
+        ]
+      },
+      "measure": {
+        "type": "string",
+        "enum": [
+          "measure-narrow",
+          "measure-body",
+          "measure-prose",
+          "none"
+        ]
+      },
+      "scrollModel": {
+        "type": "string",
+        "enum": [
+          "document",
+          "independent-panes",
+          "sticky-companion",
+          "viewport-stage"
+        ]
+      },
+      "rhythm": {
+        "type": "object",
+        "properties": {
+          "sectionGap": {
+            "type": "string",
+            "enum": [
+              "gap-0",
+              "gap-2",
+              "gap-4",
+              "gap-8",
+              "gap-12",
+              "gap-16",
+              "gap-24",
+              "gap-32",
+              "gap-48",
+              "gap-64",
+              "gap-96"
+            ]
+          },
+          "blockGap": {
+            "type": "string",
+            "enum": [
+              "gap-0",
+              "gap-2",
+              "gap-4",
+              "gap-8",
+              "gap-12",
+              "gap-16",
+              "gap-24",
+              "gap-32",
+              "gap-48",
+              "gap-64",
+              "gap-96"
+            ]
+          },
+          "lockupGap": {
+            "type": "string",
+            "enum": [
+              "gap-0",
+              "gap-2",
+              "gap-4",
+              "gap-8",
+              "gap-12",
+              "gap-16",
+              "gap-24",
+              "gap-32",
+              "gap-48",
+              "gap-64",
+              "gap-96"
+            ]
+          },
+          "containerPad": {
+            "type": "string",
+            "enum": [
+              "none",
+              "p-4",
+              "p-8",
+              "p-12",
+              "p-16",
+              "p-24",
+              "p-32",
+              "p-card-sm",
+              "p-card",
+              "p-panel",
+              "p-section",
+              "p-section-lg",
+              "p-page"
+            ]
+          },
+          "dividerRule": {
+            "type": "string",
+            "enum": [
+              "gap-24 + border-t border-border-subtle pt-24",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "sectionGap",
+          "blockGap",
+          "lockupGap",
+          "containerPad",
+          "dividerRule"
+        ],
+        "additionalProperties": false
+      },
+      "typographyPairings": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^TL3-\\d+$"
+        }
+      },
+      "topology": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "vertical-stack",
+              "horizontal-columns",
+              "dual-even",
+              "dual-weighted",
+              "sticky-sidebar",
+              "tri-pane",
+              "header-canvas-footer",
+              "gutter-track",
+              "uniform-grid",
+              "bento-grid",
+              "masonry",
+              "horizontal-strip",
+              "centered-focus"
+            ]
+          },
+          "tracks": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gap": {
+            "type": "string",
+            "enum": [
+              "gap-0",
+              "gap-2",
+              "gap-4",
+              "gap-8",
+              "gap-12",
+              "gap-16",
+              "gap-24",
+              "gap-32",
+              "gap-48",
+              "gap-64",
+              "gap-96"
+            ]
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "items-start",
+              "items-center",
+              "items-stretch"
+            ]
+          },
+          "collapseBelow": {
+            "type": "string"
+          },
+          "stickyOffset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "tracks",
+          "gap",
+          "align"
+        ],
+        "additionalProperties": false
+      },
+      "zones": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "emphasis": {
+              "type": "string",
+              "enum": [
+                "focal",
+                "primary",
+                "supporting",
+                "chrome"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "p-4",
+                "p-8",
+                "p-12",
+                "p-16",
+                "p-24",
+                "p-32",
+                "p-card-sm",
+                "p-card",
+                "p-panel",
+                "p-section",
+                "p-section-lg",
+                "p-page"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "span": {
+              "type": "string"
+            },
+            "accepts": {
+              "type": "object",
+              "properties": {
+                "tiers": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "app-frame",
+                      "solo-screen",
+                      "section",
+                      "panel"
+                    ]
+                  }
+                },
+                "families": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "navigation-frame",
+                      "messaging",
+                      "authoring",
+                      "collection",
+                      "pipeline",
+                      "record-detail",
+                      "review-triage",
+                      "ledger",
+                      "analytics",
+                      "configuration",
+                      "reading-viewer",
+                      "narrative",
+                      "showcase",
+                      "comparison"
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "slot",
+            "surface",
+            "emphasis",
+            "pad",
+            "role"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "summary": {
+        "type": "string"
+      },
+      "spatialSignature": {
+        "type": "string"
+      },
+      "bestFor": {
+        "type": "string"
+      },
+      "keywords": {
+        "minItems": 3,
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "mixes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "with": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "withFamily": {
+              "type": "string",
+              "enum": [
+                "navigation-frame",
+                "messaging",
+                "authoring",
+                "collection",
+                "pipeline",
+                "record-detail",
+                "review-triage",
+                "ledger",
+                "analytics",
+                "configuration",
+                "reading-viewer",
+                "narrative",
+                "showcase",
+                "comparison"
+              ]
+            },
+            "slot": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "relation": {
+              "type": "string",
+              "enum": [
+                "stack-band",
+                "contains",
+                "nest-inside",
+                "companion-pane"
+              ]
+            },
+            "boundary": {
+              "type": "string",
+              "enum": [
+                "space-only",
+                "surface-shift",
+                "symmetric-hairline",
+                "pane-hairline"
+              ]
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "gap-0",
+                "gap-2",
+                "gap-4",
+                "gap-8",
+                "gap-12",
+                "gap-16",
+                "gap-24",
+                "gap-32",
+                "gap-48",
+                "gap-64",
+                "gap-96"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "relation",
+            "boundary",
+            "note"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "avoid": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "tier",
+      "family",
+      "surfaceMode",
+      "density",
+      "pageWidth",
+      "measure",
+      "scrollModel",
+      "rhythm",
+      "typographyPairings",
+      "topology",
+      "zones",
+      "summary",
+      "spatialSignature",
+      "bestFor",
+      "keywords",
+      "mixes",
+      "avoid"
+    ],
+    "additionalProperties": false
+  },
+  "archetypeList": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "minItems": 1,
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "app-frame",
+            "solo-screen",
+            "section",
+            "panel"
+          ]
+        },
+        "alsoFitsTiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "app-frame",
+              "solo-screen",
+              "section",
+              "panel"
+            ]
+          }
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "navigation-frame",
+            "messaging",
+            "authoring",
+            "collection",
+            "pipeline",
+            "record-detail",
+            "review-triage",
+            "ledger",
+            "analytics",
+            "configuration",
+            "reading-viewer",
+            "narrative",
+            "showcase",
+            "comparison"
+          ]
+        },
+        "secondaryFamilies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "navigation-frame",
+              "messaging",
+              "authoring",
+              "collection",
+              "pipeline",
+              "record-detail",
+              "review-triage",
+              "ledger",
+              "analytics",
+              "configuration",
+              "reading-viewer",
+              "narrative",
+              "showcase",
+              "comparison"
+            ]
+          }
+        },
+        "flowAxis": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal",
+            "both",
+            "fixed"
+          ]
+        },
+        "surfaceMode": {
+          "type": "string",
+          "enum": [
+            "M1",
+            "M2",
+            "M3",
+            "M1/M2",
+            "M2/M3"
+          ]
+        },
+        "density": {
+          "type": "string",
+          "enum": [
+            "default",
+            "spacious",
+            "compact"
+          ]
+        },
+        "pageWidth": {
+          "type": "string",
+          "enum": [
+            "page-narrow",
+            "page-md",
+            "page-lg",
+            "page-xl",
+            "full"
+          ]
+        },
+        "measure": {
+          "type": "string",
+          "enum": [
+            "measure-narrow",
+            "measure-body",
+            "measure-prose",
+            "none"
+          ]
+        },
+        "scrollModel": {
+          "type": "string",
+          "enum": [
+            "document",
+            "independent-panes",
+            "sticky-companion",
+            "viewport-stage"
+          ]
+        },
+        "rhythm": {
+          "type": "object",
+          "properties": {
+            "sectionGap": {
+              "type": "string",
+              "enum": [
+                "gap-0",
+                "gap-2",
+                "gap-4",
+                "gap-8",
+                "gap-12",
+                "gap-16",
+                "gap-24",
+                "gap-32",
+                "gap-48",
+                "gap-64",
+                "gap-96"
+              ]
+            },
+            "blockGap": {
+              "type": "string",
+              "enum": [
+                "gap-0",
+                "gap-2",
+                "gap-4",
+                "gap-8",
+                "gap-12",
+                "gap-16",
+                "gap-24",
+                "gap-32",
+                "gap-48",
+                "gap-64",
+                "gap-96"
+              ]
+            },
+            "lockupGap": {
+              "type": "string",
+              "enum": [
+                "gap-0",
+                "gap-2",
+                "gap-4",
+                "gap-8",
+                "gap-12",
+                "gap-16",
+                "gap-24",
+                "gap-32",
+                "gap-48",
+                "gap-64",
+                "gap-96"
+              ]
+            },
+            "containerPad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "p-4",
+                "p-8",
+                "p-12",
+                "p-16",
+                "p-24",
+                "p-32",
+                "p-card-sm",
+                "p-card",
+                "p-panel",
+                "p-section",
+                "p-section-lg",
+                "p-page"
+              ]
+            },
+            "dividerRule": {
+              "type": "string",
+              "enum": [
+                "gap-24 + border-t border-border-subtle pt-24",
+                "none"
+              ]
+            }
+          },
+          "required": [
+            "sectionGap",
+            "blockGap",
+            "lockupGap",
+            "containerPad",
+            "dividerRule"
+          ],
+          "additionalProperties": false
+        },
+        "typographyPairings": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^TL3-\\d+$"
+          }
+        },
+        "topology": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "vertical-stack",
+                "horizontal-columns",
+                "dual-even",
+                "dual-weighted",
+                "sticky-sidebar",
+                "tri-pane",
+                "header-canvas-footer",
+                "gutter-track",
+                "uniform-grid",
+                "bento-grid",
+                "masonry",
+                "horizontal-strip",
+                "centered-focus"
+              ]
+            },
+            "tracks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "gap-0",
+                "gap-2",
+                "gap-4",
+                "gap-8",
+                "gap-12",
+                "gap-16",
+                "gap-24",
+                "gap-32",
+                "gap-48",
+                "gap-64",
+                "gap-96"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "items-start",
+                "items-center",
+                "items-stretch"
+              ]
+            },
+            "collapseBelow": {
+              "type": "string"
+            },
+            "stickyOffset": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "tracks",
+            "gap",
+            "align"
+          ],
+          "additionalProperties": false
+        },
+        "zones": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "surface": {
+                "type": "string",
+                "enum": [
+                  "bg-bg",
+                  "bg-bg-sunken",
+                  "bg-surface",
+                  "bg-surface-raised"
+                ]
+              },
+              "emphasis": {
+                "type": "string",
+                "enum": [
+                  "focal",
+                  "primary",
+                  "supporting",
+                  "chrome"
+                ]
+              },
+              "pad": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "p-4",
+                  "p-8",
+                  "p-12",
+                  "p-16",
+                  "p-24",
+                  "p-32",
+                  "p-card-sm",
+                  "p-card",
+                  "p-panel",
+                  "p-section",
+                  "p-section-lg",
+                  "p-page"
+                ]
+              },
+              "measure": {
+                "type": "string",
+                "enum": [
+                  "measure-narrow",
+                  "measure-body",
+                  "measure-prose",
+                  "none"
+                ]
+              },
+              "radius": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "xs",
+                  "sm",
+                  "md",
+                  "lg",
+                  "xl",
+                  "full"
+                ]
+              },
+              "typography": {
+                "type": "string",
+                "pattern": "^TL3-\\d+$"
+              },
+              "border": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "hairline",
+                  "divider-top",
+                  "divider-bottom",
+                  "concentric-tray"
+                ]
+              },
+              "span": {
+                "type": "string"
+              },
+              "accepts": {
+                "type": "object",
+                "properties": {
+                  "tiers": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "app-frame",
+                        "solo-screen",
+                        "section",
+                        "panel"
+                      ]
+                    }
+                  },
+                  "families": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "navigation-frame",
+                        "messaging",
+                        "authoring",
+                        "collection",
+                        "pipeline",
+                        "record-detail",
+                        "review-triage",
+                        "ledger",
+                        "analytics",
+                        "configuration",
+                        "reading-viewer",
+                        "narrative",
+                        "showcase",
+                        "comparison"
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "slot",
+              "surface",
+              "emphasis",
+              "pad",
+              "role"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "spatialSignature": {
+          "type": "string"
+        },
+        "bestFor": {
+          "type": "string"
+        },
+        "keywords": {
+          "minItems": 3,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mixes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "with": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "withFamily": {
+                "type": "string",
+                "enum": [
+                  "navigation-frame",
+                  "messaging",
+                  "authoring",
+                  "collection",
+                  "pipeline",
+                  "record-detail",
+                  "review-triage",
+                  "ledger",
+                  "analytics",
+                  "configuration",
+                  "reading-viewer",
+                  "narrative",
+                  "showcase",
+                  "comparison"
+                ]
+              },
+              "slot": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "stack-band",
+                  "contains",
+                  "nest-inside",
+                  "companion-pane"
+                ]
+              },
+              "boundary": {
+                "type": "string",
+                "enum": [
+                  "space-only",
+                  "surface-shift",
+                  "symmetric-hairline",
+                  "pane-hairline"
+                ]
+              },
+              "gap": {
+                "type": "string",
+                "enum": [
+                  "gap-0",
+                  "gap-2",
+                  "gap-4",
+                  "gap-8",
+                  "gap-12",
+                  "gap-16",
+                  "gap-24",
+                  "gap-32",
+                  "gap-48",
+                  "gap-64",
+                  "gap-96"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "relation",
+              "boundary",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "avoid": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tier",
+        "family",
+        "surfaceMode",
+        "density",
+        "pageWidth",
+        "measure",
+        "scrollModel",
+        "rhythm",
+        "typographyPairings",
+        "topology",
+        "zones",
+        "summary",
+        "spatialSignature",
+        "bestFor",
+        "keywords",
+        "mixes",
+        "avoid"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

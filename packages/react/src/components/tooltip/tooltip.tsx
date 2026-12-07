@@ -1,6 +1,8 @@
 'use client';
 import * as T from '@radix-ui/react-tooltip';
 import {
+  createContext,
+  useContext,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -15,7 +17,47 @@ import { defined } from '../../lib/defined.ts';
 import { Kbd } from '../kbd/kbd.tsx';
 import { tooltipArrow, tooltipVariants } from './tooltip.variants.ts';
 
-let lastClosedAt = 0;
+const TooltipProviderContext = createContext(false);
+
+export interface TooltipProviderProps {
+  /** Hover delay in ms before opening any nested Tooltip (250 by default). */
+  delayDuration?: number;
+  /** After one tooltip closes, ms during which the next tooltip opens with no delay (300 by default). */
+  skipDelayDuration?: number;
+  /** Disables hoverable content so moving the pointer over the tooltip closes it. */
+  disableHoverableContent?: boolean;
+  /** Tooltips and application content sharing one skip-delay scope. */
+  children?: ReactNode;
+}
+
+/** Shares one hover skip-delay timer across nested Tooltip instances. */
+export function TooltipProvider({
+  delayDuration = 250,
+  skipDelayDuration = 300,
+  disableHoverableContent,
+  children,
+}: TooltipProviderProps): JSX.Element {
+  return (
+    <TooltipProviderContext.Provider value={true}>
+      <T.Provider
+        delayDuration={delayDuration}
+        skipDelayDuration={skipDelayDuration}
+        {...defined({ disableHoverableContent })}
+      >
+        {children}
+      </T.Provider>
+    </TooltipProviderContext.Provider>
+  );
+}
+
+interface CloseSnapshot {
+  seq: number;
+  at: number;
+}
+
+const EMPTY_CLOSE: CloseSnapshot = { seq: 0, at: 0 };
+let closeSeq = 0;
+let lastClose: CloseSnapshot = EMPTY_CLOSE;
 let skipTimer: ReturnType<typeof setTimeout> | undefined;
 const skipListeners = new Set<() => void>();
 
@@ -31,12 +73,12 @@ function subscribeSkip(listener: () => void): () => void {
 }
 
 function markTooltipClosed(skipMs: number): void {
-  lastClosedAt = Date.now();
+  lastClose = { seq: ++closeSeq, at: Date.now() };
   notifySkip();
   if (skipTimer !== undefined) clearTimeout(skipTimer);
   if (skipMs > 0) {
     skipTimer = setTimeout(() => {
-      lastClosedAt = 0;
+      lastClose = EMPTY_CLOSE;
       skipTimer = undefined;
       notifySkip();
     }, skipMs);
@@ -91,22 +133,24 @@ export function Tooltip({
   children,
   ...props
 }: TooltipProps): JSX.Element {
-  const closedAt = useSyncExternalStore(
+  const hasProvider = useContext(TooltipProviderContext);
+  const closed = useSyncExternalStore(
     subscribeSkip,
-    () => lastClosedAt,
-    () => 0,
+    () => (hasProvider ? EMPTY_CLOSE : lastClose),
+    () => EMPTY_CLOSE,
   );
-  const [expiredAt, setExpiredAt] = useState(0);
+  const [expiredSeq, setExpiredSeq] = useState(0);
   useEffect(() => {
-    if (closedAt <= 0 || skipDelayDuration <= 0) return undefined;
-    const remaining = skipDelayDuration - (Date.now() - closedAt);
-    const timer = setTimeout(() => setExpiredAt(closedAt), Math.max(0, remaining));
+    if (hasProvider || closed.seq <= 0 || skipDelayDuration <= 0) return undefined;
+    const remaining = skipDelayDuration - (Date.now() - closed.at);
+    const timer = setTimeout(() => setExpiredSeq(closed.seq), Math.max(0, remaining));
     return () => clearTimeout(timer);
-  }, [closedAt, skipDelayDuration]);
-  const withinSkip = closedAt > 0 && skipDelayDuration > 0 && expiredAt !== closedAt;
-  const effectiveDelay = withinSkip ? 0 : delayDuration;
+  }, [hasProvider, closed, skipDelayDuration]);
+  const withinSkip =
+    !hasProvider && closed.seq > 0 && skipDelayDuration > 0 && expiredSeq !== closed.seq;
+  const effectiveDelay = hasProvider ? delayDuration : withinSkip ? 0 : delayDuration;
   const handleOpenChange = (next: boolean) => {
-    if (!next && skipDelayDuration > 0) markTooltipClosed(skipDelayDuration);
+    if (!hasProvider && !next && skipDelayDuration > 0) markTooltipClosed(skipDelayDuration);
     onOpenChange?.(next);
   };
   const bubble = (
@@ -135,18 +179,22 @@ export function Tooltip({
       ) : null}
     </T.Content>
   );
+  const root = (
+    <T.Root
+      {...defined({ open, defaultOpen })}
+      onOpenChange={handleOpenChange}
+      delayDuration={effectiveDelay}
+    >
+      <T.Trigger asChild data-slot="tooltip-trigger">
+        {children}
+      </T.Trigger>
+      {inline ? bubble : <T.Portal>{bubble}</T.Portal>}
+    </T.Root>
+  );
+  if (hasProvider) return root;
   return (
     <T.Provider delayDuration={effectiveDelay} skipDelayDuration={skipDelayDuration}>
-      <T.Root
-        {...defined({ open, defaultOpen })}
-        onOpenChange={handleOpenChange}
-        delayDuration={effectiveDelay}
-      >
-        <T.Trigger asChild data-slot="tooltip-trigger">
-          {children}
-        </T.Trigger>
-        {inline ? bubble : <T.Portal>{bubble}</T.Portal>}
-      </T.Root>
+      {root}
     </T.Provider>
   );
 }

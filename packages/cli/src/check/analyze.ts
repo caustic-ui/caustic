@@ -11,6 +11,7 @@ import {
   gapPx,
   hasTopPadding,
   isDisabledOpacityClass,
+  isPlaceholderNonTokenClass,
   isSlotOverrideClass,
   uniformPadPx,
   type Catalog,
@@ -42,6 +43,40 @@ export type RawFinding = {
   message: string;
   fix: string;
 };
+
+export type BarrelResolution = {
+  named: ReadonlyMap<string, string>;
+  star: boolean;
+  namespaces: ReadonlySet<string>;
+  wrappers: ReadonlySet<string>;
+};
+
+export type BarrelResolver = (fromFile: string, specifier: string) => BarrelResolution | undefined;
+
+/** Unwraps TS type-level and grouping wrappers (`as`, `satisfies`, `!`, `(...)`) from an expression. */
+export function unwrapExpr(node: ts.Expression): ts.Expression;
+export function unwrapExpr(node: ts.Expression | undefined): ts.Expression | undefined;
+export function unwrapExpr(node: ts.Expression | undefined): ts.Expression | undefined {
+  let cur = node;
+  while (
+    cur &&
+    (ts.isParenthesizedExpression(cur) ||
+      ts.isAsExpression(cur) ||
+      ts.isSatisfiesExpression(cur) ||
+      ts.isNonNullExpression(cur))
+  ) {
+    cur = cur.expression;
+  }
+  return cur;
+}
+
+function accessKeyOf(
+  e: ts.ElementAccessExpression | ts.PropertyAccessExpression,
+): string | undefined {
+  if (ts.isPropertyAccessExpression(e)) return e.name.text;
+  const arg = unwrapExpr(e.argumentExpression);
+  return ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg) ? arg.text : undefined;
+}
 
 const PACKAGE = '@caustic-ui/react';
 // Where a literal length replaces a token (type, line height, tracking, radius, shadow): an error, not a layout warning.
@@ -447,6 +482,7 @@ export function analyzeFile(
   theme: Theme | undefined,
   enabled: Set<RuleId>,
   copied?: RegExp,
+  resolveBarrel?: BarrelResolver,
 ): RawFinding[] {
   const kind = /\.[jt]sx$/.test(fileName)
     ? ts.ScriptKind.TSX
@@ -487,8 +523,25 @@ export function analyzeFile(
   // ---- imports from @caustic-ui/react ----
   const locals = new Map<string, string>(); // local name → export name
   const namespaces = new Set<string>();
+  const barrelNamespaces = new Map<string, ReadonlyMap<string, string>>();
   let usesCaustic = false;
   const iconLocals = new Set<string>(); // local names imported from an icon library
+  const reportUnknownImport = (imported: string, node: ts.Node) => {
+    if (idx.allExports.has(imported) || NON_COMPONENT_EXPORTS.has(imported)) return;
+    const near = closest(imported, idx.allExports, 3);
+    const fix = near.length
+      ? `Did you mean ${near.join(', ')}? Run \`${run('find "<need>"')}\` to pick a component.`
+      : `Run \`${run('list')}\` or \`${run('find "<need>"')}\` to pick a component that exists.`;
+    // Lower-case names may be utilities (cardVariants …) the catalog does not list: advisory only.
+    report(
+      'component-unknown',
+      node.getStart(),
+      node.getText(),
+      `"${imported}" is not exported by @caustic-ui/react.`,
+      fix,
+      /^[A-Z]/.test(imported) ? undefined : 'advisory',
+    );
+  };
   for (const st of sf.statements) {
     if (
       ts.isImportDeclaration(st) &&
@@ -503,38 +556,69 @@ export function analyzeFile(
         for (const el of ic.namedBindings.elements)
           if (!el.isTypeOnly) iconLocals.add(el.name.text);
     }
-    if (
-      !ts.isImportDeclaration(st) ||
-      !ts.isStringLiteral(st.moduleSpecifier) ||
-      (st.moduleSpecifier.text !== PACKAGE && !copied?.test(st.moduleSpecifier.text))
-    )
-      continue;
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
     const clause = st.importClause;
     if (!clause || clause.isTypeOnly) continue;
+    const spec = st.moduleSpecifier.text;
+    const isDirect = spec === PACKAGE || Boolean(copied?.test(spec));
+    if (isDirect) {
+      if (clause.namedBindings && ts.isNamespaceImport(clause.namedBindings)) {
+        namespaces.add(clause.namedBindings.name.text);
+        usesCaustic = true;
+      }
+      if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
+        for (const el of clause.namedBindings.elements) {
+          if (el.isTypeOnly) continue;
+          usesCaustic = true;
+          const imported = (el.propertyName ?? el.name).text;
+          locals.set(el.name.text, imported);
+          reportUnknownImport(imported, el);
+        }
+      }
+      continue;
+    }
+    const barrel = resolveBarrel?.(fileName, spec);
+    if (!barrel) continue;
+    if (clause.name) {
+      const def = barrel.named.get('default');
+      if (def) {
+        locals.set(clause.name.text, def);
+        usesCaustic = true;
+        reportUnknownImport(def, clause.name);
+      } else if (barrel.wrappers.has('default')) {
+        usesCaustic = true;
+      }
+    }
     if (clause.namedBindings && ts.isNamespaceImport(clause.namedBindings)) {
-      namespaces.add(clause.namedBindings.name.text);
-      usesCaustic = true;
+      if (barrel.star) {
+        namespaces.add(clause.namedBindings.name.text);
+        usesCaustic = true;
+      } else if (barrel.named.size > 0 || barrel.wrappers.size > 0) {
+        barrelNamespaces.set(clause.namedBindings.name.text, barrel.named);
+        usesCaustic = true;
+      }
     }
     if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
       for (const el of clause.namedBindings.elements) {
         if (el.isTypeOnly) continue;
-        usesCaustic = true;
         const imported = (el.propertyName ?? el.name).text;
-        locals.set(el.name.text, imported);
-        if (idx.allExports.has(imported) || NON_COMPONENT_EXPORTS.has(imported)) continue;
-        const near = closest(imported, idx.allExports, 3);
-        const fix = near.length
-          ? `Did you mean ${near.join(', ')}? Run \`${run('find "<need>"')}\` to pick a component.`
-          : `Run \`${run('list')}\` or \`${run('find "<need>"')}\` to pick a component that exists.`;
-        // Lower-case names may be utilities (cardVariants …) the catalog does not list: advisory only.
-        report(
-          'component-unknown',
-          el.getStart(),
-          el.getText(),
-          `"${imported}" is not exported by @caustic-ui/react.`,
-          fix,
-          /^[A-Z]/.test(imported) ? undefined : 'advisory',
-        );
+        const mapped = barrel.named.get(imported);
+        if (mapped) {
+          locals.set(el.name.text, mapped);
+          usesCaustic = true;
+          reportUnknownImport(mapped, el);
+        } else if (
+          barrel.star &&
+          (idx.allExports.has(imported) || NON_COMPONENT_EXPORTS.has(imported))
+        ) {
+          locals.set(el.name.text, imported);
+          usesCaustic = true;
+        } else if (barrel.namespaces.has(imported)) {
+          namespaces.add(el.name.text);
+          usesCaustic = true;
+        } else if (barrel.wrappers.has(imported)) {
+          usesCaustic = true;
+        }
       }
     }
   }
@@ -546,17 +630,25 @@ export function analyzeFile(
         const left = tag.expression.text,
           right = tag.name.text;
         if (namespaces.has(left)) return right;
+        const barrelNs = barrelNamespaces.get(left)?.get(right);
+        if (barrelNs) return barrelNs;
         const base = locals.get(left);
         if (base && idx.allExports.has(base + right)) return base + right; // Card.Header → CardHeader
       } else if (
         ts.isPropertyAccessExpression(tag.expression) &&
-        ts.isIdentifier(tag.expression.expression) &&
-        namespaces.has(tag.expression.expression.text)
+        ts.isIdentifier(tag.expression.expression)
       ) {
-        const base = tag.expression.name.text,
-          right = tag.name.text;
-        if (idx.allExports.has(base + right)) return base + right; // C.Card.Header → CardHeader
-        return `${base}.${right}`;
+        const nsName = tag.expression.expression.text;
+        if (namespaces.has(nsName)) {
+          const base = tag.expression.name.text,
+            right = tag.name.text;
+          if (idx.allExports.has(base + right)) return base + right; // C.Card.Header → CardHeader
+          return `${base}.${right}`;
+        }
+        const barrelBase = barrelNamespaces.get(nsName)?.get(tag.expression.name.text);
+        if (barrelBase && idx.allExports.has(barrelBase + tag.name.text)) {
+          return barrelBase + tag.name.text;
+        }
       }
     }
     return undefined;
@@ -581,10 +673,10 @@ export function analyzeFile(
         const name = n.name.text;
         const nextCount = (constCounts.get(name) ?? 0) + 1;
         constCounts.set(name, nextCount);
-        if (nextCount === 1) constExprs.set(name, n.initializer);
+        if (nextCount === 1) constExprs.set(name, unwrapExpr(n.initializer));
         else constExprs.delete(name);
       }
-      let init: ts.Node = n.initializer;
+      let init: ts.Node = unwrapExpr(n.initializer);
       while (ts.isCallExpression(init) && init.arguments[0]) init = init.arguments[0]; // memo(forwardRef(fn))
       if (ts.isArrowFunction(init) || ts.isFunctionExpression(init))
         localFns.set(n.name.text, init);
@@ -683,7 +775,41 @@ export function analyzeFile(
     };
 
   // ---- class strings ----
+  const isDisabledCondition = (expr: ts.Expression): boolean => {
+    const t = expr.getText(sf).trim();
+    return /disabled/i.test(t) && !t.startsWith('!');
+  };
+  const isNegatedDisabledCondition = (expr: ts.Expression): boolean =>
+    /^!.*disabled/i.test(expr.getText(sf).trim());
+  const lookupObjectProps = (
+    expr: ts.Expression,
+    key: string | undefined,
+    seenIds: Set<string>,
+  ): { props: ts.Expression[]; nextSeen: Set<string> } | undefined => {
+    const target = unwrapExpr(expr);
+    if (!ts.isIdentifier(target) || seenIds.has(target.text)) return undefined;
+    const resolved = constExprs.get(target.text);
+    if (!resolved || !ts.isObjectLiteralExpression(resolved)) return undefined;
+    const nextSeen = new Set(seenIds).add(target.text);
+    const named: ts.Expression[] = [];
+    const all: ts.Expression[] = [];
+    for (const prop of resolved.properties) {
+      if (!ts.isPropertyAssignment(prop)) continue;
+      all.push(prop.initializer);
+      if (key !== undefined) {
+        const propKey =
+          ts.isIdentifier(prop.name) ||
+          ts.isStringLiteral(prop.name) ||
+          ts.isNoSubstitutionTemplateLiteral(prop.name)
+            ? prop.name.text
+            : undefined;
+        if (propKey === key) named.push(prop.initializer);
+      }
+    }
+    return { props: named.length ? named : all, nextSeen };
+  };
   const seenStrings = new Set<ts.Node>();
+  const seenDisabledStrings = new Set<ts.Node>();
   /**
    * token-literal: a literal colour is an error. A literal length is a warning (page layout widths and grid tracks are
    * legitimate in a consumer's screen), except where tokens cover it: type, radius and shadow stay errors.
@@ -746,9 +872,26 @@ export function analyzeFile(
       reportMotion(at, cls, `"${cls}"`, arb.value);
     }
   };
-  const checkClassToken = (cls: string, at: number) => {
+  const checkClassToken = (
+    cls: string,
+    at: number,
+    inDisabledCtx = false,
+    disabledOnly = false,
+  ) => {
     if (!cls || cls.length > 200) return;
     const { variants, utility } = splitVariants(cls);
+    if (disabledOnly) {
+      if (inDisabledCtx && isDisabledOpacityClass(utility, [...variants, 'disabled'])) {
+        report(
+          'color-disabled-opacity',
+          at,
+          cls,
+          `"${cls}" fades disabled UI with opacity instead of disabled semantic tokens.`,
+          'Use disabled color tokens (bg-surface-muted, text-text-disabled, border-border-subtle) instead of opacity-*.',
+        );
+      }
+      return;
+    }
     if (variants.includes('dark')) {
       report(
         'token-dark-variant',
@@ -781,7 +924,7 @@ export function analyzeFile(
           at,
           cls,
           `"${cls}" hard-codes`,
-          'Use a token utility (bg-surface, text-small font-medium, rounded-md, shadow-2 …) or var(--cs-*) inside the brackets. Only the hairlines 0.5px, 1px, 1.5px and 2px may be literal.',
+          'Use a token utility (bg-surface, text-small font-medium, rounded-md, shadow-md …) or var(--cs-*) inside the brackets. Only the hairlines 0.5px, 1px, 1.5px and 2px may be literal.',
         );
       }
     }
@@ -802,6 +945,15 @@ export function analyzeFile(
         cls,
         `"${cls}" uses a raw character-width measure.`,
         'Use a semantic measure token: max-w-measure-narrow (45ch), max-w-measure-body (60ch), or max-w-measure-prose (68ch).',
+      );
+    }
+    if (isPlaceholderNonTokenClass(cls)) {
+      report(
+        'typo-placeholder-token',
+        at,
+        cls,
+        `"${cls}" uses a non-placeholder colour token for placeholder text.`,
+        'Use placeholder:text-text-placeholder (or placeholder:text-text-disabled when disabled).',
       );
     }
     if (OFF_POLAR_SPACING_RE.test(utility)) {
@@ -830,7 +982,7 @@ export function analyzeFile(
         'Let child slots own their own ink hierarchy instead of forcing text-text from an ancestor selector.',
       );
     }
-    if (isDisabledOpacityClass(utility, variants)) {
+    if (isDisabledOpacityClass(utility, inDisabledCtx ? [...variants, 'disabled'] : variants)) {
       report(
         'color-disabled-opacity',
         at,
@@ -878,33 +1030,52 @@ export function analyzeFile(
       }
     }
   };
-  const tokensOf = (s: string, base: number, wholeStart: boolean, wholeEnd: boolean) => {
+  const tokensOf = (
+    s: string,
+    base: number,
+    wholeStart: boolean,
+    wholeEnd: boolean,
+    inDisabledCtx = false,
+    disabledOnly = false,
+  ) => {
     const re = /\S+/g;
     let m: RegExpExecArray | null;
     while ((m = re.exec(s))) {
       if (m.index === 0 && !wholeStart) continue; // glued to a ${…} before it
       if (m.index + m[0].length === s.length && !wholeEnd) continue; // glued to a ${…} after it
-      checkClassToken(m[0], base + m.index);
+      checkClassToken(m[0], base + m.index, inDisabledCtx, disabledOnly);
     }
   };
   const visitClassExpr = (
     e: ts.Node | undefined,
     inFn: boolean,
     seenIds: Set<string> = new Set(),
+    inDisabledCtx = false,
   ): void => {
     if (!e) return;
     if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) {
-      if (seenStrings.has(e)) return;
+      const alreadySeen = seenStrings.has(e);
+      if (alreadySeen && (!inDisabledCtx || seenDisabledStrings.has(e))) return;
       seenStrings.add(e);
-      tokensOf(e.text, e.getStart() + 1, true, true);
+      if (inDisabledCtx) seenDisabledStrings.add(e);
+      tokensOf(e.text, e.getStart() + 1, true, true, inDisabledCtx, alreadySeen);
     } else if (ts.isTemplateExpression(e)) {
-      if (seenStrings.has(e)) return;
+      const alreadySeen = seenStrings.has(e);
+      if (alreadySeen && (!inDisabledCtx || seenDisabledStrings.has(e))) return;
       seenStrings.add(e);
-      tokensOf(e.head.text, e.head.getStart() + 1, true, false);
+      if (inDisabledCtx) seenDisabledStrings.add(e);
+      tokensOf(e.head.text, e.head.getStart() + 1, true, false, inDisabledCtx, alreadySeen);
       e.templateSpans.forEach((span, i) => {
-        visitClassExpr(span.expression, inFn, seenIds);
+        visitClassExpr(span.expression, inFn, seenIds, inDisabledCtx);
         const last = i === e.templateSpans.length - 1;
-        tokensOf(span.literal.text, span.literal.getStart() + 1, false, last);
+        tokensOf(
+          span.literal.text,
+          span.literal.getStart() + 1,
+          false,
+          last,
+          inDisabledCtx,
+          alreadySeen,
+        );
       });
     } else if (
       ts.isJsxExpression(e) ||
@@ -913,43 +1084,44 @@ export function analyzeFile(
       ts.isSatisfiesExpression(e) ||
       ts.isNonNullExpression(e)
     ) {
-      visitClassExpr(e.expression, inFn, seenIds);
+      visitClassExpr(e.expression, inFn, seenIds, inDisabledCtx);
     } else if (ts.isIdentifier(e) && !seenIds.has(e.text)) {
       const resolved = constExprs.get(e.text);
-      if (resolved) visitClassExpr(resolved, inFn, new Set(seenIds).add(e.text));
-    } else if (
-      ts.isElementAccessExpression(e) &&
-      ts.isIdentifier(e.expression) &&
-      !seenIds.has(e.expression.text)
-    ) {
-      const resolved = constExprs.get(e.expression.text);
-      if (resolved && ts.isObjectLiteralExpression(resolved)) {
-        const nextSeen = new Set(seenIds).add(e.expression.text);
-        for (const prop of resolved.properties)
-          if (ts.isPropertyAssignment(prop)) visitClassExpr(prop.initializer, inFn, nextSeen);
+      if (resolved) visitClassExpr(resolved, inFn, new Set(seenIds).add(e.text), inDisabledCtx);
+    } else if (ts.isElementAccessExpression(e) || ts.isPropertyAccessExpression(e)) {
+      const hit = lookupObjectProps(e.expression, accessKeyOf(e), seenIds);
+      if (hit) {
+        for (const propInit of hit.props)
+          visitClassExpr(propInit, inFn, hit.nextSeen, inDisabledCtx);
       }
     } else if (ts.isConditionalExpression(e)) {
-      visitClassExpr(e.whenTrue, inFn, seenIds);
-      visitClassExpr(e.whenFalse, inFn, seenIds);
+      visitClassExpr(e.whenTrue, inFn, seenIds, inDisabledCtx || isDisabledCondition(e.condition));
+      visitClassExpr(
+        e.whenFalse,
+        inFn,
+        seenIds,
+        inDisabledCtx || isNegatedDisabledCondition(e.condition),
+      );
     } else if (ts.isBinaryExpression(e)) {
       const op = e.operatorToken.kind;
-      if (op === ts.SyntaxKind.AmpersandAmpersandToken) visitClassExpr(e.right, inFn, seenIds);
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken)
+        visitClassExpr(e.right, inFn, seenIds, inDisabledCtx || isDisabledCondition(e.left));
       else if (
         op === ts.SyntaxKind.BarBarToken ||
         op === ts.SyntaxKind.QuestionQuestionToken ||
         op === ts.SyntaxKind.PlusToken
       ) {
-        visitClassExpr(e.left, inFn, seenIds);
-        visitClassExpr(e.right, inFn, seenIds);
+        visitClassExpr(e.left, inFn, seenIds, inDisabledCtx);
+        visitClassExpr(e.right, inFn, seenIds, inDisabledCtx);
       }
     } else if (ts.isArrayLiteralExpression(e)) {
-      e.elements.forEach((x) => visitClassExpr(x, inFn, seenIds));
+      e.elements.forEach((x) => visitClassExpr(x, inFn, seenIds, inDisabledCtx));
     } else if (
       ts.isCallExpression(e) &&
       ts.isIdentifier(e.expression) &&
       CLASS_FNS.has(e.expression.text)
     ) {
-      visitClassCall(e, e.expression.text);
+      visitClassCall(e, e.expression.text, inDisabledCtx);
     } else if (ts.isObjectLiteralExpression(e) && inFn) {
       // cn({ 'bg-x': cond }): the keys are classes.
       for (const p of e.properties)
@@ -957,61 +1129,98 @@ export function analyzeFile(
           ts.isPropertyAssignment(p) &&
           (ts.isStringLiteral(p.name) || ts.isNoSubstitutionTemplateLiteral(p.name))
         )
-          visitClassExpr(p.name, inFn, seenIds);
+          visitClassExpr(
+            p.name,
+            inFn,
+            seenIds,
+            inDisabledCtx || isDisabledCondition(p.initializer),
+          );
     }
   };
-  const visitVariantConfig = (cfg: ts.Expression | undefined, isTv: boolean) => {
+  const visitVariantConfig = (
+    cfgExpr: ts.Expression | undefined,
+    isTv: boolean,
+    inDisabledCtx = false,
+  ) => {
+    const cfg = cfgExpr ? unwrapExpr(cfgExpr) : undefined;
     if (!cfg || !ts.isObjectLiteralExpression(cfg)) return;
     for (const p of cfg.properties) {
       if (!ts.isPropertyAssignment(p)) continue;
       const key =
         ts.isIdentifier(p.name) || ts.isStringLiteral(p.name) ? p.name.text : p.name.getText(sf);
       if (isTv && key === 'base') {
-        visitClassExpr(p.initializer, true);
-      } else if (isTv && key === 'slots' && ts.isObjectLiteralExpression(p.initializer)) {
-        for (const s of p.initializer.properties)
-          if (ts.isPropertyAssignment(s)) visitClassExpr(s.initializer, true);
-      } else if (key === 'variants' && ts.isObjectLiteralExpression(p.initializer)) {
-        for (const ax of p.initializer.properties)
-          if (ts.isPropertyAssignment(ax) && ts.isObjectLiteralExpression(ax.initializer))
-            for (const v of ax.initializer.properties) {
+        visitClassExpr(p.initializer, true, new Set(), inDisabledCtx);
+      } else if (isTv && key === 'slots') {
+        const slotsObj = unwrapExpr(p.initializer);
+        if (ts.isObjectLiteralExpression(slotsObj)) {
+          for (const s of slotsObj.properties)
+            if (ts.isPropertyAssignment(s))
+              visitClassExpr(s.initializer, true, new Set(), inDisabledCtx);
+        }
+      } else if (key === 'variants') {
+        const variantsObj = unwrapExpr(p.initializer);
+        if (ts.isObjectLiteralExpression(variantsObj)) {
+          for (const ax of variantsObj.properties) {
+            if (!ts.isPropertyAssignment(ax)) continue;
+            const axObj = unwrapExpr(ax.initializer);
+            if (!ts.isObjectLiteralExpression(axObj)) continue;
+            const axKey =
+              ts.isIdentifier(ax.name) || ts.isStringLiteral(ax.name)
+                ? ax.name.text
+                : ax.name.getText(sf);
+            for (const v of axObj.properties) {
               if (!ts.isPropertyAssignment(v)) continue;
-              if (isTv && ts.isObjectLiteralExpression(v.initializer)) {
-                for (const slotProp of v.initializer.properties)
-                  if (ts.isPropertyAssignment(slotProp)) visitClassExpr(slotProp.initializer, true);
+              const vKey =
+                ts.isIdentifier(v.name) || ts.isStringLiteral(v.name)
+                  ? v.name.text
+                  : v.name.getText(sf);
+              const vDisabled = inDisabledCtx || (/disabled/i.test(axKey) && vKey !== 'false');
+              const vInit = unwrapExpr(v.initializer);
+              if (isTv && ts.isObjectLiteralExpression(vInit)) {
+                for (const slotProp of vInit.properties)
+                  if (ts.isPropertyAssignment(slotProp))
+                    visitClassExpr(slotProp.initializer, true, new Set(), vDisabled);
               } else {
-                visitClassExpr(v.initializer, true);
+                visitClassExpr(v.initializer, true, new Set(), vDisabled);
               }
             }
-      } else if (
-        (key === 'compoundVariants' || (isTv && key === 'compoundSlots')) &&
-        ts.isArrayLiteralExpression(p.initializer)
-      ) {
-        for (const el of p.initializer.elements)
-          if (ts.isObjectLiteralExpression(el))
-            for (const q of el.properties)
-              if (ts.isPropertyAssignment(q) && ['className', 'class'].includes(q.name.getText(sf)))
-                visitClassExpr(q.initializer, true);
+          }
+        }
+      } else if (key === 'compoundVariants' || (isTv && key === 'compoundSlots')) {
+        const arr = unwrapExpr(p.initializer);
+        if (ts.isArrayLiteralExpression(arr)) {
+          for (const el of arr.elements) {
+            const elObj = unwrapExpr(el);
+            if (ts.isObjectLiteralExpression(elObj))
+              for (const q of elObj.properties)
+                if (
+                  ts.isPropertyAssignment(q) &&
+                  ['className', 'class'].includes(q.name.getText(sf))
+                )
+                  visitClassExpr(q.initializer, true, new Set(), inDisabledCtx);
+          }
+        }
       }
     }
   };
-  const visitClassCall = (call: ts.CallExpression, fn: string) => {
+  const visitClassCall = (call: ts.CallExpression, fn: string, inDisabledCtx = false) => {
     if (fn === 'cva') {
-      visitClassExpr(call.arguments[0], true);
-      visitVariantConfig(call.arguments[1], false);
+      visitClassExpr(call.arguments[0], true, new Set(), inDisabledCtx);
+      visitVariantConfig(call.arguments[1], false, inDisabledCtx);
       return;
     }
     if (fn === 'tv') {
       const first = call.arguments[0];
-      if (first && ts.isObjectLiteralExpression(first)) {
-        visitVariantConfig(first, true);
+      const unwrappedFirst = first ? unwrapExpr(first) : undefined;
+      if (unwrappedFirst && ts.isObjectLiteralExpression(unwrappedFirst)) {
+        visitVariantConfig(unwrappedFirst, true, inDisabledCtx);
       } else {
-        visitClassExpr(first, true);
-        visitVariantConfig(call.arguments[1], true);
+        visitClassExpr(first, true, new Set(), inDisabledCtx);
+        visitVariantConfig(call.arguments[1], true, inDisabledCtx);
       }
       return;
     }
-    for (const a of call.arguments) visitClassExpr(a, true);
+    for (const a of call.arguments) visitClassExpr(a, true, new Set(), inDisabledCtx);
   };
 
   // ---- per-element class branches (layout-sibling-margin, geometry-depth-double, ported language rules) ----
@@ -1048,19 +1257,12 @@ export function analyzeFile(
       if (resolved) return collectClassBranches(resolved, inFn, new Set(seenIds).add(e.text));
       return [[]];
     }
-    if (
-      ts.isElementAccessExpression(e) &&
-      ts.isIdentifier(e.expression) &&
-      !seenIds.has(e.expression.text)
-    ) {
-      const resolved = constExprs.get(e.expression.text);
-      if (resolved && ts.isObjectLiteralExpression(resolved)) {
-        const nextSeen = new Set(seenIds).add(e.expression.text);
+    if (ts.isElementAccessExpression(e) || ts.isPropertyAccessExpression(e)) {
+      const hit = lookupObjectProps(e.expression, accessKeyOf(e), seenIds);
+      if (hit) {
         const alts: ClassToken[][] = [];
-        for (const prop of resolved.properties) {
-          if (ts.isPropertyAssignment(prop))
-            alts.push(...collectClassBranches(prop.initializer, inFn, nextSeen));
-        }
+        for (const propInit of hit.props)
+          alts.push(...collectClassBranches(propInit, inFn, hit.nextSeen));
         return alts.length ? alts.slice(0, MAX_CLASS_BRANCHES) : [[]];
       }
       return [[]];
@@ -1150,9 +1352,16 @@ export function analyzeFile(
     if (needMargin) {
       const reported = new Set<string>();
       for (const branch of branches) {
-        if (branch.some((t) => t.utility === 'absolute' || t.utility === 'fixed')) continue;
+        if (
+          branch.some(
+            (t) => t.variants.length === 0 && (t.utility === 'absolute' || t.utility === 'fixed'),
+          )
+        )
+          continue;
         const hasTopBorder = branch.some(
-          (t) => t.utility === 'border-t' || t.utility.startsWith('border-t-'),
+          (t) =>
+            t.variants.length === 0 &&
+            (t.utility === 'border-t' || t.utility.startsWith('border-t-')),
         );
         for (const t of branch) {
           const key = `${t.at}:${t.cls}`;
@@ -1181,8 +1390,12 @@ export function analyzeFile(
           if (!isPositiveSpaceValue(val, true)) continue;
           if (
             axis === 't' &&
+            t.variants.length === 0 &&
             hasTopBorder &&
-            branch.some((u) => u.utility === `pt-${val}` || u.utility === `py-${val}`)
+            branch.some(
+              (u) =>
+                u.variants.length === 0 && (u.utility === `pt-${val}` || u.utility === `py-${val}`),
+            )
           ) {
             continue;
           }
@@ -1338,12 +1551,28 @@ export function analyzeFile(
   };
 
   // ---- style objects ----
-  const checkStyle = (obj: ts.ObjectLiteralExpression) => {
+  const seenStyleObjects = new Set<ts.ObjectLiteralExpression>();
+  const checkStyle = (obj: ts.ObjectLiteralExpression, seenIds: Set<string> = new Set()) => {
     for (const p of obj.properties) {
+      if (ts.isSpreadAssignment(p)) {
+        const target = unwrapExpr(p.expression);
+        if (ts.isIdentifier(target) && !seenIds.has(target.text)) {
+          const resolved = constExprs.get(target.text);
+          if (
+            resolved &&
+            ts.isObjectLiteralExpression(resolved) &&
+            !seenStyleObjects.has(resolved)
+          ) {
+            seenStyleObjects.add(resolved);
+            checkStyle(resolved, new Set(seenIds).add(target.text));
+          }
+        }
+        continue;
+      }
       if (!ts.isPropertyAssignment(p)) continue;
       const key = ts.isIdentifier(p.name) || ts.isStringLiteral(p.name) ? p.name.text : undefined;
       if (!key || key.startsWith('--')) continue; // custom properties carry runtime data: allowed
-      const v = p.initializer;
+      const v = unwrapExpr(p.initializer);
       if (MOTION_STYLE_TIME.test(key) || MOTION_STYLE_CURVE.test(key)) {
         if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))
           reportMotion(p.getStart(), p.getText(sf), `Inline style ${key}`, v.text);
@@ -1532,7 +1761,10 @@ export function analyzeFile(
     }
 
     // compose-decorative-button-tone
-    if (exp === 'Button' && enabled.has('compose-decorative-button-tone')) {
+    if (
+      (exp === 'Button' || exp === 'IconButton') &&
+      enabled.has('compose-decorative-button-tone')
+    ) {
       const toneAttr = attrNamed(o, 'tone');
       if (toneAttr) {
         for (const { value, node } of stringValues(toneAttr)) {
@@ -1541,7 +1773,7 @@ export function analyzeFile(
               'compose-decorative-button-tone',
               node.getStart(),
               firstLine(o.getText(sf)),
-              `<Button tone="${value}"> uses a status color for an interactive button.`,
+              `<${exp} tone="${value}"> uses a status color for an interactive button.`,
               'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
             );
           }
@@ -1693,7 +1925,11 @@ export function analyzeFile(
     if (isTrue(hidden) && !spread && tabValue !== -1 && !isTrue(attrNamed(o, 'disabled'))) {
       const exp = intrinsic ? undefined : resolveTag(o.tagName);
       const comp = exp ? idx.byExport.get(exp) : undefined;
-      const el = intrinsic ? tag : comp && exp === comp.name ? comp.el : undefined;
+      const el = intrinsic
+        ? tag
+        : comp && exp === comp.name
+          ? (CONTROL_EL_OVERRIDE[comp.id] ?? comp.el)
+          : undefined;
       const type = attrNamed(o, 'type');
       const focusable =
         (tabValue !== undefined && tabValue >= 0) ||
@@ -2002,6 +2238,30 @@ export function analyzeFile(
     if (exp === 'AspectFrame') return 'yes';
     return 'nested';
   };
+  const styleHasHeightBound = (
+    obj: ts.ObjectLiteralExpression,
+    seenIds: Set<string> = new Set(),
+  ): boolean => {
+    for (const p of obj.properties) {
+      if (ts.isPropertyAssignment(p)) {
+        const key = ts.isIdentifier(p.name) || ts.isStringLiteral(p.name) ? p.name.text : undefined;
+        if (key && /^(height|maxHeight|aspectRatio)$/.test(key)) return true;
+      } else if (ts.isSpreadAssignment(p)) {
+        const target = unwrapExpr(p.expression);
+        if (ts.isIdentifier(target) && !seenIds.has(target.text)) {
+          const resolved = constExprs.get(target.text);
+          if (
+            resolved &&
+            ts.isObjectLiteralExpression(resolved) &&
+            styleHasHeightBound(resolved, new Set(seenIds).add(target.text))
+          ) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
   const checkUnconstrainedImg = (o: Opening) => {
     if (!usesCaustic || !enabled.has('media-unconstrained-img')) return;
     if (!isIntrinsic(o.tagName) || !ts.isIdentifier(o.tagName) || o.tagName.text !== 'img') return;
@@ -2025,16 +2285,17 @@ export function analyzeFile(
     if (
       styleAttr?.initializer &&
       ts.isJsxExpression(styleAttr.initializer) &&
-      styleAttr.initializer.expression &&
-      ts.isObjectLiteralExpression(styleAttr.initializer.expression)
+      styleAttr.initializer.expression
     ) {
-      const hasBound = styleAttr.initializer.expression.properties.some(
-        (p) =>
-          ts.isPropertyAssignment(p) &&
-          ts.isIdentifier(p.name) &&
-          /^(height|maxHeight|aspectRatio)$/.test(p.name.text),
-      );
-      if (hasBound) return;
+      const styleExpr = unwrapExpr(styleAttr.initializer.expression);
+      const resolvedStyle = ts.isIdentifier(styleExpr) ? constExprs.get(styleExpr.text) : styleExpr;
+      if (
+        resolvedStyle &&
+        ts.isObjectLiteralExpression(resolvedStyle) &&
+        styleHasHeightBound(resolvedStyle)
+      ) {
+        return;
+      }
     }
     report(
       'media-unconstrained-img',
@@ -2046,7 +2307,6 @@ export function analyzeFile(
   };
 
   // ---- walk ----
-  const seenStyleObjects = new Set<ts.ObjectLiteralExpression>();
   const visit = (n: ts.Node) => {
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
       const tagName = ts.isIdentifier(n.tagName) ? n.tagName.text : undefined;
@@ -2082,7 +2342,7 @@ export function analyzeFile(
           ts.isJsxExpression(a.initializer) &&
           a.initializer.expression
         ) {
-          const expr = a.initializer.expression;
+          const expr = unwrapExpr(a.initializer.expression);
           if (ts.isObjectLiteralExpression(expr) && !seenStyleObjects.has(expr)) {
             seenStyleObjects.add(expr);
             checkStyle(expr);
@@ -2134,4 +2394,184 @@ export function analyzeFile(
   visit(sf);
   checkCardSoup();
   return findings;
+}
+
+/** Extracts Caustic re-exports and local wrappers from a barrel/wrapper source file (pure AST, no I/O). */
+export function inspectBarrelSource(
+  filePath: string,
+  text: string,
+  idx: CatalogIndex,
+  copied?: RegExp,
+  resolveNested?: (specifier: string) => BarrelResolution | undefined,
+): BarrelResolution | undefined {
+  const kind = /\.[jt]sx$/.test(filePath)
+    ? ts.ScriptKind.TSX
+    : /\.jsx?$|\.[mc]js$/.test(filePath)
+      ? ts.ScriptKind.JSX
+      : ts.ScriptKind.TS;
+  const sf = ts.createSourceFile(
+    filePath,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    kind === ts.ScriptKind.JSX ? ts.ScriptKind.TSX : kind,
+  );
+  const named = new Map<string, string>();
+  const namespaces = new Set<string>();
+  const wrappers = new Set<string>();
+  let star = false;
+  let fileUsesCaustic = false;
+  const localImports = new Map<string, string>();
+  const localNamespaceImports = new Set<string>();
+
+  for (const st of sf.statements) {
+    if (ts.isImportDeclaration(st) && ts.isStringLiteral(st.moduleSpecifier)) {
+      const clause = st.importClause;
+      if (!clause || clause.isTypeOnly) continue;
+      const spec = st.moduleSpecifier.text;
+      if (spec === PACKAGE || copied?.test(spec)) {
+        fileUsesCaustic = true;
+        if (clause.namedBindings && ts.isNamespaceImport(clause.namedBindings)) {
+          localNamespaceImports.add(clause.namedBindings.name.text);
+        } else if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
+          for (const el of clause.namedBindings.elements) {
+            if (!el.isTypeOnly) localImports.set(el.name.text, (el.propertyName ?? el.name).text);
+          }
+        }
+      } else if (resolveNested) {
+        const sub = resolveNested(spec);
+        if (sub) {
+          if (clause.name) {
+            const def = sub.named.get('default');
+            if (def) {
+              localImports.set(clause.name.text, def);
+              fileUsesCaustic = true;
+            } else if (sub.wrappers.has('default')) {
+              fileUsesCaustic = true;
+            }
+          }
+          if (clause.namedBindings && ts.isNamespaceImport(clause.namedBindings)) {
+            if (sub.star) {
+              localNamespaceImports.add(clause.namedBindings.name.text);
+              fileUsesCaustic = true;
+            } else if (sub.named.size > 0 || sub.wrappers.size > 0) {
+              fileUsesCaustic = true;
+            }
+          }
+          if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
+            for (const el of clause.namedBindings.elements) {
+              if (el.isTypeOnly) continue;
+              const orig = (el.propertyName ?? el.name).text;
+              const mapped = sub.named.get(orig);
+              if (mapped) {
+                localImports.set(el.name.text, mapped);
+                fileUsesCaustic = true;
+              } else if (
+                sub.star &&
+                (idx.allExports.has(orig) || NON_COMPONENT_EXPORTS.has(orig))
+              ) {
+                localImports.set(el.name.text, orig);
+                fileUsesCaustic = true;
+              } else if (sub.namespaces.has(orig)) {
+                localNamespaceImports.add(el.name.text);
+                fileUsesCaustic = true;
+              } else if (sub.wrappers.has(orig)) {
+                fileUsesCaustic = true;
+              }
+            }
+          }
+        }
+      }
+      continue;
+    }
+
+    if (ts.isExportDeclaration(st) && !st.isTypeOnly) {
+      if (st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier)) {
+        const spec = st.moduleSpecifier.text;
+        if (spec === PACKAGE || copied?.test(spec)) {
+          fileUsesCaustic = true;
+          if (!st.exportClause) {
+            star = true;
+          } else if (ts.isNamespaceExport(st.exportClause)) {
+            namespaces.add(st.exportClause.name.text);
+          } else if (ts.isNamedExports(st.exportClause)) {
+            for (const el of st.exportClause.elements) {
+              if (!el.isTypeOnly) named.set(el.name.text, (el.propertyName ?? el.name).text);
+            }
+          }
+        } else if (resolveNested) {
+          const sub = resolveNested(spec);
+          if (sub) {
+            if (!st.exportClause) {
+              if (sub.star) star = true;
+              for (const [k, v] of sub.named) named.set(k, v);
+              for (const ns of sub.namespaces) namespaces.add(ns);
+              for (const w of sub.wrappers) wrappers.add(w);
+            } else if (ts.isNamespaceExport(st.exportClause)) {
+              if (sub.star) namespaces.add(st.exportClause.name.text);
+              else if (sub.named.size > 0 || sub.wrappers.size > 0) {
+                wrappers.add(st.exportClause.name.text);
+              }
+            } else if (ts.isNamedExports(st.exportClause)) {
+              for (const el of st.exportClause.elements) {
+                if (el.isTypeOnly) continue;
+                const orig = (el.propertyName ?? el.name).text;
+                const mapped = sub.named.get(orig);
+                if (mapped) named.set(el.name.text, mapped);
+                else if (
+                  sub.star &&
+                  (idx.allExports.has(orig) || NON_COMPONENT_EXPORTS.has(orig))
+                ) {
+                  named.set(el.name.text, orig);
+                } else if (sub.namespaces.has(orig)) {
+                  namespaces.add(el.name.text);
+                } else if (sub.wrappers.has(orig)) {
+                  wrappers.add(el.name.text);
+                }
+              }
+            }
+          }
+        }
+      } else if (!st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)) {
+        for (const el of st.exportClause.elements) {
+          if (el.isTypeOnly) continue;
+          const localName = (el.propertyName ?? el.name).text;
+          const mapped = localImports.get(localName);
+          if (mapped) named.set(el.name.text, mapped);
+          else if (localNamespaceImports.has(localName)) namespaces.add(el.name.text);
+          else if (fileUsesCaustic) wrappers.add(el.name.text);
+        }
+      }
+      continue;
+    }
+
+    if (ts.isExportAssignment(st) && !st.isExportEquals) {
+      const expr = unwrapExpr(st.expression);
+      const mapped = ts.isIdentifier(expr) ? localImports.get(expr.text) : undefined;
+      if (mapped) named.set('default', mapped);
+      else if (fileUsesCaustic) wrappers.add('default');
+      continue;
+    }
+
+    const mods = ts.canHaveModifiers(st) ? ts.getModifiers(st) : undefined;
+    if (!mods?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    const isDefault = mods.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
+    if (ts.isFunctionDeclaration(st) || ts.isClassDeclaration(st)) {
+      if (fileUsesCaustic) {
+        if (st.name) wrappers.add(st.name.text);
+        if (isDefault) wrappers.add('default');
+      }
+    } else if (ts.isVariableStatement(st)) {
+      for (const decl of st.declarationList.declarations) {
+        if (!ts.isIdentifier(decl.name)) continue;
+        const init = decl.initializer ? unwrapExpr(decl.initializer) : undefined;
+        const mapped = init && ts.isIdentifier(init) ? localImports.get(init.text) : undefined;
+        if (mapped) named.set(decl.name.text, mapped);
+        else if (fileUsesCaustic) wrappers.add(decl.name.text);
+      }
+    }
+  }
+
+  if (!star && named.size === 0 && namespaces.size === 0 && wrappers.size === 0) return undefined;
+  return { named, star, namespaces, wrappers };
 }

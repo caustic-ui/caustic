@@ -137,7 +137,7 @@
       ],
       "topology": {
         "kind": "bento-grid",
-        "tracks": "repeat(3, minmax(0, 1fr)) (or custom 12-col CSS grid spans via colSpan)",
+        "tracks": "repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)",
         "gap": "gap-4",
         "align": "items-stretch",
         "collapseBelow": "900px"
@@ -161,7 +161,7 @@
           "radius": "md",
           "typography": "TL3-1",
           "border": "none",
-          "span": "col-span-7 on row 1 (or dominant asymmetric span)",
+          "span": "2-column span on row 1 in a 3-column bento tray (or dominant asymmetric span)",
           "accepts": {
             "tiers": [
               "panel"
@@ -182,12 +182,12 @@
           "radius": "md",
           "typography": "TL3-3",
           "border": "none",
-          "span": "col-span-5 on row 1, col-span-4 each on row 2",
+          "span": "1-column span beside focal-tile on row 1, 1-column span each on row 2",
           "role": "Peer asymmetric matte sheets presenting secondary metrics, compact visuals, or short claims."
         }
       ],
       "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-surface sheets (gap-4, rounded-md, p-card).",
-      "spatialSignature": "page-lg, M3 12-col bento, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3",
+      "spatialSignature": "page-lg, M3 3-col bento grid, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3",
       "bestFor": "Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.",
       "keywords": [
         "bento",
@@ -661,7 +661,7 @@
         },
         {
           "slot": "work-stage",
-          "surface": "bg-bg-sunken",
+          "surface": "bg-bg",
           "emphasis": "focal",
           "pad": "p-16",
           "border": "none",
@@ -672,7 +672,7 @@
               "panel"
             ]
           },
-          "role": "Quiet sunken central workspace framing canvas, code diff, or multi-column board."
+          "role": "Open M1 central workspace stage framing canvas, code diff, telemetry, or multi-column board."
         },
         {
           "slot": "inspector-pane",
@@ -696,7 +696,7 @@
           "role": "Compact property inspector with dense 28px/32px controls and tabular numerals."
         }
       ],
-      "summary": "Full-viewport compact multi-pane workbench dividing a sunken central work stage from crisp 248px nav and 320px inspector rails.",
+      "summary": "Full-viewport compact multi-pane workbench dividing an open central work stage from crisp 248px nav and 320px inspector rails.",
       "spatialSignature": "full, compact, 248px + 1fr + 320px shell, independent single scroll panes (PL4), TL3-2/TL3-4",
       "bestFor": "Design editors, code-review studios, visual builders, and multi-pane IDEs.",
       "keywords": [
@@ -801,6 +801,8 @@
               "panel"
             ],
             "families": [
+              "reading-viewer",
+              "configuration",
               "showcase",
               "analytics"
             ]
@@ -1738,7 +1740,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "disabled": {
             "type": "boolean",
@@ -1760,7 +1762,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "chevron": {
             "type": "'start' | 'end'",
@@ -1787,7 +1789,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "forceMount": {
             "type": "true",
@@ -1804,7 +1806,7 @@
           "className": {
             "type": "string",
             "required": false,
-            "description": ""
+            "description": "Extra classes for the disclosure container."
           },
           "count": {
             "type": "ReactNode",
@@ -1933,7 +1935,7 @@
           "slot": "item",
           "el": "any",
           "parent": "Accordion",
-          "required": true,
+          "required": false,
           "description": "One section: wraps a trigger and its content, keyed by the item value."
         },
         {
@@ -1941,7 +1943,7 @@
           "slot": "trigger",
           "el": "any",
           "parent": "AccordionItem",
-          "required": true,
+          "required": false,
           "description": "Header button with a trailing chevron; toggles the section and its aria-expanded state."
         },
         {
@@ -1949,7 +1951,7 @@
           "slot": "content",
           "el": "div",
           "parent": "AccordionItem",
-          "required": true,
+          "required": false,
           "description": "The body. Radix keeps the region mounted (forceMount) so the close can run; the Collapse preset animates its height from the motion presets (open: layout duration, panel ease; close: exit-layout duration, standard ease) and unmounts the body once closed. Reduced motion switches at once."
         },
         {
@@ -2886,21 +2888,21 @@
           "name": "AgentRequestCount",
           "slot": "count",
           "el": "span",
-          "required": true,
+          "required": false,
           "description": "The number in a review title: tabular, at least two digits wide, left-aligned."
         },
         {
           "name": "AgentRequestProse",
           "slot": "prose",
           "el": "p",
-          "required": true,
+          "required": false,
           "description": "The agent's prose in the body: what it will do, in the voice serif (the proposal summary)."
         },
         {
           "name": "AgentRequestSummary",
           "slot": "summary",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "The chip row in the body: the footprint of a proposal (\"+ 1 component\") or the toned summary of a review. Read-only chips."
         }
       ],
@@ -4524,7 +4526,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Disables interaction and applies the disabled appearance."
           },
           "label": {
             "type": "string",
@@ -4589,7 +4591,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Disables interaction and applies the disabled appearance."
           },
           "label": {
             "type": "string",
@@ -4680,7 +4682,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Disables interaction and applies the disabled appearance."
           },
           "label": {
             "type": "string",
@@ -4794,7 +4796,7 @@
           "slot": "aside",
           "el": "aside",
           "parent": "AppShell",
-          "required": true,
+          "required": false,
           "description": "Trailing contextual rail in an AppShell. Shown at 1280px and wider when asideOpen is true."
         },
         {
@@ -4802,7 +4804,7 @@
           "slot": "aside-trigger",
           "el": "any",
           "parent": "AppShellHeader",
-          "required": true,
+          "required": false,
           "description": "Standalone IconButton that toggles the trailing AppShellAside from anywhere inside AppShell."
         },
         {
@@ -4810,7 +4812,7 @@
           "slot": "header",
           "el": "header",
           "parent": "AppShell",
-          "required": true,
+          "required": false,
           "description": "Sticky 48px header band at the top of the AppShell stage or across the full desktop window width."
         },
         {
@@ -4818,14 +4820,14 @@
           "slot": "main",
           "el": "main",
           "parent": "AppShell",
-          "required": true,
+          "required": false,
           "description": "Primary workspace stage inside an AppShell. Owns vertical scroll when contained is true."
         },
         {
           "name": "AppShellMobileTrigger",
           "slot": "mobile-trigger",
           "el": "any",
-          "required": true,
+          "required": false,
           "description": "Button shown below 900px inside AppShellHeader to toggle the mobile navigation Sheet."
         },
         {
@@ -4833,7 +4835,7 @@
           "slot": "rail",
           "el": "nav",
           "parent": "AppShell",
-          "required": true,
+          "required": false,
           "description": "Optional far-left 60px workspace icon rail. Hidden below 900px and collapses to 0px when omitted."
         },
         {
@@ -4841,7 +4843,7 @@
           "slot": "sidebar",
           "el": "aside",
           "parent": "AppShell",
-          "required": true,
+          "required": false,
           "description": "Leading navigation sidebar in an AppShell. Docks at 900px and wider when sidebarOpen is true, and opens inside a left Sheet below 900px when mobileNavOpen is true."
         },
         {
@@ -4849,7 +4851,7 @@
           "slot": "sidebar-header",
           "el": "div",
           "parent": "AppShellSidebar",
-          "required": true,
+          "required": false,
           "description": "48px header band at the top of AppShellSidebar matching AppShellHeader rhythm and traffic-light padding."
         },
         {
@@ -4857,7 +4859,7 @@
           "slot": "sidebar-trigger",
           "el": "any",
           "parent": "AppShellHeader",
-          "required": true,
+          "required": false,
           "description": "Standalone IconButton that toggles the desktop sidebar at 900px and wider and the mobile navigation Sheet below 900px. Can be placed anywhere inside AppShell."
         }
       ],
@@ -5448,7 +5450,7 @@
           "slot": "overlay",
           "el": "div",
           "parent": "AspectFrame",
-          "required": true,
+          "required": false,
           "description": "Positioned overlay slot anchored to a corner or the center of an AspectFrame."
         }
       ],
@@ -5457,14 +5459,14 @@
           "slot": "root",
           "dataSlot": "aspect-frame",
           "el": "div",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "viewport",
           "dataSlot": "aspect-frame-viewport",
           "el": "div",
           "parent": "root",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "overlay",
@@ -7340,7 +7342,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Disables interaction and applies the disabled appearance."
           },
           "label": {
             "type": "string",
@@ -7416,7 +7418,7 @@
           "slot": "item",
           "el": "a",
           "parent": "Breadcrumb",
-          "required": true,
+          "required": false,
           "description": "An ancestor link in tertiary text; the parent of the current page in secondary text."
         },
         {
@@ -7424,7 +7426,7 @@
           "slot": "ellipsis",
           "el": "any",
           "parent": "Breadcrumb",
-          "required": true,
+          "required": false,
           "description": "Collapsed middle path. Revealing the hidden entries is the consumer's job."
         },
         {
@@ -7432,7 +7434,7 @@
           "slot": "current",
           "el": "span",
           "parent": "Breadcrumb",
-          "required": true,
+          "required": false,
           "description": "The current page: primary text, not a link."
         }
       ],
@@ -7592,12 +7594,12 @@
         "iconEnd": {
           "type": "ReactNode",
           "required": false,
-          "description": ""
+          "description": "Trailing icon rendered after the label."
         },
         "iconStart": {
           "type": "ReactNode",
           "required": false,
-          "description": ""
+          "description": "Leading icon rendered before the label."
         },
         "loading": {
           "type": "boolean",
@@ -7685,12 +7687,12 @@
           "iconEnd": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Trailing icon rendered after the label."
           },
           "iconStart": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Leading icon rendered before the label."
           },
           "loading": {
             "type": "boolean",
@@ -8078,7 +8080,7 @@
           "slot": "separator",
           "el": "span",
           "parent": "ButtonGroup",
-          "required": true,
+          "required": false,
           "description": "Vertical hairline between two runs of actions (left, center, right | top, middle, bottom)."
         }
       ],
@@ -9154,7 +9156,7 @@
           "slot": "header",
           "el": "div",
           "parent": "Card",
-          "required": true,
+          "required": false,
           "description": "Row: optional leading CardIcon, a CardHeading (flexible) and an optional CardTrailing. Use headerAlign=\"center\" with a tile, badge or switch."
         },
         {
@@ -9162,7 +9164,7 @@
           "slot": "icon",
           "el": "span",
           "parent": "CardHeader",
-          "required": true,
+          "required": false,
           "description": "Leading tile for an 18px icon glyph. Decorative, so it is hidden from assistive technology."
         },
         {
@@ -9170,7 +9172,7 @@
           "slot": "heading",
           "el": "div",
           "parent": "CardHeader",
-          "required": true,
+          "required": false,
           "description": "Grid that stacks title and description with a 4px gap."
         },
         {
@@ -9186,7 +9188,7 @@
           "slot": "description",
           "el": "span",
           "parent": "CardHeading",
-          "required": true,
+          "required": false,
           "description": "One sentence under the title."
         },
         {
@@ -9194,7 +9196,7 @@
           "slot": "trailing",
           "el": "div",
           "parent": "CardHeader",
-          "required": true,
+          "required": false,
           "description": "Direct control in a header: IconButton sm, Badge or Switch. Pulled up so its hit area does not push the title down; an IconButton is also pulled to the right edge."
         },
         {
@@ -9202,7 +9204,7 @@
           "slot": "body",
           "el": "div",
           "parent": "Card",
-          "required": true,
+          "required": false,
           "description": "Secondary-colored content grid. Bleed rows with a negative inline margin equal to the inset."
         },
         {
@@ -9210,7 +9212,7 @@
           "slot": "footer",
           "el": "div",
           "parent": "Card",
-          "required": true,
+          "required": false,
           "description": "Row of actions or meta. footer: start (free), end (actions right), divided (hairline above) or block (full-width button)."
         },
         {
@@ -9218,7 +9220,7 @@
           "slot": "meta",
           "el": "span",
           "parent": "CardFooter",
-          "required": true,
+          "required": false,
           "description": "Tertiary 12px line with an optional 14px icon. Valid in a footer or a header."
         },
         {
@@ -9226,7 +9228,7 @@
           "slot": "spacer",
           "el": "span",
           "parent": "CardFooter",
-          "required": true,
+          "required": false,
           "description": "Flexible filler that pushes what follows to the end of a footer."
         }
       ],
@@ -9577,7 +9579,7 @@
           "slot": "item",
           "el": "li",
           "parent": "ChangeDetail",
-          "required": true,
+          "required": false,
           "description": "One change: a label line and a values line. Give it an aria-label that states the whole change."
         }
       ],
@@ -10632,7 +10634,7 @@
           "slot": "root",
           "dataSlot": "chip",
           "el": "button",
-          "optional": false
+          "optional": true
         }
       ],
       "events": {
@@ -10805,7 +10807,7 @@
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
           "default": "md",
           "required": false,
-          "description": "",
+          "description": "Corner radius of each item (default md).",
           "values": [
             "none",
             "xs",
@@ -10829,7 +10831,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "",
+          "description": "Padding and typography step for items (default md).",
           "values": [
             "xs",
             "sm",
@@ -10939,7 +10941,7 @@
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
             "required": false,
-            "description": "",
+            "description": "Corner radius of each item (default md).",
             "values": [
               "none",
               "xs",
@@ -10963,7 +10965,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "",
+            "description": "Padding and typography step for items (default md).",
             "values": [
               "xs",
               "sm",
@@ -11131,7 +11133,7 @@
           "slot": "item",
           "el": "button",
           "parent": "ChoiceGroup",
-          "required": true,
+          "required": false,
           "description": "One option. Reads as a radio in single selection and as a checkbox in multiple selection."
         }
       ],
@@ -11153,14 +11155,14 @@
           "slot": "item",
           "dataSlot": "choice-group-item",
           "el": "button",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "title",
           "dataSlot": "choice-group-title",
           "el": "b",
           "parent": "item",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "icon",
@@ -11174,14 +11176,14 @@
           "dataSlot": "choice-group-indicator",
           "el": "span",
           "parent": "item",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "indicator-dot",
           "dataSlot": "choice-group-indicator-dot",
           "el": "span",
           "parent": "indicator",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "description",
@@ -11352,7 +11354,7 @@
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
           "default": "md",
           "required": false,
-          "description": "",
+          "description": "Corner radius of each tile (default md).",
           "values": [
             "none",
             "xs",
@@ -11376,7 +11378,7 @@
           "type": "'none' | 'sm' | 'md' | 'lg'",
           "default": "none",
           "required": false,
-          "description": "",
+          "description": "Elevation shadow of each tile (default none).",
           "values": [
             "none",
             "sm",
@@ -11388,7 +11390,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "",
+          "description": "Height and typography step for tiles (default md).",
           "values": [
             "xs",
             "sm",
@@ -11488,7 +11490,7 @@
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
             "required": false,
-            "description": "",
+            "description": "Corner radius of each tile (default md).",
             "values": [
               "none",
               "xs",
@@ -11512,7 +11514,7 @@
             "type": "'none' | 'sm' | 'md' | 'lg'",
             "default": "none",
             "required": false,
-            "description": "",
+            "description": "Elevation shadow of each tile (default none).",
             "values": [
               "none",
               "sm",
@@ -11524,7 +11526,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "",
+            "description": "Height and typography step for tiles (default md).",
             "values": [
               "xs",
               "sm",
@@ -11675,7 +11677,7 @@
           "slot": "item",
           "el": "button",
           "parent": "ChoiceTiles",
-          "required": true,
+          "required": false,
           "description": "One tile with a title, an optional description and an optional glyph. A radio in single selection, a checkbox in multiple."
         }
       ],
@@ -12103,7 +12105,7 @@
           "slot": "comment",
           "el": "span",
           "parent": "CodeDiffHunk",
-          "required": true,
+          "required": false,
           "description": "A review comment under a line, in the interface voice."
         },
         {
@@ -12111,7 +12113,7 @@
           "slot": "hunk",
           "el": "span",
           "parent": "CodeDiff",
-          "required": true,
+          "required": false,
           "description": "One hunk of a diff: a header with the hunk's own Reject / Accept, then its lines (and comments)."
         },
         {
@@ -12119,14 +12121,14 @@
           "slot": "line",
           "el": "span",
           "parent": "CodeDiffHunk",
-          "required": true,
+          "required": false,
           "description": "One unified diff line: number, sign and content."
         },
         {
           "name": "CodeDiffToken",
           "slot": "token",
           "el": "span",
-          "required": true,
+          "required": false,
           "description": "A syntax span inside a line. Syntax colours only; the diff tints never change."
         }
       ],
@@ -12745,7 +12747,7 @@
             "type": "'start' | 'center' | 'end'",
             "default": "start",
             "required": false,
-            "description": "",
+            "description": "Alignment of the popover relative to the anchor.",
             "values": [
               "start",
               "center",
@@ -12771,7 +12773,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Uncontrolled initial open state of the popover."
           },
           "defaultValue": {
             "type": "ColorValue",
@@ -12782,7 +12784,7 @@
               "a": 1
             },
             "required": false,
-            "description": ""
+            "description": "Uncontrolled initial color."
           },
           "describedBy": {
             "type": "| Partial<Record<'hex' | 'alphaField' | 'hsvH' | 'hsvS' | 'hsvV', string>>",
@@ -12840,7 +12842,7 @@
           "onFieldBlur": {
             "type": "| ((event: { field: 'hex' | 'alphaField' | 'hsvH' | 'hsvS' | 'hsvV'; dirty: boolean }) => void)",
             "required": false,
-            "description": ""
+            "description": "Called when a numeric or hex field loses focus."
           },
           "onFieldCommit": {
             "type": "((change: ColorPickerChange) => boolean | void)",
@@ -12850,22 +12852,22 @@
           "onFieldFocus": {
             "type": "| ((event: { field: 'hex' | 'alphaField' | 'hsvH' | 'hsvS' | 'hsvV' }) => void)",
             "required": false,
-            "description": ""
+            "description": "Called when a numeric or hex field receives focus."
           },
           "onModeChange": {
             "type": "((mode: PickerMode) => void)",
             "required": false,
-            "description": ""
+            "description": "Called when the picker mode changes."
           },
           "onOpenChange": {
             "type": "((open: boolean) => void)",
             "required": false,
-            "description": "ColorPickerPopover event: popover open state changes"
+            "description": "Called when the popover open state changes."
           },
           "onPaintTypeChange": {
             "type": "((type: PaintType) => void)",
             "required": false,
-            "description": ""
+            "description": "Called when the paint type changes."
           },
           "onPreviewChange": {
             "type": "((value: ColorValue | null) => void)",
@@ -12875,12 +12877,12 @@
           "onValueChange": {
             "type": "((value: ColorValue) => void)",
             "required": false,
-            "description": ""
+            "description": "Called when the color changes."
           },
           "open": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Controlled open state of the popover."
           },
           "paintType": {
             "type": "'solid' | 'linear' | 'radial' | 'angular' | 'diamond' | 'image'",
@@ -12934,7 +12936,7 @@
             "type": "'top' | 'bottom' | 'left' | 'right'",
             "default": "bottom",
             "required": false,
-            "description": "",
+            "description": "Preferred side of the anchor to place the popover.",
             "values": [
               "top",
               "bottom",
@@ -12986,13 +12988,13 @@
               "v": 1
             },
             "required": false,
-            "description": ""
+            "description": "Uncontrolled initial saturation and brightness, both 0-1."
           },
           "disabled": {
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "true disables every control; a record disables the named parts (for example paintType while the paint type cannot change)."
+            "description": "Disables dragging and keyboard adjustments on the plane."
           },
           "hue": {
             "type": "number",
@@ -13008,12 +13010,12 @@
           "onValueChange": {
             "type": "(value: PlaneValue) => void",
             "required": false,
-            "description": ""
+            "description": "Called as saturation or brightness changes."
           },
           "onValueCommit": {
             "type": "(value: PlaneValue) => void",
             "required": false,
-            "description": "ColorPickerPlane event: fires when the pointer is released or a key step ends on the plane"
+            "description": "Called when a drag or keyboard adjustment finishes."
           },
           "pickedColor": {
             "type": "string",
@@ -13078,17 +13080,17 @@
             "type": "string",
             "default": "",
             "required": false,
-            "description": ""
+            "description": "Uncontrolled initial swatch id."
           },
           "items": {
             "type": "SwatchItem[]",
             "required": true,
-            "description": "ColorPickerSwatches prop. The swatches; the picker passes swatches plus the ones added with the add button. color is any CSS colour (a hex or a var(--cs-…) token colour) set as --swatch; label is the aria-label. ColorPickerSwatches also takes value / defaultValue (the picked id), onValueChange, and these style props: tone = the token dot (default accent), variant = outline (hairline swatches, default) / solid (bare colour) / soft (hairline swatches on a neutral.well tray, 6px padding, md corners) / ghost (hairline only under the pointer), size = the gap (4 / 4 / 6 / 8px), radius = the swatch corner (default sm), shadow = the tray elevation (default none). Selection is the check alone in every variant."
+            "description": "Swatch items rendered in the radio group."
           },
           "onValueChange": {
             "type": "(id: string) => void",
             "required": false,
-            "description": ""
+            "description": "Called when a swatch is picked."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -13207,14 +13209,14 @@
           "name": "ColorPickerPlane",
           "slot": "plane",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "ColorPicker.Plane: saturation (horizontal) and brightness (vertical) of one hue; drag the thumb or use the arrow keys. ColorPicker renders it for the plane section; it also works on its own."
         },
         {
           "name": "ColorPickerSwatches",
           "slot": "swatches",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "ColorPicker.Swatches: a radio group of equal palette swatches; the checked one is marked by a 2px ink outline set 2px off the swatch (no ring), token swatches carry a token dot. ColorPicker renders it in the swatches section; it also works on its own."
         }
       ],
@@ -14049,7 +14051,7 @@
         "children": {
           "type": "ReactNode",
           "required": false,
-          "description": ""
+          "description": "Content rendered inside the component."
         },
         "containerClassName": {
           "type": "string",
@@ -14108,7 +14110,7 @@
         "invalid": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Marks the field invalid with a danger edge."
         },
         "listLabel": {
           "type": "string",
@@ -14244,7 +14246,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Content rendered inside the component."
           },
           "containerClassName": {
             "type": "string",
@@ -14303,7 +14305,7 @@
           "invalid": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Marks the field invalid with a danger edge."
           },
           "listLabel": {
             "type": "string",
@@ -14333,7 +14335,7 @@
           "onKeyDown": {
             "type": "((e: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) => void)",
             "required": false,
-            "description": ""
+            "description": "Keydown handler forwarded to the search input or popup trigger."
           },
           "onOpenChange": {
             "type": "(open: boolean) => void",
@@ -14472,7 +14474,7 @@
           "label": {
             "type": "string",
             "required": true,
-            "description": ""
+            "description": "Option label shown in the list and matched when filtering."
           },
           "leading": {
             "type": "ReactNode",
@@ -14487,7 +14489,7 @@
           "value": {
             "type": "string",
             "required": true,
-            "description": ""
+            "description": "Option value committed when selected."
           }
         },
         "ComboboxRow": {
@@ -14555,14 +14557,14 @@
           "name": "ComboboxOption",
           "slot": "option",
           "el": "button",
-          "required": true,
+          "required": false,
           "description": "Declarative option. It renders nothing itself: Combobox reads its props, so it can filter and highlight."
         },
         {
           "name": "ComboboxRow",
           "slot": "row",
           "el": "button",
-          "required": true,
+          "required": false,
           "description": "A footer row: an action after the options, not an option (Tab stop, button)."
         },
         {
@@ -14570,7 +14572,7 @@
           "slot": "tile",
           "el": "span",
           "parent": "ComboboxRow",
-          "required": true,
+          "required": false,
           "description": "18px leading tile: one capital or a small glyph. aria-hidden."
         }
       ],
@@ -14700,7 +14702,7 @@
           "slot": "root",
           "dataSlot": "combobox",
           "el": "div",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "trigger",
@@ -15314,7 +15316,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Button label."
           },
           "disabled": {
             "type": "boolean",
@@ -15331,12 +15333,12 @@
           "iconEnd": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Trailing icon rendered after the label."
           },
           "iconStart": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Leading icon rendered before the label."
           },
           "loading": {
             "type": "boolean",
@@ -15404,14 +15406,14 @@
           "name": "ComposerChip",
           "slot": "chip",
           "el": "any",
-          "required": true,
+          "required": false,
           "description": "A control in the composer footer (permission mode, model, effort): a quiet 28px text button."
         },
         {
           "name": "ComposerImage",
           "slot": "image",
           "el": "span",
-          "required": true,
+          "required": false,
           "description": "An image attachment of the composer: a rounded thumbnail with the remove button, in the context row inside the box. Other files stay a Chip."
         }
       ],
@@ -16293,14 +16295,14 @@
           "name": "ContextAnalyticsRound",
           "slot": "round",
           "el": "i",
-          "required": true,
+          "required": false,
           "description": "The column of one round. Sized by custom properties so heights are runtime data, not classes."
         },
         {
           "name": "ContextAnalyticsSegment",
           "slot": "segment",
           "el": "i",
-          "required": true,
+          "required": false,
           "description": "One share of the context, coloured by its series."
         }
       ],
@@ -17489,7 +17491,7 @@
           "slot": "top",
           "el": "div",
           "parent": "Cover",
-          "required": true,
+          "required": false,
           "description": "Optional top header or brand slot pinned to the start edge of Cover."
         },
         {
@@ -17497,7 +17499,7 @@
           "slot": "center",
           "el": "div",
           "parent": "Cover",
-          "required": true,
+          "required": false,
           "description": "Primary focal content vertically centered within Cover via automatic vertical margins."
         },
         {
@@ -17505,7 +17507,7 @@
           "slot": "bottom",
           "el": "div",
           "parent": "Cover",
-          "required": true,
+          "required": false,
           "description": "Optional footer or legal slot pinned to the end edge of Cover."
         }
       ],
@@ -17882,7 +17884,7 @@
           "slot": "root",
           "dataSlot": "date-picker",
           "el": "div",
-          "optional": false
+          "optional": true
         }
       ],
       "events": {
@@ -17994,7 +17996,7 @@
         "asChild": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
         },
         "children": {
           "type": "ReactNode",
@@ -18128,7 +18130,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -18297,14 +18299,14 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           }
         },
         "DialogDescription": {
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           }
         },
         "DialogFooter": {},
@@ -18313,7 +18315,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           }
         }
       },
@@ -18364,7 +18366,7 @@
           "name": "DialogBody",
           "slot": "body",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "Scrolling body between the header and the footer."
         },
         {
@@ -18380,7 +18382,7 @@
           "slot": "description",
           "el": "any",
           "parent": "DialogHeader",
-          "required": true,
+          "required": false,
           "description": "Accessible description of the dialog, shown under the title."
         },
         {
@@ -18388,7 +18390,7 @@
           "slot": "footer",
           "el": "div",
           "parent": "Dialog",
-          "required": true,
+          "required": false,
           "description": "Actions, end-aligned with an 8px gap. A flex-1 empty element keeps one secondary action on the start edge."
         },
         {
@@ -18396,7 +18398,7 @@
           "slot": "header",
           "el": "div",
           "parent": "Dialog",
-          "required": true,
+          "required": false,
           "description": "Title and description. Compact frame: a 4px stack. Sectioned frame: the header band, holding the icon tile, the heading (its children) and the close button."
         },
         {
@@ -18404,7 +18406,7 @@
           "slot": "title",
           "el": "any",
           "parent": "DialogHeader",
-          "required": true,
+          "required": false,
           "description": "Accessible name of the dialog."
         }
       ],
@@ -18437,7 +18439,7 @@
           "slot": "header",
           "dataSlot": "dialog-header",
           "el": "div",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "icon",
@@ -19327,7 +19329,7 @@
         "children": {
           "type": "ReactNode",
           "required": false,
-          "description": ""
+          "description": "Form control or control group wrapped by the field."
         },
         "controlId": {
           "type": "string",
@@ -19438,7 +19440,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Form control or control group wrapped by the field."
           },
           "controlId": {
             "type": "string",
@@ -20241,13 +20243,13 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Uncontrolled initial pressed state for a toggle item."
           },
           "disabled": {
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Disables the item and prevents activation."
           },
           "icon": {
             "type": "ReactNode",
@@ -20257,7 +20259,7 @@
           "onPressedChange": {
             "type": "((pressed: boolean) => void)",
             "required": false,
-            "description": "FloatingBarItem prop: a toggle item is activated; the argument is the new on state"
+            "description": "Called when a toggle item's pressed state changes."
           },
           "pressed": {
             "type": "boolean",
@@ -20334,7 +20336,7 @@
           "slot": "group",
           "el": "span",
           "parent": "FloatingBar",
-          "required": true,
+          "required": false,
           "description": "Logical cluster of toolbar items aligned along the bar axis."
         },
         {
@@ -20342,7 +20344,7 @@
           "slot": "item",
           "el": "button",
           "parent": "FloatingBarGroup",
-          "required": true,
+          "required": false,
           "description": "Focusable icon tool or toggle button with optional shortcut hint and corner badge."
         },
         {
@@ -20350,7 +20352,7 @@
           "slot": "separator",
           "el": "span",
           "parent": "FloatingBar",
-          "required": true,
+          "required": false,
           "description": "Short perpendicular 1px hairline separating adjacent tool groups."
         }
       ],
@@ -21060,17 +21062,17 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "true disables every control; a record disables the named fields (stops covers add and remove)."
+            "description": "Disables adding, moving, and selecting stops."
           },
           "onSelectedChange": {
             "type": "(index: number) => void",
             "required": false,
-            "description": ""
+            "description": "Called when the selected stop index changes."
           },
           "onStopsChange": {
             "type": "(stops: GradientStop[]) => void",
             "required": false,
-            "description": "GradientEditorStrip event: a stop is added by pressing the bar or moved by drag or keyboard"
+            "description": "Called when stops are added or repositioned."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -22832,7 +22834,7 @@
           "name": "InspectorBindingsRow",
           "slot": "row",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "One bound property: its token in a selector, a context line, and Unbind (or a count when the selection is mixed)."
         }
       ],
@@ -23713,7 +23715,7 @@
           "onClick": {
             "type": "MouseEventHandler<HTMLElement>",
             "required": false,
-            "description": ""
+            "description": "Click handler for interactive rows."
           },
           "onOpenChange": {
             "type": "(open: boolean) => void",
@@ -23758,7 +23760,7 @@
           "title": {
             "type": "ReactNode",
             "required": true,
-            "description": ""
+            "description": "Primary label of the row."
           },
           "value": {
             "type": "ReactNode",
@@ -23882,14 +23884,14 @@
           "slot": "row",
           "el": "li",
           "parent": "List",
-          "required": true,
+          "required": false,
           "description": "One row: leading, title and description, value, trailing content and chevron. Interactive when it has onClick, href or asChild; a choice in a selection list; draggable in a reorderable list; with actions in a rowActions list."
         },
         {
           "name": "ListGroup",
           "slot": "group",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "Outer wrapper: an outside heading above, one or more lists, a note below."
         },
         {
@@ -23897,7 +23899,7 @@
           "slot": "group-heading",
           "el": "div",
           "parent": "ListGroup",
-          "required": true,
+          "required": false,
           "description": "Caption above a list, outside its surface."
         },
         {
@@ -23905,7 +23907,7 @@
           "slot": "group-footer",
           "el": "div",
           "parent": "ListGroup",
-          "required": true,
+          "required": false,
           "description": "Note below a list, outside its surface."
         },
         {
@@ -23913,7 +23915,7 @@
           "slot": "add-row",
           "el": "li",
           "parent": "List",
-          "required": true,
+          "required": false,
           "description": "The last row of a collection: a dashed top edge, a plus glyph and the label in accent.text (the list's one action)."
         },
         {
@@ -24002,7 +24004,7 @@
           "slot": "trigger",
           "dataSlot": "list-trigger",
           "el": "button",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "index",
@@ -24098,7 +24100,7 @@
           "slot": "tick",
           "dataSlot": "list-tick",
           "el": "any",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "indicator",
@@ -24548,7 +24550,7 @@
           "slot": "row",
           "el": "div",
           "parent": "ListDescription",
-          "required": true,
+          "required": false,
           "description": "One term/value group; the third column holds the copy button when copyValue is set."
         }
       ],
@@ -25704,7 +25706,7 @@
           "slot": "item",
           "el": "any",
           "parent": "MenuGroup",
-          "required": true,
+          "required": false,
           "description": "One action or choice. Compose inside Menu."
         },
         {
@@ -25712,7 +25714,7 @@
           "slot": "heading",
           "el": "div",
           "parent": "MenuGroup",
-          "required": true,
+          "required": false,
           "description": "Group heading label (non-interactive). Use inside MenuGroup so the group is labelled by it."
         },
         {
@@ -25728,7 +25730,7 @@
           "slot": "separator",
           "el": "div",
           "parent": "Menu",
-          "required": true,
+          "required": false,
           "description": "Thin line between groups of items."
         }
       ],
@@ -25761,7 +25763,7 @@
           "slot": "item",
           "dataSlot": "menu-item",
           "el": "any",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "heading",
@@ -26068,7 +26070,7 @@
           "slot": "code",
           "el": "code",
           "parent": "Message",
-          "required": true,
+          "required": false,
           "description": "Inline code inside agent prose."
         }
       ],
@@ -26411,7 +26413,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "NavListItem entries in the group."
           },
           "heading": {
             "type": "ReactNode",
@@ -26492,7 +26494,7 @@
           "onClick": {
             "type": "(event: MouseEvent<HTMLElement>) => void",
             "required": false,
-            "description": ""
+            "description": "Click handler for the item link or button."
           },
           "onExpandedChange": {
             "type": "(expanded: boolean) => void",
@@ -26531,13 +26533,13 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "NavListItem prop. Render the link as the child element (a router link)."
+            "description": "Render the link as the child element (a router link)."
           },
           "current": {
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "NavListItem prop. Marks the current page: aria-current=\"page\" and the raised surface (the segment thumb)."
+            "description": "Marks the current page: aria-current=\"page\" and the raised surface."
           },
           "defaultExpanded": {
             "type": "boolean",
@@ -26553,12 +26555,12 @@
           "href": {
             "type": "string",
             "required": false,
-            "description": "NavListItem prop. Link target; without it the item renders a button."
+            "description": "Link target; without it the entry renders a button."
           },
           "onClick": {
             "type": "(event: MouseEvent<HTMLElement>) => void",
             "required": false,
-            "description": ""
+            "description": "Click handler for the sub-item link or button."
           },
           "onExpandedChange": {
             "type": "(expanded: boolean) => void",
@@ -26644,7 +26646,7 @@
           "slot": "group",
           "el": "ul",
           "parent": "NavList",
-          "required": true,
+          "required": false,
           "description": "A run of items, with an optional heading that labels it."
         },
         {
@@ -26652,7 +26654,7 @@
           "slot": "item",
           "el": "li",
           "parent": "NavListGroup",
-          "required": true,
+          "required": false,
           "description": "One entry of the list; carries the current state and can hold nested entries."
         },
         {
@@ -26660,7 +26662,7 @@
           "slot": "sub-item",
           "el": "li",
           "parent": "NavListItem",
-          "required": true,
+          "required": false,
           "description": "One nested entry of an expanded NavListItem (level 2), or of an expanded sub-item (level 3). A level-2 entry with `sub` is a disclosure for its own children; nesting stops at level 3."
         }
       ],
@@ -26700,7 +26702,7 @@
           "slot": "status",
           "dataSlot": "nav-list-status",
           "el": "span",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "orb",
@@ -26727,19 +26729,19 @@
           "slot": "icon",
           "dataSlot": "nav-list-icon",
           "el": "span",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "leading",
           "dataSlot": "nav-list-leading",
           "el": "span",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "leading-spacer",
           "dataSlot": "nav-list-leading-spacer",
           "el": "span",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "label",
@@ -26769,7 +26771,7 @@
           "slot": "link",
           "dataSlot": "nav-list-link",
           "el": "a",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "item",
@@ -26794,7 +26796,7 @@
           "slot": "sub-link",
           "dataSlot": "nav-list-sub-link",
           "el": "a",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "sub-item",
@@ -28016,7 +28018,7 @@
           "slot": "separator",
           "dataSlot": "otp-input-separator",
           "el": "span",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "root",
@@ -28195,7 +28197,7 @@
           "slot": "root",
           "dataSlot": "overflow-cluster",
           "el": "div",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "item",
@@ -29549,7 +29551,7 @@
             "type": "'select' | 'dropdown'",
             "default": "select",
             "required": false,
-            "description": "",
+            "description": "Icon shape: select (chevrons-up-down, default) or dropdown (chevron-down).",
             "values": [
               "select",
               "dropdown"
@@ -29828,7 +29830,7 @@
           "slot": "summary",
           "el": "div",
           "parent": "PolicyFindings",
-          "required": true,
+          "required": false,
           "description": "The counts of errors, warnings and passes as three chips."
         },
         {
@@ -29836,7 +29838,7 @@
           "slot": "list",
           "el": "ul",
           "parent": "PolicyFindings",
-          "required": true,
+          "required": false,
           "description": "The findings, one PolicyFindingsItem per row. Size steps every row; the rows enter with a stagger by their index."
         },
         {
@@ -30020,7 +30022,7 @@
         "children": {
           "type": "ReactNode",
           "required": false,
-          "description": ""
+          "description": "Content rendered inside the popover panel."
         },
         "closeLabel": {
           "type": "string",
@@ -30134,7 +30136,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Content rendered inside the popover panel."
           },
           "closeLabel": {
             "type": "string",
@@ -30269,7 +30271,7 @@
           "name": "PopoverTitle",
           "slot": "title",
           "el": "b",
-          "required": true,
+          "required": false,
           "description": "Medium heading; names the panel (aria-labelledby)."
         },
         {
@@ -30277,7 +30279,7 @@
           "slot": "description",
           "el": "p",
           "parent": "Popover",
-          "required": true,
+          "required": false,
           "description": "Secondary supporting text."
         }
       ],
@@ -31810,7 +31812,7 @@
           "slot": "root",
           "dataSlot": "property-stack",
           "el": "div",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "header",
@@ -32163,7 +32165,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Option label content."
           },
           "description": {
             "type": "ReactNode",
@@ -32178,7 +32180,7 @@
           "value": {
             "type": "string",
             "required": true,
-            "description": ""
+            "description": "Option value submitted when selected."
           }
         }
       },
@@ -32233,7 +32235,7 @@
           "slot": "item",
           "el": "button",
           "parent": "RadioGroup",
-          "required": true,
+          "required": false,
           "description": "One radio option, keyed by its value."
         }
       ],
@@ -32261,7 +32263,7 @@
           "slot": "label",
           "dataSlot": "radio-group-label",
           "el": "label",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "text",
@@ -32556,7 +32558,7 @@
           "slot": "item",
           "el": "li",
           "parent": "ReadingOrder",
-          "required": true,
+          "required": false,
           "description": "One element in reading order: position badge, description, and a grip or a warning badge."
         }
       ],
@@ -32911,7 +32913,7 @@
           "slot": "primary",
           "el": "div",
           "parent": "ResizableSplit",
-          "required": true,
+          "required": false,
           "description": "Primary (start or top) panel of a ResizableSplit. Receives the controlled split ratio and becomes inert when collapsed."
         },
         {
@@ -32919,7 +32921,7 @@
           "slot": "secondary",
           "el": "div",
           "parent": "ResizableSplit",
-          "required": true,
+          "required": false,
           "description": "Secondary (end or bottom) panel of a ResizableSplit. Expands to fill the remaining track."
         }
       ],
@@ -33758,7 +33760,7 @@
           "slot": "item",
           "el": "div",
           "parent": "ScrollRail",
-          "required": true,
+          "required": false,
           "description": "Item container inside ScrollRail that inherits scroll-snap alignment and locks shrink behavior."
         }
       ],
@@ -34025,7 +34027,7 @@
           "slot": "link",
           "el": "a",
           "parent": "SectionHeader",
-          "required": true,
+          "required": false,
           "description": "Text link for the SectionHeader action. Ink, medium weight, with the chevron in a centred icon box."
         }
       ],
@@ -34185,7 +34187,7 @@
         "asChild": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
         },
         "children": {
           "type": "ReactNode",
@@ -34207,17 +34209,17 @@
         "form": {
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "Associates the control with a form element by id."
         },
         "loop": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Wraps keyboard focus from the last item back to the first."
         },
         "name": {
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "Form field name submitted with the control."
         },
         "orientation": {
           "type": "'horizontal' | 'vertical'",
@@ -34247,7 +34249,7 @@
         "required": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Marks the control as required for form submission."
         },
         "size": {
           "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -34282,7 +34284,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -34304,17 +34306,17 @@
           "form": {
             "type": "string",
             "required": false,
-            "description": ""
+            "description": "Associates the control with a form element by id."
           },
           "loop": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Wraps keyboard focus from the last item back to the first."
           },
           "name": {
             "type": "string",
             "required": false,
-            "description": ""
+            "description": "Form field name submitted with the control."
           },
           "onValueChange": {
             "type": "(value: string) => void",
@@ -34349,7 +34351,7 @@
           "required": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Marks the control as required for form submission."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -34383,17 +34385,17 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "checked": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Controlled checked state of the item."
           },
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Content rendered inside the component."
           },
           "count": {
             "type": "ReactNode",
@@ -34413,12 +34415,12 @@
           "required": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Marks the control as required for form submission."
           },
           "value": {
             "type": "string",
             "required": true,
-            "description": ""
+            "description": "Controlled value of the component."
           }
         }
       },
@@ -34470,7 +34472,7 @@
           "slot": "item",
           "el": "any",
           "parent": "SegmentedControl",
-          "required": true,
+          "required": false,
           "description": "One segment: text, an icon or both. An icon with no text makes an icon-only segment."
         }
       ],
@@ -34609,7 +34611,7 @@
         "children": {
           "type": "ReactNode",
           "required": false,
-          "description": ""
+          "description": "SelectOption and SelectGroup children."
         },
         "defaultOpen": {
           "type": "boolean",
@@ -34699,7 +34701,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "SelectOption and SelectGroup children."
           },
           "defaultOpen": {
             "type": "boolean",
@@ -34798,13 +34800,13 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": ""
+            "description": "Option label content."
           },
           "disabled": {
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Disables the trigger."
+            "description": "Prevents selecting or navigating to the option."
           },
           "selected": {
             "type": "boolean",
@@ -34814,7 +34816,7 @@
           "value": {
             "type": "string",
             "required": true,
-            "description": ""
+            "description": "Option value committed when selected."
           }
         },
         "SelectGroup": {},
@@ -34847,7 +34849,7 @@
           "slot": "option",
           "el": "any",
           "parent": "SelectGroup",
-          "required": true,
+          "required": false,
           "description": "One choice (menu item anatomy, role option)."
         },
         {
@@ -34862,14 +34864,14 @@
           "slot": "heading",
           "el": "div",
           "parent": "SelectGroup",
-          "required": true,
+          "required": false,
           "description": "Heading of an option group."
         },
         {
           "name": "SelectSeparator",
           "slot": "separator",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "Thin line between groups of options."
         }
       ],
@@ -34878,7 +34880,7 @@
           "slot": "trigger",
           "dataSlot": "select-trigger",
           "el": "any",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "root",
@@ -34890,14 +34892,14 @@
           "slot": "option",
           "dataSlot": "select-option",
           "el": "any",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "option-label",
           "dataSlot": "select-option-label",
           "el": "span",
           "parent": "option",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "check",
@@ -35862,7 +35864,7 @@
         "asChild": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
         },
         "children": {
           "type": "ReactNode",
@@ -35997,7 +35999,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -36166,7 +36168,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           }
         }
       },
@@ -37210,7 +37212,7 @@
         "dir": {
           "type": "'ltr' | 'rtl'",
           "required": false,
-          "description": "",
+          "description": "Reading direction for keyboard navigation (ltr or rtl).",
           "values": [
             "ltr",
             "rtl"
@@ -37241,7 +37243,7 @@
         "form": {
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "Associates the control with a form element by id."
         },
         "gradient": {
           "type": "string",
@@ -37278,7 +37280,7 @@
         "name": {
           "type": "string",
           "required": false,
-          "description": ""
+          "description": "Form field name submitted with the control."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -37379,7 +37381,7 @@
           "dir": {
             "type": "'ltr' | 'rtl'",
             "required": false,
-            "description": "",
+            "description": "Reading direction for keyboard navigation (ltr or rtl).",
             "values": [
               "ltr",
               "rtl"
@@ -37410,7 +37412,7 @@
           "form": {
             "type": "string",
             "required": false,
-            "description": ""
+            "description": "Associates the control with a form element by id."
           },
           "gradient": {
             "type": "string",
@@ -37447,7 +37449,7 @@
           "name": {
             "type": "string",
             "required": false,
-            "description": ""
+            "description": "Form field name submitted with the control."
           },
           "onClick": {
             "type": "((e: MouseEvent<HTMLElement>) => void)",
@@ -37607,21 +37609,21 @@
           "slot": "root",
           "dataSlot": "slider",
           "el": "div",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "step",
           "dataSlot": "slider-step",
           "el": "button",
           "parent": "root",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "header",
           "dataSlot": "slider-header",
           "el": "div",
           "parent": "root",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "label",
@@ -37635,42 +37637,42 @@
           "dataSlot": "slider-value",
           "el": "b",
           "parent": "header",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "control",
           "dataSlot": "slider-control",
           "el": "div",
           "parent": "root",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "track",
           "dataSlot": "slider-track",
           "el": "div",
           "parent": "control",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "range",
           "dataSlot": "slider-range",
           "el": "i",
           "parent": "track",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "marks",
           "dataSlot": "slider-marks",
           "el": "div",
           "parent": "control",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "mark",
           "dataSlot": "slider-mark",
           "el": "span",
           "parent": "marks",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "ends",
@@ -38043,7 +38045,7 @@
           "slot": "primary",
           "el": "div",
           "parent": "SplitLayout",
-          "required": true,
+          "required": false,
           "description": "First (start) column of a SplitLayout. Sticks below the shell header when parent sticky is \"start\"."
         },
         {
@@ -38051,7 +38053,7 @@
           "slot": "secondary",
           "el": "div",
           "parent": "SplitLayout",
-          "required": true,
+          "required": false,
           "description": "Second (end) column of a SplitLayout. Sticks below the shell header when parent sticky is \"end\"."
         }
       ],
@@ -38163,7 +38165,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "description": ""
+          "description": "Disables the row and all of its actions."
         },
         "hidden": {
           "type": "boolean",
@@ -38318,7 +38320,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": ""
+            "description": "Disables the row and all of its actions."
           },
           "hidden": {
             "type": "boolean",
@@ -38923,14 +38925,14 @@
           "slot": "count",
           "el": "span",
           "parent": "StepperHeader",
-          "required": true,
+          "required": false,
           "description": "\"3 of 6\": done steps over all steps."
         },
         {
           "name": "StepperHeader",
           "slot": "header",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "The title row of the steps."
         },
         {
@@ -38938,7 +38940,7 @@
           "slot": "title",
           "el": "span",
           "parent": "StepperHeader",
-          "required": true,
+          "required": false,
           "description": "The name of the steps; give it an id and point the Stepper's aria-labelledby at it."
         }
       ],
@@ -40878,7 +40880,7 @@
         "asChild": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
         },
         "children": {
           "type": "ReactNode",
@@ -40977,7 +40979,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -41071,19 +41073,19 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "loop": {
             "type": "RovingFocusGroupProps['loop']",
             "required": false,
-            "description": ""
+            "description": "Wraps keyboard focus from the last item back to the first."
           }
         },
         "TabsTrigger": {
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "count": {
             "type": "ReactNode",
@@ -41098,14 +41100,14 @@
           "value": {
             "type": "string",
             "required": true,
-            "description": ""
+            "description": "Controlled value of the component."
           }
         },
         "TabsContent": {
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "forceMount": {
             "type": "true",
@@ -41115,7 +41117,7 @@
           "value": {
             "type": "string",
             "required": true,
-            "description": ""
+            "description": "Controlled value of the component."
           }
         }
       },
@@ -41172,7 +41174,7 @@
           "slot": "list",
           "el": "any",
           "parent": "Tabs",
-          "required": true,
+          "required": false,
           "description": "Row of triggers; give it an aria-label when a page has more than one tab list."
         },
         {
@@ -41180,7 +41182,7 @@
           "slot": "trigger",
           "el": "any",
           "parent": "TabsList",
-          "required": true,
+          "required": false,
           "description": "One tab; selecting it shows its panel."
         },
         {
@@ -42795,7 +42797,7 @@
           "slot": "item",
           "el": "button",
           "parent": "ThemeGallery",
-          "required": true,
+          "required": false,
           "description": "One theme card, selectable like a radio."
         }
       ],
@@ -43491,14 +43493,14 @@
           "slot": "item",
           "el": "li",
           "parent": "Timeline",
-          "required": true,
+          "required": false,
           "description": "One entry; its look follows the layout (node, row or marker)."
         },
         {
           "name": "TimelineStrong",
           "slot": "strong",
           "el": "strong",
-          "required": true,
+          "required": false,
           "description": "The actor or the object inside a feed sentence."
         }
       ],
@@ -43699,7 +43701,7 @@
           "type": "ReactNode",
           "default": false,
           "required": false,
-          "description": "A custom action element in the action slot in place of the actionLabel button (a link, an outline Button); before the close button. Also lengthens the default duration to 8000ms."
+          "description": "A custom action element in the action slot in place of the actionLabel button (a link, a ghost or soft Button); before the close button. Also lengthens the default duration to 8000ms."
         },
         "actionLabel": {
           "type": "string",
@@ -43815,7 +43817,7 @@
             "type": "ReactNode",
             "default": false,
             "required": false,
-            "description": "A custom action element in the action slot in place of the actionLabel button (a link, an outline Button); before the close button. Also lengthens the default duration to 8000ms."
+            "description": "A custom action element in the action slot in place of the actionLabel button (a link, a ghost or soft Button); before the close button. Also lengthens the default duration to 8000ms."
           },
           "actionLabel": {
             "type": "string",
@@ -44032,7 +44034,7 @@
           "name": "ToastViewport",
           "slot": "viewport",
           "el": "div",
-          "required": true,
+          "required": false,
           "description": "The fixed region that stacks toasts at the bottom end: a polite live region named by `label`."
         }
       ],
@@ -44383,7 +44385,7 @@
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "disabled": {
             "type": "boolean",
@@ -44455,7 +44457,7 @@
           "slot": "item",
           "el": "any",
           "parent": "ToggleGroup",
-          "required": true,
+          "required": false,
           "description": "One icon toggle; give it a name with label or aria-label."
         }
       ],
@@ -44464,7 +44466,7 @@
           "slot": "root",
           "dataSlot": "toggle-group",
           "el": "any",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "item",
@@ -44983,7 +44985,7 @@
           "slot": "output",
           "el": "pre",
           "parent": "ToolCall",
-          "required": true,
+          "required": false,
           "description": "The raw output of a call, for the result of a ToolCall."
         }
       ],
@@ -44998,13 +45000,13 @@
           "slot": "target-chip",
           "dataSlot": "tool-call-target-chip",
           "el": "span",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "target-text",
           "dataSlot": "tool-call-target-text",
           "el": "span",
-          "optional": false
+          "optional": true
         },
         {
           "slot": "icon",
@@ -45154,9 +45156,10 @@
         "The trigger keeps its own aria-label; the tooltip only adds to it. Keep essential instructions out of it; touch users never see a tooltip."
       ],
       "labelRequired": false,
-      "import": "import { Tooltip } from '@caustic-ui/react';",
+      "import": "import { Tooltip, TooltipProvider } from '@caustic-ui/react';",
       "exports": [
         "Tooltip",
+        "TooltipProvider",
         "tooltipVariants"
       ],
       "el": "any",
@@ -45175,7 +45178,7 @@
         "alignOffset": {
           "type": "number",
           "required": false,
-          "description": ""
+          "description": "Offset in pixels along the alignment axis."
         },
         "aria-label": {
           "type": "string",
@@ -45191,17 +45194,17 @@
         "arrowPadding": {
           "type": "number",
           "required": false,
-          "description": ""
+          "description": "Minimum padding in pixels between the arrow and surface edges."
         },
         "asChild": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
         },
         "avoidCollisions": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Shifts placement automatically to stay within the viewport."
         },
         "children": {
           "type": "ReactElement",
@@ -45211,12 +45214,12 @@
         "collisionBoundary": {
           "type": "Element | Boundary[]",
           "required": false,
-          "description": ""
+          "description": "Element or elements used to bound collision detection."
         },
         "collisionPadding": {
           "type": "number | Partial<Record<\"top\" | \"bottom\" | \"left\" | \"right\", number>>",
           "required": false,
-          "description": ""
+          "description": "Viewport edge padding in pixels for collision detection."
         },
         "content": {
           "type": "ReactNode",
@@ -45243,7 +45246,7 @@
         "hideWhenDetached": {
           "type": "boolean",
           "required": false,
-          "description": ""
+          "description": "Hides the floating surface when its anchor scrolls out of view."
         },
         "inline": {
           "type": "boolean",
@@ -45299,7 +45302,7 @@
         "sticky": {
           "type": "'always' | 'partial'",
           "required": false,
-          "description": "",
+          "description": "Keeps the floating surface aligned while the anchor moves.",
           "values": [
             "always",
             "partial"
@@ -45308,7 +45311,7 @@
         "updatePositionStrategy": {
           "type": "'always' | 'optimized'",
           "required": false,
-          "description": "",
+          "description": "When the floating position recalculates (optimized or always).",
           "values": [
             "always",
             "optimized"
@@ -45331,7 +45334,7 @@
           "alignOffset": {
             "type": "number",
             "required": false,
-            "description": ""
+            "description": "Offset in pixels along the alignment axis."
           },
           "aria-label": {
             "type": "string",
@@ -45347,17 +45350,17 @@
           "arrowPadding": {
             "type": "number",
             "required": false,
-            "description": ""
+            "description": "Minimum padding in pixels between the arrow and surface edges."
           },
           "asChild": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Merges props and behavior onto the single child element instead of rendering a wrapper."
           },
           "avoidCollisions": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Shifts placement automatically to stay within the viewport."
           },
           "children": {
             "type": "ReactElement",
@@ -45367,12 +45370,12 @@
           "collisionBoundary": {
             "type": "Element | Boundary[]",
             "required": false,
-            "description": ""
+            "description": "Element or elements used to bound collision detection."
           },
           "collisionPadding": {
             "type": "number | Partial<Record<\"top\" | \"bottom\" | \"left\" | \"right\", number>>",
             "required": false,
-            "description": ""
+            "description": "Viewport edge padding in pixels for collision detection."
           },
           "content": {
             "type": "ReactNode",
@@ -45399,7 +45402,7 @@
           "hideWhenDetached": {
             "type": "boolean",
             "required": false,
-            "description": ""
+            "description": "Hides the floating surface when its anchor scrolls out of view."
           },
           "inline": {
             "type": "boolean",
@@ -45470,7 +45473,7 @@
           "sticky": {
             "type": "'always' | 'partial'",
             "required": false,
-            "description": "",
+            "description": "Keeps the floating surface aligned while the anchor moves.",
             "values": [
               "always",
               "partial"
@@ -45479,11 +45482,35 @@
           "updatePositionStrategy": {
             "type": "'always' | 'optimized'",
             "required": false,
-            "description": "",
+            "description": "When the floating position recalculates (optimized or always).",
             "values": [
               "always",
               "optimized"
             ]
+          }
+        },
+        "TooltipProvider": {
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Tooltips and application content sharing one skip-delay scope."
+          },
+          "delayDuration": {
+            "type": "number",
+            "default": 250,
+            "required": false,
+            "description": "Hover delay in ms before opening any nested Tooltip (250 by default)."
+          },
+          "disableHoverableContent": {
+            "type": "boolean",
+            "required": false,
+            "description": "Disables hoverable content so moving the pointer over the tooltip closes it."
+          },
+          "skipDelayDuration": {
+            "type": "number",
+            "default": 300,
+            "required": false,
+            "description": "After one tooltip closes, ms during which the next tooltip opens with no delay (300 by default)."
           }
         }
       },
@@ -45497,7 +45524,15 @@
         ],
         "default": "md"
       },
-      "parts": [],
+      "parts": [
+        {
+          "name": "TooltipProvider",
+          "slot": "",
+          "el": "",
+          "required": false,
+          "description": "Shares one hover skip-delay timer across nested Tooltip instances."
+        }
+      ],
       "slots": [
         {
           "slot": "root",
@@ -45792,7 +45827,7 @@
           "slot": "header",
           "el": "div",
           "parent": "WellCard",
-          "required": true,
+          "required": false,
           "description": "Shell header: the CardTitle (lighter, flexible), optionally a CardMeta, CardTrailing or a Badge at the end."
         },
         {
@@ -45800,7 +45835,7 @@
           "slot": "panel",
           "el": "div",
           "parent": "WellCard",
-          "required": true,
+          "required": false,
           "description": "The inner panel holding the content (a body grid). Its padding steps with the size and is the same on every side."
         },
         {
@@ -45808,7 +45843,7 @@
           "slot": "footer",
           "el": "div",
           "parent": "WellCard",
-          "required": true,
+          "required": false,
           "description": "Shell footer: CardMeta lines and a CardSpacer, on the shell under the panel."
         }
       ],
@@ -46312,8 +46347,6 @@
     ],
     "font": [
       "ui",
-      "voice",
-      "serif",
       "mono",
       "normal",
       "medium"
@@ -47904,8 +47937,8 @@
     }
   },
   "guide": {
-    "choosing": "1. **Describe the need as a task, not as a widget name.** Pass the task to `npx @caustic-ui/cli find \"<task>\"`, or map a multi-region screen to Composition Archetypes and categories with `npx @caustic-ui/cli plan \"<requirement>\"`.\n2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.\n3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth full`. If a line describes your situation, switch to that component; otherwise keep your first pick.\n4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.\n5. **If nothing fits, do not force one in.** See \"When no component fits\" below.\n\n### When no component fits\n\n- **Several existing components can be placed together**: Compose them. Do not create a new component.\n- **A composite is nearly right, but the design must differ**: Do not bend the composite. Drop down to the primitives it uses and assemble them directly.\n- **No suitable primitive exists**: Build the smallest possible part directly with tokens and flex or grid. Record in one line what you looked for and why it did not fit.\n- **The same composition repeats across several screens**: Wrap it in a component inside the product code.\n\nBuilding something small from scratch is better than forcing a component against its intended meaning. Conversely, do not hand-build a component that already exists.",
-    "adapting": "- **Place parts inside their parent.** A part name starts with its parent name (`Card` and `CardHeader`, `Tabs` and `TabsList`). Verify every part prop with `npx @caustic-ui/cli show <id> --depth api`.\n- **Put content in slots.** Pass other Caustic components to slot props such as `leading`, `trailing`, and `footer`. For a menu in a card corner, pass `trailing={<Menu ... />}`; `Menu` manages its open state.\n- **Let the component that owns a behavior handle it.** Use `Button` for buttons and `Menu` for menus. Do not draw a raw `<button>` inside a container.\n- **Do not reassemble what is already assembled.** Parts listed under `uses` in `npx @caustic-ui/cli show <id> --depth full` are already built into that component.\n- **Pass state in one way only.** Use `value`, `defaultValue`, and `onValueChange` for values; `open`, `defaultOpen`, and `onOpenChange` for open state; and `checked`, `defaultChecked`, and `onCheckedChange` for checked state. Never mix a controlled prop with its default prop on the same instance.\n- **Give icon-only controls an accessible name.** Keyboard behavior is built into the component, so do not add duplicate key handlers.\n\n### Adapting a component\n\nStart with the least invasive option.\n\n1. **Choose an axis.** First check whether `variant`, `size`, and `radius` produce the shape you want.\n2. **Change the content with slots and parts.**\n3. **Apply class names only for outer layout.** Use `className` on a component only to control width, outer position, or grid cell assignment. Use token utilities only.\n4. **Do not override the inner shape.** Overriding inner color, padding, typography step, or radius with classes breaks state, contrast, and sizing parity. If the shape you need is not on an axis, see \"When no component fits\".",
+    "choosing": "1. **Describe the need as a task, not as a widget name.** Pass the task to `npx @caustic-ui/cli find \"<task>\"`, or map a multi-region screen to Composition Archetypes and categories with `npx @caustic-ui/cli plan \"<requirement>\"`.\n2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.\n3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth api`. If a line describes your situation, switch to that component; otherwise keep your first pick.\n4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.\n5. **If nothing fits, do not force one in.** See \"When no component fits\" below.\n\n### When no component fits\n\n- **Several existing components can be placed together**: Compose them. Do not create a new component.\n- **A composite is nearly right, but the design must differ**: Do not bend the composite. Drop down to the primitives it uses and assemble them directly.\n- **No suitable primitive exists**: Build the smallest possible part directly with tokens and flex or grid. Record in one line what you looked for and why it did not fit.\n- **The same composition repeats across several screens**: Wrap it in a component inside the product code.\n\nBuilding something small from scratch is better than forcing a component against its intended meaning. Conversely, do not hand-build a component that already exists.",
+    "adapting": "- **Place parts inside their parent.** A part name starts with its parent name (`Card` and `CardHeader`, `Tabs` and `TabsList`). Verify every part prop with `npx @caustic-ui/cli show <id> --depth api`.\n- **Put content in slots.** Pass other Caustic components to slot props such as `leading`, `trailing`, and `footer`. For a menu in a card corner, pass `trailing={<Menu ... />}`; `Menu` manages its open state.\n- **Let the component that owns a behavior handle it.** Use `Button` for buttons and `Menu` for menus. Do not draw a raw `<button>` inside a container.\n- **Do not reassemble what is already assembled.** Check `parts` and `guidance` in `npx @caustic-ui/cli show <id> --depth api` before building inner structure by hand.\n- **Pass state in one way only.** Use `value`, `defaultValue`, and `onValueChange` for values; `open`, `defaultOpen`, and `onOpenChange` for open state; and `checked`, `defaultChecked`, and `onCheckedChange` for checked state. Never mix a controlled prop with its default prop on the same instance.\n- **Give icon-only controls an accessible name.** Keyboard behavior is built into the component, so do not add duplicate key handlers.\n\n### Adapting a component\n\nStart with the least invasive option.\n\n1. **Choose an axis.** First check whether `variant`, `size`, and `radius` produce the shape you want.\n2. **Change the content with slots and parts.**\n3. **Apply class names only for outer layout.** Use `className` on a component only to control width, outer position, or grid cell assignment. Use token utilities only.\n4. **Do not override the inner shape.** Overriding inner color, padding, typography step, or radius with classes breaks state, contrast, and sizing parity. If the shape you need is not on an axis, see \"When no component fits\".",
     "checking": "After you draw the screen, inspect the rendered result in both light and dark themes:\n\n- **An icon and one line of text**: The icon center and text cap center align; the icon sits in a `1lh` box matching the adjacent text line height.\n- **An icon beside wrapping text**: The icon aligns with the first line (`items-start`), never vertically centered (`items-center`) against the whole multi-line block.\n- **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.\n- **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.\n- **Rows of the same kind**: Start edges, baselines, and end edges align across every row.\n- **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.\n- **Primary action**: Each viewport band has at most one solid neutral primary button.\n- **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.\n- **Light and dark themes**: Text, surfaces, and hairlines stay legible in both themes using semantic tokens alone, with no `dark:` variants.\n\nFor boundary escalation, spacing ladder, typography pairing, and geometry rules, read `grammar.md` or run `npx @caustic-ui/cli grammar`.\n\n### `npx @caustic-ui/cli check`\n\nAfter you write code, run `npx @caustic-ui/cli check <files...>`. Fix every error and review every warning.\n\n- `token-unknown-class`, `token-literal`, `token-dark-variant`: unknown utility classes, literal colors or lengths, or `dark:` variants.\n- `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.\n- `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.\n- `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.\n- `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.\n\nExit code `0` means pass; exit `1` means fixes are needed; exit `2` means the catalog or input could not be read. Static checks inspect code only, so visual alignment and theme contrast must still be verified on the rendered screen."
   }
 }

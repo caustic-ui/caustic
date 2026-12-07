@@ -81,7 +81,7 @@ The registries are generated; do not edit them. Run `pnpm registry` after adding
   - Use `useControllableState` for `value`, `open`, and `checked` props: `value` / `defaultValue` / `onValueChange`, and the same pattern for `open` and `checked`.
   - Radix primitives (`@radix-ui/react-*`), `motion/react`, and `react-dom` (a peer dependency, for `flushSync`; not `react-dom/client` or `react-dom/server`) are the allowed external imports besides `react` and `class-variance-authority`.
   - Icons come from the caustic icon adapter, `import { Check } from '../../icons/index.ts'` (public path `@caustic-ui/react/icons`, wrapping Caustic's dedicated MIT set `@caustic-ui/icons`). The orb marks (`DotOrb`, `ProgressOrb`) are not in the adapter: a component imports them from `'../../icons/dot-orb.tsx'` (public path `@caustic-ui/react/orbs`), because they need the `thinking-orbs` package and the registry ships them as their own item, `icons-orbs`. Never import third-party icon packs (`lucide-react`, `@solar-icons/react`, Heroicons, Phosphor) in components; keep dedicated MIT glyphs in `@caustic-ui/icons` (`packages/icons/`). See `packages/react/ICONS-NOTICE.md`.
-  - The only runtime dependencies are `@caustic-ui/icons`, `@caustic-ui/tokens`, `@radix-ui/react-*`, `class-variance-authority`, `tailwind-merge`, `motion`, and `thinking-orbs`. `lucide-react` stays only for the docs app.
+  - The only runtime dependencies are `@caustic-ui/icons`, `@caustic-ui/tokens`, `@radix-ui/react-*`, `class-variance-authority`, `tailwind-merge`, `motion`, and `thinking-orbs`.
 - **Imports:** a component may import from `lib/`, `hooks/`, `icons/`, `effects/`, its own directory, other component directories, Radix, `motion/react`, `react`, and `class-variance-authority`. Nothing else. The catalog reads `uses` from these imports.
 - **SSR:** do not touch `window` or `document` during render.
 
@@ -171,7 +171,7 @@ component or change what it is for, update `packages/catalog/src/specs/entries/<
 | Agent-facing (shipped) | consumer agents and people | `packages/catalog/skills/caustic/` (`SKILL.md` and `reference/`), the `caustic` CLI output, `packages/catalog/generated/{bundles,contexts}/` (`catalog.json`, `agent-index.json`, `grammar.md`, `guide.md`), `packages/react/AGENTS.md`, the docs site "For agents" page |
 | Authoring source | contributors | `packages/catalog/src/` (`schema`, `specs/{constitution,grammar,archetypes,catalog-scope,guide,entries}`, `rules`, `pipeline`) |
 | Repo guides | people and agents working with this repo at hand | `PRINCIPLES.md` (UX principles and selection/composition), `FOUNDATION.md` (design rationale) |
-| Internal | contributors | this guide, PLAN*, the gateway |
+| Internal | contributors | this guide, the gateway |
 
 Agent-facing docs are written for an agent that has never seen this repo: no internal paths it cannot reach, no
 history, no gates. Internal docs may reference anything.

@@ -154,6 +154,15 @@ void describe('caustic mcp', () => {
     const shadowValues = await call('tokens', { values: true, group: 'shadow', theme: 'light' });
     const elevation = record(field(shadowValues.data, 'elevation'));
     assert.ok(isRecord(elevation.light) && !('dark' in elevation));
+    assert.deepEqual(Object.keys(elevation.light), ['edge', 'edge-strong', 'sm', 'md', 'lg']);
+    const allTokenGroups = await call('tokens', {});
+    assert.equal(allTokenGroups.isError, false);
+    const fontGroup = record(field(allTokenGroups.data, 'font'));
+    assert.equal(typeof fontGroup.fontSetupHint, 'string');
+    assert.equal('setup' in fontGroup, false);
+    const themeWithoutValues = await call('tokens', { theme: 'dark' });
+    assert.equal(themeWithoutValues.isError, true);
+    assert.match(text(themeWithoutValues.body), /theme requires values: true/);
     const motionValues = await call('tokens', { values: true, group: 'motion' });
     assert.ok(isRecord(field(motionValues.data, 'motion')));
     const allValues = await call('tokens', { values: true });
@@ -178,6 +187,11 @@ void describe('caustic mcp', () => {
     assert.equal(full.isError, false);
     assert.equal(field(full.data, 'version'), '2.0.0');
     assert.ok(field(field(full.data, 'domains'), 'spatial'));
+    const compDomain = record(field(field(full.data, 'domains'), 'composition'));
+    assert.equal(compDomain.archetypeCount, expectedArchetypeCount);
+    assert.ok(isRecord(compDomain.archetypeFamilyCounts));
+    assert.equal(compDomain.archetypeLookup, 'list_archetypes / compose_archetypes');
+    assert.equal('archetypes' in compDomain, false);
 
     const domain = await call('grammar', { domain: 'typography' });
     assert.equal(field(domain.data, 'id'), 'typography');
@@ -353,7 +367,7 @@ void describe('caustic mcp without the MCP SDK', () => {
       (lines[0] ?? '').endsWith(
         'Run it with: npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
       ),
-      lines[0],
+      lines[0] ?? '',
     );
   });
 });

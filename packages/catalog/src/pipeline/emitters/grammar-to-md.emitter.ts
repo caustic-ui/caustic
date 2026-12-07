@@ -1,6 +1,6 @@
 // Renders generated/contexts/grammar.md from the typed DesignGrammar single source of truth (specs/grammar.ts).
 // Pure function so build.ts, CLI tools, and docs produce identical Markdown.
-import type { DesignGrammar } from '../../specs/grammar.ts';
+import type { DesignGrammar } from '../../generated/grammar/grammar.ts';
 
 const code = (s: string) => `\`${s}\``;
 const esc = (s: string) => s.replace(/\|/g, '\\|');

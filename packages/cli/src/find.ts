@@ -1,108 +1,49 @@
 // Weighted lexical routing: a need in plain words -> ranked components.
-import type { Catalog, CatalogComponent, Scope } from '@caustic-ui/catalog';
+import {
+  tokenizeWords,
+  type Catalog,
+  type CatalogComponent,
+  type Scope,
+} from '@caustic-ui/catalog';
 import type { ScopeFilter } from './discover.ts';
 
-const STOP = new Set([
-  'a',
-  'an',
-  'the',
-  'to',
-  'of',
-  'for',
-  'and',
-  'or',
-  'in',
-  'on',
-  'at',
-  'with',
-  'that',
-  'this',
-  'is',
-  'are',
-  'be',
-  'it',
-  'its',
-  'i',
-  'me',
-  'my',
-  'we',
-  'you',
-  'your',
-  'need',
-  'want',
-  'some',
-  'something',
-  'thing',
-  'like',
-  'use',
-  'using',
-  'can',
-  'should',
-  'after',
-  'before',
-  'which',
-  'where',
-  'when',
-  'what',
-  'how',
-  'from',
-  'into',
-  'by',
-  'as',
-  'so',
-  'let',
-  'lets',
-  'user',
-  'users',
-  'component',
-  'show',
-  'display',
-  'make',
-  'get',
-  'add',
-]);
-
-export function stem(w: string): string {
-  if (w.length > 4 && w.endsWith('ies')) return `${w.slice(0, -3)}y`;
-  if (w.length > 4 && /(ss|x|ch|sh)es$/.test(w)) return w.slice(0, -2);
-  if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
-  if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
-  else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
-  else if (w.length > 6 && /(al|ion)$/.test(w)) w = w.replace(/(al|ion)$/, '');
-  return w.length > 4 && w.endsWith('e') ? w.slice(0, -1) : w;
-}
-
 export function words(text: string): string[] {
-  return text
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((w) => w && !STOP.has(w))
-    .map(stem);
+  return tokenizeWords(text);
 }
 
 const STUDIO_QUERY_RE =
-  /\b(inspector|swatch|swatches|bezier|constraint|constraints|zoom|token|alias|palette|gradient|studio)\b/i;
+  /\b(inspector|swatch|swatches|bezier|constraint|constraints|zoom|alias|gradient|studio)\b/i;
+const STUDIO_TOKEN_RE =
+  /\b(?:design|color|semantic)\s+tokens?\b|\btoken\s+(?:diff|alias|aliases|value|values|table)\b/i;
 
-const studioNamesCache = new WeakMap<Catalog, string[]>();
+const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function studioNamesFor(catalog: Catalog): string[] {
-  const cached = studioNamesCache.get(catalog);
+const studioNameRegexesCache = new WeakMap<Catalog, RegExp[]>();
+
+function studioNameRegexesFor(catalog: Catalog): RegExp[] {
+  const cached = studioNameRegexesCache.get(catalog);
   if (cached) return cached;
-  const names: string[] = [];
+  const patterns: RegExp[] = [];
+  const seen = new Set<string>();
   for (const c of Object.values(catalog.components)) {
     if (c.scope !== 'studio') continue;
-    names.push(c.id.toLowerCase(), c.name.toLowerCase());
+    for (const raw of [c.id.toLowerCase(), c.name.toLowerCase()]) {
+      const pat = escapeRegExp(raw).replace(/-/g, '[-\\s]');
+      if (seen.has(pat)) continue;
+      seen.add(pat);
+      patterns.push(new RegExp(`\\b${pat}\\b`, 'i'));
+    }
   }
-  studioNamesCache.set(catalog, names);
-  return names;
+  studioNameRegexesCache.set(catalog, patterns);
+  return patterns;
 }
 
 export function isStudioQuery(query: string, catalog?: Catalog): boolean {
-  if (STUDIO_QUERY_RE.test(query)) return true;
+  if (STUDIO_QUERY_RE.test(query) || STUDIO_TOKEN_RE.test(query)) return true;
+  const withoutCommandPalette = query.replace(/\bcommand\s+palettes?\b/gi, '');
+  if (/\bpalettes?\b/i.test(withoutCommandPalette)) return true;
   if (!catalog) return false;
-  const lower = query.toLowerCase();
-  return studioNamesFor(catalog).some((name) => lower.includes(name));
+  return studioNameRegexesFor(catalog).some((re) => re.test(query));
 }
 
 /** Tokenizes a user query into normalized lowercase English stems. */

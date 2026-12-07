@@ -56,6 +56,13 @@ export function semanticTokens(
   );
 }
 
+const CANONICAL_ELEVATION_KEYS = ['edge', 'edge-strong', 'sm', 'md', 'lg'] as const;
+
+function filterElevationMap(map: Record<string, string>): Record<string, string> {
+  const present = CANONICAL_ELEVATION_KEYS.filter((k) => k in map);
+  return present.length ? Object.fromEntries(present.map((k) => [k, map[k] ?? ''])) : map;
+}
+
 /** Structured values payload shared by `caustic tokens --values --json` and MCP `tokens(values=true)`. */
 export function semanticValuesData(
   catalog: Catalog,
@@ -74,7 +81,11 @@ export function semanticValuesData(
     return {
       name: semantic.name,
       version: semantic.version,
-      elevation: pickTheme(semantic.elevation.light, semantic.elevation.dark, theme),
+      elevation: pickTheme(
+        filterElevationMap(semantic.elevation.light),
+        filterElevationMap(semantic.elevation.dark),
+        theme,
+      ),
     };
   }
   if (filter === 'motion') {
@@ -103,7 +114,13 @@ export function semanticValuesData(
         ? {}
         : {
             ...(semantic.elevation
-              ? { elevation: pickTheme(semantic.elevation.light, semantic.elevation.dark, theme) }
+              ? {
+                  elevation: pickTheme(
+                    filterElevationMap(semantic.elevation.light),
+                    filterElevationMap(semantic.elevation.dark),
+                    theme,
+                  ),
+                }
               : {}),
             ...(semantic.motion ? { motion: semantic.motion } : {}),
           }),
@@ -121,7 +138,9 @@ function formatElevationLines(
   elevation: SemanticElevation,
   theme: 'light' | 'dark' | undefined,
 ): string[] {
-  const keys = [...new Set([...Object.keys(elevation.light), ...Object.keys(elevation.dark)])];
+  const allKeys = [...new Set([...Object.keys(elevation.light), ...Object.keys(elevation.dark)])];
+  const canonicalKeys = CANONICAL_ELEVATION_KEYS.filter((k) => allKeys.includes(k));
+  const keys = canonicalKeys.length ? canonicalKeys : allKeys;
   const w = Math.max(0, ...keys.map((k) => `shadow-${k}`.length));
   const lines = [`elevation (shadow)${theme ? `, ${theme} only` : ' (light, dark)'}:`];
   for (const k of keys) {

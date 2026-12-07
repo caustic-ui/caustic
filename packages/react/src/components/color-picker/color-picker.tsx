@@ -158,6 +158,7 @@ export interface ColorPickerProps extends Omit<
 
   /** Controlled color: hue 0-360, saturation and brightness 0-1, alpha 0-1. null is a mixed selection. */
   value?: ColorValue | null | undefined;
+  /** Uncontrolled initial color. */
   defaultValue?: ColorValue | undefined;
   /** Selected paint type. When omitted no type is selected. */
   paintType?: PaintType | undefined;
@@ -230,8 +231,11 @@ export interface ColorPickerProps extends Omit<
     | undefined;
   /** Every text and accessible name; no English default. */
   labels: ColorPickerLabels;
+  /** Called when the color changes. */
   onValueChange?: ((value: ColorValue) => void) | undefined;
+  /** Called when the paint type changes. */
   onPaintTypeChange?: ((type: PaintType) => void) | undefined;
+  /** Called when the picker mode changes. */
   onModeChange?: ((mode: PickerMode) => void) | undefined;
   /** A numeric field text changed. */
   onDraftChange?: ((draft: ColorPickerDraft) => void) | undefined;
@@ -249,9 +253,11 @@ export interface ColorPickerProps extends Omit<
   describedBy?:
     | Partial<Record<'hex' | 'alphaField' | 'hsvH' | 'hsvS' | 'hsvV', string>>
     | undefined;
+  /** Called when a numeric or hex field receives focus. */
   onFieldFocus?:
     | ((event: { field: 'hex' | 'alphaField' | 'hsvH' | 'hsvS' | 'hsvV' }) => void)
     | undefined;
+  /** Called when a numeric or hex field loses focus. */
   onFieldBlur?:
     | ((event: { field: 'hex' | 'alphaField' | 'hsvH' | 'hsvS' | 'hsvV'; dirty: boolean }) => void)
     | undefined;
@@ -949,10 +955,15 @@ ColorPicker.Swatches = ColorPickerSwatches;
 export interface ColorPickerPopoverProps extends ColorPickerProps {
   /** The element the picker hangs from, usually a ColorWell (rendered with asChild). */
   anchor: ReactNode;
+  /** Controlled open state of the popover. */
   open?: boolean | undefined;
+  /** Uncontrolled initial open state of the popover. */
   defaultOpen?: boolean | undefined;
+  /** Called when the popover open state changes. */
   onOpenChange?: ((open: boolean) => void) | undefined;
+  /** Preferred side of the anchor to place the popover. */
   side?: 'top' | 'bottom' | 'left' | 'right' | undefined;
+  /** Alignment of the popover relative to the anchor. */
   align?: 'start' | 'center' | 'end' | undefined;
 }
 

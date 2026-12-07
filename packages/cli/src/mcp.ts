@@ -89,8 +89,8 @@ function assertAllowedKeys(args: Args, toolName: string, allowed: ReadonlySet<st
 
 function compactGrammarObj(rawGrammar: ReturnType<typeof readGrammarJson>) {
   const rawComp = rawGrammar.domains.composition;
-  const rawArchs = Array.isArray(rawComp?.archetypes) ? rawComp.archetypes : [];
-  if (rawArchs.length <= 20) return rawGrammar;
+  if (!rawComp || !Array.isArray(rawComp.archetypes)) return rawGrammar;
+  const rawArchs = rawComp.archetypes;
   const archetypeFamilyCounts: Record<string, number> = {};
   for (const arch of rawArchs) {
     if (isRecord(arch) && typeof arch.family === 'string') {
@@ -606,12 +606,21 @@ export async function callTool(
       if (showValues) {
         return semanticValuesData(catalog, group, theme);
       }
+      if (theme !== undefined) {
+        throw new UsageError('theme requires values: true');
+      }
       if (!group)
         return Object.fromEntries(
           Object.entries(catalog.tokens).map(([g, names]) => [
             g,
             g === 'font'
-              ? { use: TOKEN_USE[g] ?? '', count: names.length, names, setup: fontSetupGuidance() }
+              ? {
+                  use: TOKEN_USE[g] ?? '',
+                  count: names.length,
+                  names,
+                  fontSetupHint:
+                    'Call tokens({ group: "font" }) for font CDN/Next.js/local/system setup guidance.',
+                }
               : { use: TOKEN_USE[g] ?? '', count: names.length, names },
           ]),
         );
@@ -662,14 +671,13 @@ export async function callTool(
       } catch (e) {
         throw new UsageError(e instanceof Error ? e.message : String(e));
       }
-      const grammar = compactGrammarObj(rawGrammar);
       const domain = optStr(a, 'domain');
       const format = optStr(a, 'format') ?? 'json';
       if (format !== 'json' && format !== 'markdown')
         throw new UsageError(`format must be json or markdown, got "${format}"`);
       if (domain) {
         const domains = grammarDomainNames(rawGrammar);
-        const resolved = resolveGrammarDomain(grammar, domain);
+        const resolved = resolveGrammarDomain(rawGrammar, domain);
         if (!resolved)
           throw new UsageError(
             `unknown grammar domain "${domain}"; domains: ${domains.join(', ')}`,
@@ -697,7 +705,7 @@ export async function callTool(
           throw new UsageError(e instanceof Error ? e.message : String(e));
         }
       }
-      return grammar;
+      return compactGrammarObj(rawGrammar);
     }
     case 'info':
       return collectInfo(catalog, catalogFile(), cwd);

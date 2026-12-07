@@ -1030,7 +1030,7 @@ export function GradientEditor({
             <div data-slot="gradient-editor-row" data-mixed className={gradientRowVariants()}>
               <span
                 data-slot="gradient-editor-row-mixed"
-                className="col-span-3 flex items-center gap-6 px-6 text-small italic text-text-secondary"
+                className="col-span-3 flex items-center gap-8 px-8 text-small italic text-text-secondary"
               >
                 <ColorWell size="sm" color={null} aria-hidden />
                 {labels.mixed}
@@ -1160,7 +1160,7 @@ export function GradientEditor({
             />
             {labels.details}
           </summary>
-          <div data-slot="gradient-editor-details-body" className="mt-6 grid grid-cols-2 gap-6">
+          <div data-slot="gradient-editor-details-body" className="grid grid-cols-2 gap-8 pt-8">
             <div data-slot="gradient-editor-coord" {...fwrap('startX')}>
               <NumberField
                 variant={variant}

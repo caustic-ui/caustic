@@ -219,10 +219,10 @@ Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-s
 - **Best for:** Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.
 - **Classification:** tier `section` (also fits `panel`), family `showcase` (secondary `analytics`), flow `vertical`
 - **Page & scroll:** `page-lg`, density `default`, measure `measure-body`, scroll `document`
-- **Topology:** `bento-grid` (`repeat(3, minmax(0, 1fr)) (or custom 12-col CSS grid spans via colSpan)`), `gap-4`, `items-stretch`, collapse below `900px`
+- **Topology:** `bento-grid` (`repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)`), `gap-4`, `items-stretch`, collapse below `900px`
 - **Rhythm:** section `gap-32`, block `gap-4`, lockup `gap-4`, pad `p-card`, divider `none`
 - **Typography pairings:** `TL3-1`, `TL3-3`
-- **Spatial signature:** page-lg, M3 12-col bento, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3
+- **Spatial signature:** page-lg, M3 3-col bento grid, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3
 - **Zones:**
   - `outer-tray` (`bg-bg-sunken`, chrome, pad `p-4`): Recessed outer bezel (bg-bg-sunken + 1px subtle border + p-4) tightly framing inner matte tiles.
   - `focal-tile` (`bg-surface`, focal, pad `p-card`, `measure-body`, `TL3-1`, accepts `panel`/`analytics`/`showcase`): Hero bento sheet carrying rich interactive visual or primary feature narrative with concentric md corners.
@@ -281,7 +281,7 @@ Equal-height M2 matte columns in an auto-fit grid with top-ruled action footers 
 
 #### Contextual Product Shell (`contextual-product-shell`, `app-frame`/`navigation-frame`, `M2`)
 
-Full-viewport compact multi-pane workbench dividing a sunken central work stage from crisp 248px nav and 320px inspector rails.
+Full-viewport compact multi-pane workbench dividing an open central work stage from crisp 248px nav and 320px inspector rails.
 - **Best for:** Design editors, code-review studios, visual builders, and multi-pane IDEs.
 - **Classification:** tier `app-frame`, family `navigation-frame` (secondary `authoring`), flow `fixed`
 - **Page & scroll:** `full`, density `compact`, measure `none`, scroll `independent-panes`
@@ -292,7 +292,7 @@ Full-viewport compact multi-pane workbench dividing a sunken central work stage 
 - **Zones:**
   - `top-chrome` (`bg-bg`, chrome, pad `p-12`): Compact top workspace bar hosting context switcher, global search trigger, and primary publish action.
   - `navigation-pane` (`bg-bg`, supporting, pad `p-12`, `TL3-2`, accepts `panel`/`navigation-frame`/`collection`): Tree or workspace hierarchy rail with independent vertical scroll.
-  - `work-stage` (`bg-bg-sunken`, focal, pad `p-16`, accepts `section`/`panel`): Quiet sunken central workspace framing canvas, code diff, or multi-column board.
+  - `work-stage` (`bg-bg`, focal, pad `p-16`, accepts `section`/`panel`): Open M1 central workspace stage framing canvas, code diff, telemetry, or multi-column board.
   - `inspector-pane` (`bg-surface`, supporting, pad `p-16`, `TL3-4`, accepts `panel`/`record-detail`/`review-triage`/`messaging`/`reading-viewer`): Compact property inspector with dense 28px/32px controls and tabular numerals.
 - **Mixes:** `centered-reading-rail` [contains, pane-hairline, slot:inspector-pane]: Host an agent session transcript rail inside the inspector pane or center stage alongside the workbench.; `master-detail-split` [contains, pane-hairline, slot:work-stage]: Swap the central stage for a split review queue when navigating workspace issues.; `recessed-metric-well` [contains, space-only, gap-24, slot:work-stage]: Render live telemetry inside the main work-stage when switching to workspace metrics.
 - **Avoid:** Creating nested conflicting scrollbars inside panes instead of giving each pane min-h-0 flex-1 overflow-y-auto; Using relaxed 40px controls and bloated 24px+ padding inside dense compact inspector rails
@@ -309,7 +309,7 @@ Single centered 68ch reading column aligning prose, agent transcripts, inline to
 - **Spatial signature:** page-narrow, measure-prose (68ch), gap-32 turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2
 - **Zones:**
   - `reading-column` (`bg-bg`, primary, pad `none`, `measure-prose`, `TL3-1`): Unframed single-column prose, changelog narrative, or conversational turns pinned to measure-prose (68ch).
-  - `inline-artifact` (`bg-surface`, focal, pad `p-card`, `measure-prose`, `TL3-2`, accepts `panel`/`showcase`/`analytics`): Grounded matte block elevating interactive tool calls or inline approvals without modal interruption.
+  - `inline-artifact` (`bg-surface`, focal, pad `p-card`, `measure-prose`, `TL3-2`, accepts `panel`/`reading-viewer`/`configuration`/`showcase`/`analytics`): Grounded matte block elevating interactive tool calls or inline approvals without modal interruption.
 - **Mixes:** `contextual-product-shell` [companion-pane, pane-hairline]: Dock the reading rail inside an outer workspace shell with file tree or inspector panes.; `chronological-activity-spine` [contains, space-only, gap-24, slot:inline-artifact]: Embed structured execution steps inline between conversational prose turns.; `sticky-rail-workspace` [companion-pane, space-only, gap-32]: Add a sticky outline rail alongside long technical articles.; `borderless-ruled-flow` [stack-band, symmetric-hairline, gap-32]: Follow a long-form brief with unframed configuration rows.
 - **Avoid:** Allowing conversational turns or prose blocks to stretch wide past measure-prose (68ch); Interrupting the inline scan flow with blocking modal overlays for routine single-step approvals
 

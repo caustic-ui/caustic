@@ -1,0 +1,277 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import * as T from '../foundation/tokens.mjs';
+import {
+  CATEGORY_KINDS,
+  CONTROL_SIZES,
+  KIND_KEY_MAP,
+  LIST_GAPS,
+  MOTION_REACT_SPEC,
+  SHADOWS,
+  TONES,
+  VARIANTS,
+} from '../foundation/style-vocab.ts';
+
+export interface ReactContractsEmitResult {
+  readonly files: string[];
+  readonly stale: string[];
+  readonly wrote: number;
+}
+
+const GENERATED_HEADER = '// Generated from @caustic-ui/ir — do not edit by hand.\n';
+
+const quote = (v: string): string => `'${v}'`;
+const stringArrayConst = (name: string, items: readonly string[]): string =>
+  `export const ${name} = [${items.map(quote).join(', ')}] as const;`;
+
+function renderCommonPropsGenerated(): string {
+  const radii = Object.keys(T.radius);
+  const blockRadii = radii.filter((r) => r !== 'full');
+  const innerRadius: Record<string, string> = {
+    none: 'none',
+    xs: 'xs',
+    sm: 'xs',
+    md: 'sm',
+    lg: 'md',
+    xl: 'lg',
+    full: 'full',
+  };
+
+  const mapLines = (
+    name: string,
+    keyType: string,
+    valType: string,
+    entries: readonly (readonly [string, string])[],
+  ): string[] => [
+    `export const ${name}: Record<${keyType}, ${valType}> = {`,
+    ...entries.map(([k, v]) => `  ${k}: ${quote(v)},`),
+    '};',
+  ];
+
+  const semanticGapEntries: Array<[string, string]> = LIST_GAPS.map((g) => {
+    if (g === 'auto') return [g, ''];
+    if (g === 'none') return [g, 'gap-0'];
+    return [g, `gap-${g}`];
+  });
+
+  const subtleEdgeEntries: Array<[string, string]> = TONES.map((tone) => [
+    tone,
+    tone === 'neutral' ? 'inset-ring inset-ring-border' : `inset-ring inset-ring-${tone}-edge`,
+  ]);
+
+  return [
+    GENERATED_HEADER.trimEnd(),
+    '',
+    stringArrayConst('TONES', TONES),
+    'export type Tone = (typeof TONES)[number];',
+    '',
+    stringArrayConst('RADII', radii),
+    'export type Radius = (typeof RADII)[number];',
+    '',
+    "export type BlockRadius = Exclude<Radius, 'full'>;",
+    `export const BLOCK_RADII: readonly [${blockRadii.map(quote).join(', ')}] = [${blockRadii.map(quote).join(', ')}] as const satisfies readonly BlockRadius[];`,
+    '',
+    stringArrayConst('SHADOWS', SHADOWS),
+    'export type Shadow = (typeof SHADOWS)[number];',
+    '',
+    stringArrayConst('SIZES', CONTROL_SIZES),
+    'export type Size = (typeof SIZES)[number];',
+    '',
+    stringArrayConst('GAPS', LIST_GAPS),
+    'export type Gap = (typeof GAPS)[number];',
+    '',
+    stringArrayConst('VARIANTS', VARIANTS),
+    'export type Variant = (typeof VARIANTS)[number];',
+    '',
+    ...mapLines(
+      'radiusClass',
+      'Radius',
+      'string',
+      radii.map((r) => [r, `rounded-${r}`]),
+    ),
+    '',
+    ...mapLines(
+      'blockRadiusClass',
+      'BlockRadius',
+      'string',
+      blockRadii.map((r) => [r, `rounded-${r}`]),
+    ),
+    '',
+    ...mapLines(
+      'concentricInnerRadius',
+      'Radius',
+      'Radius',
+      radii.map((r) => [r, innerRadius[r] ?? r]),
+    ),
+    '',
+    ...mapLines(
+      'concentricInnerRadiusClass',
+      'Radius',
+      'string',
+      radii.map((r) => [r, `rounded-${innerRadius[r] ?? r}`]),
+    ),
+    '',
+    ...mapLines(
+      'shadowClass',
+      'Shadow',
+      'string',
+      SHADOWS.map((s) => [s, `shadow-${s}`]),
+    ),
+    '',
+    ...mapLines(
+      'shadowFlatClass',
+      'Shadow',
+      'string',
+      SHADOWS.map((s) => [s, s === 'none' ? '' : `shadow-${s}`]),
+    ),
+    '',
+    ...mapLines('gapClass', 'Gap', 'string', semanticGapEntries),
+    '',
+    ...mapLines(
+      'sizeNoneClass',
+      'Size',
+      'string',
+      CONTROL_SIZES.map((s) => [s, '']),
+    ),
+    '',
+    ...mapLines('subtleEdgeClass', 'Tone', 'string', subtleEdgeEntries),
+    '',
+  ].join('\n');
+}
+
+function renderCategoryGenerated(): string {
+  const hues = [...T.categoryHues];
+  const keys = [...hues, 'block'];
+  const indexType = hues.map((_, idx) => String(idx + 1)).join(' | ');
+
+  const keyRecord = (name: string, fn: (key: string) => string): string[] => [
+    `export const ${name}: Record<CategoryKey, string> = {`,
+    ...keys.map((k) => `  ${k}: ${quote(fn(k))},`),
+    '};',
+  ];
+
+  return [
+    GENERATED_HEADER.trimEnd(),
+    '',
+    stringArrayConst('CATEGORY_HUES', hues),
+    'export type CategoryHue = (typeof CATEGORY_HUES)[number];',
+    '',
+    stringArrayConst('CATEGORY_KINDS', CATEGORY_KINDS),
+    'export type CategoryKind = (typeof CATEGORY_KINDS)[number];',
+    '',
+    `export type CategoryIndex = ${indexType};`,
+    'export type Category = CategoryIndex | CategoryKind;',
+    "export type CategoryKey = CategoryHue | 'block';",
+    '',
+    'export const KIND_KEY: Record<CategoryKind, CategoryKey> = {',
+    ...CATEGORY_KINDS.map((k) => `  ${k}: ${quote(KIND_KEY_MAP[k] ?? 'block')},`),
+    '};',
+    '',
+    ...keyRecord('categoryFaceClass', (k) =>
+      k === 'block' ? 'bg-surface-muted' : `bg-category-${k}-face`,
+    ),
+    '',
+    ...keyRecord('categoryInkClass', (k) =>
+      k === 'block' ? 'text-text-secondary' : `text-category-${k}-ink`,
+    ),
+    '',
+    ...keyRecord('categoryMarkClass', (k) =>
+      k === 'block' ? 'text-text-secondary' : `text-category-${k}`,
+    ),
+    '',
+    ...keyRecord('categorySolidClass', (k) =>
+      k === 'block' ? 'bg-surface-inverse' : `bg-category-${k}`,
+    ),
+    '',
+    ...keyRecord('categoryEdgeClass', (k) =>
+      k === 'block' ? 'inset-ring inset-ring-border' : `inset-ring inset-ring-category-${k}-edge`,
+    ),
+    '',
+    ...keyRecord('categoryOnSolidClass', (k) =>
+      k === 'block' ? 'text-text-inverse' : `text-category-${k}-ink`,
+    ),
+    '',
+  ].join('\n');
+}
+
+function renderMotionGenerated(): string {
+  const { ease, dur, shift, enterBlur } = MOTION_REACT_SPEC;
+  return [
+    GENERATED_HEADER.trimEnd(),
+    '',
+    'export type Bezier = readonly [number, number, number, number];',
+    '',
+    'export const EASE: {',
+    '  readonly standard: Bezier;',
+    '  readonly enter: Bezier;',
+    '  readonly panel: Bezier;',
+    '  readonly exit: Bezier;',
+    '} = {',
+    `  standard: [${ease.standard.join(', ')}],`,
+    `  enter: [${ease.enter.join(', ')}],`,
+    `  panel: [${ease.panel.join(', ')}],`,
+    `  exit: [${ease.exit.join(', ')}],`,
+    '};',
+    '',
+    'export const DUR: {',
+    '  readonly micro: number;',
+    '  readonly enter: number;',
+    '  readonly layout: number;',
+    '  readonly exit: number;',
+    '  readonly exitLayout: number;',
+    '} = {',
+    `  micro: ${dur.micro},`,
+    `  enter: ${dur.enter},`,
+    `  layout: ${dur.layout},`,
+    `  exit: ${dur.exit},`,
+    `  exitLayout: ${dur.exitLayout},`,
+    '};',
+    '',
+    'export const SHIFT: {',
+    '  readonly block: number;',
+    '  readonly screen: number;',
+    '  readonly exit: number;',
+    '} = {',
+    `  block: ${shift.block},`,
+    `  screen: ${shift.screen},`,
+    `  exit: ${shift.exit},`,
+    '};',
+    '',
+    `export const ENTER_BLUR: number = ${enterBlur};`,
+    '',
+  ].join('\n');
+}
+
+export function emitReactContracts(options: {
+  reactLibDir: string;
+  checkOnly: boolean;
+}): ReactContractsEmitResult {
+  const outputs: ReadonlyArray<readonly [string, string]> = [
+    ['common-props.generated.ts', renderCommonPropsGenerated()],
+    ['category.generated.ts', renderCategoryGenerated()],
+    ['motion.generated.ts', renderMotionGenerated()],
+  ];
+
+  const stale: string[] = [];
+  let wrote = 0;
+
+  for (const [relFile, content] of outputs) {
+    const absPath = join(options.reactLibDir, relFile);
+    const current = existsSync(absPath) ? readFileSync(absPath, 'utf8') : undefined;
+    if (current !== content) {
+      if (options.checkOnly) {
+        stale.push(`packages/react/src/lib/${relFile}`);
+      } else {
+        mkdirSync(dirname(absPath), { recursive: true });
+        writeFileSync(absPath, content);
+        wrote += 1;
+      }
+    }
+  }
+
+  return {
+    files: outputs.map(([rel]) => rel),
+    stale,
+    wrote,
+  };
+}

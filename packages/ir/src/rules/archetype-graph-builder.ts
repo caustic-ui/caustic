@@ -1,4 +1,4 @@
-// Compiles specs/archetypes/*.ts into generated/bundles/archetype-graph.json:
+// Compiles archetypes into archetype-graph.json:
 // lightweight node projections, facet inverted indexes, family Super-Graph, normalized bidirectional adjacency lists,
 // per-slot nesting compatibility, and structural duplicate signature detection.
 import {
@@ -15,7 +15,8 @@ import {
   type ScrollModel,
   type SurfaceMode,
   type TopologyKind,
-} from '../../specs/archetypes/_schema.ts';
+} from '../grammar/archetypes/_schema.ts';
+import { canonicalSignature } from './archetype-routing.ts';
 
 export type ArchetypeEdgeKind = 'follows' | 'contains' | 'nested-in' | 'companion';
 export type ArchetypeEdgeSource = 'curated' | 'family-rule';
@@ -99,13 +100,6 @@ export interface ArchetypeGraph {
   duplicateSignatures: ArchetypeDuplicateGroup[];
 }
 
-const TIER_RANK: Record<ArchetypeTier, number> = {
-  'app-frame': 3,
-  'solo-screen': 3,
-  section: 2,
-  panel: 1,
-};
-
 function pushUnique(bucket: string[], id: string): void {
   if (!bucket.includes(id)) bucket.push(id);
 }
@@ -131,11 +125,7 @@ function addEdge(
 }
 
 function computeSignature(a: CompositionArchetypeGrammar): string {
-  const zoneKey = a.zones
-    .map((z) => z.slot)
-    .toSorted()
-    .join(',');
-  return [a.tier, a.family, a.topology.kind, a.surfaceMode, a.scrollModel, zoneKey].join('|');
+  return canonicalSignature(a);
 }
 
 function nodeFamilies(
@@ -146,6 +136,23 @@ function nodeFamilies(
 
 function nodeTiers(node: Pick<ArchetypeGraphNode, 'tier' | 'alsoFitsTiers'>): ArchetypeTier[] {
   return [node.tier, ...node.alsoFitsTiers];
+}
+
+function acceptsMatch(
+  accepts:
+    | {
+        tiers?: readonly ArchetypeTier[] | undefined;
+        families?: readonly ArchetypeFamily[] | undefined;
+      }
+    | undefined,
+  childNode: ArchetypeGraphNode,
+): boolean {
+  if (!accepts) return true;
+  const tierOk =
+    !accepts.tiers?.length || accepts.tiers.some((t) => nodeTiers(childNode).includes(t));
+  const famOk =
+    !accepts.families?.length || accepts.families.some((f) => nodeFamilies(childNode).includes(f));
+  return tierOk && famOk;
 }
 
 function makeSuper(family: ArchetypeFamily): ArchetypeFamilySuperNode {
@@ -294,21 +301,17 @@ export function buildArchetypeGraph(
         const direct = byId.get(mix.with);
         if (direct) targets.push({ arch: direct, source: 'curated' });
       } else if (mix.withFamily) {
-        const slotAccepts = mix.slot
+        const ownSlotAccepts = mix.slot
           ? a.zones.find((z) => z.slot === mix.slot)?.accepts
           : undefined;
         for (const candidate of sorted) {
           if (candidate.id === a.id) continue;
           const candNode = nodes[candidate.id];
           if (!candNode || !nodeFamilies(candNode).includes(mix.withFamily)) continue;
-          if (mix.relation === 'contains' && slotAccepts) {
-            const tierOk =
-              !slotAccepts.tiers?.length ||
-              slotAccepts.tiers.some((t) => nodeTiers(candNode).includes(t));
-            const famOk =
-              !slotAccepts.families?.length ||
-              slotAccepts.families.some((f) => nodeFamilies(candNode).includes(f));
-            if (!tierOk || !famOk) continue;
+          if (mix.relation === 'contains' && !acceptsMatch(ownSlotAccepts, candNode)) continue;
+          if (mix.relation === 'nest-inside' && mix.slot) {
+            const hostZone = candidate.zones.find((z) => z.slot === mix.slot);
+            if (!hostZone || !acceptsMatch(hostZone.accepts, sourceNode)) continue;
           }
           targets.push({ arch: candidate, source: 'family-rule' });
         }
@@ -399,19 +402,8 @@ export function buildArchetypeGraph(
             note: mix.note,
           });
         } else {
-          const ownSlots = new Set(a.zones.map((z) => z.slot));
-          const targetSlots = new Set(targetArch.zones.map((z) => z.slot));
-          const slotInTarget = Boolean(
-            mix.slot && targetSlots.has(mix.slot) && !ownSlots.has(mix.slot),
-          );
-          const slotInOwn = Boolean(
-            mix.slot && ownSlots.has(mix.slot) && !targetSlots.has(mix.slot),
-          );
-          const srcRank = TIER_RANK[a.tier];
-          const dstRank = TIER_RANK[targetArch.tier];
-          const hostIsA = slotInTarget ? false : slotInOwn ? true : srcRank > dstRank;
-          const host = hostIsA ? a : targetArch;
-          const child = hostIsA ? targetArch : a;
+          const host = targetArch;
+          const child = a;
           addEdge(outAdj, host.id, {
             target: child.id,
             kind: 'contains',

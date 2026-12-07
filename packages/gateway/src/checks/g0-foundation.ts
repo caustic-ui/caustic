@@ -296,14 +296,14 @@ export async function g0(c: Collector): Promise<void> {
   }
 
   // 7. G0-T2 · Base stylesheet must not contain invalid Inter OpenType tags (cv11, etc.).
-  const baseCssPath = join(root, 'packages/tokens/src/base.css');
+  const baseCssPath = join(root, 'packages/ir/src/foundation/base.css');
   const baseCss = readFileSync(baseCssPath, 'utf8');
   for (const m of baseCss.matchAll(INVALID_OPENTYPE_RE)) {
     const tag = m[1] ?? m[0];
     c.fail({
       gate: 'G0',
       check: 'G0-T2 opentype-tags',
-      where: 'packages/tokens/src/base.css',
+      where: 'packages/ir/src/foundation/base.css',
       actual: m[0],
       message: `Invalid Inter OpenType tag "${tag}" in base.css (Geist does not define ${tag}).`,
       fix: 'Remove Inter-specific cvNN tags from font-feature-settings in base.css.',

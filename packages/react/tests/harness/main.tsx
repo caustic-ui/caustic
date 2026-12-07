@@ -152,7 +152,7 @@ async function renderFixture(id: string, options: RenderOptions = {}): Promise<v
   window.harnessEvents = [];
   // React reports an error that no boundary catches (often thrown in a ref or effect during commit) as a window error
   // event; a render that fails that way must fail here, not show up later as a missing slot.
-  window.harnessError = undefined;
+  delete window.harnessError;
   const host = document.createElement('div');
   root.replaceChildren(host);
   const next = createRoot(host);
@@ -172,7 +172,8 @@ addEventListener('error', (event) => {
 
 try {
   const id = query.get('c');
-  if (id) await renderFixture(id, { ex: query.get('ex') ?? undefined });
+  const ex = query.get('ex');
+  if (id) await renderFixture(id, ex ? { ex } : {});
 } catch (error) {
   window.harnessError = error instanceof Error ? error.message : String(error);
 }

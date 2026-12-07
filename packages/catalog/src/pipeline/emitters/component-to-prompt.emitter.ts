@@ -1,7 +1,7 @@
 // The prompt `npx @caustic-ui/cli prompt <id>` prints and the documentation site's "Copy prompt" button copies.
 // Pure over the catalog and optional source files (no node:* imports so browser builds bundle it directly).
 import type { Catalog, CatalogComponent } from '../../schema/catalog.schema.ts';
-import { CORE_DESIGN_CONSTITUTION } from '../../specs/constitution.ts';
+import { CORE_DESIGN_CONSTITUTION } from '../../generated/grammar/constitution.ts';
 import { componentChecks, renderComponentApi } from './catalog-to-context.emitter.ts';
 
 export type SourceFile = { path: string; content: string };

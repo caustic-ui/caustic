@@ -103,6 +103,7 @@ export interface NavListGroupProps extends Omit<ComponentProps<'ul'>, 'children'
   addLabel?: string;
   /** The add button (addLabel) is activated. */
   onAdd?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** NavListItem entries in the group. */
   children?: ReactNode;
 }
 
@@ -139,15 +140,20 @@ export interface NavListItemProps extends Omit<
   onExpandedChange?: (expanded: boolean) => void;
   /** Render the link as the child element (a router link). */
   asChild?: boolean;
+  /** Click handler for the item link or button. */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** The item is activated (pointer, Enter or Space); for rows that switch a view in place rather than follow a link. */
   onSelect?: (event: MouseEvent<HTMLElement>) => void;
 }
 
 export interface NavListSubItemProps extends Omit<ComponentProps<'a'>, 'ref' | 'onClick' | 'href'> {
+  /** Marks the current page: aria-current="page" and the raised surface. */
   current?: boolean;
+  /** Link target; without it the entry renders a button. */
   href?: string;
+  /** Render the link as the child element (a router link). */
   asChild?: boolean;
+  /** Click handler for the sub-item link or button. */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** Nested NavListSubItem entries (third level); makes the entry a disclosure button. Ignored on the third level. */
   sub?: ReactNode;

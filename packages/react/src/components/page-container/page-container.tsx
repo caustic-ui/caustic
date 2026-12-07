@@ -2,6 +2,7 @@
 
 import type { ComponentProps, JSX, Ref } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import {
   pageContainerVariants,
   type PageContainerDensity,
@@ -41,14 +42,11 @@ export function PageContainer({
   const d = density ?? 'product';
   const g = gutters ?? 'product';
   const Tag = containerTags[as];
-  const setRef = (node: HTMLElement | null) => {
-    if (typeof ref === 'function') ref(node);
-    else if (ref !== null && ref !== undefined) ref.current = node;
-  };
+  const mergedRef = useMergedRefs<HTMLElement>(ref);
 
   return (
     <Tag
-      ref={ref !== undefined ? setRef : undefined}
+      ref={ref !== undefined ? mergedRef : undefined}
       data-slot="page-container"
       data-width={w}
       data-density={d}

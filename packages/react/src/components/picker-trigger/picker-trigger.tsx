@@ -25,6 +25,7 @@ export interface PickerTriggerProps extends Omit<ComponentProps<'button'>, 'plac
   placeholder?: ReactNode;
   /** Mirrors the popup state: aria-expanded and data-state="open". */
   open?: boolean;
+  /** Danger trigger edge and aria-invalid state. */
   invalid?: boolean | undefined;
   /** Render the child element (a Radix Trigger) with trigger styling. */
   asChild?: boolean;
@@ -34,6 +35,7 @@ export interface PickerTriggerProps extends Omit<ComponentProps<'button'>, 'plac
 export function PickerTriggerChevron({
   kind = 'select',
 }: {
+  /** Icon shape: select (chevrons-up-down, default) or dropdown (chevron-down). */
   kind?: 'select' | 'dropdown';
 }): JSX.Element {
   return kind === 'dropdown' ? (

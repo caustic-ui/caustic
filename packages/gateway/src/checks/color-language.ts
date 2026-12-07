@@ -13,6 +13,7 @@ import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDisabledOpacityClass } from '@caustic-ui/catalog';
 import type { Collector, Gate } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 
@@ -444,8 +445,7 @@ export function checkComponent(
         });
     }
     // CL2 · disabled is colour, not opacity
-    const op = o.util.match(/^opacity-(\d+)$/);
-    if (op && Number(op[1]) < 100 && o.kinds.has('disabled'))
+    if (isDisabledOpacityClass(o.util, o.kinds.has('disabled') ? ['disabled'] : o.variants))
       hit({
         rule: 'CL2',
         where: o.where,

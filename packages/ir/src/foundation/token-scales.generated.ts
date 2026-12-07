@@ -1,6 +1,30 @@
-// Generated from packages/tokens/dist/tokens.mjs by packages/catalog/src/pipeline/build.ts. Do not edit by hand.
+// Generated from @caustic-ui/ir foundation tokens. Do not edit by hand.
 
 export const SPACE_CANONICAL_PX: readonly number[] = [0, 4, 8, 12, 16, 24, 32, 48, 64, 96];
+
+export const SPACE_PX: Readonly<Record<string, number>> = {
+  '0': 0,
+  '2': 2,
+  '4': 4,
+  '6': 6,
+  '8': 8,
+  '10': 10,
+  '12': 12,
+  '14': 14,
+  '16': 16,
+  '20': 20,
+  '24': 24,
+  '28': 28,
+  '32': 32,
+  '36': 36,
+  '40': 40,
+  '44': 44,
+  '48': 48,
+  '56': 56,
+  '64': 64,
+  '80': 80,
+  '96': 96,
+};
 
 export const OFF_POLAR_STEPS_PX: readonly number[] = [6, 10, 14, 20];
 
@@ -90,6 +114,16 @@ export const RADIUS_TOKENS = [
 ] as const;
 export type RadiusTokenId = (typeof RADIUS_TOKENS)[number];
 
+export const RADIUS_PX: Readonly<Record<RadiusTokenId, number>> = {
+  none: 0,
+  xs: 6,
+  sm: 10,
+  md: 14,
+  lg: 18,
+  xl: 24,
+  full: 999,
+};
+
 export const SIZE_SCALE_ORDER = [
   'xs',
   'sm',
@@ -132,6 +166,22 @@ export const CONTAINER_PAD_TOKENS = [
 ] as const;
 export type ContainerPadToken = (typeof CONTAINER_PAD_TOKENS)[number];
 
+export const CONTAINER_PAD_PX: Readonly<Record<ContainerPadToken, number>> = {
+  none: 0,
+  'p-4': 4,
+  'p-8': 8,
+  'p-12': 12,
+  'p-16': 16,
+  'p-24': 24,
+  'p-32': 32,
+  'p-card-sm': 16,
+  'p-card': 24,
+  'p-panel': 24,
+  'p-section': 48,
+  'p-section-lg': 64,
+  'p-page': 48,
+};
+
 export const PAGE_WIDTH_TOKENS = [
   'page-narrow',
   'page-md',
@@ -141,6 +191,13 @@ export const PAGE_WIDTH_TOKENS = [
 ] as const;
 export type PageWidthToken = (typeof PAGE_WIDTH_TOKENS)[number];
 
+export const PAGE_WIDTH_PX: Readonly<Record<Exclude<PageWidthToken, 'full'>, number>> = {
+  'page-narrow': 832,
+  'page-md': 1024,
+  'page-lg': 1152,
+  'page-xl': 1280,
+};
+
 export const MEASURE_TOKENS = [
   'measure-narrow',
   'measure-body',
@@ -148,3 +205,9 @@ export const MEASURE_TOKENS = [
   'none',
 ] as const;
 export type MeasureToken = (typeof MEASURE_TOKENS)[number];
+
+export const MEASURE_CH: Readonly<Record<Exclude<MeasureToken, 'none'>, string>> = {
+  'measure-narrow': '45ch',
+  'measure-body': '60ch',
+  'measure-prose': '68ch',
+};

@@ -12,6 +12,7 @@ import {
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import {
   scrollAreaContentVariants,
   scrollAreaVariants,
@@ -74,11 +75,6 @@ const same = (a: Overflow, b: Overflow) =>
   a.xEnd === b.xEnd &&
   a.scrollable === b.scrollable;
 
-function setRef<T>(ref: Ref<T> | undefined, node: T | null) {
-  if (typeof ref === 'function') ref(node);
-  else if (ref) ref.current = node;
-}
-
 /** A native scroller with a token-styled thin scrollbar, optional edge fade and overflow state attributes. */
 export function ScrollArea({
   orientation = 'vertical',
@@ -104,13 +100,7 @@ export function ScrollArea({
     setOverflow((prev) => (same(prev, next) ? prev : next));
   }, [orientation]);
 
-  const attach = useCallback(
-    (node: HTMLDivElement | null) => {
-      viewport.current = node;
-      setRef(viewportRef, node);
-    },
-    [viewportRef],
-  );
+  const attach = useMergedRefs(viewport, viewportRef);
 
   useEffect(() => {
     update();

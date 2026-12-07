@@ -1,26 +1,47 @@
-// @caustic-ui/catalog: the Agent Context & Governance Hub for Caustic.
-// loadAgentIndex() reads generated/bundles/agent-index.json (L1);
-// loadCatalog() reads generated/bundles/catalog.json (L2);
-// loadDocsCatalog() reads generated/bundles/docs-catalog.json (Human Docs).
+// @caustic-ui/catalog: the Agent Context & Governance Hub for Caustic (Layer 2).
+// Layer 0 IR definitions are projected into ./generated/** via `pnpm ir`;
+// loadAgentIndex(), loadCatalog(), and loadDocsCatalog() read generated/bundles/*.json.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import type { AgentIndex, Catalog, DocsCatalog } from './schema/catalog.schema.ts';
-import type { ArchetypeGraph } from './pipeline/emitters/archetype-graph.emitter.ts';
+import type { ArchetypeGraph } from './generated/rules/archetype-graph-builder.ts';
 
 export * from './schema/catalog.schema.ts';
-export * from './specs/constitution.ts';
+export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
-export * from './rules/predicates.ts';
-export * from './rules/check-rules.ts';
-export { wordingProblems } from './rules/wording-linter.ts';
+export * from './generated/rules/predicates.ts';
+export * from './generated/rules/check-rules.ts';
+export { wordingProblems } from './generated/rules/wording-linter.ts';
 export {
+  ROUTING_STOP_WORDS,
+  canonicalSignature,
+  scoreArchetypes,
+  stemWord,
+  tokenizeWords,
+  validateSl2Rhythm,
+  type ArchetypeRoutingInput,
+  type CanonicalSignatureInput,
+  type ScoredArchetypeEntry,
+  type Sl2RhythmInput,
+} from './generated/rules/archetype-routing.ts';
+export {
+  ARCHETYPE_DENSITIES,
+  ARCHETYPE_DIVIDER_RULES,
   ARCHETYPE_FAMILIES,
   ARCHETYPE_TIERS,
   CompositionArchetype,
   CompositionArchetypesSchema,
   FLOW_AXES,
+  MIX_BOUNDARIES,
+  MIX_RELATIONS,
+  SCROLL_MODELS,
+  SURFACE_MODES,
   TOPOLOGY_KINDS,
+  ZONE_ALIGNS,
+  ZONE_BORDERS,
+  ZONE_EMPHASES,
+  ZONE_SURFACES,
   defineArchetype,
   type ArchetypeDensity,
   type ArchetypeDividerRule,
@@ -40,14 +61,16 @@ export {
   type SurfaceMode,
   type TopologyKind,
   type TypographyPairingCode,
+  type ZoneAlign,
   type ZoneBorder,
   type ZoneEmphasis,
   type ZoneSurface,
-} from './specs/archetypes/index.ts';
+} from './generated/grammar/archetypes/index.ts';
 export {
   getMacroMap,
   queryArchetypes,
   composeArchetypes,
+  type ArchetypeCatalogSource,
   type ArchetypeMacroMap,
   type ArchetypeQueryHit,
   type ArchetypeQueryOptions,
@@ -57,7 +80,7 @@ export {
   type ComposeResult,
   type ComposeSlotPlacement,
   type ComposeTransition,
-} from './rules/archetype-graph.ts';
+} from './generated/rules/archetype-graph.ts';
 export {
   buildArchetypeGraph,
   type ArchetypeDuplicateGroup,
@@ -65,29 +88,68 @@ export {
   type ArchetypeGraphEdge,
   type ArchetypeGraphNode,
   type ArchetypeSlotCompat,
-} from './pipeline/emitters/archetype-graph.emitter.ts';
+} from './generated/rules/archetype-graph-builder.ts';
 export {
   DesignGrammar,
   designGrammar,
   type DesignGrammar as DesignGrammarData,
-} from './specs/grammar.ts';
+} from './generated/grammar/grammar.ts';
 export {
   CANONICAL_GAP_TOKENS,
+  CONTAINER_PAD_PX,
   CONTAINER_PAD_TOKENS,
+  MEASURE_CH,
   MEASURE_TOKENS,
+  PAGE_WIDTH_PX,
   PAGE_WIDTH_TOKENS,
-  SPACE_CANONICAL_PX,
-  SURFACE_PADDINGS_PX,
-  TYPE_ROLE_PX,
+  RADIUS_PX,
   RADIUS_TOKENS,
   SIZE_SCALE_ORDER,
+  SPACE_CANONICAL_PX,
+  SPACE_PX,
+  SURFACE_PADDINGS_PX,
+  TYPE_ROLE_PX,
   type RadiusTokenId,
   type SizeScaleStep,
   type GapToken,
   type ContainerPadToken,
   type PageWidthToken,
   type MeasureToken,
-} from './rules/token-scales.generated.ts';
+} from './generated/foundation/token-scales.generated.ts';
+
+export interface IrFingerprintBundle {
+  readonly version: string;
+  readonly generatedFrom: string;
+  readonly dsFingerprint: string;
+  readonly inputs: Readonly<Record<string, string>>;
+}
+
+export interface TokenScalesBundle {
+  readonly version: string;
+  readonly spaceCanonicalPx: readonly number[];
+  readonly gapPx: Readonly<Record<string, number>>;
+  readonly padPx: Readonly<Record<string, number>>;
+  readonly radiusPx: Readonly<Record<string, number>>;
+  readonly pageWidthPx: Readonly<Record<string, number>>;
+  readonly measureCh: Readonly<Record<string, string>>;
+  readonly typeRolePx: Readonly<Record<string, number>>;
+  readonly luminanceSunkenDelta: number;
+}
+
+export interface ExportsManifestBundle {
+  readonly version: string;
+  readonly generatedFrom: string;
+  readonly packages: Readonly<
+    Record<
+      string,
+      {
+        readonly version: string;
+        readonly exports: Record<string, unknown>;
+        readonly publishExports: Record<string, unknown>;
+      }
+    >
+  >;
+}
 
 const req = createRequire(import.meta.url);
 
@@ -99,6 +161,10 @@ export function archetypeGraphPath(): string {
   return req.resolve('@caustic-ui/catalog/archetype-graph.json');
 }
 
+export function archetypeSchemaPath(): string {
+  return req.resolve('@caustic-ui/catalog/archetype.schema.json');
+}
+
 export function catalogPath(): string {
   return req.resolve('@caustic-ui/catalog/catalog.json');
 }
@@ -107,8 +173,20 @@ export function docsCatalogPath(): string {
   return req.resolve('@caustic-ui/catalog/docs-catalog.json');
 }
 
+export function exportsManifestPath(): string {
+  return req.resolve('@caustic-ui/catalog/exports-manifest.json');
+}
+
 export function grammarPath(): string {
   return req.resolve('@caustic-ui/catalog/grammar.json');
+}
+
+export function irFingerprintPath(): string {
+  return req.resolve('@caustic-ui/catalog/ir-fingerprint.json');
+}
+
+export function tokenScalesPath(): string {
+  return req.resolve('@caustic-ui/catalog/token-scales.json');
 }
 
 export function bundlesDir(): string {
@@ -192,6 +270,45 @@ export function loadDocsCatalog(path: string = docsCatalogPath()): DocsCatalog {
   const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
   if (!isDocsCatalog(parsed))
     throw new Error(`${path} is not a docs catalog: a top-level key is missing`);
+  return parsed;
+}
+
+function isIrFingerprintBundle(value: unknown): value is IrFingerprintBundle {
+  return hasKeys(value, ['version', 'generatedFrom', 'dsFingerprint', 'inputs']);
+}
+
+function isExportsManifestBundle(value: unknown): value is ExportsManifestBundle {
+  return hasKeys(value, ['version', 'generatedFrom', 'packages']);
+}
+
+function isTokenScalesBundle(value: unknown): value is TokenScalesBundle {
+  return hasKeys(value, [
+    'version',
+    'spaceCanonicalPx',
+    'gapPx',
+    'padPx',
+    'radiusPx',
+    'pageWidthPx',
+  ]);
+}
+
+export function loadIrFingerprint(path: string = irFingerprintPath()): IrFingerprintBundle {
+  const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  if (!isIrFingerprintBundle(parsed))
+    throw new Error(`${path} is not a valid ir-fingerprint bundle`);
+  return parsed;
+}
+
+export function loadExportsManifest(path: string = exportsManifestPath()): ExportsManifestBundle {
+  const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  if (!isExportsManifestBundle(parsed))
+    throw new Error(`${path} is not a valid exports-manifest bundle`);
+  return parsed;
+}
+
+export function loadTokenScales(path: string = tokenScalesPath()): TokenScalesBundle {
+  const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  if (!isTokenScalesBundle(parsed)) throw new Error(`${path} is not a valid token-scales bundle`);
   return parsed;
 }
 

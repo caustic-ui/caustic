@@ -89,7 +89,9 @@ export interface ChoiceGroupProps extends Omit<
   selection?: ChoiceSelection;
   /** Equal columns. auto = the layout's own: card auto-fit at a 180px minimum, answer 1. */
   columns?: Columns;
+  /** Corner radius of each item (default md). */
   radius?: BlockRadius;
+  /** Padding and typography step for items (default md). */
   size?: ChoiceSize;
   /** Labels the group and renders above the items in the UI sans family (the prompt question). */
   question?: ReactNode;

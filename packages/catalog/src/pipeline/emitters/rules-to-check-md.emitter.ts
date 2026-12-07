@@ -1,6 +1,6 @@
 // Renders packages/catalog/skills/caustic/reference/check.md from src/rules/check-rules.ts.
 // Preserves <a id="<id>"></a>, ## <id>, <!-- rule:<id> --> markers, severity, catches, why, and fix for every rule.
-import type { CheckRule } from '../../rules/check-rules.ts';
+import type { CheckRule } from '../../generated/rules/check-rules.ts';
 
 const HEADER: readonly string[] = [
   '# `caustic check`: rules and fixes',
@@ -22,7 +22,7 @@ const HEADER: readonly string[] = [
   '```',
   'src/screens/editor.tsx',
   '  line 42: [token-literal] className="bg-[#0a84ff]"',
-  '    → Use a token utility (bg-surface, text-small font-medium, rounded-md, shadow-2 …) or var(--cs-*) inside the brackets',
+  '    → Use a token utility (bg-surface, text-small font-medium, rounded-md, shadow-md …) or var(--cs-*) inside the brackets',
   '  line 57: [prop-invalid-value] <Button size="huge">',
   '    → Values: "xs", "sm", "md", "lg"',
   '2 errors, 0 warnings',

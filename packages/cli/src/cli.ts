@@ -513,7 +513,9 @@ function show(catalog: Catalog, p: Parsed, asJson: boolean) {
 }
 
 function tokensCmd(catalog: Catalog, p: Parsed, asJson: boolean) {
-  assertTheme(str(p.flags.theme));
+  const theme = assertTheme(str(p.flags.theme));
+  if (theme)
+    throw new UsageError(`--theme requires --values (e.g. ${run('tokens --values --theme dark')})`);
   const arg = p.positionals[0];
   if (!arg) {
     if (asJson)
@@ -612,21 +614,25 @@ async function init(p: Parsed, asJson: boolean) {
   // Check the client files before anything is written. A damaged file (bad JSON, broken markers) then leaves the project
   // untouched: no skill, no caustic.json, no instruction file.
   if (client) writeClient(cwd, client, { dryRun: true });
-  // With --client, an existing caustic.json (and skill) is kept so the command can be run again to refresh the block.
+  const targets = client ? [client] : p.flags['no-client'] ? [] : detectClients(cwd);
+  const skillClient = client ?? targets[0];
+  // With --client, an existing caustic.json is kept so the command can be run again to refresh the block and skill.
   const defaultSkillDir =
-    client === 'cursor'
+    skillClient === 'cursor'
       ? '.cursor/skills/caustic'
-      : client === 'agents'
+      : skillClient === 'agents'
         ? '.agents/skills/caustic'
         : '.claude/skills/caustic';
   const target = resolve(cwd, str(p.flags.dir) ?? defaultSkillDir);
   const targetRel = relative(cwd, target) || '.';
   const skill = !p.flags['no-skill'];
   if (client && existsSync(join(cwd, 'caustic.json')) && !p.flags.force) {
-    let installedMissingSkill = false;
-    if (skill && !existsSync(target)) {
-      cpSync(skillSource(), target, { recursive: true, force: true });
-      installedMissingSkill = true;
+    const sourceDir = skill ? skillSource() : undefined;
+    const hadSkill = existsSync(target);
+    let syncedSkill = false;
+    if (skill && sourceDir) {
+      cpSync(sourceDir, target, { recursive: true, force: true });
+      syncedSkill = true;
     }
     const r = writeClient(cwd, client);
     const fontResult = fontMode
@@ -635,13 +641,15 @@ async function init(p: Parsed, asJson: boolean) {
     if (asJson)
       return json({
         kept: ['caustic.json'],
-        ...(installedMissingSkill ? { installed: target } : {}),
+        ...(syncedSkill ? { installed: target } : {}),
         ...r,
         ...(fontResult ? { fonts: fontResult } : {}),
       });
     return out([
       ...clientFileLines(r),
-      ...(installedMissingSkill ? [`installed the caustic skill in ${targetRel}`] : []),
+      ...(syncedSkill
+        ? [`${hadSkill ? 'updated' : 'installed'} the caustic skill in ${targetRel}`]
+        : []),
       'caustic.json already exists and was kept (pass --force to rewrite it)',
       ...(fontResult ? formatFontsLines(fontResult) : []),
     ]);
@@ -656,7 +664,6 @@ async function init(p: Parsed, asJson: boolean) {
     throw new UsageError(
       `${targetRel} already exists; pass --force to replace it (or --no-skill to write only caustic.json)`,
     );
-  const targets = client ? [client] : p.flags['no-client'] ? [] : detectClients(cwd);
   for (const c of targets) writeClient(cwd, c, { dryRun: true });
   const project = await initProject(p, cwd);
   if (skill && sourceDir) cpSync(sourceDir, target, { recursive: true, force: true });

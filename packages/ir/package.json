@@ -1,0 +1,22 @@
+{
+  "name": "@caustic-ui/ir",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "ir": "tsx src/emitters/build-ir.ts",
+    "ir:check": "tsx src/emitters/build-ir.ts --check"
+  },
+  "dependencies": {
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=20.10.0"
+  }
+}

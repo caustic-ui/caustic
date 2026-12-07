@@ -14,6 +14,7 @@ import {
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { Button, type ButtonProps } from '../button/button.tsx';
 import { IconButton } from '../icon-button/icon-button.tsx';
@@ -76,12 +77,6 @@ export interface ComposerProps extends Omit<
   onStop?: () => void;
   /** Shows the attach IconButton. */
   onAttach?: () => void;
-}
-
-/** Hands an element to a ref the caller passed: a callback ref is called with it, an object ref takes it as its current. */
-function setRef<T>(ref: Ref<T> | undefined, el: T | null): void {
-  if (typeof ref === 'function') ref(el);
-  else if (ref) ref.current = el;
 }
 
 /** The chat input box. Enter sends, Shift+Enter breaks the line, IME composition never submits. */
@@ -147,10 +142,7 @@ export function Composer({
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   };
-  const setInput = (el: HTMLTextAreaElement | null) => {
-    inputRef.current = el;
-    setRef(inputRefProp, el);
-  };
+  const setInput = useMergedRefs(inputRef, inputRefProp);
 
   // Image thumbnails always take the first row and every other attachment (file chips) the row below.
   const items = flattenAttachments(context);

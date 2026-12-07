@@ -20,7 +20,6 @@ import {
   type PointerEvent,
   type ReactElement,
   type ReactNode,
-  type Ref,
   type JSX,
 } from 'react';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
@@ -133,11 +132,6 @@ interface RowCtx {
   actions: RowActions | null;
 }
 const RowContext = createContext<RowCtx | null>(null);
-
-const setRef = <T,>(ref: Ref<T> | undefined, el: T | null) => {
-  if (typeof ref === 'function') ref(el);
-  else if (ref) ref.current = el;
-};
 
 // ── Group
 
@@ -358,12 +352,7 @@ export function List(props: ListProps): JSX.Element {
           !reorder.keyboardCommit)),
   );
 
-  const setRoot = (el: HTMLDivElement | null) => {
-    rootRef.current = el;
-    selection?.setRoot(el);
-    reorder?.setRoot(el);
-    setRef(ref, el);
-  };
+  const setRoot = useMergedRefs(rootRef, selection?.setRoot, reorder?.setRoot, ref);
 
   // A reorderable list draws its rows in the current order; other children (ListAddRow) keep their place after them.
   const shown =
@@ -513,6 +502,7 @@ function ListEntry({
 export interface ListRowProps extends Omit<ComponentProps<'li'>, 'title' | 'onClick' | 'value'> {
   /** Row size, minimum height 40, 48, 52, 64; defaults to the list rowSize. */
   rowSize?: ListSize;
+  /** Primary label of the row. */
   title: ReactNode;
   /** One line under the title (opaque: the muted detail after it). */
   description?: ReactNode;
@@ -536,6 +526,7 @@ export interface ListRowProps extends Omit<ComponentProps<'li'>, 'title' | 'onCl
   href?: string;
   /** Render the trigger as the child element (a router link) instead of a button. */
   asChild?: boolean;
+  /** Click handler for interactive rows. */
   onClick?: MouseEventHandler<HTMLElement>;
   /** The row's identity in a selection (its value) and in a reorder (its id). */
   itemValue?: string;
@@ -708,10 +699,7 @@ export function ListRow({
     }),
     [itemValue, rowDisabled, lifted, actionsMode, ra],
   );
-  const setRow = (el: HTMLLIElement | null) => {
-    rowEl.current = el;
-    setRef(ref, el);
-  };
+  const setRow = useMergedRefs(rowEl, ref);
   const keyDown = (e: KeyboardEvent<HTMLLIElement>) => {
     onKeyDown?.(e);
     ra.rowProps.onKeyDown(e);

@@ -572,7 +572,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Motion — Caustic (${version})`,
         '',
-        'Durations, easing curves, calibrated critically-damped springs (damping ratio 1, zero overshoot), and `prefers-reduced-motion` support.',
+        'Durations, easing curves, calibrated critically-damped springs (damping ratio 1, zero overshoot—with `ease-spring-soft` as the sole intentional overshoot exception on directly manipulated inputs like `slider`), and `prefers-reduced-motion` support.',
         '',
         '## Durations',
         '',

@@ -30,6 +30,7 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'pref
   suffix?: ReactNode;
   /** Add-on mode: prefix and suffix become full-height segments set off by a hairline divider ("https://" … ".co"), for a fixed scheme, host or unit the user must not retype. */
   addons?: boolean | undefined;
+  /** Marks the field invalid with a danger edge. */
   invalid?: boolean;
   /** Called with the new string value on every edit. */
   onValueChange?: ((value: string) => void) | undefined;

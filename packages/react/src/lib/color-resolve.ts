@@ -7,12 +7,20 @@ import { type Rgb } from './color-math.ts';
 export function resolveCssColor(css: string, scope: Element | null): (Rgb & { a: number }) | null {
   if (typeof document === 'undefined') return null;
   const host = scope ?? document.body;
+  if (!host) return null;
+  const parent = document.createElement('span');
   const probe = document.createElement('span');
   probe.style.color = css;
   if (probe.style.color === '') return null;
-  host.appendChild(probe);
+  // Unresolved custom properties (var(--missing)) fall back to inherit; toggle parent color to detect inheritance.
+  parent.style.color = 'rgb(1, 2, 3)';
+  parent.appendChild(probe);
+  host.appendChild(parent);
   const computed = getComputedStyle(probe).color;
-  probe.remove();
+  parent.style.color = 'rgb(254, 253, 252)';
+  const second = getComputedStyle(probe).color;
+  parent.remove();
+  if (computed !== second) return null;
   const canvas = document.createElement('canvas');
   canvas.width = 1;
   canvas.height = 1;

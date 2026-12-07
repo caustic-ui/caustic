@@ -772,6 +772,66 @@ function parentSlotOf(id: string, node: ts.Node): string | undefined {
   return undefined;
 }
 
+const FALLBACK_PROP_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  className: 'Additional CSS classes merged onto the root element.',
+  children: 'Content rendered inside the component.',
+  style: 'Inline styles applied to the root element.',
+  id: 'Unique HTML id attribute for the element.',
+  ref: 'Forwarded ref to the underlying DOM element.',
+  disabled: 'Disables interaction and applies the disabled appearance.',
+  readOnly: 'Prevents editing while keeping the value focusable and selectable.',
+  required: 'Marks the control as required for form submission.',
+  value: 'Controlled value of the component.',
+  defaultValue: 'Initial uncontrolled value when mounted.',
+  onValueChange: 'Called when the value changes.',
+  onChange: 'Called when the underlying value or input changes.',
+  open: 'Controlled open state of the overlay or collapsible region.',
+  defaultOpen: 'Initial uncontrolled open state when mounted.',
+  onOpenChange: 'Called when the open state changes.',
+  checked: 'Controlled checked state of the item.',
+  defaultPressed: 'Initial uncontrolled pressed state when mounted.',
+  side: 'Preferred side of the anchor to place the floating surface.',
+  align: 'Preferred alignment relative to the anchor edge.',
+  sideOffset: 'Distance in pixels between the anchor and the floating surface.',
+  alignOffset: 'Offset in pixels along the alignment axis.',
+  arrowPadding: 'Minimum padding in pixels between the arrow and surface edges.',
+  avoidCollisions: 'Shifts placement automatically to stay within the viewport.',
+  collisionBoundary: 'Element or elements used to bound collision detection.',
+  collisionPadding: 'Viewport edge padding in pixels for collision detection.',
+  hideWhenDetached: 'Hides the floating surface when its anchor scrolls out of view.',
+  sticky: 'Keeps the floating surface aligned while the anchor moves.',
+  updatePositionStrategy: 'When the floating position recalculates (optimized or always).',
+  asChild:
+    'Merges props and behavior onto the single child element instead of rendering a wrapper.',
+  placeholder: 'Hint text displayed when no value is entered.',
+  name: 'Form field name submitted with the control.',
+  form: 'Associates the control with a form element by id.',
+  type: 'HTML element type or behavior mode.',
+  title: 'Heading or accessible title text.',
+  label: 'Visible or accessible label for the item.',
+  'aria-label': 'Accessible name announced by assistive technology.',
+  role: 'ARIA role override for the element.',
+  tabIndex: 'Keyboard tab order index for the element.',
+  dir: 'Reading direction for keyboard navigation (ltr or rtl).',
+  loop: 'Wraps keyboard focus from the last item back to the first.',
+  invalid: 'Marks the control as having a validation error.',
+  kind: 'Visual or structural kind of the component.',
+  size: 'Size scale controlling height, padding, and typography.',
+  radius: 'Corner radius token for the surface.',
+  shadow: 'Elevation shadow token for the surface.',
+  iconStart: 'Leading icon rendered before the label.',
+  iconEnd: 'Trailing icon rendered after the label.',
+  onClick: 'Called when the element is clicked.',
+  onFocus: 'Called when the element receives focus.',
+  onBlur: 'Called when the element loses focus.',
+  onKeyDown: 'Called when a key is pressed while focused.',
+  onSelectedChange: 'Called when the selected index or item changes.',
+  onFieldBlur: 'Called when an inner input field loses focus.',
+  onFieldFocus: 'Called when an inner input field receives focus.',
+  onModeChange: 'Called when the active editing mode changes.',
+  onPaintTypeChange: 'Called when the paint type changes.',
+};
+
 const isMapCallback = (fn: ts.ArrowFunction | ts.FunctionExpression): boolean => {
   const call = fn.parent;
   return (
@@ -782,9 +842,9 @@ const isMapCallback = (fn: ts.ArrowFunction | ts.FunctionExpression): boolean =>
   );
 };
 
-function isOptional(node: ts.Node): boolean {
-  for (let cur: ts.Node | undefined = node.parent; cur; cur = cur.parent) {
-    if (ts.isConditionalExpression(cur)) return true;
+function isOptional(node: ts.Node, boundary?: ts.Node): boolean {
+  for (let cur: ts.Node | undefined = node.parent; cur && cur !== boundary; cur = cur.parent) {
+    if (ts.isConditionalExpression(cur) || ts.isIfStatement(cur)) return true;
     if (
       ts.isBinaryExpression(cur) &&
       cur.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
@@ -906,12 +966,65 @@ const partDescription = (doc: string | undefined): string =>
     ?.replace(/\s+/g, ' ')
     .trim() ?? '';
 
+function findComponentFn(
+  files: string[],
+  componentName: string,
+): ts.FunctionLikeDeclaration | undefined {
+  for (const file of files) {
+    const sf = sourceFile(file);
+    for (const st of sf.statements) {
+      if (ts.isFunctionDeclaration(st) && st.name?.text === componentName) {
+        return st;
+      }
+      if (ts.isVariableStatement(st)) {
+        for (const d of st.declarationList.declarations) {
+          if (ts.isIdentifier(d.name) && d.name.text === componentName) {
+            const fn = functionOf(d);
+            if (fn) return fn;
+          }
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+function unconditionalInRoot(
+  id: string,
+  name: string,
+  files: string[],
+  exports: string[],
+): { slots: Set<string>; parts: Set<string> } {
+  const rootSlots = new Set<string>();
+  const rootParts = new Set<string>();
+  const rootFn = findComponentFn(files, name);
+  if (!rootFn?.body) return { slots: rootSlots, parts: rootParts };
+  const partSet = new Set(exports.filter((e) => e !== name && /^[A-Z]/.test(e)));
+  const visit = (n: ts.Node): void => {
+    if (n !== rootFn && ts.isFunctionLike(n)) return;
+    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
+      const element: ts.Node = ts.isJsxOpeningElement(n) ? n.parent : n;
+      if (!isOptional(element, rootFn)) {
+        const ds = dataSlotOf(n);
+        if (ds !== undefined) rootSlots.add(slotName(id, ds));
+        if (ts.isIdentifier(n.tagName) && partSet.has(n.tagName.text)) {
+          rootParts.add(n.tagName.text);
+        }
+      }
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(rootFn.body);
+  return { slots: rootSlots, parts: rootParts };
+}
+
 function deriveParts(
   name: string,
   slots: CatalogSlot[],
   exports: string[],
   nesting: Map<string, string>,
   docs: Map<string, string | undefined>,
+  unconditional: { slots: Set<string>; parts: Set<string> },
 ): CatalogPart[] {
   const bySlot = new Map<string, CatalogSlot>();
   for (const s of slots) if (!bySlot.has(s.slot)) bySlot.set(s.slot, s);
@@ -934,12 +1047,13 @@ function deriveParts(
     const s = slotByExport.get(exp);
     if (s) {
       const parent = parentOf(s.slot) ?? nesting.get(exp);
+      const isRenderedInRoot = unconditional.parts.has(exp) || unconditional.slots.has(s.slot);
       parts.push({
         name: exp,
         slot: s.slot,
         el: s.el,
         ...(parent !== undefined ? { parent } : {}),
-        required: !s.optional,
+        required: !s.optional && isRenderedInRoot,
         description: partDescription(docs.get(exp)),
       });
     } else {
@@ -949,7 +1063,7 @@ function deriveParts(
         slot: '',
         el: '',
         ...(parent !== undefined ? { parent } : {}),
-        required: false,
+        required: unconditional.parts.has(exp),
         description: partDescription(docs.get(exp)),
       });
     }
@@ -964,13 +1078,14 @@ function propEntry(
 ): [string, CatalogProp] {
   const def = p.defaultValue !== undefined ? p.defaultValue : axisDefault(p.name);
   const deprecated = p.deprecated || /^deprecated/i.test(note ?? '');
+  const description = (note || p.doc || FALLBACK_PROP_DESCRIPTIONS[p.name]) ?? '';
   return [
     p.name,
     {
       type: p.values ? p.values.map((v) => `'${v}'`).join(' | ') : p.type,
       ...(def !== undefined ? { default: def } : {}),
       required: p.required,
-      description: note ?? p.doc,
+      description,
       ...(p.values ? { values: p.values } : {}),
       ...(deprecated ? { deprecated: true } : {}),
     },
@@ -1032,6 +1147,7 @@ export function deriveComponent(
         noteOf(entry.parts, exp) ?? a.doc,
       ]),
     ),
+    unconditionalInRoot(id, name, files, exports),
   );
 
   const eventNote = (p: RawProp) => noteOf(entry.events, p.name);

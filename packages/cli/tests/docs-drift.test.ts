@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
+  CHECK_RULES,
   POLAR_CANONICAL_STEPS_PX,
   SEMANTIC_GAP_PX,
   loadArchetypeGraph,
@@ -57,8 +58,8 @@ void describe('docs and CLI drift guard', () => {
       assert.doesNotMatch(f.text, /outline or ghost/, f.name);
     }
 
-    assert.ok(catalog.tokens.size.includes('page-lg'));
-    assert.ok(catalog.tokens.size.includes('measure-prose'));
+    assert.ok(catalog.tokens.size?.includes('page-lg'));
+    assert.ok(catalog.tokens.size?.includes('measure-prose'));
     assert.doesNotMatch(
       catalog.components['app-shell']?.exportProps.AppShellSidebarTrigger?.variant?.description ??
         '',
@@ -169,18 +170,12 @@ void describe('docs and CLI drift guard', () => {
   });
 
   void it('renders check-rules without double periods and uses v2.0/v1.x version copy', async () => {
-    const checkRulesMod: unknown = await import(
-      pathToFileURL(join(repo, 'packages/catalog/src/rules/check-rules.ts')).href
-    );
     const emitterMod: unknown = await import(
       pathToFileURL(
         join(repo, 'packages/catalog/src/pipeline/emitters/rules-to-check-md.emitter.ts'),
       ).href
     );
-    const rulesList =
-      typeof checkRulesMod === 'object' && checkRulesMod !== null
-        ? Reflect.get(checkRulesMod, 'CHECK_RULES')
-        : undefined;
+    const rulesList: unknown = CHECK_RULES;
     const renderFn =
       typeof emitterMod === 'object' && emitterMod !== null
         ? Reflect.get(emitterMod, 'renderCheckMarkdown')

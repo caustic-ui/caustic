@@ -25,6 +25,7 @@ export interface ColorPickerSwatchesProps extends Omit<
   ComponentProps<'div'>,
   'defaultValue' | 'onChange' | 'children'
 > {
+  /** Swatch items rendered in the radio group. */
   items: SwatchItem[];
   /** Swatch frame: outline (default, a hairline on each swatch), solid (bare colour), soft (hairline on a tray) or ghost (hairline under the pointer). */
   variant?: Exclude<Variant, 'subtle'>;
@@ -34,7 +35,9 @@ export interface ColorPickerSwatchesProps extends Omit<
   size?: Exclude<Size, 'xl'>;
   /** Controlled id of the picked swatch. */
   value?: string;
+  /** Uncontrolled initial swatch id. */
   defaultValue?: string;
+  /** Called when a swatch is picked. */
   onValueChange?: (id: string) => void;
   /** Grid columns: 9 in the full picker, 8 in the compact one. */
   columns?: number;

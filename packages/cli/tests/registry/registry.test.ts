@@ -549,6 +549,42 @@ void describe('registry atomic update, dependency failure propagation, cssStep s
       } finally {
         rmSync(app2, { recursive: true, force: true });
       }
+
+      // 5. Multi-new-dep update atomicity: if dep-2 clashes, dep-1 must NOT be written on disk or in caustic.json
+      const app3 = tmp();
+      try {
+        mkdirSync(join(app3, 'src'), { recursive: true });
+        writeRegistry(reg, [
+          item('comp-c', { 'components/comp-c/c.tsx': 'export const C = 1;\n' }, [], '1.0.0'),
+          item('styles', { 'styles.css': '@import "tailwindcss";\n' }, [], '1.0.0'),
+        ]);
+        await run(['init', '--cwd', app3, '--registry', reg, '--no-skill']);
+        assert.equal((await run(['add', 'comp-c', '--cwd', app3])).code, 0);
+        mkdirSync(join(app3, 'src/caustic/lib'), { recursive: true });
+        writeFileSync(join(app3, 'src/caustic/lib/new-dep-2.ts'), '// user owns this\n');
+        writeRegistry(reg, [
+          item('new-dep-1', { 'lib/new-dep-1.ts': 'export const d1 = 1;\n' }, [], '1.1.0'),
+          item('new-dep-2', { 'lib/new-dep-2.ts': 'export const d2 = 1;\n' }, [], '1.1.0'),
+          item(
+            'comp-c',
+            { 'components/comp-c/c.tsx': 'export const C = 2;\n' },
+            ['new-dep-1', 'new-dep-2'],
+            '1.1.0',
+          ),
+          item('styles', { 'styles.css': '@import "tailwindcss";\n' }, [], '1.0.0'),
+        ]);
+        const multiDepFail = await run(['update', 'comp-c', '--cwd', app3]);
+        assert.equal(multiDepFail.code, 1);
+        assert.equal(existsSync(join(app3, 'src/caustic/lib/new-dep-1.ts')), false);
+        assert.equal(read(app3, 'src/caustic/lib/new-dep-2.ts'), '// user owns this\n');
+        assert.equal(read(app3, 'src/caustic/components/comp-c/c.tsx'), 'export const C = 1;\n');
+        const cfg3 = JSON.parse(read(app3, 'caustic.json'));
+        assert.equal(cfg3.installed['new-dep-1'], undefined);
+        assert.equal(cfg3.installed['new-dep-2'], undefined);
+        assert.equal(cfg3.installed['comp-c'].version, '1.0.0');
+      } finally {
+        rmSync(app3, { recursive: true, force: true });
+      }
     } finally {
       rmSync(reg, { recursive: true, force: true });
       rmSync(app, { recursive: true, force: true });

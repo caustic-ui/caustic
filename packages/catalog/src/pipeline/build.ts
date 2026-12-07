@@ -8,8 +8,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { CHECK_RULES } from '../rules/check-rules.ts';
-import { wordingProblems, wordingSelfCheck } from '../rules/wording-linter.ts';
+import { CHECK_RULES } from '../generated/rules/check-rules.ts';
+import { wordingProblems, wordingSelfCheck } from '../generated/rules/wording-linter.ts';
 import {
   CatalogEntry,
   type AgentIndex,
@@ -22,12 +22,13 @@ import {
 import {
   CompositionArchetype,
   type CompositionArchetypeGrammar,
-} from '../specs/archetypes/_schema.ts';
+} from '../generated/grammar/archetypes/_schema.ts';
 import { isExcludedFromCatalog } from '../specs/catalog-scope.ts';
-import { DesignGrammar, designGrammar } from '../specs/grammar.ts';
+import { DesignGrammar, designGrammar } from '../generated/grammar/grammar.ts';
 import { catalogGuide } from '../specs/guide.ts';
 import { markdownFiles } from './emitters/catalog-to-context.emitter.ts';
-import { buildArchetypeGraph } from './emitters/archetype-graph.emitter.ts';
+import { buildArchetypeGraph } from '../generated/rules/archetype-graph-builder.ts';
+import { validateSl2Rhythm } from '../generated/rules/archetype-routing.ts';
 import { renderGrammarMarkdown } from './emitters/grammar-to-md.emitter.ts';
 import { renderCheckMarkdown } from './emitters/rules-to-check-md.emitter.ts';
 import {
@@ -43,7 +44,6 @@ import {
   deriveSemantic,
   deriveTokens,
   loadTokensSource,
-  renderTokenScalesTs,
 } from './extractors/token-scales.extractor.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -52,10 +52,9 @@ const pkgDir = join(srcDir, '..');
 const root = join(pkgDir, '..', '..');
 const componentsDir = join(root, 'packages/react/src/components');
 const tokensDist = join(root, 'packages/tokens/dist');
-const principlesFile = join(root, 'packages/gateway/src/principles.json');
+const principlesFile = join(root, 'packages/ir/src/foundation/principles.json');
 const entriesDir = join(srcDir, 'specs/entries');
-const archetypesDir = join(srcDir, 'specs/archetypes');
-const tokenScalesFile = join(srcDir, 'rules/token-scales.generated.ts');
+const archetypesDir = join(root, 'packages/ir/src/grammar/archetypes');
 const checkMdFile = join(pkgDir, 'skills/caustic/reference/check.md');
 const bundlesDir = join(pkgDir, 'generated/bundles');
 const contextsDir = join(pkgDir, 'generated/contexts');
@@ -77,7 +76,7 @@ const folders = readdirSync(componentsDir, { withFileTypes: true })
   .map((d) => d.name)
   .toSorted();
 
-const gapPx = (token: string): number => Number(token.replace(/^gap-/, ''));
+// Unused helper check kept only at module boundary if needed.
 
 const tsFiles = (dir: string, ignoreSpecial: boolean = false) =>
   existsSync(dir)
@@ -212,14 +211,14 @@ async function build() {
   for (const id of authoredArchetypes.keys()) {
     if (!grammarArchetypeIds.has(id)) {
       problems.invalid.push(
-        `archetype ${id}: file exists in specs/archetypes/${id}.ts but is missing from specs/archetypes/index.ts`,
+        `archetype ${id}: file exists in packages/ir/src/grammar/archetypes/${id}.ts but is missing from index.ts`,
       );
     }
   }
   for (const id of grammarArchetypeIds) {
     if (!authoredArchetypes.has(id)) {
       problems.invalid.push(
-        `archetype ${id}: registered in specs/archetypes/index.ts but specs/archetypes/${id}.ts is missing`,
+        `archetype ${id}: registered in index.ts but packages/ir/src/grammar/archetypes/${id}.ts is missing`,
       );
     }
   }
@@ -253,22 +252,13 @@ async function build() {
           `archetype ${a.id}: zone "${zone.slot}" uses unknown measure "${zone.measure}"`,
         );
     }
-    const secPx = gapPx(a.rhythm.sectionGap);
-    const blkPx = gapPx(a.rhythm.blockGap);
-    const lkpPx = gapPx(a.rhythm.lockupGap);
-    if (secPx < blkPx)
-      problems.invalid.push(
-        `archetype ${a.id}: rhythm sectionGap (${a.rhythm.sectionGap}) must be >= blockGap (${a.rhythm.blockGap})`,
-      );
-    if (a.surfaceMode !== 'M3' && blkPx < lkpPx)
-      problems.invalid.push(
-        `archetype ${a.id}: rhythm blockGap (${a.rhythm.blockGap}) must be >= lockupGap (${a.rhythm.lockupGap})`,
-      );
+    for (const slErr of validateSl2Rhythm(a)) {
+      problems.invalid.push(slErr);
+    }
   }
 
   const principles = PrinciplesFile.parse(readJsonFile(principlesFile));
   const tokensSource = await loadTokensSource(tokensDist);
-  const tokenScalesTs = renderTokenScalesTs(tokensSource);
   const guide = catalogGuide;
 
   const ids = [...entries.keys()]
@@ -375,17 +365,40 @@ async function build() {
       );
     }
   }
-  for (const [hostId, edges] of Object.entries(archetypeGraph.adj.out)) {
-    for (const edge of edges) {
-      if (edge.kind !== 'contains') continue;
-      const reverse = (archetypeGraph.adj.out[edge.target] ?? []).some(
-        (re) => re.kind === 'contains' && re.target === hostId,
-      );
-      if (reverse && hostId < edge.target) {
-        problems.invalid.push(
-          `archetype cyclic contains relation between "${hostId}" and "${edge.target}"`,
-        );
+  {
+    const state = new Map<string, 1 | 2>();
+    const stack: string[] = [];
+    const seenCycles = new Set<string>();
+    const dfs = (nodeId: string): void => {
+      state.set(nodeId, 1);
+      stack.push(nodeId);
+      for (const edge of archetypeGraph.adj.out[nodeId] ?? []) {
+        if (edge.kind !== 'contains') continue;
+        const next = edge.target;
+        const nextState = state.get(next);
+        if (nextState === 1) {
+          const cycleNodes = stack.slice(stack.indexOf(next));
+          const minIdx = cycleNodes.reduce(
+            (best, id, idx) => (id < (cycleNodes[best] ?? '') ? idx : best),
+            0,
+          );
+          const canonical = [...cycleNodes.slice(minIdx), ...cycleNodes.slice(0, minIdx)];
+          const key = canonical.join('->');
+          if (!seenCycles.has(key)) {
+            seenCycles.add(key);
+            problems.invalid.push(
+              `archetype cyclic contains relation: ${[...canonical, canonical[0]].join(' -> ')}`,
+            );
+          }
+        } else if (nextState === undefined) {
+          dfs(next);
+        }
       }
+      stack.pop();
+      state.set(nodeId, 2);
+    };
+    for (const nodeId of Object.keys(archetypeGraph.adj.out)) {
+      if (state.get(nodeId) === undefined) dfs(nodeId);
     }
   }
 
@@ -397,13 +410,13 @@ async function build() {
     ['grammar.json', `${JSON.stringify(grammar, null, 2)}\n`],
   ]);
 
-  return { catalog, bundleFiles, contextFiles, tokenScalesTs, checkMdText };
+  return { catalog, bundleFiles, contextFiles, checkMdText };
 }
 
 // Unused helper kept out of bundle: verify sourceFilesOf stays used only if needed.
 void sourceFilesOf;
 
-const { catalog, bundleFiles, contextFiles, tokenScalesTs, checkMdText } = await build();
+const { catalog, bundleFiles, contextFiles, checkMdText } = await build();
 
 const staleIn = (dir: string, outputs: Map<string, string>): string[] =>
   [...outputs]
@@ -426,14 +439,11 @@ const leftoverDist: string[] = existsSync(distDir)
   ? readdirSync(distDir).filter((f) => f !== 'lib')
   : [];
 
-const tokenScalesStale =
-  !existsSync(tokenScalesFile) || readFileSync(tokenScalesFile, 'utf8') !== tokenScalesTs;
 const checkMdStale = !existsSync(checkMdFile) || readFileSync(checkMdFile, 'utf8') !== checkMdText;
 
 const staleLabel = [
   ...staleBundles.map((f) => rel(join(bundlesDir, f))),
   ...staleContexts.map((f) => rel(join(contextsDir, f))),
-  ...(tokenScalesStale ? [rel(tokenScalesFile)] : []),
   ...(checkMdStale ? [rel(checkMdFile)] : []),
   ...leftoverContexts.map((f) => `${rel(join(contextsDir, f))} (no longer generated)`),
   ...leftoverDist.map((f) => `${rel(join(distDir, f))} (must not exist in dist/)`),
@@ -476,10 +486,6 @@ if (checkMode) {
 
 for (const f of leftoverContexts) rmSync(join(contextsDir, f), { recursive: true, force: true });
 for (const f of leftoverDist) rmSync(join(distDir, f), { recursive: true, force: true });
-if (tokenScalesStale) {
-  mkdirSync(dirname(tokenScalesFile), { recursive: true });
-  writeFileSync(tokenScalesFile, tokenScalesTs);
-}
 if (checkMdStale) {
   mkdirSync(dirname(checkMdFile), { recursive: true });
   writeFileSync(checkMdFile, checkMdText);
@@ -493,8 +499,7 @@ for (const f of staleContexts) {
   writeFileSync(join(contextsDir, f), contextFiles.get(f) ?? '');
 }
 
-const wroteCount =
-  staleBundles.length + staleContexts.length + (tokenScalesStale ? 1 : 0) + (checkMdStale ? 1 : 0);
+const wroteCount = staleBundles.length + staleContexts.length + (checkMdStale ? 1 : 0);
 const removedCount = leftoverContexts.length + leftoverDist.length;
 process.stderr.write(
   `catalog: ${count} components, ${catalog.archetypes.length} archetypes, ${totalFiles} files${wroteCount ? `; wrote ${wroteCount}` : '; up to date'}${removedCount ? `; removed ${removedCount}` : ''}\n`,

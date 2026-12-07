@@ -1,0 +1,78 @@
+{
+  "version": "2.0.0",
+  "spaceCanonicalPx": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96
+  ],
+  "gapPx": {
+    "gap-0": 0,
+    "gap-2": 2,
+    "gap-4": 4,
+    "gap-8": 8,
+    "gap-12": 12,
+    "gap-16": 16,
+    "gap-24": 24,
+    "gap-32": 32,
+    "gap-48": 48,
+    "gap-64": 64,
+    "gap-96": 96
+  },
+  "padPx": {
+    "none": 0,
+    "p-4": 4,
+    "p-8": 8,
+    "p-12": 12,
+    "p-16": 16,
+    "p-24": 24,
+    "p-32": 32,
+    "p-card-sm": 16,
+    "p-card": 24,
+    "p-panel": 24,
+    "p-section": 48,
+    "p-section-lg": 64,
+    "p-page": 48
+  },
+  "radiusPx": {
+    "none": 0,
+    "xs": 6,
+    "sm": 10,
+    "md": 14,
+    "lg": 18,
+    "xl": 24,
+    "full": 999
+  },
+  "pageWidthPx": {
+    "page-narrow": 832,
+    "page-md": 1024,
+    "page-lg": 1152,
+    "page-xl": 1280
+  },
+  "measureCh": {
+    "measure-narrow": "45ch",
+    "measure-body": "60ch",
+    "measure-prose": "68ch"
+  },
+  "typeRolePx": {
+    "text-caption": 12,
+    "text-small": 13,
+    "text-body": 14,
+    "text-prose": 16,
+    "text-title-sm": 16,
+    "text-title": 20,
+    "text-title-lg": 24,
+    "text-stat": 30,
+    "text-display": 36,
+    "text-display-lg": 48,
+    "text-code-sm": 12,
+    "text-code": 13
+  },
+  "luminanceSunkenDelta": -0.012
+}

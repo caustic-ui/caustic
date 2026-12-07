@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-motion.generated",
+  "kind": "lib",
+  "title": "lib/motion.generated.ts",
+  "version": "2.0.0",
+  "files": [
+    {
+      "path": "lib/motion.generated.ts",
+      "content": "// Generated from @caustic-ui/ir — do not edit by hand.\n\nexport type Bezier = readonly [number, number, number, number];\n\nexport const EASE: {\n  readonly standard: Bezier;\n  readonly enter: Bezier;\n  readonly panel: Bezier;\n  readonly exit: Bezier;\n} = {\n  standard: [0.2, 0, 0, 1],\n  enter: [0.22, 1, 0.36, 1],\n  panel: [0.32, 0.72, 0, 1],\n  exit: [0.4, 0, 1, 1],\n};\n\nexport const DUR: {\n  readonly micro: number;\n  readonly enter: number;\n  readonly layout: number;\n  readonly exit: number;\n  readonly exitLayout: number;\n} = {\n  micro: 0.12,\n  enter: 0.2,\n  layout: 0.28,\n  exit: 0.12,\n  exitLayout: 0.18,\n};\n\nexport const SHIFT: {\n  readonly block: number;\n  readonly screen: number;\n  readonly exit: number;\n} = {\n  block: 6,\n  screen: 8,\n  exit: 2,\n};\n\nexport const ENTER_BLUR: number = 4;\n",
+      "sha256": "0d8c9cc8967adbbc440c40be59e64ee2fc04d0ed6c18c95b523bb52ce4d78ea7"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

@@ -48,7 +48,10 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       typography: 'TL3-2',
       border: 'none',
       span: 'inline turn, execution block, code diff, or approval prompt inside the same 68ch scan line',
-      accepts: { tiers: ['panel'], families: ['showcase', 'analytics'] },
+      accepts: {
+        tiers: ['panel'],
+        families: ['reading-viewer', 'configuration', 'showcase', 'analytics'],
+      },
       role: 'Grounded matte block elevating interactive tool calls or inline approvals without modal interruption.',
     },
   ],

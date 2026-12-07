@@ -1,15 +1,16 @@
 // `caustic plan "<requirement>"`: recipe-free compositional screen planner.
 // Routes a requirement in plain words to primary/complementary vendorless Zone Blueprints + category-grouped components.
 // Deterministic: IDF lexical matching over the catalog, no network, no fixed TSX templates.
-import type {
-  ArchetypeGraph,
-  Catalog,
-  CatalogArchetype,
-  CatalogComponent,
-  Scope,
+import {
+  scoreArchetypes as scoreCatalogArchetypes,
+  type ArchetypeGraph,
+  type Catalog,
+  type CatalogArchetype,
+  type CatalogComponent,
+  type Scope,
 } from '@caustic-ui/catalog';
 import { UsageError } from './args.ts';
-import { find, isStudioQuery, queryWords, words } from './find.ts';
+import { find, isStudioQuery } from './find.ts';
 import { graphForCatalog } from './info.ts';
 import { run } from './run.ts';
 
@@ -74,8 +75,6 @@ export type Plan = {
 };
 
 const MAX_PROMPTS = 6;
-const wordSet = (...texts: string[]) => new Set(texts.flatMap(words));
-
 function toPlannedArchetype(a: CatalogArchetype, score: number): PlannedArchetype {
   return {
     id: a.id,
@@ -103,44 +102,9 @@ function toPlannedArchetype(a: CatalogArchetype, score: number): PlannedArchetyp
 }
 
 function scoreArchetypes(catalog: Catalog, query: string): PlannedArchetype[] {
-  const archetypes = catalog.archetypes ?? [];
-  if (!archetypes.length) return [];
-  const q = [...new Set(queryWords(query))];
-  const fields = archetypes.map((a) => ({
-    a,
-    head: wordSet(a.id, a.name),
-    strong: wordSet(
-      ...a.keywords,
-      a.tier,
-      a.family,
-      ...(a.secondaryFamilies ?? []),
-      a.topology.kind,
-      a.scrollModel,
-      ...a.zones.map((z) => z.slot),
-    ),
-    body: wordSet(a.bestFor, a.summary, ...a.zones.map((z) => z.role)),
-  }));
-  const idf = new Map(
-    q.map((w) => {
-      const df = fields.filter((f) => f.head.has(w) || f.strong.has(w) || f.body.has(w)).length;
-      return [w, Math.log(1 + archetypes.length / Math.max(df, 1))];
-    }),
+  return scoreCatalogArchetypes(catalog.archetypes ?? [], query).map(({ archetype, score }) =>
+    toPlannedArchetype(archetype, score),
   );
-  return fields
-    .map((f): PlannedArchetype => {
-      const score =
-        Math.round(
-          q.reduce(
-            (s, w) =>
-              s +
-              (f.head.has(w) ? 4 : f.strong.has(w) ? 3 : f.body.has(w) ? 1.5 : 0) *
-                (idf.get(w) ?? 0),
-            0,
-          ) * 10,
-        ) / 10;
-      return toPlannedArchetype(f.a, score);
-    })
-    .toSorted((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }
 
 function toPlanComponent(c: CatalogComponent, category: string): PlanComponent {
@@ -162,7 +126,11 @@ function mixMatchesTarget(
   graph?: ArchetypeGraph,
 ): PlanTransition | undefined {
   if (graph) {
-    const edge = (graph.adj.out[source.id] ?? []).find((e) => e.target === candidate.id);
+    const edges = (graph.adj.out[source.id] ?? []).filter((e) => e.target === candidate.id);
+    const edge =
+      source.tier === 'app-frame'
+        ? (edges.find((e) => e.kind === 'contains') ?? edges[0])
+        : edges[0];
     if (edge) {
       return {
         from: source.id,
@@ -175,9 +143,13 @@ function mixMatchesTarget(
     }
   }
   const candFams = new Set<string>([candidate.family, ...(candidate.secondaryFamilies ?? [])]);
-  const direct = source.mixes.find(
+  const matches = source.mixes.filter(
     (m) => m.with === candidate.id || (m.withFamily !== undefined && candFams.has(m.withFamily)),
   );
+  const direct =
+    source.tier === 'app-frame'
+      ? (matches.find((m) => m.relation === 'contains') ?? matches[0])
+      : matches[0];
   if (!direct) return undefined;
   return {
     from: source.id,
@@ -205,6 +177,7 @@ function fitsZone(
 function assignFrameSlots(
   frame: PlannedArchetype,
   children: readonly PlannedArchetype[],
+  graph: ArchetypeGraph,
 ): {
   slotMap: Record<string, string[]>;
   slotGroups: { slot: string; items: PlannedArchetype[] }[];
@@ -212,14 +185,32 @@ function assignFrameSlots(
 } {
   const bySlot = new Map<string, PlannedArchetype[]>();
   const unslotted: PlannedArchetype[] = [];
+  const outEdges = graph.adj.out[frame.id] ?? [];
   for (const child of children) {
-    const zone =
-      frame.zones.find((z) => fitsZone(z, child, true)) ??
-      frame.zones.find((z) => fitsZone(z, child, false));
-    if (zone) {
-      const list = bySlot.get(zone.slot) ?? [];
+    let bestZone: CatalogArchetype['zones'][number] | undefined;
+    let bestRank = -1;
+    for (const z of frame.zones) {
+      if (!fitsZone(z, child, false)) continue;
+      const hasCuratedContains = outEdges.some(
+        (e) =>
+          e.target === child.id &&
+          e.kind === 'contains' &&
+          e.source === 'curated' &&
+          e.slot === z.slot,
+      );
+      const hasFamilyConstraint = Boolean(z.accepts?.families?.length);
+      const matchesPrimaryTier = fitsZone(z, child, true);
+      const rank =
+        (hasCuratedContains ? 4 : 0) + (hasFamilyConstraint ? 2 : 0) + (matchesPrimaryTier ? 1 : 0);
+      if (rank > bestRank) {
+        bestRank = rank;
+        bestZone = z;
+      }
+    }
+    if (bestZone) {
+      const list = bySlot.get(bestZone.slot) ?? [];
       list.push(child);
-      bySlot.set(zone.slot, list);
+      bySlot.set(bestZone.slot, list);
     } else {
       unslotted.push(child);
     }
@@ -229,11 +220,53 @@ function assignFrameSlots(
   for (const z of frame.zones) {
     const items = bySlot.get(z.slot);
     if (items && items.length > 0) {
-      slotMap[z.slot] = items.map((a) => a.id);
-      slotGroups.push({ slot: z.slot, items });
+      const ordered = orderByFollows(items, graph);
+      slotMap[z.slot] = ordered.map((a) => a.id);
+      slotGroups.push({ slot: z.slot, items: ordered });
     }
   }
-  return { slotMap, slotGroups, unslotted };
+  return { slotMap, slotGroups, unslotted: orderByFollows(unslotted, graph) };
+}
+
+/** Orders archetypes by directed `follows` edges, breaking mutual cycles and ties by score. */
+function orderByFollows(
+  items: readonly PlannedArchetype[],
+  graph: ArchetypeGraph,
+): PlannedArchetype[] {
+  if (items.length <= 1) return [...items];
+  const indexById = new Map(items.map((a, i) => [a.id, i]));
+  const hasRawFollows = (fromId: string, toId: string): boolean =>
+    (graph.adj.out[fromId] ?? []).some((e) => e.target === toId && e.kind === 'follows');
+  const comparePriority = (a: PlannedArchetype, b: PlannedArchetype): number =>
+    b.score - a.score || (indexById.get(a.id) ?? 0) - (indexById.get(b.id) ?? 0);
+
+  const adj = new Map<string, string[]>(items.map((a) => [a.id, []]));
+  const inDegree = new Map<string, number>(items.map((a) => [a.id, 0]));
+  for (const u of items) {
+    for (const v of items) {
+      if (u.id === v.id || !hasRawFollows(u.id, v.id)) continue;
+      // Break symmetric 2-cycles in favor of the higher-priority item coming first.
+      if (hasRawFollows(v.id, u.id) && comparePriority(u, v) > 0) continue;
+      adj.get(u.id)?.push(v.id);
+      inDegree.set(v.id, (inDegree.get(v.id) ?? 0) + 1);
+    }
+  }
+
+  const remaining = new Map(items.map((a) => [a.id, a]));
+  const ordered: PlannedArchetype[] = [];
+  while (remaining.size > 0) {
+    const ready = [...remaining.values()]
+      .filter((a) => (inDegree.get(a.id) ?? 0) === 0)
+      .toSorted(comparePriority);
+    const next = ready[0] ?? [...remaining.values()].toSorted(comparePriority)[0];
+    if (!next) break;
+    remaining.delete(next.id);
+    ordered.push(next);
+    for (const targetId of adj.get(next.id) ?? []) {
+      inDegree.set(targetId, Math.max(0, (inDegree.get(targetId) ?? 0) - 1));
+    }
+  }
+  return ordered;
 }
 
 export function planFor(
@@ -280,7 +313,10 @@ export function planFor(
 
   const pickedFrame = picked.find((a) => a.tier === 'app-frame');
   const pickedNonFrames = picked.filter((a) => a.id !== pickedFrame?.id);
-  const slotted = pickedFrame ? assignFrameSlots(pickedFrame, pickedNonFrames) : undefined;
+  const slotted = pickedFrame
+    ? assignFrameSlots(pickedFrame, pickedNonFrames, resolvedGraph)
+    : undefined;
+  const orderedArchetypes = pickedFrame ? picked : orderByFollows(picked, resolvedGraph);
   if (pickedFrame && slotted) {
     for (const group of slotted.slotGroups) {
       for (const child of group.items) {
@@ -303,9 +339,9 @@ export function planFor(
       if (edge) transitions.push(edge);
     }
   } else {
-    for (let i = 0; i + 1 < picked.length; i++) {
-      const from = picked[i];
-      const to = picked[i + 1];
+    for (let i = 0; i + 1 < orderedArchetypes.length; i++) {
+      const from = orderedArchetypes[i];
+      const to = orderedArchetypes[i + 1];
       if (!from || !to) continue;
       const edge = mixMatchesTarget(from, to, resolvedGraph);
       if (edge) transitions.push(edge);
@@ -348,7 +384,7 @@ export function planFor(
   const prompts = ids
     .slice(0, MAX_PROMPTS)
     .map((id) => (isMcp ? `prompt({ id: "${id}" })` : run(`prompt ${id}`)));
-  const pickedIds = picked.map((a) => a.id);
+  const pickedIds = orderedArchetypes.map((a) => a.id);
   const slotEntries = slotted ? Object.entries(slotted.slotMap) : [];
   const unslottedIds = slotted ? slotted.unslotted.map((a) => a.id) : [];
   const composeNext = pickedFrame
@@ -386,7 +422,7 @@ export function planFor(
 
   return {
     requirement: requirementText,
-    archetypes: picked,
+    archetypes: orderedArchetypes,
     transitions,
     byCategory,
     notes,

@@ -1,7 +1,7 @@
 // Caustic foundation — single source of truth.
 // Layers: primitive (gray, hues, scales) → semantic (per theme) → studio (layout metrics).
 // Edit here, then run `pnpm tokens`. Never edit dist/ by hand.
-import pkg from '../package.json' with { type: 'json' };
+import pkg from '../../../tokens/package.json' with { type: 'json' };
 
 export const meta = {
   name: 'Caustic',
@@ -41,7 +41,6 @@ export const grayDark = {
   900: 0.835,
   950: 0.996,
 };
-export const gray = grayDark;
 export const alphaSteps = [5, 8, 12, 24, 50];
 // Hue steps: 50 light wash, 100 face and light edge, 200 text on dark, 300 mark, 400 white-text fill and light status mark,
 // 500 text on light, 600 dark edge, 800 dark wash, 900 ink on a face. A category-only hue has only the steps it needs.

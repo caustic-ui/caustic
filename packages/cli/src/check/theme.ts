@@ -36,6 +36,17 @@ const TONE_OF_HUE: Record<string, string> = {
   white: 'surface',
 };
 
+const NEUTRAL_SUGGESTIONS: Record<string, readonly string[]> = {
+  bg: ['bg-bg', 'bg-surface', 'bg-bg-sunken'],
+  text: ['text-text', 'text-text-secondary', 'text-text-tertiary'],
+  border: ['border-border', 'border-border-subtle', 'border-border-strong'],
+  ring: ['ring-border', 'ring-border-subtle', 'ring-border-strong'],
+  divide: ['divide-border', 'divide-border-subtle', 'divide-border-strong'],
+  outline: ['outline-border', 'outline-border-subtle', 'outline-border-strong'],
+  fill: ['fill-text', 'fill-text-secondary', 'fill-text-tertiary'],
+  stroke: ['stroke-border', 'stroke-border-subtle', 'stroke-border-strong'],
+};
+
 type DesignSystem = Awaited<ReturnType<typeof __unstable__loadDesignSystem>>;
 
 export type Theme = {
@@ -242,7 +253,26 @@ async function build(stylesPath: string): Promise<Theme> {
       let value = r?.value ?? bare.slice(root.length + 1);
       // A Tailwind palette colour maps to the semantic family it usually means (red-500 → danger).
       const hue = value.match(PALETTE)?.[1];
-      if (hue) value = TONE_OF_HUE[hue] ?? value;
+      const mapped = hue ? TONE_OF_HUE[hue] : undefined;
+      if (mapped === 'neutral') {
+        const poolSet = new Set(pool);
+        const candidates =
+          NEUTRAL_SUGGESTIONS[root] ??
+          (root.startsWith('border-')
+            ? [`${root}-border`, `${root}-border-subtle`, `${root}-border-strong`]
+            : []);
+        let neutralHits = candidates.filter((c) => poolSet.has(c) || compiles(c));
+        if (
+          !neutralHits.length &&
+          (root === 'ring' || root === 'divide' || root.startsWith('border-'))
+        ) {
+          neutralHits = (NEUTRAL_SUGGESTIONS.border ?? []).filter((c) => compiles(c));
+        }
+        if (neutralHits.length) {
+          return neutralHits.slice(0, 3).map((n) => prefix + (important ? '!' : '') + n);
+        }
+      }
+      if (mapped) value = mapped;
       // Prefer utilities that keep the value's words (text-primary → text-text), then the nearest by name.
       const words = value.split('-').filter((w) => w && !/^\d/.test(w));
       const keep = words.length

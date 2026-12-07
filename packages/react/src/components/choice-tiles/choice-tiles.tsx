@@ -79,8 +79,11 @@ export interface ChoiceTilesProps extends Omit<
   columns?: Columns;
   /** Corner check on the chosen tile. false (default): the inversion alone marks it; a chosen disabled tile always shows it. */
   check?: boolean;
+  /** Corner radius of each tile (default md). */
   radius?: BlockRadius;
+  /** Elevation shadow of each tile (default none). */
   shadow?: Shadow;
+  /** Height and typography step for tiles (default md). */
   size?: ChoiceTilesSize;
 }
 

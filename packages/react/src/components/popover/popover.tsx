@@ -54,6 +54,7 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'children' | '
   arrow?: boolean;
   /** Render the surface in place, open, directly after the anchor; no portal or positioning. */
   inline?: boolean;
+  /** Content rendered inside the popover panel. */
   children?: ReactNode;
 }
 

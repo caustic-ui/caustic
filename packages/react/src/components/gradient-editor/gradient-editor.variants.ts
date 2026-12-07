@@ -10,18 +10,17 @@ export const gradientEditorVariants: VariantFn<GradientEditorVariantAxes> = cva(
   'grid grid-cols-[repeat(auto-fit,minmax(min(100%,calc(var(--spacing)*300)),1fr))] gap-16 text-body text-text',
   {
     variants: {
-      size: { xs: 'gap-8', sm: 'gap-12', md: '', lg: 'gap-20' },
+      size: { xs: 'gap-8', sm: 'gap-12', md: '', lg: 'gap-24' },
     },
     defaultVariants: { size: 'md' },
   },
 );
 
-// The canvas column: the preview and its strip read as one block (10px from the preview to the bar), then 16px after
-// the hanging stop handles to the controls (owner 2026-10-27: clearer sections).
-export const gradientCanvasVariants: StaticVariantFn = cva('flex min-w-0 flex-col');
+// The canvas column: 16px between the preview, the strip, and the controls (owner 2026-10-27: clearer sections).
+export const gradientCanvasVariants: StaticVariantFn = cva('flex min-w-0 flex-col gap-16');
 
-/** The strip in the editor: 10px under the preview (the 4px wrapper margin plus the strip's own 6px top margin). */
-export const gradientStripSlotVariants: StaticVariantFn = cva('mt-10');
+/** The strip slot inside the editor canvas column. */
+export const gradientStripSlotVariants: StaticVariantFn = cva('');
 
 export const gradientPreviewVariants: StaticVariantFn = cva([
   'relative h-gradient-preview-h touch-none rounded-md select-none',
@@ -75,7 +74,7 @@ export const gradientReadoutVariants: StaticVariantFn = cva(
 );
 
 export const gradientControlsVariants: StaticVariantFn = cva(
-  'mt-14 flex items-center justify-between gap-8',
+  'flex items-center justify-between gap-8',
 );
 
 // The stops column: head (8px under it), rows, and Start & end right after the rows (4px), one block (owner 2026-10-27).
@@ -91,7 +90,7 @@ type GradientRowVariantAxes = { enter?: boolean; leaving?: boolean };
 /** One stop row. The selected row keeps its fields readable: a surface face with the 1.5px ink selection ring (the one selection colour); in a disabled editor it drops to disabled.fill.
  *  A row added after the first render rises once (enter); a removed row plays its exit and takes no pointer (leaving). */
 export const gradientRowVariants: VariantFn<GradientRowVariantAxes> = cva(
-  'transition-control grid grid-cols-[calc(var(--spacing)*72)_auto_1fr_auto] items-center gap-8 rounded-md p-4 data-[selected]:not-in-data-[disabled]:bg-surface data-[selected]:not-in-data-[disabled]:shadow-[inset_0_0_0_1.5px_var(--cs-color-surface-inverse)] in-data-[disabled]:data-[selected]:bg-surface-muted',
+  'transition-control grid grid-cols-[calc(var(--spacing)*72)_auto_1fr_auto] items-center gap-8 rounded-md p-8 data-[selected]:not-in-data-[disabled]:bg-surface data-[selected]:not-in-data-[disabled]:shadow-[inset_0_0_0_1.5px_var(--cs-color-surface-inverse)] in-data-[disabled]:data-[selected]:bg-surface-muted',
   {
     variants: {
       enter: { true: 'animate-rise', false: '' },

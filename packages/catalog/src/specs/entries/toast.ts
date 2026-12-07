@@ -22,7 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     description: 'One line of detail.',
     actionLabel: 'Label of the action button (ghost xs Button, calls onAction); omit for none.',
     action:
-      'A custom action element in the action slot in place of the actionLabel button (a link, an outline Button); before the close button. Also lengthens the default duration to 8000ms.',
+      'A custom action element in the action slot in place of the actionLabel button (a link, a ghost or soft Button); before the close button. Also lengthens the default duration to 8000ms.',
     iconAlign:
       'Vertical alignment of the leading glyph. start centres it on the first text line (the title); center centres it on the whole text block (title and detail). Same as start without a description; neutral has no glyph.',
     dismissLabel:

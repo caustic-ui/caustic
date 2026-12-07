@@ -156,10 +156,13 @@ export interface FloatingBarItemProps extends Omit<ComponentProps<'button'>, 'ch
   active?: boolean | undefined;
   /** A toggle that is on (controlled). Inverts to ink. */
   pressed?: boolean | undefined;
+  /** Uncontrolled initial pressed state for a toggle item. */
   defaultPressed?: boolean | undefined;
+  /** Called when a toggle item's pressed state changes. */
   onPressedChange?: ((pressed: boolean) => void) | undefined;
   /** Small count on the item's top end corner (pending requests). Decorative: put the number in aria-label as well. */
   badge?: ReactNode | undefined;
+  /** Disables the item and prevents activation. */
   disabled?: boolean | undefined;
 }
 

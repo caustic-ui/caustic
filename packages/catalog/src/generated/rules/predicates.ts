@@ -1,3 +1,4 @@
+// Generated from @caustic-ui/ir — do not edit by hand.
 // Shared deterministic design-rule constants and pure token predicates used by both @caustic-ui/cli
 // (`npx @caustic-ui/cli check`) and internal `packages/gateway` checks. Numeric scales derive from @caustic-ui/tokens
 // via ./token-scales.generated.ts so tokens, grammar, and static checks share one SSOT.
@@ -7,7 +8,7 @@ import {
   SEMANTIC_PAD_PX,
   SPACE_CANONICAL_PX,
   TYPE_ROLE_NAMES,
-} from './token-scales.generated.ts';
+} from '../foundation/token-scales.generated.ts';
 
 export { SEMANTIC_GAP_PX, SEMANTIC_PAD_PX };
 
@@ -90,6 +91,39 @@ export function isSlotOverrideClass(util: string, variants: readonly string[]): 
   );
 }
 
+const PLACEHOLDER_VALID_TEXT_UTILS: ReadonlySet<string> = new Set([
+  'text-text-placeholder',
+  'text-text-disabled',
+]);
+
+function splitClassVariants(cls: string): { variants: string[]; util: string } {
+  const rest = cls.startsWith('!') ? cls.slice(1) : cls;
+  const variants: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < rest.length; i++) {
+    const ch = rest[i];
+    if (ch === '[' || ch === '(') depth++;
+    else if (ch === ']' || ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ':' && depth === 0) {
+      variants.push(rest.slice(start, i));
+      start = i + 1;
+    }
+  }
+  const util = rest.slice(start).replace(/^!|!$/g, '');
+  return { variants, util };
+}
+
+export function isPlaceholderNonTokenClass(cls: string): boolean {
+  const { variants, util } = splitClassVariants(cls);
+  return (
+    variants.includes('placeholder') &&
+    util.startsWith('text-') &&
+    !TEXT_NON_COLOR_RE.test(util) &&
+    !PLACEHOLDER_VALID_TEXT_UTILS.has(util)
+  );
+}
+
 export type GrammarRuleMapping = {
   readonly grammarId: string;
   readonly gatewayRule: string;
@@ -136,6 +170,13 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
     cliRule: 'typo-semibold-banned / geometry-slot-override',
     summary:
       'Use font-normal (400) and font-medium (500) only; avoid ancestor data-slot ink overrides',
+  },
+  {
+    grammarId: 'TL2',
+    gatewayRule: 'TL6',
+    cliRule: 'typo-placeholder-token',
+    summary:
+      'Use placeholder:text-text-placeholder (or placeholder:text-text-disabled) for placeholder text color',
   },
   {
     grammarId: 'TL4',

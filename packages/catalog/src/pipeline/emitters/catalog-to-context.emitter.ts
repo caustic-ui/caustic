@@ -1,7 +1,7 @@
 // Markdown context files for agents, generated from the slim Catalog bundle:
 // guide.md (plus shared AGENT_HEADER and renderComponentApi helpers).
 import type { Catalog, CatalogComponent, CatalogProp } from '../../schema/catalog.schema.ts';
-import { CORE_DESIGN_CONSTITUTION } from '../../specs/constitution.ts';
+import { CORE_DESIGN_CONSTITUTION } from '../../generated/grammar/constitution.ts';
 
 const link = (label: string, path: string) => `[${label}](${path})`;
 const code = (s: string) => `\`${s}\``;

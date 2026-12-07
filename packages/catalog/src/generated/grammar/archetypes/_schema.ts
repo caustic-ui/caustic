@@ -1,3 +1,4 @@
+// Generated from @caustic-ui/ir — do not edit by hand.
 // Vendorless Level 2 Zone Blueprint schema for Design Grammar v2, token-synced with generated scales.
 import { z } from 'zod';
 import {
@@ -11,7 +12,7 @@ import {
   type MeasureToken,
   type PageWidthToken,
   type RadiusTokenId,
-} from '../../rules/token-scales.generated.ts';
+} from '../../foundation/token-scales.generated.ts';
 
 export type ArchetypeId = string;
 export type TypographyPairingCode = string;
@@ -57,15 +58,54 @@ export type TopologyKind = (typeof TOPOLOGY_KINDS)[number];
 export const FLOW_AXES = ['vertical', 'horizontal', 'both', 'fixed'] as const;
 export type ArchetypeFlowAxis = (typeof FLOW_AXES)[number];
 
-export type SurfaceMode = 'M1' | 'M2' | 'M3' | 'M1/M2' | 'M2/M3';
-export type ArchetypeDensity = 'default' | 'spacious' | 'compact';
-export type ArchetypeDividerRule = 'gap-24 + border-t border-border-subtle pt-24' | 'none';
-export type ScrollModel = 'document' | 'independent-panes' | 'sticky-companion' | 'viewport-stage';
-export type ZoneSurface = 'bg-bg' | 'bg-bg-sunken' | 'bg-surface' | 'bg-surface-raised';
-export type ZoneEmphasis = 'focal' | 'primary' | 'supporting' | 'chrome';
-export type ZoneBorder = 'none' | 'hairline' | 'divider-top' | 'divider-bottom' | 'concentric-tray';
-export type MixRelation = 'stack-band' | 'contains' | 'nest-inside' | 'companion-pane';
-export type MixBoundary = 'space-only' | 'surface-shift' | 'symmetric-hairline' | 'pane-hairline';
+export const SURFACE_MODES = ['M1', 'M2', 'M3', 'M1/M2', 'M2/M3'] as const;
+export type SurfaceMode = (typeof SURFACE_MODES)[number];
+
+export const ARCHETYPE_DENSITIES = ['default', 'spacious', 'compact'] as const;
+export type ArchetypeDensity = (typeof ARCHETYPE_DENSITIES)[number];
+
+export const ARCHETYPE_DIVIDER_RULES = [
+  'gap-24 + border-t border-border-subtle pt-24',
+  'none',
+] as const;
+export type ArchetypeDividerRule = (typeof ARCHETYPE_DIVIDER_RULES)[number];
+
+export const SCROLL_MODELS = [
+  'document',
+  'independent-panes',
+  'sticky-companion',
+  'viewport-stage',
+] as const;
+export type ScrollModel = (typeof SCROLL_MODELS)[number];
+
+export const ZONE_SURFACES = ['bg-bg', 'bg-bg-sunken', 'bg-surface', 'bg-surface-raised'] as const;
+export type ZoneSurface = (typeof ZONE_SURFACES)[number];
+
+export const ZONE_EMPHASES = ['focal', 'primary', 'supporting', 'chrome'] as const;
+export type ZoneEmphasis = (typeof ZONE_EMPHASES)[number];
+
+export const ZONE_BORDERS = [
+  'none',
+  'hairline',
+  'divider-top',
+  'divider-bottom',
+  'concentric-tray',
+] as const;
+export type ZoneBorder = (typeof ZONE_BORDERS)[number];
+
+export const ZONE_ALIGNS = ['items-start', 'items-center', 'items-stretch'] as const;
+export type ZoneAlign = (typeof ZONE_ALIGNS)[number];
+
+export const MIX_RELATIONS = ['stack-band', 'contains', 'nest-inside', 'companion-pane'] as const;
+export type MixRelation = (typeof MIX_RELATIONS)[number];
+
+export const MIX_BOUNDARIES = [
+  'space-only',
+  'surface-shift',
+  'symmetric-hairline',
+  'pane-hairline',
+] as const;
+export type MixBoundary = (typeof MIX_BOUNDARIES)[number];
 
 export interface ArchetypeRhythm {
   sectionGap: GapToken;
@@ -79,7 +119,7 @@ export interface ArchetypeTopology {
   kind: TopologyKind;
   tracks: string;
   gap: GapToken;
-  align: 'items-start' | 'items-center' | 'items-stretch';
+  align: ZoneAlign;
   collapseBelow?: string | undefined;
   stickyOffset?: string | undefined;
 }
@@ -146,14 +186,14 @@ const ArchetypeRhythmSchema: z.ZodType<ArchetypeRhythm> = z.object({
   blockGap: z.enum(CANONICAL_GAP_TOKENS),
   lockupGap: z.enum(CANONICAL_GAP_TOKENS),
   containerPad: z.enum(CONTAINER_PAD_TOKENS),
-  dividerRule: z.enum(['gap-24 + border-t border-border-subtle pt-24', 'none']),
+  dividerRule: z.enum(ARCHETYPE_DIVIDER_RULES),
 });
 
 const ArchetypeTopologySchema: z.ZodType<ArchetypeTopology> = z.object({
   kind: z.enum(TOPOLOGY_KINDS),
   tracks: z.string().min(1),
   gap: z.enum(CANONICAL_GAP_TOKENS),
-  align: z.enum(['items-start', 'items-center', 'items-stretch']),
+  align: z.enum(ZONE_ALIGNS),
   collapseBelow: z.string().optional(),
   stickyOffset: z.string().optional(),
 });
@@ -165,15 +205,13 @@ const ArchetypeZoneAcceptsSchema: z.ZodType<ArchetypeZoneAccepts> = z.object({
 
 const ArchetypeZoneSchema: z.ZodType<ArchetypeZone> = z.object({
   slot: kebabId,
-  surface: z.enum(['bg-bg', 'bg-bg-sunken', 'bg-surface', 'bg-surface-raised']),
-  emphasis: z.enum(['focal', 'primary', 'supporting', 'chrome']),
+  surface: z.enum(ZONE_SURFACES),
+  emphasis: z.enum(ZONE_EMPHASES),
   pad: z.enum(CONTAINER_PAD_TOKENS),
   measure: z.enum(MEASURE_TOKENS).optional(),
   radius: z.enum(RADIUS_TOKENS).optional(),
   typography: pairingCode.optional(),
-  border: z
-    .enum(['none', 'hairline', 'divider-top', 'divider-bottom', 'concentric-tray'])
-    .optional(),
+  border: z.enum(ZONE_BORDERS).optional(),
   span: z.string().optional(),
   accepts: ArchetypeZoneAcceptsSchema.optional(),
   role: z.string().min(1),
@@ -184,8 +222,8 @@ const ArchetypeMixRuleSchema: z.ZodType<ArchetypeMixRule> = z
     with: kebabId.optional(),
     withFamily: z.enum(ARCHETYPE_FAMILIES).optional(),
     slot: kebabId.optional(),
-    relation: z.enum(['stack-band', 'contains', 'nest-inside', 'companion-pane']),
-    boundary: z.enum(['space-only', 'surface-shift', 'symmetric-hairline', 'pane-hairline']),
+    relation: z.enum(MIX_RELATIONS),
+    boundary: z.enum(MIX_BOUNDARIES),
     gap: z.enum(CANONICAL_GAP_TOKENS).optional(),
     note: z.string().min(1),
   })
@@ -214,11 +252,11 @@ export const CompositionArchetype: z.ZodType<CompositionArchetypeGrammar> = z.ob
   family: z.enum(ARCHETYPE_FAMILIES),
   secondaryFamilies: z.array(z.enum(ARCHETYPE_FAMILIES)).optional(),
   flowAxis: z.enum(FLOW_AXES).optional(),
-  surfaceMode: z.enum(['M1', 'M2', 'M3', 'M1/M2', 'M2/M3']),
-  density: z.enum(['default', 'spacious', 'compact']),
+  surfaceMode: z.enum(SURFACE_MODES),
+  density: z.enum(ARCHETYPE_DENSITIES),
   pageWidth: z.enum(PAGE_WIDTH_TOKENS),
   measure: z.enum(MEASURE_TOKENS),
-  scrollModel: z.enum(['document', 'independent-panes', 'sticky-companion', 'viewport-stage']),
+  scrollModel: z.enum(SCROLL_MODELS),
   rhythm: ArchetypeRhythmSchema,
   typographyPairings: z.array(pairingCode).min(1),
   topology: ArchetypeTopologySchema,
@@ -356,6 +394,22 @@ export const CompositionArchetypesSchema: z.ZodType<CompositionArchetypeGrammar[
                 path: [i, 'mixes', j, 'slot'],
                 message: `nest-inside mix.slot "${mix.slot}" must exist in target "${target.id}".zones`,
               });
+            } else if (mix.withFamily) {
+              const targetFamily = mix.withFamily;
+              const familyHasSlot = items.some(
+                (other) =>
+                  other.id !== item.id &&
+                  (other.family === targetFamily ||
+                    other.secondaryFamilies?.includes(targetFamily)) &&
+                  other.zones.some((zone) => zone.slot === mix.slot),
+              );
+              if (!familyHasSlot) {
+                ctx.addIssue({
+                  code: 'custom',
+                  path: [i, 'mixes', j, 'slot'],
+                  message: `nest-inside mix.slot "${mix.slot}" does not exist in any "${mix.withFamily}" archetype zones`,
+                });
+              }
             }
           } else if (!ownSlots.has(mix.slot) && !targetSlots.has(mix.slot)) {
             ctx.addIssue({

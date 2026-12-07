@@ -4,7 +4,7 @@
 // - L2: catalog.json (routing + guidance + full exportProps for Root and Compound Sub-parts + tokens)
 // - Docs: docs-catalog.json (full human documentation bundle: examples, slots, keyboard, pointer, a11y notes)
 import { z } from 'zod';
-import type { CompositionDomainGrammar } from '../specs/grammar.ts';
+import type { CompositionDomainGrammar } from '../generated/grammar/grammar.ts';
 
 export const categories = [
   'primitive',

@@ -241,7 +241,7 @@
       "measure": "measure-body",
       "scrollModel": "document",
       "topologyKind": "bento-grid",
-      "tracks": "repeat(3, minmax(0, 1fr)) (or custom 12-col CSS grid spans via colSpan)",
+      "tracks": "repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)",
       "zoneSlots": [
         "outer-tray",
         "focal-tile",
@@ -307,7 +307,7 @@
         "canvas",
         "builder"
       ],
-      "summary": "Full-viewport compact multi-pane workbench dividing a sunken central work stage from crisp 248px nav and 320px inspector rails.",
+      "summary": "Full-viewport compact multi-pane workbench dividing an open central work stage from crisp 248px nav and 320px inspector rails.",
       "bestFor": "Design editors, code-review studios, visual builders, and multi-pane IDEs.",
       "signature": "app-frame|navigation-frame|tri-pane|M2|independent-panes|inspector-pane,navigation-pane,top-chrome,work-stage"
     },
@@ -1959,10 +1959,14 @@
           "panel"
         ],
         "acceptsFamilies": [
+          "reading-viewer",
+          "configuration",
           "showcase",
           "analytics"
         ],
         "compatibleIds": [
+          "borderless-ruled-flow",
+          "chronological-activity-spine",
           "concentric-bento-tray"
         ]
       }

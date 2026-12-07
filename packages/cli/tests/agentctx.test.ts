@@ -117,7 +117,7 @@ void describe('generated text', () => {
 
 void describe('caustic docs', () => {
   void it('prints each bundled doc as it is in @caustic-ui/catalog', () => {
-    for (const [name, file] of [['guide', 'guide.md']]) {
+    for (const [name, file] of [['guide', 'guide.md']] as const) {
       const r = run('docs', name);
       assert.equal(r.status, 0, r.stderr);
       assert.equal(r.stdout, readFileSync(join(contexts, file), 'utf8'), name);
@@ -197,10 +197,26 @@ void describe('caustic info and tokens --values', () => {
 
     const shadowTxt = run('tokens', '--values', 'shadow');
     assert.equal(shadowTxt.status, 0, shadowTxt.stderr);
+    assert.match(shadowTxt.stdout, /shadow-edge/);
     assert.match(shadowTxt.stdout, /shadow-sm/);
+    assert.doesNotMatch(shadowTxt.stdout, /shadow-1\b|shadow-card\b/);
     const shadowJson = run('tokens', '--values', 'shadow', '--json');
     assert.equal(shadowJson.status, 0, shadowJson.stderr);
     const shadowOut = JSON.parse(shadowJson.stdout);
+    assert.deepEqual(Object.keys(shadowOut.elevation.light), [
+      'edge',
+      'edge-strong',
+      'sm',
+      'md',
+      'lg',
+    ]);
+    assert.deepEqual(Object.keys(shadowOut.elevation.dark), [
+      'edge',
+      'edge-strong',
+      'sm',
+      'md',
+      'lg',
+    ]);
     assert.ok(shadowOut.elevation.light.sm);
     assert.ok(shadowOut.elevation.dark.sm);
 
@@ -224,5 +240,8 @@ void describe('caustic info and tokens --values', () => {
     const badTheme = run('tokens', '--theme', 'sepia');
     assert.equal(badTheme.status, 1);
     assert.match(badTheme.stderr, /--theme must be light or dark/);
+    const themeNoValues = run('tokens', '--theme', 'dark');
+    assert.equal(themeNoValues.status, 1);
+    assert.match(themeNoValues.stderr, /--theme requires --values/);
   });
 });

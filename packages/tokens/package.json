@@ -28,8 +28,7 @@
     "./tw-merge.json": "./dist/tw-merge.json",
     "./tokens.core.json": "./dist/tokens.core.json",
     "./tokens.light.json": "./dist/tokens.light.json",
-    "./tokens.dark.json": "./dist/tokens.dark.json",
-    "./source": "./src/tokens.mjs"
+    "./tokens.dark.json": "./dist/tokens.dark.json"
   },
   "publishConfig": {
     "exports": {

@@ -590,6 +590,21 @@ async function diffCommand(p: Parsed): Promise<number> {
 
 type UpdateResult = { updated: string[]; kept: string[]; refused: string[]; added: string[] };
 
+type PlannedUpdate =
+  | { kind: 'skip-dep'; item: RegistryItem; failedDep: string }
+  | { kind: 'refuse-new'; item: RegistryItem; clash: Materialized[] }
+  | { kind: 'add-new'; item: RegistryItem; files: Materialized[] }
+  | {
+      kind: 'refuse-conflict';
+      item: RegistryItem;
+      conflicts: { f: Materialized; state: FileState }[];
+    }
+  | {
+      kind: 'update-existing';
+      item: RegistryItem;
+      states: { f: Materialized; state: FileState }[];
+    };
+
 async function updateCommand(p: Parsed): Promise<number> {
   const ctx = context(p);
   const force = Boolean(p.flags.force);
@@ -601,11 +616,15 @@ async function updateCommand(p: Parsed): Promise<number> {
   const failedIds = new Set<string>();
   const installed = new Set(Object.keys(ctx.config.installed));
   const items = await resolveItems(ctx, ids, installed);
+
+  // Pre-validate every resolved item before writing any file or caustic.json entry so a failing
+  // dependency or dependent never leaves partial new dependencies behind.
+  const plans: PlannedUpdate[] = [];
   for (const item of items) {
     const failedDep = item.registryDependencies.find((d) => failedIds.has(d));
     if (failedDep) {
       failedIds.add(item.id);
-      lines.push(`${item.id}: skipped because dependency "${failedDep}" was refused`);
+      plans.push({ kind: 'skip-dep', item, failedDep });
       continue;
     }
     if (!installed.has(item.id)) {
@@ -617,13 +636,58 @@ async function updateCommand(p: Parsed): Promise<number> {
       });
       if (clash.length && !force) {
         failedIds.add(item.id);
-        result.refused.push(...clash.map((f) => f.path));
-        lines.push(
-          `${item.id}: not added, ${clash.length} existing file${clash.length === 1 ? '' : 's'} differ (${clash.map((f) => f.path).join(', ')}); review them or pass --force`,
-        );
+        plans.push({ kind: 'refuse-new', item, clash });
         continue;
       }
-      for (const f of files) {
+      plans.push({ kind: 'add-new', item, files });
+      continue;
+    }
+    const states = materialize(ctx, item).map((f) => ({ f, state: stateOf(ctx, item.id, f) }));
+    const conflicts = states.filter((s) => s.state === 'conflict');
+    if (conflicts.length && !force) {
+      failedIds.add(item.id);
+      plans.push({ kind: 'refuse-conflict', item, conflicts });
+      continue;
+    }
+    plans.push({ kind: 'update-existing', item, states });
+  }
+
+  // Only add new dependencies that are still required by at least one non-failed updated item.
+  const planById = new Map(plans.map((pl) => [pl.item.id, pl]));
+  const neededNewDeps = new Set<string>();
+  const activeQueue = plans.filter((pl) => pl.kind === 'update-existing').map((pl) => pl.item);
+  for (let i = 0; i < activeQueue.length; i++) {
+    const cur = activeQueue[i];
+    if (!cur) continue;
+    for (const depId of cur.registryDependencies) {
+      if (installed.has(depId) || neededNewDeps.has(depId)) continue;
+      const depPlan = planById.get(depId);
+      if (depPlan?.kind === 'add-new') {
+        neededNewDeps.add(depId);
+        activeQueue.push(depPlan.item);
+      }
+    }
+  }
+
+  for (const pl of plans) {
+    const { item } = pl;
+    if (pl.kind === 'skip-dep') {
+      lines.push(`${item.id}: skipped because dependency "${pl.failedDep}" was refused`);
+      continue;
+    }
+    if (pl.kind === 'refuse-new') {
+      result.refused.push(...pl.clash.map((f) => f.path));
+      lines.push(
+        `${item.id}: not added, ${pl.clash.length} existing file${pl.clash.length === 1 ? '' : 's'} differ (${pl.clash.map((f) => f.path).join(', ')}); review them or pass --force`,
+      );
+      continue;
+    }
+    if (pl.kind === 'add-new') {
+      if (!neededNewDeps.has(item.id)) {
+        lines.push(`${item.id}: skipped because dependent update was refused`);
+        continue;
+      }
+      for (const f of pl.files) {
         if (!dry) write(f);
         result.added.push(f.path);
         lines.push(`${dry ? 'would add' : 'added'} ${toPosix(join(ctx.config.dir, f.path))}`);
@@ -631,18 +695,13 @@ async function updateCommand(p: Parsed): Promise<number> {
       if (!dry)
         ctx.config.installed[item.id] = {
           version: item.version,
-          files: Object.fromEntries(files.map((f) => [f.path, f.hash])),
+          files: Object.fromEntries(pl.files.map((f) => [f.path, f.hash])),
         };
       touched.push(item);
       continue;
     }
-    const record = ctx.config.installed[item.id];
-    const nextFiles: Record<string, string> = { ...record?.files };
-    const states = materialize(ctx, item).map((f) => ({ f, state: stateOf(ctx, item.id, f) }));
-    const conflicts = states.filter((s) => s.state === 'conflict');
-    if (conflicts.length && !force) {
-      failedIds.add(item.id);
-      for (const { f } of conflicts) {
+    if (pl.kind === 'refuse-conflict') {
+      for (const { f } of pl.conflicts) {
         const label = toPosix(join(ctx.config.dir, f.path));
         result.refused.push(f.path);
         lines.push(
@@ -651,8 +710,10 @@ async function updateCommand(p: Parsed): Promise<number> {
       }
       continue;
     }
+    const record = ctx.config.installed[item.id];
+    const nextFiles: Record<string, string> = { ...record?.files };
     let allApplied = true;
-    for (const { f, state } of states) {
+    for (const { f, state } of pl.states) {
       const label = toPosix(join(ctx.config.dir, f.path));
       if (state === 'unchanged') {
         nextFiles[f.path] = f.hash;
@@ -676,7 +737,7 @@ async function updateCommand(p: Parsed): Promise<number> {
       };
     touched.push(item);
   }
-  if (!dry) writeConfig(ctx.cwd, ctx.config);
+  if (!dry && touched.length > 0) writeConfig(ctx.cwd, ctx.config);
   const missing = packagesStep(ctx, touched, Boolean(p.flags.install) && !dry, lines);
   if (ctx.asJson) json({ ...result, packages: missing });
   else out(lines.length ? lines : ['everything is up to date']);

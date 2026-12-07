@@ -1,6 +1,8 @@
 import { glyphMap } from './glyph-map.ts';
 import type { GlyphData, IconEmphasis, SvgPrimitive } from './types.ts';
 
+let maskSeq = 0;
+
 function attrStr(attrs: Record<string, string | number | undefined>): string {
   const parts: string[] = [];
   for (const [key, val] of Object.entries(attrs)) {
@@ -91,7 +93,7 @@ export function renderGlyphSvg(glyph: GlyphData, options: RenderSvgOptions = {})
   let body = '';
   if (useSolid && glyph.solid) {
     if (glyph.solid.cut && glyph.solid.cut.length > 0) {
-      const maskId = options.maskId ?? `cs-${glyph.name.toLowerCase()}-cut`;
+      const maskId = options.maskId ?? `cs-${glyph.name.toLowerCase()}-cut-${++maskSeq}`;
       const cuts = glyph.solid.cut.map((p) => serializePrimitive(p, true)).join('');
       const fills = glyph.solid.fill.map((p) => serializePrimitive(p)).join('');
       body += `<defs><mask id="${maskId}"><rect width="24" height="24" fill="white" stroke="none" />${cuts}</mask></defs>`;

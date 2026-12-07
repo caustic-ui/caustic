@@ -43,8 +43,11 @@ export interface GradientEditorStripProps extends Omit<
   stops: GradientStop[];
   /** Index of the selected stop (data-selected on its handle; no visual mark, the owner shows the selection elsewhere). */
   selected?: number;
+  /** Disables adding, moving, and selecting stops. */
   disabled?: boolean;
+  /** Called when stops are added or repositioned. */
   onStopsChange?: (stops: GradientStop[]) => void;
+  /** Called when the selected stop index changes. */
   onSelectedChange?: (index: number) => void;
 }
 

@@ -22,6 +22,7 @@ export interface DisclosureProps {
   disabled?: boolean | undefined;
   /** The folded content. Animated with the Collapse motion; unmounted while closed. */
   children?: ReactNode;
+  /** Extra classes for the disclosure container. */
   className?: string | undefined;
 }
 

@@ -7,9 +7,6 @@
   ],
   "ignoreDependencies": ["axe-core"],
   "ignoreExportsUsedInFile": true,
-  "rules": {
-    "duplicates": "off"
-  },
   "workspaces": {
     ".": {
       "entry": ["apps/docs/src/entry-server.tsx", "apps/docs/src/styles.css"]
@@ -17,8 +14,11 @@
     "packages/react": {
       "entry": ["tests/*.test.{ts,tsx}", "tests/harness/main.tsx", "tests/scenarios/*.scenarios.ts"]
     },
+    "packages/ir": {
+      "entry": ["src/grammar/archetypes/*.ts"]
+    },
     "packages/catalog": {
-      "entry": ["src/specs/entries/*.ts"]
+      "entry": ["src/specs/entries/*.ts", "src/generated/**/*.ts"]
     },
     "packages/cli": {
       "entry": ["tests/**/*.test.ts", "tests/support/*.mjs"]

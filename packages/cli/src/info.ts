@@ -67,7 +67,7 @@ export const TOKEN_USE: Record<string, string> = {
   text: 'text-* (a type role sets size, line height, tracking and weight)',
   font: 'font-* (ui | mono family; normal (400) | medium (500) weight; never font-semibold)',
   motion: 'full utilities: duration-*, ease-*, animate-*',
-  material: 'full utilities (glass and the agent spectrum only where a component allows them)',
+  material: 'full utilities (orb, shimmer, and spectrum-* only on agent components)',
 };
 
 export type GrammarDoc = {

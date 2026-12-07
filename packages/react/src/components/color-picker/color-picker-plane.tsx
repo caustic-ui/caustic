@@ -42,13 +42,17 @@ export interface ColorPickerPlaneProps extends Omit<
   valueText?: ((saturation: number, brightness: number) => string) | undefined;
   /** Controlled saturation and brightness, both 0-1. */
   value?: PlaneValue;
+  /** Uncontrolled initial saturation and brightness, both 0-1. */
   defaultValue?: PlaneValue;
   /** Hue in degrees (0-360). */
   hue?: number;
   /** CSS color at the current value, painted inside the thumb. */
   pickedColor?: string;
+  /** Disables dragging and keyboard adjustments on the plane. */
   disabled?: boolean;
+  /** Called as saturation or brightness changes. */
   onValueChange?: (value: PlaneValue) => void;
+  /** Called when a drag or keyboard adjustment finishes. */
   onValueCommit?: (value: PlaneValue) => void;
 }
 

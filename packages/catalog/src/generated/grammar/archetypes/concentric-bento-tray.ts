@@ -1,3 +1,4 @@
+// Generated from @caustic-ui/ir — do not edit by hand.
 import { defineArchetype, type CompositionArchetypeGrammar } from './_schema.ts';
 
 export const archetype: CompositionArchetypeGrammar = defineArchetype({
@@ -23,7 +24,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   typographyPairings: ['TL3-1', 'TL3-3'],
   topology: {
     kind: 'bento-grid',
-    tracks: 'repeat(3, minmax(0, 1fr)) (or custom 12-col CSS grid spans via colSpan)',
+    tracks: 'repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)',
     gap: 'gap-4',
     align: 'items-stretch',
     collapseBelow: '900px',
@@ -47,7 +48,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       radius: 'md',
       typography: 'TL3-1',
       border: 'none',
-      span: 'col-span-7 on row 1 (or dominant asymmetric span)',
+      span: '2-column span on row 1 in a 3-column bento tray (or dominant asymmetric span)',
       accepts: { tiers: ['panel'], families: ['analytics', 'showcase'] },
       role: 'Hero bento sheet carrying rich interactive visual or primary feature narrative with concentric md corners.',
     },
@@ -60,14 +61,14 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       radius: 'md',
       typography: 'TL3-3',
       border: 'none',
-      span: 'col-span-5 on row 1, col-span-4 each on row 2',
+      span: '1-column span beside focal-tile on row 1, 1-column span each on row 2',
       role: 'Peer asymmetric matte sheets presenting secondary metrics, compact visuals, or short claims.',
     },
   ],
   summary:
     'Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-surface sheets (gap-4, rounded-md, p-card).',
   spatialSignature:
-    'page-lg, M3 12-col bento, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3',
+    'page-lg, M3 3-col bento grid, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3',
   bestFor:
     'Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.',
   keywords: [

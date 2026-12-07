@@ -50,13 +50,13 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     },
     {
       slot: 'work-stage',
-      surface: 'bg-bg-sunken',
+      surface: 'bg-bg',
       emphasis: 'focal',
       pad: 'p-16',
       border: 'none',
       span: 'minmax(0, 1fr) flex-1 central viewport stage',
       accepts: { tiers: ['section', 'panel'] },
-      role: 'Quiet sunken central workspace framing canvas, code diff, or multi-column board.',
+      role: 'Open M1 central workspace stage framing canvas, code diff, telemetry, or multi-column board.',
     },
     {
       slot: 'inspector-pane',
@@ -74,7 +74,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     },
   ],
   summary:
-    'Full-viewport compact multi-pane workbench dividing a sunken central work stage from crisp 248px nav and 320px inspector rails.',
+    'Full-viewport compact multi-pane workbench dividing an open central work stage from crisp 248px nav and 320px inspector rails.',
   spatialSignature:
     'full, compact, 248px + 1fr + 320px shell, independent single scroll panes (PL4), TL3-2/TL3-4',
   bestFor: 'Design editors, code-review studios, visual builders, and multi-pane IDEs.',

@@ -1,0 +1,397 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { z } from 'zod';
+import * as T from '../foundation/tokens.mjs';
+import { LUMINANCE_SUNKEN_DELTA } from '../foundation/style-vocab.ts';
+import {
+  CompositionArchetype,
+  CompositionArchetypesSchema,
+} from '../grammar/archetypes/_schema.ts';
+import { computeIrFingerprint } from './fingerprint.ts';
+
+export interface CatalogIrEmitResult {
+  readonly stale: string[];
+  readonly wrote: number;
+  readonly removed: string[];
+  readonly dsFingerprint: string;
+}
+
+const GENERATED_HEADER = '// Generated from @caustic-ui/ir — do not edit by hand.\n';
+const CANONICAL_SIZE_ORDER = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
+const byNumber = (a: number, b: number) => a - b;
+const fmtKey = (k: string) => (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? k : `'${k}'`);
+const fmtRecord = (entries: readonly (readonly [string, number])[]) =>
+  entries.map(([k, v]) => `  ${fmtKey(k)}: ${v},`).join('\n');
+const fmtStringRecord = (entries: readonly (readonly [string, string])[]) =>
+  entries.map(([k, v]) => `  ${fmtKey(k)}: '${v}',`).join('\n');
+const fmtStringTuple = (items: readonly string[]) => items.map((item) => `  '${item}',`).join('\n');
+
+function remOrPxToPx(spec: string): number {
+  const trimmed = spec.trim();
+  if (trimmed.endsWith('rem')) return Math.round(Number.parseFloat(trimmed) * 16);
+  if (trimmed.endsWith('px')) return Math.round(Number.parseFloat(trimmed));
+  return Math.round(Number.parseFloat(trimmed));
+}
+
+export interface TokenScalesBundleJson {
+  readonly version: string;
+  readonly spaceCanonicalPx: readonly number[];
+  readonly gapPx: Readonly<Record<string, number>>;
+  readonly padPx: Readonly<Record<string, number>>;
+  readonly radiusPx: Readonly<Record<string, number>>;
+  readonly pageWidthPx: Readonly<Record<string, number>>;
+  readonly measureCh: Readonly<Record<string, string>>;
+  readonly typeRolePx: Readonly<Record<string, number>>;
+  readonly luminanceSunkenDelta: number;
+}
+
+function buildTokenScalesData(): {
+  tsText: string;
+  json: TokenScalesBundleJson;
+} {
+  const canonical: number[] = [...T.spaceCanonical];
+  const canonicalSet = new Set<number>(canonical);
+  const offPolar = Object.values(T.space)
+    .filter((n) => !canonicalSet.has(n) && n > 2 && n <= 20)
+    .toSorted(byNumber);
+
+  const spacePxEntries: [string, number][] = Object.entries(T.space).map(([k, v]) => [k, v]);
+  const gapEntries = Object.entries(T.spaceSemantic).filter(([k]) => k.startsWith('gap-'));
+  const padEntries = Object.entries(T.spaceSemantic).filter(
+    ([k]) => k.startsWith('pad-') && k !== 'pad-control-x' && k !== 'pad-control-y',
+  );
+
+  const semanticGapEntries: [string, number][] = gapEntries.map(([k, v]) => [k, v]);
+  const semanticPadEntries: [string, number][] = padEntries.map(([k, v]) => [
+    k.replace(/^pad-/, 'p-'),
+    v,
+  ]);
+  const grammarGapEntries: [string, number][] = [
+    ['none', 0],
+    ...gapEntries.map(([k, v]): [string, number] => [k.replace(/^gap-/, ''), v]),
+  ];
+  const surfacePaddingEntries: [string, number][] = [
+    ...padEntries.map(([k, v]): [string, number] => [k.replace(/^pad-/, ''), v]),
+    ...Object.entries(T.spaceSemantic).filter(
+      ([k]) => k === 'pad-control-x' || k === 'pad-control-y',
+    ),
+  ];
+  const typeRoles = Object.keys(T.type);
+  const typeRolePxEntries: [string, number][] = Object.entries(T.type).map(([k, spec]) => [
+    `text-${k}`,
+    spec[1],
+  ]);
+
+  const gapSteps = [
+    ...(Object.hasOwn(T.space, '2') && !canonicalSet.has(2) ? [2] : []),
+    ...canonical,
+  ].toSorted(byNumber);
+  const canonicalGapTokens = gapSteps.map((n) => `gap-${n}`);
+  const canonicalGapPxEntries: [string, number][] = gapSteps.map((n) => [`gap-${n}`, n]);
+
+  const numericContainerPads = canonical.filter((n) => n > 0 && n <= 32);
+  const containerPadTokens = [
+    'none',
+    ...numericContainerPads.map((n) => `p-${n}`),
+    ...semanticPadEntries.map(([k]) => k),
+  ];
+  const containerPadPxEntries: [string, number][] = [
+    ['none', 0],
+    ...numericContainerPads.map((n): [string, number] => [`p-${n}`, n]),
+    ...semanticPadEntries,
+  ];
+
+  const pageWidthTokens = [...Object.keys(T.pageWidth).map((k) => `page-${k}`), 'full'];
+  const pageWidthPxEntries: [string, number][] = Object.entries(T.pageWidth).map(([k, v]) => [
+    `page-${k}`,
+    remOrPxToPx(v),
+  ]);
+  const measureTokens = [...Object.keys(T.measure).map((k) => `measure-${k}`), 'none'];
+  const measureChEntries: [string, string][] = Object.entries(T.measure).map(([k, v]) => [
+    `measure-${k}`,
+    v,
+  ]);
+  const radiusTokens = Object.keys(T.radius);
+  const radiusPxEntries: [string, number][] = Object.entries(T.radius);
+
+  const sizeUnion = new Set([...Object.keys(T.size.control), ...Object.keys(T.size.row)]);
+  const sizeScaleOrder = [
+    ...CANONICAL_SIZE_ORDER.filter((k) => sizeUnion.has(k)),
+    ...[...sizeUnion].filter((k) => !CANONICAL_SIZE_ORDER.some((c) => c === k)),
+  ];
+
+  const tsText = [
+    '// Generated from @caustic-ui/ir foundation tokens. Do not edit by hand.',
+    '',
+    `export const SPACE_CANONICAL_PX: readonly number[] = [${canonical.join(', ')}];`,
+    '',
+    'export const SPACE_PX: Readonly<Record<string, number>> = {',
+    fmtRecord(spacePxEntries),
+    '};',
+    '',
+    `export const OFF_POLAR_STEPS_PX: readonly number[] = [${offPolar.join(', ')}];`,
+    '',
+    'export const SEMANTIC_GAP_PX: Readonly<Record<string, number>> = {',
+    fmtRecord(semanticGapEntries),
+    '};',
+    '',
+    'export const SEMANTIC_PAD_PX: Readonly<Record<string, number>> = {',
+    fmtRecord(semanticPadEntries),
+    '};',
+    '',
+    'export const GRAMMAR_GAP_ALIASES: Readonly<Record<string, number>> = {',
+    fmtRecord(grammarGapEntries),
+    '};',
+    '',
+    'export const SURFACE_PADDINGS_PX: Readonly<Record<string, number>> = {',
+    fmtRecord(surfacePaddingEntries),
+    '};',
+    '',
+    'export const TYPE_ROLE_NAMES: readonly string[] = [',
+    fmtStringTuple(typeRoles),
+    '];',
+    '',
+    'export const TYPE_ROLE_PX: Readonly<Record<string, number>> = {',
+    fmtRecord(typeRolePxEntries),
+    '};',
+    '',
+    'export const RADIUS_TOKENS = [',
+    fmtStringTuple(radiusTokens),
+    '] as const;',
+    'export type RadiusTokenId = (typeof RADIUS_TOKENS)[number];',
+    '',
+    'export const RADIUS_PX: Readonly<Record<RadiusTokenId, number>> = {',
+    fmtRecord(radiusPxEntries),
+    '};',
+    '',
+    'export const SIZE_SCALE_ORDER = [',
+    fmtStringTuple(sizeScaleOrder),
+    '] as const;',
+    'export type SizeScaleStep = (typeof SIZE_SCALE_ORDER)[number];',
+    '',
+    'export const CANONICAL_GAP_TOKENS = [',
+    fmtStringTuple(canonicalGapTokens),
+    '] as const;',
+    'export type GapToken = (typeof CANONICAL_GAP_TOKENS)[number];',
+    '',
+    'export const CONTAINER_PAD_TOKENS = [',
+    fmtStringTuple(containerPadTokens),
+    '] as const;',
+    'export type ContainerPadToken = (typeof CONTAINER_PAD_TOKENS)[number];',
+    '',
+    'export const CONTAINER_PAD_PX: Readonly<Record<ContainerPadToken, number>> = {',
+    fmtRecord(containerPadPxEntries),
+    '};',
+    '',
+    'export const PAGE_WIDTH_TOKENS = [',
+    fmtStringTuple(pageWidthTokens),
+    '] as const;',
+    'export type PageWidthToken = (typeof PAGE_WIDTH_TOKENS)[number];',
+    '',
+    "export const PAGE_WIDTH_PX: Readonly<Record<Exclude<PageWidthToken, 'full'>, number>> = {",
+    fmtRecord(pageWidthPxEntries),
+    '};',
+    '',
+    'export const MEASURE_TOKENS = [',
+    fmtStringTuple(measureTokens),
+    '] as const;',
+    'export type MeasureToken = (typeof MEASURE_TOKENS)[number];',
+    '',
+    "export const MEASURE_CH: Readonly<Record<Exclude<MeasureToken, 'none'>, string>> = {",
+    fmtStringRecord(measureChEntries),
+    '};',
+    '',
+  ].join('\n');
+
+  const json: TokenScalesBundleJson = {
+    version: T.meta.version,
+    spaceCanonicalPx: canonical,
+    gapPx: Object.fromEntries(canonicalGapPxEntries),
+    padPx: Object.fromEntries(containerPadPxEntries),
+    radiusPx: Object.fromEntries(radiusPxEntries),
+    pageWidthPx: Object.fromEntries(pageWidthPxEntries),
+    measureCh: Object.fromEntries(measureChEntries),
+    typeRolePx: Object.fromEntries(typeRolePxEntries),
+    luminanceSunkenDelta: LUMINANCE_SUNKEN_DELTA,
+  };
+
+  return { tsText, json };
+}
+
+function toPlainRecord(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value));
+}
+
+function readVer(filePath: string): string {
+  const raw: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
+  const v = typeof raw === 'object' && raw !== null ? Reflect.get(raw, 'version') : undefined;
+  return typeof v === 'string' ? v : '0.0.0';
+}
+
+function readPackageExportsManifest(repoRoot: string): Record<
+  string,
+  {
+    readonly version: string;
+    readonly exports: Record<string, unknown>;
+    readonly publishExports: Record<string, unknown>;
+  }
+> {
+  const pkgNames = ['tokens', 'icons', 'react', 'catalog'] as const;
+  const packages: Record<
+    string,
+    {
+      readonly version: string;
+      readonly exports: Record<string, unknown>;
+      readonly publishExports: Record<string, unknown>;
+    }
+  > = {};
+
+  for (const dirName of pkgNames) {
+    const pkgJsonPath = join(repoRoot, 'packages', dirName, 'package.json');
+    const parsed: unknown = JSON.parse(readFileSync(pkgJsonPath, 'utf8'));
+    if (typeof parsed !== 'object' || parsed === null) continue;
+    const name = Reflect.get(parsed, 'name');
+    const version = Reflect.get(parsed, 'version');
+    const exp = Reflect.get(parsed, 'exports');
+    const pub = Reflect.get(parsed, 'publishConfig');
+    const pubExp =
+      typeof pub === 'object' && pub !== null ? Reflect.get(pub, 'exports') : undefined;
+    if (typeof name === 'string' && typeof version === 'string') {
+      packages[name] = {
+        version,
+        exports: toPlainRecord(exp),
+        publishExports: toPlainRecord(pubExp),
+      };
+    }
+  }
+  return packages;
+}
+
+function buildArchetypeJsonSchema(version: string): Record<string, unknown> {
+  const single = z.toJSONSchema(CompositionArchetype, { unrepresentable: 'any' });
+  const list = z.toJSONSchema(CompositionArchetypesSchema, { unrepresentable: 'any' });
+  return {
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    title: 'Caustic CompositionArchetype IR Schema',
+    version,
+    archetype: single,
+    archetypeList: list,
+  };
+}
+
+function collectIrTsFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const entries = readdirSync(dir, { withFileTypes: true }).toSorted((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const out: string[] = [];
+  for (const e of entries) {
+    const abs = join(dir, e.name);
+    if (e.isDirectory()) out.push(...collectIrTsFiles(abs));
+    else if (e.isFile() && e.name.endsWith('.ts')) out.push(abs);
+  }
+  return out;
+}
+
+export function emitCatalogIr(options: {
+  repoRoot: string;
+  checkOnly: boolean;
+}): CatalogIrEmitResult {
+  const irSrc = join(options.repoRoot, 'packages/ir/src');
+  const catalogGenSrc = join(options.repoRoot, 'packages/catalog/src/generated');
+  const catalogBundles = join(options.repoRoot, 'packages/catalog/generated/bundles');
+
+  const { tsText: tokenScalesTs, json: tokenScalesJson } = buildTokenScalesData();
+
+  const desiredFiles = new Map<string, string>();
+  const irTokenScalesAbs = join(irSrc, 'foundation/token-scales.generated.ts');
+  desiredFiles.set(irTokenScalesAbs, tokenScalesTs);
+
+  // Mirror Layer 0 runtime modules cleanly into packages/catalog/src/generated/ so packages/catalog
+  // compiles with rootDir="src", isolatedDeclarations=true, and zero dependency on private @caustic-ui/ir.
+  const irSubdirs = ['foundation', 'grammar', 'rules'] as const;
+  for (const sub of irSubdirs) {
+    for (const absSrc of collectIrTsFiles(join(irSrc, sub))) {
+      const relFromIrSrc = relative(irSrc, absSrc);
+      const targetAbs = join(catalogGenSrc, relFromIrSrc);
+      const content =
+        relFromIrSrc === 'foundation/token-scales.generated.ts'
+          ? tokenScalesTs
+          : `${GENERATED_HEADER}${readFileSync(absSrc, 'utf8')}`;
+      desiredFiles.set(targetAbs, content);
+    }
+  }
+
+  const catalogVer = readVer(join(options.repoRoot, 'packages/catalog/package.json'));
+  const reactVer = readVer(join(options.repoRoot, 'packages/react/package.json'));
+  const tokensVer = readVer(join(options.repoRoot, 'packages/tokens/package.json'));
+  const generatedFrom = `@caustic-ui/react ${reactVer}, @caustic-ui/tokens ${tokensVer}`;
+
+  const fingerprint = computeIrFingerprint({
+    repoRoot: options.repoRoot,
+    catalogVersion: catalogVer,
+    generatedFrom,
+  });
+
+  const exportsManifest = {
+    version: catalogVer,
+    generatedFrom,
+    packages: readPackageExportsManifest(options.repoRoot),
+  };
+
+  desiredFiles.set(
+    join(catalogBundles, 'archetype.schema.json'),
+    `${JSON.stringify(buildArchetypeJsonSchema(catalogVer), null, 2)}\n`,
+  );
+  desiredFiles.set(
+    join(catalogBundles, 'token-scales.json'),
+    `${JSON.stringify(tokenScalesJson, null, 2)}\n`,
+  );
+  desiredFiles.set(
+    join(catalogBundles, 'exports-manifest.json'),
+    `${JSON.stringify(exportsManifest, null, 2)}\n`,
+  );
+  desiredFiles.set(
+    join(catalogBundles, 'ir-fingerprint.json'),
+    `${JSON.stringify(fingerprint, null, 2)}\n`,
+  );
+
+  const stale: string[] = [];
+  const removed: string[] = [];
+  let wrote = 0;
+
+  for (const [absPath, expected] of desiredFiles) {
+    const current = existsSync(absPath) ? readFileSync(absPath, 'utf8') : undefined;
+    if (current !== expected) {
+      if (options.checkOnly) {
+        stale.push(relative(options.repoRoot, absPath));
+      } else {
+        mkdirSync(dirname(absPath), { recursive: true });
+        writeFileSync(absPath, expected);
+        wrote += 1;
+      }
+    }
+  }
+
+  // Detect or clean orphan mirrored files inside packages/catalog/src/generated
+  if (existsSync(catalogGenSrc)) {
+    for (const existingAbs of collectIrTsFiles(catalogGenSrc)) {
+      if (!desiredFiles.has(existingAbs)) {
+        if (options.checkOnly) {
+          stale.push(`${relative(options.repoRoot, existingAbs)} (orphan generated file)`);
+        } else {
+          rmSync(existingAbs);
+          removed.push(relative(options.repoRoot, existingAbs));
+        }
+      }
+    }
+  }
+
+  return {
+    stale,
+    wrote,
+    removed,
+    dsFingerprint: fingerprint.dsFingerprint,
+  };
+}

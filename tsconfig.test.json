@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "isolatedDeclarations": false,
+    "rootDir": "."
+  },
+  "include": [
+    "packages/*/tests/**/*.ts",
+    "packages/*/tests/**/*.tsx",
+    "packages/gateway/evals/**/*.ts",
+    "apps/docs/*.ts"
+  ],
+  "exclude": ["packages/cli/tests/check/fixtures/**/*"]
+}

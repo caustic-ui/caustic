@@ -722,7 +722,8 @@
         "icon-button",
         "icons",
         "lib-cn",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -1351,6 +1352,18 @@
         "lib/category.ts"
       ],
       "dependencies": {},
+      "registryDependencies": [
+        "lib-category.generated"
+      ]
+    },
+    {
+      "id": "lib-category.generated",
+      "kind": "lib",
+      "title": "lib/category.generated.ts",
+      "files": [
+        "lib/category.generated.ts"
+      ],
+      "dependencies": {},
       "registryDependencies": []
     },
     {
@@ -1406,6 +1419,18 @@
       "title": "lib/common-props.ts",
       "files": [
         "lib/common-props.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": [
+        "lib-common-props.generated"
+      ]
+    },
+    {
+      "id": "lib-common-props.generated",
+      "kind": "lib",
+      "title": "lib/common-props.generated.ts",
+      "files": [
+        "lib/common-props.generated.ts"
       ],
       "dependencies": {},
       "registryDependencies": []
@@ -1482,7 +1507,9 @@
       "dependencies": {
         "motion": "14.12.0"
       },
-      "registryDependencies": []
+      "registryDependencies": [
+        "lib-motion.generated"
+      ]
     },
     {
       "id": "lib-motion-presets",
@@ -1497,6 +1524,16 @@
       "registryDependencies": [
         "lib-motion"
       ]
+    },
+    {
+      "id": "lib-motion.generated",
+      "kind": "lib",
+      "title": "lib/motion.generated.ts",
+      "files": [
+        "lib/motion.generated.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
     },
     {
       "id": "lib-react-svg-compat",
@@ -1795,7 +1832,8 @@
       },
       "registryDependencies": [
         "lib-cn",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {
@@ -2082,7 +2120,8 @@
       },
       "registryDependencies": [
         "lib-cn",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-merge-refs"
       ]
     },
     {

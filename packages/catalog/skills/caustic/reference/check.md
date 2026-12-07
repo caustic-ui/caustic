@@ -17,7 +17,7 @@ Human output goes to stderr: a header per file, then one line per finding and it
 ```
 src/screens/editor.tsx
   line 42: [token-literal] className="bg-[#0a84ff]"
-    → Use a token utility (bg-surface, text-small font-medium, rounded-md, shadow-2 …) or var(--cs-*) inside the brackets
+    → Use a token utility (bg-surface, text-small font-medium, rounded-md, shadow-md …) or var(--cs-*) inside the brackets
   line 57: [prop-invalid-value] <Button size="huge">
     → Values: "xs", "sm", "md", "lg"
 2 errors, 0 warnings
@@ -135,11 +135,11 @@ Severity: `error`.
 
 Severity: `advisory` (shown with `--advisory`).
 
-**Catches** a prop or a value the catalog marks deprecated, for example a legacy tone such as `<Button tone="secondary">` or a renamed prop.
+**Catches** a prop or prop value explicitly marked `@deprecated` in the catalog (`deprecated: true`, `deprecatedValues`, or a `@deprecated` JSDoc tag). Unlisted values such as `<Button tone="secondary">` emit `prop-invalid-value` instead.
 
-**Why.** It still works, but it is kept only for older code; the current name says the same thing in the current vocabulary and will outlive it.
+**Why.** It still works, but it is kept only for compatibility with older code; the current name expresses the same intent in the current vocabulary and will outlive it.
 
-**Fix.** Use the current name the finding gives (for legacy tones, the `tone` + `variant` pair, such as `tone="neutral" variant="soft"` for secondary). `npx @caustic-ui/cli show <id> --depth api` lists the current props and values.
+**Fix.** Replace the deprecated prop or value with the current replacement named in the finding. `npx @caustic-ui/cli show <id> --depth api` lists the current props and values.
 
 <a id="prop-missing-label"></a>
 ## prop-missing-label
@@ -332,6 +332,18 @@ Severity: `warning`.
 **Why.** Proportional numerals cause alignment jitter across metric cards and tables.
 
 **Fix.** Pair `text-stat` with `tabular-nums`.
+
+<a id="typo-placeholder-token"></a>
+## typo-placeholder-token
+<!-- rule:typo-placeholder-token -->
+
+Severity: `warning`.
+
+**Catches** `placeholder:text-*` colour classes other than `placeholder:text-text-placeholder` or `placeholder:text-text-disabled` (for example `placeholder:text-text-tertiary` or `placeholder:text-text-secondary`).
+
+**Why.** Input and picker placeholders share a dedicated ink tier (`text-placeholder`, or `text-disabled` when disabled) so hint contrast stays consistent across light and dark themes.
+
+**Fix.** Use `placeholder:text-text-placeholder` (or `placeholder:text-text-disabled` when disabled).
 
 <a id="geometry-depth-double"></a>
 ## geometry-depth-double

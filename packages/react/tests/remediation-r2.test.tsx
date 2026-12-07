@@ -22,6 +22,8 @@ import {
   SelectHeading,
   SelectOption,
 } from '../src/components/select/select.tsx';
+import { renderIconSvg } from '@caustic-ui/icons/svg';
+import { SidePanel } from '../src/components/side-panel/side-panel.tsx';
 import { Table } from '../src/components/table/table.tsx';
 import { ThemeGallery, ThemeGalleryItem } from '../src/components/theme-gallery/theme-gallery.tsx';
 import { Timeline, TimelineItem } from '../src/components/timeline/timeline.tsx';
@@ -204,7 +206,7 @@ void describe('remediation r2 unit & SSR checks', () => {
   });
 
   void test('DotOrb renders in SSR without window.matchMedia', () => {
-    const html = renderToStaticMarkup(<DotOrb state="working" />);
+    const html = renderToStaticMarkup(<DotOrb state="working" tone="ink" size={16} kind="mark" />);
     assert.match(html, /<canvas/);
   });
 
@@ -257,6 +259,52 @@ void describe('remediation r2 unit & SSR checks', () => {
     );
     assert.match(html, /data-slot="theme-gallery"/);
   });
+
+  void test('SidePanel and ThemeGalleryItem merge runtime style with CSS custom properties', () => {
+    const panelWithWidth = renderToStaticMarkup(
+      <SidePanel label="Inspector" width={300} style={{ opacity: 0.5 }} />,
+    );
+    assert.match(panelWithWidth, /--side-panel-w:300px/);
+    assert.match(panelWithWidth, /opacity:0\.5/);
+
+    const panelDefaultWidth = renderToStaticMarkup(
+      <SidePanel label="Inspector" style={{ opacity: 0.4 }} />,
+    );
+    assert.match(panelDefaultWidth, /opacity:0\.4/);
+
+    const galleryHtml = renderToStaticMarkup(
+      <ThemeGallery aria-label="Themes" value="light">
+        <ThemeGalleryItem
+          themeId="light"
+          name="Light"
+          preview={previewTheme}
+          style={{ opacity: 0.7 }}
+        />
+      </ThemeGallery>,
+    );
+    assert.match(galleryHtml, /--m-bg:#ffffff/);
+    assert.match(galleryHtml, /opacity:0\.7/);
+  });
+
+  void test('renderIconSvg generates distinct maskIds for selected cuts and preserves explicit maskId', () => {
+    const first = renderIconSvg('AuditLog', { emphasis: 'selected' });
+    const second = renderIconSvg('AuditLog', { emphasis: 'selected' });
+    assert.ok(first);
+    assert.ok(second);
+    const id1 = /<mask id="([^"]+)"/.exec(first)?.[1];
+    const id2 = /<mask id="([^"]+)"/.exec(second)?.[1];
+    assert.ok(id1);
+    assert.ok(id2);
+    assert.match(id1, /^cs-auditlog-cut-\d+$/);
+    assert.match(id2, /^cs-auditlog-cut-\d+$/);
+    assert.notEqual(id1, id2);
+    assert.match(first, new RegExp(`mask="url\\(#${id1}\\)"`));
+
+    const explicit = renderIconSvg('AuditLog', { emphasis: 'selected', maskId: 'custom-mask' });
+    assert.ok(explicit);
+    assert.match(explicit, /<mask id="custom-mask">/);
+    assert.match(explicit, /mask="url\(#custom-mask\)"/);
+  });
 });
 
 void describe('remediation r2 browser DOM & interaction checks', () => {
@@ -303,7 +351,7 @@ void describe('remediation r2 browser DOM & interaction checks', () => {
         const root = clientMod.createRoot(host);
 
         function Box({ count }: { count: number }) {
-          const objRef = reactMod.useRef<HTMLDivElement | null>(null);
+          const objRef: { current: HTMLDivElement | null } = reactMod.useRef(null);
           const cbRef = (node: HTMLDivElement | null) => {
             log.push(`attach:${node ? 'node' : 'null'}:${count}`);
             return () => {
@@ -1131,5 +1179,243 @@ void describe('remediation r2 browser DOM & interaction checks', () => {
     });
     assert.equal(handled, true);
     assert.deepEqual(errors, []);
+  });
+
+  void test('TooltipProvider, same-ms Tooltip close sequence, resolveCssColor var(--missing), DatePicker onKeyDown, ScrollRail reduced-motion, and Slider levels guards', async () => {
+    if (!page) throw new Error('page is not open');
+    const result = await page.evaluate(
+      async ({ rootPath, urls }: { rootPath: string; urls: typeof runtimeUrls }) => {
+        const rawReact = await import(urls.react);
+        const rawClient = await import(urls.client);
+        const rawDom = await import(urls.dom);
+        const reactMod = rawReact.default ?? rawReact;
+        const clientMod = rawClient.default ?? rawClient;
+        const { flushSync } = rawDom.default ?? rawDom;
+
+        const tooltipMod = await import(
+          `/@fs/${rootPath}/packages/react/src/components/tooltip/tooltip.tsx`
+        );
+        const colorResolveMod = await import(
+          `/@fs/${rootPath}/packages/react/src/lib/color-resolve.ts`
+        );
+        const dpMod = await import(
+          `/@fs/${rootPath}/packages/react/src/components/date-picker/date-picker.tsx`
+        );
+        const railMod = await import(
+          `/@fs/${rootPath}/packages/react/src/components/scroll-rail/scroll-rail.tsx`
+        );
+        const sliderMod = await import(
+          `/@fs/${rootPath}/packages/react/src/components/slider/slider.tsx`
+        );
+
+        const host = document.createElement('div');
+        document.body.appendChild(host);
+        const root = clientMod.createRoot(host);
+
+        const dpKeys: string[] = [];
+        const levelChanges: number[] = [];
+
+        flushSync(() =>
+          root.render(
+            reactMod.createElement(
+              'div',
+              null,
+              reactMod.createElement(
+                tooltipMod.TooltipProvider,
+                { delayDuration: 400, skipDelayDuration: 500 },
+                reactMod.createElement(
+                  tooltipMod.Tooltip,
+                  { content: 'Provider First', delayDuration: 400 },
+                  reactMod.createElement('button', { type: 'button', id: 'tp-1' }, 'P1'),
+                ),
+                reactMod.createElement(
+                  tooltipMod.Tooltip,
+                  { content: 'Provider Second', delayDuration: 400 },
+                  reactMod.createElement('button', { type: 'button', id: 'tp-2' }, 'P2'),
+                ),
+              ),
+              reactMod.createElement(
+                tooltipMod.Tooltip,
+                { content: 'Standalone A', delayDuration: 500, skipDelayDuration: 20 },
+                reactMod.createElement('button', { type: 'button', id: 'sa-1' }, 'SA1'),
+              ),
+              reactMod.createElement(
+                tooltipMod.Tooltip,
+                { content: 'Standalone B', delayDuration: 500, skipDelayDuration: 200 },
+                reactMod.createElement('button', { type: 'button', id: 'sa-2' }, 'SA2'),
+              ),
+              reactMod.createElement(dpMod.DatePicker, {
+                onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
+                  dpKeys.push(e.key);
+                },
+              }),
+              reactMod.createElement(
+                'div',
+                { style: { width: '160px' } },
+                reactMod.createElement(
+                  railMod.ScrollRail,
+                  { controls: true, label: 'Items' },
+                  reactMod.createElement(
+                    railMod.ScrollRailItem,
+                    { itemWidth: 'md' },
+                    reactMod.createElement(
+                      'div',
+                      { style: { width: '320px', height: '20px' } },
+                      '1',
+                    ),
+                  ),
+                  reactMod.createElement(
+                    railMod.ScrollRailItem,
+                    { itemWidth: 'md' },
+                    reactMod.createElement(
+                      'div',
+                      { style: { width: '320px', height: '20px' } },
+                      '2',
+                    ),
+                  ),
+                ),
+              ),
+              reactMod.createElement(sliderMod.Slider, {
+                label: 'Level',
+                levels: ['Low', 'Med', 'High'],
+                defaultValue: 0,
+                onValueChange: (v: number) => {
+                  levelChanges.push(v);
+                },
+              }),
+            ),
+          ),
+        );
+
+        // 1. TooltipProvider shared skip delay
+        const tp1 = host.querySelector<HTMLButtonElement>('#tp-1');
+        const tp2 = host.querySelector<HTMLButtonElement>('#tp-2');
+        tp1?.focus();
+        await new Promise((r) => setTimeout(r, 20));
+        tp1?.blur();
+        await new Promise((r) => setTimeout(r, 20));
+        tp2?.dispatchEvent(
+          new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }),
+        );
+        await new Promise((r) => setTimeout(r, 50));
+        const providerOpenedFast = [...document.querySelectorAll('[data-slot="tooltip"]')].some(
+          (el) => el.textContent?.includes('Provider Second'),
+        );
+        tp2?.blur();
+
+        // 2. Standalone same-millisecond close sequence
+        const origNow = Date.now;
+        let sameMsOpenedFast = false;
+        try {
+          Date.now = () => 10_000;
+          const sa1 = host.querySelector<HTMLButtonElement>('#sa-1');
+          const sa2 = host.querySelector<HTMLButtonElement>('#sa-2');
+          sa1?.focus();
+          await new Promise((r) => setTimeout(r, 10));
+          sa1?.blur();
+          // Wait past skipDelayDuration (20ms) so expiredSeq matches the first close sequence.
+          await new Promise((r) => setTimeout(r, 40));
+          // Close again in the exact same mocked millisecond (10_000): monotonic closeSeq must still open sa2 fast.
+          sa1?.focus();
+          await new Promise((r) => setTimeout(r, 10));
+          sa1?.blur();
+          await new Promise((r) => setTimeout(r, 5));
+          sa2?.dispatchEvent(
+            new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }),
+          );
+          await new Promise((r) => setTimeout(r, 40));
+          sameMsOpenedFast = [...document.querySelectorAll('[data-slot="tooltip"]')].some((el) =>
+            el.textContent?.includes('Standalone B'),
+          );
+        } finally {
+          Date.now = origNow;
+        }
+
+        // 3. resolveCssColor('var(--missing)') vs defined CSS variable
+        const missingVar = colorResolveMod.resolveCssColor('var(--missing-caustic-token)', host);
+        host.style.setProperty('--defined-caustic-color', 'rgb(12, 34, 56)');
+        const definedVar = colorResolveMod.resolveCssColor('var(--defined-caustic-color)', host);
+
+        // 4. DatePicker popup onKeyDown forwarding
+        const dpTrigger = host.querySelector<HTMLButtonElement>('[data-slot="date-picker"] button');
+        dpTrigger?.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', bubbles: true }));
+
+        // 5. ScrollRail honoring <html data-motion="reduce">
+        const track = host.querySelector<HTMLDivElement>('[data-slot="scroll-rail-track"]');
+        const behaviors: (ScrollBehavior | undefined)[] = [];
+        if (track) {
+          const stubScrollBy: typeof track.scrollBy = (options?: ScrollToOptions | number) => {
+            if (typeof options === 'object' && options !== null) behaviors.push(options.behavior);
+          };
+          track.scrollBy = stubScrollBy;
+        }
+        const nextBtn = host.querySelector<HTMLButtonElement>(
+          '[data-slot="scroll-rail-next"] button',
+        );
+        document.documentElement.removeAttribute('data-motion');
+        nextBtn?.click();
+        document.documentElement.dataset.motion = 'reduce';
+        try {
+          nextBtn?.click();
+        } finally {
+          delete document.documentElement.dataset.motion;
+        }
+
+        // 6. Slider levels right-click guard and r.width === 0 guard
+        const sliderCtrl = host.querySelector<HTMLDivElement>(
+          '[data-slot="slider"][data-levels] [data-slot="slider-control"]',
+        );
+        sliderCtrl?.dispatchEvent(
+          new PointerEvent('pointerdown', { button: 2, clientX: 500, bubbles: true }),
+        );
+        const afterRightClick = levelChanges.length;
+        if (sliderCtrl) {
+          const origRect = sliderCtrl.getBoundingClientRect.bind(sliderCtrl);
+          const origCapture = sliderCtrl.setPointerCapture.bind(sliderCtrl);
+          const zeroRect: DOMRect = {
+            x: 0,
+            y: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: 0,
+            height: 24,
+            toJSON: () => ({}),
+          };
+          sliderCtrl.setPointerCapture = () => {};
+          sliderCtrl.getBoundingClientRect = () => zeroRect;
+          sliderCtrl.dispatchEvent(
+            new PointerEvent('pointerdown', { button: 0, clientX: 100, bubbles: true }),
+          );
+          sliderCtrl.getBoundingClientRect = origRect;
+          sliderCtrl.setPointerCapture = origCapture;
+        }
+        const afterZeroWidth = levelChanges.length;
+
+        flushSync(() => root.unmount());
+        host.remove();
+        return {
+          providerOpenedFast,
+          sameMsOpenedFast,
+          missingVar,
+          definedVar,
+          dpKeys,
+          behaviors,
+          afterRightClick,
+          afterZeroWidth,
+        };
+      },
+      { rootPath: repoRoot, urls: runtimeUrls },
+    );
+
+    assert.equal(result.providerOpenedFast, true);
+    assert.equal(result.sameMsOpenedFast, true);
+    assert.equal(result.missingVar, null);
+    assert.deepEqual(result.definedVar, { r: 12, g: 34, b: 56, a: 100 });
+    assert.deepEqual(result.dpKeys, ['k']);
+    assert.deepEqual(result.behaviors, ['smooth', 'auto']);
+    assert.equal(result.afterRightClick, 0);
+    assert.equal(result.afterZeroWidth, 0);
   });
 });

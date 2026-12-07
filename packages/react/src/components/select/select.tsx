@@ -66,10 +66,13 @@ interface SelectGroupContextValue {
 const GroupContext = createContext<SelectGroupContextValue | null>(null);
 
 export interface SelectOptionProps extends Omit<ComponentProps<'div'>, 'children' | 'onSelect'> {
+  /** Option value committed when selected. */
   value: string;
   /** Marks the option as chosen regardless of the Select value (fixtures use it on the first option). */
   selected?: boolean;
+  /** Prevents selecting or navigating to the option. */
   disabled?: boolean;
+  /** Option label content. */
   children?: ReactNode;
 }
 
@@ -102,6 +105,7 @@ export interface SelectProps extends Omit<
   selected?: boolean;
   /** Class names for the listbox surface (props and className otherwise go to the trigger). */
   listboxClassName?: string;
+  /** SelectOption and SelectGroup children. */
   children?: ReactNode;
 }
 

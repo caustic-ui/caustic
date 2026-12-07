@@ -24,6 +24,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm typecheck:tests
       - run: pnpm lint:strict
       - run: pnpm fmt:check
       - run: pnpm knip

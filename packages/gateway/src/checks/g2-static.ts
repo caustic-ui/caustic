@@ -1,5 +1,5 @@
 // G2 · Static source checks over components/<id>/*. No rendering and no spec: every rule reads the code and
-// packages/gateway/src/principles.json (the scope lists of the principle rules). The rules that a selftest needs are
+// packages/ir/src/foundation/principles.json (the scope lists of the principle rules). The rules that a selftest needs are
 // pure functions of (id, filename, text) and return hits; g2() reports them.
 import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -91,10 +91,12 @@ function parsePrinciples(raw: unknown): Principles {
 }
 
 let principlesCache: Principles | undefined;
-/** packages/gateway/src/principles.json, read and validated once. */
+/** packages/ir/src/foundation/principles.json, read and validated once. */
 export function loadPrinciples(): Principles {
   principlesCache ??= parsePrinciples(
-    JSON.parse(readFileSync(new URL('../principles.json', import.meta.url), 'utf8')),
+    JSON.parse(
+      readFileSync(new URL('../../../ir/src/foundation/principles.json', import.meta.url), 'utf8'),
+    ),
   );
   return principlesCache;
 }
@@ -123,7 +125,7 @@ export function staleIdHits(p: Principles, exists: (id: string) => boolean): Hit
     .filter((e) => !exists(e.id))
     .map((e) => ({
       check: 'principles-id',
-      where: 'packages/gateway/src/principles.json',
+      where: 'packages/ir/src/foundation/principles.json',
       message: `"${e.id}" in ${e.list} has no folder under packages/react/src/components.`,
       fix: 'Rename or remove the id in principles.json after a component rename or removal.',
     }));
@@ -310,6 +312,23 @@ function topLevelConst(
         if (el.name.text !== name) continue;
         const target = importedCtx(ctx, st.moduleSpecifier.text);
         return target ? topLevelConst(target, (el.propertyName ?? el.name).text, seen) : undefined;
+      }
+    }
+    if (
+      ts.isExportDeclaration(st) &&
+      st.moduleSpecifier &&
+      ts.isStringLiteral(st.moduleSpecifier)
+    ) {
+      const target = importedCtx(ctx, st.moduleSpecifier.text);
+      if (!target) continue;
+      if (!st.exportClause) {
+        const hit = topLevelConst(target, name, seen);
+        if (hit) return hit;
+      } else if (ts.isNamedExports(st.exportClause)) {
+        for (const el of st.exportClause.elements) {
+          if (el.name.text !== name) continue;
+          return topLevelConst(target, (el.propertyName ?? el.name).text, seen);
+        }
       }
     }
   }

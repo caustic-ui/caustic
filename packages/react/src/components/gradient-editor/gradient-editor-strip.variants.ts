@@ -9,7 +9,7 @@ type GradientStripVariantAxes = { barSize?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /** The strip; size steps the bar height (md = 26px, today). */
 export const gradientStripVariants: VariantFn<GradientStripVariantAxes> = cva(
-  'relative mx-10 mt-6 mb-20 touch-none select-none rounded-sm data-[disabled]:pointer-events-none',
+  'relative mx-10 mb-20 touch-none select-none rounded-sm data-[disabled]:pointer-events-none',
   {
     variants: { barSize: { xs: 'h-20', sm: 'h-24', md: 'h-gradient-track-md', lg: 'h-32' } },
     defaultVariants: { barSize: 'md' },

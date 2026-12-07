@@ -32,8 +32,11 @@ export interface ButtonProps extends Omit<ComponentProps<'button'>, 'children'> 
   loading?: boolean;
   /** Render the child element (e.g. a link) with button styling. */
   asChild?: boolean;
+  /** Leading icon rendered before the label. */
   iconStart?: ReactNode;
+  /** Trailing icon rendered after the label. */
   iconEnd?: ReactNode;
+  /** Button label. */
   children?: ReactNode;
 }
 

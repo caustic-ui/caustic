@@ -33,6 +33,7 @@ interface FieldBaseProps extends Omit<ComponentProps<'div'>, 'children'> {
   disabled?: boolean;
   /** Control id; generated when omitted. */
   controlId?: string;
+  /** Form control or control group wrapped by the field. */
   children?: ReactNode;
   /** Face of the control inside the field: outline (default matte field) or ghost (bare inline field). Unset = each control's own default. */
   variant?: FieldVariant | undefined;

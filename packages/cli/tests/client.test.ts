@@ -143,14 +143,38 @@ void describe('init --client', () => {
     assert.equal(run(dir, 'init', '--client', 'vim').status, 1);
     assert.equal(run(dir, 'init', '--dry-run').status, 1);
   });
-  void it('keeps an existing caustic.json and still refreshes the block', () => {
+  void it('keeps an existing caustic.json and still refreshes the block and existing skill files', () => {
     const dir = tmp();
-    assert.equal(run(dir, 'init', '--no-skill').status, 0);
+    assert.equal(run(dir, 'init', '--client', 'claude').status, 0);
     const before = readFileSync(join(dir, 'caustic.json'), 'utf8');
-    const r = run(dir, 'init', '--client', 'agents');
+    const skillFile = join(dir, '.claude/skills/caustic/SKILL.md');
+    const shippedSkill = readFileSync(skillFile, 'utf8');
+    writeFileSync(skillFile, '# stale skill\n');
+
+    const dry = run(dir, 'init', '--client', 'claude', '--dry-run');
+    assert.equal(dry.status, 0, dry.stderr);
+    assert.equal(readFileSync(skillFile, 'utf8'), '# stale skill\n');
+
+    const r = run(dir, 'init', '--client', 'claude');
     assert.equal(r.status, 0, r.stderr);
     assert.equal(readFileSync(join(dir, 'caustic.json'), 'utf8'), before);
-    assert.ok(existsSync(join(dir, 'AGENTS.md')));
+    assert.equal(readFileSync(skillFile, 'utf8'), shippedSkill);
+    assert.ok(existsSync(join(dir, 'CLAUDE.md')));
+  });
+  void it('installs the skill to the auto-detected client folder when --client is omitted', () => {
+    const curDir = tmp();
+    mkdirSync(join(curDir, '.cursor'), { recursive: true });
+    const curRes = run(curDir, 'init');
+    assert.equal(curRes.status, 0, curRes.stderr);
+    assert.ok(existsSync(join(curDir, '.cursor/skills/caustic/SKILL.md')));
+    assert.equal(existsSync(join(curDir, '.claude/skills/caustic/SKILL.md')), false);
+
+    const agDir = tmp();
+    writeFileSync(join(agDir, 'AGENTS.md'), '# Agents\n');
+    const agRes = run(agDir, 'init');
+    assert.equal(agRes.status, 0, agRes.stderr);
+    assert.ok(existsSync(join(agDir, '.agents/skills/caustic/SKILL.md')));
+    assert.equal(existsSync(join(agDir, '.claude/skills/caustic/SKILL.md')), false);
   });
   void it('writes the caustic MCP entry to .mcp.json (claude), .cursor/mcp.json (cursor), and .vscode/mcp.json (vscode)', () => {
     const cases: Array<[string, string, string]> = [

@@ -117,7 +117,7 @@ async function check(
 /** Renders, performs the steps and checks the expectations. Returns the problems; an empty list means the scenario holds. */
 async function runScenario(page: Page, id: string, scenario: Scenario): Promise<string[]> {
   try {
-    await renderFixture(page, id, { props: scenario.props });
+    await renderFixture(page, id, scenario.props ? { props: scenario.props } : {});
     await mapInSequence(scenario.steps, (step) => perform(page, id, step));
     await page.waitForTimeout(50);
     const events = await page.evaluate(() => window.harnessEvents);

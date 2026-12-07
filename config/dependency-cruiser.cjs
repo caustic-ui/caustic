@@ -13,9 +13,15 @@ module.exports = {
       to: { circular: true },
     },
     {
+      name: 'ir-imports-nothing-internal',
+      severity: 'error',
+      from: { path: '^packages/ir/' },
+      to: { path: '^(packages/(?!ir/)|apps/)', pathNot: '^packages/tokens/package\\.json$' },
+    },
+    {
       name: 'tokens-imports-nothing-internal',
       severity: 'error',
-      from: { path: '^packages/tokens/' },
+      from: { path: '^packages/tokens/', pathNot: '^packages/tokens/src/build\\.mjs$' },
       to: { path: '^(packages/(?!tokens/)|apps/)' },
     },
     {
@@ -32,9 +38,9 @@ module.exports = {
       to: { path: '^packages/(catalog|gateway|cli|blocks)/' },
     },
     {
-      name: 'catalog-reads-react-only-in-build',
+      name: 'catalog-no-react-import',
       severity: 'error',
-      from: { path: '^packages/catalog/src/', pathNot: '^packages/catalog/src/pipeline/' },
+      from: { path: '^packages/catalog/' },
       to: { path: '^packages/react/' },
     },
     {
@@ -60,9 +66,10 @@ module.exports = {
     },
     {
       name: 'no-package-src-reach',
-      comment: 'Use the package exports, not a relative path into another package.',
+      comment:
+        'Use the package exports, not a relative path into another package (tokens/src/build.mjs and ir/tokens.mjs build-time bridges excluded).',
       severity: 'error',
-      from: { path: '^packages/([^/]+)/' },
+      from: { path: '^packages/([^/]+)/', pathNot: '^packages/(?:tokens/src/build\\.mjs|ir/)' },
       to: { path: '^packages/[^/]+/', pathNot: '^packages/$1/', dependencyTypesNot: ['aliased'] },
     },
   ],

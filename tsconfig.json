@@ -19,6 +19,7 @@
     "types": ["node"],
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "paths": {
+      "@caustic-ui/ir": ["./packages/ir/src/index.ts"],
       "@caustic-ui/icons": ["./packages/icons/src/index.ts"],
       "@caustic-ui/icons/icons": ["./packages/icons/src/icons.ts"],
       "@caustic-ui/icons/meta": ["./packages/icons/src/meta.ts"],

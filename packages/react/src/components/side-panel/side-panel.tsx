@@ -31,10 +31,7 @@ import { cssVars } from '../../lib/css-vars.ts';
 const DEFAULT_WIDTH = 352;
 const BOUNDS = { min: 240, max: 480 };
 
-export interface SidePanelProps extends Omit<
-  ComponentProps<'aside'>,
-  'title' | 'children' | 'style'
-> {
+export interface SidePanelProps extends Omit<ComponentProps<'aside'>, 'title' | 'children'> {
   /** Accessible name of the landmark, supplied by the app so it can be translated. */
   label: string;
   /** Region the panel sits in: start (the left column of the stage) or end (the right column). Default start. */
@@ -45,9 +42,9 @@ export interface SidePanelProps extends Omit<
   attached?: boolean;
   /** Corner radius. Default md when floating, none when attached. */
   radius?: BlockRadius;
-  /** Height shadow: none, sm, md or lg. Default md when floating, none when attached. */
+  /** Elevation shadow: none (default), sm, md or lg. */
   shadow?: Shadow;
-  /** Density of the header and footer (xs, sm, md = default, lg). */
+  /** Density of the header and footer (xs, sm, md = default, lg with 56px header and normal-weight title). */
   size?: SidePanelSize;
   /** Controlled width in px, clamped to 240-480. */
   width?: number;
@@ -135,6 +132,7 @@ export function SidePanel({
   onWidthChange,
   id,
   className,
+  style,
   children,
   onKeyDown,
   ref: forwardedRef,
@@ -217,7 +215,11 @@ export function SidePanel({
       )}
       {...props}
       ref={mergedRef}
-      style={cssVars(customWidth === undefined ? {} : { '--side-panel-w': customWidth })}
+      style={
+        customWidth === undefined
+          ? style
+          : { ...cssVars({ '--side-panel-w': customWidth }), ...style }
+      }
       onKeyDown={handleKeyDown}
     >
       <div

@@ -5,9 +5,11 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { composeArchetypes, type CatalogArchetype } from '@caustic-ui/catalog';
 import { planFor, planLines } from '../src/plan.ts';
 import { find, isStudioQuery } from '../src/find.ts';
 import { discover } from '../src/discover.ts';
+import { graphForCatalog } from '../src/info.ts';
 import { testCatalog } from './check/cli.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -107,6 +109,12 @@ void describe('planFor', () => {
       true,
     );
     assert.equal(isStudioQuery('settings with a save bar', catalog), false);
+    assert.equal(isStudioQuery('auth token', catalog), false);
+    assert.equal(isStudioQuery('jwt token refresh', catalog), false);
+    assert.equal(isStudioQuery('command palette', catalog), false);
+    assert.equal(isStudioQuery('command palette for quick actions', catalog), false);
+    assert.equal(isStudioQuery('design token table', catalog), true);
+    assert.equal(isStudioQuery('token diff', catalog), true);
   });
 
   void it('discover defaults to core scope and hides studio components unless requested', () => {
@@ -144,35 +152,80 @@ void describe('planFor', () => {
     assert.throws(() => planFor(catalog, '  '), /needs a requirement/);
   });
 
-  void it('assigns frame slots by accepts.families and computes transitions in frame/slot order', () => {
-    const plan = planFor(catalog, 'multi-pane code review studio with inspector and sidebar');
+  void it('assigns frame slots by accepts.families and curated edges, and validates composeArchetypes', () => {
+    const plan = planFor(
+      catalog,
+      'multi-pane code review studio with agent transcript chat and analytics telemetry dashboard',
+    );
     const frame = plan.archetypes.find((a) => a.tier === 'app-frame');
-    if (frame && plan.archetypes.length > 1) {
-      const nextCompose = plan.next.find((n) => n.includes('compose'));
-      assert.ok(nextCompose);
-      for (const t of plan.transitions) {
-        assert.ok(t.from && t.to);
-      }
-      // Every slotted archetype mentioned in the compose hint must fit its target zone's accepts contract
-      const slotMatches = [...nextCompose.matchAll(/--slot\s+([a-z0-9-]+)=([a-z0-9,-]+)/g)];
-      for (const m of slotMatches) {
-        const slotName = m[1];
-        const ids = (m[2] ?? '').split(',').filter(Boolean);
-        const zone = frame.zones.find((z) => z.slot === slotName);
-        assert.ok(zone, `zone ${slotName} exists on ${frame.id}`);
-        for (const id of ids) {
-          const child = plan.archetypes.find((a) => a.id === id);
-          assert.ok(child);
-          if (zone.accepts?.families?.length) {
-            const fams = new Set([child.family, ...(child.secondaryFamilies ?? [])]);
-            assert.ok(
-              zone.accepts.families.some((f) => fams.has(f)),
-              `${id} fits ${slotName}`,
-            );
-          }
+    assert.ok(frame, 'expected an app-frame archetype');
+    assert.ok(plan.archetypes.length >= 2, 'expected at least 2 archetypes');
+    const nextCompose = plan.next.find((n) => n.includes('compose'));
+    assert.ok(nextCompose, 'expected compose hint in plan.next');
+    for (const t of plan.transitions) {
+      assert.ok(t.from && t.to);
+    }
+    const slotMatches = [...nextCompose.matchAll(/--slot\s+([a-z0-9-]+)=([a-z0-9,-]+)/g)];
+    assert.ok(slotMatches.length >= 1, 'expected at least one --slot assignment');
+    const slots: Record<string, string[]> = {};
+    for (const m of slotMatches) {
+      const slotName = m[1];
+      assert.ok(slotName);
+      const ids = (m[2] ?? '').split(',').filter(Boolean);
+      slots[slotName] = ids;
+      const zone: CatalogArchetype['zones'][number] | undefined = frame.zones.find(
+        (z) => z.slot === slotName,
+      );
+      assert.ok(zone, `zone ${slotName} exists on ${frame.id}`);
+      for (const id of ids) {
+        const child = plan.archetypes.find((a) => a.id === id);
+        assert.ok(child);
+        if (zone.accepts?.tiers?.length) {
+          const tiers = new Set([child.tier, ...(child.alsoFitsTiers ?? [])]);
+          assert.ok(
+            zone.accepts.tiers.some((t) => tiers.has(t)),
+            `${id} tier fits ${slotName}`,
+          );
+        }
+        if (zone.accepts?.families?.length) {
+          const fams = new Set([child.family, ...(child.secondaryFamilies ?? [])]);
+          assert.ok(
+            zone.accepts.families.some((f) => fams.has(f)),
+            `${id} family fits ${slotName}`,
+          );
         }
       }
     }
+    assert.ok(
+      slots['inspector-pane']?.includes('centered-reading-rail'),
+      `expected centered-reading-rail in inspector-pane, got ${JSON.stringify(slots)}`,
+    );
+    assert.ok(
+      !slots['work-stage']?.includes('centered-reading-rail'),
+      'centered-reading-rail must not fall into unconstrained work-stage',
+    );
+    const composed = composeArchetypes(catalog, graphForCatalog(catalog), {
+      root: frame.id,
+      slots,
+    });
+    assert.equal(composed.ok, true, JSON.stringify(composed.diagnostics));
+  });
+
+  void it('orders non-frame sequences by directed follows edges rather than raw descending score', () => {
+    const plan = planFor(
+      catalog,
+      'analytics dashboard with charts, metrics, and deployment timeline activity history',
+    );
+    const ids = plan.archetypes.map((a) => a.id);
+    const spineIdx = ids.indexOf('chronological-activity-spine');
+    const wellIdx = ids.indexOf('recessed-metric-well');
+    assert.ok(spineIdx >= 0 && wellIdx >= 0, `expected both archetypes in ${ids.join(', ')}`);
+    assert.ok(
+      spineIdx < wellIdx,
+      `expected chronological-activity-spine before recessed-metric-well via follows edge, got ${ids.join(' -> ')}`,
+    );
+    assert.equal(plan.transitions[0]?.from, 'chronological-activity-spine');
+    assert.equal(plan.transitions[0]?.to, 'recessed-metric-well');
   });
 });
 

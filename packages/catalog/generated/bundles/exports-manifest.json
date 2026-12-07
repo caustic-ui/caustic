@@ -1,0 +1,132 @@
+{
+  "version": "2.0.0",
+  "generatedFrom": "@caustic-ui/react 2.0.0, @caustic-ui/tokens 2.0.0",
+  "packages": {
+    "@caustic-ui/tokens": {
+      "version": "2.0.0",
+      "exports": {
+        "./caustic.css": "./dist/caustic.css",
+        "./theme.css": "./dist/theme.css",
+        "./tokens.css": "./dist/caustic.tokens.css",
+        "./tokens": {
+          "types": "./dist/tokens.d.mts",
+          "default": "./dist/tokens.mjs"
+        },
+        "./contrast": "./dist/contrast.json",
+        "./tw-merge.json": "./dist/tw-merge.json",
+        "./tokens.core.json": "./dist/tokens.core.json",
+        "./tokens.light.json": "./dist/tokens.light.json",
+        "./tokens.dark.json": "./dist/tokens.dark.json"
+      },
+      "publishExports": {
+        "./caustic.css": "./dist/caustic.css",
+        "./theme.css": "./dist/theme.css",
+        "./tokens.css": "./dist/caustic.tokens.css",
+        "./tokens": {
+          "types": "./dist/tokens.d.mts",
+          "default": "./dist/tokens.mjs"
+        },
+        "./contrast": "./dist/contrast.json",
+        "./tw-merge.json": "./dist/tw-merge.json",
+        "./tokens.core.json": "./dist/tokens.core.json",
+        "./tokens.light.json": "./dist/tokens.light.json",
+        "./tokens.dark.json": "./dist/tokens.dark.json",
+        "./package.json": "./package.json"
+      }
+    },
+    "@caustic-ui/icons": {
+      "version": "2.0.0",
+      "exports": {
+        ".": "./src/index.ts",
+        "./icons": "./src/icons.ts",
+        "./meta": "./src/meta.ts",
+        "./svg": "./src/svg.ts"
+      },
+      "publishExports": {
+        ".": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.js"
+        },
+        "./icons": {
+          "types": "./dist/icons.d.ts",
+          "default": "./dist/icons.js"
+        },
+        "./meta": {
+          "types": "./dist/meta.d.ts",
+          "default": "./dist/meta.js"
+        },
+        "./svg": {
+          "types": "./dist/svg.d.ts",
+          "default": "./dist/svg.js"
+        },
+        "./package.json": "./package.json"
+      }
+    },
+    "@caustic-ui/react": {
+      "version": "2.0.0",
+      "exports": {
+        ".": "./src/index.ts",
+        "./styles.css": "./src/styles.css",
+        "./fixtures": "./src/fixtures.ts",
+        "./icons": "./src/icons/index.ts",
+        "./orbs": "./src/icons/dot-orb.tsx"
+      },
+      "publishExports": {
+        ".": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.js"
+        },
+        "./styles.css": "./dist/styles.css",
+        "./icons": {
+          "types": "./dist/icons/index.d.ts",
+          "default": "./dist/icons/index.js"
+        },
+        "./orbs": {
+          "types": "./dist/icons/dot-orb.d.ts",
+          "default": "./dist/icons/dot-orb.js"
+        },
+        "./ICONS-NOTICE.md": "./ICONS-NOTICE.md",
+        "./AGENTS.md": "./AGENTS.md",
+        "./package.json": "./package.json"
+      }
+    },
+    "@caustic-ui/catalog": {
+      "version": "2.0.0",
+      "exports": {
+        ".": "./src/index.ts",
+        "./agent-index.json": "./generated/bundles/agent-index.json",
+        "./archetype-graph.json": "./generated/bundles/archetype-graph.json",
+        "./archetype.schema.json": "./generated/bundles/archetype.schema.json",
+        "./catalog.json": "./generated/bundles/catalog.json",
+        "./docs-catalog.json": "./generated/bundles/docs-catalog.json",
+        "./exports-manifest.json": "./generated/bundles/exports-manifest.json",
+        "./grammar.json": "./generated/bundles/grammar.json",
+        "./ir-fingerprint.json": "./generated/bundles/ir-fingerprint.json",
+        "./token-scales.json": "./generated/bundles/token-scales.json",
+        "./grammar.md": "./generated/contexts/grammar.md",
+        "./guide.md": "./generated/contexts/guide.md",
+        "./skills/*": "./skills/*",
+        "./package.json": "./package.json"
+      },
+      "publishExports": {
+        ".": {
+          "types": "./dist/lib/index.d.ts",
+          "default": "./dist/lib/index.js"
+        },
+        "./agent-index.json": "./generated/bundles/agent-index.json",
+        "./archetype-graph.json": "./generated/bundles/archetype-graph.json",
+        "./archetype.schema.json": "./generated/bundles/archetype.schema.json",
+        "./catalog.json": "./generated/bundles/catalog.json",
+        "./docs-catalog.json": "./generated/bundles/docs-catalog.json",
+        "./exports-manifest.json": "./generated/bundles/exports-manifest.json",
+        "./grammar.json": "./generated/bundles/grammar.json",
+        "./ir-fingerprint.json": "./generated/bundles/ir-fingerprint.json",
+        "./token-scales.json": "./generated/bundles/token-scales.json",
+        "./grammar.md": "./generated/contexts/grammar.md",
+        "./guide.md": "./generated/contexts/guide.md",
+        "./skills/*": "./skills/*",
+        "./package.json": "./package.json"
+      }
+    }
+  }
+}

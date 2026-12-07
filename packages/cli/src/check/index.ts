@@ -2,9 +2,18 @@
 // Writes its own output (human on stderr, --json on stdout, --github annotations on stdout) and returns the exit code:
 // 0 no errors, 1 errors found, 2 the input, the config or the theme could not be read.
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { Catalog } from '@caustic-ui/catalog';
-import { analyzeFile, indexCatalog, type RawFinding } from './analyze.ts';
+import {
+  analyzeFile,
+  indexCatalog,
+  inspectBarrelSource,
+  type BarrelResolution,
+  type BarrelResolver,
+  type CatalogIndex,
+  type RawFinding,
+} from './analyze.ts';
 import { analyzeCssFile } from './css.ts';
 import { docsFor, isRuleId, ruleIds, rules, type RuleId, type Severity } from './rules.ts';
 import { readConfig as readCausticJson } from '../registry/config.ts';
@@ -151,6 +160,7 @@ export async function run(
 
   const idx = indexCatalog(catalog);
   const copied = copiedModules(opts.cwd);
+  const resolveBarrel = createBarrelResolver(opts.cwd, copied, idx);
   const findings: Finding[] = [];
   let suppressed = 0;
 
@@ -158,8 +168,39 @@ export async function run(
     const info = collectInfo(catalog, catalogFile(), opts.cwd);
     const cliVer = info.cli.version ?? catalog.version;
     const cliMm = majorMinor(cliVer);
-    for (const pkgName of ['@caustic-ui/react', '@caustic-ui/tokens'] as const) {
-      const pkg = info.packages[pkgName];
+    if (process.env.CAUSTIC_CATALOG && info.cli.version) {
+      const rawCliMm = majorMinor(info.cli.version);
+      const catMm = majorMinor(catalog.version);
+      if (rawCliMm && catMm && catMm !== rawCliMm) {
+        findings.push({
+          rule: 'cli-version-mismatch',
+          severity: 'warning',
+          file: 'package.json',
+          line: 1,
+          column: 1,
+          snippet: `CAUSTIC_CATALOG@${catalog.version} vs @caustic-ui/cli@${info.cli.version}`,
+          message: `Loaded CAUSTIC_CATALOG (${catalog.version}) does not match @caustic-ui/cli (${info.cli.version}).`,
+          fix: 'Align CAUSTIC_CATALOG and @caustic-ui/cli to the same minor version before trusting check results.',
+          docs: docsFor('cli-version-mismatch'),
+        });
+      }
+    }
+    const reactPkg = info.packages['@caustic-ui/react'];
+    let tokensPkg = info.packages['@caustic-ui/tokens'];
+    if (!tokensPkg) {
+      const transitiveTokens = resolveTransitiveTokensVersion(opts.cwd, reactPkg?.path);
+      if (transitiveTokens) {
+        tokensPkg = {
+          installed: transitiveTokens,
+          source: 'node_modules',
+          path: 'node_modules/@caustic-ui/tokens',
+        };
+      }
+    }
+    for (const [pkgName, pkg] of [
+      ['@caustic-ui/react', reactPkg],
+      ['@caustic-ui/tokens', tokensPkg],
+    ] as const) {
       const pkgMm = majorMinor(pkg?.installed);
       if (pkg && cliMm && pkgMm && pkgMm !== cliMm) {
         findings.push({
@@ -175,6 +216,35 @@ export async function run(
         });
       }
     }
+    if (reactPkg?.source !== 'node_modules') {
+      try {
+        const cfg = readCausticJson(opts.cwd);
+        const mismatched = Object.entries(cfg.installed).filter(([, item]) => {
+          const itemMm = majorMinor(item.version);
+          return cliMm && itemMm && itemMm !== cliMm;
+        });
+        if (mismatched.length) {
+          const versions = [...new Set(mismatched.map(([, item]) => item.version))].join(', ');
+          const sample = mismatched
+            .slice(0, 3)
+            .map(([id, item]) => `${id}@${item.version}`)
+            .join(', ');
+          findings.push({
+            rule: 'cli-version-mismatch',
+            severity: 'warning',
+            file: 'caustic.json',
+            line: 1,
+            column: 1,
+            snippet: `${sample}${mismatched.length > 3 ? ` (+${mismatched.length - 3} more)` : ''} vs @caustic-ui/cli@${cliVer}`,
+            message: `Copied registry items in caustic.json (${versions}) do not match @caustic-ui/cli (${cliVer}).`,
+            fix: `Update copied components with \`${npx('add --force')}\` or align @caustic-ui/cli to the same minor version.`,
+            docs: docsFor('cli-version-mismatch'),
+          });
+        }
+      } catch {
+        /* no caustic.json */
+      }
+    }
   }
 
   for (const file of paths) {
@@ -188,7 +258,7 @@ export async function run(
     const lines = text.split('\n');
     const rawFindings = file.endsWith('.css')
       ? analyzeCssFile(rel, text, selected)
-      : analyzeFile(file, text, idx, theme, selected, copied);
+      : analyzeFile(file, text, idx, theme, selected, copied, resolveBarrel);
     for (const f of rawFindings) {
       const s = suppression(lines, f);
       if (s === 'ok') {
@@ -254,6 +324,121 @@ function copiedModules(cwd: string): RegExp | undefined {
   ];
   if (alias) parts.push(`${escapeRegExp(alias)}/${tail}`);
   return new RegExp(`^(?:${parts.join('|')})`);
+}
+
+function resolveTransitiveTokensVersion(
+  cwd: string,
+  reactRelPath: string | undefined,
+): string | undefined {
+  try {
+    const candidate = reactRelPath ? resolve(cwd, reactRelPath, 'package.json') : undefined;
+    const reactPkgJson =
+      candidate && existsSync(candidate)
+        ? candidate
+        : createRequire(join(cwd, 'package.json')).resolve('@caustic-ui/react/package.json');
+    const tokensPkgJson = createRequire(real(reactPkgJson)).resolve(
+      '@caustic-ui/tokens/package.json',
+    );
+    const parsed: unknown = JSON.parse(readFileSync(tokensPkgJson, 'utf8'));
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'version' in parsed &&
+      typeof parsed.version === 'string'
+    ) {
+      return parsed.version;
+    }
+  } catch {
+    /* transitive @caustic-ui/tokens not resolvable */
+  }
+  return undefined;
+}
+
+function createBarrelResolver(
+  cwd: string,
+  copied: RegExp | undefined,
+  idx: CatalogIndex,
+): BarrelResolver {
+  let alias = '';
+  let aliasDir = '';
+  try {
+    const cfg = readCausticJson(cwd);
+    alias = toPosix(cfg.alias).replace(/\/+$/, '');
+    const dir = toPosix(cfg.dir).replace(/\/+$/, '');
+    aliasDir = resolve(cwd, dir || '.');
+  } catch {
+    /* no caustic.json */
+  }
+
+  const cache = new Map<string, BarrelResolution | null>();
+
+  const resolveModuleFile = (fromFile: string, spec: string): string | undefined => {
+    let basePath: string | undefined;
+    if (spec === '.' || spec === '..' || spec.startsWith('./') || spec.startsWith('../')) {
+      basePath = resolve(dirname(fromFile), spec);
+    } else if (alias && (spec === alias || spec.startsWith(`${alias}/`))) {
+      const sub = spec === alias ? '' : spec.slice(alias.length + 1);
+      basePath = sub ? resolve(aliasDir, sub) : aliasDir;
+    } else {
+      return undefined;
+    }
+    const candidates: string[] = [];
+    if (/\.(?:[cm]?ts|[jt]sx)$/.test(basePath)) {
+      candidates.push(basePath);
+    } else if (/\.(?:[cm]?js)$/.test(basePath)) {
+      const stem = basePath.replace(/\.(?:[cm]?js)$/, '');
+      candidates.push(`${stem}.ts`, `${stem}.tsx`, basePath);
+    } else {
+      candidates.push(
+        `${basePath}.ts`,
+        `${basePath}.tsx`,
+        join(basePath, 'index.ts'),
+        join(basePath, 'index.tsx'),
+      );
+    }
+    for (const cand of candidates) {
+      try {
+        if (existsSync(cand) && statSync(cand).isFile()) return real(cand);
+      } catch {
+        /* ignore fs errors */
+      }
+    }
+    return undefined;
+  };
+
+  const inspectAt = (
+    fromFile: string,
+    spec: string,
+    depth: number,
+    visiting: Set<string>,
+  ): BarrelResolution | undefined => {
+    if (depth > 2) return undefined;
+    const resolved = resolveModuleFile(fromFile, spec);
+    if (!resolved || visiting.has(resolved)) return undefined;
+    if (cache.has(resolved)) return cache.get(resolved) ?? undefined;
+
+    visiting.add(resolved);
+    let text: string;
+    try {
+      text = readFileSync(resolved, 'utf8');
+    } catch {
+      visiting.delete(resolved);
+      cache.set(resolved, null);
+      return undefined;
+    }
+    const result = inspectBarrelSource(
+      resolved,
+      text,
+      idx,
+      copied,
+      depth < 2 ? (subSpec) => inspectAt(resolved, subSpec, depth + 1, visiting) : undefined,
+    );
+    visiting.delete(resolved);
+    cache.set(resolved, result ?? null);
+    return result;
+  };
+
+  return (fromFile, specifier) => inspectAt(fromFile, specifier, 0, new Set());
 }
 
 function selectRules(list: string[] | undefined): Set<RuleId> {

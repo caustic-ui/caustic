@@ -131,7 +131,9 @@ export function RadioGroup({
 }
 
 export interface RadioGroupItemProps extends Omit<ComponentProps<'button'>, 'value' | 'children'> {
+  /** Option value submitted when selected. */
   value: string;
+  /** Option label content. */
   children?: ReactNode;
   /** Quiet second line under the label; the circle aligns to the first line and the label wraps over several lines. */
   description?: ReactNode;

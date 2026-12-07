@@ -1,3 +1,4 @@
+// Generated from @caustic-ui/ir — do not edit by hand.
 // Single source of truth for the `npx @caustic-ui/cli check` rule set:
 // ids, severities, one-line summaries, and full documentation rendered into skills/caustic/reference/check.md.
 
@@ -26,6 +27,7 @@ export type CheckRuleId =
   | 'typo-heading-balance'
   | 'typo-kicker-tracking'
   | 'typo-stat-tabular'
+  | 'typo-placeholder-token'
   | 'geometry-depth-double'
   | 'geometry-container-full-radius'
   | 'geometry-slot-override'
@@ -123,12 +125,12 @@ export const CHECK_RULES: CheckRule[] = [
     id: 'prop-deprecated',
     severity: 'advisory',
     description:
-      'A prop or value the catalog marks deprecated; it still works, the current name is preferred.',
+      'A prop or value explicitly marked @deprecated in the catalog; it still works, the current name is preferred.',
     severityNote: '`advisory` (shown with `--advisory`).',
     catches:
-      'a prop or a value the catalog marks deprecated, for example a legacy tone such as `<Button tone="secondary">` or a renamed prop.',
-    why: 'It still works, but it is kept only for older code; the current name says the same thing in the current vocabulary and will outlive it.',
-    fix: 'Use the current name the finding gives (for legacy tones, the `tone` + `variant` pair, such as `tone="neutral" variant="soft"` for secondary). `npx @caustic-ui/cli show <id> --depth api` lists the current props and values.',
+      'a prop or prop value explicitly marked `@deprecated` in the catalog (`deprecated: true`, `deprecatedValues`, or a `@deprecated` JSDoc tag). Unlisted values such as `<Button tone="secondary">` emit `prop-invalid-value` instead.',
+    why: 'It still works, but it is kept only for compatibility with older code; the current name expresses the same intent in the current vocabulary and will outlive it.',
+    fix: 'Replace the deprecated prop or value with the current replacement named in the finding. `npx @caustic-ui/cli show <id> --depth api` lists the current props and values.',
   },
   {
     id: 'prop-missing-label',
@@ -277,6 +279,16 @@ export const CHECK_RULES: CheckRule[] = [
     catches: '`text-stat` metrics missing `tabular-nums`.',
     why: 'Proportional numerals cause alignment jitter across metric cards and tables.',
     fix: 'Pair `text-stat` with `tabular-nums`.',
+  },
+  {
+    id: 'typo-placeholder-token',
+    severity: 'warning',
+    description:
+      'placeholder:text-* using a non-placeholder colour token instead of placeholder:text-text-placeholder or placeholder:text-text-disabled.',
+    catches:
+      '`placeholder:text-*` colour classes other than `placeholder:text-text-placeholder` or `placeholder:text-text-disabled` (for example `placeholder:text-text-tertiary` or `placeholder:text-text-secondary`).',
+    why: 'Input and picker placeholders share a dedicated ink tier (`text-placeholder`, or `text-disabled` when disabled) so hint contrast stays consistent across light and dark themes.',
+    fix: 'Use `placeholder:text-text-placeholder` (or `placeholder:text-text-disabled` when disabled).',
   },
   {
     id: 'geometry-depth-double',

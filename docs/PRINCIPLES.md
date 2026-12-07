@@ -25,7 +25,7 @@ Caustic's agent and developer context is served through `@caustic-ui/catalog` an
 | 1 | Catalog & Agent Index | Structured component index grouped by category (`agent-index.json`), full metadata (`catalog.json`), and usage guide (`guide.md`). | `@caustic-ui/catalog/agent-index.json`, `@caustic-ui/catalog/catalog.json`, `@caustic-ui/catalog/guide.md` |
 | 2 | Discover & Plan | `discover` prints catalog version, status, and category overview; `plan` maps a screen description to layout primitives, archetypes, and candidate components. | `npx @caustic-ui/cli discover`, `npx @caustic-ui/cli plan "<screen>"` |
 | 3 | Find | Describe a need in words to get ranked component matches and sibling alternatives. | `npx @caustic-ui/cli find "<need>"` |
-| 4 | Component details | `brief` shows usage and parts; `api` shows props, style axis values, events, and whether a label is required; `full` adds keyboard behavior, examples, and guidance. | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full` |
+| 4 | Component details | `brief` shows usage and parts; `api` shows props, sub-part props, style axis values, `consider`, `guidance`, and whether a label is required; `full` adds prop descriptions and part anatomy. | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full` |
 | 5 | Grammar & Design tokens | Compiled Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`) and live token values (colors, elevation/shadow, motion). | `npx @caustic-ui/cli grammar`, `npx @caustic-ui/cli tokens --values`, `@caustic-ui/catalog/grammar.md` |
 | 6 | Check | Verifies token utilities, component props, composition, motion, and accessibility rules in your files. | `npx @caustic-ui/cli check <files…>` |
 | 7 | Documentation & Source | Live component playground and source of truth (`<id>.tsx`, `<id>.variants.ts`, `<id>.fixture.tsx`). | `/c/<id>` on the docs site, `packages/react/src/components/<id>/` |
@@ -71,7 +71,7 @@ One question separates the tiers: **"Can you picture, from the name alone, the s
 
 1. **Describe the need as a task, not a widget shape.** Passing *"choose one of three views"* to `npx @caustic-ui/cli find` surfaces better matches (`segmented-control`, `tabs`) than *"pill-shaped button"*.
 2. **Match the task first, then the context.** Components solving the same task suit different placements: `select` fits inside a form; `segmented-control` fits inside a toolbar or view header.
-3. **Read every `when` in `consider`.** In `npx @caustic-ui/cli show <id> --depth full`, `consider` compares sibling components—switch if a `when` condition matches your situation; otherwise stay with your first choice.
+3. **Read every `when` in `consider`.** In `npx @caustic-ui/cli show <id> --depth api`, `consider` compares sibling components—switch if a `when` condition matches your situation; otherwise stay with your first choice.
 4. **Prefer tailored composites over hand-assembled primitives.** If a purpose-built composite exists (for example `policy-findings` for check results or `settings-list` for preference rows), use it instead of rebuilding it from `list`.
 5. **If nothing fits, do not force one in.** Follow section 6.4.
 
@@ -174,7 +174,7 @@ Exit code `0` passes, `1` indicates findings to fix, and `2` indicates an enviro
 
 - **Keep compound parts inside their parent.** Part names start with their parent (`Card` / `CardHeader`, `Tabs` / `TabsList`).
 - **Compose through slots.** Pass Caustic components into slot props (`leading`, `trailing`, `footer`) and let each component own its behavior (pass `trailing={<Menu … />}` instead of drawing a raw `<button>` or hoisting `Menu` open state).
-- **Do not rebuild what a component already includes.** Check `uses` in `npx @caustic-ui/cli show <id> --depth full` before adding duplicate sub-elements.
+- **Do not rebuild what a component already includes.** Check `parts` and `anatomy` in `npx @caustic-ui/cli show <id> --depth full` before adding duplicate sub-elements.
 - **Controlled OR uncontrolled—never both.** Pair `value`/`onValueChange` (or `open`/`onOpenChange`, `checked`/`onCheckedChange`) OR `default*`, never both on the same instance.
 
 ### 6.2 Layout & Creative Composition (Design Grammar v2)

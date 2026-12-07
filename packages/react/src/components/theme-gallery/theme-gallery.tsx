@@ -152,7 +152,7 @@ export interface ThemeGalleryPreview {
 
 export interface ThemeGalleryItemProps extends Omit<
   ComponentProps<'button'>,
-  'value' | 'children' | 'style'
+  'value' | 'children'
 > {
   /** Identity of the theme (the radio value). */
   themeId: string;
@@ -173,6 +173,7 @@ export function ThemeGalleryItem({
   checked,
   disabled,
   className,
+  style,
   onClick,
   ...props
 }: ThemeGalleryItemProps): JSX.Element {
@@ -206,14 +207,17 @@ export function ThemeGalleryItem({
         className,
       )}
       {...props}
-      style={cssVars({
-        '--m-bg': preview.background,
-        '--m-surf': preview.surface,
-        '--m-acc': preview.accent,
-        '--m-ink': preview.ink,
-        '--m-muted': preview.muted,
-        '--m-r': preview.radius,
-      })}
+      style={{
+        ...cssVars({
+          '--m-bg': preview.background,
+          '--m-surf': preview.surface,
+          '--m-acc': preview.accent,
+          '--m-ink': preview.ink,
+          '--m-muted': preview.muted,
+          '--m-r': preview.radius,
+        }),
+        ...style,
+      }}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) ctx?.select(themeId);

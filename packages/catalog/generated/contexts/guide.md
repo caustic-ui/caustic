@@ -6,7 +6,7 @@
 
 1. **Describe the need as a task, not as a widget name.** Pass the task to `npx @caustic-ui/cli find "<task>"`, or map a multi-region screen to Composition Archetypes and categories with `npx @caustic-ui/cli plan "<requirement>"`.
 2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.
-3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth full`. If a line describes your situation, switch to that component; otherwise keep your first pick.
+3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth api`. If a line describes your situation, switch to that component; otherwise keep your first pick.
 4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.
 5. **If nothing fits, do not force one in.** See "When no component fits" below.
 
@@ -24,7 +24,7 @@ Building something small from scratch is better than forcing a component against
 - **Place parts inside their parent.** A part name starts with its parent name (`Card` and `CardHeader`, `Tabs` and `TabsList`). Verify every part prop with `npx @caustic-ui/cli show <id> --depth api`.
 - **Put content in slots.** Pass other Caustic components to slot props such as `leading`, `trailing`, and `footer`. For a menu in a card corner, pass `trailing={<Menu ... />}`; `Menu` manages its open state.
 - **Let the component that owns a behavior handle it.** Use `Button` for buttons and `Menu` for menus. Do not draw a raw `<button>` inside a container.
-- **Do not reassemble what is already assembled.** Parts listed under `uses` in `npx @caustic-ui/cli show <id> --depth full` are already built into that component.
+- **Do not reassemble what is already assembled.** Check `parts` and `guidance` in `npx @caustic-ui/cli show <id> --depth api` before building inner structure by hand.
 - **Pass state in one way only.** Use `value`, `defaultValue`, and `onValueChange` for values; `open`, `defaultOpen`, and `onOpenChange` for open state; and `checked`, `defaultChecked`, and `onCheckedChange` for checked state. Never mix a controlled prop with its default prop on the same instance.
 - **Give icon-only controls an accessible name.** Keyboard behavior is built into the component, so do not add duplicate key handlers.
 

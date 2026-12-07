@@ -17,9 +17,9 @@ export const paintWellVariants: VariantFn<PaintWellVariantAxes> = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-surface-raised p-6 inset-ring inset-ring-border-subtle',
-        soft: 'bg-surface-muted p-6',
-        outline: 'p-6 inset-ring inset-ring-border',
+        solid: 'bg-surface-raised p-8 inset-ring inset-ring-border-subtle',
+        soft: 'bg-surface-muted p-8',
+        outline: 'p-8 inset-ring inset-ring-border',
         ghost: '',
       },
       radius: blockRadiusClass,
@@ -38,7 +38,7 @@ export const paintWellRowVariants: VariantFn<PaintWellRowVariantAxes> = cva(
       size: {
         xs: 'h-field-xs gap-8',
         sm: 'h-field-sm gap-8',
-        md: 'h-field-md gap-10',
+        md: 'h-field-md gap-8',
         lg: 'h-field-lg gap-12',
       },
     },

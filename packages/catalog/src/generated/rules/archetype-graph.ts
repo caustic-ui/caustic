@@ -1,21 +1,28 @@
+// Generated from @caustic-ui/ir — do not edit by hand.
 // Pure in-memory 3-Hop Archetype Knowledge Graph query & composition engine.
 // Shared between CLI (`discover`, `archetypes`, `compose`) and MCP (`list_archetypes`, `compose_archetypes`).
 import type {
   ArchetypeGraph,
   ArchetypeGraphEdge,
   ArchetypeGraphNode,
-} from '../pipeline/emitters/archetype-graph.emitter.ts';
-import type { Catalog, CatalogArchetype } from '../schema/catalog.schema.ts';
+} from './archetype-graph-builder.ts';
 import type {
   ArchetypeDensity,
   ArchetypeFamily,
   ArchetypeTier,
+  CompositionArchetypeGrammar,
   MixBoundary,
   MixRelation,
   ScrollModel,
   SurfaceMode,
   TopologyKind,
-} from '../specs/archetypes/_schema.ts';
+} from '../grammar/archetypes/_schema.ts';
+
+export interface ArchetypeCatalogSource {
+  readonly archetypes: readonly CompositionArchetypeGrammar[];
+}
+
+export type CatalogArchetype = CompositionArchetypeGrammar;
 
 export interface MacroFamilyEntry {
   family: ArchetypeFamily;
@@ -119,7 +126,7 @@ export function getMacroMap(graph: ArchetypeGraph): ArchetypeMacroMap {
   }
   const families: MacroFamilyEntry[] = [];
   for (const entry of Object.values(graph.superGraph)) {
-    if (entry.count === 0) continue;
+    if (entry.count === 0 && entry.totalMatches === 0) continue;
     families.push({
       family: entry.family,
       count: entry.count,
@@ -675,7 +682,7 @@ function findSlotHost(
 }
 
 export function composeArchetypes(
-  catalog: Catalog,
+  catalog: ArchetypeCatalogSource,
   graph: ArchetypeGraph,
   input: ComposeInput,
 ): ComposeResult {
@@ -689,13 +696,14 @@ export function composeArchetypes(
   };
 
   const diagnostics: ComposeDiagnostic[] = [];
-  if (input.ids?.length && input.sequence?.length) {
+  const hasSeq = (input.sequence?.length ?? 0) > 0;
+  if (input.ids?.length && hasSeq) {
     diagnostics.push({
       severity: 'warning',
       code: 'compose-ids-sequence-conflict',
       message:
         'Both "ids" and "sequence" were provided; pass one or the other (preferring "sequence").',
-      archetypes: [...new Set([...input.ids, ...input.sequence])],
+      archetypes: [...new Set([...input.ids, ...(input.sequence ?? [])])],
     });
   }
 
@@ -703,13 +711,12 @@ export function composeArchetypes(
   let sequence: CatalogArchetype[] = [];
   const rawSlots: Record<string, string[]> = { ...input.slots };
   const hasExplicitSlots = Object.keys(rawSlots).length > 0;
+  const rawIds = hasSeq ? (input.sequence ?? []) : (input.ids ?? []);
 
   if (input.root) {
     root = lookup(input.root);
-    const seqIds = input.sequence ?? input.ids ?? [];
-    if (seqIds.length) sequence = seqIds.map(lookup);
+    if (rawIds.length) sequence = rawIds.map(lookup);
   } else {
-    const rawIds = input.sequence ?? input.ids ?? [];
     if (rawIds.length > 0) {
       const resolved = rawIds.map(lookup);
       const first = resolved[0];
@@ -866,12 +873,25 @@ export function composeArchetypes(
           });
         }
 
-        const primaryChildZone = child.zones.find((z) => z.emphasis === 'focal') ?? child.zones[0];
-        if (slotDef.surface === 'bg-bg-sunken' && primaryChildZone?.surface === 'bg-bg-sunken') {
+        const primaryZones = child.zones.filter(
+          (z) => z.emphasis === 'focal' || z.emphasis === 'chrome',
+        );
+        const childZones = primaryZones.length > 0 ? primaryZones : child.zones.slice(0, 1);
+        const sunkenChildZone = childZones.find((z) => z.surface === 'bg-bg-sunken');
+        if (slotDef.surface === 'bg-bg-sunken' && sunkenChildZone) {
           diagnostics.push({
             severity: 'warning',
             code: 'compose-sunken-in-sunken',
-            message: `Slot "${host.id}.${slotName}" is bg-bg-sunken and child "${child.id}" starts with bg-bg-sunken ("${primaryChildZone.slot}"); drop inner recessed wrapper or shift stage to bg-bg.`,
+            message: `Slot "${host.id}.${slotName}" is bg-bg-sunken and child "${child.id}" mounts a bg-bg-sunken zone ("${sunkenChildZone.slot}"); drop inner recessed wrapper or shift stage to bg-bg.`,
+            archetypes: [host.id, child.id],
+          });
+        }
+        const m2ChildZone = childZones.find((z) => z.surface === 'bg-surface');
+        if (slotDef.surface === 'bg-surface' && m2ChildZone) {
+          diagnostics.push({
+            severity: 'warning',
+            code: 'compose-m2-in-m2',
+            message: `Slot "${host.id}.${slotName}" is bg-surface and child "${child.id}" mounts a bg-surface zone ("${m2ChildZone.slot}"); strip inner matte surface wrapper or shift host slot to bg-bg.`,
             archetypes: [host.id, child.id],
           });
         }

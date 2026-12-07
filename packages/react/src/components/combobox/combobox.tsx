@@ -56,7 +56,9 @@ import {
 } from './combobox.variants.ts';
 
 export interface ComboboxOptionData {
+  /** Option value committed when selected. */
   value: string;
+  /** Option label shown in the list and matched when filtering. */
   label: string;
   /** A 16px swatch, icon or ComboboxTile before the label. */
   leading?: ReactNode;
@@ -112,6 +114,7 @@ export interface ComboboxProps extends Omit<
   | 'width'
   | 'onKeyDown'
 > {
+  /** Keydown handler forwarded to the search input or popup trigger. */
   onKeyDown?: ((e: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) => void) | undefined;
   /** Face of the field, as Input and Select: outline (default, matte surface with subtle edge) or ghost (bare inline field). Unset inside a Field = the Field's variant. */
   variant?: ComboboxVariant | undefined;

@@ -3,10 +3,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Catalog } from '@caustic-ui/catalog';
 import { check } from '../../src/check/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export function testCatalog() {
+export function testCatalog(): Catalog {
   const bundle = join(here, '../../../catalog/generated/bundles/catalog.json');
   if (!existsSync(bundle)) throw new Error(`${bundle} is missing: run \`pnpm catalog\` first.`);
   return JSON.parse(readFileSync(bundle, 'utf8'));
@@ -31,12 +32,13 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
     }
     return undefined;
   };
+  const rules = value('--rules')?.split(',');
   const opts = {
     json: flag('--json'),
     github: flag('--github'),
     advisory: flag('--advisory'),
     listRules: flag('--list-rules'),
-    rules: value('--rules')?.split(','),
+    ...(rules !== undefined ? { rules } : {}),
     cwd: process.cwd(),
   };
   process.exitCode = await check(args, opts, testCatalog());

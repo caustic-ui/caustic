@@ -121,7 +121,7 @@ export function deriveTokens(tokensDist: string): Record<string, string[]> {
     radius: uniq(ns('radius')),
     shadow: uniq(ns('shadow')),
     text: uniq(ns('text')),
-    font: uniq([...ns('font'), ...allow.fontWeights]),
+    font: uniq([...ns('font').filter((f) => f !== 'voice' && f !== 'serif'), ...allow.fontWeights]),
     motion: uniq([
       ...allow.durationNames.map((n) => `duration-${n}`),
       ...ns('ease').map((n) => `ease-${n}`),
@@ -147,9 +147,7 @@ export function deriveSemantic(src: TokensSource): { semantic: CatalogSemantic; 
     const use = src.semanticUse[name];
     const group = src.semanticGroupOf[name];
     if (!light || !dark || !use || !group) {
-      errors.push(
-        `semantic token ${name}: missing a value, a group or a usage note (run pnpm tokens)`,
-      );
+      errors.push(`semantic token ${name}: missing a value, a group or a usage note (run pnpm ir)`);
       continue;
     }
     tokens[name] = {
@@ -170,128 +168,4 @@ export function deriveSemantic(src: TokensSource): { semantic: CatalogSemantic; 
     },
     errors,
   };
-}
-
-const CANONICAL_SIZE_ORDER = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
-
-const fmtKey = (k: string) => (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? k : `'${k}'`);
-const fmtRecord = (entries: [string, number][]) =>
-  entries.map(([k, v]) => `  ${fmtKey(k)}: ${v},`).join('\n');
-const fmtStringTuple = (items: readonly string[]) => items.map((item) => `  '${item}',`).join('\n');
-
-export function renderTokenScalesTs(src: TokensSource): string {
-  const canonical = src.spaceCanonical ?? [0, 4, 8, 12, 16, 24, 32, 48, 64, 96];
-  const canonicalSet = new Set(canonical);
-  const offPolar = Object.values(src.space)
-    .filter((n) => !canonicalSet.has(n) && n > 2 && n <= 20)
-    .toSorted(byNumber);
-
-  const gapEntries = Object.entries(src.spaceSemantic).filter(([k]) => k.startsWith('gap-'));
-  const padEntries = Object.entries(src.spaceSemantic).filter(
-    ([k]) => k.startsWith('pad-') && k !== 'pad-control-x' && k !== 'pad-control-y',
-  );
-
-  const semanticGapEntries: [string, number][] = gapEntries.map(([k, v]) => [k, v]);
-  const semanticPadEntries: [string, number][] = padEntries.map(([k, v]) => [
-    k.replace(/^pad-/, 'p-'),
-    v,
-  ]);
-  const grammarGapEntries: [string, number][] = [
-    ['none', 0],
-    ...gapEntries.map(([k, v]): [string, number] => [k.replace(/^gap-/, ''), v]),
-  ];
-  const surfacePaddingEntries: [string, number][] = [
-    ...padEntries.map(([k, v]): [string, number] => [k.replace(/^pad-/, ''), v]),
-    ...Object.entries(src.spaceSemantic).filter(
-      ([k]) => k === 'pad-control-x' || k === 'pad-control-y',
-    ),
-  ];
-  const typeRoles = Object.keys(src.type);
-  const typeRolePxEntries: [string, number][] = Object.entries(src.type).map(([k, spec]) => [
-    `text-${k}`,
-    spec[1],
-  ]);
-
-  const gapSteps = [
-    ...(Object.hasOwn(src.space, '2') && !canonicalSet.has(2) ? [2] : []),
-    ...canonical,
-  ].toSorted(byNumber);
-  const canonicalGapTokens = gapSteps.map((n) => `gap-${n}`);
-  const containerPadTokens = [
-    'none',
-    ...canonical.filter((n) => n > 0 && n <= 32).map((n) => `p-${n}`),
-    ...semanticPadEntries.map(([k]) => k),
-  ];
-  const pageWidthTokens = [...Object.keys(src.pageWidth ?? {}).map((k) => `page-${k}`), 'full'];
-  const measureTokens = [...Object.keys(src.measure ?? {}).map((k) => `measure-${k}`), 'none'];
-  const radiusTokens = Object.keys(src.radius);
-
-  const sizeUnion = new Set([...Object.keys(src.size.control), ...Object.keys(src.size.row ?? {})]);
-  const sizeScaleOrder = [
-    ...CANONICAL_SIZE_ORDER.filter((k) => sizeUnion.has(k)),
-    ...[...sizeUnion].filter((k) => !CANONICAL_SIZE_ORDER.some((c) => c === k)),
-  ];
-
-  return [
-    '// Generated from packages/tokens/dist/tokens.mjs by packages/catalog/src/pipeline/build.ts. Do not edit by hand.',
-    '',
-    `export const SPACE_CANONICAL_PX: readonly number[] = [${canonical.join(', ')}];`,
-    '',
-    `export const OFF_POLAR_STEPS_PX: readonly number[] = [${offPolar.join(', ')}];`,
-    '',
-    'export const SEMANTIC_GAP_PX: Readonly<Record<string, number>> = {',
-    fmtRecord(semanticGapEntries),
-    '};',
-    '',
-    'export const SEMANTIC_PAD_PX: Readonly<Record<string, number>> = {',
-    fmtRecord(semanticPadEntries),
-    '};',
-    '',
-    'export const GRAMMAR_GAP_ALIASES: Readonly<Record<string, number>> = {',
-    fmtRecord(grammarGapEntries),
-    '};',
-    '',
-    'export const SURFACE_PADDINGS_PX: Readonly<Record<string, number>> = {',
-    fmtRecord(surfacePaddingEntries),
-    '};',
-    '',
-    'export const TYPE_ROLE_NAMES: readonly string[] = [',
-    fmtStringTuple(typeRoles),
-    '];',
-    '',
-    'export const TYPE_ROLE_PX: Readonly<Record<string, number>> = {',
-    fmtRecord(typeRolePxEntries),
-    '};',
-    '',
-    'export const RADIUS_TOKENS = [',
-    fmtStringTuple(radiusTokens),
-    '] as const;',
-    'export type RadiusTokenId = (typeof RADIUS_TOKENS)[number];',
-    '',
-    'export const SIZE_SCALE_ORDER = [',
-    fmtStringTuple(sizeScaleOrder),
-    '] as const;',
-    'export type SizeScaleStep = (typeof SIZE_SCALE_ORDER)[number];',
-    '',
-    'export const CANONICAL_GAP_TOKENS = [',
-    fmtStringTuple(canonicalGapTokens),
-    '] as const;',
-    'export type GapToken = (typeof CANONICAL_GAP_TOKENS)[number];',
-    '',
-    'export const CONTAINER_PAD_TOKENS = [',
-    fmtStringTuple(containerPadTokens),
-    '] as const;',
-    'export type ContainerPadToken = (typeof CONTAINER_PAD_TOKENS)[number];',
-    '',
-    'export const PAGE_WIDTH_TOKENS = [',
-    fmtStringTuple(pageWidthTokens),
-    '] as const;',
-    'export type PageWidthToken = (typeof PAGE_WIDTH_TOKENS)[number];',
-    '',
-    'export const MEASURE_TOKENS = [',
-    fmtStringTuple(measureTokens),
-    '] as const;',
-    'export type MeasureToken = (typeof MEASURE_TOKENS)[number];',
-    '',
-  ].join('\n');
 }

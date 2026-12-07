@@ -174,7 +174,7 @@ async function scanCase(
       RENDER_LIMIT_MS,
       `render and scan of ${where}`,
       async () => {
-        await renderFixture(page, id, { ex: where === 'default' ? undefined : where });
+        await renderFixture(page, id, where === 'default' ? {} : { ex: where });
         return scan(page);
       },
     );

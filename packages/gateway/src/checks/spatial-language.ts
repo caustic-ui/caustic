@@ -363,7 +363,12 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
     sl3Entry !== undefined && typeof sl3Entry !== 'string' ? (sl3Entry.tokens ?? []) : [];
 
   for (const [unitKey, list] of units) {
-    const isOverlayPositioned = list.some((o) => o.util === 'absolute' || o.util === 'fixed');
+    const isOverlayPositioned = list.some(
+      (o) => o.variants.length === 0 && (o.util === 'absolute' || o.util === 'fixed'),
+    );
+    const hasTopBorder = list.some(
+      (o) => o.variants.length === 0 && (o.util === 'border-t' || o.util.startsWith('border-t-')),
+    );
 
     for (const o of list) {
       // SL1 · sibling-margin: positive flow margins or space-x/y utilities
@@ -377,7 +382,15 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
       if (positiveStep > 0) {
         const isPseudo = o.variants.some((v) => PSEUDO_VARIANT_RE.test(v));
         const isOptical = opticalAllowed.includes(o.cls) || opticalAllowed.includes(o.util);
-        if (!isPseudo && !isOverlayPositioned && !isOptical) {
+        const isDividerBand =
+          marginMatch?.[1] === 't' &&
+          hasTopBorder &&
+          list.some(
+            (u) =>
+              u.variants.length === 0 &&
+              (u.util === `pt-${marginMatch[2]}` || u.util === `py-${marginMatch[2]}`),
+          );
+        if (!isPseudo && !isOverlayPositioned && !isOptical && !isDividerBand) {
           hit({
             rule: 'SL1',
             where: o.where,

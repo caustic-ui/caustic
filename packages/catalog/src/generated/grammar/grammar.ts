@@ -1,3 +1,4 @@
+// Generated from @caustic-ui/ir — do not edit by hand.
 // Caustic Design Grammar v2 — single source of truth (pure TypeScript + Zod).
 // Encodes the seven generative design domains (Boundary, Spatial, Sizing, Typography, Geometry, Composition, Page Layout & Shells)
 // so agents, docs, and static checkers read one typed definition, with spacing scales derived from @caustic-ui/tokens.
@@ -10,7 +11,7 @@ import {
   SURFACE_PADDINGS_PX,
   type PageWidthToken,
   type RadiusTokenId,
-} from '../rules/token-scales.generated.ts';
+} from '../foundation/token-scales.generated.ts';
 import {
   CompositionArchetypesSchema,
   compositionArchetypes,

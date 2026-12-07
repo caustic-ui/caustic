@@ -20,7 +20,7 @@ import {
   HEADING_ROLE_RE,
   KICKER_TRACKING_UTILS,
   STAT_TABULAR_UTILS,
-  TEXT_NON_COLOR_RE,
+  isPlaceholderNonTokenClass,
 } from '@caustic-ui/catalog';
 
 export type RuleId = 'TL1' | 'TL2' | 'TL3' | 'TL4' | 'TL5' | 'TL6';
@@ -314,13 +314,7 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
     }
 
     // TL6 · placeholder-token
-    if (
-      o.variants.includes('placeholder') &&
-      o.util.startsWith('text-') &&
-      !TEXT_NON_COLOR_RE.test(o.util) &&
-      o.util !== 'text-text-placeholder' &&
-      o.util !== 'text-text-disabled'
-    ) {
+    if (isPlaceholderNonTokenClass(o.cls)) {
       hit({
         rule: 'TL6',
         where: o.where,
