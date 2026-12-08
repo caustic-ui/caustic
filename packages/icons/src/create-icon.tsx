@@ -1,9 +1,26 @@
 'use client';
 import { useId, type JSX } from 'react';
 import { useIconEmphasis } from './emphasis.tsx';
+import { ICON_STROKE_SPEC } from './stroke-spec.generated.ts';
 import type { CausticIcon, CausticIconProps, GlyphData, SvgPrimitive } from './types.ts';
 
-function renderPrimitive(node: SvgPrimitive, key: number, maskCut?: boolean): JSX.Element {
+function strokeVectorEffect(
+  maskCut: boolean | undefined,
+  solidFill: boolean | undefined,
+  stroke?: 'none' | 'currentColor',
+): 'non-scaling-stroke' | undefined {
+  if (!ICON_STROKE_SPEC.nonScaling) return undefined;
+  if (maskCut) return undefined;
+  if (solidFill) return stroke === 'currentColor' ? 'non-scaling-stroke' : undefined;
+  return stroke === 'none' ? undefined : 'non-scaling-stroke';
+}
+
+function renderPrimitive(
+  node: SvgPrimitive,
+  key: number,
+  maskCut?: boolean,
+  solidFill?: boolean,
+): JSX.Element {
   const tag = node[0];
   if (tag === 'path') {
     const attrs = node[1];
@@ -15,6 +32,7 @@ function renderPrimitive(node: SvgPrimitive, key: number, maskCut?: boolean): JS
         stroke={maskCut ? (attrs.stroke === 'none' ? 'none' : 'black') : attrs.stroke}
         strokeWidth={attrs.strokeWidth}
         fillRule={attrs.fillRule}
+        vectorEffect={strokeVectorEffect(maskCut, solidFill, attrs.stroke)}
       />
     );
   }
@@ -29,6 +47,7 @@ function renderPrimitive(node: SvgPrimitive, key: number, maskCut?: boolean): JS
         fill={maskCut ? (attrs.fill === 'none' ? 'none' : 'black') : attrs.fill}
         stroke={maskCut ? (attrs.stroke === 'currentColor' ? 'black' : 'none') : attrs.stroke}
         strokeWidth={attrs.strokeWidth}
+        vectorEffect={strokeVectorEffect(maskCut, solidFill, attrs.stroke)}
       />
     );
   }
@@ -46,6 +65,7 @@ function renderPrimitive(node: SvgPrimitive, key: number, maskCut?: boolean): JS
         fill={maskCut ? (attrs.fill === 'none' ? 'none' : 'black') : attrs.fill}
         stroke={maskCut ? (attrs.stroke === 'currentColor' ? 'black' : 'none') : attrs.stroke}
         strokeWidth={attrs.strokeWidth}
+        vectorEffect={strokeVectorEffect(maskCut, solidFill, attrs.stroke)}
       />
     );
   }
@@ -60,6 +80,7 @@ function renderPrimitive(node: SvgPrimitive, key: number, maskCut?: boolean): JS
         y2={attrs.y2}
         stroke={maskCut ? 'black' : undefined}
         strokeWidth={attrs.strokeWidth}
+        vectorEffect={strokeVectorEffect(maskCut, solidFill)}
       />
     );
   }
@@ -72,6 +93,7 @@ function renderPrimitive(node: SvgPrimitive, key: number, maskCut?: boolean): JS
         fill="none"
         stroke={maskCut ? 'black' : undefined}
         strokeWidth={attrs.strokeWidth}
+        vectorEffect={strokeVectorEffect(maskCut, solidFill)}
       />
     );
   }
@@ -82,15 +104,16 @@ function renderPrimitive(node: SvgPrimitive, key: number, maskCut?: boolean): JS
       points={attrs.points}
       fill={maskCut ? 'black' : attrs.fill}
       stroke={maskCut ? 'none' : attrs.stroke}
+      vectorEffect={strokeVectorEffect(maskCut, solidFill, attrs.stroke)}
     />
   );
 }
 
 /**
  * Creates a Caustic Squircle React icon component from declarative glyph data.
- * - `muted`: 1.25px optical stroke.
- * - `default`: 1.5px optical stroke.
- * - `selected`: Optical Solid (filled silhouette + SSR-safe mask knockouts for closed shapes; 2px stroke for open lines).
+ * Stroke weight scales proportionally in 24x24 viewBox space (driven by IR `ICON_STROKE_SPEC`) so dense glyphs never merge at 12px-16px.
+ * - `default` / `muted`: 1.5 stroke in 24x24 space (1.0px at 16px, muted by color).
+ * - `selected`: Optical Solid (filled silhouette + SSR-safe mask knockouts for closed shapes; 1.85 stroke for open lines).
  */
 export function createCausticIcon(glyph: GlyphData): CausticIcon {
   const Component: CausticIcon = function CausticIconComponent({
@@ -107,7 +130,7 @@ export function createCausticIcon(glyph: GlyphData): CausticIcon {
       (props['aria-labelledby'] !== null && props['aria-labelledby'] !== undefined);
 
     const useSolid = resolved === 'selected' && glyph.solid !== undefined;
-    const stroke = resolved === 'muted' ? 1.25 : resolved === 'selected' ? 2 : 1.5;
+    const stroke = ICON_STROKE_SPEC[resolved];
 
     return (
       <svg
@@ -138,12 +161,12 @@ export function createCausticIcon(glyph: GlyphData): CausticIcon {
                   </mask>
                 </defs>
                 <g fill="currentColor" stroke="none" mask={`url(#${maskId})`}>
-                  {glyph.solid.fill.map((node, i) => renderPrimitive(node, i))}
+                  {glyph.solid.fill.map((node, i) => renderPrimitive(node, i, false, true))}
                 </g>
               </>
             ) : (
               <g fill="currentColor" stroke="none">
-                {glyph.solid.fill.map((node, i) => renderPrimitive(node, i))}
+                {glyph.solid.fill.map((node, i) => renderPrimitive(node, i, false, true))}
               </g>
             )}
             {glyph.solid.stroke

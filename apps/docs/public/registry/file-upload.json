@@ -3,7 +3,7 @@
   "id": "file-upload",
   "kind": "component",
   "title": "file-upload",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/file-upload/file-upload.tsx",

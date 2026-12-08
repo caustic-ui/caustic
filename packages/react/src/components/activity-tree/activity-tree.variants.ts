@@ -54,7 +54,7 @@ type ActivityStepVariantAxes = { rise?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg
 
 /** List rows: glyph column, text, auto meta column. rise: a row that appears after the first paint rises in (see ActivityTree). */
 export const activityStepVariants: VariantFn<ActivityStepVariantAxes> = cva(
-  'grid grid-cols-[var(--cs-size-check)_1fr_auto] items-center text-text',
+  'grid grid-cols-[var(--cs-size-check)_1fr_auto] items-start content-center text-text',
   {
     variants: {
       rise: { true: 'animate-rise', false: '' },
@@ -72,7 +72,7 @@ type ActivityCallVariantAxes = {
 /** Call rows sit under their step, so their arrow starts right of the step glyph column: check column + 6 at depth 1
  *  (a call of a step, the second level of the tree), and 6 more for each further depth (spacing tokens only). */
 export const activityCallVariants: VariantFn<ActivityCallVariantAxes> = cva(
-  'grid grid-cols-[var(--cs-size-check)_1fr_auto] items-center text-text-secondary',
+  'grid grid-cols-[var(--cs-size-check)_1fr_auto] items-start content-center text-text-secondary',
   {
     variants: {
       rise: { true: 'animate-rise', false: '' },
@@ -125,40 +125,65 @@ export const activityLabelVariants: VariantFn<ActivityLabelVariantAxes> = cva('t
   defaultVariants: { status: 'done' },
 });
 
-type ActivityStepGlyphVariantAxes = { state?: 'done' | 'failed' | 'quiet' };
+type ActivityStepGlyphVariantAxes = {
+  state?: 'done' | 'failed' | 'quiet';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+};
 
 export const activityStepGlyphVariants: VariantFn<ActivityStepGlyphVariantAxes> = cva(
-  'grid size-icon-md animate-pop place-items-center [&_svg]:size-icon-sm',
+  'grid h-lh w-icon-md animate-pop place-items-center',
   {
     variants: {
       state: { done: 'text-success-text', failed: 'text-danger-text', quiet: 'text-text-tertiary' },
+      size: {
+        xs: '[&_svg]:size-icon-sm',
+        sm: '[&_svg]:size-icon-sm',
+        md: '[&_svg]:size-icon-sm',
+        lg: '[&_svg]:size-icon-md',
+      },
     },
-    defaultVariants: { state: 'done' },
+    defaultVariants: { state: 'done', size: 'md' },
   },
 );
-/** The 16px box of a status mark in the glyph column; it holds the 12px DotOrb of the active step, centred like the glyphs. */
-export const activityOrbVariants: StaticVariantFn = cva('grid size-icon-md place-items-center');
+/** The 16px wide, 1lh tall box of a status mark in the glyph column; it holds the 12px DotOrb of the active step, centred on line 1. */
+export const activityOrbVariants: StaticVariantFn = cva('grid h-lh w-icon-md place-items-center');
 /** A collapsible step's label: a bare button in the label column with a trailing chevron that turns when the step is open. */
 export const activityToggleVariants: StaticVariantFn = cva(
-  'inline-flex min-w-0 cursor-pointer items-center gap-4 justify-self-start rounded-sm text-start outline-none focus-visible:shadow-focus',
+  'inline-flex min-w-0 cursor-pointer items-start gap-4 justify-self-start rounded-sm text-start outline-none focus-visible:shadow-focus',
 );
-type ActivityChevronVariantAxes = { open?: boolean };
+type ActivityChevronVariantAxes = { open?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 export const activityChevronVariants: VariantFn<ActivityChevronVariantAxes> = cva(
-  'size-icon-sm shrink-0 text-text-tertiary transition-control',
+  'shrink-0 text-text-tertiary transition-control',
   {
-    variants: { open: { true: '', false: '-rotate-90' } },
-    defaultVariants: { open: true },
+    variants: {
+      open: { true: '', false: '-rotate-90' },
+      size: {
+        xs: 'size-icon-sm',
+        sm: 'size-icon-sm',
+        md: 'size-icon-sm',
+        lg: 'size-icon-md',
+      },
+    },
+    defaultVariants: { open: true, size: 'md' },
   },
 );
-type ActivityCallGlyphVariantAxes = { failed?: boolean };
+type ActivityCallGlyphVariantAxes = { failed?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /** Call glyph: secondary, danger when the call failed. */
 export const activityCallGlyphVariants: VariantFn<ActivityCallGlyphVariantAxes> = cva(
-  'grid size-icon-md place-items-center [&_svg]:size-icon-sm',
+  'grid h-lh w-icon-md place-items-center',
   {
-    variants: { failed: { true: 'text-danger-text', false: 'text-text-secondary' } },
-    defaultVariants: { failed: false },
+    variants: {
+      failed: { true: 'text-danger-text', false: 'text-text-secondary' },
+      size: {
+        xs: '[&_svg]:size-icon-sm',
+        sm: '[&_svg]:size-icon-sm',
+        md: '[&_svg]:size-icon-sm',
+        lg: '[&_svg]:size-icon-md',
+      },
+    },
+    defaultVariants: { failed: false, size: 'md' },
   },
 );
 

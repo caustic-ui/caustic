@@ -34,7 +34,7 @@ export class Boundary extends Component<
       return (
         <div
           role="alert"
-          className="rounded-md bg-danger-wash p-12 font-mono text-code text-danger-text"
+          className="rounded-md bg-danger-wash p-12 font-ui text-small text-danger-text"
         >
           {this.props.label} failed to render: {this.state.error.message}
         </div>
@@ -197,7 +197,7 @@ export function FullscreenOverlay({
             <span className="truncate font-ui text-small font-medium text-text">{title}</span>
           </DialogTitle>
           {subtitle ? (
-            <span className="hidden font-mono text-code-sm text-text-tertiary min-[640px]:inline">
+            <span className="hidden font-ui text-caption text-text-tertiary min-[640px]:inline">
               {subtitle}
             </span>
           ) : null}
@@ -215,7 +215,7 @@ export function FullscreenOverlay({
   );
 }
 
-/** Polar-style double-bezel live specimen: #090909 outer bezel with quiet hairline + bg-bg canvas stage so matte bg-surface cards visibly pop. */
+/** Polar-style double-bezel live specimen: outer bezel with quiet hairline + bg-surface (light) / bg-bg (dark) canvas stage. */
 export function Specimen({
   title,
   meta,
@@ -246,16 +246,22 @@ export function Specimen({
     setIsFullscreen(true);
   };
 
+  const effectiveTheme = stageTheme ?? globalTheme;
+  const stageBg = effectiveTheme === 'light' ? 'bg-surface' : 'bg-bg';
+  const fsStageBg = fsTheme === 'light' ? 'bg-surface' : 'bg-bg';
+
   const fsStageClass = fullscreenLayout
-    ? 'docs-fullscreen-layout-stage h-full w-full overflow-auto bg-bg text-text'
-    : 'flex h-full w-full items-center justify-center overflow-auto bg-bg p-32 text-text';
+    ? `docs-fullscreen-layout-stage h-full w-full overflow-auto ${fsStageBg} text-text`
+    : `flex h-full w-full items-center justify-center overflow-auto ${fsStageBg} p-32 text-text`;
 
   return (
     <figure className="m-0 min-w-0 rounded-xl border border-border-subtle bg-bg-sunken p-4">
       <figcaption className="flex flex-wrap items-center justify-between gap-12 px-16 py-8">
         <span className="font-ui text-small text-text-secondary">{title}</span>
         <div className="flex flex-wrap items-center gap-12">
-          {meta ? <span className="font-mono text-code-sm text-text-tertiary">{meta}</span> : null}
+          {meta ? (
+            <span className="font-ui text-caption tabular-nums text-text-tertiary">{meta}</span>
+          ) : null}
           {actions}
           {fullscreenable ? (
             <Button
@@ -274,8 +280,8 @@ export function Specimen({
         data-theme={stageTheme}
         className={
           flush
-            ? 'relative min-w-0 overflow-x-auto rounded-lg bg-bg text-text'
-            : 'relative grid min-w-0 content-start gap-16 overflow-x-auto rounded-lg bg-bg px-24 py-28 text-text min-[900px]:px-28'
+            ? `relative min-w-0 overflow-x-auto rounded-lg ${stageBg} text-text`
+            : `relative grid min-w-0 content-start gap-16 overflow-x-auto rounded-lg ${stageBg} px-24 py-28 text-text min-[900px]:px-28`
         }
       >
         {isFullscreen ? (
@@ -329,8 +335,8 @@ export function Specimen({
                 style={{ width: `${viewport}px`, maxWidth: '100%' }}
                 className={
                   fullscreenLayout
-                    ? 'docs-fullscreen-layout-stage h-full shrink-0 overflow-auto rounded-lg border border-border-subtle bg-bg text-text'
-                    : 'flex h-full shrink-0 items-center justify-center overflow-auto rounded-lg border border-border-subtle bg-bg p-32 text-text'
+                    ? `docs-fullscreen-layout-stage h-full shrink-0 overflow-auto rounded-lg border border-border-subtle ${fsStageBg} text-text`
+                    : `flex h-full shrink-0 items-center justify-center overflow-auto rounded-lg border border-border-subtle ${fsStageBg} p-32 text-text`
                 }
               >
                 {children}
@@ -424,12 +430,12 @@ export function TocRail({
 }
 
 export function Mono({ children }: { children: ReactNode }): JSX.Element {
-  return <code className="font-mono text-code text-text">{children}</code>;
+  return <code className="font-ui text-small font-medium tabular-nums text-text">{children}</code>;
 }
 
 export function Chip({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <Badge radius="xs" variant="soft" className="font-mono">
+    <Badge radius="xs" variant="soft" className="tabular-nums">
       {children}
     </Badge>
   );
@@ -468,7 +474,7 @@ export function CopyButton({
   label?: string;
   copiedLabel?: string;
   size?: 'xs' | 'sm';
-  variant?: 'solid' | 'soft' | 'ghost';
+  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
 }): JSX.Element {
   const [copied, setCopied] = useState(false);
   const onCopy = async () => {
@@ -534,7 +540,7 @@ export function SpecActions({
       </Button>
       <a
         href={href}
-        className="inline-flex h-control-xs items-center gap-8 rounded-full bg-surface px-12 font-mono text-caption text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
+        className="inline-flex h-control-xs items-center gap-8 rounded-full bg-surface px-12 font-ui text-caption text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
       >
         <FileText className="size-icon-xs" />
         <span>{viewLabel}</span>
@@ -566,13 +572,13 @@ export function GovernanceSpec({
           <ChevronRight className="size-icon-sm flex-none text-text-tertiary transition-transform duration-quick group-open:rotate-90" />
           <span className="truncate">{title}</span>
           {badge ? (
-            <Badge size="xs" variant="soft" className="font-mono">
+            <Badge size="xs" variant="soft" className="tabular-nums">
               {badge}
             </Badge>
           ) : null}
         </span>
         {summary ? (
-          <span className="hidden truncate font-mono text-code-sm font-normal text-text-tertiary min-[720px]:inline">
+          <span className="hidden truncate font-ui text-caption font-normal text-text-tertiary min-[720px]:inline">
             {summary}
           </span>
         ) : null}

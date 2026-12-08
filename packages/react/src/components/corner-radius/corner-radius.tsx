@@ -238,7 +238,7 @@ export function CornerRadius({
       >
         <div data-slot="corner-radius-radius" className="min-w-0" {...wrap('radius')}>
           <NumberField
-            size="xs"
+            size="sm"
             aria-label={labels.radius}
             label={
               <span data-slot="corner-radius-glyph" aria-hidden className={cornerRadiusGlyph()} />
@@ -256,7 +256,7 @@ export function CornerRadius({
         {withSmoothing && (
           <div data-slot="corner-radius-smoothing" className="min-w-0" {...wrap('smoothing')}>
             <NumberField
-              size="xs"
+              size="sm"
               aria-label={labels.smoothing}
               label={<Spline />}
               suffix="%"
@@ -304,7 +304,7 @@ export function CornerRadius({
               onBlur={() => setEditing((e) => (e === c.key ? null : e))}
             >
               <NumberField
-                size="xs"
+                size="sm"
                 aria-label={c.label}
                 label={<span aria-hidden className={cornerRadiusGlyph({ corner: c.key })} />}
                 min={0}

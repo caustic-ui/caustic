@@ -16,7 +16,7 @@ export const fixture: Fixture = defineFixture({
         <span>Above</span>
         <Separator spacing="md" />
         <span>Between, md spacing</span>
-        <Separator spacing="xl" variant="soft" />
+        <Separator spacing="xl" />
         <span>Below, xl spacing</span>
       </div>
     ),

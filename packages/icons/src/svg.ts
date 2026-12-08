@@ -1,7 +1,19 @@
 import { glyphMap } from './glyph-map.ts';
+import { ICON_STROKE_SPEC } from './stroke-spec.generated.ts';
 import type { GlyphData, IconEmphasis, SvgPrimitive } from './types.ts';
 
 let maskSeq = 0;
+
+function strokeVectorEffect(
+  maskCut: boolean | undefined,
+  solidFill: boolean | undefined,
+  stroke?: 'none' | 'currentColor',
+): 'non-scaling-stroke' | undefined {
+  if (!ICON_STROKE_SPEC.nonScaling) return undefined;
+  if (maskCut) return undefined;
+  if (solidFill) return stroke === 'currentColor' ? 'non-scaling-stroke' : undefined;
+  return stroke === 'none' ? undefined : 'non-scaling-stroke';
+}
 
 function attrStr(attrs: Record<string, string | number | undefined>): string {
   const parts: string[] = [];
@@ -11,7 +23,7 @@ function attrStr(attrs: Record<string, string | number | undefined>): string {
   return parts.length > 0 ? ` ${parts.join(' ')}` : '';
 }
 
-function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
+function serializePrimitive(node: SvgPrimitive, maskCut?: boolean, solidFill?: boolean): string {
   const tag = node[0];
   if (tag === 'path') {
     const a = node[1];
@@ -21,6 +33,7 @@ function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
       stroke: maskCut ? (a.stroke === 'none' ? 'none' : 'black') : a.stroke,
       'stroke-width': a.strokeWidth,
       'fill-rule': a.fillRule,
+      'vector-effect': strokeVectorEffect(maskCut, solidFill, a.stroke),
     })} />`;
   }
   if (tag === 'circle') {
@@ -32,6 +45,7 @@ function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
       fill: maskCut ? (a.fill === 'none' ? 'none' : 'black') : a.fill,
       stroke: maskCut ? (a.stroke === 'currentColor' ? 'black' : 'none') : a.stroke,
       'stroke-width': a.strokeWidth,
+      'vector-effect': strokeVectorEffect(maskCut, solidFill, a.stroke),
     })} />`;
   }
   if (tag === 'rect') {
@@ -46,6 +60,7 @@ function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
       fill: maskCut ? (a.fill === 'none' ? 'none' : 'black') : a.fill,
       stroke: maskCut ? (a.stroke === 'currentColor' ? 'black' : 'none') : a.stroke,
       'stroke-width': a.strokeWidth,
+      'vector-effect': strokeVectorEffect(maskCut, solidFill, a.stroke),
     })} />`;
   }
   if (tag === 'line') {
@@ -57,6 +72,7 @@ function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
       y2: a.y2,
       stroke: maskCut ? 'black' : undefined,
       'stroke-width': a.strokeWidth,
+      'vector-effect': strokeVectorEffect(maskCut, solidFill),
     })} />`;
   }
   if (tag === 'polyline') {
@@ -66,6 +82,7 @@ function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
       fill: 'none',
       stroke: maskCut ? 'black' : undefined,
       'stroke-width': a.strokeWidth,
+      'vector-effect': strokeVectorEffect(maskCut, solidFill),
     })} />`;
   }
   const a = node[1];
@@ -73,6 +90,7 @@ function serializePrimitive(node: SvgPrimitive, maskCut?: boolean): string {
     points: a.points,
     fill: maskCut ? 'black' : a.fill,
     stroke: maskCut ? 'none' : a.stroke,
+    'vector-effect': strokeVectorEffect(maskCut, solidFill, a.stroke),
   })} />`;
 }
 
@@ -88,18 +106,18 @@ export function renderGlyphSvg(glyph: GlyphData, options: RenderSvgOptions = {})
   const size = options.size ?? 24;
   const emphasis = options.emphasis ?? 'default';
   const useSolid = emphasis === 'selected' && glyph.solid !== undefined;
-  const stroke = emphasis === 'muted' ? 1.25 : emphasis === 'selected' ? 2 : 1.5;
+  const stroke = ICON_STROKE_SPEC[emphasis];
 
   let body = '';
   if (useSolid && glyph.solid) {
     if (glyph.solid.cut && glyph.solid.cut.length > 0) {
       const maskId = options.maskId ?? `cs-${glyph.name.toLowerCase()}-cut-${++maskSeq}`;
       const cuts = glyph.solid.cut.map((p) => serializePrimitive(p, true)).join('');
-      const fills = glyph.solid.fill.map((p) => serializePrimitive(p)).join('');
+      const fills = glyph.solid.fill.map((p) => serializePrimitive(p, false, true)).join('');
       body += `<defs><mask id="${maskId}"><rect width="24" height="24" fill="white" stroke="none" />${cuts}</mask></defs>`;
       body += `<g fill="currentColor" stroke="none" mask="url(#${maskId})">${fills}</g>`;
     } else {
-      const fills = glyph.solid.fill.map((p) => serializePrimitive(p)).join('');
+      const fills = glyph.solid.fill.map((p) => serializePrimitive(p, false, true)).join('');
       body += `<g fill="currentColor" stroke="none">${fills}</g>`;
     }
     if (glyph.solid.stroke) {

@@ -210,7 +210,14 @@ export function DialogSurface({
         <Close
           data-slot="dialog-close"
           {...(closeLabel !== undefined ? { 'aria-label': closeLabel } : {})}
-          className="absolute right-16 top-16 inline-grid size-control-md place-items-center rounded-sm text-text-secondary outline-none transition-control press-sm hover:bg-fill-hover hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-md"
+          className={cn(
+            'absolute inline-grid size-control-md place-items-center rounded-sm text-text-secondary outline-none transition-control press-sm hover:bg-fill-hover hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-md',
+            pad === '16'
+              ? 'right-32 top-32'
+              : pad === '10' || (pad === undefined && size === 'xs')
+                ? 'right-16 top-16'
+                : 'right-24 top-24',
+          )}
         >
           <X />
         </Close>
@@ -304,15 +311,22 @@ export function DialogHeader({
         {children}
       </div>
       {ctx.showClose && (
-        <DialogClose asChild>
-          <IconButton
-            data-slot="dialog-close"
-            label={ctx.closeLabel ?? ''}
-            size={ctx.placement === 'center' || ctx.size === 'lg' ? 'sm' : 'xs'}
-          >
-            <X />
-          </IconButton>
-        </DialogClose>
+        <span
+          className={cn(
+            dialogTitleVariants({ placement: ctx.placement, frame: ctx.frame, size: ctx.size }),
+            'inline-flex h-lh shrink-0 items-center',
+          )}
+        >
+          <DialogClose asChild>
+            <IconButton
+              data-slot="dialog-close"
+              label={ctx.closeLabel ?? ''}
+              size={ctx.placement === 'center' || ctx.size === 'lg' ? 'sm' : 'xs'}
+            >
+              <X />
+            </IconButton>
+          </DialogClose>
+        </span>
       )}
     </div>
   );

@@ -27,12 +27,12 @@ import { cssVars } from '../../lib/css-vars.ts';
 
 /** variant / size of the list, read by every item. */
 const ChangeDetailContext = createContext<{
-  variant?: Exclude<Variant, 'subtle'>;
+  variant?: Exclude<Variant, 'subtle' | 'solid'>;
   size?: Exclude<Size, 'xl'>;
 }>({});
 
 export interface ChangeDetailProps extends ComponentProps<'ul'> {
-  variant?: Exclude<Variant, 'subtle'>;
+  variant?: Exclude<Variant, 'subtle' | 'solid'>;
   radius?: BlockRadius;
   size?: Exclude<Size, 'xl'>;
   /** Accessible name of the list. */
@@ -124,12 +124,19 @@ export function ChangeDetailItem({
       {...props}
     >
       <span
-        data-slot="change-detail-kind"
-        data-kind={kind}
-        aria-hidden="true"
-        className={cn(changeDetailKindVariants({ kind, variant, size }))}
+        className={cn(
+          changeDetailPathVariants({ size }),
+          'inline-flex h-lh items-center self-start',
+        )}
       >
-        {KIND_TEXT[kind]}
+        <span
+          data-slot="change-detail-kind"
+          data-kind={kind}
+          aria-hidden="true"
+          className={cn(changeDetailKindVariants({ kind, variant, size }))}
+        >
+          {KIND_TEXT[kind]}
+        </span>
       </span>
       <span data-slot="change-detail-path" className={cn(changeDetailPathVariants({ size }))}>
         {path}

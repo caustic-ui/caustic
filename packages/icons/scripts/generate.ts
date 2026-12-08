@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL_ICON_DEFS } from '../src/definitions/index.ts';
+import { ICON_STROKE_SPEC } from '../src/stroke-spec.generated.ts';
 import type { GlyphData, IconDef, SvgPrimitive } from '../src/types.ts';
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -110,35 +111,40 @@ function attrStr(attrs: Record<string, string | number | undefined>): string {
   return parts.length > 0 ? ` ${parts.join(' ')}` : '';
 }
 
+function outlineVectorEffect(stroke?: 'none' | 'currentColor'): 'non-scaling-stroke' | undefined {
+  if (!ICON_STROKE_SPEC.nonScaling) return undefined;
+  return stroke === 'none' ? undefined : 'non-scaling-stroke';
+}
+
 function renderOutlineSvg(def: IconDef): string {
   const body = def.outline
     .map((node) => {
       const tag = node[0];
       if (tag === 'path') {
         const a = node[1];
-        return `<path${attrStr({ d: a.d, fill: a.fill, stroke: a.stroke, 'stroke-width': a.strokeWidth, 'fill-rule': a.fillRule })} />`;
+        return `<path${attrStr({ d: a.d, fill: a.fill, stroke: a.stroke, 'stroke-width': a.strokeWidth, 'fill-rule': a.fillRule, 'vector-effect': outlineVectorEffect(a.stroke) })} />`;
       }
       if (tag === 'circle') {
         const a = node[1];
-        return `<circle${attrStr({ cx: a.cx, cy: a.cy, r: a.r, fill: a.fill, stroke: a.stroke, 'stroke-width': a.strokeWidth })} />`;
+        return `<circle${attrStr({ cx: a.cx, cy: a.cy, r: a.r, fill: a.fill, stroke: a.stroke, 'stroke-width': a.strokeWidth, 'vector-effect': outlineVectorEffect(a.stroke) })} />`;
       }
       if (tag === 'rect') {
         const a = node[1];
-        return `<rect${attrStr({ x: a.x, y: a.y, width: a.width, height: a.height, rx: a.rx, ry: a.ry, fill: a.fill, stroke: a.stroke, 'stroke-width': a.strokeWidth })} />`;
+        return `<rect${attrStr({ x: a.x, y: a.y, width: a.width, height: a.height, rx: a.rx, ry: a.ry, fill: a.fill, stroke: a.stroke, 'stroke-width': a.strokeWidth, 'vector-effect': outlineVectorEffect(a.stroke) })} />`;
       }
       if (tag === 'line') {
         const a = node[1];
-        return `<line${attrStr({ x1: a.x1, y1: a.y1, x2: a.x2, y2: a.y2, 'stroke-width': a.strokeWidth })} />`;
+        return `<line${attrStr({ x1: a.x1, y1: a.y1, x2: a.x2, y2: a.y2, 'stroke-width': a.strokeWidth, 'vector-effect': outlineVectorEffect() })} />`;
       }
       if (tag === 'polyline') {
         const a = node[1];
-        return `<polyline${attrStr({ points: a.points, 'stroke-width': a.strokeWidth })} />`;
+        return `<polyline${attrStr({ points: a.points, 'stroke-width': a.strokeWidth, 'vector-effect': outlineVectorEffect() })} />`;
       }
       const a = node[1];
-      return `<polygon${attrStr({ points: a.points, fill: a.fill, stroke: a.stroke })} />`;
+      return `<polygon${attrStr({ points: a.points, fill: a.fill, stroke: a.stroke, 'vector-effect': outlineVectorEffect(a.stroke) })} />`;
     })
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${ICON_STROKE_SPEC.default}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>\n`;
 }
 
 function toGlyphData(def: IconDef): GlyphData {

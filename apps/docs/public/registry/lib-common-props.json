@@ -3,12 +3,12 @@
   "id": "lib-common-props",
   "kind": "lib",
   "title": "lib/common-props.ts",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "lib/common-props.ts",
-      "content": "// Shared style-prop vocabulary and class maps generated from @caustic-ui/ir.\nexport {\n  BLOCK_RADII,\n  GAPS,\n  SIZES,\n  TONES,\n  blockRadiusClass,\n  concentricInnerRadius,\n  concentricInnerRadiusClass,\n  gapClass,\n  radiusClass,\n  shadowClass,\n  shadowFlatClass,\n  sizeNoneClass,\n  subtleEdgeClass,\n  type BlockRadius,\n  type Gap,\n  type Radius,\n  type Shadow,\n  type Size,\n  type Tone,\n  type Variant,\n} from './common-props.generated.ts';\n",
-      "sha256": "623713bea78dd16dae7d48d22759f0fa164c660edc38e5c3d5dfa0af69cb8bf8"
+      "content": "// Shared style-prop vocabulary and class maps generated from @caustic-ui/ir.\nexport {\n  BLOCK_RADII,\n  GAPS,\n  ICON_STROKE_SPEC,\n  SIZES,\n  TONES,\n  blockRadiusClass,\n  concentricInnerRadius,\n  concentricInnerRadiusClass,\n  gapClass,\n  radiusClass,\n  shadowClass,\n  shadowFlatClass,\n  sizeNoneClass,\n  subtleEdgeClass,\n  type BlockRadius,\n  type FieldSize,\n  type FieldVariant,\n  type Gap,\n  type Radius,\n  type Shadow,\n  type Size,\n  type SurfaceVariant,\n  type Tone,\n  type Variant,\n} from './common-props.generated.ts';\n",
+      "sha256": "d62a6c57118798aea36d3335590213e2ac7f5490080f50e2e7c61f105aa22972"
     }
   ],
   "dependencies": {},

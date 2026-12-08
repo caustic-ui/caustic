@@ -31,8 +31,9 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'inspector',
   labelRequired: true,
   props: {
-    variant: 'Field emphasis: outline (default matte field) or ghost (bare inline field).',
-    size: 'Field height 32, 36, 40, 44. − and + are as wide as the field is tall. The centred input is 48, 64, 64, 80 wide. Type: xs small, sm and md body, lg prose.',
+    variant:
+      'Field emphasis: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field).',
+    size: 'Field height: sm 32, md 36 (default), lg 40 (compact 28, 32, 36). − and + buttons square to the field height with optically centered icons scaling with size. Type: sm and md body (14/20), lg prose.',
     value: 'Controlled value.',
     defaultValue: 'Uncontrolled initial value. An empty stepper starts stepping from min.',
     step: 'What each − and + press (and each arrow key) adds or takes away: 1 by default, any positive number (5, 0.1, 0.25). A decimal step keeps exact decimals (0.1 + 0.2 reads 0.3) and the result stays inside min and max; the button at a limit is disabled. Shift ×10, Alt ×0.1 on the arrow keys.',
@@ -55,7 +56,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Field emphasis. outline (default) = matte surface face with a quiet border-subtle edge crispening on hover/focus; ghost = bare inline field without border, for use inside a FloatingBar.',
+      'Field emphasis. outline (default) = matte surface face with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline field without border, for use inside a FloatingBar.',
   },
   docs: {
     keyboard: {

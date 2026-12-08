@@ -35,9 +35,9 @@ interface FieldBaseProps extends Omit<ComponentProps<'div'>, 'children'> {
   controlId?: string;
   /** Form control or control group wrapped by the field. */
   children?: ReactNode;
-  /** Face of the control inside the field: outline (default matte field) or ghost (bare inline field). Unset = each control's own default. */
+  /** Face of the control inside the field: outline (default matte field), soft (borderless recessed matte fill), or ghost (bare inline field). Unset = each control's own default. */
   variant?: FieldVariant | undefined;
-  /** Size of the whole field: the gap and label type (xs and sm use the caption label, md and lg the body label) and the control inside (an Input, Textarea, Select, NumberField... without its own size takes it). Unset = each control keeps its default size. */
+  /** Size of the whole field: the gap and label type (sm uses the caption label, md and lg the body label) and the control inside (an Input, Textarea, Select, NumberField... without its own size takes it). Unset = each control keeps its default size. */
   size?: FieldSize | undefined;
 }
 
@@ -212,11 +212,7 @@ function marks(required: boolean, optional: boolean, optionalLabel: string | und
   return (
     <>
       {required && (
-        <span
-          data-slot="field-required-mark"
-          aria-hidden
-          className="text-small font-medium text-danger-text"
-        >
+        <span data-slot="field-required-mark" aria-hidden className="font-medium text-danger-text">
           *
         </span>
       )}

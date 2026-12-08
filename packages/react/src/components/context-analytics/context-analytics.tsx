@@ -50,9 +50,10 @@ export interface ContextAnalyticsSegmentData {
 }
 
 /** Column look and corners from the figure's common props. */
-const RoundCtx = createContext<{ variant?: Variant | undefined; radius?: BlockRadius | undefined }>(
-  {},
-);
+const RoundCtx = createContext<{
+  variant?: Exclude<Variant, 'solid'> | undefined;
+  radius?: BlockRadius | undefined;
+}>({});
 
 const COLUMNS = 12;
 
@@ -162,8 +163,8 @@ export interface ContextAnalyticsProps extends Omit<ComponentProps<'figure'>, 'c
   summary?: ReactNode;
   /** Right summary text. */
   share?: ReactNode;
-  /** The round columns: solid (ink), subtle (track with an edge), soft (track, default), outline (hairline), ghost (no column). */
-  variant?: Variant;
+  /** The round columns: subtle (track with an edge), soft (track, default), outline (hairline), ghost (no column). */
+  variant?: Exclude<Variant, 'solid'>;
   /** Corner radius of the round columns (default sm). */
   radius?: BlockRadius;
   /** Row size: rounds height and bar thickness. */

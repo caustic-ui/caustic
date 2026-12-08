@@ -53,7 +53,7 @@ function snappyMs(): number {
 }
 
 type Common = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'dir'> & {
-  /** Track: solid (default, recessed bg-bg-sunken track) or ghost (bare trackless). */
+  /** Track: soft (default, recessed bg-bg-sunken track) or ghost (bare trackless). */
   variant?: ToggleGroupVariant | undefined;
   /** Track corner (none, xs, sm, md, lg, xl or full). Default: md. */
   radius?: Radius | undefined;
@@ -125,7 +125,7 @@ export function ToggleGroup({
     const timer = window.setTimeout(() => setMoves(0), snappyMs() + 50);
     return () => window.clearTimeout(timer);
   }, [moves]);
-  const look = variant ?? 'solid';
+  const look = variant ?? 'soft';
   const trackRadius: Radius = radius ?? 'md';
   const root = cn(
     toggleGroupVariants({ variant: look, orientation, radius: trackRadius }),
@@ -208,7 +208,7 @@ export function ToggleGroup({
 }
 
 export interface ToggleGroupItemProps extends ComponentProps<typeof G.Item> {
-  /** Icon, 14px. */
+  /** Icon (14 / 16 / 16 / 20px by group size). */
   icon?: ReactNode;
   /** Name of an icon-only item: rendered as aria-label and shown in a Tooltip on hover and focus. */
   label?: string;
@@ -235,11 +235,7 @@ export function ToggleGroupItem({
       {...props}
     >
       {icon !== null && icon !== undefined && (
-        <span
-          data-slot="toggle-group-icon"
-          aria-hidden
-          className="inline-grid size-icon-sm place-items-center [&_svg]:size-icon-sm"
-        >
+        <span data-slot="toggle-group-icon" aria-hidden className="inline-grid place-items-center">
           {icon}
         </span>
       )}

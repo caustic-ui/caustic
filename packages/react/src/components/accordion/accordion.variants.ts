@@ -75,7 +75,7 @@ type AccordionTriggerVariantAxes = {
  *  starts on the same line as the content. The corners come from the item through the header. */
 export const accordionTriggerVariants: VariantFn<AccordionTriggerVariantAxes> = cva(
   [
-    'group flex w-full cursor-pointer items-center gap-12 rounded-sm text-start font-ui text-balance',
+    'group flex w-full cursor-pointer items-start gap-12 rounded-sm text-start font-ui text-balance',
     'outline-none focus-visible:rounded-sm focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled transition-control',
   ],
   {
@@ -97,6 +97,24 @@ export const accordionTriggerVariants: VariantFn<AccordionTriggerVariantAxes> = 
 
 /** Leading icon and trailing chevron: tertiary, and disabled with the trigger. */
 export const accordionGlyphClass = 'shrink-0 text-text-tertiary group-disabled:text-text-disabled';
+
+type AccordionIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+/** Leading icon wrapper: one line tall so the glyph centres on line 1 and scales with the trigger size. */
+export const accordionIconVariants: VariantFn<AccordionIconVariantAxes> = cva(
+  'inline-flex h-lh shrink-0 items-center',
+  {
+    variants: {
+      size: {
+        xs: '[&_svg]:size-icon-sm',
+        sm: '[&_svg]:size-icon-md',
+        md: '[&_svg]:size-icon-md',
+        lg: '[&_svg]:size-icon-lg',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
+);
 
 type AccordionHeaderVariantAxes = {
   variant?: AccordionVariant;

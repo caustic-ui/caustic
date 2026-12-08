@@ -4,6 +4,7 @@
 import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { isBannedWeightClass } from '@caustic-ui/catalog';
 import type { Collector } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
@@ -604,17 +605,51 @@ export function toneHits(
 
 const SHADOW_FIX =
   'Remove the shadow prop. shadow belongs to floating things and surfaces (principles.json shadow.floating, shadow.surface); draw elevation with a variant.';
+const OVERLAY_SURFACE_CVA_ALLOW = new Set(['agentRequestReviewVariants']);
 
-/** shadow-prop: only floating and surface components take a shadow prop or axis. Fixtures are not read. */
+/** shadow-prop: only floating and surface components take a shadow prop or axis; non-overlay shadow.surface components must default to shadow="none". Fixtures are not read. */
 export function shadowPropHits(
   id: string,
   rel: string,
   text: string,
   p: Principles = loadPrinciples(),
 ): Hit[] {
-  if (p.shadow.floating.includes(id) || p.shadow.surface.includes(id)) return [];
+  if (p.shadow.floating.includes(id)) return [];
   const sf = sourceFile(rel, text);
   const hits: Hit[] = [];
+  if (p.shadow.surface.includes(id)) {
+    const visitSurface = (n: ts.Node, owner?: string) => {
+      if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) owner = n.name.text;
+      const cfg = cvaConfig(n);
+      if (cfg && !(owner !== undefined && OVERLAY_SURFACE_CVA_ALLOW.has(owner))) {
+        for (const prop of cfg.properties) {
+          if (!ts.isPropertyAssignment(prop) || keyText(prop.name, sf) !== 'defaultVariants')
+            continue;
+          const defObj = unwrap(prop.initializer);
+          if (!ts.isObjectLiteralExpression(defObj)) continue;
+          for (const def of defObj.properties) {
+            if (!ts.isPropertyAssignment(def) || keyText(def.name, sf) !== 'shadow') continue;
+            const valExpr = unwrap(def.initializer);
+            if (
+              (ts.isStringLiteral(valExpr) || ts.isNoSubstitutionTemplateLiteral(valExpr)) &&
+              valExpr.text !== 'none'
+            ) {
+              hits.push({
+                check: 'shadow-surface-default',
+                where: whereOf(rel, sf, def),
+                actual: `defaultVariants.shadow = '${valExpr.text}'`,
+                message: `Non-overlay shadow.surface component "${id}" defaults to shadow="${valExpr.text}" instead of "none".`,
+                fix: 'Set defaultVariants.shadow to "none" on resting surface components; reserve default elevation for floating overlays.',
+              });
+            }
+          }
+        }
+      }
+      ts.forEachChild(n, (child) => visitSurface(child, owner));
+    };
+    visitSurface(sf);
+    return hits;
+  }
   const hit = (node: ts.Node, message: string) => {
     hits.push({ check: 'shadow-prop', where: whereOf(rel, sf, node), message, fix: SHADOW_FIX });
   };
@@ -824,12 +859,6 @@ export function principleHits(
         fix: 'Use a solid token fill; only the components in principles.json gradient may carry a tint gradient.',
       });
     const classTokens = new Set(`${u.literal} ${u.cvaBase ?? ''}`.split(/\s+/).filter(Boolean));
-    if (/^text-(voice|voice-sm|thought)$/.test(util) && !classTokens.has('font-voice'))
-      hits.push({
-        check: 'P4 voices',
-        where: u.where,
-        message: `"${u.cls}" needs font-voice in the same class list.`,
-      });
     if (/^text-(code|code-sm)$/.test(util) && !classTokens.has('font-mono')) {
       const monoAllowed = p.fontMono.allow.includes(id);
       hits.push({
@@ -1105,13 +1134,12 @@ export async function g2(c: Collector, id: string): Promise<void> {
         where,
         message: `"${u.cls}" is not an opacity token (${t.allow.opacity.join(', ')}).`,
       });
-    const fw = util.match(/^font-(thin|extralight|light|bold|extrabold|black)$/);
-    if (fw)
+    if (isBannedWeightClass(util) || /^font-(thin|extralight|light)$/.test(util))
       c.fail({
         gate: 'G2',
         check: 'font-weight',
         where,
-        message: `"${u.cls}": weights come from type roles (400/500/600).`,
+        message: `"${u.cls}": weights come from type roles (400/500).`,
       });
     if (
       /^(bg|text|border|ring|outline|fill|stroke|shadow|from|to|via|decoration|accent|caret|divide)-[a-z0-9-]+\/\d+$/.test(

@@ -37,7 +37,7 @@ interface Ctx {
   orientation: Orientation;
 }
 const SegCtx = createContext<Ctx>({
-  variant: 'solid',
+  variant: 'soft',
   radius: 'md',
   size: 'md',
   orientation: 'horizontal',
@@ -65,7 +65,7 @@ export interface SegmentedControlProps extends Omit<
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  /** Track and selection treatment: solid (default, recessed track) or ghost (bare trackless tabs). */
+  /** Track and selection treatment: soft (default, recessed track), outline (bordered transparent track), or ghost (bare trackless tabs). */
   variant?: SegmentedControlVariant;
   /** Track radius (none, xs, sm, md, lg, xl or full). md is the default. */
   radius?: Radius;
@@ -81,7 +81,7 @@ export function SegmentedControl({
   onValueChange,
   onKeyDown,
   size = 'md',
-  variant = 'solid',
+  variant = 'soft',
   radius = 'md',
   orientation = 'horizontal',
   disabled = false,

@@ -22,8 +22,8 @@ export const entry: CatalogEntryInput = defineEntry({
     value: 'Controlled value.',
     defaultValue: 'Uncontrolled initial value.',
     variant:
-      'Rest look of the field (see variants): outline (default matte field) or ghost (bare inline field). Unset inside a Field = the Field variant.',
-    size: 'md = form field (92px minimum, padding 10 12, body text, resizable). lg = the form field with padding 12 16 and body medium. sm = inspector field: height follows rows, padding 8 10, body, no resize. xs = the inspector field with padding 6 8 and small text.',
+      'Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.',
+    size: 'sm, md (default), or lg. md = form field (92px minimum, padding 10 12, body text, resizable); lg = form field with padding 12 16 and prose text; sm = compact field whose height follows rows, padding 8 10, body text, no resize.',
     rows: 'Native rows; the 92px minimum height wins when rows is small.',
     placeholder: 'Placeholder text (text-tertiary).',
     maxLength: 'Native limit. Show the count through Field.count.',
@@ -37,7 +37,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring.',
+      'outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring.',
   },
   docs: {
     keyboard: {

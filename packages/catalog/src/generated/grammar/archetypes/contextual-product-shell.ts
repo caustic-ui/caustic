@@ -120,4 +120,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Creating nested conflicting scrollbars inside panes instead of giving each pane min-h-0 flex-1 overflow-y-auto',
     'Using relaxed 40px controls and bloated 24px+ padding inside dense compact inspector rails',
   ],
+  sampleQueries: ['multi-pane code review studio with inspector and sidebar'],
 });

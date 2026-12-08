@@ -14,9 +14,9 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
-import { DotOrb, type DotOrbSize, type DotOrbTone } from '../../icons/dot-orb.tsx';
+import { DotOrb, type DotOrbSize } from '../../icons/dot-orb.tsx';
 import { cn } from '../../lib/cn.ts';
-import type { BlockRadius, Gap, Size, Variant } from '../../lib/common-props.ts';
+import type { BlockRadius, Gap, Size } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { useFlip } from '../../hooks/use-flip.ts';
 import {
@@ -69,7 +69,6 @@ const gapVar = (px: number): CSSProperties => cssVars({ '--timeline-gap': `${px}
 
 interface Ctx {
   itemGap?: Gap | undefined;
-  variant?: Variant | undefined;
   size?: TimelineSize | undefined;
   single: boolean;
   value: string;
@@ -96,8 +95,6 @@ export interface TimelineProps extends Omit<ComponentProps<'div'>, 'defaultValue
   defaultValue?: string;
   /** A different entry is chosen (selectionMode="single"). */
   onValueChange?: (id: string) => void;
-  /** Emphasis of the selected mark, the same look in every layout: solid, subtle, soft, outline or ghost. In selectionMode="single" it is the look of the chosen row. */
-  variant?: Variant;
   /** Corner radius of the frame. Unset there is no frame: the spine is the structure. */
   radius?: BlockRadius;
   /** Space between entries: a gap token (none 0, xs 4, sm 8, md 12, lg 16, xl 24). auto (default) follows the layout and size. The spine bridges it. */
@@ -113,7 +110,6 @@ export function Timeline({
   value,
   defaultValue = '',
   onValueChange,
-  variant,
   radius,
   itemGap,
   size,
@@ -170,8 +166,8 @@ export function Timeline({
     if (next.dataset.itemId !== undefined) setCurrent(next.dataset.itemId);
   };
   const ctxValue = useMemo(
-    () => ({ itemGap, variant, size, single, value: current, stop, select: setCurrent, settled }),
-    [itemGap, variant, size, single, current, stop, setCurrent, settled],
+    () => ({ itemGap, size, single, value: current, stop, select: setCurrent, settled }),
+    [itemGap, size, single, current, stop, setCurrent, settled],
   );
   return (
     <TimelineContext.Provider value={ctxValue}>
@@ -230,11 +226,6 @@ export interface TimelineItemProps extends Omit<ComponentProps<'li'>, 'title'> {
   children?: ReactNode;
 }
 
-/** The DotOrb tone of a mark: ink, or the text colour (current) on a filled mark. */
-function orbToneOf(onFill: boolean): DotOrbTone {
-  return onFill ? 'current' : 'ink';
-}
-
 export function TimelineItem(props: TimelineItemProps): JSX.Element {
   const ctx = useContext(TimelineContext);
   if (ctx.single) return <RowItem {...props} />;
@@ -264,11 +255,9 @@ function NodeItem({
   ...props
 }: TimelineItemProps) {
   const ctx = useContext(TimelineContext);
-  const variant = ctx.variant ?? 'outline';
   const size = ctx.size ?? 'md';
   const selected =
     selectedProp ?? (itemId !== null && itemId !== undefined && ctx.value === itemId);
-  const onFill = selected && variant === 'solid';
   // The selected dot is 14 on the medium node and the large node; the rest stay 12 (DotOrb sizes 12, 14, 20).
   const dotSize: DotOrbSize = size === 'lg' || (selected && size === 'md') ? 14 : 12;
   const [rise] = useState(() => ctx.settled.current);
@@ -296,19 +285,21 @@ function NodeItem({
         aria-hidden="true"
         className={cn(timelineSpineVariants({ size }))}
       />
-      <span
-        data-slot="timeline-node"
-        aria-hidden="true"
-        className={cn(timelineNodeVariants({ selected, variant, size }))}
-      >
-        <span data-slot="timeline-dot" className={cn(timelineDotVariants({ onFill }))}>
-          <DotOrb
-            state={running ? 'working' : 'listening'}
-            tone={orbToneOf(onFill)}
-            kind="progress"
-            size={dotSize}
-            live={running}
-          />
+      <span className="inline-flex h-lh items-center justify-center">
+        <span
+          data-slot="timeline-node"
+          aria-hidden="true"
+          className={cn(timelineNodeVariants({ selected, size }))}
+        >
+          <span data-slot="timeline-dot" className={cn(timelineDotVariants())}>
+            <DotOrb
+              state={running ? 'working' : 'listening'}
+              tone="ink"
+              kind="progress"
+              size={dotSize}
+              live={running}
+            />
+          </span>
         </span>
       </span>
       <div data-slot="timeline-body" className={cn(timelineBodyVariants())}>
@@ -332,13 +323,15 @@ function NodeItem({
         )}
       </div>
       {time !== null && time !== undefined && (
-        <time
-          data-slot="timeline-time"
-          dateTime={dateTime}
-          className={cn(timelineTimeVariants({ size }))}
-        >
-          {time}
-        </time>
+        <span className="inline-flex h-lh items-center">
+          <time
+            data-slot="timeline-time"
+            dateTime={dateTime}
+            className={cn(timelineTimeVariants({ size }))}
+          >
+            {time}
+          </time>
+        </span>
       )}
     </li>
   );
@@ -363,7 +356,6 @@ function RowItem({
   ...props
 }: TimelineItemProps) {
   const ctx = useContext(TimelineContext);
-  const variant = ctx.variant ?? 'solid';
   const size = ctx.size ?? 'md';
   const chosen = selectedProp ?? ctx.value === itemId;
   const itemDisabled = props['aria-disabled'] === true || props['aria-disabled'] === 'true';
@@ -371,7 +363,7 @@ function RowItem({
     ctx.stop !== undefined
       ? ctx.stop === itemId && !itemDisabled
       : chosen || (!ctx.value && !itemDisabled);
-  // The chosen row's orb is drawn in the row's text colour, so it follows the title in every variant (solid inverts both).
+  // The chosen row's orb is drawn in the row's inverted text colour.
   const [rise] = useState(() => ctx.settled.current);
   return (
     <li
@@ -381,7 +373,7 @@ function RowItem({
       data-slot="timeline-item"
       data-layout="row"
       data-item-id={itemId}
-      className={cn(timelineRowVariants({ variant, size, rise }), className)}
+      className={cn(timelineRowVariants({ size, rise }), className)}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) ctx.select(itemId);
@@ -442,7 +434,11 @@ function RowItem({
       ) : (
         <span />
       )}
-      <span data-slot="timeline-check" aria-hidden="true" className={cn(timelineCheckVariants())}>
+      <span
+        data-slot="timeline-check"
+        aria-hidden="true"
+        className={cn(timelineCheckVariants({ size }))}
+      >
         {chosen && <Check />}
       </span>
     </li>
@@ -467,7 +463,6 @@ function MarkerItem({
   ...props
 }: TimelineItemProps) {
   const ctx = useContext(TimelineContext);
-  const variant = ctx.variant ?? 'soft';
   const size = ctx.size ?? 'md';
   const selected =
     selectedProp ?? (itemId !== null && itemId !== undefined && ctx.value === itemId);
@@ -503,7 +498,7 @@ function MarkerItem({
           <span
             data-slot="timeline-icon"
             aria-hidden="true"
-            className={cn(timelineIconVariants({ variant, size }))}
+            className={cn(timelineIconVariants({ size }))}
           >
             {icon}
           </span>

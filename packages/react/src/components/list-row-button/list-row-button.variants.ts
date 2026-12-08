@@ -2,8 +2,8 @@ import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-// ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 32, sm 36,
-// md 40, lg 44) and stays one line: the title truncates and the row never wraps.
+// ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 28, sm 32,
+// md 36, lg 40) and stays one line: the title truncates and the row never wraps.
 //   soft   matte bg-surface resting row (danger: danger-wash)
 //   ghost  no face until hover (default)
 // Hover and pressed draw fill-hover and fill-pressed over the face: a background colour on a transparent face, a background
@@ -43,10 +43,10 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
       danger: { true: 'text-danger-text', false: 'text-text' },
       variant: { soft: '', ghost: '' },
       size: {
-        xs: 'min-h-row-lg gap-8 px-12 py-8',
-        sm: 'min-h-row-xl gap-8 px-12 py-8',
-        md: 'min-h-row-2xl gap-12 px-16 py-8',
-        lg: 'min-h-control-2xl gap-12 px-16 py-12',
+        xs: 'min-h-control-md gap-8 px-12 py-4',
+        sm: 'min-h-row-sm gap-8 px-12 py-4',
+        md: 'min-h-row-md gap-8 px-12 py-4',
+        lg: 'min-h-row-lg gap-12 px-16 py-8',
       },
       radius: radiusClass,
     },
@@ -68,7 +68,7 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
         className: `bg-danger-wash ${HOVER_IMAGE} ${SELECTED_IMAGE}`,
       },
     ],
-    defaultVariants: { danger: false, variant: 'ghost', size: 'xs', radius: 'sm' },
+    defaultVariants: { danger: false, variant: 'ghost', size: 'md', radius: 'sm' },
   },
 );
 

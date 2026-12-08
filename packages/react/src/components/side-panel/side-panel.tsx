@@ -36,8 +36,6 @@ export interface SidePanelProps extends Omit<ComponentProps<'aside'>, 'title' | 
   label: string;
   /** Region the panel sits in: start (the left column of the stage) or end (the right column). Default start. */
   placement?: 'start' | 'end';
-  /** Look of the surface: solid (default, the plain surface fill) or subtle (the same fill with a 1px inside edge). */
-  variant?: 'solid' | 'subtle';
   /** Structure, not a look: false (default) floats the panel inset from the stage; true sits it flush with the wall (no radius, no shadow, one hairline on the stage edge). */
   attached?: boolean;
   /** Corner radius. Default md when floating, none when attached. */
@@ -107,7 +105,6 @@ function matchesShortcut(e: KeyboardEvent, shortcut: string) {
 export function SidePanel({
   label,
   placement,
-  variant: variantProp,
   attached = false,
   radius,
   shadow,
@@ -141,7 +138,6 @@ export function SidePanel({
   const generated = useId();
   const panelId = id ?? generated;
   const edge = placement ?? 'start';
-  const variant = variantProp ?? 'solid';
   const ref = useRef<HTMLElement | null>(null);
 
   // The header hairline separates it from content that slid under it: it shows only once the body is scrolled.
@@ -193,7 +189,6 @@ export function SidePanel({
       id={panelId}
       data-slot="side-panel"
       data-placement={edge}
-      data-variant={variant}
       data-attached={attached || undefined}
       data-state={isCollapsed ? 'collapsed' : 'expanded'}
       data-resizing={resizing || undefined}
@@ -202,7 +197,6 @@ export function SidePanel({
       className={cn(
         sidePanelVariants({
           placement: edge,
-          variant,
           attached,
           radius: radius ?? null,
           shadow: shadow ?? 'none',

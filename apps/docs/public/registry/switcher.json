@@ -3,7 +3,7 @@
   "id": "switcher",
   "kind": "component",
   "title": "switcher",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/switcher/index.ts",

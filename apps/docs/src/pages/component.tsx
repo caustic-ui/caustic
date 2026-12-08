@@ -230,7 +230,7 @@ function ChoiceControl({
   const long = choice.values.length > 4 || choice.values.join('').length > 34;
   return (
     <div className="grid min-w-0 gap-8">
-      <span className="font-mono text-caption text-text-tertiary">{choice.name}</span>
+      <span className="font-ui text-caption font-medium text-text-tertiary">{choice.name}</span>
       {long ? (
         <Select aria-label={choice.name} value={value} onValueChange={onChange}>
           {choice.values.map((v) => (
@@ -366,7 +366,7 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
               key={s.name}
               className="flex cursor-pointer items-center justify-between gap-12 font-ui text-body text-text"
             >
-              <span className="font-mono text-code-sm text-text-secondary">{s.name}</span>
+              <span className="font-ui text-small text-text-secondary">{s.name}</span>
               <Switch
                 size="xs"
                 aria-label={s.name}
@@ -390,7 +390,7 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
           </div>
           <ol
             aria-live="polite"
-            className="m-0 grid min-h-48 list-none gap-2 rounded-md bg-bg-sunken p-12 font-mono text-code-sm text-text-secondary"
+            className="m-0 grid min-h-48 list-none gap-2 rounded-md bg-bg-sunken p-12 font-ui text-caption tabular-nums text-text-secondary"
           >
             {log.length === 0 ? (
               <li className="text-text-disabled">Interact to log events</li>
@@ -434,6 +434,8 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
       <span>Reset</span>
     </Button>
   ) : null;
+
+  const stageBg = stageTheme === 'light' ? 'bg-surface' : 'bg-bg';
 
   return (
     <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
@@ -482,8 +484,8 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
             data-testid="playground-stage"
             className={
               isLayout
-                ? 'relative flex min-h-220 min-w-0 items-stretch justify-start overflow-x-auto rounded-lg bg-bg p-12 text-text'
-                : 'relative flex min-h-220 min-w-0 items-center justify-center overflow-x-auto rounded-lg bg-bg p-32 text-text'
+                ? `relative flex min-h-220 min-w-0 items-stretch justify-start overflow-x-auto rounded-lg ${stageBg} p-12 text-text`
+                : `relative flex min-h-220 min-w-0 items-center justify-center overflow-x-auto rounded-lg ${stageBg} p-32 text-text`
             }
           >
             {isFullscreen ? (
@@ -568,8 +570,8 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
                   data-theme={stageTheme}
                   className={
                     isLayout
-                      ? 'docs-fullscreen-layout-stage h-full w-full overflow-auto bg-bg text-text'
-                      : 'flex h-full w-full items-center justify-center overflow-auto bg-bg p-32 text-text'
+                      ? `docs-fullscreen-layout-stage h-full w-full overflow-auto ${stageBg} text-text`
+                      : `flex h-full w-full items-center justify-center overflow-auto ${stageBg} p-32 text-text`
                   }
                 >
                   {renderStageContent()}
@@ -581,8 +583,8 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
                     style={{ width: `${viewport}px`, maxWidth: '100%' }}
                     className={
                       isLayout
-                        ? 'docs-fullscreen-layout-stage h-full shrink-0 overflow-auto rounded-lg border border-border-subtle bg-bg text-text'
-                        : 'flex h-full shrink-0 items-center justify-center overflow-auto rounded-lg border border-border-subtle bg-bg p-32 text-text'
+                        ? `docs-fullscreen-layout-stage h-full shrink-0 overflow-auto rounded-lg border border-border-subtle ${stageBg} text-text`
+                        : `flex h-full shrink-0 items-center justify-center overflow-auto rounded-lg border border-border-subtle ${stageBg} p-32 text-text`
                     }
                   >
                     {renderStageContent()}
@@ -712,7 +714,7 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
     switch (column.key) {
       case 'prop':
         return (
-          <span className="inline-flex items-center gap-8 whitespace-nowrap font-mono text-code-sm text-text">
+          <span className="inline-flex items-center gap-8 whitespace-nowrap font-ui text-small font-medium text-text">
             {row.id}
             {prop.required ? (
               <span title="Required" className="inline-block size-6 rounded-full bg-text" />
@@ -726,13 +728,11 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
         );
       case 'type':
         return (
-          <span className="break-words font-mono text-code-sm text-text-secondary">
-            {prop.type}
-          </span>
+          <span className="break-words font-ui text-caption text-text-secondary">{prop.type}</span>
         );
       case 'default':
         return (
-          <span className="whitespace-nowrap font-mono text-code-sm text-text-tertiary">
+          <span className="whitespace-nowrap font-ui text-caption tabular-nums text-text-tertiary">
             {formatDefault(prop.default)}
           </span>
         );
@@ -754,9 +754,13 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
     if (!ev) return null;
     switch (column.key) {
       case 'event':
-        return <span className="whitespace-nowrap font-mono text-code-sm text-text">{row.id}</span>;
+        return (
+          <span className="whitespace-nowrap font-ui text-small font-medium text-text">
+            {row.id}
+          </span>
+        );
       case 'payload':
-        return <span className="font-mono text-code-sm text-text-secondary">{ev.payload}</span>;
+        return <span className="font-ui text-caption text-text-secondary">{ev.payload}</span>;
       case 'when':
         return <span className="block min-w-224 text-body text-text-secondary">{ev.when}</span>;
       default:
@@ -805,7 +809,7 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
           switch (column.key) {
             case 'prop':
               return (
-                <span className="inline-flex items-center gap-8 whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="inline-flex items-center gap-8 whitespace-nowrap font-ui text-small font-medium text-text">
                   {row.id}
                   {prop.required ? (
                     <span title="Required" className="inline-block size-6 rounded-full bg-text" />
@@ -819,13 +823,13 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
               );
             case 'type':
               return (
-                <span className="break-words font-mono text-code-sm text-text-secondary">
+                <span className="break-words font-ui text-caption text-text-secondary">
                   {prop.type}
                 </span>
               );
             case 'default':
               return (
-                <span className="whitespace-nowrap font-mono text-code-sm text-text-tertiary">
+                <span className="whitespace-nowrap font-ui text-caption tabular-nums text-text-tertiary">
                   {formatDefault(prop.default)}
                 </span>
               );
@@ -842,7 +846,7 @@ function ApiReference({ entry }: { entry: CatalogComponent }) {
         return (
           <div key={partName} className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-8 px-16 py-8">
-              <span className="inline-flex flex-wrap items-baseline gap-8 font-mono text-small font-medium text-text">
+              <span className="inline-flex flex-wrap items-baseline gap-8 font-ui text-small font-medium tabular-nums text-text">
                 <span>
                   {partName} ({visiblePartProps.length})
                 </span>
@@ -965,7 +969,6 @@ function CopyPrompt({ id, compact = false }: { id: string; compact?: boolean }) 
       <Button
         variant="solid"
         size="sm"
-        radius="full"
         onClick={() => {
           void copy();
         }}
@@ -1097,7 +1100,7 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
               <span aria-hidden>/</span>
               <span>{groupOf(entry)}</span>
               {isAgentComponent(entry) ? (
-                <span className="rounded-full bg-surface px-8 py-2 font-mono text-caption text-text-tertiary">
+                <span className="rounded-full bg-surface-muted px-8 py-2 font-ui text-caption text-text-tertiary">
                   Preview
                 </span>
               ) : null}
@@ -1130,7 +1133,7 @@ export function ComponentPage({ id }: { id: string }): JSX.Element {
                 A newer version of the docs may have been deployed, or the network request was
                 interrupted.
               </p>
-              <p className="m-0 font-mono text-caption text-text-tertiary">{loadError}</p>
+              <p className="m-0 font-ui text-caption text-text-tertiary">{loadError}</p>
             </div>
             <div className="flex flex-wrap items-center gap-8">
               <Button

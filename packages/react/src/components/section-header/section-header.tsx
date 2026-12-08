@@ -66,7 +66,7 @@ export function SectionHeader({
         )}
         <div
           data-slot="section-header-row"
-          className="flex flex-wrap items-baseline gap-x-12 gap-y-4"
+          className="flex flex-wrap items-center gap-x-12 gap-y-4"
         >
           <div
             data-slot="section-header-heading"
@@ -93,7 +93,10 @@ export function SectionHeader({
             )}
           </div>
           {action !== null && action !== undefined && (
-            <div data-slot="section-header-action" className="flex flex-none items-center">
+            <div
+              data-slot="section-header-action"
+              className="flex flex-none items-center self-center"
+            >
               {action}
             </div>
           )}

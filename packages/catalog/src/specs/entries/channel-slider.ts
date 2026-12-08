@@ -45,7 +45,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Variant of the space switch (SegmentedControl variant): solid (default, the raised segment), soft, outline or ghost.',
+      'Variant of the space switch (SegmentedControl variant): soft (default), outline or ghost.',
   },
   docs: {
     keyboard: {

@@ -37,8 +37,6 @@ export const entry: CatalogEntryInput = defineEntry({
       'Human text for the value (aria-valuetext), e.g. "6.2 of 10 hours". Pass it for a meter so the state is in words.',
     layout: 'Horizontal bar, or compact ring.',
     tone: 'Fill colour. neutral is the ink; status tones fill with the status solid.',
-    variant:
-      'Track emphasis: solid (default, crisp hairline bar/ring) or soft (muted status wash track).',
     size: 'Bar height: xs 2px, sm 4px, md size-progress-h (6px), lg 8px. Ring and stroke: xs icon-xs 1.5px, sm icon-sm (14) 1.5px, md icon-lg (20) 2px, lg size-spinner-lg (28) 2px.',
     label: 'Accessible name (aria-label); or use aria-labelledby.',
     decorative:
@@ -47,8 +45,6 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     layout: 'Inner shape. bar = horizontal track (default); ring = compact arc for inline use.',
     tone: 'Status colour of the fill. neutral (default) is the ink: surface-inverse on a bar, the same ink arc on a ring. success = finished, warning = at risk, danger = failed, info = informational; each fills with its status solid.',
-    variant:
-      'Track emphasis: solid (default) = crisp hairline surface-muted track; soft = muted status wash track. The fill keeps the tone solid.',
   },
   docs: {
     a11yNotes: [

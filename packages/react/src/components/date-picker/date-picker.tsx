@@ -47,14 +47,14 @@ export interface DatePickerProps extends Omit<
   inline?: boolean;
   onValueChange?: (value: DateValue) => void;
   onOpenChange?: (open: boolean) => void;
-  /** Emphasis of the trigger (PickerTrigger variant): outline (default) or ghost. */
+  /** Emphasis of the trigger (PickerTrigger variant): outline (default), soft, or ghost. */
   variant?: FieldVariant | undefined;
   /** Elevation of the calendar panel (the floating popup); unset keeps the panel's own elevation. */
   shadow?: Shadow | undefined;
   /** Corner radius of the trigger; unset keeps the field corner (md). */
   radius?: Radius | undefined;
-  /** Trigger height step (PickerTrigger size); also the gap to the inline panel (xs 8, sm 12, md and lg 16). */
-  size?: Exclude<Size, 'xl'> | undefined;
+  /** Trigger height step (PickerTrigger size); also the gap to the inline panel (sm 12, md and lg 16). */
+  size?: Extract<Size, 'sm' | 'md' | 'lg'> | undefined;
 }
 
 /** Field-looking trigger that opens a Calendar panel. Wrap in Field for the label. */
@@ -233,7 +233,7 @@ export function DatePicker({
                 ?.focus();
             }}
           >
-            {calendar()}
+            {calendar({ shadow: shadow ?? 'lg' })}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

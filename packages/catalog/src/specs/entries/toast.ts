@@ -16,8 +16,8 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Look of the panel: solid (matte raised, default) or soft (muted status wash).',
     tone: 'Status glyph colour. Danger also sets the detail to danger-text and the role to alert. neutral shows plain text with no glyph.',
     radius: 'Corner of the panel by radius token.',
-    shadow: 'Height shadow of the floating panel.',
-    size: 'xs / sm / md / lg: minimum height 32 / 40 / 48 / 64px, block padding 4 / 6 / 8 / 10, start padding 8 / 10 / 12 / 14, end padding 8 / 10 / 12 / 14 (4 less when an action or close button ends the row), gap to the buttons 6 / 8 / 8 / 10, type small (xs) or body (sm to lg), glyph 14 / 16 / 16 / 20.',
+    shadow: 'Height shadow of the floating panel (defaults to sm).',
+    size: 'Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.',
     title: 'What happened.',
     description: 'One line of detail.',
     actionLabel: 'Label of the action button (ghost xs Button, calls onAction); omit for none.',
@@ -47,7 +47,7 @@ export const entry: CatalogEntryInput = defineEntry({
     tone: 'success = something finished; info = neutral news; warning = finished with a caveat; danger = a failure (role alert, never auto-dismisses); neutral = plain text, no glyph. Tone colours the glyph (and the detail on danger), and the wash of soft.',
     radius: 'Corner of the panel. md (14) is the default.',
     shadow:
-      'Height shadow of the floating panel: md (default) for a toast; lg for a larger panel; none is flat.',
+      'Height shadow of the floating panel: sm (default) for a toast; md or lg for higher elevation; none is flat.',
   },
   docs: {
     keyboard: {

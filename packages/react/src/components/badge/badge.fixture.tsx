@@ -18,7 +18,7 @@ export const fixture: Fixture = defineFixture({
       <>
         <div className="flex flex-wrap items-center gap-8">
           <Badge>Draft</Badge>
-          <Badge variant="solid" dot>
+          <Badge variant="soft" dot>
             Live
           </Badge>
           <Badge tone="success" icon={<Check />}>
@@ -27,7 +27,7 @@ export const fixture: Fixture = defineFixture({
           <Badge tone="warning">3 warnings</Badge>
           <Badge tone="danger">Failed</Badge>
           <Badge tone="info">In review</Badge>
-          <Badge variant="solid">v2.4</Badge>
+          <Badge variant="outline">v2.4</Badge>
           <Badge variant="outline" radius="xs">
             Instance
           </Badge>
@@ -64,7 +64,7 @@ export const fixture: Fixture = defineFixture({
         </Badge>
       </div>
     ),
-    // Lead grade: pass, large-text-only and fail at md, then the solid, outline and ghost emphasis.
+    // Lead grade: pass, large-text-only and fail at md, then soft and outline emphasis.
     'contrast-chip-results': () => (
       <div className="flex flex-col items-start gap-8">
         <div className="flex flex-wrap items-center gap-8">
@@ -79,7 +79,7 @@ export const fixture: Fixture = defineFixture({
           </Badge>
         </div>
         <div className="flex flex-wrap items-center gap-8">
-          <Badge size="md" tone="success" variant="solid" lead="AAA">
+          <Badge size="md" tone="success" variant="soft" lead="AAA">
             7.2 : 1
           </Badge>
           <Badge size="md" tone="success" variant="outline" lead="AA">

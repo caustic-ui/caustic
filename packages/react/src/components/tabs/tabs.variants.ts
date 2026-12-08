@@ -5,7 +5,7 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // Axes (FOUNDATION D8). Tabs are not floating, so they take no elevation.
 // variant underline (default): text tabs on a hairline, one 1.5px bar under the selected tab.
-// variant soft: clean rounded-full Polar pill tabs. The selected tab takes ink (text).
+// variant soft: clean rounded-md Polar soft tabs (pass radius="full" for pills). The selected tab takes ink (text).
 
 const TABS_VARIANTS = ['underline', 'soft'] as const;
 export type TabsVariant = (typeof TABS_VARIANTS)[number];
@@ -15,7 +15,7 @@ export type TabsSize = Extract<Size, 'sm' | 'md' | 'lg'>;
 // The root sets the --tab-* slots of the selected tab: bar (the underline and the sliding thumb), soft (pill fill) and text.
 // Tabs carry no status colour.
 export const tabsRootClass =
-  'flex flex-col [--tab-bar:var(--cs-color-surface-inverse)] [--tab-soft:var(--cs-color-surface-raised)] [--tab-text:var(--cs-color-text)]';
+  'flex flex-col [--tab-bar:var(--cs-color-surface-inverse)] [--tab-soft:var(--cs-color-fill-selected)] [--tab-text:var(--cs-color-text)]';
 
 type TabsListVariantAxes = { variant?: TabsVariant; gap?: Gap };
 
@@ -48,7 +48,7 @@ type TabsTriggerVariantAxes = {
 
 export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
   [
-    'group relative inline-flex items-center gap-8 whitespace-nowrap font-ui text-text-secondary',
+    'group relative inline-flex items-center gap-8 whitespace-nowrap font-ui text-text-secondary [:where(&)_svg]:shrink-0',
     'transition-control outline-none hover:text-text focus-visible:shadow-focus',
     // Disabled is colour and the ink drops: the stacked disabled + active rule (0,3,0) beats the active text, and the bar greys out.
     'data-[state=active]:text-text disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=active]:text-text-disabled',
@@ -62,14 +62,14 @@ export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
         soft: 'px-16 hover:bg-fill-hover data-[state=active]:bg-(--tab-soft) data-[state=active]:text-(--tab-text) disabled:data-[state=active]:bg-surface-muted group-data-[moving]/tabs-list:transition-none group-data-[moving]/tabs-list:data-[state=active]:not-disabled:bg-transparent',
       },
       size: {
-        sm: 'h-control-md text-small font-medium',
-        md: 'h-tab-h text-body font-medium',
-        lg: 'h-control-xl text-body font-medium',
+        sm: 'h-control-md text-small font-medium [:where(&)_svg]:size-icon-sm',
+        md: 'h-tab-h text-body font-medium [:where(&)_svg]:size-icon-md',
+        lg: 'h-control-xl text-body font-medium [:where(&)_svg]:size-icon-md',
       },
-      // The pill corner. Underline tabs draw none: the list passes 'none' for them.
+      // The soft tab corner. Underline tabs draw none: the list passes 'none' for them.
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'underline', size: 'md', radius: 'full' },
+    defaultVariants: { variant: 'underline', size: 'md', radius: 'md' },
   },
 );
 

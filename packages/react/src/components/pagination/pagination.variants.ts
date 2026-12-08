@@ -13,9 +13,9 @@ type PaginationButtonVariantAxes = {
 };
 
 /**
- * Prev, Next and page-number buttons share one flat rounded-full Polar pill look. The current page takes matte
+ * Prev, Next and page-number buttons share one flat rounded-md Polar look. The current page takes matte
  * bg-surface-raised. Disabled is colour.
- *   variant ghost (default) no fill until hover; soft muted resting pill.
+ *   variant ghost (default) no fill until hover; soft muted resting fill.
  */
 export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
   [
@@ -41,7 +41,7 @@ export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
         lg: 'h-control-xl min-h-control-xl min-w-control-xl text-body',
       },
     },
-    defaultVariants: { variant: 'ghost', radius: 'full', size: 'md' },
+    defaultVariants: { variant: 'ghost', radius: 'md', size: 'md' },
   },
 );
 
@@ -54,4 +54,19 @@ export const paginationStepVariants: VariantFn<PaginationStepVariantAxes> = cva(
   defaultVariants: { stepLabel: 'text' },
 });
 
-export const paginationGap: StaticVariantFn = cva('px-4 font-ui text-body text-text-tertiary');
+type PaginationGapVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+export const paginationGap: VariantFn<PaginationGapVariantAxes> = cva(
+  'px-4 font-ui text-text-tertiary',
+  {
+    variants: {
+      size: {
+        xs: 'text-caption',
+        sm: 'text-small',
+        md: 'text-body',
+        lg: 'text-body',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
+);

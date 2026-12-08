@@ -220,7 +220,7 @@ export const fixture: Fixture = defineFixture({
     // The popup-mode trigger in every variant with a chosen value: the same faces as Input and Select.
     'trigger-variants': () => (
       <div className="grid w-full max-w-440 grid-cols-2 gap-12">
-        {(['outline', 'ghost'] as const).map((v) => (
+        {(['outline', 'soft', 'ghost'] as const).map((v) => (
           <Combobox
             key={v}
             mode="popup"

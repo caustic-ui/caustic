@@ -213,6 +213,7 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
           <div className="w-200 max-w-full">
             <Input
               size="sm"
+              variant="soft"
               placeholder="Search members…"
               aria-label="Search team members"
               prefix={<Search />}
@@ -228,7 +229,7 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
             size="sm"
             align="end"
             anchor={
-              <Button variant="soft" size="sm" iconStart={<SlidersHorizontal />}>
+              <Button variant="outline" size="sm" iconStart={<SlidersHorizontal />}>
                 Filter
               </Button>
             }
@@ -324,7 +325,7 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
               <div className="grid gap-16 rounded-md border border-border-subtle bg-surface p-24">
                 <div className="flex items-center justify-between">
                   <LoadingIndicator layout="ring" size="sm" label="Loading team directory" />
-                  <span className="font-mono text-caption text-text-tertiary">Syncing SAML…</span>
+                  <span className="font-ui text-caption text-text-tertiary">Syncing SAML…</span>
                 </div>
                 {[0, 1, 2, 3].map((k) => (
                   <div key={k} className="flex items-center gap-12 py-8">
@@ -378,7 +379,7 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
                       end={
                         <Badge
                           size="xs"
-                          variant={member.role === 'Owner' ? 'solid' : 'soft'}
+                          variant={member.role === 'Owner' ? 'outline' : 'soft'}
                           tone={member.mfaEnabled ? 'neutral' : 'warning'}
                         >
                           {member.role}
@@ -488,13 +489,11 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
               <CardBody className="grid gap-12">
                 <div className="flex items-center justify-between border-b border-border-subtle pb-12 text-small">
                   <span className="text-text-secondary">Seat allocation</span>
-                  <span className="font-mono tabular-nums text-text">
-                    {members.length} / 6 seats
-                  </span>
+                  <span className="font-ui tabular-nums text-text">{members.length} / 6 seats</span>
                 </div>
                 <div className="flex items-center justify-between border-b border-border-subtle pb-12 text-small">
                   <span className="text-text-secondary">2FA enrollment</span>
-                  <span className="font-mono tabular-nums text-text">
+                  <span className="font-ui tabular-nums text-text">
                     {mfaCount} of {members.length} enrolled
                   </span>
                 </div>

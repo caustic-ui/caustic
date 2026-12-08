@@ -33,7 +33,7 @@ export const entry: CatalogEntryInput = defineEntry({
     copyLabel: 'Accessible name of the copy button before a copy.',
     copiedLabel:
       'Accessible name of the copy button after a copy, and the text the live region announces. The copied state lasts 1.5 seconds.',
-    size: 'CopyLine: minimum height 32, 36, 40 or 44 (the field family), mono text-code-sm at xs and sm. CodeBlock: padding 8, 10, 12 or 16 and the same type steps.',
+    size: 'CopyLine: minimum height 32, 36, 40 or 44 (the field family) with symmetric concentric copy button inset, mono text-code-sm at xs and sm. CodeBlock: padding 8, 10, 12 or 16 with symmetric concentric copy button inset and the same type steps.',
     variant: 'Well emphasis: soft (default) or ghost.',
     radius: 'Well corner. CopyLine also takes full (a pill). CodeBlock takes the block set only.',
     wrap: 'CodeBlock prop. false keeps each line whole and scrolls it sideways; true wraps the lines (whitespace pre-wrap, break-words).',
@@ -48,7 +48,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'Well emphasis. soft (default) = matte bg-surface command strip with a quiet border-subtle hairline; ghost = bare inline text with no face or edge. Both CopyLine and CodeBlock take it.',
     radius:
-      'Corner radius of the well (a container takes no full corner). CopyLine also accepts full, because it is a single piece: a pill. CodeBlock takes the block set only.',
+      'Corner radius of the well (a container takes no full corner); the copy button sits with symmetric concentric inset and inner radius. CopyLine also accepts full, because it is a single piece: a pill. CodeBlock takes the block set only.',
   },
   docs: {
     keyboard: {

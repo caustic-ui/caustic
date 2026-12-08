@@ -10,19 +10,16 @@ export const sidePanelWidthClass = '[--side-panel-w:var(--cs-studio-pane-w)]';
 
 type SidePanelVariantAxes = {
   placement?: 'start' | 'end';
-  variant?: 'solid' | 'subtle';
   attached?: boolean;
   radius?: Radius;
   shadow?: Shadow;
 };
 
 /**
- * The root surface (elevation, colour). Two looks and two structural props; none of the structure is a variant.
- *   variant solid   the plain surface fill (bg-surface)
- *   variant subtle  the same fill with a 1px inside edge (border)
- *   attached        false (default): the panel floats inset from the stage, radius md and shadow md. true: the panel is flush
+ * The root surface (elevation, colour) and structural props:
+ *   attached        false (default): the panel floats inset from the stage, radius md and shadow-edge when flat. true: the panel is flush
  *                   with the wall, no radius, no shadow, one 1px hairline (border) on the edge facing the stage.
- *   shadow          none, sm, md or lg; an explicit value wins over the attached/floating default.
+ *   shadow          none (default), sm, md or lg; an explicit value wins over the flat edge.
  * An explicit radius overrides the default: tailwind-merge in cn keeps the later class. Focus rings inside take the panel
  * fill (--cs-focus-offset).
  */
@@ -35,21 +32,18 @@ export const sidePanelVariants: VariantFn<SidePanelVariantAxes> = cva(
   {
     variants: {
       placement: { start: '', end: '' },
-      variant: { solid: '', subtle: '' },
       attached: { true: 'rounded-none', false: 'rounded-md' },
       radius: radiusClass,
       shadow: shadowClass,
     },
     compoundVariants: [
-      // Resting solid panel: whisper-quiet 1px inside hairline when flat (shadow none).
-      { variant: 'solid', attached: false, shadow: 'none', className: 'shadow-edge' },
-      // Floating subtle: a 1px inside subtle edge.
-      { variant: 'subtle', attached: false, className: 'inset-ring inset-ring-border-subtle' },
+      // Resting panel: whisper-quiet 1px inside hairline when flat (shadow none).
+      { attached: false, shadow: 'none', className: 'shadow-edge' },
       // Attached: the hairline on the edge that faces the stage.
       { attached: true, placement: 'start', className: 'border-r border-border-subtle' },
       { attached: true, placement: 'end', className: 'border-l border-border-subtle' },
     ],
-    defaultVariants: { placement: 'start', variant: 'solid', attached: false, shadow: 'none' },
+    defaultVariants: { placement: 'start', attached: false, shadow: 'none' },
   },
 );
 

@@ -123,7 +123,7 @@ export const colorPickerFieldsVariants: StaticVariantFn = cva(
 export const colorPickerFormatVariants: StaticVariantFn = cva([
   'flex h-control-lg w-picker-format-w cursor-pointer items-center justify-between rounded-sm bg-transparent pr-6 pl-8 text-small font-normal text-text outline-none',
   'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
-  '[&_svg]:size-icon-xs [&_svg]:text-text-tertiary',
+  '[&_svg]:size-icon-sm [&_svg]:text-text-tertiary',
 ]);
 
 export const colorPickerFootVariants: StaticVariantFn = cva([

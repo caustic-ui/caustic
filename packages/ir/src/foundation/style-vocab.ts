@@ -10,6 +10,39 @@ export type Shadow = (typeof SHADOWS)[number];
 export const VARIANTS = ['solid', 'subtle', 'soft', 'outline', 'ghost'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
+export const FIELD_VARIANTS = ['outline', 'soft', 'ghost'] as const;
+export type FieldVariant = (typeof FIELD_VARIANTS)[number];
+
+export const FIELD_SIZES = ['sm', 'md', 'lg'] as const;
+export type FieldSize = (typeof FIELD_SIZES)[number];
+
+export const SURFACE_VARIANTS = ['soft', 'outline', 'ghost'] as const;
+export type SurfaceVariant = (typeof SURFACE_VARIANTS)[number];
+
+export const CONCENTRIC_INNER_RADIUS: Readonly<Record<string, string>> = {
+  none: 'none',
+  xs: 'xs',
+  sm: 'xs',
+  md: 'sm',
+  lg: 'md',
+  xl: 'lg',
+  full: 'full',
+};
+
+export interface IconStrokeSpec {
+  readonly default: number;
+  readonly muted: number;
+  readonly selected: number;
+  readonly nonScaling: boolean;
+}
+
+export const ICON_STROKE_SPEC = {
+  default: 1.5,
+  muted: 1.5,
+  selected: 1.85,
+  nonScaling: false,
+} as const;
+
 export const CONTROL_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 export type ControlSize = (typeof CONTROL_SIZES)[number];
 

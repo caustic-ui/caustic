@@ -27,12 +27,12 @@ export const gradientStripFrameVariants: VariantFn<GradientStripFrameVariantAxes
 });
 
 type GradientStripBarVariantAxes = {
-  barVariant?: 'solid' | 'subtle' | 'soft' | 'outline' | 'ghost';
+  barVariant?: 'subtle' | 'soft' | 'outline' | 'ghost';
 };
 
 /**
  * The ramp over a checkerboard. The variant is the emphasis of its edge: outline is the 1px swatch.edge hairline (today);
- * soft = a 2px soft 3 ring outside; subtle = that ring plus a 1px border edge inside; solid = a 1.5px solid 9 edge; ghost = no edge. Disabled takes the disabled.border edge.
+ * soft = a 2px soft 3 ring outside; subtle = that ring plus a 1px border edge inside; ghost = no edge. Disabled takes the disabled.border edge.
  */
 export const gradientStripBarVariants: VariantFn<GradientStripBarVariantAxes> = cva(
   [
@@ -43,7 +43,6 @@ export const gradientStripBarVariants: VariantFn<GradientStripBarVariantAxes> = 
   {
     variants: {
       barVariant: {
-        solid: 'shadow-[inset_0_0_0_1.5px_var(--cs-color-surface-inverse)]',
         subtle: `shadow-[0_0_0_2px_var(--cs-color-surface-muted)] ${subtleEdgeClass.neutral}`,
         soft: 'shadow-[0_0_0_2px_var(--cs-color-surface-muted)]',
         outline: 'shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]',

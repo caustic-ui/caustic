@@ -15,8 +15,6 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   category: 'structure',
   props: {
-    variant:
-      'Line strength: solid = the default line (border.default); soft = lighter (border.subtle); outline = stronger (border.strong).',
     spacing:
       'Space kept on both sides across the line (margin above and below a horizontal rule, left and right of a vertical one): none 0, xs 4, sm 8, md 12, lg 16, xl 24 px.',
     size: 'Line thickness and label scale: xs 0.5px / caption, gap 6; sm 1px / ui-xs, gap 8; md 1px / ui-sm, gap 12 (default); lg 2px / ui, gap 16.',
@@ -26,8 +24,6 @@ export const entry: CatalogEntryInput = defineEntry({
     label: 'Centered label; horizontal only.',
   },
   variants: {
-    variant:
-      'Line strength: solid = the default line (border.default); soft = lighter (border.subtle); outline = stronger (border.strong).',
     orientation: 'vertical stretches to the height of its flex row (align-self: stretch).',
     spacing:
       'Space kept on both sides across the line: above and below a horizontal rule, left and right of a vertical one. none 0, xs 4, sm 8, md 12, lg 16, xl 24 px.',

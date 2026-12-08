@@ -32,7 +32,7 @@ export interface AlertProps extends ComponentProps<'div'> {
    * soft = status wash fill with status text, no edge; buttons inside take soft emphasis.
    */
   variant?: AlertVariant | undefined;
-  /** Height, padding, type and icon: xs 32, sm 40, md 44 (default), lg 48. */
+  /** Height, padding, type and icon: xs 32, sm 36, md 40 (default), lg 48. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | undefined;
   /** Replaces the default tone icon. */
   icon?: ReactNode | undefined;
@@ -127,15 +127,16 @@ export function Alert({
           aria-hidden="true"
           className={cn(alertIcon({ tone: t, variant: v, size }))}
         >
-          {/* zero-width space: gives the box a text baseline (alertIcon) */}
-          {'\u200B'}
           {icon ?? defaultIcon[t]}
         </span>
         <div data-slot="alert-body" className={alertBody}>
           {children}
         </div>
         {hasAction && (
-          <div data-slot="alert-action" className="flex flex-none items-center gap-8">
+          <div
+            data-slot="alert-action"
+            className="flex h-lh flex-none items-center gap-8 self-center"
+          >
             {actionKeys(actions).map(({ key, action: a }) => {
               // Tone-matched: primary = tone solid, the rest tone soft.
               const tv = { tone: t, variant: a.primary ? ('solid' as const) : ('soft' as const) };

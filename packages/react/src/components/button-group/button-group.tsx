@@ -15,6 +15,7 @@ import { concentricInnerRadius, type Radius, type Size } from '../../lib/common-
 import { Button } from '../button/button.tsx';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import {
+  buttonGroupItemVariants,
   buttonGroupSeparatorVariants,
   buttonGroupVariants,
   type ButtonGroupVariant,
@@ -61,10 +62,13 @@ export function ButtonGroup({
   const items = Children.map(children, (child) => {
     if (!isValidElement<ComponentProps<typeof IconButton>>(child)) return child;
     if (child.type !== IconButton && child.type !== Button) return child;
+    const itemSize = child.props.size ?? step;
+    const kind = child.type === IconButton ? 'icon' : 'button';
     return cloneElement(child, {
       ...itemSlot,
-      size: child.props.size ?? step,
+      size: itemSize,
       radius: child.props.radius ?? innerRadius,
+      className: cn(buttonGroupItemVariants({ size: itemSize, kind }), child.props.className),
     });
   });
   return (
@@ -72,7 +76,7 @@ export function ButtonGroup({
       <div
         data-slot="button-group"
         role="group"
-        className={cn(buttonGroupVariants({ variant, radius: trackRadius }), className)}
+        className={cn(buttonGroupVariants({ variant, radius: trackRadius, size: step }), className)}
         {...props}
       >
         {items}

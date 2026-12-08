@@ -9,7 +9,7 @@ export type AlertVariant = 'soft' | 'outline';
 // (rounded box, grid of icon, body, action and dismiss columns).
 //   variant  outline (default) = the surface with the status -edge border, text ink and the status icon;
 //            soft = the -wash fill with -text ink (neutral: surface-muted and text), no edge; buttons inside are soft buttons.
-//   size     steps height, padding, type and icon: xs 32, sm 40, md 44, lg 48.
+//   size     steps height, padding, type and icon: xs 32, sm 36, md 40, lg 48.
 // The classes are literal names so Tailwind sees them.
 const TONES = ['neutral', 'success', 'warning', 'danger', 'info'] as const;
 const EDGE_ALL = {
@@ -36,9 +36,9 @@ type AlertVariantAxes = {
 };
 
 export const alertVariants: VariantFn<AlertVariantAxes> = cva(
-  // Icon, message and actions align on the first text baseline (D8 §6): a wrapped message keeps the icon on its first
-  // line. content-center centres that first line in the min-height, so a one-line alert stays centred.
-  'animate-enter grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline content-center rounded-md font-ui',
+  // Icon aligns on line 1 via h-lh; body starts at line 1; trailing action and dismiss self-center.
+  // content-center centres a one-line alert inside its min-height.
+  'animate-enter grid grid-cols-[auto_minmax(0,1fr)_auto] items-start content-center rounded-md font-ui',
   {
     variants: {
       variant: { outline: 'bg-surface text-text', soft: '' },
@@ -49,10 +49,10 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       // With both an action and a dismiss button the grid needs a fourth column (without an action the third holds the dismiss).
       both: { true: 'grid-cols-[auto_minmax(0,1fr)_auto_auto]', false: '' },
       size: {
-        xs: 'min-h-control-lg gap-8 py-8 pl-12 text-small',
-        sm: 'min-h-control-xl gap-12 py-12 pl-16 text-small',
-        md: 'min-h-48 gap-12 py-16 pl-16 text-body',
-        lg: 'min-h-56 gap-16 py-24 pl-24 text-body',
+        xs: 'min-h-32 gap-8 py-8 pl-12 text-small',
+        sm: 'min-h-36 gap-8 py-8 pl-12 text-small',
+        md: 'min-h-40 gap-12 py-12 pl-12 text-body',
+        lg: 'min-h-48 gap-12 py-16 pl-16 text-body',
       },
     },
     compoundVariants: [
@@ -60,12 +60,12 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       ...TONES.map((tone) => ({ variant: 'outline' as const, tone, className: EDGE_ALL[tone] })),
       { size: 'xs', trailing: false, className: 'pr-12' },
       { size: 'xs', trailing: true, className: 'pr-8' },
-      { size: 'sm', trailing: false, className: 'pr-16' },
-      { size: 'sm', trailing: true, className: 'pr-12' },
-      { size: 'md', trailing: false, className: 'pr-16' },
-      { size: 'md', trailing: true, className: 'pr-12' },
-      { size: 'lg', trailing: false, className: 'pr-24' },
-      { size: 'lg', trailing: true, className: 'pr-16' },
+      { size: 'sm', trailing: false, className: 'pr-12' },
+      { size: 'sm', trailing: true, className: 'pr-8' },
+      { size: 'md', trailing: false, className: 'pr-12' },
+      { size: 'md', trailing: true, className: 'pr-8' },
+      { size: 'lg', trailing: false, className: 'pr-16' },
+      { size: 'lg', trailing: true, className: 'pr-12' },
     ],
     defaultVariants: { variant: 'outline', tone: 'info', trailing: false, both: false, size: 'md' },
   },
@@ -78,8 +78,7 @@ type AlertIconVariantAxes = {
 };
 
 /** The status icon: the status mark colour on outline; on soft it takes the -text ink with the message. */
-// The icon box carries a zero-width space (alert.tsx) so it has a text baseline: it joins the row's baseline alignment and
-// sits centred on the first line of the message.
+// The box is one text line high (h-lh) so the glyph sits centred on the first line of the message.
 export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
   'inline-flex flex-none items-center justify-center',
   {
@@ -88,9 +87,9 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       // The box is one text line high (h-lh) so its zero-width text and the glyph share the first line's centre.
       size: {
-        xs: 'h-lh w-icon-sm [&_svg]:size-icon-sm',
+        xs: 'h-lh w-icon-md [&_svg]:size-icon-md',
         sm: 'h-lh w-icon-md [&_svg]:size-icon-md',
-        md: 'h-lh w-icon-md [&_svg]:size-icon-md',
+        md: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
         lg: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
       },
     },

@@ -102,4 +102,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Nesting bordered sheets inside peer sheets or placing solid high-contrast CTAs on every column simultaneously',
     'Allowing unconstrained media heights or variable bullet counts to desynchronize footer baselines',
   ],
+  sampleQueries: ['pricing tier comparison grid with pinned footer cta'],
 });

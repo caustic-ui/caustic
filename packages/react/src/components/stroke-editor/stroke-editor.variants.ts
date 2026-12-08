@@ -3,14 +3,14 @@ import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type StrokeEditorVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   radius?: BlockRadius;
 };
 
 // --stroke-ink is the ink of the dash preview and the side-width box (text tertiary).
 // variant is the section container: ghost = none (the specimen, the inspector panel draws it); soft = neutral.well fill;
-// outline = border.subtle hairline; solid = surface.raised fill; the three containers pad 12px. size steps the gap
+// outline = border.subtle hairline; both containers pad 12px. size steps the gap
 // between the three sections (fields, preview, side widths).
 // Sections (owner 2026-10-28): the fields are one group (paint, then a three-column grid of weight / dash / corner rows
 // whose columns line up), the preview line sits in its own well, and the side widths start under a divider line.
@@ -22,7 +22,6 @@ export const strokeEditorVariants: VariantFn<StrokeEditorVariantAxes> = cva(
         ghost: '',
         soft: 'bg-bg-sunken p-12',
         outline: 'p-12 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
-        solid: 'bg-surface-raised p-12',
       },
       size: { xs: 'gap-8', sm: 'gap-10', md: '', lg: 'gap-16' },
       radius: blockRadiusClass,

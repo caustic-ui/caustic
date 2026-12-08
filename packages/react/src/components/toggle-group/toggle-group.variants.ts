@@ -3,8 +3,8 @@ import type { IndicatorShape } from '../../hooks/use-indicator.ts';
 import { concentricInnerRadiusClass, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-/** Track treatment: solid (default, recessed bg-bg-sunken track) or ghost (bare trackless). */
-export type ToggleGroupVariant = 'solid' | 'ghost';
+/** Track treatment: soft (default, recessed bg-bg-sunken track) or ghost (bare trackless). */
+export type ToggleGroupVariant = 'soft' | 'ghost';
 
 type ToggleGroupVariantAxes = {
   variant?: ToggleGroupVariant;
@@ -12,20 +12,20 @@ type ToggleGroupVariantAxes = {
   radius?: Radius;
 };
 
-// variant is the track: solid = recessed bg-bg-sunken track with flat matte bg-surface-raised thumb; ghost = no track.
+// variant is the track: soft = recessed bg-bg-sunken track with flat matte bg-surface-raised thumb; ghost = no track.
 // relative and group: a single group draws its sliding thumb in the track (toggleGroupThumb), under the items.
 export const toggleGroupVariants: VariantFn<ToggleGroupVariantAxes> = cva(
-  'relative group/toggle-group inline-flex gap-2 p-4',
+  'relative group/toggle-group inline-flex gap-2 p-2',
   {
     variants: {
       variant: {
-        solid: 'bg-bg-sunken',
+        soft: 'bg-bg-sunken',
         ghost: 'bg-transparent',
       },
       orientation: { horizontal: 'flex-row', vertical: 'flex-col' },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'solid', orientation: 'horizontal', radius: 'md' },
+    defaultVariants: { variant: 'soft', orientation: 'horizontal', radius: 'md' },
   },
 );
 
@@ -49,12 +49,12 @@ export const toggleGroupItem: VariantFn<ToggleGroupItemVariantAxes> = cva(
     variants: {
       // Icon targets at 28px and under press with press-sm, larger ones with press (both 0.98).
       size: {
-        xs: 'size-control-sm press-sm',
-        sm: 'size-control-md press-sm',
-        md: 'size-control-lg press',
-        lg: 'size-control-xl press',
+        xs: 'size-control-sm press-sm [&_svg]:size-icon-sm',
+        sm: 'size-control-md press-sm [&_svg]:size-icon-md',
+        md: 'size-control-lg press [&_svg]:size-icon-md',
+        lg: 'size-segment-lg press [&_svg]:size-icon-lg',
       },
-      // Concentric inner radius derived from the track's radius (outer minus 4px inset).
+      // Concentric inner radius derived from the track's radius (outer minus 2px inset).
       radius: concentricInnerRadiusClass,
     },
     defaultVariants: { size: 'md', radius: 'md' },

@@ -19,9 +19,9 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'ghost (default) is the bare row. solid is a raised surface panel with a subtle hairline. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.',
+      'ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.',
     radius: 'Corner radius of the row panel, by radius token. Default none (a bare row).',
-    size: 'Row height: xs 32, sm 36, md 40, lg 44 (the Input heights). The hex Input and the alpha NumberField use the same size and type step: xs 12px medium, sm and md 13px, lg 15px, all in the sans face, with the hex text uppercase. The swatch is 16, 20, 20, 24px. The Detach button stays xs, except at lg, where it is sm.',
+    size: 'Row height: xs 28, sm 32, md 36 (default), lg 40 (matching the field ladder; inner Input and NumberField map xs to sm 32px, md 36px, lg 40px with body/prose sans text and uppercase hex). The swatch is 16, 20, 20, 24px. The Detach button stays xs, except at lg, where it is sm.',
     describedBy:
       'Id of the error or hint text for each field, set by your code (aria-describedby on the field input).',
     anchor:
@@ -66,7 +66,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'ghost (default) is the bare row. solid is a raised surface panel with a subtle hairline. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.',
+      'ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.',
     radius: 'Corner radius of the row panel, by radius token. Default none (a bare row).',
   },
   docs: {

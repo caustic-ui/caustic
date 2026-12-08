@@ -20,13 +20,13 @@ const blockClick = (e: MouseEvent<HTMLButtonElement>) => {
 export interface ButtonProps extends Omit<ComponentProps<'button'>, 'children'> {
   /** Status colour. Emphasis is the variant: solid neutral is the ink (primary) button. */
   tone?: Tone;
-  /** Emphasis: solid (default), soft or ghost. */
+  /** Emphasis: solid (default), soft, outline or ghost. */
   variant?: ButtonVariant;
-  /** Corner radius; defaults to full (pill). */
+  /** Corner radius; defaults to md (pass radius="full" for a pill). */
   radius?: Radius;
   /** Control height 28, 32, 36 or 40. */
   size?: Exclude<Size, 'xl'>;
-  /** Kept for compatibility; default heights already match the Input field scale (28, 32, 36, 40). */
+  /** Kept for compatibility; default heights already match the control/field scale (28, 32, 36, 40). */
   fieldHeight?: boolean;
   /** Shows a spinner, sets aria-busy and blocks activation. */
   loading?: boolean;

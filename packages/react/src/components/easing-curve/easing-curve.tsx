@@ -398,7 +398,7 @@ export function EasingCurve({
         {POINT_FIELDS.map(({ k, name }) => (
           <NumberField
             key={name}
-            size="xs"
+            size="sm"
             label={name}
             aria-label={labels.bezierFields[k]}
             step={0.01}
@@ -430,7 +430,7 @@ export function EasingCurve({
           : {})}
       >
         <NumberField
-          size="xs"
+          size="sm"
           aria-label={labels.duration}
           suffix="ms"
           min={0}

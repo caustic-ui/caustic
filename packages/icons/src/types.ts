@@ -1,10 +1,10 @@
 import type { ComponentProps, JSX } from 'react';
 
 /**
- * Emphasis step of a Caustic glyph:
- * - `muted`: 1.25px optical stroke for quiet chrome.
- * - `default`: 1.5px optical stroke (standard).
- * - `selected`: Optical Solid (filled silhouette with crisp mask cutouts for closed shapes; 2px stroke for open lines).
+ * Emphasis step of a Caustic glyph (proportional 24x24 viewBox stroke so dense glyphs like Paperclip stay crisp at 12-16px):
+ * - `muted`: 1.5 stroke in 24x24 space (same stroke floor as `default`, muted by color).
+ * - `default`: 1.5 stroke in 24x24 space (standard: 1.0px at 16px, 1.25px at 20px, 1.5px at 24px).
+ * - `selected`: Optical Solid (filled silhouette with crisp mask cutouts for closed shapes; 1.85 stroke for open lines).
  */
 export type IconEmphasis = 'muted' | 'default' | 'selected';
 
@@ -14,7 +14,7 @@ export interface CausticIconProps extends ComponentProps<'svg'> {
   size?: number | string | undefined;
   /**
    * Accepted for Lucide compatibility and ignored; `emphasis`
-   * (`'muted'` 1.25 / `'default'` 1.5 / `'selected'` 2 or Optical Solid) governs optical weight.
+   * (`'muted'` 1.5 / `'default'` 1.5 / `'selected'` 1.85 or Optical Solid, scaled proportionally in 24x24 space) governs optical weight.
    */
   strokeWidth?: number | string | undefined;
   /** Accepted for Lucide compatibility and ignored. */
@@ -133,7 +133,7 @@ export interface IconDef {
   readonly tags: readonly string[];
   /** Default/muted outline primitives on the 24x24 Caustic Squircle grid. */
   readonly outline: readonly SvgPrimitive[];
-  /** Optional Optical Solid specification for emphasis="selected". Open-stroke glyphs omit this and step stroke to 2px. */
+  /** Optional Optical Solid specification for emphasis="selected". Open-stroke glyphs omit this and step stroke to 1.85px with `vector-effect="non-scaling-stroke"`. */
   readonly solid?: SolidSpec;
 }
 

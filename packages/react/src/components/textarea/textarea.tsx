@@ -6,16 +6,16 @@ import type { FieldSize } from '../input/input.variants.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
 import { textareaControlVariants, textareaVariants } from './textarea.variants.ts';
 
-/** Field emphasis: outline (default matte field) or ghost (bare inline field). */
+/** Field emphasis: outline (default matte field), soft (borderless recessed matte fill), or ghost (bare inline field). */
 type TextareaVariant = FieldVariant;
 
 export interface TextareaProps extends Omit<
   ComponentProps<'textarea'>,
   'size' | 'value' | 'defaultValue'
 > {
-  /** Field size: md and lg are form fields, sm and xs the inspector size. */
+  /** Field size: md and lg are form fields, sm the inspector size. */
   size?: FieldSize;
-  /** Field emphasis: outline (default) or ghost. */
+  /** Field emphasis: outline (default), soft, or ghost. */
   variant?: TextareaVariant;
   value?: string;
   defaultValue?: string;

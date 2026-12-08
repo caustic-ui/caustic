@@ -19,13 +19,15 @@ export const entry: CatalogEntryInput = defineEntry({
     'aria-label': 'Landmark label (e.g. "Breadcrumb"). Required; no built-in English default.',
     children: 'The trail: BreadcrumbItem, BreadcrumbEllipsis and one BreadcrumbCurrent.',
     variant: 'Row face (ghost = none).',
-    radius: 'Item, current-page and row radius. Unset keeps sm.',
+    radius:
+      'Item, current-page and row radius. Defaults to sm on ghost and md (squircle) on soft; pass full for a pill.',
     size: 'Type, gap and padding: xs ui-xs (2px 4px), sm ui-sm (2px 5px), md ui (3px 6px, own), lg ui-lg (4px 8px).',
   },
   variants: {
     variant:
-      'The face of the whole row (the nav): ghost (default) = bare trail with no face; soft = subtle pill trail on bg-surface.',
-    radius: 'Item and current-page corner radius; default sm on ghost, full on soft.',
+      'The face of the whole row (the nav): ghost (default) = bare trail with no face; soft = subtle squircle trail on bg-surface.',
+    radius:
+      'Item and current-page corner radius; default sm on ghost, md (squircle) on soft (full is opt-in).',
   },
   docs: {
     keyboard: {

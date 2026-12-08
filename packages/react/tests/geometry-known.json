@@ -43,7 +43,7 @@
     {
       "rule": "hit-target-floor",
       "target": "a[data-slot=\"section-header-link\"]",
-      "reason": "Inline action text link constrained by text-body 21px line height (WCAG 2.2 SC 2.5.8 inline link exemption)."
+      "reason": "Inline action text link constrained by text-body 20px line height (WCAG 2.2 SC 2.5.8 inline link exemption)."
     }
   ],
   "settings-list": [

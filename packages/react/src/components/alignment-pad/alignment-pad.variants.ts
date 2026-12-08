@@ -3,7 +3,7 @@ import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type AlignmentPadVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   radius?: BlockRadius;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
@@ -11,7 +11,7 @@ type AlignmentPadVariantAxes = {
 // Rest is the neutral well; disabled is a colour (disabled fill and edge, marks in disabled slots), not opacity.
 // Common props this pad supports (lib/common-props.ts): variant and radius style the well, size sets the pad box.
 // Each axis' default is the pad's own look and adds no class:
-//   variant  soft = the neutral well with its hairline, solid = an opaque surface, outline = the edge only, ghost = no well.
+//   variant  soft = the neutral well with its hairline, outline = the edge only, ghost = no well.
 //   radius   the corner of the well (md, the own look).
 //   size     the pad box, lg = the own 96px; md 72, sm 64, xs 48 (dense: cells under 24px).
 export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
@@ -19,7 +19,6 @@ export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-surface-muted inset-ring inset-ring-border-subtle',
         soft: 'inset-ring inset-ring-border-subtle',
         outline: 'bg-transparent inset-ring inset-ring-border',
         ghost: 'bg-transparent',

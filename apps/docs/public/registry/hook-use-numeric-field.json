@@ -3,7 +3,7 @@
   "id": "hook-use-numeric-field",
   "kind": "lib",
   "title": "hooks/use-numeric-field.ts",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "hooks/use-numeric-field.ts",

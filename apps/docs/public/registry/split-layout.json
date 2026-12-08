@@ -3,7 +3,7 @@
   "id": "split-layout",
   "kind": "component",
   "title": "split-layout",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/split-layout/index.ts",

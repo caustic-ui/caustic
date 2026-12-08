@@ -26,9 +26,9 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   props: {
     type: 'single keeps exactly one item on (never deselects); multiple lets any combination be on.',
-    variant: 'Track look (see variants).',
+    variant: 'Track look: soft (default recessed track) or ghost (bare trackless row).',
     radius: 'Track corner by radius token.',
-    size: 'Item size: 24 / 28 / 32 / 40px (control-sm … control-xl) for xs / sm / md / lg; icons stay 14px.',
+    size: 'Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons stay 14px.',
     value: 'Controlled value: the on item (single) or items (multiple).',
     defaultValue: 'Uncontrolled initial value.',
     disabled: 'Disables every item.',
@@ -42,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Track: solid (default) = recessed bg-bg-sunken track with flat matte bg-surface-raised active thumb; ghost = bare trackless row.',
+      'Track: soft (default) = recessed bg-bg-sunken track with flat matte bg-surface-raised active thumb; ghost = bare trackless row.',
     radius: 'Track corner; md is the default.',
   },
   docs: {

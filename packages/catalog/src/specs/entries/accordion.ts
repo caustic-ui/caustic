@@ -17,7 +17,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   props: {
     chevron:
-      'AccordionTrigger prop. end = trailing chevron-down that turns 180 degrees; start = a chevron-right before the label that turns 90 degrees (the Disclosure look).',
+      'AccordionTrigger prop. end = trailing chevron-down that turns 180 degrees; start = a chevron-right before the label that turns 90 degrees (the Disclosure look). Chevrons align optically in a 1lh box beside the label.',
     title:
       'Disclosure prop. The header text. Disclosure is one bare folding section: a ghost Accordion with a single item, the chevron before the title and a count after it.',
     count:
@@ -27,7 +27,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Visual form: flush hairline rows (default) or separated matte surface cards.',
     radius: 'Item corner radius. Unset keeps the own radius (none on flush rows, md on cards).',
     shadow: 'Item elevation. Unset keeps none.',
-    size: 'Header row: xs 28 / small, sm 32 / body, md 44 / body medium, lg 48 / prose (15) medium with 8px block padding.',
+    size: 'Header row: xs 28 / small, sm 32 / body, md 44 / body medium, lg 48 / prose (16) medium with 8px block padding; leading icons and chevrons scale with the row and align in a 1lh box.',
     gap: 'Space between items: auto (8 on cards, none on flush rows) or a gap token.',
     value: 'Controlled open item value(s): string for single, string[] for multiple.',
     defaultValue: 'Uncontrolled initially open item value(s).',
@@ -44,7 +44,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'flush = hairline rows (default); separated = one borderless matte surface card per item.',
     radius:
       'Item corner radius (BlockRadius: items are containers, so no full). Separated cards default to md; flush rows are none unless set.',
-    shadow: 'Item elevation (2.0 height shadows). Default none.',
+    shadow: 'Item elevation. Defaults to none (inline surfaces rest flat without a drop shadow).',
     gap: 'Space between items. auto gives 8 between separated cards and none between flush rows. A token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',
   },
   docs: {

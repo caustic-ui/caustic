@@ -12,8 +12,6 @@ export interface SeparatorProps extends Omit<ComponentProps<'div'>, 'children'> 
   orientation?: 'horizontal' | 'vertical';
   /** Line thickness and the label type and gap: xs, sm, md (default) or lg. */
   size?: Exclude<Size, 'xl'> | undefined;
-  /** Line strength: solid (default), soft or outline. */
-  variant?: 'solid' | 'soft' | 'outline';
   /** Space kept on both sides across the line (above and below a horizontal rule, beside a vertical one): none (default), xs 4, sm 8, md 16, lg 24, xl 32 px. */
   spacing?: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   /** true (default) removes the separator role; false keeps role="separator" with aria-orientation. */
@@ -27,7 +25,6 @@ export function Separator({
   orientation = 'horizontal',
   decorative = true,
   label,
-  variant,
   size,
   spacing,
   className,
@@ -41,13 +38,13 @@ export function Separator({
         role: 'separator' as const,
         'aria-orientation': orientation === 'vertical' ? ('vertical' as const) : undefined,
       };
-  const line = separatorLineVariants({ variant, size });
+  const line = separatorLineVariants({ size });
   return (
     <div
       data-slot="separator"
       data-orientation={orientation}
       {...a11y}
-      className={cn(separatorVariants({ orientation, labeled, variant, size, spacing }), className)}
+      className={cn(separatorVariants({ orientation, labeled, size, spacing }), className)}
       {...props}
     >
       {labeled ? (

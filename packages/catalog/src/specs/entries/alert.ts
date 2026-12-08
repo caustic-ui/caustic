@@ -16,7 +16,7 @@ export const entry: CatalogEntryInput = defineEntry({
     tone: 'Status; also selects the default icon (info for neutral) and the live-region role.',
     variant:
       'outline (default) = matte surface with a 1px status edge; soft = tinted status wash fill with no edge.',
-    size: 'Min height, padding, type and icon. xs 32 / small / 14 icon, sm 40 / small, md 44 / body, lg 48 / body / 20 icon.',
+    size: 'Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.',
     icon: 'Replaces the default tone icon.',
     children: 'The message.',
     actions:

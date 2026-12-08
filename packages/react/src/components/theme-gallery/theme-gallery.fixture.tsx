@@ -83,8 +83,8 @@ export const fixture: Fixture = defineFixture({
       <div className="grid gap-14">
         <div className="flex items-center justify-between gap-8">
           <Input
-            variant="outline"
-            size="xs"
+            variant="soft"
+            size="sm"
             containerClassName="max-w-240"
             prefix={<Search />}
             placeholder="Search 128 themes"

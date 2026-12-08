@@ -23,7 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge; solid = raised control rows with the control edge.',
+      'Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.',
     radius: 'Row radius; unset keeps md.',
     size: 'Steps the row height and type: xs control-sm / ui-xs, sm control-md / ui-dense, md menu-item 30 / ui-dense, lg control-xl / ui.',
     order: 'Controlled order: the item ids from first to last.',
@@ -44,7 +44,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge; solid = raised control rows with the control edge.',
+      'Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.',
     radius: 'Row radius; unset keeps md.',
   },
   docs: {

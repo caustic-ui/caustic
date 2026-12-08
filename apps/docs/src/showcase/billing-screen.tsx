@@ -206,7 +206,9 @@ function MeterLineChart({ range }: { range: RangeKey }): JSX.Element {
             {series.delta}
           </Badge>
         </div>
-        <span className="font-mono text-caption text-text-tertiary">p99 ingest 14ms</span>
+        <span className="font-ui text-caption tabular-nums text-text-tertiary">
+          p99 ingest 14ms
+        </span>
       </div>
 
       <svg
@@ -254,7 +256,7 @@ function MeterLineChart({ range }: { range: RangeKey }): JSX.Element {
         ))}
       </svg>
 
-      <div className="flex items-center justify-between px-4 font-mono text-caption tabular-nums text-text-tertiary">
+      <div className="flex items-center justify-between px-4 font-ui text-caption tabular-nums text-text-tertiary">
         {series.labels.map((label) => (
           <span key={label}>{label}</span>
         ))}
@@ -386,7 +388,7 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
         </div>
         <div className="flex flex-wrap items-center gap-8">
           <Button
-            variant="soft"
+            variant="outline"
             size="sm"
             iconStart={<Download />}
             onClick={() =>
@@ -564,7 +566,9 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
                 <span className="font-ui text-small font-medium text-text-secondary">
                   Cycle settlement
                 </span>
-                <span className="font-mono text-caption text-text-tertiary">INV-2026-11</span>
+                <span className="font-ui text-caption tabular-nums text-text-tertiary">
+                  INV-2026-11
+                </span>
               </div>
             </WellCardHeader>
             <WellCardPanel>
@@ -589,7 +593,7 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
                             {item.unit}
                           </span>
                         </div>
-                        <span className="shrink-0 font-mono text-body font-medium tabular-nums text-text">
+                        <span className="shrink-0 font-ui text-body font-medium tabular-nums text-text">
                           {item.amount}
                         </span>
                       </div>
@@ -599,7 +603,7 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
                     <span className="font-ui text-body font-medium text-text-secondary">
                       Estimated total
                     </span>
-                    <span className="font-mono text-title font-normal tabular-nums text-text">
+                    <span className="font-ui text-title font-normal tabular-nums text-text">
                       $15,704.00
                     </span>
                   </div>
@@ -732,14 +736,14 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
                     tone={customer.usagePct > 90 ? 'danger' : 'neutral'}
                     label={`${customer.name} quota`}
                   />
-                  <span className="w-28 shrink-0 text-right font-mono text-caption tabular-nums text-text-secondary">
+                  <span className="w-28 shrink-0 text-right font-ui text-caption tabular-nums text-text-secondary">
                     {customer.usagePct}%
                   </span>
                 </div>
               );
             }
             return (
-              <span className="font-mono text-small font-normal tabular-nums text-text">
+              <span className="font-ui text-small font-normal tabular-nums text-text">
                 ${customer.mrr.toLocaleString('en-US')}
               </span>
             );

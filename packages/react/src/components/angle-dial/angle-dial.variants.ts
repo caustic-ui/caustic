@@ -3,14 +3,14 @@ import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type AngleDialVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   radius?: Radius;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 // Common props this dial supports (lib/common-props.ts): variant and radius style the face, size sets the dial and the
 // needle. Each axis' default is the dial's own look and adds no class:
-//   variant  soft = the neutral face with the border.default ring (own); solid = an opaque surface (surface.base);
+//   variant  soft = the neutral face with the border.default ring (own);
 //            outline = the border ring, no fill; ghost = no face. A disabled face keeps the subtle ring in every variant.
 //   radius   the face (full, the own look).
 //   size     the dial and the needle: xs 24, sm 28, md 32 (own), lg 40.
@@ -23,7 +23,6 @@ export const angleDialVariants: VariantFn<AngleDialVariantAxes> = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-surface inset-ring inset-ring-border',
         soft: 'inset-ring inset-ring-border',
         outline: 'bg-transparent inset-ring inset-ring-border',
         ghost: 'bg-transparent',

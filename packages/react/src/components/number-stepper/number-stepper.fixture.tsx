@@ -57,7 +57,7 @@ export const fixture: Fixture = defineFixture({
     percent: () => (
       <div className="flex flex-wrap items-center gap-16">
         <NumberStepper
-          size="xs"
+          size="sm"
           variant="outline"
           defaultValue={100}
           min={10}
@@ -74,7 +74,7 @@ export const fixture: Fixture = defineFixture({
           <FloatingBarItem aria-label="Snap to grid" icon={<Magnet />} pressed={false} />
           <FloatingBarSeparator />
           <NumberStepper
-            size="xs"
+            size="sm"
             variant="ghost"
             defaultValue={64}
             min={10}

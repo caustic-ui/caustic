@@ -15,6 +15,8 @@ import { componentSources, type Source } from './color-language.ts';
 import { resolveMigrated } from './spatial-language.ts';
 import {
   CONTAINER_FULL_RADIUS_TAGS,
+  FLOATING_SHADOW_RE,
+  RESTING_EDGE_RE,
   SIZE_SCALE_ORDER,
   TYPE_ROLE_PX,
   isSlotOverrideClass,
@@ -311,8 +313,6 @@ function extractGeometry(src: Source): { occs: Occ[]; sizeLadders: SizeLadder[] 
 
 // ── Vocabulary ─────────────────────────────────────────────────────────────────────────────
 
-const RESTING_EDGE_RE = /^(?:shadow-edge(?:-strong)?|inset-ring(?:-(?!0$).+)?)$/;
-const FLOATING_SHADOW_RE = /^shadow-(?:sm|md|lg|[1-5]|card|lift)$/;
 const STATE_VARIANT_RE = /^(?:hover|focus|focus-visible|focus-within|active|disabled|group-)/;
 const PSEUDO_VARIANT_RE = /^(?:before|after)$/;
 

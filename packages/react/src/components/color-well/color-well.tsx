@@ -14,11 +14,11 @@ import { cssVars } from '../../lib/css-vars.ts';
 
 /**
  * Common props this swatch supports (lib/common-props.ts): variant = the swatch edge (default outline: the 1px hairline;
- * solid 2px, soft a 3px mat, ghost none), size = 16, 20, 32, 40 (default md), radius = corners (default md: the size
+ * soft a 3px mat, ghost none), size = 16, 20, 32, 40 (default md), radius = corners (default md: the size
  * sets its own corner). The paint never changes.
  */
 export interface ColorWellProps extends Omit<ComponentProps<'span'>, 'color'> {
-  variant?: Exclude<Variant, 'subtle'>;
+  variant?: Exclude<Variant, 'subtle' | 'solid'>;
   radius?: Radius;
   size?: Exclude<Size, 'xl'>;
   /** CSS color or gradient to paint, drawn over a checkerboard so a translucent paint reads. Runtime data, set as a custom property.

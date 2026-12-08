@@ -9,7 +9,7 @@ import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { hexInputClass, useHexInput } from '../../hooks/use-hex-input.ts';
 import { Input } from '../input/input.tsx';
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.tsx';
-import { Slider } from '../slider/slider.tsx';
+import { ColorTrackSlider } from '../../lib/color-track-slider.tsx';
 import {
   channelSliderChannelVariants,
   channelSliderReadoutVariants,
@@ -46,7 +46,7 @@ export interface ChannelSliderProps extends Omit<
   /** Footnote under the rows. */
   note?: ReactNode;
   disabled?: boolean;
-  /** Emphasis of the space switch: solid (default) or ghost. */
+  /** Emphasis of the space switch: soft (default), outline or ghost. */
   variant?: SegmentedControlVariant;
   /** Swatch, readout and row size: xs, sm, md (default) or lg. */
   size?: Exclude<Size, 'xl'>;
@@ -54,8 +54,8 @@ export interface ChannelSliderProps extends Omit<
 
 const DEFAULT: OklchValue = { l: 0.66, c: 0.17, h: 42 };
 const MAX_C = 0.37;
-/** The value field beside each row: the xs field (32), as the hex field and the readout of the editor. */
-const FIELD = { size: 'xs' } as const;
+/** The value field beside each row: the sm field (32), as the hex field and the readout of the editor. */
+const FIELD = { size: 'sm' } as const;
 const SPACES: ChannelSpace[] = ['oklch', 'hsl', 'hex'];
 const SPACE_LABEL: Record<ChannelSpace, string> = { oklch: 'OKLCH', hsl: 'HSL', hex: 'HEX' };
 const isChannelSpace = (s: string): s is ChannelSpace =>
@@ -241,12 +241,11 @@ export function ChannelSlider({
       <div key={mode} data-slot="channel-slider-rows" className="grid gap-12 animate-enter">
         {mode === 'oklch' && (
           <>
-            <Slider
+            <ColorTrackSlider
               field={FIELD}
               label="L"
               aria-label="Lightness"
               unit="%"
-              variant="gradient"
               {...defined({ size })}
               disabled={disabled}
               thumbColor={swatch}
@@ -256,11 +255,10 @@ export function ChannelSlider({
               max={100}
               onValueChange={(n) => setV({ ...v, l: n / 100 })}
             />
-            <Slider
+            <ColorTrackSlider
               field={FIELD}
               label="C"
               aria-label="Chroma"
-              variant="gradient"
               {...defined({ size })}
               disabled={disabled}
               thumbColor={swatch}
@@ -271,12 +269,11 @@ export function ChannelSlider({
               fieldScale={100}
               onValueChange={(n) => setV({ ...v, c: n / 100 })}
             />
-            <Slider
+            <ColorTrackSlider
               field={FIELD}
               label="H"
               aria-label="Hue"
               unit="°"
-              variant="gradient"
               {...defined({ size })}
               disabled={disabled}
               thumbColor={swatch}
@@ -290,12 +287,11 @@ export function ChannelSlider({
         )}
         {mode === 'hsl' && (
           <>
-            <Slider
+            <ColorTrackSlider
               field={FIELD}
               label="H"
               aria-label="Hue"
               unit="°"
-              variant="gradient"
               {...defined({ size })}
               disabled={disabled}
               thumbColor={swatch}
@@ -305,12 +301,11 @@ export function ChannelSlider({
               max={360}
               onValueChange={(n) => fromHsl(n, x.s, x.l)}
             />
-            <Slider
+            <ColorTrackSlider
               field={FIELD}
               label="S"
               aria-label="Saturation"
               unit="%"
-              variant="gradient"
               {...defined({ size })}
               disabled={disabled}
               thumbColor={swatch}
@@ -320,12 +315,11 @@ export function ChannelSlider({
               max={100}
               onValueChange={(n) => fromHsl(x.h, n, x.l)}
             />
-            <Slider
+            <ColorTrackSlider
               field={FIELD}
               label="L"
               aria-label="Lightness"
               unit="%"
-              variant="gradient"
               {...defined({ size })}
               disabled={disabled}
               thumbColor={swatch}
@@ -342,7 +336,7 @@ export function ChannelSlider({
             <Input
               aria-label="Hex"
               prefix="#"
-              size="xs"
+              size="sm"
               variant="outline"
               disabled={disabled}
               containerClassName="min-w-0 flex-1"

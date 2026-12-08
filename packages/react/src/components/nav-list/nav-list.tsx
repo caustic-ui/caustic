@@ -127,7 +127,7 @@ export interface NavListItemProps extends Omit<
   count?: ReactNode;
   /** Renders the count as a pill in the landmark's variant, in ink. */
   hot?: boolean;
-  /** Marks the current page: aria-current="page" and the raised surface. */
+  /** Marks the current page: aria-current="page" and the selected fill. */
   current?: boolean;
   /** Link target; without it the item renders a button. */
   href?: string;
@@ -147,7 +147,7 @@ export interface NavListItemProps extends Omit<
 }
 
 export interface NavListSubItemProps extends Omit<ComponentProps<'a'>, 'ref' | 'onClick' | 'href'> {
-  /** Marks the current page: aria-current="page" and the raised surface. */
+  /** Marks the current page: aria-current="page" and the selected fill. */
   current?: boolean;
   /** Link target; without it the entry renders a button. */
   href?: string;
@@ -223,11 +223,11 @@ export interface NavListProps extends ComponentProps<'nav'> {
   kind?: NavListKind;
   /** Root element: a nav landmark (default), or a div with role group for a column that is not site navigation (a session list). */
   as?: 'nav' | 'div';
-  /** Container style: ghost (default, bare sidebar with bg-surface active item) or soft (subtle bg-surface container). */
+  /** Container style: ghost (default, bare sidebar with bg-fill-selected active item) or soft (subtle bg-surface container). */
   variant?: NavListVariant;
   /** Corner radius of the landmark; unset = none on ghost, md on soft. */
   radius?: BlockRadius;
-  /** Row scale (optionRowSize): xs 32, sm 36, md 40, lg 44. */
+  /** Row scale (optionRowSize): xs 28, sm 32, md 36, lg 40. */
   size?: OptionRowSize;
   /** Space between the items of a run; auto keeps the default spacing for each kind. */
   gap?: Gap;
@@ -435,7 +435,7 @@ export function NavListItem({
           data-slot="nav-list-chevron"
           data-expanded={open}
           aria-hidden="true"
-          className={navListChevron()}
+          className={navListChevron({ size })}
         />
       )}
     </>
@@ -529,7 +529,7 @@ export function NavListSubItem({
           data-slot="nav-list-chevron"
           data-expanded={open}
           aria-hidden="true"
-          className={navListChevron()}
+          className={navListChevron({ size })}
         />
       )}
     </>

@@ -99,7 +99,7 @@ export function OnboardingScreen({ loading = false }: { loading?: boolean }): JS
             className="w-full max-w-measure-narrow"
           />
 
-          <Badge variant="soft" size="xs" className="font-mono">
+          <Badge variant="soft" size="xs">
             {tenantSlug}.lumen.cloud
           </Badge>
         </PageContainer>
@@ -374,7 +374,7 @@ export function OnboardingScreen({ loading = false }: { loading?: boolean }): JS
                       <span className="font-ui text-title-sm font-medium text-text">
                         {selectedPlan.name}
                       </span>
-                      <span className="font-mono text-stat font-normal tabular-nums text-text">
+                      <span className="font-ui text-stat font-normal tabular-nums text-text">
                         ${finalMonthly}
                         <span className="text-caption text-text-tertiary"> / mo</span>
                       </span>
@@ -383,23 +383,23 @@ export function OnboardingScreen({ loading = false }: { loading?: boolean }): JS
                     <div className="grid gap-12 border-t border-border-subtle pt-16 text-small">
                       <div className="flex items-center justify-between gap-8">
                         <span className="text-text-secondary">Workspace</span>
-                        <span className="truncate font-mono text-text">
-                          {tenantSlug}.lumen.cloud
-                        </span>
+                        <span className="truncate font-ui text-text">{tenantSlug}.lumen.cloud</span>
                       </div>
                       <div className="flex items-center justify-between gap-8">
                         <span className="text-text-secondary">Included volume</span>
-                        <span className="font-mono text-text">{selectedPlan.events}</span>
+                        <span className="font-ui tabular-nums text-text">
+                          {selectedPlan.events}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between gap-8">
                         <span className="text-text-secondary">Seats ({seats})</span>
-                        <span className="font-mono tabular-nums text-text">
+                        <span className="font-ui tabular-nums text-text">
                           ${extraSeats * selectedPlan.seatRate}/mo
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-8">
                         <span className="text-text-secondary">Add-on modules</span>
-                        <span className="font-mono text-text">{modules.length}</span>
+                        <span className="font-ui tabular-nums text-text">{modules.length}</span>
                       </div>
                     </div>
 
@@ -421,7 +421,7 @@ export function OnboardingScreen({ loading = false }: { loading?: boolean }): JS
           className="flex flex-wrap items-center justify-between gap-12 py-12"
         >
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
             iconStart={<ArrowLeft />}
             disabled={step <= 1}

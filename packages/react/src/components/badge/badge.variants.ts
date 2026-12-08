@@ -3,8 +3,8 @@ import { radiusClass, type Radius, type Tone } from '../../lib/common-props.ts';
 import type { CategoryHue } from '../../lib/category.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-/** Badge emphasis tiers: soft (default tinted fill), outline (hairline edge), solid (high-emphasis fill). */
-export type BadgeVariant = 'soft' | 'outline' | 'solid';
+/** Badge emphasis tiers: soft (default tinted fill) or outline (hairline edge). */
+export type BadgeVariant = 'soft' | 'outline';
 
 type BadgeVariantAxes = {
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'category';
@@ -14,20 +14,20 @@ type BadgeVariantAxes = {
   lead?: boolean;
 };
 
-// Badge (2.0). tone is the colour family, variant the emphasis. Neutral is ink: its solid is surface-inverse with
-// text-inverse, its soft is surface-muted with text-secondary. A status tone takes its own wash (soft), solid, edge
-// (outline) and text. Colour is set per tone and variant in compounds, so no two colour classes meet on one element.
+// Badge (2.0). tone is the colour family, variant the emphasis. Neutral is ink: its soft is surface-muted with
+// text-secondary. A status tone takes its own wash (soft), edge (outline) and text. Colour is set per tone and variant
+// in compounds, so no two colour classes meet on one element.
 // tone category has no compounds of its own: Badge adds the category classes (categoryTagClass, or the token slots of
 // badgeCategoryTokenClass) after these, so the neutral and status compounds never apply to a category badge.
 // radius: full (pill) by default; xs is the square tag. size is the tag scale shared with Chip: height 20 / 24 / 28 / 32,
-// text caption / small / body / body, padding 6 / 8 / 10 / 12, icon 12 / 12 / 14 / 16. Default xs (a badge sits beside text).
+// text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 14 / 14 / 16. Default xs (a badge sits beside text).
 // lead adds its padding in compounds, so ps/pe never stack with px.
 export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
   'inline-flex shrink-0 items-center gap-4 whitespace-nowrap font-ui font-medium',
   {
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '', category: '' },
-      variant: { soft: '', outline: '', solid: '' },
+      variant: { soft: '', outline: '' },
       radius: radiusClass,
       size: {
         xs: 'h-control-xs text-caption',
@@ -47,11 +47,6 @@ export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
       { tone: 'warning', variant: 'soft', className: 'bg-warning-wash text-warning-text' },
       { tone: 'danger', variant: 'soft', className: 'bg-danger-wash text-danger-text' },
       { tone: 'info', variant: 'soft', className: 'bg-info-wash text-info-text' },
-      { tone: 'neutral', variant: 'solid', className: 'bg-surface-inverse text-text-inverse' },
-      { tone: 'success', variant: 'solid', className: 'bg-success-solid text-success-on' },
-      { tone: 'warning', variant: 'solid', className: 'bg-warning-solid text-warning-on' },
-      { tone: 'danger', variant: 'solid', className: 'bg-danger-solid text-danger-on' },
-      { tone: 'info', variant: 'solid', className: 'bg-info-solid text-info-on' },
       {
         tone: 'neutral',
         variant: 'outline',
@@ -89,15 +84,14 @@ export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
 
 type BadgeIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; token?: boolean };
 
-/** Leading icon: 12px (14px at lg). In the token form it is the token kind icon: 12px at every size, text.tertiary. */
+/** Leading icon: 12 / 14 / 14 / 16px across xs / sm / md / lg. In the token form it takes text.tertiary. */
 export const badgeIconVariants: VariantFn<BadgeIconVariantAxes> = cva(
   'inline-flex shrink-0 items-center justify-center [&_svg]:size-full',
   {
     variants: {
-      size: { xs: 'size-icon-xs', sm: 'size-icon-xs', md: 'size-icon-sm', lg: 'size-icon-md' },
+      size: { xs: 'size-icon-xs', sm: 'size-icon-sm', md: 'size-icon-sm', lg: 'size-icon-md' },
       token: { false: '', true: 'text-text-tertiary' },
     },
-    compoundVariants: [{ token: true, size: ['md', 'lg'], className: 'size-icon-xs' }],
     defaultVariants: { size: 'xs', token: false },
   },
 );
@@ -114,8 +108,8 @@ type BadgeTokenVariantAxes = {
 /**
  * The token name form (the token prop): names a design token. The root is the token name in the UI font, with the sm corner
  * (Badge passes it unless a radius is given), 4px start / 8px end padding at md. tone sets the --tone-* slots: neutral is
- * the sunken well with the border edge; each status tone takes its wash and its edge (neutral solid = ink).
- * variant: soft = fill + edge (default); outline = edge only; solid = tone solid with on text.
+ * the sunken well with the border edge; each status tone takes its wash and its edge.
+ * variant: soft = fill + edge (default); outline = edge only.
  */
 export const badgeTokenVariants: VariantFn<BadgeTokenVariantAxes> = cva(
   'inline-flex shrink-0 items-center gap-4 whitespace-nowrap',
@@ -123,20 +117,19 @@ export const badgeTokenVariants: VariantFn<BadgeTokenVariantAxes> = cva(
     variants: {
       tone: {
         neutral:
-          '[--tone-fill:var(--cs-color-bg-sunken)] [--chip-edge:var(--cs-color-border-subtle)] [--tone-solid:var(--cs-color-surface-inverse)] [--tone-on:var(--cs-color-text-inverse)]',
+          '[--tone-fill:var(--cs-color-bg-sunken)] [--chip-edge:var(--cs-color-border-subtle)]',
         success:
-          '[--tone-fill:var(--cs-color-success-wash)] [--chip-edge:var(--cs-color-success-edge)] [--tone-solid:var(--cs-color-success-solid)] [--tone-on:var(--cs-color-success-on)]',
+          '[--tone-fill:var(--cs-color-success-wash)] [--chip-edge:var(--cs-color-success-edge)]',
         warning:
-          '[--tone-fill:var(--cs-color-warning-wash)] [--chip-edge:var(--cs-color-warning-edge)] [--tone-solid:var(--cs-color-warning-solid)] [--tone-on:var(--cs-color-warning-on)]',
+          '[--tone-fill:var(--cs-color-warning-wash)] [--chip-edge:var(--cs-color-warning-edge)]',
         danger:
-          '[--tone-fill:var(--cs-color-danger-wash)] [--chip-edge:var(--cs-color-danger-edge)] [--tone-solid:var(--cs-color-danger-solid)] [--tone-on:var(--cs-color-danger-on)]',
-        info: '[--tone-fill:var(--cs-color-info-wash)] [--chip-edge:var(--cs-color-info-edge)] [--tone-solid:var(--cs-color-info-solid)] [--tone-on:var(--cs-color-info-on)]',
+          '[--tone-fill:var(--cs-color-danger-wash)] [--chip-edge:var(--cs-color-danger-edge)]',
+        info: '[--tone-fill:var(--cs-color-info-wash)] [--chip-edge:var(--cs-color-info-edge)]',
         category: '',
       },
       variant: {
         soft: MONO_SOFT,
         outline: 'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--chip-edge)]',
-        solid: 'bg-(--tone-solid) text-(--tone-on)',
       },
       size: {
         xs: 'h-control-xs pl-4 pr-8 text-code-sm',
@@ -151,25 +144,25 @@ export const badgeTokenVariants: VariantFn<BadgeTokenVariantAxes> = cva(
 );
 
 /**
- * The --tone-* slots of a category hue for the token form: the hue's face, its mark at 40% as the edge, the mark as the solid,
- * and the ink on the solid. Badge adds the class beside the token variant, which reads the slots (no colour class of its own).
+ * The --tone-* slots of a category hue for the token form: the hue's face and its mark at 40% as the edge.
+ * Badge adds the class beside the token variant, which reads the slots (no colour class of its own).
  */
 export const badgeCategoryTokenClass: Record<CategoryHue, string> = {
   green:
-    '[--tone-fill:var(--cs-color-category-green-face)] [--chip-edge:var(--cs-color-category-green-edge)] [--tone-solid:var(--cs-color-category-green)] [--tone-on:var(--cs-color-category-green-ink)]',
+    '[--tone-fill:var(--cs-color-category-green-face)] [--chip-edge:var(--cs-color-category-green-edge)]',
   yellow:
-    '[--tone-fill:var(--cs-color-category-yellow-face)] [--chip-edge:var(--cs-color-category-yellow-edge)] [--tone-solid:var(--cs-color-category-yellow)] [--tone-on:var(--cs-color-category-yellow-ink)]',
+    '[--tone-fill:var(--cs-color-category-yellow-face)] [--chip-edge:var(--cs-color-category-yellow-edge)]',
   coral:
-    '[--tone-fill:var(--cs-color-category-coral-face)] [--chip-edge:var(--cs-color-category-coral-edge)] [--tone-solid:var(--cs-color-category-coral)] [--tone-on:var(--cs-color-category-coral-ink)]',
-  blue: '[--tone-fill:var(--cs-color-category-blue-face)] [--chip-edge:var(--cs-color-category-blue-edge)] [--tone-solid:var(--cs-color-category-blue)] [--tone-on:var(--cs-color-category-blue-ink)]',
+    '[--tone-fill:var(--cs-color-category-coral-face)] [--chip-edge:var(--cs-color-category-coral-edge)]',
+  blue: '[--tone-fill:var(--cs-color-category-blue-face)] [--chip-edge:var(--cs-color-category-blue-edge)]',
   purple:
-    '[--tone-fill:var(--cs-color-category-purple-face)] [--chip-edge:var(--cs-color-category-purple-edge)] [--tone-solid:var(--cs-color-category-purple)] [--tone-on:var(--cs-color-category-purple-ink)]',
+    '[--tone-fill:var(--cs-color-category-purple-face)] [--chip-edge:var(--cs-color-category-purple-edge)]',
   cobalt:
-    '[--tone-fill:var(--cs-color-category-cobalt-face)] [--chip-edge:var(--cs-color-category-cobalt-edge)] [--tone-solid:var(--cs-color-category-cobalt)] [--tone-on:var(--cs-color-category-cobalt-ink)]',
-  teal: '[--tone-fill:var(--cs-color-category-teal-face)] [--chip-edge:var(--cs-color-category-teal-edge)] [--tone-solid:var(--cs-color-category-teal)] [--tone-on:var(--cs-color-category-teal-ink)]',
+    '[--tone-fill:var(--cs-color-category-cobalt-face)] [--chip-edge:var(--cs-color-category-cobalt-edge)]',
+  teal: '[--tone-fill:var(--cs-color-category-teal-face)] [--chip-edge:var(--cs-color-category-teal-edge)]',
   orange:
-    '[--tone-fill:var(--cs-color-category-orange-face)] [--chip-edge:var(--cs-color-category-orange-edge)] [--tone-solid:var(--cs-color-category-orange)] [--tone-on:var(--cs-color-category-orange-ink)]',
-  pink: '[--tone-fill:var(--cs-color-category-pink-face)] [--chip-edge:var(--cs-color-category-pink-edge)] [--tone-solid:var(--cs-color-category-pink)] [--tone-on:var(--cs-color-category-pink-ink)]',
+    '[--tone-fill:var(--cs-color-category-orange-face)] [--chip-edge:var(--cs-color-category-orange-edge)]',
+  pink: '[--tone-fill:var(--cs-color-category-pink-face)] [--chip-edge:var(--cs-color-category-pink-edge)]',
 };
 
 type BadgeSwatchVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
@@ -197,16 +190,16 @@ type BadgeLeadVariantAxes = {
 
 /**
  * The lead badge: the tone's solid with its on colour, no edge, so the grade reads as a badge and not
- * as part of the label. On a solid badge it turns the other way (wash, tone text) so it still stands out. Neutral uses ink.
- * 14 / 16 / 20 / 24px tall: the badge height minus 6 (xs) or 8.
+ * as part of the label. Neutral uses ink.
+ * 16 / 16 / 20 / 24px tall so 12/16 caption text never overflows at xs.
  */
 export const badgeLeadVariants: VariantFn<BadgeLeadVariantAxes> = cva(
   'inline-flex items-center rounded-xs px-4 text-caption font-medium',
   {
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
-      on: { solid: '', soft: '', outline: '' },
-      size: { xs: 'h-14', sm: 'h-icon-md', md: 'h-icon-lg', lg: 'h-icon-xl' },
+      on: { soft: '', outline: '' },
+      size: { xs: 'h-16', sm: 'h-icon-md', md: 'h-icon-lg', lg: 'h-icon-xl' },
     },
     compoundVariants: [
       {
@@ -234,11 +227,6 @@ export const badgeLeadVariants: VariantFn<BadgeLeadVariantAxes> = cva(
         tone: 'info',
         className: 'bg-info-solid text-info-on',
       },
-      { on: 'solid', tone: 'neutral', className: 'bg-surface-muted text-text-secondary' },
-      { on: 'solid', tone: 'success', className: 'bg-success-wash text-success-text' },
-      { on: 'solid', tone: 'warning', className: 'bg-warning-wash text-warning-text' },
-      { on: 'solid', tone: 'danger', className: 'bg-danger-wash text-danger-text' },
-      { on: 'solid', tone: 'info', className: 'bg-info-wash text-info-text' },
     ],
     defaultVariants: { tone: 'neutral', on: 'soft', size: 'xs' },
   },

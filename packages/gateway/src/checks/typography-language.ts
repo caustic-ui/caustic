@@ -1,5 +1,5 @@
 // Typography language rules (FOUNDATION.md, typography language).
-//   TL1 no-semibold-arbitrary-type  no font-semibold and no arbitrary numeric text-[Npx] / leading-[N]
+//   TL1 no-semibold-arbitrary-type  no font-semibold/bold/extrabold/black and no arbitrary numeric text-[Npx] / leading-[N]
 //   TL2 heading-balance             advisory warning when text-title* / text-display* omits text-balance / truncate / whitespace-nowrap
 //   TL3 semantic-measure            no raw max-w-[Nch]; use max-w-measure-narrow|body|prose
 //   TL4 kicker-tracking             uppercase must pair with tracking-kicker or cs-caption
@@ -19,7 +19,9 @@ import {
   HEADING_BALANCE_UTILS,
   HEADING_ROLE_RE,
   KICKER_TRACKING_UTILS,
+  RAW_MEASURE_RE,
   STAT_TABULAR_UTILS,
+  isBannedWeightClass,
   isPlaceholderNonTokenClass,
 } from '@caustic-ui/catalog';
 
@@ -254,7 +256,6 @@ function extractClasses(src: Source): Occ[] {
 // ── Vocabulary ─────────────────────────────────────────────────────────────────────────────
 
 const ARB_TYPE_RE = /^(?:text|leading)-\[\d+(?:\.\d+)?(?:px|rem|em)?\]$/;
-const RAW_MEASURE_RE = /^max-w-\[\d+(?:\.\d+)?ch\]$/;
 
 // ── TL1–TL6 for one component ──────────────────────────────────────────────────────────────
 
@@ -284,12 +285,12 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
 
   for (const o of occs) {
     // TL1 · no-semibold-arbitrary-type
-    if (o.util === 'font-semibold') {
+    if (isBannedWeightClass(o.util)) {
       hit({
         rule: 'TL1',
         where: o.where,
         actual: o.cls,
-        message: '"font-semibold" is disallowed in Caustic Polar typography.',
+        message: `"${o.util}" is disallowed in Caustic Polar typography.`,
         fix: 'Use font-medium (500) for emphasis or font-normal (400) for calm editorial headings.',
       });
     } else if (ARB_TYPE_RE.test(o.util)) {

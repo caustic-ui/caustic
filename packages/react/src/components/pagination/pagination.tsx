@@ -16,7 +16,7 @@ import {
 export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> {
   /** Emphasis of every page button: ghost (default) or soft. */
   variant?: PaginationVariant | undefined;
-  /** Corner radius of every page button. Unset keeps full (pill). */
+  /** Corner radius of every page button. Unset keeps md. */
   radius?: Radius | undefined;
   /** Page button height step: xs, sm, md (default) and lg. */
   size?: Exclude<Size, 'xl'> | undefined;
@@ -51,6 +51,13 @@ function pageWindow(current: number, count: number, siblings: number): PageSlot[
   return out;
 }
 
+const STEP_ICON_CLASS = {
+  xs: 'size-icon-sm',
+  sm: 'size-icon-md',
+  md: 'size-icon-md',
+  lg: 'size-icon-lg',
+} as const;
+
 /** Moves between pages of a long result: numbered pages with Prev/Next. */
 export function Pagination({
   value,
@@ -76,6 +83,7 @@ export function Pagination({
   const go = (next: number) => setCurrent(Math.min(Math.max(next, 1), count));
   const button = cn(paginationButton({ variant, radius, size }));
   const step = cn(button, paginationStepVariants({ stepLabel }));
+  const iconClass = STEP_ICON_CLASS[size ?? 'md'];
   const words = stepLabel === 'text';
   return (
     <nav
@@ -93,7 +101,7 @@ export function Pagination({
         className={step}
         onClick={() => go(page - 1)}
       >
-        <ChevronLeft className="size-icon-sm" aria-hidden />
+        <ChevronLeft className={iconClass} aria-hidden />
         {words && 'Prev'}
       </button>
       {pageWindow(page, count, siblingCount).map((slot) =>
@@ -114,7 +122,7 @@ export function Pagination({
             key={`gap-${slot.gapAfter}`}
             data-slot="pagination-gap"
             aria-hidden="true"
-            className={paginationGap()}
+            className={paginationGap({ size })}
           >
             …
           </span>
@@ -129,7 +137,7 @@ export function Pagination({
         onClick={() => go(page + 1)}
       >
         {words && 'Next'}
-        <ChevronRight className="size-icon-sm" aria-hidden />
+        <ChevronRight className={iconClass} aria-hidden />
       </button>
     </nav>
   );

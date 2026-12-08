@@ -60,22 +60,21 @@ export const menuHeadingVariants: VariantFn<MenuHeadingVariantAxes> = cva(
       // The heading starts where the item label starts (the item's inline padding, optionRowSize).
       size: { xs: 'px-12', sm: 'px-12', md: 'px-12', lg: 'px-16' },
     },
-    defaultVariants: { caps: false, size: 'xs' },
+    defaultVariants: { caps: false, size: 'md' },
   },
 );
 
 /**
- * The option row scale, shared by every row that lists choices in a floating surface: Menu items, Select options,
- * Combobox options and rows. The same size name is the same row everywhere:
- *   xs 32 (row-md), sm 36 (row-lg), md 40 (row-xl), lg 44 (row-2xl); inline padding 12 / 12 / 12 / 16, gap 8 / 8 / 8 / 12,
+ * The option row scale, shared by every row that lists choices in a floating surface or sidebar: Menu items, Select options,
+ * Combobox options/rows, CommandPalette items, and NavList rows. Matches the trigger/field height ladder 1:1:
+ *   xs 28 (control-md), sm 32 (row-sm), md 36 (row-md, default), lg 40 (row-lg); inline padding 12 / 12 / 12 / 16, gap 8 / 8 / 8 / 12,
  *   body text, 16px icons centred on the row (items-center on a single-line row; a two-line row grows from min-height).
- * There is no 28px row: it reads too thin.
  */
 export const optionRowSize = {
-  xs: 'min-h-row-md gap-8 px-12',
-  sm: 'min-h-row-lg gap-8 px-12',
-  md: 'min-h-row-xl gap-8 px-12',
-  lg: 'min-h-row-2xl gap-12 px-16',
+  xs: 'min-h-control-md gap-8 px-12',
+  sm: 'min-h-row-sm gap-8 px-12',
+  md: 'min-h-row-md gap-8 px-12',
+  lg: 'min-h-row-lg gap-12 px-16',
 } as const;
 export type OptionRowSize = keyof typeof optionRowSize;
 
@@ -103,10 +102,10 @@ export const menuItemVariants: VariantFn<MenuItemVariantAxes> = cva(
     variants: {
       // A destructive item colours its label and its icon (menuIconVariants) in the danger text colour.
       danger: { true: 'text-danger-text', false: 'text-text' },
-      /** The option row scale (optionRowSize): xs 32, sm 36, md 40, lg 44. */
+      /** The option row scale (optionRowSize): xs 28, sm 32, md 36 (default), lg 40. */
       size: optionRowSize,
     },
-    defaultVariants: { danger: false, size: 'xs' },
+    defaultVariants: { danger: false, size: 'md' },
   },
 );
 

@@ -3,11 +3,16 @@ import { dirname, join } from 'node:path';
 import * as T from '../foundation/tokens.mjs';
 import {
   CATEGORY_KINDS,
+  CONCENTRIC_INNER_RADIUS,
   CONTROL_SIZES,
+  FIELD_SIZES,
+  FIELD_VARIANTS,
+  ICON_STROKE_SPEC,
   KIND_KEY_MAP,
   LIST_GAPS,
   MOTION_REACT_SPEC,
   SHADOWS,
+  SURFACE_VARIANTS,
   TONES,
   VARIANTS,
 } from '../foundation/style-vocab.ts';
@@ -24,18 +29,24 @@ const quote = (v: string): string => `'${v}'`;
 const stringArrayConst = (name: string, items: readonly string[]): string =>
   `export const ${name} = [${items.map(quote).join(', ')}] as const;`;
 
+function renderIconStrokeSpecBlock(): string[] {
+  return [
+    'export const ICON_STROKE_SPEC = {',
+    `  default: ${ICON_STROKE_SPEC.default},`,
+    `  muted: ${ICON_STROKE_SPEC.muted},`,
+    `  selected: ${ICON_STROKE_SPEC.selected},`,
+    `  nonScaling: ${ICON_STROKE_SPEC.nonScaling},`,
+    '} as const;',
+  ];
+}
+
+function renderIconStrokeSpecGenerated(): string {
+  return [GENERATED_HEADER.trimEnd(), '', ...renderIconStrokeSpecBlock(), ''].join('\n');
+}
+
 function renderCommonPropsGenerated(): string {
   const radii = Object.keys(T.radius);
   const blockRadii = radii.filter((r) => r !== 'full');
-  const innerRadius: Record<string, string> = {
-    none: 'none',
-    xs: 'xs',
-    sm: 'xs',
-    md: 'sm',
-    lg: 'md',
-    xl: 'lg',
-    full: 'full',
-  };
 
   const mapLines = (
     name: string,
@@ -83,6 +94,17 @@ function renderCommonPropsGenerated(): string {
     stringArrayConst('VARIANTS', VARIANTS),
     'export type Variant = (typeof VARIANTS)[number];',
     '',
+    stringArrayConst('FIELD_VARIANTS', FIELD_VARIANTS),
+    'export type FieldVariant = (typeof FIELD_VARIANTS)[number];',
+    '',
+    stringArrayConst('FIELD_SIZES', FIELD_SIZES),
+    'export type FieldSize = (typeof FIELD_SIZES)[number];',
+    '',
+    stringArrayConst('SURFACE_VARIANTS', SURFACE_VARIANTS),
+    'export type SurfaceVariant = (typeof SURFACE_VARIANTS)[number];',
+    '',
+    ...renderIconStrokeSpecBlock(),
+    '',
     ...mapLines(
       'radiusClass',
       'Radius',
@@ -101,14 +123,14 @@ function renderCommonPropsGenerated(): string {
       'concentricInnerRadius',
       'Radius',
       'Radius',
-      radii.map((r) => [r, innerRadius[r] ?? r]),
+      radii.map((r) => [r, CONCENTRIC_INNER_RADIUS[r] ?? r]),
     ),
     '',
     ...mapLines(
       'concentricInnerRadiusClass',
       'Radius',
       'string',
-      radii.map((r) => [r, `rounded-${innerRadius[r] ?? r}`]),
+      radii.map((r) => [r, `rounded-${CONCENTRIC_INNER_RADIUS[r] ?? r}`]),
     ),
     '',
     ...mapLines(
@@ -261,6 +283,38 @@ export function emitReactContracts(options: {
     if (current !== content) {
       if (options.checkOnly) {
         stale.push(`packages/react/src/lib/${relFile}`);
+      } else {
+        mkdirSync(dirname(absPath), { recursive: true });
+        writeFileSync(absPath, content);
+        wrote += 1;
+      }
+    }
+  }
+
+  return {
+    files: outputs.map(([rel]) => rel),
+    stale,
+    wrote,
+  };
+}
+
+export function emitIconContracts(options: {
+  iconsSrcDir: string;
+  checkOnly: boolean;
+}): ReactContractsEmitResult {
+  const outputs: ReadonlyArray<readonly [string, string]> = [
+    ['stroke-spec.generated.ts', renderIconStrokeSpecGenerated()],
+  ];
+
+  const stale: string[] = [];
+  let wrote = 0;
+
+  for (const [relFile, content] of outputs) {
+    const absPath = join(options.iconsSrcDir, relFile);
+    const current = existsSync(absPath) ? readFileSync(absPath, 'utf8') : undefined;
+    if (current !== content) {
+      if (options.checkOnly) {
+        stale.push(`packages/icons/src/${relFile}`);
       } else {
         mkdirSync(dirname(absPath), { recursive: true });
         writeFileSync(absPath, content);

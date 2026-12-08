@@ -3,7 +3,7 @@
   "id": "hook-use-committed-value",
   "kind": "lib",
   "title": "hooks/use-committed-value.ts",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "hooks/use-committed-value.ts",

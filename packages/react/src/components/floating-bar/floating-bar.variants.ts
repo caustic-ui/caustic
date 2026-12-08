@@ -2,41 +2,28 @@ import { cva } from 'class-variance-authority';
 import {
   radiusClass,
   shadowClass,
-  subtleEdgeClass,
   type Size,
-  type Variant,
   type Radius,
   type Shadow,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-// The toolbar is one opaque capsule (FOUNDATION elevation: no glass, no translucent fill). Each variant value is one class set,
-// so no two classes set the same property. The capsule has no status colour.
-//   solid   (default) raised fill (surface-raised) with the height shadow.
-//   subtle  soft face (surface-muted) with a 1px inside edge (border); the face needs a boundary.
-//   soft    soft face (surface-muted).
-//   outline raised fill with a 1px edge (border).
-//   ghost   transparent, no shadow (the items float on the canvas).
-// Popover and menu draw a ghost panel raised; a toolbar ghost stays open on purpose, so its items float on the canvas.
+// The toolbar is one opaque raised matte capsule (FOUNDATION elevation: no glass, no translucent fill), with height shadow md.
+// The capsule face also sets --cs-color-surface so the item focus ring offset matches the raised fill.
 
 /** The bar sizes: 2.0 sizes without xl. */
 export type FloatingBarSize = Exclude<Size, 'xl'>;
 
-// The capsule face and the focus gap that matches it (the item focus ring is drawn on the face).
-const raised = 'bg-surface-raised [--cs-color-surface:var(--color-surface-raised)]';
-const face = 'bg-surface-muted [--cs-color-surface:var(--color-surface-muted)]';
-
 type FloatingBarVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   orientation?: 'horizontal' | 'vertical';
-  variant?: Variant;
   radius?: Radius;
   shadow?: Shadow;
 };
 
-// Common props: size, variant, radius, shadow, orientation. The elevation is one class from the shadow axis.
+// Common props: size, radius, shadow, orientation. The elevation is one class from the shadow axis.
 export const floatingBarVariants: VariantFn<FloatingBarVariantAxes> = cva(
-  'animate-enter enter-scale inline-flex items-center gap-2',
+  'animate-enter enter-scale inline-flex items-center gap-2 bg-surface-raised [--cs-color-surface:var(--color-surface-raised)]',
   {
     variants: {
       size: {
@@ -46,19 +33,12 @@ export const floatingBarVariants: VariantFn<FloatingBarVariantAxes> = cva(
         lg: 'p-4',
       },
       orientation: { horizontal: '', vertical: 'flex-col' },
-      variant: { solid: raised, subtle: '', soft: '', outline: raised, ghost: 'bg-transparent' },
       radius: radiusClass,
       shadow: shadowClass,
     },
-    compoundVariants: [
-      { variant: 'soft', className: face },
-      { variant: 'subtle', className: `${face} ${subtleEdgeClass.neutral}` },
-      { variant: 'outline', className: 'outline outline-1 -outline-offset-1 outline-border' },
-    ],
     defaultVariants: {
       size: 'lg',
       orientation: 'horizontal',
-      variant: 'solid',
       radius: 'md',
       shadow: 'md',
     },

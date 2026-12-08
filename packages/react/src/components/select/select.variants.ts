@@ -21,34 +21,46 @@ export const selectOptionVariants: StaticVariantFn = cva([
   'data-[disabled]:data-[selected]:bg-surface-muted',
 ]);
 
+type SelectCheckVariantAxes = { size?: 'sm' | 'md' | 'lg' };
+
 /** Trailing check of the chosen option, at the menu end position. Secondary text; disabled colour. */
-export const selectCheckVariants: StaticVariantFn = cva(
-  'ms-auto inline-flex shrink-0 items-center text-text-secondary group-data-[disabled]:text-text-disabled animate-pop [&_svg]:size-icon-sm',
+export const selectCheckVariants: VariantFn<SelectCheckVariantAxes> = cva(
+  'ms-auto inline-flex shrink-0 items-center text-text-secondary group-data-[disabled]:text-text-disabled animate-pop',
+  {
+    variants: {
+      size: {
+        sm: '[&_svg]:size-icon-sm',
+        md: '[&_svg]:size-icon-md',
+        lg: '[&_svg]:size-icon-md',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );
 
-type SelectTriggerVariantAxes = { variant?: FieldVariant; size?: 'xs' | 'sm' | 'md' | 'lg' };
+type SelectTriggerVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg' };
 
 /**
  * The select trigger is the field family, as Input. variant outline (default) is a matte field with a subtle resting edge
- * crispening on hover/focus; ghost is a bare inline trigger with fill-hover.
+ * crispening on hover/focus; soft is a borderless recessed matte fill lifting to surface on focus/open; ghost is a bare inline trigger with fill-hover.
  * Invalid is the danger edge. Disabled is a colour (surface-muted fill, disabled text, subtle edge), not opacity.
- * size keeps the field heights: xs 32, sm 36, md 40 (default), lg 44.
+ * size keeps the field heights: sm 32, md 36 (default), lg 40.
  */
 export const selectTriggerVariants: VariantFn<SelectTriggerVariantAxes> = cva(
   [
     'group flex w-full min-w-0 cursor-pointer items-center gap-8 rounded-md text-left text-text outline-none transition-control',
-    'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
+    'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)] data-[invalid]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
   ],
   {
     variants: {
       variant: {
         outline: `bg-surface ${EDGE_RING}`,
+        soft: 'bg-bg-sunken hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-visible:bg-surface focus-visible:shadow-[var(--cs-focus-field)] hover:focus-visible:bg-surface data-[state=open]:bg-surface data-[state=open]:shadow-[var(--cs-focus-field)] hover:data-[state=open]:bg-surface',
         ghost:
           'bg-transparent hover:bg-fill-hover focus-visible:shadow-[var(--cs-focus-field)] data-[state=open]:shadow-[var(--cs-focus-field)]',
       },
       size: {
-        xs: `${fieldHeightClass.xs} px-12 text-body`,
         sm: `${fieldHeightClass.sm} px-12 text-body`,
         md: `${fieldHeightClass.md} px-12 text-body`,
         lg: `${fieldHeightClass.lg} px-16 text-body font-medium`,

@@ -286,11 +286,7 @@ export function PositionSize({
           <Minimize2 data-slot="position-size-mode-icon" aria-hidden className="size-icon-xs" />
         ) : null}
         {isMixed || m === null ? labels.mixed : labels.mode[m]}
-        <ChevronDown
-          data-slot="position-size-mode-chevron"
-          aria-hidden
-          className="size-chevron-xs"
-        />
+        <ChevronDown data-slot="position-size-mode-chevron" aria-hidden className="size-icon-sm" />
       </button>
     );
     if (isReadOnly) return pill;

@@ -8,8 +8,8 @@ import {
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-/** IconButton emphasis tiers: solid (primary circle), soft (secondary matte fill), ghost (default quiet action). */
-export type IconButtonVariant = 'solid' | 'soft' | 'ghost';
+/** IconButton emphasis tiers: solid (primary fill), soft (secondary matte fill), outline (bordered surface), ghost (default quiet action). */
+export type IconButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
 
 // The variant is the emphasis and the tone its status colour (lib/common-props). ghost neutral is the quiet
 // default; solid neutral is the ink action (surface-inverse, text-inverse). Hover and pressed are the fill-hover and
@@ -28,7 +28,7 @@ type IconButtonVariantAxes = {
 
 export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
   [
-    'relative inline-grid shrink-0 place-items-center select-none rounded-full font-ui',
+    'relative inline-grid shrink-0 place-items-center select-none font-ui',
     'transition-control',
     'outline-none focus-visible:shadow-focus',
     'aria-pressed:not-disabled:selected aria-pressed:not-disabled:shadow-none aria-pressed:not-disabled:inset-ring-0 aria-pressed:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] aria-pressed:not-disabled:focus-visible:shadow-focus',
@@ -41,11 +41,12 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
         solid:
           'bg-surface-inverse text-text-inverse hover:opacity-85 active:opacity-80 disabled:bg-surface-muted disabled:bg-none disabled:opacity-100',
         soft: `bg-surface-muted text-text ${OVERLAY} disabled:bg-surface-muted disabled:bg-none`,
+        outline: `bg-surface text-text inset-ring inset-ring-border ${OVERLAY} disabled:bg-surface-muted disabled:bg-none`,
         ghost: `bg-transparent text-text-secondary ${QUIET} hover:text-text`,
       },
       size: {
-        // Matches the Input / Button field scale (xs 28, sm 32, md 36, lg 40).
-        xs: 'size-field-xs press-sm',
+        // Matches the Button control/field height scale (xs 28, sm 32, md 36, lg 40).
+        xs: 'size-control-md press-sm',
         sm: 'size-field-sm press-sm',
         md: 'size-field-md press',
         lg: 'size-field-lg press',
@@ -101,6 +102,19 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
         tone: 'info',
         className: `${categoryFaceClass.blue} ${categoryInkClass.blue}`,
       },
+      // outline × tone
+      {
+        variant: 'outline',
+        tone: 'success',
+        className: 'text-success-text inset-ring-success-edge',
+      },
+      {
+        variant: 'outline',
+        tone: 'warning',
+        className: 'text-warning-text inset-ring-warning-edge',
+      },
+      { variant: 'outline', tone: 'danger', className: 'text-danger-text inset-ring-danger-edge' },
+      { variant: 'outline', tone: 'info', className: 'text-info-text inset-ring-info-edge' },
       // ghost × tone
       { variant: 'ghost', tone: 'success', className: 'text-success-text hover:text-success-text' },
       { variant: 'ghost', tone: 'warning', className: 'text-warning-text hover:text-warning-text' },
@@ -118,7 +132,7 @@ export const iconButtonIconVariants: VariantFn<IconButtonIconVariantAxes> = cva(
   {
     variants: {
       size: { xs: 'size-icon-sm', sm: 'size-icon-md', md: 'size-icon-md', lg: 'size-icon-lg' },
-      variant: { solid: '', soft: '', ghost: '' },
+      variant: { solid: '', soft: '', outline: '', ghost: '' },
     },
     // The send arrow: solid at sm (the composer and textarea send button).
     compoundVariants: [{ variant: 'solid', size: 'sm', className: 'size-icon-send' }],
@@ -136,6 +150,7 @@ export const iconButtonToggleVariants: VariantFn<IconButtonToggleVariantAxes> = 
     variant: {
       solid: '',
       soft: '',
+      outline: '',
       ghost: 'bg-bg-sunken disabled:bg-transparent',
     },
   },
@@ -144,8 +159,8 @@ export const iconButtonToggleVariants: VariantFn<IconButtonToggleVariantAxes> = 
 
 type IconButtonFrameVariantAxes = { radius?: Radius };
 
-/** Radius token (lib/common-props), applied after the button classes so an explicit value wins. Defaults to full (pill/circle). */
+/** Radius token (lib/common-props), applied after the button classes so an explicit value wins. Defaults to md (pass radius="full" for a circle). */
 export const iconButtonFrameVariants: VariantFn<IconButtonFrameVariantAxes> = cva('', {
   variants: { radius: radiusClass },
-  defaultVariants: { radius: 'full' },
+  defaultVariants: { radius: 'md' },
 });

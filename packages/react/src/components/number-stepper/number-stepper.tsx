@@ -17,9 +17,9 @@ export interface NumberStepperProps extends Omit<
   ComponentProps<'input'>,
   'value' | 'defaultValue' | 'onChange' | 'prefix' | 'size' | 'disabled' | 'min' | 'max' | 'step'
 > {
-  /** Field emphasis: outline (default, matte form field) or ghost (bare inline field). */
+  /** Field emphasis: outline (default, matte form field), soft (borderless recessed matte fill), or ghost (bare inline field). */
   variant?: FieldVariant | undefined;
-  /** Field height 32, 36, 40, 44 (xs, sm, md, lg), the field family. Default md. */
+  /** Field height 32, 36, 40 (sm, md, lg), the field family. Default md. */
   size?: FieldSize | undefined;
   /** The number, or null for no value. null with a `placeholder` is a selection whose values differ (shown as the placeholder, a blank edit keeps it); null without a placeholder is an empty field, so a blank edit is the empty error. */
   value?: number | null | undefined;

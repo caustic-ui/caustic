@@ -8,11 +8,12 @@ import {
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-type NumberStepperVariantAxes = { variant?: FieldVariant; size?: 'xs' | 'sm' | 'md' | 'lg' };
+type NumberStepperVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg' };
 
 // The form quantity field (− value +).
 // The field family (stepper, tag-input, textarea): variant picks the face, and --field-edge holds its resting edge.
 //   outline (default)  matte surface face + 1px border-subtle edge crispening on hover/focus
+//   soft               borderless recessed matte fill lifting to surface on focus
 //   ghost              no face, no edge until focus
 // Focus, invalid and disabled are drawn on top of every variant and never change with it.
 export const numberStepperVariants: VariantFn<NumberStepperVariantAxes> = cva(
@@ -27,6 +28,7 @@ export const numberStepperVariants: VariantFn<NumberStepperVariantAxes> = cva(
     variants: {
       variant: {
         outline: fieldFaceVarClass.outline,
+        soft: fieldFaceVarClass.soft,
         ghost: fieldFaceVarClass.ghost,
       },
       size: fieldHeightClass,
@@ -35,21 +37,25 @@ export const numberStepperVariants: VariantFn<NumberStepperVariantAxes> = cva(
   },
 );
 
-type NumberStepperButtonVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type NumberStepperButtonVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
-/** − and +: full height, as wide as the field is tall (32 to 44). */
+/** − and +: full height, matching the field size step (sm, md, lg). */
 export const numberStepperButtonVariants: VariantFn<NumberStepperButtonVariantAxes> = cva(
-  'grid h-full shrink-0 place-items-center text-text-secondary transition-control hover:bg-fill-hover hover:text-text disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-sm',
+  'grid h-full shrink-0 place-items-center text-text-secondary transition-control hover:bg-fill-hover hover:text-text disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-md',
   {
     // Press: every size presses to 0.98 (press-sm and press are both 0.98).
     variants: {
-      size: { xs: 'w-32 press-sm', sm: 'w-36 press-sm', md: 'w-40 press-sm', lg: 'w-44 press' },
+      size: {
+        sm: 'w-36 press-sm',
+        md: 'w-40 press-sm',
+        lg: 'w-44 press [&_svg]:size-icon-lg',
+      },
     },
     defaultVariants: { size: 'md' },
   },
 );
 
-type NumberStepperControlVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type NumberStepperControlVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 /** The bare numeric input between the buttons, with a quiet border hairline on each side, so the field reads as one
  *  control with the number in the middle rather than three boxes. */
@@ -58,7 +64,6 @@ export const numberStepperControlVariants: VariantFn<NumberStepperControlVariant
   {
     variants: {
       size: {
-        xs: 'w-48 text-small',
         sm: 'w-64 text-body',
         md: 'w-64 text-body',
         lg: 'w-80 text-prose',

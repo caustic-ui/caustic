@@ -2,25 +2,24 @@ import { optionRowSize } from '../menu/menu.variants.ts';
 import { cva } from 'class-variance-authority';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-type ComboboxVariantAxes = { mode?: 'inline' | 'popup'; size?: 'xs' | 'sm' | 'md' | 'lg' };
+type ComboboxVariantAxes = { mode?: 'inline' | 'popup'; size?: 'sm' | 'md' | 'lg' };
 
 /**
  * The stack. The field the user sees takes variant and size: the search Input in inline mode, the PickerTrigger in
  * popup mode. The floating surface (the listbox in inline mode, the panel in popup mode) takes radius, and the popup panel
- * also takes shadow; nothing else changes its look. The field family sizes (32, 36, 40, 44) and the option row sizes (32, 36, 40, 44)
- * are the same names, so a row lines up with its field.
- * inline mode: the Input, 6px, then the listbox. popup mode rendered in place: the trigger, then the panel 14px below
- * (font picker; the gap steps with the size: xs 8, sm 12). Floating, the root holds only the trigger.
+ * also takes shadow; nothing else changes its look. The field family sizes (32, 36, 40) and the option row sizes
+ * share the same names, so a row lines up with its field.
+ * inline mode: the Input, 6px, then the listbox. popup mode rendered in place: the trigger, then the panel below
+ * (font picker; the gap steps with the size: sm 12, md 12, lg 16). Floating, the root holds only the trigger.
  */
 export const comboboxVariants: VariantFn<ComboboxVariantAxes> = cva(
   'grid min-w-0 gap-8 outline-none',
   {
     variants: {
       mode: { inline: '', popup: 'gap-12' },
-      size: { xs: '', sm: '', md: '', lg: '' },
+      size: { sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      { mode: 'popup', size: 'xs', className: 'gap-8' },
       { mode: 'popup', size: 'sm', className: 'gap-12' },
       { mode: 'popup', size: 'lg', className: 'gap-16' },
     ],
@@ -78,14 +77,21 @@ export const comboboxDescriptionVariants: StaticVariantFn = cva(
   'min-w-0 truncate text-caption text-text-tertiary group-data-[selected]:not-group-data-[disabled]:text-text-secondary group-data-[disabled]:text-text-disabled',
 );
 
-type ComboboxCheckVariantAxes = { end?: boolean };
+type ComboboxCheckVariantAxes = { end?: boolean; size?: 'sm' | 'md' | 'lg' };
 
 /** Trailing check of the chosen option (secondary); it takes the end position when there is no meta. */
 export const comboboxCheckVariants: VariantFn<ComboboxCheckVariantAxes> = cva(
-  'inline-flex shrink-0 items-center text-text-secondary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-sm',
+  'inline-flex shrink-0 items-center text-text-secondary group-data-[disabled]:text-text-disabled',
   {
-    variants: { end: { true: 'ms-auto', false: '' } },
-    defaultVariants: { end: true },
+    variants: {
+      end: { true: 'ms-auto', false: '' },
+      size: {
+        sm: '[&_svg]:size-icon-sm',
+        md: '[&_svg]:size-icon-md',
+        lg: '[&_svg]:size-icon-md',
+      },
+    },
+    defaultVariants: { end: true, size: 'md' },
   },
 );
 
@@ -97,12 +103,14 @@ export const comboboxMetaVariants: StaticVariantFn = cva(
 /** Trailing badge (Project, Missing) of an option that is not chosen; the check takes its place on the chosen one. */
 export const comboboxBadgeVariants: StaticVariantFn = cva('inline-flex shrink-0 items-center');
 
-type ComboboxEmptyVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type ComboboxEmptyVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 export const comboboxEmptyVariants: VariantFn<ComboboxEmptyVariantAxes> = cva(
   'flex items-center px-12 text-body text-pretty text-text-tertiary',
   {
-    variants: { size: optionRowSize },
+    variants: {
+      size: { sm: optionRowSize.sm, md: optionRowSize.md, lg: optionRowSize.lg },
+    },
     defaultVariants: { size: 'md' },
   },
 );
@@ -135,7 +143,7 @@ export const comboboxSearchVariants: StaticVariantFn = cva('text-body');
 /** Footer rows after the listbox, 2px apart and 2px under it. */
 export const comboboxFooterVariants: StaticVariantFn = cva('grid gap-4');
 
-type ComboboxRowVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type ComboboxRowVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 /**
  * A footer action row (model menu "Connect provider…"): the option box in tertiary text. It is a Tab stop, so focus
@@ -147,7 +155,9 @@ export const comboboxRowVariants: VariantFn<ComboboxRowVariantAxes> = cva(
     'hover:bg-fill-hover focus-visible:bg-fill-hover focus-visible:shadow-focus transition-control press',
   ],
   {
-    variants: { size: optionRowSize },
+    variants: {
+      size: { sm: optionRowSize.sm, md: optionRowSize.md, lg: optionRowSize.lg },
+    },
     defaultVariants: { size: 'md' },
   },
 );

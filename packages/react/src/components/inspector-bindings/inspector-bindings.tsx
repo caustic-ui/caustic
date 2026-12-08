@@ -36,7 +36,7 @@ import { cssVars } from '../../lib/css-vars.ts';
 
 /** The stack's common props, read by its rows. */
 interface BindingsStyle {
-  variant?: Variant | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   radius?: BlockRadius | undefined;
   size?: Exclude<Size, 'xl'> | undefined;
 }
@@ -93,8 +93,8 @@ export interface InspectorBindingsRowProps
 }
 
 export interface InspectorBindingsProps extends ComponentProps<'div'> {
-  /** Emphasis of the bound-token selectors: soft (default), solid, subtle, outline or ghost. */
-  variant?: Variant | undefined;
+  /** Emphasis of the bound-token selectors: soft (default), subtle, outline or ghost. */
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner radius of the cards: every row and the add row. Unset keeps md. */
   radius?: BlockRadius | undefined;
   /** Row height and type step: xs, sm, md (default) and lg. */

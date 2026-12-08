@@ -163,10 +163,10 @@ export const fixture: Fixture = defineFixture({
     'inspector-fields': () => (
       <>
         <div className="grid grid-cols-2 gap-6">
-          <Input variant="outline" size="xs" prefix="X" defaultValue="360" aria-label="X" />
-          <Input variant="outline" size="xs" prefix="Y" defaultValue="96" aria-label="Y" />
-          <Input variant="outline" size="xs" prefix="W" defaultValue="640" aria-label="W" />
-          <Input variant="outline" size="xs" prefix="H" defaultValue="Hug" aria-label="H" />
+          <Input variant="outline" size="sm" prefix="X" defaultValue="360" aria-label="X" />
+          <Input variant="outline" size="sm" prefix="Y" defaultValue="96" aria-label="Y" />
+          <Input variant="outline" size="sm" prefix="W" defaultValue="640" aria-label="W" />
+          <Input variant="outline" size="sm" prefix="H" defaultValue="Hug" aria-label="H" />
         </div>
         <Field label="Description">
           <Textarea size="sm" rows={3} defaultValue="Primary call to action. Use once per view." />

@@ -42,8 +42,8 @@ import {
   selectTriggerVariants,
 } from './select.variants.ts';
 
-/** The field-family sizes: trigger heights xs 32, sm 36, md 40, lg 44 (the control xl is not a field size). */
-type SelectSize = Exclude<Size, 'xl'>;
+/** The field-family sizes: trigger heights sm 32, md 36, lg 40. */
+type SelectSize = Extract<Size, 'sm' | 'md' | 'lg'>;
 type SelectVariant = FieldVariant;
 interface SelectContextValue {
   inline: boolean;
@@ -81,9 +81,9 @@ export interface SelectProps extends Omit<
   ComponentProps<'button'>,
   'value' | 'defaultValue' | 'onChange' | 'placeholder' | 'name' | 'children'
 > {
-  /** Field face, as in Input: outline (default) or ghost. Unset inside a Field = the Field's variant. */
+  /** Field face, as in Input: outline (default), soft, or ghost. Unset inside a Field = the Field's variant. */
   variant?: SelectVariant | undefined;
-  /** Trigger height: xs 32, sm 36, md 40 (default), lg 44. */
+  /** Trigger height: sm 32, md 36 (default), lg 40. */
   size?: SelectSize | undefined;
   /** The chosen option value. null = no selection: the trigger shows the placeholder. */
   value?: string | null;
@@ -257,6 +257,7 @@ export function Select({
               id={id ?? field?.id}
               data-slot="select-trigger"
               variant="bare"
+              {...defined({ size })}
               trailing={<PickerTriggerChevron />}
               invalid={isInvalid}
               disabled={isDisabled}
@@ -313,6 +314,7 @@ export function Select({
         id={id ?? field?.id}
         data-slot="select-trigger"
         variant="bare"
+        {...defined({ size })}
         role="combobox"
         trailing={<PickerTriggerChevron />}
         open={isOpen}
@@ -404,14 +406,18 @@ export function SelectOption({
             </span>
           </RS.ItemText>
           {selected ? (
-            <span data-slot="select-check" aria-hidden="true" className={selectCheckVariants()}>
+            <span
+              data-slot="select-check"
+              aria-hidden="true"
+              className={selectCheckVariants({ size: ctx.size })}
+            >
               <Check />
             </span>
           ) : (
             <RS.ItemIndicator
               data-slot="select-check"
               aria-hidden="true"
-              className={selectCheckVariants()}
+              className={selectCheckVariants({ size: ctx.size })}
             >
               <Check />
             </RS.ItemIndicator>
@@ -467,7 +473,11 @@ export function SelectOption({
         {children}
       </span>
       {chosen && (
-        <span data-slot="select-check" aria-hidden="true" className={selectCheckVariants()}>
+        <span
+          data-slot="select-check"
+          aria-hidden="true"
+          className={selectCheckVariants({ size: ctx.size })}
+        >
           <Check />
         </span>
       )}

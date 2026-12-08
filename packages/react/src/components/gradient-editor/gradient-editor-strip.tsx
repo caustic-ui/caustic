@@ -31,8 +31,8 @@ export interface GradientEditorStripProps extends Omit<
   ComponentProps<'div'>,
   'onChange' | 'children'
 > {
-  /** Emphasis of the bar edge: outline (default), solid, subtle, soft or ghost. */
-  variant?: Variant | undefined;
+  /** Emphasis of the bar edge: outline (default), subtle, soft or ghost. */
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner radius of the strip; the bar follows it. Unset keeps sm. */
   radius?: BlockRadius | undefined;
   /** Bar height step: xs, sm, md (default) and lg. */

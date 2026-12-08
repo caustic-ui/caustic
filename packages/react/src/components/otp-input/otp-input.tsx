@@ -81,9 +81,7 @@ export function OtpInput({
   const field = useFieldContext();
   const size =
     sizeProp ??
-    (field?.size === 'xs' || field?.size === 'sm' || field?.size === 'md' || field?.size === 'lg'
-      ? field.size
-      : undefined);
+    (field?.size === 'sm' || field?.size === 'md' || field?.size === 'lg' ? field.size : undefined);
   const cells = useRef<(HTMLInputElement | null)[]>([]);
   const [code, setCode] = useControllableState<string>({
     value,

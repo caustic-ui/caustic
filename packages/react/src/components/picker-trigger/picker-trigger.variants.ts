@@ -3,15 +3,15 @@ import { radiusClass, type Size, type Radius } from '../../lib/common-props.ts';
 import { fieldHeightClass, type FieldVariant } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-/** Field sizes: xs 32, sm 36, md 40, lg 44, the scale of Input and Select. The field family has no xl. */
-export type PickerTriggerSize = Exclude<Size, 'xl'>;
+/** Field sizes: sm 32, md 36, lg 40, the scale of Input and Select. */
+export type PickerTriggerSize = Extract<Size, 'sm' | 'md' | 'lg'>;
 
-/** PickerTrigger emphasis: outline (default matte field), ghost (bare inline trigger), or bare (unstyled wrapper hook). */
+/** PickerTrigger emphasis: outline (default matte field), soft (borderless recessed matte fill), ghost (bare inline trigger), or bare (unstyled wrapper hook). */
 export type PickerTriggerVariant = FieldVariant | 'bare';
 
 type PickerTriggerVariantAxes = {
   variant?: PickerTriggerVariant;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   radius?: Radius;
 };
 
@@ -19,8 +19,8 @@ type PickerTriggerVariantAxes = {
  * The field-looking button that opens a picker. The whole box is the button, and it takes the field family's look: the
  * height of its size, the field corner (md), the quiet 1px border-subtle resting edge crispening to border on hover/focus/open.
  * Invalid is the danger edge, and disabled is a colour (surface-muted fill, disabled text, subtle edge), not opacity.
- * variant: outline (default) is the matte field face with a subtle edge; ghost has no face or edge until hover;
- * bare has neither (a wrapper like Select brings the look).
+ * variant: outline (default) is the matte field face with a subtle edge; soft is a borderless recessed matte fill lifting to surface on focus/open;
+ * ghost has no face or edge until hover; bare has neither (a wrapper like Select brings the look).
  */
 export const pickerTriggerVariants: VariantFn<PickerTriggerVariantAxes> = cva(
   [
@@ -38,15 +38,15 @@ export const pickerTriggerVariants: VariantFn<PickerTriggerVariantAxes> = cva(
       variant: {
         outline:
           'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border)] focus-visible:shadow-[var(--cs-focus-field)] hover:focus-visible:shadow-[var(--cs-focus-field)] data-[state=open]:shadow-[var(--cs-focus-field)] data-[state=open]:hover:shadow-[var(--cs-focus-field)]',
+        soft: 'bg-bg-sunken hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-visible:bg-surface focus-visible:shadow-[var(--cs-focus-field)] hover:focus-visible:bg-surface data-[state=open]:bg-surface data-[state=open]:shadow-[var(--cs-focus-field)] data-[state=open]:hover:bg-surface',
         ghost:
           'bg-transparent shadow-none hover:bg-fill-hover focus-visible:shadow-[var(--cs-focus-field)] data-[state=open]:shadow-[var(--cs-focus-field)]',
         bare: '',
       },
       size: {
-        xs: `${fieldHeightClass.xs} px-12 text-small font-medium`,
         sm: `${fieldHeightClass.sm} px-12 text-body`,
         md: `${fieldHeightClass.md} px-12 text-body`,
-        lg: `${fieldHeightClass.lg} px-16 text-body font-medium`,
+        lg: `${fieldHeightClass.lg} px-16 text-prose font-medium`,
       },
       // After size, so an explicit radius wins over the field corner.
       radius: radiusClass,

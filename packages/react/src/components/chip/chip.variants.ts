@@ -149,12 +149,12 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
   },
 );
 
-// Icon boxes per size: 12 / 12 / 14 / 16, centred in the control height (the chip is items-center with a fixed height,
+// Icon boxes per size: 14 / 14 / 16 / 16, centred in the control height (the chip is items-center with a fixed height,
 // so the icon centre and the text centre meet). The token icon dims with the label.
 const iconSize = {
-  xs: 'size-icon-xs',
-  sm: 'size-icon-xs',
-  md: 'size-icon-sm',
+  xs: 'size-icon-sm',
+  sm: 'size-icon-sm',
+  md: 'size-icon-md',
   lg: 'size-icon-md',
 } as const;
 const dimmedIcon = 'text-text-tertiary in-disabled:text-text-disabled';
@@ -198,7 +198,7 @@ type ChipRemoveVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; token?: boolean
  * soft, outline, ghost, dashed and surface, the on colour on solid and on an inverted (pressed) chip. At rest it is dimmed
  * to 64%; hover and press show it at full strength over a tint of the same colour (12% / 20%), which reads on light,
  * dark, wash and solid faces alike. Fully round on the pill, xs radius on the token form; the box is 16 / 20 / 24 / 24
- * (concentric with the 24 / 28 / 32 / 36 chip heights), the glyph 10 / 12 / 12 / 14.
+ * (concentric with the 24 / 28 / 32 / 36 chip heights), the glyph 12 / 14 / 14 / 16.
  */
 export const chipRemoveVariants: VariantFn<ChipRemoveVariantAxes> = cva(
   [
@@ -209,10 +209,10 @@ export const chipRemoveVariants: VariantFn<ChipRemoveVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'size-16 [&_svg]:size-10',
-        sm: 'size-20 [&_svg]:size-icon-xs',
-        md: 'size-24 [&_svg]:size-icon-xs',
-        lg: 'size-24 [&_svg]:size-icon-sm',
+        xs: 'size-16 [&_svg]:size-icon-xs',
+        sm: 'size-20 [&_svg]:size-icon-sm',
+        md: 'size-24 [&_svg]:size-icon-sm',
+        lg: 'size-24 [&_svg]:size-icon-md',
       },
       token: { true: 'rounded-xs', false: 'rounded-full' },
     },

@@ -63,10 +63,13 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
 
 type CardHeaderVariantAxes = { headerAlign?: 'start' | 'center' };
 
-export const cardHeaderVariants: VariantFn<CardHeaderVariantAxes> = cva('flex gap-16', {
-  variants: { headerAlign: { start: 'items-start', center: 'items-center' } },
-  defaultVariants: { headerAlign: 'start' },
-});
+export const cardHeaderVariants: VariantFn<CardHeaderVariantAxes> = cva(
+  'group/card-header flex gap-16',
+  {
+    variants: { headerAlign: { start: 'items-start', center: 'items-center' } },
+    defaultVariants: { headerAlign: 'start' },
+  },
+);
 
 /** The leading tile: a square box with the 18px glyph centred in it. */
 export const cardIconVariants: StaticVariantFn = cva(

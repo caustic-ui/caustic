@@ -29,9 +29,9 @@ export const entry: CatalogEntryInput = defineEntry({
     label: 'Accessible name; rendered as aria-label.',
     tone: 'Status colour of the emphasis. Unset inside a coloured container (Alert, or any ToneScopeContext): the container tone (variant ghost unless set). An explicit tone always wins.',
     variant:
-      'Emphasis: ghost (default quiet), soft (secondary matte fill), or solid (neutral = ink action).',
-    radius: 'Corner radius token; defaults to full (circle).',
-    size: 'Hit target 24, 28, 32, 40; icon 14, 16, 16, 20. Unset is md, or sm for a toggle (pressed or defaultPressed set).',
+      'Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).',
+    radius: 'Corner radius token; defaults to md (squircle). Pass full for a circular button.',
+    size: 'Hit target 24, 28, 32, 40; icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).',
     pressed:
       'Controlled on state. Setting it (or defaultPressed) makes the button a toggle: aria-pressed and data-state="on" | "off".',
     defaultPressed: 'Uncontrolled initial on state. Also makes the button a toggle.',
@@ -45,9 +45,9 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     tone: 'Status colour of the emphasis. neutral is ink / text. There is no accent or agent tone.',
     variant:
-      'Emphasis. ghost = quiet, fill-hover on hover (default); soft = matte surface-muted / category face with its ink; solid = ink action (neutral) or category fill with its on colour. A toggle that is on inverts in every variant.',
+      'Emphasis. ghost = quiet bare inline, fill-hover on hover (default); soft = matte recessed surface-muted / tone wash with no border; outline = matte surface with subtle 1px hairline border; solid = primary ink action (neutral) or tone solid fill with its on colour. A toggle that is on inverts in every variant.',
     radius:
-      'Corner radius token. Defaults to full (circle); pass sm or md for a squircle override.',
+      'Corner radius token. Defaults to md (squircle); pass full for a circle or sm for a tighter squircle.',
   },
   docs: {
     keyboard: {

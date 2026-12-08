@@ -34,16 +34,19 @@ const fixed = {
   'fill-inverse':
     'Faint translucent layer on a deep fill, such as a hovered or selected row on `surface-inverse`.',
   'track-off': 'Track of a switch that is off.',
-  'track-surface': 'Recessed track behind a segmented control. Use as `bg-track-surface`.',
-  'track-thumb': 'Active segment thumb sitting inside `track-surface`. Use as `bg-track-thumb`.',
-  'border-subtle': 'Faintest line: dividers inside a surface and the resting edge of a card.',
+  'track-surface':
+    'Recessed track behind a segmented control when paired with `track-thumb`. Use as `bg-track-surface`.',
+  'track-thumb':
+    'Active segment thumb sitting inside a recessed `bg-bg-sunken` or `track-surface` track. Use as `bg-track-thumb`.',
+  'border-subtle': 'Faintest line: dividers inside a surface and quiet control hairlines.',
   border: 'Default line: field outlines, table rules and separators.',
   'border-strong':
     'Emphasized line: a focused edge, a selected outline or a divider that must stay visible.',
   'fill-hover':
-    'Translucent layer over any surface while the pointer is over it. Never define a separate hover color.',
-  'fill-pressed': 'Translucent layer over any surface while it is pressed.',
-  'fill-selected': 'Translucent layer over a selected row, item or tab.',
+    'Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.',
+  'fill-pressed': 'Surface-composited opaque pressed fill adapted to the parent surface.',
+  'fill-selected':
+    'Surface-composited opaque selection fill for a selected row, item or tab adapted to the parent surface.',
   'focus-ring': 'Outer ring of a keyboard-focused control.',
   'focus-field-border': 'Crisp mid-neutral hairline edge of a focused input field.',
   'focus-field-halo': 'Soft translucent outer halo around a focused input field.',
@@ -55,7 +58,6 @@ const fixed = {
   'syntax-type': 'Type and class names in code.',
   'syntax-comment': 'Comments in code.',
   'media-on': 'Text and icons drawn over a photo or video. Fixed white in both themes.',
-  'media-on-muted': 'Secondary text and icons drawn over a photo or video. Fixed in both themes.',
   'media-scrim':
     'Darkening gradient behind text that sits on a photo or video. Fixed in both themes.',
   'media-shade': 'Solid black shade for media letterboxing. Fixed in both themes.',
@@ -77,7 +79,7 @@ const statusUse = (tone, suffix) => {
     case 'edge':
       return `Border of a ${tone} alert, badge or field.`;
     case 'solid':
-      return `Strong fill of a ${tone} button or badge. Pair the label with \`${tone}-on\`.`;
+      return `Strong fill of a ${tone} button. Pair the label with \`${tone}-on\`.`;
     case 'on':
       return `Label and icon color on \`${tone}-solid\`.`;
     default:

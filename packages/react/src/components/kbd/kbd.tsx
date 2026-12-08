@@ -52,7 +52,7 @@ function withGlyphs(child: ReactNode): ReactNode {
       <span
         key={key}
         data-slot="kbd-text"
-        className="inline-block [text-box:trim-both_cap_alphabetic]"
+        className="inline-block leading-none [text-box:trim-both_cap_alphabetic]"
       >
         {part}
       </span>

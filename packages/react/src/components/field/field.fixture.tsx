@@ -46,7 +46,7 @@ export const fixture: Fixture = defineFixture({
     // The Field variant is the face of the control inside it; the hint under it stays the same.
     variants: () => (
       <div className={col}>
-        {(['outline', 'ghost'] as const).map((v) => (
+        {(['outline', 'soft', 'ghost'] as const).map((v) => (
           <Field key={v} variant={v} label={v} hint="The hint stays the same in every variant.">
             <Input defaultValue="Quarterly plan" />
           </Field>
@@ -65,7 +65,7 @@ export const fixture: Fixture = defineFixture({
     // size steps the gap, the label type and the control inside it; the controls here set no size of their own.
     sizes: () => (
       <div className={col}>
-        {(['xs', 'sm', 'md', 'lg'] as const).map((size) => (
+        {(['sm', 'md', 'lg'] as const).map((size) => (
           <Field
             key={size}
             size={size}

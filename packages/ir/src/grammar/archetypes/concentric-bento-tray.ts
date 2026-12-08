@@ -117,4 +117,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or bezel larger than 4px',
     'Uniform 3x3 equal grid squares that lose asymmetric focal hierarchy or card clutter outside the tray',
   ],
+  sampleQueries: ['concentric bento tray showcase cards overview'],
 });

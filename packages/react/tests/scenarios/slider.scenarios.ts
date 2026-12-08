@@ -299,24 +299,4 @@ export const scenarios = [
       },
     ],
   },
-  {
-    name: 'dots: click selects a dot',
-    props: {
-      variant: 'dots',
-      levels: ['Low', 'Medium', 'High', 'Max'],
-      defaultValue: 1,
-    },
-    steps: [
-      {
-        do: 'click',
-        slot: 'step',
-      },
-    ],
-    expect: [
-      {
-        event: 'onValueChange',
-        args: [0],
-      },
-    ],
-  },
 ] satisfies Scenario[];

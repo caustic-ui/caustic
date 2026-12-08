@@ -9,7 +9,7 @@ export const readingOrderVariants: StaticVariantFn = cva('m-0 grid list-none gap
 export const readingOrderItemVariants: StaticVariantFn = cva('');
 
 type ReadingOrderRowVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   radius?: BlockRadius;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
@@ -20,7 +20,7 @@ type ReadingOrderRowVariantAxes = {
  * semi-transparent on a pressed fill at the slot where it will land (the list reorders live under the pointer), so there is
  * no landing line.
  * Common props, set on the list and read by every row: variant is the row emphasis (ghost = today: no fill until hover;
- * soft = muted rows; outline = a 1px border edge; solid = raised control rows with the control edge); radius shapes the
+ * soft = muted rows; outline = a 1px border edge); radius shapes the
  * rows (null when unset keeps rounded-sm); size steps the row height and type (md = menu-item 30 / ui-dense, today).
  * The warning state belongs to one row (ReadingOrderItem warning), not to the list.
  */
@@ -33,8 +33,6 @@ export const readingOrderRowVariants: VariantFn<ReadingOrderRowVariantAxes> = cv
   {
     variants: {
       variant: {
-        solid:
-          'bg-surface-raised shadow-[inset_0_0_0_1px_var(--cs-color-border)] hover:bg-surface-raised',
         soft: 'bg-surface-muted hover:bg-surface-muted',
         outline:
           'bg-transparent shadow-[inset_0_0_0_1px_var(--cs-color-border)] hover:bg-fill-hover',

@@ -26,7 +26,7 @@ export const kbdVariants: VariantFn<KbdVariantAxes> = cva(
       },
       size: {
         xs: 'h-control-xs min-w-control-xs px-4 text-code-sm [&_svg]:size-kbd-icon-xs',
-        sm: 'h-control-sm min-w-control-sm px-8 text-code-sm [&_svg]:size-12',
+        sm: 'h-control-sm min-w-control-sm px-8 text-code-sm [&_svg]:size-icon-xs',
         md: 'h-control-md min-w-control-md px-8 text-code [&_svg]:size-kbd-icon-md',
         lg: 'h-control-lg min-w-control-lg px-12 text-prose [&_svg]:size-kbd-icon-lg',
       },

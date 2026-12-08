@@ -58,8 +58,8 @@ export const fixture: Fixture = defineFixture({
         </div>
         <div className="flex flex-wrap items-start gap-12">
           <div className="grid gap-8">
-            <SegmentedControl aria-label="Solid" variant="solid" defaultValue="a">
-              <SegmentedControlItem value="a">Solid</SegmentedControlItem>
+            <SegmentedControl aria-label="Soft" variant="soft" defaultValue="a">
+              <SegmentedControlItem value="a">Soft</SegmentedControlItem>
               <SegmentedControlItem value="b">B</SegmentedControlItem>
             </SegmentedControl>
             <SegmentedControl aria-label="Ghost" variant="ghost" defaultValue="a">

@@ -8,7 +8,7 @@ import {
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type StackRowVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   radius?: BlockRadius;
   shadow?: Shadow;
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -16,7 +16,7 @@ type StackRowVariantAxes = {
 };
 
 // Common props (owner 2026-10-26). variant is the row emphasis: ghost = no fill until hover (today); soft = the muted
-// row; outline = a 1px border edge; solid = a raised control row with the control edge. radius / shadow shape the row
+// row; outline = a 1px border edge. radius / shadow shape the row
 // (null when unset keeps the base sm corner and no shadow). size steps the row height (field-compact sm / md / lg; control-lg at xs) and the
 // label type (md = 36px / ui-sm, today).
 export const stackRowVariants: VariantFn<StackRowVariantAxes> = cva(
@@ -24,8 +24,6 @@ export const stackRowVariants: VariantFn<StackRowVariantAxes> = cva(
   {
     variants: {
       variant: {
-        solid:
-          'bg-surface-raised shadow-[inset_0_0_0_1px_var(--cs-color-border)] hover:bg-surface-raised',
         soft: 'bg-surface-muted hover:bg-surface-muted',
         outline: 'shadow-[inset_0_0_0_1px_var(--cs-color-border)] hover:bg-fill-hover',
         ghost: 'hover:bg-fill-hover',
@@ -50,7 +48,7 @@ type StackRowLeadVariantAxes = { lead?: 'swatch' | 'icon' };
 // A hidden layer (data-state=hidden) takes the disabled colour (PROPOSAL A9): name, detail, meta and icon use
 // disabled-text and the meta no longer brightens. The swatch is user paint (content), so it only steps back to 64 %.
 export const stackRowLeadVariants: VariantFn<StackRowLeadVariantAxes> = cva(
-  'inline-flex shrink-0 transition-control',
+  'inline-grid shrink-0 transition-control',
   {
     variants: {
       lead: {
@@ -128,7 +126,7 @@ type StackRowActionsVariantAxes = { actions?: 'hover' | 'always'; pinned?: boole
 // A hidden layer pins the actions (pinned: always visible), so it can be shown again. A touch screen has no hover, so on a
 // coarse pointer the actions are always shown (owner 2026-10-28, B).
 export const stackRowActionsVariants: VariantFn<StackRowActionsVariantAxes> = cva(
-  'flex transition-control',
+  'flex items-center transition-control',
   {
     variants: {
       actions: {

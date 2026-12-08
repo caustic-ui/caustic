@@ -37,7 +37,8 @@ export const entry: CatalogEntryInput = defineEntry({
     running: 'The agent is working: the stop control shows left of send. Send stays usable.',
     stopping:
       'The stop was pressed and the agent has not stopped: the stop control is a spinner and off.',
-    disabled: 'Turns the box off: disabled fill and edge, elevation kept, controls off.',
+    disabled:
+      'Turns the box off: disabled fill and hairline edge (flat at rest, shadow none), controls off.',
     sendDisabled: 'Disables send and Enter only.',
     context:
       'Image thumbnails (ComposerImage) and file chips (Chip size sm) inside the box, above the text.',
@@ -55,6 +56,8 @@ export const entry: CatalogEntryInput = defineEntry({
     onRemove: 'ComposerImage event: the thumbnail remove button is pressed',
   },
   docs: {
+    detail:
+      'Rests inline as a flat matte surface with shadow="none" and a quiet border-subtle hairline; only overlays default to drop shadows.',
     keyboard: {
       Enter: 'submit when the text is not blank; never inserts a line break',
       'Shift+Enter': 'insert a line break',

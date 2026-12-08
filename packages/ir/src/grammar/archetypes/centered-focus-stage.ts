@@ -100,4 +100,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Stretching authentication or wizard fields wider than measure-narrow (45ch)',
     'Placing competing high-emphasis solid actions inside the single focus gate',
   ],
+  sampleQueries: ['three-step onboarding wizard with OTP verification'],
 });

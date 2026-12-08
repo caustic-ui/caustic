@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority';
 import { radiusClass, subtleEdgeClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-// Foundation 2.0 (D8). The round columns take variant (solid = ink, subtle = the track with a 1px edge, soft = the track
+// Foundation 2.0 (D8). The round columns take variant (subtle = the track with a 1px edge, soft = the track
 // (default), outline = a hairline, ghost = no column) and radius (BlockRadius, sm by default). The share figure is text.
 // The series colours are category tokens: data. The selected round is ringed in ink (surface-inverse).
 export const contextAnalyticsVariants: StaticVariantFn = cva('m-0 grid gap-16 font-ui');
@@ -24,7 +24,7 @@ export const contextAnalyticsRoundButton: StaticVariantFn = cva(
 );
 
 type ContextAnalyticsRoundVariantAxes = {
-  column?: 'solid' | 'subtle' | 'soft' | 'outline' | 'ghost';
+  column?: 'subtle' | 'soft' | 'outline' | 'ghost';
   radius?: Radius;
   selected?: boolean;
 };
@@ -37,7 +37,6 @@ export const contextAnalyticsRound: VariantFn<ContextAnalyticsRoundVariantAxes> 
   {
     variants: {
       column: {
-        solid: 'bg-surface-inverse',
         subtle: `bg-fill-pressed ${subtleEdgeClass.neutral}`,
         soft: 'bg-fill-pressed',
         outline: 'bg-transparent shadow-[inset_0_0_0_1px_var(--cs-color-border)]',

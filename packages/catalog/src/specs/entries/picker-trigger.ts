@@ -20,15 +20,15 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'It has no popup logic: pass aria-haspopup, aria-expanded and the open handler, or use asChild under a trigger.',
-    'Use outline (default) for standard form fields and ghost for quiet inline triggers; bare is reserved for wrappers like Select.',
+    'Use outline (default) for form fields, soft for recessed borderless triggers, and ghost for inline triggers; bare is for Select/Combobox wrappers.',
   ],
   category: 'form',
   labelRequired: true,
   props: {
     variant:
-      'outline (default) = matte surface with quiet border-subtle edge crispening on hover/focus; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.',
+      'outline (default) = matte surface with quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.',
     radius: 'Corner radius of the field by radius token. Defaults to md.',
-    size: 'Field height, inline padding and type: xs 32, sm 36, md 40 (default), lg 44.',
+    size: 'Field height, inline padding and type: sm 32, md 36 (default), lg 40 (compact 28, 32, 36).',
     leading:
       'Slot before the value: any icon or chip. The box is one text line high and centres its content.',
     trailing:
@@ -46,7 +46,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'outline (default) = matte surface fill with a quiet border-subtle resting edge crispening on hover/focus; ghost = bare inline trigger with fill-hover; bare = unstyled hook for Select and Combobox.',
+      'outline (default) = matte surface fill with a quiet border-subtle resting edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook for Select and Combobox.',
     radius: 'Corner radius of the field by radius token. Defaults to md.',
   },
   docs: {

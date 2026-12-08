@@ -3,13 +3,13 @@ import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type TextPropertiesVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   radius?: BlockRadius;
 };
 
 // variant is the section container: ghost = none (the specimen, the inspector panel draws it); soft = neutral.well fill;
-// outline = border.subtle hairline; solid = surface.raised fill; the three containers pad 12px. size steps the row gap;
+// outline = border.subtle hairline; both containers pad 12px. size steps the row gap;
 // the composed controls stay xs. The style-runs notice (textPropertiesNoticeVariants) is warning by default; its `noticeStatus` prop sets a neutral look instead.
 export const textPropertiesVariants: VariantFn<TextPropertiesVariantAxes> = cva(
   'flex min-w-0 flex-col gap-8 font-ui',
@@ -19,7 +19,6 @@ export const textPropertiesVariants: VariantFn<TextPropertiesVariantAxes> = cva(
         ghost: '',
         soft: 'bg-bg-sunken p-12',
         outline: 'p-12 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
-        solid: 'bg-surface-raised p-12',
       },
       size: { xs: 'gap-4', sm: 'gap-6', md: '', lg: 'gap-12' },
       // The section has no corner of its own, so the default none (square) renders as before.
@@ -48,7 +47,7 @@ export const textPropertiesNoticeVariants: VariantFn<TextPropertiesNoticeVariant
 type TextPropertiesNoticeIconVariantAxes = { status?: 'warning' | 'neutral' };
 
 export const textPropertiesNoticeIconVariants: VariantFn<TextPropertiesNoticeIconVariantAxes> = cva(
-  'mt-2 inline-flex size-icon-sm [&_svg]:size-full',
+  'inline-flex h-lh items-center [&_svg]:size-icon-sm',
   {
     variants: { status: { warning: 'text-warning-text', neutral: 'text-text' } },
     defaultVariants: { status: 'warning' },

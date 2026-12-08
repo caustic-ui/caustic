@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Container style: ghost (default) or soft.',
     radius: 'Landmark radius; unset = none.',
     gap: 'Space between the items of a run: auto or a gap token.',
-    size: 'Row scale (optionRowSize): rows 32, 36, 40, 44; inline padding 8, 8, 12, 12 with gap 8, 8, 10, 10; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.',
+    size: 'Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.',
     heading: 'NavListGroup prop. Section heading text.',
     headingAction: 'NavListGroup prop. One IconButton xs at the end of the heading.',
     addLabel:
@@ -42,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
     hot: 'NavListItem prop. Renders the count as a pill in the landmark tone and variant.',
     sub: 'NavListItem and NavListSubItem prop. Nested NavListSubItem entries; makes the entry a disclosure. Three levels at most: on a third-level sub-item it is ignored (not rendered, no disclosure), and a development build logs a console.warn naming the depth.',
     current:
-      'NavListItem prop. Marks the current page: aria-current="page" and the raised surface (the segment thumb).',
+      'NavListItem prop. Marks the current page: aria-current="page" and the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes.',
     href: 'NavListItem prop. Link target; without it the item renders a button.',
     expanded: 'NavListItem / NavListSubItem prop (entries with children). Controlled disclosure.',
     defaultExpanded: 'NavListItem / NavListSubItem prop. Uncontrolled initial disclosure.',
@@ -58,7 +58,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Container style. ghost (default) = bare Polar sidebar list with bg-surface active item; soft = subtle matte bg-surface container with bg-surface-raised active item.',
+      'Container style. ghost (default) = bare sidebar list with muted bg-fill-selected active item; soft = subtle matte bg-surface container with muted bg-fill-selected active item.',
     radius:
       'Corner radius of the landmark (BlockRadius2). Unset = none: the items sit on the sidebar; the links keep their own radius.',
     gap: 'Space between the items of a run. auto keeps the default spacing (2px; 1px on sessions); a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',
@@ -75,12 +75,12 @@ export const entry: CatalogEntryInput = defineEntry({
       'pressing a disclosure item toggles its children; the chevron rotates',
     ],
     a11yNotes: [
-      'A nav landmark with ul / li groups. The current page uses aria-current="page"; do not rely on the raised surface alone.',
+      'A nav landmark with ul / li groups. The current page uses aria-current="page"; do not rely on the selected fill alone.',
       'A disclosure item is a button with aria-expanded and aria-controls pointing to its sub list; the chevron is decorative. A level-2 sub-item with children works the same way; nested lists are ul inside the parent li, so the levels are exposed by the list structure.',
       'The nesting guide is decorative (a pseudo-element).',
       'The hot count is a pill with the number as text; give the link a name that includes the meaning when it matters ("Sessions, 3 need attention") with aria-label or visually hidden text.',
       'Section headings label the group that follows (aria-labelledby on the ul).',
-      'Contrast: text-secondary on the sidebar surface, text on the raised current item and text-inverse on surface-inverse pass their thresholds.',
+      'Contrast: text-secondary on the sidebar surface, text on the bg-fill-selected current item and text-inverse on surface-inverse pass their thresholds.',
       'Session status is stated in text, not by colour alone: the meta shows "now", "Review", "Failed" or the time, and the label starts with a visually hidden status word ("Running: …", "Needs review: …", "Failed: …", "Done: …"). The orb stops rotating under reduced motion. The info and danger dots pass the 3:1 non-text rule.',
       'A session column that is not site navigation uses as="div" (role group with the aria-label), so a sidebar does not gain one landmark per session list. The current row still uses aria-current="page".',
       'The add button has no built-in English: addLabel is supplied by the consumer.',

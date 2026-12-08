@@ -21,6 +21,22 @@ export type Gap = (typeof GAPS)[number];
 export const VARIANTS = ['solid', 'subtle', 'soft', 'outline', 'ghost'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
+export const FIELD_VARIANTS = ['outline', 'soft', 'ghost'] as const;
+export type FieldVariant = (typeof FIELD_VARIANTS)[number];
+
+export const FIELD_SIZES = ['sm', 'md', 'lg'] as const;
+export type FieldSize = (typeof FIELD_SIZES)[number];
+
+export const SURFACE_VARIANTS = ['soft', 'outline', 'ghost'] as const;
+export type SurfaceVariant = (typeof SURFACE_VARIANTS)[number];
+
+export const ICON_STROKE_SPEC = {
+  default: 1.5,
+  muted: 1.5,
+  selected: 1.85,
+  nonScaling: false,
+} as const;
+
 export const radiusClass: Record<Radius, string> = {
   none: 'rounded-none',
   xs: 'rounded-xs',

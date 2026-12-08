@@ -3,7 +3,7 @@ import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type ChangeDetailVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
@@ -12,7 +12,7 @@ export const changeDetailVariants: VariantFn<ChangeDetailVariantAxes> = cva(
   'm-0 grid list-none p-0',
   {
     variants: {
-      variant: { soft: '', solid: '', outline: '', ghost: '' },
+      variant: { soft: '', outline: '', ghost: '' },
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     defaultVariants: { variant: 'soft', size: 'md' },
@@ -44,15 +44,15 @@ export const changeDetailItemVariants: VariantFn<ChangeDetailItemVariantAxes> = 
 
 type ChangeDetailKindVariantAxes = {
   kind?: 'mod' | 'add' | 'del';
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /** Change tag: the kind in its status colours (mod info, add success, del danger). soft (default) is the status wash with its
- *  1px status edge and semibold status text, so the tag reads at a glance in both themes; solid fills with the status solid
- *  and its on-colour; outline and ghost drop the fill. A fixed 40px width keeps MOD, ADD and DEL, and so every path, in one column. */
+ *  1px status edge and semibold status text, so the tag reads at a glance in both themes; outline and ghost drop the fill.
+ *  A fixed 40px width keeps MOD, ADD and DEL, and so every path, in one column. */
 export const changeDetailKindVariants: VariantFn<ChangeDetailKindVariantAxes> = cva(
-  'inline-grid w-40 place-items-center self-start rounded-xs px-6 text-caption font-medium',
+  'inline-grid w-40 place-items-center rounded-xs px-6 text-caption font-medium',
   {
     variants: {
       kind: {
@@ -60,17 +60,14 @@ export const changeDetailKindVariants: VariantFn<ChangeDetailKindVariantAxes> = 
         add: 'bg-success-wash text-success-text shadow-[inset_0_0_0_1px_var(--cs-color-success-edge)]',
         del: 'bg-danger-wash text-danger-text shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)]',
       },
-      variant: { soft: '', solid: '', outline: '', ghost: '' },
+      variant: { soft: '', outline: '', ghost: '' },
       size: { xs: 'h-16', sm: 'h-16', md: 'h-control-compact-xs', lg: 'h-control-compact-sm' },
     },
     compoundVariants: [
-      { kind: 'mod', variant: 'solid', class: 'bg-info-solid text-info-on shadow-none' },
       { kind: 'mod', variant: 'outline', class: 'bg-transparent' },
       { kind: 'mod', variant: 'ghost', class: 'bg-transparent shadow-none' },
-      { kind: 'add', variant: 'solid', class: 'bg-success-solid text-success-on shadow-none' },
       { kind: 'add', variant: 'outline', class: 'bg-transparent' },
       { kind: 'add', variant: 'ghost', class: 'bg-transparent shadow-none' },
-      { kind: 'del', variant: 'solid', class: 'bg-danger-solid text-danger-on shadow-none' },
       { kind: 'del', variant: 'outline', class: 'bg-transparent' },
       { kind: 'del', variant: 'ghost', class: 'bg-transparent shadow-none' },
     ],

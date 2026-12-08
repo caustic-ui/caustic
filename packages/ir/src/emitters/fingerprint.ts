@@ -44,6 +44,7 @@ export function computeIrFingerprint(options: {
 }): IrFingerprintManifest {
   const irSrcRoot = join(options.repoRoot, 'packages/ir/src');
   const candidateFiles = [
+    ...collectFiles(join(irSrcRoot, 'emitters')),
     ...collectFiles(join(irSrcRoot, 'foundation')),
     ...collectFiles(join(irSrcRoot, 'grammar')),
     ...collectFiles(join(irSrcRoot, 'rules')),

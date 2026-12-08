@@ -1,6 +1,6 @@
 {
   "name": "@caustic-ui/catalog",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "description": "Routing catalog of the Caustic components for agents: categories, intent, keywords, and the derived API.",
   "homepage": "https://caustic-ui.github.io/caustic/",
   "bugs": "https://github.com/caustic-ui/caustic/issues",

@@ -48,7 +48,7 @@ export const entry: CatalogEntryInput = defineEntry({
     orientation:
       'Direction of the selected glyph: row = vertical bars, column = horizontal bars. Free, grid and wrap flows use column.',
     variant:
-      'The well: soft = neutral.well with the border.subtle hairline (own; in a tone other than accent, the tone tint); solid = an opaque surface (surface.base, or the tone soft); outline = a 1px tone border, no fill; ghost = no well.',
+      'The well: soft = neutral.well with the border.subtle hairline (default); outline = a 1px tone border, no fill; ghost = no well.',
     radius: 'Well radius; default lg.',
   },
   docs: {

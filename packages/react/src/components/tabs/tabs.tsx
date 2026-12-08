@@ -62,9 +62,9 @@ export interface TabsProps extends Omit<
   onValueChange?: (value: string) => void;
   /** Disables every trigger. */
   disabled?: boolean;
-  /** underline (default): text tabs on a hairline with a 1.5px bar under the selected one; soft: rounded-full Polar pill tabs. */
+  /** underline (default): text tabs on a hairline with a 1.5px bar under the selected one; soft: soft-filled Polar tabs. */
   variant?: TabsVariant;
-  /** Pill corner by radius token (default full for soft pills). Underline tabs draw none. */
+  /** Soft tab corner by radius token (default md; pass radius="full" for pills). Underline tabs draw none. */
   radius?: Radius;
   /** Trigger height and type: sm 28, md 34 (default), lg 40. */
   size?: TabsSize;
@@ -171,7 +171,7 @@ export function TabsList({
               variant === 'soft'
                 ? ctx.radius === 'none'
                   ? 'none'
-                  : ctx.radius === undefined || ctx.radius === 'full'
+                  : ctx.radius === 'full'
                     ? 'full'
                     : box.shape
                 : 'full',
@@ -212,7 +212,7 @@ export function TabsTrigger({
         tabsTriggerVariants({
           variant,
           size: ctx.size,
-          radius: variant === 'underline' ? 'none' : (ctx.radius ?? 'full'),
+          radius: variant === 'underline' ? 'none' : (ctx.radius ?? 'md'),
         }),
         className,
       )}

@@ -1,6 +1,6 @@
 ---
 name: caustic
-version: 2.0.0
+version: 2.0.0-alpha.0
 description: "Use when building or editing UI with the Caustic design system (@caustic-ui/react): product apps, workspaces, agent sessions, dashboards, settings, forms, or editorial pages. Finds the right Caustic components and Composition Archetypes with the `caustic` CLI, expands their API only as needed, styles with Caustic tokens, and checks the result with `npx @caustic-ui/cli check`. Not for UI that does not use Caustic."
 ---
 
@@ -45,7 +45,7 @@ Read a reference only when the step below sends you to it.
    Narrow with `--scope core|studio|all`, `--category`. → [reference/routing.md](reference/routing.md)
 3. **Expand.** Run `npx @caustic-ui/cli show <id…> --depth api` for all chosen components to get full Root **and Compound Sub-part** props, defaults, `labelRequired`, guidance, and `consider` alternatives before writing JSX.
    → [reference/composition.md](reference/composition.md)
-4. **Build.** Compose parts inside their parents, pass labels, style with 1px Polar token utilities only, use layout primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `PageContainer`) instead of custom CSS grids or `md:` breakpoints, keep primary CTA neutral ink (`variant="solid"`) and step secondary actions down to `variant="soft"` or `variant="ghost"` (never decorative `tone="info|success|warning"`), and never nest `<Card>` inside `<Card>` or wrap plain sections in Card Soup.
+4. **Build.** Compose parts inside their parents, pass labels, style with 1px Polar token utilities only, use layout primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `PageContainer`) instead of custom CSS grids or `md:` breakpoints, keep primary CTA neutral ink (`variant="solid"`) and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"` (never decorative `tone="info|success|warning"`), and never nest `<Card>` inside `<Card>` or wrap plain sections in Card Soup.
    → [reference/tokens.md](reference/tokens.md)
 5. **Check.** `npx @caustic-ui/cli check <files…>`. Fix every error; read each warning and fix it or say why it stays. Each
    finding names its rule and a fix. → [reference/check.md](reference/check.md)

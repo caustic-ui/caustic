@@ -25,7 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   props: {
     variant:
-      'The round columns. solid = ink; subtle = the track with a 1px border edge; soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.',
+      'The round columns. subtle = the track with a 1px border edge; soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.',
     radius: 'Corner radius of the round columns (the output share inherits it). Default sm.',
     size: 'Rounds height and composition bar: xs 48 / 6px, sm 64 / 8px, md 80 (size-rounds-h) / 10px, lg 80 / 12px (the scale has no taller rounds step). Type and legend stay.',
     rounds:

@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
-import type { BlockRadius, Shadow, Variant } from '../../lib/common-props.ts';
+import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { IconEmphasisProvider } from '../../icons/index.ts';
 import {
@@ -37,11 +37,9 @@ export interface FloatingBarProps extends Omit<ComponentProps<'div'>, 'aria-labe
   label: string;
   /** Item size 34, 30, 28, 24 (lg, md, sm, xs); capsule padding 4 (2 at xs); icon 16, 14, 14, 12. */
   size?: FloatingBarSize | undefined;
-  /** solid (default) = raised fill with the height shadow; subtle = soft face with a 1px inside edge; soft = soft face; outline = raised fill with a 1px edge; ghost = transparent, no shadow. */
-  variant?: Variant | undefined;
   /** Corner radius of the capsule; the items keep their own corner. Default md, the 14px toolbar corner. */
   radius?: BlockRadius | undefined;
-  /** Elevation of the capsule. Default md; a ghost capsule defaults to none. */
+  /** Elevation of the capsule. Default md. */
   shadow?: Shadow | undefined;
   /** Layout axis, arrow-key axis and aria-orientation. */
   orientation?: 'horizontal' | 'vertical' | undefined;
@@ -53,7 +51,6 @@ export function FloatingBar({
   label,
   size = 'lg',
   orientation = 'horizontal',
-  variant,
   radius,
   shadow,
   className,
@@ -102,9 +99,6 @@ export function FloatingBar({
     items[to]?.focus();
   };
 
-  // A ghost capsule sits flat: unless a shadow is given, the elevation drops with the variant.
-  const elevation = shadow ?? (variant === 'ghost' ? 'none' : undefined);
-
   const mergedRef = useMergedRefs(ref, forwardedRef);
 
   return (
@@ -116,10 +110,7 @@ export function FloatingBar({
           role="toolbar"
           aria-label={label}
           aria-orientation={orientation}
-          className={cn(
-            floatingBarVariants({ size, orientation, variant, radius, shadow: elevation }),
-            className,
-          )}
+          className={cn(floatingBarVariants({ size, orientation, radius, shadow }), className)}
           {...props}
           ref={mergedRef}
           onKeyDown={handleKeyDown}

@@ -8,4 +8,5 @@ export {
   type AgentRequestKind,
   type AgentRequestProps,
   type AgentRequestStatus,
+  type AgentRequestVariant,
 } from './agent-request.tsx';

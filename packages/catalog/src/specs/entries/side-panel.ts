@@ -12,19 +12,18 @@ export const entry: CatalogEntryInput = defineEntry({
   guidance: [
     'Put panel tabs (Tabs, SegmentedControl or chips) in the header; the panel holds no content logic.',
     'It reports collapse and width changes; remembering them is up to the app.',
-    'variant is only solid or subtle. Use attached for a panel flush with the wall (no radius, no shadow) and shadow to tune the lift; resizable needs a resizeLabel.',
+    'Use attached for a panel flush with the wall (no radius, no shadow) and shadow to tune the lift; resizable needs a resizeLabel.',
   ],
   category: 'structure',
   labelRequired: true,
   props: {
     placement:
       'Region the panel sits in: start (left column) or end (right column). Sets the attached hairline edge, the collapse icon and the resize handle edge.',
-    variant: 'Look of the surface, see the variant axis.',
     attached:
       'Structure: false floats the panel inset from the stage (radius md, default edge hairline); true sits it flush with the wall (no radius, no shadow, one hairline on the stage edge). Not a look.',
     radius:
       'Corner radius. Default md when floating, none when attached; a value sets every corner.',
-    shadow: 'Height shadow. Default none (edge hairline when solid floating).',
+    shadow: 'Height shadow. Default none (edge hairline when floating).',
     size: 'Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the footer padding steps 8, 12, 16 and 24.',
     label:
       'Accessible name of the landmark (aria-label), for example "Layers". Supplied by the app so it can be translated.',
@@ -62,8 +61,6 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     placement:
       'Region the panel sits in. start = the left column of the stage (library, layers, agent chat); end = the right column (inspector). Sets the attached hairline (the edge facing the stage), the collapse icon, and the resize handle edge and direction (reverse on end).',
-    variant:
-      'Look of the surface; both use the surface fill. solid (default) = the plain fill. subtle = the same fill with a 1px inside edge (border). Structure (attached, shadow) is not a variant.',
     radius:
       'Corner radius. Default md when floating and none when attached. A value sets every corner to that radius token.',
     shadow:

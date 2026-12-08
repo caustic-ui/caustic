@@ -362,7 +362,7 @@ export function SettingsScreen({ loading = false }: { loading?: boolean }): JSX.
                         description="Require a 6-digit TOTP challenge before rotating live signing secrets."
                       >
                         <Button
-                          variant="soft"
+                          variant="outline"
                           size="sm"
                           iconStart={<KeyRound />}
                           onClick={() => setOtpOpen(true)}

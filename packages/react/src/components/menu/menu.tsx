@@ -130,7 +130,7 @@ export function Menu({
   inline = false,
   radius,
   shadow,
-  size = 'xs',
+  size = 'md',
   className,
   children,
   onDrag: _onDrag,

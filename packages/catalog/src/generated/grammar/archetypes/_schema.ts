@@ -176,6 +176,7 @@ export interface CompositionArchetypeGrammar {
   keywords: string[];
   mixes: ArchetypeMixRule[];
   avoid: string[];
+  sampleQueries?: string[] | undefined;
 }
 
 const kebabId = z.string().regex(/^[a-z][a-z0-9-]*$/);
@@ -267,6 +268,7 @@ export const CompositionArchetype: z.ZodType<CompositionArchetypeGrammar> = z.ob
   keywords: z.array(z.string()).min(3),
   mixes: z.array(ArchetypeMixRuleSchema),
   avoid: z.array(z.string()).min(1),
+  sampleQueries: z.array(z.string().min(4)).optional(),
 });
 
 export const CompositionArchetypesSchema: z.ZodType<CompositionArchetypeGrammar[]> = z

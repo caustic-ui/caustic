@@ -309,8 +309,8 @@ function StepRow({ name, steps }: { name: string; steps: string[] }) {
       {steps.map((s) => (
         <div key={s} className="grid min-w-0 gap-4">
           <Swatch color={`var(--cs-${name}-${s})`} className="h-48 w-full" />
-          <span className="text-code-sm text-text tabular-nums">{s}</span>
-          <span className="truncate font-mono text-code-sm text-text-tertiary">
+          <span className="font-ui text-caption font-medium text-text tabular-nums">{s}</span>
+          <span className="truncate font-ui text-caption tabular-nums text-text-tertiary">
             {T.primitiveHex[`${name}-${s}`]}
           </span>
         </div>
@@ -445,8 +445,8 @@ function SemanticPage() {
       <div className="flex min-w-0 items-center gap-12">
         <Swatch color={c ? rgba(c) : 'transparent'} className="size-28 shrink-0" />
         <div className="grid min-w-0 gap-2">
-          <span className="truncate font-mono text-code-sm text-text-secondary">{ref}</span>
-          <span className="truncate font-mono text-code-sm text-text-tertiary tabular-nums">
+          <span className="truncate font-ui text-caption text-text-secondary">{ref}</span>
+          <span className="truncate font-ui text-caption text-text-tertiary tabular-nums">
             {c ? `${c.hex}${c.alpha < 1 ? ` · ${c.alpha}` : ''}` : ''}
           </span>
         </div>
@@ -526,8 +526,8 @@ function ContrastPage() {
     switch (col.key) {
       case 'pair':
         return (
-          <span className="font-mono text-code">
-            {r.fg} <span className="text-text-tertiary">on</span> {r.bg}
+          <span className="font-ui text-small font-medium text-text">
+            {r.fg} <span className="font-normal text-text-tertiary">on</span> {r.bg}
           </span>
         );
       case 'sample': {
@@ -824,7 +824,7 @@ function TypographyPage() {
               <span className="text-title-sm" style={{ fontFamily: `var(--cs-font-${k})` }}>
                 Aa Gg 한글 123
               </span>
-              <span className="truncate font-mono text-code-sm text-text-tertiary">
+              <span className="truncate font-ui text-caption text-text-tertiary">
                 {T.font[k]?.split(',')[0]}
               </span>
             </div>
@@ -881,7 +881,7 @@ function TypographyPage() {
                           </Badge>
                         ) : null}
                       </div>
-                      <span className="text-code-sm text-text-tertiary tabular-nums">
+                      <span className="font-ui text-caption text-text-tertiary tabular-nums">
                         {entry.sizePx}/{entry.lineHeightPx}, weight {entry.weight}, tracking{' '}
                         {entry.trackingEm}em
                       </span>
@@ -944,7 +944,7 @@ function TypographyPage() {
                   className="grid items-baseline gap-8 border-b border-border-subtle pb-8 last:border-b-0 last:pb-0 min-[760px]:grid-cols-[12rem_minmax(0,1fr)]"
                 >
                   <div className="flex items-center gap-8">
-                    <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                    <span className="font-ui text-caption text-text-tertiary tabular-nums">
                       0{ink.tier}
                     </span>
                     <Mono>{ink.token}</Mono>
@@ -1048,7 +1048,7 @@ function TypographyPage() {
             <span className="font-ui text-body font-medium text-text">
               {TL4.kickerTracking.token}
             </span>
-            <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+            <span className="font-ui text-caption text-text-tertiary tabular-nums">
               Latin {TL4.kickerTracking.latinEm}em / Korean {TL4.kickerTracking.koreanEm}em
             </span>
           </div>
@@ -1143,11 +1143,11 @@ function TypographyPage() {
                   </div>
                   <div className="grid gap-4 min-[760px]:grid-cols-[8rem_minmax(0,1fr)]">
                     <span className="font-ui text-caption text-text-secondary">Primary slot</span>
-                    <span className="font-mono text-code-sm text-text">{pairing.primarySlot}</span>
+                    <span className="font-ui text-caption text-text">{pairing.primarySlot}</span>
                   </div>
                   <div className="grid gap-4 min-[760px]:grid-cols-[8rem_minmax(0,1fr)]">
                     <span className="font-ui text-caption text-text-secondary">Secondary slot</span>
-                    <span className="font-mono text-code-sm text-text-secondary">
+                    <span className="font-ui text-caption text-text-secondary">
                       {pairing.secondarySlot}
                     </span>
                   </div>
@@ -1156,7 +1156,7 @@ function TypographyPage() {
                       <span className="font-ui text-caption text-text-secondary">
                         Supporting slot
                       </span>
-                      <span className="font-mono text-code-sm text-text-tertiary">
+                      <span className="font-ui text-caption text-text-tertiary">
                         {tertiarySlot}
                       </span>
                     </div>
@@ -1251,17 +1251,17 @@ function renderBl2ModeCell(row: TableRow, col: TableColumn): ReactNode {
       return <span className="font-ui text-small text-text-secondary">{mode.surfaces}</span>;
     case 'outerBezel':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text tabular-nums">
+        <span className="whitespace-nowrap font-ui text-caption text-text tabular-nums">
           {mode.outerBezelPx !== null
             ? `${mode.outerBezelPx}px (${mode.outerBezelToken ?? ''})`
             : 'none'}
         </span>
       );
     case 'gap':
-      return <span className="font-mono text-code-sm text-text">{mode.gapTokens}</span>;
+      return <span className="font-ui text-caption text-text">{mode.gapTokens}</span>;
     case 'innerPad':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text tabular-nums">
+        <span className="whitespace-nowrap font-ui text-caption text-text tabular-nums">
           {mode.innerPadPx !== null ? `${mode.innerPadPx}px (${mode.innerPadToken ?? ''})` : 'none'}
         </span>
       );
@@ -1289,25 +1289,25 @@ function renderSl3MatrixCell(row: TableRow, col: TableColumn): ReactNode {
       return <span className="font-ui text-body text-text">{item.relationship}</span>;
     case 'tier':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text-secondary">
+        <span className="whitespace-nowrap font-ui text-caption text-text-secondary">
           {item.tier}
         </span>
       );
     case 'productDefault':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text tabular-nums">
+        <span className="whitespace-nowrap font-ui text-caption text-text tabular-nums">
           {item.productDefault}
         </span>
       );
     case 'spacious':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text-secondary tabular-nums">
+        <span className="whitespace-nowrap font-ui text-caption text-text-secondary tabular-nums">
           {item.spacious}
         </span>
       );
     default:
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text-tertiary tabular-nums">
+        <span className="whitespace-nowrap font-ui text-caption text-text-tertiary tabular-nums">
           {item.compact}
         </span>
       );
@@ -1332,7 +1332,7 @@ function renderPageWidthCell(row: TableRow, col: TableColumn): ReactNode {
       return <Mono>{tier.token === 'full' ? 'max-w-none' : `max-w-${tier.token}`}</Mono>;
     case 'width':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text tabular-nums">
+        <span className="whitespace-nowrap font-ui text-caption text-text tabular-nums">
           {tier.rem === tier.px ? tier.rem : `${tier.rem} (${tier.px})`}
         </span>
       );
@@ -1377,12 +1377,10 @@ function SpacePage() {
                 key={alias}
                 className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_4.5rem_minmax(0,1fr)]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   gap-{alias} / p-{px}
                 </span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
-                  {px}px
-                </span>
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">{px}px</span>
                 <span
                   aria-hidden
                   className="h-10 max-w-full rounded-xs bg-border-strong"
@@ -1404,9 +1402,7 @@ function SpacePage() {
                 className="flex items-baseline justify-between gap-8 rounded-sm bg-surface px-12 py-8 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
               >
                 <Mono>p-{k}</Mono>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
-                  {px}px
-                </span>
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">{px}px</span>
               </div>
             ))}
           </div>
@@ -1422,7 +1418,7 @@ function SpacePage() {
           <div className={`${card} grid content-between gap-12`}>
             <div className="flex items-center justify-between gap-8">
               <span className="font-ui text-body font-medium text-text">Unframed</span>
-              <Badge size="xs" variant="soft" className="font-mono">
+              <Badge size="xs" variant="soft" className="tabular-nums">
                 gap-24
               </Badge>
             </div>
@@ -1440,7 +1436,7 @@ function SpacePage() {
           <div className={`${card} grid content-between gap-12`}>
             <div className="flex items-center justify-between gap-8">
               <span className="font-ui text-body font-medium text-text">Standalone matte</span>
-              <Badge size="xs" variant="soft" className="font-mono">
+              <Badge size="xs" variant="soft" className="tabular-nums">
                 gap-16 · p-card
               </Badge>
             </div>
@@ -1460,7 +1456,7 @@ function SpacePage() {
           <div className={`${card} grid content-between gap-12`}>
             <div className="flex items-center justify-between gap-8">
               <span className="font-ui text-body font-medium text-text">Framed bento</span>
-              <Badge size="xs" variant="soft" className="font-mono">
+              <Badge size="xs" variant="soft" className="tabular-nums">
                 p-4 + gap-4
               </Badge>
             </div>
@@ -1489,12 +1485,10 @@ function SpacePage() {
                 key={name}
                 className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_4rem_8rem_minmax(0,1fr)]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   {SURFACE_PAD_UTILITY[name] ?? name}
                 </span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
-                  {px}px
-                </span>
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">{px}px</span>
                 <span
                   aria-hidden
                   className="block h-8 rounded-full bg-border-strong"
@@ -1513,7 +1507,7 @@ function SpacePage() {
             <div key={k} className={`${card} grid gap-12`}>
               <div className="flex items-center justify-between gap-8">
                 <span className="font-ui text-body font-medium text-text">inset-{k}</span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">
                   {x}px × {y}px
                 </span>
               </div>
@@ -1550,7 +1544,7 @@ function SpacePage() {
               ))}
             </SegmentedControl>
             {activeTier ? (
-              <span className="font-mono text-code-sm text-text-secondary tabular-nums">
+              <span className="font-ui text-caption text-text-secondary tabular-nums">
                 {activeTier.rem === activeTier.px
                   ? activeTier.rem
                   : `${activeTier.rem} · ${activeTier.px}`}
@@ -1563,7 +1557,7 @@ function SpacePage() {
                 className="mx-auto grid gap-4 rounded-sm bg-surface px-16 py-16 text-center shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-[width] duration-quick"
                 style={{ width: `${PAGE_WIDTH_BAR_PCT[selectedWidth] ?? 100}%` }}
               >
-                <span className="font-mono text-code-sm text-text">
+                <span className="font-ui text-caption font-medium text-text">
                   {selectedWidth === 'full' ? 'max-w-none' : `max-w-${selectedWidth}`}
                 </span>
                 {activeTier ? (
@@ -1771,7 +1765,7 @@ function SpacePage() {
               <div key={group.id} className="grid gap-12">
                 <div className="flex flex-wrap items-center justify-between gap-8">
                   <span className="font-ui text-body font-medium text-text">{group.title}</span>
-                  <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                  <span className="font-ui text-caption text-text-tertiary tabular-nums">
                     {group.items.length} components
                   </span>
                 </div>
@@ -1810,7 +1804,7 @@ function SpacePage() {
                 key={inv.id}
                 className="grid gap-8 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] min-[760px]:grid-cols-[2.5rem_minmax(0,1fr)] min-[760px]:items-start"
               >
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">
                   0{index + 1}
                 </span>
                 <div className="grid gap-4">
@@ -1871,7 +1865,9 @@ function SpacePage() {
                     <div className="grid gap-4">
                       {arch.zones.map((z) => (
                         <div key={z.slot} className="flex flex-wrap items-center gap-8">
-                          <span className="font-mono text-code-sm text-text">{z.slot}</span>
+                          <span className="font-ui text-caption font-medium text-text">
+                            {z.slot}
+                          </span>
                           <Chip>{z.surface}</Chip>
                           <Chip>{z.emphasis}</Chip>
                           <Chip>pad: {z.pad}</Chip>
@@ -1981,7 +1977,7 @@ function RadiusPage() {
             <div className="rounded-lg border border-border-subtle bg-bg-sunken p-4">
               <div className="flex items-center justify-between gap-8 px-12 py-8">
                 <span className="font-ui text-caption text-text-tertiary">Outer · rounded-lg</span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">
                   18px − 4px
                 </span>
               </div>
@@ -2002,7 +1998,7 @@ function RadiusPage() {
             <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
               <div className="flex items-center justify-between gap-8 px-12 py-8">
                 <span className="font-ui text-caption text-text-tertiary">Outer · rounded-xl</span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">
                   24px − 4px
                 </span>
               </div>
@@ -2051,6 +2047,7 @@ function RadiusPage() {
 }
 
 const FOUR_SIZES = ['xs', 'sm', 'md', 'lg'] as const;
+const FIELD_SIZES = ['sm', 'md', 'lg'] as const;
 
 function formatHeights(heightsPx: Record<string, number | undefined>): string {
   return Object.entries(heightsPx)
@@ -2082,19 +2079,19 @@ function renderSz1FamilyCell(row: TableRow, col: TableColumn): ReactNode {
       );
     case 'scale':
       return (
-        <span className="font-mono text-code-sm text-text tabular-nums">
+        <span className="font-ui text-caption text-text tabular-nums">
           {formatHeights(fam.heightsPx)}
         </span>
       );
     case 'defaultSize':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text-secondary">
+        <span className="whitespace-nowrap font-ui text-caption text-text-secondary">
           {fam.defaultSize}
         </span>
       );
     case 'compact':
       return (
-        <span className="whitespace-nowrap font-mono text-code-sm text-text-tertiary tabular-nums">
+        <span className="whitespace-nowrap font-ui text-caption text-text-tertiary tabular-nums">
           {fam.compactDeltaPx !== null ? `${fam.compactDeltaPx}px` : 'n/a'}
         </span>
       );
@@ -2150,18 +2147,18 @@ function SizesPage() {
       <Section
         id="control"
         title="Control heights"
-        description={`Fields, buttons, and pickers share a 28 / 32 / 36 / 40px ladder (md = 36px; current density: ${compact ? 'compact, -4px' : 'regular'}).`}
+        description={`Fields and pickers share a 32 / 36 / 40px ladder (md = 36px; buttons add xs = 28px; current density: ${compact ? 'compact, -4px' : 'regular'}).`}
       >
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
           <div className="overflow-hidden rounded-lg bg-surface">
-            {FOUR_SIZES.map((s) => (
+            {FIELD_SIZES.map((s) => (
               <div
                 key={s}
                 className="grid items-center gap-16 border-b border-border-subtle px-16 py-16 last:border-b-0 min-[760px]:grid-cols-[8.5rem_minmax(0,1fr)_auto]"
               >
                 <div className="flex items-center gap-8">
                   <Mono>size=&quot;{s}&quot;</Mono>
-                  <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                  <span className="font-ui text-caption text-text-tertiary tabular-nums">
                     {sz('field')[s]}px
                   </span>
                 </div>
@@ -2170,7 +2167,7 @@ function SizesPage() {
                   aria-label={`Field size ${s}`}
                   placeholder={`Input ${s} (${sz('field')[s]}px)`}
                 />
-                <Button size={s} variant={s === 'md' ? 'solid' : 'soft'}>
+                <Button size={s} variant={s === 'md' ? 'solid' : s === 'sm' ? 'outline' : 'soft'}>
                   Button {s}
                 </Button>
               </div>
@@ -2188,10 +2185,10 @@ function SizesPage() {
                 {keys.map((k) => (
                   <div key={k} className="grid grid-cols-[5.5rem_1fr] items-center gap-12">
                     <div className="grid gap-2">
-                      <span className="font-mono text-code-sm text-text">
+                      <span className="font-ui text-caption font-medium text-text">
                         {g}-{k}
                       </span>
-                      <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                      <span className="font-ui text-caption text-text-tertiary tabular-nums">
                         {sz(g)[k]} / {sz(`${g}-compact`)[k]}px
                       </span>
                     </div>
@@ -2225,12 +2222,12 @@ function SizesPage() {
                 key={s}
                 className="grid items-center gap-16 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[680px]:grid-cols-[5rem_1fr_1fr]"
               >
-                <span className="font-mono text-code-sm text-text">{s}</span>
+                <span className="font-ui text-caption font-medium text-text">{s}</span>
                 <div className="flex items-center justify-between gap-12">
                   <Badge size={s} tone="success" dot>
                     Active
                   </Badge>
-                  <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                  <span className="font-ui text-caption text-text-tertiary tabular-nums">
                     {badgeFamily ? `${badgeFamily.heightsPx[s]}px` : ''}
                   </span>
                 </div>
@@ -2238,7 +2235,7 @@ function SizesPage() {
                   <CausticChip size={s} defaultPressed={s === 'sm'}>
                     Filter
                   </CausticChip>
-                  <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                  <span className="font-ui text-caption text-text-tertiary tabular-nums">
                     {chipFamily ? `${chipFamily.heightsPx[s]}px` : ''}
                   </span>
                 </div>
@@ -2258,7 +2255,7 @@ function SizesPage() {
             <div className="grid content-start gap-16 rounded-lg bg-surface p-16">
               <div className="flex items-center justify-between gap-8">
                 <span className="font-ui text-body font-medium text-text">Default surface</span>
-                <Badge size="xs" variant="soft" className="font-mono">
+                <Badge size="xs" variant="soft" className="tabular-nums">
                   md · 36px
                 </Badge>
               </div>
@@ -2289,7 +2286,7 @@ function SizesPage() {
             <div className="grid content-start gap-12 rounded-lg bg-surface p-16">
               <div className="flex items-center justify-between gap-8">
                 <span className="font-ui text-body font-medium text-text">Inline row context</span>
-                <Badge size="xs" tone="info" variant="soft" className="font-mono">
+                <Badge size="xs" tone="info" variant="soft" className="tabular-nums">
                   md → 32px
                 </Badge>
               </div>
@@ -2345,7 +2342,7 @@ function SizesPage() {
                     <Icon className="size-icon-sm shrink-0 text-text-tertiary" />
                     <span className="truncate font-ui text-small text-text">{label}</span>
                   </span>
-                  <span className="shrink-0 font-mono text-code-sm text-text-tertiary tabular-nums">
+                  <span className="shrink-0 font-ui text-caption text-text-tertiary tabular-nums">
                     row-{key} · {px}px
                   </span>
                 </div>
@@ -2406,10 +2403,10 @@ function SizesPage() {
                 key={dim.token}
                 className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[11rem_4rem_minmax(0,1fr)_10rem]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   {dim.token}
                 </span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">
                   {dim.px}px
                 </span>
                 <span
@@ -2477,7 +2474,7 @@ function SizesPage() {
                 className="flex items-baseline justify-between gap-8 border-b border-border-subtle py-4"
               >
                 <Mono>{k}</Mono>
-                <span className="text-code-sm text-text-tertiary tabular-nums">{px}px</span>
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">{px}px</span>
               </div>
             ))}
           </div>
@@ -2516,7 +2513,7 @@ function ElevationPage() {
             <div key={k} className="grid gap-8">
               <div
                 title={T.elevation[theme][k]}
-                className="grid h-80 place-items-center rounded-md bg-surface font-mono text-code text-text-secondary"
+                className="grid h-80 place-items-center rounded-md bg-surface font-ui text-small font-medium text-text-secondary"
                 style={{ boxShadow: `var(--cs-elevation-${k})` }}
               >
                 shadow-{k}
@@ -2708,11 +2705,11 @@ function MotionPage() {
             <span
               aria-hidden
               data-testid="motion-dot"
-              className="absolute top-4 size-32 rounded-full bg-surface-inverse shadow-1"
+              className="absolute top-4 size-32 rounded-full bg-surface-inverse shadow-sm"
               style={dotStyle}
             />
           </div>
-          <p className="m-0 font-mono text-code-sm text-text-tertiary">
+          <p className="m-0 font-ui text-caption tabular-nums text-text-tertiary">
             {T.motion.duration[dur]}ms, {easeLabel(ease)}
             {reduced ? ', reduced motion: no transition' : ''}
           </p>
@@ -2731,12 +2728,10 @@ function MotionPage() {
                 key={k}
                 className="grid items-center gap-x-16 gap-y-8 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[12.5rem_4.5rem_minmax(0,1fr)]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   duration-{k}
                 </span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
-                  {ms}ms
-                </span>
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">{ms}ms</span>
                 <span className="grid min-w-0 gap-4">
                   <span
                     aria-hidden
@@ -2765,12 +2760,14 @@ function MotionPage() {
                 key={k}
                 className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">ease-{k}</span>
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
+                  ease-{k}
+                </span>
                 <div className="grid min-w-0 gap-2">
                   {easingUse[k] ? (
                     <span className="font-ui text-small text-text-secondary">{easingUse[k]}</span>
                   ) : null}
-                  <span className="break-all font-mono text-code-sm text-text-tertiary">
+                  <span className="break-all font-ui text-caption tabular-nums text-text-tertiary">
                     {v.length > 90 ? `${v.slice(0, 90)}…` : v}
                   </span>
                 </div>
@@ -2792,10 +2789,10 @@ function MotionPage() {
                 key={k}
                 className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   spring-{k}
                 </span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">
                   stiffness {s.stiffness}, ζ {s.damping}
                 </span>
               </div>
@@ -2816,10 +2813,10 @@ function MotionPage() {
                 key={k}
                 className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   scale-{k}
                 </span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">{n}</span>
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">{n}</span>
               </div>
             ))}
             {Object.entries(T.motion.shift).map(([k, px]) => (
@@ -2827,17 +2824,17 @@ function MotionPage() {
                 key={k}
                 className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]"
               >
-                <span className="whitespace-nowrap font-mono text-code-sm text-text">
+                <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   shift-{k}
                 </span>
-                <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
-                  {px}px
-                </span>
+                <span className="font-ui text-caption text-text-tertiary tabular-nums">{px}px</span>
               </div>
             ))}
             <div className="grid items-baseline gap-x-16 gap-y-4 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[700px]:grid-cols-[11.5rem_minmax(0,1fr)]">
-              <span className="whitespace-nowrap font-mono text-code-sm text-text">stagger</span>
-              <span className="font-mono text-code-sm text-text-tertiary tabular-nums">
+              <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
+                stagger
+              </span>
+              <span className="font-ui text-caption text-text-tertiary tabular-nums">
                 {T.motion.stagger.step}ms per item, at most {T.motion.stagger.max} items
               </span>
             </div>
@@ -2900,7 +2897,7 @@ function IconsPage() {
                     kind="mark"
                     className={ORB_TONE_CLASS[tone]}
                   />
-                  <span className="font-mono text-code-sm text-text-tertiary">{tone}</span>
+                  <span className="font-ui text-caption text-text-tertiary">{tone}</span>
                 </span>
               ))}
             </div>
@@ -2945,7 +2942,7 @@ function IconsPage() {
               {CATEGORY_KINDS.map((kind) => (
                 <span key={kind} className="grid justify-items-center gap-8">
                   <KindGlyph kind={kind} size={size} title={kind} />
-                  <span className="font-mono text-code-sm text-text-tertiary">{kind}</span>
+                  <span className="font-ui text-caption text-text-tertiary">{kind}</span>
                 </span>
               ))}
             </div>

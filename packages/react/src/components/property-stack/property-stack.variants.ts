@@ -10,7 +10,7 @@ import {
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type PropertyStackVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   radius?: BlockRadius;
   shadow?: Shadow;
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -18,7 +18,7 @@ type PropertyStackVariantAxes = {
 
 /**
  * A titled stack is a padded section with a hairline under it (none on the last one). Common props (owner
- * 2026-10-26), unset = today: variant ghost (default) is the bare section; solid puts it on surface.raised, soft on
+ * 2026-10-26), unset = today: variant ghost (default) is the bare section; soft puts it on
  * surface.muted, outline draws a 1px border edge. radius and shadow shape that panel. size sets the section rhythm
  * itself: xs 8 / 6, sm 10 / 8, lg 16 / 12 (padding / gap); md (default) is 12 / 8.
  */
@@ -27,7 +27,6 @@ export const propertyStackVariants: VariantFn<PropertyStackVariantAxes> = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-surface-raised',
         soft: 'bg-surface-muted',
         outline: 'shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
         ghost: '',

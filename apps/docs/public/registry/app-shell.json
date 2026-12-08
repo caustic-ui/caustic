@@ -3,7 +3,7 @@
   "id": "app-shell",
   "kind": "component",
   "title": "app-shell",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/app-shell/app-shell.tsx",

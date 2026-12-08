@@ -127,7 +127,7 @@ Severity: `error`.
 
 **Why.** The component has no style for it and falls back silently.
 
-**Fix.** Use one of the values the finding lists. Common mappings: primary → the default Button (ink, solid); secondary → `variant="soft"`; subtle → `variant="ghost"`; destructive → `tone="danger"`.
+**Fix.** Use one of the values the finding lists. Common mappings: primary → the default Button (ink, solid); secondary → `variant="soft"` or `variant="outline"`; subtle → `variant="ghost"`; destructive → `tone="danger"`.
 
 <a id="prop-deprecated"></a>
 ## prop-deprecated
@@ -183,11 +183,11 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`) pass.
+**Catches** two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`) pass.
 
 **Why.** Every viewport band needs one clear primary action. Multiple solid ink buttons compete for attention and flatten the hierarchy of the screen.
 
-**Fix.** Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"` or `variant="ghost"`.
+**Fix.** Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"`.
 
 <a id="compose-decorative-button-tone"></a>
 ## compose-decorative-button-tone
@@ -199,7 +199,7 @@ Severity: `warning`.
 
 **Why.** Caustic follows an ink-first hierarchy: interactive buttons stay neutral ink (`surface-inverse`) or `tone="danger"` for destructive actions; status colors belong on `Badge` or `Alert`, not general CTA buttons.
 
-**Fix.** Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, or `"ghost"`.
+**Fix.** Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, `"outline"`, or `"ghost"`.
 
 <a id="layout-sibling-margin"></a>
 ## layout-sibling-margin
@@ -281,7 +281,7 @@ Severity: `warning`.
 
 **Catches** `font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings.
 
-**Why.** Caustic establishes typographic hierarchy through type scale, measure, and four-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.
+**Why.** Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.
 
 **Fix.** Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats.
 
@@ -377,7 +377,7 @@ Severity: `warning`.
 
 **Catches** `box-content` or unconditional `[&_[data-slot=...]]` text color overrides.
 
-**Why.** Caustic components rely on `border-box` and child-owned four-tier ink hierarchy.
+**Why.** Caustic components rely on `border-box` and child-owned five-tier ink hierarchy.
 
 **Fix.** Keep `border-box` sizing and let child slots own their own ink color tokens.
 

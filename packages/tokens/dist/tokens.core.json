@@ -1,5 +1,5 @@
 {
-  "$description": "Caustic 2.0.0 primitives: gray and hue steps",
+  "$description": "Caustic 2.0.0-alpha.0 primitives: gray and hue steps",
   "color": {
     "gray-light": {
       "50": {
@@ -1476,7 +1476,7 @@
           "value": 14,
           "unit": "px"
         },
-        "lineHeight": 1.5,
+        "lineHeight": 1.4285714285714286,
         "fontWeight": 400,
         "letterSpacing": {
           "value": 0,
@@ -1540,7 +1540,7 @@
           "value": 24,
           "unit": "px"
         },
-        "lineHeight": 1.375,
+        "lineHeight": 1.3333333333333333,
         "fontWeight": 400,
         "letterSpacing": {
           "value": -0.015,
@@ -1572,7 +1572,7 @@
           "value": 36,
           "unit": "px"
         },
-        "lineHeight": 1.25,
+        "lineHeight": 1.2222222222222223,
         "fontWeight": 400,
         "letterSpacing": {
           "value": -0.02,

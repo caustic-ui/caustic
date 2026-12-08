@@ -26,21 +26,21 @@ export interface BadgeProps extends ComponentProps<'span'> {
   tone?: Tone | 'category';
   /** The hue of tone category: 1 to 9 (1 green … 9 pink), or a kind: inject cobalt, hook yellow, drive purple, tool green, block neutral. Unset is blue. Ignored unless tone is category. */
   category?: CategoryIndex | CategoryKind;
-  /** Emphasis: soft (default) tinted fill, outline hairline edge, or solid fill. */
+  /** Emphasis: soft (default) tinted fill or outline hairline edge. */
   variant?: BadgeVariant;
   /** Corner radius: full (pill) by default, xs is the square tag. Mono and lead default to sm. */
   radius?: Radius;
   /** Height and type: xs 18, sm 20 (default), md 24, lg 28. */
   size?: Exclude<Size, 'xl'>;
-  /** Leading icon (with token: the token kind icon, 12px tertiary). */
+  /** Leading icon (with token: the token kind icon, tertiary). */
   icon?: ReactNode;
-  /** Leading status mark: a 1.5px ring in the tone colour (the on colour on a solid badge). Never a solid disc. */
+  /** Leading status mark: a 1.5px ring in the tone colour. Never a solid disc. */
   dot?: boolean;
   /** Leading colour square: a CSS colour string, or an element rendered inside it. Ringed in border. */
   swatch?: ReactNode;
   /** Token name form: the label sits on the sunken well (or the tone wash) with an edge; the label truncates from the start. */
   token?: boolean;
-  /** Leading grade ("AA"): the tone solid with its on colour, inverted on a solid badge. Gives the contrast shape. */
+  /** Leading grade ("AA"): the tone solid with its on colour. Gives the contrast shape. */
   lead?: ReactNode;
   /** Label or count. */
   children?: ReactNode;

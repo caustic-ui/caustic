@@ -12,7 +12,7 @@ type CheckboxVariantAxes = { tone?: Tone; size?: 'xs' | 'sm' | 'md' | 'lg' };
  */
 export const checkboxVariants: VariantFn<CheckboxVariantAxes> = cva(
   [
-    'inline-grid size-check shrink-0 place-items-center rounded-sm bg-surface text-text-inverse transition-control',
+    'inline-grid size-check shrink-0 place-items-center align-middle rounded-sm bg-surface text-text-inverse transition-control',
     'shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)] outline-none focus-visible:shadow-focus',
     // Invalid: scoped to enabled boxes because disabled wins (the tone drops out). The extra :enabled also lifts it
     // above data-[state=checked|indeterminate]:shadow-none, so checked and mixed boxes keep it.

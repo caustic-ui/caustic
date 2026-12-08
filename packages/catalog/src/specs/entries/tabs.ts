@@ -11,7 +11,7 @@ export const entry: CatalogEntryInput = defineEntry({
     { id: 'breadcrumb', when: 'the user moves up a hierarchy rather than across siblings' },
   ],
   guidance: [
-    'Use underline (default) for top-level page tabs and soft for compact pill tabs inside panels.',
+    'Use underline (default) for top-level page tabs and soft for compact squircle tabs inside panels.',
     'Keep each tab label concise (one or two words) and give TabsList an aria-label.',
   ],
   category: 'navigation',
@@ -27,7 +27,8 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultValue: 'Uncontrolled initial value.',
     disabled: 'Disables every trigger.',
     variant: 'Tab look (see variants).',
-    radius: 'Pill corner by radius token. Underline tabs draw none.',
+    radius:
+      'Tab corner by radius token (default md on soft tabs; pass full for pills). Underline tabs draw none.',
     size: 'Trigger height and type: sm 28 small, md 34 (tab-h) body, lg 40 body.',
     children: 'A list of triggers and optional panels.',
   },
@@ -37,8 +38,9 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     gap: 'Space between triggers. auto: 20 on underline, 4 between pills; a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',
     variant:
-      'underline (default): text tabs on a hairline with a 1.5px ink bar under the selected tab. soft: rounded-full Polar pill tabs on bg-surface-raised.',
-    radius: 'Pill corner: full by default on soft pill tabs. Underline tabs draw none.',
+      'underline (default): text tabs on a hairline with a 1.5px ink bar under the selected tab. soft: squircle tabs (default radius md) on bg-surface-raised.',
+    radius:
+      'Tab corner: md (squircle) by default on soft tabs; pass full for pill tabs. Underline tabs draw none.',
   },
   docs: {
     keyboard: {

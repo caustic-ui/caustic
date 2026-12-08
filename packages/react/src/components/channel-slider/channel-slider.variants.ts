@@ -1,16 +1,17 @@
 import { cva } from 'class-variance-authority';
 import { sizeNoneClass, type Size } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import type { SegmentedControlVariant } from '../segmented-control/segmented-control.variants.ts';
 
-type ChannelSliderVariantAxes = { variant?: 'solid' | 'soft' | 'outline' | 'ghost'; size?: Size };
+type ChannelSliderVariantAxes = { variant?: SegmentedControlVariant; size?: Size };
 
 /** Vertical stack, 12px gap. size steps the swatch and the readout; variant goes to the space switch (SegmentedControl). */
 export const channelSliderVariants: VariantFn<ChannelSliderVariantAxes> = cva('grid gap-12', {
   variants: {
-    variant: { solid: '', soft: '', outline: '', ghost: '' },
+    variant: { soft: '', outline: '', ghost: '' },
     size: sizeNoneClass,
   },
-  defaultVariants: { variant: 'solid', size: 'md' },
+  defaultVariants: { variant: 'soft', size: 'md' },
 });
 
 type ChannelSliderWellVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };

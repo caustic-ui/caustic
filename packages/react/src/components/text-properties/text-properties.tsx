@@ -104,8 +104,8 @@ export interface TextPropertiesProps extends Omit<
   ComponentProps<'div'>,
   'defaultValue' | 'onChange'
 > {
-  /** Section emphasis: ghost (default, no fill), soft (sunken), outline (hairline) or solid (raised). */
-  variant?: Exclude<Variant, 'subtle'> | undefined;
+  /** Section emphasis: ghost (default, no fill), soft (sunken) or outline (hairline). */
+  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
   /** Corner of the section: none (default), xs, sm, md, lg or xl. */
   radius?: BlockRadius | undefined;
   /** Row gap of the section: xs, sm, md (default) or lg. */
@@ -561,9 +561,7 @@ export function TextProperties({
           >
             <Info />
           </span>
-          <span data-slot="text-properties-notice-text" className="leading-4">
-            {labels.notice(styleRuns)}
-          </span>
+          <span data-slot="text-properties-notice-text">{labels.notice(styleRuns)}</span>
         </div>
       ) : null}
       {children}

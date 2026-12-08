@@ -181,10 +181,11 @@ export function RadioGroupItem({
     </button>
   );
   if (!children) return radio;
+  const wrappedRadio = <span className="inline-flex h-lh shrink-0 items-center">{radio}</span>;
   if (description === null || description === undefined)
     return (
       <label data-slot="radio-group-label" className={radioLabelVariants({ size: ctx?.size })}>
-        {radio}
+        {wrappedRadio}
         {children}
       </label>
     );
@@ -194,7 +195,7 @@ export function RadioGroupItem({
       data-checked={checked || undefined}
       className={radioLabelVariants({ size: ctx?.size, multiline: true })}
     >
-      {radio}
+      {wrappedRadio}
       <span data-slot="radio-group-text" className="grid min-w-0 gap-4">
         <span data-slot="radio-group-name" className={radioNameVariants({ checked })}>
           {children}

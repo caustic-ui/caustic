@@ -156,7 +156,7 @@ export function IconsHubPage(): JSX.Element {
                         className="flex flex-col items-center gap-4 rounded-sm bg-surface-raised px-12 py-8 text-text"
                       >
                         <IconByName name={selectedMeta.name} size={20} emphasis={e} />
-                        <span className="font-mono text-code-sm text-text-tertiary">{e}</span>
+                        <span className="font-ui text-caption text-text-tertiary">{e}</span>
                       </div>
                     ))}
                   </div>
@@ -164,7 +164,9 @@ export function IconsHubPage(): JSX.Element {
                     {SIZES.map((s) => (
                       <div key={s} className="flex flex-col items-center gap-2">
                         <IconByName name={selectedMeta.name} size={Number(s)} emphasis={emphasis} />
-                        <span className="font-mono text-code-sm text-text-tertiary">{s}</span>
+                        <span className="font-ui text-caption tabular-nums text-text-tertiary">
+                          {s}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -183,7 +185,7 @@ export function IconsHubPage(): JSX.Element {
                 </div>
                 <div className="flex flex-wrap gap-8 text-small text-text-tertiary">
                   {selectedMeta.tags.map((tag) => (
-                    <span key={tag} className="font-mono text-code-sm">
+                    <span key={tag} className="font-ui text-caption">
                       #{tag}
                     </span>
                   ))}
@@ -193,7 +195,7 @@ export function IconsHubPage(): JSX.Element {
                     {copiedKey === 'jsx' ? <Check size={14} /> : <Copy size={14} />}
                     {copiedKey === 'jsx' ? 'Copied JSX' : 'Copy JSX'}
                   </Button>
-                  <Button size="sm" variant="soft" onClick={() => copyText('svg', svgSnippet)}>
+                  <Button size="sm" variant="outline" onClick={() => copyText('svg', svgSnippet)}>
                     {copiedKey === 'svg' ? <Check size={14} /> : <Copy size={14} />}
                     {copiedKey === 'svg' ? 'Copied SVG' : 'Copy SVG'}
                   </Button>
@@ -285,7 +287,6 @@ export function IconsHubPage(): JSX.Element {
                   key={item.name}
                   type="button"
                   variant="ghost"
-                  radius="md"
                   aria-pressed={active}
                   onClick={() => setSelectedName(item.name)}
                   className={
@@ -295,7 +296,7 @@ export function IconsHubPage(): JSX.Element {
                   }
                 >
                   <IconByName name={item.name} size={size} />
-                  <span className="max-w-full truncate font-mono text-code-sm text-text-secondary">
+                  <span className="max-w-full truncate font-ui text-caption text-text-secondary">
                     {item.name}
                   </span>
                 </Button>

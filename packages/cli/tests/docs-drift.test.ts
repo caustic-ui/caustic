@@ -21,7 +21,7 @@ const repo = join(here, '../../..');
 const catalog = testCatalog();
 
 void describe('docs and CLI drift guard', () => {
-  void it('contains zero legacy spacing, font-semibold, Button outline, or accent/agent poisons', () => {
+  void it('contains zero legacy spacing, font-semibold, or accent/agent poisons', () => {
     const skillFiles = [
       'packages/catalog/skills/caustic/SKILL.md',
       'packages/catalog/skills/caustic/reference/routing.md',
@@ -54,8 +54,6 @@ void describe('docs and CLI drift guard', () => {
       },
     ]) {
       assert.doesNotMatch(f.text, /1 step = 4px/, f.name);
-      assert.doesNotMatch(f.text, /variant="outline"/, f.name);
-      assert.doesNotMatch(f.text, /outline or ghost/, f.name);
     }
 
     assert.ok(catalog.tokens.size?.includes('page-lg'));
@@ -79,6 +77,70 @@ void describe('docs and CLI drift guard', () => {
 
     assert.doesNotMatch(skillFiles[1]?.text ?? '', /`font-semibold` \|/, 'tokens.md Family row');
     assert.doesNotMatch(themeText, /:\s*'(?:accent|agent)'/, 'theme.ts legacy TONE_OF_HUE');
+  });
+
+  void it('uses bg-fill-selected for active navigation rows instead of bg-surface', () => {
+    const navListVariantsText = readFileSync(
+      join(repo, 'packages/react/src/components/nav-list/nav-list.variants.ts'),
+      'utf8',
+    );
+    const docsShellText = readFileSync(join(repo, 'apps/docs/src/shell.tsx'), 'utf8');
+
+    assert.match(
+      navListVariantsText,
+      /bg-fill-selected/,
+      'nav-list.variants.ts must use bg-fill-selected for active navigation rows',
+    );
+    assert.doesNotMatch(
+      navListVariantsText,
+      /aria-\[current=page\]:bg-surface/,
+      'nav-list.variants.ts must not use aria-[current=page]:bg-surface',
+    );
+    assert.match(
+      docsShellText,
+      /bg-fill-selected/,
+      'apps/docs/src/shell.tsx must use bg-fill-selected for active sidebar rows',
+    );
+    assert.doesNotMatch(
+      docsShellText,
+      /aria-\[current=page\]:bg-surface/,
+      'apps/docs/src/shell.tsx must not use aria-[current=page]:bg-surface',
+    );
+    assert.doesNotMatch(
+      docsShellText,
+      /current\s*\?\s*['"`][^'"`]*\bbg-surface\b/,
+      'apps/docs/src/shell.tsx must not use bg-surface for active sidebar rows',
+    );
+  });
+
+  void it('keeps Light preview stages on bg-surface and enforces canonical component defaults', () => {
+    const componentPageText = readFileSync(join(repo, 'apps/docs/src/pages/component.tsx'), 'utf8');
+    const docsUiText = readFileSync(join(repo, 'apps/docs/src/ui.tsx'), 'utf8');
+
+    assert.match(
+      componentPageText,
+      /stageTheme === 'light' \? 'bg-surface' : 'bg-bg'/,
+      'Playground stages must render on bg-surface in light theme and bg-bg in dark theme',
+    );
+    assert.match(
+      docsUiText,
+      /effectiveTheme === 'light' \? 'bg-surface' : 'bg-bg'/,
+      'Specimen inline stage must render on bg-surface in light theme and bg-bg in dark theme',
+    );
+    assert.match(
+      docsUiText,
+      /fsTheme === 'light' \? 'bg-surface' : 'bg-bg'/,
+      'Specimen fullscreen stage must render on bg-surface in light theme and bg-bg in dark theme',
+    );
+
+    assert.equal(catalog.components.button?.exportProps.Button?.radius?.default, 'md');
+    assert.equal(catalog.components['icon-button']?.exportProps.IconButton?.radius?.default, 'md');
+    assert.equal(catalog.components.pagination?.exportProps.Pagination?.radius?.default, 'md');
+    assert.equal(
+      catalog.components['toggle-group']?.exportProps.ToggleGroup?.variant?.default,
+      'soft',
+    );
+    assert.equal(catalog.components.calendar?.exportProps.Calendar?.shadow?.default, 'none');
   });
 
   void it('keeps Token SSOT, rules-core, and grammar SL4 scales aligned', async () => {

@@ -138,6 +138,23 @@ export const choiceGroupCardTitleVariants: VariantFn<ChoiceGroupCardTitleVariant
   },
 );
 
+type ChoiceGroupCardIndicatorWrapVariantAxes = {
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+};
+
+export const choiceGroupCardIndicatorWrapVariants: VariantFn<ChoiceGroupCardIndicatorWrapVariantAxes> =
+  cva('col-start-2 row-start-1 inline-flex h-lh shrink-0 items-center text-balance', {
+    variants: {
+      size: {
+        xs: 'text-small',
+        sm: 'text-body',
+        md: 'text-body',
+        lg: 'text-title-sm',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  });
+
 type ChoiceGroupCardIndicatorVariantAxes = { selection?: 'invert' | 'tint' };
 
 /**
@@ -148,7 +165,7 @@ type ChoiceGroupCardIndicatorVariantAxes = { selection?: 'invert' | 'tint' };
 export const choiceGroupCardIndicatorVariants: VariantFn<ChoiceGroupCardIndicatorVariantAxes> = cva(
   [
     'pointer-events-none inline-grid size-check flex-none place-items-center rounded-full transition-control [&_svg]:size-icon-sm',
-    'col-start-2 row-start-1 bg-surface text-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
+    'bg-surface text-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
     'group-data-[type=checkbox]/choice:rounded-sm',
     'group-data-[state=checked]/choice:shadow-none',
     'group-disabled/choice:bg-surface-muted group-disabled/choice:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
@@ -233,7 +250,7 @@ type ChoiceGroupAnswerVariantAxes = {
 // Rows of an indicator column and the text. variant is the row face, size the padding and type, radius by token.
 export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> = cva(
   [
-    'group grid grid-cols-[var(--cs-icon-lg)_1fr] gap-8 text-left font-ui text-text',
+    'group grid grid-cols-[var(--cs-icon-lg)_1fr] items-start gap-8 text-left font-ui text-text',
     'outline-none transition-control focus-visible:shadow-focus',
     // Chosen: no elevation of the row's own; the selection sets its edge. The focus ring stays in both.
     'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:focus-visible:shadow-focus',

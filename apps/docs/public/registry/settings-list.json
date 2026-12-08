@@ -3,7 +3,7 @@
   "id": "settings-list",
   "kind": "component",
   "title": "settings-list",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/settings-list/index.ts",

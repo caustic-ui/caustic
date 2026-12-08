@@ -167,8 +167,8 @@ export interface StrokeEditorProps extends Omit<
   ComponentProps<'div'>,
   'defaultValue' | 'onChange'
 > {
-  /** Emphasis of the section container: ghost (default, none), soft, outline or solid. */
-  variant?: Exclude<Variant, 'subtle'> | undefined;
+  /** Emphasis of the section container: ghost (default, none), soft or outline. */
+  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
   /** Corner of the section container. A composite takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Gap between the three sections: xs, sm, md (default) or lg. */
@@ -540,7 +540,7 @@ export function StrokeEditor({
               >
                 <Input
                   variant="outline"
-                  size="xs"
+                  size="sm"
                   aria-label={labels.dashPattern}
                   placeholder={labels.dashPatternPlaceholder}
                   spellCheck={false}

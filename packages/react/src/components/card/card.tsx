@@ -150,15 +150,15 @@ export function CardDescription({ className, ...props }: ComponentProps<'span'>)
 }
 
 /**
- * Direct control in a header: IconButton sm, Badge or Switch. Pulled up so its hit area does not push the title down;
- * an IconButton is also pulled to the right edge.
+ * Direct control in a header: IconButton sm, Badge or Switch. Centred inside headerAlign="center" and WellCardHeader;
+ * anchored to the 24px first line of CardTitle inside headerAlign="start".
  */
 export function CardTrailing({ className, ...props }: ComponentProps<'div'>): JSX.Element {
   return (
     <div
       data-slot="card-trailing"
       className={cn(
-        'flex flex-none items-center -mt-2 has-[[data-slot=icon-button]]:-mt-4 has-[[data-slot=icon-button]]:-mr-4',
+        'flex flex-none items-center group-data-[align=start]/card-header:h-24',
         className,
       )}
       {...props}

@@ -9,14 +9,13 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 1. Hierarchy
 
 - Can you name the one thing each region is for, and is it the most visible thing there?
-- Type does the ranking: one title per region (`text-title-sm`, `text-title`, `text-title-lg`), body in `text-body`, support text in
-  `text-text-secondary`, meta in `text-text-tertiary`. Emphasis comes from weight and size, not colour.
+- Type does the ranking: one title per region (`text-title-sm`, `text-title`, `text-title-lg`), body in `text-body` (`14/20`), and five-tier ink (`text-text`, `text-text-secondary`, `text-text-tertiary`, `text-text-placeholder`, `text-text-disabled`). Use `font-normal` (400) and `font-medium` (500) only — never `font-semibold`, `font-bold`, `font-extrabold`, or `font-black`. Emphasis comes from scale and ink contrast, not colour.
 - Headers carry their own weight. A small label above every heading, or numbered sections, is a default to drop
   unless the sequence matters.
 
 ## 2. Density
 
-- Caustic targets calm, high-density product UI: controls default to compact product heights (`md` by default; `sm` and `xs` in dense toolbars and inspectors), not marketing-scale chrome.
+- Caustic targets calm, high-density product UI: controls default to compact product heights (`md` 36px by default; `Input` and field family use `sm | md | lg` at 32 / 36 / 40px, while `Button` and `IconButton` also offer `xs` in dense toolbars and inspectors, and static `Badge` defaults to `xs` 20px), not marketing-scale chrome.
 - Space follows the 10-step Polar canonical ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`): tight inside a group, at least `2x` wider between groups. Cards and panels use semantic insets (`p-card` 24px, `p-card-sm` 16px, `p-panel` 24px).
 - No container without a reason. A section with a `SectionHeader` and plain content often reads better than the same
   content wrapped in a card. Never a card inside a card.
@@ -24,18 +23,20 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 3. Ink first, one primary action
 
 - Count solid fills per region. More than one confirming action is a finding.
-- Primary actions are ink (the default `Button`); secondary is `variant="soft"`, quiet is `variant="ghost"`.
+- Primary actions are ink (`solid`); reserve `variant="solid"` for primary CTAs (`Button`, `IconButton`) and `Toast` surface, while non-CTA display/inspector primitives and `AgentRequest` (`soft | outline | ghost`) use `soft`, `outline`, or `ghost`. Secondary actions balance `soft` (matte recessed fill) and `outline` (matte surface + subtle 1px hairline border), and quiet inline actions use `ghost` — keep them distinct in light mode without double border+fill emphasis.
 - Emphasis is ink, not a hue. If a colour fill is decoration, remove it.
 - Status colours (success, warning, danger, info) appear only where they mean status, and `tone` is used only on the
   components that have it (see [composition.md](composition.md#the-style-props)).
 
 ## 4. Depth
 
-- Resting things (cards, lists, inputs, sections) are solid with one 1px edge line (`shadow-edge`), no elevation.
-- Floating things (toolbars, popovers, menus, toasts, sheets, floating panels) are solid with one elevation shadow.
+- Resting inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `shadow="none"` with at most one 1px edge line (`shadow-edge`) when needed, while `Composer`, `ScrollRail`, lists, inputs, and sections carry no resting drop shadow and expose no `shadow` prop.
+- Overlay-only default shadow: only floating overlays (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker` popup, `ColorPicker` popup, `AgentRequest` review) default to `shadow >= sm` (color/canvas drag thumbs keep `--cs-elevation-thumb` for contrast over gradients).
 - No surface has both an edge line and a shadow. No translucency, no `backdrop-blur`, no glow.
+- Selected or active sidebar and navigation list rows (`NavList`) use the muted `bg-fill-selected` state layer across light and dark themes — never pure white `bg-surface` or `bg-surface-raised`. Single-design components (`FloatingBar`, `Calendar`, `SidePanel`, `Timeline` with its single canonical `solid` selection look, `Progress`, `Separator`, and solid-track `Slider`) expose no `variant` prop.
+- `SegmentedControl` uses `soft` (default borderless recessed track + flat thumb with zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless) — never double border and fill emphasis. `ToggleGroup` defaults to `soft` (`soft | ghost`) and `ButtonGroup` matches its `p-2` track and `24/28/32/36` item scale.
 - A `shadow` prop is set only on components that have one; a control or an editor never floats.
-- Corners are concentric: an inner radius is never larger than its container's.
+- Corners are concentric: general controls (`Button`, `IconButton`, `Pagination`, `Tabs` soft, `Breadcrumb` soft; `Breadcrumb` ghost defaults to `radius="sm"`) default to `radius="md"` (squircle; `full` is opt-in, while `Badge`/`Chip`/`Avatar`/`Switch`/`Radio` stay pill/circular), and an inner radius is never larger than its container's.
 
 ## 5. Agent screens
 

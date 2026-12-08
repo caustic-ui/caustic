@@ -248,7 +248,7 @@ export interface GradientEditorProps extends Omit<
     | undefined;
   /** One field commits; return false to reject the change. */
   onFieldCommit?: ((change: GradientChange) => boolean | void) | undefined;
-  /** Face of every field inside the editor (the angle, the stop positions and colors, the start and end): outline (default) or ghost, the Input faces. */
+  /** Face of every field inside the editor (the angle, the stop positions and colors, the start and end): outline (default), soft, or ghost, the Input faces. */
   variant?: FieldVariant | undefined;
   /** Gap between the canvas and the stop list: xs 8, sm 12, md 16, lg 20; the controls keep their size. */
   size?: Exclude<Size, 'xl'> | undefined;
@@ -351,7 +351,7 @@ function StopHexField({
       <Input
         aria-label={label}
         variant={variant}
-        size="xs"
+        size="sm"
         prefix={<Link2 />}
         readOnly
         disabled={disabled}
@@ -366,7 +366,7 @@ function StopHexField({
     <Input
       aria-label={label}
       variant={variant}
-      size="xs"
+      size="sm"
       prefix="#"
       className={hexInputClass}
       disabled={disabled}
@@ -952,7 +952,7 @@ export function GradientEditor({
             >
               <NumberField
                 variant={variant}
-                size="xs"
+                size="sm"
                 aria-label={labels.angle}
                 suffix="°"
                 value={isMixed('angle') ? null : angleInt}
@@ -1060,7 +1060,7 @@ export function GradientEditor({
                 >
                   <NumberField
                     variant={variant}
-                    size="xs"
+                    size="sm"
                     aria-label={labels.position}
                     suffix="%"
                     min={0}
@@ -1164,7 +1164,7 @@ export function GradientEditor({
             <div data-slot="gradient-editor-coord" {...fwrap('startX')}>
               <NumberField
                 variant={variant}
-                size="xs"
+                size="sm"
                 label={labels.startXShort}
                 suffix="%"
                 aria-label={labels.startX}
@@ -1181,7 +1181,7 @@ export function GradientEditor({
             <div data-slot="gradient-editor-coord" {...fwrap('startY')}>
               <NumberField
                 variant={variant}
-                size="xs"
+                size="sm"
                 label={labels.startYShort}
                 suffix="%"
                 aria-label={labels.startY}
@@ -1198,7 +1198,7 @@ export function GradientEditor({
             <div data-slot="gradient-editor-coord" {...fwrap('endX')}>
               <NumberField
                 variant={variant}
-                size="xs"
+                size="sm"
                 label={labels.endXShort}
                 suffix="%"
                 aria-label={labels.endX}
@@ -1215,7 +1215,7 @@ export function GradientEditor({
             <div data-slot="gradient-editor-coord" {...fwrap('endY')}>
               <NumberField
                 variant={variant}
-                size="xs"
+                size="sm"
                 label={labels.endYShort}
                 suffix="%"
                 aria-label={labels.endY}

@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     kind: 'The row form. paint: a swatch at the start (or items[].icon in an IconButton), an opacity field, actions shown on hover, an 8px row gap, and the detail in a popover or inline. effect: an icon tile at the start, no field, actions always shown, a 4px row gap, the detail inline under the row, and pressing the row selects it.',
     variant:
-      'Titled: the section emphasis. ghost is bare, solid is raised, soft is muted, outline has a border edge. Untitled: passed to every StackRow.',
+      'Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow.',
     radius: 'Corner radius of the root. Default none.',
     shadow: 'Elevation of the root. Default none.',
     size: 'Titled: section padding / gap. xs 8 / 6, sm 10 / 8, md 12 / 8 (the panel rhythm in an md panel), lg 16 / 12. The title keeps the caption role. Untitled: passed to every StackRow, which sets its row height and label type. For kind effect it also sets the row gap: xs 0, sm 2, md 4, lg 8.',
@@ -90,7 +90,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Titled: ghost (default) is the bare section. solid sits on surface.raised, soft on surface.muted, and outline has a 1px border edge. Untitled: passed to every StackRow. ghost has no fill until hover, soft is the muted row, outline has a 1px border edge, and solid is a raised control row.',
+      'Titled: ghost (default) is the bare section, soft sits on surface.muted, and outline has a 1px border edge. Untitled: passed to every StackRow. ghost has no fill until hover, soft is the muted row, and outline has a 1px border edge.',
     radius:
       'Corner radius of the root, by radius token: the section, or the bare list root. Rows keep their own md radius. Default none.',
     shadow: 'Elevation of the root. Default none.',

@@ -280,7 +280,7 @@ export function Table({
                       <button
                         type="button"
                         data-slot="table-sort"
-                        className="inline-flex items-center gap-4 rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-xs [&_svg]:shrink-0"
+                        className="inline-flex items-center gap-4 rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-sm [&_svg]:shrink-0"
                         onClick={() =>
                           onSortChange?.({
                             key: col.key,

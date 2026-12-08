@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0",
-  "generatedFrom": "@caustic-ui/react 2.0.0, @caustic-ui/tokens 2.0.0",
+  "version": "2.0.0-alpha.0",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.0, @caustic-ui/tokens 2.0.0-alpha.0",
   "archetypes": [
     {
       "id": "asymmetric-narrative-chapter",
@@ -105,6 +105,9 @@
       "avoid": [
         "Symmetric 50/50 text walls without focal hierarchy or figure-ground contrast between rail and stage",
         "Wrapping the copy rail inside a bordered container when the background surface already holds the hierarchy"
+      ],
+      "sampleQueries": [
+        "asymmetric narrative chapter with split visual showcase"
       ]
     },
     {
@@ -235,6 +238,9 @@
       "avoid": [
         "Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or bezel larger than 4px",
         "Uniform 3x3 equal grid squares that lose asymmetric focal hierarchy or card clutter outside the tray"
+      ],
+      "sampleQueries": [
+        "concentric bento tray showcase cards overview"
       ]
     },
     {
@@ -349,6 +355,9 @@
       "avoid": [
         "Boxing every settings section or form group in bordered surface containers when hairlines suffice",
         "Adding a top hairline without symmetric gap-24 above and pt-24 below (violates BL3)"
+      ],
+      "sampleQueries": [
+        "workspace account settings and preferences"
       ]
     },
     {
@@ -490,6 +499,9 @@
       "avoid": [
         "Rendering raw HTML numbers without tabular-nums on KPI tiles or numeric data columns",
         "Painting data-grid column headers with heavy sunken background fills instead of light 1px bottom dividers"
+      ],
+      "sampleQueries": [
+        "a dashboard with analytics, charts and filters"
       ]
     },
     {
@@ -596,6 +608,9 @@
       "avoid": [
         "Nesting bordered sheets inside peer sheets or placing solid high-contrast CTAs on every column simultaneously",
         "Allowing unconstrained media heights or variable bullet counts to desynchronize footer baselines"
+      ],
+      "sampleQueries": [
+        "pricing tier comparison grid with pinned footer cta"
       ]
     },
     {
@@ -739,6 +754,9 @@
       "avoid": [
         "Creating nested conflicting scrollbars inside panes instead of giving each pane min-h-0 flex-1 overflow-y-auto",
         "Using relaxed 40px controls and bloated 24px+ padding inside dense compact inspector rails"
+      ],
+      "sampleQueries": [
+        "multi-pane code review studio with inspector and sidebar"
       ]
     },
     {
@@ -859,6 +877,9 @@
       "avoid": [
         "Allowing conversational turns or prose blocks to stretch wide past measure-prose (68ch)",
         "Interrupting the inline scan flow with blocking modal overlays for routine single-step approvals"
+      ],
+      "sampleQueries": [
+        "chat session with an agent transcript and tool calls"
       ]
     },
     {
@@ -972,6 +993,9 @@
       "avoid": [
         "Stretching authentication or wizard fields wider than measure-narrow (45ch)",
         "Placing competing high-emphasis solid actions inside the single focus gate"
+      ],
+      "sampleQueries": [
+        "three-step onboarding wizard with OTP verification"
       ]
     },
     {
@@ -1099,6 +1123,9 @@
       "avoid": [
         "Wrapping every item inside the master index-rail in standalone bordered boxes instead of subtle selection tint on bg-bg",
         "Creating nested double scrollbars instead of independent single scroll containers per pane (PL4)"
+      ],
+      "sampleQueries": [
+        "support ticket inbox and master-detail triage queue"
       ]
     },
     {
@@ -1225,6 +1252,9 @@
       "avoid": [
         "Injecting decorative KPI trays above an operational directory when no summary telemetry was requested",
         "Boxing the search and filter toolbar inside an outer matte sheet instead of letting it rest on bg-bg"
+      ],
+      "sampleQueries": [
+        "filterable orders directory with search, pagination and empty state"
       ]
     },
     {
@@ -1337,6 +1367,9 @@
       "avoid": [
         "Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet 1px spine",
         "Omitting tabular-nums on timestamps or painting neutral activity rows with decorative status fills"
+      ],
+      "sampleQueries": [
+        "deployment timeline and audit activity history feed"
       ]
     },
     {
@@ -1475,6 +1508,9 @@
       "avoid": [
         "Wrapping both primary-flow and sticky-rail in equal-weight matte sheets so neither side holds hierarchy",
         "Omitting shell-header-h sticky top offset or placing overflow-hidden on an ancestor that disables sticky positioning"
+      ],
+      "sampleQueries": [
+        "checkout flow with sticky order summary rail and invoice details"
       ]
     }
   ],
@@ -4238,8 +4274,6 @@
         "range input",
         "fader",
         "scrubber",
-        "opacity slider",
-        "hue slider",
         "step slider",
         "level picker",
         "effort"

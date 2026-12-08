@@ -19,20 +19,14 @@ export const fixture: Fixture = defineFixture({
   },
   examples: {
     'progress-ring': () => (
-      <div className="grid gap-16">
-        <div className="flex flex-wrap items-center gap-16">
-          <Progress layout="ring" label="Upload" value={64} size="xs" />
-          <Progress layout="ring" label="Upload" value={64} size="sm" />
-          <Progress layout="ring" label="Upload" value={64} />
-          <Progress layout="ring" label="Upload" value={64} size="lg" />
-          <Progress layout="ring" label="Upload" value={64} tone="info" />
-          <Progress layout="ring" label="Upload" value={90} tone="success" />
-        </div>
-        <div className="flex flex-wrap items-center gap-16">
-          <Progress layout="ring" label="Upload" value={64} variant="soft" tone="info" />
-          <Progress layout="ring" label="Upload" value={64} variant="soft" tone="success" />
-          <Progress layout="ring" label="Upload" value={64} variant="soft" tone="danger" />
-        </div>
+      <div className="flex flex-wrap items-center gap-16">
+        <Progress layout="ring" label="Upload" value={64} size="xs" />
+        <Progress layout="ring" label="Upload" value={64} size="sm" />
+        <Progress layout="ring" label="Upload" value={64} />
+        <Progress layout="ring" label="Upload" value={64} size="lg" />
+        <Progress layout="ring" label="Upload" value={64} tone="info" />
+        <Progress layout="ring" label="Upload" value={90} tone="success" />
+        <Progress layout="ring" label="Upload" value={64} tone="danger" />
       </div>
     ),
     // The former Meter: a measurement against a limit. The tone follows low and high.

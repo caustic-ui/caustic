@@ -44,10 +44,8 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     label: 'Accessible name applied to aria-label on the toolbar.',
     size: 'Toolbar scale sizing items at 24px, 28px, 30px, or 34px across xs to lg (default lg).',
-    variant:
-      'Capsule surface look across solid (default raised fill), subtle, soft, outline, or ghost.',
     radius: 'Corner radius token of the outer capsule (default md).',
-    shadow: 'Elevation shadow token for the floating capsule (default md; ghost defaults to none).',
+    shadow: 'Elevation shadow token for the floating capsule (default md).',
     orientation: 'Layout and arrow-key navigation axis: horizontal (default) or vertical.',
     children: 'Compose with FloatingBarGroup, FloatingBarItem, and FloatingBarSeparator.',
   },
@@ -59,7 +57,6 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     size: 'Scales capsule padding, item square box, and inner icon size together.',
-    variant: 'Controls opaque raised/soft surface fill and border contrast.',
     radius: 'Sets the outer capsule corner token while items keep their own radius.',
     shadow: 'Applies floating elevation shadow.',
     orientation: 'Switches layout flex direction and arrow-key roving focus axis.',

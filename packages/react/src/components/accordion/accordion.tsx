@@ -17,6 +17,7 @@ import {
   accordionContentVariants,
   accordionGlyphClass,
   accordionHeaderVariants,
+  accordionIconVariants,
   accordionItemVariants,
   accordionTriggerVariants,
   accordionVariants,
@@ -159,7 +160,7 @@ export function AccordionItem({ value, className, ...props }: AccordionItemProps
 }
 
 export interface AccordionTriggerProps extends ComponentProps<typeof A.Trigger> {
-  /** Leading 14px icon. */
+  /** Leading icon, scaled with the trigger size. */
   icon?: ReactNode;
   /** Inline count or Badge after the label. */
   accessory?: ReactNode;
@@ -188,20 +189,22 @@ export function AccordionTrigger({
         {...props}
       >
         {chevron === 'start' ? (
-          <ChevronRight
-            data-slot="accordion-chevron"
-            aria-hidden
-            className={cn(
-              'size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-90',
-              accordionGlyphClass,
-            )}
-          />
+          <span className="inline-flex h-lh shrink-0 items-center">
+            <ChevronRight
+              data-slot="accordion-chevron"
+              aria-hidden
+              className={cn(
+                'size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-90',
+                accordionGlyphClass,
+              )}
+            />
+          </span>
         ) : null}
         {icon ? (
           <span
             data-slot="accordion-icon"
             aria-hidden
-            className={cn('inline-flex size-icon-sm [&_svg]:size-full', accordionGlyphClass)}
+            className={cn(accordionIconVariants({ size }), accordionGlyphClass)}
           >
             {icon}
           </span>
@@ -213,7 +216,7 @@ export function AccordionTrigger({
           <span
             data-slot="accordion-accessory"
             className={cn(
-              'inline-flex',
+              'inline-flex h-lh shrink-0 items-center',
               'group-disabled:[&_[data-slot=badge]]:bg-surface-muted group-disabled:[&_[data-slot=badge]]:text-text-disabled',
               'group-disabled:[&_[data-slot=badge][data-variant=outline]]:bg-transparent group-disabled:[&_[data-slot=badge][data-variant=outline]]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
             )}
@@ -222,14 +225,16 @@ export function AccordionTrigger({
           </span>
         ) : null}
         {chevron === 'end' ? (
-          <ChevronDown
-            data-slot="accordion-chevron"
-            aria-hidden
-            className={cn(
-              'ms-auto size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-180',
-              accordionGlyphClass,
-            )}
-          />
+          <span className="ms-auto inline-flex h-lh shrink-0 items-center">
+            <ChevronDown
+              data-slot="accordion-chevron"
+              aria-hidden
+              className={cn(
+                'size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-180',
+                accordionGlyphClass,
+              )}
+            />
+          </span>
         ) : null}
       </A.Trigger>
     </A.Header>

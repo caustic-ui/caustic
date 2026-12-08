@@ -96,9 +96,13 @@ function collectDrafts(): Draft[] {
   const iconsDir = join(reactSrc, 'icons');
   // The orb marks import the orb animation package, so they are their own item. Icons never import them.
   const orbFile = join(iconsDir, 'dot-orb.tsx');
-  const causticIconFiles = ['types.ts', 'emphasis.tsx', 'create-icon.tsx', 'icons.ts'].map((f) =>
-    draftFile(join(iconsPkgSrc, f), `icons/caustic/${f}`),
-  );
+  const causticIconFiles = [
+    'types.ts',
+    'stroke-spec.generated.ts',
+    'emphasis.tsx',
+    'create-icon.tsx',
+    'icons.ts',
+  ].map((f) => draftFile(join(iconsPkgSrc, f), `icons/caustic/${f}`));
   const causticEntryContent = [
     "'use client';",
     "export type { CausticIcon, CausticIconProps, GlyphData, IconEmphasis, SolidSpec, SvgPrimitive } from './types.ts';",

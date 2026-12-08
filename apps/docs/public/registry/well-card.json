@@ -3,7 +3,7 @@
   "id": "well-card",
   "kind": "component",
   "title": "well-card",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/well-card/index.ts",

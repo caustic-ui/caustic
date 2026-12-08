@@ -31,18 +31,18 @@ export const entry: CatalogEntryInput = defineEntry({
       'Hue of tone category: 1 green, 2 yellow, 3 coral, 4 blue, 5 purple, 6 cobalt, 7 teal, 8 orange, 9 pink, or a kind: inject cobalt, hook yellow, drive purple, tool green, block neutral. Unset is blue. Ignored unless tone is category.',
     variant: 'Emphasis.',
     radius: 'Corner radius. Unset keeps full (pill), or sm with mono or lead.',
-    size: 'Tag scale shared with Chip: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 6 / 8 / 10 / 12, icon 12 / 12 / 14 / 16. Default xs (beside text).',
+    size: 'Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the label. Default xs (beside text).',
     icon: 'Leading icon.',
-    dot: 'Leading status mark: a 1.5px ring in the tone colour (the on colour on a solid badge).',
+    dot: 'Leading status mark: a 1.5px ring in the tone colour.',
     swatch:
       'Leading colour square: a CSS colour string (set as --swatch) or a node rendered inside it.',
     lead: 'Leading grade badge: "AA", "AAA", "UI". Sets the contrast shape: radius sm unless given, 4px start / 8px end padding, 6px gap. The tone is the result: success pass, warning large text only, danger fail.',
     children: 'Label.',
   },
   variants: {
-    tone: 'Colour family. neutral is ink (its solid is surface-inverse); the status tones carry their own wash, solid, edge and text. category is one of the nine category hues, chosen with category, for a plugin kind or group, never for a status.',
+    tone: 'Colour family. neutral uses surface-muted and border-subtle; the status tones carry their own wash, edge and text. category is one of the nine category hues, chosen with category, for a plugin kind or group, never for a status.',
     variant:
-      'soft (default) = tone wash and text (neutral = surface-muted with text-secondary); outline = no fill, a 1px tone edge (neutral = border-subtle); solid = tone solid with on text (neutral = surface-inverse with text-inverse).',
+      'soft (default) = tone wash and text (neutral = surface-muted with text-secondary); outline = no fill, a 1px tone edge (neutral = border-subtle).',
     radius:
       'Corner radius; default full (pill). xs is the square tag. Mono and lead default to sm.',
   },

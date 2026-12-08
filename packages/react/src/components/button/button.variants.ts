@@ -2,13 +2,13 @@ import { cva } from 'class-variance-authority';
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-/** Button emphasis tiers: solid (primary pill), soft (secondary matte fill), ghost (quiet action). */
-export type ButtonVariant = 'solid' | 'soft' | 'ghost';
+/** Button emphasis tiers: solid (primary fill), soft (secondary matte fill), outline (bordered surface), ghost (quiet action). */
+export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
 
 // Emphasis is ink, so neutral solid (surface-inverse, text-inverse) is the primary
 // button. Hover and pressed are a translucent overlay (fill-hover, fill-pressed) over the face, never a separate colour:
 // a filled face takes it as a background image on top of its colour, a transparent face takes it as its colour. Status
-// tones are tone-solid / tone-on (solid), tone-wash + tone-text (soft), tone-text (ghost).
+// tones are tone-solid / tone-on (solid), tone-wash + tone-text (soft), surface + tone-edge + tone-text (outline), tone-text (ghost).
 const OVERLAY_HOVER =
   'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]';
 const OVERLAY_PRESSED =
@@ -25,7 +25,7 @@ type ButtonVariantAxes = {
 
 export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
   [
-    'relative inline-flex items-center justify-center whitespace-nowrap select-none rounded-full',
+    'relative inline-flex items-center justify-center whitespace-nowrap select-none',
     'font-ui transition-control press',
     'outline-none focus-visible:shadow-focus',
     // Disabled is a colour, not opacity: the tone drops out.
@@ -36,14 +36,19 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
   {
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
-      variant: { solid: 'font-medium', soft: 'font-normal', ghost: 'font-normal' },
-      // Kept for compatibility; default heights already match the Input field scale (xs 28, sm 32, md 36, lg 40).
+      variant: {
+        solid: 'font-medium',
+        soft: 'font-normal',
+        outline: 'font-normal',
+        ghost: 'font-normal',
+      },
+      // Kept for compatibility; default heights match the control/field scale (xs 28, sm 32, md 36, lg 40).
       fieldHeight: { true: '', false: '' },
       size: {
-        xs: 'h-field-xs gap-4 px-12 text-small [&_svg]:size-icon-sm',
-        sm: 'h-field-sm gap-8 px-16 text-body [&_svg]:size-icon-md',
-        md: 'h-field-md gap-8 px-16 text-body [&_svg]:size-icon-md',
-        lg: 'h-field-lg gap-8 px-24 text-prose [&_svg]:size-icon-lg',
+        xs: 'h-control-md gap-4 px-12 text-small [:where(&)_svg]:size-icon-sm',
+        sm: 'h-field-sm gap-8 px-16 text-body [:where(&)_svg]:size-icon-md',
+        md: 'h-field-md gap-8 px-16 text-body [:where(&)_svg]:size-icon-md',
+        lg: 'h-field-lg gap-8 px-24 text-prose [:where(&)_svg]:size-icon-lg',
       },
     },
     compoundVariants: [
@@ -79,6 +84,32 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
       },
       { variant: 'soft', tone: 'danger', className: `bg-danger-wash text-danger-text ${OVERLAY}` },
       { variant: 'soft', tone: 'info', className: `bg-info-wash text-info-text ${OVERLAY}` },
+      // outline: surface with crisp inset border
+      {
+        variant: 'outline',
+        tone: 'neutral',
+        className: `bg-surface text-text inset-ring inset-ring-border ${OVERLAY}`,
+      },
+      {
+        variant: 'outline',
+        tone: 'success',
+        className: `bg-surface text-success-text inset-ring inset-ring-success-edge ${OVERLAY}`,
+      },
+      {
+        variant: 'outline',
+        tone: 'warning',
+        className: `bg-surface text-warning-text inset-ring inset-ring-warning-edge ${OVERLAY}`,
+      },
+      {
+        variant: 'outline',
+        tone: 'danger',
+        className: `bg-surface text-danger-text inset-ring inset-ring-danger-edge ${OVERLAY}`,
+      },
+      {
+        variant: 'outline',
+        tone: 'info',
+        className: `bg-surface text-info-text inset-ring inset-ring-info-edge ${OVERLAY}`,
+      },
       // ghost: no face until hover
       {
         variant: 'ghost',
@@ -112,10 +143,10 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
 
 type ButtonFrameVariantAxes = { radius?: Radius };
 
-/** Radius token, applied after the button classes so an explicit value wins. Defaults to full (pill). */
+/** Radius token, applied after the button classes so an explicit value wins. Defaults to md (pass radius="full" for a pill). */
 export const buttonFrameVariants: VariantFn<ButtonFrameVariantAxes> = cva('', {
   variants: {
     radius: radiusClass,
   },
-  defaultVariants: { radius: 'full' },
+  defaultVariants: { radius: 'md' },
 });

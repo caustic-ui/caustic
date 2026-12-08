@@ -26,7 +26,7 @@
       "context-analytics": "contextAnalyticsComposition is a 6-12px stacked progress-bar pill track, not a content container."
     },
     "GL4": {
-      "select": "Select trigger intentionally keeps a fixed text-body label across xs/sm/md/lg field heights."
+      "select": "Select trigger intentionally keeps a fixed text-body label across sm/md/lg field heights."
     }
   }
 }

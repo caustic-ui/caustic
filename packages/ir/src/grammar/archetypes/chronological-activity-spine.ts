@@ -106,4 +106,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet 1px spine',
     'Omitting tabular-nums on timestamps or painting neutral activity rows with decorative status fills',
   ],
+  sampleQueries: ['deployment timeline and audit activity history feed'],
 });

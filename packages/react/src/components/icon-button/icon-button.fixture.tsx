@@ -85,12 +85,19 @@ export const fixture: Fixture = defineFixture({
         </span>
       </div>
     ),
-    // The kind glyph on a soft or solid face; the tone picks the colour.
+    // The kind glyph on a soft, outline or solid face; the tone picks the colour.
     'kind-glyph-buttons': () => (
       <div className="grid gap-12">
         <div className="flex items-center gap-8">
           {CATEGORY_KINDS.map((kind) => (
             <IconButton key={kind} label={kind} variant="soft" size="sm">
+              <KindGlyph kind={kind} size="md" colored={false} />
+            </IconButton>
+          ))}
+        </div>
+        <div className="flex items-center gap-8">
+          {CATEGORY_KINDS.map((kind) => (
+            <IconButton key={kind} label={kind} variant="outline" size="sm">
               <KindGlyph kind={kind} size="md" colored={false} />
             </IconButton>
           ))}

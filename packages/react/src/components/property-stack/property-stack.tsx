@@ -98,8 +98,8 @@ export interface PropertyStackProps extends Omit<
   ComponentProps<'section'>,
   'title' | 'children' | 'onSelect'
 > {
-  /** Emphasis of the section, or of every row when untitled: ghost (default), solid, soft or outline. */
-  variant?: Exclude<Variant, 'subtle'> | undefined;
+  /** Emphasis of the section, or of every row when untitled: ghost (default), soft or outline. */
+  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
   /** Corner of the section, or of the bare list. A container takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Elevation of the section, or of the bare list: none (default), sm, md or lg. */
@@ -264,9 +264,8 @@ export function PropertyStack({
   // A bare stack has no box to style: variant and size go to the rows (StackRow owns the row look).
   const rowLook = bare ? { variant, size } : {};
   // The opacity field must not be taller than its row, or the grid track grows past the row height and the lead, label and
-  // actions sit below the row centre. A row is 32 / 32 / 36 / 40 high at xs / sm / md / lg, so the field steps down one
-  // size (32 / 32 / 36 / 40).
-  const fieldSize = ({ xs: 'xs', sm: 'xs', md: 'sm', lg: 'md' } as const)[
+  // actions sit below the row centre. A row is 32 / 32 / 36 / 40 high at xs / sm / md / lg, so the field sits at sm (32) or md (36).
+  const fieldSize = ({ xs: 'sm', sm: 'sm', md: 'sm', lg: 'md' } as const)[
     (bare ? size : undefined) ?? 'md'
   ];
   // Rows present at first render stay still; a row added later rises, and a removed one plays its exit (usePresence) before it

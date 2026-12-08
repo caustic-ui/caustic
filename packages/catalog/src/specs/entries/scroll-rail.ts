@@ -18,7 +18,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Wrap each child in ScrollRailItem with a token itemWidth (sm, md or lg) so cards hold consistent proportions across viewports.',
-    'Enable controls on desktop-oriented shelves so mouse users without horizontal trackpads can page through items cleanly.',
+    'Enable controls on desktop shelves so mouse users can page through items; controls rest flat with shadow="none".',
     'Keep fadeEdges enabled on solid surfaces so partially clipped cards signal scrollable continuation.',
   ],
   category: 'structure',
@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     fadeEdges:
       'Apply automatic edge fade masks whenever more items continue off the start or end edge. Default true.',
     controls:
-      'Render floating Previous and Next IconButton controls while the rail overflows. Default false.',
+      'Render Previous and Next IconButton controls while the rail overflows; controls rest flat with shadow="none" and a quiet hairline border. Default false.',
     previousLabel: 'Accessible label for the Previous button. Defaults to "Scroll backward".',
     nextLabel: 'Accessible label for the Next button. Defaults to "Scroll forward".',
     label: 'Accessible region name applied to the scrolling track while it overflows.',

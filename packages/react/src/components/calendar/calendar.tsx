@@ -47,7 +47,6 @@ import {
   calendarTitleVariants,
   calendarVariants,
   calendarWeekdayVariants,
-  type CalendarVariant,
 } from './calendar.variants.ts';
 
 export interface CalendarShortcut {
@@ -55,13 +54,11 @@ export interface CalendarShortcut {
   value: DateValue;
 }
 
-/** Common props: variant, radius and shadow style the panel; size sets the day cells. */
+/** Common props: radius and shadow style the panel; size sets the day cells. */
 export interface CalendarProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
-  /** The panel: solid (default, matte raised surface) or ghost (bare inline grid in a host surface). */
-  variant?: CalendarVariant | undefined;
   /** Corner of the panel. Unset keeps md. */
   radius?: BlockRadius | undefined;
-  /** Elevation of the panel. Unset keeps lg. */
+  /** Elevation of the panel. Unset keeps none. */
   shadow?: Shadow | undefined;
   /** Day cell size: xs 28, sm 32, md 36 (default), lg 40. */
   size?: Exclude<Size, 'xl'> | undefined;
@@ -107,7 +104,6 @@ export function Calendar({
   defaultMonthPickerOpen,
   onValueChange,
   onMonthChange,
-  variant,
   radius,
   shadow,
   size,
@@ -247,14 +243,7 @@ export function Calendar({
     <div
       data-slot="calendar"
       data-mode={mode}
-      className={cn(
-        calendarVariants({
-          variant,
-          radius,
-          shadow: shadow ?? (variant === 'ghost' ? 'none' : undefined),
-        }),
-        className,
-      )}
+      className={cn(calendarVariants({ radius, shadow }), className)}
       {...props}
       ref={mergedRef}
     >
@@ -447,7 +436,7 @@ function MonthYearPicker({
           </b>
           <ChevronDown
             aria-hidden
-            className="size-icon-xs text-text-tertiary transition-[rotate] duration-snappy ease-snappy group-data-[state=open]:rotate-180"
+            className="size-icon-sm text-text-tertiary transition-[rotate] duration-snappy ease-snappy group-data-[state=open]:rotate-180"
           />
         </button>
       }

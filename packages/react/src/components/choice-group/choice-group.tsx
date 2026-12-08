@@ -22,6 +22,7 @@ import {
   choiceGroupAnswerVariants,
   choiceGroupCardDescriptionVariants,
   choiceGroupCardIndicatorVariants,
+  choiceGroupCardIndicatorWrapVariants,
   choiceGroupCardTitleVariants,
   choiceGroupCardVariants,
   choiceGroupIconVariants,
@@ -300,16 +301,18 @@ export function ChoiceGroupItem({
           )}
           {title}
         </b>
-        <span
-          aria-hidden
-          data-slot="choice-group-indicator"
-          className={choiceGroupCardIndicatorVariants({ selection: ctx.selection })}
-        >
+        <span className={choiceGroupCardIndicatorWrapVariants({ size: ctx.size })}>
           <span
-            data-slot="choice-group-indicator-dot"
-            className="size-radio-dot rounded-full bg-current opacity-0 group-data-[state=checked]/choice:opacity-100 group-data-[state=checked]/choice:animate-pop group-data-[type=checkbox]/choice:hidden"
-          />
-          <Check className="hidden opacity-0 group-data-[type=checkbox]/choice:block group-data-[state=checked]/choice:opacity-100 group-data-[state=checked]/choice:animate-pop" />
+            aria-hidden
+            data-slot="choice-group-indicator"
+            className={choiceGroupCardIndicatorVariants({ selection: ctx.selection })}
+          >
+            <span
+              data-slot="choice-group-indicator-dot"
+              className="size-radio-dot rounded-full bg-current opacity-0 group-data-[state=checked]/choice:opacity-100 group-data-[state=checked]/choice:animate-pop group-data-[type=checkbox]/choice:hidden"
+            />
+            <Check className="hidden opacity-0 group-data-[type=checkbox]/choice:block group-data-[state=checked]/choice:opacity-100 group-data-[state=checked]/choice:animate-pop" />
+          </span>
         </span>
         {description !== null && description !== undefined && (
           <span
@@ -360,17 +363,22 @@ export function ChoiceGroupItem({
       onClick={choose}
       {...props}
     >
-      <span
-        data-slot="choice-group-indicator"
-        aria-hidden="true"
-        className={choiceGroupAnswerIndicatorVariants({ type: ctx.type, selection: ctx.selection })}
-      >
-        {checked &&
-          (multiple ? (
-            <Check aria-hidden className="size-icon-sm stroke-3 animate-pop" />
-          ) : (
-            <span className="size-radio-dot rounded-full bg-current animate-pop" />
-          ))}
+      <span className="inline-flex h-lh shrink-0 items-center">
+        <span
+          data-slot="choice-group-indicator"
+          aria-hidden="true"
+          className={choiceGroupAnswerIndicatorVariants({
+            type: ctx.type,
+            selection: ctx.selection,
+          })}
+        >
+          {checked &&
+            (multiple ? (
+              <Check aria-hidden className="size-icon-sm stroke-3 animate-pop" />
+            ) : (
+              <span className="size-radio-dot rounded-full bg-current animate-pop" />
+            ))}
+        </span>
       </span>
       <span data-slot="choice-group-title" className="block">
         {title}

@@ -7,8 +7,8 @@ import {
 } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-// The copy well holds mono text and a copy IconButton xs (24px) at the end. CopyLine is one line (field family
-// heights 32, 36, 40 and 44); CodeBlock is several lines in the same well (padding 8, 10, 12 and 16).
+// The copy well holds mono text and a concentric copy IconButton at the end. CopyLine is one line (field family
+// heights 28, 32, 36 and 40); CodeBlock is several lines in the same well (padding 8, 12, 16 and 24).
 //   soft   matte bg-surface command strip with a quiet border-subtle hairline; the default
 //   ghost  bare inline, no face or edge
 // radius: CopyLine takes Radius (a single piece, so full is a pill); CodeBlock takes the block set.
@@ -28,16 +28,16 @@ type CopyLineVariantAxes = {
   radius?: Radius;
 };
 
-/** CopyLine well: min height by field size, 12 inline padding at the start and at the end (the copy button sits inside). */
+/** CopyLine well: min height by field size, symmetric concentric end padding matching the copy button's vertical inset. */
 export const copyLineVariants: VariantFn<CopyLineVariantAxes> = cva(
   'flex min-w-0 items-center gap-8 font-ui text-text',
   {
     variants: {
       size: {
-        xs: 'min-h-field-xs ps-12 pe-8',
-        sm: 'min-h-field-sm ps-12 pe-8',
-        md: 'min-h-field-md ps-16 pe-12',
-        lg: 'min-h-field-lg ps-16 pe-12',
+        xs: 'min-h-field-xs ps-12 pe-2',
+        sm: 'min-h-field-sm ps-12 pe-2',
+        md: 'min-h-field-md ps-16 pe-4',
+        lg: 'min-h-field-lg ps-16 pe-4',
       },
       variant: wellFace,
       radius: radiusClass,
@@ -100,3 +100,18 @@ export const codeBlockTextVariants: VariantFn<CodeBlockTextVariantAxes> = cva(
     defaultVariants: { size: 'md', wrap: false },
   },
 );
+
+type CodeBlockButtonVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+/** Floating copy button inset per CodeBlock size so its vertical center aligns with line 1 of the code block. */
+export const codeBlockButtonVariants: VariantFn<CodeBlockButtonVariantAxes> = cva('absolute', {
+  variants: {
+    size: {
+      xs: 'end-4 top-4',
+      sm: 'end-8 top-8',
+      md: 'end-12 top-12',
+      lg: 'end-16 top-16',
+    },
+  },
+  defaultVariants: { size: 'md' },
+});

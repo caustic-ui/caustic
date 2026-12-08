@@ -41,7 +41,7 @@ export const entry: CatalogEntryInput = defineEntry({
     selected:
       'The current row: fill-selected, data-selected and aria-current="true". It keeps the fill under the pointer.',
     variant: 'Face emphasis: soft or ghost. Default ghost.',
-    size: 'The option-row scale shared with Menu items: xs 32 (default), sm 36, md 40, lg 44; padding 8 / 10 / 12 / 12, gap 8 / 8 / 10 / 10, body text.',
+    size: 'The option-row scale shared with Menu items: xs 28, sm 32, md 36 (default), lg 40; padding 12 / 12 / 12 / 16, gap 8 / 8 / 8 / 12, body text.',
     radius: 'Corner radius of the row. Default sm.',
     disabled: 'Native disabled: text-disabled, no pointer events, no hover.',
     asChild:

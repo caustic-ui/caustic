@@ -5,6 +5,7 @@ import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Radius } from '../../lib/common-props.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import {
+  codeBlockButtonVariants,
   codeBlockFrameVariants,
   codeBlockTextVariants,
   copyLineText,
@@ -15,7 +16,7 @@ import { cssVars } from '../../lib/css-vars.ts';
 
 export type { CopyLineVariant } from './copy-line.variants.ts';
 
-/** Field heights 32, 36, 40 and 44 for CopyLine; padding 8, 10, 12 and 16 for CodeBlock. */
+/** Field heights 28, 32, 36 and 40 for CopyLine; padding 8, 12, 16 and 24 for CodeBlock. */
 export type CopyLineSize = 'xs' | 'sm' | 'md' | 'lg';
 
 /** How long the copied state (Check and the copied label) lasts, in ms. */
@@ -57,7 +58,7 @@ export interface CopyLineProps extends Omit<ComponentProps<'div'>, 'children' | 
   copyLabel?: string;
   /** Accessible name of the copy button after a copy, and the text the live region announces. */
   copiedLabel?: string;
-  /** Field height: xs 32, sm 36, md 40 (default), lg 44. */
+  /** Field height: xs 28, sm 32, md 36 (default), lg 40. */
   size?: CopyLineSize;
   /** Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline). */
   variant?: CopyLineVariant;
@@ -91,10 +92,12 @@ export function CopyLine({
       </code>
       <IconButton
         data-slot="copy-line-button"
-        size="xs"
+        size={size === 'lg' ? 'sm' : 'xs'}
         variant="ghost"
+        radius={radius === 'full' ? 'full' : 'sm'}
         label={copied ? copiedLabel : copyLabel}
         onClick={copy}
+        className={size === 'xs' ? 'size-control-sm' : undefined}
       >
         {copied ? <Check /> : <Copy />}
       </IconButton>
@@ -166,9 +169,10 @@ export function CodeBlock({
         data-slot="copy-line-code-block-button"
         size="xs"
         variant="ghost"
+        radius="sm"
         label={copied ? copiedLabel : copyLabel}
         onClick={copy}
-        className="absolute end-8 top-8"
+        className={codeBlockButtonVariants({ size })}
       >
         {copied ? <Check /> : <Copy />}
       </IconButton>

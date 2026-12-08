@@ -43,9 +43,20 @@ export type CheckRuleId =
   | 'a11y-img-alt'
   | 'a11y-aria-hidden-focusable';
 
+export const CHECK_RULE_SCOPES = [
+  'design-system',
+  'component-api',
+  'component-adoption',
+  'a11y',
+  'ops',
+] as const;
+
+export type CheckRuleScope = (typeof CHECK_RULE_SCOPES)[number];
+
 export type CheckRule = {
   id: CheckRuleId;
   severity: CheckSeverity;
+  scope: CheckRuleScope;
   description: string;
   severityNote?: string;
   catches: string;
@@ -58,6 +69,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'token-unknown-class',
     severity: 'error',
+    scope: 'design-system',
     description: 'A className utility that the Caustic theme does not produce.',
     catches:
       'a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `md:p-4` (the theme has no viewport breakpoints).',
@@ -67,6 +79,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'token-literal',
     severity: 'error',
+    scope: 'design-system',
     description:
       'A literal colour (error) or px/rem length in an arbitrary value or a style object; lengths are warnings except on type, radius and shadow (hairlines and custom properties allowed).',
     severityNote:
@@ -88,6 +101,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'token-dark-variant',
     severity: 'error',
+    scope: 'design-system',
     description: 'The dark: variant; theming is automatic through the semantic tokens.',
     catches: 'any `dark:` variant.',
     why: 'Every Caustic colour token has a light and a dark value. A `dark:` override fights the tokens and usually breaks contrast in one theme.',
@@ -96,6 +110,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'component-unknown',
     severity: 'error',
+    scope: 'component-api',
     description: 'A named import from @caustic-ui/react that the catalog does not export.',
     catches:
       'an import from `@caustic-ui/react` that the package does not export: a misspelled name, a part that does not exist (`CardSubtitle`), a component from another library.',
@@ -105,6 +120,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'prop-unknown',
     severity: 'error',
+    scope: 'component-api',
     description: 'A prop the Caustic component does not accept.',
     catches:
       'a prop the component or part does not accept, for example `<Button kind="primary">` or a part prop set on the root.',
@@ -114,15 +130,17 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'prop-invalid-value',
     severity: 'error',
+    scope: 'component-api',
     description: "A string literal outside the prop's values (variant, size, tone …).",
     catches:
       'a literal value outside the prop\'s allowed set: `size="huge"`, `tone="primary"`, `variant="filled"`.',
     why: 'The component has no style for it and falls back silently.',
-    fix: 'Use one of the values the finding lists. Common mappings: primary → the default Button (ink, solid); secondary → `variant="soft"`; subtle → `variant="ghost"`; destructive → `tone="danger"`.',
+    fix: 'Use one of the values the finding lists. Common mappings: primary → the default Button (ink, solid); secondary → `variant="soft"` or `variant="outline"`; subtle → `variant="ghost"`; destructive → `tone="danger"`.',
   },
   {
     id: 'prop-deprecated',
     severity: 'advisory',
+    scope: 'component-api',
     description:
       'A prop or value explicitly marked @deprecated in the catalog; it still works, the current name is preferred.',
     severityNote: '`advisory` (shown with `--advisory`).',
@@ -134,6 +152,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'prop-missing-label',
     severity: 'warning',
+    scope: 'a11y',
     description:
       'A component that needs an accessible name has no aria-label, aria-labelledby, label, title or text.',
     catches:
@@ -144,6 +163,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'compose-outside-parent',
     severity: 'error',
+    scope: 'component-api',
     description: 'A compound part rendered outside its parent component.',
     catches:
       'a compound part rendered outside its parent: `TabsTrigger` without `TabsList`, `DialogFooter` outside `Dialog`, `MenuItem` outside `Menu`.',
@@ -153,6 +173,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'compose-reinvented',
     severity: 'warning',
+    scope: 'component-adoption',
     description: 'Raw HTML that a Caustic component covers, in a file that already uses Caustic.',
     catches:
       'raw HTML that a Caustic component already covers: `<button>`, `<input>`, `<select>`, `<textarea>`, `<dialog>`, `role="tab"` and similar, in a file that already uses Caustic. The finding names the component to use.',
@@ -162,25 +183,28 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'compose-multi-primary',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'Two or more non-danger solid <Button> elements inside the same <section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, or <DialogFooter> scope.',
     catches:
-      'two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`) pass.',
+      'two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`) pass.',
     why: 'Every viewport band needs one clear primary action. Multiple solid ink buttons compete for attention and flatten the hierarchy of the screen.',
-    fix: 'Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"` or `variant="ghost"`.',
+    fix: 'Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"`.',
   },
   {
     id: 'compose-decorative-button-tone',
     severity: 'warning',
+    scope: 'design-system',
     description:
       '<Button> using status tone="info|success|warning" for a general CTA instead of neutral ink.',
     catches: '`<Button tone="info">`, `<Button tone="success">`, or `<Button tone="warning">`.',
     why: 'Caustic follows an ink-first hierarchy: interactive buttons stay neutral ink (`surface-inverse`) or `tone="danger"` for destructive actions; status colors belong on `Badge` or `Alert`, not general CTA buttons.',
-    fix: 'Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, or `"ghost"`.',
+    fix: 'Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, `"outline"`, or `"ghost"`.',
   },
   {
     id: 'layout-sibling-margin',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'A positive sibling margin (mt-*, mb-*, ml-*, mr-*, ms-*, me-*, space-x-*, space-y-*) on a JSX element; space siblings with parent flex/grid gap-* instead.',
     catches:
@@ -191,6 +215,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'layout-card-in-card',
     severity: 'error',
+    scope: 'design-system',
     description: '<Card> or <WellCard> nested inside another <Card> or <WellCard>.',
     catches:
       'a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX.',
@@ -200,6 +225,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'layout-card-soup',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'Excessive <Card> wrapping or numbered card sections where M1 unframed SectionHeader, Table, or List fits.',
     catches:
@@ -210,6 +236,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'layout-polar-ladder',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'An off-Polar intermediate spacing step (6, 10, 14, 20) on gap/p/px/py instead of the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96).',
     catches:
@@ -220,6 +247,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'layout-proximity',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'Container inner gap exceeds its uniform padding (gap > p), inverting Gestalt proximity.',
     catches: 'a container whose internal `gap-*` is larger than its uniform `p-*` padding.',
@@ -229,6 +257,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'layout-hairline-padding',
     severity: 'advisory',
+    scope: 'design-system',
     description: 'border-t hairline divider without pt-*, py-*, or p-* top padding.',
     catches: 'a bare `border-t` divider without `pt-*`, `py-*`, or `p-*` top padding.',
     why: 'Content pressed directly against a top hairline loses breathing room.',
@@ -237,15 +266,17 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'typo-semibold-banned',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'font-semibold, font-bold, font-extrabold, or font-black in a class string; Caustic typography uses font-normal (400) and font-medium (500) only.',
     catches: '`font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings.',
-    why: 'Caustic establishes typographic hierarchy through type scale, measure, and four-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.',
+    why: 'Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.',
     fix: 'Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats.',
   },
   {
     id: 'typo-raw-measure',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'A raw max-w-[Nch] measure; use max-w-measure-narrow, max-w-measure-body, or max-w-measure-prose.',
     catches:
@@ -256,6 +287,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'typo-heading-balance',
     severity: 'advisory',
+    scope: 'design-system',
     description:
       'A text-title* or text-display* heading omitting text-balance, truncate, or whitespace-nowrap.',
     catches:
@@ -266,6 +298,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'typo-kicker-tracking',
     severity: 'warning',
+    scope: 'design-system',
     description: 'uppercase text without tracking-kicker or cs-caption.',
     catches: '`uppercase` text without `tracking-kicker` or `cs-caption`.',
     why: 'Uppercase labels need `tracking-kicker` (0.05em Latin, 0em Korean) for legibility.',
@@ -274,6 +307,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'typo-stat-tabular',
     severity: 'warning',
+    scope: 'design-system',
     description: 'text-stat without tabular-nums.',
     catches: '`text-stat` metrics missing `tabular-nums`.',
     why: 'Proportional numerals cause alignment jitter across metric cards and tables.',
@@ -282,6 +316,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'typo-placeholder-token',
     severity: 'warning',
+    scope: 'a11y',
     description:
       'placeholder:text-* using a non-placeholder colour token instead of placeholder:text-text-placeholder or placeholder:text-text-disabled.',
     catches:
@@ -292,6 +327,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'geometry-depth-double',
     severity: 'error',
+    scope: 'design-system',
     description:
       'shadow-edge or shadow-edge-strong coexisting with shadow-sm, shadow-md, or shadow-lg in the same unprefixed state on a JSX element.',
     catches:
@@ -302,6 +338,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'geometry-container-full-radius',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'A multi-child container element using rounded-full (reserved for single-piece controls, pills, dots, and tracks).',
     catches:
@@ -312,15 +349,17 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'geometry-slot-override',
     severity: 'warning',
+    scope: 'component-adoption',
     description:
       'box-content or an unconditional [&_[data-slot=...]] ink override fighting component slot hierarchy.',
     catches: '`box-content` or unconditional `[&_[data-slot=...]]` text color overrides.',
-    why: 'Caustic components rely on `border-box` and child-owned four-tier ink hierarchy.',
+    why: 'Caustic components rely on `border-box` and child-owned five-tier ink hierarchy.',
     fix: 'Keep `border-box` sizing and let child slots own their own ink color tokens.',
   },
   {
     id: 'color-disabled-opacity',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'disabled:opacity-* fading instead of using the disabled semantic tokens (bg-surface-muted, text-text-disabled).',
     catches: '`disabled:opacity-*` (below 100).',
@@ -330,6 +369,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'navlist-mixed-leading',
     severity: 'warning',
+    scope: 'component-adoption',
     description:
       'Sibling <NavListItem> entries in the same group mixing status/icon/leading marks with bare labels.',
     catches:
@@ -340,6 +380,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'media-unconstrained-img',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'Raw <img> inside a Caustic card/grid without <AspectFrame> or height/aspect constraints.',
     catches:
@@ -350,6 +391,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'css-custom-layout',
     severity: 'warning',
+    scope: 'component-adoption',
     description:
       'Custom CSS grid-template-columns or @media viewport breakpoint bypassing Caustic layout primitives.',
     catches:
@@ -360,6 +402,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'cli-version-mismatch',
     severity: 'warning',
+    scope: 'ops',
     description:
       'Installed @caustic-ui/react or @caustic-ui/tokens major/minor version differs from the CLI catalog.',
     catches:
@@ -370,6 +413,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'motion-literal',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'A literal duration, delay or cubic-bezier easing in an arbitrary class or an inline transition/animation style, instead of the motion tokens.',
     catches:
@@ -380,6 +424,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'motion-overshoot',
     severity: 'warning',
+    scope: 'design-system',
     description:
       'An easing curve that overshoots its target (a cubic-bezier or linear() above 1 or below 0) outside the ease-spring-soft token.',
     catches:
@@ -390,6 +435,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'a11y-click-on-static',
     severity: 'warning',
+    scope: 'a11y',
     description:
       'An onClick on a non-interactive element (div, span, li …) without a role and a tabIndex, so keyboard users cannot reach it.',
     catches:
@@ -400,6 +446,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'a11y-tabindex-positive',
     severity: 'warning',
+    scope: 'a11y',
     description: 'A tabIndex above 0, which overrides the natural focus order.',
     catches: 'a `tabIndex` above 0 (`tabIndex={3}`, `tabIndex="1"`) on any element or component.',
     why: 'A positive tabIndex pulls the element ahead of everything else in the page, so the focus order no longer follows the reading order.',
@@ -408,6 +455,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'a11y-img-alt',
     severity: 'error',
+    scope: 'a11y',
     description: 'An <img> without an alt attribute (use alt="" for a decorative image).',
     catches:
       'an `<img>` with no `alt` attribute. A spread of props and `role="presentation"` pass.',
@@ -417,6 +465,7 @@ export const CHECK_RULES: CheckRule[] = [
   {
     id: 'a11y-aria-hidden-focusable',
     severity: 'error',
+    scope: 'a11y',
     description:
       'aria-hidden on an element that can take focus, which leaves keyboard users on an element screen readers skip.',
     catches:
@@ -428,6 +477,12 @@ export const CHECK_RULES: CheckRule[] = [
 
 export const CHECK_RULE_IDS: CheckRuleId[] = CHECK_RULES.map((r) => r.id);
 const ruleIdSet = new Set<string>(CHECK_RULE_IDS);
+
+/** Return every check rule ID matching any of the given semantic scopes. */
+export function checkRuleIdsByScopes(scopes: readonly CheckRuleScope[]): CheckRuleId[] {
+  const allowed = new Set<CheckRuleScope>(scopes);
+  return CHECK_RULES.filter((r) => allowed.has(r.scope)).map((r) => r.id);
+}
 
 /** Whether a string (from the command line or .caustic/config.json) names a rule of this set. */
 export function isCheckRuleId(value: string): value is CheckRuleId {

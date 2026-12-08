@@ -30,13 +30,13 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'form',
   labelRequired: true,
   props: {
-    size: 'Field height 32, 36, 40, 44 (field-xs, sm, md, lg; xs uses small text). Under data-density="desktop" the fields take the control scale (xs 24, sm 28, md 32, lg 40), the same heights as Button.',
+    size: 'Field height: sm 32, md 36 (default), lg 40 (field-sm, field-md, field-lg; under compact density: 28, 32, 36). Under data-density="desktop" heights step to sm 28, md 32, lg 40.',
     variant:
-      'Field emphasis: outline (default matte field with quiet border-subtle edge crispening on hover/focus) or ghost (bare inline field). Unset inside a Field = the Field variant.',
+      'Field emphasis: outline (default matte field with quiet border-subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.',
     prefix: 'Leading content.',
     suffix: 'Trailing content.',
     addons:
-      'Add-on mode: prefix and suffix become full-height segments set off by a 1px border-subtle divider, sharing the field fill. For a fixed scheme, host or unit the user must not retype; plain prefix / suffix stay light inline adornments. xs add-ons take 10px padding and small text.',
+      'Add-on mode: prefix and suffix become full-height segments set off by a 1px border-subtle divider, sharing the field fill. For a fixed scheme, host or unit the user must not retype; plain prefix / suffix stay light inline adornments. Add-ons match the field size padding and text role.',
     invalid:
       'Danger edge; also taken from an enclosing Field with an error. Dropped while disabled.',
     disabled: 'Disables the control.',
@@ -49,7 +49,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Emphasis (default = outline). outline = matte surface fill with a quiet 1px border-subtle resting edge that crisps to border on hover/focus; ghost = bare inline field with fill-hover.',
+      'Emphasis (default = outline). outline = matte surface fill with a quiet 1px border-subtle resting edge that crisps to border on hover/focus; soft = recessed borderless fill with no hairline edge; ghost = bare inline field with fill-hover.',
   },
   docs: {
     pointer: ['pressing anywhere in the container focuses the control'],

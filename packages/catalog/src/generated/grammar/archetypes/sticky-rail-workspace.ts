@@ -120,4 +120,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Wrapping both primary-flow and sticky-rail in equal-weight matte sheets so neither side holds hierarchy',
     'Omitting shell-header-h sticky top offset or placing overflow-hidden on an ancestor that disables sticky positioning',
   ],
+  sampleQueries: ['checkout flow with sticky order summary rail and invoice details'],
 });

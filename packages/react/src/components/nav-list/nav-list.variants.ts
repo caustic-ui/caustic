@@ -3,8 +3,8 @@ import { gapClass, radiusClass, type Radius, type Gap } from '../../lib/common-p
 import { optionRowSize } from '../menu/menu.variants.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-// Rows take the option row scale (optionRowSize, shared with Menu and Select): xs 32, sm 36, md 40,
-// lg 44. The landmark publishes the row's inline padding, gap and icon width per size (--nav-pad, --nav-gap, --nav-icon), so
+// Rows take the option row scale (optionRowSize, shared with Menu and Select): xs 28, sm 32, md 36,
+// lg 40. The landmark publishes the row's inline padding, gap and icon width per size (--nav-pad, --nav-gap, --nav-icon), so
 // a nested list indents to the parent label and its guide sits under the parent icon at every size.
 
 export type NavListVariant = 'ghost' | 'soft';
@@ -18,7 +18,7 @@ type NavListVariantAxes = {
 /**
  * The landmark. kind names what the column holds and sets the row metrics of its parts (read from context): navigation
  * (sidebar pages, the default), pages (a project's canvas pages) or sessions (agent sessions).
- * variant: ghost (default, bare Polar sidebar list with bg-surface active item) or soft (subtle matte bg-surface container).
+ * variant: ghost (default, bare Polar sidebar list with bg-fill-selected active item) or soft (subtle matte bg-surface container).
  * size sets the row scale and publishes the item icon width and inline padding (--nav-icon, --nav-pad, --nav-gap).
  */
 export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full gap-4', {
@@ -72,19 +72,20 @@ export const navListHeading: VariantFn<NavListHeadingVariantAxes> = cva(
 type NavListHeadingActionVariantAxes = { kind?: 'navigation' | 'pages' | 'sessions' };
 
 /**
- * The heading action wrapper. The IconButton xs box is 24 around a 14 glyph, so with the box on the row's end padding the
- * glyph would sit 5px inside the counts and chevrons. The wrapper pulls the box out by that 5px,
- * (control-sm − icon-sm) / 2, so the glyph's end edge lands on the item column; the hit area is unchanged.
+ * The heading action wrapper. The IconButton xs box is 28 (control-md) around a 14 glyph, so with the box on the row's end
+ * padding the glyph would sit 7px inside the counts and chevrons. The wrapper pulls the box out by that 7px,
+ * (control-md − icon-sm) / 2, and matches the heading's 1lh height so the glyph's end edge lands on the item column without
+ * inflating the heading band; the hit area is unchanged.
  * pages keeps page-list's header: the button box ends on the column edge.
  */
 export const navListHeadingAction: VariantFn<NavListHeadingActionVariantAxes> = cva(
-  'flex items-center',
+  'inline-flex h-lh items-center',
   {
     variants: {
       kind: {
-        navigation: '-me-[calc((var(--cs-control-sm)-var(--cs-icon-sm))/2)]',
+        navigation: '-me-[calc((var(--cs-control-md)-var(--cs-icon-sm))/2)]',
         pages: '',
-        sessions: '-me-[calc((var(--cs-control-sm)-var(--cs-icon-sm))/2)]',
+        sessions: '-me-[calc((var(--cs-control-md)-var(--cs-icon-sm))/2)]',
       },
     },
     defaultVariants: { kind: 'navigation' },
@@ -114,7 +115,7 @@ type NavListLinkVariantAxes = {
 
 /**
  * One link. The row scale (optionRowSize) gives its height, inline padding and gap; kind sets the corner and the colour.
- * On ghost (bare sidebar), the current page sits on matte bg-surface; on soft (bg-surface container), it lifts to bg-surface-raised.
+ * The current page sits on bg-fill-selected in both ghost and soft variants.
  */
 export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
   [
@@ -132,8 +133,8 @@ export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
         sessions: 'rounded-md text-text-secondary hover:text-text transition-control',
       },
       variant: {
-        ghost: 'aria-[current=page]:bg-surface aria-[current=page]:hover:bg-surface',
-        soft: 'aria-[current=page]:bg-surface-raised aria-[current=page]:hover:bg-surface-raised',
+        ghost: 'aria-[current=page]:bg-fill-selected aria-[current=page]:hover:bg-fill-selected',
+        soft: 'aria-[current=page]:bg-fill-selected aria-[current=page]:hover:bg-fill-selected',
       },
       size: optionRowSize,
     },
@@ -160,18 +161,20 @@ type NavListIconVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
-/** Leading glyph: 14 (xs), 16 (sm, md), 20 (lg) in the row colour. pages: the 14px file icon in text-tertiary at every size. */
+/** Leading glyph: 14 (xs), 16 (sm, md), 20 (lg) in the row colour. pages: 14 (xs, sm) and 16 (md, lg) in text-tertiary. */
 export const navListIcon: VariantFn<NavListIconVariantAxes> = cva(
   'inline-grid shrink-0 place-items-center [&_svg]:size-full',
   {
     variants: {
-      kind: { navigation: '', pages: 'size-icon-sm text-text-tertiary', sessions: '' },
+      kind: { navigation: '', pages: 'text-text-tertiary', sessions: '' },
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
       { kind: ['navigation', 'sessions'], size: 'xs', className: 'size-icon-sm' },
       { kind: ['navigation', 'sessions'], size: ['sm', 'md'], className: 'size-icon-md' },
       { kind: ['navigation', 'sessions'], size: 'lg', className: 'size-icon-lg' },
+      { kind: 'pages', size: ['xs', 'sm'], className: 'size-icon-sm' },
+      { kind: 'pages', size: ['md', 'lg'], className: 'size-icon-md' },
     ],
     defaultVariants: { kind: 'navigation', size: 'md' },
   },
@@ -187,8 +190,10 @@ export const navListLabel: VariantFn<NavListLabelVariantAxes> = cva('min-w-0 fle
   variants: { status: { running: 'font-medium', review: '', failed: '', done: '' } },
 });
 
-/** Meta: trailing time or status word (session "now", "2h"), caption tertiary. */
-export const navListMeta: StaticVariantFn = cva('shrink-0 text-caption text-text-tertiary');
+/** Meta: trailing time or status word (session "now", "2h"), caption tertiary (steps up to secondary on active muted fill). */
+export const navListMeta: StaticVariantFn = cva(
+  'shrink-0 text-caption text-text-tertiary group-aria-[current=page]:text-text-secondary',
+);
 
 type NavListStatusVariantAxes = { status?: 'running' | 'review' | 'failed' | 'done' };
 
@@ -241,21 +246,38 @@ export const navListCount: VariantFn<NavListCountVariantAxes> = cva('ms-auto shr
     },
   },
   compoundVariants: [
-    { hot: false, kind: ['navigation', 'sessions'], className: 'text-text-tertiary' },
+    {
+      hot: false,
+      kind: ['navigation', 'sessions'],
+      className: 'text-text-tertiary group-aria-[current=page]:text-text-secondary',
+    },
     {
       hot: false,
       kind: 'pages',
       className: [
         'font-normal text-text-tertiary opacity-0 transition-control',
-        'group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-[current=page]:opacity-100 [@media(hover:none)]:opacity-100',
+        'group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-[current=page]:text-text-secondary group-aria-[current=page]:opacity-100 [@media(hover:none)]:opacity-100',
       ],
     },
   ],
   defaultVariants: { hot: false, kind: 'navigation' },
 });
 
-export const navListChevron: StaticVariantFn = cva(
-  'ms-auto size-icon-sm shrink-0 text-text-tertiary transition-[rotate] duration-base ease-out data-[expanded=true]:rotate-90',
+type NavListChevronVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+export const navListChevron: VariantFn<NavListChevronVariantAxes> = cva(
+  'ms-auto shrink-0 text-text-tertiary transition-[rotate] duration-base ease-out data-[expanded=true]:rotate-90',
+  {
+    variants: {
+      size: {
+        xs: 'size-icon-sm',
+        sm: 'size-icon-sm',
+        md: 'size-icon-md',
+        lg: 'size-icon-md',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );
 
 type NavListSubVariantAxes = { depth?: 2 | 3 };
@@ -306,8 +328,8 @@ export const navListSubLink: VariantFn<NavListSubLinkVariantAxes> = cva(
         lg: 'h-control-lg text-body',
       },
       variant: {
-        ghost: 'aria-[current=page]:bg-surface aria-[current=page]:hover:bg-surface',
-        soft: 'aria-[current=page]:bg-surface-raised aria-[current=page]:hover:bg-surface-raised',
+        ghost: 'aria-[current=page]:bg-fill-selected aria-[current=page]:hover:bg-fill-selected',
+        soft: 'aria-[current=page]:bg-fill-selected aria-[current=page]:hover:bg-fill-selected',
       },
       // The row begins at its list's start padding (right of the guides); one tree indent inside it the text lands under the
       // parent label on level 2 and one tree indent further on level 3.

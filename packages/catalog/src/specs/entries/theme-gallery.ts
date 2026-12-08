@@ -42,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
     checked: 'ThemeGalleryItem prop. State hook for fixtures; normally derived from value.',
     variant: 'Card look (see variants).',
     radius: 'Card corner by radius token.',
-    shadow: 'Card elevation by elevation token.',
+    shadow: 'Card elevation by elevation token; defaults to none at rest.',
     size: 'Grid gap: 6 / 8 / 12 / 16px for xs / sm / md / lg; the card size follows the column minimum.',
   },
   events: {
@@ -51,10 +51,10 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Card look, set on ThemeGallery for every card: outline = surface.base with a border.subtle hairline (the default); solid = surface.raised, no hairline; soft = neutral.well, no hairline; ghost = no fill, no hairline. Hover, checked and focus are the same in every variant.',
-    radius: 'Card corner; 2xl is the built-in radius.',
+      'Card look, set on ThemeGallery for every card: outline = surface.base with a border.subtle hairline (the default); soft = neutral.well, no hairline; ghost = no fill, no hairline. Hover, checked and focus are the same in every variant.',
+    radius: 'Card corner; md is the built-in radius.',
     shadow:
-      'Card elevation at rest; none is the default (the hairline is the one depth cue); hover still raises the shadow to elevation 3.',
+      'Card elevation at rest; none is the default (inline surfaces rest flat without a drop shadow; the hairline is the one depth cue).',
   },
   docs: {
     keyboard: {
@@ -65,14 +65,14 @@ export const entry: CatalogEntryInput = defineEntry({
       'Space / Enter': 'select the focused card',
     },
     pointer: [
-      'pressing a card selects it (press 0.98); hover raises its shadow',
+      'pressing a card selects it (press 0.98); cards rest flat at shadow="none"',
       'selecting a theme only previews it; applying the theme is a separate action in your code',
     ],
     a11yNotes: [
       'A radio group of buttons: role radiogroup > role radio with aria-checked and roving tabindex. The accessible name of a card is the theme name (aria-labelledby the name); the caption is its description (aria-describedby).',
       'The mini app and the color dots are decorative (aria-hidden): the colors are not described, so do not rely on them to tell themes apart; the name does.',
       'Selection is the 2px selection-ink outline plus a check badge and aria-checked, never the focus ring and not only a shadow.',
-      'Hover changes only the shadow; the press scale is removed under reduced motion.',
+      'Selection is shown by the 2px outline, check badge, and aria-checked; the press scale is removed under reduced motion.',
     ],
   },
 });

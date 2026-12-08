@@ -74,7 +74,7 @@ type RadioLabelVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; multiline?: boo
 
 // The label text dims with a disabled item (text-disabled), like the dot.
 export const radioLabelVariants: VariantFn<RadioLabelVariantAxes> = cva(
-  'inline-flex text-text has-disabled:text-text-disabled',
+  'inline-flex items-start text-text has-disabled:text-text-disabled',
   {
     variants: {
       size: {
@@ -83,10 +83,10 @@ export const radioLabelVariants: VariantFn<RadioLabelVariantAxes> = cva(
         md: 'gap-8 text-body',
         lg: 'gap-12 text-body',
       },
-      // With a description the label may wrap: the circle sits level with the first line instead of the block centre.
+      // Kept for API compatibility; the h-lh wrapper around the radio centres it on line 1 for both single and wrapped labels.
       multiline: {
-        true: 'items-start [&>[data-slot=radio-group-item]]:mt-px',
-        false: 'items-center',
+        true: '',
+        false: '',
       },
     },
     defaultVariants: { size: 'md', multiline: false },

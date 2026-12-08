@@ -4,11 +4,14 @@ import {
   shadowFlatClass,
   subtleEdgeClass,
   type Tone,
-  type Variant,
   type Radius,
   type Shadow,
+  type SurfaceVariant,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+
+/** Emphasis of the request surface: soft (default), outline or ghost. */
+export type AgentRequestVariant = SurfaceVariant;
 
 // AgentRequest. One component, four kinds: proposal (a plan not applied yet), review (a floating
 // panel), permission and question (resting cards in the transcript), and the one-line record every kind collapses to once
@@ -35,17 +38,15 @@ const OUTLINE: Record<Tone, string> = {
 
 type AgentRequestProposalVariantAxes = {
   tone?: Tone;
-  variant?: Variant;
+  variant?: AgentRequestVariant;
   radius?: Radius;
   shadow?: Shadow;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /**
- * kind proposal (was Proposal): an unapplied plan on a resting card. The sections carry their own padding. solid = the
- * surface with the 1px hairline (a status tone draws its edge instead); subtle = the soft face with the tone edge; soft =
- * the tone soft face; outline = no face, the edge; ghost = no face, no edge. The hairline is the depth cue, so shadow is
- * none unless set, and a set shadow takes the hairline's place.
+ * kind proposal (was Proposal): an unapplied plan on a resting card. The sections carry their own padding. soft (default) =
+ * the tone soft face; outline = no face, the edge; ghost = no face, no edge. Shadow is none unless set.
  */
 export const agentRequestProposalVariants: VariantFn<AgentRequestProposalVariantAxes> = cva(
   'relative block gap-0 overflow-hidden p-0 text-text',
@@ -53,8 +54,6 @@ export const agentRequestProposalVariants: VariantFn<AgentRequestProposalVariant
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       variant: {
-        solid: 'bg-surface',
-        subtle: '',
         soft: '',
         outline: 'bg-transparent',
         ghost: 'bg-transparent',
@@ -64,28 +63,6 @@ export const agentRequestProposalVariants: VariantFn<AgentRequestProposalVariant
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      { variant: 'solid', tone: 'neutral', shadow: 'none', className: 'shadow-edge' },
-      { variant: 'solid', tone: 'success', className: subtleEdgeClass.success },
-      { variant: 'solid', tone: 'warning', className: subtleEdgeClass.warning },
-      { variant: 'solid', tone: 'danger', className: subtleEdgeClass.danger },
-      { variant: 'solid', tone: 'info', className: subtleEdgeClass.info },
-      {
-        variant: 'subtle',
-        tone: 'neutral',
-        className: `${SOFT.neutral} ${subtleEdgeClass.neutral}`,
-      },
-      {
-        variant: 'subtle',
-        tone: 'success',
-        className: `${SOFT.success} ${subtleEdgeClass.success}`,
-      },
-      {
-        variant: 'subtle',
-        tone: 'warning',
-        className: `${SOFT.warning} ${subtleEdgeClass.warning}`,
-      },
-      { variant: 'subtle', tone: 'danger', className: `${SOFT.danger} ${subtleEdgeClass.danger}` },
-      { variant: 'subtle', tone: 'info', className: `${SOFT.info} ${subtleEdgeClass.info}` },
       { variant: 'soft', tone: 'neutral', className: SOFT.neutral },
       { variant: 'soft', tone: 'success', className: SOFT.success },
       { variant: 'soft', tone: 'warning', className: SOFT.warning },
@@ -99,7 +76,7 @@ export const agentRequestProposalVariants: VariantFn<AgentRequestProposalVariant
     ],
     defaultVariants: {
       tone: 'neutral',
-      variant: 'solid',
+      variant: 'soft',
       radius: 'md',
       shadow: 'none',
       size: 'md',
@@ -109,17 +86,16 @@ export const agentRequestProposalVariants: VariantFn<AgentRequestProposalVariant
 
 type AgentRequestReviewVariantAxes = {
   tone?: Tone;
-  variant?: Variant;
+  variant?: AgentRequestVariant;
   radius?: Radius;
   shadow?: Shadow;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /**
- * kind review (was ReviewRequest): a non-modal floating panel on an opaque raised face, with a height shadow (lg) and no
- * hairline: the elevation is its depth cue. solid = the raised face; subtle = the soft face with the tone edge (a subtle
- * edge may sit with elevation); soft = the tone soft face; outline = the raised face with the 1px edge;
- * ghost = the raised face without elevation. size steps padding and gap.
+ * kind review (was ReviewRequest): a non-modal floating panel with a height shadow (lg) and no hairline: the elevation is its
+ * depth cue. soft (default) = the tone soft face; outline = the raised face with the 1px edge; ghost = the raised face
+ * without elevation. size steps padding and gap.
  */
 export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes> = cva(
   'grid rounded-lg text-text',
@@ -127,8 +103,6 @@ export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       variant: {
-        solid: 'bg-surface-raised',
-        subtle: '',
         soft: '',
         outline: 'bg-surface-raised',
         ghost: 'bg-surface-raised',
@@ -143,27 +117,6 @@ export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes
       },
     },
     compoundVariants: [
-      { variant: 'solid', tone: 'success', className: subtleEdgeClass.success },
-      { variant: 'solid', tone: 'warning', className: subtleEdgeClass.warning },
-      { variant: 'solid', tone: 'danger', className: subtleEdgeClass.danger },
-      { variant: 'solid', tone: 'info', className: subtleEdgeClass.info },
-      {
-        variant: 'subtle',
-        tone: 'neutral',
-        className: `${SOFT.neutral} ${subtleEdgeClass.neutral}`,
-      },
-      {
-        variant: 'subtle',
-        tone: 'success',
-        className: `${SOFT.success} ${subtleEdgeClass.success}`,
-      },
-      {
-        variant: 'subtle',
-        tone: 'warning',
-        className: `${SOFT.warning} ${subtleEdgeClass.warning}`,
-      },
-      { variant: 'subtle', tone: 'danger', className: `${SOFT.danger} ${subtleEdgeClass.danger}` },
-      { variant: 'subtle', tone: 'info', className: `${SOFT.info} ${subtleEdgeClass.info}` },
       { variant: 'soft', tone: 'neutral', className: SOFT.neutral },
       { variant: 'soft', tone: 'success', className: SOFT.success },
       { variant: 'soft', tone: 'warning', className: SOFT.warning },
@@ -175,14 +128,14 @@ export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes
       { variant: 'outline', tone: 'danger', className: OUTLINE.danger },
       { variant: 'outline', tone: 'info', className: OUTLINE.info },
     ],
-    defaultVariants: { tone: 'neutral', variant: 'solid', radius: 'lg', shadow: 'lg', size: 'md' },
+    defaultVariants: { tone: 'neutral', variant: 'soft', radius: 'lg', shadow: 'lg', size: 'md' },
   },
 );
 
 type AgentRequestCardVariantAxes = {
   status?: 'pending' | 'answered' | 'allowed' | 'denied';
   tone?: Tone;
-  variant?: Variant;
+  variant?: AgentRequestVariant;
   radius?: Radius;
   shadow?: Shadow;
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -190,24 +143,21 @@ type AgentRequestCardVariantAxes = {
 
 /**
  * kind permission and question (was PermissionRequest; question is the agent's question), and the one-line record every
- * kind collapses to once answered. Resting: pending = the surface, the record = the raised surface, both with the 1px
- * hairline. variant as on proposal: solid = the face and hairline, subtle = the soft face with the tone edge, soft = the
- * tone soft face, outline = no face and the tone edge, ghost = no face, edge or elevation. size steps the inset and gap.
+ * kind collapses to once answered. variant as on proposal: soft (default) = the tone soft face, outline = no face and the
+ * tone edge, ghost = no face, edge or elevation. size steps the inset and gap.
  */
 export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = cva(
   'grid min-w-0 max-w-full gap-0 text-text',
   {
     variants: {
       status: {
-        pending: 'bg-surface',
-        answered: 'bg-surface-raised',
-        allowed: 'bg-surface-raised',
-        denied: 'bg-surface-raised',
+        pending: '',
+        answered: '',
+        allowed: '',
+        denied: '',
       },
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       variant: {
-        solid: '',
-        subtle: '',
         soft: '',
         outline: 'bg-transparent',
         ghost: 'bg-transparent',
@@ -222,24 +172,6 @@ export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = 
       },
     },
     compoundVariants: [
-      { variant: 'solid', shadow: 'none', className: 'shadow-edge' },
-      {
-        variant: 'subtle',
-        tone: 'neutral',
-        className: `${SOFT.neutral} ${subtleEdgeClass.neutral}`,
-      },
-      {
-        variant: 'subtle',
-        tone: 'success',
-        className: `${SOFT.success} ${subtleEdgeClass.success}`,
-      },
-      {
-        variant: 'subtle',
-        tone: 'warning',
-        className: `${SOFT.warning} ${subtleEdgeClass.warning}`,
-      },
-      { variant: 'subtle', tone: 'danger', className: `${SOFT.danger} ${subtleEdgeClass.danger}` },
-      { variant: 'subtle', tone: 'info', className: `${SOFT.info} ${subtleEdgeClass.info}` },
       { variant: 'soft', tone: 'neutral', className: SOFT.neutral },
       { variant: 'soft', tone: 'success', className: SOFT.success },
       { variant: 'soft', tone: 'warning', className: SOFT.warning },
@@ -254,7 +186,7 @@ export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = 
     defaultVariants: {
       status: 'pending',
       tone: 'warning',
-      variant: 'solid',
+      variant: 'soft',
       radius: 'md',
       shadow: 'none',
       size: 'md',
@@ -265,13 +197,13 @@ export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = 
 type AgentRequestHeaderVariantAxes = {
   kind?: 'proposal' | 'review' | 'permission' | 'question';
   record?: boolean;
+  hasSubtitle?: boolean;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /**
- * Header row. The row is top-aligned so a wrapped title keeps the orb or tile on its first line. proposal: the
- * padded band (size steps the padding and the header type), orb, quiet lead-in, badge. review: orb and the title block,
- * 12px gap, title type. permission: the 36px tile and the text stack, 12px gap. The record is one quiet line, centred.
+ * Header row. Top-aligned when a subtitle is present so a wrapped title keeps the orb or tile on its first line;
+ * centred on single-line headers (permission/question/proposal without subtitle) and on the one-line record.
  */
 export const agentRequestHeaderVariants: VariantFn<AgentRequestHeaderVariantAxes> = cva(
   'flex min-w-0',
@@ -284,15 +216,19 @@ export const agentRequestHeaderVariants: VariantFn<AgentRequestHeaderVariantAxes
         question: 'gap-12',
       },
       record: { true: 'items-center gap-8', false: 'items-start' },
+      hasSubtitle: { true: '', false: '' },
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
+      { kind: 'permission', record: false, hasSubtitle: false, className: 'items-center' },
+      { kind: 'question', record: false, hasSubtitle: false, className: 'items-center' },
+      { kind: 'proposal', record: false, hasSubtitle: false, className: 'items-center' },
       { kind: 'proposal', record: false, size: 'xs', className: 'gap-8 px-12 py-8 text-caption' },
       { kind: 'proposal', record: false, size: 'sm', className: 'gap-8 px-16 py-12 text-small' },
       { kind: 'proposal', record: false, size: 'md', className: 'gap-8 px-24 py-16 text-body' },
       { kind: 'proposal', record: false, size: 'lg', className: 'gap-8 px-24 py-16 text-body' },
     ],
-    defaultVariants: { kind: 'proposal', record: false, size: 'md' },
+    defaultVariants: { kind: 'proposal', record: false, hasSubtitle: true, size: 'md' },
   },
 );
 

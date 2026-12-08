@@ -71,6 +71,33 @@ export const KICKER_TRACKING_UTILS: ReadonlySet<string> = new Set([
 
 export const STAT_TABULAR_UTILS: ReadonlySet<string> = new Set(['tabular-nums', 'cs-num']);
 
+/** Font weights above medium (500) disallowed by TL2 weight governance. */
+export const BANNED_WEIGHT_UTILS: ReadonlySet<string> = new Set([
+  'font-semibold',
+  'font-bold',
+  'font-extrabold',
+  'font-black',
+]);
+
+export function isBannedWeightClass(util: string): boolean {
+  return BANNED_WEIGHT_UTILS.has(util);
+}
+
+/** Permitted hairline lengths in arbitrary token utilities. */
+export const HAIRLINE_LENGTHS: ReadonlySet<string> = new Set(['0.5px', '1px', '1.5px', '2px']);
+
+/** Raw character-width arbitrary measures disallowed in favor of max-w-measure-*. */
+export const RAW_MEASURE_RE: RegExp = /^max-w-\[\d+(?:\.\d+)?ch\]$/;
+
+/** Resting hairline edge utilities (`inset-ring-0` is excluded because it clears an inset ring). */
+export const RESTING_EDGE_RE: RegExp = /^(?:shadow-edge(?:-strong)?|inset-ring(?:-(?!0$).+)?)$/;
+
+/** Floating elevation shadow utilities (canonical sm/md/lg plus legacy shadow-1..5, card, lift). */
+export const FLOATING_SHADOW_RE: RegExp = /^shadow-(?:sm|md|lg|[1-5]|card|lift)$/;
+
+/** Status tones forbidden on general CTA buttons (ink-first hierarchy). */
+export const DECORATIVE_BUTTON_TONES: ReadonlySet<string> = new Set(['info', 'success', 'warning']);
+
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const TEXT_NON_COLOR_RE: RegExp = new RegExp(

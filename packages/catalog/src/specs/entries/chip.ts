@@ -31,7 +31,7 @@ export const entry: CatalogEntryInput = defineEntry({
     category:
       'Hue of tone category: 1 green, 2 yellow, 3 coral, 4 blue, 5 purple, 6 cobalt, 7 teal, 8 orange, 9 pink, or a kind: inject cobalt, hook yellow, drive purple, tool green, block neutral. Unset is blue. Ignored unless tone is category.',
     radius: 'Corner radius (common axis); full is the pill, any smaller value is the token form.',
-    size: 'Tag scale: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 6 / 8 / 10 / 12, icon 12 / 12 / 14 / 16.',
+    size: 'Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the text line.',
     icon: 'Leading icon.',
     dot: 'Leading status dot. With live it is the live orb of a running item.',
     live: 'A running item: the label shimmers, the root is aria-busy with data-live, and a dot becomes the live orb (DotOrb working). Reduced motion keeps the still gradient.',
@@ -63,7 +63,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'The × is a real button named "Remove <label>"; its icon is aria-hidden.',
       'Toggle chips expose aria-pressed; the on state is carried by aria-pressed and the leading check, not by fill alone.',
-      'Targets are 20px (xs) to 32px (lg) high, and the xs × is 16px, below the 24px default; minHit is lowered to 16 to match.',
+      'Targets are 24px (xs) to 36px (lg) high, meeting the 24px hit floor; the xs × remove button is 16px, below the 24px default.',
     ],
   },
 });

@@ -8,14 +8,15 @@ import {
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 /**
- * The field family: the box is 32, 36, 40, 44 (xs, sm, md, lg), md by default. The field
+ * The field family: the box is 32, 36, 40 (sm, md, lg), md by default. The field
  * takes that height, and the corner is md (the field corner, as Input). The stepper (NumberStepper) is its own component on the same family.
  *
  * Emphasis (variant), as Input:
  *   outline (default) the matte surface face and a quiet 1px border-subtle edge crispening on hover/focus
+ *   soft              borderless recessed matte fill lifting to surface on focus
  *   ghost             no face or edge until hover
  * Hover and pressed are an overlay of fill-hover / fill-pressed on the face, so the face colour stays.
- * Focus never changes the face: the field keeps its face and edge and adds the focus ring (--cs-focus).
+ * Focus keeps the edge (or lifts soft to surface) and adds the focus ring (--cs-focus).
  * Invalid is the danger edge (kept with focus); disabled is a colour (surface-muted, text-disabled).
  * The state rules (data-*) are (0,2,0) and win over the variant faces and edges (0,1,0).
  */
@@ -27,13 +28,12 @@ const hoverOverlay =
 
 /** The type steps of the field family (the same as Input): the value, the prefix, the suffix and the stepper input. */
 const fieldType = {
-  xs: 'text-small',
   sm: 'text-body',
   md: 'text-body',
   lg: 'text-prose',
 } as const;
 
-type NumberFieldVariantAxes = { variant?: FieldVariant; size?: 'xs' | 'sm' | 'md' | 'lg' };
+type NumberFieldVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg' };
 
 /** The field box (the root) of the scrub field. */
 export const numberFieldVariants: VariantFn<NumberFieldVariantAxes> = cva(
@@ -48,11 +48,11 @@ export const numberFieldVariants: VariantFn<NumberFieldVariantAxes> = cva(
     variants: {
       variant: {
         outline: fieldFaceClass.outline,
+        soft: fieldFaceClass.soft,
         ghost: fieldFaceClass.ghost,
       },
-      // Canonical Polar horizontal inset (12 / 12 / 12 / 16) aligned with Input.
+      // Canonical Polar horizontal inset (12 / 12 / 16) aligned with Input.
       size: {
-        xs: `${fieldHeightClass.xs} px-12`,
         sm: `${fieldHeightClass.sm} px-12`,
         md: `${fieldHeightClass.md} px-12`,
         lg: `${fieldHeightClass.lg} px-16`,
@@ -62,7 +62,7 @@ export const numberFieldVariants: VariantFn<NumberFieldVariantAxes> = cva(
   },
 );
 
-type NumberFieldControlVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type NumberFieldControlVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 /** The input: the bare value text, tabular figures, the type step of the size. */
 export const numberFieldControlVariants: VariantFn<NumberFieldControlVariantAxes> = cva(
@@ -73,16 +73,22 @@ export const numberFieldControlVariants: VariantFn<NumberFieldControlVariantAxes
   },
 );
 
-type NumberFieldAffixVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type NumberFieldAffixVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 /**
  * The prefix and the suffix slots (as Input's): text or an icon, text-tertiary, in the value's own type step so text sits on
  * the value's baseline. An icon is 16px and centred in the field height; a clear button in the suffix keeps its own size.
  */
 export const numberFieldAffixVariants: VariantFn<NumberFieldAffixVariantAxes> = cva(
-  'inline-flex shrink-0 items-center tabular-nums text-text-tertiary in-data-[disabled]:text-text-disabled [&_svg]:size-icon-sm',
+  'inline-flex shrink-0 items-center tabular-nums text-text-tertiary in-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
   {
-    variants: { size: fieldType },
+    variants: {
+      size: {
+        sm: 'text-body',
+        md: 'text-body',
+        lg: 'text-prose [&_svg]:size-icon-lg',
+      },
+    },
     defaultVariants: { size: 'md' },
   },
 );

@@ -2,11 +2,17 @@
 // rules over className strings, style objects, @caustic-ui/react imports and the JSX that uses them.
 import ts from 'typescript';
 import {
+  BANNED_WEIGHT_UTILS,
   CONTAINER_FULL_RADIUS_TAGS,
+  DECORATIVE_BUTTON_TONES,
+  FLOATING_SHADOW_RE,
+  HAIRLINE_LENGTHS,
   HEADING_BALANCE_UTILS,
   HEADING_ROLE_RE,
   KICKER_TRACKING_UTILS,
   OFF_POLAR_SPACING_RE,
+  RAW_MEASURE_RE,
+  RESTING_EDGE_RE,
   STAT_TABULAR_UTILS,
   gapPx,
   hasTopPadding,
@@ -141,14 +147,10 @@ export const NON_COMPONENT_EXPORTS: Set<string> = new Set([
 ]);
 
 // ---- design grammar helpers ----
-const RAW_MEASURE_RE = /^max-w-\[\d+(?:\.\d+)?ch\]$/;
-const RESTING_EDGE_RE = /^shadow-edge(?:-strong)?$/;
-const FLOATING_SHADOW_RE = /^shadow-(?:sm|md|lg)$/;
 const SEMANTIC_MARGIN_VALUE =
   /^(?:px|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl|card|card-sm|panel|section|section-lg|page)$/;
 const SEMANTIC_SPACE_VALUE = /^(?:px|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl)$/;
 const PRIMARY_SCOPE_INTRINSIC = new Set(['section', 'header', 'footer']);
-const DECORATIVE_BUTTON_TONES = new Set(['info', 'success', 'warning']);
 const MAX_CLASS_BRANCHES = 32;
 
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
@@ -346,6 +348,8 @@ const FLOATING_SCOPE_IDS = new Set([
   'menu',
   'toast',
 ]);
+/** Non-floating panel scopes that still isolate primary-CTA budgets for compose-multi-primary. */
+const PANEL_SCOPE_IDS = new Set(['side-panel']);
 
 function isNonCardStructureComponent(comp: CatalogComponent): boolean {
   if (comp.category === 'structure') return comp.id !== 'alert';
@@ -369,7 +373,7 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
       if (!byExport.has(e)) byExport.set(e, comp);
       if (e.endsWith('Header') || e.endsWith('Footer')) primaryScopeExports.add(e);
     }
-    if (comp.flags?.floating && FLOATING_SCOPE_IDS.has(comp.id)) {
+    if ((comp.flags?.floating && FLOATING_SCOPE_IDS.has(comp.id)) || PANEL_SCOPE_IDS.has(comp.id)) {
       floatingScopeExports.add(comp.name);
     }
     for (const p of comp.parts ?? []) partByExport.set(p.name, p);
@@ -929,7 +933,7 @@ export function analyzeFile(
       }
     }
     checkMotionClass(cls, utility, arb, at);
-    if (/^font-(?:semibold|bold|extrabold|black)$/.test(utility)) {
+    if (BANNED_WEIGHT_UTILS.has(utility)) {
       report(
         'typo-semibold-banned',
         at,
@@ -1601,7 +1605,7 @@ export function analyzeFile(
               ts.isNumericLiteral(v.operand)
             ? -Number(v.operand.text)
             : undefined;
-        if (num !== undefined && num !== 0 && ![0.5, 1, 1.5, 2].includes(Math.abs(num)))
+        if (num !== undefined && num !== 0 && !HAIRLINE_LENGTHS.has(`${Math.abs(num)}px`))
           lits = [`${num}px`];
       }
       reportLiterals(
@@ -1774,7 +1778,7 @@ export function analyzeFile(
               node.getStart(),
               firstLine(o.getText(sf)),
               `<${exp} tone="${value}"> uses a status color for an interactive button.`,
-              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
+              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "outline", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
             );
           }
         }
@@ -2162,7 +2166,7 @@ export function analyzeFile(
         extra.getStart(),
         firstLine(extra.getText(sf)),
         `Multiple primary solid <Button> actions (${maxCount}) inside the same <${scopeName}> scope.`,
-        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="soft" or variant="ghost".',
+        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="outline", variant="soft", or variant="ghost".',
       );
     }
   };

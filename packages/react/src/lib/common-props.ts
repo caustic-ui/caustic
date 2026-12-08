@@ -2,6 +2,7 @@
 export {
   BLOCK_RADII,
   GAPS,
+  ICON_STROKE_SPEC,
   SIZES,
   TONES,
   blockRadiusClass,
@@ -14,10 +15,13 @@ export {
   sizeNoneClass,
   subtleEdgeClass,
   type BlockRadius,
+  type FieldSize,
+  type FieldVariant,
   type Gap,
   type Radius,
   type Shadow,
   type Size,
+  type SurfaceVariant,
   type Tone,
   type Variant,
 } from './common-props.generated.ts';

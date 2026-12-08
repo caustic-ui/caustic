@@ -41,24 +41,23 @@ export const tokenDiffLeaderVariants: StaticVariantFn = cva(
 );
 
 type TokenDiffFromVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   radius?: Radius;
 };
 
-// The old and new values. variant: soft = the diff fills and texts (the specimen); solid = danger.solid / success.solid with
-// their on colours; outline = the diff texts in a 1px danger / success border; ghost = the diff texts alone.
+// The old and new values. variant: soft = the diff fills and texts (the specimen);
+// outline = the diff texts in a 1px danger / success border; ghost = the diff texts alone.
 // radius sets the corner of both values (xs, the own). Both values inherit the parent family and align digits with tabular-nums.
 
 export const tokenDiffFromVariants: VariantFn<TokenDiffFromVariantAxes> = cva(
   'ml-8 rounded-xs px-4 line-through tabular-nums',
   {
     variants: {
-      variant: { soft: '', solid: '', outline: '', ghost: '' },
+      variant: { soft: '', outline: '', ghost: '' },
       radius: radiusClass,
     },
     compoundVariants: [
       { variant: 'soft', className: 'bg-danger-wash text-danger-text' },
-      { variant: 'solid', className: 'bg-danger-solid text-danger-on' },
       {
         variant: 'outline',
         className: 'text-danger-text shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)]',
@@ -69,18 +68,17 @@ export const tokenDiffFromVariants: VariantFn<TokenDiffFromVariantAxes> = cva(
   },
 );
 export const tokenDiffArrowVariants: StaticVariantFn = cva('ml-8 text-text-tertiary');
-type TokenDiffToVariantAxes = { variant?: 'solid' | 'soft' | 'outline' | 'ghost'; radius?: Radius };
+type TokenDiffToVariantAxes = { variant?: 'soft' | 'outline' | 'ghost'; radius?: Radius };
 
 export const tokenDiffToVariants: VariantFn<TokenDiffToVariantAxes> = cva(
   'ml-8 rounded-xs px-4 no-underline tabular-nums',
   {
     variants: {
-      variant: { soft: '', solid: '', outline: '', ghost: '' },
+      variant: { soft: '', outline: '', ghost: '' },
       radius: radiusClass,
     },
     compoundVariants: [
       { variant: 'soft', className: 'bg-success-wash text-success-text' },
-      { variant: 'solid', className: 'bg-success-solid text-success-on' },
       {
         variant: 'outline',
         className: 'text-success-text shadow-[inset_0_0_0_1px_var(--cs-color-success-edge)]',

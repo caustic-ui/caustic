@@ -1,6 +1,6 @@
 {
   "name": "@caustic-ui/cli",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "description": "caustic: query the Caustic component catalog (discover, list, find, show, plan, tokens, grammar) and check code against it.",
   "homepage": "https://caustic-ui.github.io/caustic/",
   "bugs": "https://github.com/caustic-ui/caustic/issues",

@@ -22,10 +22,10 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   props: {
     variant:
-      'Track and selection: solid = recessed bg-bg-sunken track with flat matte bg-surface-raised thumb (default); ghost = bare trackless tabs with fill-selected active segment.',
+      'Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment.',
     radius:
-      'Track radius. md (default) is the track at every size, with sm segments inside its 4px inset. Another value sets the track; none also sets the segments.',
-    size: 'Segment height and type: xs segment-xs 22 / small, sm segment-sm 24 / body, md segment-md 26 / body (default), lg segment-lg 32 / body. The track pads segment-pad (4). Under data-density="desktop" the pad is 3 and the segments 18 / 22 / 26 / 34, so the outer heights are 24 / 28 / 32 / 40 like the other controls.',
+      'Track radius. md (default) is the track at every size, with concentric inner segments inside its 2px inset. Another value sets the track; none also sets the segments.',
+    size: 'Segment height and type: xs segment-xs 24 / small, sm segment-sm 28 / body, md segment-md 32 / body (default), lg segment-lg 36 / body. The track pads segment-pad (2), so outer heights are 28, 32, 36, 40. Under data-density="desktop" the pad is 2 and the segments 20, 24, 28, 36, so the outer heights are 24, 28, 32, 40 like the other controls.',
     value: 'Controlled value.',
     defaultValue: 'Uncontrolled initial value.',
     orientation:
@@ -38,9 +38,9 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Track and selection: solid (default) = recessed bg-bg-sunken track + flat matte bg-surface-raised active thumb (no shadow); ghost = bare trackless tabs with fill-selected.',
+      'Track and selection: soft (default) = borderless recessed track + flat matte active thumb (zero shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected.',
     radius:
-      'Track radius. md (default) is the track at every size, with sm segments inside its 4px inset. Another value sets the track; none also sets the segments.',
+      'Track radius. md (default) is the track at every size, with concentric inner segments inside its 2px inset. Another value sets the track; none also sets the segments.',
   },
   docs: {
     keyboard: {
@@ -59,7 +59,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Icon-only segments need aria-label.',
       'Roving tabindex: only the selected segment is in the tab order.',
-      'xs segments are 22px tall; the 2px gap and 4px track inset keep the targets separated.',
+      'xs segments are 24px tall inside a 28px outer track (2px track inset), meeting the 24px hit-target floor.',
       'Forced colours (Windows high contrast): the track gets a ButtonBorder edge, and the checked segment is the system Highlight with HighlightText and a CanvasText outline, since the browser drops the fills and shadows there.',
     ],
   },

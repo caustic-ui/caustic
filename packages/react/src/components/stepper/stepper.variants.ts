@@ -21,9 +21,9 @@ export const stepperVariants: VariantFn<StepperVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: '[--stepper-line:16px] [--stepper-rail:10px] [--stepper-groove:6px] [--stepper-glyph:10px] [--stepper-live:12px] [--stepper-live-scale:0.857] [--stepper-vgap-auto:12px] [--stepper-rail-gap:8px] [--stepper-head-gap:8px]',
-        sm: '[--stepper-line:16px] [--stepper-rail:12px] [--stepper-groove:7px] [--stepper-glyph:12px] [--stepper-live:14px] [--stepper-live-scale:1] [--stepper-vgap-auto:16px] [--stepper-rail-gap:12px] [--stepper-head-gap:8px]',
-        md: '[--stepper-line:20px] [--stepper-rail:14px] [--stepper-groove:8px] [--stepper-glyph:14px] [--stepper-live:16px] [--stepper-live-scale:1.143] [--stepper-vgap-auto:24px] [--stepper-rail-gap:12px] [--stepper-head-gap:8px]',
+        xs: '[--stepper-line:16px] [--stepper-rail:10px] [--stepper-groove:6px] [--stepper-glyph:12px] [--stepper-live:12px] [--stepper-live-scale:0.857] [--stepper-vgap-auto:12px] [--stepper-rail-gap:8px] [--stepper-head-gap:8px]',
+        sm: '[--stepper-line:16px] [--stepper-rail:12px] [--stepper-groove:7px] [--stepper-glyph:14px] [--stepper-live:14px] [--stepper-live-scale:1] [--stepper-vgap-auto:16px] [--stepper-rail-gap:12px] [--stepper-head-gap:8px]',
+        md: '[--stepper-line:20px] [--stepper-rail:14px] [--stepper-groove:8px] [--stepper-glyph:16px] [--stepper-live:16px] [--stepper-live-scale:1.143] [--stepper-vgap-auto:24px] [--stepper-rail-gap:12px] [--stepper-head-gap:8px]',
         lg: '[--stepper-line:24px] [--stepper-rail:16px] [--stepper-groove:10px] [--stepper-glyph:16px] [--stepper-live:20px] [--stepper-live-scale:1.429] [--stepper-vgap-auto:32px] [--stepper-rail-gap:16px] [--stepper-head-gap:12px]',
       },
       // The space between steps. auto gives horizontal columns 24px of clear separation (so interactive focus rings never

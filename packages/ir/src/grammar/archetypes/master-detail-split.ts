@@ -113,4 +113,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Wrapping every item inside the master index-rail in standalone bordered boxes instead of subtle selection tint on bg-bg',
     'Creating nested double scrollbars instead of independent single scroll containers per pane (PL4)',
   ],
+  sampleQueries: ['support ticket inbox and master-detail triage queue'],
 });

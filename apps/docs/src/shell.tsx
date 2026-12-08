@@ -116,12 +116,16 @@ function SidebarLink({
         topLevel ? 'h-36 rounded-md text-body' : 'h-32 rounded-sm text-small'
       } ${
         current
-          ? 'bg-surface font-medium text-text'
-          : 'font-normal text-text-secondary hover:bg-surface hover:text-text'
+          ? 'bg-fill-selected font-medium text-text'
+          : 'font-normal text-text-secondary hover:bg-fill-hover hover:text-text'
       }`}
     >
       {icon ? (
-        <span className="inline-flex size-icon-sm flex-none items-center justify-center text-text-tertiary [&_svg]:size-icon-sm">
+        <span
+          className={`inline-flex flex-none items-center justify-center ${
+            topLevel ? 'size-icon-md [&_svg]:size-icon-md' : 'size-icon-sm [&_svg]:size-icon-sm'
+          } ${current ? 'text-text-secondary' : 'text-text-tertiary'}`}
+        >
           {icon}
         </span>
       ) : null}
@@ -151,26 +155,25 @@ function CollapsibleSection({
         type="button"
         variant="ghost"
         size="md"
-        radius="md"
         aria-expanded={open}
         onClick={onToggle}
-        className="w-full justify-between px-8 text-left"
+        className="w-full justify-between px-8 text-left [&_svg]:size-icon-sm"
       >
         <span className="flex min-w-0 items-center gap-8">
           {open ? (
-            <ChevronDown className="size-icon-xs flex-none text-text-tertiary" />
+            <ChevronDown className="flex-none text-text-tertiary" />
           ) : (
-            <ChevronRight className="size-icon-xs flex-none text-text-tertiary" />
+            <ChevronRight className="flex-none text-text-tertiary" />
           )}
           <span className="truncate">{title}</span>
           {badge ? (
-            <span className="rounded-full bg-surface px-8 py-2 font-mono text-caption font-normal text-text-secondary">
+            <span className="rounded-full bg-surface-muted px-8 py-2 font-ui text-caption font-normal text-text-secondary">
               {badge}
             </span>
           ) : null}
         </span>
         {count !== undefined ? (
-          <span className="font-mono text-caption font-normal tabular-nums text-text-tertiary">
+          <span className="font-ui text-caption font-normal tabular-nums text-text-tertiary">
             {count}
           </span>
         ) : null}
@@ -585,8 +588,11 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             aria-label="View changelog"
             className="no-underline max-[640px]:hidden"
           >
-            <Badge size="xs" variant="soft" className="font-mono">
-              v{catalog.version.split('.').slice(0, 2).join('.')}
+            <Badge size="xs" variant="soft" className="tabular-nums">
+              v
+              {catalog.version.includes('-')
+                ? catalog.version
+                : catalog.version.split('.').slice(0, 2).join('.')}
             </Badge>
           </a>
         </div>
@@ -651,8 +657,8 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           ].join(' ')}
         >
           <Input
-            size="xs"
-            variant="outline"
+            size="sm"
+            variant="soft"
             aria-label="Filter navigation"
             placeholder="Filter…"
             prefix={<Search />}
@@ -669,7 +675,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
                 isCurrent(route, 'changelog') ? 'font-medium text-text' : 'text-text-tertiary'
               }`}
             >
-              <History className="size-icon-xs" />
+              <History className="size-icon-sm" />
               <span>Changelog</span>
             </a>
           </div>

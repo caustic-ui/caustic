@@ -21,7 +21,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Dates and months are ISO strings (YYYY-MM-DD, YYYY-MM); convert Date objects before passing them in.',
-    'The panel floats: it reads best over the stage or inside a popover, not flat on a page.',
+    'Rests inline with shadow="none" by default; DatePicker passes shadow="lg" when rendering Calendar inside a popup.',
   ],
   category: 'form',
   props: {
@@ -37,9 +37,9 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultMonthPickerOpen: 'Open the month/year picker on mount, for docs and tests.',
     shortcuts:
       'true = Today, Next 7 days (today through today + 6), This month (first to last day). false hides the footer.',
-    variant: 'Panel emphasis: solid (default, matte raised surface) or ghost (bare inline grid).',
-    radius: 'Panel radius. Unset keeps 2xl.',
-    shadow: 'Panel elevation. Unset keeps 4.',
+    radius: 'Panel radius. Unset keeps md.',
+    shadow:
+      'Panel elevation. Defaults to none for standalone inline use; DatePicker passes shadow="lg" for its popup.',
     size: 'Day cell height and type: xs 28 / ui-sm, sm 32 / ui-sm, md 36 / ui, lg 40 / ui-lg.',
     inline:
       'Render in place, without portal or positioning (the calendar is itself the panel, so this only matters inside DatePicker).',
@@ -51,10 +51,9 @@ export const entry: CatalogEntryInput = defineEntry({
       'previous, next, a month key or the month/year picker changes the shown month (YYYY-MM)',
   },
   variants: {
-    variant:
-      'The panel: solid (default) = matte bg-surface-raised floating panel with quiet border-subtle hairline; ghost = bare inline grid with no panel or elevation.',
-    radius: 'Panel radius; default 2xl.',
-    shadow: 'Panel elevation; default 4 (the floating glass).',
+    radius: 'Panel radius; default md.',
+    shadow:
+      'Panel elevation; defaults to none at rest (DatePicker passes shadow="lg" when opened inside a popup).',
   },
   docs: {
     keyboard: {

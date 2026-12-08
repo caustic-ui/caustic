@@ -37,8 +37,8 @@ import {
 } from './theme-gallery.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 
-/** The card emphasis: outline (the hairline, default), solid, soft or ghost. */
-type CardVariant = Exclude<Variant, 'subtle'>;
+/** The card emphasis: outline (the hairline, default), soft or ghost. */
+type CardVariant = Exclude<Variant, 'subtle' | 'solid'>;
 
 interface Ctx {
   value: string;
@@ -58,7 +58,7 @@ export interface ThemeGalleryProps extends Omit<
   defaultValue?: string;
   /** Called when a different theme is picked. It previews; the consumer applies. */
   onValueChange?: (value: string) => void;
-  /** Card emphasis, set on every card: outline (default), solid, soft or ghost. */
+  /** Card emphasis, set on every card: outline (default), soft or ghost. */
   variant?: CardVariant | undefined;
   /** Card corner: none, xs, sm, md (default), lg or xl. */
   radius?: BlockRadius | undefined;

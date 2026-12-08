@@ -16,10 +16,14 @@ import { useFlip } from '../../hooks/use-flip.ts';
 import { usePresence } from '../../hooks/use-presence.ts';
 import { Chip } from '../chip/chip.tsx';
 import { useFieldContext } from '../field/field-context.ts';
-import { tagInputVariants, type TagInputVariant } from './tag-input.variants.ts';
+import {
+  tagInputControlVariants,
+  tagInputVariants,
+  type TagInputVariant,
+} from './tag-input.variants.ts';
 
-/** The field sizes of the field family: height 32, 36, 40, 44. */
-type TagInputSize = 'xs' | 'sm' | 'md' | 'lg';
+/** The field sizes of the field family: height 32, 36, 40. */
+type TagInputSize = 'sm' | 'md' | 'lg';
 
 export interface TagInputProps extends Omit<
   ComponentProps<'input'>,
@@ -38,13 +42,13 @@ export interface TagInputProps extends Omit<
   onValueChange?: (value: string[]) => void;
   /** Class names for the outer container. */
   containerClassName?: string;
-  /** Field face: outline (default) or ghost. */
+  /** Field face: outline (default), soft, or ghost. */
   variant?: TagInputVariant;
   /** Field corner by radius token. */
   radius?: Radius;
   /** Space between the tags: auto (4) or a gap token. */
   gap?: Gap;
-  /** Field height: xs 32, sm 36, md 40 (default), lg 44. */
+  /** Field height: sm 32, md 36 (default), lg 40. */
   size?: TagInputSize;
 }
 
@@ -100,6 +104,7 @@ export function TagInput({
   const keys: readonly string[] = typeof delimiters === 'string' ? [delimiters] : delimiters;
   const isInvalid = invalid ?? field?.invalid ?? false;
   const isDisabled = disabled ?? field?.disabled ?? false;
+  const chipSize = (size ?? 'md') === 'lg' ? 'sm' : 'xs';
   const mergedControlRef = useMergedRefs(control, ref);
 
   const add = (items: string[]) => {
@@ -159,13 +164,14 @@ export function TagInput({
         }
       }}
     >
-      {/* Tags are Chips on the tag scale (sm) with the remove button. Radius sm, one step under the token chip, so they sit concentric in the field. */}
+      {/* Tags are Chips sized to the field row (xs 24px at sm/md, sm 28px at lg) so adding tags never jumps the field height. */}
       {entries.map(({ key, item, present }) => (
         <Chip
           key={key}
           data-flip-id={key}
           data-state={present ? undefined : 'closed'}
           variant="soft"
+          size={chipSize}
           radius="sm"
           className={cn(
             'rounded-sm',
@@ -193,10 +199,7 @@ export function TagInput({
         aria-required={field?.required || undefined}
         disabled={isDisabled}
         value={draft}
-        className={cn(
-          'h-tag-input-row min-w-tag-input-min flex-1 border-0 bg-transparent px-4 text-text outline-none placeholder:text-text-placeholder disabled:text-text-disabled disabled:placeholder:text-text-disabled',
-          className,
-        )}
+        className={cn(tagInputControlVariants({ size }), className)}
         {...props}
         ref={mergedControlRef}
         onChange={(e) => setDraft(e.target.value)}

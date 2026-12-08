@@ -23,8 +23,8 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Field emphasis: outline (default matte surface with subtle edge crispening on hover/focus) or ghost (bare inline field).',
-    size: 'Field height 32, 36, 40 or 44 for xs, sm, md or lg. Same sizes as Input. md is the default. Text: xs is small, sm and md are body text, lg is prose.',
+      'Field emphasis: outline (default matte surface with subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field).',
+    size: 'Field height: sm 32, md 36 (default), lg 40 (compact 28, 32, 36). Same sizes as Input. Text: sm and md are body (14/20), lg is prose; prefix and suffix icons scale with the field and center optically on the text line.',
     parse:
       'Replaces the format parser (text to value; null = syntax error). Blank text is handled before it (empty).',
     formatValue: 'Replaces the format formatter (value to text).',
@@ -41,9 +41,9 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultValue: 'Uncontrolled initial value.',
     label: 'Optional scrub handle: a short label ("X", "W") or an icon.',
     prefix:
-      'Leading content after the scrub label: an icon or short text such as "$". Nothing by default.',
+      'Leading content after the scrub label: an optically centered icon or short text such as "$". Nothing by default.',
     suffix:
-      'Trailing content: a unit or symbol ("px", "%", "°"), an icon or a clear button. Nothing by default; a percent field is suffix="%".',
+      'Trailing content: a unit or symbol ("px", "%", "°"), an optically centered icon, or a clear button. Nothing by default; a percent field is suffix="%".',
     step: 'Step for arrows and scrub (Shift ×10, Alt ×0.1).',
     min: 'Lowest allowed value. See commitMode for how out-of-range values are handled.',
     max: 'Highest allowed value. See commitMode for how out-of-range values are handled.',
@@ -62,7 +62,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Field emphasis, the same family as Input. outline (default): matte surface background with a quiet border-subtle resting edge crispening on hover/focus; ghost: bare inline field with fill-hover.',
+      'Field emphasis, the same family as Input. outline (default): matte surface background with a quiet border-subtle resting edge crispening on hover/focus; soft: recessed borderless fill; ghost: bare inline field with fill-hover.',
   },
   docs: {
     keyboard: {

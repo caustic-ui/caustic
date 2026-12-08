@@ -34,14 +34,14 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Field face (see variants).',
     radius: 'Field corner by radius token.',
     gap: 'Space between the tags (see variants).',
-    size: 'Minimum height xs 32 (field-xs), sm 36 (field-sm), md 40 (field-md), lg 44 (field-lg). Padding (vertical and horizontal): 4 and 6, 4 and 8 (tag-input-pad-sm), 6 and 8 (tag-input-pad-md), 8 and 10. Type runs from caption to body. The text control is tag-input-row (26) tall.',
+    size: 'Minimum height: sm 32 (field-sm), md 36 (field-md, default), lg 40 (field-lg). Padding steps with size; inner input height uses control-sm (24px at sm/md) or control-md (28px at lg) matching inner Chip heights so adding tags never shifts field height.',
   },
   events: {
     onValueChange: 'a tag is added or removed',
   },
   variants: {
     variant:
-      'The field face. outline (default) = matte surface face with a quiet border-subtle resting edge crispening on hover/focus; ghost = bare inline field with fill-hover.',
+      'The field face. outline (default) = matte surface face with a quiet border-subtle resting edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover.',
     radius:
       'Field corner by radius token. The field is one input, so full is a pill; the tags sit one step under it.',
     gap: 'Space between the tags. auto is 4 (gap-xs); a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',

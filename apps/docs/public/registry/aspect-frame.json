@@ -3,7 +3,7 @@
   "id": "aspect-frame",
   "kind": "component",
   "title": "aspect-frame",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/aspect-frame/aspect-frame.tsx",

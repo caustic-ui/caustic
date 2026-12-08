@@ -190,6 +190,7 @@ export function ActivityTree({
                     aria-hidden
                     className={activityStepGlyphVariants({
                       state: failed ? 'failed' : quiet ? 'quiet' : 'done',
+                      size,
                     })}
                   >
                     {failed ? (
@@ -212,17 +213,24 @@ export function ActivityTree({
                     onClick={() => toggle(n)}
                   >
                     {label}
-                    <ChevronDown aria-hidden className={activityChevronVariants({ open })} />
+                    <span className="inline-flex h-lh shrink-0 items-center">
+                      <ChevronDown
+                        aria-hidden
+                        className={activityChevronVariants({ open, size })}
+                      />
+                    </span>
                   </button>
                 ) : (
                   label
                 )}
                 {n.meta !== null && n.meta !== undefined && (
-                  <span
-                    data-slot="activity-tree-meta"
-                    className={cn(activityMetaVariants({ size }), failed && 'text-danger-text')}
-                  >
-                    {n.meta}
+                  <span className="inline-flex h-lh items-center">
+                    <span
+                      data-slot="activity-tree-meta"
+                      className={cn(activityMetaVariants({ size }), failed && 'text-danger-text')}
+                    >
+                      {n.meta}
+                    </span>
                   </span>
                 )}
               </li>
@@ -232,7 +240,7 @@ export function ActivityTree({
             <span
               data-slot="activity-tree-call-glyph"
               aria-hidden
-              className={cn(activityCallGlyphVariants({ failed: n.failed }))}
+              className={cn(activityCallGlyphVariants({ failed: n.failed, size }))}
             >
               {n.failed ? <CircleAlert /> : n.unassigned ? <CircleHelp /> : <CallArrow />}
             </span>
@@ -246,11 +254,13 @@ export function ActivityTree({
             </span>
           );
           const meta = n.meta !== null && n.meta !== undefined && (
-            <span
-              data-slot="activity-tree-meta"
-              className={cn(activityMetaVariants({ size }), n.failed && 'text-danger-text')}
-            >
-              {n.meta}
+            <span className="inline-flex h-lh items-center">
+              <span
+                data-slot="activity-tree-meta"
+                className={cn(activityMetaVariants({ size }), n.failed && 'text-danger-text')}
+              >
+                {n.meta}
+              </span>
             </span>
           );
           // An unassigned call is the same row as any call, in run order (owner 2026-10-27); only its slot and glyph differ.

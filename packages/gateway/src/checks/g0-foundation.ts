@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SPACE_CANONICAL_PX } from '@caustic-ui/catalog';
+import { RADIUS_TOKENS, SIZE_SCALE_ORDER, SPACE_CANONICAL_PX } from '@caustic-ui/catalog';
 import type { Collector } from '../report.ts';
 import { root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
@@ -57,7 +57,7 @@ function checkMonotonicLadder(
     c.fail({
       gate: 'G0',
       check: 'G0-G1 geometry-ladders',
-      message: `Missing or invalid "${label}" scale in tokens.mjs.`,
+      message: `Missing or invalid "${label}" scale in packages/ir/src/foundation/tokens.mjs.`,
     });
     return;
   }
@@ -69,7 +69,7 @@ function checkMonotonicLadder(
       c.fail({
         gate: 'G0',
         check: 'G0-G1 geometry-ladders',
-        message: `${label}.${key} is missing from tokens.mjs.`,
+        message: `${label}.${key} is missing from packages/ir/src/foundation/tokens.mjs.`,
       });
       continue;
     }
@@ -109,7 +109,7 @@ export async function g0(c: Collector): Promise<void> {
       check: 'contrast',
       message: 'Token build failed (contrast rule or token error).',
       actual: failureOutput(e),
-      fix: 'Fix foundation/tokens; components cannot be gated on a broken foundation.',
+      fix: 'Fix packages/ir/src/foundation/tokens.mjs and run pnpm ir; components cannot be gated on a broken foundation.',
     });
     return;
   }
@@ -121,7 +121,7 @@ export async function g0(c: Collector): Promise<void> {
       gate: 'G0',
       check: 'dist-stale',
       message:
-        'dist/ was out of date and has been rebuilt from tokens.mjs. Commit the rebuilt files.',
+        'dist/ was out of date and has been rebuilt from packages/ir/src/foundation/tokens.mjs (run pnpm ir). Commit the rebuilt files.',
     });
 
   const t = await tokenIndex();
@@ -187,7 +187,7 @@ export async function g0(c: Collector): Promise<void> {
     c.fail({
       gate: 'G0',
       check: 'G0-S1 space-scale',
-      message: 'tokens.mjs is missing the numeric space scale.',
+      message: 'packages/ir/src/foundation/tokens.mjs is missing the numeric space scale.',
     });
   } else {
     const spaceEntries = Object.entries(spaceMap).toSorted((a, b) => Number(a[0]) - Number(b[0]));
@@ -238,7 +238,7 @@ export async function g0(c: Collector): Promise<void> {
       c.fail({
         gate: 'G0',
         check: 'G0-S1 space-scale',
-        message: 'tokens.mjs is missing numeric spaceSemantic.',
+        message: 'packages/ir/src/foundation/tokens.mjs is missing numeric spaceSemantic.',
       });
     } else {
       for (const [name, px] of Object.entries(spaceSemantic)) {
@@ -290,7 +290,7 @@ export async function g0(c: Collector): Promise<void> {
           check: 'G0-T1 type-floor',
           where: 'packages/tokens/dist/caustic.tokens.css',
           message: `[lang|="ko"] block does not declare --cs-text-${role}-tracking.`,
-          fix: 'Ensure hangul tracking in packages/tokens/src/build.mjs emits tracking for every non-mono type role.',
+          fix: 'Ensure hangul tracking in packages/ir/src/emitters/token-engine.mjs (run pnpm ir) emits tracking for every non-mono type role.',
         });
     }
   }
@@ -311,23 +311,15 @@ export async function g0(c: Collector): Promise<void> {
   }
 
   // 8. G0-G1 · Geometry ladders strictly monotonic (radius, control, field, row) and --cs-hit-min >= 24.
-  checkMonotonicLadder(c, 'radius', t.raw.radius, ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'full']);
-  checkMonotonicLadder(c, 'size.control', t.raw.size.control, [
-    'xs',
-    'sm',
-    'md',
-    'lg',
-    'xl',
-    '2xl',
-  ]);
-  checkMonotonicLadder(c, 'size.field', t.raw.size.field, ['xs', 'sm', 'md', 'lg']);
-  checkMonotonicLadder(c, 'size.row', numberMap(getProp(t.raw.size, 'row')), [
-    'sm',
-    'md',
-    'lg',
-    'xl',
-    '2xl',
-  ]);
+  checkMonotonicLadder(c, 'radius', t.raw.radius, RADIUS_TOKENS);
+  checkMonotonicLadder(c, 'size.control', t.raw.size.control, SIZE_SCALE_ORDER);
+  checkMonotonicLadder(c, 'size.field', t.raw.size.field, SIZE_SCALE_ORDER.slice(0, 4));
+  checkMonotonicLadder(
+    c,
+    'size.row',
+    numberMap(getProp(t.raw.size, 'row')),
+    SIZE_SCALE_ORDER.slice(1),
+  );
   const hitMin = t.raw.size['hit-min'];
   if (typeof hitMin !== 'number' || hitMin < 24) {
     c.fail({

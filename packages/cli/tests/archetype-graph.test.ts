@@ -6,6 +6,9 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  CHECK_RULE_IDS,
+  CHECK_RULE_SCOPES,
+  checkRuleIdsByScopes,
   composeArchetypes,
   getMacroMap,
   loadArchetypeGraph,
@@ -369,5 +372,15 @@ void describe('3-Hop Knowledge Graph Engine', () => {
     const mutated = { ...catalog, archetypes: mutatedArchs };
     const rebuilt = graphForCatalog(mutated);
     assert.equal(rebuilt.nodes['recessed-metric-well']?.surfaceMode, 'M1');
+
+    // Every CheckRule belongs to a scope and every shipped archetype carries sampleQueries
+    const scopedRuleUnion = checkRuleIdsByScopes(CHECK_RULE_SCOPES);
+    assert.equal(scopedRuleUnion.length, CHECK_RULE_IDS.length);
+    for (const arch of catalog.archetypes) {
+      assert.ok(
+        arch.sampleQueries && arch.sampleQueries.length > 0,
+        `Archetype "${arch.id}" must declare at least one sampleQueries entry`,
+      );
+    }
   });
 });

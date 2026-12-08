@@ -142,7 +142,7 @@ export function GridTracks({
             <div data-slot="grid-tracks-field" className="min-w-0 flex-1">
               <NumberField
                 aria-label={trackLabel(i + 1)}
-                size="xs"
+                size="sm"
                 containerClassName={gridTracksFieldBox({ size })}
                 className={gridTracksFieldInput({ size })}
                 placeholder={track.unit === 'auto' ? autoLabel : undefined}

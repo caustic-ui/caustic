@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "items": [
     {
       "id": "accordion",
@@ -469,12 +469,12 @@
         "input",
         "lib-cn",
         "lib-color-math",
+        "lib-color-track-slider",
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
-        "segmented-control",
-        "slider"
+        "segmented-control"
       ]
     },
     {
@@ -608,14 +608,14 @@
         "lib-cn",
         "lib-color-math",
         "lib-color-resolve",
+        "lib-color-track-slider",
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
         "lib-merge-refs",
         "number-field",
-        "segmented-control",
-        "slider"
+        "segmented-control"
       ]
     },
     {
@@ -1239,6 +1239,7 @@
         "icons/sets/caustic.ts",
         "icons/status-tone.ts",
         "icons/caustic/types.ts",
+        "icons/caustic/stroke-spec.generated.ts",
         "icons/caustic/emphasis.tsx",
         "icons/caustic/create-icon.tsx",
         "icons/caustic/icons.ts",
@@ -1252,6 +1253,7 @@
         "effect-attention-budget",
         "lib-category",
         "lib-cn",
+        "lib-common-props",
         "lib-cva-types"
       ]
     },
@@ -1414,6 +1416,27 @@
       "registryDependencies": []
     },
     {
+      "id": "lib-color-track-slider",
+      "kind": "lib",
+      "title": "lib/color-track-slider.tsx",
+      "files": [
+        "lib/color-track-slider.tsx"
+      ],
+      "dependencies": {
+        "@radix-ui/react-slider": "1.4.7",
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "hook-use-controllable-state",
+        "lib-cn",
+        "lib-common-props",
+        "lib-css-vars",
+        "lib-cva-types",
+        "lib-merge-refs",
+        "number-field"
+      ]
+    },
+    {
       "id": "lib-common-props",
       "kind": "lib",
       "title": "lib/common-props.ts",
@@ -1475,7 +1498,9 @@
         "lib/field-face.ts"
       ],
       "dependencies": {},
-      "registryDependencies": []
+      "registryDependencies": [
+        "lib-common-props"
+      ]
     },
     {
       "id": "lib-gradient-math",

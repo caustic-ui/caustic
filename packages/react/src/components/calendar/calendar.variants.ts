@@ -7,34 +7,26 @@ import {
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-export type CalendarVariant = 'solid' | 'ghost';
-
 type CalendarVariantAxes = {
-  variant?: CalendarVariant;
   radius?: BlockRadius;
   shadow?: Shadow;
 };
 
 /**
- * Floating matte surface panel. Solid uses surface-raised with a whisper-quiet hairline and height shadow.
+ * Matte surface panel. Uses surface-raised with a whisper-quiet hairline and flat resting shadow (none);
+ * overlay hosts such as DatePicker opt into shadow="lg".
  * Common props (lib/common-props.ts); each axis' default is the own look:
- *   variant  the panel: solid = matte raised surface (own); ghost = no panel (bare inline grid in a host surface).
- *   radius / shadow the panel (md, elevation lg).
+ *   radius / shadow the panel (md, elevation none).
  *   size: the day cells, xs 28, sm 32, md 36 (own), lg 40.
  */
 export const calendarVariants: VariantFn<CalendarVariantAxes> = cva(
-  'relative grid w-calendar max-w-full gap-16 p-16 text-text',
+  'relative grid w-calendar max-w-full gap-16 bg-surface-raised p-16 text-text [--cs-focus-offset:var(--color-surface-raised)] inset-ring inset-ring-border-subtle',
   {
     variants: {
-      variant: {
-        solid:
-          'bg-surface-raised [--cs-focus-offset:var(--color-surface-raised)] inset-ring inset-ring-border-subtle',
-        ghost: 'bg-transparent shadow-none',
-      },
       radius: blockRadiusClass,
       shadow: shadowClass,
     },
-    defaultVariants: { variant: 'solid', radius: 'md', shadow: 'lg' },
+    defaultVariants: { radius: 'md', shadow: 'none' },
   },
 );
 

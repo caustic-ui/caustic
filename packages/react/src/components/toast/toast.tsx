@@ -35,7 +35,7 @@ export interface ToastProps extends Omit<ComponentProps<'div'>, 'title'> {
   variant?: ToastVariant | undefined;
   /** Corner radius of the panel; unset is md (14). */
   radius?: BlockRadius | undefined;
-  /** Height shadow of the floating panel: md (default), sm, lg for a larger one, or none. */
+  /** Height shadow of the floating panel: sm (default), md, lg for a larger one, or none. */
   shadow?: Shadow | undefined;
   /** xs / sm / md / lg: type, padding and glyph step together. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | undefined;
@@ -102,6 +102,11 @@ export function Toast({
 }: ToastProps): JSX.Element {
   const t = tone ?? 'success';
   const z = size ?? 'md';
+  const hasDescription =
+    description !== null &&
+    description !== undefined &&
+    description !== false &&
+    description !== '';
   const hasAction =
     (actionLabel !== null && actionLabel !== undefined) ||
     (action !== null && action !== undefined);
@@ -184,7 +189,11 @@ export function Toast({
           <span
             data-slot="toast-icon"
             aria-hidden="true"
-            className={toastMark({ tone: t, align: iconAlign ?? 'start', size: z })}
+            className={toastMark({
+              tone: t,
+              align: hasDescription ? (iconAlign ?? 'start') : 'start',
+              size: z,
+            })}
           >
             {glyph[t]}
           </span>

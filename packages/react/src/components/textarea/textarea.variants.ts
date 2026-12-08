@@ -7,10 +7,10 @@ import {
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-type TextareaVariantAxes = { variant?: FieldVariant; size?: 'xs' | 'sm' | 'md' | 'lg' };
+type TextareaVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg' };
 
-// The field family faces of the Input (input.variants.ts): outline is the default field, ghost the bare inline field.
-// Focus never changes the fill: the face stays and the focus ring (--cs-focus) is added around it.
+// The field family faces of the Input (input.variants.ts): outline is the default field, soft the borderless recessed field, ghost the bare inline field.
+// Focus keeps the edge (or lifts soft to surface) and adds the focus ring (--cs-focus) around it.
 // Invalid, readonly and disabled apply only where the field is enabled, so a disabled field drops them.
 export const textareaVariants: VariantFn<TextareaVariantAxes> = cva(
   [
@@ -28,24 +28,27 @@ export const textareaVariants: VariantFn<TextareaVariantAxes> = cva(
           fieldFaceClass.outline,
           'data-[readonly]:not-data-[disabled]:bg-bg-sunken data-[readonly]:not-data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] data-[readonly]:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus-field-halo)]',
         ],
+        soft: [
+          fieldFaceClass.soft,
+          'data-[readonly]:not-data-[disabled]:bg-bg-sunken data-[readonly]:not-data-[disabled]:hover:bg-none data-[readonly]:focus-within:bg-bg-sunken data-[readonly]:hover:focus-within:bg-bg-sunken data-[readonly]:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus-field-halo)]',
+        ],
         // ghost: no face and no edge until hover; focus adds the ring.
         ghost: `${fieldFaceClass.ghost} hover:bg-fill-hover`,
       },
-      // sm and xs: the specimen's inspector field is a textarea with the browser's 2px default padding; the 2px frame reproduces it.
-      size: { xs: 'p-2', sm: 'p-2', md: '', lg: '' },
+      // sm: the specimen's inspector field is a textarea with the browser's 2px default padding; the 2px frame reproduces it.
+      size: { sm: 'p-2', md: '', lg: '' },
     },
     defaultVariants: { variant: 'outline', size: 'md' },
   },
 );
 
-type TextareaControlVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type TextareaControlVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 export const textareaControlVariants: VariantFn<TextareaControlVariantAxes> = cva(
   'block w-full min-w-0 border-0 bg-transparent text-text outline-none placeholder:text-text-placeholder in-data-[readonly]:not-disabled:text-text-secondary disabled:text-text-disabled disabled:placeholder:text-text-disabled',
   {
     variants: {
       size: {
-        xs: 'resize-none px-8 py-8 text-small',
         sm: 'resize-none px-12 py-8 text-body',
         md: 'min-h-textarea-min resize-y px-12 py-12 text-body',
         lg: 'min-h-textarea-min resize-y px-16 py-16 text-prose',

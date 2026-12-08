@@ -13,7 +13,7 @@ export const entry: CatalogEntryInput = defineEntry({
   guidance: [
     'Prefer unframed SectionHeader, Table, or List by default; use Card only to group discrete tiles, never Card inside Card.',
     'Keep header/body rows wrapping cleanly (flex-wrap, min-w-0) in narrow AutoGrid columns so badges and buttons never clip.',
-    'Divided CardFooter bleeds to the 1px inner edge (-mx-[calc(inset-1px)], py-16, card-bleed-xs/card-bleed-lg); shadow="md" lifts over a stage.',
+    'Divided CardFooter bleeds to the 1px inner edge (-mx-[calc(inset-1px)]) across all card sizes; shadow="md" lifts a floating card over a stage.',
   ],
   category: 'card',
   props: {

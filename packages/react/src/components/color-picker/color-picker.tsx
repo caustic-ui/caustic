@@ -34,7 +34,7 @@ import { Input } from '../input/input.tsx';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import { NumberField } from '../number-field/number-field.tsx';
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.tsx';
-import { Slider } from '../slider/slider.tsx';
+import { ColorTrackSlider } from '../../lib/color-track-slider.tsx';
 import {
   colorPickerBodyVariants,
   colorPickerFieldsVariants,
@@ -690,9 +690,8 @@ export function ColorPicker({
                       {...wrap('hue')}
                       {...block('hue')}
                     >
-                      <Slider
+                      <ColorTrackSlider
                         aria-label={labels.hue}
-                        variant="gradient"
                         size="sm"
                         min={0}
                         max={360}
@@ -714,9 +713,9 @@ export function ColorPicker({
                       {...wrap('alpha')}
                       {...block('alpha')}
                     >
-                      <Slider
+                      <ColorTrackSlider
                         aria-label={labels.alpha}
-                        variant="alpha"
+                        alpha
                         size="sm"
                         min={0}
                         max={100}

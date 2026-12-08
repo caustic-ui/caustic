@@ -41,7 +41,7 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     kind: 'Kind of change: modified, added, deleted.',
     variant:
-      'Emphasis of the kind tags, in their kind colour: soft (default), solid, outline (border ring, no fill) or ghost (text only).',
+      'Emphasis of the kind tags, in their kind colour: soft (default), outline (border ring, no fill) or ghost (text only).',
     radius:
       'Corner radius of the list; none is its own (the list has no fill, so it shows only with an elevation).',
   },

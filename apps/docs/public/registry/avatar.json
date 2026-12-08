@@ -3,7 +3,7 @@
   "id": "avatar",
   "kind": "component",
   "title": "avatar",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/avatar/avatar.tsx",

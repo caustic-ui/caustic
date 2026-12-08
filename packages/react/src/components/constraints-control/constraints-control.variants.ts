@@ -16,7 +16,7 @@ export const constraintsControlVariants: StaticVariantFn = cva(
 );
 
 type ConstraintsBoxVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   size?: Size;
   radius?: BlockRadius;
 };
@@ -30,7 +30,6 @@ export const constraintsBoxVariants: VariantFn<ConstraintsBoxVariantAxes> = cva(
       variant: {
         soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
         outline: 'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
-        solid: 'bg-surface-raised',
         ghost: 'bg-transparent',
       },
       size: sizeNoneClass,

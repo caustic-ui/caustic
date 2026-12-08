@@ -25,8 +25,8 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant: 'Track emphasis.',
-    radius: 'Track radius. Unset keeps lg.',
-    size: 'Size of the items that set none of their own (IconButton and Button: 24, 28, 32, 40) and the separator height (16, 20, 24, 32).',
+    radius: 'Track radius. Unset keeps md (items take the concentric inner radius).',
+    size: 'Matches ToggleGroup (p-2 track): items that set none of their own take 24, 28, 32, 36px (xs, sm, md, lg) and separators scale to match.',
     'aria-label': 'Names the group ("Align", "Edit").',
     children: 'IconButton and Button elements, with ButtonGroupSeparator between runs.',
   },
@@ -36,8 +36,9 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'The track: soft (default) = recessed bg-bg-sunken track; ghost = bare row with no track. The items keep their own variant (ghost by default for IconButton).',
-    radius: 'Track radius; default lg (the items keep md, concentric with the 2px padding).',
+      'The track: soft (default) = recessed bg-bg-sunken track with p-2 padding; ghost = bare row with no track. The items keep their own variant (ghost by default for IconButton).',
+    radius:
+      'Track radius; default md (nested items take the concentric inner radius inside the p-2 track).',
   },
   docs: {
     keyboard: {

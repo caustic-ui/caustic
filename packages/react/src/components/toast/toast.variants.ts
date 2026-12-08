@@ -38,9 +38,9 @@ export const toastVariants: VariantFn<ToastVariantAxes> = cva(
       action: { true: '', false: '' },
       size: {
         xs: 'min-h-32 gap-8 py-8 ps-12 text-small',
-        sm: 'min-h-40 gap-8 py-12 ps-12 text-body',
-        md: 'min-h-48 gap-12 py-16 ps-16 text-body',
-        lg: 'min-h-64 gap-16 py-24 ps-24 text-body',
+        sm: 'min-h-36 gap-8 py-8 ps-12 text-body',
+        md: 'min-h-40 gap-8 py-12 ps-12 text-body',
+        lg: 'min-h-48 gap-12 py-12 ps-16 text-body',
       },
       radius: radiusClass,
       shadow: shadowClass,
@@ -55,10 +55,10 @@ export const toastVariants: VariantFn<ToastVariantAxes> = cva(
       { size: 'xs', action: true, className: 'pe-8' },
       { size: 'sm', action: false, className: 'pe-12' },
       { size: 'sm', action: true, className: 'pe-8' },
-      { size: 'md', action: false, className: 'pe-16' },
-      { size: 'md', action: true, className: 'pe-12' },
-      { size: 'lg', action: false, className: 'pe-24' },
-      { size: 'lg', action: true, className: 'pe-16' },
+      { size: 'md', action: false, className: 'pe-12' },
+      { size: 'md', action: true, className: 'pe-8' },
+      { size: 'lg', action: false, className: 'pe-16' },
+      { size: 'lg', action: true, className: 'pe-12' },
     ],
     defaultVariants: {
       variant: 'solid',
@@ -66,22 +66,22 @@ export const toastVariants: VariantFn<ToastVariantAxes> = cva(
       action: false,
       size: 'md',
       radius: 'md',
-      shadow: 'md',
+      shadow: 'sm',
     },
   },
 );
 
 type ToastMainVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
-/** The text block: a mark column and the title/detail column, 12px apart at md/lg. */
+/** The text block: a mark column and the title/detail column, 8px apart at xs/sm/md and 12px at lg. */
 export const toastMain: VariantFn<ToastMainVariantAxes> = cva(
   'grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-start break-keep wrap-anywhere',
   {
     variants: {
       size: {
         xs: 'gap-x-8 gap-y-2',
-        sm: 'gap-x-8 gap-y-4',
-        md: 'gap-x-12 gap-y-4',
+        sm: 'gap-x-8 gap-y-2',
+        md: 'gap-x-8 gap-y-2',
         lg: 'gap-x-12 gap-y-4',
       },
     },
@@ -108,9 +108,9 @@ export const toastMark: VariantFn<ToastMarkVariantAxes> = cva('grid flex-none pl
     // start: the box matches the title's 1lh height so the glyph centres on the first text line. center: the box spans the whole text block (title and detail) and the glyph centres on it.
     align: { start: 'h-lh', center: 'row-span-2 self-center' },
     size: {
-      xs: '[&_svg]:size-icon-sm',
+      xs: '[&_svg]:size-icon-md',
       sm: '[&_svg]:size-icon-md',
-      md: '[&_svg]:size-icon-md',
+      md: '[&_svg]:size-icon-lg',
       lg: '[&_svg]:size-icon-lg',
     },
   },

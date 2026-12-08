@@ -95,7 +95,7 @@ When `npx @caustic-ui/cli find` or `plan` returns multiple candidates, separate 
 - **Commands:** Use `button` when a text label carries meaning (keep at most one primary `solid` action per band); `icon-button` only when the icon alone is unmistakable; `button-group` for always-visible related commands without persistent state; `toggle-group` when pressed state stays on; `menu` for collapsed/infrequent object commands; `list-row-button` when the entire row is one action; `command-palette` for global shortcut search.
 - **Overlays:** Use `tooltip` strictly for short read-only hints on hover/focus (never interactive content); `popover` for click-to-open interactive panels; `menu` for command/option lists; `dialog` only when the flow must stop for a decision (never for simple notices—use `alert` or `toast`); `sheet` for edge-docked secondary tasks; `side-panel` when the pane stays attached rather than floating.
 - **Selection:** `switch` takes effect immediately; `checkbox` saves with a form or selects multiple rows; `radio-group` keeps few single-choice options always visible; `choice-group` adds descriptions; `choice-tiles` displays equal-sized option cards; `segmented-control` switches 2–5 modes/views of the same content in place; `tabs` swaps entire sibling panels below; `select` picks from a closed list; `combobox` adds typing/filtering; `tag-input` enters free-form multi-values.
-- **Notices & waiting:** Keep at most one loading signal per area, and never fabricate percentages when duration is unknown. Use `badge` for static counts/statuses and `chip` only when interactive (filter, toggle, removable).
+- **Notices & waiting:** Keep at most one loading signal per area, and never fabricate percentages when duration is unknown. Use `badge` (default `size="xs"`, 20px) for static counts/statuses and `chip` only when interactive (filter, toggle, removable).
 - **Grouping:** Never put a card inside a card, and do not wrap plain content in a `card` if a `section-header` + whitespace or `1px` hairline reads clearly on its own. Reserve `well-card` for recessed highlight/metric panels, `list` for uniform rows, `list-description` for name-value facts, and `table` for multi-column comparison/sorting.
 
 ## 4. Style axes
@@ -108,17 +108,24 @@ Style axes are props that control a component's visual appearance consistently a
 |---|---|---|
 | `variant` | Visual emphasis of the surface (strongest to weakest). Changes look only, never structure. | `solid`, `subtle`, `soft`, `outline`, `ghost` |
 | `size` | Coupled sizing step where height, padding, text role, and icon size scale together (`SZ1`). | `xs`, `sm`, `md`, `lg`, `xl` |
-| `radius` | Corner radius token (`full` applies only to single-piece controls, never multi-child containers). | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full` |
+| `radius` | Corner radius token: general controls (`Button`, `IconButton`, `Pagination`, `Tabs` soft, `Breadcrumb` soft; `Breadcrumb` ghost defaults to `sm`) default to `md` (squircle); `full` is opt-in on single-piece controls and default on `Badge`, `Chip`, `Avatar`, `Switch`, `Radio` (never multi-child containers). | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full` |
 | `tone` | Semantic state color—never decorative. | `neutral`, `success`, `warning`, `danger`, `info` |
 | `gap` | Spacing between repeated items. | `auto`, `none`, `xs`, `sm`, `md`, `lg`, `xl` |
-| `shadow` | Floating elevation level (only on floating overlays and card/surface containers). | `none`, `sm`, `md`, `lg` |
+| `shadow` | Floating elevation level: overlay-only default (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker`/`ColorPicker` popups, `AgentRequest` review default `>= sm`); inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `none`, while `Composer` and `ScrollRail` carry no resting drop shadow and expose no `shadow` prop. | `none`, `sm`, `md`, `lg` |
 
 **Why five variants in this order:**
-- `solid`: Strong inverse or tone fill—reserved for the single primary action per band or an active on-state.
+- `solid`: Strong inverse or tone fill—reserved for primary CTAs (`Button`, `IconButton`) and `Toast` surface (at most one primary action per band); non-CTA display and inspector primitives use `soft | outline | ghost`.
 - `subtle`: Soft tinted surface plus a 1px inset edge—for secondary elements that need both a fill and crisp containment.
-- `soft`: Quiet faint surface without a border—for recessed cells and gentle tags.
-- `outline`: 1px border with transparent background—for secondary actions beside a `solid` primary button.
-- `ghost`: No surface or border until hovered—for quiet toolbar or row actions.
+- `soft`: Matte recessed fill without a border—for quiet secondary actions, recessed fields, and borderless segmented tracks.
+- `outline`: Matte surface (or transparent track) with a subtle 1px hairline border—for crisp secondary actions, bordered tracks, and standard form fields.
+- `ghost`: No surface or border until hovered—for quiet bare inline, toolbar, or row actions.
+
+**Control variant & sizing conventions:**
+- **`Button` & `IconButton`:** Default to `radius="md"` (squircle; `full` is opt-in) and use `solid` (primary ink), `soft` (matte recessed fill), `outline` (matte surface + subtle 1px hairline border), or `ghost` (quiet bare inline). In light mode, balance `soft`, `outline`, and `ghost` cleanly without combining border and recessed fill emphasis on the same button.
+- **`SegmentedControl`, `ToggleGroup` & `ButtonGroup`:** `SegmentedControl` uses `soft` (default borderless recessed track with a flat thumb and zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless tabs)—never double border and fill emphasis. `ToggleGroup` offers `soft` (default) or `ghost`, and `ButtonGroup` matches its `p-2` track and `24/28/32/36` item scale.
+- **`Input` & field family** (`Input`, `Textarea`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `TagInput`, `DatePicker`, `PickerTrigger`, `Field`): Support `outline` (default), `soft`, and `ghost` across sizes `sm | md | lg` (32 / 36 / 40px; `md` default).
+- **`AgentRequest` & non-CTA primitives:** `solid` is reserved for primary CTAs (`Button`, `IconButton`) and `Toast` surface. `AgentRequest` uses `soft` (default), `outline`, or `ghost`, and non-CTA display/inspector primitives (`Badge` `soft | outline`, `Message` `subtle | soft | outline`, `ChannelSlider`, `ChangeDetail`, `TokenDiff`, `ContextAnalytics`, `ThemeGallery`, `PropertyStack`, `StackRow`, `ReadingOrder`, `StrokeEditor`, `TextProperties`, `PaintWell`, `ConstraintsControl`, `AlignmentPad`, `AngleDial`, `InspectorBindings`, `ColorWell`, `GradientEditor`) omit `solid` in favor of `soft | outline | ghost`.
+- **Single-design components (no `variant` prop):** `FloatingBar`, `Calendar`, `SidePanel`, `Timeline` (single canonical `solid` selection look; `text-body` `14/20` across rows and copy), `Progress`, `Separator`, and `Slider` (solid track only) ship a single canonical design with no `variant` axis.
 
 Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have their own dedicated prop names rather than overloading `variant`.
 
@@ -136,6 +143,7 @@ Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have
 ### 4.3 States
 
 - **Components own their states.** Hover, pressed, selected, focus, disabled, and error are drawn internally using translucent state layers (`fill-hover`, `fill-pressed`, `fill-selected`) and consistent signals—do not layer extra state classes onto components.
+- **Selected navigation rows use muted state layers.** Active or selected sidebar and navigation list rows (`NavList`) must use the muted `bg-fill-selected` state layer—never pure white `bg-surface` or `bg-surface-raised`—across both light and dark themes.
 - **Signals stay invariant across variants and tones.** A switch thumb, check mark, selection outline, and error border keep their shape regardless of surface `variant` or `tone`.
 - **Never convey state by color alone.** Always pair status color with text, a label, or an icon.
 - **Input vs control focus:** Text fields show focus across the field (`focus-field`); interactive controls show a 2px keyboard focus ring (`focus-ring`).
@@ -151,10 +159,10 @@ Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have
 
 After building a screen, check these principles visually:
 
-- **Monochrome ink first & emphasis budget:** Neutral gray chrome, inverse ink for primary emphasis, at most one `Button variant="solid"` per viewport band, and chromatic color strictly for status or category meaning.
-- **Boundary escalation (`BL1`–`BL3`):** Escalate strictly `Space -> Surface -> 1px Hairline` without redundant borders (no outline border on a resting `bg-surface` sheet over `bg-bg`, no card inside a card, no resting `shadow-edge` combined with floating `shadow-sm/md/lg`).
+- **Monochrome ink first & emphasis budget:** Neutral gray chrome, inverse ink for primary emphasis, at most one `Button variant="solid"` per viewport band, balanced `soft`, `outline`, and `ghost` secondary actions without double border+fill emphasis, and chromatic color strictly for status or category meaning.
+- **Boundary escalation (`BL1`–`BL3`) & overlay-only default shadow:** Escalate strictly `Space -> Surface -> 1px Hairline` without redundant borders (no outline border on a resting `bg-surface` sheet over `bg-bg`, no card inside a card, no resting `shadow-edge` combined with floating `shadow-sm/md/lg`, zero shadow or ring on `SegmentedControl` thumbs, and muted `bg-fill-selected` on active sidebar/nav rows rather than `bg-surface` or `bg-surface-raised`). Only overlay/floating components (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker`/`ColorPicker` popups, `AgentRequest` review) default to `shadow >= sm`; inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `shadow="none"`, while `Composer` and `ScrollRail` carry no resting drop shadow and expose no `shadow` prop (color/canvas drag thumbs keep `--cs-elevation-thumb`).
 - **Spacing & hierarchy (`SL1`–`SL4`):** Siblings space via parent `gap-*` (no sibling margins), hierarchy steps jump at least `2x` (`4x` from a `gap-4` label lockup to a `gap-16` stacked control), and values stay on the Polar 10-step canonical ladder.
-- **Calm typography & optical alignment (`TL1`–`TL4`, `SZ2`):** `12px` floor, `400`/`500` weights only (never `font-semibold`/`font-bold`), 4-tier ink hierarchy, `text-balance` on titles and `text-pretty` on descriptions, `max-w-measure-*` line lengths, and icons wrapped in `1lh` boxes (`items-start` when text can wrap, `items-center` only for single-line controls).
+- **Calm typography & optical alignment (`TL1`–`TL4`, `SZ2`):** `12px` floor, `400`/`500` weights only (never `font-semibold`/`font-bold`/`font-extrabold`/`font-black`), 5-tier ink hierarchy, `text-balance` on titles and `text-pretty` on descriptions, `max-w-measure-*` line lengths, and icons wrapped in `1lh` boxes (`items-start` when text can wrap, `items-center` only for single-line controls).
 - **Empty, loading, error, and theme parity:** Every data region handles empty/loading/error states, and light/dark themes work automatically via semantic tokens with zero `dark:` overrides.
 
 ### 5.3 Static checking (`caustic check`)

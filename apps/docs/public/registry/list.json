@@ -3,7 +3,7 @@
   "id": "list",
   "kind": "component",
   "title": "list",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "files": [
     {
       "path": "components/list/index.ts",

@@ -35,7 +35,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'The face: soft = neutral.well with the 1px border.default ring (with a tone, the tint of that tone); solid = an opaque surface (surface.base, or the tone soft); outline = a 1px tone border, no fill; ghost = no face, the needle alone.',
+      'The face: soft = neutral.well with the 1px border.default ring (default); outline = a 1px tone border, no fill; ghost = no face, the needle alone.',
     radius: 'Face radius; default full (the circle).',
   },
   docs: {

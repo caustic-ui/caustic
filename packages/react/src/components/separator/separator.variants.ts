@@ -5,15 +5,12 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 type SeparatorVariantAxes = {
   orientation?: 'horizontal' | 'vertical';
   labeled?: boolean;
-  variant?: 'solid' | 'soft' | 'outline';
   size?: Size;
   spacing?: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 };
 
 // A layout primitive: it always stretches to its container (horizontal = the full width, vertical = the full height of the
-// flex or grid row it sits in). The look axes are only the line strength and thickness; there is no tone, radius or shadow.
-//   variant  solid = the default line (border.default); soft = a lighter line (border.subtle); outline = a stronger line
-//            (border.strong)
+// flex or grid row it sits in). Single canonical resting hairline (border.default); there is no tone, radius or shadow.
 //   size     line thickness (xs 0.5px, sm and md 1px, lg 2px) and the label type and gap
 //   spacing  the space kept on both sides across the line (above and below a horizontal rule, left and right of a vertical one):
 //            none 0, xs 4, sm 8, md 16, lg 24, xl 32 (Polar canonical steps, 1:1 symmetric)
@@ -25,9 +22,8 @@ export const separatorVariants: VariantFn<SeparatorVariantAxes> = cva('shrink-0'
     },
     labeled: {
       true: 'h-auto flex items-center bg-transparent font-normal text-text-tertiary',
-      false: '',
+      false: 'bg-border',
     },
-    variant: { solid: '', soft: '', outline: '' },
     size: sizeNoneClass,
     spacing: { none: '', xs: '', sm: '', md: '', lg: '', xl: '' },
   },
@@ -42,9 +38,6 @@ export const separatorVariants: VariantFn<SeparatorVariantAxes> = cva('shrink-0'
     { labeled: true, size: 'sm', className: 'gap-8 text-caption' },
     { labeled: true, size: 'md', className: 'gap-12 text-small font-medium' },
     { labeled: true, size: 'lg', className: 'gap-16 text-body' },
-    { labeled: false, variant: 'solid', className: 'bg-border' },
-    { labeled: false, variant: 'soft', className: 'bg-border-subtle' },
-    { labeled: false, variant: 'outline', className: 'bg-border-strong' },
     { orientation: 'horizontal', spacing: 'xs', className: 'my-4' },
     { orientation: 'horizontal', spacing: 'sm', className: 'my-8' },
     { orientation: 'horizontal', spacing: 'md', className: 'my-16' },
@@ -59,24 +52,21 @@ export const separatorVariants: VariantFn<SeparatorVariantAxes> = cva('shrink-0'
   defaultVariants: {
     orientation: 'horizontal',
     labeled: false,
-    variant: 'solid',
     size: 'md',
     spacing: 'none',
   },
 });
 
 type SeparatorLineVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline';
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /** The two flexible lines either side of a label: the same colour and thickness as a plain rule. */
-export const separatorLineVariants: VariantFn<SeparatorLineVariantAxes> = cva('flex-1', {
+export const separatorLineVariants: VariantFn<SeparatorLineVariantAxes> = cva('flex-1 bg-border', {
   variants: {
-    variant: { solid: 'bg-border', soft: 'bg-border-subtle', outline: 'bg-border-strong' },
     size: { xs: 'h-[0.5px]', sm: 'h-px', md: 'h-px', lg: 'h-2' },
   },
-  defaultVariants: { variant: 'solid', size: 'md' },
+  defaultVariants: { size: 'md' },
 });
 
 /** The label reads as a section kicker: uppercase with widened Latin kicker tracking (0em in Korean via tracking-kicker). */

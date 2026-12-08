@@ -63,7 +63,7 @@ export const fixture: Fixture = defineFixture({
         >
           <Select
             aria-labelledby="settings-list-theme"
-            size="xs"
+            size="sm"
             defaultValue="system"
             disabled={disabled}
             className={wide}
@@ -82,7 +82,7 @@ export const fixture: Fixture = defineFixture({
         >
           <Input
             aria-labelledby="settings-list-paths"
-            size="xs"
+            size="sm"
             placeholder="~/projects/shared"
             containerClassName="w-full"
             disabled={disabled}

@@ -11,11 +11,11 @@ import {
 } from './picker-trigger.variants.ts';
 
 export interface PickerTriggerProps extends Omit<ComponentProps<'button'>, 'placeholder'> {
-  /** outline (default): matte field face with subtle edge; ghost: bare inline trigger; bare: no face or edge (Select brings the field look). */
+  /** outline (default): matte field face with subtle edge; soft: borderless recessed matte fill; ghost: bare inline trigger; bare: no face or edge (Select brings the field look). */
   variant?: PickerTriggerVariant;
   /** Corner radius. Unset keeps the field corner (md). */
   radius?: Radius;
-  /** Field height: xs 32, sm 36, md 40 (default), lg 44. */
+  /** Field height: sm 32, md 36 (default), lg 40. */
   size?: PickerTriggerSize;
   /** Slot before the value: any icon or chip. The box is one text line high and centres its content. */
   leading?: ReactNode;
@@ -111,7 +111,10 @@ export function PickerTrigger({
         <span
           data-slot="picker-trigger-trailing"
           aria-hidden="true"
-          className="inline-flex h-[1lh] shrink-0 items-center gap-8 text-small text-text-tertiary [&_svg]:size-icon-sm"
+          className={cn(
+            'inline-flex h-[1lh] shrink-0 items-center gap-8 text-small text-text-tertiary',
+            size === 'sm' ? '[&_svg]:size-icon-sm' : '[&_svg]:size-icon-md',
+          )}
         >
           {trailing}
         </span>

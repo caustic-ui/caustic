@@ -91,7 +91,7 @@ export function ComboboxOption(_props: ComboboxOptionProps): null {
   return null;
 }
 
-/** Face of the field, the shared field-family set of Input and Select: outline or ghost. */
+/** Face of the field, the shared field-family set of Input and Select: outline, soft, or ghost. */
 type ComboboxVariant = FieldVariant;
 
 /**
@@ -116,9 +116,9 @@ export interface ComboboxProps extends Omit<
 > {
   /** Keydown handler forwarded to the search input or popup trigger. */
   onKeyDown?: ((e: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) => void) | undefined;
-  /** Face of the field, as Input and Select: outline (default, matte surface with subtle edge) or ghost (bare inline field). Unset inside a Field = the Field's variant. */
+  /** Face of the field, as Input and Select: outline (default, matte surface with subtle edge), soft (borderless recessed matte fill), or ghost (bare inline field). Unset inside a Field = the Field's variant. */
   variant?: ComboboxVariant | undefined;
-  /** Field height 32, 36, 40, 44 (xs, sm, md, lg). Default md; unset inside a Field = the Field's size. */
+  /** Field height 32, 36, 40 (sm, md, lg). Default md; unset inside a Field = the Field's size. */
   size?: FieldSize | undefined;
   /** Corner of the field (the search Input or the popup trigger) and of the floating listbox or panel: md (default) through xl, or none, xs, sm. */
   radius?: BlockRadius | undefined;
@@ -507,7 +507,10 @@ export function Combobox({
           <span
             data-slot="combobox-check"
             aria-hidden="true"
-            className={comboboxCheckVariants({ end: o.meta === null || o.meta === undefined })}
+            className={comboboxCheckVariants({
+              end: o.meta === null || o.meta === undefined,
+              size,
+            })}
           >
             <Check />
           </span>
@@ -610,7 +613,7 @@ export function Combobox({
             <div>
               <Input
                 ref={mergedSearchRef}
-                prefix={<Search aria-hidden className="size-icon-sm" />}
+                prefix={<Search aria-hidden />}
                 autoComplete="off"
                 aria-label={ariaLabel}
                 {...defined({
@@ -691,6 +694,7 @@ export function Combobox({
         id={id ?? field?.id}
         data-slot="combobox-trigger"
         variant="bare"
+        {...defined({ size })}
         trailing={<PickerTriggerChevron kind="dropdown" />}
         aria-haspopup="dialog"
         aria-label={triggerLabel ? triggerLabel(shownLabel) : ariaLabel}
@@ -749,8 +753,8 @@ export function Combobox({
           <Input
             ref={mergedSearchRef}
             variant="outline"
-            size="xs"
-            prefix={<Search aria-hidden="true" className="size-icon-sm" />}
+            size="sm"
+            prefix={<Search aria-hidden="true" />}
             placeholder={placeholder}
             aria-label={searchLabel ?? ariaLabel}
             autoComplete="off"

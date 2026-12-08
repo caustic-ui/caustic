@@ -107,4 +107,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Allowing conversational turns or prose blocks to stretch wide past measure-prose (68ch)',
     'Interrupting the inline scan flow with blocking modal overlays for routine single-step approvals',
   ],
+  sampleQueries: ['chat session with an agent transcript and tool calls'],
 });

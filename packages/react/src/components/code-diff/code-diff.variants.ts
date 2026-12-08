@@ -73,17 +73,17 @@ type CodeDiffLineVariantAxes = {
   lineSize?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
-/** One line: grid 34 / 16 / 1fr plus a 12px end track, no wrap; 20px high at md, stepping with the CodeDiff size. */
+/** One line: grid 34 / 16 / 1fr plus a 12px end track, no wrap; centred vertically so code never clips and aligns with the + comment button. */
 export const codeDiffLine: VariantFn<CodeDiffLineVariantAxes> = cva(
-  'group/line relative grid grid-cols-[calc(var(--spacing)*34)_calc(var(--spacing)*16)_1fr_calc(var(--spacing)*12)] whitespace-pre font-mono text-text',
+  'group/line relative grid grid-cols-[calc(var(--spacing)*34)_calc(var(--spacing)*16)_1fr_calc(var(--spacing)*12)] items-center whitespace-pre font-mono text-text',
   {
     variants: {
       kind: { context: '', add: 'bg-success-wash', remove: 'bg-danger-wash' },
       lineSize: {
-        xs: 'h-16 font-mono text-code-sm',
-        sm: 'h-line-body font-mono text-code-sm',
-        md: 'h-20 font-mono text-code',
-        lg: 'h-24 font-mono text-code',
+        xs: 'min-h-control-compact-xs font-mono text-code-sm leading-18',
+        sm: 'min-h-20 font-mono text-code-sm leading-18',
+        md: 'min-h-24 font-mono text-code leading-24',
+        lg: 'min-h-28 font-mono text-code leading-24',
       },
     },
     defaultVariants: { kind: 'context', lineSize: 'md' },

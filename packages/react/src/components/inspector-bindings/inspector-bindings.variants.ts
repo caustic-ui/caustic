@@ -69,14 +69,14 @@ export const inspectorBindingsActionVariants: VariantFn<InspectorBindingsActionV
 );
 
 type InspectorBindingsSelectorVariantAxes = {
-  variant?: Variant;
+  variant?: Exclude<Variant, 'solid'>;
   binding?: 'bound' | 'mixed';
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /**
  * The bound token as a button across the full row. The variant is its emphasis (lib/common-props): soft (default) is the
- * muted surface with the text in the inherited font; solid is the inverse fill with inverse text; outline is a border edge
+ * muted surface with the text in the inherited font; subtle adds a 1px edge; outline is a border edge
  * with no fill; ghost has no fill or edge. Mixed overrides the variant: warning soft with a warning edge (its compound
  * runs last).
  */
@@ -89,7 +89,6 @@ export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelec
     {
       variants: {
         variant: {
-          solid: 'bg-surface-inverse text-text-inverse',
           subtle: `bg-surface-muted ${subtleEdgeClass.neutral}`,
           soft: 'bg-surface-muted',
           outline: 'bg-transparent shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
@@ -120,15 +119,17 @@ export type InspectorBindingsVariantProps = Pick<
   'binding'
 >;
 
-type InspectorBindingsGlyphVariantAxes = { variant?: Variant; binding?: 'bound' | 'mixed' };
+type InspectorBindingsGlyphVariantAxes = {
+  variant?: Exclude<Variant, 'solid'>;
+  binding?: 'bound' | 'mixed';
+};
 
-/** Link glyph and chevron: 12px in primary text (inverse text on a solid selector); warning text on a mixed row. */
+/** Link glyph and chevron: 12px in primary text; warning text on a mixed row. */
 export const inspectorBindingsGlyphVariants: VariantFn<InspectorBindingsGlyphVariantAxes> = cva(
   'size-icon-xs flex-none stroke-[1.75]',
   {
     variants: {
       variant: {
-        solid: 'text-text-inverse',
         subtle: 'text-text',
         soft: 'text-text',
         outline: 'text-text',

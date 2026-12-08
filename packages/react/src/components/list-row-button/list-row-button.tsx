@@ -46,7 +46,7 @@ export function ListRowButton({
   selected = false,
   danger = false,
   variant = 'ghost',
-  size = 'xs',
+  size = 'md',
   radius = 'sm',
   type = 'button',
   disabled = false,

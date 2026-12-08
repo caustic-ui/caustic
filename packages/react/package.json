@@ -1,6 +1,6 @@
 {
   "name": "@caustic-ui/react",
-  "version": "2.0.0",
+  "version": "2.0.0-alpha.0",
   "description": "Caustic React components: agent-friendly, token-driven UI built on Tailwind CSS 4.",
   "homepage": "https://caustic-ui.github.io/caustic/",
   "bugs": "https://github.com/caustic-ui/caustic/issues",

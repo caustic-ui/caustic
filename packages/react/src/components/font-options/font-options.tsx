@@ -88,7 +88,6 @@ export function FontOptions({
             </span>
             <Slider
               data-slot="font-options-axis-slider"
-              variant="ruler"
               aria-label={`${a.label} axis`}
               min={a.min}
               max={a.max}

@@ -1,16 +1,15 @@
 import { cva } from 'class-variance-authority';
 import type { StaticVariantFn } from '../../lib/cva-types.ts';
 
-// The chat input: a raised box with a 20px corner and elevation 3, the resting 1px edge kept under the focus ring (focus adds
-// the ring only). The text starts 48px high and grows with its content up
+// The chat input: a raised box with a 20px corner and a resting 1px edge kept under the focus ring (focus adds
+// the ring only, with zero resting drop shadow). The text starts 48px high and grows with its content up
 // to 240px (about eleven lines), then scrolls inside. The footer is one 36px row under the text: attach and the left chips at
-// the start, the right chips, stop and send at the end. A disabled box takes the disabled fill and edge and keeps its elevation.
+// the start, the right chips, stop and send at the end. A disabled box takes the disabled fill and edge.
 export const composerVariants: StaticVariantFn = cva([
   'grid min-w-0 cursor-text rounded-xl bg-surface-raised transition-control',
-  '[--composer-elev:var(--cs-elevation-3)]',
-  'shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--composer-elev)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border-strong),var(--composer-elev)]',
-  'focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus),var(--composer-elev)] hover:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus),var(--composer-elev)]',
-  'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--composer-elev)]',
+  'shadow-[inset_0_0_0_1px_var(--cs-color-border)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
+  'focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus)] hover:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus)]',
+  'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
 ]);
 
 /** The text: 16px start, end and top, none below (the footer owns the space under it), body text. */

@@ -20,7 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     radius: 'Corner radius of the surface.',
     shadow: 'Elevation of the surface. Default md.',
-    size: 'The option row scale on every MenuItem (shared with Select and Combobox): xs 32 (default), sm 36, md 40, lg 44; padding 8 / 10 / 12 / 12, gap 8 / 8 / 10 / 10, body text.',
+    size: 'The option row scale on every MenuItem (shared with Select, Combobox, and NavList): xs 28, sm 32, md 36 (default, matching md triggers), lg 40; padding 12 / 12 / 12 / 16, gap 8 / 8 / 8 / 12, body text.',
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial state.',
     trigger:

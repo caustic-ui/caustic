@@ -189,7 +189,7 @@ export function ScrollRail({
                 variant="soft"
                 size="sm"
                 disabled={!overflow.start}
-                className="pointer-events-auto bg-surface-raised shadow-sm"
+                className="pointer-events-auto border border-border-subtle bg-surface-raised"
                 onClick={() => scrollByPage(-1)}
               >
                 <ChevronLeft />
@@ -204,7 +204,7 @@ export function ScrollRail({
                 variant="soft"
                 size="sm"
                 disabled={!overflow.end}
-                className="pointer-events-auto bg-surface-raised shadow-sm"
+                className="pointer-events-auto border border-border-subtle bg-surface-raised"
                 onClick={() => scrollByPage(1)}
               >
                 <ChevronRight />

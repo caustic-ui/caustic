@@ -103,4 +103,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Symmetric 50/50 text walls without focal hierarchy or figure-ground contrast between rail and stage',
     'Wrapping the copy rail inside a bordered container when the background surface already holds the hierarchy',
   ],
+  sampleQueries: ['asymmetric narrative chapter with split visual showcase'],
 });

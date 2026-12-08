@@ -3,8 +3,8 @@ import type { IndicatorShape } from '../../hooks/use-indicator.ts';
 import { concentricInnerRadiusClass, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-/** Track treatment: solid (default, recessed bg-track-surface track with matte active thumb) or ghost (bare trackless tabs). */
-export type SegmentedControlVariant = 'solid' | 'ghost';
+/** Track treatment: soft (default, recessed bg-bg-sunken track with matte active thumb), outline (bordered transparent track), or ghost (bare trackless tabs). */
+export type SegmentedControlVariant = 'soft' | 'outline' | 'ghost';
 
 type SegmentedControlVariantAxes = {
   variant?: SegmentedControlVariant;
@@ -14,25 +14,27 @@ type SegmentedControlVariantAxes = {
 };
 
 // variant is the track and selection treatment:
-//   solid   recessed bg-track-surface track with quiet border inset; the checked segment is the flat matte bg-track-thumb
-//   ghost   no track; the checked segment is flat fill-selected
-// The checked label is ink (text) on the fill. On the solid thumb the thumb stays track-thumb.
+//   soft     recessed bg-bg-sunken track with no border; the checked segment is the flat matte bg-track-thumb
+//   outline  transparent track with inset border; the checked segment is flat fill-selected
+//   ghost    no track; the checked segment is flat fill-selected
+// The checked label is ink (text) on the fill. On the soft thumb the thumb stays track-thumb.
 // radius sets the track (md by default, accepts full for pill tracks); segments step down one concentric notch inside
-// the 4px inset via concentricInnerRadiusClass. The track has no elevation.
+// the segment-pad inset via concentricInnerRadiusClass. The track has no elevation.
 // Forced colours (Windows high contrast): the browser drops the box-shadow edge, so the track gets a system border there.
 export const segmentedControlVariants: VariantFn<SegmentedControlVariantAxes> = cva(
   'inline-flex gap-2 p-segment-pad forced-colors:border forced-colors:border-[ButtonBorder]',
   {
     variants: {
       variant: {
-        solid: 'bg-track-surface inset-ring inset-ring-border',
+        soft: 'bg-bg-sunken inset-ring-0 shadow-none',
+        outline: 'bg-transparent inset-ring inset-ring-border shadow-none',
         ghost: 'bg-transparent inset-ring-0 shadow-none',
       },
       size: { xs: '', sm: '', md: '', lg: '' },
       orientation: { horizontal: 'flex-row', vertical: 'flex-col items-stretch' },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'solid', radius: 'md', size: 'md', orientation: 'horizontal' },
+    defaultVariants: { variant: 'soft', radius: 'md', size: 'md', orientation: 'horizontal' },
   },
 );
 
@@ -62,25 +64,26 @@ export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
   {
     variants: {
       variant: {
-        // Solid: matte raised active thumb with subtle hairline rim. Ghost: flat selection fill.
-        solid:
-          'data-[state=checked]:bg-track-thumb data-[state=checked]:inset-ring data-[state=checked]:inset-ring-border-subtle',
+        // Soft: matte active thumb with no ring or shadow. Outline & ghost: flat selection fill.
+        soft: 'data-[state=checked]:bg-track-thumb data-[state=checked]:shadow-none data-[state=checked]:inset-ring-0',
+        outline:
+          'data-[state=checked]:bg-fill-selected data-[state=checked]:shadow-none data-[state=checked]:inset-ring-0',
         ghost: 'data-[state=checked]:bg-fill-selected',
       },
       size: {
-        xs: 'h-segment-xs px-8 text-small',
-        sm: 'h-segment-sm px-8 text-body',
-        md: 'h-segment-md px-12 text-body',
-        lg: 'h-segment-lg px-16 text-body',
+        xs: 'h-segment-xs px-8 text-small [&_svg]:size-icon-sm',
+        sm: 'h-segment-sm px-8 text-body [&_svg]:size-icon-md',
+        md: 'h-segment-md px-12 text-body [&_svg]:size-icon-md',
+        lg: 'h-segment-lg px-16 text-body [&_svg]:size-icon-md',
       },
       orientation: {
-        horizontal: 'justify-center [&_svg]:size-icon-md',
-        vertical: 'justify-start [&_svg]:size-icon-sm',
+        horizontal: 'justify-center',
+        vertical: 'justify-start',
       },
-      // Concentric inner radius derived from the track's radius (outer minus 4px inset).
+      // Concentric inner radius derived from the track's radius.
       radius: concentricInnerRadiusClass,
     },
-    defaultVariants: { variant: 'solid', size: 'md', orientation: 'horizontal', radius: 'md' },
+    defaultVariants: { variant: 'soft', size: 'md', orientation: 'horizontal', radius: 'md' },
   },
 );
 
@@ -107,7 +110,8 @@ export const segmentedThumbVariants: VariantFn<SegmentedThumbVariantAxes> = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-track-thumb inset-ring inset-ring-border-subtle',
+        soft: 'bg-track-thumb shadow-none inset-ring-0',
+        outline: 'bg-fill-selected shadow-none inset-ring-0',
         ghost: 'bg-fill-selected',
       },
       shape: {
@@ -116,6 +120,6 @@ export const segmentedThumbVariants: VariantFn<SegmentedThumbVariantAxes> = cva(
         none: 'rounded-none',
       },
     },
-    defaultVariants: { variant: 'solid', shape: 'squircle' },
+    defaultVariants: { variant: 'soft', shape: 'squircle' },
   },
 );

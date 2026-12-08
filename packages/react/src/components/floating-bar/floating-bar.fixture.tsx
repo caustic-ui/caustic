@@ -28,22 +28,12 @@ const stage =
 export const fixture: Fixture = defineFixture({
   id: 'floating-bar',
   render: (props: Partial<FloatingBarProps> & FloatingBarItemProps) => {
-    const {
-      size,
-      label,
-      orientation,
-      variant,
-      radius,
-      shadow,
-      children: _children,
-      ...item
-    } = props;
+    const { size, label, orientation, radius, shadow, children: _children, ...item } = props;
     return (
       <FloatingBar
         label={label ?? 'Canvas tools'}
         size={size}
         orientation={orientation}
-        variant={variant}
         radius={radius}
         shadow={shadow}
       >
@@ -85,7 +75,7 @@ export const fixture: Fixture = defineFixture({
           <FloatingBarSeparator />
           <NumberStepper
             variant="ghost"
-            size="xs"
+            size="sm"
             defaultValue={64}
             min={10}
             max={800}

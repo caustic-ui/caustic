@@ -40,6 +40,7 @@ Workspace applications use `AppShell` (`variant="flat" | "inset" | "connected"`)
 
 - For centered dashboards, settings, billing, or editorial pages without a full workspace frame, omit `AppShell` and wrap sections in `PageContainer` (`width="narrow" | "md" | "lg" | "xl" | "full"`) with `SectionHeader`s.
 - Use the Core Layout Primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `ResizableSplit`, `ScrollRail`, `Cover`, `AspectFrame`, `MasonryGrid`, `OverflowCluster`, `Switcher`) inside `AppShellMain` or `PageContainer` rather than ad-hoc `div` grids.
+- Selected or active sidebar and navigation list rows (`NavList`) must use the muted `bg-fill-selected` state layer (never pure white `bg-surface` or `bg-surface-raised`) across both light and dark themes.
 
 ## The style props
 
@@ -48,15 +49,17 @@ when that axis changes its look, so check `show --depth api` for the axes this c
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `variant` | `solid` `subtle` `soft` `outline` `ghost` (some components add their own named values) | emphasis: solid fill, faint fill with a 1px edge (subtle), faint fill, outline edge, or no fill until hover. Components with a single design have no `variant` |
-| `size` | `xs` `sm` `md` `lg` (a few add `xl`) | control scale: height, padding, type and icon step together |
-| `radius` | `none` `xs` `sm` `md` `lg` `xl` `full` | corner radius of the root; the value is the token name (`md` is `rounded-md`). `full` is for single-piece components only: containers take no `full` |
+| `variant` | `solid` `subtle` `soft` `outline` `ghost` (some components add their own named values) | emphasis: solid fill (reserved for primary CTAs `Button`, `IconButton`, and `Toast` surface), faint fill with a 1px edge (subtle), faint fill (soft), outline edge, or no fill until hover (ghost). Single-design components (`FloatingBar`, `Calendar`, `SidePanel`, `Timeline`, `Progress`, `Separator`, solid-track `Slider`) have no `variant` |
+| `size` | `xs` `sm` `md` `lg` (a few add `xl`) | control scale: height, padding, type and icon step together (controls default to `md` 36px; static `Badge` defaults to `xs` 20px) |
+| `radius` | `none` `xs` `sm` `md` `lg` `xl` `full` | corner radius of the root (`md` is `rounded-md`). General controls (`Button`, `IconButton`, `Pagination`, `Tabs` soft, `Breadcrumb` soft; `Breadcrumb` ghost defaults to `sm`) default to `md` (squircle); `full` is opt-in on single-piece controls and stays default on `Badge`, `Chip`, `Avatar`, `Switch`, `Radio` (containers never take `full`) |
 | `tone` | `neutral` `success` `warning` `danger` `info` | status colour only. Only these components have it: alert, toast, badge, progress, empty-state, loading-indicator, agent-request, avatar, kbd, button, icon-button, chip, checkbox, switch, slider, radio-group. Anywhere else, pass the status of one row through that row's own prop |
-| `shadow` | `none` `sm` `md` `lg` | elevation of the root. Only floating components (dialog, popover, menu, toast, floating-bar, date-picker, sheet, tooltip, and the popups of select, combobox, and color-picker) and card-like surfaces (side-panel, card, well-card, choice-tiles, theme-gallery, property-stack, stack-row, calendar, agent-request, accordion) have it (`sheet`, `tooltip`, and `select` popup use fixed elevation). Controls and editors take none |
+| `shadow` | `none` `sm` `md` `lg` | elevation of the root. Overlay-only default shadow: only overlay/floating components (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker` popup, `ColorPicker` popup, `AgentRequest` review) default to `shadow >= sm`. Inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `shadow="none"`, while `Composer` and `ScrollRail` carry no resting drop shadow and expose no `shadow` prop (color/canvas drag thumbs keep `--cs-elevation-thumb`). Controls and editors take none |
 
 - Unset means the component's own default; `show --depth api` states the default and what each value changes.
 - Prefer these props to classes. `<Button tone="danger">` keeps contrast and states; a class does not.
-- The default `Button` is ink, with no tone. Emphasis comes from `variant`, not from colour.
+- The default `Button` is ink (`solid`, `radius="md"`), with no tone. Reserve `solid` for primary CTAs (`Button`, `IconButton`) and `Toast` surface; non-CTA display/inspector primitives and `AgentRequest` (`soft | outline | ghost`) use `soft`, `outline`, or `ghost`. Emphasis comes from `variant`, not from colour: `Button` and `IconButton` support `solid` (primary ink), `soft` (matte recessed fill), `outline` (matte surface + subtle 1px hairline border), and `ghost` (quiet bare inline), defaulting to `radius="md"` (`full` is opt-in). In light mode, balance `soft`, `outline`, and `ghost` cleanly without combining border and recessed fill emphasis.
+- `SegmentedControl` supports `soft` (default borderless recessed track + flat thumb with zero shadow or ring), `outline` (bordered transparent track), and `ghost` (bare trackless) — never double border and fill emphasis. `ToggleGroup` supports `soft` (default) or `ghost`, and `ButtonGroup` matches its `p-2` track and `24/28/32/36` item scale. Single-design components (`FloatingBar`, `Calendar`, `SidePanel`, `Timeline` with its single canonical `solid` selection look, `Progress`, `Separator`, and solid-track `Slider`) expose no `variant` prop.
+- The `Input` and field family (`Input`, `Textarea`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `TagInput`, `DatePicker`, `PickerTrigger`, `Field`) supports `outline` (default), `soft`, and `ghost` across sizes `sm | md | lg` (32 / 36 / 40px).
 - `status` colours (`success`, `warning`, `danger`, `info`) mean status, never decoration.
 - `radius` should stay concentric: never a larger radius inside a smaller container.
 - If `npx @caustic-ui/cli check` reports `prop-unknown` for `tone` or `shadow`, the component does not have that axis. Do not add it

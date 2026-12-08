@@ -16,7 +16,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge; solid = a raised control row with the control edge.',
+      'Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.',
     radius: 'Row radius; unset keeps md.',
     shadow: 'Row elevation; unset is flat.',
     size: 'Row height and label type: xs control-lg / ui-xs, sm field-compact-sm / ui-sm, md field-compact-md 36 / ui-sm (default), lg field-compact-lg / ui-md.',
@@ -54,7 +54,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge; solid = a raised control row with the control edge.',
+      'Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.',
     radius: 'Row radius; unset keeps md.',
     shadow: 'Row elevation; unset is flat.',
     lead: 'swatch = a ColorWell sm before the label (paints); icon = a 20px icon tile (effects).',

@@ -75,8 +75,7 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
 /** Edge padding level in px: the size default (xs 10, sm 12, md 14, lg 16) or the Sheet padding prop (sm 12, md 16, lg 20). */
 export type EdgePad = '10' | '12' | '14' | '16' | '20';
 const edge: ('right' | 'left' | 'bottom')[] = ['right', 'left', 'bottom'];
-const edgeHeader =
-  'items-center gap-12 border-b has-data-[slot=dialog-description]:items-start has-data-[slot=dialog-description]:[&>[data-slot=dialog-close]]:-mt-1';
+const edgeHeader = 'items-center gap-12 border-b has-data-[slot=dialog-description]:items-start';
 type DialogHeaderVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';
   dividers?: boolean;
@@ -87,11 +86,10 @@ type DialogHeaderVariantAxes = {
 export const dialogHeaderVariants: VariantFn<DialogHeaderVariantAxes> = cva('flex shrink-0', {
   variants: {
     placement: {
-      center: 'items-start gap-16 px-24 pt-24',
+      center: 'items-center gap-16 px-24 pt-24 has-data-[slot=dialog-description]:items-start',
       right: edgeHeader,
       left: edgeHeader,
-      bottom:
-        'items-center gap-12 border-b has-data-[slot=dialog-description]:items-start has-data-[slot=dialog-description]:[&>[data-slot=dialog-close]]:-mt-2',
+      bottom: edgeHeader,
     },
     dividers: { true: 'border-border-subtle', false: 'border-transparent' },
     size: { xs: '', sm: '', md: '', lg: '' },

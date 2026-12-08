@@ -15,11 +15,11 @@ import {
 /** Message steps sm, md (default) and lg. */
 type MessageSize = Extract<Size, 'sm' | 'md' | 'lg'>;
 
-/** The four looks of a bubble. */
-type MessageVariant = Extract<Variant, 'solid' | 'soft' | 'outline' | 'subtle'>;
+/** The three looks of a bubble. */
+type MessageVariant = Extract<Variant, 'subtle' | 'soft' | 'outline'>;
 
 export interface MessageProps extends Omit<ComponentProps<'div'>, 'children'> {
-  /** Look of the bubble: solid, soft (default), outline or subtle (soft plus a border edge). */
+  /** Look of the bubble: soft (default), outline or subtle (soft plus a border edge). */
   variant?: MessageVariant;
   /** Corner radius of the bubble. Default md. */
   radius?: BlockRadius;
@@ -86,17 +86,11 @@ export function Message({
       {hasMeta && (
         <div
           data-slot="message-meta"
-          className="flex items-start gap-8 text-caption tabular-nums tracking-[var(--cs-text-prose-tracking)] text-text-tertiary group-data-[variant=solid]/message:text-text-inverse-secondary"
+          className="flex items-start gap-8 text-caption tabular-nums tracking-[var(--cs-text-prose-tracking)] text-text-tertiary"
         >
           {/* The identity mark is the ink DotOrb: it moves while the turn streams and stays still when done. */}
           <span data-slot="message-orb" aria-hidden className={messageOrbVariants()}>
-            <DotOrb
-              state="working"
-              tone={variant === 'solid' ? 'current' : 'ink'}
-              kind="progress"
-              size={12}
-              live={streaming}
-            />
+            <DotOrb state="working" tone="ink" kind="progress" size={12} live={streaming} />
           </span>
           {meta !== null && meta !== undefined && <span data-slot="message-summary">{meta}</span>}
           {(onCopy !== undefined || onRetry !== undefined) && (
@@ -139,10 +133,7 @@ export function MessageCode({ className, ...props }: MessageCodeProps): JSX.Elem
   return (
     <code
       data-slot="message-code"
-      className={cn(
-        'rounded-sm bg-fill-pressed px-4 py-2 font-mono text-code group-data-[variant=solid]/message:bg-fill-inverse',
-        className,
-      )}
+      className={cn('rounded-sm bg-fill-pressed px-4 py-2 font-mono text-code', className)}
       {...props}
     />
   );

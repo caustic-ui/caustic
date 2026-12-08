@@ -123,4 +123,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Rendering raw HTML numbers without tabular-nums on KPI tiles or numeric data columns',
     'Painting data-grid column headers with heavy sunken background fills instead of light 1px bottom dividers',
   ],
+  sampleQueries: ['a dashboard with analytics, charts and filters'],
 });

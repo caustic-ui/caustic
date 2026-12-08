@@ -31,11 +31,11 @@ export const colorWellVariants: VariantFn<ColorWellVariantAxes> = cva(
   },
 );
 
-type ColorWellPaintVariantAxes = { mixed?: boolean; edge?: 'solid' | 'soft' | 'outline' | 'ghost' };
+type ColorWellPaintVariantAxes = { mixed?: boolean; edge?: 'soft' | 'outline' | 'ghost' };
 
 /**
- * The paint layer carries the visible edge: outline (default) = 1px in the swatch edge, solid = 2px in the tertiary text
- * (graphic step), soft = a 3px mat in fill.pressed, ghost = none. Disabled always draws the 1px subtle border hairline.
+ * The paint layer carries the visible edge: outline (default) = 1px in the swatch edge, soft = a 3px mat in fill.pressed,
+ * ghost = none. Disabled always draws the 1px subtle border hairline.
  */
 export const colorWellPaintVariants: VariantFn<ColorWellPaintVariantAxes> = cva(
   'absolute inset-0 rounded-[inherit] transition-colors duration-quick ease-standard in-aria-disabled:inset-ring in-aria-disabled:inset-ring-border-subtle',
@@ -46,7 +46,6 @@ export const colorWellPaintVariants: VariantFn<ColorWellPaintVariantAxes> = cva(
         false: '[background:var(--well-color)]',
       },
       edge: {
-        solid: 'inset-ring-2 inset-ring-text-tertiary',
         soft: 'inset-ring-3 inset-ring-fill-pressed',
         outline: 'inset-ring inset-ring-swatch-edge',
         ghost: '',

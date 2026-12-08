@@ -2,19 +2,13 @@ import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius, type Tone } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-export type SliderVariant = 'solid' | 'gradient' | 'alpha' | 'ruler' | 'dots';
-
 type SliderVariantAxes = {
-  variant?: SliderVariant;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
-// Common props. variant is the track:
-//   solid             neutral.track bar with the tone solid range (the default)
-//   gradient / alpha / ruler  the slider's own tracks (user paint, checkerboard, ticks)
-//   dots              compact discrete radio row
-// tone colours the range, and the ruler line and knob (neutral, the ink, by default). The thumb stays the control thumb.
-// radius: unset keeps the track's own corner (xs bar, sm gradient / alpha, md at lg, none ruler); a value sets that token.
+// Common props. Solid bar slider: neutral track with the tone solid range and crisp control thumb.
+// tone colours the range (neutral, the ink, by default). The thumb stays the control thumb.
+// radius: unset keeps the track's own corner (xs); a value sets that token.
 export const sliderVariants: VariantFn<SliderVariantAxes> = cva(
   [
     'group relative flex min-w-0 flex-1 touch-none select-none items-center data-[disabled]:pointer-events-none',
@@ -25,69 +19,39 @@ export const sliderVariants: VariantFn<SliderVariantAxes> = cva(
   ],
   {
     variants: {
-      variant: {
-        solid: '',
-        gradient: '',
-        alpha: '',
-        ruler: 'h-slider-ruler-h',
-        dots: '',
-      },
       size: { xs: 'h-12', sm: 'h-16', md: 'h-20', lg: 'h-control-inline' },
     },
-    // The ruler is the same height at every size.
-    compoundVariants: [
-      { variant: 'ruler', size: ['xs', 'sm', 'md', 'lg'], className: 'h-slider-ruler-h' },
-    ],
-    defaultVariants: { variant: 'solid', size: 'md' },
+    defaultVariants: { size: 'md' },
   },
 );
 
 type SliderTrackVariantAxes = {
-  variant?: SliderVariant;
-  tone?: Tone;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   radius?: BlockRadius;
 };
 
-// Disabled is a colour, not opacity: the track takes disabled.fill and the amount disabled.text. Gradient and alpha
-// tracks are user paint (content family) and keep their colours; only their edge and the swatch thumb ring take
-// disabled.border. Ruler ticks take disabled.border (minor) and disabled.text (major).
-export const sliderTrack: VariantFn<SliderTrackVariantAxes> = cva('relative grow', {
-  variants: {
-    variant: {
-      solid: 'h-4 overflow-hidden rounded-xs bg-surface-muted data-[disabled]:bg-surface-muted',
-      gradient:
-        'h-12 rounded-sm bg-(image:--track) shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
-      alpha: [
-        'h-12 rounded-sm shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
-        'bg-[image:var(--track),conic-gradient(var(--cs-color-surface-muted)_25%,var(--cs-color-surface)_0_50%,var(--cs-color-surface-muted)_0_75%,var(--cs-color-surface)_0)]',
-        'bg-size-[100%_100%,calc(var(--spacing)*8)_calc(var(--spacing)*8)]',
-      ],
-      ruler: [
-        'h-slider-ruler-h rounded-none bg-no-repeat',
-        'bg-[repeating-linear-gradient(90deg,var(--cs-color-border-strong)_0_1px,transparent_1px_10%),repeating-linear-gradient(90deg,var(--cs-color-text-tertiary)_0_1px,transparent_1px_50%)]',
-        'data-[disabled]:bg-[repeating-linear-gradient(90deg,var(--cs-color-border-subtle)_0_1px,transparent_1px_10%),repeating-linear-gradient(90deg,var(--cs-color-text-disabled)_0_1px,transparent_1px_50%)]',
-        'bg-position-[0_60%,0_100%] bg-size-[100%_30%,calc(100%_+_1px)_55%]',
-      ],
-      dots: '',
+// Disabled is a colour, not opacity: the track takes disabled.fill and the amount disabled.text.
+export const sliderTrack: VariantFn<SliderTrackVariantAxes> = cva(
+  'relative h-4 grow overflow-hidden rounded-xs bg-surface-muted data-[disabled]:bg-surface-muted',
+  {
+    variants: {
+      size: {
+        xs: 'h-2',
+        sm: '',
+        md: '',
+        // lg: a 6px bar so the 26px control does not look empty around a 4px line.
+        lg: 'h-6',
+      },
+      // After size, so an explicit radius wins over the track's own corner.
+      radius: blockRadiusClass,
     },
-    tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
-    size: { xs: '', sm: '', md: '', lg: '' },
-    // After variant and size, so an explicit radius wins over the track's own corner.
-    radius: blockRadiusClass,
+    defaultVariants: { size: 'md' },
   },
-  compoundVariants: [
-    { variant: ['gradient', 'alpha'], size: 'lg', className: 'h-slider-track-lg rounded-md' },
-    { variant: 'solid', size: 'xs', className: 'h-2' },
-    // lg: a 6px bar so the 26px control does not look empty around a 4px line.
-    { variant: 'solid', size: 'lg', className: 'h-6' },
-  ],
-  defaultVariants: { variant: 'solid', tone: 'neutral', size: 'md' },
-});
+);
 
 type SliderRangeVariantAxes = { tone?: Tone };
 
-/** The amount from the start to the thumb (solid, soft, outline, ghost): the tone solid; disabled.text when disabled. */
+/** The amount from the start to the thumb: the tone solid; disabled.text when disabled. */
 export const sliderRange: VariantFn<SliderRangeVariantAxes> = cva(
   'absolute inset-y-0 data-[disabled]:bg-text-disabled',
   {
@@ -104,99 +68,34 @@ export const sliderRange: VariantFn<SliderRangeVariantAxes> = cva(
   },
 );
 
-type SliderKnobVariantAxes = { tone?: Tone };
-
-/** Ruler only: the 12px dot above the line thumb, in the tone solid with the thumb shadow, no ring. */
-export const sliderKnob: VariantFn<SliderKnobVariantAxes> = cva(
-  'absolute -top-4 left-1/2 size-12 -translate-x-1/2 rounded-full shadow-thumb group-data-[disabled]:bg-text-disabled',
-  {
-    variants: {
-      tone: {
-        neutral: 'bg-surface-inverse',
-        success: 'bg-success-solid',
-        warning: 'bg-warning-solid',
-        danger: 'bg-danger-solid',
-        info: 'bg-info-solid',
-      },
-    },
-    defaultVariants: { tone: 'neutral' },
-  },
-);
-
 type SliderThumbVariantAxes = {
-  variant?: SliderVariant;
-  tone?: Tone;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /**
  * The thumb box (Radix Thumb): a transparent, focusable square that carries the hit area (6px past the face) and the value
- * bubble. The face inside it is what scales, so hover and press never move the bubble or the hit area. The ruler has no face:
- * its thumb is the line itself.
+ * bubble. The face inside it is what scales, so hover and press never move the bubble or the hit area.
  */
 export const sliderThumb: VariantFn<SliderThumbVariantAxes> = cva(
-  [
-    'group/thumb relative block shrink-0 rounded-full outline-none before:absolute before:-inset-6 before:content-[""]',
-  ],
+  'group/thumb relative block shrink-0 rounded-full outline-none before:absolute before:-inset-6 before:content-[""]',
   {
     variants: {
-      variant: {
-        solid: '',
-        gradient: '',
-        alpha: '',
-        ruler:
-          'h-slider-ruler-h w-2 rounded-xs transition-control focus-visible:shadow-focus data-[disabled]:bg-text-disabled',
-        dots: '',
-      },
-      tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       size: { xs: 'size-10', sm: 'size-12', md: 'size-16', lg: 'size-20' },
     },
-    compoundVariants: [
-      { variant: ['gradient', 'alpha'], size: 'xs', className: 'size-16' },
-      { variant: ['gradient', 'alpha'], size: ['sm', 'md'], className: 'size-20' },
-      { variant: ['gradient', 'alpha'], size: 'lg', className: 'size-24' },
-      { variant: 'ruler', size: ['xs', 'sm', 'md', 'lg'], className: 'h-slider-ruler-h w-2' },
-      { variant: 'ruler', tone: 'neutral', className: 'bg-surface-inverse' },
-      { variant: 'ruler', tone: 'success', className: 'bg-success-solid' },
-      { variant: 'ruler', tone: 'warning', className: 'bg-warning-solid' },
-      { variant: 'ruler', tone: 'danger', className: 'bg-danger-solid' },
-      { variant: 'ruler', tone: 'info', className: 'bg-info-solid' },
-    ],
-    defaultVariants: { variant: 'solid', tone: 'neutral', size: 'md' },
+    defaultVariants: { size: 'md' },
   },
 );
-
-type SliderFaceVariantAxes = {
-  variant?: SliderVariant;
-};
 
 /**
  * The thumb face: a clean white disc with the thumb shadow. No hover change. Pressing grows the disc to 1.5 with a soft
  * overshoot (a spring peak about 15% past the travel, settling in about 280ms), and releasing returns it to 1 on the quick
  * ease-out. Focus shows the focus ring. No motion under prefers-reduced-motion.
- * gradient and alpha paint the colour at the value into it (--swatch).
  */
-export const sliderFace: VariantFn<SliderFaceVariantAxes> = cva(
-  [
-    'pointer-events-none absolute inset-0 rounded-full shadow-edge-strong',
-    'transition-[scale,box-shadow] duration-quick ease-out motion-reduce:transition-none',
-    'group-active:scale-150 group-active:duration-gentle group-active:ease-spring-soft group-focus-visible/thumb:shadow-focus',
-  ],
-  {
-    variants: {
-      variant: {
-        solid: 'bg-control-thumb',
-        dots: '',
-        gradient:
-          'bg-(color:--swatch) shadow-thumb-swatch group-focus-visible/thumb:shadow-focus group-data-[disabled]/thumb:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-elevation-thumb-sm)]',
-        alpha:
-          'bg-(color:--swatch) shadow-thumb-swatch group-focus-visible/thumb:shadow-focus group-data-[disabled]/thumb:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-elevation-thumb-sm)]',
-        ruler: '',
-      },
-    },
-    defaultVariants: { variant: 'solid' },
-  },
-);
+export const sliderFace: StaticVariantFn = cva([
+  'pointer-events-none absolute inset-0 rounded-full bg-control-thumb shadow-edge-strong',
+  'transition-[scale,box-shadow] duration-quick ease-out motion-reduce:transition-none',
+  'group-active:scale-150 group-active:duration-gentle group-active:ease-spring-soft group-focus-visible/thumb:shadow-focus',
+]);
 
 /** The value bubble above the thumb: ink pill with the current value, shown while the slider is pressed or the thumb has keyboard focus. */
 export const sliderBubble: StaticVariantFn = cva([
@@ -242,11 +141,11 @@ export const sliderLabelVariants: VariantFn<SliderLabelVariantAxes> = cva(
  *  and just wide enough for the italic "Mixed" placeholder next to a % unit (a 58px column clipped it). */
 export const sliderFieldVariants: StaticVariantFn = cva('w-slider-field-w shrink-0');
 
-// ── Discrete forms: levels track, dots and bars ──────────────────────────────────────────────────
+// ── Discrete levels track ────────────────────────────────────────────────────────────────────────
 
 type SliderToneVarsVariantAxes = { tone?: Tone };
 
-/** Sets --tone-solid, the chosen amount of the discrete forms (filled marks, the current mark ring, the current dot, lit bars). */
+/** Sets --tone-solid, the chosen amount of the levels track (filled marks and the current mark ring). */
 export const sliderToneVars: VariantFn<SliderToneVarsVariantAxes> = cva('', {
   variants: {
     tone: {
@@ -298,22 +197,4 @@ export const sliderMarkVariants: StaticVariantFn = cva([
 /** Levels end captions. */
 export const sliderEndsVariants: StaticVariantFn = cva(
   'flex justify-between text-caption text-text-tertiary',
-);
-
-/** Dots: a radio row, 12px gap. */
-export const sliderDotsVariants: StaticVariantFn = cva('flex items-center gap-12');
-
-type SliderStepVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
-
-/** One dot (radio): neutral.track at rest, the current dot in the tone and scaled 1.25; hit area extended past it. */
-export const sliderStepVariants: VariantFn<SliderStepVariantAxes> = cva(
-  [
-    'relative rounded-full bg-fill-pressed outline-none transition-control before:absolute before:-inset-8',
-    'focus-visible:shadow-focus data-[state=checked]:scale-125 data-[state=checked]:bg-(--tone-solid)',
-    'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:data-[state=checked]:bg-text-disabled',
-  ],
-  {
-    variants: { size: { xs: 'size-6', sm: 'size-8', md: 'size-10', lg: 'size-12' } },
-    defaultVariants: { size: 'md' },
-  },
 );

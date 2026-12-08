@@ -115,4 +115,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Injecting decorative KPI trays above an operational directory when no summary telemetry was requested',
     'Boxing the search and filter toolbar inside an outer matte sheet instead of letting it rest on bg-bg',
   ],
+  sampleQueries: ['filterable orders directory with search, pagination and empty state'],
 });

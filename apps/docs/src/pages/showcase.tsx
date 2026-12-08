@@ -183,12 +183,7 @@ export function ShowcasePage(): JSX.Element {
             <Menu
               align="start"
               trigger={
-                <Button
-                  variant="ghost"
-                  size="md"
-                  radius="md"
-                  className="w-full justify-between px-8"
-                >
+                <Button variant="ghost" size="md" className="w-full justify-between px-8">
                   <span className="flex min-w-0 items-center gap-8">
                     <LumenMark />
                     <span className="truncate text-small font-medium text-text">
@@ -276,11 +271,11 @@ export function ShowcasePage(): JSX.Element {
             <div className="grid gap-8 rounded-lg border border-border-subtle bg-surface p-12">
               <div className="flex items-center justify-between gap-8">
                 <span className="text-caption font-medium text-text">Monthly events</span>
-                <span className="font-mono text-caption tabular-nums text-text-secondary">85%</span>
+                <span className="font-ui text-caption tabular-nums text-text-secondary">85%</span>
               </div>
               <Progress size="xs" value={85} tone="neutral" label="Monthly event quota" />
               <div className="flex items-center justify-between gap-8">
-                <span className="font-mono text-caption tabular-nums text-text-tertiary">
+                <span className="font-ui text-caption tabular-nums text-text-tertiary">
                   42.8M / 50M
                 </span>
                 <Button
@@ -338,7 +333,7 @@ export function ShowcasePage(): JSX.Element {
                   />
                 </div>
                 <Button
-                  variant="soft"
+                  variant="outline"
                   size="xs"
                   iconStart={<Minimize2 />}
                   onClick={() => setFullscreen(false)}
@@ -414,7 +409,7 @@ export function ShowcasePage(): JSX.Element {
           </div>
 
           <Button
-            variant="soft"
+            variant="outline"
             size="xs"
             iconStart={<Maximize2 />}
             onClick={() => setFullscreen(true)}

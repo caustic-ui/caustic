@@ -74,7 +74,6 @@ export function Home(): JSX.Element {
           <Button
             size="lg"
             variant="solid"
-            radius="full"
             className="h-40 px-18 text-body font-medium"
             onClick={() => navigate(hrefFor.showcase)}
           >
@@ -83,8 +82,7 @@ export function Home(): JSX.Element {
           </Button>
           <Button
             size="lg"
-            variant="soft"
-            radius="full"
+            variant="outline"
             className="h-40 px-18 text-body font-medium"
             onClick={() => navigate(hrefFor.install)}
           >
@@ -107,7 +105,7 @@ export function Home(): JSX.Element {
             </div>
 
             <div className="flex items-center gap-12">
-              <span className="font-mono text-code-sm text-text-tertiary">zsh</span>
+              <span className="font-ui text-caption text-text-tertiary">zsh</span>
               <CopyButton text={QUICK_START_COPY} label="Copy quick start commands" />
             </div>
           </div>
@@ -152,7 +150,7 @@ export function Home(): JSX.Element {
             <div key={group.id} className="grid content-start gap-16 rounded-lg bg-surface p-24">
               <div className="flex items-baseline justify-between gap-8 border-b border-border-subtle pb-10">
                 <h3 className="m-0 font-ui text-title-sm font-medium text-text">{group.title}</h3>
-                <span className="font-mono text-caption tabular-nums text-text-tertiary">
+                <span className="font-ui text-caption tabular-nums text-text-tertiary">
                   {group.items.length}
                 </span>
               </div>
@@ -202,7 +200,7 @@ export function Home(): JSX.Element {
         <div className="grid gap-16 rounded-lg bg-surface p-24">
           <div className="flex items-baseline justify-between gap-8 border-b border-border-subtle pb-10">
             <h3 className="m-0 font-ui text-title-sm font-medium text-text">Foundation tokens</h3>
-            <span className="font-mono text-caption tabular-nums text-text-tertiary">
+            <span className="font-ui text-caption tabular-nums text-text-tertiary">
               {foundationPages.length} pages
             </span>
           </div>
@@ -226,11 +224,11 @@ export function Home(): JSX.Element {
                 <h3 className="m-0 font-ui text-title-sm font-medium text-text">
                   {agentComponentGroup.title}
                 </h3>
-                <span className="rounded-full bg-bg-sunken px-8 py-2 font-mono text-caption text-text-tertiary">
+                <span className="rounded-full bg-bg-sunken px-8 py-2 font-ui text-caption text-text-tertiary">
                   Preview
                 </span>
               </div>
-              <span className="font-mono text-caption tabular-nums text-text-tertiary">
+              <span className="font-ui text-caption tabular-nums text-text-tertiary">
                 {agentComponentGroup.items.length} components
               </span>
             </div>

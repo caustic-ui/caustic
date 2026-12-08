@@ -1,5 +1,6 @@
 // Class-string helpers: splitting variants, deciding whether a token looks like a Tailwind utility, and finding literal
 // colours and lengths in arbitrary values and style values.
+import { HAIRLINE_LENGTHS } from '@caustic-ui/catalog';
 import { defined, distance } from './text.ts';
 
 /** Splits `hover:data-[state=open]:!bg-x` at top-level colons (not inside [] or ()). */
@@ -347,7 +348,6 @@ const NAMED = new Set(
 );
 
 const COLOR_FN = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/;
-const HAIRLINES = new Set(['0.5px', '1px', '1.5px', '2px']);
 
 /** Removes var(--cs-*) references (and var(--x) without a fallback), so only literal text remains. */
 const stripVars = (v: string) => v.replace(/var\(--[a-zA-Z0-9-]+\)/g, ' ');
@@ -362,7 +362,7 @@ export function literalsIn(value: string, opts: { namedColors: boolean }): strin
     const num = defined(m[2], 'number of a length');
     const unit = defined(m[3], 'unit of a length');
     const len = num.replace(/^-/, '') + unit;
-    if (Number(num) === 0 || (unit === 'px' && HAIRLINES.has(len))) continue;
+    if (Number(num) === 0 || (unit === 'px' && HAIRLINE_LENGTHS.has(len))) continue;
     out.push(num + unit);
   }
   if (opts.namedColors)

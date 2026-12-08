@@ -1,6 +1,6 @@
 // Caustic foundation — single source of truth.
 // Layers: primitive (gray, hues, scales) → semantic (per theme) → studio (layout metrics).
-// Edit here, then run `pnpm tokens`. Never edit dist/ by hand.
+// Edit here, then run `pnpm ir`. Never edit dist/ by hand.
 import pkg from '../../../tokens/package.json' with { type: 'json' };
 
 export const meta = {
@@ -155,7 +155,7 @@ export const semantic = {
   'text-placeholder': ['gray-light-500', 'gray-dark-600'],
   'text-disabled': ['gray-light-500', 'gray-dark-600'],
   'text-inverse': ['gray-light-50', 'gray-dark-50'],
-  // Secondary text and a faint fill on an inverse surface (a solid message, a selected solid row): alpha lives here, not in classes.
+  // Secondary text and a faint fill on an inverse surface (a selected solid row): alpha lives here, not in classes.
   'text-inverse-secondary': ['gray-light-50/0.75', 'gray-dark-50/0.75'],
   'fill-inverse': ['gray-light-50/0.15', 'gray-dark-50/0.15'],
   // Off track of a muted control, plus recessed track and active thumb for segmented controls.
@@ -199,7 +199,6 @@ export const semantic = {
   // Fixed colours for media, swatches, and editor handles. They do not follow the theme on purpose:
   // text on a photo stays white, and a swatch keeps a subtle black hairline.
   'media-on': both('white/1'),
-  'media-on-muted': both('white/0.82'),
   'media-scrim': both('black/0.55'),
   'media-shade': both('black/1'),
   'swatch-edge': both('black/0.1'),
@@ -338,7 +337,7 @@ export const size = {
   // Fixed component geometry. Every dimension a component uses is a token.
   component: {
     check: 18,
-    'radio-dot': 7,
+    'radio-dot': 8,
     'progress-h': 6,
     presence: 8,
     // Switch: four distinct tracks, each a capsule thumb inset 2px. Travel = track − 4 − thumb width;
@@ -372,13 +371,12 @@ export const size = {
     'switch-lg-press': 36,
     'switch-lg-press-travel': 8,
     // Segmented control: track padding and the segment height per size (outer = segment + 2 × pad).
-    'segment-pad': 4,
-    'segment-xs': 22,
-    'segment-sm': 24,
-    'segment-md': 26,
-    'segment-lg': 32,
-    // Tag input: the inner row (tag chips and the text control) and the block padding at sm and md.
-    'tag-input-row': 26,
+    'segment-pad': 2,
+    'segment-xs': 24,
+    'segment-sm': 28,
+    'segment-md': 32,
+    'segment-lg': 36,
+    // Tag input: block padding at sm and md.
     'tag-input-pad-sm': 4,
     'tag-input-pad-md': 6,
     'avatar-xs': 16,
@@ -404,8 +402,6 @@ export const size = {
     'toolbar-item': 34,
     'toolbar-item-md': 30,
     cursor: 18,
-    'orb-xs': 10,
-    'comment-max': 160,
     // Fixed geometry found during implementation: feature visual, analytics columns, model menu, thumbnails, badges.
     'rounds-h': 80,
     'model-menu-w': 300,
@@ -433,12 +429,10 @@ export const size = {
     'gradient-angle-w': 66,
     'axis-field-w': 56,
     'curve-w': 280,
-    'chevron-xs': 10,
     // Sheet grabber and table geometry.
     'grabber-w': 36,
     'table-select-w': 36,
     'table-min-w': 560,
-    'chip-icon': 13,
     'spinner-lg': 28,
     'control-inline': 26,
     'tab-h': 34,
@@ -447,7 +441,6 @@ export const size = {
     'otp-h': 52,
     // slider-field-w: the Slider row's number column, just wide enough for the italic "Mixed" placeholder with a % unit
     // (58px clipped it).
-    'slider-ruler-h': 30,
     'slider-label-w': 52,
     'slider-field-w': 64,
     'menu-item': 30,
@@ -458,15 +451,13 @@ export const size = {
     'popover-arrow': 12,
     calendar: 284,
     'calendar-day': 36,
-    'icon-send': 15,
-    // card-bleed = the divided footer padding minus its 1px edge (xs 8, lg 20); tree-pad = the check column (18) plus 6 per depth.
+    'icon-send': 16,
+    // tree-pad = the check column (18) plus 6 per depth.
     // Fixed geometry that sits off the spacing scale (G2 space-scale: a box dimension is a scale step or a named size).
     'dial-tick': 3,
     'app-tile-min': 132,
     'auto-layout-h-c': 18,
     'canvas-handle': 7,
-    'guide-arm': 9,
-    'rotate-handle-offset': 26,
     'tile-h-lg': 76,
     'tile-glyph-sm': 60,
     'tile-glyph-md': 68,
@@ -477,21 +468,18 @@ export const size = {
     'color-tile-md': 176,
     'color-tile-lg': 224,
     'tool-call-max-h': 320,
-    'card-bleed-xs': 7,
-    'card-bleed-lg': 19,
     'tree-pad-1': 24,
     'tree-pad-2': 30,
     'tree-pad-3': 36,
     'stream-max-h': 240,
-    'line-body': 18,
+    'line-body': 20,
     'pin-stroke-sm': 3,
     'pin-stroke-lg': 5,
     'gradient-track-md': 26,
     'stop-handle': 18,
-    'kbd-icon-xs': 11,
-    'kbd-icon-md': 13,
-    'kbd-icon-lg': 15,
-    'tree-row-sm': 26,
+    'kbd-icon-xs': 12,
+    'kbd-icon-md': 14,
+    'kbd-icon-lg': 16,
     'list-badge-w': 72,
     'otp-caret-sm': 18,
     'otp-caret-md': 22,
@@ -500,13 +488,10 @@ export const size = {
     'paint-well-md': 72,
     'severity-w': 3,
     'slider-track-lg': 18,
-    'level-w': 3,
-    'level-0': 5,
-    'theme-swatches-h': 18,
     'pad-box-md': 72,
   },
   'hit-min': 24,
-  // List rows: relaxed Polar-aligned default heights matching 14/21 body and 40px Button/Input (table rows are row-md).
+  // List rows: relaxed Polar-aligned default heights matching 14/20 body and 36px Button/Input (table rows are row-md).
   // Compact density (data-density="compact") steps down 4px via row-compact.
   row: { sm: 32, md: 36, lg: 40, xl: 44, '2xl': 48 },
   'row-compact': { sm: 28, md: 32, lg: 36, xl: 40, '2xl': 44 },
@@ -514,17 +499,16 @@ export const size = {
 
 // Desktop density (data-density="desktop"): one height scale for every control in a row. Fields
 // (input, select trigger, number stepper, tag input) take the control scale, so the same size name is the same
-// height in every component: xs 24 · sm 28 · md 32 · lg 40. The small switch, segmented track and tag input
-// row follow so they fit that scale (sm switch 32 × 18, sm segmented 28 outer, sm tag input 28 outer).
+// height in every component: xs 24 · sm 28 · md 32 · lg 40. The segmented track and tag input padding
+// follow so they fit that scale (sm segmented 28 outer, sm tag input 28 outer).
 export const densityDesktop = {
   field: { xs: 24, sm: 28, md: 32, lg: 40 },
   component: {
-    'segment-pad': 3,
-    'segment-xs': 18,
-    'segment-sm': 22,
-    'segment-md': 26,
-    'segment-lg': 34,
-    'tag-input-row': 24,
+    'segment-pad': 2,
+    'segment-xs': 20,
+    'segment-sm': 24,
+    'segment-md': 28,
+    'segment-lg': 36,
     'tag-input-pad-sm': 2,
     'tag-input-pad-md': 4,
   },
@@ -561,13 +545,13 @@ export const hangulUnicodeRange =
 export const type = {
   caption: ['ui', 12, 16, 400, 0.01],
   small: ['ui', 13, 18, 400, 0.005],
-  body: ['ui', 14, 21, 400, 0],
+  body: ['ui', 14, 20, 400, 0],
   prose: ['ui', 16, 24, 400, 0.005],
   'title-sm': ['ui', 16, 22, 500, -0.01],
   title: ['ui', 20, 28, 400, -0.015],
-  'title-lg': ['ui', 24, 33, 400, -0.015],
+  'title-lg': ['ui', 24, 32, 400, -0.015],
   stat: ['ui', 30, 40, 400, -0.02],
-  display: ['ui', 36, 45, 400, -0.02],
+  display: ['ui', 36, 44, 400, -0.02],
   'display-lg': ['ui', 48, 52, 400, -0.025],
   'code-sm': ['mono', 12, 18, 400, 0],
   code: ['mono', 13, 24, 400, 0],
@@ -595,28 +579,25 @@ export const hangul = {
   tracking: [[0, -0.01]],
   // roles that do not follow the size rule
   except: {},
-  // SUIT 400 and 500 match Geist; SUIT 600 reads lighter than Geist 600 at heading sizes, so ui roles from this size
-  // up take the next weight under ko (600 → 700). Smaller 600 (title-3, title-4, micro) stays.
-  heavier: { from: 18, weights: { 600: 700 } },
 };
 
 // Depth (FOUNDATION.md): one cue per element. shadow-edge … shadow-lg are the shadow names; the numbered and named
 // elevations (1–5, card, lift, well, agent, artboard) read the nearest of them. thumb* are component geometry.
 const shadow2 = {
   light: {
-    sm: '0 1px 2px oklch(0 0 0 / 0.05), 0 4px 12px -6px oklch(0 0 0 / 0.12)',
-    md: '0 2px 4px oklch(0 0 0 / 0.04), 0 12px 28px -6px oklch(0 0 0 / 0.12)',
-    lg: '0 4px 12px oklch(0 0 0 / 0.08), 0 28px 64px -16px oklch(0 0 0 / 0.24)',
+    sm: '0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)',
+    md: '0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)',
+    lg: '0 2px 6px oklch(0 0 0 / 0.04), 0 16px 36px -6px oklch(0 0 0 / 0.09), 0 4px 10px -2px oklch(0 0 0 / 0.04)',
   },
   dark: {
-    sm: '0 1px 2px oklch(0 0 0 / 0.4), 0 6px 14px -8px oklch(0 0 0 / 0.55)',
-    md: '0 2px 4px oklch(0 0 0 / 0.25), 0 12px 28px -6px oklch(0 0 0 / 0.45)',
-    lg: '0 6px 16px oklch(0 0 0 / 0.38), 0 30px 70px -16px oklch(0 0 0 / 0.7)',
+    sm: '0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)',
+    md: '0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)',
+    lg: '0 4px 12px oklch(0 0 0 / 0.30), 0 22px 48px -10px oklch(0 0 0 / 0.48)',
   },
 };
 const thumbs = {
-  thumb: '0 1px 2px oklch(0 0 0 / 0.16), 0 3px 8px oklch(0 0 0 / 0.12)',
-  'thumb-sm': '0 2px 6px oklch(0 0 0 / 0.2)',
+  thumb: '0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08)',
+  'thumb-sm': '0 1px 4px oklch(0 0 0 / 0.12)',
   'thumb-swatch':
     'inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm)',
 };

@@ -110,4 +110,5 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     'Boxing every settings section or form group in bordered surface containers when hairlines suffice',
     'Adding a top hairline without symmetric gap-24 above and pt-24 below (violates BL3)',
   ],
+  sampleQueries: ['workspace account settings and preferences'],
 });

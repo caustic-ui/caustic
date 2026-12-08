@@ -29,9 +29,9 @@ export const entry: CatalogEntryInput = defineEntry({
     kind: 'Which request.',
     lead: 'The quiet lead-in before the title, joined to it with a colon. Unset: "Proposal" for a proposal, none for the other kinds, so a translated app passes its own word. Pass "" for none.',
     status: 'Question or record.',
-    tone: 'Status colour: the edge (proposal, review), the tile (permission, question, record) and the soft and subtle faces. Unset follows the kind: neutral (proposal, review), warning (permission), info (question), success (record), neutral (denied record).',
+    tone: 'Status colour: the edge (proposal, review), the tile (permission, question, record) and the soft face. Unset follows the kind: neutral (proposal, review), warning (permission), info (question), success (record), neutral (denied record).',
     variant:
-      'Emphasis: solid = the face with the hairline (review: the raised face); subtle = the soft face with a 1px tone edge; soft = the tone soft face; outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation).',
+      'Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation).',
     radius:
       "Root corner. Unset keeps the kind's own (proposal md, review lg, permission and question md, record md).",
     shadow:
@@ -52,9 +52,9 @@ export const entry: CatalogEntryInput = defineEntry({
     kind: 'proposal = the plan-mode proposal; review = the batch review panel; permission = the permission prompt; question = the agent asks the person: the permission card with an info message tile, a free body for the choices (ChoiceGroup layout answer, an Input) and the default actions Deny and Answer. Sets the lead (orb or tile), the layout, the role and the default actions.',
     status:
       'pending = the question; answered, allowed and denied collapse it into the one-line record (check on success; denied: x on the neutral track).',
-    tone: 'Status colour: the edge (proposal, review), the tile (permission, question, record) and the soft and subtle faces. Unset follows the kind: neutral (proposal, review), warning (permission), info (question), success (record), neutral (denied record). neutral is the ink default; a status tone only when the request carries that status.',
+    tone: 'Status colour: the edge (proposal, review), the tile (permission, question, record) and the soft face. Unset follows the kind: neutral (proposal, review), warning (permission), info (question), success (record), neutral (denied record). neutral is the ink default; a status tone only when the request carries that status.',
     variant:
-      'Emphasis (strongest first). solid = the face: surface with the 1px hairline on resting kinds, raised surface on the floating review. subtle = the soft face plus a 1px inside tone edge (neutral: border). soft = the tone soft face, no edge. outline = no face, a 1px tone edge. ghost = no face and no edge; a review keeps its raised face without elevation.',
+      'Emphasis (strongest first). soft (default) = the tone soft face, no edge (review: raised surface). outline = no face, a 1px tone edge. ghost = no face and no edge; a review keeps its raised face without elevation.',
     radius:
       "Root corner (a composite takes BlockRadius2; full is for single-piece components only). Unset keeps the kind's own: proposal md, review lg, permission and question md, record md.",
     shadow:

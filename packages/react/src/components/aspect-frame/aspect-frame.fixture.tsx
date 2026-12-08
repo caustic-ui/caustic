@@ -23,7 +23,7 @@ export const fixture: Fixture = defineFixture({
         <Badge variant="soft">Preview</Badge>
       </AspectFrameOverlay>
       <AspectFrameOverlay placement="bottom-end">
-        <Badge variant="solid">16:9</Badge>
+        <Badge variant="outline">16:9</Badge>
       </AspectFrameOverlay>
     </AspectFrame>
   ),
@@ -39,7 +39,7 @@ export const fixture: Fixture = defineFixture({
         <AspectFrame ratio="1/1" fit="contain" radius="xl" framed>
           <PreviewArtwork />
           <AspectFrameOverlay placement="center">
-            <Badge variant="solid">1:1 contain</Badge>
+            <Badge variant="outline">1:1 contain</Badge>
           </AspectFrameOverlay>
         </AspectFrame>
       </div>

@@ -2,7 +2,7 @@
 import { Check, MessageCircleQuestion, ShieldCheck, X } from '../../icons/index.ts';
 import { Fragment, useId, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
-import type { BlockRadius, Shadow, Size, Tone, Variant } from '../../lib/common-props.ts';
+import type { BlockRadius, Shadow, Size, Tone } from '../../lib/common-props.ts';
 import { DotOrb } from '../../icons/dot-orb.tsx';
 import { Badge } from '../badge/badge.tsx';
 import { Button } from '../button/button.tsx';
@@ -25,9 +25,10 @@ import {
   agentRequestTitleVariants,
   type AgentRequestKind,
   type AgentRequestStatus,
+  type AgentRequestVariant,
 } from './agent-request.variants.ts';
 
-export type { AgentRequestKind, AgentRequestStatus };
+export type { AgentRequestKind, AgentRequestStatus, AgentRequestVariant };
 
 /** The sizes of the request: its padding, type and action buttons. */
 type AgentRequestSize = Exclude<Size, 'xl'>;
@@ -77,8 +78,8 @@ export interface AgentRequestProps extends Omit<ComponentProps<'div'>, 'title'> 
   status?: AgentRequestStatus;
   /** Status colour: the edge (proposal, review), the tile (permission, question, record) and the soft faces. Unset follows the kind: neutral (proposal, review), warning (permission), info (question), success (record), neutral (denied record). */
   tone?: Tone;
-  /** Emphasis. Unset = solid. */
-  variant?: Variant;
+  /** Emphasis: soft (default), outline or ghost. */
+  variant?: AgentRequestVariant;
   /** Corner of the root. Unset keeps the kind's own: proposal md, review lg, permission and question md. */
   radius?: BlockRadius;
   /** Elevation of the root. A floating review panel takes lg unless set; the resting kinds keep their hairline unless a level is set, which takes its place. */
@@ -135,7 +136,7 @@ export function AgentRequest({
   const prefix = record ? '' : (lead ?? (kind === 'proposal' ? 'Proposal' : ''));
   // question wears the permission card (tile, md radius, compact inset) with an info tile; a record is the permission card too.
   const k: AgentRequestKind = record ? 'permission' : kind;
-  const v: Variant = variant ?? 'solid';
+  const v: AgentRequestVariant = variant ?? 'soft';
   const tone: Tone =
     toneProp ??
     (record
@@ -238,7 +239,14 @@ export function AgentRequest({
     >
       <div
         data-slot="agent-request-header"
-        className={cn(agentRequestHeaderVariants({ kind: k, record, size: s }))}
+        className={cn(
+          agentRequestHeaderVariants({
+            kind: k,
+            record,
+            hasSubtitle: subtitle !== null && subtitle !== undefined,
+            size: s,
+          }),
+        )}
       >
         {leadEl}
         <div data-slot="agent-request-heading" className={agentRequestHeadingVariants({ record })}>
@@ -265,9 +273,11 @@ export function AgentRequest({
           )}
         </div>
         {badge !== null && badge !== undefined && (
-          <Badge data-slot="agent-request-badge" tone="info" className="ms-auto">
-            {badge}
-          </Badge>
+          <span className="ms-auto inline-flex h-lh shrink-0 items-center">
+            <Badge data-slot="agent-request-badge" tone="info">
+              {badge}
+            </Badge>
+          </span>
         )}
       </div>
       {children !== null && children !== undefined && !record && (

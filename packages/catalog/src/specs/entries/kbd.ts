@@ -13,7 +13,7 @@ export const entry: CatalogEntryInput = defineEntry({
     tone: 'Colour of the cap.',
     variant: 'Emphasis: outline (default, flat sunken keycap) or ghost (bare mono shortcut).',
     radius: 'Corner radius token; unset is sm.',
-    size: 'Cap height on the tag scale: xs 20 / caption, sm 24 / small, md 28 / body, lg 32 / prose. An svg icon is the same px as the text of its size (11, 12, 13, 15). Every size adds the 0.06em chord tracking.',
+    size: 'Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons scale cleanly on even sizes (12, 12, 14, 16px) optically centered in the cap.',
   },
   variants: {
     tone: 'Colour of the cap. neutral is the resting key; a status tone colours the edge and text.',

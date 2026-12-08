@@ -15,8 +15,8 @@ import {
 } from './stack-row.variants.ts';
 
 export interface StackRowProps extends Omit<ComponentProps<'div'>, 'title' | 'hidden'> {
-  /** Row emphasis: ghost (default, no fill until hover), soft, outline or solid. */
-  variant?: Exclude<Variant, 'subtle'> | undefined;
+  /** Row emphasis: ghost (default, no fill until hover), soft or outline. */
+  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
   /** Corner of the row. A row takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Elevation of the row: none (default), sm, md or lg. */

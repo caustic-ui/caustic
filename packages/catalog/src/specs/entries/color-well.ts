@@ -18,7 +18,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'The swatch edge. outline (default) = the 1px inset hairline; solid = a 2px edge; soft = a 3px mat around the paint; ghost = no edge. Disabled always draws the disabled.border hairline.',
+      'The swatch edge. outline (default) = the 1px inset hairline; soft = a 3px mat around the paint; ghost = no edge. Disabled always draws the disabled.border hairline.',
     radius:
       'Corner radius token. md (the default) keeps the size radius (xs xs, sm sm, md md, lg lg); any other value wins.',
     size: 'Swatch size: xs 16px (xs radius), sm 20px (sm radius), md 32px (md radius), lg 40px (lg radius, control-xl); the check badge steps with it.',

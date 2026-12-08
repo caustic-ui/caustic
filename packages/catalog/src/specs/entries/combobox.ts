@@ -27,11 +27,11 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Face of the field (outline or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup).',
+      'Face of the field (outline, soft, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup).',
     radius:
       'Corner of the field (the inline search Input or the popup trigger; both take it) and of the floating listbox or panel.',
     shadow: 'Elevation of the floating listbox or panel. Not the field, which is flat.',
-    size: 'Forwarded to the field: the Input (xs 32, sm 36, md 40, lg 44) or the trigger (the same heights). popup mode in place: also the trigger-to-panel gap (xs 8, sm 12, md and lg 14). The rows keep the menu item size.',
+    size: 'Forwarded to the field: the Input or trigger (sm 32, md 36 default, lg 40; compact 28, 32, 36). popup mode in place: also steps the trigger-to-panel gap (sm 12, md and lg 14). Option rows match the trigger height (sm 32, md 36, lg 40).',
     mode: 'inline: the search Input is the field and the listbox drops under it. popup: a trigger opens a panel (search, listbox, footer).',
     value: 'Controlled chosen option value.',
     defaultValue: 'Uncontrolled initial value.',

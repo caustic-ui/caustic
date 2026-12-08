@@ -14,9 +14,9 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Button emphasis (Pagination passes it to every button). ghost (default) = quiet pill buttons; soft = muted surface-muted pill buttons. The current page takes matte bg-surface-raised.',
+      'Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised.',
     radius:
-      'Corner radius of every button by radius token. Default full (pill). The root is a bare row.',
+      'Corner radius of every button by radius token. Default md (squircle); pass full for pills. The root is a bare row.',
     size: 'Button height, minimum width and type: xs 22 / ui-xs, sm 24 / ui-sm, md 28 / ui, lg 36 / ui-md.',
     value: 'Controlled current page, 1-based.',
     defaultValue: 'Uncontrolled initial page.',
@@ -30,9 +30,9 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Button emphasis (Pagination passes it to every button). ghost (default) = quiet rounded-full pill buttons with bg-surface-raised active; soft = muted surface-muted pill buttons.',
+      'Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons with bg-surface-raised active; soft = muted surface-muted buttons.',
     radius:
-      'Corner radius of every button by radius token. Default full (pill). The root is a bare row.',
+      'Corner radius of every button by radius token. Default md (squircle); pass full for pills. The root is a bare row.',
     stepLabel:
       'Prev and Next. text = chevron and word; icon = the chevron alone in a square button the height of the page buttons. The aria-labels stay.',
   },

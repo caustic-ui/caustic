@@ -21,7 +21,7 @@ body {
 /* ── Corner smoothing ─────────────────────────────────────────────
    Progressive enhancement: with CSS corner-shape (Chromium 139+) every rounded-* element gets squircle
    corners. Safari and Firefox ignore this; their circular arcs are scaled to the best fit of the squircle by the token
-   file (@supports not, corner-scale 0.684), because a mask or clip-path squircle would cut shadows, hairlines and focus
+   file (@supports not, corner-scale 0.941), because a mask or clip-path squircle would cut shadows, hairlines and focus
    rings. The radius tokens are scaled by
    --cs-corner-scale in the token file (inside the same @supports) so corners do not look smaller.
    Circles and pills (rounded-full) stay circular; overlays that inherit their parent's radius inherit
@@ -39,21 +39,20 @@ button, input, textarea, select { font: inherit; color: inherit; letter-spacing:
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 :where(button, [role="button"], a, input, textarea, select, [tabindex]):focus-visible { outline: none; box-shadow: 0 0 0 1px var(--cs-focus-offset, var(--cs-color-surface)), 0 0 0 3px var(--cs-color-focus-ring); }
 /* The focus gap takes the colour of the surface the element sits on: set --cs-focus-offset on the element or a container
-   (e.g. var(--cs-color-surface-raised)); it defaults to focus.offset (= surface.base). Resolved here, per element. */
+   (e.g. var(--cs-color-surface-raised)); it defaults to --cs-color-surface. Resolved here, per element. */
 /* --cs-focus is composed into other shadows (selection edge + focus); re-declared on the focused element so its gap
    reads that element's --cs-focus-offset rather than the root's. */
 :where(:focus-visible, :focus-within) { --cs-focus: 0 0 0 1px var(--cs-focus-offset, var(--cs-color-surface)), 0 0 0 3px var(--cs-color-focus-ring); }
 /* Field focus policy: a text field owns its focus. The field container shows
-   --cs-focus-field (its resting 1px border.default hairline) and changes its fill
-   (neutral.well on a white field, surface.base on a grey one); the inner control
-   draws nothing, and no outer ring or halo is added. One edge, never three. */
+   --cs-focus-field (a mid-neutral 1px hairline plus a soft outer halo) and adjusts its
+   surface when needed; the inner control draws nothing, and no outer keyboard ring is added. */
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, select):focus-visible { box-shadow: none; outline: none; }
 ::selection { background: var(--cs-color-fill-selected); }
 ::placeholder { color: var(--cs-color-text-placeholder); opacity: 1; }
 :where(:lang(ko)) { word-break: keep-all; overflow-wrap: anywhere; }
 
-/* Contextual density inside horizontal SettingsRow controls: fields, pickers and buttons step down one notch
-   (md 36px -> 32px, sm 32px -> 28px, lg 40px -> 36px, xs 28px -> 24px) via cycle-free field-compact tokens. */
+/* Contextual density inside inline SettingsRow controls: fields, pickers and buttons step down one notch
+   (xs 28px -> 24px, sm 32px -> 28px, md 36px -> 32px, lg 40px -> 36px) via cycle-free field-compact tokens. */
 :where([data-slot="settings-list-row"][data-layout="inline"] [data-slot="settings-list-row-control"]) {
   --cs-field-xs: var(--cs-field-compact-xs);
   --cs-field-sm: var(--cs-field-compact-sm);
@@ -103,7 +102,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   --cs-material: var(--cs-color-surface-raised);
   position: relative;
   background: var(--cs-material);
-  box-shadow: var(--cs-shadow, var(--cs-elevation-3));
+  box-shadow: var(--cs-shadow, var(--cs-elevation-md));
   --cs-focus-offset: var(--cs-material);
 }
 .cs-glass.cs-ultrathin { --cs-material: var(--cs-color-surface-raised); }

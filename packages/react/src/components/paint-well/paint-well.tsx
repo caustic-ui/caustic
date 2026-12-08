@@ -60,8 +60,8 @@ export interface PaintWellDraft {
 }
 
 export interface PaintWellProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
-  /** Emphasis of the panel the row sits on: ghost (default, bare), solid, soft or outline. */
-  variant?: Exclude<Variant, 'subtle'> | undefined;
+  /** Emphasis of the panel the row sits on: ghost (default, bare), soft or outline. */
+  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
   /** Corner of that panel. A composite takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Height of the row and its swatch: xs, sm, md (default) or lg. */
@@ -203,6 +203,7 @@ export function PaintWell({
   const isDisabled = (k: PaintWellField) =>
     typeof disabled === 'object' ? disabled[k] === true : disabled;
   const isReadOnly = (k: PaintWellField) => readOnly?.[k] === true;
+  const fieldSize = size === 'xs' ? 'sm' : size;
   const wellMixed = isMixed('well');
   const solid = `#${shownHex}`;
   const translucent = !bound && !wellMixed && paint.alpha < 100;
@@ -334,7 +335,7 @@ export function PaintWell({
             >
               <Input
                 aria-label={labels.hex}
-                {...defined({ size })}
+                {...defined({ size: fieldSize })}
                 variant="outline"
                 prefix="#"
                 className={hexInputClass}
@@ -363,7 +364,7 @@ export function PaintWell({
             >
               <NumberField
                 aria-label={labels.alpha}
-                size={size}
+                size={fieldSize}
                 variant="outline"
                 suffix="%"
                 min={0}

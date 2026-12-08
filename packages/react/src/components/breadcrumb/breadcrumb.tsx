@@ -25,13 +25,13 @@ import {
 type TrailProps = { radius?: Radius | undefined; size?: Exclude<Size, 'xl'> | undefined };
 const TrailCtx = createContext<TrailProps>({});
 
-/** Common props: variant styles the whole row (ghost = bare, default; soft = subtle pill trail), radius the item corners, size type and padding. */
+/** Common props: variant styles the whole row (ghost = bare, default; soft = subtle soft trail), radius the item corners, size type and padding. */
 export interface BreadcrumbProps extends Omit<ComponentProps<'nav'>, 'aria-label'> {
   /** Landmark label; supplied by the consumer (no built-in text). */
   'aria-label': string;
-  /** The face of the whole row: ghost (default, bare) or soft (subtle pill trail). */
+  /** The face of the whole row: ghost (default, bare) or soft (subtle soft trail). */
   variant?: BreadcrumbVariant | undefined;
-  /** Corner of the items. Unset keeps sm on ghost and full on soft. */
+  /** Corner of the items. Unset keeps sm on ghost and md on soft. */
   radius?: Radius | undefined;
   /** Type and padding. Unset keeps md. */
   size?: Exclude<Size, 'xl'> | undefined;
@@ -69,7 +69,7 @@ export function Breadcrumb({
 }: BreadcrumbProps): JSX.Element {
   const entries = Children.toArray(children);
   const keyed = trailKeys(entries);
-  const resolvedRadius = radius ?? (variant === 'soft' ? 'full' : undefined);
+  const resolvedRadius = radius ?? (variant === 'soft' ? 'md' : undefined);
   const trail = useMemo<TrailProps>(
     () => ({ radius: resolvedRadius, size }),
     [resolvedRadius, size],
@@ -97,7 +97,7 @@ export function Breadcrumb({
                   <span
                     data-slot="breadcrumb-separator"
                     aria-hidden="true"
-                    className={breadcrumbSeparator()}
+                    className={breadcrumbSeparator({ size })}
                   >
                     <ChevronRight />
                   </span>
@@ -113,7 +113,7 @@ export function Breadcrumb({
 }
 
 export interface BreadcrumbItemProps extends ComponentProps<'a'> {
-  /** Optional leading icon (14px). */
+  /** Optional leading icon (14px at xs/sm, 16px at md/lg). */
   icon?: ReactNode;
 }
 
@@ -132,7 +132,7 @@ export function BreadcrumbItem({
       {...props}
     >
       {icon !== null && icon !== undefined && (
-        <span data-slot="breadcrumb-icon" aria-hidden="true" className={breadcrumbIcon()}>
+        <span data-slot="breadcrumb-icon" aria-hidden="true" className={breadcrumbIcon({ size })}>
           {icon}
         </span>
       )}

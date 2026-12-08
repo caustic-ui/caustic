@@ -13,6 +13,8 @@ This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.js
 - Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.
 - Do not nest a bordered card inside another card.
 - Do not combine a resting hairline edge with a floating drop shadow on the same element.
+- Do not stack border and recessed fill emphasis on the same control: SegmentedControl soft uses a borderless recessed track with a flat thumb (zero thumb shadow or ring), outline uses a bordered transparent track, and ghost is bare trackless; Button and IconButton keep soft, outline, and ghost visually distinct.
+- Never highlight selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised; always use the muted bg-fill-selected state layer across light and dark themes.
 
 ### BL2: 3-Mode Surface-Gap Inversion Matrix
 
@@ -81,15 +83,15 @@ Each component family scales height, horizontal padding, text role, and icon siz
 
 | Family | Scale | Default | Compact Delta | Notes |
 |---|---|---|---|---|
-| **Field & Button** | `xs` 28px, `sm` 32px, `md` 36px, `lg` 40px | `md` | -4px | Inputs, buttons, select triggers, and pickers share the 28/32/36/40 ladder (md=36px; compact 24/28/32/36). Large controls step up text and icon together (text-prose + size-icon-lg). |
-| **Static Badge** | `xs` 20px, `sm` 24px, `md` 28px, `lg` 32px | `sm` | n/a | Non-interactive status, count, and category pills; never used as clickable filters. |
+| **Field & Button** | `xs` 28px, `sm` 32px, `md` 36px, `lg` 40px | `md` | -4px | Buttons share the 28/32/36/40 ladder (md=36px; compact 24/28/32/36). Input and field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use sm 32, md 36, lg 40 (compact 28/32/36) in outline, soft, or ghost variants. SegmentedControl uses 2px track padding with outer heights matching 28/32/36/40 (soft default, outline, or ghost; zero thumb shadow or ring). ToggleGroup (soft default or ghost) and ButtonGroup share p-2 track padding with 24/28/32/36 item sizes. Large controls step up text and icon together (text-prose + size-icon-lg). |
+| **Static Badge** | `xs` 20px, `sm` 24px, `md` 28px, `lg` 32px | `xs` | n/a | Non-interactive status, count, and category pills; never used as clickable filters. |
 | **Interactive Chip** | `xs` 24px, `sm` 28px, `md` 32px, `lg` 36px | `sm` | n/a | Interactive filter, toggle, and removable chips; xs starts at 24px to satisfy the interactive hit-target floor. |
-| **Row (List & Table)** | `sm` 32px, `md` 36px, `lg` 40px, `xl` 44px, `2xl` 48px | `md` | -4px | Table and list rows default to row-md (36px) matching 14/21 body text; data-density="compact" steps every row down 4px (28/32/36/40/44). |
+| **Row (List & Table)** | `sm` 32px, `md` 36px, `lg` 40px, `xl` 44px, `2xl` 48px | `md` | -4px | Table, list, and menu/select/combobox option rows default to row-md (36px) matching 14/20 body text and the 36px md trigger height (option rows step xs 28, sm 32, md 36, lg 40); Timeline selectable rows use a single canonical solid look (no variant prop); data-density="compact" steps every row down 4px (28/32/36/40/44). |
 
-### SZ2: Icon Box Alignment, Hit Target Floor & Box-Sizing
+### SZ2: Icon Box Alignment, Stroke Scaling, Hit Target Floor & Box-Sizing
 
 - **Icon scale:** `xs` 12px, `sm` 14px, `md` 16px, `lg` 20px, `xl` 24px
-- **Icon box:** Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height.
+- **Icon box:** Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height. Scale 24x24 icon strokes proportionally (1.5 for default and muted = 1.0px at 16px; 1.85 or Optical Solid for selected; never non-scaling-stroke) so dense glyphs stay crisp without merging at 12-16px.
 - **Multi-line alignment:** Use items-start whenever accompanying text can wrap to multiple lines; reserve items-center strictly for single-line controls.
 - **Hit target floor:** >= 24px
 - **Box sizing:** `box-sizing: border-box`
@@ -104,22 +106,22 @@ Minimum size floor: 12px. Below 720px (breakpoint.compact), the top four roles (
 |---|---|---|---|---|---|
 | `caption` | ui | 12/16px | 400 | 0.01em | same |
 | `small` | ui | 13/18px | 400 | 0.005em | same |
-| `body` | ui | 14/21px | 400 | 0em | same |
+| `body` | ui | 14/20px | 400 | 0em | same |
 | `prose` | ui | 16/24px | 400 | 0.005em | same |
 | `title-sm` | ui | 16/22px | 500 | -0.01em | same |
 | `title` | ui | 20/28px | 400 | -0.015em | same |
-| `title-lg` | ui | 24/33px | 400 | -0.015em | 20/28px |
-| `stat` | ui | 30/40px | 400 | -0.02em | 24/33px |
-| `display` | ui | 36/45px | 400 | -0.02em | 30/40px |
-| `display-lg` | ui | 48/52px | 400 | -0.025em | 36/45px |
+| `title-lg` | ui | 24/32px | 400 | -0.015em | 20/28px |
+| `stat` | ui | 30/40px | 400 | -0.02em | 24/32px |
+| `display` | ui | 36/44px | 400 | -0.02em | 30/40px |
+| `display-lg` | ui | 48/52px | 400 | -0.025em | 36/44px |
 | `code-sm` | mono | 12/18px | 400 | 0em | same |
 | `code` | mono | 13/24px | 400 | 0em | same |
 
-### TL2: Weight Governance & 4-Tier Ink Hierarchy
+### TL2: Weight Governance & 5-Tier Ink Hierarchy
 
 - **Regular (400, `font-normal`):** Display roles, section headings, body copy, prose, stat values, and table data cells.
 - **Medium (500, `font-medium`):** Control labels, title-sm subheadings, KPI eyebrows, table headers, and interactive row labels.
-- **Banned weights:** `font-semibold`, `font-bold`, `font-extrabold`
+- **Banned weights:** `font-semibold`, `font-bold`, `font-extrabold`, `font-black`
 - **Ink hierarchy:** `text` (Primary titles, active labels, values, and primary icons.) -> `text-secondary` (Descriptions, supporting subtitles, table headers, and secondary labels.) -> `text-tertiary` (Timestamps, counts, footnotes, and quiet metadata.) -> `text-placeholder` (Empty input and picker placeholders (placeholder:text-text-placeholder).) -> `text-disabled` (Disabled controls and non-interactive unavailable labels.)
 - **Slot color ownership:** Never override child slot ink from an ancestor via invasive selectors such as [&_[data-slot=...]]:text-text; every slot owns its own semantic text token.
 
@@ -156,7 +158,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 
 - **Squircle scaling:** 1.65x under `corner-shape: squircle`, 0.941x circular fallback.
 - **Base radii:** `none` 0px, `xs` 6px, `sm` 10px, `md` 14px, `lg` 18px, `xl` 24px, `full` full pill
-- **Full pill rule:** Only single-piece controls (Button, IconButton, Badge, Chip, Input, Switch, Avatar, Pill Tabs) may use rounded-full; multi-child containers cap at block radii (none through xl).
+- **Full pill rule:** General interactive controls (Button, IconButton, Pagination, Tabs soft, Breadcrumb soft) default to radius="md" (squircle; Breadcrumb ghost defaults to radius="sm"); rounded-full is opt-in on single-piece controls and stays the default on pill/circular items (Badge, Chip, Avatar, Switch, Radio). Multi-child containers cap at block radii (none through xl).
 
 ### GL2: Concentric Inner Radius & Nesting
 
@@ -164,9 +166,9 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 - **Concentric inner radius map:** `none` -> `none`, `xs` -> `xs`, `sm` -> `xs`, `md` -> `sm`, `lg` -> `md`, `xl` -> `lg`, `full` -> `full`
 - **Nesting rule:** Nested surfaces and inner tracks step down one radius token per padded layer (outer - bezel = inner) and inherit corner-shape.
 
-### GL3: Single Depth Cue
+### GL3: Single Depth Cue & Overlay-Only Default Shadow
 
-- **Rule:** An element carries at most one depth cue in a given state: resting shadow-edge (or inset-ring) XOR floating shadow-sm / shadow-md / shadow-lg.
+- **Rule:** An element carries at most one depth cue in a given state: resting shadow-edge (or inset-ring) XOR floating shadow-sm / shadow-md / shadow-lg. Only overlay/floating components (Toast, Popover, Menu, Dialog, Sheet, Tooltip, FloatingBar, DatePicker popup, ColorPicker popup, AgentRequest review) default to shadow >= sm; inline shadow-surface components with a shadow prop (Card, WellCard, SidePanel, standalone Calendar, ThemeGallery, Accordion, ChoiceTiles, PropertyStack, StackRow) default to shadow="none", while Composer and ScrollRail carry no resting drop shadow and expose no shadow prop (color/canvas drag thumbs keep --cs-elevation-thumb for contrast over arbitrary gradients).
 - **Resting cue:** shadow-edge (1px inset border-subtle hairline)
 - **Floating cues:** `shadow-sm`, `shadow-md`, `shadow-lg`
 
@@ -175,10 +177,10 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 ### Mood Invariants (5)
 
 1. **Monochrome ink first.** Chrome is neutral gray and emphasis is inverse ink (surface-inverse + text-inverse). Chromatic hues appear only for status or category meaning.
-2. **Emphasis budget.** At most one Button variant="solid" per viewport band; adjacent actions step down to soft or ghost.
-3. **Opaque 4-step matte surfaces.** Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise.
+2. **Emphasis budget.** At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton) and Toast surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle 1px hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control.
+3. **Opaque 4-step matte surfaces.** Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise. Selected or active sidebar and navigation list rows use the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes.
 4. **1px hairline diagram grammar.** Structural diagrams use 1px vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface.
-5. **Calm 400/500 typography.** Establish hierarchy through scale, measure, and four-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold.
+5. **Calm 400/500 typography.** Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold.
 
 ### Generative Composition Archetypes (12)
 
@@ -394,7 +396,7 @@ Asymmetric sticky-companion split pairing an unframed M1 primary flow against a 
 - **Mixes:** `borderless-ruled-flow` [contains, symmetric-hairline, gap-48, slot:primary-flow]: Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail.; `pinned-footer-comparison-grid` [stack-band, surface-shift, gap-48]: Transition from tier selection columns straight into sticky checkout summary.; `chronological-activity-spine` [contains, symmetric-hairline, gap-32, slot:primary-flow]: Display invoice or resource change history inside the primary-flow beside sticky metadata.; `centered-reading-rail` [companion-pane, space-only, gap-32]: Attach a sticky outline rail beside a 68ch documentation column.; `filterable-collection-index` [companion-pane, space-only, gap-24]: Pair line-item collections alongside a sticky summary ledger.
 - **Avoid:** Wrapping both primary-flow and sticky-rail in equal-weight matte sheets so neither side holds hierarchy; Omitting shell-header-h sticky top offset or placing overflow-hidden on an ancestor that disables sticky positioning
 
-### Creative Anti-Patterns (8)
+### Creative Anti-Patterns (9)
 
 | Anti-Pattern | Violates | Symptom | Remedy |
 |---|---|---|---|
@@ -404,7 +406,8 @@ Asymmetric sticky-companion split pairing an unframed M1 primary flow against a 
 | **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. |
 | **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. |
 | **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. |
-| **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and step secondary commands down to soft or ghost. |
+| **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost. |
+| **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. |
 | **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). |
 
 ## Domain G: Page Layout & Shell Policies (PL1-PL6)

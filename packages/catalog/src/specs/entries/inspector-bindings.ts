@@ -56,7 +56,7 @@ export const entry: CatalogEntryInput = defineEntry({
     binding:
       'mixed: the selection uses several values. The selector gets a warning tint, and a count badge replaces Unbind.',
     variant:
-      'Emphasis of the bound selectors. soft: soft 3 fill (default). solid: solid 9 fill, with the on text and glyphs (neutral uses ink). outline: border 6 edge, no fill. ghost: no fill or edge, tone glyphs only.',
+      'Emphasis of the bound selectors. soft: soft 3 fill (default). outline: border 6 edge, no fill. ghost: no fill or edge, tone glyphs only.',
     radius:
       'Corner radius token of the cards. The stack has no frame, so every row and the add row take it. Unset keeps lg.',
   },

@@ -1,10 +1,10 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
-import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import type { VariantFn } from '../../lib/cva-types.ts';
 
 // Common props (lib/common-props.ts); each axis' default is the trail's own look:
-//   variant  the face of the whole row (the nav): ghost = bare trail (default); soft = subtle pill trail.
-//   radius   the item corners (sm on ghost, full on soft); the row takes the corner one step up (rowCorner).
+//   variant  the face of the whole row (the nav): ghost = bare trail (default); soft = subtle soft trail.
+//   radius   the item corners (sm on ghost, md on soft); the row takes the corner one step up (rowCorner).
 //   size     type and padding: xs ui-xs, sm ui-sm, md ui (own), lg ui-lg.
 
 export type BreadcrumbVariant = 'ghost' | 'soft';
@@ -61,20 +61,45 @@ export const breadcrumbItem: VariantFn<BreadcrumbItemVariantAxes> = cva(
   },
 );
 
-export const breadcrumbIcon: StaticVariantFn = cva(
-  'inline-flex size-icon-sm flex-none items-center justify-center [&_svg]:size-full',
+type BreadcrumbIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+const iconSize = {
+  xs: 'size-icon-sm',
+  sm: 'size-icon-sm',
+  md: 'size-icon-md',
+  lg: 'size-icon-md',
+} as const;
+
+export const breadcrumbIcon: VariantFn<BreadcrumbIconVariantAxes> = cva(
+  'inline-flex flex-none items-center justify-center [&_svg]:size-full',
+  {
+    variants: { size: iconSize },
+    defaultVariants: { size: 'md' },
+  },
 );
 
-export const breadcrumbSeparator: StaticVariantFn = cva(
-  'inline-flex size-icon-sm flex-none items-center justify-center text-text-tertiary [&_svg]:size-full',
+export const breadcrumbSeparator: VariantFn<BreadcrumbIconVariantAxes> = cva(
+  'inline-flex flex-none items-center justify-center text-text-tertiary [&_svg]:size-full',
+  {
+    variants: { size: iconSize },
+    defaultVariants: { size: 'md' },
+  },
 );
 
 type BreadcrumbCurrentVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; radius?: Radius };
 
 export const breadcrumbCurrent: VariantFn<BreadcrumbCurrentVariantAxes> = cva(
-  'font-medium text-text',
+  'inline-flex items-center gap-4 font-medium text-text [:where(&)_svg]:shrink-0',
   {
-    variants: { size: pad, radius: radiusClass },
+    variants: {
+      size: {
+        xs: 'px-4 py-4 [:where(&)_svg]:size-icon-sm',
+        sm: 'px-8 py-4 [:where(&)_svg]:size-icon-sm',
+        md: 'px-8 py-4 [:where(&)_svg]:size-icon-md',
+        lg: 'px-12 py-4 [:where(&)_svg]:size-icon-md',
+      },
+      radius: radiusClass,
+    },
     defaultVariants: { size: 'md', radius: 'sm' },
   },
 );

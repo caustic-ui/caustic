@@ -14,15 +14,15 @@ import { IconEmphasisProvider } from '../../icons/index.ts';
 
 import type { FieldVariant } from '../../lib/field-face.ts';
 
-/** Field emphasis: outline (default matte surface with subtle edge) or ghost (bare inline field). Inside a Field the Field's variant is the default. */
+/** Field emphasis: outline (default matte surface with subtle edge), soft (borderless recessed matte fill), or ghost (bare inline field). Inside a Field the Field's variant is the default. */
 type InputVariant = FieldVariant;
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'prefix' | 'value'> {
   /** The text. null is a mixed or empty value: the field is blank and shows its placeholder. */
   value?: string | number | readonly string[] | null | undefined;
-  /** Field height 28, 32, 36, 40 (xs, sm, md, lg). */
+  /** Field height 32, 36, 40 (sm, md, lg). */
   size?: FieldSize;
-  /** Field emphasis: outline (default) or ghost. Unset inside a Field = the Field's variant. */
+  /** Field emphasis: outline (default), soft, or ghost. Unset inside a Field = the Field's variant. */
   variant?: InputVariant;
   /** Leading content: an icon or a short text such as "$". */
   prefix?: ReactNode;
@@ -94,7 +94,7 @@ export function Input({
           className={
             addons
               ? cn(inputAddonVariants({ side: 'start', size }))
-              : inputPrefixVariants({ variant })
+              : inputPrefixVariants({ variant, size })
           }
         >
           {addons ? prefix : <IconEmphasisProvider value="muted">{prefix}</IconEmphasisProvider>}
@@ -124,7 +124,11 @@ export function Input({
       {suffix !== null && suffix !== undefined && (
         <span
           data-slot="input-suffix"
-          className={addons ? cn(inputAddonVariants({ side: 'end', size })) : inputSuffixClass}
+          className={
+            addons
+              ? cn(inputAddonVariants({ side: 'end', size }))
+              : cn(inputSuffixClass, size === 'lg' && '[:where(&)_svg]:size-icon-lg')
+          }
         >
           {suffix}
         </span>

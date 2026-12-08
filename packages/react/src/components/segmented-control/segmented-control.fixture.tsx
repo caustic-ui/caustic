@@ -26,7 +26,7 @@ export const fixture: Fixture = defineFixture({
           <SegmentedControlItem value="prototype">Prototype</SegmentedControlItem>
           <SegmentedControlItem value="code">Code</SegmentedControlItem>
         </SegmentedControl>
-        <SegmentedControl aria-label="Mode" defaultValue="build">
+        <SegmentedControl aria-label="Mode" variant="outline" defaultValue="build">
           <SegmentedControlItem value="ask">Ask</SegmentedControlItem>
           <SegmentedControlItem value="plan">Plan</SegmentedControlItem>
           <SegmentedControlItem value="build">Build</SegmentedControlItem>

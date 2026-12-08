@@ -3,13 +3,13 @@ import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 type PaintWellVariantAxes = {
-  variant?: 'solid' | 'soft' | 'outline' | 'ghost';
+  variant?: 'soft' | 'outline' | 'ghost';
   radius?: BlockRadius;
 };
 
 /**
- * The paint row and its message: a bare column (variant ghost, the default). Common props this row supports: solid, soft
- * and outline put the row on a 6px-inset panel (surface.raised with a subtle hairline, surface.muted, or the border
+ * The paint row and its message: a bare column (variant ghost, the default). Common props this row supports: soft
+ * and outline put the row on an 8px-inset panel (surface.muted, or the border
  * hairline); radius shapes that panel, and it has no visible effect on the bare ghost column. The paint itself never changes.
  */
 export const paintWellVariants: VariantFn<PaintWellVariantAxes> = cva(
@@ -17,7 +17,6 @@ export const paintWellVariants: VariantFn<PaintWellVariantAxes> = cva(
   {
     variants: {
       variant: {
-        solid: 'bg-surface-raised p-8 inset-ring inset-ring-border-subtle',
         soft: 'bg-surface-muted p-8',
         outline: 'p-8 inset-ring inset-ring-border',
         ghost: '',
