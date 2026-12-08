@@ -1236,12 +1236,12 @@ void describe('remediation r2 browser DOM & interaction checks', () => {
               ),
               reactMod.createElement(
                 tooltipMod.Tooltip,
-                { content: 'Standalone A', delayDuration: 500, skipDelayDuration: 20 },
+                { content: 'Standalone A', delayDuration: 500, skipDelayDuration: 120 },
                 reactMod.createElement('button', { type: 'button', id: 'sa-1' }, 'SA1'),
               ),
               reactMod.createElement(
                 tooltipMod.Tooltip,
-                { content: 'Standalone B', delayDuration: 500, skipDelayDuration: 200 },
+                { content: 'Standalone B', delayDuration: 500, skipDelayDuration: 250 },
                 reactMod.createElement('button', { type: 'button', id: 'sa-2' }, 'SA2'),
               ),
               reactMod.createElement(dpMod.DatePicker, {
@@ -1287,20 +1287,39 @@ void describe('remediation r2 browser DOM & interaction checks', () => {
           ),
         );
 
+        const waitForTooltip = (label: string, timeoutMs: number): Promise<boolean> =>
+          new Promise((done) => {
+            const doc = host.ownerDocument;
+            const deadline = performance.now() + timeoutMs;
+            const poll = () => {
+              if (
+                [...doc.querySelectorAll('[data-slot="tooltip"]')].some((el) =>
+                  el.textContent?.includes(label),
+                )
+              ) {
+                done(true);
+                return;
+              }
+              if (performance.now() >= deadline) {
+                done(false);
+                return;
+              }
+              setTimeout(poll, 5);
+            };
+            poll();
+          });
+
         // 1. TooltipProvider shared skip delay
         const tp1 = host.querySelector<HTMLButtonElement>('#tp-1');
         const tp2 = host.querySelector<HTMLButtonElement>('#tp-2');
         tp1?.focus();
-        await new Promise((r) => setTimeout(r, 20));
+        await waitForTooltip('Provider First', 200);
         tp1?.blur();
         await new Promise((r) => setTimeout(r, 20));
         tp2?.dispatchEvent(
           new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }),
         );
-        await new Promise((r) => setTimeout(r, 50));
-        const providerOpenedFast = [...document.querySelectorAll('[data-slot="tooltip"]')].some(
-          (el) => el.textContent?.includes('Provider Second'),
-        );
+        const providerOpenedFast = await waitForTooltip('Provider Second', 150);
         tp2?.blur();
 
         // 2. Standalone same-millisecond close sequence
@@ -1311,22 +1330,19 @@ void describe('remediation r2 browser DOM & interaction checks', () => {
           const sa1 = host.querySelector<HTMLButtonElement>('#sa-1');
           const sa2 = host.querySelector<HTMLButtonElement>('#sa-2');
           sa1?.focus();
-          await new Promise((r) => setTimeout(r, 10));
+          await waitForTooltip('Standalone A', 200);
           sa1?.blur();
-          // Wait past skipDelayDuration (20ms) so expiredSeq matches the first close sequence.
-          await new Promise((r) => setTimeout(r, 40));
+          // Wait past skipDelayDuration (120ms) so expiredSeq matches the first close sequence.
+          await new Promise((r) => setTimeout(r, 160));
           // Close again in the exact same mocked millisecond (10_000): monotonic closeSeq must still open sa2 fast.
           sa1?.focus();
-          await new Promise((r) => setTimeout(r, 10));
+          await waitForTooltip('Standalone A', 200);
           sa1?.blur();
-          await new Promise((r) => setTimeout(r, 5));
+          await new Promise((r) => setTimeout(r, 10));
           sa2?.dispatchEvent(
             new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse' }),
           );
-          await new Promise((r) => setTimeout(r, 40));
-          sameMsOpenedFast = [...document.querySelectorAll('[data-slot="tooltip"]')].some((el) =>
-            el.textContent?.includes('Standalone B'),
-          );
+          sameMsOpenedFast = await waitForTooltip('Standalone B', 120);
         } finally {
           Date.now = origNow;
         }
