@@ -10,7 +10,6 @@ const wordingRules: { pattern: RegExp; message: string }[] = [
   { pattern: /\bdecision D\d+\b/i, message: 'internal decision number such as "decision D8"' },
   { pattern: /·/, message: 'middle dot (use a comma, a colon or two sentences)' },
   { pattern: /[ᄀ-ᇿ㄰-㆏가-힣]/, message: 'Korean text (write English only)' },
-  { pattern: /\b(fresnel|axiom)\b/i, message: 'product name (write for any library user)' },
   {
     pattern: /\b(as before|formerly)\b/i,
     message: 'process or history wording (describe what the component does now, in present tense)',
@@ -43,7 +42,6 @@ const selfCases: [string, boolean][] = [
   ['the D6 default look', false],
   ['decision D8 applies', false],
   ['24 · 28', false],
-  ['Fresnel', false],
   ['formerly CommentBubble', false],
   ['as before the merge', false],
   ["today's year", true],

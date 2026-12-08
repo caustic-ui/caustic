@@ -1,5 +1,5 @@
 // Shared canonical routing, structural signature, and SL2 rhythm validation functions
-// used across @caustic-ui/catalog, @caustic-ui/cli, and downstream caustic-lab consumers.
+// used across @caustic-ui/catalog, @caustic-ui/cli, and downstream catalog consumers.
 import { CANONICAL_GAP_TOKENS } from '../foundation/token-scales.generated.ts';
 import type { CompositionArchetypeGrammar } from '../grammar/archetypes/_schema.ts';
 
