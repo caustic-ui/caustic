@@ -91,8 +91,8 @@ export const RAW_MEASURE_RE: RegExp = /^max-w-\[\d+(?:\.\d+)?ch\]$/;
 /** Resting hairline edge utilities (`inset-ring-0` is excluded because it clears an inset ring). */
 export const RESTING_EDGE_RE: RegExp = /^(?:shadow-edge(?:-strong)?|inset-ring(?:-(?!0$).+)?)$/;
 
-/** Floating elevation shadow utilities (canonical sm/md/lg plus legacy shadow-1..5, card, lift). */
-export const FLOATING_SHADOW_RE: RegExp = /^shadow-(?:sm|md|lg|[1-5]|card|lift)$/;
+/** Floating elevation shadow utilities (canonical sm/md/lg). */
+export const FLOATING_SHADOW_RE: RegExp = /^shadow-(?:sm|md|lg)$/;
 
 /** Status tones forbidden on general CTA buttons (ink-first hierarchy). */
 export const DECORATIVE_BUTTON_TONES: ReadonlySet<string> = new Set(['info', 'success', 'warning']);

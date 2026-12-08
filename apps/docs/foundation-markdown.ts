@@ -266,7 +266,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Typography — Caustic (${version})`,
         '',
-        '12px-floor scale, 400/500 weights only, four ink contrast tiers, and semantic line-length measures (TL1–TL4).',
+        '12px-floor scale, 400/500 weights only, five ink contrast tiers, and semantic line-length measures (TL1–TL4).',
         '',
         '## Type Scale',
         '',

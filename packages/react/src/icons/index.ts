@@ -1,6 +1,6 @@
 'use client';
 // Caustic icons: one import path for every glyph. Powered by @caustic-ui/icons (MIT, zero runtime deps):
-// 24x24 G2 squircle geometry, 1.5px stroke default, 1.25px muted, Optical Solid selected.
+// 24x24 G2 squircle geometry, 1.5 muted/default, 1.85/solid selected.
 //
 //   import { Check, Search } from '@caustic-ui/react/icons'      (inside packages/react: '../../icons/index.ts')
 //

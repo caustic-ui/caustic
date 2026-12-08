@@ -303,6 +303,7 @@
             "id": "row",
             "name": "Row (List & Table)",
             "heightsPx": {
+              "xs": 28,
               "sm": 32,
               "md": 36,
               "lg": 40,
@@ -311,7 +312,7 @@
             },
             "defaultSize": "md",
             "compactDeltaPx": -4,
-            "notes": "Table, list, and menu/select/combobox option rows default to row-md (36px) matching 14/20 body text and the 36px md trigger height (option rows step xs 28, sm 32, md 36, lg 40); Timeline selectable rows use a single canonical solid look (no variant prop); data-density=\"compact\" steps every row down 4px (28/32/36/40/44)."
+            "notes": "Table, list, and menu/select/combobox option rows default to row-md (36px) matching 14/20 body text and the 36px md trigger height (option rows step xs 28, sm 32, md 36, lg 40); Timeline selectable rows use a single canonical solid look (no variant prop); data-density=\"compact\" steps every row down 4px (24/28/32/36/40/44)."
           }
         ]
       },
@@ -648,7 +649,7 @@
         {
           "id": "emphasis-budget",
           "title": "Emphasis budget",
-          "rule": "At most one Button solid ink action per viewport band. Reserve variant=\"solid\" for primary CTAs (Button, IconButton) and Toast surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle 1px hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control."
+          "rule": "At most one Button solid ink action per viewport band. Reserve variant=\"solid\" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle 1px hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control."
         },
         {
           "id": "opaque-matte-surfaces",

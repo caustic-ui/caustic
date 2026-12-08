@@ -314,12 +314,7 @@ export async function g0(c: Collector): Promise<void> {
   checkMonotonicLadder(c, 'radius', t.raw.radius, RADIUS_TOKENS);
   checkMonotonicLadder(c, 'size.control', t.raw.size.control, SIZE_SCALE_ORDER);
   checkMonotonicLadder(c, 'size.field', t.raw.size.field, SIZE_SCALE_ORDER.slice(0, 4));
-  checkMonotonicLadder(
-    c,
-    'size.row',
-    numberMap(getProp(t.raw.size, 'row')),
-    SIZE_SCALE_ORDER.slice(1),
-  );
+  checkMonotonicLadder(c, 'size.row', numberMap(getProp(t.raw.size, 'row')), SIZE_SCALE_ORDER);
   const hitMin = t.raw.size['hit-min'];
   if (typeof hitMin !== 'number' || hitMin < 24) {
     c.fail({

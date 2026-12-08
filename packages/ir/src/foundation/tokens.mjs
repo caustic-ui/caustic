@@ -493,8 +493,8 @@ export const size = {
   'hit-min': 24,
   // List rows: relaxed Polar-aligned default heights matching 14/20 body and 36px Button/Input (table rows are row-md).
   // Compact density (data-density="compact") steps down 4px via row-compact.
-  row: { sm: 32, md: 36, lg: 40, xl: 44, '2xl': 48 },
-  'row-compact': { sm: 28, md: 32, lg: 36, xl: 40, '2xl': 44 },
+  row: { xs: 28, sm: 32, md: 36, lg: 40, xl: 44, '2xl': 48 },
+  'row-compact': { xs: 24, sm: 28, md: 32, lg: 36, xl: 40, '2xl': 44 },
 };
 
 // Desktop density (data-density="desktop"): one height scale for every control in a row. Fields
@@ -581,8 +581,7 @@ export const hangul = {
   except: {},
 };
 
-// Depth (FOUNDATION.md): one cue per element. shadow-edge … shadow-lg are the shadow names; the numbered and named
-// elevations (1–5, card, lift, well, agent, artboard) read the nearest of them. thumb* are component geometry.
+// Depth (FOUNDATION.md): one cue per element. shadow-edge … shadow-lg are the canonical depth tokens; thumb* are component geometry.
 const shadow2 = {
   light: {
     sm: '0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)',
@@ -607,17 +606,6 @@ const depth = (m) => ({
   outline: '0 0 0 1px var(--cs-color-border-strong)',
   divider: '0 1px 0 var(--cs-color-border-subtle)',
   ...shadow2[m],
-  1: shadow2[m].sm,
-  2: shadow2[m].md,
-  3: shadow2[m].md,
-  4: shadow2[m].lg,
-  5: shadow2[m].lg,
-  card: shadow2[m].sm,
-  lift: shadow2[m].md,
-  well: shadow2[m].sm,
-  artboard: shadow2[m].sm,
-  // An empty shadow: the name stays so the components that name it still resolve.
-  agent: '0 0 0 0 transparent',
   ...thumbs,
 });
 export const elevation = { light: depth('light'), dark: depth('dark') };

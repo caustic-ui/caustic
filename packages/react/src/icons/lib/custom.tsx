@@ -51,7 +51,8 @@ function applyNonScalingStroke(node: ReactNode, parentStrokeNone = false): React
 
 /**
  * Helper for authoring one-off stroke glyphs on the 24x24 Caustic grid with the same
- * optical stroke behavior (`default` / `muted` 1.5px, `selected` 1.85px, `non-scaling-stroke`).
+ * optical stroke behavior (`default` / `muted` 1.5, `selected` 1.85; reads `ICON_STROKE_SPEC.nonScaling`,
+ * which is `false` for proportional scaling).
  */
 export function customIcon(name: string, children: ReactNode): Icon {
   const renderedChildren = ICON_STROKE_SPEC.nonScaling ? applyNonScalingStroke(children) : children;

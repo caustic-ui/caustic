@@ -1954,7 +1954,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Row height and type: xs 24 / caption, sm 24 / small medium, md 28 / body, lg 32 / prose (15) with 10px gap, a 13px mono call name (code) and small end text.",
+            "description": "Row height and type: xs 24 / caption, sm 24 / small medium, md 32 / body, lg 36 / prose (16) with 12px gap, a 13px mono call name (code) and small end text.",
             "values": [
               "xs",
               "sm",
@@ -4187,7 +4187,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Type, gap and padding: xs ui-xs (2px 4px), sm ui-sm (2px 5px), md ui (3px 6px, own), lg ui-lg (4px 8px).",
+            "description": "Type, gap and padding: xs caption (4px 4px), sm small (4px 8px), md body (4px 8px, default), lg body (4px 12px).",
             "values": [
               "xs",
               "sm",
@@ -7779,7 +7779,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Turns the box off: disabled fill and hairline edge (flat at rest, shadow none), controls off."
+            "description": "Turns the box off: disabled fill and hairline edge (flat at rest with no drop shadow), controls off."
           },
           "inputLabel": {
             "type": "string",
@@ -7872,7 +7872,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Turns the box off: disabled fill and hairline edge (flat at rest, shadow none), controls off."
+            "description": "Turns the box off: disabled fill and hairline edge (flat at rest with no drop shadow), controls off."
           },
           "fieldHeight": {
             "type": "boolean",
@@ -8392,7 +8392,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "CopyLine: minimum height 32, 36, 40 or 44 (the field family) with symmetric concentric copy button inset, mono text-code-sm at xs and sm. CodeBlock: padding 8, 10, 12 or 16 with symmetric concentric copy button inset and the same type steps.",
+            "description": "CopyLine: minimum height 28, 32, 36 or 40 (the field family) with symmetric concentric copy button inset, mono text-code-sm at xs and sm. CodeBlock: padding 8, 12, 16 or 24 with symmetric concentric copy button inset and the same type steps.",
             "values": [
               "xs",
               "sm",
@@ -8938,7 +8938,7 @@
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
             "required": false,
-            "description": "Common prop. Forwarded to the PickerTrigger: corner radius of the trigger. Unset = xl.",
+            "description": "Common prop. Forwarded to the PickerTrigger: corner radius of the trigger. Unset = md.",
             "values": [
               "none",
               "xs",
@@ -8953,7 +8953,7 @@
             "type": "'none' | 'sm' | 'md' | 'lg'",
             "default": "lg",
             "required": false,
-            "description": "Elevation of the calendar panel, the floating popup (elevation token). Unset keeps the Calendar own elevation (4).",
+            "description": "Elevation of the calendar panel (elevation token). Standalone Calendar defaults to none; the DatePicker popup passes lg by default.",
             "values": [
               "none",
               "sm",
@@ -10686,7 +10686,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Hit target 24, 28, 32, 40; icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).",
+            "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).",
             "values": [
               "xs",
               "sm",
@@ -13710,7 +13710,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Button height, minimum width and type: xs 22 / ui-xs, sm 24 / ui-sm, md 28 / ui, lg 36 / ui-md.",
+            "description": "Button height, minimum width and type: xs 24 / caption, sm 28 / small, md 32 / body, lg 40 / body.",
             "values": [
               "xs",
               "sm",
@@ -15359,7 +15359,7 @@
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "sm",
             "required": false,
-            "description": "Row radius; unset keeps md.",
+            "description": "Row radius; unset keeps sm.",
             "values": [
               "none",
               "xs",
@@ -15373,7 +15373,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Steps the row height and type: xs control-sm / ui-xs, sm control-md / ui-dense, md menu-item 30 / ui-dense, lg control-xl / ui.",
+            "description": "Steps the row height and type: xs control-sm (24px) / caption, sm control-md (28px) / body, md menu-item (30px, default) / body, lg control-xl (40px) / body.",
             "values": [
               "xs",
               "sm",
@@ -15859,7 +15859,7 @@
       ],
       "guidance": [
         "Wrap each child in ScrollRailItem with a token itemWidth (sm, md or lg) so cards hold consistent proportions across viewports.",
-        "Enable controls on desktop shelves so mouse users can page through items; controls rest flat with shadow=\"none\".",
+        "Enable controls on desktop shelves so mouse users can page through items; each control carries no resting drop shadow.",
         "Keep fadeEdges enabled on solid surfaces so partially clipped cards signal scrollable continuation."
       ],
       "labelRequired": false,
@@ -15889,7 +15889,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Render Previous and Next IconButton controls while the rail overflows; controls rest flat with shadow=\"none\" and a quiet hairline border. Default false."
+            "description": "Render Previous and Next IconButton controls while the rail overflows; each control carries no resting drop shadow and uses a quiet hairline border. Default false."
           },
           "fadeEdges": {
             "type": "boolean",
@@ -17886,7 +17886,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "The layer is hidden: name, detail and icon take disabled.text, the paint swatch steps back to 64 %, and the visibility action shows eye-off (\"Show\")."
+            "description": "The layer is hidden: name, detail and icon take text-disabled, the paint swatch steps back to 64 %, and the visibility action shows eye-off (\"Show\")."
           },
           "hideLabel": {
             "type": "string",
@@ -17961,7 +17961,7 @@
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "sm",
             "required": false,
-            "description": "Row radius; unset keeps md.",
+            "description": "Row radius (block radius token); unset keeps sm.",
             "values": [
               "none",
               "xs",
@@ -18003,7 +18003,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Row height and label type: xs control-lg / ui-xs, sm field-compact-sm / ui-sm, md field-compact-md 36 / ui-sm (default), lg field-compact-lg / ui-md.",
+            "description": "Row height and label type: xs control-lg (32px) / caption, sm field-compact-sm (28px) / small, md field-compact-md (32px, default) / small, lg field-compact-lg (36px) / body.",
             "values": [
               "xs",
               "sm",
@@ -18145,7 +18145,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "The whole step: xs rail 10px, caption 11/16, gap 12; sm rail 12px, small 12/18, gap 16; md rail 14px, body 13/20, gap 24; lg rail 16px, prose 15/24, gap 32 (the gap is the vertical step gap when stepGap is unset). Marks, glyphs and the live mark step with the rail.",
+            "description": "The whole step: xs rail 10px, caption 12/16, gap 12; sm rail 12px, small 13/18, gap 16; md rail 14px, body 14/20, gap 24; lg rail 16px, prose 16/24, gap 32 (the gap is the vertical step gap when stepGap is unset). Marks, glyphs and the live mark step with the rail.",
             "values": [
               "xs",
               "sm",
@@ -19971,7 +19971,7 @@
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "none",
             "required": false,
-            "description": "Frame corner radius (BlockRadius2).",
+            "description": "Frame corner radius (block radius token).",
             "values": [
               "none",
               "xs",
@@ -19995,7 +19995,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Reaches every entry; each step changes type and spacing. The steps run xs, sm, md, lg. Node: node 14, 16, 18, 20; column gap 6, 8, 10, 12; title type caption, small, body, prose; detail and time type caption, caption, small, small. Row: min height control-md, control-lg, control-xl, control-2xl; block padding 2, 4, 4, 6; title type caption, small, body, prose; detail type caption, caption, small, small. Marker: column and icon disc 24, 28, 32, 40; glyph 14, 14, 16, 20 (pass the matching Avatar size); column gap 8, 10, 12, 14; sentence type small, small, body, prose. The spine follows the mark.",
+            "description": "Reaches every entry; each step changes type and spacing. The steps run xs, sm, md, lg. Node: node 14, 16, 18, 20; column gap 8, 8, 12, 12; title type caption, small, body, prose; detail and time type caption, caption, small, small. Row: min height control-md, control-lg, field-lg, control-2xl; block padding 4, 4, 8, 8; title type caption, small, body, prose; detail type caption, caption, small, small. Marker: column and icon disc 24, 28, 32, 40; glyph 14, 14, 16, 20 (pass the matching Avatar size); column gap 8, 12, 12, 16; sentence type small, small, body, prose. The spine follows the mark.",
             "values": [
               "xs",
               "sm",
@@ -20394,7 +20394,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons stay 14px.",
+            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 14 / 16 / 16 / 20px.",
             "values": [
               "xs",
               "sm",
@@ -21214,11 +21214,13 @@
       "section",
       "section-lg",
       "page",
+      "row-xs",
       "row-sm",
       "row-md",
       "row-lg",
       "row-xl",
       "row-2xl",
+      "row-compact-xs",
       "row-compact-sm",
       "row-compact-md",
       "row-compact-lg",
@@ -21458,11 +21460,6 @@
       "toast"
     ],
     "shadow": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
       "edge",
       "edge-strong",
       "outline",
@@ -21470,11 +21467,6 @@
       "sm",
       "md",
       "lg",
-      "card",
-      "lift",
-      "well",
-      "artboard",
-      "agent",
       "thumb",
       "thumb-sm",
       "thumb-swatch",
@@ -22989,11 +22981,6 @@
     },
     "elevation": {
       "light": {
-        "1": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-        "2": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
-        "3": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
-        "4": "0 2px 6px oklch(0 0 0 / 0.04), 0 16px 36px -6px oklch(0 0 0 / 0.09), 0 4px 10px -2px oklch(0 0 0 / 0.04)",
-        "5": "0 2px 6px oklch(0 0 0 / 0.04), 0 16px 36px -6px oklch(0 0 0 / 0.09), 0 4px 10px -2px oklch(0 0 0 / 0.04)",
         "edge": "inset 0 0 0 1px var(--cs-color-border-subtle)",
         "edge-strong": "inset 0 0 0 1px var(--cs-color-border-strong)",
         "outline": "0 0 0 1px var(--cs-color-border-strong)",
@@ -23001,21 +22988,11 @@
         "sm": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
         "md": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
         "lg": "0 2px 6px oklch(0 0 0 / 0.04), 0 16px 36px -6px oklch(0 0 0 / 0.09), 0 4px 10px -2px oklch(0 0 0 / 0.04)",
-        "card": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-        "lift": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
-        "well": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-        "artboard": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-        "agent": "0 0 0 0 transparent",
         "thumb": "0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08)",
         "thumb-sm": "0 1px 4px oklch(0 0 0 / 0.12)",
         "thumb-swatch": "inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm)"
       },
       "dark": {
-        "1": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-        "2": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
-        "3": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
-        "4": "0 4px 12px oklch(0 0 0 / 0.30), 0 22px 48px -10px oklch(0 0 0 / 0.48)",
-        "5": "0 4px 12px oklch(0 0 0 / 0.30), 0 22px 48px -10px oklch(0 0 0 / 0.48)",
         "edge": "inset 0 0 0 1px var(--cs-color-border-subtle)",
         "edge-strong": "inset 0 0 0 1px var(--cs-color-border-strong)",
         "outline": "0 0 0 1px var(--cs-color-border-strong)",
@@ -23023,11 +23000,6 @@
         "sm": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
         "md": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
         "lg": "0 4px 12px oklch(0 0 0 / 0.30), 0 22px 48px -10px oklch(0 0 0 / 0.48)",
-        "card": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-        "lift": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
-        "well": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-        "artboard": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-        "agent": "0 0 0 0 transparent",
         "thumb": "0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08)",
         "thumb-sm": "0 1px 4px oklch(0 0 0 / 0.12)",
         "thumb-swatch": "inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm)"

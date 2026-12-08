@@ -43,7 +43,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Visually hidden status word read with each step (e.g. "Done", "In progress", "To do", "Failed", "Skipped"). Without it the steps keep "completed" / "failed" / "skipped" on those states.',
     children:
       'A custom header built from StepperHeader, StepperTitle and StepperCount; replaces the one title renders. Point aria-labelledby at the title.',
-    size: 'The whole step: xs rail 10px, caption 11/16, gap 12; sm rail 12px, small 12/18, gap 16; md rail 14px, body 13/20, gap 24; lg rail 16px, prose 15/24, gap 32 (the gap is the vertical step gap when stepGap is unset). Marks, glyphs and the live mark step with the rail.',
+    size: 'The whole step: xs rail 10px, caption 12/16, gap 12; sm rail 12px, small 13/18, gap 16; md rail 14px, body 14/20, gap 24; lg rail 16px, prose 16/24, gap 32 (the gap is the vertical step gap when stepGap is unset). Marks, glyphs and the live mark step with the rail.',
     stepGap:
       "The space between steps. In a column: none 0, xs 8, sm 12, md 16, lg 24, xl 32. In a row: none 0, xs 4, sm 8, md 12, lg 16, xl 24, and it spaces the columns so each rail ends before the next begins. auto (unset) keeps the size's own: a column steps 12 to 32px apart, a row has none.",
   },

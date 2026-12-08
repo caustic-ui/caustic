@@ -17,9 +17,9 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     variant:
       'Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.',
-    radius: 'Row radius; unset keeps md.',
+    radius: 'Row radius (block radius token); unset keeps sm.',
     shadow: 'Row elevation; unset is flat.',
-    size: 'Row height and label type: xs control-lg / ui-xs, sm field-compact-sm / ui-sm, md field-compact-md 36 / ui-sm (default), lg field-compact-lg / ui-md.',
+    size: 'Row height and label type: xs control-lg (32px) / caption, sm field-compact-sm (28px) / small, md field-compact-md (32px, default) / small, lg field-compact-lg (36px) / body.',
     hideLabel:
       'aria-label stem of the visibility action while the layer is visible (e.g. "Hide"); the existing suffix is appended. Required; no built-in default.',
     showLabel:
@@ -44,7 +44,7 @@ export const entry: CatalogEntryInput = defineEntry({
     control:
       'Compact field in the third column: an Input or NumberField with variant outline, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it.',
     hidden:
-      'The layer is hidden: name, detail and icon take disabled.text, the paint swatch steps back to 64 %, and the visibility action shows eye-off ("Show").',
+      'The layer is hidden: name, detail and icon take text-disabled, the paint swatch steps back to 64 %, and the visibility action shows eye-off ("Show").',
   },
   events: {
     onHiddenChange: 'the visibility action is pressed',
@@ -55,7 +55,7 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     variant:
       'Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.',
-    radius: 'Row radius; unset keeps md.',
+    radius: 'Row radius (block radius token); unset keeps sm.',
     shadow: 'Row elevation; unset is flat.',
     lead: 'swatch = a ColorWell sm before the label (paints); icon = a 20px icon tile (effects).',
     actions:
@@ -73,7 +73,7 @@ export const entry: CatalogEntryInput = defineEntry({
     ],
     a11yNotes: [
       'The actions are in the tab order even while faded out; they become fully visible on focus (focus-within), so keyboard users never meet an invisible control.',
-      "A hidden layer's name, detail and icon take disabled.text, which measures below 4.5:1 by design. The row and its actions stay operable.",
+      "A hidden layer's name, detail and icon take text-disabled, which measures below 4.5:1 by design. The row and its actions stay operable.",
     ],
   },
 });

@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority';
-import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
-import { blockRadiusClass, shadowClass } from '../../lib/common-props.ts';
+import type { BlockRadius, OptionRowSize, Shadow } from '../../lib/common-props.ts';
+import { blockRadiusClass, optionRowSize, shadowClass } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // The raised fill and its focus gap: a focus ring inside the panel gets the panel colour, not the page colour.
@@ -65,18 +65,12 @@ export const menuHeadingVariants: VariantFn<MenuHeadingVariantAxes> = cva(
 );
 
 /**
- * The option row scale, shared by every row that lists choices in a floating surface or sidebar: Menu items, Select options,
- * Combobox options/rows, CommandPalette items, and NavList rows. Matches the trigger/field height ladder 1:1:
- *   xs 28 (control-md), sm 32 (row-sm), md 36 (row-md, default), lg 40 (row-lg); inline padding 12 / 12 / 12 / 16, gap 8 / 8 / 8 / 12,
- *   body text, 16px icons centred on the row (items-center on a single-line row; a two-line row grows from min-height).
+ * The option row scale (from `@caustic-ui/ir` via `common-props.ts`), shared by every row that lists choices in a floating
+ * surface or sidebar: Menu items, Select options, Combobox options/rows, CommandPalette items, and NavList rows. Matches
+ * the trigger/field height ladder 1:1: xs 28 (row-xs), sm 32 (row-sm), md 36 (row-md, default), lg 40 (row-lg); inline
+ * padding 12 / 12 / 12 / 16, gap 8 / 8 / 8 / 12, body text, 16px icons centred on the row.
  */
-export const optionRowSize = {
-  xs: 'min-h-control-md gap-8 px-12',
-  sm: 'min-h-row-sm gap-8 px-12',
-  md: 'min-h-row-md gap-8 px-12',
-  lg: 'min-h-row-lg gap-12 px-16',
-} as const;
-export type OptionRowSize = keyof typeof optionRowSize;
+export { optionRowSize, type OptionRowSize };
 
 type MenuItemVariantAxes = { danger?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 

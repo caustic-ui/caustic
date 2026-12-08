@@ -21,7 +21,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Row face (ghost = none).',
     radius:
       'Item, current-page and row radius. Defaults to sm on ghost and md (squircle) on soft; pass full for a pill.',
-    size: 'Type, gap and padding: xs ui-xs (2px 4px), sm ui-sm (2px 5px), md ui (3px 6px, own), lg ui-lg (4px 8px).',
+    size: 'Type, gap and padding: xs caption (4px 4px), sm small (4px 8px), md body (4px 8px, default), lg body (4px 12px).',
   },
   variants: {
     variant:

@@ -23,7 +23,7 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 3. Ink first, one primary action
 
 - Count solid fills per region. More than one confirming action is a finding.
-- Primary actions are ink (`solid`); reserve `variant="solid"` for primary CTAs (`Button`, `IconButton`) and `Toast` surface, while non-CTA display/inspector primitives and `AgentRequest` (`soft | outline | ghost`) use `soft`, `outline`, or `ghost`. Secondary actions balance `soft` (matte recessed fill) and `outline` (matte surface + subtle 1px hairline border), and quiet inline actions use `ghost` — keep them distinct in light mode without double border+fill emphasis.
+- Primary actions are ink (`solid`); reserve `variant="solid"` for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface, while non-CTA display/inspector primitives and `AgentRequest` (`soft | outline | ghost`) use `soft`, `outline`, or `ghost`. Secondary actions balance `soft` (matte recessed fill) and `outline` (matte surface + subtle 1px hairline border), and quiet inline actions use `ghost` — keep them distinct in light mode without double border+fill emphasis.
 - Emphasis is ink, not a hue. If a colour fill is decoration, remove it.
 - Status colours (success, warning, danger, info) appear only where they mean status, and `tone` is used only on the
   components that have it (see [composition.md](composition.md#the-style-props)).

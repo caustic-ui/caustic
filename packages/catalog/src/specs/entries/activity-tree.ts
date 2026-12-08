@@ -29,7 +29,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Box emphasis; ghost (default) is the bare tree.',
     radius: 'Box corner radius.',
     gap: 'Space between the rows: auto (flush) or a gap token.',
-    size: 'Row height and type: xs 24 / caption, sm 24 / small medium, md 28 / body, lg 32 / prose (15) with 10px gap, a 13px mono call name (code) and small end text.',
+    size: 'Row height and type: xs 24 / caption, sm 24 / small medium, md 32 / body, lg 36 / prose (16) with 12px gap, a 13px mono call name (code) and small end text.',
     worker: 'Shows the worker line.',
     'aria-label': 'Accessible name.',
   },
@@ -37,7 +37,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'ghost (default) = the bare tree, no box. soft = the surface.muted fill, 12px padding. subtle = the soft face plus a 1px inside border; use it when the box needs its edge. outline = no fill, a 1px border edge. The rows keep their own text colours. The tree has no tone. solid is not offered: a tree box is a tint or an edge, never a solid face.',
     radius:
-      'Box corner radius (BlockRadius2: a container takes no full). Default md. It shows on a boxed variant; a bare tree has no box.',
+      'Box corner radius (block radius token; a container takes no full). Default md. It shows on a boxed variant; a bare tree has no box.',
     gap: 'Space between the rows. auto keeps the rows flush; a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24. Calls under a step are rows too.',
   },
   docs: {

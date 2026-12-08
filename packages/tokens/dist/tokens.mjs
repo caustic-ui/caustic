@@ -2669,6 +2669,7 @@ export default {
     },
     "hit-min": 24,
     "row": {
+      "xs": 28,
       "sm": 32,
       "md": 36,
       "lg": 40,
@@ -2676,6 +2677,7 @@ export default {
       "2xl": 48
     },
     "row-compact": {
+      "xs": 24,
       "sm": 28,
       "md": 32,
       "lg": 36,
@@ -2804,11 +2806,6 @@ export default {
   },
   "elevation": {
     "light": {
-      "1": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-      "2": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
-      "3": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
-      "4": "0 2px 6px oklch(0 0 0 / 0.04), 0 16px 36px -6px oklch(0 0 0 / 0.09), 0 4px 10px -2px oklch(0 0 0 / 0.04)",
-      "5": "0 2px 6px oklch(0 0 0 / 0.04), 0 16px 36px -6px oklch(0 0 0 / 0.09), 0 4px 10px -2px oklch(0 0 0 / 0.04)",
       "edge": "inset 0 0 0 1px var(--cs-color-border-subtle)",
       "edge-strong": "inset 0 0 0 1px var(--cs-color-border-strong)",
       "outline": "0 0 0 1px var(--cs-color-border-strong)",
@@ -2816,21 +2813,11 @@ export default {
       "sm": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
       "md": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
       "lg": "0 2px 6px oklch(0 0 0 / 0.04), 0 16px 36px -6px oklch(0 0 0 / 0.09), 0 4px 10px -2px oklch(0 0 0 / 0.04)",
-      "card": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-      "lift": "0 1px 2px oklch(0 0 0 / 0.04), 0 6px 16px -2px oklch(0 0 0 / 0.06), 0 2px 4px -1px oklch(0 0 0 / 0.03)",
-      "well": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-      "artboard": "0 1px 2px oklch(0 0 0 / 0.04), 0 2px 6px oklch(0 0 0 / 0.03)",
-      "agent": "0 0 0 0 transparent",
       "thumb": "0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08)",
       "thumb-sm": "0 1px 4px oklch(0 0 0 / 0.12)",
       "thumb-swatch": "inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm)"
     },
     "dark": {
-      "1": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-      "2": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
-      "3": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
-      "4": "0 4px 12px oklch(0 0 0 / 0.30), 0 22px 48px -10px oklch(0 0 0 / 0.48)",
-      "5": "0 4px 12px oklch(0 0 0 / 0.30), 0 22px 48px -10px oklch(0 0 0 / 0.48)",
       "edge": "inset 0 0 0 1px var(--cs-color-border-subtle)",
       "edge-strong": "inset 0 0 0 1px var(--cs-color-border-strong)",
       "outline": "0 0 0 1px var(--cs-color-border-strong)",
@@ -2838,11 +2825,6 @@ export default {
       "sm": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
       "md": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
       "lg": "0 4px 12px oklch(0 0 0 / 0.30), 0 22px 48px -10px oklch(0 0 0 / 0.48)",
-      "card": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-      "lift": "0 2px 4px oklch(0 0 0 / 0.24), 0 10px 24px -4px oklch(0 0 0 / 0.36)",
-      "well": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-      "artboard": "0 1px 2px oklch(0 0 0 / 0.24), 0 2px 6px oklch(0 0 0 / 0.18)",
-      "agent": "0 0 0 0 transparent",
       "thumb": "0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08)",
       "thumb-sm": "0 1px 4px oklch(0 0 0 / 0.12)",
       "thumb-swatch": "inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm)"

@@ -33,7 +33,7 @@ export const entry: CatalogEntryInput = defineEntry({
     copyLabel: 'Accessible name of the copy button before a copy.',
     copiedLabel:
       'Accessible name of the copy button after a copy, and the text the live region announces. The copied state lasts 1.5 seconds.',
-    size: 'CopyLine: minimum height 32, 36, 40 or 44 (the field family) with symmetric concentric copy button inset, mono text-code-sm at xs and sm. CodeBlock: padding 8, 10, 12 or 16 with symmetric concentric copy button inset and the same type steps.',
+    size: 'CopyLine: minimum height 28, 32, 36 or 40 (the field family) with symmetric concentric copy button inset, mono text-code-sm at xs and sm. CodeBlock: padding 8, 12, 16 or 24 with symmetric concentric copy button inset and the same type steps.',
     variant: 'Well emphasis: soft (default) or ghost.',
     radius: 'Well corner. CopyLine also takes full (a pill). CodeBlock takes the block set only.',
     wrap: 'CodeBlock prop. false keeps each line whole and scrolls it sideways; true wraps the lines (whitespace pre-wrap, break-words).',
@@ -62,7 +62,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'The copy button is an IconButton with aria-label copyLabel; after a copy it reads copiedLabel. Its icon is aria-hidden.',
       'The status span is a role status live region. It holds copiedLabel while the copied state lasts, so a screen reader announces the copy once.',
       'A scrollable text or code area takes focus (tabIndex 0). CodeBlock names its scroll region with aria-label (default Code), because role region needs a name.',
-      'The copy button is 24px (IconButton xs), which meets minHit. The well is at least 32px high.',
+      'The copy button is 28px (IconButton xs) in CodeBlock, and in CopyLine steps from 24px at xs to 28px at sm and md and 32px at lg, always meeting minHit. The well is at least 28px high.',
     ],
   },
 });

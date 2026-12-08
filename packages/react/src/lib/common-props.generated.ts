@@ -30,6 +30,8 @@ export type FieldSize = (typeof FIELD_SIZES)[number];
 export const SURFACE_VARIANTS = ['soft', 'outline', 'ghost'] as const;
 export type SurfaceVariant = (typeof SURFACE_VARIANTS)[number];
 
+export type OptionRowSize = 'xs' | 'sm' | 'md' | 'lg';
+
 export const ICON_STROKE_SPEC = {
   default: 1.5,
   muted: 1.5,
@@ -114,4 +116,11 @@ export const subtleEdgeClass: Record<Tone, string> = {
   warning: 'inset-ring inset-ring-warning-edge',
   danger: 'inset-ring inset-ring-danger-edge',
   info: 'inset-ring inset-ring-info-edge',
+};
+
+export const optionRowSize: Record<OptionRowSize, string> = {
+  xs: 'min-h-row-xs gap-8 px-12',
+  sm: 'min-h-row-sm gap-8 px-12',
+  md: 'min-h-row-md gap-8 px-12',
+  lg: 'min-h-row-lg gap-12 px-16',
 };

@@ -36,8 +36,8 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultValue: 'Uncontrolled initial choice.',
     itemGap:
       'Space between entries: auto (layout and size) or a gap token none 0, xs 4, sm 8, md 12, lg 16, xl 24.',
-    radius: 'Frame corner radius (BlockRadius2).',
-    size: 'Reaches every entry; each step changes type and spacing. The steps run xs, sm, md, lg. Node: node 14, 16, 18, 20; column gap 6, 8, 10, 12; title type caption, small, body, prose; detail and time type caption, caption, small, small. Row: min height control-md, control-lg, control-xl, control-2xl; block padding 2, 4, 4, 6; title type caption, small, body, prose; detail type caption, caption, small, small. Marker: column and icon disc 24, 28, 32, 40; glyph 14, 14, 16, 20 (pass the matching Avatar size); column gap 8, 10, 12, 14; sentence type small, small, body, prose. The spine follows the mark.',
+    radius: 'Frame corner radius (block radius token).',
+    size: 'Reaches every entry; each step changes type and spacing. The steps run xs, sm, md, lg. Node: node 14, 16, 18, 20; column gap 8, 8, 12, 12; title type caption, small, body, prose; detail and time type caption, caption, small, small. Row: min height control-md, control-lg, field-lg, control-2xl; block padding 4, 4, 8, 8; title type caption, small, body, prose; detail type caption, caption, small, small. Marker: column and icon disc 24, 28, 32, 40; glyph 14, 14, 16, 20 (pass the matching Avatar size); column gap 8, 12, 12, 16; sentence type small, small, body, prose. The spine follows the mark.',
     itemId:
       'TimelineItem prop. Identity of the entry (the value in selectionMode="single"); data-item-id.',
     marker: 'TimelineItem prop. An Avatar md in the marker column (marker layout).',

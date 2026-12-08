@@ -38,7 +38,7 @@ export const entry: CatalogEntryInput = defineEntry({
     stopping:
       'The stop was pressed and the agent has not stopped: the stop control is a spinner and off.',
     disabled:
-      'Turns the box off: disabled fill and hairline edge (flat at rest, shadow none), controls off.',
+      'Turns the box off: disabled fill and hairline edge (flat at rest with no drop shadow), controls off.',
     sendDisabled: 'Disables send and Enter only.',
     context:
       'Image thumbnails (ComposerImage) and file chips (Chip size sm) inside the box, above the text.',
@@ -57,7 +57,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   docs: {
     detail:
-      'Rests inline as a flat matte surface with shadow="none" and a quiet border-subtle hairline; only overlays default to drop shadows.',
+      'Rests inline as a flat matte surface that carries no resting drop shadow and uses a quiet border hairline; only overlays default to drop shadows.',
     keyboard: {
       Enter: 'submit when the text is not blank; never inserts a line break',
       'Shift+Enter': 'insert a line break',

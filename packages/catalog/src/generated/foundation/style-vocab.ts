@@ -47,6 +47,16 @@ export const ICON_STROKE_SPEC = {
 export const CONTROL_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
 export type ControlSize = (typeof CONTROL_SIZES)[number];
 
+export const OPTION_ROW_SIZES = ['xs', 'sm', 'md', 'lg'] as const;
+export type OptionRowSize = (typeof OPTION_ROW_SIZES)[number];
+
+export const OPTION_ROW_CLASS: Readonly<Record<OptionRowSize, string>> = {
+  xs: 'min-h-row-xs gap-8 px-12',
+  sm: 'min-h-row-sm gap-8 px-12',
+  md: 'min-h-row-md gap-8 px-12',
+  lg: 'min-h-row-lg gap-12 px-16',
+};
+
 export const LIST_GAPS = ['auto', 'none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
 export type ListGap = (typeof LIST_GAPS)[number];
 

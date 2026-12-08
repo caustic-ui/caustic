@@ -65,7 +65,7 @@ export const TOKEN_USE: Record<string, string> = {
   radius: 'rounded-*',
   shadow: 'shadow-*',
   text: 'text-* (a type role sets size, line height, tracking and weight)',
-  font: 'font-* (ui | mono family; normal (400) | medium (500) weight; never font-semibold)',
+  font: 'font-* (ui | mono family; normal (400) | medium (500) weight; never font-semibold, font-bold, font-extrabold, or font-black)',
   motion: 'full utilities: duration-*, ease-*, animate-*',
   material: 'full utilities (orb, shimmer, and spectrum-* only on agent components)',
 };

@@ -17,7 +17,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised.',
     radius:
       'Corner radius of every button by radius token. Default md (squircle); pass full for pills. The root is a bare row.',
-    size: 'Button height, minimum width and type: xs 22 / ui-xs, sm 24 / ui-sm, md 28 / ui, lg 36 / ui-md.',
+    size: 'Button height, minimum width and type: xs 24 / caption, sm 28 / small, md 32 / body, lg 40 / body.',
     value: 'Controlled current page, 1-based.',
     defaultValue: 'Uncontrolled initial page.',
     pageCount: 'Total pages.',

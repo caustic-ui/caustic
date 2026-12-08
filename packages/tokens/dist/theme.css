@@ -170,11 +170,13 @@
   --spacing-section: var(--cs-pad-section);
   --spacing-section-lg: var(--cs-pad-section-lg);
   --spacing-page: var(--cs-pad-page);
+  --spacing-row-xs: var(--cs-row-xs);
   --spacing-row-sm: var(--cs-row-sm);
   --spacing-row-md: var(--cs-row-md);
   --spacing-row-lg: var(--cs-row-lg);
   --spacing-row-xl: var(--cs-row-xl);
   --spacing-row-2xl: var(--cs-row-2xl);
+  --spacing-row-compact-xs: var(--cs-row-compact-xs);
   --spacing-row-compact-sm: var(--cs-row-compact-sm);
   --spacing-row-compact-md: var(--cs-row-compact-md);
   --spacing-row-compact-lg: var(--cs-row-compact-lg);
@@ -432,11 +434,6 @@
   --container-page-xl: var(--cs-page-xl);
 
   /* depth, blur, motion */
-  --shadow-1: var(--cs-elevation-1);
-  --shadow-2: var(--cs-elevation-2);
-  --shadow-3: var(--cs-elevation-3);
-  --shadow-4: var(--cs-elevation-4);
-  --shadow-5: var(--cs-elevation-5);
   --shadow-edge: var(--cs-elevation-edge);
   --shadow-edge-strong: var(--cs-elevation-edge-strong);
   --shadow-outline: var(--cs-elevation-outline);
@@ -444,11 +441,6 @@
   --shadow-sm: var(--cs-elevation-sm);
   --shadow-md: var(--cs-elevation-md);
   --shadow-lg: var(--cs-elevation-lg);
-  --shadow-card: var(--cs-elevation-card);
-  --shadow-lift: var(--cs-elevation-lift);
-  --shadow-well: var(--cs-elevation-well);
-  --shadow-artboard: var(--cs-elevation-artboard);
-  --shadow-agent: var(--cs-elevation-agent);
   --shadow-thumb: var(--cs-elevation-thumb);
   --shadow-thumb-sm: var(--cs-elevation-thumb-sm);
   --shadow-thumb-swatch: var(--cs-elevation-thumb-swatch);

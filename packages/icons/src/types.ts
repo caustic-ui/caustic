@@ -133,7 +133,7 @@ export interface IconDef {
   readonly tags: readonly string[];
   /** Default/muted outline primitives on the 24x24 Caustic Squircle grid. */
   readonly outline: readonly SvgPrimitive[];
-  /** Optional Optical Solid specification for emphasis="selected". Open-stroke glyphs omit this and step stroke to 1.85px with `vector-effect="non-scaling-stroke"`. */
+  /** Optional Optical Solid specification for emphasis="selected". Open-stroke glyphs omit this and step stroke to 1.85 in 24x24 space. */
   readonly solid?: SolidSpec;
 }
 

@@ -31,7 +31,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).',
     radius: 'Corner radius token; defaults to md (squircle). Pass full for a circular button.',
-    size: 'Hit target 24, 28, 32, 40; icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).',
+    size: 'Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).',
     pressed:
       'Controlled on state. Setting it (or defaultPressed) makes the button a toggle: aria-pressed and data-state="on" | "off".',
     defaultPressed: 'Uncontrolled initial on state. Also makes the button a toggle.',
@@ -60,7 +60,7 @@ export const entry: CatalogEntryInput = defineEntry({
     ],
     a11yNotes: [
       'Always gives aria-label; a tooltip is an addition, not the name.',
-      'xs (24px) extends its pointer target 2px on every side with a transparent ::after (28px hit area, layout unchanged); neighbours closer than 4px share the overlap, the later one on top.',
+      'Even xs (28px) exceeds the 24px minimum hit target directly without extra pointer expansion.',
       'The on state is exposed with aria-pressed, not only the fill.',
     ],
   },

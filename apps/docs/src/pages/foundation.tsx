@@ -908,7 +908,7 @@ function TypographyPage() {
       <Section
         id="ink-weights"
         title="Weights & ink tiers"
-        description="Regular (400) and Medium (500) weights paired with four semantic ink tiers."
+        description="Regular (400) and Medium (500) weights paired with five semantic ink tiers."
       >
         <div className="grid gap-16">
           <div className="grid gap-12 min-[760px]:grid-cols-2">
@@ -2114,6 +2114,7 @@ const SHELL_SHORT_ROLE: Record<string, string> = {
 };
 
 const ROW_SPECIMENS = [
+  { key: 'xs', px: 28, label: 'Dense option row', icon: Search },
   { key: 'sm', px: 32, label: 'Compact menu row', icon: FileText },
   { key: 'md', px: 36, label: 'Default table row', icon: Folder },
   { key: 'lg', px: 40, label: 'Standard list row', icon: Layers },
@@ -2500,7 +2501,7 @@ const shadowUse: Record<string, string> = {
 function ElevationPage() {
   const { theme } = useSettings();
   const levels = Object.keys(shadowUse).filter((k) => k in T.elevation.light);
-  const named = Object.keys(T.elevation.light).filter((k) => !(k in shadowUse));
+  const componentShadows = Object.keys(T.elevation.light).filter((k) => !(k in shadowUse));
   return (
     <>
       <Section
@@ -2528,9 +2529,11 @@ function ElevationPage() {
 
       <GovernanceSpec badge="Depth rules" summary="Edge vs shadow pairing and focus ring tokens">
         <div className="grid gap-8">
-          <h3 className="m-0 font-ui text-title-sm font-medium text-text">Named shadows</h3>
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">
+            Component geometry shadows
+          </h3>
           <div className="flex flex-wrap gap-8">
-            {named.map((k) => (
+            {componentShadows.map((k) => (
               <Chip key={k}>shadow-{k}</Chip>
             ))}
           </div>
@@ -2541,7 +2544,7 @@ function ElevationPage() {
             items={[
               'Resting elements use shadow-edge. Floating elements use one elevation shadow. Never both on one element.',
               'Keyboard focus uses shadow-focus. Fields show their own focus with focus-field.',
-              'The numbered and named shadows read the nearest level. thumb, thumb-sm and thumb-swatch are component geometry.',
+              'thumb, thumb-sm and thumb-swatch are component geometry shadows for slider and color drag thumbs.',
             ]}
           />
         </div>

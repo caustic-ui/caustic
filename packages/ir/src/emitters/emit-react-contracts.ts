@@ -11,6 +11,8 @@ import {
   KIND_KEY_MAP,
   LIST_GAPS,
   MOTION_REACT_SPEC,
+  OPTION_ROW_CLASS,
+  OPTION_ROW_SIZES,
   SHADOWS,
   SURFACE_VARIANTS,
   TONES,
@@ -103,6 +105,8 @@ function renderCommonPropsGenerated(): string {
     stringArrayConst('SURFACE_VARIANTS', SURFACE_VARIANTS),
     'export type SurfaceVariant = (typeof SURFACE_VARIANTS)[number];',
     '',
+    `export type OptionRowSize = ${OPTION_ROW_SIZES.map(quote).join(' | ')};`,
+    '',
     ...renderIconStrokeSpecBlock(),
     '',
     ...mapLines(
@@ -157,6 +161,13 @@ function renderCommonPropsGenerated(): string {
     ),
     '',
     ...mapLines('subtleEdgeClass', 'Tone', 'string', subtleEdgeEntries),
+    '',
+    ...mapLines(
+      'optionRowSize',
+      'OptionRowSize',
+      'string',
+      OPTION_ROW_SIZES.map((s) => [s, OPTION_ROW_CLASS[s]]),
+    ),
     '',
   ].join('\n');
 }

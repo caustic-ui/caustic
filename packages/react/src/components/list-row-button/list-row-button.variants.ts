@@ -1,5 +1,5 @@
 import { cva } from 'class-variance-authority';
-import { radiusClass, type Radius } from '../../lib/common-props.ts';
+import { optionRowSize, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 // ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 28, sm 32,
@@ -43,10 +43,10 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
       danger: { true: 'text-danger-text', false: 'text-text' },
       variant: { soft: '', ghost: '' },
       size: {
-        xs: 'min-h-control-md gap-8 px-12 py-4',
-        sm: 'min-h-row-sm gap-8 px-12 py-4',
-        md: 'min-h-row-md gap-8 px-12 py-4',
-        lg: 'min-h-row-lg gap-12 px-16 py-8',
+        xs: `${optionRowSize.xs} py-4`,
+        sm: `${optionRowSize.sm} py-4`,
+        md: `${optionRowSize.md} py-4`,
+        lg: `${optionRowSize.lg} py-8`,
       },
       radius: radiusClass,
     },

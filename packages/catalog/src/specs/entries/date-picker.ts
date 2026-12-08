@@ -16,9 +16,9 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'Common prop. Forwarded to the PickerTrigger: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline trigger).',
     shadow:
-      'Elevation of the calendar panel, the floating popup (elevation token). Unset keeps the Calendar own elevation (4).',
+      'Elevation of the calendar panel (elevation token). Standalone Calendar defaults to none; the DatePicker popup passes lg by default.',
     radius:
-      'Common prop. Forwarded to the PickerTrigger: corner radius of the trigger. Unset = xl.',
+      'Common prop. Forwarded to the PickerTrigger: corner radius of the trigger. Unset = md.',
     size: 'Common prop. Forwarded to the PickerTrigger (sm 32, md 36 default, lg 40); it also steps the gap between the trigger and the inline panel: sm 12, md and lg 16.',
     mode: 'One date or a start–end range.',
     value: 'Controlled value: ISO date (single) or { from, to } (range).',

@@ -24,8 +24,8 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     variant:
       'Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.',
-    radius: 'Row radius; unset keeps md.',
-    size: 'Steps the row height and type: xs control-sm / ui-xs, sm control-md / ui-dense, md menu-item 30 / ui-dense, lg control-xl / ui.',
+    radius: 'Row radius; unset keeps sm.',
+    size: 'Steps the row height and type: xs control-sm (24px) / caption, sm control-md (28px) / body, md menu-item (30px, default) / body, lg control-xl (40px) / body.',
     order: 'Controlled order: the item ids from first to last.',
     defaultOrder: 'Uncontrolled initial order. Defaults to the order of the children.',
     'aria-label': 'Accessible name of the list.',
@@ -45,7 +45,7 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     variant:
       'Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.',
-    radius: 'Row radius; unset keeps md.',
+    radius: 'Row radius; unset keeps sm.',
   },
   docs: {
     keyboard: {
