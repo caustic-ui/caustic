@@ -1,9 +1,10 @@
-// `caustic init --client claude|agents|cursor`: writes a Caustic block into the file a coding agent reads first
+// `caustic init --client claude|agents|cursor|vscode`: writes a Caustic block into the file a coding agent reads first
 // (CLAUDE.md, AGENTS.md or .cursor/rules/caustic.mdc). The block sits between two marker comments, so running the command
-// again replaces only that block and never touches anything the user wrote outside it. claude and cursor also get the
-// `caustic mcp` server in their MCP config (.mcp.json, .cursor/mcp.json): only `mcpServers.caustic` is replaced there.
+// again replaces only that block and never touches anything the user wrote outside it. claude, cursor and vscode also get the
+// `caustic mcp` server in their MCP config (.mcp.json, .cursor/mcp.json, .vscode/mcp.json): only `mcpServers.caustic` (or `servers.caustic`) is replaced there.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { AGENT_HEADER } from '@caustic-ui/catalog';
 import { UsageError } from './args.ts';
 import { unifiedDiff } from './registry/rewrite.ts';
@@ -27,11 +28,31 @@ const CURSOR_FRONT =
 const DOCS = 'node_modules/@caustic-ui/catalog/generated/contexts';
 /** The MCP SDK version @caustic-ui/cli declares as its optional peer (a test keeps the two equal). */
 export const MCP_SDK_VERSION = '1.32.2';
+function readOwnCliPackageSpec(): string {
+  try {
+    const pkgPath = join(dirname(fileURLToPath(import.meta.url)), '../package.json');
+    const parsed: unknown = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'version' in parsed &&
+      typeof parsed.version === 'string' &&
+      parsed.version.includes('-')
+    ) {
+      return '@caustic-ui/cli@next';
+    }
+  } catch {
+    /* fallback to unpinned package name */
+  }
+  return '@caustic-ui/cli';
+}
+/** Package specifier for `@caustic-ui/cli` in generated MCP configs (`@next` during prereleases, unpinned on stable). */
+export const MCP_CLI_PACKAGE: string = readOwnCliPackageSpec();
 /** The arguments that run `caustic mcp`. The MCP SDK is an optional peer of @caustic-ui/cli, so both packages are named, the SDK at the peer version. */
-const MCP_ARGS = [
+export const MCP_ARGS: readonly string[] = [
   '-y',
   '-p',
-  '@caustic-ui/cli',
+  MCP_CLI_PACKAGE,
   '-p',
   `@modelcontextprotocol/sdk@${MCP_SDK_VERSION}`,
   'caustic',
@@ -39,7 +60,7 @@ const MCP_ARGS = [
 ];
 export const MCP_RUN: string = `npx ${MCP_ARGS.join(' ')}`;
 /** The `caustic mcp` stdio server as an MCP config entry. */
-const MCP_SERVER: { command: string; args: string[] } = { command: 'npx', args: MCP_ARGS };
+const MCP_SERVER: { command: string; args: readonly string[] } = { command: 'npx', args: MCP_ARGS };
 /** Where a client reads its MCP servers. AGENTS.md has no standard MCP config, so `agents` gets none. */
 const MCP_FILES: Partial<Record<Client, string>> = {
   claude: '.mcp.json',
@@ -82,32 +103,46 @@ function headerFor(links: BlockLinks): string[] {
     );
   }
   return header.map((l) =>
-    l.replace(/\[[^\]]*\]\((guide|grammar)\.md[^)]*\)/g, (_m, name: string) =>
-      name === 'grammar' ? `\`${run('grammar')}\`` : `\`${run(`docs ${name.toLowerCase()}`)}\``,
+    l.replace(/\[([^\]]+)\]\((guide|grammar)\.md[^)]*\)/g, (_m, label: string, name: string) =>
+      name === 'grammar'
+        ? `${label} (\`${run('grammar')}\`)`
+        : `${label} (\`${run(`docs ${name.toLowerCase()}`)}\`)`,
     ),
   );
 }
 
 /** The text between the markers (markers included). */
-export function causticBlock(links: BlockLinks = 'files'): string {
+export function causticBlock(links: BlockLinks = 'files', hasMcp = false): string {
+  const mcpNote = hasMcp
+    ? [
+        '',
+        '### MCP server (preferred when connected)',
+        '',
+        'When the `caustic` MCP server is connected, prefer calling MCP tools (`info`, `discover_components`, `list_archetypes`, `compose_archetypes`, `find_components`, `component_info`, `tokens`, `grammar`, `fonts`, `plan`, `prompt`, `check`, `docs`) and reading `caustic://*` resources directly over shelling out to the CLI.',
+      ]
+    : [];
   return [
     BEGIN,
     ...headerFor(links),
+    ...mcpNote,
     '',
     '### Commands',
     '',
     `- \`${run('discover [--scope core|studio|all]')}\`: compact directory of components + Hop 0 Archetype Super-Graph.`,
     `- \`${run('archetypes [--family f] [--tier t] [--after id] [--inside id]')}\`: Hop 1 graph/facet walk across archetypes.`,
-    `- \`${run('compose <id1> <id2…> [--slot name=id1,id2]')}\`: Hop 2 multi-band / nested Zone Blueprint + transition boundaries + layout primitives.`,
+    `- \`${run('compose [--root id] <id1> <id2…> [--slot name=id1,id2 | --slot host.name=id]')}\`: Hop 2 multi-band / nested Zone Blueprint + transition boundaries + layout primitives.`,
     `- \`${run('plan "<requirement>"')}\`: compose Grammar Archetypes + category-grouped components for any screen.`,
+    `- \`${run('list [--tree] [--scope core|studio|all]')}\`: list components alphabetically or grouped by category.`,
     `- \`${run('find "<need>" [--scope core|studio|all]')}\`: route a need in words to fitting components.`,
     `- \`${run('show <id...> --depth api')}\`: full Root and Compound Sub-part props, variants, defaults, and guidance.`,
+    `- \`${run('tokens [group] [--values [--theme light|dark]]')}\`: token utilities, semantic values, and IR numeric scales (\`--values scales\`).`,
     `- \`${run('prompt <id>')}\`: one prompt that installs and fits a component with its source.`,
-    `- \`${run('info')}\`: installed versions, catalog digest, tokens and skill. Run it first.`,
+    `- \`${run('info')}\`: installed versions, catalog digest, IR fingerprint, tokens and skill. Run it first.`,
     `- \`${run('grammar [domain]')}\`: 7-domain design grammar (boundary, spatial, sizing, typography, geometry, composition, page-layout).`,
     `- \`${run('fonts [cdn|local|next|system]')}\`: configure Geist and SUIT Variable fonts for web, Next.js, Electron/offline, or system fallback.`,
+    `- \`${run('add <id…> --install')}\` / \`${run('diff')}\` / \`${run('update')}\`: copy and maintain editable registry source files.`,
     `- \`${MCP_RUN}\`: the same lookups as a local MCP server on stdio.`,
-    `- \`${run('check <files>')}\`: check code against the tokens and the component API.`,
+    `- \`${run('check <files>')}\`: check code against tokens, component APIs, layout/typography/geometry rules, and CSS.`,
     `- \`${run('docs guide')}\`: the bundled guide as plain text.`,
     '',
     links === 'files'
@@ -203,13 +238,17 @@ export function writeClient(
   const file = FILES[client];
   const existing = readOptional(join(cwd, file));
   const installed = existsSync(join(cwd, DOCS, 'guide.md'));
+  const mcpFile = MCP_FILES[client];
   const instruction: Edit = {
     file,
     existing,
-    next: applyBlock(existing, causticBlock(installed ? 'files' : 'commands'), client),
+    next: applyBlock(
+      existing,
+      causticBlock(installed ? 'files' : 'commands', mcpFile !== undefined),
+      client,
+    ),
   };
   // Both files are planned before either is written, so a damaged MCP file leaves the instruction file untouched too.
-  const mcpFile = MCP_FILES[client];
   const mcp = mcpFile === undefined ? undefined : mcpEdit(cwd, mcpFile);
   if (!opts.dryRun) {
     saveEdit(cwd, instruction);

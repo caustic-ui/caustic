@@ -51,7 +51,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     radius:
-      'Corner radius of the round columns (BlockRadius2: a container takes no full). The output share inherits it. Default sm, so the squircle corner reads.',
+      'Corner radius of the round columns (BlockRadius: a container takes no full). The output share inherits it. Default sm, so the squircle corner reads.',
   },
   docs: {
     keyboard: {

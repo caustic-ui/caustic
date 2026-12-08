@@ -1,7 +1,8 @@
 // `caustic mcp`: a thin MCP server on stdio over the functions the commands already use. It adds no data of its own: every
 // tool reads the catalog (list, find, info, tokens, plan), the project (prompt source) or the code (check) the way the CLI
 // does. Nothing is written to stdout except protocol messages.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
@@ -13,10 +14,17 @@ import {
   ReadResourceRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 import {
+  ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
   ARCHETYPE_TIERS,
+  CHECK_RULES,
+  CHECK_RULE_IDS,
   CORE_DESIGN_CONSTITUTION,
+  SCROLL_MODELS,
+  SURFACE_MODES,
   TOPOLOGY_KINDS,
+  checkRuleDocsFor,
+  designGrammar,
   promptFor,
   type Catalog,
 } from '@caustic-ui/catalog';
@@ -31,9 +39,10 @@ import { component, DEPTHS, showData, type Depth } from './show.ts';
 import { InputError, run as runCheck } from './check/index.ts';
 import { discover, SCOPES, type ScopeFilter } from './discover.ts';
 import { find } from './find.ts';
-import { fontSetupGuidance } from './fonts.ts';
+import { detectFontMode, FONT_MODES, fontSetupGuidance, parseFontMode } from './fonts.ts';
 import {
   TOKEN_USE,
+  bundledSkill,
   bundleFile,
   catalogFile,
   collectInfo,
@@ -64,20 +73,20 @@ const id = {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const ALLOWED_MCP_KEYS: Record<string, ReadonlySet<string>> = {
-  discover_components: new Set(['scope', 'category']),
-  compose_archetypes: new Set(['ids', 'root', 'slots', 'sequence']),
-  list_components: new Set(['scope', 'category']),
-  find_components: new Set(['need', 'scope', 'category', 'limit']),
-  component_info: new Set(['id', 'depth']),
-  prompt: new Set(['id', 'source']),
-  tokens: new Set(['group', 'values', 'theme']),
-  check: new Set(['files', 'rules', 'advisory']),
-  plan: new Set(['requirement']),
-  grammar: new Set(['domain', 'format']),
-  info: new Set([]),
-  docs: new Set(['name']),
-};
+const GRAMMAR_DOMAIN_ENUM: string[] = [
+  ...Object.keys(designGrammar.domains),
+  ...('pagePolicies' in designGrammar ? ['page-layout'] : []),
+];
+
+const DOC_NAMES = [
+  'guide',
+  'grammar',
+  'check',
+  'composition',
+  'tokens',
+  'critique',
+  'routing',
+] as const;
 
 function assertAllowedKeys(args: Args, toolName: string, allowed: ReadonlySet<string>): void {
   for (const k of Object.keys(args)) {
@@ -135,16 +144,16 @@ export const TOOLS: Tool[] = [
         tier: { type: 'string', enum: [...ARCHETYPE_TIERS] },
         family: { type: 'string', enum: [...ARCHETYPE_FAMILIES] },
         topology: { type: 'string', enum: [...TOPOLOGY_KINDS] },
-        surface: { type: 'string', enum: ['M1', 'M2', 'M3', 'M1/M2', 'M2/M3'] },
-        density: { type: 'string', enum: ['default', 'spacious', 'compact'] },
+        surface: { type: 'string', enum: [...SURFACE_MODES] },
+        density: { type: 'string', enum: [...ARCHETYPE_DENSITIES] },
         scroll: {
           type: 'string',
-          enum: ['document', 'independent-panes', 'sticky-companion', 'viewport-stage'],
+          enum: [...SCROLL_MODELS],
           description: 'Scroll model filter (preferred over alias scrollModel).',
         },
         scrollModel: {
           type: 'string',
-          enum: ['document', 'independent-panes', 'sticky-companion', 'viewport-stage'],
+          enum: [...SCROLL_MODELS],
           description: 'Alias for scroll (prefer scroll).',
         },
         after: { type: 'string', description: 'Upstream archetype id to follow.' },
@@ -152,7 +161,11 @@ export const TOOLS: Tool[] = [
         inside: { type: 'string', description: 'Host archetype id to nest inside.' },
         slot: { type: 'string', description: 'Host slot name when nesting.' },
         q: { type: 'string', description: 'Optional keyword/term filter.' },
-        limit: { type: 'number', description: 'Max candidates returned (default 20).' },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          description: 'Max candidates returned (default 20).',
+        },
       },
     },
   },
@@ -208,7 +221,7 @@ export const TOOLS: Tool[] = [
         need: { type: 'string' },
         scope: { type: 'string', enum: [...SCOPES] },
         category: { type: 'string' },
-        limit: { type: 'number' },
+        limit: { type: 'integer', minimum: 1 },
       },
       required: ['need'],
     },
@@ -232,6 +245,11 @@ export const TOOLS: Tool[] = [
       properties: {
         id: { type: 'string', description: 'Component id.' },
         source: { type: 'boolean', description: 'Include the component source (default true).' },
+        registry: {
+          type: 'string',
+          description:
+            'Optional local registry directory or file: URL to read component source from.',
+        },
       },
       required: ['id'],
     },
@@ -239,28 +257,51 @@ export const TOOLS: Tool[] = [
   {
     name: 'tokens',
     description:
-      'Token utility names by group (including Geist & SUIT Variable font setup guidance for cdn, next, local/Electron, and system on group="font" or unfiltered), or with values=true the semantic color, elevation (shadow), and motion values.',
+      'Token utility names by group (with font setup guidance on group="font" and a hint when unfiltered), or with values=true the semantic color, elevation (shadow), motion (UI durations, springs, CSS-only loops), and numeric IR scales (group="scales").',
     inputSchema: {
       type: 'object',
       properties: {
-        group: { type: 'string' },
+        group: {
+          type: 'string',
+          description:
+            'When values is false: utility group (color, size, spacing, radius, shadow, text, font, motion, tracking, blur, breakpoint, z, opacity, material). When values is true: semantic color group, token name/prefix, shadow, elevation, motion, or scales.',
+        },
         values: { type: 'boolean' },
         theme: { type: 'string', enum: ['light', 'dark'] },
       },
     },
   },
   {
+    name: 'fonts',
+    description:
+      'Detect the project runtime (Electron/local, Next.js, or web CDN) and return zero-redistribution Geist, Geist Mono, and SUIT Variable font setup instructions.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        mode: {
+          type: 'string',
+          enum: [...FONT_MODES],
+          description:
+            'Optional mode filter (cdn, local, next, system); omit for auto-detection + all modes.',
+        },
+      },
+    },
+  },
+  {
     name: 'check',
     description:
-      'Check files or folders of the project against the tokens and the component API. Returns findings with a fix each.',
+      'Check files or folders of the project against Caustic tokens, component APIs, layout/typography/geometry rules, and CSS; or pass listRules=true to inspect all check rules.',
     inputSchema: {
       type: 'object',
       properties: {
         files: { type: 'array', items: { type: 'string' } },
-        rules: { type: 'array', items: { type: 'string' } },
+        rules: { type: 'array', items: { type: 'string', enum: [...CHECK_RULE_IDS] } },
         advisory: { type: 'boolean', description: 'Include advisory findings (default false).' },
+        listRules: {
+          type: 'boolean',
+          description: 'Return the full list of check rules instead of checking files.',
+        },
       },
-      required: ['files'],
     },
   },
   {
@@ -282,15 +323,7 @@ export const TOOLS: Tool[] = [
       properties: {
         domain: {
           type: 'string',
-          enum: [
-            'boundary',
-            'spatial',
-            'sizing',
-            'typography',
-            'geometry',
-            'composition',
-            'page-layout',
-          ],
+          enum: GRAMMAR_DOMAIN_ENUM,
           description: 'Optional domain to return; omit for the full grammar.',
         },
         format: {
@@ -304,7 +337,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'info',
     description:
-      'Inspect installed @caustic-ui packages, catalog version/digest, tokens, and skill sync status in the current workspace.',
+      'Inspect installed @caustic-ui packages, catalog version/digest, IR fingerprint, tokens, and skill sync status in the current workspace.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -312,13 +345,14 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'docs',
-    description: 'Read a bundled Caustic doc (guide) as plain text.',
+    description:
+      'Read a bundled Caustic doc (guide, grammar, or skill reference: check, composition, tokens, critique, routing) as plain text.',
     inputSchema: {
       type: 'object',
       properties: {
         name: {
           type: 'string',
-          enum: ['guide'],
+          enum: [...DOC_NAMES],
           description: 'Document name.',
         },
       },
@@ -326,6 +360,10 @@ export const TOOLS: Tool[] = [
     },
   },
 ];
+
+const ALLOWED_MCP_KEYS: Record<string, ReadonlySet<string>> = Object.fromEntries(
+  TOOLS.map((t) => [t.name, new Set(Object.keys(t.inputSchema.properties))]),
+);
 
 type Resource = {
   uri: string;
@@ -348,14 +386,51 @@ const DOC_RESOURCE_FILES: Record<
     mimeType: 'application/json',
     kind: 'bundle',
   },
+  'caustic://archetype.schema.json': {
+    file: 'archetype.schema.json',
+    mimeType: 'application/json',
+    kind: 'bundle',
+  },
+  'caustic://exports-manifest.json': {
+    file: 'exports-manifest.json',
+    mimeType: 'application/json',
+    kind: 'bundle',
+  },
+  'caustic://ir-fingerprint.json': {
+    file: 'ir-fingerprint.json',
+    mimeType: 'application/json',
+    kind: 'bundle',
+  },
+  'caustic://token-scales.json': {
+    file: 'token-scales.json',
+    mimeType: 'application/json',
+    kind: 'bundle',
+  },
   'caustic://guide.md': { file: 'guide.md', mimeType: 'text/markdown', kind: 'context' },
 };
 
-const DOC_TOOL_FILES: Record<string, string> = {
-  guide: 'guide.md',
+const DOC_TOOL_FILES: Record<string, { file: string; kind: 'context' | 'skill-ref' }> = {
+  guide: { file: 'guide.md', kind: 'context' },
+  grammar: { file: 'grammar.md', kind: 'context' },
+  check: { file: 'check.md', kind: 'skill-ref' },
+  composition: { file: 'composition.md', kind: 'skill-ref' },
+  tokens: { file: 'tokens.md', kind: 'skill-ref' },
+  critique: { file: 'critique.md', kind: 'skill-ref' },
+  routing: { file: 'routing.md', kind: 'skill-ref' },
 };
 
-function readCatalogDoc(file: string, kind: 'bundle' | 'context' = 'context'): string {
+function readCatalogDoc(
+  file: string,
+  kind: 'bundle' | 'context' | 'skill-ref' = 'context',
+): string {
+  if (kind === 'skill-ref') {
+    const skillDir = bundledSkill();
+    const path = skillDir ? join(skillDir, 'reference', file) : undefined;
+    if (!path || !existsSync(path)) {
+      throw new UsageError(`${file} is missing from the installed @caustic-ui/catalog skills`);
+    }
+    return readFileSync(path, 'utf8');
+  }
   const path = kind === 'bundle' ? bundleFile(file) : contextFile(file);
   if (!path) throw new UsageError(`${file} is missing from the installed @caustic-ui/catalog`);
   return readFileSync(path, 'utf8');
@@ -374,6 +449,32 @@ export const RESOURCES: Resource[] = [
     name: 'Caustic Archetype Knowledge Graph (JSON IR)',
     description:
       'Compiled facet index, family Super-Graph, normalized bidirectional adjacency lists, and slot compatibility map.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'caustic://archetype.schema.json',
+    name: 'Caustic CompositionArchetype JSON Schema',
+    description: 'JSON Schema Draft 2020-12 for CompositionArchetype definitions.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'caustic://exports-manifest.json',
+    name: 'Caustic Package Exports Manifest (JSON IR)',
+    description: 'Workspace and publishConfig subpath exports across @caustic-ui/* packages.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'caustic://ir-fingerprint.json',
+    name: 'Caustic IR Fingerprint (JSON IR)',
+    description:
+      'Layer 0 IR dsFingerprint and SHA-256 hashes of every foundation/grammar/rule input.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'caustic://token-scales.json',
+    name: 'Caustic Numeric Token Scales (JSON IR)',
+    description:
+      'Canonical Polar spacing steps, container paddings, radii, size ladders (row/field/control/icon), icon stroke spec, type px, measure, z-index, blur, and breakpoints.',
     mimeType: 'application/json',
   },
   {
@@ -514,13 +615,16 @@ export async function callTool(
     }
     case 'list_components': {
       const scope = parseScopeArg(optStr(a, 'scope'));
-      let all = Object.values(catalog.components);
-      if (scope && scope !== 'all') all = all.filter((c) => c.scope === scope);
-      const categories = [...new Set(all.map((c) => c.category))].toSorted();
+      const allComponents = Object.values(catalog.components).toSorted((x, y) =>
+        x.id.localeCompare(y.id),
+      );
+      const allCategories = [...new Set(allComponents.map((c) => c.category))].toSorted();
       const category = optStr(a, 'category');
-      if (category && !categories.includes(category))
-        throw new UsageError(`unknown category "${category}"`, closest(category, categories));
-      const comps = all.filter((c) => !category || c.category === category);
+      if (category && !allCategories.includes(category))
+        throw new UsageError(`unknown category "${category}"`, closest(category, allCategories));
+      const scoped =
+        scope && scope !== 'all' ? allComponents.filter((c) => c.scope === scope) : allComponents;
+      const comps = scoped.filter((c) => !category || c.category === category);
       return comps.map((c) => ({
         id: c.id,
         name: c.name,
@@ -573,6 +677,7 @@ export async function callTool(
     case 'prompt': {
       const rawTarget = need(a, 'id');
       const includeSource = optBool(a, 'source') !== false;
+      const registry = optStr(a, 'registry');
       let target = rawTarget;
       try {
         target = component(catalog, rawTarget).id;
@@ -588,14 +693,30 @@ export async function callTool(
         }
         throw e;
       }
-      const source = includeSource ? readComponentSource(target, cwd) : undefined;
-      const prompt = promptFor(catalog, target, source ? { source } : {});
+      const source = includeSource ? readComponentSource(target, cwd, registry) : undefined;
+      const prompt = promptFor(catalog, target, {
+        mode: 'mcp',
+        ...(source ? { source } : {}),
+      });
       if (!prompt) throw new UsageError(`unknown component "${rawTarget}"`);
       return {
         kind: prompt.kind,
         id: prompt.id,
         sourceIncluded: Boolean(source),
         prompt: prompt.text,
+      };
+    }
+    case 'fonts': {
+      const rawMode = optStr(a, 'mode');
+      const mode = rawMode ? parseFontMode(rawMode) : undefined;
+      const detected = detectFontMode(cwd);
+      const guidance = fontSetupGuidance();
+      return {
+        detected,
+        selectedMode: mode ?? detected.mode,
+        urls: guidance.urls,
+        hangulUnicodeRange: guidance.hangulUnicodeRange,
+        modes: mode ? { [mode]: guidance.modes[mode] } : guidance.modes,
       };
     }
     case 'tokens': {
@@ -634,8 +755,23 @@ export async function callTool(
         : { group, use: TOKEN_USE[group] ?? '', names };
     }
     case 'check': {
+      const listRules = optBool(a, 'listRules') === true;
+      if (listRules) {
+        return {
+          count: CHECK_RULES.length,
+          rules: CHECK_RULES.map((r) => ({
+            id: r.id,
+            severity: r.severity,
+            scope: r.scope,
+            description: r.description,
+            docs: checkRuleDocsFor(r.id),
+          })),
+        };
+      }
       if (!Array.isArray(a.files) || !a.files.every((x) => typeof x === 'string')) {
-        throw new UsageError('files must be an array of file or directory path strings');
+        throw new UsageError(
+          'files must be an array of file or directory path strings (or pass listRules: true)',
+        );
       }
       if (
         'rules' in a &&
@@ -676,8 +812,13 @@ export async function callTool(
       if (format !== 'json' && format !== 'markdown')
         throw new UsageError(`format must be json or markdown, got "${format}"`);
       if (domain) {
-        const domains = grammarDomainNames(rawGrammar);
-        const resolved = resolveGrammarDomain(rawGrammar, domain);
+        const rawComp = rawGrammar.domains.composition;
+        const domainSource =
+          rawComp && Array.isArray(rawComp.archetypes) && rawComp.archetypes.length > 20
+            ? compactGrammarObj(rawGrammar)
+            : rawGrammar;
+        const domains = grammarDomainNames(domainSource);
+        const resolved = resolveGrammarDomain(domainSource, domain);
         if (!resolved)
           throw new UsageError(
             `unknown grammar domain "${domain}"; domains: ${domains.join(', ')}`,
@@ -711,15 +852,15 @@ export async function callTool(
       return collectInfo(catalog, catalogFile(), cwd);
     case 'docs': {
       const docName = need(a, 'name');
-      const file = DOC_TOOL_FILES[docName];
-      if (!file) {
+      const entry = DOC_TOOL_FILES[docName];
+      if (!entry) {
         const names = Object.keys(DOC_TOOL_FILES);
         throw new UsageError(
           `unknown doc "${docName}"; use one of ${names.join(', ')}`,
           closest(docName, names),
         );
       }
-      return { name: docName, file, text: readCatalogDoc(file) };
+      return { name: docName, file: entry.file, text: readCatalogDoc(entry.file, entry.kind) };
     }
     default:
       throw new UsageError(`unknown tool "${name}"`);
@@ -728,7 +869,7 @@ export async function callTool(
 
 const MCP_INSTRUCTIONS = CORE_DESIGN_CONSTITUTION.map((line) =>
   line.startsWith('Workflow (Progressive Disclosure):')
-    ? 'Workflow (Progressive Disclosure): Discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `plan` -> inspect full Root + Sub-part props (`component_info`) -> consult Grammar/Tokens (`grammar` / `tokens`) -> verify (`check`).'
+    ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify (`check`).'
     : line,
 ).join('\n');
 

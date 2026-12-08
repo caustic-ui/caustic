@@ -7,6 +7,7 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { MCP_CLI_PACKAGE, MCP_SDK_VERSION } from '../src/client.ts';
 import { testCatalog } from './check/cli.ts';
 
 const expectedArchetypeCount = testCatalog().archetypes.length;
@@ -76,6 +77,7 @@ void describe('caustic mcp', () => {
       'discover_components',
       'docs',
       'find_components',
+      'fonts',
       'grammar',
       'info',
       'list_archetypes',
@@ -154,7 +156,22 @@ void describe('caustic mcp', () => {
     const shadowValues = await call('tokens', { values: true, group: 'shadow', theme: 'light' });
     const elevation = record(field(shadowValues.data, 'elevation'));
     assert.ok(isRecord(elevation.light) && !('dark' in elevation));
-    assert.deepEqual(Object.keys(elevation.light), ['edge', 'edge-strong', 'sm', 'md', 'lg']);
+    assert.deepEqual(field(shadowValues.data, 'canonicalKeys'), [
+      'edge',
+      'edge-strong',
+      'sm',
+      'md',
+      'lg',
+    ]);
+    assert.deepEqual(Object.keys(elevation.light).slice(0, 5), [
+      'edge',
+      'edge-strong',
+      'sm',
+      'md',
+      'lg',
+    ]);
+    assert.ok('outline' in elevation.light);
+    assert.ok('divider' in elevation.light);
     const allTokenGroups = await call('tokens', {});
     assert.equal(allTokenGroups.isError, false);
     const fontGroup = record(field(allTokenGroups.data, 'font'));
@@ -219,9 +236,13 @@ void describe('caustic mcp', () => {
     assert.deepEqual(resources.map((r) => r.uri).toSorted(), [
       'caustic://agent-index.json',
       'caustic://archetype-graph.json',
+      'caustic://archetype.schema.json',
+      'caustic://exports-manifest.json',
       'caustic://grammar',
       'caustic://grammar.md',
       'caustic://guide.md',
+      'caustic://ir-fingerprint.json',
+      'caustic://token-scales.json',
     ]);
     const archList = await call('list_archetypes', { family: 'narrative' });
     assert.equal(archList.isError, false);
@@ -365,7 +386,7 @@ void describe('caustic mcp without the MCP SDK', () => {
     assert.match(lines[0] ?? '', /^npx @caustic-ui\/cli mcp needs @modelcontextprotocol\/sdk/);
     assert.ok(
       (lines[0] ?? '').endsWith(
-        'Run it with: npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
+        `Run it with: npx -y -p ${MCP_CLI_PACKAGE} -p @modelcontextprotocol/sdk@${MCP_SDK_VERSION} caustic mcp`,
       ),
       lines[0] ?? '',
     );

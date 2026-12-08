@@ -16,12 +16,12 @@ export const AGENT_HEADER: string[] = [
   '',
   'Read this before you write code with Caustic.',
   '',
-  `1. **Discover and route first.** Start with ${code('npx @caustic-ui/cli discover')} (or ${code('npx @caustic-ui/cli find "<need>"')}) and ${code('npx @caustic-ui/cli plan "<requirement>"')} to match Grammar Archetypes, categories, and components. Run ${code('npx @caustic-ui/cli info')} once at the start of a session for installed versions.`,
+  `1. **Discover and route first.** Start with ${code('npx @caustic-ui/cli discover')} (Hop 0) -> ${code('npx @caustic-ui/cli archetypes --family <f>')} (Hop 1) -> ${code('npx @caustic-ui/cli compose <id…>')} (Hop 2), or ${code('npx @caustic-ui/cli find "<need>"')} / ${code('npx @caustic-ui/cli plan "<requirement>"')}. Run ${code('npx @caustic-ui/cli info')} once at the start of a session for installed versions.`,
   `2. **Inspect full component + sub-part contracts.** Run ${code('npx @caustic-ui/cli show <id> --depth api')} before writing JSX so every root and compound part prop, variant, and default is verified.`,
   `3. **Describe the need as a task, not as a widget name**, then compare candidates using "When not to use" (${code('consider')}). See ${link('Choosing', 'guide.md#choosing')}.`,
   `4. **Follow the Design Constitution & token utilities only** (never literal colors/lengths or ${code('dark:')} variants; token values are via ${code('npx @caustic-ui/cli tokens --values')} and ${link('grammar.md', 'grammar.md')}):`,
   ...CORE_DESIGN_CONSTITUTION.map((rule) => `   - ${rule}`),
-  `5. **Check your work.** Run ${code('npx @caustic-ui/cli check <files>')} and fix every error and warning. Then check alignment, spacing, states and both themes by eye against ${link('Checking', 'guide.md#checking')}.`,
+  `5. **Check your work.** Run ${code('npx @caustic-ui/cli check <files>')} and fix every error (and review warnings — keep bespoke token-styled elements when they fit the screen better than forcing an ill-fitting widget). Then check alignment, spacing, states and both themes by eye against ${link('Checking', 'guide.md#checking')}.`,
 ];
 
 export function guideMd(catalog: Catalog): string {

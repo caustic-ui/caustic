@@ -3,14 +3,16 @@
 // (`npx @caustic-ui/cli check`) and internal `packages/gateway` checks. Numeric scales derive from @caustic-ui/tokens
 // via ./token-scales.generated.ts so tokens, grammar, and static checks share one SSOT.
 import {
+  HAIRLINE_LENGTHS_LIST,
   OFF_POLAR_STEPS_PX,
   SEMANTIC_GAP_PX,
   SEMANTIC_PAD_PX,
+  SEMANTIC_SPACE_STEP_PX,
   SPACE_CANONICAL_PX,
   TYPE_ROLE_NAMES,
 } from '../foundation/token-scales.generated.ts';
 
-export { SEMANTIC_GAP_PX, SEMANTIC_PAD_PX };
+export { SEMANTIC_GAP_PX, SEMANTIC_PAD_PX, SEMANTIC_SPACE_STEP_PX };
 
 export const POLAR_CANONICAL_STEPS_PX: readonly number[] = SPACE_CANONICAL_PX;
 
@@ -19,21 +21,53 @@ export const OFF_POLAR_SPACING_RE: RegExp = new RegExp(
   `^(?:gap(?:-[xy])?|p[xy]?)-(${OFF_POLAR_STEPS_PX.join('|')})$`,
 );
 
+/** Removed v1 doubled/legacy spacing shims (`gap-gap-*`, `p-pad-*`, `p-inset-compact-*`). */
+export const LEGACY_SPACE_RE: RegExp =
+  /^(?:gap(?:-[xy])?-gap-|p(?:[xytrblse])?-(?:pad-|inset-compact-))/;
+
+/** Removed v1 named elevation shadow suffixes pruned in 2.0.0-alpha.0. */
+export const LEGACY_SHADOW_NAMES: ReadonlySet<string> = new Set([
+  'card',
+  'lift',
+  'well',
+  'artboard',
+  'agent',
+]);
+
+/** Canonical literal colour regex shared across CLI JSX/CSS checks and Gateway checks. */
+export const LITERAL_COLOR_RE: RegExp =
+  /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/;
+
+const SEMANTIC_STEP_PATTERN = Object.keys(SEMANTIC_SPACE_STEP_PX)
+  .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+const TOP_PADDING_RE = new RegExp(
+  `^(?:pt|py|p)-(?:\\d+|card|card-sm|panel|section|section-lg|page|inset|${SEMANTIC_STEP_PATTERN}|\\[|\\()`,
+);
+
 export function gapPx(util: string): number | null {
   if (util in SEMANTIC_GAP_PX) return SEMANTIC_GAP_PX[util] ?? null;
+  const sem = util.match(/^gap(?:-[xy])?-(.+)$/);
+  if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
+    return SEMANTIC_SPACE_STEP_PX[sem[1]] ?? null;
+  }
   const m = util.match(/^gap(?:-[xy])?-(\d+)$/);
   return m ? Number(m[1]) : null;
 }
 
 export function uniformPadPx(util: string): number | null {
   if (util in SEMANTIC_PAD_PX) return SEMANTIC_PAD_PX[util] ?? null;
+  const sem = util.match(/^p-(.+)$/);
+  if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
+    return SEMANTIC_SPACE_STEP_PX[sem[1]] ?? null;
+  }
   const m = util.match(/^p-(\d+)$/);
   return m ? Number(m[1]) : null;
 }
 
 export function hasTopPadding(util: string): boolean {
   if (/^(?:pt|py|p)-0$/.test(util) || util === 'p-px') return false;
-  return /^(?:pt|py|p)-(?:\d+|card|card-sm|panel|section|section-lg|page|inset|\[|\()/.test(util);
+  return TOP_PADDING_RE.test(util);
 }
 
 export const CONTAINER_FULL_RADIUS_TAGS: ReadonlySet<string> = new Set([
@@ -71,8 +105,11 @@ export const KICKER_TRACKING_UTILS: ReadonlySet<string> = new Set([
 
 export const STAT_TABULAR_UTILS: ReadonlySet<string> = new Set(['tabular-nums', 'cs-num']);
 
-/** Font weights above medium (500) disallowed by TL2 weight governance. */
+/** Font weights outside normal (400) and medium (500) disallowed by TL2 weight governance. */
 export const BANNED_WEIGHT_UTILS: ReadonlySet<string> = new Set([
+  'font-thin',
+  'font-extralight',
+  'font-light',
   'font-semibold',
   'font-bold',
   'font-extrabold',
@@ -83,8 +120,8 @@ export function isBannedWeightClass(util: string): boolean {
   return BANNED_WEIGHT_UTILS.has(util);
 }
 
-/** Permitted hairline lengths in arbitrary token utilities. */
-export const HAIRLINE_LENGTHS: ReadonlySet<string> = new Set(['0.5px', '1px', '1.5px', '2px']);
+/** Permitted hairline lengths in arbitrary token utilities, derived from IR stroke tokens. */
+export const HAIRLINE_LENGTHS: ReadonlySet<string> = new Set(HAIRLINE_LENGTHS_LIST);
 
 /** Raw character-width arbitrary measures disallowed in favor of max-w-measure-*. */
 export const RAW_MEASURE_RE: RegExp = /^max-w-\[\d+(?:\.\d+)?ch\]$/;
@@ -123,7 +160,7 @@ const PLACEHOLDER_VALID_TEXT_UTILS: ReadonlySet<string> = new Set([
   'text-text-disabled',
 ]);
 
-function splitClassVariants(cls: string): { variants: string[]; util: string } {
+export function splitClassVariants(cls: string): { variants: string[]; util: string } {
   const rest = cls.startsWith('!') ? cls.slice(1) : cls;
   const variants: string[] = [];
   let depth = 0;
@@ -193,10 +230,9 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   },
   {
     grammarId: 'TL2',
-    gatewayRule: 'TL1 / CL1',
-    cliRule: 'typo-semibold-banned / geometry-slot-override',
-    summary:
-      'Use font-normal (400) and font-medium (500) only; avoid ancestor data-slot ink overrides',
+    gatewayRule: 'TL1',
+    cliRule: 'typo-semibold-banned',
+    summary: 'Use font-normal (400) and font-medium (500) only',
   },
   {
     grammarId: 'TL2',
@@ -214,9 +250,10 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   },
   {
     grammarId: 'GL1 / GL3',
-    gatewayRule: 'GL1 / GL2',
-    cliRule: 'geometry-depth-double / geometry-container-full-radius',
-    summary: 'Single depth cue per state; reserve rounded-full for single-piece controls',
+    gatewayRule: 'GL1 / GL2 / GL3',
+    cliRule: 'geometry-depth-double / geometry-container-full-radius / geometry-slot-override',
+    summary:
+      'Single depth cue per state; reserve rounded-full for single-piece controls; keep border-box and avoid ancestor data-slot ink overrides',
   },
   {
     grammarId: 'CG1 / Ink-first',

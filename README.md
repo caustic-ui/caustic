@@ -59,14 +59,16 @@ You get proof that the interface held together — not optimism that an LLM reme
 `@caustic-ui/cli` treats coding agents as first-class operators inside your repository rather than pasting prompt snippets from a browser:
 
 - **One-command repo wiring**: `npx @caustic-ui/cli init --client claude` (also supports `cursor`, `vscode`, `agents`, or generic `.mcp.json` + skills) configures rules, workflows, and local catalog access in one step.
-- **Built-in MCP server (`npx @caustic-ui/cli mcp`)**: Exposes **13 structured tools** (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `tokens`, `plan`, `prompt`, `check`, `grammar`, `info`) plus live `caustic://` grammar and knowledge-graph resources over stdio — so agents traverse multi-band archetypes and query exact props, tokens, and static rules before writing a line of JSX.
+- **Built-in MCP server (`npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp`)**: Exposes **14 structured tools** (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `tokens`, `fonts`, `plan`, `prompt`, `check`, `grammar`, `info`) plus **9 live `caustic://` grammar, IR, and knowledge-graph resources** over stdio — so agents traverse multi-band archetypes and query exact props, tokens, and static rules before writing a line of JSX.
 - **Intent-to-layout planner (`caustic plan`)**: Maps a natural-language brief to vendorless Zone Blueprints, transitions, and category-grouped components instead of fixed screen recipes.
 - **Diffable source ownership (`caustic add / diff / update`)**: Install components as packages or pull editable source directly into your app with hash tracking so upstream fixes merge cleanly without clobbering local adaptations.
 
 ```bash
-npx @caustic-ui/cli init --client claude
-npx @caustic-ui/cli plan "workspace billing settings with metered usage and invoice table"
-npx @caustic-ui/cli check src/
+npx @caustic-ui/cli@next init --client claude
+npx @caustic-ui/cli@next discover
+npx @caustic-ui/cli@next archetypes --family workspace-settings
+npx @caustic-ui/cli@next compose contextual-product-shell --slot work-stage=borderless-ruled-flow
+npx @caustic-ui/cli@next check src/
 ```
 
 ---
@@ -87,12 +89,14 @@ Inspect the system interactively before installing anything:
 
 ## Quick Start
 
-Requirements: **React 19** (`^19`), **Tailwind CSS 4** (`^4`), and **Node.js ≥ 24.19** (Node 20+ for CLI).
+Requirements: **React 19** (`^19`), **Tailwind CSS 4** (`^4`), and **Node.js ≥ 20.10** (Node 20+ for CLI).
+
+> **v2.0.0-alpha.0 (`@next`)**: During the 2.0 alpha prerelease, append `@next` to install or run v2 packages (`npm install @caustic-ui/react@next`, `npx @caustic-ui/cli@next …`). Stable v1 remains on `@latest`.
 
 ### Option A — Install packages
 
 ```bash
-npm install @caustic-ui/react
+npm install @caustic-ui/react@next
 ```
 
 Import the stylesheet once in your Tailwind CSS v4 entry file (replaces `@import "tailwindcss";`):
@@ -105,7 +109,7 @@ Import the stylesheet once in your Tailwind CSS v4 entry file (replaces `@import
 Configure **Geist**, **Geist Mono**, and **SUIT Variable** (Hangul) for your runtime (`cdn`, `next`, `local` for Electron/offline, or `system` fallback) — `styles.css` never makes hidden CDN calls:
 
 ```bash
-npx @caustic-ui/cli fonts
+npx @caustic-ui/cli@next fonts
 ```
 
 ```tsx
@@ -117,7 +121,7 @@ import {
   AppShellSidebarTrigger,
   Button,
 } from '@caustic-ui/react';
-import { Plus } from '@caustic-ui/icons';
+import { Plus } from '@caustic-ui/react/icons';
 
 export function WorkspaceApp() {
   return (
@@ -138,9 +142,9 @@ export function WorkspaceApp() {
 ### Option B — Pull editable component source via CLI
 
 ```bash
-npx @caustic-ui/cli init
-npx @caustic-ui/cli add button field segmented-control app-shell
-npx @caustic-ui/cli check src/
+npx @caustic-ui/cli@next init
+npx @caustic-ui/cli@next add button field segmented-control app-shell --install
+npx @caustic-ui/cli@next check src/
 ```
 
 ---

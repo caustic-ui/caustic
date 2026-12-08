@@ -137,7 +137,10 @@ export function IconsHubPage(): JSX.Element {
 
       <div className="grid gap-12 min-[720px]:grid-cols-2">
         <CopyLine text="pnpm add @caustic-ui/icons" copyLabel="Copy pnpm add command" />
-        <CopyLine text="npx @caustic-ui/cli add icons" copyLabel="Copy caustic add command" />
+        <CopyLine
+          text="npx @caustic-ui/cli add icons --install"
+          copyLabel="Copy caustic add command"
+        />
       </div>
 
       {selectedMeta ? (

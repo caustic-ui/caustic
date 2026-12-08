@@ -55,7 +55,7 @@ line comment; it keeps the reason next to the code.
 
 Severity: `error`.
 
-**Catches** a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `md:p-4` (the theme has no viewport breakpoints).
+**Catches** a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-4` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries).
 
 **Why.** The Caustic theme replaces Tailwind's palette and scales. An unknown utility either compiles to nothing or bypasses the tokens, so the screen drifts from the system and breaks in the other theme.
 
@@ -195,7 +195,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** `<Button tone="info">`, `<Button tone="success">`, or `<Button tone="warning">`.
+**Catches** `<Button tone="info">`, `<Button tone="success">`, `<Button tone="warning">`, or `<IconButton>` with the same decorative status tones.
 
 **Why.** Caustic follows an ink-first hierarchy: interactive buttons stay neutral ink (`surface-inverse`) or `tone="danger"` for destructive actions; status colors belong on `Badge` or `Alert`, not general CTA buttons.
 
@@ -351,7 +351,7 @@ Severity: `warning`.
 
 Severity: `error`.
 
-**Catches** a resting hairline edge (`shadow-edge` or `shadow-edge-strong`) coexisting with a floating elevation shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) in the same unprefixed state on a JSX element. State-prefixed combinations (such as `shadow-edge hover:shadow-md`) and mutually exclusive conditional branches pass.
+**Catches** a resting hairline edge (`shadow-edge`, `shadow-edge-strong`, or `inset-ring-*`) coexisting with a floating elevation shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) in the same unprefixed state on a JSX element. State-prefixed combinations (such as `shadow-edge hover:shadow-md`) and mutually exclusive conditional branches pass.
 
 **Why.** Every surface carries at most one depth cue per state: a hairline edge for resting surfaces, or one elevation shadow for floating layers. Combining both produces muddy double outlines.
 
@@ -435,11 +435,11 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** a major/minor version mismatch between `@caustic-ui/cli` and installed `@caustic-ui/react` or `@caustic-ui/tokens`.
+**Catches** a major/minor or prerelease version mismatch between `@caustic-ui/cli` and installed `@caustic-ui/react`, `@caustic-ui/tokens`, or `@caustic-ui/icons`.
 
-**Why.** Checking v2.0 code against a v1.x CLI catalog hides API errors and misses new rules.
+**Why.** Checking v2.0 code against a mismatched CLI catalog hides API errors and misses new rules.
 
-**Fix.** Align `@caustic-ui/cli` with the installed `@caustic-ui/react` minor version.
+**Fix.** Align `@caustic-ui/cli` with the installed `@caustic-ui/react`, `@caustic-ui/tokens`, and `@caustic-ui/icons` version.
 
 <a id="motion-literal"></a>
 ## motion-literal

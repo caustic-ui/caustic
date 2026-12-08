@@ -2,7 +2,7 @@
 
 This guide is written for agents (and people) adding or fixing components. The design is fixed by two sources, in this order:
 
-1. **Tokens & grammar.** `packages/tokens/src/tokens.mjs` is the only place a color, size, radius, shadow, type role, or duration is defined; `packages/catalog/src/specs/grammar.ts` is the typed source for Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`).
+1. **Layer 0 IR (tokens, grammar, archetypes & rules).** `packages/ir/src/foundation/tokens.mjs` is the only place a color, size, radius, shadow, type role, or duration is defined; `packages/ir/src/grammar/grammar.ts` and `packages/ir/src/grammar/archetypes/` are the typed sources for Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`); `packages/ir/src/rules/` owns shared check rules and predicates. Run `pnpm ir` after editing Layer 0 IR.
 2. **The code.** There is no separate component contract. A component's props, variants, sizes, slots, and examples are read from its source (`<id>.tsx`, `<id>.variants.ts`, `<id>.fixture.tsx`) by the catalog build. Text the code cannot say (intent, guidance, keyboard, and accessibility notes) lives in `packages/catalog/src/specs/entries/<id>.ts`.
 
 Implementation follows the tokens; it never leads them. `pnpm check` is how that is enforced.
@@ -13,7 +13,7 @@ Two documents provide background. [FOUNDATION.md](../docs/FOUNDATION.md) explain
 
 | Role | Can change | Must not change |
 |---|---|---|
-| Maintainer (main session) | tokens, `packages/gateway/`, catalog schema and specs, the allowlists in `packages/gateway/src/principles.json` | |
+| Maintainer (main session) | `packages/ir/`, tokens, `packages/gateway/`, catalog schema and specs, the allowlists in `packages/ir/src/foundation/principles.json` | |
 | Implementer (subagent) | `packages/react/src/components/<id>/*` and `packages/catalog/src/specs/entries/<id>.ts` for the ids it was given | tokens, `packages/gateway/`, other components, generated registries |
 
 If an implementer believes a token or an allowlist is wrong, it stops and reports the conflict with evidence. It does not work around a check.
@@ -50,8 +50,8 @@ The registries are generated; do not edit them. Run `pnpm registry` after adding
   - Do not add props that affect neither shape nor behavior (`B8`); trace every prop to a class, `data-*` attribute, or behavior. Names must describe the actual role matching `intent` (`B10`).
   - Every value on an axis must produce a visible difference (`B4`). Remove duplicate-looking values or create a real step between them.
   - `variant` sets appearance only (`B5`). Structural choices (`placement`, `padding`, `floating`, `attached`, `compact`, `inline`) go in separate props.
-  - A primitive with a surface (`button`, `input`, `select`, `badge`, `chip`, and the like) supports all five shared `variant` values: `solid`, `subtle`, `soft`, `outline`, `ghost` (`B2`). If you include `soft`, include `subtle` too. Leave a value out only when it cannot be drawn differently on that component, and record why in the catalog entry's `variants` note.
-  - A composite (`card`, `composer`, `date-picker`, property editors, and the like) has one default design and no `variant` axis (`B3`). Do not fold several designs into one component. The only exceptions are `well-card` (`surface`, `soft`, `outline`) and `message` (`solid`, `soft`, `subtle`, `outline`), whose designs differ only in container surface face.
+  - `variant` follows the v2.0 role subsets documented in `FOUNDATION.md` and `PRINCIPLES.md` §4.1–4.2 (`B2`): reserve `solid` for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface; field controls use `outline | soft | ghost` (`+ bare` on `PickerTrigger`); `Badge`/`Chip`/`Alert` use `soft | outline`; `SegmentedControl` uses `soft | outline | ghost`; `ToggleGroup`/`ListRowButton` use `soft | ghost`. Never combine double border + recessed fill emphasis in light mode.
+  - A composite (`card`, `composer`, `date-picker`, property editors, and the like) keeps one layout and exposes `variant` only where surface face genuinely differs (`B3`: e.g. `well-card` `surface | outline`, `message` `subtle | soft | outline`, `agent-request` `soft | outline | ghost`, `color-picker`, inspector editors). Single-design components (`floating-bar`, `calendar`, `side-panel`, `timeline`, `progress`, `separator`, `slider`) expose no `variant` axis.
   - State signals (`on`, `selected`, `error`, thumb, check mark, selection outline) stay the same even when `variant` and `tone` differ (`B6`).
   - `tone` only on the status components `alert`, `toast`, `badge`, `progress`, `empty-state`, `loading-indicator`, `agent-request`, `avatar`, and `kbd`, and on the controls `button`, `icon-button`, `chip`, `checkbox`, `switch`, `slider`, and `radio-group` (`B11`). A status that belongs to one row (`severity`, `warning`, `status`, upload progress) is a row prop, not a `tone` or state prop on the container (`B12`).
   - `shadow` only on floating components (`dialog`, `popover`, `menu`, `toast`, `floating-bar`, `date-picker`, `sheet`, `tooltip`, and the popups of `select`, `combobox`, and `color-picker`) and on card and surface components (`side-panel`, `card`, `well-card`, `choice-tiles`, `theme-gallery`, `property-stack`, `stack-row`, `calendar`, `agent-request`, and `accordion`) (`B14`). Listed components without a `shadow` prop (`sheet`, `tooltip`, `select` popup) use fixed elevation; controls and editors have no `shadow` prop. If a shadow belongs to a single part, apply it to that part.
@@ -62,7 +62,7 @@ The registries are generated; do not edit them. Run `pnpm registry` after adding
 - **Styling (B15–B20, B22, B27):**
   - Use Tailwind classes in cva only, and merge them with `cn()` from `lib/cn.ts`.
   - Write class strings as static literals. G2 rejects template-built class names.
-  - Use token utilities only, for example `bg-surface`, `h-control-lg`, `rounded-md`, `text-body`, `shadow-md`, `duration-quick`. The names come from `packages/tokens/src/tokens.mjs`.
+  - Use token utilities only, for example `bg-surface`, `h-control-lg`, `rounded-md`, `text-body`, `shadow-md`, `duration-quick`. The names come from `packages/ir/src/foundation/tokens.mjs`.
   - Follow Design Grammar v2 (`BL / SL / SZ / TL / GL / CG`) in `packages/catalog/generated/contexts/grammar.md` (`B18`): escalate boundaries as `Space -> Surface -> 1px Hairline`, separate siblings exclusively with parent `gap-*` (reserving `margin` for `reset`, `auto`, `negative-bleed`, and audited `design-allow`), use the Polar 10-step canonical ladder and `400`/`500` typography (`font-semibold` is banned), and derive concentric inner radii with `concentricInnerRadius`.
   - The theme resets every Tailwind namespace, so `bg-red-500` or `p-7` does not compile. G2 flags them.
   - Arbitrary values may reference `var(--cs-*)`. The only literal lengths allowed are the hairlines `0.5px`, `1px`, `1.5px`, and `2px`. Never use a literal color, `!important`, inline styles, or CSS files.
@@ -169,7 +169,7 @@ component or change what it is for, update `packages/catalog/src/specs/entries/<
 | Layer | Readers | Files |
 |---|---|---|
 | Agent-facing (shipped) | consumer agents and people | `packages/catalog/skills/caustic/` (`SKILL.md` and `reference/`), the `caustic` CLI output, `packages/catalog/generated/{bundles,contexts}/` (`catalog.json`, `agent-index.json`, `grammar.md`, `guide.md`), `packages/react/AGENTS.md`, the docs site "For agents" page |
-| Authoring source | contributors | `packages/catalog/src/` (`schema`, `specs/{constitution,grammar,archetypes,catalog-scope,guide,entries}`, `rules`, `pipeline`) |
+| Authoring source | contributors | `packages/ir/src/` (`foundation`, `grammar`, `rules`, `emitters`) and `packages/catalog/src/` (`schema`, `specs/{catalog-scope,guide,entries}`, `pipeline`) |
 | Repo guides | people and agents working with this repo at hand | `PRINCIPLES.md` (UX principles and selection/composition), `FOUNDATION.md` (design rationale) |
 | Internal | contributors | this guide, the gateway |
 
@@ -207,17 +207,17 @@ Ask these questions before handing off a component (`pnpm check:static <id>` ans
 
 Node and pnpm versions come from `package.json` (`engines`, `packageManager`); `just` and `mise` are optional conveniences.
 
-- **While working:** `pnpm typecheck`, `pnpm tokens:check`, `pnpm catalog:check`, `pnpm check:static <id>` for the components you changed.
+- **While working:** `pnpm ir:check`, `pnpm typecheck`, `pnpm tokens:check`, `pnpm catalog:check`, `pnpm check:static <id>` for the components you changed.
 - **Before a PR:** `pnpm check` (G0, G2 and the unit tests; the unit tests take a few minutes because they render every fixture).
 - **Code quality:** `pnpm lint:strict` (oxlint, no warnings allowed), `pnpm fmt:check` (oxfmt), `pnpm knip` (unused code), `pnpm depcruise` (package boundaries). All four must pass. Format with `pnpm fmt` or `pnpm exec oxfmt <files>`.
 - **Blame:** repository-wide formatting commits are listed in `.git-blame-ignore-revs`. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips them locally (GitHub reads the file on its own).
-- **CI** is started by hand (`workflow_dispatch`) for now: install, `typecheck`, `tokens:check`, `icons:check`, `catalog:check`, `registry:check`, `test:catalog`, `test:install`, `pnpm check`, `test:install:next`, `lint:strict`, `fmt:check`, `knip`, and `depcruise`.
+- **CI** (`verify.yml` / `release.yml`): install, `ir:check`, `typecheck`, `typecheck:tests`, `tokens:check`, `icons:check`, `catalog:check`, `registry:check`, `test:catalog`, `test:install`, `pnpm check`, `lint:strict`, `fmt:check`, `knip`, and `depcruise`.
 
 ## Registry
 
 `pnpm registry:build` writes the registry the docs site serves at `/registry/`: `apps/docs/public/registry/index.json` and one `<id>.json` per item. The files are committed; `pnpm registry:check` fails when they are stale, so run the build after you change a component, a lib, a hook, an icon, the tokens, or the package version. The builder is `packages/gateway/src/registry-build.ts`.
 
-Items: one per component (`<id>`), one per shared file (`lib-<name>`, `hook-<name>`, `effect-<name>`), `icons`, `tokens`, and `styles` (the stylesheet entry). Fixtures are not part of any item.
+Items: one per component (`<id>`), one per shared file (`lib-<name>`, `hook-<name>`, `effect-<name>`), `icons`, `icons-orbs`, `tokens`, and `styles` (the stylesheet entry). Fixtures are not part of any item.
 
 ### Item format (`formatVersion: 1`)
 
@@ -228,7 +228,7 @@ The type and the reader are in `packages/cli/src/registry/item.ts`. An item is o
 | `formatVersion` | `1`. A reader refuses a version it does not know. |
 | `id`, `kind`, `title` | `kind` is `component`, `lib`, or `tokens`. |
 | `version` | The `@caustic-ui/react` version the item was built from. |
-| `files` | `{ path, content, encoding?, sha256 }`. `path` is relative to the app's Caustic folder, and the relative imports inside the sources follow that layout. `encoding: "base64"` marks binary files (fonts). |
+| `files` | `{ path, content, encoding?, sha256 }`. `path` is relative to the app's Caustic folder, and the relative imports inside the sources follow that layout. `encoding: "base64"` marks binary assets if any are ever added (fonts are zero-redistribution MIT and are never bundled). |
 | `dependencies` | npm packages the files import, name to exact version. |
 | `registryDependencies` | Ids of other items the files import; `caustic add` copies them too. |
 
@@ -236,7 +236,7 @@ The type and the reader are in `packages/cli/src/registry/item.ts`. An item is o
 
 ## Packaging and releasing
 
-`@caustic-ui/react`, `@caustic-ui/icons`, `@caustic-ui/tokens`, `@caustic-ui/catalog`, and `@caustic-ui/cli` are published; `@caustic-ui/gateway` is private. In the workspace the packages export their TypeScript sources; `publishConfig.exports` swaps in the built files when you run `pnpm pack` or `pnpm publish`, so publish with pnpm, not npm. `pnpm build` builds all five (`dist/`).
+`@caustic-ui/react`, `@caustic-ui/icons`, `@caustic-ui/tokens`, `@caustic-ui/catalog`, and `@caustic-ui/cli` are published; `@caustic-ui/ir` and `@caustic-ui/gateway` are private. In the workspace the packages export their TypeScript sources; `publishConfig.exports` swaps in the built files when you run `pnpm pack` or `pnpm publish`, so publish with pnpm, not npm. `pnpm build` builds all five (`dist/`).
 
 Publishing with npm would ship a broken package: npm ignores `publishConfig.exports`, so `exports` would point at `src/` files that are not in the package, and `workspace:` ranges would go out unreplaced. Each public package therefore has a `prepublishOnly` script that fails unless the publishing tool is pnpm. `pnpm release` (`changeset publish`) uses pnpm in this repository and passes it.
 

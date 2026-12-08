@@ -5,8 +5,9 @@ Semantic light, dark, and compact density tokens engineered so readability, elev
 ## Usage
 
 ```css
-/* Import base tokens + Tailwind CSS v4 @theme mapping */
-@import "@caustic-ui/tokens/caustic.css";
+/* Import Tailwind CSS v4 first, wrap caustic.css in layer(base) so resets never override utilities, then load the @theme map */
+@import "tailwindcss";
+@import "@caustic-ui/tokens/caustic.css" layer(base);
 @import "@caustic-ui/tokens/theme.css";
 ```
 
@@ -27,10 +28,13 @@ npx @caustic-ui/cli fonts local    # downloads SHA-256-verified SUIT-Variable.wo
 
 | Import path | Output |
 |---|---|
-| `@caustic-ui/tokens/caustic.css` | CSS custom properties (`:root`, `[data-theme="dark"]`, `[data-density="compact"]`) |
-| `@caustic-ui/tokens/theme.css` | Tailwind CSS v4 `@theme` bindings |
+| `@caustic-ui/tokens/caustic.css` | CSS custom properties (`:root`, `[data-theme="dark"]`, `[data-density="compact"]`) + base resets (import with `layer(base)`) |
+| `@caustic-ui/tokens/tokens.css` | CSS custom properties only (`caustic.tokens.css`, no base element resets) |
+| `@caustic-ui/tokens/theme.css` | Tailwind CSS v4 `@theme` bindings & Caustic utilities |
 | `@caustic-ui/tokens/tokens` | ESM token metadata, font URLs (`fontHref`, `suitFontHref`, `hangulUnicodeRange`), and contrast specs (`dist/tokens.mjs`) |
 | `@caustic-ui/tokens/contrast` | Build-verified WCAG contrast pair results (`dist/contrast.json`) |
+| `@caustic-ui/tokens/tw-merge.json` | Custom `tailwind-merge` class group scale definitions |
+| `@caustic-ui/tokens/tokens.core.json`, `@caustic-ui/tokens/tokens.light.json`, `@caustic-ui/tokens/tokens.dark.json` | W3C DTCG JSON token files (`core`, `light`, `dark`) |
 
 ## License
 

@@ -54,8 +54,8 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Card emphasis. outline (default) = surface with the 1px inset edge (border.subtle); ghost = no fill and no edge. The card has no tone.',
-    radius: 'Card corner radius (BlockRadius2: a container takes no full). Default md.',
+      'Card emphasis. outline (default) = bg-surface with the 1px inset edge (border-subtle); ghost = no fill and no edge. The card has no tone.',
+    radius: 'Card corner radius (BlockRadius: a container takes no full). Default md.',
     kind: 'CodeDiffLine kind. add = success wash with a + sign; remove = danger wash with a − sign.',
     syntax: 'CodeDiffToken kind.',
   },

@@ -532,10 +532,13 @@ export const font = {
 
 // Official web font URLs & Hangul unicode-range. caustic.css and styles.css never emit remote @import calls;
 // apps wire these via `npx @caustic-ui/cli fonts` (<link>, next/font/google, or local SHA-256-verified self-hosting).
+export const suitVersion = '2.0.5';
 export const fontHref =
   'https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap';
-export const suitFontHref =
-  'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css';
+export const suitFontHref = `https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@${suitVersion}/fonts/variable/woff2/SUIT-Variable.css`;
+export const suitWoff2Url = `https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@${suitVersion}/fonts/variable/woff2/SUIT-Variable.woff2`;
+export const suitLicenseUrl = `https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@${suitVersion}/LICENSE`;
+export const suitWoff2Sha256 = 'aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23';
 // Hangul (jamo, compatibility jamo, extended A/B, syllables), CJK symbols and punctuation, and full-width forms,
 // so local SUIT Variable @font-face declarations apply only to Korean text and keep Latin/digits on Geist.
 export const hangulUnicodeRange =

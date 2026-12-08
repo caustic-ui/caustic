@@ -51,7 +51,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Card look, set on ThemeGallery for every card: outline = surface.base with a border.subtle hairline (the default); soft = neutral.well, no hairline; ghost = no fill, no hairline. Hover, checked and focus are the same in every variant.',
+      'Card look, set on ThemeGallery for every card: outline = bg-surface with a border-subtle hairline (the default); soft = bg-bg-sunken, no hairline; ghost = no fill, no hairline. Hover, checked and focus are the same in every variant.',
     radius: 'Card corner; md is the built-in radius.',
     shadow:
       'Card elevation at rest; none is the default (inline surfaces rest flat without a drop shadow; the hairline is the one depth cue).',

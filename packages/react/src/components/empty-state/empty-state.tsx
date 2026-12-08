@@ -35,7 +35,7 @@ export type EmptyStateVariant = 'plain' | 'dashed';
 export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   /** Padding, icon, gaps and title step: xs inline, sm an empty list result, md (default) an empty page or panel, lg a hero. */
   size?: EmptyStateSize | undefined;
-  /** Colour family of the icon glyph. neutral is text.secondary. */
+  /** Colour family of the icon glyph. neutral is text-text-secondary. */
   tone?: Tone | undefined;
   /** Outline of the region: plain (default, none) or dashed. Component-specific: it is the region's own look, not an emphasis ladder. */
   variant?: EmptyStateVariant | undefined;

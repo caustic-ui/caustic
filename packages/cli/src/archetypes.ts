@@ -1,7 +1,10 @@
 // Hop 1 (`caustic archetypes`) & Hop 2 (`caustic compose`) CLI/MCP handlers over the compiled Archetype Knowledge Graph.
 import {
+  ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
   ARCHETYPE_TIERS,
+  SCROLL_MODELS,
+  SURFACE_MODES,
   TOPOLOGY_KINDS,
   composeArchetypes,
   getMacroMap,
@@ -24,15 +27,6 @@ import {
 import { closest, str, UsageError, type Parsed } from './args.ts';
 import { graphForCatalog } from './info.ts';
 import { run } from './run.ts';
-
-const SURFACES: readonly SurfaceMode[] = ['M1', 'M2', 'M3', 'M1/M2', 'M2/M3'];
-const DENSITIES: readonly ArchetypeDensity[] = ['default', 'spacious', 'compact'];
-const SCROLLS: readonly ScrollModel[] = [
-  'document',
-  'independent-panes',
-  'sticky-companion',
-  'viewport-stage',
-];
 
 function parseEnum<T extends string>(
   label: string,
@@ -120,9 +114,9 @@ export function queryOptionsFromParsed(p: Parsed): ArchetypeQueryOptions {
   const tier = parseEnum<ArchetypeTier>('tier', str(p.flags.tier), ARCHETYPE_TIERS);
   const family = parseEnum<ArchetypeFamily>('family', str(p.flags.family), ARCHETYPE_FAMILIES);
   const topology = parseEnum<TopologyKind>('topology', str(p.flags.topology), TOPOLOGY_KINDS);
-  const surface = parseEnum<SurfaceMode>('surfaceMode', str(p.flags.surface), SURFACES);
-  const density = parseEnum<ArchetypeDensity>('density', str(p.flags.density), DENSITIES);
-  const scroll = parseEnum<ScrollModel>('scrollModel', str(p.flags.scroll), SCROLLS);
+  const surface = parseEnum<SurfaceMode>('surfaceMode', str(p.flags.surface), SURFACE_MODES);
+  const density = parseEnum<ArchetypeDensity>('density', str(p.flags.density), ARCHETYPE_DENSITIES);
+  const scroll = parseEnum<ScrollModel>('scrollModel', str(p.flags.scroll), SCROLL_MODELS);
   const after = str(p.flags.after);
   const before = str(p.flags.before);
   const inside = str(p.flags.inside);
@@ -162,8 +156,8 @@ export function queryOptionsFromArgs(a: Record<string, unknown>): ArchetypeQuery
   const tier = parseEnum<ArchetypeTier>('tier', get('tier'), ARCHETYPE_TIERS);
   const family = parseEnum<ArchetypeFamily>('family', get('family'), ARCHETYPE_FAMILIES);
   const topology = parseEnum<TopologyKind>('topology', get('topology'), TOPOLOGY_KINDS);
-  const surface = parseEnum<SurfaceMode>('surfaceMode', get('surface'), SURFACES);
-  const density = parseEnum<ArchetypeDensity>('density', get('density'), DENSITIES);
+  const surface = parseEnum<SurfaceMode>('surfaceMode', get('surface'), SURFACE_MODES);
+  const density = parseEnum<ArchetypeDensity>('density', get('density'), ARCHETYPE_DENSITIES);
   const rawScroll = get('scroll');
   const rawScrollModel = get('scrollModel');
   if (rawScroll && rawScrollModel && rawScroll !== rawScrollModel) {
@@ -171,7 +165,7 @@ export function queryOptionsFromArgs(a: Record<string, unknown>): ArchetypeQuery
       `conflicting scroll ("${rawScroll}") and scrollModel ("${rawScrollModel}"); pass only scroll`,
     );
   }
-  const scroll = parseEnum<ScrollModel>('scroll', rawScroll ?? rawScrollModel, SCROLLS);
+  const scroll = parseEnum<ScrollModel>('scroll', rawScroll ?? rawScrollModel, SCROLL_MODELS);
   const after = get('after');
   const before = get('before');
   const inside = get('inside');
@@ -207,9 +201,8 @@ function fmtEdgeList(label: string, items: readonly string[]): string[] {
 }
 
 export function macroMapLines(map: ArchetypeMacroMap): string[] {
-  const lines = [
-    `Archetype Knowledge Graph (${map.totalArchetypes} total: app-frame=${map.tierCounts['app-frame']}, solo-screen=${map.tierCounts['solo-screen']}, section=${map.tierCounts.section}, panel=${map.tierCounts.panel})`,
-  ];
+  const tierSummary = ARCHETYPE_TIERS.map((tier) => `${tier}=${map.tierCounts[tier]}`).join(', ');
+  const lines = [`Archetype Knowledge Graph (${map.totalArchetypes} total: ${tierSummary})`];
   const w = Math.max(0, ...map.families.map((f) => f.family.length));
   for (const f of map.families) {
     const tiers = f.primaryTiers.join('/');
@@ -358,10 +351,7 @@ export function composeLines(res: ComposeResult): string[] {
     lines.push('root frame:', ...formatArchetypeBlock(res.root));
   }
   if (res.sequence.length) {
-    lines.push(
-      res.sequence.length ? 'sequence:' : '',
-      ...res.sequence.flatMap(formatArchetypeBlock),
-    );
+    lines.push('sequence:', ...res.sequence.flatMap(formatArchetypeBlock));
   }
   if (res.transitions.length) {
     lines.push('', 'transitions:');

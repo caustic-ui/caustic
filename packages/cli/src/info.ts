@@ -2,14 +2,18 @@
 // nothing. An agent calls it before it writes code, so it does not guess versions.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  BANNED_WEIGHT_UTILS,
+  SPACE_CANONICAL_PX,
   buildArchetypeGraph,
   bundlesDir,
   catalogPath as catalogBundlePath,
   contextsDir,
   loadArchetypeGraph,
+  loadIrFingerprint,
   skillsDir,
   type ArchetypeGraph,
   type Catalog,
@@ -57,17 +61,25 @@ export function contextFile(file: string): string | undefined {
   return candidates.find((p) => existsSync(p));
 }
 
+const BANNED_WEIGHTS_HINT = [...BANNED_WEIGHT_UTILS].join(', ');
+
 export const TOKEN_USE: Record<string, string> = {
-  color: 'bg-* text-* border-* fill-* stroke-* ring-* outline-* divide-*',
-  size: 'h-* w-* size-* min-h-* min-w-* max-h-* max-w-* (named sizes; also p-*, gap-* where a size fits)',
-  spacing:
-    'p-* m-* gap-* inset-* (1px scale; canonical Polar steps 0, 4, 8, 12, 16, 24, 32, 48, 64, 96; space siblings with parent gap-*, never space-*)',
+  color: 'bg-* text-* border-* fill-* stroke-* ring-* inset-ring-* outline-* divide-*',
+  size: 'h-* w-* size-* min-h-* min-w-* max-h-* max-w-* (includes row-*, field-*, control-*, icon-*, measure-*, page-*, shell-*, studio-*; also p-*, gap-* where a size fits)',
+  spacing: `p-* m-* gap-* inset-* (1px scale; canonical Polar steps ${SPACE_CANONICAL_PX.join(', ')}; space siblings with parent gap-*, never space-*)`,
   radius: 'rounded-*',
   shadow: 'shadow-*',
   text: 'text-* (a type role sets size, line height, tracking and weight)',
-  font: 'font-* (ui | mono family; normal (400) | medium (500) weight; never font-semibold, font-bold, font-extrabold, or font-black)',
+  font: `font-* (ui | mono family; normal (400) | medium (500) weight; never ${BANNED_WEIGHTS_HINT})`,
   motion: 'full utilities: duration-*, ease-*, animate-*',
-  material: 'full utilities (orb, shimmer, and spectrum-* only on agent components)',
+  tracking: 'tracking-* (e.g. tracking-kicker on uppercase labels)',
+  blur: 'blur-* / backdrop-blur-*',
+  breakpoint:
+    'compact:* / medium:* / wide:* semantic viewport breakpoints (Tailwind default sm..2xl are removed)',
+  z: 'z-* (canvas=0 through palette=100)',
+  opacity: 'opacity-* (never use disabled:opacity-*; use disabled semantic tokens)',
+  material:
+    'full utilities (selected, transition-control, transition-thumb, press, enter-*, reveal, stagger, focus-ring, focus-field, scrollbar-none, glass*; orb, shimmer, and spectrum-* only on agent components)',
 };
 
 export type GrammarDoc = {
@@ -146,14 +158,26 @@ function isGraphSynchronized(loaded: ArchetypeGraph, catalog: Catalog): boolean 
       n.surfaceMode === a.surfaceMode &&
       n.density === a.density &&
       n.pageWidth === a.pageWidth &&
+      n.measure === a.measure &&
       n.scrollModel === a.scrollModel &&
+      n.flowAxis === a.flowAxis &&
       n.topologyKind === a.topology.kind &&
+      n.tracks === a.topology.tracks &&
+      sameStringList(n.typographyPairings, a.typographyPairings) &&
+      sameStringList(n.keywords, a.keywords ?? []) &&
       sameStringList(
         n.zoneSlots,
         a.zones.map((z) => z.slot),
       ) &&
       n.summary === a.summary &&
-      n.bestFor === a.bestFor
+      n.bestFor === a.bestFor &&
+      a.mixes.every(
+        (m) =>
+          (loaded.adj.out[a.id]?.some((e) => e.target === m.with && e.relation === m.relation) ??
+            false) ||
+          (loaded.adj.in[a.id]?.some((e) => e.target === m.with && e.relation === m.relation) ??
+            false),
+      )
     );
   });
 }
@@ -240,7 +264,7 @@ export function grammarDomainMarkdown(md: string, domainTitle: string): string {
 
 const PACKAGES = ['react', 'icons', 'tokens', 'catalog', 'cli'] as const;
 
-type Found = { version: string; path: string; source: 'node_modules' | 'workspace' };
+type Found = { version: string; path: string; source: 'node_modules' | 'workspace' | 'transitive' };
 
 function readJson(file: string): Record<string, unknown> | undefined {
   try {
@@ -282,6 +306,26 @@ function findPackage(name: string, cwd: string): Found | undefined {
   return undefined;
 }
 
+/** Resolves a transitive dependency (e.g. @caustic-ui/tokens or @caustic-ui/icons under pnpm) via @caustic-ui/react. */
+function findTransitivePackage(
+  name: string,
+  cwd: string,
+  reactPath: string | undefined,
+): Found | undefined {
+  try {
+    const reactPkgJson = reactPath
+      ? join(cwd, reactPath, 'package.json')
+      : createRequire(join(cwd, 'package.json')).resolve('@caustic-ui/react/package.json');
+    if (!existsSync(reactPkgJson)) return undefined;
+    const pkgJson = createRequire(reactPkgJson).resolve(`@caustic-ui/${name}/package.json`);
+    const version = versionOf(pkgJson);
+    if (!version) return undefined;
+    return { version, path: dirname(pkgJson), source: 'transitive' };
+  } catch {
+    return undefined;
+  }
+}
+
 /** The range the nearest package.json declares for a package. */
 function declared(name: string, cwd: string): string | undefined {
   for (const dir of ancestors(cwd)) {
@@ -320,7 +364,7 @@ function skillVersion(dir: string): string | undefined {
   return /^version:\s*"?([^"\n]+)"?\s*$/m.exec(head)?.[1]?.trim();
 }
 
-/** The skill folder this CLI ships (packages/catalog/skills/caustic in the monorepo, or skills/ inside the package). */
+/** The skill folder this CLI ships (packages/catalog/skills/caustic in the monorepo, or skills/ inside @caustic-ui/catalog). */
 export function bundledSkill(): string | undefined {
   const here = dirname(fileURLToPath(import.meta.url));
   for (const dir of ancestors(here)) {
@@ -357,6 +401,11 @@ export type Info = {
     digest: string;
     path: string | undefined;
   };
+  ir: {
+    dsFingerprint: string;
+    version: string;
+    generatedFrom: string;
+  } | null;
   tokens: { designVersion: string; name: string; package: string | null; semanticTokens: number };
   skill: {
     path: string;
@@ -380,6 +429,36 @@ export function collectInfo(catalog: Catalog, catalogPath: string | undefined, c
           path: relative(cwd, found.path) || '.',
         }
       : null;
+  }
+  const reactRelPath = packages['@caustic-ui/react']?.path;
+  for (const transitiveName of ['tokens', 'icons'] as const) {
+    const key = `@caustic-ui/${transitiveName}`;
+    if (!packages[key]) {
+      const found = findTransitivePackage(transitiveName, cwd, reactRelPath);
+      if (found) {
+        const range = declared(transitiveName, cwd);
+        packages[key] = {
+          installed: found.version,
+          ...(range ? { declared: range } : {}),
+          source: found.source,
+          path: relative(cwd, found.path) || '.',
+        };
+      }
+    }
+  }
+  let ir: Info['ir'] = null;
+  const irPath = bundleFile('ir-fingerprint.json');
+  if (irPath) {
+    try {
+      const fp = loadIrFingerprint(irPath);
+      ir = {
+        dsFingerprint: fp.dsFingerprint,
+        version: fp.version,
+        generatedFrom: fp.generatedFrom,
+      };
+    } catch {
+      /* ignore unreadable fingerprint bundle */
+    }
   }
   let skill: Info['skill'] = null;
   for (const dir of ancestors(cwd)) {
@@ -416,6 +495,7 @@ export function collectInfo(catalog: Catalog, catalogPath: string | undefined, c
           : 'unknown',
       path: catalogPath,
     },
+    ir,
     tokens: {
       designVersion: catalog.semantic?.version ?? 'unknown',
       name: catalog.semantic?.name ?? 'unknown',
@@ -436,7 +516,7 @@ export function infoLines(i: Info): string[] {
     '',
     `catalog: ${i.catalog.version}, ${i.catalog.components} components, ${i.catalog.archetypes} archetypes`,
     `  built from ${i.catalog.generatedFrom}`,
-    `  digest ${i.catalog.digest.slice(0, 19)}`,
+    `  digest ${i.catalog.digest.slice(0, 19)}${i.ir ? `, ir ${i.ir.dsFingerprint}` : ''}`,
   );
   lines.push(
     '',

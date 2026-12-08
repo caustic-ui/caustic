@@ -1,6 +1,11 @@
 // Class-string helpers: splitting variants, deciding whether a token looks like a Tailwind utility, and finding literal
 // colours and lengths in arbitrary values and style values.
-import { HAIRLINE_LENGTHS } from '@caustic-ui/catalog';
+import {
+  HAIRLINE_LENGTHS,
+  LEGACY_SHADOW_NAMES,
+  LEGACY_SPACE_RE,
+  LITERAL_COLOR_RE,
+} from '@caustic-ui/catalog';
 import { defined, distance } from './text.ts';
 
 /** Splits `hover:data-[state=open]:!bg-x` at top-level colons (not inside [] or ()). */
@@ -38,6 +43,7 @@ export function splitVariants(cls: string): {
 // Utility roots whose values come from the theme (or that people misspell), longest first so `min-w` beats `m`.
 const PREFIXES = [
   'inset-shadow',
+  'inset-ring',
   'drop-shadow',
   'backdrop-blur',
   'underline-offset',
@@ -240,6 +246,8 @@ const NAMESPACES: Record<string, string[]> = {
   bg: COLOR,
   border: COLOR,
   ring: COLOR,
+  'inset-ring': COLOR,
+  'ring-offset': COLOR,
   outline: COLOR,
   divide: COLOR,
   fill: COLOR,
@@ -300,7 +308,9 @@ export function looksLikeUtility(cls: string, vocabulary: Map<string, Set<string
     );
   const r = utilityRoot(utility);
   if (!r) return false;
+  if (LEGACY_SPACE_RE.test(utility)) return true;
   const value = r.value.replace(/\/[\w.[\]()-]+$/, '');
+  if (r.root === 'shadow' && LEGACY_SHADOW_NAMES.has(value)) return true;
   if (/^-?\d|^\[|^\(|^\d+\/\d+$/.test(value)) return true;
   if (PALETTE.test(value) || KEYWORDS.has(value)) return true;
   for (const ns of namespacesOf(r.root))
@@ -347,18 +357,18 @@ const NAMED = new Set(
   ).split(' '),
 );
 
-const COLOR_FN = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/;
+const COLOR_FN = LITERAL_COLOR_RE;
 
 /** Removes var(--cs-*) references (and var(--x) without a fallback), so only literal text remains. */
 const stripVars = (v: string) => v.replace(/var\(--[a-zA-Z0-9-]+\)/g, ' ');
 
-/** Literal colours and non-hairline px/rem lengths in a CSS value; `words` splits identifiers for named colours. */
+/** Literal colours and non-hairline px/rem/em lengths in a CSS value; `words` splits identifiers for named colours. */
 export function literalsIn(value: string, opts: { namedColors: boolean }): string[] {
   const v = stripVars(value).replace(/_/g, ' ');
   const out: string[] = [];
   const fn = v.match(new RegExp(COLOR_FN.source, 'g'));
   if (fn) out.push(...fn.map((f) => (f.startsWith('#') ? f : f + '…)')));
-  for (const m of v.matchAll(/(^|[^\w.#-])(-?\d*\.?\d+)(px|rem)\b/g)) {
+  for (const m of v.matchAll(/(^|[^\w.#-])(-?\d*\.?\d+)(px|rem|em)\b/g)) {
     const num = defined(m[2], 'number of a length');
     const unit = defined(m[3], 'unit of a length');
     const len = num.replace(/^-/, '') + unit;

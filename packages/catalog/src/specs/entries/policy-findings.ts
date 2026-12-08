@@ -24,7 +24,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   category: 'inspector',
   props: {
-    size: 'PolicyFindingsList prop. Finding rows: block padding and type are 6 and ui-xs (xs), 8 and ui-sm (sm), 10 and ui-dense (md), 12 and ui (lg). The title type steps ui-xs, ui-strong, ui-md, ui-lg; the location type is ui-xs, ui-xs, footnote, footnote.',
+    size: 'PolicyFindingsList prop. Finding rows scale block padding and typography cleanly from xs (text-caption) through sm (text-small), md (text-body), and lg (text-prose) with muted caption locations.',
     counts: 'PolicyFindingsSummary prop. Counts shown in the summary chips.',
     'aria-label': 'PolicyFindingsList prop. Accessible name of the findings list.',
     severity: 'PolicyFindingsItem prop. Severity.',

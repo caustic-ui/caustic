@@ -35,7 +35,7 @@ export const entry: CatalogEntryInput = defineEntry({
       Enter: 'follows the focused link',
     },
     pointer: [
-      'hover on an ancestor link fills it with neutral.hover and raises the text to primary',
+      'hover on an ancestor link fills it with bg-fill-hover and raises the text to primary',
     ],
     a11yNotes: [
       'The current page carries aria-current="page" and is not a link.',

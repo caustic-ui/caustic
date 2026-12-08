@@ -26,6 +26,7 @@ export function NavRow({ active }: { active: boolean }) {
 ## Subpaths
 
 - `@caustic-ui/icons`: tree-shakeable React 19 icon components and `IconEmphasisProvider`.
+- `@caustic-ui/icons/icons`: direct barrel of all 330 icon components (without context provider exports).
 - `@caustic-ui/icons/meta`: icon catalog metadata (`iconMeta`, `ICON_CATEGORIES`, `ICON_DOMAINS`, `iconCount`).
 - `@caustic-ui/icons/svg`: `renderIconSvg(name, { size, emphasis })` for static SVG export.
 

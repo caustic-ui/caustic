@@ -40,7 +40,7 @@ export const entry: CatalogEntryInput = defineEntry({
     radius: 'Panel radius. Unset keeps md.',
     shadow:
       'Panel elevation. Defaults to none for standalone inline use; DatePicker passes shadow="lg" for its popup.',
-    size: 'Day cell height and type: xs 28 / ui-sm, sm 32 / ui-sm, md 36 / ui, lg 40 / ui-lg.',
+    size: 'Day cell height and type: xs 28 / text-caption, sm 32 / text-small, md 36 / text-body, lg 40 / text-prose.',
     inline:
       'Render in place, without portal or positioning (the calendar is itself the panel, so this only matters inside DatePicker).',
   },
@@ -89,7 +89,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'role="grid" labelled by the title; one tab stop (roving tabindex) on the selected day, else today, else the first day. Arrow keys move focus; the grid scrolls nothing.',
       'The title is aria-live="polite" so month changes are announced. It sits in a button that opens the month/year picker (Popover: role="dialog", aria-label “Choose month and year”); the two columns are listboxes with roving tabindex and aria-selected options.',
       'Each day has an accessible name with the full date (“Thursday, October 8, 2026”) and aria-selected; today also has aria-current="date". The visible number alone is not the name.',
-      'Selected endpoints use accent.on on accent.solid; in-range days are selection.on on selection.fill (the inverted selection); the state is also in aria-selected. Today is the grey fill and aria-current="date".',
+      'Selected endpoints use text-inverse on surface-inverse; in-range days use text-text on fill-selected; the state is also in aria-selected. Today uses a muted fill and aria-current="date".',
       'Inside a DatePicker the panel is role="dialog" with aria-label “Choose dates”; the calendar itself adds no role to its root.',
     ],
   },

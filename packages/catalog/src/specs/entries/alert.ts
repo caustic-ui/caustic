@@ -45,7 +45,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Info, success and warning render role="status" (polite); danger renders role="alert" (assertive).',
       'The tone is carried by the message text, not by color alone; the icon is aria-hidden.',
-      'The message uses the text ink on the surface (default) or the status -text on its -wash (soft and subtle); the status icon is the 3 : 1 mark. Actions from the actions prop are Buttons in the alert tone (solid / soft keep their own text contrast); controls without a tone in the free action content and the dismiss button take the alert tone through the tone scope.',
+      'The message uses the text ink on the surface (outline, default) or the status -text on its -wash (soft); the status icon is the 3 : 1 mark. Actions from the actions prop are Buttons in the alert tone (solid / soft keep their own text contrast); controls without a tone in the free action content and the dismiss button take the alert tone through the tone scope.',
     ],
   },
 });

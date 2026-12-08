@@ -127,6 +127,15 @@
         "./skills/*": "./skills/*",
         "./package.json": "./package.json"
       }
+    },
+    "@caustic-ui/cli": {
+      "version": "2.0.0-alpha.0",
+      "exports": {
+        "./registry-item": "./src/registry/item.ts"
+      },
+      "publishExports": {
+        "./package.json": "./package.json"
+      }
     }
   }
 }

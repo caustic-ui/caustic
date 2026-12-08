@@ -185,7 +185,7 @@ function formatDefault(value: unknown): string {
 
 function InstallStrip({ entry }: { entry: CatalogComponent }) {
   const [tab, setTab] = useState<'cli' | 'import'>('cli');
-  const cliCmd = `npx @caustic-ui/cli add ${entry.id}`;
+  const cliCmd = `npx @caustic-ui/cli add ${entry.id} --install`;
   const activeText = tab === 'cli' ? cliCmd : entry.import;
 
   return (

@@ -39,8 +39,12 @@ export declare const densityDesktop: {
   readonly component: Readonly<Record<string, number>>;
 };
 export declare const font: Readonly<Record<string, string>>;
+export declare const suitVersion: string;
 export declare const fontHref: string;
 export declare const suitFontHref: string;
+export declare const suitWoff2Url: string;
+export declare const suitLicenseUrl: string;
+export declare const suitWoff2Sha256: string;
 export declare const hangulUnicodeRange: string;
 export declare const type: Readonly<
   Record<string, readonly [string, number, number, number, number]>

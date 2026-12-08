@@ -18,14 +18,14 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'The swatch edge. outline (default) = the 1px inset hairline; soft = a 3px mat around the paint; ghost = no edge. Disabled always draws the disabled.border hairline.',
+      'The swatch edge. outline (default) = the 1px inset hairline; soft = a 3px mat around the paint; ghost = no edge. Disabled always draws the border-subtle hairline.',
     radius:
       'Corner radius token. md (the default) keeps the size radius (xs xs, sm sm, md md, lg lg); any other value wins.',
     size: 'Swatch size: xs 16px (xs radius), sm 20px (sm radius), md 32px (md radius), lg 40px (lg radius, control-xl); the check badge steps with it.',
     color:
       'CSS color or gradient to paint, e.g. "#e2763f", "linear-gradient(90deg, #e2763f, #5f4994)" or "var(--cs-color-surface-inverse)". Set as the --cs-well-color custom property.',
     selected:
-      'This swatch is the active one: a 2px selection.fill (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts.',
+      'This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts.',
     asChild: 'Render the child (a popover trigger) with swatch styling.',
   },
   events: {

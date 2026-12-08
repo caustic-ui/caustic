@@ -8,6 +8,7 @@ import type { AgentIndex, Catalog, DocsCatalog } from './schema/catalog.schema.t
 import type { ArchetypeGraph } from './generated/rules/archetype-graph-builder.ts';
 
 export * from './schema/catalog.schema.ts';
+export * from './generated/foundation/style-vocab.ts';
 export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
 export * from './generated/rules/predicates.ts';
@@ -95,11 +96,16 @@ export {
   type DesignGrammar as DesignGrammarData,
 } from './generated/grammar/grammar.ts';
 export {
+  CANONICAL_ELEVATION_KEYS,
   CANONICAL_GAP_TOKENS,
   CONTAINER_PAD_PX,
   CONTAINER_PAD_TOKENS,
+  FONT_SETUP,
+  GRAMMAR_GAP_ALIASES,
+  HAIRLINE_LENGTHS_LIST,
   MEASURE_CH,
   MEASURE_TOKENS,
+  OFF_POLAR_STEPS_PX,
   PAGE_WIDTH_PX,
   PAGE_WIDTH_TOKENS,
   RADIUS_PX,
@@ -108,6 +114,7 @@ export {
   SPACE_CANONICAL_PX,
   SPACE_PX,
   SURFACE_PADDINGS_PX,
+  TYPE_ROLE_NAMES,
   TYPE_ROLE_PX,
   type RadiusTokenId,
   type SizeScaleStep,
@@ -134,6 +141,28 @@ export interface TokenScalesBundle {
   readonly measureCh: Readonly<Record<string, string>>;
   readonly typeRolePx: Readonly<Record<string, number>>;
   readonly luminanceSunkenDelta: number;
+  readonly sizeLadders: {
+    readonly row: Readonly<Record<string, number>>;
+    readonly rowCompact: Readonly<Record<string, number>>;
+    readonly field: Readonly<Record<string, number>>;
+    readonly fieldCompact: Readonly<Record<string, number>>;
+    readonly control: Readonly<Record<string, number>>;
+    readonly controlCompact: Readonly<Record<string, number>>;
+    readonly icon: Readonly<Record<string, number>>;
+  };
+  readonly iconStrokeSpec: {
+    readonly default: number;
+    readonly muted: number;
+    readonly selected: number;
+    readonly nonScaling: boolean;
+  };
+  readonly optionRowSizes: readonly string[];
+  readonly trackingEm: Readonly<Record<string, number>>;
+  readonly blurPx: Readonly<Record<string, number>>;
+  readonly zIndex: Readonly<Record<string, number>>;
+  readonly opacity: Readonly<Record<string, number>>;
+  readonly breakpointPx: Readonly<Record<string, number>>;
+  readonly strokePx: Readonly<Record<string, number>>;
 }
 
 export interface ExportsManifestBundle {
@@ -289,6 +318,12 @@ function isTokenScalesBundle(value: unknown): value is TokenScalesBundle {
     'padPx',
     'radiusPx',
     'pageWidthPx',
+    'measureCh',
+    'typeRolePx',
+    'luminanceSunkenDelta',
+    'sizeLadders',
+    'iconStrokeSpec',
+    'optionRowSizes',
   ]);
 }
 

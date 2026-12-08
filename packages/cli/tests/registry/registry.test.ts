@@ -52,7 +52,7 @@ function item(
   };
 }
 
-function writeRegistry(dir: string, items: RegistryItem[]) {
+function writeRegistry(dir: string, items: RegistryItem[], version = items[0]?.version ?? '1.0.0') {
   mkdirSync(dir, { recursive: true });
   const entries = items.map((i) => ({
     id: i.id,
@@ -64,7 +64,7 @@ function writeRegistry(dir: string, items: RegistryItem[]) {
   }));
   writeFileSync(
     join(dir, 'index.json'),
-    JSON.stringify({ formatVersion: FORMAT_VERSION, version: '1.0.0', items: entries }),
+    JSON.stringify({ formatVersion: FORMAT_VERSION, version, items: entries }),
   );
   for (const i of items) writeFileSync(join(dir, `${i.id}.json`), JSON.stringify(i));
 }
@@ -391,6 +391,82 @@ void describe('init, add, diff, update (synthetic registry)', () => {
     } finally {
       rmSync(appTw, { recursive: true, force: true });
       rmSync(appCustom, { recursive: true, force: true });
+    }
+  });
+
+  void it('handles removed upstream items gracefully in diff and update and refreshes outdated shared deps', async () => {
+    const reg2 = tmp();
+    const app2 = tmp();
+    try {
+      mkdirSync(join(app2, 'src'), { recursive: true });
+      writeFileSync(
+        join(app2, 'package.json'),
+        JSON.stringify({ dependencies: { react: '19.0.0' } }),
+      );
+      writeFileSync(join(app2, 'src/index.css'), '@import "tailwindcss";\n');
+      writeRegistry(reg2, [
+        item('lib-util', { 'lib/util.ts': 'export const util = 1;\n' }, [], '1.0.0'),
+        item(
+          'thing',
+          {
+            'components/thing/thing.tsx':
+              "import { util } from '../../lib/util.ts';\nexport const Thing = () => util;\n",
+          },
+          ['lib-util'],
+          '1.0.0',
+        ),
+        item(
+          'legacy',
+          { 'components/legacy/legacy.tsx': 'export const Legacy = () => null;\n' },
+          [],
+          '1.0.0',
+        ),
+        item('styles', { 'styles.css': '@import "tailwindcss";\n' }, [], '1.0.0'),
+      ]);
+      assert.equal((await run(['init', '--cwd', app2, '--registry', reg2, '--no-skill'])).code, 0);
+      assert.equal((await run(['add', 'thing', 'legacy', '--cwd', app2])).code, 0);
+
+      // Upstream v2 removes `legacy`, updates `lib-util` to 2.0.0, and adds `thing2` depending on `lib-util`.
+      writeRegistry(reg2, [
+        item('lib-util', { 'lib/util.ts': 'export const util = 2;\n' }, [], '2.0.0'),
+        item(
+          'thing',
+          {
+            'components/thing/thing.tsx':
+              "import { util } from '../../lib/util.ts';\nexport const Thing = () => util;\n",
+          },
+          ['lib-util'],
+          '2.0.0',
+        ),
+        item(
+          'thing2',
+          {
+            'components/thing2/thing2.tsx':
+              "import { util } from '../../lib/util.ts';\nexport const Thing2 = () => util;\n",
+          },
+          ['lib-util'],
+          '2.0.0',
+        ),
+        item('styles', { 'styles.css': '@import "tailwindcss";\n' }, [], '2.0.0'),
+      ]);
+
+      // Adding `thing2` must refresh outdated shared dependency `lib-util` from 1.0.0 -> 2.0.0.
+      const add2 = await run(['add', 'thing2', '--cwd', app2]);
+      assert.equal(add2.code, 0, add2.out);
+      assert.match(read(app2, 'src/caustic/lib/util.ts'), /util = 2/);
+      assert.equal(JSON.parse(read(app2, 'caustic.json')).installed['lib-util'].version, '2.0.0');
+
+      // `diff` and `update` with no args must not crash when `legacy` was removed upstream.
+      const diffRes = await run(['diff', '--cwd', app2]);
+      assert.equal(diffRes.code, 0, diffRes.out);
+      assert.match(diffRes.out, /legacy.*removed from the upstream registry/i);
+
+      const updRes = await run(['update', '--cwd', app2]);
+      assert.equal(updRes.code, 0, updRes.out);
+      assert.match(updRes.out, /skip legacy: removed from the upstream registry/i);
+    } finally {
+      rmSync(reg2, { recursive: true, force: true });
+      rmSync(app2, { recursive: true, force: true });
     }
   });
 

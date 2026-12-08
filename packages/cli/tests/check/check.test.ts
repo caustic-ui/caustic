@@ -627,6 +627,10 @@ void describe('caustic check', () => {
       (name) => !catalogExports.has(name) && !NON_COMPONENT_EXPORTS.has(name),
     );
     assert.deepEqual(uncovered, []);
+    const staleAllowlist = [...NON_COMPONENT_EXPORTS].filter(
+      (name) => !(name in reactPkg) || catalogExports.has(name),
+    );
+    assert.deepEqual(staleAllowlist, []);
   });
 
   void it('skips caustic.json copied dir unless a file inside it is explicitly targeted', async () => {

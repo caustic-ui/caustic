@@ -62,7 +62,7 @@ export const entry: CatalogEntryInput = defineEntry({
       Space: 'activate',
     },
     pointer: [
-      'hover draws fill-hover over the face (danger-wash on a ghost or outline danger row)',
+      'hover draws fill-hover over the face (danger-wash on a ghost danger row)',
       'a selected row keeps fill-selected under the pointer',
       'a disabled row takes no pointer events and no hover',
     ],

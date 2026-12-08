@@ -30,7 +30,7 @@ export const entry: CatalogEntryInput = defineEntry({
     shadow: 'Height shadow of the surface.',
     size: 'The width step. Compact xs 280 (popover-md) with the compact inset and an 8px gap, sm 320 (xs pads 10px); sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.',
     dividers:
-      'Hairlines (border.subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame.',
+      'Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame.',
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial state. Inline defaults to open.',
     modal: 'Trap focus and hide the page from assistive tech.',

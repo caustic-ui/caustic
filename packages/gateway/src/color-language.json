@@ -45,7 +45,7 @@
     },
     "radio-group": {
       "slots": ["radio-group-label"],
-      "reason": "A disabled option's label takes disabled.text; WCAG 1.4.3 exempts inactive controls. Owner, 2026-10-25: design over gate."
+      "reason": "A disabled option's label takes text-text-disabled; WCAG 1.4.3 exempts inactive controls. Owner, 2026-10-25: design over gate."
     },
     "property-stack": {
       "slots": ["stack-row-title", "stack-row-label", "stack-row-meta", "stack-row-icon"],
@@ -57,7 +57,7 @@
     },
     "color-tile": {
       "slots": ["color-tile-mark"],
-      "reason": "The audit mark keeps success/danger text on neutral.track; light success.text measures under 4.5:1 there, a token-level design-over-contrast warning."
+      "reason": "The audit mark keeps success/danger text on bg-fill-track; light text-success measures under 4.5:1 there, a token-level design-over-contrast warning."
     },
     "choice-group": {
       "slots": [
@@ -66,7 +66,7 @@
         "choice-group-price",
         "choice-group-price-unit"
       ],
-      "reason": "selectedFill=\"solid\" keeps paper text on neutral.solid as the owner chose (2026-10-28, choice-cards option E, light-oriented); dark mode measures about 2:1."
+      "reason": "selectedFill=\"solid\" keeps text-text-inverse on bg-surface-inverse as the owner chose (2026-10-28, choice-cards option E, light-oriented); dark mode measures about 2:1."
     }
   }
 }

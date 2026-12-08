@@ -10,9 +10,12 @@ import {
   HEADING_BALANCE_UTILS,
   HEADING_ROLE_RE,
   KICKER_TRACKING_UTILS,
+  LEGACY_SPACE_RE,
+  MEASURE_CH,
   OFF_POLAR_SPACING_RE,
   RAW_MEASURE_RE,
   RESTING_EDGE_RE,
+  SPACE_CANONICAL_PX,
   STAT_TABULAR_UTILS,
   gapPx,
   hasTopPadding,
@@ -943,12 +946,15 @@ export function analyzeFile(
       );
     }
     if (RAW_MEASURE_RE.test(utility)) {
+      const measures = Object.entries(MEASURE_CH)
+        .map(([k, v]) => `max-w-${k} (${v})`)
+        .join(', ');
       report(
         'typo-raw-measure',
         at,
         cls,
         `"${cls}" uses a raw character-width measure.`,
-        'Use a semantic measure token: max-w-measure-narrow (45ch), max-w-measure-body (60ch), or max-w-measure-prose (68ch).',
+        `Use a semantic measure token: ${measures}.`,
       );
     }
     if (isPlaceholderNonTokenClass(cls)) {
@@ -960,13 +966,22 @@ export function analyzeFile(
         'Use placeholder:text-text-placeholder (or placeholder:text-text-disabled when disabled).',
       );
     }
+    if (LEGACY_SPACE_RE.test(utility)) {
+      report(
+        'layout-polar-ladder',
+        at,
+        cls,
+        `"${cls}" uses a deprecated legacy spacing shim.`,
+        `Use canonical Polar spacing utilities (${SPACE_CANONICAL_PX.join(', ')}) or short semantic tokens (gap-sm, p-card).`,
+      );
+    }
     if (OFF_POLAR_SPACING_RE.test(utility)) {
       report(
         'layout-polar-ladder',
         at,
         cls,
-        `"${cls}" uses an off-Polar intermediate spacing step (6, 10, 14, 20).`,
-        'Snap to the 10-step Polar canonical ladder: 0, 4, 8, 12, 16, 24, 32, 48, 64, 96.',
+        `"${cls}" uses an off-Polar intermediate spacing step.`,
+        `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}.`,
       );
     }
     if (utility === 'box-content') {
@@ -1993,14 +2008,16 @@ export function analyzeFile(
     return undefined;
   };
   const isPrimarySolidButton = (o: Opening): boolean => {
-    if (resolveTag(o.tagName) !== 'Button') return false;
+    const tag = resolveTag(o.tagName);
+    if (tag !== 'Button' && tag !== 'IconButton') return false;
     const hasSpread = attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a));
     const variantAttr = attrNamed(o, 'variant');
     if (variantAttr) {
       const vals = stringValues(variantAttr);
       if (!vals.length || !vals.every((v) => v.value === 'solid')) return false;
-    } else if (hasSpread) {
-      return false;
+    } else {
+      // Button defaults to variant="solid"; IconButton defaults to variant="ghost".
+      if (tag === 'IconButton' || hasSpread) return false;
     }
     const toneAttr = attrNamed(o, 'tone');
     if (toneAttr) {

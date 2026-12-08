@@ -9,6 +9,8 @@ const Allowlist = z.object({
   spacingSteps: z.array(z.number()),
   durationNames: z.array(z.string()),
   fontWeights: z.array(z.string()),
+  zIndex: z.array(z.number()),
+  opacity: z.array(z.number()),
 });
 
 const Resolved = z.object({ hex: z.string(), alpha: z.number() });
@@ -35,6 +37,11 @@ export interface TokensSource {
   elevation: { light: Record<string, string>; dark: Record<string, string> };
   motion: {
     duration: Record<string, number>;
+    uiDuration?: Record<string, number> | undefined;
+    loopDuration?: Record<string, number> | undefined;
+    springs?:
+      | Record<string, { stiffness: number; damping: number; ms: number; easing: string }>
+      | undefined;
     easing: Record<string, string>;
     scale: Record<string, number>;
     shift: { enter: number };
@@ -76,6 +83,19 @@ export const TokensSource: z.ZodType<TokensSource> = z.object({
   }),
   motion: z.object({
     duration: z.record(z.string(), z.number()),
+    uiDuration: z.record(z.string(), z.number()).optional(),
+    loopDuration: z.record(z.string(), z.number()).optional(),
+    springs: z
+      .record(
+        z.string(),
+        z.object({
+          stiffness: z.number(),
+          damping: z.number(),
+          ms: z.number(),
+          easing: z.string(),
+        }),
+      )
+      .optional(),
     easing: z.record(z.string(), z.string()),
     scale: z.record(z.string(), z.number()),
     shift: z.object({ enter: z.number() }),
@@ -127,6 +147,11 @@ export function deriveTokens(tokensDist: string): Record<string, string[]> {
       ...ns('ease').map((n) => `ease-${n}`),
       ...ns('animate').map((n) => `animate-${n}`),
     ]),
+    tracking: uniq(ns('tracking')),
+    blur: uniq(ns('blur')),
+    breakpoint: uniq(ns('breakpoint')),
+    z: [...allow.zIndex].toSorted(byNumber).map(String),
+    opacity: [...allow.opacity].toSorted(byNumber).map(String),
     material: uniq(utilities),
   };
 }
@@ -164,7 +189,16 @@ export function deriveSemantic(src: TokensSource): { semantic: CatalogSemantic; 
       groups: src.semanticGroups,
       tokens,
       elevation: src.elevation,
-      motion: src.motion,
+      motion: {
+        duration: src.motion.duration,
+        ...(src.motion.uiDuration ? { uiDuration: src.motion.uiDuration } : {}),
+        ...(src.motion.loopDuration ? { loopDuration: src.motion.loopDuration } : {}),
+        ...(src.motion.springs ? { springs: src.motion.springs } : {}),
+        easing: src.motion.easing,
+        scale: src.motion.scale,
+        shift: src.motion.shift,
+        stagger: src.motion.stagger,
+      },
     },
     errors,
   };

@@ -82,8 +82,8 @@
     },
     {
       "path": "icons/caustic/index.ts",
-      "content": "'use client';\nexport type { CausticIcon, CausticIconProps, GlyphData, IconEmphasis, SolidSpec, SvgPrimitive } from './types.ts';\nexport { IconEmphasisProvider, useIconEmphasis, type IconEmphasisProviderProps } from './emphasis.tsx';\nexport { createCausticIcon } from './create-icon.tsx';\nexport * from './icons.ts';\n",
-      "sha256": "2d6d5b712311e907598fa84302a88c1a92b25d643e944912c97906bdc35633ab"
+      "content": "'use client';\nexport type { CausticIcon, CausticIconProps, GlyphData, IconCategory, IconDef, IconDomain, IconEmphasis, IconMeta, SolidSpec, SvgPrimitive } from './types.ts';\nexport { IconEmphasisProvider, useIconEmphasis, type IconEmphasisProviderProps } from './emphasis.tsx';\nexport { createCausticIcon } from './create-icon.tsx';\nexport * from './icons.ts';\n",
+      "sha256": "615424c400329105e2c83ecbd24633a64db88bf8deb0c6c610f83b2859a6c7af"
     },
     {
       "path": "icons/ICONS-NOTICE.md",

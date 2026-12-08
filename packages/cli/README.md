@@ -21,25 +21,25 @@ Every command takes `--json`, which writes structured output to stdout. Text out
 |---|---|
 | `npx @caustic-ui/cli` | Catalog status and the next commands to run. |
 | `npx @caustic-ui/cli discover [--scope core\|studio\|all] [--category c]` | Compact map of components grouped by category plus Hop 0 Archetype Super-Graph. |
-| `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--surface m] [--after id] [--before id] [--inside id] [--slot s] [--q text]` | Hop 1 faceted filter and graph-neighbor walk across the Archetype Knowledge Graph. |
-| `npx @caustic-ui/cli compose <id…> [--slot name=id1,id2]` | Hop 2 assemble multi-band or slot-nested Zone Blueprints with transition boundaries, rhythm checks, and layout primitives. |
+| `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--surface m] [--density d] [--scroll s] [--after id] [--before id] [--inside id] [--slot s] [--q text] [--limit n]` | Hop 1 faceted filter and graph-neighbor walk across the Archetype Knowledge Graph. |
+| `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Hop 2 assemble multi-band or slot-nested Zone Blueprints with transition boundaries, rhythm checks, and layout primitives. |
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | All components, one line each. `--tree` groups them by category. |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c] [--limit n]` | Ranks components for a need written in plain words, each with its category, and lists alternatives under "also consider". `--category` filters results strictly to that category. |
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Component detail. `brief` gives the intent, category, import line and parts. `api` adds props, sub-part props, defaults, flags, pairs, consider, guidance and the label requirement. `full` adds prop descriptions and part anatomy. Takes ids (`segmented-control`) or export names (`SegmentedControlItem`). |
-| `npx @caustic-ui/cli tokens [group] [--values [--theme light\|dark]]` | Token utilities by group: color, size, spacing, radius, shadow, text, font, motion, material. `--values` lists semantic color, elevation (shadow), and motion values. Only these names compile, because the theme resets every Tailwind namespace. |
-| `npx @caustic-ui/cli prompt <id> [--no-source] [--registry dir]` | One prompt that installs and fits a component. It includes the component's source when the app, the package or a registry folder has it; `--no-source` leaves the source out. |
+| `npx @caustic-ui/cli tokens [group] [--values [--theme light\|dark]]` | Token utilities by group (`color`, `size`, `spacing`, `radius`, `shadow`, `text`, `font`, `motion`, `tracking`, `blur`, `breakpoint`, `z`, `opacity`, `material`). `--values` lists semantic color, elevation (shadow), motion (UI durations + springs), and IR numeric scales (`--values scales`). |
+| `npx @caustic-ui/cli prompt <id> [--no-source] [--registry dir]` | One prompt that installs and fits a component. It includes the component's source when copied into the app via `add` or read from `--registry`; `--no-source` leaves the source out. |
 | `npx @caustic-ui/cli plan "<requirement>"` | A compositional screen plan for a requirement: Grammar Archetypes, category-grouped components, install commands and prompts. |
-| `npx @caustic-ui/cli info` | Installed versions, catalog digest, token count and the installed skill. |
+| `npx @caustic-ui/cli info` | Installed versions, catalog digest, IR fingerprint, token count and the installed skill. |
 | `npx @caustic-ui/cli docs guide` | The bundled guide document as plain text. |
 | `npx @caustic-ui/cli grammar [domain]` | Prints machine-readable Design Grammar v2 domains (`boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `page-layout`). |
 | `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path] [--force]` | Configures Geist, Geist Mono, and SUIT Variable fonts for your runtime (auto-detects Electron `local`, Next.js `next`, or web `cdn`). `local` downloads `SUIT-Variable.woff2` (v2.0.5, SHA-256 verified) and `OFL.txt` and generates a local `fonts.css`. |
-| `npx @caustic-ui/cli check <files…> [--rules a,b] [--github] [--advisory] [--list-rules]` | Checks code against the tokens and the component API. `--rules` runs only the named rules, `--github` prints GitHub annotations, `--advisory` also shows advisory findings, and `--list-rules` lists every rule. Rules and files listed as `ignoreRules` and `ignoreFiles` in `.caustic/config.json` are skipped. |
+| `npx @caustic-ui/cli check <files…> [--rules a,b] [--github] [--advisory] [--list-rules]` | Checks code against the tokens, component APIs, layout/typography/geometry rules, and CSS. `--rules` runs only the named rules, `--github` prints GitHub annotations, `--advisory` also shows advisory findings, and `--list-rules` lists every rule. Rules and files listed as `ignoreRules` and `ignoreFiles` in `.caustic/config.json` are skipped. |
 | `npx @caustic-ui/cli init [--dir path] [--force] [--no-skill] [--no-client] [--target dir] [--alias a] [--css file] [--registry url] [--fonts cdn\|local\|next\|system]` | Writes `caustic.json`, which records the component folder, import alias, stylesheet entry and registry, and installs the agent skill into `.claude/skills/caustic`. `--dir` changes the skill folder, `--no-skill` skips the skill, `--no-client` skips client config injection, `--force` rewrites an existing `caustic.json`, and `--fonts` configures or recommends runtime font setup. |
 | `npx @caustic-ui/cli init --client claude\|agents\|cursor\|vscode [--dry-run]` | Writes or refreshes the Caustic block in `CLAUDE.md`, `AGENTS.md` or `.cursor/rules/caustic.mdc`. For `claude`, `cursor`, and `vscode`, also adds the `caustic` MCP server to `.mcp.json`, `.cursor/mcp.json`, or `.vscode/mcp.json`. Only the text between the Caustic markers is replaced, and other entries stay. `--dry-run` prints the diff instead of writing. |
 | `npx @caustic-ui/cli add <id…> [--force] [--install] [--registry location]` | Copies components, with the components and styles they use, from the registry into the app. A file that differs from the registry is not overwritten unless `--force` is given. `--install` runs the package install command. `--registry` reads from another registry location, in place of `CAUSTIC_REGISTRY` and the one in `caustic.json`. |
-| `npx @caustic-ui/cli diff [id…]` | Shows how the app's copies differ from the registry. Prints `the app matches the registry` when nothing differs. |
-| `npx @caustic-ui/cli update [id…] [--force] [--dry-run] [--install]` | Brings copies up to date. Files you edited are kept. A file that both you and the registry changed is refused unless `--force` is given. `--dry-run` previews the changes. |
-| `npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | Runs the local MCP server on stdio. See [For agents](#for-agents). |
+| `npx @caustic-ui/cli diff [id…] [--registry location]` | Shows how the app's copies differ from the registry. Prints `the app matches the registry` when nothing differs. |
+| `npx @caustic-ui/cli update [id…] [--force] [--dry-run] [--install] [--registry location]` | Brings copies up to date. Files you edited are kept. A file that both you and the registry changed is refused unless `--force` is given. `--dry-run` previews the changes. |
+| `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | Runs the local MCP server on stdio. See [For agents](#for-agents). |
 
 ## Exit codes
 
@@ -91,10 +91,10 @@ tokens: Caustic 2.0.0-alpha.0, 100 semantic tokens, package 2.0.0-alpha.0
 
 ## For agents
 
-Run the local MCP server with this command. It exposes all 13 lookups (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `prompt`, `tokens`, `grammar`, `check`, `plan`, and `info`) over stdio:
+Run the local MCP server with this command. It exposes all 14 tools (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, and `info`) and 9 `caustic://*` resources over stdio:
 
 ```sh
-npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp
+npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp
 ```
 
 `npx @caustic-ui/cli docs guide` prints the bundled agent guide as plain text.

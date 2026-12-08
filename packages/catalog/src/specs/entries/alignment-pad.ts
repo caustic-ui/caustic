@@ -38,7 +38,7 @@ export const entry: CatalogEntryInput = defineEntry({
     orientation: 'Glyph direction.',
     disabled: 'Disables the pad (a free-position frame has no alignment).',
     variant: 'Well emphasis.',
-    radius: 'Well radius. Unset keeps lg.',
+    radius: 'Well radius. Unset keeps md.',
     size: 'Pad box: xs 48 (dense: cells under the 24px target), sm 64, md 72, lg 96 (own).',
   },
   events: {
@@ -48,8 +48,8 @@ export const entry: CatalogEntryInput = defineEntry({
     orientation:
       'Direction of the selected glyph: row = vertical bars, column = horizontal bars. Free, grid and wrap flows use column.',
     variant:
-      'The well: soft = neutral.well with the border.subtle hairline (default); outline = a 1px tone border, no fill; ghost = no well.',
-    radius: 'Well radius; default lg.',
+      'The well: soft = bg-bg-sunken with the border-subtle hairline (default); outline = a 1px tone border, no fill; ghost = no well.',
+    radius: 'Well radius; default md.',
   },
   docs: {
     keyboard: {

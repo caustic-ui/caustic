@@ -74,7 +74,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Section container: ghost = none (the default; the inspector panel draws the surface); soft = neutral.well fill; outline = 1px border.subtle hairline. The soft and outline containers pad 12px.',
+      'Section container: ghost = none (the default; the inspector panel draws the surface); soft = bg-bg-sunken fill; outline = 1px border-subtle hairline. The soft and outline containers pad 12px.',
     radius: 'Container corner. none (the default) gives square corners.',
   },
   docs: {

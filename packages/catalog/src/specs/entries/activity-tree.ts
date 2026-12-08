@@ -35,7 +35,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'ghost (default) = the bare tree, no box. soft = the surface.muted fill, 12px padding. subtle = the soft face plus a 1px inside border; use it when the box needs its edge. outline = no fill, a 1px border edge. The rows keep their own text colours. The tree has no tone. solid is not offered: a tree box is a tint or an edge, never a solid face.',
+      'ghost (default) = the bare tree, no box. soft = the bg-surface fill, 12px padding. subtle = the soft face plus a 1px inside border; use it when the box needs its edge. outline = no fill, a 1px border edge. The rows keep their own text colours. The tree has no tone. solid is not offered: a tree box is a tint or an edge, never a solid face.',
     radius:
       'Box corner radius (block radius token; a container takes no full). Default md. It shows on a boxed variant; a bare tree has no box.',
     gap: 'Space between the rows. auto keeps the rows flush; a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24. Calls under a step are rows too.',

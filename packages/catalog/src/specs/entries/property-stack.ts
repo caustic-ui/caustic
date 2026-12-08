@@ -90,7 +90,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Titled: ghost (default) is the bare section, soft sits on surface.muted, and outline has a 1px border edge. Untitled: passed to every StackRow. ghost has no fill until hover, soft is the muted row, and outline has a 1px border edge.',
+      'Titled: ghost (default) is the bare section, soft sits on bg-surface, and outline has a 1px border edge. Untitled: passed to every StackRow. ghost has no fill until hover, soft is the muted row, and outline has a 1px border edge.',
     radius:
       'Corner radius of the root, by radius token: the section, or the bare list root. Rows keep their own md radius. Default none.',
     shadow: 'Elevation of the root. Default none.',

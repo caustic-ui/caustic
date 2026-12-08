@@ -321,7 +321,7 @@ const SINGLE_PIECE_CVA_RE =
 const SINGLE_PIECE_SIZE_RE =
   /^(?:size-radio-dot|size-check|size-presence|size-2|size-4|size-8|size-12|size-16|size-20|w-2|h-control-compact-xs)$/;
 
-const HEIGHT_STEP_RE = /^(?:min-)?h-(field|control|row)-(xs|sm|md|lg|xl|2xl)$/;
+const HEIGHT_STEP_RE = /^(?:min-)?h-(field|control|row)(?:-compact)?-(xs|sm|md|lg|xl|2xl)$/;
 
 // ── GL1–GL4 for one component ──────────────────────────────────────────────────────────────
 

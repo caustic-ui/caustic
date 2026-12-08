@@ -56,7 +56,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'Emphasis (strongest first). soft (default) = the tone soft face, no edge (review: raised surface). outline = no face, a 1px tone edge. ghost = no face and no edge; a review keeps its raised face without elevation.',
     radius:
-      "Root corner (a composite takes BlockRadius2; full is for single-piece components only). Unset keeps the kind's own: proposal md, review lg, permission and question md, record md.",
+      "Root corner (a composite takes BlockRadius; full is for single-piece components only). Unset keeps the kind's own: proposal md, review lg, permission and question md, record md.",
     shadow:
       "Elevation of the root (floating only). Unset: lg for a review panel (none on ghost), none for the resting kinds, which keep their 1px hairline. A set level on a resting kind takes the hairline's place, so the card has one depth cue.",
   },

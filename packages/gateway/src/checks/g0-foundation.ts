@@ -95,34 +95,25 @@ function failureOutput(e: unknown): string {
 }
 
 export async function g0(c: Collector): Promise<void> {
-  // 1. Contrast gate and build integrity: rebuilding must succeed and leave dist unchanged.
-  const before =
-    readFileSync(join(tokensDist, 'caustic.css'), 'utf8') +
-    readFileSync(join(tokensDist, 'theme.css'), 'utf8');
+  // 1. Contrast gate and build integrity: read-only --check must succeed (never mutate dist/ during static checks).
   try {
-    execFileSync(process.execPath, [join(root, 'packages/tokens/src/build.mjs')], {
+    execFileSync(process.execPath, [join(root, 'packages/tokens/src/build.mjs'), '--check'], {
       stdio: 'pipe',
     });
   } catch (e) {
+    const out = failureOutput(e);
+    const isStale = out.includes('dist is stale');
     c.fail({
       gate: 'G0',
-      check: 'contrast',
-      message: 'Token build failed (contrast rule or token error).',
-      actual: failureOutput(e),
-      fix: 'Fix packages/ir/src/foundation/tokens.mjs and run pnpm ir; components cannot be gated on a broken foundation.',
+      check: isStale ? 'dist-stale' : 'contrast',
+      message: isStale
+        ? 'packages/tokens/dist is out of date with packages/ir/src/foundation/tokens.mjs.'
+        : 'Token build failed (contrast rule or token error).',
+      actual: out,
+      fix: 'Fix packages/ir/src/foundation/tokens.mjs and run pnpm ir; components cannot be gated on a broken or stale foundation.',
     });
     return;
   }
-  const after =
-    readFileSync(join(tokensDist, 'caustic.css'), 'utf8') +
-    readFileSync(join(tokensDist, 'theme.css'), 'utf8');
-  if (before !== after)
-    c.warn({
-      gate: 'G0',
-      check: 'dist-stale',
-      message:
-        'dist/ was out of date and has been rebuilt from packages/ir/src/foundation/tokens.mjs (run pnpm ir). Commit the rebuilt files.',
-    });
 
   const t = await tokenIndex();
   // 2. Naming: every semantic color is group.role in kebab-case and maps into theme.css.

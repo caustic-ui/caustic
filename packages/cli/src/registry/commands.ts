@@ -264,7 +264,7 @@ async function fetchInstalledItem(ctx: Context, id: string): Promise<RegistryIte
   return ctx.source.item(id);
 }
 
-/** The ids to install, dependencies first. Ids already in `skip` (installed) are not visited again. */
+/** The ids to install, dependencies first. Already-installed transitive deps are skipped only when their version matches the registry index. */
 async function resolveItems(
   ctx: Context,
   ids: string[],
@@ -272,18 +272,22 @@ async function resolveItems(
 ): Promise<RegistryItem[]> {
   const seen = new Set<string>();
   const order: RegistryItem[] = [];
-  let known: string[] | undefined;
+  let indexCache: Awaited<ReturnType<Context['source']['index']>> | undefined;
 
-  const ensureKnown = async (): Promise<string[]> => {
-    if (!known) known = (await ctx.source.index()).items.map((i) => i.id);
-    return known;
+  const ensureIndex = async () => {
+    if (!indexCache) indexCache = await ctx.source.index();
+    return indexCache;
   };
 
   const visit = async (id: string, requested: boolean): Promise<void> => {
-    const valid = await ensureKnown();
+    const idx = await ensureIndex();
+    const valid = idx.items.map((i) => i.id);
     if (!valid.includes(id))
       throw new UsageError(`unknown registry item "${id}"`, closest(id, valid));
-    if (seen.has(id) || (!requested && skip.has(id))) return;
+    const installedVersion = ctx.config.installed[id]?.version;
+    const upToDateInstalled =
+      skip.has(id) && (installedVersion === undefined || installedVersion === idx.version);
+    if (seen.has(id) || (!requested && upToDateInstalled)) return;
     seen.add(id);
 
     const item = await ctx.source.item(id);
@@ -433,7 +437,10 @@ async function addCommand(p: Parsed): Promise<number> {
   const done: RegistryItem[] = [];
   const failedIds = new Set<string>();
   for (const item of items) {
-    if (installed.has(item.id) && !force) {
+    const prev = ctx.config.installed[item.id];
+    const isOutdatedDep =
+      !requested.includes(item.id) && prev !== undefined && prev.version !== item.version;
+    if (installed.has(item.id) && !force && !isOutdatedDep) {
       result.skipped.push(item.id);
       lines.push(`${item.id}: already installed (use \`${run(`update ${item.id}`)}\`)`);
       continue;
@@ -447,7 +454,12 @@ async function addCommand(p: Parsed): Promise<number> {
     const files = materialize(ctx, item);
     const clash = files.filter((f) => {
       const have = readIfExists(f.abs);
-      return have !== undefined && !sameBytes(have, f.bytes);
+      if (have === undefined || sameBytes(have, f.bytes)) return false;
+      if (isOutdatedDep) {
+        const st = stateOf(ctx, item.id, f);
+        return st !== 'outdated' && st !== 'unchanged' && st !== 'missing' && st !== 'new';
+      }
+      return true;
     });
     if (clash.length && !force) {
       failedIds.add(item.id);
@@ -556,10 +568,31 @@ async function mapSequentially<T, R>(
 async function diffCommand(p: Parsed): Promise<number> {
   const ctx = context(p);
   const lines: string[] = [];
-  const report: { id: string; path: string; state: FileState }[] = [];
+  const report: { id: string; path: string; state: FileState | 'removed' }[] = [];
   const ids = targets(ctx, p);
-  const fetched = await mapSequentially(ids, (id) => fetchInstalledItem(ctx, id));
-  for (const [n, id] of ids.entries()) {
+  const explicit = p.positionals.length > 0;
+  let availableIds: Set<string> | undefined;
+  if (!explicit) {
+    try {
+      availableIds = new Set((await ctx.source.index()).items.map((i) => i.id));
+    } catch {
+      /* fall through to per-item fetch so RegistryUnavailableError surfaces as before */
+    }
+  }
+  const activeIds: string[] = [];
+  for (const id of ids) {
+    if (availableIds && !availableIds.has(id)) {
+      const files = Object.keys(ctx.config.installed[id]?.files ?? {});
+      for (const path of files.length ? files : [id]) {
+        report.push({ id, path, state: 'removed' });
+        lines.push(`${toPosix(join(ctx.config.dir, path))}: removed from the upstream registry`);
+      }
+      continue;
+    }
+    activeIds.push(id);
+  }
+  const fetched = await mapSequentially(activeIds, (id) => fetchInstalledItem(ctx, id));
+  for (const [n, id] of activeIds.entries()) {
     const item = fetched[n];
     if (!item) throw new Error(`registry item "${id}" was not fetched`);
     for (const f of materialize(ctx, item)) {
@@ -588,7 +621,13 @@ async function diffCommand(p: Parsed): Promise<number> {
   return 0;
 }
 
-type UpdateResult = { updated: string[]; kept: string[]; refused: string[]; added: string[] };
+type UpdateResult = {
+  updated: string[];
+  kept: string[];
+  refused: string[];
+  added: string[];
+  removed?: string[];
+};
 
 type PlannedUpdate =
   | { kind: 'skip-dep'; item: RegistryItem; failedDep: string }
@@ -610,12 +649,26 @@ async function updateCommand(p: Parsed): Promise<number> {
   const force = Boolean(p.flags.force);
   const dry = Boolean(p.flags['dry-run']);
   const ids = targets(ctx, p);
+  const explicit = p.positionals.length > 0;
   const lines: string[] = [];
   const result: UpdateResult = { updated: [], kept: [], refused: [], added: [] };
   const touched: RegistryItem[] = [];
   const failedIds = new Set<string>();
   const installed = new Set(Object.keys(ctx.config.installed));
-  const items = await resolveItems(ctx, ids, installed);
+  let activeIds = ids;
+  if (!explicit) {
+    const idx = await ctx.source.index();
+    const available = new Set(idx.items.map((i) => i.id));
+    const removed = ids.filter((id) => !available.has(id));
+    if (removed.length) {
+      result.removed = removed;
+      for (const id of removed) {
+        lines.push(`skip ${id}: removed from the upstream registry (local files kept)`);
+      }
+      activeIds = ids.filter((id) => available.has(id));
+    }
+  }
+  const items = activeIds.length ? await resolveItems(ctx, activeIds, installed) : [];
 
   // Pre-validate every resolved item before writing any file or caustic.json entry so a failing
   // dependency or dependent never leaves partial new dependencies behind.
@@ -652,18 +705,22 @@ async function updateCommand(p: Parsed): Promise<number> {
     plans.push({ kind: 'update-existing', item, states });
   }
 
-  // Only add new dependencies that are still required by at least one non-failed updated item.
+  // Only apply implicit dependencies (new or outdated transitive deps not explicitly targeted)
+  // that are still required by at least one non-failed explicitly targeted item.
+  const requestedSet = new Set(activeIds);
   const planById = new Map(plans.map((pl) => [pl.item.id, pl]));
-  const neededNewDeps = new Set<string>();
-  const activeQueue = plans.filter((pl) => pl.kind === 'update-existing').map((pl) => pl.item);
+  const neededImplicitDeps = new Set<string>();
+  const activeQueue = plans
+    .filter((pl) => pl.kind === 'update-existing' && requestedSet.has(pl.item.id))
+    .map((pl) => pl.item);
   for (let i = 0; i < activeQueue.length; i++) {
     const cur = activeQueue[i];
     if (!cur) continue;
     for (const depId of cur.registryDependencies) {
-      if (installed.has(depId) || neededNewDeps.has(depId)) continue;
+      if (requestedSet.has(depId) || neededImplicitDeps.has(depId)) continue;
       const depPlan = planById.get(depId);
-      if (depPlan?.kind === 'add-new') {
-        neededNewDeps.add(depId);
+      if (depPlan?.kind === 'add-new' || depPlan?.kind === 'update-existing') {
+        neededImplicitDeps.add(depId);
         activeQueue.push(depPlan.item);
       }
     }
@@ -683,7 +740,7 @@ async function updateCommand(p: Parsed): Promise<number> {
       continue;
     }
     if (pl.kind === 'add-new') {
-      if (!neededNewDeps.has(item.id)) {
+      if (!neededImplicitDeps.has(item.id)) {
         lines.push(`${item.id}: skipped because dependent update was refused`);
         continue;
       }
@@ -708,6 +765,10 @@ async function updateCommand(p: Parsed): Promise<number> {
           `refused ${label}: edited in the app and changed in the registry. Review \`${run(`diff ${item.id}`)}\`; pass --force to overwrite.`,
         );
       }
+      continue;
+    }
+    if (!requestedSet.has(item.id) && !neededImplicitDeps.has(item.id)) {
+      lines.push(`${item.id}: skipped because dependent update was refused`);
       continue;
     }
     const record = ctx.config.installed[item.id];
@@ -739,7 +800,12 @@ async function updateCommand(p: Parsed): Promise<number> {
   }
   if (!dry && touched.length > 0) writeConfig(ctx.cwd, ctx.config);
   const missing = packagesStep(ctx, touched, Boolean(p.flags.install) && !dry, lines);
-  if (ctx.asJson) json({ ...result, packages: missing });
+  if (ctx.asJson)
+    json({
+      ...result,
+      packages: missing,
+      ...(missing.length ? { installCommand: installCommand(ctx.cwd, missing) } : {}),
+    });
   else out(lines.length ? lines : ['everything is up to date']);
   return result.refused.length ? 1 : 0;
 }

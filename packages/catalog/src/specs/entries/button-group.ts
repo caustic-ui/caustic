@@ -47,7 +47,7 @@ export const entry: CatalogEntryInput = defineEntry({
       Space: 'activate the focused item',
     },
     pointer: [
-      'hover lifts a ghost item: control.raised with the control edge (the segmented thumb look)',
+      'hover lifts a ghost item: bg-surface-raised with the hairline control edge (the segmented thumb look)',
       'pressing an item runs its action once; the group keeps no selected state',
     ],
     a11yNotes: [

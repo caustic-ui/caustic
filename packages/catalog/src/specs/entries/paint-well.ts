@@ -43,11 +43,11 @@ export const entry: CatalogEntryInput = defineEntry({
       'true marks the hex field. A valid hex has 3, 4, 6 or 8 digits. A record marks only the named field, with aria-invalid, data-invalid and the danger edge on that field.',
     message: 'Error text for an invalid row.',
     disabled:
-      'true disables the row. A record disables only the named parts. Disabled changes the color, not the opacity. The well keeps the paint and takes the disabled.border edge (ColorWell aria-disabled). The hex and alpha fields take disabled.fill and disabled.text.',
+      'true disables the row. A record disables only the named parts. Disabled changes the color, not the opacity. The well keeps the paint and takes the border-subtle edge (ColorWell aria-disabled). The hex and alpha fields take bg-surface-muted and text-text-disabled.',
     commitMode:
       'live (default): typed values are clamped on commit, and a scrub commits at every step. release: a typed value stays a reported draft and is never clamped or dropped, and a scrub commits once, on release. The hex field keeps an invalid draft and reports it. The alpha field follows NumberField.',
     invalidMessage:
-      'Message shown under the row while the hex draft is invalid in commitMode release. It appears in danger.text and is linked to the hex input with aria-describedby. message is the error text shown when your code sets invalid. invalidMessage follows the draft state itself, so your code does not need to track it.',
+      'Message shown under the row while the hex draft is invalid in commitMode release. It appears in text-danger and is linked to the hex input with aria-describedby. message is the error text shown when your code sets invalid. invalidMessage follows the draft state itself, so your code does not need to track it.',
   },
   events: {
     onFieldFocus:

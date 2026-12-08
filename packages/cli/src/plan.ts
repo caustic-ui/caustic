@@ -427,8 +427,8 @@ export function planFor(
     byCategory,
     notes,
     install: {
-      npm: 'npm install @caustic-ui/react @caustic-ui/tokens',
-      add: ids.length ? run(`add ${ids.join(' ')}`) : '',
+      npm: `npm install @caustic-ui/react${catalog.version.includes('-') ? '@next' : ''}`,
+      add: ids.length ? run(`add ${ids.join(' ')} --install`) : '',
     },
     prompts,
     next,

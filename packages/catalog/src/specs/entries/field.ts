@@ -33,15 +33,15 @@ export const entry: CatalogEntryInput = defineEntry({
     hintIcon: 'Icon before the hint text. Success and error add their own icon.',
     error: 'Error message with a circle-alert icon; sets invalid on the control.',
     warning:
-      'Warning message with a triangle-alert icon (warning.text). Does not set invalid; ignored when error is set.',
+      'Warning message with a triangle-alert icon (text-warning). Does not set invalid; ignored when error is set.',
     success:
-      'Success message with a check icon (success.text). Ignored when error or warning is set.',
+      'Success message with a check icon (text-success). Ignored when error or warning is set.',
     necessity:
       'One choice, never both. required: a danger-coloured * after the label and aria-required on the control. optional: the optionalLabel mark after the label. Unset: no mark.',
     optionalLabel:
       'Text of the optional mark (e.g. "Optional"). Required, and only allowed, when necessity is optional (a discriminated union); no built-in default.',
     count: 'Character count or other label-row meta.',
-    overLimit: 'Colours the count danger.text when the limit is exceeded.',
+    overLimit: 'Colours the count text-danger when the limit is exceeded.',
     multiControl:
       'The field labels a set of controls (OTP cells, radios, a pair of inputs) instead of one: the root gets role="group" and aria-labelledby, the label is a span, and the single-control id wiring is skipped.',
     disabled: 'Disables the control.',

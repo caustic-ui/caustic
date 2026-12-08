@@ -17,7 +17,7 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     spacing:
       'Space kept on both sides across the line (margin above and below a horizontal rule, left and right of a vertical one): none 0, xs 4, sm 8, md 12, lg 16, xl 24 px.',
-    size: 'Line thickness and label scale: xs 0.5px / caption, gap 6; sm 1px / ui-xs, gap 8; md 1px / ui-sm, gap 12 (default); lg 2px / ui, gap 16.',
+    size: 'Line thickness and label scale: xs 0.5px / text-caption, sm 1px / text-caption, md 1px / text-small (default), lg 2px / text-body.',
     orientation: 'Direction of the rule.',
     decorative:
       'true removes the separator role (purely visual); false keeps role="separator" with aria-orientation.',

@@ -897,7 +897,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             defaultSize: 'md',
             compactDeltaPx: -4,
             notes:
-              'Table, list, and menu/select/combobox option rows default to row-md (36px) matching 14/20 body text and the 36px md trigger height (option rows step xs 28, sm 32, md 36, lg 40); Timeline selectable rows use a single canonical solid look (no variant prop); data-density="compact" steps every row down 4px (24/28/32/36/40/44).',
+              'Table, list, and option rows default to row-md (36px) matching 14/20 body text and the 36px md trigger height. Menu, NavList, and ListRowButton option rows step xs 28, sm 32, md 36, lg 40 (while field-backed Select and Combobox follow the sm 32 / md 36 / lg 40 field ladder); Timeline selectable rows use a single canonical solid inverted look (no variant prop); data-density="compact" steps every row down 4px (24/28/32/36/40/44).',
           },
         ],
       },
@@ -1189,7 +1189,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       },
       GL3: {
         title: 'Single Depth Cue & Overlay-Only Default Shadow',
-        rule: 'An element carries at most one depth cue in a given state: resting shadow-edge (or inset-ring) XOR floating shadow-sm / shadow-md / shadow-lg. Only overlay/floating components (Toast, Popover, Menu, Dialog, Sheet, Tooltip, FloatingBar, DatePicker popup, ColorPicker popup, AgentRequest review) default to shadow >= sm; inline shadow-surface components with a shadow prop (Card, WellCard, SidePanel, standalone Calendar, ThemeGallery, Accordion, ChoiceTiles, PropertyStack, StackRow) default to shadow="none", while Composer and ScrollRail carry no resting drop shadow and expose no shadow prop (color/canvas drag thumbs keep --cs-elevation-thumb for contrast over arbitrary gradients).',
+        rule: 'An element carries at most one depth cue in a given state: resting shadow-edge (or inset-ring) XOR floating shadow-sm / shadow-md / shadow-lg. Only overlay/floating components (Toast, Popover, Menu, Dialog, Sheet, Tooltip, FloatingBar, Select popup, Combobox popup, CommandPalette popup, DatePicker popup, ColorPicker popup, AgentRequest review) default to shadow >= sm (Tooltip applies shadow-sm internally without a shadow prop); inline shadow-surface components with a shadow prop (Card, WellCard, SidePanel, standalone Calendar, ThemeGallery, Accordion, ChoiceTiles, PropertyStack, StackRow) default to shadow="none", while Composer and ScrollRail carry no resting drop shadow and expose no shadow prop (color/canvas drag thumbs keep --cs-elevation-thumb for contrast over arbitrary gradients).',
         restingCue: 'shadow-edge (1px inset border-subtle hairline)',
         floatingCues: ['shadow-sm', 'shadow-md', 'shadow-lg'],
       },

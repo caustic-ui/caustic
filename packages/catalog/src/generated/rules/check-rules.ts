@@ -73,7 +73,7 @@ export const CHECK_RULES: CheckRule[] = [
     scope: 'design-system',
     description: 'A className utility that the Caustic theme does not produce.',
     catches:
-      'a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `md:p-4` (the theme has no viewport breakpoints).',
+      'a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-4` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries).',
     why: "The Caustic theme replaces Tailwind's palette and scales. An unknown utility either compiles to nothing or bypasses the tokens, so the screen drifts from the system and breaks in the other theme.",
     fix: 'Use the token utility for the same job: `bg-danger-solid`, `p-4` or `p-8`, `text-text-secondary`, `text-small`, `shadow-md`. `npx @caustic-ui/cli tokens <group>` lists what exists. If no token fits, use the nearest one rather than a literal.',
   },
@@ -197,8 +197,9 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'design-system',
     description:
-      '<Button> using status tone="info|success|warning" for a general CTA instead of neutral ink.',
-    catches: '`<Button tone="info">`, `<Button tone="success">`, or `<Button tone="warning">`.',
+      '<Button> or <IconButton> using status tone="info|success|warning" for a general CTA instead of neutral ink.',
+    catches:
+      '`<Button tone="info">`, `<Button tone="success">`, `<Button tone="warning">`, or `<IconButton>` with the same decorative status tones.',
     why: 'Caustic follows an ink-first hierarchy: interactive buttons stay neutral ink (`surface-inverse`) or `tone="danger"` for destructive actions; status colors belong on `Badge` or `Alert`, not general CTA buttons.',
     fix: 'Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, `"outline"`, or `"ghost"`.',
   },
@@ -330,9 +331,9 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'error',
     scope: 'design-system',
     description:
-      'shadow-edge or shadow-edge-strong coexisting with shadow-sm, shadow-md, or shadow-lg in the same unprefixed state on a JSX element.',
+      'shadow-edge, shadow-edge-strong, or inset-ring-* coexisting with shadow-sm, shadow-md, or shadow-lg in the same unprefixed state on a JSX element.',
     catches:
-      'a resting hairline edge (`shadow-edge` or `shadow-edge-strong`) coexisting with a floating elevation shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) in the same unprefixed state on a JSX element. State-prefixed combinations (such as `shadow-edge hover:shadow-md`) and mutually exclusive conditional branches pass.',
+      'a resting hairline edge (`shadow-edge`, `shadow-edge-strong`, or `inset-ring-*`) coexisting with a floating elevation shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) in the same unprefixed state on a JSX element. State-prefixed combinations (such as `shadow-edge hover:shadow-md`) and mutually exclusive conditional branches pass.',
     why: 'Every surface carries at most one depth cue per state: a hairline edge for resting surfaces, or one elevation shadow for floating layers. Combining both produces muddy double outlines.',
     fix: 'Keep `shadow-edge` (or `shadow-edge-strong`) for resting surfaces, or use a single floating shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) for elevated overlays, never both in the same state.',
   },
@@ -405,11 +406,11 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'ops',
     description:
-      'Installed @caustic-ui/react or @caustic-ui/tokens major/minor version differs from the CLI catalog.',
+      'Installed @caustic-ui/react, @caustic-ui/tokens, or @caustic-ui/icons version differs from the CLI catalog (including prerelease tags).',
     catches:
-      'a major/minor version mismatch between `@caustic-ui/cli` and installed `@caustic-ui/react` or `@caustic-ui/tokens`.',
-    why: 'Checking v2.0 code against a v1.x CLI catalog hides API errors and misses new rules.',
-    fix: 'Align `@caustic-ui/cli` with the installed `@caustic-ui/react` minor version.',
+      'a major/minor or prerelease version mismatch between `@caustic-ui/cli` and installed `@caustic-ui/react`, `@caustic-ui/tokens`, or `@caustic-ui/icons`.',
+    why: 'Checking v2.0 code against a mismatched CLI catalog hides API errors and misses new rules.',
+    fix: 'Align `@caustic-ui/cli` with the installed `@caustic-ui/react`, `@caustic-ui/tokens`, and `@caustic-ui/icons` version.',
   },
   {
     id: 'motion-literal',

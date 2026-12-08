@@ -211,3 +211,52 @@ export const MEASURE_CH: Readonly<Record<Exclude<MeasureToken, 'none'>, string>>
   'measure-body': '60ch',
   'measure-prose': '68ch',
 };
+
+export const SEMANTIC_SPACE_STEP_PX: Readonly<Record<string, number>> = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  '2xl': 32,
+  '3xl': 48,
+  '4xl': 64,
+  '5xl': 96,
+};
+
+export const HAIRLINE_LENGTHS_LIST: readonly string[] = [
+  '0.5px',
+  '1px',
+  '1.5px',
+  '2px',
+];
+
+export const CANONICAL_ELEVATION_KEYS: readonly string[] = [
+  'edge',
+  'edge-strong',
+  'sm',
+  'md',
+  'lg',
+];
+
+export const FONT_SETUP: {
+  readonly uiStack: string;
+  readonly monoStack: string;
+  readonly fontHref: string;
+  readonly suitVersion: string;
+  readonly suitFontHref: string;
+  readonly suitWoff2Url: string;
+  readonly suitLicenseUrl: string;
+  readonly suitWoff2Sha256: string;
+  readonly hangulUnicodeRange: string;
+} = {
+  uiStack: "\"Geist\", \"SUIT Variable\", \"SUIT\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  monoStack: "\"Geist Mono\", ui-monospace, \"SF Mono\", \"Cascadia Code\", Consolas, monospace",
+  fontHref: "https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap",
+  suitVersion: "2.0.5",
+  suitFontHref: "https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css",
+  suitWoff2Url: "https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.woff2",
+  suitLicenseUrl: "https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/LICENSE",
+  suitWoff2Sha256: "aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23",
+  hangulUnicodeRange: "U+1100-11FF, U+3000-303F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF, U+FF00-FFEF",
+};

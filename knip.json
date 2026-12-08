@@ -5,7 +5,7 @@
     "packages/cli/tests/check/fixtures/**",
     "packages/gateway/evals/fixtures/**"
   ],
-  "ignoreDependencies": ["axe-core"],
+  "ignoreDependencies": ["axe-core", "tailwindcss"],
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {

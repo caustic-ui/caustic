@@ -8,10 +8,11 @@ Design rationale (why monochrome ink-first, why opaque matte, why Polar rhythm) 
 
 | What you want to do | Where to go |
 |---|---|
-| Orient yourself and inspect available components and categories | `npx @caustic-ui/cli discover`, `@caustic-ui/catalog/agent-index.json` (section 1) |
-| Plan a screen's regions and composition grammar | `npx @caustic-ui/cli plan "<screen>"`, `npx @caustic-ui/cli grammar` |
+| Orient yourself and inspect available components, categories, and Hop 0 Archetype Super-Graph | `npx @caustic-ui/cli info`, `npx @caustic-ui/cli discover`, `@caustic-ui/catalog/agent-index.json` (section 1) |
+| Navigate Composition Archetypes (3-Hop Graph) and design grammar | `npx @caustic-ui/cli archetypes`, `npx @caustic-ui/cli compose`, `npx @caustic-ui/cli plan "<screen>"`, `npx @caustic-ui/cli grammar` |
 | Choose the component that fits what you need | `npx @caustic-ui/cli find "<need>"`, section 2 and section 3 |
-| Learn the props, style axes, and examples of a component | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, section 4 |
+| Learn the props, style axes, and examples of a component | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `npx @caustic-ui/cli prompt <id>`, section 4 |
+| Configure fonts, copy editable source, or run the local MCP server | `npx @caustic-ui/cli fonts`, `npx @caustic-ui/cli add <id…> --install`, `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` |
 | Check your screen visually and statically | section 5, `npx @caustic-ui/cli check <files…>` |
 | Assemble or adapt components (or decide when none fits) | section 6 |
 | Create or modify a Caustic component | [CONTRIBUTING.md](../.github/CONTRIBUTING.md) |
@@ -22,17 +23,17 @@ Caustic's agent and developer context is served through `@caustic-ui/catalog` an
 
 | Order | Source | What it tells you | How to open it |
 |---|---|---|---|
-| 1 | Catalog & Agent Index | Structured component index grouped by category (`agent-index.json`), full metadata (`catalog.json`), and usage guide (`guide.md`). | `@caustic-ui/catalog/agent-index.json`, `@caustic-ui/catalog/catalog.json`, `@caustic-ui/catalog/guide.md` |
-| 2 | Discover & Plan | `discover` prints catalog version, status, and category overview; `plan` maps a screen description to layout primitives, archetypes, and candidate components. | `npx @caustic-ui/cli discover`, `npx @caustic-ui/cli plan "<screen>"` |
+| 1 | Catalog, Agent Index & IR Bundles | Structured component index (`agent-index.json`), Archetype Knowledge Graph (`archetype-graph.json`), full metadata (`catalog.json`), numeric IR scales (`token-scales.json`), IR fingerprint (`ir-fingerprint.json`), exports manifest (`exports-manifest.json`), archetype JSON schema (`archetype.schema.json`), and usage guide (`guide.md`). | `@caustic-ui/catalog/{agent-index.json,archetype-graph.json,catalog.json,token-scales.json,ir-fingerprint.json,guide.md}` |
+| 2 | Info, Discover & 3-Hop Archetype Graph | `info` checks installed versions and IR fingerprint; `discover` prints Hop 0 Archetype Super-Graph + categories; `archetypes` (Hop 1) and `compose` (Hop 2) assemble multi-band/nested Zone Blueprints (`plan` offers single-pass lexical matching). | `npx @caustic-ui/cli info`, `discover`, `archetypes`, `compose`, `plan "<screen>"` |
 | 3 | Find | Describe a need in words to get ranked component matches and sibling alternatives. | `npx @caustic-ui/cli find "<need>"` |
-| 4 | Component details | `brief` shows usage and parts; `api` shows props, sub-part props, style axis values, `consider`, `guidance`, and whether a label is required; `full` adds prop descriptions and part anatomy. | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full` |
-| 5 | Grammar & Design tokens | Compiled Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`) and live token values (colors, elevation/shadow, motion). | `npx @caustic-ui/cli grammar`, `npx @caustic-ui/cli tokens --values`, `@caustic-ui/catalog/grammar.md` |
-| 6 | Check | Verifies token utilities, component props, composition, motion, and accessibility rules in your files. | `npx @caustic-ui/cli check <files…>` |
-| 7 | Documentation & Source | Live component playground and source of truth (`<id>.tsx`, `<id>.variants.ts`, `<id>.fixture.tsx`). | `/c/<id>` on the docs site, `packages/react/src/components/<id>/` |
+| 4 | Component details & Prompts | `brief` shows usage and parts; `api` shows props, sub-part props, style axis values, `consider`, `guidance`, and whether a label is required; `full` adds prop descriptions and part anatomy; `prompt` emits an actionable integration brief. | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `prompt <id>` |
+| 5 | Grammar, Tokens, Fonts & MCP | Compiled Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`), live token values & IR numeric scales, runtime font setup (`cdn`/`next`/`local`/`system`), and the 14-tool stdio MCP server. | `npx @caustic-ui/cli grammar`, `tokens --values [scales]`, `fonts`, `mcp` |
+| 6 | Registry & Static Check | Copy/diff/update editable source (`add`/`diff`/`update`) and verify all 38 token, API, composition, layout, typography, geometry, CSS, motion, and accessibility rules (`check`). | `npx @caustic-ui/cli add <id…> --install`, `check <files…>` |
+| 7 | Documentation & Source | Live component playground, interactive token swatches, and component APIs. | `/c/<id>` and `/foundation/*` on the docs site |
 
-- **Load the `caustic` skill for the full workflow:** `npx @caustic-ui/cli init` installs the `caustic` skill (`packages/catalog/skills/caustic/`), which walks through planning, finding, inspecting, building, checking, and reviewing.
-- **Run `npx @caustic-ui/cli discover` once at session start.** Exit code 2 means the catalog could not be read—do not guess APIs; report it as an environment problem.
-- **Every CLI command accepts `--json`** for programmatic consumption. Full structured bundles live in `@caustic-ui/catalog` (`catalog.json`, `agent-index.json`, `grammar.json`).
+- **Load the `caustic` skill for the full workflow:** `npx @caustic-ui/cli init` installs the `caustic` skill (`@caustic-ui/catalog/skills/caustic`), which walks through planning, finding, inspecting, building, checking, and reviewing.
+- **Run `npx @caustic-ui/cli info` and `discover` at session start.** Exit code 2 means the catalog could not be read—do not guess APIs; report it as an environment problem.
+- **Every CLI command accepts `--json`** for programmatic consumption. Full structured bundles live in `@caustic-ui/catalog` (`catalog.json`, `agent-index.json`, `archetype-graph.json`, `grammar.json`, `token-scales.json`, `ir-fingerprint.json`, `exports-manifest.json`, `archetype.schema.json`).
 - **Do not guess.** Confirm prop names, variant values, and token utilities via `npx @caustic-ui/cli show` and `grammar` before using them. If a name sounds plausible but is not in the catalog, it does not exist.
 
 ## 2. Component classification
@@ -88,7 +89,7 @@ When `npx @caustic-ui/cli find` or `plan` returns multiple candidates, separate 
 | **How long does a notice remain?** | Until the underlying state resolves -> `alert` (or `field` error). Transient confirmation of an action -> `toast`. |
 | **Must the user stop everything to respond?** | Yes -> modal `dialog` (or `agent-request` in a conversation flow). No -> `sheet`, `popover`, or inline UI. |
 | **Is the wait duration known?** | Known quantity -> `progress` (or `stepper` for named phases). Unknown -> `loading-indicator`, `skeleton` (known layout), or `shimmer-text` (quiet inline status). |
-| **Who produced or asks about the content?** | An agent -> check `agent.*` components (`composer`, `message`, `thinking`, `tool-call`, `agent-request`, `activity-tree`) before tinting generic components. |
+| **Who produced or asks about the content?** | An agent -> check `category: agent` components (`composer`, `message`, `thinking`, `tool-call`, `agent-request`, `activity-tree`) before tinting generic components. |
 
 ### 3.3 Easily confused groups
 
@@ -123,8 +124,8 @@ Style axes are props that control a component's visual appearance consistently a
 **Control variant & sizing conventions:**
 - **`Button` & `IconButton`:** Default to `radius="md"` (squircle; `full` is opt-in) and use `solid` (primary ink), `soft` (matte recessed fill), `outline` (matte surface + subtle 1px hairline border), or `ghost` (quiet bare inline). In light mode, balance `soft`, `outline`, and `ghost` cleanly without combining border and recessed fill emphasis on the same button.
 - **`SegmentedControl`, `ToggleGroup` & `ButtonGroup`:** `SegmentedControl` uses `soft` (default borderless recessed track with a flat thumb and zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless tabs)—never double border and fill emphasis. `ToggleGroup` offers `soft` (default) or `ghost`, and `ButtonGroup` matches its `p-2` track and `24/28/32/36` item scale.
-- **`Input` & field family** (`Input`, `Textarea`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `TagInput`, `DatePicker`, `PickerTrigger`, `Field`): Support `outline` (default), `soft`, and `ghost` across sizes `sm | md | lg` (32 / 36 / 40px; `md` default).
-- **`AgentRequest` & non-CTA primitives:** `solid` is reserved for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface. `AgentRequest` uses `soft` (default), `outline`, or `ghost`, and non-CTA display/inspector primitives (`Badge` `soft | outline`, `Message` `subtle | soft | outline`, `ChannelSlider`, `ChangeDetail`, `TokenDiff`, `ContextAnalytics`, `ThemeGallery`, `PropertyStack`, `StackRow`, `ReadingOrder`, `StrokeEditor`, `TextProperties`, `PaintWell`, `ConstraintsControl`, `AlignmentPad`, `AngleDial`, `InspectorBindings`, `ColorWell`, `GradientEditor`) omit `solid` in favor of `soft | outline | ghost`.
+- **`Input` & field family** (`Input`, `Textarea`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `TagInput`, `DatePicker`, `Field`): Support `outline` (default), `soft`, and `ghost` across sizes `sm | md | lg` (32 / 36 / 40px; `md` default). `PickerTrigger` adds a fourth `bare` variant (`outline | soft | ghost | bare`).
+- **`AgentRequest` & non-CTA primitives:** `solid` is reserved for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface. `AgentRequest` uses `soft` (default), `outline`, or `ghost`, and non-CTA display/inspector primitives omit `solid` (`Badge` `soft | outline`, `Alert` `soft | outline`, `Message` `subtle | soft | outline`, `ContextAnalytics` and `InspectorBindings` `subtle | soft | outline | ghost`, and `ChannelSlider`, `ChangeDetail`, `TokenDiff`, `ThemeGallery`, `PropertyStack`, `StackRow`, `ReadingOrder`, `StrokeEditor`, `TextProperties`, `PaintWell`, `ConstraintsControl`, `AlignmentPad`, `AngleDial`, `ColorWell`, `GradientEditor` in `soft | outline | ghost`).
 - **Single-design components (no `variant` prop):** `FloatingBar`, `Calendar`, `SidePanel`, `Timeline` (single canonical `solid` selection look; `text-body` `14/20` across rows and copy), `Progress`, `Separator`, and `Slider` (solid track only) ship a single canonical design with no `variant` axis.
 
 Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have their own dedicated prop names rather than overloading `variant`.
@@ -133,7 +134,7 @@ Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have
 
 | Axis | Single primitive | Container primitive | Composite |
 |---|---|---|---|
-| `variant` | All five shared values (when it has a surface). | Shared values that produce distinct visuals (plus component-specific looks like `tabs` `underline`). | None—single default design (except `well-card` and `message` container faces). |
+| `variant` | The v2.0 subset that applies to its role: `solid \| soft \| outline \| ghost` for CTAs (`Button`, `IconButton`), `outline \| soft \| ghost` for fields (`+ bare` on `PickerTrigger`), `soft \| outline` for `Badge`/`Chip`/`Alert`, `soft \| ghost` for `ToggleGroup`/`ListRowButton`. | Role-appropriate subset (`soft \| outline \| ghost`, plus component-specific looks like `tabs` `underline`). | Role-appropriate container faces (`Card`/`WellCard`, `Message`, `AgentRequest`, `DatePicker`, `ColorPicker`, inspector editors); single-design composites omit `variant`. |
 | `size` | Yes | When row height or density changes. | Only when density genuinely varies. |
 | `radius` | Yes (including `full`). | Yes (never `full`). | Fixed by design unless needed. |
 | `tone` | Status components (`badge`, `avatar`, `kbd`, `progress`, `loading-indicator`) and controls (`button`, `icon-button`, `chip`, `checkbox`, `switch`, `slider`). | Status containers (`alert`, `toast`, `empty-state`) and `radio-group`. | None (except `agent-request`); row status belongs on the row prop. |
@@ -169,10 +170,12 @@ After building a screen, check these principles visually:
 
 Run `npx @caustic-ui/cli check <files…>` after writing UI code and fix every error (review any warning and resolve or justify it):
 
-- **Tokens:** catches unknown utility classes (`token-unknown-class`), hard-coded colors/lengths (`token-literal`), and `dark:` variants (`token-dark-variant`).
-- **Components & Props:** catches unknown components (`component-unknown`), unknown/invalid/deprecated props (`prop-unknown`, `prop-invalid-value`, `prop-deprecated`), and missing accessible labels (`prop-missing-label`).
-- **Composition & Motion:** catches sub-parts placed outside their parent (`compose-outside-parent`), hand-rebuilt existing components (`compose-reinvented`), and literal/overshooting motion (`motion-literal`, `motion-overshoot`).
-- **Accessibility:** catches clickable static elements (`a11y-click-on-static`), positive `tabIndex` (`a11y-tabindex-positive`), missing image `alt` (`a11y-img-alt`), and focusable `aria-hidden` elements (`a11y-aria-hidden-focusable`).
+- **Tokens & Color:** unknown utility classes (`token-unknown-class`), hard-coded colors/lengths (`token-literal`), `dark:` variants (`token-dark-variant`), and `disabled:opacity-*` (`color-disabled-opacity`).
+- **Components & Props:** unknown components (`component-unknown`), unknown/invalid/deprecated props (`prop-unknown`, `prop-invalid-value`, `prop-deprecated`), and missing accessible labels (`prop-missing-label`).
+- **Composition & Navigation:** sub-parts outside their parent (`compose-outside-parent`), hand-rebuilt existing components (`compose-reinvented`), competing solid primary CTAs (`compose-multi-primary`), decorative button tones (`compose-decorative-button-tone`), and mixed `NavList` leading icons (`navlist-mixed-leading`).
+- **Layout & Media:** sibling margins (`layout-sibling-margin`), off-Polar/legacy spacing (`layout-polar-ladder`), Law of Proximity (`layout-proximity`), hairline top padding (`layout-hairline-padding`), nested cards (`layout-card-in-card`), card soup (`layout-card-soup`), unconstrained `<img>` (`media-unconstrained-img`), and custom CSS grids/`@media` (`css-custom-layout`).
+- **Typography & Geometry:** banned font weights (`typo-semibold-banned`), unbalanced headings (`typo-heading-balance`), raw `ch` measures (`typo-raw-measure`), uppercase kicker tracking (`typo-kicker-tracking`), non-tabular stats (`typo-stat-tabular`), placeholder tokens (`typo-placeholder-token`), double depth cues (`geometry-depth-double`), `rounded-full` on containers (`geometry-container-full-radius`), and `box-content`/slot overrides (`geometry-slot-override`).
+- **Motion, Accessibility & Ops:** literal/overshooting motion (`motion-literal`, `motion-overshoot`), static-element clicks/tabIndex/alt/aria-hidden (`a11y-click-on-static`, `a11y-tabindex-positive`, `a11y-img-alt`, `a11y-aria-hidden-focusable`), and CLI/package version drift (`cli-version-mismatch`). Run `npx @caustic-ui/cli check --list-rules` for all 38 rules.
 
 Exit code `0` passes, `1` indicates findings to fix, and `2` indicates an environment/catalog read error.
 
@@ -187,7 +190,7 @@ Exit code `0` passes, `1` indicates findings to fix, and `2` indicates an enviro
 
 ### 6.2 Layout & Creative Composition (Design Grammar v2)
 
-Caustic avoids generic `Box`/`Stack` wrappers and composes screens in two layers governed by **Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`)** (`npx @caustic-ui/cli grammar`, `npx @caustic-ui/cli plan "<screen>"`, `@caustic-ui/catalog/grammar.md`):
+Caustic avoids generic `Box`/`Stack` wrappers and composes screens in two layers governed by **Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`)** (`npx @caustic-ui/cli discover`, `archetypes`, `compose`, `grammar`, `plan "<screen>"`, `@caustic-ui/catalog/grammar.md`, `@caustic-ui/catalog/archetype-graph.json`):
 
 1. **Frame the viewport with `AppShell`** (`flat`, `inset`, or `connected` chrome, `AppShellRail`, `AppShellSidebar`, `AppShellAside`, responsive mobile `Sheet` below `900px`).
 2. **Arrange domain-agnostic geometry with the Core Layout Primitives** (`page-container`, `bento-grid`, `split-layout`, `auto-grid`, `resizable-split`, `scroll-rail`, `cover`, `aspect-frame`, `masonry-grid`, `overflow-cluster`, `switcher`).

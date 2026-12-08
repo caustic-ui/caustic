@@ -107,7 +107,7 @@ const commandRows: TableRow[] = [
     id: 'mcp',
     command: 'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
     gives:
-      'A local MCP server on stdio with 13 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, component_info, prompt, tokens, grammar, check, docs, info and plan.',
+      'A local MCP server on stdio with 14 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, component_info, prompt, tokens, grammar, check, docs, info, plan and fonts.',
   },
   {
     id: 'client',
@@ -117,8 +117,9 @@ const commandRows: TableRow[] = [
   },
   {
     id: 'add',
-    command: 'npx @caustic-ui/cli add <ids>',
-    gives: 'Copies components from the registry into the app, with what they depend on.',
+    command: 'npx @caustic-ui/cli add <ids> --install',
+    gives:
+      'Copies components from the registry into the app with transitive dependencies and installs required npm packages (run init first).',
   },
   {
     id: 'check',

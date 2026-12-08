@@ -2,7 +2,11 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from 'node:path';
 import { z } from 'zod';
 import * as T from '../foundation/tokens.mjs';
-import { LUMINANCE_SUNKEN_DELTA } from '../foundation/style-vocab.ts';
+import {
+  ICON_STROKE_SPEC,
+  LUMINANCE_SUNKEN_DELTA,
+  OPTION_ROW_SIZES,
+} from '../foundation/style-vocab.ts';
 import {
   CompositionArchetype,
   CompositionArchetypesSchema,
@@ -43,6 +47,23 @@ export interface TokenScalesBundleJson {
   readonly measureCh: Readonly<Record<string, string>>;
   readonly typeRolePx: Readonly<Record<string, number>>;
   readonly luminanceSunkenDelta: number;
+  readonly sizeLadders: {
+    readonly row: Readonly<Record<string, number>>;
+    readonly rowCompact: Readonly<Record<string, number>>;
+    readonly field: Readonly<Record<string, number>>;
+    readonly fieldCompact: Readonly<Record<string, number>>;
+    readonly control: Readonly<Record<string, number>>;
+    readonly controlCompact: Readonly<Record<string, number>>;
+    readonly icon: Readonly<Record<string, number>>;
+  };
+  readonly iconStrokeSpec: typeof ICON_STROKE_SPEC;
+  readonly optionRowSizes: readonly string[];
+  readonly trackingEm: Readonly<Record<string, number>>;
+  readonly blurPx: Readonly<Record<string, number>>;
+  readonly zIndex: Readonly<Record<string, number>>;
+  readonly opacity: Readonly<Record<string, number>>;
+  readonly breakpointPx: Readonly<Record<string, number>>;
+  readonly strokePx: Readonly<Record<string, number>>;
 }
 
 function buildTokenScalesData(): {
@@ -119,6 +140,27 @@ function buildTokenScalesData(): {
     ...CANONICAL_SIZE_ORDER.filter((k) => sizeUnion.has(k)),
     ...[...sizeUnion].filter((k) => !CANONICAL_SIZE_ORDER.some((c) => c === k)),
   ];
+  const semanticSpaceStepEntries: [string, number][] = gapEntries.map(([k, v]) => [
+    k.replace(/^gap-/, ''),
+    v,
+  ]);
+  const hairlineLengths = Object.values(T.stroke)
+    .toSorted(byNumber)
+    .map((n) => `${n}px`);
+  const canonicalElevationKeys = (['edge', 'edge-strong', 'sm', 'md', 'lg'] as const).filter(
+    (k) => k in T.elevation.light,
+  );
+  const fontSetup = {
+    uiStack: T.font.ui ?? '',
+    monoStack: T.font.mono ?? '',
+    fontHref: T.fontHref,
+    suitVersion: T.suitVersion,
+    suitFontHref: T.suitFontHref,
+    suitWoff2Url: T.suitWoff2Url,
+    suitLicenseUrl: T.suitLicenseUrl,
+    suitWoff2Sha256: T.suitWoff2Sha256,
+    hangulUnicodeRange: T.hangulUnicodeRange,
+  };
 
   const tsText = [
     '// Generated from @caustic-ui/ir foundation tokens. Do not edit by hand.',
@@ -201,6 +243,40 @@ function buildTokenScalesData(): {
     fmtStringRecord(measureChEntries),
     '};',
     '',
+    'export const SEMANTIC_SPACE_STEP_PX: Readonly<Record<string, number>> = {',
+    fmtRecord(semanticSpaceStepEntries),
+    '};',
+    '',
+    'export const HAIRLINE_LENGTHS_LIST: readonly string[] = [',
+    fmtStringTuple(hairlineLengths),
+    '];',
+    '',
+    'export const CANONICAL_ELEVATION_KEYS: readonly string[] = [',
+    fmtStringTuple(canonicalElevationKeys),
+    '];',
+    '',
+    'export const FONT_SETUP: {',
+    '  readonly uiStack: string;',
+    '  readonly monoStack: string;',
+    '  readonly fontHref: string;',
+    '  readonly suitVersion: string;',
+    '  readonly suitFontHref: string;',
+    '  readonly suitWoff2Url: string;',
+    '  readonly suitLicenseUrl: string;',
+    '  readonly suitWoff2Sha256: string;',
+    '  readonly hangulUnicodeRange: string;',
+    '} = {',
+    `  uiStack: ${JSON.stringify(fontSetup.uiStack)},`,
+    `  monoStack: ${JSON.stringify(fontSetup.monoStack)},`,
+    `  fontHref: ${JSON.stringify(fontSetup.fontHref)},`,
+    `  suitVersion: ${JSON.stringify(fontSetup.suitVersion)},`,
+    `  suitFontHref: ${JSON.stringify(fontSetup.suitFontHref)},`,
+    `  suitWoff2Url: ${JSON.stringify(fontSetup.suitWoff2Url)},`,
+    `  suitLicenseUrl: ${JSON.stringify(fontSetup.suitLicenseUrl)},`,
+    `  suitWoff2Sha256: ${JSON.stringify(fontSetup.suitWoff2Sha256)},`,
+    `  hangulUnicodeRange: ${JSON.stringify(fontSetup.hangulUnicodeRange)},`,
+    '};',
+    '',
   ].join('\n');
 
   const json: TokenScalesBundleJson = {
@@ -213,6 +289,23 @@ function buildTokenScalesData(): {
     measureCh: Object.fromEntries(measureChEntries),
     typeRolePx: Object.fromEntries(typeRolePxEntries),
     luminanceSunkenDelta: LUMINANCE_SUNKEN_DELTA,
+    sizeLadders: {
+      row: { ...T.size.row },
+      rowCompact: { ...T.size['row-compact'] },
+      field: { ...T.size.field },
+      fieldCompact: { ...T.size['field-compact'] },
+      control: { ...T.size.control },
+      controlCompact: { ...T.size['control-compact'] },
+      icon: { ...T.size.icon },
+    },
+    iconStrokeSpec: ICON_STROKE_SPEC,
+    optionRowSizes: [...OPTION_ROW_SIZES],
+    trackingEm: { ...T.tracking },
+    blurPx: { ...T.blur },
+    zIndex: { ...T.z },
+    opacity: { ...T.opacity },
+    breakpointPx: { ...T.breakpoint },
+    strokePx: { ...T.stroke },
   };
 
   return { tsText, json };
@@ -237,7 +330,7 @@ function readPackageExportsManifest(repoRoot: string): Record<
     readonly publishExports: Record<string, unknown>;
   }
 > {
-  const pkgNames = ['tokens', 'icons', 'react', 'catalog'] as const;
+  const pkgNames = ['tokens', 'icons', 'react', 'catalog', 'cli'] as const;
   const packages: Record<
     string,
     {

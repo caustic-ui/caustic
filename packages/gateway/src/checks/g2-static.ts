@@ -4,7 +4,7 @@
 import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { isBannedWeightClass } from '@caustic-ui/catalog';
+import { LITERAL_COLOR_RE, isBannedWeightClass, splitClassVariants } from '@caustic-ui/catalog';
 import type { Collector } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
@@ -14,7 +14,7 @@ import { spatialLanguage } from './spatial-language.ts';
 import { typographyLanguage } from './typography-language.ts';
 import { geometryLanguage } from './geometry-language.ts';
 
-const LITERAL_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix)\(/;
+const LITERAL_COLOR = LITERAL_COLOR_RE;
 // react-dom is a peer dependency like react (flushSync); its client and server entry points stay out of components.
 const BASE_IMPORTS = new Set([
   'react',
@@ -177,8 +177,8 @@ const whereOf = (rel: string, sf: ts.SourceFile, n: ts.Node) =>
   `${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`;
 /** The text of a key or a binding name with its quotes removed: 'tone' and tone both read tone. */
 const keyText = (n: ts.Node, sf: ts.SourceFile) => n.getText(sf).replace(/^['"`]|['"`]$/g, '');
-/** The utility of one class: the part after the last variant separator, without the important mark. */
-const utilOf = (cls: string) => (cls.split(':').pop() ?? '').replace(/^!/, '');
+/** The utility of one class: bracket-aware split after the last top-level variant separator, without the important mark. */
+const utilOf = (cls: string) => splitClassVariants(cls).util;
 
 /** The config object of a cva(base, config) call, or undefined for any other node. */
 function cvaConfig(n: ts.Node): ts.ObjectLiteralExpression | undefined {
@@ -802,7 +802,7 @@ function inScope(flag: Scope | undefined, u: ScopedUse): boolean {
 const SPECTRUM =
   /^(orb(-sm|-lg|-dot)?|shimmer|spectrum-fill|spectrum-line|animate-orb|animate-shimmer)$/;
 const GLASS =
-  /^(glass(-ultrathin|-thin|-thick|-shadow-\d)?|backdrop-blur-(ultrathin|thin|regular|thick|overlay))$/;
+  /^(glass(?:-(?:ultrathin|thin|thick)|-shadow-[a-z0-9-]+)?|backdrop-blur-(?:control|ultrathin|thin|regular|thick|overlay))$/;
 
 // The animate-* utilities that loop forever (the theme says infinite); enter, exit, rise and pop run once.
 let loops: Set<string> | undefined;
@@ -1038,8 +1038,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
   const byLine = new Map<string, string[]>(); // the utilities of one class string (file:line), for motion-property
   for (const u of uses) {
     const where = u.where;
-    const util = utilOf(u.cls);
-    const variants = u.cls.split(':').slice(0, -1);
+    const { util, variants } = splitClassVariants(u.cls);
     if (u.cls.includes('!'))
       c.fail({ gate: 'G2', check: 'important', where, message: `"${u.cls}" uses !important.` });
     if (variants.includes('dark'))
@@ -1052,8 +1051,11 @@ export async function g2(c: Collector, id: string): Promise<void> {
     const arb = util.match(/\[(.+)\]/);
     if (arb) {
       const v = arb[1] ?? '';
+      const isCustomPropDef = /^--[a-z0-9-]+:/i.test(v) && util.startsWith('[');
       const stripped = v.replace(/var\(--cs-[a-z0-9-]+\)/g, '').replace(/var\(--[a-z0-9-]+\)/g, '');
-      const lengths = stripped.match(/-?\d*\.?\d+(px|rem|em|vh|vw|ms|s)\b/g) ?? [];
+      const lengths = isCustomPropDef
+        ? []
+        : (stripped.match(/-?\d*\.?\d+(px|rem|em|vh|vw|ms|s)\b/g) ?? []);
       const badLen = lengths.filter(
         (l) => !t.allow.arbitraryPx.includes(l.replace(/^-/, '')) && !/^0(px)?$/.test(l),
       );

@@ -18,14 +18,14 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Look of the old and new values: soft = diff.remove / diff.add fills and texts (the default); outline = the diff texts in a 1px danger.border / success.border edge; ghost = the diff texts alone.',
+      'Look of the old and new values: soft = bg-diff-remove / bg-diff-add fills with text-diff-remove / text-diff-add (the default); outline = the diff texts in a 1px border-danger / border-success edge; ghost = the diff texts alone.',
     radius: 'Corner of the value pills; xs is the built-in radius.',
   },
   docs: {
     pointer: ['read-only'],
     a11yNotes: [
       'The change is stated in the row aria-label ("changed from 12 to 20"); del and ins carry the removed / added semantics, so the colors are not the only signal.',
-      'text.tertiary is used for the decorative arrow (not the disabled colour: nothing here is disabled).',
+      'text-text-tertiary is used for the decorative arrow (not the disabled colour: nothing here is disabled).',
     ],
   },
 });

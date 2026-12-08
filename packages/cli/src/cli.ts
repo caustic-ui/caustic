@@ -2,7 +2,13 @@
 // Exit codes: 0 ok, 1 bad usage or unknown id (closest ids printed), 2 the catalog (or check input) could not be read.
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import type { Catalog, CatalogComponent, CatalogProp } from '@caustic-ui/catalog';
+import {
+  HAIRLINE_LENGTHS_LIST,
+  loadCatalog as loadCatalogFromFile,
+  type Catalog,
+  type CatalogComponent,
+  type CatalogProp,
+} from '@caustic-ui/catalog';
 import { closest, parseArgs, str, UsageError, type Parsed } from './args.ts';
 import {
   archetypesLines,
@@ -33,7 +39,14 @@ import { planFor, planLines } from './plan.ts';
 import { run } from './run.ts';
 import { component, DEPTHS, showData, type Depth } from './show.ts';
 import { MCP_RUN, detectClients, parseClient, writeClient, type ClientResult } from './client.ts';
-import { FontError, detectFontMode, formatFontsLines, parseFontMode, runFonts } from './fonts.ts';
+import {
+  FONT_MODES,
+  FontError,
+  detectFontMode,
+  formatFontsLines,
+  parseFontMode,
+  runFonts,
+} from './fonts.ts';
 import { assertTheme, valuesCommand } from './values.ts';
 import {
   INIT_FLAGS,
@@ -83,7 +96,7 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ],
   [
     'tokens [group] [--values [--theme light|dark]]',
-    '--values: semantic colors with light and dark values',
+    '--values: semantic colors, elevation (shadow), motion, and IR numeric scales (scales)',
   ],
   [
     'grammar [domain]',
@@ -99,7 +112,7 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ],
   [
     'mcp',
-    'run the local MCP server on stdio (discover_components, list_archetypes, compose_archetypes, list_components, find_components, component_info, docs, prompt, tokens, grammar, check, plan, info)',
+    'run the local MCP server on stdio (discover_components, list_archetypes, compose_archetypes, list_components, find_components, component_info, docs, prompt, tokens, fonts, grammar, check, plan, info)',
   ],
   [
     'fonts [cdn|local|next|system] [--dir path] [--force]',
@@ -142,18 +155,11 @@ const HELP = [
 
 // ---- catalog ----
 
-/** The two fields every command reads first. The rest of catalog.json is the generated file, taken as written. */
-function isCatalog(v: unknown): v is Catalog {
-  return typeof v === 'object' && v !== null && 'components' in v && Boolean(v.components);
-}
-
 function loadCatalog(): Catalog {
   const path = catalogFile();
   try {
     if (!path) throw new Error('Cannot resolve @caustic-ui/catalog/catalog.json');
-    const catalog: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    if (!isCatalog(catalog)) throw new Error('not a Caustic catalog');
-    return catalog;
+    return loadCatalogFromFile(path);
   } catch (e) {
     throw new CatalogError(
       `catalog unreadable${path ? ` (${path})` : ''}: ${e instanceof Error ? e.message : String(e)}. In the Caustic repo run \`pnpm catalog\`; otherwise reinstall @caustic-ui/cli.`,
@@ -534,8 +540,8 @@ function tokensCmd(catalog: Catalog, p: Parsed, asJson: boolean) {
         ([g, names]) =>
           `${pad(g, w)}  ${String(names.length).padStart(3)}  ${TOKEN_USE[g] ?? ''}\n${' '.repeat(w + 7)}e.g. ${names.slice(0, 6).join(' ')}`,
       ),
-      'no literal colours or lengths (hairlines 0.5px–2px and var(--cs-*) are fine), no dark: variant, no /alpha modifiers',
-      `next: ${run('tokens <group>')}`,
+      `no literal colours or lengths (hairlines ${HAIRLINE_LENGTHS_LIST[0] ?? '0.5px'}–${HAIRLINE_LENGTHS_LIST[HAIRLINE_LENGTHS_LIST.length - 1] ?? '2px'} and var(--cs-*) are fine), no dark: variant, no /alpha modifiers`,
+      `next: ${run('tokens <group>')}; ${run('tokens --values')}; ${run('tokens --values scales')}`,
     ]);
   }
   const group = oneOf('token group', arg, Object.keys(catalog.tokens));
@@ -620,7 +626,7 @@ async function init(p: Parsed, asJson: boolean) {
   const defaultSkillDir =
     skillClient === 'cursor'
       ? '.cursor/skills/caustic'
-      : skillClient === 'agents'
+      : skillClient === 'agents' || skillClient === 'vscode'
         ? '.agents/skills/caustic'
         : '.claude/skills/caustic';
   const target = resolve(cwd, str(p.flags.dir) ?? defaultSkillDir);
@@ -802,12 +808,7 @@ export async function main(argv: string[]): Promise<number> {
     }
     if (name === 'fonts') {
       if (p.positionals.length > 1)
-        throw new UsageError(`unexpected "${p.positionals[1]}"`, [
-          'cdn',
-          'local',
-          'next',
-          'system',
-        ]);
+        throw new UsageError(`unexpected "${p.positionals[1]}"`, [...FONT_MODES]);
       const modeArg = p.positionals[0];
       const mode = modeArg ? parseFontMode(modeArg) : undefined;
       const result = await runFonts({

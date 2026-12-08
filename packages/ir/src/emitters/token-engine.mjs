@@ -804,7 +804,26 @@ export function runTokenBuild(options = {}) {
       pageWidth,
       elevation,
       blur,
-      motion,
+      motion: {
+        ...motion,
+        uiDuration: Object.fromEntries(UI_DURATIONS.map((k) => [k, motion.duration[k]])),
+        loopDuration: Object.fromEntries(
+          Object.keys(motion.duration)
+            .filter((k) => LOOPS.has(k))
+            .map((k) => [k, motion.duration[k]]),
+        ),
+        springs: Object.fromEntries(
+          Object.entries(motion.spring).map(([k, s]) => [
+            k,
+            {
+              stiffness: s.stiffness,
+              damping: s.damping,
+              ms: SPRINGS[k].ms,
+              easing: SPRINGS[k].easing,
+            },
+          ]),
+        ),
+      },
       opacity,
       z,
       breakpoint,

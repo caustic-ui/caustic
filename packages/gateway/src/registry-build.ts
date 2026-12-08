@@ -105,7 +105,7 @@ function collectDrafts(): Draft[] {
   ].map((f) => draftFile(join(iconsPkgSrc, f), `icons/caustic/${f}`));
   const causticEntryContent = [
     "'use client';",
-    "export type { CausticIcon, CausticIconProps, GlyphData, IconEmphasis, SolidSpec, SvgPrimitive } from './types.ts';",
+    "export type { CausticIcon, CausticIconProps, GlyphData, IconCategory, IconDef, IconDomain, IconEmphasis, IconMeta, SolidSpec, SvgPrimitive } from './types.ts';",
     "export { IconEmphasisProvider, useIconEmphasis, type IconEmphasisProviderProps } from './emphasis.tsx';",
     "export { createCausticIcon } from './create-icon.tsx';",
     "export * from './icons.ts';",
@@ -206,6 +206,10 @@ function build(): { items: RegistryItem[]; index: RegistryIndex } {
               .replaceAll(`'${spec}'`, `'${rel.startsWith('.') ? rel : `./${rel}`}'`)
               .replaceAll(`"${spec}"`, `"${rel.startsWith('.') ? rel : `./${rel}`}"`);
             registryDeps.add('icons');
+          } else if (spec.startsWith('@caustic-ui/icons/')) {
+            throw new Error(
+              `${d.id}: ${f.path} imports unsupported @caustic-ui/icons subpath "${spec}"; only @caustic-ui/icons and @caustic-ui/icons/icons are bundled in the registry`,
+            );
           } else if (spec.startsWith('@caustic-ui/tokens/')) {
             const target = tokenTarget(spec, tokenFiles);
             if (!target)

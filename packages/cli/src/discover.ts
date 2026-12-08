@@ -1,11 +1,17 @@
 // `caustic discover`: ultra-compact category-grouped directory of components + Hop 0 Archetype Knowledge Graph map
 // so agents start from a zero-blindspot map without paying full API token costs upfront.
-import type { ArchetypeGraph, ArchetypeMacroMap, Catalog, Scope } from '@caustic-ui/catalog';
+import {
+  scopes,
+  type ArchetypeGraph,
+  type ArchetypeMacroMap,
+  type Catalog,
+  type Scope,
+} from '@caustic-ui/catalog';
 import { getMacroMap, macroMapLines } from './archetypes.ts';
 import { graphForCatalog } from './info.ts';
 import { run } from './run.ts';
 
-export const SCOPES = ['core', 'studio', 'all'] as const;
+export const SCOPES: readonly (Scope | 'all')[] = [...scopes, 'all'];
 export type ScopeFilter = (typeof SCOPES)[number];
 
 export type DiscoverOptions = {

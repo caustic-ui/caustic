@@ -74,5 +74,109 @@
     "text-code-sm": 12,
     "text-code": 13
   },
-  "luminanceSunkenDelta": -0.012
+  "luminanceSunkenDelta": -0.012,
+  "sizeLadders": {
+    "row": {
+      "xs": 28,
+      "sm": 32,
+      "md": 36,
+      "lg": 40,
+      "xl": 44,
+      "2xl": 48
+    },
+    "rowCompact": {
+      "xs": 24,
+      "sm": 28,
+      "md": 32,
+      "lg": 36,
+      "xl": 40,
+      "2xl": 44
+    },
+    "field": {
+      "xs": 28,
+      "sm": 32,
+      "md": 36,
+      "lg": 40
+    },
+    "fieldCompact": {
+      "xs": 24,
+      "sm": 28,
+      "md": 32,
+      "lg": 36
+    },
+    "control": {
+      "xs": 20,
+      "sm": 24,
+      "md": 28,
+      "lg": 32,
+      "xl": 40,
+      "2xl": 48
+    },
+    "controlCompact": {
+      "xs": 18,
+      "sm": 22,
+      "md": 24,
+      "lg": 28,
+      "xl": 36,
+      "2xl": 44
+    },
+    "icon": {
+      "xs": 12,
+      "sm": 14,
+      "md": 16,
+      "lg": 20,
+      "xl": 24
+    }
+  },
+  "iconStrokeSpec": {
+    "default": 1.5,
+    "muted": 1.5,
+    "selected": 1.85,
+    "nonScaling": false
+  },
+  "optionRowSizes": [
+    "xs",
+    "sm",
+    "md",
+    "lg"
+  ],
+  "trackingEm": {
+    "kicker": 0.05
+  },
+  "blurPx": {
+    "control": 12,
+    "ultrathin": 14,
+    "thin": 20,
+    "regular": 24,
+    "thick": 36,
+    "overlay": 40
+  },
+  "zIndex": {
+    "canvas": 0,
+    "canvas-overlay": 10,
+    "chrome": 20,
+    "sticky": 30,
+    "popover": 40,
+    "dialog": 60,
+    "toast": 80,
+    "tooltip": 90,
+    "palette": 100
+  },
+  "opacity": {
+    "disabled": 0.42,
+    "muted": 0.64,
+    "pressed": 0.8,
+    "hover": 0.85
+  },
+  "breakpointPx": {
+    "compact": 720,
+    "medium": 1100,
+    "wide": 1440
+  },
+  "strokePx": {
+    "1": 1,
+    "2": 2,
+    "hair": 0.5,
+    "1_5": 1.5
+  }
 }

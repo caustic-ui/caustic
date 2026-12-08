@@ -75,7 +75,9 @@ void describe('docs and CLI drift guard', () => {
     );
     assert.deepEqual(graph.duplicateSignatures, []);
 
-    assert.doesNotMatch(skillFiles[1]?.text ?? '', /`font-semibold` \|/, 'tokens.md Family row');
+    const tokensSkillFile = skillFiles.find((f) => f.name.endsWith('tokens.md'));
+    assert.ok(tokensSkillFile, 'tokens.md skill reference must exist');
+    assert.doesNotMatch(tokensSkillFile.text, /`font-semibold` \|/, 'tokens.md Family row');
     assert.doesNotMatch(themeText, /:\s*'(?:accent|agent)'/, 'theme.ts legacy TONE_OF_HUE');
   });
 
@@ -231,7 +233,7 @@ void describe('docs and CLI drift guard', () => {
     assert.ok(Array.isArray(docsCatalog.components.dialog?.slots));
   });
 
-  void it('renders check-rules without double periods and uses v2.0/v1.x version copy', async () => {
+  void it('renders check-rules without double periods and uses v2.0 version mismatch copy', async () => {
     const emitterMod: unknown = await import(
       pathToFileURL(
         join(repo, 'packages/catalog/src/pipeline/emitters/rules-to-check-md.emitter.ts'),
@@ -252,7 +254,7 @@ void describe('docs and CLI drift guard', () => {
     const why = Reflect.get(mismatch, 'why');
     assert.equal(typeof why, 'string');
     assert.match(String(why), /v2\.0/);
-    assert.match(String(why), /v1\.x/);
+    assert.match(String(why), /mismatched CLI/);
     const md: unknown = typeof renderFn === 'function' ? renderFn(rulesList) : '';
     assert.equal(typeof md, 'string');
     assert.doesNotMatch(String(md), /^Severity: .*\.\.$/m);

@@ -1,11 +1,14 @@
 // `caustic tokens --values`: semantic color, elevation (shadow), and motion token values and their use.
-import type {
-  Catalog,
-  SemanticElevation,
-  SemanticMotion,
-  SemanticToken,
+import {
+  CANONICAL_ELEVATION_KEYS,
+  loadTokenScales,
+  type Catalog,
+  type SemanticElevation,
+  type SemanticMotion,
+  type SemanticToken,
 } from '@caustic-ui/catalog';
 import { closest, str, UsageError, type Parsed } from './args.ts';
+import { bundleFile } from './info.ts';
 import { run } from './run.ts';
 
 export function assertTheme(theme: string | undefined): 'light' | 'dark' | undefined {
@@ -56,11 +59,37 @@ export function semanticTokens(
   );
 }
 
-const CANONICAL_ELEVATION_KEYS = ['edge', 'edge-strong', 'sm', 'md', 'lg'] as const;
+const SCALE_GROUPS = new Set([
+  'scales',
+  'size',
+  'spacing',
+  'radius',
+  'typography',
+  'type',
+  'tracking',
+  'blur',
+  'z',
+  'opacity',
+  'breakpoint',
+  'stroke',
+  'measure',
+  'pageWidth',
+]);
 
-function filterElevationMap(map: Record<string, string>): Record<string, string> {
-  const present = CANONICAL_ELEVATION_KEYS.filter((k) => k in map);
-  return present.length ? Object.fromEntries(present.map((k) => [k, map[k] ?? ''])) : map;
+function orderedElevationMap(map: Record<string, string>): Record<string, string> {
+  const canonical = CANONICAL_ELEVATION_KEYS.filter((k) => k in map);
+  const rest = Object.keys(map).filter((k) => !canonical.includes(k));
+  return Object.fromEntries([...canonical, ...rest].map((k) => [k, map[k] ?? '']));
+}
+
+function readTokenScalesData(): ReturnType<typeof loadTokenScales> | undefined {
+  const path = bundleFile('token-scales.json');
+  if (!path) return undefined;
+  try {
+    return loadTokenScales(path);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Structured values payload shared by `caustic tokens --values --json` and MCP `tokens(values=true)`. */
@@ -73,6 +102,19 @@ export function semanticValuesData(
   const semantic = catalog.semantic;
   if (!semantic)
     throw new UsageError('this catalog has no semantic token values; update @caustic-ui/catalog');
+  if (filter && SCALE_GROUPS.has(filter)) {
+    const scales = readTokenScalesData();
+    if (!scales) {
+      throw new UsageError(
+        'token-scales.json is missing from @caustic-ui/catalog; run `pnpm ir` or update @caustic-ui/catalog',
+      );
+    }
+    return {
+      name: semantic.name,
+      version: semantic.version,
+      scales,
+    };
+  }
   if (filter === 'shadow' || filter === 'elevation') {
     if (!semantic.elevation)
       throw new UsageError(
@@ -81,9 +123,10 @@ export function semanticValuesData(
     return {
       name: semantic.name,
       version: semantic.version,
+      canonicalKeys: [...CANONICAL_ELEVATION_KEYS],
       elevation: pickTheme(
-        filterElevationMap(semantic.elevation.light),
-        filterElevationMap(semantic.elevation.dark),
+        orderedElevationMap(semantic.elevation.light),
+        orderedElevationMap(semantic.elevation.dark),
         theme,
       ),
     };
@@ -105,6 +148,7 @@ export function semanticValuesData(
     ]),
   );
   if (!filter || filter === 'color') {
+    const scales = !filter ? readTokenScalesData() : undefined;
     return {
       name: semantic.name,
       version: semantic.version,
@@ -116,13 +160,14 @@ export function semanticValuesData(
             ...(semantic.elevation
               ? {
                   elevation: pickTheme(
-                    filterElevationMap(semantic.elevation.light),
-                    filterElevationMap(semantic.elevation.dark),
+                    orderedElevationMap(semantic.elevation.light),
+                    orderedElevationMap(semantic.elevation.dark),
                     theme,
                   ),
                 }
               : {}),
             ...(semantic.motion ? { motion: semantic.motion } : {}),
+            ...(scales ? { scales } : {}),
           }),
     };
   }
@@ -140,7 +185,8 @@ function formatElevationLines(
 ): string[] {
   const allKeys = [...new Set([...Object.keys(elevation.light), ...Object.keys(elevation.dark)])];
   const canonicalKeys = CANONICAL_ELEVATION_KEYS.filter((k) => allKeys.includes(k));
-  const keys = canonicalKeys.length ? canonicalKeys : allKeys;
+  const extraKeys = allKeys.filter((k) => !canonicalKeys.includes(k));
+  const keys = [...canonicalKeys, ...extraKeys];
   const w = Math.max(0, ...keys.map((k) => `shadow-${k}`.length));
   const lines = [`elevation (shadow)${theme ? `, ${theme} only` : ' (light, dark)'}:`];
   for (const k of keys) {
@@ -155,19 +201,36 @@ function formatElevationLines(
 }
 
 function formatMotionLines(motion: SemanticMotion): string[] {
-  return [
+  const uiDurations = motion.uiDuration ?? motion.duration;
+  const springEntries = Object.entries(motion.springs ?? {});
+  const loopEntries = Object.entries(motion.loopDuration ?? {});
+  const durationParts = [
+    ...Object.entries(uiDurations).map(([k, v]) => `duration-${k}=${v}ms`),
+    ...springEntries.map(([k, s]) => `duration-${k}=${s.ms}ms`),
+  ];
+  const easingParts = [
+    ...Object.entries(motion.easing).map(([k, v]) => `ease-${k}=${v}`),
+    ...springEntries.map(
+      ([k, s]) => `ease-${k}=spring(stiffness=${s.stiffness}, damping=${s.damping}, ${s.ms}ms)`,
+    ),
+  ];
+  const lines = [
     'motion:',
-    `  duration: ${Object.entries(motion.duration)
-      .map(([k, v]) => `duration-${k}=${v}ms`)
-      .join(', ')}`,
-    `  easing:   ${Object.entries(motion.easing)
-      .map(([k, v]) => `ease-${k}=${v}`)
-      .join(', ')}`,
+    `  duration (utilities): ${durationParts.join(', ')}`,
+    `  easing (utilities):   ${easingParts.join(', ')}`,
+  ];
+  if (loopEntries.length) {
+    lines.push(
+      `  loops (CSS vars only): ${loopEntries.map(([k, v]) => `--cs-duration-${k}=${v}ms`).join(', ')}`,
+    );
+  }
+  lines.push(
     `  scale:    ${Object.entries(motion.scale)
       .map(([k, v]) => `${k}=${v}`)
       .join(', ')}`,
     `  shift:    enter=${motion.shift.enter}px; stagger: step=${motion.stagger.step}ms, max=${motion.stagger.max}`,
-  ];
+  );
+  return lines;
 }
 
 export function valuesCommand(catalog: Catalog, p: Parsed, asJson: boolean): void {
@@ -213,6 +276,59 @@ export function valuesCommand(catalog: Catalog, p: Parsed, asJson: boolean): voi
     return;
   }
 
+  if (filter && SCALE_GROUPS.has(filter)) {
+    const scales = readTokenScalesData();
+    if (!scales) {
+      throw new UsageError(
+        'token-scales.json is missing from @caustic-ui/catalog; run `pnpm ir` or update @caustic-ui/catalog',
+      );
+    }
+    const lines = [
+      `numeric token scales, ${semantic.name} ${scales.version}`,
+      '',
+      `  space (canonical Polar px): ${scales.spaceCanonicalPx.join(', ')}`,
+      `  radius (px):                ${Object.entries(scales.radiusPx)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  row (px):                   ${Object.entries(scales.sizeLadders.row)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  field (px):                 ${Object.entries(scales.sizeLadders.field)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  control (px):               ${Object.entries(scales.sizeLadders.control)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  icon (px):                  ${Object.entries(scales.sizeLadders.icon)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(
+          ', ',
+        )} (stroke default=${scales.iconStrokeSpec.default}, selected=${scales.iconStrokeSpec.selected})`,
+      `  pageWidth (px):             ${Object.entries(scales.pageWidthPx)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  measure:                    ${Object.entries(scales.measureCh)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  type (px):                  ${Object.entries(scales.typeRolePx)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  z-index:                    ${Object.entries(scales.zIndex)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  blur (px):                  ${Object.entries(scales.blurPx)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      `  breakpoint (px):            ${Object.entries(scales.breakpointPx)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+      '',
+      `next: ${run('tokens --values scales --json')}   (full structured IR scales)`,
+    ];
+    process.stdout.write(`${lines.join('\n')}\n`);
+    return;
+  }
+
   const picked = semanticTokens(catalog, filter);
   const w = Math.max(0, ...picked.map(([n]) => n.length));
   const lines = [
@@ -239,7 +355,7 @@ export function valuesCommand(catalog: Catalog, p: Parsed, asJson: boolean): voi
   lines.push(
     '',
     'use them as utilities: bg-<token>, text-<token>, border-<token> (for example bg-surface, text-text-secondary)',
-    `next: ${run('tokens <group>')}   (utility names of other groups: size, spacing, radius, shadow, text, font, motion)`,
+    `next: ${run('tokens <group>')}   (groups: ${Object.keys(catalog.tokens).join(', ')}); ${run('tokens --values scales')}   (numeric IR scales)`,
   );
   process.stdout.write(`${lines.join('\n')}\n`);
 }

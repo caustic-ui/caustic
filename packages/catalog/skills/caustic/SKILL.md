@@ -24,7 +24,7 @@ missing. Then run `npx @caustic-ui/cli` once for the component count, categories
 If a command exits with 2, the catalog could not be read: report that, do not guess the API.
 
 When you cannot run the CLI (`discover`, `show`, `grammar`, `tokens --values`) or the MCP server, `@caustic-ui/catalog`
-bundles `grammar.md`, `guide.md`, `archetype-graph.json`, and `catalog.json` (plus `agent-index.json` and `docs-catalog.json`).
+bundles `grammar.md`, `guide.md`, `archetype-graph.json`, `catalog.json`, `agent-index.json`, `docs-catalog.json`, `ir-fingerprint.json`, `token-scales.json`, `exports-manifest.json`, and `archetype.schema.json`.
 
 ### Fonts
 
@@ -32,7 +32,7 @@ bundles `grammar.md`, `guide.md`, `archetype-graph.json`, and `catalog.json` (pl
 
 - `cdn`: Google Fonts + jsDelivr `<link>` tags for standard web apps.
 - `next`: `next/font/google` (`Geist`, `Geist_Mono`) + `--cs-font-*` CSS wiring + SUIT Variable.
-- `local`: downloads `SUIT-Variable.woff2` (v2.0.5, SHA-256 verified) + `OFL.txt` locally, writes `fonts.css`, and guides local `geist` / `@fontsource-variable/geist` install for Electron/offline apps.
+- `local`: downloads `SUIT-Variable.woff2` (v2.0.5, SHA-256 verified) + `OFL.txt` locally, writes `fonts.css`, and guides local `@fontsource-variable/geist` / `@fontsource-variable/geist-mono` install for Electron/Vite/offline apps.
 - `system`: zero external requests, using OS native fallbacks (`Apple SD Gothic Neo`, `Malgun Gothic`, `system-ui`).
 
 Read a reference only when the step below sends you to it.
@@ -45,7 +45,7 @@ Read a reference only when the step below sends you to it.
    Narrow with `--scope core|studio|all`, `--category`. → [reference/routing.md](reference/routing.md)
 3. **Expand.** Run `npx @caustic-ui/cli show <id…> --depth api` for all chosen components to get full Root **and Compound Sub-part** props, defaults, `labelRequired`, guidance, and `consider` alternatives before writing JSX.
    → [reference/composition.md](reference/composition.md)
-4. **Build.** Compose parts inside their parents, pass labels, style with 1px Polar token utilities only, use layout primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `PageContainer`) instead of custom CSS grids or `md:` breakpoints, keep primary CTA neutral ink (`variant="solid"`) and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"` (never decorative `tone="info|success|warning"`), and never nest `<Card>` inside `<Card>` or wrap plain sections in Card Soup.
+4. **Build.** Compose parts inside their parents, pass labels, style with 1px Polar token utilities only, prefer Caustic layout primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `PageContainer`) and `@container` queries over custom CSS grids or `md:` breakpoints (reserve hand-written grids for fixed-track UI or PL6 bespoke compositions), keep primary CTA neutral ink (`variant="solid"`) and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"` (never decorative `tone="info|success|warning"`), and never nest `<Card>` inside `<Card>` or wrap plain sections in Card Soup.
    → [reference/tokens.md](reference/tokens.md)
 5. **Check.** `npx @caustic-ui/cli check <files…>`. Fix every error; read each warning and fix it or say why it stays. Each
    finding names its rule and a fix. → [reference/check.md](reference/check.md)
@@ -58,26 +58,26 @@ Keep the loop small: route and expand only what the current region needs, and ch
 
 | Command | What it gives | Read |
 |---|---|---|
-| `npx @caustic-ui/cli info [--json]` | Installed packages and versions, catalog digest, tokens version, skill version. Run it first | this file |
+| `npx @caustic-ui/cli info [--json]` | Installed packages and versions, catalog digest, IR fingerprint, tokens version, skill version. Run it first | this file |
 | `npx @caustic-ui/cli discover [--scope core\|studio\|all] [--category c]` | Ultra-compact map of components by category + Hop 0 Archetype Super-Graph | [routing](reference/routing.md) |
-| `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--after id] [--inside id]` | Hop 1 faceted filter & graph-neighbor walk over archetypes | [routing](reference/routing.md) |
-| `npx @caustic-ui/cli compose <id…> [--slot name=id1,id2]` | Hop 2 assemble multi-band or nested blueprints with transition boundaries and diagnostics | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--surface m] [--density d] [--scroll s] [--after id] [--inside id] [--limit n]` | Hop 1 faceted filter & graph-neighbor walk over archetypes | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Hop 2 assemble multi-band or nested blueprints with transition boundaries and diagnostics | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli plan "<requirement>" [--json]` | Legacy single-pass lexical planner: Grammar Archetypes and category-grouped components | this file |
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | Every component, one line each (id, category, intent) | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c]` | Ranked fits for a need, plus "also consider" siblings | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli grammar [domain]` | 7-domain design grammar (`boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `page-layout`) | this file |
 | `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |
-| `npx @caustic-ui/cli tokens --values [group]` | Semantic colors (light/dark), elevation/shadow, and motion values with usage notes | [tokens](reference/tokens.md) |
+| `npx @caustic-ui/cli tokens --values [group\|scales]` | Semantic colors (light/dark), elevation/shadow, motion (UI durations + springs), and IR numeric scales | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path]` | Configure Geist, Geist Mono, and SUIT Variable (auto-detects Electron, Next.js, or web) | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli prompt <id>` | A ready prompt: install paths, fit rules, what not to change, checks and the source | this file |
-| `npx @caustic-ui/cli mcp` | The same lookups as a local MCP server on stdio (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `prompt`, `tokens`, `grammar`, `check`, `plan`, `info`). Run as `npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | this file |
-| `npx @caustic-ui/cli add <id…>`, `npx @caustic-ui/cli diff`, `npx @caustic-ui/cli update` | Copy components from the registry into the app, compare copies, bring them up to date. Needs `caustic.json` from `npx @caustic-ui/cli init` | this file |
+| `npx @caustic-ui/cli mcp` | The same lookups as a local MCP server on stdio (14 tools: `discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, `info` + 9 `caustic://*` resources). Run as `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | this file |
+| `npx @caustic-ui/cli add <id…> [--install]`, `npx @caustic-ui/cli diff`, `npx @caustic-ui/cli update` | Copy components from the registry into the app, compare copies, bring them up to date. Needs `caustic.json` from `npx @caustic-ui/cli init` | this file |
 | `npx @caustic-ui/cli init --client claude\|agents\|cursor\|vscode [--dry-run]` | Writes the Caustic Constitution block into CLAUDE.md, AGENTS.md or `.cursor/rules/caustic.mdc`, and sets `mcp` config | this file |
-| `npx @caustic-ui/cli check <files…> [--json] [--rules a,b]` | Static check of your code against tokens and component APIs | [check](reference/check.md) |
+| `npx @caustic-ui/cli check <files…> [--json] [--rules a,b] [--advisory] [--github] [--list-rules]` | Static check of code against tokens, component APIs, layout/typography/geometry rules, and CSS | [check](reference/check.md) |
 
-Every command takes `--json` when you want to parse the output. The bundled context and data live in
-`@caustic-ui/catalog/grammar.md`, `@caustic-ui/catalog/guide.md`, and `@caustic-ui/catalog/catalog.json`.
+Every command takes `--json` when you want to parse the output. The bundled context and IR data live in
+`@caustic-ui/catalog/{grammar.md,guide.md,catalog.json,agent-index.json,archetype-graph.json,ir-fingerprint.json,token-scales.json,exports-manifest.json,archetype.schema.json}`.
 
 ## Routing rules
 

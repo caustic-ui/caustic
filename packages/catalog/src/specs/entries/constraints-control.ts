@@ -18,7 +18,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'The box emphasis. soft (default) = the sunken neutral.well with the border.subtle hairline; outline = surface.base with a border.default hairline; ghost = no fill or edge. Disabled is disabled.fill in every variant.',
+      'The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.',
     radius: 'Box corner radius token. Default md.',
     size: 'Stroke of the four edge pins: xs 2px, sm 3px, md 4px, lg 5px (their length and the 24px hit area stay). The box stays size-pad-box; the center pins stay 2px.',
     value: 'Controlled constraints.',
@@ -37,7 +37,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'The box emphasis. soft (default) = the sunken neutral.well with the border.subtle hairline; outline = surface.base with a border.default hairline; ghost = no fill or edge. Disabled is disabled.fill in every variant.',
+      'The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.',
     radius: 'Box corner radius token. Default md.',
   },
   docs: {

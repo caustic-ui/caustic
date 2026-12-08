@@ -74,7 +74,7 @@ void describe('caustic prompt', () => {
     const p = promptFor(catalog, 'button');
     assert.equal(p?.kind, 'component');
     assert.match(p?.text ?? '', /npm install @caustic-ui\/react/);
-    assert.match(p?.text ?? '', /npx @caustic-ui\/cli add button/);
+    assert.match(p?.text ?? '', /npx @caustic-ui\/cli(?:@next)? add button --install/);
     assert.match(p?.text ?? '', /## Do not change/);
     assert.match(p?.text ?? '', /## Check before you finish/);
     assert.match(p?.text ?? '', /source is not included/);
@@ -89,7 +89,7 @@ void describe('caustic prompt', () => {
   void it('CLI prints a component prompt and rejects unknown ids', () => {
     const r = run('prompt', 'dialog');
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /npx @caustic-ui\/cli add dialog\n/);
+    assert.match(r.stdout, /npx @caustic-ui\/cli(?:@next)? add dialog --install\n/);
     assert.equal(run('prompt', 'nope').status, 1);
   });
 });
@@ -106,11 +106,11 @@ void describe('generated text', () => {
     ];
     const bare = new RegExp(`${bareBinCommand}\\b`);
     for (const t of texts) assert.ok(!bare.test(t), `found "${bareBinCommand}" in generated text`);
-    assert.match(texts[0] ?? '', /npx @caustic-ui\/cli add button/);
-    assert.match(texts[1] ?? '', /npx @caustic-ui\/cli add dialog/);
+    assert.match(texts[0] ?? '', /npx @caustic-ui\/cli(?:@next)? add button/);
+    assert.match(texts[1] ?? '', /npx @caustic-ui\/cli(?:@next)? add dialog/);
     assert.match(
       texts[4] ?? '',
-      /npx -y -p @caustic-ui\/cli -p @modelcontextprotocol\/sdk@1\.32\.2 caustic mcp/,
+      /npx -y -p @caustic-ui\/cli(?:@next)? -p @modelcontextprotocol\/sdk@1\.32\.2 caustic mcp/,
     );
   });
 });
@@ -203,20 +203,24 @@ void describe('caustic info and tokens --values', () => {
     const shadowJson = run('tokens', '--values', 'shadow', '--json');
     assert.equal(shadowJson.status, 0, shadowJson.stderr);
     const shadowOut = JSON.parse(shadowJson.stdout);
-    assert.deepEqual(Object.keys(shadowOut.elevation.light), [
+    assert.deepEqual(shadowOut.canonicalKeys, ['edge', 'edge-strong', 'sm', 'md', 'lg']);
+    assert.deepEqual(Object.keys(shadowOut.elevation.light).slice(0, 5), [
       'edge',
       'edge-strong',
       'sm',
       'md',
       'lg',
     ]);
-    assert.deepEqual(Object.keys(shadowOut.elevation.dark), [
+    assert.deepEqual(Object.keys(shadowOut.elevation.dark).slice(0, 5), [
       'edge',
       'edge-strong',
       'sm',
       'md',
       'lg',
     ]);
+    assert.ok('outline' in shadowOut.elevation.light);
+    assert.ok('divider' in shadowOut.elevation.light);
+    assert.ok('thumb' in shadowOut.elevation.light);
     assert.ok(shadowOut.elevation.light.sm);
     assert.ok(shadowOut.elevation.dark.sm);
 

@@ -3,23 +3,20 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { FONT_SETUP } from '@caustic-ui/catalog';
 import { closest, UsageError } from './args.ts';
 import { run } from './run.ts';
 
 export const FONT_MODES = ['cdn', 'local', 'next', 'system'] as const;
 export type FontMode = (typeof FONT_MODES)[number];
 
-export const SUIT_VERSION = '2.0.5';
-export const GEIST_FONT_HREF =
-  'https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap';
-export const SUIT_FONT_HREF =
-  'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css';
-export const SUIT_WOFF2_URL =
-  'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.woff2';
-export const SUIT_LICENSE_URL = 'https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/LICENSE';
-export const SUIT_WOFF2_SHA256 = 'aa894a204d5a6fbae259dac6868d350cbd373a390caee0313f92946af741df23';
-export const HANGUL_UNICODE_RANGE =
-  'U+1100-11FF, U+3000-303F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF, U+FF00-FFEF';
+export const SUIT_VERSION: string = FONT_SETUP.suitVersion;
+export const GEIST_FONT_HREF: string = FONT_SETUP.fontHref;
+export const SUIT_FONT_HREF: string = FONT_SETUP.suitFontHref;
+export const SUIT_WOFF2_URL: string = FONT_SETUP.suitWoff2Url;
+export const SUIT_LICENSE_URL: string = FONT_SETUP.suitLicenseUrl;
+export const SUIT_WOFF2_SHA256: string = FONT_SETUP.suitWoff2Sha256;
+export const HANGUL_UNICODE_RANGE: string = FONT_SETUP.hangulUnicodeRange;
 
 export class FontError extends Error {}
 
@@ -172,9 +169,9 @@ export function fontSetupGuidance(): FontSetupGuidance {
               '@import "@caustic-ui/react/styles.css";',
               '',
               ':root {',
-              '  --cs-font-ui: var(--font-geist-sans), "SUIT Variable", "SUIT", "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, system-ui, sans-serif;',
+              `  --cs-font-ui: ${FONT_SETUP.uiStack.replace('"Geist"', 'var(--font-geist-sans)')};`,
               '  --cs-font-voice: var(--cs-font-ui);',
-              '  --cs-font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;',
+              `  --cs-font-mono: ${FONT_SETUP.monoStack.replace('"Geist Mono"', 'var(--font-geist-mono)')};`,
               '}',
             ].join('\n'),
           },
@@ -192,13 +189,13 @@ export function fontSetupGuidance(): FontSetupGuidance {
           },
           {
             label: 'Install Geist locally (npm)',
-            code: 'npm install geist\n# or: npm install @fontsource-variable/geist @fontsource-variable/geist-mono',
+            code: 'npm install @fontsource-variable/geist @fontsource-variable/geist-mono',
           },
           {
-            label: 'src/index.css / app entry',
+            label: 'src/main.tsx (app entry)',
             code: [
-              "import 'geist/font/sans';",
-              "import 'geist/font/mono';",
+              "import '@fontsource-variable/geist';",
+              "import '@fontsource-variable/geist-mono';",
               "import './fonts/suit/fonts.css';",
             ].join('\n'),
           },

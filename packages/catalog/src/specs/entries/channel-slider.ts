@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant: 'Space switch variant.',
-    size: 'Swatch and readout: xs 32 md radius / ui-xs, sm 36 md radius / ui-sm, md 40 lg radius / ui-md (default), lg 48 lg radius / ui-lg. The slider rows take the same size (gradient track and thumb: xs 16px thumb, sm and md 20px, lg 24px; the thumb is always a circle, width equal to height); the space switch stays xs.',
+    size: 'Swatch and readout: xs 32 md radius / text-caption, sm 36 md radius / text-small, md 40 lg radius / text-body (default), lg 48 lg radius / text-prose. The slider rows take the same size (gradient track and thumb: xs 16px thumb, sm and md 20px, lg 24px; the thumb is always a circle, width equal to height); the space switch stays xs.',
     value: 'Controlled color: l 0–1, c 0–0.37, h 0–360.',
     defaultValue: 'Uncontrolled initial color.',
     space: 'Controlled color space of the rows.',

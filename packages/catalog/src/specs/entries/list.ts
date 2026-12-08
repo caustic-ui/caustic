@@ -33,7 +33,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'List surface; see the variant axis.',
     radius: 'Corner radius of the surface by radius token. Default md.',
     rowSize:
-      'List and ListRow prop. Row minimum height 40, 48, 52, 64. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs ui-xs, sm ui-sm, md ui-dense, lg ui). Set on List; a row may override it.',
+      'List and ListRow prop. Row minimum height 40, 48, 52, 64. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.',
     heading: 'List prop. Caption inside the surface above the rows; also the accessible name.',
     headingEnd: 'List prop. Count, meta or one IconButton xs at the end of the heading.',
     dividers:
@@ -138,7 +138,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Selection: single mode is a radio group (root role radiogroup, triggers role radio with aria-checked, roving tabindex); multiple mode is a group of checkboxes (root role group, triggers role checkbox). The root is labelled by the heading or aria-label (required in a selection). The checked state is carried by aria-checked and the mark, never by colour alone.',
       'Reorder: dragging is never the only way. Every handle is a real button named by handleLabel ("Reorder <title>"), with aria-pressed while picked up and aria-describedby pointing to the hidden instruction. The live region announces "Picked up Lagoon, position 1 of 4", "Moved to position 2 of 4", "Dropped at position 2 of 4" and "Cancelled, back at position 1 of 4" (your announce). Position numbers are visual; the drop position is shown by geometry (the open slot), and the held row is lifted, not only recoloured. No default text: your code supplies handleLabel, instructions and announce.',
       'Row actions: swiping is never the only way. The tray actions are real buttons in the tab order after the row content and focusing one opens the row; a closed tray stays in the DOM. Hover tools are IconButtons named by the action label and reachable by Tab (focus within the row shows them). Destructive actions use a label that names the outcome; confirm irreversible ones with an alert dialog. Reduced motion: the body jumps to its open position.',
-      'Meta text (description, value, end) is text.tertiary, which passes 4.5:1 on the surface. Tile glyphs use the on colour of their identity fill.',
+      'Meta text (description, value, end) is text-text-tertiary, which passes 4.5:1 on the surface. Tile glyphs use the on colour of their identity fill.',
     ],
   },
 });

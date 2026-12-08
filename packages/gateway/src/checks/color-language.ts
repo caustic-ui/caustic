@@ -13,7 +13,7 @@ import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isDisabledOpacityClass } from '@caustic-ui/catalog';
+import { LITERAL_COLOR_RE, isDisabledOpacityClass } from '@caustic-ui/catalog';
 import type { Collector, Gate } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 
@@ -99,7 +99,7 @@ const SLOT_RE = new RegExp(
 );
 const NEUTRAL_RE = /^neutral-(hover|pressed|selected|selected-hover|track|well)$/;
 const RAMP_RE =
-  /^(?:(?:neutral|accent|success|warning|danger|info|agent(?:-\d)?|extra-\d|mint|amber|coral|iris)-(?:light|dark)-\d{1,2}|(?:neutral|accent|mint|amber|coral|iris|white|black)-\d{1,3})$/;
+  /^(?:(?:gray|neutral|accent|success|warning|danger|info|agent(?:-\d)?|extra-\d|mint|amber|coral|iris)-(?:light|dark)-\d{1,3}|(?:neutral|accent|mint|amber|coral|iris|green|yellow|blue|purple|cobalt|teal|orange|pink|white|black)-\d{1,3}|(?:white|black)-a\d{1,2})$/;
 /** Legacy name → the slot that replaces it (§3 old → new). Same-name aliases (danger-soft, accent-tint…) are slots, not legacy.
  *  Only names the token build no longer defines belong here: fill-hover, fill-pressed, fill-selected and text-disabled are the
  *  current interaction and text tokens (FOUNDATION colour list; theme.css --color-*), so they are not legacy. */
@@ -118,8 +118,7 @@ const LEGACY: Record<string, string> = {
 };
 const COLOR_PROP =
   /^-?(bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|decoration|accent|caret|divide|placeholder|shadow|inset-shadow|inset-ring)-(.+)$/;
-const LITERAL_COLOR: RegExp =
-  /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix)\(/;
+const LITERAL_COLOR: RegExp = new RegExp(`${LITERAL_COLOR_RE.source}|\\bcolor-mix\\(`);
 
 let themeColors: Set<string> | null = null;
 /** Colour names theme.css exposes as Tailwind colours (--color-*). */
@@ -451,7 +450,7 @@ export function checkComponent(
         where: o.where,
         actual: o.cls,
         message: 'Disabled state uses opacity; the tone only fades instead of dropping out.',
-        fix: 'Use the disabled axis: bg-surface-muted, text-text-disabled, border/shadow with --cs-disabled-border.',
+        fix: 'Use the disabled axis: bg-surface-muted, text-text-disabled, and border-border-subtle.',
       });
     // CL4 · selection never borrows the focus ring
     if (o.kinds.has('selected') && !o.kinds.has('focus') && hasFocusToken(o.util))
@@ -461,7 +460,7 @@ export function checkComponent(
         actual: o.cls,
         message:
           'Selected state is drawn with a focus token, so focus and selection look the same.',
-        fix: 'Draw selection with --cs-selection-edge (border 7/8) plus a check mark; keep focus-ring for focus only.',
+        fix: 'Draw selection with bg-fill-selected (or selected) plus a check mark; keep focus-ring for focus only.',
       });
   }
 

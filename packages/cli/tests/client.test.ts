@@ -8,21 +8,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { applyBlock, causticBlock, END, MCP_SDK_VERSION } from '../src/client.ts';
+import { applyBlock, causticBlock, END, MCP_ARGS, MCP_SDK_VERSION } from '../src/client.ts';
 
 const bin = join(dirname(fileURLToPath(import.meta.url)), '../src/bin.ts');
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const tmp = () => mkdtempSync(join(tmpdir(), 'caustic-client-'));
-/** Arguments of the MCP entry: the MCP SDK is an optional peer, so both packages are named. */
-const MCP_ARGS = [
-  '-y',
-  '-p',
-  '@caustic-ui/cli',
-  '-p',
-  '@modelcontextprotocol/sdk@1.32.2',
-  'caustic',
-  'mcp',
-];
 const run = (cwd: string, ...args: string[]) =>
   spawnSync(process.execPath, ['--import', 'tsx', bin, ...args, '--cwd', cwd], {
     encoding: 'utf8',

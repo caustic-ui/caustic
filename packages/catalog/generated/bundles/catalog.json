@@ -2501,7 +2501,7 @@
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
             "required": false,
-            "description": "Well radius. Unset keeps lg.",
+            "description": "Well radius. Unset keeps md.",
             "values": [
               "none",
               "xs",
@@ -4653,7 +4653,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Day cell height and type: xs 28 / ui-sm, sm 32 / ui-sm, md 36 / ui, lg 40 / ui-lg.",
+            "description": "Day cell height and type: xs 28 / text-caption, sm 32 / text-small, md 36 / text-body, lg 40 / text-prose.",
             "values": [
               "xs",
               "sm",
@@ -5292,7 +5292,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Swatch and readout: xs 32 md radius / ui-xs, sm 36 md radius / ui-sm, md 40 lg radius / ui-md (default), lg 48 lg radius / ui-lg. The slider rows take the same size (gradient track and thumb: xs 16px thumb, sm and md 20px, lg 24px; the thumb is always a circle, width equal to height); the space switch stays xs.",
+            "description": "Swatch and readout: xs 32 md radius / text-caption, sm 36 md radius / text-small, md 40 lg radius / text-body (default), lg 48 lg radius / text-prose. The slider rows take the same size (gradient track and thumb: xs 16px thumb, sm and md 20px, lg 24px; the thumb is always a circle, width equal to height); the space switch stays xs.",
             "values": [
               "xs",
               "sm",
@@ -6450,7 +6450,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Renders the picker content inline, in the normal flow of the surface around it, instead of as a floating dialog. No glass, radius, shadow or fixed width: it fills its container. Uses the role group, labelled by labels.dialog, instead of dialog. No header with the tabs and close button, no focus move on mount, and no Escape handling. Default false."
+            "description": "Renders the picker content inline, in the normal flow of the surface around it, instead of as a floating dialog. No radius, shadow or fixed width: it fills its container. Uses the role group, labelled by labels.dialog, instead of dialog. No header with the tabs and close button, no focus move on mount, and no Escape handling. Default false."
           },
           "invalid": {
             "type": "Partial<Record<'hex' | 'alphaField' | 'hsvH' | 'hsvS' | 'hsvV', boolean>>",
@@ -6540,7 +6540,7 @@
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
             "required": false,
-            "description": "Corner radius token of the dialog. Default 2xl.",
+            "description": "Corner radius token of the dialog (none | xs | sm | md | lg | xl). Default md.",
             "values": [
               "none",
               "xs",
@@ -6564,7 +6564,7 @@
             "type": "'none' | 'sm' | 'md' | 'lg'",
             "default": "lg",
             "required": false,
-            "description": "Elevation: on the solid material it sets the material shadow (glass-shadow), on the other variants the elevation shadow. Default 4 (the dialog); none flattens it.",
+            "description": "Elevation shadow token (none | sm | md | lg). Default lg (the dialog); none flattens it.",
             "values": [
               "none",
               "sm",
@@ -6599,7 +6599,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "solid",
             "required": false,
-            "description": "The picker surface. solid (default for the dialog) = the thick floating material with its elevation; outline = surface.base with a border.default inset hairline; soft = neutral.track; ghost = no surface (the default when embedded).",
+            "description": "The picker surface. solid (default for the dialog) = opaque floating surface with elevation; outline = bg-surface with a border hairline; soft = bg-bg-sunken; ghost = no surface (the default when embedded).",
             "values": [
               "solid",
               "soft",
@@ -7176,7 +7176,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "This swatch is the active one: a 2px selection.fill (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts."
+            "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -7193,7 +7193,7 @@
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "The swatch edge. outline (default) = the 1px inset hairline; soft = a 3px mat around the paint; ghost = no edge. Disabled always draws the disabled.border hairline.",
+            "description": "The swatch edge. outline (default) = the 1px inset hairline; soft = a 3px mat around the paint; ghost = no edge. Disabled always draws the border-subtle hairline.",
             "values": [
               "soft",
               "outline",
@@ -8058,7 +8058,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "The box emphasis. soft (default) = the sunken neutral.well with the border.subtle hairline; outline = surface.base with a border.default hairline; ghost = no fill or edge. Disabled is disabled.fill in every variant.",
+            "description": "The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.",
             "values": [
               "soft",
               "outline",
@@ -9142,7 +9142,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Hairlines (border.subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame."
+            "description": "Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame."
           },
           "footer": {
             "type": "ReactNode",
@@ -9703,7 +9703,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Colours the count danger.text when the limit is exceeded."
+            "description": "Colours the count text-danger when the limit is exceeded."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg'",
@@ -9719,7 +9719,7 @@
           "success": {
             "type": "ReactNode",
             "required": false,
-            "description": "Success message with a check icon (success.text). Ignored when error or warning is set."
+            "description": "Success message with a check icon (text-success). Ignored when error or warning is set."
           },
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
@@ -9734,7 +9734,7 @@
           "warning": {
             "type": "ReactNode",
             "required": false,
-            "description": "Warning message with a triangle-alert icon (warning.text). Does not set invalid; ignored when error is set."
+            "description": "Warning message with a triangle-alert icon (text-warning). Does not set invalid; ignored when error is set."
           }
         }
       }
@@ -11311,7 +11311,7 @@
           "el": "li",
           "parent": "List",
           "required": false,
-          "description": "The last row of a collection: a dashed top edge, a plus glyph and the label in accent.text (the list's one action)."
+          "description": "The last row of a collection: a dashed top edge, a plus glyph and the label in text-accent (the list's one action)."
         },
         {
           "name": "ListRowIndicator",
@@ -11473,7 +11473,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "List and ListRow prop. Row minimum height 40, 48, 52, 64. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs ui-xs, sm ui-sm, md ui-dense, lg ui). Set on List; a row may override it.",
+            "description": "List and ListRow prop. Row minimum height 40, 48, 52, 64. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.",
             "values": [
               "xs",
               "sm",
@@ -13837,7 +13837,7 @@
             "type": "boolean | Partial<Record<PaintWellField, boolean>>",
             "default": false,
             "required": false,
-            "description": "true disables the row. A record disables only the named parts. Disabled changes the color, not the opacity. The well keeps the paint and takes the disabled.border edge (ColorWell aria-disabled). The hex and alpha fields take disabled.fill and disabled.text."
+            "description": "true disables the row. A record disables only the named parts. Disabled changes the color, not the opacity. The well keeps the paint and takes the border-subtle edge (ColorWell aria-disabled). The hex and alpha fields take bg-surface-muted and text-text-disabled."
           },
           "invalid": {
             "type": "boolean | Partial<Record<'hex' | 'alpha', boolean>>",
@@ -13848,7 +13848,7 @@
           "invalidMessage": {
             "type": "ReactNode",
             "required": false,
-            "description": "Message shown under the row while the hex draft is invalid in commitMode release. It appears in danger.text and is linked to the hex input with aria-describedby. message is the error text shown when your code sets invalid. invalidMessage follows the draft state itself, so your code does not need to track it."
+            "description": "Message shown under the row while the hex draft is invalid in commitMode release. It appears in text-danger and is linked to the hex input with aria-describedby. message is the error text shown when your code sets invalid. invalidMessage follows the draft state itself, so your code does not need to track it."
           },
           "labels": {
             "type": "PaintWellLabels",
@@ -16562,7 +16562,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Line thickness and label scale: xs 0.5px / caption, gap 6; sm 1px / ui-xs, gap 8; md 1px / ui-sm, gap 12 (default); lg 2px / ui, gap 16.",
+            "description": "Line thickness and label scale: xs 0.5px / text-caption, sm 1px / text-caption, md 1px / text-small (default), lg 2px / text-body.",
             "values": [
               "xs",
               "sm",
@@ -21532,6 +21532,41 @@
       "animate-breathe",
       "animate-orbit"
     ],
+    "tracking": [
+      "kicker"
+    ],
+    "blur": [
+      "control",
+      "ultrathin",
+      "thin",
+      "regular",
+      "thick",
+      "overlay"
+    ],
+    "breakpoint": [
+      "compact",
+      "medium",
+      "wide"
+    ],
+    "z": [
+      "0",
+      "10",
+      "20",
+      "30",
+      "40",
+      "60",
+      "80",
+      "90",
+      "100"
+    ],
+    "opacity": [
+      "0",
+      "42",
+      "64",
+      "80",
+      "85",
+      "100"
+    ],
     "material": [
       "glass",
       "glass-ultrathin",
@@ -23021,6 +23056,43 @@
         "scan": 2600,
         "agent": 4800
       },
+      "uiDuration": {
+        "instant": 0,
+        "quick": 120,
+        "swift": 180,
+        "base": 220,
+        "gentle": 280,
+        "slow": 400
+      },
+      "loopDuration": {
+        "spin": 700,
+        "indeterminate": 1400,
+        "orb": 1600,
+        "shimmer": 2200,
+        "slide": 2400,
+        "scan": 2600,
+        "agent": 4800
+      },
+      "springs": {
+        "snappy": {
+          "stiffness": 700,
+          "damping": 1,
+          "ms": 290,
+          "easing": "linear(0, 0.0162, 0.0572, 0.1139, 0.1795, 0.2492, 0.3196, 0.3882, 0.4537, 0.5149, 0.5714, 0.6229, 0.6696, 0.7114, 0.7487, 0.7818, 0.8109, 0.8366, 0.859, 0.8786, 0.8957, 0.9105, 0.9233, 0.9343, 0.9439, 0.9521, 0.9591, 0.9652, 0.9704, 0.9748, 0.9786, 0.9818, 0.9846, 0.9869, 0.9889, 0.9906, 0.9921, 0.9933, 0.9943, 0.9952, 1)"
+        },
+        "spring": {
+          "stiffness": 380,
+          "damping": 1,
+          "ms": 390,
+          "easing": "linear(0, 0.0159, 0.0563, 0.1122, 0.177, 0.246, 0.3157, 0.3839, 0.449, 0.51, 0.5664, 0.618, 0.6647, 0.7067, 0.7442, 0.7775, 0.8069, 0.8328, 0.8555, 0.8754, 0.8927, 0.9078, 0.9208, 0.9321, 0.9419, 0.9503, 0.9576, 0.9638, 0.9691, 0.9737, 0.9776, 0.981, 0.9838, 0.9863, 0.9883, 0.9901, 0.9916, 0.9929, 0.994, 0.9949, 1)"
+        },
+        "bounce": {
+          "stiffness": 300,
+          "damping": 1,
+          "ms": 430,
+          "easing": "linear(0, 0.0153, 0.0543, 0.1085, 0.1715, 0.2389, 0.3073, 0.3744, 0.4387, 0.4992, 0.5553, 0.6069, 0.6537, 0.696, 0.7339, 0.7677, 0.7977, 0.8242, 0.8476, 0.868, 0.886, 0.9016, 0.9152, 0.9271, 0.9373, 0.9462, 0.9539, 0.9605, 0.9662, 0.9711, 0.9753, 0.9789, 0.982, 0.9847, 0.9869, 0.9889, 0.9905, 0.992, 0.9932, 0.9942, 1)"
+        }
+      },
       "easing": {
         "standard": "cubic-bezier(0.2, 0, 0, 1)",
         "out": "cubic-bezier(0.22, 1, 0.36, 1)",
@@ -23045,8 +23117,8 @@
     }
   },
   "guide": {
-    "choosing": "1. **Describe the need as a task, not as a widget name.** Pass the task to `npx @caustic-ui/cli find \"<task>\"`, or map a multi-region screen to Composition Archetypes and categories with `npx @caustic-ui/cli plan \"<requirement>\"`.\n2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.\n3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth api`. If a line describes your situation, switch to that component; otherwise keep your first pick.\n4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.\n5. **If nothing fits, do not force one in.** See \"When no component fits\" below.\n\n### When no component fits\n\n- **Several existing components can be placed together**: Compose them. Do not create a new component.\n- **A composite is nearly right, but the design must differ**: Do not bend the composite. Drop down to the primitives it uses and assemble them directly.\n- **No suitable primitive exists**: Build the smallest possible part directly with tokens and flex or grid. Record in one line what you looked for and why it did not fit.\n- **The same composition repeats across several screens**: Wrap it in a component inside the product code.\n\nBuilding something small from scratch is better than forcing a component against its intended meaning. Conversely, do not hand-build a component that already exists.",
-    "adapting": "- **Place parts inside their parent.** A part name starts with its parent name (`Card` and `CardHeader`, `Tabs` and `TabsList`). Verify every part prop with `npx @caustic-ui/cli show <id> --depth api`.\n- **Put content in slots.** Pass other Caustic components to slot props such as `leading`, `trailing`, and `footer`. For a menu in a card corner, pass `trailing={<Menu ... />}`; `Menu` manages its open state.\n- **Let the component that owns a behavior handle it.** Use `Button` for buttons and `Menu` for menus. Do not draw a raw `<button>` inside a container.\n- **Do not reassemble what is already assembled.** Check `parts` and `guidance` in `npx @caustic-ui/cli show <id> --depth api` before building inner structure by hand.\n- **Pass state in one way only.** Use `value`, `defaultValue`, and `onValueChange` for values; `open`, `defaultOpen`, and `onOpenChange` for open state; and `checked`, `defaultChecked`, and `onCheckedChange` for checked state. Never mix a controlled prop with its default prop on the same instance.\n- **Give icon-only controls an accessible name.** Keyboard behavior is built into the component, so do not add duplicate key handlers.\n\n### Adapting a component\n\nStart with the least invasive option.\n\n1. **Choose an axis.** First check whether `variant`, `size`, and `radius` produce the shape you want.\n2. **Change the content with slots and parts.**\n3. **Apply class names only for outer layout.** Use `className` on a component only to control width, outer position, or grid cell assignment. Use token utilities only.\n4. **Do not override the inner shape.** Overriding inner color, padding, typography step, or radius with classes breaks state, contrast, and sizing parity. If the shape you need is not on an axis, see \"When no component fits\".",
-    "checking": "After you draw the screen, inspect the rendered result in both light and dark themes:\n\n- **An icon and one line of text**: The icon center and text cap center align; the icon sits in a `1lh` box matching the adjacent text line height.\n- **An icon beside wrapping text**: The icon aligns with the first line (`items-start`), never vertically centered (`items-center`) against the whole multi-line block.\n- **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.\n- **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.\n- **Rows of the same kind**: Start edges, baselines, and end edges align across every row.\n- **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.\n- **Primary action**: Each viewport band has at most one solid neutral primary button.\n- **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.\n- **Light and dark themes**: Text, surfaces, and hairlines stay legible in both themes using semantic tokens alone, with no `dark:` variants.\n\nFor boundary escalation, spacing ladder, typography pairing, and geometry rules, read `grammar.md` or run `npx @caustic-ui/cli grammar`.\n\n### `npx @caustic-ui/cli check`\n\nAfter you write code, run `npx @caustic-ui/cli check <files...>`. Fix every error and review every warning.\n\n- `token-unknown-class`, `token-literal`, `token-dark-variant`: unknown utility classes, literal colors or lengths, or `dark:` variants.\n- `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.\n- `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.\n- `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.\n- `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.\n\nExit code `0` means pass; exit `1` means fixes are needed; exit `2` means the catalog or input could not be read. Static checks inspect code only, so visual alignment and theme contrast must still be verified on the rendered screen."
+    "choosing": "1. **Describe the need as a task, not as a widget name.** Start with `npx @caustic-ui/cli discover` (Hop 0) → `npx @caustic-ui/cli archetypes --family <f>` (Hop 1) → `npx @caustic-ui/cli compose <id…>` (Hop 2) for multi-region layouts, or pass a task to `npx @caustic-ui/cli find \"<task>\"` / `npx @caustic-ui/cli plan \"<requirement>\"`.\n2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.\n3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth api`. If a line describes your situation, switch to that component; otherwise keep your first pick.\n4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.\n5. **If nothing fits, do not force one in.** See \"When no component fits\" below.\n\n### When no component fits\n\n- **Several existing components can be placed together**: Compose them. Do not create a new component.\n- **A composite is nearly right, but the design must differ**: Do not bend the composite. Drop down to the primitives it uses and assemble them directly.\n- **No suitable primitive exists**: Prefer Caustic layout primitives (`PageContainer`, `SplitLayout`, `ResizableSplit`, `AutoGrid`, `BentoGrid`, `MasonryGrid`, `Switcher`, `Cover`, `AspectFrame`, `ScrollRail`, `OverflowCluster`) first; otherwise build the smallest possible part directly with token utilities and flex/grid. Record in one line what you looked for and why it did not fit.\n- **The same composition repeats across several screens**: Wrap it in a component inside the product code.\n\nBuilding something small from scratch is better than forcing a component against its intended meaning. Conversely, do not hand-build a component that already exists.",
+    "adapting": "- **Place parts inside their parent.** A part name starts with its parent name (`Card` and `CardHeader`, `Tabs` and `TabsList`). Verify every part prop with `npx @caustic-ui/cli show <id> --depth api`.\n- **Put content in slots.** Pass other Caustic components to slot props such as `leading`, `trailing`, and `footer`. For a menu in a card corner, pass `trailing={<Menu ... />}`; `Menu` manages its open state.\n- **Let the component that owns a behavior handle it.** Prefer `Button`, `IconButton`, and `Menu` over hand-built triggers when they fit; reserve raw `<button>` for minimal bespoke token-styled primitives when no component fits.\n- **Do not reassemble what is already assembled.** Check `parts` and `guidance` in `npx @caustic-ui/cli show <id> --depth api` before building inner structure by hand.\n- **Pass state in one way only.** Use `value`, `defaultValue`, and `onValueChange` for values; `open`, `defaultOpen`, and `onOpenChange` for open state; and `checked`, `defaultChecked`, and `onCheckedChange` for checked state. Never mix a controlled prop with its default prop on the same instance.\n- **Give icon-only controls an accessible name.** Keyboard behavior is built into the component, so do not add duplicate key handlers.\n\n### Adapting a component\n\nStart with the least invasive option.\n\n1. **Choose an axis.** First check whether `variant`, `size`, `radius`, and (where exposed) `tone`, `shadow`, or `gap` produce the shape you want.\n2. **Change the content with slots and parts.**\n3. **Apply class names only for outer layout.** Use `className` on a component only to control width, outer position, or grid cell assignment. Use token utilities only.\n4. **Do not override the inner shape.** Overriding inner color, padding, typography step, or radius with classes breaks state, contrast, and sizing parity. If the shape you need is not on an axis, see \"When no component fits\".",
+    "checking": "After you draw the screen, inspect the rendered result in both light and dark themes:\n\n- **An icon and one line of text**: The icon center and text cap center align; the icon sits in a `1lh` box matching the adjacent text line height.\n- **An icon beside wrapping text**: The icon aligns with the first line (`items-start`), never vertically centered (`items-center`) against the whole multi-line block.\n- **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.\n- **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.\n- **Rows of the same kind**: Start edges, baselines, and end edges align across every row.\n- **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.\n- **Primary action**: Each viewport band has at most one solid neutral primary button.\n- **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.\n- **Light and dark themes**: Text, surfaces, and hairlines stay legible in both themes using semantic tokens alone, with no `dark:` variants.\n\nFor boundary escalation, spacing ladder, typography pairing, and geometry rules, read `grammar.md` or run `npx @caustic-ui/cli grammar`.\n\n### `npx @caustic-ui/cli check`\n\nAfter you write code, run `npx @caustic-ui/cli check <files...>`. Fix every error and review every warning.\n\n- `token-unknown-class`, `token-literal`, `token-dark-variant`: unknown utility classes, literal colors or lengths, or `dark:` variants.\n- `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.\n- `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.\n- `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.\n- `navlist-mixed-leading`, `media-unconstrained-img`, `css-custom-layout`, `cli-version-mismatch`: NavList leading consistency, constrained `<img>` sizing, custom CSS grid/`@media` checks, and package/CLI version alignment.\n- `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.\n\nExit code `0` means pass; exit `1` means fixes are needed; exit `2` means the catalog or input could not be read. Static checks inspect code only, so visual alignment and theme contrast must still be verified on the rendered screen."
   }
 }

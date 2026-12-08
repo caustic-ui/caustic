@@ -100,8 +100,15 @@ export async function check(
   }
 }
 
-/** The analysis without output, for tests and other callers. Throws InputError for exit-2 conditions. */
+/** Version comparison key: major.minor for stable releases, full version when either side is a prerelease (e.g. 2.0.0-alpha.0). */
 const majorMinor = (v: string | undefined): string | undefined => v?.match(/^(\d+\.\d+)/)?.[1];
+const versionsCompatible = (a: string | undefined, b: string | undefined): boolean => {
+  if (!a || !b) return true;
+  if (a.includes('-') || b.includes('-')) return a === b;
+  const am = majorMinor(a);
+  const bm = majorMinor(b);
+  return !am || !bm || am === bm;
+};
 
 export async function run(
   files: string[],
@@ -167,11 +174,8 @@ export async function run(
   if (selected.has('cli-version-mismatch')) {
     const info = collectInfo(catalog, catalogFile(), opts.cwd);
     const cliVer = info.cli.version ?? catalog.version;
-    const cliMm = majorMinor(cliVer);
     if (process.env.CAUSTIC_CATALOG && info.cli.version) {
-      const rawCliMm = majorMinor(info.cli.version);
-      const catMm = majorMinor(catalog.version);
-      if (rawCliMm && catMm && catMm !== rawCliMm) {
+      if (!versionsCompatible(catalog.version, info.cli.version)) {
         findings.push({
           rule: 'cli-version-mismatch',
           severity: 'warning',
@@ -180,7 +184,7 @@ export async function run(
           column: 1,
           snippet: `CAUSTIC_CATALOG@${catalog.version} vs @caustic-ui/cli@${info.cli.version}`,
           message: `Loaded CAUSTIC_CATALOG (${catalog.version}) does not match @caustic-ui/cli (${info.cli.version}).`,
-          fix: 'Align CAUSTIC_CATALOG and @caustic-ui/cli to the same minor version before trusting check results.',
+          fix: 'Align CAUSTIC_CATALOG and @caustic-ui/cli to the same version before trusting check results.',
           docs: docsFor('cli-version-mismatch'),
         });
       }
@@ -188,7 +192,11 @@ export async function run(
     const reactPkg = info.packages['@caustic-ui/react'];
     let tokensPkg = info.packages['@caustic-ui/tokens'];
     if (!tokensPkg) {
-      const transitiveTokens = resolveTransitiveTokensVersion(opts.cwd, reactPkg?.path);
+      const transitiveTokens = resolveTransitivePackageVersion(
+        opts.cwd,
+        reactPkg?.path,
+        '@caustic-ui/tokens',
+      );
       if (transitiveTokens) {
         tokensPkg = {
           installed: transitiveTokens,
@@ -197,12 +205,27 @@ export async function run(
         };
       }
     }
+    let iconsPkg = info.packages['@caustic-ui/icons'];
+    if (!iconsPkg) {
+      const transitiveIcons = resolveTransitivePackageVersion(
+        opts.cwd,
+        reactPkg?.path,
+        '@caustic-ui/icons',
+      );
+      if (transitiveIcons) {
+        iconsPkg = {
+          installed: transitiveIcons,
+          source: 'node_modules',
+          path: 'node_modules/@caustic-ui/icons',
+        };
+      }
+    }
     for (const [pkgName, pkg] of [
       ['@caustic-ui/react', reactPkg],
       ['@caustic-ui/tokens', tokensPkg],
+      ['@caustic-ui/icons', iconsPkg],
     ] as const) {
-      const pkgMm = majorMinor(pkg?.installed);
-      if (pkg && cliMm && pkgMm && pkgMm !== cliMm) {
+      if (pkg && !versionsCompatible(pkg.installed, cliVer)) {
         findings.push({
           rule: 'cli-version-mismatch',
           severity: 'warning',
@@ -211,7 +234,7 @@ export async function run(
           column: 1,
           snippet: `${pkgName}@${pkg.installed} vs @caustic-ui/cli@${cliVer}`,
           message: `Installed ${pkgName} (${pkg.installed}) does not match @caustic-ui/cli (${cliVer}).`,
-          fix: `Align @caustic-ui/cli and ${pkgName} to the same minor version before trusting check results.`,
+          fix: `Align @caustic-ui/cli and ${pkgName} to the same version before trusting check results.`,
           docs: docsFor('cli-version-mismatch'),
         });
       }
@@ -219,10 +242,9 @@ export async function run(
     if (reactPkg?.source !== 'node_modules') {
       try {
         const cfg = readCausticJson(opts.cwd);
-        const mismatched = Object.entries(cfg.installed).filter(([, item]) => {
-          const itemMm = majorMinor(item.version);
-          return cliMm && itemMm && itemMm !== cliMm;
-        });
+        const mismatched = Object.entries(cfg.installed).filter(
+          ([, item]) => !versionsCompatible(item.version, cliVer),
+        );
         if (mismatched.length) {
           const versions = [...new Set(mismatched.map(([, item]) => item.version))].join(', ');
           const sample = mismatched
@@ -237,7 +259,7 @@ export async function run(
             column: 1,
             snippet: `${sample}${mismatched.length > 3 ? ` (+${mismatched.length - 3} more)` : ''} vs @caustic-ui/cli@${cliVer}`,
             message: `Copied registry items in caustic.json (${versions}) do not match @caustic-ui/cli (${cliVer}).`,
-            fix: `Update copied components with \`${npx('add --force')}\` or align @caustic-ui/cli to the same minor version.`,
+            fix: `Update copied components with \`${npx('update')}\` (or \`${npx('add <id…> --force')}\`) or align @caustic-ui/cli to the same version.`,
             docs: docsFor('cli-version-mismatch'),
           });
         }
@@ -326,9 +348,10 @@ function copiedModules(cwd: string): RegExp | undefined {
   return new RegExp(`^(?:${parts.join('|')})`);
 }
 
-function resolveTransitiveTokensVersion(
+function resolveTransitivePackageVersion(
   cwd: string,
   reactRelPath: string | undefined,
+  packageName: string,
 ): string | undefined {
   try {
     const candidate = reactRelPath ? resolve(cwd, reactRelPath, 'package.json') : undefined;
@@ -336,10 +359,8 @@ function resolveTransitiveTokensVersion(
       candidate && existsSync(candidate)
         ? candidate
         : createRequire(join(cwd, 'package.json')).resolve('@caustic-ui/react/package.json');
-    const tokensPkgJson = createRequire(real(reactPkgJson)).resolve(
-      '@caustic-ui/tokens/package.json',
-    );
-    const parsed: unknown = JSON.parse(readFileSync(tokensPkgJson, 'utf8'));
+    const depPkgJson = createRequire(real(reactPkgJson)).resolve(`${packageName}/package.json`);
+    const parsed: unknown = JSON.parse(readFileSync(depPkgJson, 'utf8'));
     if (
       typeof parsed === 'object' &&
       parsed !== null &&
@@ -349,7 +370,7 @@ function resolveTransitiveTokensVersion(
       return parsed.version;
     }
   } catch {
-    /* transitive @caustic-ui/tokens not resolvable */
+    /* transitive package not resolvable */
   }
   return undefined;
 }

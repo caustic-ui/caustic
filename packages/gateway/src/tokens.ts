@@ -13,10 +13,12 @@ export interface RawTokens {
   size: {
     control: Record<string, number>;
     field: Record<string, number>;
+    row?: Record<string, number>;
     icon: Record<string, number>;
     component: Record<string, number>;
     'control-compact'?: Record<string, number>;
     'field-compact'?: Record<string, number>;
+    'row-compact'?: Record<string, number>;
     'hit-min': number;
   };
   inset: Record<string, [number, number]>;
@@ -89,8 +91,10 @@ export function dimPx(t: TokenIndex, key: string | number): number | null {
   if (key.startsWith('control-compact-'))
     return t.raw.size['control-compact']?.[key.slice(16)] ?? null;
   if (key.startsWith('field-compact-')) return t.raw.size['field-compact']?.[key.slice(14)] ?? null;
+  if (key.startsWith('row-compact-')) return t.raw.size['row-compact']?.[key.slice(12)] ?? null;
   if (ns === 'control') return t.control[k] ?? null;
   if (ns === 'field') return t.field[k] ?? null;
+  if (ns === 'row') return t.raw.size.row?.[k] ?? null;
   if (ns === 'icon') return t.icon[k] ?? null;
   if (key === 'hit') return t.raw.size['hit-min'];
   if (ns === 'size') return t.raw.size.component[k] ?? null;

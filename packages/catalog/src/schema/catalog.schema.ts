@@ -229,9 +229,19 @@ export type SemanticElevation = {
   light: Record<string, string>;
   dark: Record<string, string>;
 };
-/** Motion durations (ms), easing curves, scale factors, enter shift, and stagger timings. */
+/** Computed spring curve & settle duration emitted by the IR token engine. */
+export type SemanticSpring = {
+  stiffness: number;
+  damping: number;
+  ms: number;
+  easing: string;
+};
+/** Motion durations (ms), easing curves, springs, scale factors, enter shift, and stagger timings. */
 export type SemanticMotion = {
   duration: Record<string, number>;
+  uiDuration?: Record<string, number>;
+  loopDuration?: Record<string, number>;
+  springs?: Record<string, SemanticSpring>;
   easing: Record<string, string>;
   scale: Record<string, number>;
   shift: { enter: number };

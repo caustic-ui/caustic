@@ -1006,7 +1006,7 @@ export interface ListAddRowProps extends Omit<ComponentProps<'button'>, 'onClick
   onAdd?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
-/** The last row of a collection: a dashed top edge, a plus glyph and the label in accent.text (the list's one action). */
+/** The last row of a collection: a dashed top edge, a plus glyph and the label in text-accent (the list's one action). */
 export function ListAddRow({ onAdd, className, children, ...props }: ListAddRowProps): JSX.Element {
   const list = useContext(ListContext);
   return (

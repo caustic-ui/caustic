@@ -41,6 +41,7 @@ const NEUTRAL_SUGGESTIONS: Record<string, readonly string[]> = {
   text: ['text-text', 'text-text-secondary', 'text-text-tertiary'],
   border: ['border-border', 'border-border-subtle', 'border-border-strong'],
   ring: ['ring-border', 'ring-border-subtle', 'ring-border-strong'],
+  'inset-ring': ['inset-ring-border', 'inset-ring-border-subtle', 'inset-ring-border-strong'],
   divide: ['divide-border', 'divide-border-subtle', 'divide-border-strong'],
   outline: ['outline-border', 'outline-border-subtle', 'outline-border-strong'],
   fill: ['fill-text', 'fill-text-secondary', 'fill-text-tertiary'],

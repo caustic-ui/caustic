@@ -172,7 +172,7 @@ export function InstallPage(): JSX.Element {
           <li>
             <Mono>local</Mono>: Downloads SHA-256-verified <Mono>SUIT-Variable.woff2</Mono> and{' '}
             <Mono>OFL.txt</Mono> locally, writes <Mono>fonts.css</Mono>, and guides local{' '}
-            <Mono>geist</Mono> setup for Electron or offline apps.
+            <Mono>@fontsource-variable/geist</Mono> setup for Electron or offline apps.
           </li>
           <li>
             <Mono>system</Mono>: OS native fallbacks (<Mono>Apple SD Gothic Neo</Mono>,{' '}
@@ -186,7 +186,8 @@ export function InstallPage(): JSX.Element {
           {Object.entries(kindCounts)
             .map(([kind, n]) => `${n} ${kindLabels[kind] ?? kind}`)
             .join(', ')}
-          . Dependencies resolve automatically on install.
+          . Registry dependencies resolve automatically; pass <Mono>--install</Mono> to install
+          required npm packages.
         </p>
       </Section>
     </Page>
