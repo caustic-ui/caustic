@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'apps/docs/**'
+      - 'packages/ir/**'
       - 'packages/react/**'
       - 'packages/icons/**'
       - 'packages/tokens/**'
@@ -31,6 +32,7 @@ jobs:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm ir:check
       - run: pnpm icons:check
       - run: pnpm tokens:check
       - run: pnpm catalog:check

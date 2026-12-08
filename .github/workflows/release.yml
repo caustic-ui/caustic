@@ -1,8 +1,23 @@
 # Manual release workflow with npm provenance attestation.
-# Run after merging a Changesets version PR (pnpm version-packages + regenerated artifacts) to main.
+# Run after merging a version/changelog commit (with regenerated IR, catalog, and registry artifacts) to main.
 name: release
 on:
   workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: 'npm dist-tag (use "next" for prereleases like 2.0.0-alpha.0; "latest" is blocked for prereleases)'
+        required: true
+        default: next
+        type: choice
+        options:
+          - next
+          - alpha
+          - latest
+      dry_run:
+        description: 'Preview changeset publish-plan without publishing or pushing git tags'
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: write
   id-token: write
@@ -20,7 +35,11 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Validate release version and dist-tag
+        run: pnpm release:plan -- --tag "${{ inputs.dist_tag }}"
+      - run: pnpm ir:check
       - run: pnpm typecheck
+      - run: pnpm typecheck:tests
       - run: pnpm lint:strict
       - run: pnpm fmt:check
       - run: pnpm knip
@@ -39,12 +58,15 @@ jobs:
       - run: pnpm test:install
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
-      - run: |
+      - if: ${{ !inputs.dry_run }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - run: pnpm release
+      - if: ${{ !inputs.dry_run }}
+        run: pnpm release -- --tag "${{ inputs.dist_tag }}"
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
-      - run: git push --follow-tags
+      - if: ${{ !inputs.dry_run }}
+        run: git push --follow-tags

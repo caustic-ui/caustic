@@ -23,6 +23,7 @@ jobs:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm ir:check
       - run: pnpm typecheck
       - run: pnpm typecheck:tests
       - run: pnpm lint:strict

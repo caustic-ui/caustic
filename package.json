@@ -40,7 +40,9 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "build": "pnpm ir && pnpm catalog && pnpm -r --filter @caustic-ui/tokens --filter @caustic-ui/icons --filter @caustic-ui/react --filter @caustic-ui/catalog --filter @caustic-ui/cli run build",
-    "release": "pnpm build && changeset publish",
+    "release": "tsx packages/gateway/src/release.ts",
+    "release:next": "tsx packages/gateway/src/release.ts --tag next",
+    "release:plan": "tsx packages/gateway/src/release.ts --dry-run",
     "eval:run": "tsx packages/gateway/evals/run.ts",
     "eval:score": "tsx packages/gateway/evals/score.ts",
     "eval:compare": "tsx packages/gateway/evals/compare.ts"
