@@ -95,5 +95,15 @@ export const fixture: Fixture = defineFixture({
         </Menu>
       </>
     ),
+    description: () => (
+      <Menu aria-label="Permission mode" inline defaultOpen>
+        <MenuItem selected icon={<Check />} description="Ask before each edit">
+          Default
+        </MenuItem>
+        <MenuItem icon={<Moon />} description="Edits apply without asking">
+          Accept edits
+        </MenuItem>
+      </Menu>
+    ),
   },
 });

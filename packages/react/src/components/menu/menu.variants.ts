@@ -120,6 +120,13 @@ export const menuIconVariants: VariantFn<MenuIconVariantAxes> = cva(
   },
 );
 
+/** Label and description on one baseline (the Combobox option pattern): the label keeps its width, the description truncates first. */
+export const menuTextVariants: StaticVariantFn = cva('flex min-w-0 flex-1 items-baseline gap-8');
+
+export const menuDescriptionVariants: StaticVariantFn = cva(
+  'min-w-0 truncate text-caption text-text-tertiary group-data-[selected]:not-group-data-[disabled]:text-text-secondary group-data-[disabled]:text-text-disabled',
+);
+
 /** Trailing meta text, shortcut chord or check, pushed to the end. Tertiary (the selected item keeps it); disabled colour. */
 export const menuEndVariants: StaticVariantFn = cva(
   'ms-auto flex shrink-0 items-center gap-8 ps-12 text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',

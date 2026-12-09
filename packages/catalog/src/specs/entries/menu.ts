@@ -33,6 +33,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'MenuItem prop. Marks the chosen item (fill-selected, text colours kept, trailing check); sets aria-checked inside a radio group.',
     disabled: 'MenuItem prop. Not activatable; label, icon and end in disabled text colour.',
     icon: 'MenuItem prop. Leading icon or swatch.',
+    description:
+      'MenuItem prop. One line after the label on the same baseline (caption, tertiary): the label keeps its width and the description is cut first. The row height does not change.',
     end: 'MenuItem prop. Trailing meta text or Kbd chord.',
   },
   events: {
