@@ -9,7 +9,7 @@ export type ListDescriptionVariant = 'surface' | 'ghost';
 
 type ListDescriptionVariantAxes = {
   variant?: ListDescriptionVariant;
-  termWidth?: 'auto' | 'sm' | 'md' | 'lg';
+  termWidth?: 'auto' | 'xs' | 'sm' | 'md' | 'lg';
   flush?: boolean;
 };
 
@@ -22,9 +22,10 @@ export const listDescriptionVariants: VariantFn<ListDescriptionVariantAxes> = cv
         surface: 'bg-surface',
         ghost: 'bg-transparent',
       },
-      // The term column width (--cs-size-list-term, 140 by default). sm 96, md 128, lg 160, built from the space tokens.
+      // The term column width (--cs-size-list-term, 140 by default). xs 64, sm 96, md 128, lg 160, built from the space tokens.
       termWidth: {
         auto: '',
+        xs: '[--cs-size-list-term:var(--cs-space-64)]',
         sm: '[--cs-size-list-term:var(--cs-space-96)]',
         md: '[--cs-size-list-term:calc(var(--cs-space-96)+var(--cs-space-32))]',
         lg: '[--cs-size-list-term:calc(var(--cs-space-96)+var(--cs-space-64))]',
@@ -44,7 +45,10 @@ export const listDescriptionFrameVariants: VariantFn<ListDescriptionFrameVariant
   defaultVariants: { radius: 'md' },
 });
 
-type ListDescriptionRowVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+type ListDescriptionRowVariantAxes = {
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  valueWrap?: boolean;
+};
 
 /** One term/value group; size steps the minimum height, the padding around the separator and the type (md = 44px / body). A hovered row
  *  takes a full-width fill-hover band so the eye keeps the term and its value together on a wide
@@ -58,6 +62,8 @@ export const listDescriptionRow: VariantFn<ListDescriptionRowVariantAxes> = cva(
   ],
   {
     variants: {
+      // valueWrap: the value may take several lines, so the term and the value align to the first line box.
+      valueWrap: { true: 'items-start', false: '' },
       size: {
         xs: 'min-h-control-lg px-12 py-8 text-small font-medium',
         sm: 'min-h-field-sm px-16 py-8 text-body',
@@ -65,7 +71,7 @@ export const listDescriptionRow: VariantFn<ListDescriptionRowVariantAxes> = cva(
         lg: 'min-h-list-row px-24 py-16 text-body font-medium',
       },
     },
-    defaultVariants: { size: 'md' },
+    defaultVariants: { size: 'md', valueWrap: false },
   },
 );
 
@@ -73,18 +79,28 @@ export const listDescriptionTerm: StaticVariantFn = cva(
   'm-0 font-ui text-balance text-text-tertiary max-[480px]:col-span-full',
 );
 
-type ListDescriptionValueVariantAxes = { code?: boolean };
+type ListDescriptionValueVariantAxes = { code?: boolean; valueWrap?: boolean };
 
 export const listDescriptionValue: VariantFn<ListDescriptionValueVariantAxes> = cva(
-  'm-0 flex min-w-0 items-center gap-12 text-text col-span-2',
+  'm-0 flex min-w-0 gap-12 text-text col-span-2',
   {
-    variants: { code: { true: 'text-code tabular-nums', false: 'font-ui' } },
-    defaultVariants: { code: false },
+    variants: {
+      code: { true: 'text-code tabular-nums', false: 'font-ui' },
+      valueWrap: { true: 'items-start', false: 'items-center' },
+    },
+    defaultVariants: { code: false, valueWrap: false },
   },
 );
 
-export const listDescriptionValueText: StaticVariantFn = cva(
-  'block min-w-0 flex-1 truncate text-pretty',
+type ListDescriptionValueTextVariantAxes = { valueWrap?: boolean };
+
+/** The value: one truncated line by default; with valueWrap it wraps anywhere over as many lines as it needs. */
+export const listDescriptionValueText: VariantFn<ListDescriptionValueTextVariantAxes> = cva(
+  'block min-w-0 flex-1 text-pretty',
+  {
+    variants: { valueWrap: { true: '[overflow-wrap:anywhere]', false: 'truncate' } },
+    defaultVariants: { valueWrap: false },
+  },
 );
 
 export const listDescriptionAction: StaticVariantFn = cva(

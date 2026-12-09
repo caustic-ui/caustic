@@ -18,6 +18,9 @@ import {
 /** Row scale: minimum height 32, 36, 44, 52 (xs, sm, md, lg). */
 type ListDescriptionSize = 'xs' | 'sm' | 'md' | 'lg';
 
+/** Whether the list lets values wrap, read by its rows. */
+const WrapContext = createContext<boolean>(false);
+
 /** The list size, read by its rows. */
 const SizeContext = createContext<ListDescriptionSize | undefined>(undefined);
 
@@ -37,6 +40,8 @@ export interface ListDescriptionRowProps extends Omit<
   onCopy?: (value: string) => void;
   /** Accessible name of the copy button: a string, or a function of the term. Unset is "Copy <term>" ("Copy" when the term is not a string); set it to translate. */
   copyLabel?: string | ((term: ReactNode) => string);
+  /** Let this value wrap over several lines (overrides the list). */
+  valueWrap?: boolean;
 }
 
 export interface ListDescriptionProps extends ComponentProps<'dl'> {
@@ -46,8 +51,10 @@ export interface ListDescriptionProps extends ComponentProps<'dl'> {
   radius?: BlockRadius;
   /** Whole-row size: minimum height, the padding above and below the separator, and the type. */
   size?: ListDescriptionSize;
-  /** Width of the term column: auto (140, default), sm 96, md 128, lg 160. */
-  termWidth?: 'auto' | 'sm' | 'md' | 'lg';
+  /** Width of the term column: auto (140, default), xs 64, sm 96, md 128, lg 160. */
+  termWidth?: 'auto' | 'xs' | 'sm' | 'md' | 'lg';
+  /** Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. Default false. */
+  valueWrap?: boolean;
   /**
    * Settings-page look: no surface (variant ghost unless set), no corner and no inline padding on the rows, so the terms
    * line up with the page content. The row dividers stay.
@@ -65,6 +72,7 @@ export function ListDescription({
   radius,
   size,
   termWidth,
+  valueWrap = false,
   flush = false,
   className,
   children,
@@ -72,21 +80,23 @@ export function ListDescription({
 }: ListDescriptionProps): JSX.Element {
   return (
     <SizeContext.Provider value={size}>
-      <dl
-        data-slot="list-description"
-        className={cn(
-          listDescriptionVariants({
-            variant: variant ?? (flush ? 'ghost' : undefined),
-            termWidth,
-            flush,
-          }),
-          listDescriptionFrameVariants({ radius: radius ?? (flush ? 'none' : undefined) }),
-          className,
-        )}
-        {...props}
-      >
-        {children}
-      </dl>
+      <WrapContext.Provider value={valueWrap}>
+        <dl
+          data-slot="list-description"
+          className={cn(
+            listDescriptionVariants({
+              variant: variant ?? (flush ? 'ghost' : undefined),
+              termWidth,
+              flush,
+            }),
+            listDescriptionFrameVariants({ radius: radius ?? (flush ? 'none' : undefined) }),
+            className,
+          )}
+          {...props}
+        >
+          {children}
+        </dl>
+      </WrapContext.Provider>
     </SizeContext.Provider>
   );
 }
@@ -98,11 +108,14 @@ export function ListDescriptionRow({
   copyValue,
   onCopy,
   copyLabel,
+  valueWrap: rowWrap,
   className,
   children,
   ...props
 }: ListDescriptionRowProps): JSX.Element {
   const size = useContext(SizeContext);
+  const listWrap = useContext(WrapContext);
+  const valueWrap = rowWrap ?? listWrap;
   const copy = () => {
     if (copyValue === null || copyValue === undefined) return;
     onCopy?.(copyValue);
@@ -115,7 +128,7 @@ export function ListDescriptionRow({
   return (
     <div
       data-slot="list-description-row"
-      className={cn(listDescriptionRow({ size }), className)}
+      className={cn(listDescriptionRow({ size, valueWrap }), className)}
       {...props}
     >
       <dt data-slot="list-description-term" className={listDescriptionTerm()}>
@@ -124,11 +137,14 @@ export function ListDescriptionRow({
       <dd
         data-slot="list-description-value"
         data-code={code || undefined}
-        className={listDescriptionValue({ code })}
+        className={listDescriptionValue({ code, valueWrap })}
       >
-        <span data-slot="list-description-value-text" className={listDescriptionValueText()}>
+        <div
+          data-slot="list-description-value-text"
+          className={listDescriptionValueText({ valueWrap })}
+        >
           {children}
-        </span>
+        </div>
         {copyValue !== null && copyValue !== undefined && (
           <div data-slot="list-description-action" role="none" className={listDescriptionAction()}>
             <IconButton

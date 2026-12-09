@@ -25,7 +25,9 @@ export const entry: CatalogEntryInput = defineEntry({
       'ListDescriptionRow prop. Accessible name of the copy button: a string or (term) => string; default "Copy <term>" ("Copy" when the term is not a string). Set it to translate.',
     term: 'ListDescriptionRow prop. The label.',
     children: 'ListDescriptionRow prop. The value content.',
-    termWidth: 'Width of the term column: auto 140, sm 96, md 128, lg 160.',
+    termWidth: 'Width of the term column: auto 140, xs 64, sm 96, md 128, lg 160.',
+    valueWrap:
+      'Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it.',
     flush:
       'Settings-page look: variant ghost unless set, radius none and no inline padding on the rows, so terms line up with the page content. Dividers stay.',
     'aria-label': 'Accessible name of the list when it needs one.',
@@ -40,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
     radius:
       'Corner radius of the surface. A container takes no full corner. Unset keeps md, as List.',
     termWidth:
-      'Width of the term column. auto = 140 (size-list-term); sm 96, md 128, lg 160, built from space tokens. Below 480px the term still sits on its own line.',
+      'Width of the term column. auto = 140 (size-list-term); xs 64, sm 96, md 128, lg 160, built from space tokens. Below 480px the term still sits on its own line.',
   },
   docs: {
     keyboard: {

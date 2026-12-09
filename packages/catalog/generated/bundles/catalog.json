@@ -12031,16 +12031,23 @@
             ]
           },
           "termWidth": {
-            "type": "'auto' | 'sm' | 'md' | 'lg'",
+            "type": "'auto' | 'xs' | 'sm' | 'md' | 'lg'",
             "default": "auto",
             "required": false,
-            "description": "Width of the term column: auto 140, sm 96, md 128, lg 160.",
+            "description": "Width of the term column: auto 140, xs 64, sm 96, md 128, lg 160.",
             "values": [
               "auto",
+              "xs",
               "sm",
               "md",
               "lg"
             ]
+          },
+          "valueWrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
           },
           "variant": {
             "type": "'surface' | 'ghost'",
@@ -12084,6 +12091,12 @@
             "type": "ReactNode",
             "required": true,
             "description": "The label."
+          },
+          "valueWrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Let this value wrap over several lines (overrides the list)."
           }
         }
       }
