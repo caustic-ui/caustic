@@ -187,6 +187,7 @@ export const semantic = {
       [`category-${h}-face`, both(`${h}-100`)],
       [`category-${h}-edge`, both(`${h}-300/0.4`)],
       [`category-${h}-ink`, both(`${h}-900`)],
+      [`category-${h}-text`, [`${h}-500`, `${h}-100`]],
     ]),
   ),
   'syntax-keyword': ['pink-500', 'pink-200'],
@@ -269,6 +270,8 @@ export const contrastRules = [
   ...categoryHues.flatMap((h) => [
     [`category-${h}`, 'surface', 3, 'category mark on surface', 'warn'],
     [`category-${h}-ink`, `category-${h}-face`, 4.5, 'ink on a category face', 'warn'],
+    [`category-${h}-text`, 'surface', 4.5, 'category text on the surface', 'warn'],
+    [`category-${h}-text`, 'surface-raised', 4.5, 'category text on the raised surface', 'warn'],
   ]),
   ...['keyword', 'string', 'property', 'number', 'function', 'type', 'comment'].map((s) => [
     `syntax-${s}`,

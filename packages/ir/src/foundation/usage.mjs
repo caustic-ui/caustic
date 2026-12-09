@@ -97,6 +97,8 @@ for (const h of categoryHues) {
   entries[`category-${h}-face`] = `Pale face of a ${h} category chip or tile.`;
   entries[`category-${h}-edge`] = `Border of a ${h} category chip or tile.`;
   entries[`category-${h}-ink`] = `Ink on \`category-${h}-face\`.`;
+  entries[`category-${h}-text`] =
+    `Text of a ${h} category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.`;
 }
 
 /** group id → title, in display order. */
