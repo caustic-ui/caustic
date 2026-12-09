@@ -415,7 +415,7 @@ const INPUT_TYPES: Record<string, string[]> = {
   tel: ['Input'],
 };
 const RAW_TAGS: Record<string, string[]> = {
-  button: ['Button', 'IconButton'],
+  button: ['Button', 'IconButton', 'TextLink'],
   select: ['Select'],
   textarea: ['Textarea'],
   dialog: ['Dialog'],

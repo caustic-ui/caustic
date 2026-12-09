@@ -41708,6 +41708,144 @@
         }
       ]
     },
+    "text-link": {
+      "id": "text-link",
+      "name": "TextLink",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "An inline text link that runs an in-app action, or navigates, inside a sentence, without a control box.",
+      "keywords": [
+        "inline link",
+        "text link",
+        "link in a sentence",
+        "anchor",
+        "link button",
+        "clickable name",
+        "inline action"
+      ],
+      "pairs": [
+        "agent-request",
+        "alert",
+        "tool-call"
+      ],
+      "consider": [
+        {
+          "id": "button",
+          "when": "it is a standalone control with a box, a height and a hover fill"
+        }
+      ],
+      "guidance": [
+        "Use it for one clickable name or phrase inside running text, such as \"Thread: Refactor the parser\".",
+        "It is a button by default (an in-app action). For navigation, render an anchor with asChild so it keeps the href.",
+        "It has no box, so it keeps the line height and baseline of the sentence. Do not wrap it in a Button."
+      ],
+      "labelRequired": false,
+      "import": "import { TextLink } from '@caustic-ui/react';",
+      "exports": [
+        "TextLink"
+      ],
+      "el": "any",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Render the child element (an anchor, a router link) and give it the link styling instead of rendering a button."
+        },
+        "children": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Link text."
+        },
+        "quiet": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Keep the colour of the surrounding text at rest instead of text-secondary."
+        }
+      },
+      "exportProps": {
+        "TextLink": {
+          "asChild": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the child element (an anchor, a router link) and give it the link styling instead of rendering a button."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Link text."
+          },
+          "onClick": {
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "required": false,
+            "description": "activated by pointer, Enter or Space"
+          },
+          "quiet": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Keep the colour of the surrounding text at rest instead of text-secondary."
+          }
+        }
+      },
+      "variants": {
+        "quiet": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "description": "false (default) rests in text-secondary; true keeps the sentence colour. Both keep a hairline underline at rest, so the link is not told apart by colour alone, and go to text colour with a solid underline on hover.",
+          "owner": "root"
+        }
+      },
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "text-link",
+          "el": "any",
+          "optional": true
+        }
+      ],
+      "events": {
+        "onClick": {
+          "payload": "MouseEvent<HTMLButtonElement, MouseEvent>",
+          "when": "activated by pointer, Enter or Space",
+          "owner": "root"
+        }
+      },
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "A button by default, so a press runs an action and Space and Enter work. Use asChild with an anchor for navigation so the link role and href stay.",
+          "The focus ring is the system ring. The hit target is the line of text: inline links in a sentence are exempt from the 24px floor."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "as-anchor",
+          "title": "As anchor",
+          "code": "<p className=\"max-w-prose text-small text-text\">\n  See the{' '}\n  <TextLink asChild>\n    <a href=\"#changelog\">changelog</a>\n  </TextLink>{' '}\n  for what changed.\n</p>"
+        },
+        {
+          "id": "quiet",
+          "title": "Quiet",
+          "code": "<p className=\"max-w-prose text-small text-text\">\n  Sent by <TextLink quiet>Dana</TextLink>, last edited today.\n</p>"
+        }
+      ]
+    },
     "text-properties": {
       "id": "text-properties",
       "name": "TextProperties",

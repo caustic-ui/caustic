@@ -163,7 +163,12 @@ function measureGeometry(): Finding[] {
     if (!visible) continue;
 
     // 1. Interactive Hit Target Floor (>= 24px).
-    if (el.matches(INTERACTIVE_SELECTOR) && (rect.width < 23.95 || rect.height < 23.95)) {
+    // An inline link in a sentence is exempt (WCAG 2.5.8): its target is the line of text, not a control box.
+    if (
+      el.matches(INTERACTIVE_SELECTOR) &&
+      el.closest('[data-slot="text-link"]') === null &&
+      (rect.width < 23.95 || rect.height < 23.95)
+    ) {
       findings.push({
         rule: 'hit-target-floor',
         target,

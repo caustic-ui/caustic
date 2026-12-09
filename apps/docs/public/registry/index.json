@@ -2595,6 +2595,24 @@
       ]
     },
     {
+      "id": "text-link",
+      "kind": "component",
+      "title": "text-link",
+      "files": [
+        "components/text-link/index.ts",
+        "components/text-link/text-link.tsx",
+        "components/text-link/text-link.variants.ts"
+      ],
+      "dependencies": {
+        "@radix-ui/react-slot": "1.3.3",
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "lib-cn",
+        "lib-cva-types"
+      ]
+    },
+    {
       "id": "text-properties",
       "kind": "component",
       "title": "text-properties",
