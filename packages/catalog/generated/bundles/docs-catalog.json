@@ -22245,6 +22245,7 @@
         "file-upload",
         "gradient-editor",
         "grid-tracks",
+        "info-tip",
         "inspector-bindings",
         "list",
         "list-description",
@@ -22280,6 +22281,304 @@
           "id": "kind-glyph-buttons",
           "title": "Kind glyph buttons",
           "code": "<div className=\"grid gap-12\">\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"soft\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"outline\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"solid\" tone=\"info\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n</div>"
+        }
+      ]
+    },
+    "info-tip": {
+      "id": "info-tip",
+      "name": "InfoTip",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A small info button beside a label that opens a short help panel on press.",
+      "keywords": [
+        "info icon",
+        "help tooltip",
+        "hint",
+        "help button",
+        "explain a setting",
+        "what is this",
+        "learn more"
+      ],
+      "pairs": [
+        "settings-list",
+        "section-header",
+        "field"
+      ],
+      "consider": [
+        {
+          "id": "tooltip",
+          "when": "the text only names or labels a control and needs no interaction"
+        },
+        {
+          "id": "popover",
+          "when": "the panel has a title, controls or more than a short note"
+        }
+      ],
+      "guidance": [
+        "Use it for one or two sentences of help next to a label, a SettingsRow info slot or a SectionHeader slot.",
+        "It opens on press, never on hover: a popover is not a tooltip. A hover hint that cannot be pressed is a Tooltip.",
+        "A string child renders as a description; pass nodes for richer content (links are allowed because the panel is a popover)."
+      ],
+      "labelRequired": false,
+      "import": "import { InfoTip } from '@caustic-ui/react';",
+      "exports": [
+        "InfoTip"
+      ],
+      "el": "any",
+      "props": {
+        "align": {
+          "type": "'center' | 'start' | 'end'",
+          "default": "start",
+          "required": false,
+          "description": "Alignment of the panel against the button. Default start.",
+          "values": [
+            "center",
+            "start",
+            "end"
+          ]
+        },
+        "buttonSize": {
+          "type": "'xs' | 'sm'",
+          "default": "xs",
+          "required": false,
+          "description": "Hit target of the info button: xs (28, default) or sm (32).",
+          "values": [
+            "xs",
+            "sm"
+          ]
+        },
+        "children": {
+          "type": "ReactNode",
+          "required": true,
+          "description": "The help text. A string renders as a description."
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "description": "Initial open state when uncontrolled."
+        },
+        "inline": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
+        },
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the info button, for example \"About retention\". Required."
+        },
+        "open": {
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled open state."
+        },
+        "radius": {
+          "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+          "required": false,
+          "description": "Corner radius of the panel. Default md.",
+          "values": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "shadow": {
+          "type": "'none' | 'sm' | 'md' | 'lg'",
+          "required": false,
+          "description": "Elevation of the panel. Default md.",
+          "values": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "side": {
+          "type": "'top' | 'bottom' | 'left' | 'right'",
+          "default": "top",
+          "required": false,
+          "description": "Side of the button the panel opens on. Default top.",
+          "values": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ]
+        },
+        "size": {
+          "type": "'xs' | 'sm' | 'md' | 'lg'",
+          "default": "md",
+          "required": false,
+          "description": "Panel width and inset. Default md.",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "title": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Optional heading that names the panel."
+        }
+      },
+      "exportProps": {
+        "InfoTip": {
+          "align": {
+            "type": "'center' | 'start' | 'end'",
+            "default": "start",
+            "required": false,
+            "description": "Alignment of the panel against the button. Default start.",
+            "values": [
+              "center",
+              "start",
+              "end"
+            ]
+          },
+          "buttonSize": {
+            "type": "'xs' | 'sm'",
+            "default": "xs",
+            "required": false,
+            "description": "Hit target of the info button: xs (28, default) or sm (32).",
+            "values": [
+              "xs",
+              "sm"
+            ]
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": true,
+            "description": "The help text. A string renders as a description."
+          },
+          "defaultOpen": {
+            "type": "boolean",
+            "default": true,
+            "required": false,
+            "description": "Initial open state when uncontrolled."
+          },
+          "inline": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
+          },
+          "label": {
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the info button, for example \"About retention\". Required."
+          },
+          "onOpenChange": {
+            "type": "(open: boolean) => void",
+            "required": false,
+            "description": "the panel opens or closes"
+          },
+          "open": {
+            "type": "boolean",
+            "required": false,
+            "description": "Controlled open state."
+          },
+          "radius": {
+            "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+            "required": false,
+            "description": "Corner radius of the panel. Default md.",
+            "values": [
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          "shadow": {
+            "type": "'none' | 'sm' | 'md' | 'lg'",
+            "required": false,
+            "description": "Elevation of the panel. Default md.",
+            "values": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "side": {
+            "type": "'top' | 'bottom' | 'left' | 'right'",
+            "default": "top",
+            "required": false,
+            "description": "Side of the button the panel opens on. Default top.",
+            "values": [
+              "top",
+              "bottom",
+              "left",
+              "right"
+            ]
+          },
+          "size": {
+            "type": "'xs' | 'sm' | 'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "Panel width and inset. Default md.",
+            "values": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "title": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional heading that names the panel."
+          }
+        }
+      },
+      "variants": {},
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "info-tip",
+          "el": "any",
+          "optional": false
+        }
+      ],
+      "events": {
+        "onOpenChange": {
+          "payload": "boolean",
+          "when": "the panel opens or closes",
+          "owner": "root"
+        }
+      },
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "The button is named by label and exposes aria-expanded and aria-controls. Escape and an outside press close the panel and focus returns to the button.",
+          "The panel is non-modal and does not open on hover or focus alone."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [
+        "icon-button",
+        "popover"
+      ],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "open",
+          "title": "Open",
+          "code": "<div className=\"flex min-h-[120px] items-end gap-4 text-small text-text\">\n  Retention\n  <InfoTip label=\"About retention\" defaultOpen inline>\n    Runs are kept for 30 days, then deleted.\n  </InfoTip>\n</div>"
         }
       ]
     },
@@ -30509,6 +30808,7 @@
       ],
       "usedBy": [
         "calendar",
+        "info-tip",
         "overflow-cluster",
         "property-stack"
       ],

@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "id": "info-tip",
+  "kind": "component",
+  "title": "info-tip",
+  "version": "2.0.0-alpha.0",
+  "files": [
+    {
+      "path": "components/info-tip/index.ts",
+      "content": "export { InfoTip, type InfoTipProps } from './info-tip.tsx';\n",
+      "sha256": "79cbbf7cac134540a7e8c2e2933b9a9fb70f04b3678ce0d89fcf993ccbe7a25d"
+    },
+    {
+      "path": "components/info-tip/info-tip.tsx",
+      "content": "'use client';\nimport type { ComponentProps, JSX, ReactNode } from 'react';\nimport { Info } from '../../icons/index.ts';\nimport { IconButton } from '../icon-button/icon-button.tsx';\nimport { Popover, PopoverDescription } from '../popover/popover.tsx';\n\nexport interface InfoTipProps extends Omit<\n  ComponentProps<typeof Popover>,\n  'anchor' | 'children' | 'showClose' | 'closeLabel' | 'arrow'\n> {\n  /** Accessible name of the info button, for example \"About retention\". Required. */\n  label: string;\n  /** The help text. A string renders as a description; pass nodes for richer content. */\n  children: ReactNode;\n  /** Hit target of the info button: xs (28, default) or sm (32). */\n  buttonSize?: 'xs' | 'sm';\n}\n\n/**\n * A small info button that opens a short help panel on press: <InfoTip label=\"About retention\">Kept for 30 days.</InfoTip>.\n * Built from IconButton and Popover, so it opens on press and focus stays on the button; a hover never opens it (a\n * popover is not a tooltip). Escape and an outside press close it. Use it for help beside a label, a SettingsRow\n * (`info`) or a SectionHeader slot.\n */\nexport function InfoTip({\n  label,\n  children,\n  buttonSize = 'xs',\n  side = 'top',\n  align = 'start',\n  ...props\n}: InfoTipProps): JSX.Element {\n  return (\n    <Popover\n      aria-label={props.title === undefined ? label : undefined}\n      side={side}\n      align={align}\n      anchor={\n        <IconButton data-slot=\"info-tip\" label={label} size={buttonSize} radius=\"full\">\n          <Info />\n        </IconButton>\n      }\n      {...props}\n    >\n      {typeof children === 'string' ? (\n        <PopoverDescription>{children}</PopoverDescription>\n      ) : (\n        children\n      )}\n    </Popover>\n  );\n}\n",
+      "sha256": "2726fac3fd633cdc9594d0ce9ce84ec659de17e41e7f07f9626de4671963b74e"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": [
+    "icon-button",
+    "icons",
+    "popover"
+  ]
+}

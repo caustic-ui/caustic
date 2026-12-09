@@ -1273,6 +1273,21 @@
       ]
     },
     {
+      "id": "info-tip",
+      "kind": "component",
+      "title": "info-tip",
+      "files": [
+        "components/info-tip/index.ts",
+        "components/info-tip/info-tip.tsx"
+      ],
+      "dependencies": {},
+      "registryDependencies": [
+        "icon-button",
+        "icons",
+        "popover"
+      ]
+    },
+    {
       "id": "input",
       "kind": "component",
       "title": "input",
