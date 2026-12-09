@@ -1,8 +1,9 @@
 // The size text of the catalog (the generated bundle) must state the sizes the variants build: agents choose sizes from it.
-// empty-state has a structured check; the other components go through the probe table at the end of this file.
+// empty-state has a structured check, nine components go through the ordered probe table, and every other size text goes through
+// the stale-number check at the end of this file.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve as resolvePath } from 'node:path';
 import { describe, it } from 'node:test';
 import { cardVariants } from '../src/components/card/card.variants.ts';
 import { chipVariants } from '../src/components/chip/chip.variants.ts';
@@ -17,7 +18,7 @@ import {
   emptyStateText,
   emptyStateVariants,
 } from '../src/components/empty-state/empty-state.variants.ts';
-import { repoRoot } from './support/paths.ts';
+import { componentsDir, repoRoot } from './support/paths.ts';
 
 const bundle = JSON.parse(
   readFileSync(join(repoRoot, 'packages/catalog/generated/bundles/catalog.json'), 'utf8'),
@@ -208,5 +209,100 @@ void describe('catalog size text states the sizes the variants build', () => {
         `${built.id}: the text does not state ${expected.join(', ')} in that order: "${String(text)}"`,
       );
     });
+  }
+});
+
+// ---- Every component: a number in a size text must be one the component's code produces ----
+
+const stripComments = (src: string): string =>
+  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+
+/** Every `--cs-<name>` token of the build, with the px values of its value. */
+const tokenPx = new Map<string, number[]>();
+for (const m of tokenCss.matchAll(/^\s*--cs-([a-z0-9-]+): ([^;]+);/gm)) {
+  const name = m[1];
+  if (!name || tokenPx.has(name)) continue;
+  const values = [...(m[2] ?? '').matchAll(/(\d+(?:\.\d+)?)px/g)].map((x) => Number(x[1]));
+  if (values.length > 0) tokenPx.set(name, values);
+}
+
+const addTokenValues = (name: string, into: Set<number>): void => {
+  for (const key of [name, `size-${name}`]) tokenPx.get(key)?.forEach((n) => into.add(n));
+};
+
+/** The numbers a source file can produce: `\d+px`, the step of a class (`gap-8`, `h-[30px]`), and the value of a token a class names. */
+const numbersOfSource = (src: string, into: Set<number>): void => {
+  for (const m of src.matchAll(/(\d+(?:\.\d+)?)px/g)) into.add(Number(m[1]));
+  for (const lit of src.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/gs)) {
+    for (const word of (lit[2] ?? '').split(/[\s,]+/)) {
+      const base =
+        word
+          .split(':')
+          .pop()
+          ?.replace(/^[-!]+/, '') ?? '';
+      const step = /-(\d+(?:\.\d+)?)(?:\/\d+)?$/.exec(base);
+      if (step?.[1]) into.add(Number(step[1]));
+      for (const arbitrary of base.matchAll(/\[(\d+(?:\.\d+)?)(?:px|rem)?\]/g))
+        into.add(Number(arbitrary[1]));
+      const parts = base.replace(/\[.*$/, '').split('-');
+      for (let from = 0; from < parts.length; from += 1)
+        for (let to = from + 1; to <= parts.length; to += 1)
+          addTokenValues(parts.slice(from, to).join('-'), into);
+    }
+  }
+};
+
+/** A component's own files, plus the lib and hooks files they import and the sibling components they build on. */
+const collectNumbers = (file: string, seen: Set<string>, into: Set<number>): void => {
+  if (seen.has(file) || !existsSync(file)) return;
+  seen.add(file);
+  const src = readFileSync(file, 'utf8');
+  numbersOfSource(stripComments(src), into);
+  for (const m of src.matchAll(/from '(\.[^']*\/(?:lib|hooks)\/[^']+)'/g))
+    collectNumbers(resolvePath(dirname(file), m[1] ?? ''), seen, into);
+  if (file.includes('/lib/'))
+    for (const m of src.matchAll(/from '(\.\/[^']+\.tsx?)'/g))
+      collectNumbers(resolvePath(dirname(file), m[1] ?? ''), seen, into);
+  for (const m of src.matchAll(/from '(\.\.\/[a-z-]+\/[a-z.-]+\.(?:variants\.ts|tsx))'/g))
+    collectNumbers(resolvePath(dirname(file), m[1] ?? ''), seen, into);
+};
+
+/** Numbers the code does not spell out, with the reason each one is still true. A new entry needs a reason. */
+const KNOWN_NUMBERS: Record<string, Record<string, readonly number[]>> = {
+  'alias-chain': {
+    AliasChain: [20, 14], // Chip heights come from Badge (probed above) and the arrow from the icon steps.
+  },
+  dialog: { Dialog: [10] }, // The numeric pad token '10' is a Tailwind step the sources name by token.
+  popover: { Popover: [100] }, // "100%": the width of the trigger, not a size in px.
+};
+
+const fieldCompact = [...tokenPx].filter(([name]) => name.startsWith('field-compact-'));
+
+void describe('catalog size text has no number the component cannot produce', () => {
+  const components: Record<
+    string,
+    { exportProps?: Record<string, { size?: { description?: unknown } }> }
+  > = bundle.components;
+  const entries = Object.entries(components);
+  for (const [id, entry] of entries) {
+    const dir = join(componentsDir, id);
+    if (!existsSync(dir)) continue;
+    for (const [exportName, props] of Object.entries(entry.exportProps ?? {})) {
+      const text: unknown = props.size?.description;
+      if (typeof text !== 'string' || !/\d/.test(text)) continue;
+      void it(`${id}: ${exportName}`, () => {
+        const known = new Set<number>();
+        for (const [, values] of fieldCompact) values.forEach((n) => known.add(n));
+        const seen = new Set<string>();
+        for (const file of readdirSync(dir))
+          if (/\.tsx?$/.test(file) && !/fixture|index|test/.test(file))
+            collectNumbers(join(dir, file), seen, known);
+        const allowed = new Set(KNOWN_NUMBERS[id]?.[exportName] ?? []);
+        const stale = [...new Set(numbersIn(text))].filter(
+          (n) => n >= 2 && !known.has(n) && !allowed.has(n),
+        );
+        assert.deepEqual(stale, [], `${id}: the size text names numbers the code never produces`);
+      });
+    }
   }
 });

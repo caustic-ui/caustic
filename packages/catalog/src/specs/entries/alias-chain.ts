@@ -13,7 +13,7 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'data',
   labelRequired: true,
   props: {
-    size: 'Chip height and type and the arrow size: xs 18 / sm 20 / md 24 / lg 28 high; arrow 12 / 12 / 14 / 16.',
+    size: 'Chip height and type and the arrow size: xs 20 / sm 24 / md 28 / lg 32 high; arrow 12 / 12 / 14 / 16.',
     gap: 'Space between an arrow and the chip it leads into (the own 6px gap of the chain between segments and wrapped lines stays): auto 6, none 0, xs 4, sm 8, md 12, lg 16, xl 24.',
     items: 'Names from the starting token to the resolved one (at least one).',
     'aria-label': 'Accessible name of the chain.',

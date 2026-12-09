@@ -15,7 +15,7 @@ import {
 export interface AliasChainProps extends Omit<ComponentProps<'ol'>, 'children'> {
   /** Names from the starting token to the resolved one (at least one). */
   items: string[];
-  /** Chip height and type, and the arrow size: xs 18 / sm 20 / md 24 / lg 28. */
+  /** Chip height and type, and the arrow size: xs 20 / sm 24 / md 28 / lg 32. */
   size?: 'xs' | 'sm' | 'md' | 'lg';
   /** Space between an arrow and the chip it leads into: auto 6 or a gap token none / xs 4 / sm 8 / md 12 / lg 16 / xl 24. */
   gap?: Gap;

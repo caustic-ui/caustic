@@ -34,7 +34,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   category: 'primitive',
   props: {
-    size: 'Type size: md 13 / 18 (body, default), sm 12 / 18 (small).',
+    size: 'Type size: md 14 / 20 (body, default), sm 13 / 18 (small).',
     muted:
       'Colour: false is text-secondary, the description of a control; true is text-tertiary, for meta and hints.',
     maxWidth:

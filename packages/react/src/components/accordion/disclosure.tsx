@@ -15,7 +15,7 @@ export interface DisclosureProps {
   /** Uncontrolled initial open state. */
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
-  /** Header row height and type: xs 28, sm 32 (default), md 44, lg 48 with larger type. */
+  /** Header row height and type: xs 28, sm 32 (default), md 48, lg 56 with larger type. */
   size?: Exclude<Size, 'xl'> | undefined;
   /** Corner radius of the header hover fill. Default sm. */
   radius?: BlockRadius | undefined;
