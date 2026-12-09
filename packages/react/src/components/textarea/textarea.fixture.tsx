@@ -8,6 +8,11 @@ export const fixture: Fixture = defineFixture({
     <Textarea aria-label="Message" placeholder="Describe the component" {...props} />
   ),
   examples: {
+    bare: () => (
+      <div className="w-full max-w-320 rounded-md bg-surface p-12 focus-within:shadow-focus">
+        <Textarea variant="bare" aria-label="Note" rows={2} placeholder="Add a note" />
+      </div>
+    ),
     textarea: () => (
       <div className="grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] gap-16">
         <Field

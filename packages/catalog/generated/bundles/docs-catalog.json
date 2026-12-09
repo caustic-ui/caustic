@@ -15630,6 +15630,7 @@
         "notes": [
           "Every accessible name is a prop (inputLabel, sendLabel, stopLabel, attachLabel); there is no English default.",
           "The placeholder is not a label.",
+          "Focus: the Composer is a control shell, so focus inside it draws the 2px focus ring around the whole box; text fields (Input, Textarea) draw the field halo instead.",
           "The stop control is aria-busy while stopping.",
           "A disabled composer disables the textarea and every footer control and makes the context row inert."
         ]
@@ -42284,14 +42285,15 @@
           "description": "Controlled value."
         },
         "variant": {
-          "type": "'outline' | 'soft' | 'ghost'",
+          "type": "'outline' | 'soft' | 'ghost' | 'bare'",
           "default": "outline",
           "required": false,
-          "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+          "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
           "values": [
             "outline",
             "soft",
-            "ghost"
+            "ghost",
+            "bare"
           ]
         }
       },
@@ -42362,14 +42364,15 @@
             "description": "Controlled value."
           },
           "variant": {
-            "type": "'outline' | 'soft' | 'ghost'",
+            "type": "'outline' | 'soft' | 'ghost' | 'bare'",
             "default": "outline",
             "required": false,
-            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
             "values": [
               "outline",
               "soft",
-              "ghost"
+              "ghost",
+              "bare"
             ]
           }
         }
@@ -42379,10 +42382,11 @@
           "values": [
             "outline",
             "soft",
-            "ghost"
+            "ghost",
+            "bare"
           ],
           "default": "outline",
-          "description": "outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring.",
+          "description": "outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring. bare = nothing of its own: the surrounding box draws the face and the focus treatment, so two rings never stack.",
           "owner": "root"
         }
       },
@@ -42430,6 +42434,7 @@
         "notes": [
           "Wrap in Field for the label, hint, count and error wiring (htmlFor, aria-describedby).",
           "A character count is not live-announced on every keystroke; announce only on reaching the limit.",
+          "Focus rule: text fields (Input, Textarea) show focus across the field with the focus halo; interactive controls and the Composer shell show the 2px focus ring. Inside another focusable box use variant=\"bare\" so only the box draws focus.",
           "Forced colours (Windows high contrast): the field gets a CanvasText border and, on focus, a Highlight outline, since the browser drops the box-shadow edges there."
         ]
       },
@@ -42444,6 +42449,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "bare",
+          "title": "Bare",
+          "code": "<div className=\"w-full max-w-320 rounded-md bg-surface p-12 focus-within:shadow-focus\">\n  <Textarea variant=\"bare\" aria-label=\"Note\" rows={2} placeholder=\"Add a note\" />\n</div>"
+        },
         {
           "id": "textarea",
           "title": "Textarea",

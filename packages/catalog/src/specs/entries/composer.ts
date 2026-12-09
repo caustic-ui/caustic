@@ -73,6 +73,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Every accessible name is a prop (inputLabel, sendLabel, stopLabel, attachLabel); there is no English default.',
       'The placeholder is not a label.',
+      'Focus: the Composer is a control shell, so focus inside it draws the 2px focus ring around the whole box; text fields (Input, Textarea) draw the field halo instead.',
       'The stop control is aria-busy while stopping.',
       'A disabled composer disables the textarea and every footer control and makes the context row inert.',
     ],

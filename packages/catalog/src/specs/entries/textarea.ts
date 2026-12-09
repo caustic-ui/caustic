@@ -22,7 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     value: 'Controlled value.',
     defaultValue: 'Uncontrolled initial value.',
     variant:
-      'Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.',
+      'Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.',
     size: 'sm, md (default), or lg. md = form field (92px minimum, padding 10 12, body text, resizable); lg = form field with padding 12 16 and prose text; sm = compact field whose height follows rows, padding 8 10, body text, no resize.',
     rows: 'Native rows; the 92px minimum height wins when rows is small.',
     placeholder: 'Placeholder text (text-tertiary).',
@@ -37,7 +37,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring.',
+      'outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring. bare = nothing of its own: the surrounding box draws the face and the focus treatment, so two rings never stack.',
   },
   docs: {
     keyboard: {
@@ -51,6 +51,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Wrap in Field for the label, hint, count and error wiring (htmlFor, aria-describedby).',
       'A character count is not live-announced on every keystroke; announce only on reaching the limit.',
+      'Focus rule: text fields (Input, Textarea) show focus across the field with the focus halo; interactive controls and the Composer shell show the 2px focus ring. Inside another focusable box use variant="bare" so only the box draws focus.',
       'Forced colours (Windows high contrast): the field gets a CanvasText border and, on focus, a Highlight outline, since the browser drops the box-shadow edges there.',
     ],
   },
