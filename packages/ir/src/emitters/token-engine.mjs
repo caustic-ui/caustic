@@ -260,6 +260,7 @@ root.push('', '  /* primitives: gray, hues and alpha (theme-free) */');
 const NEUTRAL_MAX_L = 0.99;
 const neutralRole = (step) => (Number(step) <= 400 ? 'paper' : 'ink');
 for (const role of ['paper', 'ink']) root.push(v(`${role}-hue`, 0), v(`${role}-chroma`, 0));
+root.push(v('shadow-strength', 1));
 for (const [name, [h]] of Object.entries(T.hues)) root.push(v(`hue-${name}`, r4(h)));
 const hueNames = Object.keys(T.hues).toSorted((x, y) => y.length - x.length);
 const primitiveCss = (name, c) => {
@@ -348,6 +349,14 @@ for (const [k, px] of Object.entries(T.shell)) root.push(v(`shell-${k}`, `${px}p
 root.push('', '  /* studio shell */');
 for (const [k, px] of Object.entries(T.studio)) root.push(v(`studio-${k}`, `${px}px`));
 
+/* Shadow strength input: every drop shadow's alpha is multiplied by --cs-shadow-strength (1 by default, 0 is flat).
+   Offsets and blur stay as authored, so depth keeps its shape and only its weight changes. */
+const shadowRef = (shadow) =>
+  shadow.replace(
+    /oklch\(0 0 0 \/ ([0-9.]+)\)/g,
+    (_, a) => `oklch(0 0 0 / calc(${+a} * var(--${P}-shadow-strength)))`,
+  );
+
 const themeBlock = (theme) => {
   const out = [];
   out.push('  /* agent spectrum: three category hues */');
@@ -369,7 +378,7 @@ const themeBlock = (theme) => {
   out.push('  /* opaque interaction fills over each surface (see FILLS) */');
   for (const f of FILLS)
     for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
-  for (const [k, s] of Object.entries(T.elevation[theme])) out.push(v(`elevation-${k}`, s));
+  for (const [k, s] of Object.entries(T.elevation[theme])) out.push(v(`elevation-${k}`, shadowRef(s)));
   // A focused text field uses a calm mid-neutral edge plus a soft halo instead of the heavy keyboard focus ring.
   out.push(v('focus-field-halo', `0 0 0 3px var(--${P}-color-focus-field-halo)`));
   out.push(
