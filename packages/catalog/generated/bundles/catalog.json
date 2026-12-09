@@ -16608,6 +16608,16 @@
             "required": false,
             "description": "Centered label; horizontal only."
           },
+          "labelStyle": {
+            "type": "'kicker' | 'text'",
+            "default": "kicker",
+            "required": false,
+            "description": "Voice of the label. kicker (default): an uppercase section heading. text: a sentence in the flow, such as an event line in a transcript, keeping its case and normal tracking.",
+            "values": [
+              "kicker",
+              "text"
+            ]
+          },
           "orientation": {
             "type": "'horizontal' | 'vertical'",
             "default": "horizontal",

@@ -35094,6 +35094,16 @@
           "required": false,
           "description": "Centered label; horizontal only."
         },
+        "labelStyle": {
+          "type": "'kicker' | 'text'",
+          "default": "kicker",
+          "required": false,
+          "description": "Voice of the label. kicker (default): an uppercase section heading. text: a sentence in the flow, such as an event line in a transcript, keeping its case and normal tracking.",
+          "values": [
+            "kicker",
+            "text"
+          ]
+        },
         "orientation": {
           "type": "'horizontal' | 'vertical'",
           "default": "horizontal",
@@ -35143,6 +35153,16 @@
             "type": "ReactNode",
             "required": false,
             "description": "Centered label; horizontal only."
+          },
+          "labelStyle": {
+            "type": "'kicker' | 'text'",
+            "default": "kicker",
+            "required": false,
+            "description": "Voice of the label. kicker (default): an uppercase section heading. text: a sentence in the flow, such as an event line in a transcript, keeping its case and normal tracking.",
+            "values": [
+              "kicker",
+              "text"
+            ]
           },
           "orientation": {
             "type": "'horizontal' | 'vertical'",
@@ -35204,6 +35224,14 @@
           "default": "none",
           "description": "Space kept on both sides across the line: above and below a horizontal rule, left and right of a vertical one. none 0, xs 4, sm 8, md 12, lg 16, xl 24 px.",
           "owner": "root"
+        },
+        "labelStyle": {
+          "values": [
+            "kicker",
+            "text"
+          ],
+          "default": "kicker",
+          "owner": "root"
         }
       },
       "sizes": {
@@ -35256,6 +35284,11 @@
       "uses": [],
       "usedBy": [],
       "examples": [
+        {
+          "id": "sentence-label",
+          "title": "Sentence label",
+          "code": "<div className=\"grid w-320 max-w-full\">\n  <Separator label=\"Model changed to Sonnet\" labelStyle=\"text\" />\n</div>"
+        },
         {
           "id": "spacing",
           "title": "Spacing",

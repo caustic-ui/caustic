@@ -18,6 +18,8 @@ export interface SeparatorProps extends Omit<ComponentProps<'div'>, 'children'> 
   decorative?: boolean;
   /** Centered label; horizontal only. */
   label?: ReactNode;
+  /** Voice of the label. kicker (default): an uppercase section heading. text: a sentence in the flow (an event line such as "Model changed to Sonnet"), keeping its case and normal tracking. */
+  labelStyle?: 'kicker' | 'text';
 }
 
 /** A divider that fills its container (the full width, or the full height of its row): horizontal, vertical, or a rule with a centered label. */
@@ -25,6 +27,7 @@ export function Separator({
   orientation = 'horizontal',
   decorative = true,
   label,
+  labelStyle,
   size,
   spacing,
   className,
@@ -50,7 +53,11 @@ export function Separator({
       {labeled ? (
         <>
           <span data-slot="separator-line" aria-hidden className={line} />
-          <span data-slot="separator-label" className={separatorLabelVariants()}>
+          <span
+            data-slot="separator-label"
+            data-label-style={labelStyle ?? 'kicker'}
+            className={separatorLabelVariants({ labelStyle })}
+          >
             {label}
           </span>
           <span data-slot="separator-line" aria-hidden className={line} />

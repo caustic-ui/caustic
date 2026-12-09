@@ -22,6 +22,8 @@ export const entry: CatalogEntryInput = defineEntry({
     decorative:
       'true removes the separator role (purely visual); false keeps role="separator" with aria-orientation.',
     label: 'Centered label; horizontal only.',
+    labelStyle:
+      'Voice of the label. kicker (default): an uppercase section heading. text: a sentence in the flow, such as an event line in a transcript, keeping its case and normal tracking.',
   },
   variants: {
     orientation: 'vertical stretches to the height of its flex row (align-self: stretch).',
