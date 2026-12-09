@@ -10,7 +10,7 @@ type EmptyStateVariantAxes = {
 
 // Empty state. Three groups stacked one gap apart: the mark (icon or media), the text (title and
 // description) and the actions. The one variant axis is the region's outline: plain (default: no outline,
-// no fill) or dashed. The icon is a bare glyph (no tile); tone colours it.
+// no fill) or dashed. The icon sits in a quiet matte tile; tone colours the glyph. Media is drawn bare.
 export const emptyStateVariants: VariantFn<EmptyStateVariantAxes> = cva(
   'animate-enter grid w-full justify-items-center text-center',
   {
