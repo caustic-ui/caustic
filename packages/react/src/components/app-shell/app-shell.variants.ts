@@ -13,6 +13,21 @@ export type AppShellSidebarWidth = 'sm' | 'md';
 /** Width preset of the trailing contextual aside: toc (200px) or inspector (320px). */
 export type AppShellAsideWidth = 'toc' | 'inspector';
 
+type AppShellFrameAxes = { contained?: boolean };
+
+/**
+ * Query container around the shell grid. Every shell breakpoint (900px sidebar, 1280px aside) is a container query on
+ * this element, so it follows the width the shell actually has: an embedded shell or a scaled root (CSS zoom) agrees
+ * with its own layout instead of the viewport.
+ */
+export const appShellFrameVariants: VariantFn<AppShellFrameAxes> = cva(
+  '@container w-full min-w-0',
+  {
+    variants: { contained: { true: 'h-full min-h-0', false: '' } },
+    defaultVariants: { contained: false },
+  },
+);
+
 type AppShellVariantAxes = {
   variant?: AppShellVariant;
   contained?: boolean;
@@ -23,12 +38,12 @@ type AppShellVariantAxes = {
  * sidebar, fluid main stage and optional trailing aside at 900px and wider.
  */
 export const appShellVariants: VariantFn<AppShellVariantAxes> = cva(
-  'grid w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] font-ui text-text min-[900px]:grid-cols-[auto_auto_minmax(0,1fr)_auto]',
+  'grid w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] font-ui text-text @min-[900px]:grid-cols-[auto_auto_minmax(0,1fr)_auto]',
   {
     variants: {
       variant: {
         flat: 'bg-bg [--cs-focus-offset:var(--color-bg)]',
-        inset: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)] min-[900px]:p-8',
+        inset: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)] @min-[900px]:p-8',
         connected: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)]',
       },
       contained: {
@@ -52,7 +67,7 @@ type AppShellRailVariantAxes = {
 
 /** Optional far-left 60px workspace or module icon rail. Collapses to 0px in the grid when omitted. */
 export const appShellRailVariants: VariantFn<AppShellRailVariantAxes> = cva(
-  'hidden w-shell-rail shrink-0 flex-col items-center gap-8 px-8 py-12 min-[900px]:col-start-1 min-[900px]:flex',
+  'hidden w-shell-rail shrink-0 flex-col items-center gap-8 px-8 py-12 @min-[900px]:col-start-1 @min-[900px]:flex',
   {
     variants: {
       variant: {
@@ -61,8 +76,8 @@ export const appShellRailVariants: VariantFn<AppShellRailVariantAxes> = cva(
         connected: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)]',
       },
       headerSpan: {
-        stage: 'min-[900px]:row-start-1 min-[900px]:row-span-2',
-        full: 'min-[900px]:row-start-2',
+        stage: '@min-[900px]:row-start-1 @min-[900px]:row-span-2',
+        full: '@min-[900px]:row-start-2',
       },
       contained: {
         true: 'min-h-0 overflow-y-auto',
@@ -78,18 +93,18 @@ export const appShellRailVariants: VariantFn<AppShellRailVariantAxes> = cva(
         contained: false,
         headerSpan: 'stage',
         className:
-          'min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh min-[900px]:overflow-y-auto',
+          '@min-[900px]:sticky @min-[900px]:top-0 @min-[900px]:h-dvh @min-[900px]:overflow-y-auto',
       },
       {
         contained: false,
         headerSpan: 'full',
         className:
-          'min-[900px]:sticky min-[900px]:top-shell-header-h min-[900px]:h-[calc(100dvh-var(--cs-shell-header-h))] min-[900px]:overflow-y-auto',
+          '@min-[900px]:sticky @min-[900px]:top-shell-header-h @min-[900px]:h-[calc(100dvh-var(--cs-shell-header-h))] @min-[900px]:overflow-y-auto',
       },
       {
         headerSpan: 'stage',
         trafficLightInset: true,
-        className: 'min-[900px]:pt-shell-header-h',
+        className: '@min-[900px]:pt-shell-header-h',
       },
     ],
     defaultVariants: {
@@ -111,28 +126,28 @@ type AppShellSidebarVariantAxes = {
 
 /** Desktop leading sidebar rail. Hidden below 900px where AppShellSidebar renders a left Sheet instead. */
 export const appShellSidebarVariants: VariantFn<AppShellSidebarVariantAxes> = cva(
-  'hidden min-w-0 flex-col overflow-y-auto min-[900px]:col-start-2 min-[900px]:shrink-0',
+  'hidden min-w-0 flex-col overflow-y-auto @min-[900px]:col-start-2 @min-[900px]:shrink-0',
   {
     variants: {
       variant: {
         flat: 'border-e border-border-subtle bg-surface [--cs-focus-offset:var(--color-surface)]',
-        inset: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)] min-[900px]:pe-8',
+        inset: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)] @min-[900px]:pe-8',
         connected: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)]',
       },
       headerSpan: {
-        stage: 'min-[900px]:row-start-1 min-[900px]:row-span-2',
-        full: 'min-[900px]:row-start-2',
+        stage: '@min-[900px]:row-start-1 @min-[900px]:row-span-2',
+        full: '@min-[900px]:row-start-2',
       },
       width: {
-        sm: 'min-[900px]:w-shell-sidebar-sm',
-        md: 'min-[900px]:w-shell-sidebar-md',
+        sm: '@min-[900px]:w-shell-sidebar-sm',
+        md: '@min-[900px]:w-shell-sidebar-md',
       },
       contained: {
         true: 'min-h-0',
         false: '',
       },
       open: {
-        true: 'min-[900px]:flex',
+        true: '@min-[900px]:flex',
         false: '',
       },
     },
@@ -140,13 +155,13 @@ export const appShellSidebarVariants: VariantFn<AppShellSidebarVariantAxes> = cv
       {
         contained: false,
         headerSpan: 'stage',
-        className: 'min-[900px]:sticky min-[900px]:top-0 min-[900px]:h-dvh',
+        className: '@min-[900px]:sticky @min-[900px]:top-0 @min-[900px]:h-dvh',
       },
       {
         contained: false,
         headerSpan: 'full',
         className:
-          'min-[900px]:sticky min-[900px]:top-shell-header-h min-[900px]:h-[calc(100dvh-var(--cs-shell-header-h))]',
+          '@min-[900px]:sticky @min-[900px]:top-shell-header-h @min-[900px]:h-[calc(100dvh-var(--cs-shell-header-h))]',
       },
     ],
     defaultVariants: {
@@ -176,7 +191,7 @@ export const appShellSidebarHeaderVariants: VariantFn<AppShellSidebarHeaderVaria
         connected: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)]',
       },
       trafficLightInset: {
-        true: 'min-[900px]:[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-16))]',
+        true: '@min-[900px]:[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-16))]',
         false: '',
       },
       draggable: {
@@ -207,13 +222,13 @@ export const appShellHeaderVariants: VariantFn<AppShellHeaderVariantAxes> = cva(
       variant: {
         flat: 'border-b border-border-subtle bg-bg [--cs-focus-offset:var(--color-bg)]',
         inset:
-          'border-b border-border-subtle bg-surface [--cs-focus-offset:var(--color-surface)] min-[900px]:border-b-0 min-[900px]:bg-bg-sunken min-[900px]:px-12 min-[900px]:[--cs-focus-offset:var(--color-bg-sunken)]',
+          'border-b border-border-subtle bg-surface [--cs-focus-offset:var(--color-surface)] @min-[900px]:border-b-0 @min-[900px]:bg-bg-sunken @min-[900px]:px-12 @min-[900px]:[--cs-focus-offset:var(--color-bg-sunken)]',
         connected:
-          'border-b border-border-subtle bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)] min-[900px]:border-b-0',
+          'border-b border-border-subtle bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)] @min-[900px]:border-b-0',
       },
       headerSpan: {
-        stage: 'min-[900px]:col-start-3 min-[900px]:col-span-2',
-        full: 'min-[900px]:col-span-full',
+        stage: '@min-[900px]:col-start-3 @min-[900px]:col-span-2',
+        full: '@min-[900px]:col-span-full',
       },
       trafficLightInset: {
         true: '[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-16))]',
@@ -240,14 +255,14 @@ type AppShellMainVariantAxes = {
 
 /** Primary workspace stage landmark. Owns vertical scroll when the shell is contained. */
 export const appShellMainVariants: VariantFn<AppShellMainVariantAxes> = cva(
-  'col-start-1 row-start-2 min-w-0 bg-bg [--cs-focus-offset:var(--color-bg)] min-[900px]:col-start-3',
+  'col-start-1 row-start-2 min-w-0 bg-bg [--cs-focus-offset:var(--color-bg)] @min-[900px]:col-start-3',
   {
     variants: {
       variant: {
         flat: '',
-        inset: 'min-[900px]:rounded-xl min-[900px]:border min-[900px]:border-border-subtle',
+        inset: '@min-[900px]:rounded-xl @min-[900px]:border @min-[900px]:border-border-subtle',
         connected:
-          'min-[900px]:rounded-tl-xl min-[900px]:border-t min-[900px]:border-s min-[900px]:border-border-subtle',
+          '@min-[900px]:rounded-tl-xl @min-[900px]:border-t @min-[900px]:border-s @min-[900px]:border-border-subtle',
       },
       contained: {
         true: 'min-h-0 overflow-y-auto',
@@ -269,12 +284,12 @@ type AppShellAsideSlotVariantAxes = {
 
 /** Structural grid cell for AppShellAside so inset spacing never leaves a phantom gap when closed. */
 export const appShellAsideSlotVariants: VariantFn<AppShellAsideSlotVariantAxes> = cva(
-  'hidden min-[1280px]:col-start-4 min-[1280px]:row-start-2',
+  'hidden @min-[1280px]:col-start-4 @min-[1280px]:row-start-2',
   {
     variants: {
       variant: {
         flat: '',
-        inset: 'min-[1280px]:ps-8',
+        inset: '@min-[1280px]:ps-8',
         connected: '',
       },
       contained: {
@@ -282,7 +297,7 @@ export const appShellAsideSlotVariants: VariantFn<AppShellAsideSlotVariantAxes> 
         false: '',
       },
       open: {
-        true: 'min-[1280px]:flex',
+        true: '@min-[1280px]:flex',
         false: '',
       },
     },
@@ -308,15 +323,16 @@ export const appShellAsideVariants: VariantFn<AppShellAsideVariantAxes> = cva(
       variant: {
         flat: 'border-s border-border-subtle',
         inset: 'rounded-xl border border-border-subtle',
-        connected: 'min-[1280px]:border-t min-[1280px]:border-s min-[1280px]:border-border-subtle',
+        connected:
+          '@min-[1280px]:border-t @min-[1280px]:border-s @min-[1280px]:border-border-subtle',
       },
       width: {
-        toc: 'min-[1280px]:w-shell-toc',
-        inspector: 'min-[1280px]:w-shell-inspector',
+        toc: '@min-[1280px]:w-shell-toc',
+        inspector: '@min-[1280px]:w-shell-inspector',
       },
       contained: {
         true: 'min-h-0 overflow-y-auto',
-        false: 'min-[1280px]:sticky min-[1280px]:top-shell-header-h min-[1280px]:self-start',
+        false: '@min-[1280px]:sticky @min-[1280px]:top-shell-header-h @min-[1280px]:self-start',
       },
     },
     defaultVariants: {
