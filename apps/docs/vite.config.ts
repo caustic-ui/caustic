@@ -46,5 +46,11 @@ export default defineConfig({
       resolve(repo, 'packages/react/src/components/*/*.fixture.tsx'),
     ],
   },
-  build: { outDir: resolve(repo, 'dist-docs'), emptyOutDir: true, chunkSizeWarningLimit: 4000 },
+  // manifest: the prerender reads it to link each lazy page's CSS and chunks from its static HTML.
+  build: {
+    outDir: resolve(repo, 'dist-docs'),
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 4000,
+    manifest: true,
+  },
 });

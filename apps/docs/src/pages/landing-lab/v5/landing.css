@@ -1,0 +1,1044 @@
+/* ───────────────────────────────────────────────────────────────────────────
+ * Caustic landing v5
+ * Builds on the v4 stage (landing.tsx imports ../v4/landing.css first): the
+ * same obsidian ground, hairlines and single signal colour. Everything new is
+ * prefixed cx5-.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.cx5-hero-top {
+  padding-bottom: 64px;
+}
+
+.cx5-hero-top .cx-hero-copy {
+  max-width: 920px;
+}
+
+.cx .cx5-hero-stage {
+  padding-top: 56px;
+}
+
+.cx5-hero-bar {
+  position: absolute;
+  inset: 0 40px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+}
+
+.cx5-hero-file {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--cx-mono-font);
+  font-size: 11px;
+  color: var(--cx-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Before and after: the film ──────────────────────────────────────────── */
+.cx5-film-bar,
+.cx5-film-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 48px;
+  padding: 0 24px;
+  background: rgba(7, 7, 8, 0.72);
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  color: var(--cx-mut);
+}
+
+.cx5-film-bar {
+  border-bottom: 1px solid var(--cx-line);
+}
+
+.cx5-film-foot {
+  border-top: 1px solid var(--cx-line);
+}
+
+.cx5-film-tc {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cx-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cx5-film-tc-beat {
+  color: var(--cx-faint);
+}
+
+.cx5-film-rec {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cx-faint);
+}
+
+.cx5-film-rec[data-on] {
+  background: var(--cx-signal);
+  animation: cx5-rec 1.6s ease-in-out infinite;
+}
+
+.cx5-film-static {
+  color: var(--cx-faint);
+}
+
+.cx5-film-beats {
+  display: flex;
+  gap: 4px;
+}
+
+.cx .cx5-film-beat {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  color: var(--cx-mut);
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.cx .cx5-film-beat:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cx-ink);
+}
+
+.cx .cx5-film-beat[aria-pressed='true'] {
+  color: var(--cx-ink);
+}
+
+.cx5-film-beat-index {
+  font-size: 10.5px;
+  color: var(--cx-faint);
+}
+
+.cx5-film-beat-bar {
+  position: absolute;
+  inset: auto 12px 4px;
+  height: 1px;
+  overflow: hidden;
+  background: var(--cx-line-2);
+}
+
+.cx5-film-beat-bar span {
+  display: block;
+  height: 100%;
+  background: var(--cx-ink);
+  transform-origin: left;
+}
+
+.cx5-film-set {
+  position: relative;
+  padding: 48px 64px;
+}
+
+/* Crop marks, as on a film frame. */
+.cx5-film-set::before,
+.cx5-film-set::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid var(--cx-line-2);
+  pointer-events: none;
+}
+
+.cx5-film-set::before {
+  top: 24px;
+  left: 24px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.cx5-film-set::after {
+  right: 24px;
+  bottom: 24px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+/* The hairline is a shadow, not a border, so the frame's inner box keeps the
+   screen's exact aspect ratio and the marker fractions stay true. */
+.cx5-film-frame {
+  position: relative;
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  aspect-ratio: 1120 / 740;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0a0a0b;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 40px 120px rgba(0, 0, 0, 0.7);
+}
+
+.cx5-film-cam {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 42%;
+  will-change: transform;
+}
+
+.cx .cx5-film-fit.cx-real {
+  position: relative;
+  overflow: hidden;
+}
+
+.cx5-film-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.cx5-film-light {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cx5-film-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A tracking marker: four corner brackets in the signal colour. */
+.cx5-track {
+  --cx5-arm: 10px;
+  position: absolute;
+  box-sizing: content-box;
+  margin: -5px;
+  padding: 5px;
+  background-image:
+    linear-gradient(var(--cx-signal), var(--cx-signal)), linear-gradient(var(--cx-signal), var(--cx-signal)),
+    linear-gradient(var(--cx-signal), var(--cx-signal)), linear-gradient(var(--cx-signal), var(--cx-signal)),
+    linear-gradient(var(--cx-signal), var(--cx-signal)), linear-gradient(var(--cx-signal), var(--cx-signal)),
+    linear-gradient(var(--cx-signal), var(--cx-signal)), linear-gradient(var(--cx-signal), var(--cx-signal)),
+    linear-gradient(rgba(255, 122, 77, 0.06), rgba(255, 122, 77, 0.06));
+  background-repeat: no-repeat;
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom,
+    center;
+  background-size:
+    var(--cx5-arm) 1.5px,
+    1.5px var(--cx5-arm),
+    var(--cx5-arm) 1.5px,
+    1.5px var(--cx5-arm),
+    var(--cx5-arm) 1.5px,
+    1.5px var(--cx5-arm),
+    var(--cx5-arm) 1.5px,
+    1.5px var(--cx5-arm),
+    100% 100%;
+}
+
+/* The sibling margin is a gap, so it is hatched instead of bracketed. */
+.cx5-track[data-kind='band'] {
+  margin: 0;
+  padding: 0;
+  background: repeating-linear-gradient(135deg, rgba(255, 122, 77, 0.75) 0 1px, rgba(255, 122, 77, 0.12) 1px 5px);
+  box-shadow: 0 0 0 1px rgba(255, 122, 77, 0.8);
+}
+
+.cx5-track[data-kind='tag'] {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.cx5-track-tag {
+  position: absolute;
+  display: inline-flex;
+  gap: 8px;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 122, 77, 0.45);
+  border-radius: 3px;
+  background: rgba(7, 7, 8, 0.9);
+  font-family: var(--cx-mono-font);
+  font-size: 10.5px;
+  line-height: 16px;
+  color: var(--cx-signal);
+  white-space: nowrap;
+}
+
+.cx5-track-line {
+  color: var(--cx-ink);
+}
+
+.cx5-track-hit {
+  color: var(--cx-mut);
+}
+
+.cx5-track-tag[data-place='below-start'] {
+  top: calc(100% + 3px);
+  left: 0;
+}
+
+.cx5-track-tag[data-place='below-end'] {
+  top: calc(100% + 3px);
+  right: 0;
+}
+
+.cx5-track-tag[data-place='inside-end'] {
+  top: 12px;
+  right: 12px;
+}
+
+.cx5-track-tag[data-place='above-start'] {
+  bottom: calc(100% + 3px);
+  left: 0;
+}
+
+.cx5-track-tag[data-place='above-end'] {
+  right: 0;
+  bottom: calc(100% + 3px);
+}
+
+/* A measurement on the passing screen: a dimension line with its value. */
+.cx5-tick {
+  position: absolute;
+  width: 0;
+  border-left: 1px solid rgba(237, 238, 240, 0.7);
+}
+
+.cx5-tick::before,
+.cx5-tick::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 1px;
+  background: rgba(237, 238, 240, 0.7);
+}
+
+.cx5-tick::before {
+  top: 0;
+}
+
+.cx5-tick::after {
+  bottom: 0;
+}
+
+.cx5-tick span {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  font-family: var(--cx-mono-font);
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--cx-ink);
+}
+
+.cx5-film-cmd {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--cx-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cx5-film-foot-key {
+  margin-right: 8px;
+  color: var(--cx-faint);
+}
+
+.cx5-film-tally {
+  color: var(--cx-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cx5-film-tally[data-open] {
+  color: var(--cx-signal);
+}
+
+.cx5-film-foot-static {
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  padding-block: 16px;
+}
+
+.cx5-film-foot-static .cx5-film-tally {
+  margin-left: 12px;
+}
+
+@keyframes cx5-rec {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ── Three in one: the stack ─────────────────────────────────────────────── */
+.cx5-stack-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 232px 64px minmax(0, 1fr);
+  align-items: stretch;
+  padding: 48px;
+}
+
+/* The two doors sit at one and three quarters of the height: the wires start there. */
+.cx5-gate {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.cx5-gate > .cx-mono {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.cx5-door {
+  display: grid;
+  gap: 12px;
+  align-self: center;
+  padding: 16px;
+  border: 1px solid var(--cx-line);
+  border-radius: 10px;
+  background: rgba(7, 7, 8, 0.6);
+}
+
+.cx5-door-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.cx .cx5-door-cmds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+}
+
+.cx5-door-cmds li {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  line-height: 18px;
+  color: #c9cace;
+}
+
+.cx5-door-count {
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  color: var(--cx-mut);
+}
+
+.cx5-door-count span {
+  margin-right: 4px;
+  font-family: var(--cx-sans);
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--cx-ink);
+}
+
+.cx5-stack-wires {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.cx5-stack-wires path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  vector-effect: non-scaling-stroke;
+  animation: cx-any-flow 1.4s linear infinite;
+}
+
+.cx5-layers {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 128px;
+  grid-template-rows: repeat(3, 168px);
+  overflow: hidden;
+  border: 1px solid var(--cx-line);
+  border-radius: 12px;
+  background: rgba(7, 7, 8, 0.6);
+}
+
+.cx5-stack-canvas {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-inline: 1px solid var(--cx-line);
+}
+
+.cx5-layer-text,
+.cx5-layer-num {
+  display: grid;
+  align-content: center;
+  padding: 0 24px;
+  border-top: 1px solid var(--cx-line);
+}
+
+.cx5-layer-text[data-first],
+.cx5-layer-num[data-first] {
+  border-top-color: transparent;
+}
+
+.cx5-layer-text {
+  grid-column: 1;
+  gap: 8px;
+}
+
+.cx5-layer-usually {
+  font-family: var(--cx-mono-font);
+  font-size: 11px;
+  color: var(--cx-mut);
+}
+
+.cx5-layer-usually .cx-dim {
+  margin-right: 8px;
+}
+
+.cx5-layer-text h3 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.cx5-layer-text p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cx-mut);
+}
+
+.cx5-layer-num {
+  grid-column: 3;
+  justify-items: end;
+  gap: 8px;
+  text-align: right;
+}
+
+.cx5-layer-num > span:first-child {
+  font-size: 40px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Make it yours: the customizer ───────────────────────────────────────── */
+.cx5-bench {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 32px;
+  align-items: stretch;
+  padding: 48px;
+}
+
+/*
+ * The radius tokens are resolved where they are declared (:root), so a corner
+ * scale set on a wrapper would not reach them. The wrapper restates the same
+ * formulas, which makes --cs-corner-scale the only thing a choice has to set.
+ */
+.cx5-skin {
+  --cs-radius-xs: calc(6px * var(--cs-corner-scale));
+  --cs-radius-sm: calc(10px * var(--cs-corner-scale));
+  --cs-radius-md: calc(14px * var(--cs-corner-scale));
+  --cs-radius-lg: calc(18px * var(--cs-corner-scale));
+  --cs-radius-xl: calc(24px * var(--cs-corner-scale));
+  --radius-xs: var(--cs-radius-xs);
+  --radius-sm: var(--cs-radius-sm);
+  --radius-md: var(--cs-radius-md);
+  --radius-lg: var(--cs-radius-lg);
+  --radius-xl: var(--cs-radius-xl);
+}
+
+.cx .cx5-pane.cx-real {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cs-color-bg);
+  color: var(--cs-color-text);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 40px 80px rgba(0, 0, 0, 0.6);
+}
+
+.cx .cx5-pane-block.cx-real {
+  padding: 24px;
+}
+
+.cx5-pane-slot {
+  position: relative;
+  min-height: 320px;
+}
+
+.cx .cx5-pane-screen.cx-real {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+.cx5-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 168px) minmax(0, 240px) minmax(0, 1fr) minmax(0, 320px);
+  border-top: 1px solid var(--cx-line);
+  background: rgba(7, 7, 8, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cx5-knob,
+.cx5-readout {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px;
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx5-knob:first-child {
+  border-left: 0;
+}
+
+.cx5-knob-label {
+  font-family: var(--cx-mono-font);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--cx-faint);
+}
+
+.cx5-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cx .cx5-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--cx-line);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--cx-mut);
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.cx .cx5-opt:hover {
+  border-color: var(--cx-line-2);
+  color: var(--cx-ink);
+}
+
+.cx .cx5-opt[aria-pressed='true'] {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cx-ink);
+}
+
+.cx5-opt-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.cx5-opt-corner {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+}
+
+/* Eight lines are always reserved, so the deck keeps its height for any choice. */
+.cx5-readout pre {
+  min-height: 144px;
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  line-height: 18px;
+  color: #c9cace;
+  white-space: pre;
+}
+
+.cx5-readout code {
+  font-family: inherit;
+}
+
+.cx5-readout-sel {
+  color: var(--cx-ink);
+}
+
+.cx5-readout-name {
+  color: var(--cx-mut);
+}
+
+.cx5-readout-none {
+  color: var(--cx-faint);
+}
+
+/* ── Philosophy ──────────────────────────────────────────────────────────── */
+.cx5-method {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.cx5-fig {
+  display: grid;
+  gap: 16px;
+}
+
+.cx5-fig-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.cx5-fig figcaption {
+  max-width: 330px;
+  line-height: 1.65;
+}
+
+.cx5-fig figcaption span {
+  margin-right: 8px;
+  color: var(--cx-mut);
+}
+
+.cx .cx5-principles {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--cx-line);
+  list-style: none;
+}
+
+.cx5-principle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cx-line);
+}
+
+.cx5-principle .cx-principle-canvas {
+  height: 176px;
+}
+
+.cx5-principle-text {
+  display: grid;
+  gap: 8px;
+}
+
+.cx5-principle h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.cx5-principle p {
+  max-width: 300px;
+  font-size: 14.5px;
+  color: var(--cx-mut);
+}
+
+.cx5-proof {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 40px;
+  align-items: baseline;
+  padding: 96px 0 32px;
+}
+
+.cx5-proof h3 {
+  font-size: clamp(18px, 1.7vw, 22px);
+  font-weight: 450;
+  letter-spacing: -0.022em;
+  line-height: 1.35;
+}
+
+.cx5-proof h3 span {
+  display: block;
+  color: var(--cx-mut);
+}
+
+/* ── Offer ───────────────────────────────────────────────────────────────── */
+.cx .cx5-assure {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 64px;
+  padding: 0;
+  list-style: none;
+}
+
+.cx5-assure li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 4px 32px;
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx5-assure li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cx5-assure h3 {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.cx5-assure p {
+  max-width: 300px;
+  font-size: 14.5px;
+  color: var(--cx-mut);
+}
+
+.cx5-term {
+  display: grid;
+  gap: 2px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .cx5-proof {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .cx5-film-set {
+    padding: 48px;
+  }
+
+  .cx5-layers {
+    grid-template-columns: 240px minmax(0, 1fr) 112px;
+  }
+}
+
+@media (max-width: 980px) {
+  .cx5-stack-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 16px;
+  }
+
+  .cx5-stack-wires {
+    display: none;
+  }
+
+  .cx5-gate {
+    grid-template-rows: none;
+    gap: 12px;
+    padding-top: 32px;
+  }
+
+  .cx5-layers {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 216px;
+    grid-auto-rows: auto;
+  }
+
+  .cx5-stack-canvas {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    border-inline: 0;
+  }
+
+  .cx5-layer-text,
+  .cx5-layer-num {
+    padding: 24px 16px;
+  }
+
+  .cx5-layer-text[data-first],
+  .cx5-layer-num[data-first] {
+    border-top-color: var(--cx-line);
+  }
+
+  .cx5-layer-text {
+    grid-column: 1;
+  }
+
+  .cx5-layer-num {
+    grid-column: 2;
+    align-content: start;
+  }
+
+  .cx5-layer-num > span:first-child {
+    font-size: 28px;
+  }
+
+  .cx5-bench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 16px;
+  }
+
+  .cx5-pane-slot {
+    height: 320px;
+  }
+
+  .cx5-deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx5-knob,
+  .cx5-readout {
+    padding: 24px 16px;
+    border-top: 1px solid var(--cx-line);
+    border-left: 0;
+  }
+
+  .cx5-knob:first-child {
+    border-top: 0;
+  }
+
+  .cx5-method {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .cx5-fig {
+    max-width: 420px;
+  }
+
+  .cx .cx5-assure {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: 48px;
+  }
+
+  .cx5-assure li,
+  .cx5-assure li:first-child {
+    padding: 24px 0;
+    border-top: 1px solid var(--cx-line);
+    border-left: 0;
+  }
+
+  .cx5-assure li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .cx5-hero-top {
+    padding-bottom: 48px;
+  }
+
+  .cx5-hero-bar {
+    inset: 0 16px auto 24px;
+  }
+
+  .cx5-film-set {
+    padding: 32px 24px;
+  }
+
+  .cx5-film-set::before,
+  .cx5-film-set::after {
+    display: none;
+  }
+
+  .cx5-proof {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 64px;
+  }
+}
+
+@media (max-width: 620px) {
+  .cx5-film-bar {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 12px 16px;
+  }
+
+  .cx5-film-beats {
+    margin-inline: -8px;
+  }
+
+  .cx .cx5-film-beat {
+    padding: 0 8px;
+  }
+
+  .cx5-film-beat-bar {
+    inset-inline: 8px;
+  }
+
+  .cx5-film-beat-index {
+    display: none;
+  }
+
+  .cx5-film-foot {
+    padding: 0 16px;
+  }
+
+  .cx5-film-set {
+    padding: 24px 16px;
+  }
+
+  /* At this size the screen is a thumbnail: keep the brackets, drop the labels. */
+  .cx5-track {
+    --cx5-arm: 5px;
+    margin: -3px;
+    padding: 3px;
+  }
+
+  .cx5-track-tag,
+  .cx5-tick span,
+  .cx5-film-tc-beat {
+    display: none;
+  }
+
+  .cx5-principle {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 8px 0 24px;
+  }
+
+  .cx .cx5-pane-block.cx-real {
+    padding: 12px;
+  }
+}

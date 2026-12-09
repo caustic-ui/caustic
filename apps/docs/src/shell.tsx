@@ -32,6 +32,7 @@ import {
   IconButton,
   Input,
   Kbd,
+  Toaster,
   type CommandPaletteGroup,
 } from '@caustic-ui/react';
 import {
@@ -43,52 +44,10 @@ import {
   foundationPages,
   type ComponentGroup,
 } from './data.ts';
-import { hrefFor, navigate, type Route } from './router.ts';
+import { hrefFor, navigate, SITE_NAV, type Route } from './router.ts';
 import { useSettings } from './settings.tsx';
 
-/** Minimal Polar-inspired geometric optical refraction mark for Caustic. */
-export function CausticMark({ size = 18 }: { size?: number }): JSX.Element {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="flex-none text-text"
-    >
-      <path
-        d="M5 5.5C9.2 7.8 9.2 16.2 5 18.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <path
-        d="M19 5.5C14.8 7.8 14.8 16.2 19 18.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <line
-        x1="12"
-        y1="4.5"
-        x2="12"
-        y2="19.5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="12"
-        cy="12"
-        r="2.2"
-        fill="var(--cs-color-bg)"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-    </svg>
-  );
-}
+import { CausticMark } from './brand.tsx';
 
 const isCurrent = (route: Route, key: string) =>
   route.page === key ||
@@ -546,6 +505,14 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           },
         ],
       },
+      {
+        label: 'Site',
+        items: SITE_NAV.filter((item) => item.id !== 'docs').map((item) => ({
+          value: item.href,
+          label: item.label,
+          description: 'Leaves the docs',
+        })),
+      },
       ...componentGroups.map((g) => ({
         label: g.section === 'agent' ? `${g.title} (Preview)` : g.title,
         items: g.items.map((c) => ({
@@ -576,12 +543,18 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 
         <div className="flex items-center gap-8">
           <a
-            href={hrefFor.home}
+            href={hrefFor.site}
+            aria-label="Caustic, to the product page"
             className="inline-flex items-center gap-8 font-ui text-body font-medium tracking-[-0.01em] text-text no-underline"
           >
             <CausticMark size={16} />
             <span>Caustic</span>
-            <span className="font-normal text-text-secondary max-[520px]:hidden">Docs</span>
+          </a>
+          <a
+            href={hrefFor.home}
+            className="font-ui text-body font-normal text-text-secondary no-underline hover:text-text max-[520px]:hidden min-[900px]:hidden"
+          >
+            Docs
           </a>
           <a
             href={hrefFor.changelog}
@@ -596,6 +569,17 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             </Badge>
           </a>
         </div>
+
+        {/* The site navigation, the same four items the product pages show. In the drawer under 900px. */}
+        <nav aria-label="Site" className="flex items-center gap-2 max-[899px]:hidden">
+          {SITE_NAV.map((item) => (
+            <Button key={item.id} asChild size="sm" variant={item.id === 'docs' ? 'soft' : 'ghost'}>
+              <a href={item.href} aria-current={item.id === 'docs' ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </Button>
+          ))}
+        </nav>
 
         <div className="ml-auto flex items-center gap-12">
           <Button
@@ -666,6 +650,16 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             onValueChange={setQuery}
           />
           <Nav route={route} query={query} />
+          <nav
+            aria-label="Site"
+            className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-10 min-[900px]:hidden"
+          >
+            {SITE_NAV.filter((item) => item.id !== 'docs').map((item) => (
+              <Button key={item.id} asChild size="sm" variant="ghost">
+                <a href={item.href}>{item.label}</a>
+              </Button>
+            ))}
+          </nav>
           <div className="flex items-center justify-between gap-8 border-t border-border-subtle px-8 pt-10 font-ui text-caption text-text-tertiary">
             <span className="tabular-nums">{componentIds.length} components</span>
             <a
@@ -683,5 +677,15 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         <main className="min-w-0 bg-bg">{children}</main>
       </div>
     </div>
+  );
+}
+
+/** The layout of every docs page: the shell with the page inside it, and the toasts the pages raise. */
+export function DocsLayout({ route, children }: { route: Route; children: ReactNode }): JSX.Element {
+  return (
+    <>
+      <Shell route={route}>{children}</Shell>
+      <Toaster label="Notifications" />
+    </>
   );
 }

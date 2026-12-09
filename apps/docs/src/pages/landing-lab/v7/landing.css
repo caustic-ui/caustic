@@ -1,0 +1,1732 @@
+/* ───────────────────────────────────────────────────────────────────────────
+ * Caustic landing v7
+ * Loaded after v4/landing.css and v6/landing.css and built on their stage:
+ * obsidian ground, hairline frames, one signal colour, Geist Mono labels.
+ * Everything here is prefixed cx7-. Spacing uses 4, 8, 12, 16, 24, 32, 48, 64, 96.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+@property --cx7-beam {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.cx7 {
+  /* The corner scale the token file chose for this browser, kept under other
+     names so a skin can multiply it. The theme builder's screens (v6's
+     FitScreen) read the first name; the v7 film reads the second. */
+  --cx6-corner-base: var(--cs-corner-scale);
+  --cx7-corner-base: var(--cs-corner-scale);
+}
+
+/* The light plate sits further back on this page, so what is on it reads first. */
+.cx7 .cx-stage-field {
+  opacity: 0.4;
+}
+
+.cx7-section {
+  padding-top: 96px;
+  scroll-margin-top: -32px;
+}
+
+/* The pricing page ends on its questions, so it keeps the room the landing page's close has. */
+.cx7-pricing {
+  padding-bottom: 96px;
+}
+
+/* ── Skip link ───────────────────────────────────────────────────────────────
+ * The first link of the navigation. It stays out of view until the keyboard
+ * reaches it, then sits at the top left of the bar.
+ */
+.cx .cx7-skip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--cx-ink);
+  color: var(--cx-bg);
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateY(-64px);
+}
+
+.cx .cx7-skip:focus,
+.cx .cx7-skip:focus-visible {
+  transform: none;
+}
+
+/* ── The one heading pattern ─────────────────────────────────────────────────
+ * A two-tone headline with one sentence under it, set at the left edge of the
+ * section. No index, no label.
+ */
+.cx7-head {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 640px;
+  padding-bottom: 48px;
+}
+
+.cx7-head[data-level='3'] {
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.cx7-head-sm {
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cx7-head-sm span {
+  color: var(--cx-mut);
+}
+
+.cx7-head[data-level='3'] .cx-lede {
+  font-size: 14.5px;
+}
+
+/* The questions sit beside their heading instead of under it. */
+.cx7-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.cx7-faq .cx7-head {
+  padding-bottom: 0;
+}
+
+.cx7 .cx7-faq .cx-faq {
+  margin-left: 0;
+}
+
+.cx7-footer-links a[aria-current='page'] {
+  color: var(--cx-ink);
+}
+
+.cx7 .cx-textlink:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── Token scope ─────────────────────────────────────────────────────────────
+ * A copy of v6's .cx6-skin. A skin is data-theme plus --cs-* overrides set
+ * inline (v6/tokens.ts). The token file derives the radii and the Tailwind
+ * theme twins on :root, where a nested override cannot reach them, so the
+ * scope derives them again.
+ */
+.cx7-skin {
+  --cs-corner-scale: calc(var(--cx7-corner-base) * var(--cx6-corner, 1));
+  --cs-radius-xs: calc(6px * var(--cs-corner-scale));
+  --cs-radius-sm: calc(10px * var(--cs-corner-scale));
+  --cs-radius-md: calc(14px * var(--cs-corner-scale));
+  --cs-radius-lg: calc(18px * var(--cs-corner-scale));
+  --cs-radius-xl: calc(24px * var(--cs-corner-scale));
+  --radius-xs: var(--cs-radius-xs);
+  --radius-sm: var(--cs-radius-sm);
+  --radius-md: var(--cs-radius-md);
+  --radius-lg: var(--cs-radius-lg);
+  --radius-xl: var(--cs-radius-xl);
+
+  --font-ui: var(--cs-font-ui);
+
+  background: var(--cs-color-bg);
+}
+
+.cx-real.cx-real-bare.cx7-fill {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── One system: a half-height band ──────────────────────────────────────── */
+.cx7-sys {
+  padding-top: 24px;
+  scroll-margin-top: 64px;
+}
+
+.cx7-sys-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 48px;
+  align-items: center;
+  padding: 32px 48px;
+  border: 1px solid var(--cx-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.cx7-sys-copy {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.cx7-sys-copy h2 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cx7-sys-copy h2 span {
+  color: var(--cx-mut);
+}
+
+.cx7-sys-copy p {
+  max-width: 440px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cx-mut);
+}
+
+.cx7-sys-fig {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  height: 200px;
+}
+
+.cx7-sys-art {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: block;
+  width: 200px;
+  height: 200px;
+  overflow: visible;
+}
+
+.cx7-sys-ring circle {
+  fill: none;
+  stroke: rgba(237, 238, 240, 0.2);
+  stroke-width: 0.75;
+}
+
+.cx7-sys-ring .cx7-sys-ticks {
+  stroke: rgba(237, 238, 240, 0.6);
+  stroke-width: 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cx7-sys-turn 64s linear infinite;
+}
+
+.cx7-sys-ring[data-turn='ccw'] .cx7-sys-ticks {
+  animation-direction: reverse;
+}
+
+.cx7-sys-lens {
+  fill: rgba(237, 238, 240, 0.05);
+  animation: cx7-sys-lens 8s linear infinite;
+  animation-delay: calc(var(--i) * 2s - 6.5s);
+}
+
+.cx7-sys-loop,
+.cx7-sys-pulse {
+  fill: none;
+}
+
+.cx7-sys-loop {
+  stroke: rgba(237, 238, 240, 0.28);
+  stroke-width: 0.75;
+  stroke-dasharray: 1 4;
+}
+
+.cx7-sys-pulse {
+  stroke: var(--cx-signal);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: cx7-sys-loop 8s linear infinite;
+}
+
+.cx7-sys-cross {
+  fill: none;
+  stroke: rgba(237, 238, 240, 0.5);
+  stroke-width: 0.75;
+}
+
+.cx7-sys-core {
+  fill: var(--cx-signal);
+}
+
+.cx7-sys-parts {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cx7-sys-part {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 0;
+}
+
+.cx7-sys-part[data-corner='tl'] {
+  grid-area: 1 / 1;
+}
+
+.cx7-sys-part[data-corner='tr'] {
+  grid-area: 1 / 3;
+}
+
+.cx7-sys-part[data-corner='br'] {
+  grid-area: 2 / 3;
+}
+
+.cx7-sys-part[data-corner='bl'] {
+  grid-area: 2 / 1;
+}
+
+.cx7-sys-part[data-corner='tl'],
+.cx7-sys-part[data-corner='bl'] {
+  justify-items: end;
+  text-align: right;
+}
+
+.cx7-sys-name {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 20px;
+  color: var(--cx-ink);
+}
+
+.cx7-sys-count {
+  font-family: var(--cx-mono-font);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cx-mut);
+}
+
+.cx7-sys-count b {
+  font-weight: 500;
+  color: var(--cx-ink);
+  animation: cx7-sys-on 8s linear infinite;
+  animation-delay: calc(var(--i) * 2s);
+}
+
+@keyframes cx7-sys-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cx7-sys-loop {
+  to {
+    stroke-dashoffset: var(--cx7-loop);
+  }
+}
+
+@keyframes cx7-sys-lens {
+  0%,
+  22%,
+  100% {
+    fill: rgba(237, 238, 240, 0.05);
+  }
+  7% {
+    fill: rgba(255, 122, 77, 0.34);
+  }
+}
+
+@keyframes cx7-sys-on {
+  0%,
+  22% {
+    color: var(--cx-signal);
+  }
+  30%,
+  100% {
+    color: var(--cx-ink);
+  }
+}
+
+/* ── 01 Agent toolkit ────────────────────────────────────────────────────── */
+.cx7-kit-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'steps brief'
+    'steps main';
+  gap: 32px 48px;
+  align-items: start;
+  padding: 48px;
+}
+
+/* The plan: the whole left column. */
+.cx7-kit-steps {
+  grid-area: steps;
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cx .cx7-kit-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  padding: 16px 0 16px 24px;
+  border-left: 1px solid var(--cx-line);
+  color: var(--cx-faint);
+  text-align: left;
+  transition: color 0.35s var(--cx-ease);
+}
+
+.cx .cx7-kit-step:hover,
+.cx .cx7-kit-step[data-done] {
+  color: var(--cx-mut);
+}
+
+.cx .cx7-kit-step[aria-pressed='true'] {
+  color: var(--cx-ink);
+}
+
+.cx7-kit-rail {
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 1px;
+  background: var(--cx-ink);
+  transform-origin: top;
+}
+
+.cx7-kit-rail[data-state='todo'] {
+  transform: scaleY(0);
+}
+
+.cx7-kit-rail[data-state='done'] {
+  transform: scaleY(1);
+}
+
+.cx7-kit-rail[data-state='run'] {
+  animation: cx7-rail var(--cx7-dur, 3.4s) linear both;
+}
+
+.cx7-kit[data-paused] .cx7-kit-rail {
+  animation-play-state: paused;
+}
+
+@keyframes cx7-rail {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.cx7-kit-step-index {
+  font-family: var(--cx-mono-font);
+  font-size: 13px;
+  color: var(--cx-faint);
+}
+
+.cx7-kit-step-text {
+  display: grid;
+}
+
+.cx7-kit-step-name {
+  font-size: 30px;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.cx7-kit-step-more {
+  display: grid;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition:
+    max-height 0.5s var(--cx-ease),
+    opacity 0.3s;
+}
+
+.cx7-kit-step[aria-pressed='true'] .cx7-kit-step-more {
+  max-height: 128px;
+  padding-top: 8px;
+  opacity: 1;
+}
+
+.cx7-kit-step-note {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cx-mut);
+}
+
+/* The brief: the one sentence everything else answers. */
+.cx7-kit-brief {
+  grid-area: brief;
+  max-width: 640px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+  color: var(--cx-ink);
+  text-wrap: balance;
+}
+
+.cx7-kit-main {
+  grid-area: main;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cx7-build-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.cx7-verdict {
+  color: var(--cx-faint);
+  transition: color 0.3s;
+}
+
+.cx7-verdict[data-tone='found'] {
+  color: var(--cx-signal);
+}
+
+.cx7-verdict[data-tone='run'] {
+  color: var(--cx-mut);
+}
+
+.cx7-verdict[data-tone='pass'] {
+  color: var(--cx-ink);
+}
+
+/* Said only while step 06 shows the two real files. Its line is always there, so nothing moves. */
+.cx7-kit-foot {
+  padding-top: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cx7-kit-foot[data-on] {
+  opacity: 1;
+}
+
+/* What the agent builds. The inner sheet is laid out at 1180 by 700 and
+   scaled, so the drawing and the real screens share one coordinate space. */
+.cx7-build {
+  position: relative;
+  aspect-ratio: 1180 / 700;
+  border: 1px solid var(--cx-line-2);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0a0b;
+  --cx7-beam: 0%;
+}
+
+.cx7-build[data-check] {
+  transition: --cx7-beam 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.cx7-build[data-check][data-phase='scan'],
+.cx7-build[data-check][data-phase='clean'] {
+  --cx7-beam: 100%;
+}
+
+.cx7-build-fit {
+  position: relative;
+  overflow: hidden;
+  transform-origin: 0 0;
+  /* One device pixel, whatever the zoom. */
+  --cx7-ln: calc(1px / var(--cx7-z, 1));
+}
+
+.cx-real.cx7-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s var(--cx-ease);
+}
+
+.cx7-build[data-check] .cx7-shot {
+  opacity: 1;
+}
+
+.cx-real.cx7-shot-clean {
+  clip-path: inset(0 0 calc(100% - var(--cx7-beam)) 0);
+}
+
+.cx7-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--cx7-beam);
+  height: var(--cx7-ln);
+  background: #fff;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.cx7-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.1));
+}
+
+.cx7-build[data-check][data-phase='scan'] .cx7-beam {
+  opacity: 1;
+}
+
+/* The grid the checked screen sits on, shown for a moment as it lands. */
+.cx7-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.16) var(--cx7-ln), transparent var(--cx7-ln)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) var(--cx7-ln), transparent var(--cx7-ln));
+  background-size: 48px 48px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cx7-build[data-check][data-phase='clean'] .cx7-grid {
+  animation: cx7-grid 1.6s var(--cx-ease) both;
+}
+
+@keyframes cx7-grid {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cx7-find {
+  position: absolute;
+  border: var(--cx7-ln) solid var(--cx-signal);
+  border-radius: 6px;
+  background: rgba(255, 122, 77, 0.08);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cx7-build[data-check] .cx7-find {
+  animation: cx-mark 0.45s var(--cx-ease) both;
+  animation-delay: calc(350ms + var(--i) * 120ms);
+}
+
+.cx7-find-label {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--cx-signal);
+  color: #160a05;
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.cx7-find[data-rule='token-literal'] .cx7-find-label,
+.cx7-find[data-rule='compose-multi-primary'] .cx7-find-label {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+
+.cx7-find[data-rule='layout-card-in-card'] .cx7-find-label {
+  top: 8px;
+  right: 8px;
+  bottom: auto;
+}
+
+.cx7-find[data-rule='layout-sibling-margin'] .cx7-find-label {
+  right: auto;
+  left: 0;
+}
+
+/* The drawing, steps 01 to 05. Each stage adds to the same sheet and nothing
+   on it overlaps: zones, then the picked archetypes, then rules, parts, fills. */
+.cx7-wire {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.5s var(--cx-ease);
+}
+
+.cx7-build[data-check] .cx7-wire {
+  opacity: 0;
+}
+
+/* 01 Plan: four named zones, dashed because nothing is decided yet. */
+.cx7-zone {
+  position: absolute;
+  border: var(--cx7-ln) dashed rgba(237, 238, 240, 0.45);
+  border-radius: 12px;
+  transition:
+    opacity 0.5s var(--cx-ease),
+    border-color 0.5s var(--cx-ease);
+}
+
+.cx7-build[data-arch] .cx7-zone {
+  border-style: solid;
+  border-color: rgba(237, 238, 240, 0.24);
+}
+
+.cx7-build[data-comp] .cx7-zone {
+  opacity: 0;
+}
+
+.cx7-zone-label {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  display: grid;
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--cx-mut);
+  white-space: nowrap;
+}
+
+.cx7-zone-label span {
+  grid-area: 1 / 1;
+  transition: opacity 0.4s;
+}
+
+.cx7-zone-label span:last-child {
+  opacity: 0;
+  color: var(--cx-ink);
+}
+
+.cx7-build[data-arch] .cx7-zone-label span:first-child {
+  opacity: 0;
+}
+
+.cx7-build[data-arch] .cx7-zone-label span:last-child {
+  opacity: 1;
+}
+
+/* 02 Archetypes: twelve layouts in the open zone, two of them picked. */
+.cx7-thumb {
+  position: absolute;
+  border: var(--cx7-ln) solid rgba(237, 238, 240, 0.5);
+  border-radius: 6px;
+  color: rgba(237, 238, 240, 0.5);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s var(--cx-ease),
+    transform 0.3s var(--cx-ease),
+    border-color 0.4s,
+    background-color 0.4s,
+    color 0.4s;
+}
+
+.cx7-thumb i {
+  position: absolute;
+  background: currentColor;
+}
+
+.cx7-thumb i[data-axis='y'] {
+  top: 0;
+  bottom: 0;
+  width: var(--cx7-ln);
+}
+
+.cx7-thumb i[data-axis='x'] {
+  left: 0;
+  right: 0;
+  height: var(--cx7-ln);
+}
+
+.cx7-build[data-step='1'] .cx7-thumb {
+  opacity: 0.36;
+  transform: none;
+  transition-delay: calc(200ms + var(--i) * 40ms), calc(200ms + var(--i) * 40ms), 1.1s, 1.1s, 1.1s;
+}
+
+.cx7-build[data-step='1'] .cx7-thumb[data-picked] {
+  opacity: 1;
+  border-color: var(--cx-ink);
+  background: rgba(237, 238, 240, 0.08);
+  color: var(--cx-ink);
+}
+
+.cx7-thumb-cap {
+  position: absolute;
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--cx-ink);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cx7-build[data-step='1'] .cx7-thumb-cap {
+  opacity: 1;
+  transition-delay: 1.3s;
+}
+
+/* 03 Compose: the zones resolve into hairlines, drawn one after another. */
+.cx7-rule {
+  position: absolute;
+  background: rgba(237, 238, 240, 0.42);
+  transition:
+    transform 0.7s var(--cx-ease),
+    background-color 0.5s;
+  transition-delay: calc(150ms + var(--i) * 70ms), 0s;
+}
+
+.cx7-rule[data-axis='x'] {
+  height: var(--cx7-ln);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.cx7-rule[data-axis='y'] {
+  width: var(--cx7-ln);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.cx7-build[data-comp] .cx7-rule {
+  transform: none;
+}
+
+.cx7-build[data-tok] .cx7-rule {
+  background: rgba(237, 238, 240, 0.16);
+}
+
+.cx7-gap {
+  position: absolute;
+  border-block: var(--cx7-ln) solid var(--cx-signal);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.cx7-gap::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--cx7-ln);
+  background: var(--cx-signal);
+}
+
+.cx7-gap span {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 4px);
+  transform: translateY(-50%);
+  font-family: var(--cx-mono-font);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--cx-signal);
+}
+
+.cx7-build[data-step='2'] .cx7-gap {
+  opacity: 1;
+  transition-delay: 0.9s;
+}
+
+/* 04 Components arrive as outlines, 05 Tokens fill them in. */
+.cx7-part {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(12px);
+  background: rgba(237, 238, 240, 0);
+  box-shadow: inset 0 0 0 var(--cx7-ln) rgba(237, 238, 240, 0.62);
+  transition:
+    opacity 0.35s var(--cx-ease),
+    transform 0.6s var(--cx-ease),
+    background-color 0.6s var(--cx-ease),
+    box-shadow 0.6s var(--cx-ease);
+  transition-delay: calc(var(--i) * 20ms);
+}
+
+.cx7-build[data-parts] .cx7-part {
+  opacity: 1;
+  transform: none;
+}
+
+.cx7-build[data-tok] .cx7-part {
+  background: rgba(237, 238, 240, var(--a));
+  box-shadow: inset 0 0 0 var(--cx7-ln) rgba(237, 238, 240, 0);
+}
+
+/* A new loop starts from a clean sheet, not from the last one coming apart. */
+.cx7-build[data-step='0'] .cx7-rule,
+.cx7-build[data-step='0'] .cx7-part,
+.cx7-build[data-step='0'] .cx7-zone,
+.cx7-build[data-step='0'] .cx7-zone-label span {
+  transition: none;
+}
+
+/* The plan arrives zone by zone. */
+.cx7-build[data-step='0'] .cx7-zone {
+  animation: cx-fade 0.5s var(--cx-ease) both;
+  animation-delay: calc(150ms + var(--i) * 120ms);
+}
+
+.cx7-tag {
+  position: absolute;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--cx-ink);
+  color: var(--cx-bg);
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--cx-ease);
+}
+
+.cx7-build[data-step='2'] .cx7-tag[data-for='2'],
+.cx7-build[data-step='3'] .cx7-tag[data-for='3'],
+.cx7-build[data-step='4'] .cx7-tag[data-for='4'] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.8s;
+}
+
+/* ── 02 Before and after: the film ───────────────────────────────────────── */
+/* The only chrome: three equal columns, one per state. Each carries its number,
+   its name and its result, and a hairline that fills while it runs. */
+.cx7-film-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--cx-line);
+  background: rgba(7, 7, 8, 0.72);
+}
+
+.cx .cx7-film-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 16px 24px;
+  color: var(--cx-faint);
+  text-align: left;
+  transition:
+    color 0.3s,
+    background-color 0.2s;
+}
+
+.cx .cx7-film-step + .cx7-film-step {
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx .cx7-film-step:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cx .cx7-film-step[data-state='done'],
+.cx .cx7-film-step[data-state='active'] {
+  color: var(--cx-ink);
+}
+
+.cx7-film-step-index {
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  color: var(--cx-faint);
+}
+
+.cx7-film-step-name {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 24px;
+}
+
+.cx7-film-step-result {
+  grid-column: 2;
+  overflow: hidden;
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--cx-faint);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.cx7-film-step[data-state='done'] .cx7-film-step-result {
+  color: var(--cx-mut);
+}
+
+.cx7-film-step[data-state='active'] .cx7-film-step-result {
+  color: var(--cx-ink);
+}
+
+.cx7-film-step[data-state='active'] .cx7-film-step-result[data-open] {
+  color: var(--cx-signal);
+}
+
+/* Lies on the header's own bottom rule: lit for a finished state, filling for the running one. */
+.cx7-film-step-bar {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cx7-film-step-bar span {
+  display: block;
+  height: 100%;
+  background: var(--cx-ink);
+  transform-origin: left;
+}
+
+.cx7-film-set {
+  position: relative;
+  padding: 32px;
+}
+
+/* The window the camera looks through. The plane behind it carries a faint
+   grid that stays put, so the camera move reads as a move. */
+.cx7-film-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: #060607;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 40px 120px rgba(0, 0, 0, 0.7);
+}
+
+/* The plane: three screens side by side, moved under the frame by one transform. */
+.cx7-film-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  /* One CSS pixel of the frame, in plane pixels. Set inline on every frame. */
+  --cx7-u: 1px;
+}
+
+.cx7-film-slot {
+  position: absolute;
+  top: 0;
+}
+
+.cx7-film-file,
+.cx7-film-chip {
+  position: absolute;
+  left: 0;
+  font-family: var(--cx-mono-font);
+  font-size: calc(11 * var(--cx7-u));
+  line-height: calc(16 * var(--cx7-u));
+  color: var(--cx-mut);
+  white-space: nowrap;
+}
+
+.cx7-film-file {
+  bottom: calc(100% + 8 * var(--cx7-u));
+}
+
+.cx7-film-chip {
+  top: calc(100% + 8 * var(--cx7-u));
+  font-variant-numeric: tabular-nums;
+}
+
+.cx7-film-chip[data-open] {
+  color: var(--cx-signal);
+}
+
+.cx7-film-chip[data-pass] {
+  color: var(--cx-ink);
+}
+
+.cx7-film-stack {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(8 * var(--cx7-u));
+  box-shadow: 0 0 0 var(--cx7-u) rgba(255, 255, 255, 0.14);
+}
+
+.cx-real.cx-real-bare.cx7-film-layer {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+/* The edge of a token wipe. It inverts what is under it, so it shows on any surface. */
+.cx7-film-wipe {
+  position: absolute;
+  top: -2%;
+  bottom: -2%;
+  width: calc(2 * var(--cx7-u));
+  background: #fff;
+  mix-blend-mode: difference;
+  transform: skewX(-9.09deg);
+  pointer-events: none;
+}
+
+/* The crosshair that flashes as a marker locks on. */
+.cx7-film-lock {
+  position: absolute;
+  background: var(--cx-signal);
+  pointer-events: none;
+}
+
+.cx7-film-lock[data-axis='x'] {
+  left: 0;
+  right: 0;
+  height: var(--cx7-u);
+}
+
+.cx7-film-lock[data-axis='y'] {
+  top: 0;
+  bottom: 0;
+  width: var(--cx7-u);
+}
+
+/* A tracking marker: four corner brackets in the signal colour. */
+.cx7-film-mark {
+  --cx7-arm: calc(10 * var(--cx7-u));
+  --cx7-w: calc(1.5 * var(--cx7-u));
+  --cx7-mark: var(--cx-signal);
+  position: absolute;
+  box-sizing: content-box;
+  margin: calc(-5 * var(--cx7-u));
+  padding: calc(5 * var(--cx7-u));
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--cx7-mark), var(--cx7-mark)), linear-gradient(var(--cx7-mark), var(--cx7-mark)),
+    linear-gradient(var(--cx7-mark), var(--cx7-mark)), linear-gradient(var(--cx7-mark), var(--cx7-mark)),
+    linear-gradient(var(--cx7-mark), var(--cx7-mark)), linear-gradient(var(--cx7-mark), var(--cx7-mark)),
+    linear-gradient(var(--cx7-mark), var(--cx7-mark)), linear-gradient(var(--cx7-mark), var(--cx7-mark)),
+    linear-gradient(rgba(255, 122, 77, 0.07), rgba(255, 122, 77, 0.07));
+  background-repeat: no-repeat;
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom,
+    center;
+  background-size:
+    var(--cx7-arm) var(--cx7-w),
+    var(--cx7-w) var(--cx7-arm),
+    var(--cx7-arm) var(--cx7-w),
+    var(--cx7-w) var(--cx7-arm),
+    var(--cx7-arm) var(--cx7-w),
+    var(--cx7-w) var(--cx7-arm),
+    var(--cx7-arm) var(--cx7-w),
+    var(--cx7-w) var(--cx7-arm),
+    100% 100%;
+}
+
+/* The moment the light reaches a marker, it turns from signal to white. */
+.cx7-film-mark[data-hit] {
+  --cx7-mark: #fff;
+}
+
+/* A sibling margin is a gap, so it is hatched instead of bracketed. */
+.cx7-film-mark[data-kind='band'] {
+  margin: 0;
+  padding: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 122, 77, 0.75) 0 var(--cx7-u),
+    rgba(255, 122, 77, 0.12) var(--cx7-u) calc(5 * var(--cx7-u))
+  );
+  box-shadow: 0 0 0 var(--cx7-u) rgba(255, 122, 77, 0.8);
+}
+
+.cx7-film-mark[data-kind='tag'] {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.cx7-film-tag {
+  position: absolute;
+  display: inline-flex;
+  gap: calc(8 * var(--cx7-u));
+  padding: var(--cx7-u) calc(6 * var(--cx7-u));
+  border: var(--cx7-u) solid rgba(255, 122, 77, 0.45);
+  border-radius: calc(3 * var(--cx7-u));
+  background: rgba(7, 7, 8, 0.92);
+  font-family: var(--cx-mono-font);
+  font-size: calc(10.5 * var(--cx7-u));
+  line-height: calc(16 * var(--cx7-u));
+  color: var(--cx-signal);
+  white-space: nowrap;
+}
+
+.cx7-film-tag-line {
+  color: var(--cx-ink);
+}
+
+.cx7-film-tag-hit {
+  color: var(--cx-mut);
+}
+
+.cx7-film-tag[data-place='below-start'] {
+  top: calc(100% + 3 * var(--cx7-u));
+  left: 0;
+}
+
+.cx7-film-tag[data-place='below-end'] {
+  top: calc(100% + 3 * var(--cx7-u));
+  right: 0;
+}
+
+.cx7-film-tag[data-place='inside-start'] {
+  top: calc(12 * var(--cx7-u));
+  left: calc(12 * var(--cx7-u));
+}
+
+.cx7-film-tag[data-place='inside-end'] {
+  top: calc(12 * var(--cx7-u));
+  right: calc(12 * var(--cx7-u));
+}
+
+.cx7-film-tag[data-place='centre-start'] {
+  top: 50%;
+  left: calc(12 * var(--cx7-u));
+  transform: translateY(-50%);
+}
+
+.cx7-film-tag[data-place='above-start'] {
+  bottom: calc(100% + 3 * var(--cx7-u));
+  left: 0;
+}
+
+.cx7-film-tag[data-place='above-end'] {
+  right: 0;
+  bottom: calc(100% + 3 * var(--cx7-u));
+}
+
+/* A measurement on a checked screen: a dimension line with its value. It
+   belongs to its layer, so it is wiped with it and takes its ink. */
+.cx7-film-tick {
+  --cx7-tick: rgba(237, 238, 240, 0.8);
+  position: absolute;
+  width: 0;
+  border-left: var(--cx7-u) solid var(--cx7-tick);
+  pointer-events: none;
+}
+
+.cx7-film-layer[data-theme='light'] .cx7-film-tick {
+  --cx7-tick: rgba(10, 10, 11, 0.8);
+}
+
+.cx7-film-tick::before,
+.cx7-film-tick::after {
+  content: '';
+  position: absolute;
+  left: calc(-4 * var(--cx7-u));
+  width: calc(7 * var(--cx7-u));
+  height: var(--cx7-u);
+  background: var(--cx7-tick);
+}
+
+.cx7-film-tick::before {
+  top: 0;
+}
+
+.cx7-film-tick::after {
+  bottom: 0;
+}
+
+.cx7-film-tick span {
+  position: absolute;
+  top: 50%;
+  right: calc(8 * var(--cx7-u));
+  transform: translateY(-50%);
+  font-family: var(--cx-mono-font);
+  font-size: calc(10.5 * var(--cx7-u));
+  line-height: 1;
+  color: var(--cx7-tick);
+}
+
+.cx7-film-light,
+.cx7-film-flash {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cx7-film-flash {
+  background: #fff;
+}
+
+/* ── Method strip ────────────────────────────────────────────────────────── */
+.cx7-method {
+  padding-top: 64px;
+  scroll-margin-top: 32px;
+}
+
+.cx7-method-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cx7-method-cell {
+  display: grid;
+  gap: 8px;
+  padding: 16px 32px 24px;
+  border-left: 1px solid var(--cx-line);
+  border-block: 1px solid var(--cx-line);
+}
+
+.cx7-method-cell:last-child {
+  border-right: 1px solid var(--cx-line);
+}
+
+.cx7-method .cx-principle-canvas {
+  height: 128px;
+}
+
+.cx7-method-text {
+  display: grid;
+  gap: 4px;
+}
+
+.cx7-method-text h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 24px;
+}
+
+.cx7-method-text p {
+  max-width: 320px;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--cx-mut);
+}
+
+/* ── Brand adaptation: a part of the theme builder ───────────────────────── */
+.cx7-tease-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr);
+}
+
+.cx7-tease-panel {
+  display: grid;
+  align-content: start;
+  border-right: 1px solid var(--cx-line);
+  background: rgba(7, 7, 8, 0.6);
+}
+
+.cx7-tease-more {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 24px;
+}
+
+.cx7-tease-more p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--cx-mut);
+}
+
+.cx7-tease-stage {
+  display: grid;
+  gap: 16px;
+  justify-items: end;
+  align-content: start;
+  min-width: 0;
+  padding: 24px 32px 32px;
+}
+
+/* The preview keeps one shape, whatever the screen or the tokens. */
+.cx7-live {
+  width: 100%;
+}
+
+/* The screen switch, at a size that is easy to hit. */
+.cx7 .cx7-seg .cx-seg-item {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+/* ── Pricing: the four editions ──────────────────────────────────────────── */
+.cx7-eds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--cx-line);
+}
+
+.cx7-ed {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 32px 24px;
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx7-ed:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cx7-ed:last-child {
+  padding-right: 0;
+}
+
+.cx7-ed-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.cx7-ed-name {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.cx7-ed-status {
+  font-size: 11px;
+  color: var(--cx-faint);
+}
+
+.cx7-ed-status[data-open] {
+  color: var(--cx-ink);
+}
+
+.cx7-ed-price {
+  margin-top: 24px;
+  font-size: 44px;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.cx7-ed-term {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--cx-mut);
+}
+
+.cx7 .cx7-ed-summary {
+  min-height: 66px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--cx-mut);
+}
+
+.cx7 .cx7-ed-lines {
+  margin-top: 16px;
+  padding: 0;
+  border-top: 1px solid var(--cx-line);
+  list-style: none;
+}
+
+.cx7-ed-lines li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cx-line);
+  font-size: 13.5px;
+  line-height: 20px;
+  color: #c4c5c9;
+}
+
+.cx7-ed-value {
+  flex: none;
+  font-family: var(--cx-mono-font);
+  font-size: 12px;
+  color: var(--cx-mut);
+}
+
+.cx7-ed-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.cx7-wait legend {
+  padding: 0 0 12px;
+  font-size: 14px;
+  color: var(--cx-mut);
+}
+
+.cx7 .cx7-bridge {
+  padding-top: 48px;
+}
+
+.cx7-close-name {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* ── Theme ───────────────────────────────────────────────────────────────────
+ * The element that carries a theme's inputs around a FitScreen, on this page's
+ * teaser and in the theme tool. The tool's own styles are in theme-tool.css.
+ */
+.cx7-themed {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Narrow screens: one column ──────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .cx7-kit-grid {
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .cx7-kit-step-name {
+    font-size: 26px;
+  }
+
+  .cx7-eds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cx7-ed,
+  .cx7-ed:first-child,
+  .cx7-ed:last-child {
+    padding: 32px 24px;
+  }
+
+  .cx7-ed:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .cx7-ed:nth-child(n + 3) {
+    border-top: 1px solid var(--cx-line);
+  }
+}
+
+@media (max-width: 980px) {
+  .cx7-section,
+  .cx7-method {
+    padding-top: 64px;
+  }
+
+  .cx7-sys-frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 16px;
+  }
+
+  .cx7-kit-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'brief'
+      'main'
+      'steps';
+    gap: 24px;
+    padding: 24px 16px;
+  }
+
+  .cx .cx7-kit-step {
+    padding-block: 12px;
+  }
+
+  .cx7-film-set {
+    padding: 16px;
+  }
+
+  /* A taller window, so one screen still fits with its file name and its count. */
+  .cx7-film-frame {
+    aspect-ratio: 1.5;
+  }
+
+  .cx .cx7-film-step {
+    padding: 12px 16px;
+  }
+
+  .cx7-head {
+    padding-bottom: 32px;
+  }
+
+  .cx7-faq,
+  .cx7-tease-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx7-faq {
+    gap: 32px;
+  }
+
+  .cx7-tease-panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--cx-line);
+  }
+
+  .cx7-tease-stage {
+    padding: 16px;
+  }
+
+  .cx7 .cx7-wait {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 16px;
+  }
+
+  .cx7-method-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx7-method-cell {
+    padding-inline: 16px;
+    border-right: 1px solid var(--cx-line);
+    border-top: 0;
+  }
+
+  .cx7-method-cell:first-child {
+    border-top: 1px solid var(--cx-line);
+  }
+}
+
+@media (max-width: 620px) {
+  .cx7-sys-fig {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 16px;
+    height: auto;
+  }
+
+  .cx7-sys-art {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .cx7-sys-part[data-corner='tl'] {
+    grid-area: 2 / 1;
+  }
+
+  .cx7-sys-part[data-corner='tr'] {
+    grid-area: 2 / 2;
+  }
+
+  .cx7-sys-part[data-corner='bl'] {
+    grid-area: 3 / 1;
+  }
+
+  .cx7-sys-part[data-corner='br'] {
+    grid-area: 3 / 2;
+  }
+
+  .cx7-sys-part[data-corner='tl'],
+  .cx7-sys-part[data-corner='bl'] {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .cx7-kit-foot {
+    display: none;
+  }
+
+  .cx .cx7-film-step {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .cx7-film-step-index {
+    display: none;
+  }
+
+  .cx7-film-step-name {
+    font-size: 14px;
+  }
+
+  .cx7-film-step-result {
+    grid-column: 1;
+    font-size: 10.5px;
+  }
+
+  .cx7-eds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx7-ed,
+  .cx7-ed:first-child,
+  .cx7-ed:last-child,
+  .cx7-ed:nth-child(odd) {
+    padding: 32px 0;
+    border-left: 0;
+  }
+
+  .cx7-ed:nth-child(n + 2) {
+    border-top: 1px solid var(--cx-line);
+  }
+
+  .cx7 .cx7-ed-summary {
+    min-height: 0;
+  }
+
+  .cx7 .cx7-seg .cx-seg-item {
+    padding: 0 8px;
+  }
+
+  .cx7-tease-more .cx-btn,
+  .cx7-wait .cx6-wait-row .cx-btn {
+    width: 100%;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────────
+ * v4 already cuts every animation and transition to an instant. The loops of
+ * the one-system figure stop entirely, so the figure rests as drawn.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .cx7 .cx7-sys-ticks,
+  .cx7 .cx7-sys-lens,
+  .cx7 .cx7-sys-pulse,
+  .cx7 .cx7-sys-count b {
+    animation: none;
+  }
+}
