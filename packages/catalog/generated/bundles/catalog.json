@@ -19660,14 +19660,15 @@
             "description": "Controlled value."
           },
           "variant": {
-            "type": "'outline' | 'soft' | 'ghost'",
+            "type": "'outline' | 'soft' | 'ghost' | 'bare'",
             "default": "outline",
             "required": false,
-            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
             "values": [
               "outline",
               "soft",
-              "ghost"
+              "ghost",
+              "bare"
             ]
           }
         }

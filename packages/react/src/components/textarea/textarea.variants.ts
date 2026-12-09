@@ -7,7 +7,10 @@ import {
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
-type TextareaVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg' };
+/** Textarea emphasis: the field family faces, plus bare (no face, edge, halo or padding) for a box that owns focus. */
+export type TextareaVariant = FieldVariant | 'bare';
+
+type TextareaVariantAxes = { variant?: TextareaVariant; size?: 'sm' | 'md' | 'lg' };
 
 // The field family faces of the Input (input.variants.ts): outline is the default field, soft the borderless recessed field, ghost the bare inline field.
 // Focus keeps the edge (or lifts soft to surface) and adds the focus ring (--cs-focus) around it.
@@ -34,26 +37,36 @@ export const textareaVariants: VariantFn<TextareaVariantAxes> = cva(
         ],
         // ghost: no face and no edge until hover; focus adds the ring.
         ghost: `${fieldFaceClass.ghost} hover:bg-fill-hover`,
+        // bare: nothing of its own. The surrounding box draws the face and the focus treatment; the text sits flush in it.
+        bare: 'bg-transparent',
       },
       // sm: the specimen's inspector field is a textarea with the browser's 2px default padding; the 2px frame reproduces it.
-      size: { sm: 'p-2', md: '', lg: '' },
+      size: { sm: '', md: '', lg: '' },
     },
+    compoundVariants: [{ size: 'sm', variant: ['outline', 'soft', 'ghost'], className: 'p-2' }],
     defaultVariants: { variant: 'outline', size: 'md' },
   },
 );
 
-type TextareaControlVariantAxes = { size?: 'sm' | 'md' | 'lg' };
+type TextareaControlVariantAxes = { size?: 'sm' | 'md' | 'lg'; bare?: boolean };
 
 export const textareaControlVariants: VariantFn<TextareaControlVariantAxes> = cva(
   'block w-full min-w-0 border-0 bg-transparent text-text outline-none placeholder:text-text-placeholder in-data-[readonly]:not-disabled:text-text-secondary disabled:text-text-disabled disabled:placeholder:text-text-disabled',
   {
     variants: {
       size: {
-        sm: 'resize-none px-12 py-8 text-body',
-        md: 'min-h-textarea-min resize-y px-12 py-12 text-body',
-        lg: 'min-h-textarea-min resize-y px-16 py-16 text-prose',
+        sm: 'resize-none text-body',
+        md: 'min-h-textarea-min resize-y text-body',
+        lg: 'min-h-textarea-min resize-y text-prose',
       },
+      // bare: no inset of its own; the surrounding box sets the padding.
+      bare: { true: '', false: '' },
     },
-    defaultVariants: { size: 'md' },
+    compoundVariants: [
+      { size: 'sm', bare: false, className: 'px-12 py-8' },
+      { size: 'md', bare: false, className: 'px-12 py-12' },
+      { size: 'lg', bare: false, className: 'px-16 py-16' },
+    ],
+    defaultVariants: { size: 'md', bare: false },
   },
 );

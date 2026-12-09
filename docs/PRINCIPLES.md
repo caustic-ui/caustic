@@ -147,7 +147,7 @@ Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have
 - **Selected navigation rows use muted state layers.** Active or selected sidebar and navigation list rows (`NavList`) must use the muted `bg-fill-selected` state layer—never pure white `bg-surface` or `bg-surface-raised`—across both light and dark themes.
 - **Signals stay invariant across variants and tones.** A switch thumb, check mark, selection outline, and error border keep their shape regardless of surface `variant` or `tone`.
 - **Never convey state by color alone.** Always pair status color with text, a label, or an icon.
-- **Input vs control focus:** Text fields show focus across the field (`focus-field`); interactive controls show a 2px keyboard focus ring (`focus-ring`).
+- **Input vs control focus:** Text fields show focus across the field (`focus-field`); interactive controls show a 2px keyboard focus ring (`focus-ring`). A composite shell that holds a text field, such as `Composer`, is a control: the ring goes around the whole box. To put a `Textarea` inside another focusable box, use `variant="bare"` so two treatments never stack.
 
 ## 5. Checking the design
 

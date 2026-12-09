@@ -3,11 +3,11 @@ import { type ComponentProps, type JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { useFieldContext } from '../field/field-context.ts';
 import type { FieldSize } from '../input/input.variants.ts';
-import type { FieldVariant } from '../../lib/field-face.ts';
-import { textareaControlVariants, textareaVariants } from './textarea.variants.ts';
-
-/** Field emphasis: outline (default matte field), soft (borderless recessed matte fill), or ghost (bare inline field). */
-type TextareaVariant = FieldVariant;
+import {
+  textareaControlVariants,
+  textareaVariants,
+  type TextareaVariant,
+} from './textarea.variants.ts';
 
 export interface TextareaProps extends Omit<
   ComponentProps<'textarea'>,
@@ -15,7 +15,7 @@ export interface TextareaProps extends Omit<
 > {
   /** Field size: md and lg are form fields, sm the inspector size. */
   size?: FieldSize;
-  /** Field emphasis: outline (default), soft, or ghost. */
+  /** Field emphasis: outline (default), soft, or ghost. bare draws no face, edge, focus halo or padding, for a Textarea placed inside another focusable box that owns the face and the focus ring. */
   variant?: TextareaVariant;
   value?: string;
   defaultValue?: string;
@@ -64,7 +64,7 @@ export function Textarea({
         aria-required={field?.required || undefined}
         disabled={isDisabled}
         readOnly={readOnly}
-        className={cn(textareaControlVariants({ size }), className)}
+        className={cn(textareaControlVariants({ size, bare: variant === 'bare' }), className)}
         onChange={(e) => {
           onChange?.(e);
           onValueChange?.(e.target.value);
