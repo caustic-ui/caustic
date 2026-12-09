@@ -40314,6 +40314,16 @@
           "required": false,
           "description": "false drops the hairlines between rows and under the header; the row hover fill moves to the cells and rounds (md) at the row ends, so the table sits on the page without lines. Default true keeps the hairlines."
         },
+        "fit": {
+          "type": "'page' | 'content'",
+          "default": "page",
+          "required": false,
+          "description": "page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, for a small table with short columns inside a Popover or a side panel.",
+          "values": [
+            "page",
+            "content"
+          ]
+        },
         "maxHeight": {
           "type": "number",
           "required": false,
@@ -40446,6 +40456,16 @@
             "default": true,
             "required": false,
             "description": "false drops the hairlines between rows and under the header; the row hover fill moves to the cells and rounds (md) at the row ends, so the table sits on the page without lines. Default true keeps the hairlines."
+          },
+          "fit": {
+            "type": "'page' | 'content'",
+            "default": "page",
+            "required": false,
+            "description": "page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, for a small table with short columns inside a Popover or a side panel.",
+            "values": [
+              "page",
+              "content"
+            ]
           },
           "maxHeight": {
             "type": "number",
@@ -40804,6 +40824,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "fit-content",
+          "title": "Fit content",
+          "code": "<div className=\"w-320 max-w-full\">\n  <Table\n    size=\"sm\"\n    variant=\"ghost\"\n    fit=\"content\"\n    columns={[\n      { key: 'turn', header: 'Turn', align: 'end' },\n      { key: 'model', header: 'Model' },\n      { key: 'time', header: 'Time', align: 'end' },\n      { key: 'tokens', header: 'Tokens', align: 'end' },\n      { key: 'cost', header: 'Cost', align: 'end' },\n    ]}\n    rows={[\n      { id: '1', turn: '1', model: 'Model A', time: '1s', tokens: '1.2k', cost: '$0.01' },\n    ]}\n  />\n</div>"
+        },
         {
           "id": "table",
           "title": "Table",

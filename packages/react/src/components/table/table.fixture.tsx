@@ -156,6 +156,25 @@ export const fixture: Fixture = defineFixture({
   // plain one; the "selected" state (page 1) shows the current-page style.
   render: (props) => <Case {...props} />,
   examples: {
+    'fit-content': () => (
+      <div className="w-320 max-w-full">
+        <Table
+          size="sm"
+          variant="ghost"
+          fit="content"
+          columns={[
+            { key: 'turn', header: 'Turn', align: 'end' },
+            { key: 'model', header: 'Model' },
+            { key: 'time', header: 'Time', align: 'end' },
+            { key: 'tokens', header: 'Tokens', align: 'end' },
+            { key: 'cost', header: 'Cost', align: 'end' },
+          ]}
+          rows={[
+            { id: '1', turn: '1', model: 'Model A', time: '1s', tokens: '1.2k', cost: '$0.01' },
+          ]}
+        />
+      </div>
+    ),
     table: () => (
       <Table
         columns={columns}
