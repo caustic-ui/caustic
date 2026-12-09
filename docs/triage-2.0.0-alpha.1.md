@@ -65,3 +65,7 @@ Verdict: gap. The scale is intended (a squircle reads smaller than a circular ar
 | #109 `Card` gap axis and `asChild` | split | `size` sets the inset and the gap together on purpose (one rhythm per size); an independent `gap` axis would add a second spacing scale (B4). `asChild` is a real gap: a card in a `ul` needs an `li` wrapper. | `asChild` on `Card`. Different inner rhythm: put the groups in a `grid gap-*` of their own. |
 
 Closed by the bug track and not triaged here: #97, #108.
+
+## #72 Radius tokens scale for squircle, plain CSS gets the wrong shape
+
+Verdict: gap. The scale is intended (a squircle reads smaller than a circular arc of the same radius), but the token set gave plain CSS no way to ask for the matching shape. Fix: `--cs-corner-shape` (`squircle` where supported, `round` elsewhere) is emitted next to `--cs-corner-scale`, and FOUNDATION documents the pairing `border-radius: var(--cs-radius-*); corner-shape: var(--cs-corner-shape)`. A CSS lint rule for the missing pairing is left out: `caustic check` does not parse consumer CSS files.

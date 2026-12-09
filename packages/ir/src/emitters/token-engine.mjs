@@ -389,6 +389,8 @@ const themeBlock = (theme) => {
 // 0.57 x the squircle's corner size stays within 0.012 x that size of the superellipse (0.17px at the 12px token,
 // measured in WKWebView against Chrome corner-shape). Tokens in that browser are
 // therefore scaled by 1.65 x 0.57 = 0.941; with the nominal radius the arc was up to 0.12 x too round.
+// The radius tokens are only correct together with the matching shape, so --cs-corner-shape (squircle or round) is
+// emitted next to the scale: plain CSS pairs border-radius: var(--cs-radius-*) with corner-shape: var(--cs-corner-shape).
 const CORNER_SCALE = 1.65;
 const CORNER_SCALE_FALLBACK = +(CORNER_SCALE * 0.57).toFixed(3);
 const cornerScaled = [
@@ -473,6 +475,7 @@ ${themeBlock('light')}
 @supports (corner-shape: squircle) {
   :root {
 ${v('corner-scale', CORNER_SCALE)}
+${v('corner-shape', 'squircle')}
 ${cornerScaled}
   }
 }
@@ -480,6 +483,7 @@ ${cornerScaled}
 @supports not (corner-shape: squircle) {
   :root {
 ${v('corner-scale', CORNER_SCALE_FALLBACK)}
+${v('corner-shape', 'round')}
 ${cornerScaled}
   }
 }
