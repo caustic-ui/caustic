@@ -105,6 +105,8 @@ export interface CodeDiffProps extends Omit<ComponentProps<'figure'>, 'children'
   radius?: BlockRadius;
   /** Line height and code type. */
   size?: CodeSize;
+  /** Wrap long lines anywhere instead of scrolling sideways. The line number and sign stay on the first line. Default false. */
+  wrap?: boolean;
   /** CodeDiffLine elements. */
   children?: ReactNode;
 }
@@ -132,6 +134,7 @@ export function CodeDiff({
   variant,
   radius,
   size,
+  wrap = false,
   className,
   children,
   'aria-label': ariaLabel,
@@ -156,6 +159,7 @@ export function CodeDiff({
   return (
     <figure
       data-slot="code-diff"
+      data-wrap={wrap || undefined}
       aria-label={ariaLabel}
       className={cn(codeDiffVariants({ variant, size, radius }), className)}
       {...props}
