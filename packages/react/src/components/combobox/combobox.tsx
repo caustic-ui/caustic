@@ -155,6 +155,8 @@ export interface ComboboxProps extends Omit<
   searchLabel?: string | undefined;
   /** popup mode: aria-label of the panel; defaults to aria-label. */
   popupLabel?: string | undefined;
+  /** popup mode: width of the floating panel. trigger (default) matches the trigger; content grows to the widest option (never narrower than the trigger, never past the viewport) for long labels, descriptions and meta. */
+  popupWidth?: 'trigger' | 'content';
   /** popup mode: text of the trigger while value is null. */
   mixedLabel?: string | undefined;
   /** Defaults to a case-insensitive substring match of the label (and a text description). */
@@ -273,6 +275,7 @@ export function Combobox({
   triggerLabel,
   searchLabel,
   popupLabel,
+  popupWidth = 'trigger',
   mixedLabel,
   filter,
   emptyMessage,
@@ -812,6 +815,7 @@ export function Combobox({
           <div
             {...panelProps}
             data-slot="combobox-panel"
+            data-popup-width={popupWidth}
             className={cn(
               menuSurfaceVariants({ radius, shadow }),
               comboboxPanelVariants({ inline: true }),
@@ -837,6 +841,7 @@ export function Combobox({
           <Popover.Content
             {...panelProps}
             data-slot="combobox-panel"
+            data-popup-width={popupWidth}
             side="bottom"
             align="start"
             sideOffset={8}
@@ -844,7 +849,7 @@ export function Combobox({
             className={cn(
               menuSurfaceVariants({ radius, shadow }),
               'origin-(--radix-popover-content-transform-origin)',
-              comboboxPanelVariants({ inline: false }),
+              comboboxPanelVariants({ inline: false, width: popupWidth }),
             )}
           >
             {panelBody}
