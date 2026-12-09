@@ -6,23 +6,54 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 // with a result is one button over the whole line: hover fills it, the chevron shows on hover, focus and when open.
 export const toolCallVariants: StaticVariantFn = cva('grid min-w-0 grid-cols-[minmax(0,1fr)]');
 
-type ToolCallRowVariantAxes = { toggle?: boolean };
+type ToolCallRowVariantAxes = { toggle?: boolean; compact?: boolean; layered?: boolean };
 
 export const toolCallRowVariants: VariantFn<ToolCallRowVariantAxes> = cva(
-  'group/row -mx-8 flex min-h-32 w-[calc(100%+var(--spacing)*16)] min-w-0 items-center gap-8 rounded-sm px-8 text-left text-body text-text-secondary outline-none transition-control',
+  'group/row -mx-8 flex w-[calc(100%+var(--spacing)*16)] min-w-0 items-center gap-8 rounded-sm px-8 text-left text-body text-text-secondary outline-none transition-control',
   {
     variants: {
-      toggle: { true: 'cursor-pointer hover:bg-fill-hover focus-visible:shadow-focus', false: '' },
+      toggle: { true: 'cursor-pointer hover:bg-fill-hover', false: '' },
+      // compact: a row inside a group (an activity header that folds several calls): 28 high.
+      compact: { true: 'min-h-28', false: 'min-h-32' },
+      // layered: the press target is a button laid under the row content, so tags can be real buttons above it.
+      layered: {
+        true: 'relative has-[[data-slot=tool-call-toggle]:focus-visible]:shadow-focus',
+        false: '',
+      },
     },
-    defaultVariants: { toggle: false },
+    compoundVariants: [{ toggle: true, layered: false, className: 'focus-visible:shadow-focus' }],
+    defaultVariants: { toggle: false, compact: false, layered: false },
   },
 );
 
 export const toolCallIconVariants: StaticVariantFn = cva(
   'inline-grid size-icon-sm shrink-0 place-items-center text-text-tertiary [&_svg]:size-icon-sm',
 );
-export const toolCallVerbVariants: StaticVariantFn = cva(
-  'shrink-0 font-medium text-balance text-text-secondary',
+type ToolCallVerbVariantAxes = { quiet?: boolean; verbKind?: 'text' | 'name' };
+
+/** The verb. quiet (a low-signal tool): regular weight, tertiary. verbKind name: the raw tool name in the mono voice. */
+export const toolCallVerbVariants: VariantFn<ToolCallVerbVariantAxes> = cva(
+  'shrink-0 text-balance',
+  {
+    variants: {
+      quiet: { true: 'font-normal text-text-tertiary', false: 'font-medium text-text-secondary' },
+      verbKind: { text: '', name: 'font-mono text-code-sm' },
+    },
+    defaultVariants: { quiet: false, verbKind: 'text' },
+  },
+);
+
+/** Origin badge before the target. */
+export const toolCallBadgeVariants: StaticVariantFn = cva('inline-flex shrink-0 items-center');
+
+/** Inline tags after the target: real buttons above the press layer. */
+export const toolCallTagsVariants: StaticVariantFn = cva(
+  'pointer-events-auto relative flex shrink-0 items-center gap-4',
+);
+
+/** The always-visible strip under a collapsed row (a last output line, a block reason, source chips), aligned under the verb. */
+export const toolCallBelowVariants: StaticVariantFn = cva(
+  'min-w-0 ps-24 pb-4 text-small text-text-tertiary [overflow-wrap:anywhere]',
 );
 export const toolCallTargetVariants: StaticVariantFn = cva(
   'flex min-w-0 flex-1 items-center gap-8 overflow-hidden',
@@ -42,14 +73,17 @@ export const toolCallMetaVariants: StaticVariantFn = cva(
 /** The end of the row: status, then the 14px chevron cell (hidden until hover, focus or open; the cell stays so rows end on one line). */
 export const toolCallEndVariants: StaticVariantFn = cva('ms-auto flex shrink-0 items-center gap-8');
 export const toolCallChevronVariants: StaticVariantFn = cva(
-  'size-icon-sm shrink-0 text-text-tertiary opacity-0 transition-[opacity,rotate] duration-quick ease-out group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-aria-expanded/row:opacity-100 group-aria-expanded/row:rotate-90',
+  'size-icon-sm shrink-0 text-text-tertiary opacity-0 transition-[opacity,rotate] duration-quick ease-out group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-aria-expanded/row:opacity-100 group-aria-expanded/row:rotate-90 group-data-[open]/row:opacity-100 group-data-[open]/row:rotate-90 group-has-[[data-slot=tool-call-toggle]:focus-visible]/row:opacity-100',
 );
 
-type ToolCallStatusVariantAxes = { status?: 'running' | 'waiting' | 'done' | 'failed' | 'blocked' };
+type ToolCallStatusVariantAxes = {
+  status?: 'running' | 'waiting' | 'done' | 'failed' | 'blocked';
+  compact?: boolean;
+};
 
 /** The status: the icon alone, no chip, circle or fill. A 14px glyph in the status colour; an optional label (elapsed time, reason) sits beside it as bare small text. */
 export const toolCallStatusVariants: VariantFn<ToolCallStatusVariantAxes> = cva(
-  'inline-flex h-icon-sm shrink-0 items-center gap-4 whitespace-nowrap text-small leading-none tabular-nums [&_svg]:size-icon-sm [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center gap-4 whitespace-nowrap text-small leading-none tabular-nums [&_svg]:shrink-0',
   {
     variants: {
       status: {
@@ -59,8 +93,13 @@ export const toolCallStatusVariants: VariantFn<ToolCallStatusVariantAxes> = cva(
         failed: 'text-danger-text',
         blocked: 'text-warning-text',
       },
+      // compact: a smaller status mark (12px) for rows inside a group.
+      compact: {
+        true: 'h-icon-xs [&_svg]:size-icon-xs',
+        false: 'h-icon-sm [&_svg]:size-icon-sm',
+      },
     },
-    defaultVariants: { status: 'running' },
+    defaultVariants: { status: 'running', compact: false },
   },
 );
 

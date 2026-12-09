@@ -44803,10 +44803,26 @@
       ],
       "el": "div",
       "props": {
+        "badge": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Before the target: where the tool came from, a Badge size xs naming the server or plugin."
+        },
+        "below": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "A strip under the row that stays visible while the row is closed: the last output line, a block reason, source chips. The result replaces it when the row opens."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
           "description": "The result. With it the row opens it."
+        },
+        "compact": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "A row inside a group: 28 high, a smaller status mark, and the chevron cell kept when the row cannot open so the rows of the group end on one line."
         },
         "defaultOpen": {
           "type": "boolean",
@@ -44829,6 +44845,12 @@
           "required": false,
           "description": "Controlled open state."
         },
+        "quiet": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "A low-signal tool (a memory read, a skill load): regular weight, tertiary verb."
+        },
         "status": {
           "type": "'running' | 'waiting' | 'done' | 'failed' | 'blocked'",
           "default": "done",
@@ -44846,6 +44868,11 @@
           "type": "string",
           "required": false,
           "description": "Text beside the status icon: elapsed time while running or waiting; the reason when failed or blocked (required for those)."
+        },
+        "tags": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "After the target: inline tags, each its own button. They sit above the press layer of the row and do not toggle it. A row with tags and a result lays its press target under the content."
         },
         "target": {
           "type": "string",
@@ -44867,14 +44894,40 @@
           "type": "string",
           "required": true,
           "description": "What the tool does, one word."
+        },
+        "verbKind": {
+          "type": "'text' | 'name'",
+          "default": "text",
+          "required": false,
+          "description": "How the verb is drawn: text (default) or name (a raw tool name in the code voice, when no friendly verb is known).",
+          "values": [
+            "text",
+            "name"
+          ]
         }
       },
       "exportProps": {
         "ToolCall": {
+          "badge": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Before the target: where the tool came from, a Badge size xs naming the server or plugin."
+          },
+          "below": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "A strip under the row that stays visible while the row is closed: the last output line, a block reason, source chips. The result replaces it when the row opens."
+          },
           "children": {
             "type": "ReactNode",
             "required": false,
             "description": "The result. With it the row opens it."
+          },
+          "compact": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "A row inside a group: 28 high, a smaller status mark, and the chevron cell kept when the row cannot open so the rows of the group end on one line."
           },
           "defaultOpen": {
             "type": "boolean",
@@ -44902,6 +44955,12 @@
             "required": false,
             "description": "Controlled open state."
           },
+          "quiet": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "A low-signal tool (a memory read, a skill load): regular weight, tertiary verb."
+          },
           "status": {
             "type": "'running' | 'waiting' | 'done' | 'failed' | 'blocked'",
             "default": "done",
@@ -44919,6 +44978,11 @@
             "type": "string",
             "required": false,
             "description": "Text beside the status icon: elapsed time while running or waiting; the reason when failed or blocked (required for those)."
+          },
+          "tags": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "After the target: inline tags, each its own button. They sit above the press layer of the row and do not toggle it. A row with tags and a result lays its press target under the content."
           },
           "target": {
             "type": "string",
@@ -44940,6 +45004,16 @@
             "type": "string",
             "required": true,
             "description": "What the tool does, one word."
+          },
+          "verbKind": {
+            "type": "'text' | 'name'",
+            "default": "text",
+            "required": false,
+            "description": "How the verb is drawn: text (default) or name (a raw tool name in the code voice, when no friendly verb is known).",
+            "values": [
+              "text",
+              "name"
+            ]
           }
         },
         "ToolCallOutput": {
@@ -44952,6 +45026,22 @@
         }
       },
       "variants": {
+        "quiet": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
+        },
+        "verbKind": {
+          "values": [
+            "text",
+            "name"
+          ],
+          "default": "text",
+          "owner": "root"
+        },
         "status": {
           "values": [
             "running",
@@ -44962,6 +45052,14 @@
           ],
           "default": "done",
           "description": "The state of the call. Each has its own bare icon.",
+          "owner": "root"
+        },
+        "compact": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
           "owner": "root"
         }
       },
@@ -45013,6 +45111,20 @@
           "optional": false
         },
         {
+          "slot": "badge",
+          "dataSlot": "tool-call-badge",
+          "el": "span",
+          "parent": "target",
+          "optional": true
+        },
+        {
+          "slot": "tags",
+          "dataSlot": "tool-call-tags",
+          "el": "span",
+          "parent": "target",
+          "optional": true
+        },
+        {
           "slot": "meta",
           "dataSlot": "tool-call-meta",
           "el": "span",
@@ -45040,6 +45152,13 @@
           "optional": true
         },
         {
+          "slot": "chevron-cell",
+          "dataSlot": "tool-call-chevron-cell",
+          "el": "span",
+          "parent": "end",
+          "optional": true
+        },
+        {
           "slot": "root",
           "dataSlot": "tool-call",
           "el": "div",
@@ -45048,7 +45167,21 @@
         {
           "slot": "row",
           "dataSlot": "tool-call-row",
+          "el": "div",
+          "parent": "root",
+          "optional": true
+        },
+        {
+          "slot": "toggle",
+          "dataSlot": "tool-call-toggle",
           "el": "button",
+          "parent": "row",
+          "optional": true
+        },
+        {
+          "slot": "below",
+          "dataSlot": "tool-call-below",
+          "el": "div",
           "parent": "root",
           "optional": true
         },
@@ -45095,6 +45228,11 @@
       "uses": [],
       "usedBy": [],
       "examples": [
+        {
+          "id": "slots",
+          "title": "Slots",
+          "code": "<div className=\"grid w-480 max-w-full gap-4\">\n  <ToolCall\n    icon={<Terminal />}\n    verb=\"Run\"\n    target=\"pnpm build\"\n    targetKind=\"command\"\n    badge={\n      <Badge size=\"xs\" variant=\"outline\">\n        Server A\n      </Badge>\n    }\n    tags={\n      <Button size=\"xs\" variant=\"ghost\">\n        Rewritten by policy\n      </Button>\n    }\n    below=\"built 148 items\"\n    status=\"running\"\n    statusLabel=\"12s\"\n  />\n  <ToolCall icon={<FileText />} verb=\"memory_read\" verbKind=\"name\" quiet compact />\n  <ToolCall\n    icon={<FileText />}\n    verb=\"Read\"\n    target=\"notes.md\"\n    targetKind=\"path\"\n    compact\n    status=\"done\"\n  />\n</div>"
+        },
         {
           "id": "states",
           "title": "States",

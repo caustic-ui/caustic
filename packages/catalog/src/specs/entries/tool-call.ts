@@ -20,6 +20,16 @@ export const entry: CatalogEntryInput = defineEntry({
     verb: 'What the tool does, one word.',
     target: 'A path, a command or a short text.',
     targetKind: 'How the target is drawn.',
+    badge:
+      'Before the target: where the tool came from, a Badge size xs naming the server or plugin.',
+    tags: 'After the target: inline tags, each its own button. They sit above the press layer of the row and do not toggle it. A row with tags and a result lays its press target under the content.',
+    below:
+      'A strip under the row that stays visible while the row is closed: the last output line, a block reason, source chips. The result replaces it when the row opens.',
+    compact:
+      'A row inside a group: 28 high, a smaller status mark, and the chevron cell kept when the row cannot open so the rows of the group end on one line.',
+    quiet: 'A low-signal tool (a memory read, a skill load): regular weight, tertiary verb.',
+    verbKind:
+      'How the verb is drawn: text (default) or name (a raw tool name in the code voice, when no friendly verb is known).',
     meta: 'Text after the target: a diff count, an exit code, a duration.',
     status: 'State of the call.',
     statusLabel:

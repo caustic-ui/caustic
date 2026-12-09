@@ -1,12 +1,14 @@
 import { FileText, Globe, SquarePen, Terminal } from '../../icons/index.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { Badge } from '../badge/badge.tsx';
+import { Button } from '../button/button.tsx';
 import { ToolCall, ToolCallOutput } from './tool-call.tsx';
 
 const long = 'a'.repeat(160);
 
 export const fixture: Fixture = defineFixture({
   id: 'tool-call',
-  render: (props) => (
+  render: ({ withTags, ...props }) => (
     <div className="w-480 max-w-full">
       <ToolCall
         icon={<Terminal />}
@@ -15,6 +17,15 @@ export const fixture: Fixture = defineFixture({
         targetKind="command"
         meta="exit 0, 4.2s"
         defaultOpen
+        {...(withTags === true
+          ? {
+              tags: (
+                <Button data-slot="fixture-tag" size="xs" variant="ghost">
+                  Blocked by hook
+                </Button>
+              ),
+            }
+          : {})}
         {...props}
       >
         <ToolCallOutput>{'ok  tokens:check\nok  catalog:check\n14 passed'}</ToolCallOutput>
@@ -22,6 +33,38 @@ export const fixture: Fixture = defineFixture({
     </div>
   ),
   examples: {
+    slots: () => (
+      <div className="grid w-480 max-w-full gap-4">
+        <ToolCall
+          icon={<Terminal />}
+          verb="Run"
+          target="pnpm build"
+          targetKind="command"
+          badge={
+            <Badge size="xs" variant="outline">
+              Server A
+            </Badge>
+          }
+          tags={
+            <Button size="xs" variant="ghost">
+              Rewritten by policy
+            </Button>
+          }
+          below="built 148 items"
+          status="running"
+          statusLabel="12s"
+        />
+        <ToolCall icon={<FileText />} verb="memory_read" verbKind="name" quiet compact />
+        <ToolCall
+          icon={<FileText />}
+          verb="Read"
+          target="notes.md"
+          targetKind="path"
+          compact
+          status="done"
+        />
+      </div>
+    ),
     states: () => (
       <div className="grid w-480 max-w-full gap-4">
         <ToolCall
