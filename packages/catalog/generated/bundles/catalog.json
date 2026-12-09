@@ -11838,6 +11838,11 @@
             "required": false,
             "description": "Set the value with tabular digits at the code size (ids, hashes, counts)."
           },
+          "copyLabel": {
+            "type": "string | ((term: ReactNode) => string)",
+            "required": false,
+            "description": "Accessible name of the copy button: a string, or a function of the term. Unset is \"Copy <term>\" (\"Copy\" when the term is not a string); set it to translate."
+          },
           "copyValue": {
             "type": "string",
             "required": false,

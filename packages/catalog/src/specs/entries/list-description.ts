@@ -21,6 +21,8 @@ export const entry: CatalogEntryInput = defineEntry({
     size: 'Whole-row size. Minimum height 32, 36, 44, 52. Inline padding 12, 12, 14, 16. Padding above and below the separator 4, 6, 8, 12. Type small (medium), body, body, body (medium). The separator spacing grows with the row. Mono values keep mono.',
     copyValue:
       'ListDescriptionRow prop. Text to copy; adds the action column with a copy IconButton xs (aria-label "Copy <term>").',
+    copyLabel:
+      'ListDescriptionRow prop. Accessible name of the copy button: a string or (term) => string; default "Copy <term>" ("Copy" when the term is not a string). Set it to translate.',
     term: 'ListDescriptionRow prop. The label.',
     children: 'ListDescriptionRow prop. The value content.',
     termWidth: 'Width of the term column: auto 140, sm 96, md 128, lg 160.',
