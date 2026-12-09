@@ -25,4 +25,18 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'streaming marks the code region busy',
+    props: { streaming: true },
+    steps: [],
+    expect: [{ slot: 'code-block-text', attr: { 'aria-busy': 'true' } }],
+  },
+  {
+    name: 'language shows the header with the name',
+    props: { language: 'json' },
+    steps: [],
+    expect: [
+      { slot: 'code-block-language', attr: { 'data-slot': 'copy-line-code-block-language' } },
+    ],
+  },
 ] satisfies Scenario[];
