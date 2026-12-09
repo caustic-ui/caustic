@@ -3055,6 +3055,37 @@
         }
       ]
     },
+    "info-tip": {
+      "id": "info-tip",
+      "name": "InfoTip",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A small info button beside a label that opens a short help panel on press.",
+      "keywords": [
+        "info icon",
+        "help tooltip",
+        "hint",
+        "help button",
+        "explain a setting",
+        "what is this",
+        "learn more"
+      ],
+      "pairs": [
+        "settings-list",
+        "section-header",
+        "field"
+      ],
+      "consider": [
+        {
+          "id": "tooltip",
+          "when": "the text only names or labels a control and needs no interaction"
+        },
+        {
+          "id": "popover",
+          "when": "the panel has a title, controls or more than a short note"
+        }
+      ]
+    },
     "input": {
       "id": "input",
       "name": "Input",

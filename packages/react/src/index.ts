@@ -57,6 +57,7 @@ export * from './components/font-options/index.ts';
 export * from './components/gradient-editor/index.ts';
 export * from './components/grid-tracks/index.ts';
 export * from './components/icon-button/index.ts';
+export * from './components/info-tip/index.ts';
 export * from './components/input/index.ts';
 export * from './components/inspector-bindings/index.ts';
 export * from './components/kbd/index.ts';
