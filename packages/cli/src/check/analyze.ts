@@ -2239,6 +2239,49 @@ export function analyzeFile(
     }
   };
 
+  /** Section parts whose stacking spacing belongs to the parent container. */
+  const SECTION_GAP_PARTS = new Set(['SettingsList']);
+  const checkSectionGap = (el: ts.JsxElement) => {
+    if (!usesCaustic || !enabled.has('layout-section-gap')) return;
+    const open = el.openingElement;
+    if (!isIntrinsic(open.tagName)) return;
+    if (attrsOf(open).some((a) => ts.isJsxSpreadAttribute(a))) return;
+    let classes = '';
+    const cls = attrNamed(open, 'className');
+    if (cls) {
+      const init = cls.initializer;
+      const literal =
+        init && ts.isStringLiteral(init)
+          ? init
+          : init && ts.isJsxExpression(init) && init.expression
+            ? init.expression
+            : undefined;
+      if (!literal || !(ts.isStringLiteral(literal) || ts.isNoSubstitutionTemplateLiteral(literal)))
+        return; // a dynamic class list: the gap may come from anywhere
+      classes = literal.text;
+    }
+    if (/(^|\s)(gap|gap-x|gap-y|space-y)-/.test(classes)) return;
+    let sections = 0;
+    for (const ch of el.children) {
+      const o = ts.isJsxElement(ch)
+        ? ch.openingElement
+        : ts.isJsxSelfClosingElement(ch)
+          ? ch
+          : undefined;
+      if (!o) continue;
+      const exp = resolveTag(o.tagName);
+      if (exp && (SECTION_GAP_PARTS.has(exp) || idx.cardExports.has(exp))) sections++;
+    }
+    if (sections < 2) return;
+    report(
+      'layout-section-gap',
+      open.getStart(),
+      firstLine(open.getText(sf)),
+      `<${open.tagName.getText(sf)}> stacks ${sections} section parts (SettingsList, Card) with no gap-* or space-y-* on the container, so they touch at 0px.`,
+      'Set the spacing on the container: gap-16 / gap-24 on a flex-col or grid parent. Sections never carry their own outer margin.',
+    );
+  };
+
   const checkNavListGroup = (el: ts.JsxElement) => {
     if (!usesCaustic || !enabled.has('navlist-mixed-leading')) return;
     const exp = resolveTag(el.openingElement.tagName);
@@ -2414,6 +2457,7 @@ export function analyzeFile(
     if (ts.isJsxElement(n)) {
       checkMultiPrimary(n);
       checkNavListGroup(n);
+      checkSectionGap(n);
     } else if (ts.isJsxSelfClosingElement(n)) {
       checkMultiPrimary(n);
     }

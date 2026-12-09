@@ -225,6 +225,18 @@ Severity: `error`.
 
 **Fix.** Separate groups inside a card with spacing (`gap-16` or `gap-24`) or a symmetric 1px hairline divider (`border-t border-border-subtle pt-24`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-4 gap-4`) instead of nesting one card inside another.
 
+<a id="layout-section-gap"></a>
+## layout-section-gap
+<!-- rule:layout-section-gap -->
+
+Severity: `warning`.
+
+**Catches** a plain JSX element (`div`, `section`, ...) with a static class list whose direct children include two or more `SettingsList`, `Card` or `WellCard`, and whose classes have none of `gap-*`, `gap-x-*`, `gap-y-*`, `space-y-*`. A dynamic `className` (a variable, `cn()`, a template with holes) or a props spread is skipped, because the gap may come from elsewhere. A section with its own outer `mt-*` is reported by `layout-sibling-margin`.
+
+**Why.** Sections do not carry their own outer margin; the page sets the spacing between them with the parent `gap`. Without it the sections touch at 0px and nothing else reports it.
+
+**Fix.** Put `gap-16` or `gap-24` on the container (for example `grid gap-24` or `flex flex-col gap-24`).
+
 <a id="layout-card-soup"></a>
 ## layout-card-soup
 <!-- rule:layout-card-soup -->
