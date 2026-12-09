@@ -97,19 +97,36 @@ const isSubsequence = (wanted: number[], have: number[]): boolean => {
   return i === wanted.length;
 };
 
-interface Probe {
+interface Probe<S extends Size> {
   id: string;
   exportName: string;
   /** Per size, in the order the text states them. */
-  sizes: Size[];
+  sizes: S[];
   /** The runs the text states, each one value per size: [row height, header height] gives two runs. */
-  runs: ((size: Size) => number)[];
+  runs: ((size: S) => number)[];
   /** True when the text states the values size by size ("xs 12 / 8, sm 16 / 12"), false when run after run ("28 / 32 / 36"). */
   bySize: boolean;
 }
 
-const probes: Probe[] = [
-  {
+/** What the describe block needs from a probe: the numbers the variants build, in the order the text states them. */
+interface BuiltProbe {
+  id: string;
+  exportName: string;
+  expected: () => number[];
+}
+
+/** Each probe is typed with its own size union, so a variant function only receives sizes it accepts. */
+const probe = <S extends Size>(p: Probe<S>): BuiltProbe => ({
+  id: p.id,
+  exportName: p.exportName,
+  expected: () =>
+    p.bySize
+      ? p.sizes.flatMap((size) => p.runs.map((run) => run(size)))
+      : p.runs.flatMap((run) => p.sizes.map((size) => run(size))),
+});
+
+const probes: BuiltProbe[] = [
+  probe({
     id: 'table',
     exportName: 'Table',
     sizes: ['sm', 'md', 'lg', 'xl'],
@@ -118,15 +135,15 @@ const probes: Probe[] = [
       (size) => px(tableRowVariants({ size }), 'h'),
       (size) => px(tableHeadingVariants({ size }), 'h'),
     ],
-  },
-  {
+  }),
+  probe({
     id: 'card',
     exportName: 'Card',
     sizes: ['xs', 'sm', 'md', 'lg'],
     bySize: true,
     runs: [(size) => px(cardVariants({ size }), 'p'), (size) => px(cardVariants({ size }), 'gap')],
-  },
-  {
+  }),
+  probe({
     id: 'message',
     exportName: 'Message',
     sizes: ['sm', 'md', 'lg'],
@@ -135,8 +152,8 @@ const probes: Probe[] = [
       (size) => px(messageVariants({ size }), 'py'),
       (size) => px(messageVariants({ size }), 'px'),
     ],
-  },
-  {
+  }),
+  probe({
     id: 'popover',
     exportName: 'Popover',
     sizes: ['xs', 'sm', 'md', 'lg'],
@@ -145,15 +162,15 @@ const probes: Probe[] = [
       (size) => px(popoverVariants({ size }), 'w'),
       (size) => px(popoverVariants({ size }), 'p'),
     ],
-  },
-  {
+  }),
+  probe({
     id: 'badge',
     exportName: 'Badge',
     sizes: ['xs', 'sm', 'md', 'lg'],
     bySize: false,
     runs: [(size) => px(badgeVariants({ size }), 'h'), (size) => px(badgeVariants({ size }), 'px')],
-  },
-  {
+  }),
+  probe({
     id: 'switch',
     exportName: 'Switch',
     sizes: ['xs', 'sm', 'md', 'lg'],
@@ -162,35 +179,33 @@ const probes: Probe[] = [
       (size) => px(switchVariants({ size }), 'w'),
       (size) => px(switchVariants({ size }), 'h'),
     ],
-  },
-  {
+  }),
+  probe({
     id: 'tabs',
     exportName: 'Tabs',
     sizes: ['sm', 'md', 'lg'],
     bySize: true,
     runs: [(size) => px(tabsTriggerVariants({ size }), 'h')],
-  },
-  {
+  }),
+  probe({
     id: 'chip',
     exportName: 'Chip',
     sizes: ['xs', 'sm', 'md', 'lg'],
     bySize: false,
     runs: [(size) => px(chipVariants({ size }), 'h'), (size) => px(chipVariants({ size }), 'px')],
-  },
+  }),
 ];
 
 void describe('catalog size text states the sizes the variants build', () => {
-  for (const probe of probes) {
-    void it(`${probe.id}: ${probe.exportName} size text`, () => {
+  for (const built of probes) {
+    void it(`${built.id}: ${built.exportName} size text`, () => {
       const text: unknown =
-        bundle.components[probe.id]?.exportProps?.[probe.exportName]?.size?.description;
-      assert.equal(typeof text, 'string', `${probe.id} has no size description`);
-      const expected = probe.bySize
-        ? probe.sizes.flatMap((size) => probe.runs.map((run) => run(size)))
-        : probe.runs.flatMap((run) => probe.sizes.map((size) => run(size)));
+        bundle.components[built.id]?.exportProps?.[built.exportName]?.size?.description;
+      assert.equal(typeof text, 'string', `${built.id} has no size description`);
+      const expected = built.expected();
       assert.ok(
         isSubsequence(expected, numbersIn(String(text))),
-        `${probe.id}: the text does not state ${expected.join(', ')} in that order: "${String(text)}"`,
+        `${built.id}: the text does not state ${expected.join(', ')} in that order: "${String(text)}"`,
       );
     });
   }
