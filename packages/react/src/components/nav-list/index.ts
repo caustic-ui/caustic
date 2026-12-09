@@ -13,6 +13,8 @@ export {
 export {
   navListVariants,
   navListHeading,
+  navListHeadingEnd,
+  navListHeadingCount,
   navListGroup,
   navListLink,
   navListIcon,

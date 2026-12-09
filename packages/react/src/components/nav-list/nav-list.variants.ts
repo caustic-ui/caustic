@@ -78,6 +78,12 @@ type NavListHeadingActionVariantAxes = { kind?: 'navigation' | 'pages' | 'sessio
  * inflating the heading band; the hit area is unchanged.
  * pages keeps page-list's header: the button box ends on the column edge.
  */
+/** The end of the heading row: the count and the action, pushed to the end with no class from the consumer. */
+export const navListHeadingEnd: StaticVariantFn = cva('ms-auto inline-flex items-center gap-8');
+
+/** The count in the heading row: quiet, tabular. */
+export const navListHeadingCount: StaticVariantFn = cva('tabular-nums');
+
 export const navListHeadingAction: VariantFn<NavListHeadingActionVariantAxes> = cva(
   'inline-flex h-lh items-center',
   {
