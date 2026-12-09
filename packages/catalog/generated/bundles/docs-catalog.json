@@ -35165,7 +35165,7 @@
       ],
       "guidance": [
         "Set size once on the list and pass labelId per row; use layout=\"stacked\" for paths, lists, tables, and code.",
-        "Inline SettingsRow (layout=\"inline\") downshifts controls one notch (md 36px to 32px) via zero-specificity :where(...) and --cs-field-compact-* tokens.",
+        "Inline SettingsRow (layout=\"inline\") steps h-field-* controls down one notch (md 36px to 32px) through one :where() rule in caustic.css; stacked keeps 36px.",
         "Give the section a title, or a label when it has none."
       ],
       "labelRequired": true,
