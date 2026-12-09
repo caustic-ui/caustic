@@ -59,6 +59,37 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('token-unknown-class: retired 1.0 token names and template-literal branches are reported, own class names are not', async () => {
+    const fs = await findings('token-unknown-class-retired.tsx');
+    assert.deepEqual(pick(fs, 'token-unknown-class'), [
+      '5:text-text-primary',
+      '5:border-border-default',
+      '6:bg-neutral-selected',
+    ]);
+  });
+
+  void it('prop-unknown: props and attributes the field forwards to its input are accepted on Combobox', async () => {
+    const fs = await findings('prop-inherited.tsx');
+    assert.deepEqual(pick(fs, 'prop-unknown'), []);
+  });
+
+  void it('layout-polar-ladder: single-side padding and every margin side are checked, and the fix states the rounding', async () => {
+    const fs = await findings('layout-polar-ladder-sides.tsx');
+    assert.deepEqual(pick(fs, 'layout-polar-ladder'), [
+      '4:pt-6',
+      '4:pb-10',
+      '4:ps-14',
+      '4:pe-6',
+      '5:mt-6',
+      '5:-ms-10',
+      '5:mx-20',
+      '6:px-6',
+    ]);
+    const up = fs.find((f) => f.snippet === 'pb-10');
+    assert.ok(up);
+    assert.match(up.fix, /round up to 12, or down to 8 when the box has a fixed height/);
+  });
+
   void it('token-literal: colours are errors; lengths are warnings except on type, radius and shadow', async () => {
     const fs = await findings('token-literal.tsx');
     assert.deepEqual(

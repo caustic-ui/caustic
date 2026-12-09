@@ -239,11 +239,11 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'design-system',
     description:
-      'An off-Polar intermediate spacing step (6, 10, 14, 20) on gap/p/px/py instead of the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96).',
+      'An off-Polar intermediate spacing step (6, 10, 14, 20) on gap, padding (all sides) or margin (all sides) instead of the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96).',
     catches:
-      'off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, `p-*`, `px-*`, or `py-*`.',
+      'off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).',
     why: 'Caustic spacing locks onto the 10-step canonical Polar ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`) so hierarchy jumps stay consistent.',
-    fix: 'Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`).',
+    fix: 'Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`). A midpoint rounds up (6 to 8, 10 to 12, 14 to 16, 20 to 24), or down (4, 8, 12, 16) when the box has a fixed height or must not grow.',
   },
   {
     id: 'layout-proximity',
