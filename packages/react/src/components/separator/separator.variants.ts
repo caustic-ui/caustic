@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority';
 import { sizeNoneClass, type Size } from '../../lib/common-props.ts';
-import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import type { VariantFn } from '../../lib/cva-types.ts';
 
 type SeparatorVariantAxes = {
   orientation?: 'horizontal' | 'vertical';
