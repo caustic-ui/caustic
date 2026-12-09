@@ -8449,6 +8449,11 @@
             "required": false,
             "description": "Accessible name of the scroll region that holds the code. Default Code."
           },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "What is shown inside the code element in place of `text`, for pre-highlighted code (syntax tokens in spans) or streamed output. `text` is still the clipboard source and stays required."
+          },
           "copiedLabel": {
             "type": "string",
             "default": "Copied",
@@ -8460,6 +8465,11 @@
             "default": "Copy",
             "required": false,
             "description": "Accessible name of the copy button before a copy."
+          },
+          "language": {
+            "type": "string",
+            "required": false,
+            "description": "Language name: shows a small header row (caption, tertiary) with the name, and the copy button moves into it."
           },
           "maxHeight": {
             "type": "number",
@@ -8498,10 +8508,16 @@
               "lg"
             ]
           },
+          "streaming": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "The code is still arriving (an unclosed fence): sets aria-busy on the region and holds back the copied announcement until it is false."
+          },
           "text": {
             "type": "string",
             "required": true,
-            "description": "The code, one or more lines."
+            "description": "The code, one or more lines. It is what the copy button writes to the clipboard, and what is shown unless `children` is given."
           },
           "variant": {
             "type": "'soft' | 'ghost'",

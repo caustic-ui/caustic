@@ -16665,6 +16665,11 @@
             "required": false,
             "description": "Accessible name of the scroll region that holds the code. Default Code."
           },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "What is shown inside the code element in place of `text`, for pre-highlighted code (syntax tokens in spans) or streamed output. `text` is still the clipboard source and stays required."
+          },
           "copiedLabel": {
             "type": "string",
             "default": "Copied",
@@ -16676,6 +16681,11 @@
             "default": "Copy",
             "required": false,
             "description": "Accessible name of the copy button before a copy."
+          },
+          "language": {
+            "type": "string",
+            "required": false,
+            "description": "Language name: shows a small header row (caption, tertiary) with the name, and the copy button moves into it."
           },
           "maxHeight": {
             "type": "number",
@@ -16714,10 +16724,16 @@
               "lg"
             ]
           },
+          "streaming": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "The code is still arriving (an unclosed fence): sets aria-busy on the region and holds back the copied announcement until it is false."
+          },
           "text": {
             "type": "string",
             "required": true,
-            "description": "The code, one or more lines."
+            "description": "The code, one or more lines. It is what the copy button writes to the clipboard, and what is shown unless `children` is given."
           },
           "variant": {
             "type": "'soft' | 'ghost'",
@@ -16809,22 +16825,35 @@
           "optional": false
         },
         {
+          "slot": "code-block-button",
+          "dataSlot": "copy-line-code-block-button",
+          "el": "any",
+          "optional": false
+        },
+        {
           "slot": "code-block",
           "dataSlot": "copy-line-code-block",
           "el": "div",
           "optional": false
         },
         {
+          "slot": "code-block-header",
+          "dataSlot": "copy-line-code-block-header",
+          "el": "div",
+          "parent": "code-block",
+          "optional": true
+        },
+        {
+          "slot": "code-block-language",
+          "dataSlot": "copy-line-code-block-language",
+          "el": "span",
+          "parent": "code-block-header",
+          "optional": true
+        },
+        {
           "slot": "code-block-text",
           "dataSlot": "copy-line-code-block-text",
           "el": "pre",
-          "parent": "code-block",
-          "optional": false
-        },
-        {
-          "slot": "code-block-button",
-          "dataSlot": "copy-line-code-block-button",
-          "el": "any",
           "parent": "code-block",
           "optional": false
         }
@@ -16862,6 +16891,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "headed",
+          "title": "Headed",
+          "code": "const CONFIG = `{\n  \"host\": \"192.168.0.12\",\n  \"port\": 7878,\n  \"providers\": [\"local\"],\n  \"theme\": \"system\"\n}`;\n\n<CodeBlock language=\"json\" text={CONFIG}>\n  <span className=\"text-text-secondary\">{CONFIG}</span>\n</CodeBlock>"
+        },
         {
           "id": "default",
           "title": "Default",

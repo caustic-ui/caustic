@@ -14,17 +14,31 @@ const CONFIG = `{
 export const fixture: Fixture = defineFixture({
   id: 'copy-line',
   render: (props) => {
-    const { wrap, maxHeight, ...shared } = props;
+    const { wrap, maxHeight, language, streaming, ...shared } = props;
     const wrapLines = typeof wrap === 'boolean' ? wrap : undefined;
     const maxPx = typeof maxHeight === 'number' ? maxHeight : undefined;
     return (
       <div className="grid w-full gap-12">
         <CopyLine {...shared} text={COMMAND} />
-        <CodeBlock {...shared} text={CONFIG} {...defined({ wrap: wrapLines, maxHeight: maxPx })} />
+        <CodeBlock
+          {...shared}
+          text={CONFIG}
+          {...defined({
+            wrap: wrapLines,
+            maxHeight: maxPx,
+            language: typeof language === 'string' ? language : undefined,
+            streaming: typeof streaming === 'boolean' ? streaming : undefined,
+          })}
+        />
       </div>
     );
   },
   examples: {
+    headed: () => (
+      <CodeBlock language="json" text={CONFIG}>
+        <span className="text-text-secondary">{CONFIG}</span>
+      </CodeBlock>
+    ),
     default: () => (
       <div className="grid w-full gap-12">
         <CopyLine text={COMMAND} />

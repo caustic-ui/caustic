@@ -36,6 +36,12 @@ export const entry: CatalogEntryInput = defineEntry({
     size: 'CopyLine: minimum height 28, 32, 36 or 40 (the field family) with symmetric concentric copy button inset, mono text-code-sm at xs and sm. CodeBlock: padding 8, 12, 16 or 24 with symmetric concentric copy button inset and the same type steps.',
     variant: 'Well emphasis: soft (default) or ghost.',
     radius: 'Well corner. CopyLine also takes full (a pill). CodeBlock takes the block set only.',
+    children:
+      'CodeBlock prop. What is shown inside the code element in place of text, for pre-highlighted code or streamed output. text stays the clipboard source and stays required.',
+    language:
+      'CodeBlock prop. Language name: shows a small caption header row with the name and moves the copy button into it.',
+    streaming:
+      'CodeBlock prop. The code is still arriving: sets aria-busy on the region and holds back the copied announcement until it is false.',
     wrap: 'CodeBlock prop. false keeps each line whole and scrolls it sideways; true wraps the lines (whitespace pre-wrap, break-words).',
     maxHeight: 'CodeBlock prop. Maximum height in px, default 240. Taller code scrolls vertically.',
     'aria-label': 'CodeBlock prop. Accessible name of the scroll region that holds the code.',
