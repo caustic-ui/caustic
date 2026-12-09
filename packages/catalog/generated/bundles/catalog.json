@@ -16680,7 +16680,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control. SettingsNote: the note text."
+            "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control; omit it for a read-only row, which keeps its height and hover band. SettingsNote: the note text."
           },
           "description": {
             "type": "ReactNode",
@@ -16750,13 +16750,14 @@
             "description": "The section title (title-sm, text). It names the section."
           },
           "variant": {
-            "type": "'surface' | 'ghost'",
+            "type": "'surface' | 'ghost' | 'bare'",
             "default": "surface",
             "required": false,
             "description": "SettingsList: surface emphasis, surface by default.",
             "values": [
               "surface",
-              "ghost"
+              "ghost",
+              "bare"
             ]
           }
         },
@@ -16768,8 +16769,8 @@
           },
           "children": {
             "type": "ReactNode",
-            "required": true,
-            "description": "The control. inline: on the right of the label; stacked: full width under the label."
+            "required": false,
+            "description": "The control. inline: on the right of the label; stacked: full width under the label. Omit it for a read-only row (a status line or an explanation): the row keeps its height and hover band and reserves no control column."
           },
           "description": {
             "type": "ReactNode",
@@ -16817,6 +16818,16 @@
             "type": "ReactNode",
             "required": false,
             "description": "Before the control at its end: an undo or a secondary button."
+          },
+          "leadReveal": {
+            "type": "'always' | 'hover'",
+            "default": "always",
+            "required": false,
+            "description": "When the lead shows: always (default), or hover (hidden until the row is hovered or has focus inside; it stays in the tab order and is always shown on touch devices).",
+            "values": [
+              "always",
+              "hover"
+            ]
           },
           "notes": {
             "type": "ReactNode",

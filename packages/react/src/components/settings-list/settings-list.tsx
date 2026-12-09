@@ -56,7 +56,7 @@ export interface SettingsListProps extends Omit<ComponentProps<'section'>, 'titl
   end?: ReactNode;
   /** aria-label of the section when there is no title. */
   label?: string;
-  /** Surface emphasis: surface (default, borderless matte card) or ghost (bare rows). */
+  /** Surface emphasis: surface (default, borderless matte card), ghost (bare rows) or bare (draws only the header; the children render untouched, with no face, inset or divider, for a table or a card grid that draws its own surface). */
   variant?: SettingsListVariant;
   /** Corner radius of the surface; md by default. */
   radius?: BlockRadius;
@@ -133,7 +133,12 @@ export function SettingsList({
       ) : null}
       <div
         data-slot="settings-list-surface"
-        className={settingsListSurfaceVariants({ variant, radius, gap, size: rowSize })}
+        className={settingsListSurfaceVariants({
+          variant,
+          radius: variant === 'bare' ? undefined : radius,
+          gap,
+          size: rowSize,
+        })}
       >
         <SettingsSizeContext.Provider value={rowSize}>{children}</SettingsSizeContext.Provider>
       </div>
@@ -152,10 +157,12 @@ export interface SettingsRowProps extends Omit<ComponentProps<'div'>, 'children'
   badges?: ReactNode;
   /** One line under the label (body, tertiary; small at xs). Keep it to what must always show. */
   description?: ReactNode;
-  /** The control. inline: on the right of the label; stacked: full width under the label. */
-  children: ReactNode;
+  /** The control. inline: on the right of the label; stacked: full width under the label. Omit it for a read-only row (a status line or an explanation): the row keeps its height and hover band and reserves no control column. */
+  children?: ReactNode;
   /** Before the control at its end: an undo or a secondary button. */
   lead?: ReactNode;
+  /** When the lead shows: always (default), or hover (hidden until the row is hovered or has focus inside; it stays in the tab order and is always shown on touch devices). */
+  leadReveal?: 'always' | 'hover';
   /** Below the row: SettingsNote items, 4px apart. */
   notes?: ReactNode;
   /** inline (default): the label block on the left, the control on the right. stacked: the control under the label. */
@@ -179,6 +186,7 @@ export function SettingsRow({
   description,
   children,
   lead,
+  leadReveal = 'always',
   notes,
   layout = 'inline',
   size,
@@ -198,7 +206,11 @@ export function SettingsRow({
     </div>
   ) : null;
   const leadNode = hasLead ? (
-    <div data-slot="settings-list-row-lead" className={settingsRowLeadVariants()}>
+    <div
+      data-slot="settings-list-row-lead"
+      data-reveal={leadReveal}
+      className={settingsRowLeadVariants({ reveal: leadReveal })}
+    >
       {lead}
     </div>
   ) : null;

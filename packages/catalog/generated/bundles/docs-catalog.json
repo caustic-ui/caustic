@@ -35206,7 +35206,7 @@
         "children": {
           "type": "ReactNode",
           "required": false,
-          "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control. SettingsNote: the note text."
+          "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control; omit it for a read-only row, which keeps its height and hover band. SettingsNote: the note text."
         },
         "description": {
           "type": "ReactNode",
@@ -35276,13 +35276,14 @@
           "description": "The section title (title-sm, text). It names the section."
         },
         "variant": {
-          "type": "'surface' | 'ghost'",
+          "type": "'surface' | 'ghost' | 'bare'",
           "default": "surface",
           "required": false,
           "description": "SettingsList: surface emphasis, surface by default.",
           "values": [
             "surface",
-            "ghost"
+            "ghost",
+            "bare"
           ]
         }
       },
@@ -35291,7 +35292,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control. SettingsNote: the note text."
+            "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control; omit it for a read-only row, which keeps its height and hover band. SettingsNote: the note text."
           },
           "description": {
             "type": "ReactNode",
@@ -35361,13 +35362,14 @@
             "description": "The section title (title-sm, text). It names the section."
           },
           "variant": {
-            "type": "'surface' | 'ghost'",
+            "type": "'surface' | 'ghost' | 'bare'",
             "default": "surface",
             "required": false,
             "description": "SettingsList: surface emphasis, surface by default.",
             "values": [
               "surface",
-              "ghost"
+              "ghost",
+              "bare"
             ]
           }
         },
@@ -35379,8 +35381,8 @@
           },
           "children": {
             "type": "ReactNode",
-            "required": true,
-            "description": "The control. inline: on the right of the label; stacked: full width under the label."
+            "required": false,
+            "description": "The control. inline: on the right of the label; stacked: full width under the label. Omit it for a read-only row (a status line or an explanation): the row keeps its height and hover band and reserves no control column."
           },
           "description": {
             "type": "ReactNode",
@@ -35428,6 +35430,16 @@
             "type": "ReactNode",
             "required": false,
             "description": "Before the control at its end: an undo or a secondary button."
+          },
+          "leadReveal": {
+            "type": "'always' | 'hover'",
+            "default": "always",
+            "required": false,
+            "description": "When the lead shows: always (default), or hover (hidden until the row is hovered or has focus inside; it stays in the tab order and is always shown on touch devices).",
+            "values": [
+              "always",
+              "hover"
+            ]
           },
           "notes": {
             "type": "ReactNode",
@@ -35477,10 +35489,11 @@
         "variant": {
           "values": [
             "surface",
-            "ghost"
+            "ghost",
+            "bare"
           ],
           "default": "surface",
-          "description": "Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay).",
+          "description": "Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay). bare: only the header is drawn and the children render untouched (no face, inset, divider or clip), for a Table or a card grid that draws its own surface.",
           "owner": "root"
         },
         "radius": {
@@ -35722,6 +35735,21 @@
           "id": "default",
           "title": "Default",
           "code": "<SettingsList title=\"Preferences\" description=\"Application defaults.\">\n  <SettingsRow label=\"Auto-save\" labelId=\"auto-save-ex\">\n    <Switch aria-labelledby=\"auto-save-ex\" size=\"sm\" defaultChecked />\n  </SettingsRow>\n</SettingsList>"
+        },
+        {
+          "id": "readOnly",
+          "title": "ReadOnly",
+          "code": "<SettingsList title=\"Connection\">\n  <SettingsRow label=\"Status\" description=\"Not available on this device\" />\n</SettingsList>"
+        },
+        {
+          "id": "leadReveal",
+          "title": "LeadReveal",
+          "code": "<SettingsList title=\"Editor\">\n  <SettingsRow\n    label=\"Font size\"\n    labelId=\"font-size-ex\"\n    leadReveal=\"hover\"\n    lead={\n      <IconButton size=\"xs\" label=\"Reset font size\">\n        <RotateCcw />\n      </IconButton>\n    }\n  >\n    <Select aria-labelledby=\"font-size-ex\" size=\"sm\" defaultValue=\"14\">\n      <SelectOption value=\"14\">14</SelectOption>\n      <SelectOption value=\"16\">16</SelectOption>\n    </Select>\n  </SettingsRow>\n</SettingsList>"
+        },
+        {
+          "id": "bare",
+          "title": "Bare",
+          "code": "<SettingsList variant=\"bare\" title=\"Decisions\" description=\"The table draws its own surface.\">\n  <Table\n    size=\"sm\"\n    columns={[\n      { key: 'tool', header: 'Tool' },\n      { key: 'rule', header: 'Rule' },\n    ]}\n    rows={[{ id: '1', tool: 'Read', rule: 'Allow' }]}\n  />\n</SettingsList>"
         }
       ]
     },

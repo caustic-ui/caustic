@@ -3,11 +3,14 @@ import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Badge } from '../badge/badge.tsx';
 import { Button } from '../button/button.tsx';
 import { Input } from '../input/input.tsx';
+import { IconButton } from '../icon-button/icon-button.tsx';
 import { Select, SelectOption } from '../select/select.tsx';
 import { Switch } from '../switch/switch.tsx';
+import { Table } from '../table/table.tsx';
+import { RotateCcw } from '../../icons/index.ts';
 import { SettingsList, SettingsNote, SettingsRow } from './settings-list.tsx';
 
-const SETTINGS_VARIANTS = ['surface', 'ghost'] as const;
+const SETTINGS_VARIANTS = ['surface', 'ghost', 'bare'] as const;
 const LAYOUTS = ['inline', 'stacked'] as const;
 
 /** The candidate equal to value, else the fallback. Narrows the untyped harness props without a cast. */
@@ -42,6 +45,16 @@ export const fixture: Fixture = defineFixture({
           labelId="settings-list-tray"
           description="Closing the window leaves the app in the menu bar."
           disabled={disabled}
+          {...(props.leadReveal === 'hover' || props.leadReveal === 'always'
+            ? {
+                leadReveal: props.leadReveal,
+                lead: (
+                  <IconButton size="xs" label="Reset tray setting">
+                    <RotateCcw />
+                  </IconButton>
+                ),
+              }
+            : {})}
         >
           <Switch
             aria-labelledby="settings-list-tray"
@@ -115,6 +128,42 @@ export const fixture: Fixture = defineFixture({
         <SettingsRow label="Auto-save" labelId="auto-save-ex">
           <Switch aria-labelledby="auto-save-ex" size="sm" defaultChecked />
         </SettingsRow>
+      </SettingsList>
+    ),
+    readOnly: () => (
+      <SettingsList title="Connection">
+        <SettingsRow label="Status" description="Not available on this device" />
+      </SettingsList>
+    ),
+    leadReveal: () => (
+      <SettingsList title="Editor">
+        <SettingsRow
+          label="Font size"
+          labelId="font-size-ex"
+          leadReveal="hover"
+          lead={
+            <IconButton size="xs" label="Reset font size">
+              <RotateCcw />
+            </IconButton>
+          }
+        >
+          <Select aria-labelledby="font-size-ex" size="sm" defaultValue="14">
+            <SelectOption value="14">14</SelectOption>
+            <SelectOption value="16">16</SelectOption>
+          </Select>
+        </SettingsRow>
+      </SettingsList>
+    ),
+    bare: () => (
+      <SettingsList variant="bare" title="Decisions" description="The table draws its own surface.">
+        <Table
+          size="sm"
+          columns={[
+            { key: 'tool', header: 'Tool' },
+            { key: 'rule', header: 'Rule' },
+          ]}
+          rows={[{ id: '1', tool: 'Read', rule: 'Allow' }]}
+        />
       </SettingsList>
     ),
   },

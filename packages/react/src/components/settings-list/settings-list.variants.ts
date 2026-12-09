@@ -11,14 +11,15 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // Settings list. A section is a header over a surface; the surface holds rows (label on the left, control on the right)
 // and notes. Axes on the list:
-//   variant  surface (default, borderless matte bg-surface card with quiet border-subtle dividers) | ghost (bare rows).
+//   variant  surface (default, borderless matte bg-surface card with quiet border-subtle dividers) | ghost (bare rows) |
+//            bare (the header only: the children render untouched, with no face, inset, divider or clip).
 //   radius   a block radius (no full corner); md by default, the List corner.
 //   gap      auto (default) keeps the rows flush with a 1px border-subtle divider between them; a token adds space and
 //            then drops the dividers.
 //   size     xs, sm, md, lg, read by the rows from context; a row may set its own.
 // Classes are literal names so Tailwind sees them.
 
-export type SettingsListVariant = 'surface' | 'ghost';
+export type SettingsListVariant = 'surface' | 'ghost' | 'bare';
 
 /** Size steps of the list and its rows. */
 export type SettingsSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -68,12 +69,13 @@ type SettingsListSurfaceVariantAxes = {
  * (a list, an empty state, a note) take the row inset of the size, so they line up with the row text.
  */
 export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAxes> = cva(
-  'grid min-w-0 w-full overflow-hidden font-ui text-text',
+  'grid min-w-0 w-full font-ui text-text',
   {
     variants: {
       variant: {
-        surface: 'bg-surface',
-        ghost: 'bg-transparent',
+        surface: 'overflow-hidden bg-surface',
+        ghost: 'overflow-hidden bg-transparent',
+        bare: 'bg-transparent',
       },
       radius: radiusClass,
       gap: gapClass,
@@ -81,25 +83,33 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
     },
     compoundVariants: [
       // gap: auto keeps the rows flush and divides them with the hairline; a token replaces the dividers with space
-      { gap: 'auto', className: '[&>*+*]:border-t [&>*+*]:border-border-subtle' },
+      {
+        gap: 'auto',
+        variant: ['surface', 'ghost'],
+        className: '[&>*+*]:border-t [&>*+*]:border-border-subtle',
+      },
       // children that are not rows take the row inline inset (xs 12, 8; sm 16, 12; md 24, 16; lg 24, 16)
       {
         size: 'xs',
+        variant: ['surface', 'ghost'],
         className:
           '[&>:not([data-slot=settings-list-row])]:px-12 [&>:not([data-slot=settings-list-row])]:py-8',
       },
       {
         size: 'sm',
+        variant: ['surface', 'ghost'],
         className:
           '[&>:not([data-slot=settings-list-row])]:px-16 [&>:not([data-slot=settings-list-row])]:py-12',
       },
       {
         size: 'md',
+        variant: ['surface', 'ghost'],
         className:
           '[&>:not([data-slot=settings-list-row])]:px-24 [&>:not([data-slot=settings-list-row])]:py-16',
       },
       {
         size: 'lg',
+        variant: ['surface', 'ghost'],
         className:
           '[&>:not([data-slot=settings-list-row])]:px-24 [&>:not([data-slot=settings-list-row])]:py-16',
       },
@@ -217,7 +227,22 @@ export const settingsRowDescriptionVariants: VariantFn<SettingsRowDescriptionVar
 /** The end group of the top line: lead, then control (inline). */
 export const settingsRowEndVariants: StaticVariantFn = cva('flex flex-none items-center gap-8');
 
-export const settingsRowLeadVariants: StaticVariantFn = cva('flex flex-none items-center');
+type SettingsRowLeadVariantAxes = { reveal?: 'always' | 'hover' };
+
+/** The lead slot. reveal hover: hidden until the row is hovered or has focus inside; it stays in the tab order and is always shown where hover does not exist. */
+export const settingsRowLeadVariants: VariantFn<SettingsRowLeadVariantAxes> = cva(
+  'flex flex-none items-center',
+  {
+    variants: {
+      reveal: {
+        always: '',
+        hover:
+          'opacity-0 transition-opacity duration-quick ease-standard group-focus-within/settings-list-row:opacity-100 group-hover/settings-list-row:opacity-100 [@media(hover:none)]:opacity-100',
+      },
+    },
+    defaultVariants: { reveal: 'always' },
+  },
+);
 
 type SettingsRowControlVariantAxes = { layout?: 'inline' | 'stacked' };
 
