@@ -18,6 +18,7 @@ export type CheckRuleId =
   | 'compose-multi-primary'
   | 'layout-sibling-margin'
   | 'layout-card-in-card'
+  | 'layout-section-gap'
   | 'layout-card-soup'
   | 'layout-polar-ladder'
   | 'layout-proximity'
@@ -223,6 +224,17 @@ export const CHECK_RULES: CheckRule[] = [
       'a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX.',
     why: 'Stacking framed surfaces inside framed surfaces creates visual clutter ("card soup"), shrinks usable content width, and breaks the boundary escalation order (Space, then Surface, then 1px Hairline).',
     fix: 'Separate groups inside a card with spacing (`gap-16` or `gap-24`) or a symmetric 1px hairline divider (`border-t border-border-subtle pt-24`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-4 gap-4`) instead of nesting one card inside another.',
+  },
+  {
+    id: 'layout-section-gap',
+    severity: 'warning',
+    scope: 'design-system',
+    description:
+      'Two or more section parts (SettingsList, Card, WellCard) are direct children of a container with no gap-* or space-y-*.',
+    catches:
+      'a plain JSX element (`div`, `section`, ...) with a static class list whose direct children include two or more `SettingsList`, `Card` or `WellCard`, and whose classes have none of `gap-*`, `gap-x-*`, `gap-y-*`, `space-y-*`. A dynamic `className` (a variable, `cn()`, a template with holes) or a props spread is skipped, because the gap may come from elsewhere. A section with its own outer `mt-*` is reported by `layout-sibling-margin`.',
+    why: 'Sections do not carry their own outer margin; the page sets the spacing between them with the parent `gap`. Without it the sections touch at 0px and nothing else reports it.',
+    fix: 'Put `gap-16` or `gap-24` on the container (for example `grid gap-24` or `flex flex-col gap-24`).',
   },
   {
     id: 'layout-card-soup',

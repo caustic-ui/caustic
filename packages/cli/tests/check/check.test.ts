@@ -357,6 +357,15 @@ void describe('caustic check', () => {
     assert.match(fs[3]?.message ?? '', /<Card> is nested inside <WellCard>/);
   });
 
+  void it('layout-section-gap: warns on stacked sections with no container gap', async () => {
+    const fs = await findings('layout-section-gap.tsx', { rules: ['layout-section-gap'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      ['4:warning:<div className="grid">', '25:warning:<div>'],
+    );
+    assert.match(fs[0]?.message ?? '', /stacks 2 section parts/);
+  });
+
   void it('typo-semibold-banned: flags font-semibold in class strings', async () => {
     const fs = await findings('typo-semibold-banned.tsx', { rules: ['typo-semibold-banned'] });
     assert.deepEqual(
