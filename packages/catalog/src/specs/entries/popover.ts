@@ -21,7 +21,7 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     radius: 'Corner radius of the panel.',
     shadow: 'Elevation of the panel. Default md.',
-    size: 'Width and inset. xs: 240 wide, 10px padding, small type. sm: 240 wide, 14px padding. md: 280 wide, 14px padding. lg: 320 wide, 20px padding. Maximum width is 100% of the container.',
+    size: 'Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 24px padding. lg: 320 wide, 24px padding. Maximum width is 100% of the container.',
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial state.',
     anchor: 'The element the panel hangs from (rendered with asChild).',

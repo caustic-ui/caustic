@@ -4998,7 +4998,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Inset and gap: xs 8 / 6, sm 12 / 8, md 16 / 10, lg 20 / 12. Parts read it from the root (data-size).",
+            "description": "Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).",
             "values": [
               "xs",
               "sm",
@@ -12768,7 +12768,7 @@
             "type": "'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Inset and type: sm 6 / 10 body; md 8 / 12 body; lg 10 / 14 prose.",
+            "description": "Inset (block / inline) and type: sm 8 / 12 body; md 12 / 16 body; lg 16 / 24 prose.",
             "values": [
               "sm",
               "md",
@@ -14810,7 +14810,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Width and inset. xs: 240 wide, 10px padding, small type. sm: 240 wide, 14px padding. md: 280 wide, 14px padding. lg: 320 wide, 20px padding. Maximum width is 100% of the container.",
+            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 24px padding. lg: 320 wide, 24px padding. Maximum width is 100% of the container.",
             "values": [
               "xs",
               "sm",
@@ -19342,7 +19342,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
             "required": false,
-            "description": "Row height and type: sm 28 (small text), md 32 (row-md, body text, default), lg 36 (body, medium weight), xl 40 (body, medium weight, 16px side padding). Header cells take the same height as the rows.",
+            "description": "Row height and type: sm 36 (small text), md 44 (body text, default), lg 48 (body), xl 56 (body, 12px block padding). Header cells: sm 32, md 36, lg 36, xl 40. Regular weight in every size.",
             "values": [
               "sm",
               "md",
