@@ -16,7 +16,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'The faces of the shell and the panel.',
     radius: 'Shell corner radius (radius token).',
     shadow: 'Shell elevation (elevation token).',
-    size: 'Bezel, paddings and type together: bezel 2 / 3 / 4 / 6, panel padding 8 / 10 / 12 / 16.',
+    size: 'Bezel, paddings and type together: bezel 2 / 4 / 4 / 8, panel padding 12 / 16 / 24 / 32.',
     flush:
       'WellCardPanel: no padding and no gap; list rows run to the panel line and the panel clips them.',
     children: 'WellCardHeader, WellCardPanel and WellCardFooter.',

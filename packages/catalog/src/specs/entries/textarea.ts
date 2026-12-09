@@ -23,7 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultValue: 'Uncontrolled initial value.',
     variant:
       'Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.',
-    size: 'sm, md (default), or lg. md = form field (92px minimum, padding 10 12, body text, resizable); lg = form field with padding 12 16 and prose text; sm = compact field whose height follows rows, padding 8 10, body text, no resize.',
+    size: 'sm, md (default), or lg. md = form field (92px minimum, padding 12, body text, resizable); lg = form field with padding 16 and prose text; sm = compact field whose height follows rows, padding 8 12, body text, no resize.',
     rows: 'Native rows; the 92px minimum height wins when rows is small.',
     placeholder: 'Placeholder text (text-tertiary).',
     maxLength: 'Native limit. Show the count through Field.count.',

@@ -7,7 +7,7 @@ import { captionVariants } from './caption.variants.ts';
 export interface CaptionProps extends ComponentProps<'p'> {
   /** Colour. false is text-secondary, the description of a control; true is text-tertiary, for meta and hints. Default false. */
   muted?: boolean;
-  /** Type size: md 13 / 18 (body, default), sm 12 / 18 (small). */
+  /** Type size: md 14 / 20 (body, default), sm 13 / 18 (small). */
   size?: 'sm' | 'md';
   /** Caps the line length at 60 characters. Use it on a long description; leave it off a one-line label. Default false. */
   maxWidth?: boolean;

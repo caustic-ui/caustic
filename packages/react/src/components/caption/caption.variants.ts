@@ -4,7 +4,7 @@ import type { VariantFn } from '../../lib/cva-types.ts';
 type CaptionVariantAxes = { size?: 'sm' | 'md'; muted?: boolean; maxWidth?: boolean };
 
 // The description paragraph (FOUNDATION 글자, 설명은 text-secondary, 메타는 text-tertiary). A caption has no margin of its own:
-// the parent spaces it with gap. size sm is 12 / 18 (small), md is 13 / 18 (body). maxWidth caps the line at measure-body (60ch),
+// the parent spaces it with gap. size sm is 13 / 18 (small), md is 14 / 20 (body). maxWidth caps the line at measure-body (60ch),
 // the measure SectionHeader uses for its description.
 export const captionVariants: VariantFn<CaptionVariantAxes> = cva('m-0 font-ui text-pretty', {
   variants: {

@@ -1665,7 +1665,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Header row: xs 28 / small, sm 32 / body, md 44 / body medium, lg 48 / prose (16) medium with 8px block padding; leading icons and chevrons scale with the row and align in a 1lh box.",
+            "description": "Header row: xs 28 / small medium, sm 32 / body, md 48 / body medium, lg 56 / prose (16), with 4, 8, 12 and 16px block padding; leading icons and chevrons scale with the row and align in a 1lh box.",
             "values": [
               "xs",
               "sm",
@@ -1825,7 +1825,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "sm",
             "required": false,
-            "description": "Header row height and type: xs 28, sm 32 (default), md 44, lg 48 with larger type.",
+            "description": "Header row height and type: xs 28, sm 32 (default), md 48, lg 56 with larger type.",
             "values": [
               "xs",
               "sm",
@@ -2157,7 +2157,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "proposal: the band padding with the header type (xs 8 / 6, sm 10 / 8, md 12 / 10, lg 16 / 12). review: padding and gap (xs 10 / 8, sm compact / 10, md regular / 12, lg 20 / 16) and the title (body medium, title-sm). permission and question: inset and gap (xs 8 / 6, sm 10 / 8, md compact / 10, lg 16 / 12). Also the action buttons.",
+            "description": "proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.",
             "values": [
               "xs",
               "sm",
@@ -2410,7 +2410,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Chip height and type and the arrow size: xs 18 / sm 20 / md 24 / lg 28 high; arrow 12 / 12 / 14 / 16.",
+            "description": "Chip height and type and the arrow size: xs 20 / sm 24 / md 28 / lg 32 high; arrow 12 / 12 / 14 / 16.",
             "values": [
               "xs",
               "sm",
@@ -4793,7 +4793,7 @@
             "type": "'sm' | 'md'",
             "default": "md",
             "required": false,
-            "description": "Type size: md 13 / 18 (body, default), sm 12 / 18 (small).",
+            "description": "Type size: md 14 / 20 (body, default), sm 13 / 18 (small).",
             "values": [
               "sm",
               "md"
@@ -8521,7 +8521,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Padding 8, 10, 12 or 16 (xs, sm, md default, lg) and the matching code step.",
+            "description": "Padding 8, 12, 16 or 24 (xs, sm, md default, lg) and the matching code step.",
             "values": [
               "xs",
               "sm",
@@ -12016,7 +12016,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Whole-row size. Minimum height 32, 36, 44, 52. Inline padding 12, 12, 14, 16. Padding above and below the separator 4, 6, 8, 12. Type small (medium), body, body, body (medium). The separator spacing grows with the row. Mono values keep mono.",
+            "description": "Whole-row size. Minimum height 32, 32, 40, 52. Inline padding 12, 16, 16, 24. Padding above and below the separator 8, 8, 12, 16. Type small (medium), body, body, body (medium). The separator spacing grows with the row. Mono values keep mono.",
             "values": [
               "xs",
               "sm",
@@ -16404,7 +16404,7 @@
             "type": "'sm' | 'md' | 'lg'",
             "default": "sm",
             "required": false,
-            "description": "Title and description steps: lg = title-lg (21) / prose (page); md = title (17) / body (section); sm = title-sm (15) / body (list group, dense panel).",
+            "description": "Title and description steps: lg = title-lg (24) / prose (page); md = title (20) / body (section); sm = title-sm (16) / body (list group, dense panel).",
             "values": [
               "sm",
               "md",
@@ -20173,7 +20173,7 @@
             "type": "'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "sm, md (default), or lg. md = form field (92px minimum, padding 10 12, body text, resizable); lg = form field with padding 12 16 and prose text; sm = compact field whose height follows rows, padding 8 10, body text, no resize.",
+            "description": "sm, md (default), or lg. md = form field (92px minimum, padding 12, body text, resizable); lg = form field with padding 16 and prose text; sm = compact field whose height follows rows, padding 8 12, body text, no resize.",
             "values": [
               "sm",
               "md",
@@ -21498,7 +21498,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 2 and 6, 4 and 8, 6 and 8, 6 and 10 for xs, sm, md, lg.",
+            "description": "Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 4 and 8, 4 and 8, 8 and 12, 8 and 12 for xs, sm, md, lg.",
             "values": [
               "xs",
               "sm",
@@ -21668,7 +21668,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Bezel, paddings and type together: bezel 2 / 3 / 4 / 6, panel padding 8 / 10 / 12 / 16.",
+            "description": "Bezel, paddings and type together: bezel 2 / 4 / 4 / 8, panel padding 12 / 16 / 24 / 32.",
             "values": [
               "xs",
               "sm",

@@ -124,7 +124,7 @@ export interface CodeBlockProps extends Omit<ComponentProps<'div'>, 'onCopy'> {
   copyLabel?: string;
   /** Accessible name of the copy button after a copy, and the text the live region announces. */
   copiedLabel?: string;
-  /** Padding 8, 10, 12 or 16 (xs, sm, md default, lg) and the matching code step. */
+  /** Padding 8, 12, 16 or 24 (xs, sm, md default, lg) and the matching code step. */
   size?: CopyLineSize;
   /** Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline). */
   variant?: CopyLineVariant;
