@@ -14143,6 +14143,16 @@
           "required": false,
           "description": "popup mode: aria-label of the panel (dialog); defaults to aria-label."
         },
+        "popupWidth": {
+          "type": "'trigger' | 'content'",
+          "default": "trigger",
+          "required": false,
+          "description": "popup mode: width of the floating panel. trigger (default): as wide as the trigger. content: as wide as the widest option, never narrower than the trigger and never past the viewport, for long labels with a description or meta.",
+          "values": [
+            "trigger",
+            "content"
+          ]
+        },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
           "required": false,
@@ -14362,6 +14372,16 @@
             "type": "string",
             "required": false,
             "description": "popup mode: aria-label of the panel (dialog); defaults to aria-label."
+          },
+          "popupWidth": {
+            "type": "'trigger' | 'content'",
+            "default": "trigger",
+            "required": false,
+            "description": "popup mode: width of the floating panel. trigger (default): as wide as the trigger. content: as wide as the widest option, never narrower than the trigger and never past the viewport, for long labels with a description or meta.",
+            "values": [
+              "trigger",
+              "content"
+            ]
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",

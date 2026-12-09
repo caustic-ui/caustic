@@ -115,7 +115,7 @@ export const comboboxEmptyVariants: VariantFn<ComboboxEmptyVariantAxes> = cva(
   },
 );
 
-type ComboboxPanelVariantAxes = { inline?: boolean };
+type ComboboxPanelVariantAxes = { inline?: boolean; width?: 'trigger' | 'content' };
 
 /**
  * popup mode: the panel is the Menu surface (raised face, md corner, shadow md by default) holding the search, the listbox
@@ -129,11 +129,25 @@ export const comboboxPanelVariants: VariantFn<ComboboxPanelVariantAxes> = cva(
       // In place the panel enters once it mounted (it is conditionally mounted, so it has no exit).
       inline: {
         true: 'w-full animate-enter enter-scale origin-top',
-        false:
-          'z-60 w-[var(--radix-popover-trigger-width)] max-h-(--radix-popover-content-available-height) overflow-y-auto',
+        false: 'z-60 max-h-(--radix-popover-content-available-height) overflow-y-auto',
+      },
+      // trigger (default): as wide as the trigger. content: as wide as the widest option, never narrower than the trigger and
+      // never wider than the room the viewport leaves (popup panel only; in place the panel follows the combobox).
+      width: {
+        trigger: '',
+        content: '',
       },
     },
-    defaultVariants: { inline: false },
+    compoundVariants: [
+      { inline: false, width: 'trigger', className: 'w-[var(--radix-popover-trigger-width)]' },
+      {
+        inline: false,
+        width: 'content',
+        className:
+          'w-max min-w-[var(--radix-popover-trigger-width)] max-w-(--radix-popover-content-available-width)',
+      },
+    ],
+    defaultVariants: { inline: false, width: 'trigger' },
   },
 );
 

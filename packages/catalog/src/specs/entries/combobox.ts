@@ -32,6 +32,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'Corner of the field (the inline search Input or the popup trigger; both take it) and of the floating listbox or panel.',
     shadow: 'Elevation of the floating listbox or panel. Not the field, which is flat.',
     size: 'Forwarded to the field: the Input or trigger (sm 32, md 36 default, lg 40; compact 28, 32, 36). popup mode in place: also steps the trigger-to-panel gap (sm 12, md and lg 14). Option rows match the trigger height (sm 32, md 36, lg 40).',
+    popupWidth:
+      'popup mode: width of the floating panel. trigger (default): as wide as the trigger. content: as wide as the widest option, never narrower than the trigger and never past the viewport, for long labels with a description or meta.',
     mode: 'inline: the search Input is the field and the listbox drops under it. popup: a trigger opens a panel (search, listbox, footer).',
     value: 'Controlled chosen option value.',
     defaultValue: 'Uncontrolled initial value.',
