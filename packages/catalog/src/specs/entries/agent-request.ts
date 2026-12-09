@@ -40,9 +40,16 @@ export const entry: CatalogEntryInput = defineEntry({
     title:
       'The request. For a proposal, the plan name (it follows the lead, "Proposal: name"). For a review, a count title with AgentRequestCount. On a record, the outcome.',
     subtitle: 'Source line, consequence and undo hint, or the record detail.',
-    badge: 'Header badge text (Badge tone info), e.g. "Plan mode".',
+    badge:
+      'Header badge, pushed to the end. A string is drawn as a Badge tone info, e.g. "Plan mode"; any other node is rendered as given, so several Badge elements with their own tones can be composed.',
+    icon: "Replaces the kind's glyph: the tile glyph of a permission or question, or the orb of a proposal or review.",
+    busy: 'The answer is being sent: every action is disabled and the root is aria-busy. Say what is happening with busyLabel.',
+    busyLabel:
+      'Short status text at the start of the footer while busy (for example "Sending"). Announced politely; there is no built-in text.',
+    footerStart:
+      'Content at the start of the footer, before the actions: a disclosure button, a page indicator, a secondary button. The actions then sit at the end of the row.',
     actions:
-      "{ id, label, tone: primary | secondary | danger } in reading order; unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer.",
+      "{ id, label, tone: primary | secondary | danger, disabled } in reading order (disabled: the action is not pressable); unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer.",
     children: 'The free body: AgentRequestProse, AgentRequestSummary, a TokenDiff, a ChoiceGroup.',
   },
   events: {
