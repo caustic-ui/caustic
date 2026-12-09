@@ -36,7 +36,7 @@ export function InfoTip({
       side={side}
       align={align}
       anchor={
-        <IconButton data-slot="info-tip-trigger" label={label} size={buttonSize} radius="full">
+        <IconButton data-slot="info-tip" label={label} size={buttonSize} radius="full">
           <Info />
         </IconButton>
       }

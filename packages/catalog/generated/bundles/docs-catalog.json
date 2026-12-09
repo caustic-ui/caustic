@@ -22542,8 +22542,8 @@
       "parts": [],
       "slots": [
         {
-          "slot": "trigger",
-          "dataSlot": "info-tip-trigger",
+          "slot": "root",
+          "dataSlot": "info-tip",
           "el": "any",
           "optional": false
         }
