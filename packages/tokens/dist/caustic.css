@@ -18,11 +18,11 @@
   --cs-gray-light-800: oklch(0.4 0 0);
   --cs-gray-light-900: oklch(0.24 0 0);
   --cs-gray-light-950: oklch(0.18 0 0);
-  --cs-gray-dark-50: oklch(0.14 0 0);
-  --cs-gray-dark-100: oklch(0.175 0 0);
-  --cs-gray-dark-200: oklch(0.208 0 0);
-  --cs-gray-dark-300: oklch(0.248 0 0);
-  --cs-gray-dark-400: oklch(0.281 0 0);
+  --cs-gray-dark-50: oklch(0.105 0 0);
+  --cs-gray-dark-100: oklch(0.14 0 0);
+  --cs-gray-dark-200: oklch(0.175 0 0);
+  --cs-gray-dark-300: oklch(0.208 0 0);
+  --cs-gray-dark-400: oklch(0.248 0 0);
   --cs-gray-dark-500: oklch(0.4 0 0);
   --cs-gray-dark-600: oklch(0.52 0 0);
   --cs-gray-dark-700: oklch(0.65 0 0);
@@ -651,7 +651,7 @@
     --cs-spectrum-3: var(--cs-color-category-teal);
     /* semantic: dark */
     --cs-color-bg: oklch(0.14 0 0);
-    --cs-color-bg-sunken: oklch(0.14 0 0);
+    --cs-color-bg-sunken: oklch(0.105 0 0);
     --cs-color-surface: oklch(0.175 0 0);
     --cs-color-surface-raised: oklch(0.208 0 0);
     --cs-color-surface-muted: oklch(0.248 0 0);
@@ -763,19 +763,19 @@
     --cs-color-tint-pressed: color-mix(in oklab, currentColor 20%, transparent);
     /* opaque interaction fills over each surface (see FILLS) */
     --cs-color-fill-hover--on-bg: rgb(21 21 21);
-    --cs-color-fill-hover--on-bg-sunken: rgb(21 21 21);
+    --cs-color-fill-hover--on-bg-sunken: rgb(16 16 16);
     --cs-color-fill-hover--on-surface: rgb(28 28 28);
     --cs-color-fill-hover--on-surface-muted: rgb(44 44 44);
     --cs-color-fill-hover--on-surface-raised: rgb(35 35 35);
     --cs-color-fill-hover--on-surface-inverse: rgb(203 203 203);
     --cs-color-fill-pressed--on-bg: rgb(29 29 29);
-    --cs-color-fill-pressed--on-bg-sunken: rgb(29 29 29);
+    --cs-color-fill-pressed--on-bg-sunken: rgb(24 24 24);
     --cs-color-fill-pressed--on-surface: rgb(36 36 36);
     --cs-color-fill-pressed--on-surface-muted: rgb(51 51 51);
     --cs-color-fill-pressed--on-surface-raised: rgb(42 42 42);
     --cs-color-fill-pressed--on-surface-inverse: rgb(205 205 205);
     --cs-color-fill-selected--on-bg: rgb(34 34 34);
-    --cs-color-fill-selected--on-bg-sunken: rgb(34 34 34);
+    --cs-color-fill-selected--on-bg-sunken: rgb(29 29 29);
     --cs-color-fill-selected--on-surface: rgb(40 40 40);
     --cs-color-fill-selected--on-surface-muted: rgb(55 55 55);
     --cs-color-fill-selected--on-surface-raised: rgb(47 47 47);
@@ -804,7 +804,7 @@
   --cs-spectrum-3: var(--cs-color-category-teal);
   /* semantic: dark */
   --cs-color-bg: oklch(0.14 0 0);
-  --cs-color-bg-sunken: oklch(0.14 0 0);
+  --cs-color-bg-sunken: oklch(0.105 0 0);
   --cs-color-surface: oklch(0.175 0 0);
   --cs-color-surface-raised: oklch(0.208 0 0);
   --cs-color-surface-muted: oklch(0.248 0 0);
@@ -916,19 +916,19 @@
   --cs-color-tint-pressed: color-mix(in oklab, currentColor 20%, transparent);
   /* opaque interaction fills over each surface (see FILLS) */
   --cs-color-fill-hover--on-bg: rgb(21 21 21);
-  --cs-color-fill-hover--on-bg-sunken: rgb(21 21 21);
+  --cs-color-fill-hover--on-bg-sunken: rgb(16 16 16);
   --cs-color-fill-hover--on-surface: rgb(28 28 28);
   --cs-color-fill-hover--on-surface-muted: rgb(44 44 44);
   --cs-color-fill-hover--on-surface-raised: rgb(35 35 35);
   --cs-color-fill-hover--on-surface-inverse: rgb(203 203 203);
   --cs-color-fill-pressed--on-bg: rgb(29 29 29);
-  --cs-color-fill-pressed--on-bg-sunken: rgb(29 29 29);
+  --cs-color-fill-pressed--on-bg-sunken: rgb(24 24 24);
   --cs-color-fill-pressed--on-surface: rgb(36 36 36);
   --cs-color-fill-pressed--on-surface-muted: rgb(51 51 51);
   --cs-color-fill-pressed--on-surface-raised: rgb(42 42 42);
   --cs-color-fill-pressed--on-surface-inverse: rgb(205 205 205);
   --cs-color-fill-selected--on-bg: rgb(34 34 34);
-  --cs-color-fill-selected--on-bg-sunken: rgb(34 34 34);
+  --cs-color-fill-selected--on-bg-sunken: rgb(29 29 29);
   --cs-color-fill-selected--on-surface: rgb(40 40 40);
   --cs-color-fill-selected--on-surface-muted: rgb(55 55 55);
   --cs-color-fill-selected--on-surface-raised: rgb(47 47 47);
@@ -1111,7 +1111,7 @@
   --cs-spectrum-3: var(--cs-color-category-teal);
   /* semantic: dark */
   --cs-color-bg: oklch(0.14 0 0);
-  --cs-color-bg-sunken: oklch(0.14 0 0);
+  --cs-color-bg-sunken: oklch(0.105 0 0);
   --cs-color-surface: oklch(0.175 0 0);
   --cs-color-surface-raised: oklch(0.208 0 0);
   --cs-color-surface-muted: oklch(0.248 0 0);
@@ -1223,19 +1223,19 @@
   --cs-color-tint-pressed: color-mix(in oklab, currentColor 20%, transparent);
   /* opaque interaction fills over each surface (see FILLS) */
   --cs-color-fill-hover--on-bg: rgb(21 21 21);
-  --cs-color-fill-hover--on-bg-sunken: rgb(21 21 21);
+  --cs-color-fill-hover--on-bg-sunken: rgb(16 16 16);
   --cs-color-fill-hover--on-surface: rgb(28 28 28);
   --cs-color-fill-hover--on-surface-muted: rgb(44 44 44);
   --cs-color-fill-hover--on-surface-raised: rgb(35 35 35);
   --cs-color-fill-hover--on-surface-inverse: rgb(203 203 203);
   --cs-color-fill-pressed--on-bg: rgb(29 29 29);
-  --cs-color-fill-pressed--on-bg-sunken: rgb(29 29 29);
+  --cs-color-fill-pressed--on-bg-sunken: rgb(24 24 24);
   --cs-color-fill-pressed--on-surface: rgb(36 36 36);
   --cs-color-fill-pressed--on-surface-muted: rgb(51 51 51);
   --cs-color-fill-pressed--on-surface-raised: rgb(42 42 42);
   --cs-color-fill-pressed--on-surface-inverse: rgb(205 205 205);
   --cs-color-fill-selected--on-bg: rgb(34 34 34);
-  --cs-color-fill-selected--on-bg-sunken: rgb(34 34 34);
+  --cs-color-fill-selected--on-bg-sunken: rgb(29 29 29);
   --cs-color-fill-selected--on-surface: rgb(40 40 40);
   --cs-color-fill-selected--on-surface-muted: rgb(55 55 55);
   --cs-color-fill-selected--on-surface-raised: rgb(47 47 47);
