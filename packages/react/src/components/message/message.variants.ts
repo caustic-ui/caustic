@@ -12,29 +12,32 @@ type MessageVariantAxes = {
 // not a style of the bubble. variant is the look: soft (default) = fill-pressed face, no edge; subtle = soft plus
 // a 1px inside border edge; outline = the surface with a strong 1px edge. size steps
 // the inset and the type; radius is a block radius (no full). Motion: animate-rise on mount.
-export const messageVariants: VariantFn<MessageVariantAxes> = cva('grid animate-rise gap-8', {
-  variants: {
-    variant: {
-      soft: 'bg-fill-pressed text-text',
-      subtle: `bg-fill-pressed text-text ${subtleEdgeClass.neutral}`,
-      outline: 'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
+export const messageVariants: VariantFn<MessageVariantAxes> = cva(
+  'grid min-w-0 animate-rise grid-cols-[minmax(0,1fr)] gap-8',
+  {
+    variants: {
+      variant: {
+        soft: 'bg-fill-pressed text-text',
+        subtle: `bg-fill-pressed text-text ${subtleEdgeClass.neutral}`,
+        outline: 'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
+      },
+      radius: radiusClass,
+      size: {
+        sm: 'px-12 py-8 text-body',
+        md: 'px-16 py-12 text-body',
+        lg: 'px-24 py-16 text-prose',
+      },
     },
-    radius: radiusClass,
-    size: {
-      sm: 'px-12 py-8 text-body',
-      md: 'px-16 py-12 text-body',
-      lg: 'px-24 py-16 text-prose',
-    },
+    defaultVariants: { variant: 'soft', radius: 'md', size: 'md' },
   },
-  defaultVariants: { variant: 'soft', radius: 'md', size: 'md' },
-});
+);
 
 type MessageBodyVariantAxes = { streaming?: boolean };
 
 /** The message body: paragraphs and inline code, 8px apart, capped to reading measure. The writing cursor is a still bar after the last paragraph, in
  *  the text colour, never blinking and gone when the turn is done. */
 export const messageBodyVariants: VariantFn<MessageBodyVariantAxes> = cva(
-  'grid max-w-measure-prose gap-8 text-pretty',
+  'grid min-w-0 max-w-measure-prose grid-cols-[minmax(0,1fr)] gap-8 text-pretty [&>p]:[overflow-wrap:anywhere]',
   {
     variants: {
       streaming: {
