@@ -82,6 +82,8 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
   variant?: TableVariant;
   /** Container corner by radius token. Default md, the corner of a card. */
   radius?: BlockRadius;
+  /** page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, so a small table with short columns fits a narrow container (a Popover, a side panel) without scrolling. */
+  fit?: 'page' | 'content';
   /** Row height and type: sm 36, md 44 (default), lg 48, xl 56. */
   size?: TableSize;
 }
@@ -130,6 +132,7 @@ export function Table({
   selectionMode = 'none',
   onRowActivate,
   dividers = true,
+  fit = 'page',
   selectedKeys,
   defaultSelectedKeys = noSelectedKeys,
   onSelectedKeysChange,
@@ -234,7 +237,11 @@ export function Table({
       >
         <table
           data-slot="table-grid"
-          className="w-full min-w-table-min-w border-collapse text-body"
+          data-fit={fit}
+          className={cn(
+            'w-full border-collapse text-body',
+            fit === 'page' ? 'min-w-table-min-w' : 'min-w-0',
+          )}
         >
           <thead data-slot="table-head">
             <tr>

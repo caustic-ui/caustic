@@ -44,6 +44,7 @@ export const entry: CatalogEntryInput = defineEntry({
     summary: 'Footer summary; defaults to "<n> of <total> selected" when selectable.',
     page: 'Current page (1-based); enables the pager together with pageCount.',
     pageCount: 'Total pages.',
+    fit: 'page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, for a small table with short columns inside a Popover or a side panel.',
     maxHeight:
       'Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows (the header is sticky either way).',
     variant: 'Container look (see variants).',
