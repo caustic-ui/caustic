@@ -21140,38 +21140,47 @@
       "category-green-face",
       "category-green-edge",
       "category-green-ink",
+      "category-green-text",
       "category-yellow",
       "category-yellow-face",
       "category-yellow-edge",
       "category-yellow-ink",
+      "category-yellow-text",
       "category-coral",
       "category-coral-face",
       "category-coral-edge",
       "category-coral-ink",
+      "category-coral-text",
       "category-blue",
       "category-blue-face",
       "category-blue-edge",
       "category-blue-ink",
+      "category-blue-text",
       "category-purple",
       "category-purple-face",
       "category-purple-edge",
       "category-purple-ink",
+      "category-purple-text",
       "category-cobalt",
       "category-cobalt-face",
       "category-cobalt-edge",
       "category-cobalt-ink",
+      "category-cobalt-text",
       "category-teal",
       "category-teal-face",
       "category-teal-edge",
       "category-teal-ink",
+      "category-teal-text",
       "category-orange",
       "category-orange-face",
       "category-orange-edge",
       "category-orange-ink",
+      "category-orange-text",
       "category-pink",
       "category-pink-face",
       "category-pink-edge",
       "category-pink-ink",
+      "category-pink-text",
       "syntax-keyword",
       "syntax-string",
       "syntax-property",
@@ -22390,6 +22399,20 @@
           "css": "#00280c"
         }
       },
+      "category-green-text": {
+        "group": "category",
+        "use": "Text of a green category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#27713d",
+          "alpha": 1,
+          "css": "#27713d"
+        },
+        "dark": {
+          "hex": "#a2e8b0",
+          "alpha": 1,
+          "css": "#a2e8b0"
+        }
+      },
       "category-yellow": {
         "group": "category",
         "use": "Mark for the yellow category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -22444,6 +22467,20 @@
           "hex": "#291d00",
           "alpha": 1,
           "css": "#291d00"
+        }
+      },
+      "category-yellow-text": {
+        "group": "category",
+        "use": "Text of a yellow category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#7c631f",
+          "alpha": 1,
+          "css": "#7c631f"
+        },
+        "dark": {
+          "hex": "#f1d181",
+          "alpha": 1,
+          "css": "#f1d181"
         }
       },
       "category-coral": {
@@ -22502,6 +22539,20 @@
           "css": "#380400"
         }
       },
+      "category-coral-text": {
+        "group": "category",
+        "use": "Text of a coral category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#a84532",
+          "alpha": 1,
+          "css": "#a84532"
+        },
+        "dark": {
+          "hex": "#f6b0a1",
+          "alpha": 1,
+          "css": "#f6b0a1"
+        }
+      },
       "category-blue": {
         "group": "category",
         "use": "Mark for the blue category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -22556,6 +22607,20 @@
           "hex": "#002334",
           "alpha": 1,
           "css": "#002334"
+        }
+      },
+      "category-blue-text": {
+        "group": "category",
+        "use": "Text of a blue category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#1c6b91",
+          "alpha": 1,
+          "css": "#1c6b91"
+        },
+        "dark": {
+          "hex": "#addcf8",
+          "alpha": 1,
+          "css": "#addcf8"
         }
       },
       "category-purple": {
@@ -22614,6 +22679,20 @@
           "css": "#260c5d"
         }
       },
+      "category-purple-text": {
+        "group": "category",
+        "use": "Text of a purple category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#6a5bb8",
+          "alpha": 1,
+          "css": "#6a5bb8"
+        },
+        "dark": {
+          "hex": "#b4abfd",
+          "alpha": 1,
+          "css": "#b4abfd"
+        }
+      },
       "category-cobalt": {
         "group": "category",
         "use": "Mark for the cobalt category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -22668,6 +22747,20 @@
           "hex": "#001f56",
           "alpha": 1,
           "css": "#001f56"
+        }
+      },
+      "category-cobalt-text": {
+        "group": "category",
+        "use": "Text of a cobalt category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#105fd9",
+          "alpha": 1,
+          "css": "#105fd9"
+        },
+        "dark": {
+          "hex": "#8eb8fd",
+          "alpha": 1,
+          "css": "#8eb8fd"
         }
       },
       "category-teal": {
@@ -22726,6 +22819,20 @@
           "css": "#002a30"
         }
       },
+      "category-teal-text": {
+        "group": "category",
+        "use": "Text of a teal category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#0a7381",
+          "alpha": 1,
+          "css": "#0a7381"
+        },
+        "dark": {
+          "hex": "#59e7fe",
+          "alpha": 1,
+          "css": "#59e7fe"
+        }
+      },
       "category-orange": {
         "group": "category",
         "use": "Mark for the orange category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -22782,6 +22889,20 @@
           "css": "#3a1b00"
         }
       },
+      "category-orange-text": {
+        "group": "category",
+        "use": "Text of a orange category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#9b540c",
+          "alpha": 1,
+          "css": "#9b540c"
+        },
+        "dark": {
+          "hex": "#fec397",
+          "alpha": 1,
+          "css": "#fec397"
+        }
+      },
       "category-pink": {
         "group": "category",
         "use": "Mark for the pink category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -22836,6 +22957,20 @@
           "hex": "#450030",
           "alpha": 1,
           "css": "#450030"
+        }
+      },
+      "category-pink-text": {
+        "group": "category",
+        "use": "Text of a pink category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#b82989",
+          "alpha": 1,
+          "css": "#b82989"
+        },
+        "dark": {
+          "hex": "#ffa2d7",
+          "alpha": 1,
+          "css": "#ffa2d7"
         }
       },
       "syntax-keyword": {

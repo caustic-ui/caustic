@@ -208,6 +208,10 @@ function renderCategoryGenerated(): string {
       k === 'block' ? 'text-text-secondary' : `text-category-${k}-ink`,
     ),
     '',
+    ...keyRecord('categoryTextClass', (k) =>
+      k === 'block' ? 'text-text-secondary' : `text-category-${k}-text`,
+    ),
+    '',
     ...keyRecord('categoryMarkClass', (k) =>
       k === 'block' ? 'text-text-secondary' : `text-category-${k}`,
     ),

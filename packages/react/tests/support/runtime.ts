@@ -25,6 +25,11 @@ export async function startRuntimePage(): Promise<{
 }> {
   const harness = await startHarness();
   const page = await harness.newPage({ theme: 'light', freeze: false });
+  return { harness, page, urls: await startRuntimeOn(harness) };
+}
+
+/** The module URLs for a page of a harness the test already started (a test that needs a page per theme). */
+export async function startRuntimeOn(harness: Harness): Promise<RuntimeUrls> {
   const [mainCode, mergeCode] = await Promise.all([
     fetch(`${harness.url}/main.tsx`).then((r) => r.text()),
     fetch(`${harness.url}/@fs/${repoRoot}/packages/react/src/lib/merge-refs.ts`).then((r) =>
@@ -32,12 +37,8 @@ export async function startRuntimePage(): Promise<{
     ),
   ]);
   return {
-    harness,
-    page,
-    urls: {
-      react: matchImport(mergeCode, 'react\\.js'),
-      client: matchImport(mainCode, 'react-dom_client'),
-      dom: matchImport(mainCode, 'react-dom\\.js'),
-    },
+    react: matchImport(mergeCode, 'react\\.js'),
+    client: matchImport(mainCode, 'react-dom_client'),
+    dom: matchImport(mainCode, 'react-dom\\.js'),
   };
 }
