@@ -38,7 +38,7 @@ export const settingsListSectionVariants: StaticVariantFn = cva(
 );
 
 /** Header: the title row over the description. */
-export const settingsListHeaderVariants: StaticVariantFn = cva('grid min-w-0 gap-4');
+export const settingsListHeaderVariants: StaticVariantFn = cva('grid min-w-0 gap-4 empty:hidden');
 
 /** Title row: at least 28 high, the title takes the free width and the end action sits at the right. */
 export const settingsListTitleRowVariants: StaticVariantFn = cva(
@@ -230,7 +230,7 @@ export const settingsRowControlVariants: VariantFn<SettingsRowControlVariantAxes
 });
 
 /** The notes under a row: 4px apart. */
-export const settingsRowNotesVariants: StaticVariantFn = cva('grid min-w-0 gap-4');
+export const settingsRowNotesVariants: StaticVariantFn = cva('grid min-w-0 gap-4 empty:hidden');
 
 /** A note: the icon and text line, then the actions. */
 export const settingsNoteVariants: StaticVariantFn = cva('grid min-w-0 gap-8 font-ui');

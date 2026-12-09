@@ -175,7 +175,7 @@ type ChipLabelVariantAxes = { live?: boolean };
  * The label span. live shimmers the label while the item runs: the shimmer utility sweeps a gradient through the text, and
  * the global reduced-motion rule keeps it still.
  */
-export const chipLabelVariants: VariantFn<ChipLabelVariantAxes> = cva('', {
+export const chipLabelVariants: VariantFn<ChipLabelVariantAxes> = cva('min-w-0 truncate', {
   variants: { live: { true: 'shimmer', false: '' } },
   defaultVariants: { live: false },
 });
