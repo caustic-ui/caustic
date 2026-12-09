@@ -19144,7 +19144,7 @@
         "media": {
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\"."
+          "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\". A Caustic icon takes the size icon step; any other inline svg is an illustration and keeps its own size."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -19226,7 +19226,7 @@
           "media": {
             "type": "ReactNode",
             "required": false,
-            "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\"."
+            "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\". A Caustic icon takes the size icon step; any other inline svg is an illustration and keeps its own size."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -19399,6 +19399,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "illustration",
+          "title": "Illustration",
+          "code": "<EmptyState\n  size=\"xs\"\n  media={\n    <svg\n      data-testid=\"illustration\"\n      viewBox=\"0 0 240 60\"\n      width={240}\n      height={60}\n      role=\"img\"\n      aria-label=\"Empty chart\"\n    >\n      <rect x=\"0\" y=\"40\" width=\"240\" height=\"2\" fill=\"currentColor\" opacity=\"0.4\" />\n      <rect x=\"20\" y=\"20\" width=\"24\" height=\"20\" fill=\"currentColor\" opacity=\"0.4\" />\n      <rect x=\"60\" y=\"10\" width=\"24\" height=\"30\" fill=\"currentColor\" opacity=\"0.4\" />\n    </svg>\n  }\n  title=\"No data yet\"\n/>"
+        },
         {
           "id": "empty-state",
           "title": "Empty state",

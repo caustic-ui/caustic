@@ -9588,7 +9588,7 @@
           "media": {
             "type": "ReactNode",
             "required": false,
-            "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\"."
+            "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\". A Caustic icon takes the size icon step; any other inline svg is an illustration and keeps its own size."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",

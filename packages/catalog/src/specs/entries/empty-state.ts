@@ -23,7 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
     mark: "What sits above the title: 'icon' (the glyph of icon, in its tile), an element (drawn in the media row, like media) or null (nothing).",
     icon: 'The glyph above the title, in a quiet matte tile (1px subtle edge, muted fill) that steps with size; tone colours the glyph.',
     media:
-      'Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt="".',
+      'Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt="". A Caustic icon takes the size icon step; any other inline svg is an illustration and keeps its own size.',
     title: 'Short statement of what is missing.',
     description: 'One or two sentences.',
     actions:
