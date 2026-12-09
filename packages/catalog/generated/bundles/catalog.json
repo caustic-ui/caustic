@@ -12638,6 +12638,7 @@
           },
           "end": {
             "type": "ReactNode",
+            "default": false,
             "required": false,
             "description": "Trailing meta text or Kbd chord."
           },
@@ -12655,7 +12656,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Marks the chosen item (fill-selected; the check goes in the icon slot); sets aria-checked on radio / checkbox roles."
+            "description": "Marks the chosen item (fill-selected); sets aria-checked on radio / checkbox roles, which also draw a trailing check (an empty box when not chosen, so the end content lines up)."
           }
         },
         "MenuHeading": {
