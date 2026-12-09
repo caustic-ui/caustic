@@ -26088,6 +26088,7 @@
           },
           "end": {
             "type": "ReactNode",
+            "default": false,
             "required": false,
             "description": "Trailing meta text or Kbd chord."
           },
@@ -26105,7 +26106,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Marks the chosen item (fill-selected; the check goes in the icon slot); sets aria-checked on radio / checkbox roles."
+            "description": "Marks the chosen item (fill-selected); sets aria-checked on radio / checkbox roles, which also draw a trailing check (an empty box when not chosen, so the end content lines up)."
           }
         },
         "MenuHeading": {
@@ -26239,6 +26240,12 @@
           "optional": true
         },
         {
+          "slot": "check",
+          "dataSlot": "menu-check",
+          "el": "span",
+          "optional": true
+        },
+        {
           "slot": "item",
           "dataSlot": "menu-item",
           "el": "any",
@@ -26309,6 +26316,11 @@
         "suggestion-list"
       ],
       "examples": [
+        {
+          "id": "checkable",
+          "title": "Checkable",
+          "code": "<Menu aria-label=\"Sort\" inline defaultOpen>\n  <MenuGroup>\n    <MenuHeading>Sort by</MenuHeading>\n    <MenuItem role=\"menuitemradio\" selected>\n      Name\n    </MenuItem>\n    <MenuItem role=\"menuitemradio\">Modified</MenuItem>\n    <MenuItem role=\"menuitemcheckbox\" selected end=\"⌘1\">\n      Show hidden\n    </MenuItem>\n  </MenuGroup>\n</Menu>"
+        },
         {
           "id": "select-and-menu",
           "title": "Select and menu",

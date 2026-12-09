@@ -132,5 +132,16 @@ export const menuEndVariants: StaticVariantFn = cva(
   'ms-auto flex shrink-0 items-center gap-8 ps-12 text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
 );
 
+type MenuCheckVariantAxes = { end?: boolean };
+
+/** The selection mark of a radio or checkbox item: a 16px box after the label (and after any end content) that holds the check when chosen and stays empty when not, so the end content lines up across the items. Secondary, as the chosen option check of Combobox and Select; disabled colour. */
+export const menuCheckVariants: VariantFn<MenuCheckVariantAxes> = cva(
+  'flex size-icon-md shrink-0 items-center justify-center text-text-secondary group-data-[disabled]:text-text-disabled [&_svg]:size-full',
+  {
+    variants: { end: { true: '', false: 'ms-auto' } },
+    defaultVariants: { end: false },
+  },
+);
+
 /** A 1px rule. The list gap spaces it symmetrically from the rows. */
 export const menuSeparatorVariants: StaticVariantFn = cva('h-px w-full shrink-0 bg-border-subtle');

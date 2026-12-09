@@ -1720,6 +1720,7 @@
       "registryDependencies": [
         "hook-use-controllable-state",
         "hook-use-roving-items",
+        "icons",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
