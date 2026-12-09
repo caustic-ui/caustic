@@ -62,14 +62,14 @@ export const entry: CatalogEntryInput = defineEntry({
       Tab: 'cycles inside while modal',
     },
     pointer: [
-      'pressing the overlay closes it',
+      'pressing the overlay closes it (not when role="alertdialog")',
       'DialogClose buttons close it through onOpenChange(false)',
       'motion: scales in from 96% with a fade, duration-slow, ease-spring; the overlay fades with duration-base; reduced motion shows the surface without moving',
     ],
     a11yNotes: [
       'The close button has no built-in English name: your code supplies closeLabel whenever showClose is true (Sheet passes "Close").',
       'Always render a title (the title prop or DialogTitle); a description when there is supporting text. Without a description the sectioned frame drops aria-describedby.',
-      'A confirm that must be answered can pass role="alertdialog"; it is a plain pass-through, the dialog still closes on an outside press unless onInteractOutside prevents it.',
+      'A confirm that must be answered takes role="alertdialog": an outside press no longer dismisses it, Escape still closes it, and initial focus lands on the element marked data-autofocus or else the first footer button, so put the cancelling action first. Name the confirm Button by its outcome and give it tone="danger" only for a destructive one.',
       'Buttons name the outcome (Detach, Delete theme, Keep theme), not OK / Cancel pairs.',
       'The icon tile is aria-hidden.',
     ],
