@@ -89,11 +89,21 @@ function specOf(theme, name) {
   if (spec === undefined) throw new Error(`${theme}: unknown semantic color ${name}`);
   return spec;
 }
-const oklchSpec = (theme, spec) => {
-  const p = parse(spec);
-  return oklch(primitive(spec), p.alpha);
-};
 const kebab = (s) => String(s).replace(/\./g, '-');
+
+/* Runtime references: a semantic colour is emitted as a reference to its primitive, not as the resolved value, so
+   an app that overrides a primitive on :root moves every semantic colour that reads it. Alpha is color-mix() with
+   transparent; white and black are fixed and stay literal. The resolved values still drive contrast validation, the
+   JSON files and the docs below. */
+const primitiveRef = (name) =>
+  name === 'white' ? oklch([1, 0, 0]) : name === 'black' ? oklch([0, 0, 0]) : `var(--${P}-${name})`;
+const pct = (alpha) => `${+(alpha * 100).toFixed(4)}%`;
+const refSpec = (spec) => {
+  const { name, alpha } = parse(spec);
+  return alpha < 1
+    ? `color-mix(in oklab, ${primitiveRef(name)} ${pct(alpha)}, transparent)`
+    : primitiveRef(name);
+};
 
 // Every spec must resolve in both themes before anything is emitted.
 for (const theme of MODES)
@@ -157,14 +167,12 @@ const UNDER = {
   // surface-inverse: the selected item (the selected utility re-points the fills itself; no static class)
 };
 const onVar = (f, u) => `${P}-color-${kebab(f)}--on-${kebab(u)}`;
-// Over the inverted selection the fill direction flips too: it reads the dark theme's fill (paper alpha) on the ink.
-const opaqueOver = (theme, f, u) => {
-  const rgb =
-    u === 'surface-inverse'
-      ? ((fd) => over(fd.rgb, fd.alpha, layer(theme, u)))(resolveRgb('dark', f))
-      : layer(theme, `${f}@${u}`);
-  const [r, g, b] = rgb.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255));
-  return `rgb(${r} ${g} ${b})`;
+/** The composite is left for the browser: color-mix in sRGB is the alpha-over of the fill on the surface, and it
+    follows an overridden primitive or surface. Over the inverted selection the fill direction flips too: it reads
+    the dark theme's fill (paper alpha) on the ink. */
+const refOver = (theme, f, u) => {
+  const { name, alpha } = parse(specOf(u === 'surface-inverse' ? 'dark' : theme, f));
+  return `color-mix(in srgb, ${primitiveRef(name)} ${pct(alpha)}, var(--${P}-color-${kebab(u)}))`;
 };
 
 const results = [];
@@ -327,7 +335,7 @@ const themeBlock = (theme) => {
     out.push(
       v(
         `color-${kebab(name)}`,
-        FILLS.includes(name) ? `var(--${onVar(name, 'bg')})` : oklchSpec(theme, spec),
+        FILLS.includes(name) ? `var(--${onVar(name, 'bg')})` : refSpec(spec),
       ),
     );
   // A tint of the current text colour, for a control that sits on any face (a chip's remove button): alpha lives here.
@@ -337,7 +345,7 @@ const themeBlock = (theme) => {
   );
   out.push('  /* opaque interaction fills over each surface (see FILLS) */');
   for (const f of FILLS)
-    for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${opaqueOver(theme, f, u)};`);
+    for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
   for (const [k, s] of Object.entries(T.elevation[theme])) out.push(v(`elevation-${k}`, s));
   // A focused text field uses a calm mid-neutral edge plus a soft halo instead of the heavy keyboard focus ring.
   out.push(v('focus-field-halo', `0 0 0 3px var(--${P}-color-focus-field-halo)`));
