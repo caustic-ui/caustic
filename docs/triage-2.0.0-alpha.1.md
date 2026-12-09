@@ -45,3 +45,7 @@ The milestone for all of them is `2.0.0-alpha.1`.
 | #64 Message ghost | reframe | Split from #43. | `Message variant="ghost"`. |
 | #65 NavListGroup count | bug | Split from #43; fixed by the bug track. | |
 | #66 Textarea bare and focus rule | reframe | Split from #42. `PickerTrigger` already has `bare`. | `Textarea variant="bare"`; document the focus rule. |
+
+## #72 Radius tokens scale for squircle, plain CSS gets the wrong shape
+
+Verdict: gap. The scale is intended (a squircle reads smaller than a circular arc of the same radius), but the token set gave plain CSS no way to ask for the matching shape. Fix: `--cs-corner-shape` (`squircle` where supported, `round` elsewhere) is emitted next to `--cs-corner-scale`, and FOUNDATION documents the pairing `border-radius: var(--cs-radius-*); corner-shape: var(--cs-corner-shape)`. A CSS lint rule for the missing pairing is left out: `caustic check` does not parse consumer CSS files.
