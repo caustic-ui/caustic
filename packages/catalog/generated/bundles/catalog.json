@@ -12578,6 +12578,8 @@
         "NavListSubItem",
         "navListVariants",
         "navListHeading",
+        "navListHeadingEnd",
+        "navListHeadingCount",
         "navListGroup",
         "navListLink",
         "navListIcon",
@@ -12753,6 +12755,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "NavListItem entries in the group."
+          },
+          "count": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Count at the end of the heading row, before the action (for example the number of items in the group)."
           },
           "heading": {
             "type": "ReactNode",
