@@ -3,6 +3,406 @@
   "hueSweep": [],
   "results": [
     {
+      "theme": "light-more",
+      "fg": "border-subtle",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 3.48,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against bg"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border-subtle",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 3.43,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against bg-sunken"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border-subtle",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 3.53,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against surface"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border-subtle",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 3.53,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against surface-raised"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 4.81,
+      "pass": true,
+      "warn": false,
+      "note": "border against bg"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 4.71,
+      "pass": true,
+      "warn": false,
+      "note": "border against bg-sunken"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 4.92,
+      "pass": true,
+      "warn": false,
+      "note": "border against surface"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 4.92,
+      "pass": true,
+      "warn": false,
+      "note": "border against surface-raised"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border-strong",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 6.81,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against bg"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border-strong",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 6.62,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against bg-sunken"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border-strong",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 7.03,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against surface"
+    },
+    {
+      "theme": "light-more",
+      "fg": "border-strong",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 7.03,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against surface-raised"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-secondary",
+      "bg": "bg",
+      "min": 7,
+      "ratio": 15.35,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on bg"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-secondary",
+      "bg": "bg-sunken",
+      "min": 7,
+      "ratio": 14.43,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on bg-sunken"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-secondary",
+      "bg": "surface",
+      "min": 7,
+      "ratio": 16.45,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on surface"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-secondary",
+      "bg": "surface-raised",
+      "min": 7,
+      "ratio": 16.45,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on surface-raised"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-tertiary",
+      "bg": "bg",
+      "min": 7,
+      "ratio": 8.59,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on bg"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-tertiary",
+      "bg": "bg-sunken",
+      "min": 7,
+      "ratio": 8.08,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on bg-sunken"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-tertiary",
+      "bg": "surface",
+      "min": 7,
+      "ratio": 9.21,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on surface"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-tertiary",
+      "bg": "surface-raised",
+      "min": 7,
+      "ratio": 9.21,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on surface-raised"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-subtle",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.32,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against bg"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-subtle",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.32,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against bg-sunken"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-subtle",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.33,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against surface"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-subtle",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.25,
+      "pass": true,
+      "warn": false,
+      "note": "border-subtle against surface-raised"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 7.31,
+      "pass": true,
+      "warn": false,
+      "note": "border against bg"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 7.31,
+      "pass": true,
+      "warn": false,
+      "note": "border against bg-sunken"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 7.22,
+      "pass": true,
+      "warn": false,
+      "note": "border against surface"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 7.01,
+      "pass": true,
+      "warn": false,
+      "note": "border against surface-raised"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-strong",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 9.73,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against bg"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-strong",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 9.73,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against bg-sunken"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-strong",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 9.5,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against surface"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "border-strong",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 9.13,
+      "pass": true,
+      "warn": false,
+      "note": "border-strong against surface-raised"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-secondary",
+      "bg": "bg",
+      "min": 7,
+      "ratio": 11.99,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on bg"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-secondary",
+      "bg": "bg-sunken",
+      "min": 7,
+      "ratio": 11.99,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on bg-sunken"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-secondary",
+      "bg": "surface",
+      "min": 7,
+      "ratio": 11.42,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on surface"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-secondary",
+      "bg": "surface-raised",
+      "min": 7,
+      "ratio": 10.72,
+      "pass": true,
+      "warn": false,
+      "note": "text-secondary on surface-raised"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-tertiary",
+      "bg": "bg",
+      "min": 7,
+      "ratio": 9.27,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on bg"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-tertiary",
+      "bg": "bg-sunken",
+      "min": 7,
+      "ratio": 9.27,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on bg-sunken"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-tertiary",
+      "bg": "surface",
+      "min": 7,
+      "ratio": 8.83,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on surface"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-tertiary",
+      "bg": "surface-raised",
+      "min": 7,
+      "ratio": 8.29,
+      "pass": true,
+      "warn": false,
+      "note": "text-tertiary on surface-raised"
+    },
+    {
       "theme": "light",
       "fg": "text",
       "bg": "bg",

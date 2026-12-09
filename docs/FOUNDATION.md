@@ -62,5 +62,5 @@ OKLCH, `color-mix()`, and `linear()` curves require Chrome/Edge 113+, Safari 17+
 ## Not covered
 
 - Terminal colors (`ansi-*`) and extended syntax highlighting.
-- High-contrast theme (the token checker already accepts a third item in `themes`).
+- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines and quiet text, and `tokens:check` verifies those pairs.
 - Design canvas tokens (artboard selection, guides, rulers).

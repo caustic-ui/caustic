@@ -216,6 +216,37 @@ export const themes = { light: themeOf(0), dark: themeOf(1) };
    [foreground, background, minimum, note, level?]. Only the core text and the labels on fills fail the build; every
    other pair is reported ('warn'). text-disabled is not measured. A background may be "<token>@<token>". */
 const tone4 = ['success', 'warning', 'danger', 'info'];
+/**
+ * The increased-contrast branch (`prefers-contrast: more`, or `data-contrast="more"` as a manual override): the tokens
+ * that carry hairlines and quiet text are raised, everything else keeps its theme value. Borders reach 3:1 against the
+ * adjacent surface (WCAG 1.4.11) and secondary and tertiary text reach 7:1.
+ */
+export const contrastMore = {
+  light: {
+    'border-subtle': 'gray-light-950/0.5',
+    border: 'gray-light-950/0.6',
+    'border-strong': 'gray-light-950/0.7',
+    'text-secondary': 'gray-light-900',
+    'text-tertiary': 'gray-light-800',
+  },
+  dark: {
+    'border-subtle': 'white/0.5',
+    border: 'white/0.6',
+    'border-strong': 'white/0.7',
+    'text-secondary': 'gray-dark-900',
+    'text-tertiary': 'gray-dark-800',
+  },
+};
+/** Rules for the increased-contrast branch: [foreground, background, minimum ratio, note]. A failure fails the token build. */
+export const contrastMoreRules = [
+  ...['border-subtle', 'border', 'border-strong'].flatMap((b) =>
+    ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [b, s, 3, `${b} against ${s}`]),
+  ),
+  ...['text-secondary', 'text-tertiary'].flatMap((t) =>
+    ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [t, s, 7, `${t} on ${s}`]),
+  ),
+];
+
 export const contrastRules = [
   ...['bg', 'surface', 'surface-raised'].map((bg) => ['text', bg, 4.5, 'text on bg and surfaces']),
   ...['bg', 'surface', 'surface-raised'].map((bg) => [
