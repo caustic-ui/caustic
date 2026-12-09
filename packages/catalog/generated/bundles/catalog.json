@@ -15137,6 +15137,11 @@
       "parts": [],
       "exportProps": {
         "Progress": {
+          "category": {
+            "type": "CategoryIndex | CategoryKind",
+            "required": false,
+            "description": "The hue of tone category: 1 to 9, or a kind (inject, hook, drive, tool, block), as on Badge. Unset is blue. Ignored unless tone is category."
+          },
           "decorative": {
             "type": "boolean",
             "default": false,
@@ -15196,15 +15201,16 @@
             ]
           },
           "tone": {
-            "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+            "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'category'",
             "required": false,
-            "description": "Fill colour. neutral is the ink; status tones fill with the status solid.",
+            "description": "Fill colour. neutral is the ink; status tones fill with the status solid; category fills with a category hue (what the bar measures, never a status).",
             "values": [
               "neutral",
               "success",
               "warning",
               "danger",
-              "info"
+              "info",
+              "category"
             ]
           },
           "value": {

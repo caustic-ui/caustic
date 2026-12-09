@@ -2,6 +2,12 @@
 import type { ComponentProps, JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import {
+  categoryKey,
+  categorySolidClass,
+  type CategoryIndex,
+  type CategoryKind,
+} from '../../lib/category.ts';
 import type { Tone } from '../../lib/common-props.ts';
 import {
   progressIndicator,
@@ -23,8 +29,10 @@ export interface ProgressProps extends Omit<ComponentProps<'div'>, 'children'> {
   high?: number | undefined;
   /** 'bar' (default) is a horizontal track; 'ring' is a compact arc. */
   layout?: 'bar' | 'ring' | undefined;
-  /** Status colour of the fill. neutral (default) is the ink; the status tones fill with the status solid. */
-  tone?: Tone | undefined;
+  /** Colour of the fill. neutral (default) is the ink; the status tones fill with the status solid; category fills with a category hue chosen by category (what the bar measures, never a status). */
+  tone?: Tone | 'category' | undefined;
+  /** The hue of tone category: 1 to 9, or a kind (inject, hook, drive, tool, block), as on Badge. Unset is blue. Ignored unless tone is category. */
+  category?: CategoryIndex | CategoryKind | undefined;
   /** Bar height 2, 4, 6 or 8 px; ring 12, 14, 20 or 28 px. */
   size?: 'xs' | 'sm' | 'md' | 'lg' | undefined;
   /** Accessible name (aria-label); or use aria-labelledby. */
@@ -51,6 +59,7 @@ export function Progress({
   high,
   layout,
   tone: toneProp,
+  category,
   size,
   label,
   valueText,
@@ -61,7 +70,14 @@ export function Progress({
   const shape = layout ?? 'bar';
   const ring = shape === 'ring';
   const meter = kindProp === 'meter';
-  const tone: Tone = toneProp ?? (meter ? meterTone(value, max, low, high) : 'neutral');
+  const isCategory = toneProp === 'category';
+  const key = isCategory ? categoryKey(category) : undefined;
+  const tone: Tone = isCategory
+    ? 'neutral'
+    : (toneProp ?? (meter ? meterTone(value, max, low, high) : 'neutral'));
+  // The block kind has no hue of its own: it fills with the ink, as neutral does.
+  const hueVar =
+    key !== undefined && key !== 'block' ? `var(--cs-color-category-${key})` : undefined;
   const clamped = Math.max(0, Math.min(max, value));
   const pct = max > 0 ? (clamped / max) * 100 : 0;
   const fill = cssVars({ '--cs-progress': `${pct}%` });
@@ -72,7 +88,8 @@ export function Progress({
       data-slot="progress"
       data-kind={meter ? 'meter' : 'progress'}
       data-layout={shape}
-      data-tone={tone}
+      data-tone={isCategory ? 'category' : tone}
+      data-category={key}
       data-size={size ?? 'md'}
       aria-label={decorative ? undefined : label}
       aria-valuetext={decorative ? undefined : valueText}
@@ -89,11 +106,18 @@ export function Progress({
           <span
             data-slot="progress-indicator"
             className={progressRingIndicator({ size: size ?? 'md', tone })}
-            style={fill}
+            style={hueVar === undefined ? fill : { ...fill, borderColor: hueVar }}
           />
         </>
       ) : (
-        <span data-slot="progress-indicator" className={progressIndicator({ tone })} style={fill} />
+        <span
+          data-slot="progress-indicator"
+          className={cn(
+            progressIndicator({ tone }),
+            key !== undefined && key !== 'block' && categorySolidClass[key],
+          )}
+          style={fill}
+        />
       )}
     </div>
   );

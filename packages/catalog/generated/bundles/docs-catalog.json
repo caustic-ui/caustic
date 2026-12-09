@@ -31795,6 +31795,11 @@
       ],
       "el": "div",
       "props": {
+        "category": {
+          "type": "CategoryIndex | CategoryKind",
+          "required": false,
+          "description": "The hue of tone category: 1 to 9, or a kind (inject, hook, drive, tool, block), as on Badge. Unset is blue. Ignored unless tone is category."
+        },
         "decorative": {
           "type": "boolean",
           "default": false,
@@ -31854,15 +31859,16 @@
           ]
         },
         "tone": {
-          "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+          "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'category'",
           "required": false,
-          "description": "Fill colour. neutral is the ink; status tones fill with the status solid.",
+          "description": "Fill colour. neutral is the ink; status tones fill with the status solid; category fills with a category hue (what the bar measures, never a status).",
           "values": [
             "neutral",
             "success",
             "warning",
             "danger",
-            "info"
+            "info",
+            "category"
           ]
         },
         "value": {
@@ -31878,6 +31884,11 @@
       },
       "exportProps": {
         "Progress": {
+          "category": {
+            "type": "CategoryIndex | CategoryKind",
+            "required": false,
+            "description": "The hue of tone category: 1 to 9, or a kind (inject, hook, drive, tool, block), as on Badge. Unset is blue. Ignored unless tone is category."
+          },
           "decorative": {
             "type": "boolean",
             "default": false,
@@ -31937,15 +31948,16 @@
             ]
           },
           "tone": {
-            "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+            "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'category'",
             "required": false,
-            "description": "Fill colour. neutral is the ink; status tones fill with the status solid.",
+            "description": "Fill colour. neutral is the ink; status tones fill with the status solid; category fills with a category hue (what the bar measures, never a status).",
             "values": [
               "neutral",
               "success",
               "warning",
               "danger",
-              "info"
+              "info",
+              "category"
             ]
           },
           "value": {
@@ -31976,7 +31988,8 @@
             "success",
             "warning",
             "danger",
-            "info"
+            "info",
+            "category"
           ],
           "description": "Status colour of the fill. neutral (default) is the ink: surface-inverse on a bar, the same ink arc on a ring. success = finished, warning = at risk, danger = failed, info = informational; each fills with its status solid.",
           "owner": "root"
@@ -32034,6 +32047,11 @@
         "file-upload"
       ],
       "examples": [
+        {
+          "id": "category",
+          "title": "Category",
+          "code": "<div className=\"grid w-240 gap-12\">\n  <Progress label=\"Storage\" value={64} tone=\"category\" category=\"tool\" />\n  <Progress layout=\"ring\" label=\"Storage\" value={64} tone=\"category\" category=\"tool\" />\n</div>"
+        },
         {
           "id": "progress-ring",
           "title": "Progress ring",

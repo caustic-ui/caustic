@@ -2050,6 +2050,7 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "lib-category",
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
