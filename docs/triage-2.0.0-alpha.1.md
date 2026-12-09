@@ -49,3 +49,19 @@ The milestone for all of them is `2.0.0-alpha.1`.
 ## #72 Radius tokens scale for squircle, plain CSS gets the wrong shape
 
 Verdict: gap. The scale is intended (a squircle reads smaller than a circular arc of the same radius), but the token set gave plain CSS no way to ask for the matching shape. Fix: `--cs-corner-shape` (`squircle` where supported, `round` elsewhere) is emitted next to `--cs-corner-scale`, and FOUNDATION documents the pairing `border-radius: var(--cs-radius-*); corner-shape: var(--cs-corner-shape)`. A CSS lint rule for the missing pairing is left out: `caustic check` does not parse consumer CSS files.
+
+## Second batch
+
+| Issue | Verdict | Reason | Planned change |
+|---|---|---|---|
+| #90 `EmptyState` media sizes every svg | gap | The icon step is meant for Caustic icons; an inline illustration is a different mark and must keep its size. | Icon sizing applies to `svg[data-icon]` only. |
+| #98 `CodeDiff` wrap | gap | One long line scrolls the whole diff sideways in a narrow column. Wrapping is a structural switch, not a look (B5). | `CodeDiff wrap`: lines wrap anywhere, number and sign stay on the first line. |
+| #99 `ListDescription` multi-line values | gap | One truncated line is the default and stays; a value that needs several lines has no path. | `valueWrap` (list and row), value cell is a `div`; `termWidth="xs"` (64). |
+| #101 `MenuItem` radio and checkbox mark | gap | The variants already describe a trailing check, but nothing draws it. | Checkable items draw a trailing check, or an empty box of the same size. `MenuRadioGroup` is not added: `selected` per item wires a set. |
+| #102 non-modal floating panel | later | A draggable or docked panel with focus return and Escape collapse is a new composite (B7): it needs its own design pass (placement, drag, docking), not a prop on `Dialog` or `Popover`. Too large for alpha.1. | Stays open for a later release. |
+| #104 `ListRowButton` leading slot | gap | `icon` is a fixed 16px box by design, so a badge or kind chip has no place before the title. | `lead` slot: auto width, aligned to the first line, next to `icon`. |
+| #106 `Progress` category colour | gap | `Badge` and `Chip` take `tone="category"`; a usage bar coloured by what it measures cannot use a status tone without changing its meaning. | `Progress tone="category" category`, same keys as `Badge`, neutral track. |
+| #107 `Sheet` and `Dialog` inside a container | later | Scoping modality to a region changes the focus trap, the inert region and the backdrop, and needs its own design. | Stays open for a later release. |
+| #109 `Card` gap axis and `asChild` | split | `size` sets the inset and the gap together on purpose (one rhythm per size); an independent `gap` axis would add a second spacing scale (B4). `asChild` is a real gap: a card in a `ul` needs an `li` wrapper. | `asChild` on `Card`. Different inner rhythm: put the groups in a `grid gap-*` of their own. |
+
+Closed by the bug track and not triaged here: #97, #108.
