@@ -27,9 +27,11 @@ import { ToneScopeContext } from '../../lib/tone-scope.ts';
 import { useRovingItems } from '../../hooks/use-roving-items.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import {
+  menuDescriptionVariants,
   menuEndVariants,
   menuHeadingVariants,
   menuIconVariants,
+  menuTextVariants,
   menuItemVariants,
   menuSeparatorVariants,
   menuSurfaceVariants,
@@ -65,6 +67,8 @@ export interface MenuItemProps extends Omit<ComponentProps<'button'>, 'onSelect'
   disabled?: boolean;
   /** Leading icon or swatch. */
   icon?: ReactNode;
+  /** One line after the label on the same baseline (caption, tertiary), cut with an ellipsis before the label. The row keeps its height; for a longer explanation use the `end` slot or a Popover. */
+  description?: ReactNode;
   /** Trailing meta text or Kbd chord. */
   end?: ReactNode;
   /** Activated by pointer, Enter or Space. Call preventDefault() to keep the menu open. */
@@ -243,6 +247,7 @@ export function MenuItem({
   danger = false,
   disabled = false,
   icon,
+  description,
   end,
   onSelect,
   onClick,
@@ -274,9 +279,20 @@ export function MenuItem({
           {icon}
         </span>
       )}
-      <span data-slot="menu-label" className="min-w-0 truncate">
-        {children}
-      </span>
+      {description !== null && description !== undefined ? (
+        <span data-slot="menu-text" className={menuTextVariants()}>
+          <span data-slot="menu-label" className="max-w-full shrink-0 truncate">
+            {children}
+          </span>
+          <span data-slot="menu-description" className={menuDescriptionVariants()}>
+            {description}
+          </span>
+        </span>
+      ) : (
+        <span data-slot="menu-label" className="min-w-0 truncate">
+          {children}
+        </span>
+      )}
       {end !== null && end !== undefined && (
         <span data-slot="menu-end" className={menuEndVariants()}>
           {end}

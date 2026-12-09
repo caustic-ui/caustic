@@ -25594,6 +25594,11 @@
             "required": false,
             "description": "Destructive item: the label and icon take the danger text colour; the hover and highlight take danger-wash."
           },
+          "description": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "One line after the label on the same baseline (caption, tertiary), cut with an ellipsis before the label. The row keeps its height; for a longer explanation use the `end` slot or a Popover."
+          },
           "disabled": {
             "type": "boolean",
             "default": false,
@@ -25727,10 +25732,24 @@
           "optional": true
         },
         {
+          "slot": "text",
+          "dataSlot": "menu-text",
+          "el": "span",
+          "optional": true
+        },
+        {
           "slot": "label",
           "dataSlot": "menu-label",
           "el": "span",
-          "optional": false
+          "parent": "text",
+          "optional": true
+        },
+        {
+          "slot": "description",
+          "dataSlot": "menu-description",
+          "el": "span",
+          "parent": "text",
+          "optional": true
         },
         {
           "slot": "end",
@@ -25812,6 +25831,11 @@
           "id": "select-and-menu",
           "title": "Select and menu",
           "code": "<>\n  <PickerTrigger\n    open\n    aria-haspopup=\"menu\"\n    trailing={<PickerTriggerChevron />}\n    leading={\n      <Badge token size=\"sm\" swatch=\"var(--cs-color-category-blue)\">\n        lagoon\n      </Badge>\n    }\n  >\n    Theme\n  </PickerTrigger>\n  <Menu aria-label=\"Themes\" inline defaultOpen>\n    <MenuGroup>\n      <MenuHeading>Themes</MenuHeading>\n      <MenuItem selected icon={<Check />} end=\"default\">\n        Lagoon\n      </MenuItem>\n      <MenuItem icon={<Moon />}>Lagoon Dark</MenuItem>\n      <MenuItem\n        data-highlighted=\"\"\n        icon={<Palette />}\n        end={\n          <>\n            <Kbd>⌘</Kbd>\n            <Kbd>3</Kbd>\n          </>\n        }\n      >\n        Orbit Brand\n      </MenuItem>\n    </MenuGroup>\n    <MenuSeparator />\n    <MenuItem icon={<WandSparkles />}>Generate from prompt…</MenuItem>\n    <MenuItem danger icon={<Trash2 />}>\n      Delete theme\n    </MenuItem>\n  </Menu>\n</>"
+        },
+        {
+          "id": "description",
+          "title": "Description",
+          "code": "<Menu aria-label=\"Permission mode\" inline defaultOpen>\n  <MenuItem selected icon={<Check />} description=\"Ask before each edit\">\n    Default\n  </MenuItem>\n  <MenuItem icon={<Moon />} description=\"Edits apply without asking\">\n    Accept edits\n  </MenuItem>\n</Menu>"
         }
       ]
     },
