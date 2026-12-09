@@ -17259,10 +17259,10 @@
             "description": "Uncontrolled initial width in px; 352 when omitted."
           },
           "dividers": {
-            "type": "boolean",
+            "type": "boolean | 'header' | 'footer'",
             "default": true,
             "required": false,
-            "description": "Hairlines under the header and above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header); the footer hairline is always on."
+            "description": "Hairlines: true (default) both, false none, \"header\" only the line under the header, \"footer\" only the line above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header)."
           },
           "footer": {
             "type": "ReactNode",
@@ -17273,6 +17273,12 @@
             "type": "(width: number) => string",
             "required": false,
             "description": "aria-valuetext builder passed to the handle."
+          },
+          "frame": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Part of an inset shell frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge. Use it beside the stage of AppShell variant=\"inset\"."
           },
           "header": {
             "type": "ReactNode",
