@@ -40,6 +40,12 @@ export const entry: CatalogEntryInput = defineEntry({
     disabled:
       'Turns the box off: disabled fill and hairline edge (flat at rest with no drop shadow), controls off.',
     sendDisabled: 'Disables send and Enter only.',
+    allowEmptySend:
+      'Lets send and Enter submit an empty text, for a message that carries only attachments in context. Gate it with sendDisabled when nothing is attached either.',
+    onInputKeyDown:
+      'keydown on the textarea, called before the built-in Enter-to-send. Call preventDefault() to take the key, for example arrows and Enter in a suggestion list.',
+    onInputPaste:
+      'paste on the textarea (files, images). Call preventDefault() to stop the text paste.',
     context:
       'Image thumbnails (ComposerImage) and file chips (Chip size sm) inside the box, above the text.',
     notice: 'A band above the box with the reason the box is closed.',

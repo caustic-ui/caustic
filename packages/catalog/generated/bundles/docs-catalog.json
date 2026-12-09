@@ -15129,6 +15129,12 @@
           "required": false,
           "description": "Footer chips at the start, after the attach button."
         },
+        "allowEmptySend": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Lets send and Enter submit an empty text, for a message that carries only attachments in context. Gate it with sendDisabled when nothing is attached either."
+        },
         "attachLabel": {
           "type": "string",
           "default": "",
@@ -15219,6 +15225,12 @@
             "required": false,
             "description": "Footer chips at the start, after the attach button."
           },
+          "allowEmptySend": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Lets send and Enter submit an empty text, for a message that carries only attachments in context. Gate it with sendDisabled when nothing is attached either."
+          },
           "attachLabel": {
             "type": "string",
             "default": "",
@@ -15266,6 +15278,16 @@
             "type": "() => void",
             "required": false,
             "description": "the attach button is pressed"
+          },
+          "onInputKeyDown": {
+            "type": "((event: KeyboardEvent<HTMLTextAreaElement>) => void)",
+            "required": false,
+            "description": "keydown on the textarea, called before the built-in Enter-to-send. Call preventDefault() to take the key, for example arrows and Enter in a suggestion list."
+          },
+          "onInputPaste": {
+            "type": "((event: ClipboardEvent<HTMLTextAreaElement>) => void)",
+            "required": false,
+            "description": "paste on the textarea (files, images). Call preventDefault() to stop the text paste."
           },
           "onStop": {
             "type": "() => void",
@@ -15572,6 +15594,16 @@
         "onAttach": {
           "payload": "",
           "when": "the attach button is pressed",
+          "owner": "root"
+        },
+        "onInputKeyDown": {
+          "payload": "KeyboardEvent<HTMLTextAreaElement>",
+          "when": "",
+          "owner": "root"
+        },
+        "onInputPaste": {
+          "payload": "ClipboardEvent<HTMLTextAreaElement>",
+          "when": "",
           "owner": "root"
         },
         "onStop": {

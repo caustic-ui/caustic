@@ -5,6 +5,7 @@ import {
   Fragment,
   isValidElement,
   useRef,
+  type ClipboardEvent,
   type ComponentProps,
   type FormEvent,
   type KeyboardEvent,
@@ -63,6 +64,12 @@ export interface ComposerProps extends Omit<
   disabled?: boolean;
   /** Disables send and Enter only. */
   sendDisabled?: boolean | undefined;
+  /** Lets send and Enter submit an empty text, for a message that carries only attachments (`context`). Gate it with `sendDisabled` when nothing is attached either. */
+  allowEmptySend?: boolean | undefined;
+  /** keydown on the textarea, called before the built-in Enter-to-send. Call preventDefault() to take the key (arrows and Enter in a suggestion list). */
+  onInputKeyDown?: ((event: KeyboardEvent<HTMLTextAreaElement>) => void) | undefined;
+  /** paste on the textarea (files, images). Call preventDefault() to stop the text paste. */
+  onInputPaste?: ((event: ClipboardEvent<HTMLTextAreaElement>) => void) | undefined;
   /** Inside the box, above the text: ComposerImage thumbnails for images, Chip (size sm) for other files and one-shot picks. Images take the first row, every other item the row below. Nothing renders without it. */
   context?: ReactNode;
   /** A band above the box, for the reason the box is closed (the conversation ended, someone else is driving). */
@@ -93,6 +100,9 @@ export function Composer({
   stopping = false,
   disabled = false,
   sendDisabled = false,
+  allowEmptySend = false,
+  onInputKeyDown,
+  onInputPaste,
   context,
   notice,
   actions,
@@ -110,11 +120,13 @@ export function Composer({
 
   const submit = () => {
     const trimmed = text.trim();
-    if (disabled || sendDisabled || trimmed === '') return;
+    if (disabled || sendDisabled || (trimmed === '' && !allowEmptySend)) return;
     onSubmit?.(trimmed);
     if (value === undefined) setText('');
   };
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    onInputKeyDown?.(e);
+    if (e.defaultPrevented) return;
     if (e.key !== 'Enter' || e.shiftKey) return;
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     e.preventDefault();
@@ -197,6 +209,7 @@ export function Composer({
           className={composerInputVariants()}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
+          {...(onInputPaste !== undefined ? { onPaste: onInputPaste } : {})}
         />
         <div data-slot="composer-footer" className={composerFooterVariants()}>
           <div data-slot="composer-actions" className={composerActionsVariants()}>
@@ -246,7 +259,7 @@ export function Composer({
                 radius="full"
                 size="sm"
                 label={sendLabel}
-                disabled={disabled || sendDisabled || text.trim() === ''}
+                disabled={disabled || sendDisabled || (text.trim() === '' && !allowEmptySend)}
               >
                 <ArrowUp />
               </IconButton>

@@ -2,6 +2,27 @@ import type { Scenario } from '../scenario-types.ts';
 
 export const scenarios = [
   {
+    name: 'onInputKeyDown sees the key before the built-in handler',
+    props: { defaultValue: 'Add saved cards' },
+    steps: [
+      { do: 'focus', slot: 'input' },
+      { do: 'press', key: 'Enter' },
+    ],
+    expect: [
+      { event: 'onInputKeyDown', calls: 1 },
+      { event: 'onSubmit', args: ['Add saved cards'] },
+    ],
+  },
+  {
+    name: 'allowEmptySend submits with no text',
+    props: { defaultValue: '', allowEmptySend: true },
+    steps: [
+      { do: 'focus', slot: 'input' },
+      { do: 'press', key: 'Enter' },
+    ],
+    expect: [{ event: 'onSubmit', args: [''] }],
+  },
+  {
     name: 'Enter submits',
     props: {
       defaultValue: 'Add saved cards',
