@@ -67,6 +67,7 @@ import { fixture as numberStepper } from './components/number-stepper/number-ste
 import { fixture as otpInput } from './components/otp-input/otp-input.fixture.tsx';
 import { fixture as overflowCluster } from './components/overflow-cluster/overflow-cluster.fixture.tsx';
 import { fixture as pageContainer } from './components/page-container/page-container.fixture.tsx';
+import { fixture as pageIndicator } from './components/page-indicator/page-indicator.fixture.tsx';
 import { fixture as pagination } from './components/pagination/pagination.fixture.tsx';
 import { fixture as paintWell } from './components/paint-well/paint-well.fixture.tsx';
 import { fixture as pickerTrigger } from './components/picker-trigger/picker-trigger.fixture.tsx';
@@ -182,6 +183,7 @@ export const fixtures: Record<string, Fixture> = {
   'otp-input': otpInput,
   'overflow-cluster': overflowCluster,
   'page-container': pageContainer,
+  'page-indicator': pageIndicator,
   pagination: pagination,
   'paint-well': paintWell,
   'picker-trigger': pickerTrigger,

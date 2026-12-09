@@ -74,6 +74,7 @@ export * from './components/number-stepper/index.ts';
 export * from './components/otp-input/index.ts';
 export * from './components/overflow-cluster/index.ts';
 export * from './components/page-container/index.ts';
+export * from './components/page-indicator/index.ts';
 export * from './components/pagination/index.ts';
 export * from './components/paint-well/index.ts';
 export * from './components/picker-trigger/index.ts';

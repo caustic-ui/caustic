@@ -22251,6 +22251,7 @@
         "list-description",
         "message",
         "nav-list",
+        "page-indicator",
         "paint-well",
         "popover",
         "position-size",
@@ -28930,6 +28931,271 @@
           "id": "widths",
           "title": "Widths",
           "code": "<div className=\"flex w-full flex-col gap-24\">\n  <PageContainer width=\"narrow\" density=\"compact\">\n    <Card>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle>Narrow (52rem)</CardTitle>\n          <CardDescription>\n            Best for focused settings, forms, and long-form reading.\n          </CardDescription>\n        </CardHeading>\n      </CardHeader>\n    </Card>\n  </PageContainer>\n  <PageContainer width=\"lg\" density=\"product\">\n    <Card>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle>Large (72rem)</CardTitle>\n          <CardDescription>\n            Default measure for dashboards and workspace pages.\n          </CardDescription>\n        </CardHeading>\n      </CardHeader>\n    </Card>\n  </PageContainer>\n  <PageContainer width=\"xl\" density=\"editorial\" gutters=\"editorial\">\n    <Card>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle>Extra large (80rem)</CardTitle>\n          <CardDescription>\n            Wide showcase and marketing layouts with generous editorial gutters.\n          </CardDescription>\n        </CardHeading>\n      </CardHeader>\n    </Card>\n  </PageContainer>\n</div>"
+        }
+      ]
+    },
+    "page-indicator": {
+      "id": "page-indicator",
+      "name": "PageIndicator",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "A compact pager for a card that shows a few items one at a time: pressable bars, previous and next, and an n / total count.",
+      "keywords": [
+        "pager",
+        "page dots",
+        "carousel dots",
+        "page indicator",
+        "bars",
+        "one at a time",
+        "questions pager",
+        "wizard dots"
+      ],
+      "pairs": [
+        "card",
+        "agent-request",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "stepper",
+          "when": "it shows linear progress through labelled steps, not pressable pages"
+        },
+        {
+          "id": "pagination",
+          "when": "it pages a long data set with page numbers"
+        }
+      ],
+      "guidance": [
+        "Use it when a card pages through two to about eight items and the user can jump to any of them.",
+        "It is not progress: a page can be done out of order. Pass done(index) for the filled bars.",
+        "Name each page with labels (for example the question text) so a bar has an accessible name."
+      ],
+      "labelRequired": false,
+      "import": "import { PageIndicator } from '@caustic-ui/react';",
+      "exports": [
+        "PageIndicator"
+      ],
+      "el": "div",
+      "props": {
+        "count": {
+          "type": "number",
+          "required": true,
+          "description": "Number of pages."
+        },
+        "defaultValue": {
+          "type": "number",
+          "default": 0,
+          "required": false,
+          "description": "Initial current page when uncontrolled. Default 0."
+        },
+        "done": {
+          "type": "(index: number) => boolean",
+          "default": false,
+          "required": false,
+          "description": "Function from a page index to whether that page is done. A done bar is filled, an open bar is hollow."
+        },
+        "labels": {
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Accessible name of each page, one per index. Default \"Page n\"."
+        },
+        "nextLabel": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the next button."
+        },
+        "previousLabel": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the previous button."
+        },
+        "showControls": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Show previous and next buttons around the bars. Needs previousLabel and nextLabel."
+        },
+        "showCount": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Show the \"n / total\" count after the bars."
+        },
+        "size": {
+          "type": "'xs' | 'sm'",
+          "default": "sm",
+          "required": false,
+          "description": "Mark size: xs (4px bars) or sm (6px bars, default).",
+          "values": [
+            "xs",
+            "sm"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "required": false,
+          "description": "Controlled current page, 0-based."
+        }
+      },
+      "exportProps": {
+        "PageIndicator": {
+          "count": {
+            "type": "number",
+            "required": true,
+            "description": "Number of pages."
+          },
+          "defaultValue": {
+            "type": "number",
+            "default": 0,
+            "required": false,
+            "description": "Initial current page when uncontrolled. Default 0."
+          },
+          "done": {
+            "type": "(index: number) => boolean",
+            "default": false,
+            "required": false,
+            "description": "Function from a page index to whether that page is done. A done bar is filled, an open bar is hollow."
+          },
+          "labels": {
+            "type": "readonly string[]",
+            "required": false,
+            "description": "Accessible name of each page, one per index. Default \"Page n\"."
+          },
+          "nextLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the next button."
+          },
+          "onValueChange": {
+            "type": "(index: number) => void",
+            "required": false,
+            "description": "a page is chosen by press, the arrow keys, Home, End or the previous and next buttons"
+          },
+          "previousLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the previous button."
+          },
+          "showControls": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Show previous and next buttons around the bars. Needs previousLabel and nextLabel."
+          },
+          "showCount": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Show the \"n / total\" count after the bars."
+          },
+          "size": {
+            "type": "'xs' | 'sm'",
+            "default": "sm",
+            "required": false,
+            "description": "Mark size: xs (4px bars) or sm (6px bars, default).",
+            "values": [
+              "xs",
+              "sm"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "required": false,
+            "description": "Controlled current page, 0-based."
+          }
+        }
+      },
+      "variants": {
+        "done": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
+        }
+      },
+      "sizes": {
+        "values": [
+          "xs",
+          "sm"
+        ],
+        "default": "sm"
+      },
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "page-indicator",
+          "el": "div",
+          "optional": false
+        },
+        {
+          "slot": "previous",
+          "dataSlot": "page-indicator-previous",
+          "el": "any",
+          "parent": "root",
+          "optional": true
+        },
+        {
+          "slot": "track",
+          "dataSlot": "page-indicator-track",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
+          "slot": "bar",
+          "dataSlot": "page-indicator-bar",
+          "el": "button",
+          "parent": "track",
+          "optional": false
+        },
+        {
+          "slot": "next",
+          "dataSlot": "page-indicator-next",
+          "el": "any",
+          "parent": "root",
+          "optional": true
+        },
+        {
+          "slot": "count",
+          "dataSlot": "page-indicator-count",
+          "el": "span",
+          "parent": "root",
+          "optional": true
+        }
+      ],
+      "events": {
+        "onValueChange": {
+          "payload": "number",
+          "when": "a page is chosen by press, the arrow keys, Home, End or the previous and next buttons",
+          "owner": "root"
+        }
+      },
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "The bars are buttons in a group; the current one has aria-current=\"step\" and is the only tab stop. Arrow keys, Home and End move between pages.",
+          "Each bar is named by labels[index], so done and open pages are announced by the page name rather than by colour."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [
+        "icon-button"
+      ],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "code": "<div className=\"grid justify-items-start gap-12\">\n  <PageIndicator count={4} size=\"xs\" defaultValue={1} done={(i) => i === 0} />\n  <PageIndicator count={4} size=\"sm\" defaultValue={1} done={(i) => i === 0} />\n</div>"
         }
       ]
     },
