@@ -96,16 +96,16 @@ export const emptyStateText: VariantFn<EmptyStateTextVariantAxes> = cva(
 
 type EmptyStateMediaVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
-/** Media in place of the icon: icons and images in a centred row. Icons take text-secondary at the size's icon step. */
+/** Media in place of the icon: icons and images in a centred row. A Caustic icon (svg[data-icon]) takes text-secondary at the size's icon step; any other svg is an illustration and keeps its own size. */
 export const emptyStateMedia: VariantFn<EmptyStateMediaVariantAxes> = cva(
   'flex items-center justify-center text-text-secondary',
   {
     variants: {
       size: {
-        xs: 'gap-4 [&_img]:max-h-control-md [&_svg]:size-icon-md',
-        sm: 'gap-8 [&_img]:max-h-control-lg [&_svg]:size-icon-lg',
-        md: 'gap-8 [&_img]:max-h-control-2xl [&_svg]:size-icon-xl',
-        lg: 'gap-12 [&_img]:max-h-control-2xl [&_svg]:size-icon-xl',
+        xs: 'gap-4 [&_img]:max-h-control-md [&_svg[data-icon]]:size-icon-md',
+        sm: 'gap-8 [&_img]:max-h-control-lg [&_svg[data-icon]]:size-icon-lg',
+        md: 'gap-8 [&_img]:max-h-control-2xl [&_svg[data-icon]]:size-icon-xl',
+        lg: 'gap-12 [&_img]:max-h-control-2xl [&_svg[data-icon]]:size-icon-xl',
       },
     },
     defaultVariants: { size: 'md' },
