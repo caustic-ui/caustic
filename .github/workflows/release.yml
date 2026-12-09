@@ -1,4 +1,4 @@
-# Manual release workflow with npm provenance attestation.
+# Manual release workflow using npm Trusted Publishing (OIDC) with provenance attestation.
 # Run after merging a version/changelog commit (with regenerated IR, catalog, and registry artifacts) to main.
 name: release
 on:
@@ -32,7 +32,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: package.json
-          registry-url: 'https://registry.npmjs.org'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Validate release version and dist-tag
@@ -65,8 +64,6 @@ jobs:
       - if: ${{ !inputs.dry_run }}
         run: pnpm release -- --tag "${{ inputs.dist_tag }}"
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: 'true'
+          pnpm_config_provenance: 'true'
       - if: ${{ !inputs.dry_run }}
         run: git push --follow-tags
