@@ -2,9 +2,10 @@
 // collapses the sidebar even when the viewport is wide.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
 import { renderFixture, startHarness, type Harness } from './support/browser.ts';
 
-const sidebarVisible = (page: import('playwright').Page) =>
+const sidebarVisible = (page: Page) =>
   page.evaluate(() => {
     const el = document.querySelector('[data-slot="app-shell-sidebar"]');
     return el ? getComputedStyle(el).display !== 'none' : false;
