@@ -97,6 +97,18 @@ export const fixture: Fixture = defineFixture({
     ),
   ),
   examples: {
+    wrap: () => (
+      <div className="w-[320px]">
+        <CodeDiff aria-label="Changes to parser.ts" filename="parser.ts" wrap>
+          <CodeDiffLine number={1}>{'const a = 1;'}</CodeDiffLine>
+          <CodeDiffLine kind="add" number={2}>
+            {
+              'const veryLongIdentifierName = someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree);'
+            }
+          </CodeDiffLine>
+        </CodeDiff>
+      </div>
+    ),
     'realization-review': () => (
       <CodeDiff aria-label="Changes to PricingCard.tsx" filename="PricingCard.tsx">
         {lines()}

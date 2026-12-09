@@ -6268,6 +6268,12 @@
               "outline",
               "ghost"
             ]
+          },
+          "wrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
           }
         },
         "CodeDiffComment": {

@@ -11928,6 +11928,12 @@
             "outline",
             "ghost"
           ]
+        },
+        "wrap": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
         }
       },
       "exportProps": {
@@ -12008,6 +12014,12 @@
               "outline",
               "ghost"
             ]
+          },
+          "wrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
           }
         },
         "CodeDiffComment": {
@@ -12400,6 +12412,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "wrap",
+          "title": "Wrap",
+          "code": "<div className=\"w-[320px]\">\n  <CodeDiff aria-label=\"Changes to parser.ts\" filename=\"parser.ts\" wrap>\n    <CodeDiffLine number={1}>{'const a = 1;'}</CodeDiffLine>\n    <CodeDiffLine kind=\"add\" number={2}>\n      {\n        'const veryLongIdentifierName = someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree);'\n      }\n    </CodeDiffLine>\n  </CodeDiff>\n</div>"
+        },
         {
           "id": "realization-review",
           "title": "Realization review",
