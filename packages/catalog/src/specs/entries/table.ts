@@ -49,7 +49,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows (the header is sticky either way).',
     variant: 'Container look (see variants).',
     radius: 'Container corner by radius token.',
-    size: 'Row height and type: sm 28 (small text), md 32 (row-md, body text, default), lg 36 (body, medium weight), xl 40 (body, medium weight, 16px side padding). Header cells take the same height as the rows.',
+    size: 'Row height and type: sm 36 (small text), md 44 (body text, default), lg 48 (body), xl 56 (body, 12px block padding). Header cells: sm 32, md 36, lg 36, xl 40. Regular weight in every size.',
   },
   events: {
     onSelectedKeysChange:
