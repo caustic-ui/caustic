@@ -7,6 +7,8 @@ import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { Collapse, useChangedSinceMount } from '../../lib/motion-presets.tsx';
 import {
+  toolCallBadgeVariants,
+  toolCallBelowVariants,
   toolCallChevronVariants,
   toolCallCommandVariants,
   toolCallDetailVariants,
@@ -17,6 +19,7 @@ import {
   toolCallPathVariants,
   toolCallRowVariants,
   toolCallStatusVariants,
+  toolCallTagsVariants,
   toolCallTargetVariants,
   toolCallTextVariants,
   toolCallVariants,
@@ -45,6 +48,18 @@ export interface ToolCallProps extends Omit<ComponentProps<'div'>, 'children' | 
   /** Uncontrolled initial state. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Before the target: where the tool came from (a Badge size xs naming the server or plugin). */
+  badge?: ReactNode;
+  /** After the target: inline tags, each its own button (for example a policy note). They sit above the row's press target and do not toggle it. */
+  tags?: ReactNode;
+  /** A strip under the row that stays visible while the row is closed: the last output line, a block reason, source chips. It is replaced by the result when the row opens. */
+  below?: ReactNode;
+  /** A row inside a group (an activity header that folds several calls): 28 high, a smaller status mark, and the chevron cell is kept when the row cannot open so every row of the group ends on one line. */
+  compact?: boolean;
+  /** A low-signal tool (a memory read, a skill load): the verb is regular weight and tertiary. */
+  quiet?: boolean;
+  /** How the verb is drawn: text (default) or name (a raw tool name in the code voice, when no friendly verb is known). */
+  verbKind?: 'text' | 'name';
   /** The result. With it the whole row is a button that opens it. */
   children?: ReactNode;
 }
@@ -115,6 +130,12 @@ export function ToolCall({
   target,
   targetKind = 'text',
   meta,
+  badge,
+  tags,
+  below,
+  compact = false,
+  quiet = false,
+  verbKind = 'text',
   status = 'done',
   statusLabel,
   open,
@@ -137,6 +158,9 @@ export function ToolCall({
   const label = [verb, target, statusLabel]
     .filter((part) => part !== undefined && part !== '')
     .join(', ');
+  const hasBadge = badge !== null && badge !== undefined;
+  const layered = tags !== null && tags !== undefined;
+  const hasBelow = below !== null && below !== undefined;
   const row = (
     <>
       {icon !== null && icon !== undefined && (
@@ -144,11 +168,21 @@ export function ToolCall({
           {icon}
         </span>
       )}
-      <span data-slot="tool-call-verb" className={toolCallVerbVariants()}>
+      <span data-slot="tool-call-verb" className={toolCallVerbVariants({ quiet, verbKind })}>
         {verb}
       </span>
       <span data-slot="tool-call-target" className={toolCallTargetVariants()}>
+        {hasBadge && (
+          <span data-slot="tool-call-badge" className={toolCallBadgeVariants()}>
+            {badge}
+          </span>
+        )}
         {target !== undefined && target !== '' && <Target kind={targetKind} text={target} />}
+        {layered && (
+          <span data-slot="tool-call-tags" className={toolCallTagsVariants()}>
+            {tags}
+          </span>
+        )}
         {meta !== null && meta !== undefined && (
           <span data-slot="tool-call-meta" className={toolCallMetaVariants()}>
             {meta}
@@ -161,7 +195,7 @@ export function ToolCall({
           data-status={status}
           aria-hidden
           className={cn(
-            toolCallStatusVariants({ status }),
+            toolCallStatusVariants({ status, compact }),
             changed && (status === 'failed' || status === 'blocked') && 'animate-pop',
           )}
         >
@@ -174,13 +208,15 @@ export function ToolCall({
               <span>{statusLabel}</span>
             ))}
         </span>
-        {hasDetail && (
+        {hasDetail ? (
           <ChevronRight
             aria-hidden
             data-slot="tool-call-chevron"
             className={toolCallChevronVariants()}
           />
-        )}
+        ) : compact ? (
+          <span aria-hidden data-slot="tool-call-chevron-cell" className="size-icon-sm shrink-0" />
+        ) : null}
       </span>
     </>
   );
@@ -188,17 +224,38 @@ export function ToolCall({
     <div
       data-slot="tool-call"
       data-status={status}
+      data-compact={compact || undefined}
+      data-quiet={quiet || undefined}
       className={cn(toolCallVariants(), className)}
       {...props}
     >
-      {hasDetail ? (
+      {hasDetail && layered ? (
+        <div
+          data-slot="tool-call-row"
+          data-open={shown || undefined}
+          className={toolCallRowVariants({ toggle: true, compact, layered: true })}
+        >
+          <button
+            type="button"
+            data-slot="tool-call-toggle"
+            aria-expanded={shown}
+            aria-controls={shown ? detailId : undefined}
+            aria-label={label}
+            className="absolute inset-0 cursor-pointer rounded-sm outline-none"
+            onClick={() => setOpen(!isOpen)}
+          />
+          <div className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-8">
+            {row}
+          </div>
+        </div>
+      ) : hasDetail ? (
         <button
           type="button"
           data-slot="tool-call-row"
           aria-expanded={shown}
           aria-controls={shown ? detailId : undefined}
           aria-label={label}
-          className={toolCallRowVariants({ toggle: true })}
+          className={toolCallRowVariants({ toggle: true, compact })}
           onClick={() => setOpen(!isOpen)}
         >
           {row}
@@ -208,9 +265,14 @@ export function ToolCall({
           data-slot="tool-call-row"
           role="group"
           aria-label={label}
-          className={toolCallRowVariants({ toggle: false })}
+          className={toolCallRowVariants({ toggle: false, compact })}
         >
           {row}
+        </div>
+      )}
+      {hasBelow && !shown && (
+        <div data-slot="tool-call-below" className={toolCallBelowVariants()}>
+          {below}
         </div>
       )}
       {hasDetail && (
