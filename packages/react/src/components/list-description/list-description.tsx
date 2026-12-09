@@ -35,6 +35,8 @@ export interface ListDescriptionRowProps extends Omit<
   copyValue?: string;
   /** The copy button was activated; the argument is copyValue. The value is also written to the clipboard when available. */
   onCopy?: (value: string) => void;
+  /** Accessible name of the copy button: a string, or a function of the term. Unset is "Copy <term>" ("Copy" when the term is not a string); set it to translate. */
+  copyLabel?: string | ((term: ReactNode) => string);
 }
 
 export interface ListDescriptionProps extends ComponentProps<'dl'> {
@@ -95,6 +97,7 @@ export function ListDescriptionRow({
   code = false,
   copyValue,
   onCopy,
+  copyLabel,
   className,
   children,
   ...props
@@ -130,7 +133,11 @@ export function ListDescriptionRow({
           <div data-slot="list-description-action" role="none" className={listDescriptionAction()}>
             <IconButton
               size="xs"
-              label={typeof term === 'string' ? `Copy ${term}` : 'Copy'}
+              label={
+                typeof copyLabel === 'function'
+                  ? copyLabel(term)
+                  : (copyLabel ?? (typeof term === 'string' ? `Copy ${term}` : 'Copy'))
+              }
               onClick={copy}
             >
               <Copy />
