@@ -12587,14 +12587,15 @@
             "description": "The message is still being written: aria-busy while true so partial text is not announced; the body carries data-streaming and a writing cursor (a 2px bar after the last paragraph, in the text colour, never blinking) that goes when the turn is done. The mark moves only while streaming."
           },
           "variant": {
-            "type": "'soft' | 'subtle' | 'outline'",
+            "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Look of the bubble: soft (default), outline or subtle (soft plus a border edge).",
+            "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
             "values": [
               "soft",
               "subtle",
-              "outline"
+              "outline",
+              "ghost"
             ]
           }
         },
