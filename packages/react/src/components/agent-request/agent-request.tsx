@@ -38,6 +38,8 @@ export interface AgentRequestAction {
   id: string;
   label: ReactNode;
   tone?: 'primary' | 'secondary' | 'danger';
+  /** Not pressable (the answer is not ready, or this outcome does not apply). */
+  disabled?: boolean;
 }
 
 /** The actions each kind shows when `actions` is unset. */
@@ -90,8 +92,16 @@ export interface AgentRequestProps extends Omit<ComponentProps<'div'>, 'title'> 
   title: ReactNode;
   /** The line under the title (source, consequence and undo), or the record detail on the title line. */
   subtitle?: ReactNode;
-  /** Header badge (Badge tone info), pushed to the end, e.g. "Plan mode". */
+  /** Header badge, pushed to the end. A string is drawn as a Badge tone info ("Plan mode"); any other node is rendered as given, so several Badge elements with their own tones can be composed. */
   badge?: ReactNode;
+  /** Replaces the kind's glyph: the tile glyph of a permission or question, or the orb of a proposal or review. */
+  icon?: ReactNode;
+  /** The answer is being sent: every action is disabled and the root is aria-busy. Say what is happening with busyLabel. */
+  busy?: boolean;
+  /** Short status text at the start of the footer while busy ("Sending"). Announced politely; supply the text, there is no built-in one. */
+  busyLabel?: ReactNode;
+  /** Content at the start of the footer, before the actions: a disclosure button, a page indicator, a secondary button. The actions then sit at the end. */
+  footerStart?: ReactNode;
   /** Outcome buttons in reading order; unset = the kind's defaults. Pass [] for none. */
   actions?: AgentRequestAction[];
   /** Reports the id of the pressed action; the parent switches status. */
@@ -124,6 +134,10 @@ export function AgentRequest({
   title,
   subtitle,
   badge,
+  icon,
+  busy = false,
+  busyLabel,
+  footerStart,
   actions,
   onAction,
   className,
@@ -175,18 +189,20 @@ export function AgentRequest({
       aria-hidden
       className={agentRequestIconVariants({ tone, record: false })}
     >
-      {k === 'question' ? <MessageCircleQuestion /> : <ShieldCheck />}
+      {icon ?? (k === 'question' ? <MessageCircleQuestion /> : <ShieldCheck />)}
     </span>
   ) : (
     // A waiting request: the orb stands still while the agent waits for the person.
     <span data-slot="agent-request-orb" aria-hidden className={agentRequestOrbClass}>
-      <DotOrb
-        state="listening"
-        tone="ink"
-        kind="mark"
-        size={k === 'review' ? 20 : 14}
-        live={false}
-      />
+      {icon ?? (
+        <DotOrb
+          state="listening"
+          tone="ink"
+          kind="mark"
+          size={k === 'review' ? 20 : 14}
+          live={false}
+        />
+      )}
     </span>
   );
 
@@ -194,11 +210,26 @@ export function AgentRequest({
     k === 'proposal'
       ? -1
       : list.reduce((at, a, i) => (a.tone === 'danger' && i === at + 1 ? i : at), -1);
-  const footer = list.length > 0 && (
+  const hasFooterStart = footerStart !== null && footerStart !== undefined;
+  const hasBusyLabel = busy && busyLabel !== null && busyLabel !== undefined;
+  const footer = (list.length > 0 || hasFooterStart) && (
     <div
       data-slot="agent-request-footer"
       className={agentRequestFooterVariants({ kind: k, size: s })}
     >
+      {hasFooterStart && footerStart}
+      {hasBusyLabel && (
+        <span
+          data-slot="agent-request-status"
+          role="status"
+          className="text-small text-text-tertiary"
+        >
+          {busyLabel}
+        </span>
+      )}
+      {(hasFooterStart || hasBusyLabel) && list.length > 0 && (
+        <span aria-hidden className="flex-1" />
+      )}
       {list.map((a, i) => (
         <Fragment key={a.id}>
           <Button
@@ -207,6 +238,7 @@ export function AgentRequest({
             data-intent={a.tone ?? 'secondary'}
             {...buttonLook(k, a.tone)}
             size={agentRequestButtonSize[k][s]}
+            disabled={busy || a.disabled === true}
             onClick={() => onAction?.(a.id)}
           >
             {a.label}
@@ -229,6 +261,7 @@ export function AgentRequest({
       data-kind={kind}
       data-status={status}
       data-tone={tone}
+      aria-busy={busy || undefined}
       className={cn(
         skin,
         'transition-control',
@@ -273,10 +306,14 @@ export function AgentRequest({
           )}
         </div>
         {badge !== null && badge !== undefined && (
-          <span className="ms-auto inline-flex h-lh shrink-0 items-center">
-            <Badge data-slot="agent-request-badge" tone="info">
-              {badge}
-            </Badge>
+          <span className="ms-auto inline-flex h-lh shrink-0 items-center gap-4">
+            {typeof badge === 'string' || typeof badge === 'number' ? (
+              <Badge data-slot="agent-request-badge" tone="info">
+                {badge}
+              </Badge>
+            ) : (
+              badge
+            )}
           </span>
         )}
       </div>
