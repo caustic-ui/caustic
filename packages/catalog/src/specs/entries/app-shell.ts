@@ -82,6 +82,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'AppShellRail, AppShellSidebar, AppShellHeader, AppShellMain and AppShellAside render semantic nav, aside, header and main landmarks.',
       'Supply distinct label props on AppShellRail, AppShellSidebar and AppShellAside when multiple landmarks appear on the same page.',
       'Below 900px the sidebar opens inside a modal Sheet with focus trapping and Escape dismissal.',
+      'The 900px and 1280px breakpoints are container queries on the shell width, not the viewport: an embedded shell or a scaled root (CSS zoom) follows its own width. Give the shell a definite width (a block parent, w-full in a normal flow); a shrink-wrapped flex or inline parent collapses it.',
     ],
   },
 });
