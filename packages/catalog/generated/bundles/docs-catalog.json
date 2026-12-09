@@ -25185,6 +25185,11 @@
           "required": false,
           "description": "Lead icon or tile, in a 16px box."
         },
+        "lead": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Lead content wider than an icon (a Badge, a kind chip): auto width, before the title and after any icon. Read by assistive tech."
+        },
         "meta": {
           "type": "ReactNode",
           "required": false,
@@ -25273,6 +25278,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "Lead icon or tile, in a 16px box."
+          },
+          "lead": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Lead content wider than an icon (a Badge, a kind chip): auto width, before the title and after any icon. Read by assistive tech."
           },
           "meta": {
             "type": "ReactNode",
@@ -25390,6 +25400,13 @@
           "optional": true
         },
         {
+          "slot": "lead",
+          "dataSlot": "list-row-button-lead",
+          "el": "span",
+          "parent": "root",
+          "optional": true
+        },
+        {
           "slot": "title",
           "dataSlot": "list-row-button-title",
           "el": "span",
@@ -25453,6 +25470,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "lead",
+          "title": "Lead",
+          "code": "<div className=\"grid w-full max-w-[calc(var(--spacing)*320)] gap-4\">\n  <ListRowButton lead={<Badge>Draft</Badge>}>Release notes</ListRowButton>\n</div>"
+        },
         {
           "id": "list-row-button",
           "title": "List row button",

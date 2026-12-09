@@ -12196,6 +12196,11 @@
             "required": false,
             "description": "Lead icon or tile, in a 16px box."
           },
+          "lead": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Lead content wider than an icon (a Badge, a kind chip): auto width, before the title and after any icon. Read by assistive tech."
+          },
           "meta": {
             "type": "ReactNode",
             "required": false,

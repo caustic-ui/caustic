@@ -87,6 +87,7 @@ export const listRowIconVariants: VariantFn<ListRowIconVariantAxes> = cva(
 
 /** The title inherits the row ink. The trailing parts are tertiary and drop to text-disabled with the row. */
 export const listRowPartVariants = {
+  lead: 'inline-flex shrink-0 items-center',
   title: 'min-w-0 truncate font-medium text-balance',
   titleFill: 'min-w-0 flex-1 truncate font-medium text-balance',
   meta: 'min-w-0 flex-1 truncate text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',

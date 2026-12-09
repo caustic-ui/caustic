@@ -1,5 +1,6 @@
 import { FileText, Folder, Package, Settings, Trash2 } from '../../icons/index.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { Badge } from '../badge/badge.tsx';
 import { ListRowButton } from './list-row-button.tsx';
 
 export const fixture: Fixture = defineFixture({
@@ -11,6 +12,12 @@ export const fixture: Fixture = defineFixture({
     </ListRowButton>
   ),
   examples: {
+    // A lead wider than an icon keeps the reading order: chip first, then the title.
+    lead: () => (
+      <div className="grid w-full max-w-[calc(var(--spacing)*320)] gap-4">
+        <ListRowButton lead={<Badge>Draft</Badge>}>Release notes</ListRowButton>
+      </div>
+    ),
     'list-row-button': () => (
       <div className="grid w-full max-w-[calc(var(--spacing)*320)] gap-4">
         <ListRowButton icon={<Folder />}>Files</ListRowButton>
