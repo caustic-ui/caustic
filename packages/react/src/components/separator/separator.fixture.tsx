@@ -11,6 +11,11 @@ export const fixture: Fixture = defineFixture({
     </div>
   ),
   examples: {
+    'sentence-label': () => (
+      <div className="grid w-320 max-w-full">
+        <Separator label="Model changed to Sonnet" labelStyle="text" />
+      </div>
+    ),
     spacing: () => (
       <div className="grid w-240 max-w-full rounded-md bg-surface p-12 text-small">
         <span>Above</span>

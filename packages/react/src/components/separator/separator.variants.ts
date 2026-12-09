@@ -69,5 +69,15 @@ export const separatorLineVariants: VariantFn<SeparatorLineVariantAxes> = cva('f
   defaultVariants: { size: 'md' },
 });
 
-/** The label reads as a section kicker: uppercase with widened Latin kicker tracking (0em in Korean via tracking-kicker). */
-export const separatorLabelVariants: StaticVariantFn = cva('uppercase tracking-kicker');
+type SeparatorLabelVariantAxes = { labelStyle?: 'kicker' | 'text' };
+
+/**
+ * The label has two voices. kicker (default): a section heading, uppercase with widened Latin kicker tracking (0em in Korean via
+ * tracking-kicker). text: a sentence in the flow, such as an event line in a transcript, with its own case and normal tracking.
+ */
+export const separatorLabelVariants: VariantFn<SeparatorLabelVariantAxes> = cva('', {
+  variants: {
+    labelStyle: { kicker: 'uppercase tracking-kicker', text: '' },
+  },
+  defaultVariants: { labelStyle: 'kicker' },
+});
