@@ -103,6 +103,7 @@ export * from './components/split-layout/index.ts';
 export * from './components/stack-row/index.ts';
 export * from './components/stepper/index.ts';
 export * from './components/stroke-editor/index.ts';
+export * from './components/suggestion-list/index.ts';
 export * from './components/switch/index.ts';
 export * from './components/switcher/index.ts';
 export * from './components/system-row/index.ts';

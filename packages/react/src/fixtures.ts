@@ -96,6 +96,7 @@ import { fixture as splitLayout } from './components/split-layout/split-layout.f
 import { fixture as stackRow } from './components/stack-row/stack-row.fixture.tsx';
 import { fixture as stepper } from './components/stepper/stepper.fixture.tsx';
 import { fixture as strokeEditor } from './components/stroke-editor/stroke-editor.fixture.tsx';
+import { fixture as suggestionList } from './components/suggestion-list/suggestion-list.fixture.tsx';
 import { fixture as switch_ } from './components/switch/switch.fixture.tsx';
 import { fixture as switcher } from './components/switcher/switcher.fixture.tsx';
 import { fixture as systemRow } from './components/system-row/system-row.fixture.tsx';
@@ -212,6 +213,7 @@ export const fixtures: Record<string, Fixture> = {
   'stack-row': stackRow,
   stepper: stepper,
   'stroke-editor': strokeEditor,
+  'suggestion-list': suggestionList,
   switch: switch_,
   switcher: switcher,
   'system-row': systemRow,

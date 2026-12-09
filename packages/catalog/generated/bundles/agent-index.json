@@ -4485,6 +4485,42 @@
         }
       ]
     },
+    "suggestion-list": {
+      "id": "suggestion-list",
+      "name": "SuggestionList",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A listbox of suggestions (slash commands, mentions) that opens beside an existing text field while the user types in it.",
+      "keywords": [
+        "autocomplete",
+        "slash command",
+        "mention",
+        "suggestions",
+        "typeahead",
+        "at mention",
+        "composer menu",
+        "listbox above input"
+      ],
+      "pairs": [
+        "composer",
+        "textarea",
+        "input"
+      ],
+      "consider": [
+        {
+          "id": "combobox",
+          "when": "the list belongs to its own search field that the component renders"
+        },
+        {
+          "id": "command-palette",
+          "when": "it is a global dialog opened by a shortcut"
+        },
+        {
+          "id": "menu",
+          "when": "the list takes focus and is opened by a button"
+        }
+      ]
+    },
     "switch": {
       "id": "switch",
       "name": "Switch",

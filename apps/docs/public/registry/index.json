@@ -2505,6 +2505,23 @@
       ]
     },
     {
+      "id": "suggestion-list",
+      "kind": "component",
+      "title": "suggestion-list",
+      "files": [
+        "components/suggestion-list/index.ts",
+        "components/suggestion-list/suggestion-list.tsx"
+      ],
+      "dependencies": {
+        "@radix-ui/react-popover": "1.1.23"
+      },
+      "registryDependencies": [
+        "combobox",
+        "lib-cn",
+        "menu"
+      ]
+    },
+    {
       "id": "switch",
       "kind": "component",
       "title": "switch",
