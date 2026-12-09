@@ -37,6 +37,22 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    'value-wrap': () => (
+      <div className="w-[320px]">
+        <ListDescription valueWrap termWidth="xs">
+          <ListDescriptionRow term="Note">
+            A longer value that wraps over several lines inside a narrow column instead of being cut
+            off.
+          </ListDescriptionRow>
+          <ListDescriptionRow term="Tags">
+            <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
+              <li>alpha</li>
+              <li>beta</li>
+            </ul>
+          </ListDescriptionRow>
+        </ListDescription>
+      </div>
+    ),
     'description-list': () => (
       <div className="mx-auto w-full max-w-[calc(var(--spacing)*480)] py-[1em] text-body">
         <ListDescription>

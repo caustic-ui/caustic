@@ -24790,16 +24790,23 @@
           ]
         },
         "termWidth": {
-          "type": "'auto' | 'sm' | 'md' | 'lg'",
+          "type": "'auto' | 'xs' | 'sm' | 'md' | 'lg'",
           "default": "auto",
           "required": false,
-          "description": "Width of the term column: auto 140, sm 96, md 128, lg 160.",
+          "description": "Width of the term column: auto 140, xs 64, sm 96, md 128, lg 160.",
           "values": [
             "auto",
+            "xs",
             "sm",
             "md",
             "lg"
           ]
+        },
+        "valueWrap": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
         },
         "variant": {
           "type": "'surface' | 'ghost'",
@@ -24862,16 +24869,23 @@
             ]
           },
           "termWidth": {
-            "type": "'auto' | 'sm' | 'md' | 'lg'",
+            "type": "'auto' | 'xs' | 'sm' | 'md' | 'lg'",
             "default": "auto",
             "required": false,
-            "description": "Width of the term column: auto 140, sm 96, md 128, lg 160.",
+            "description": "Width of the term column: auto 140, xs 64, sm 96, md 128, lg 160.",
             "values": [
               "auto",
+              "xs",
               "sm",
               "md",
               "lg"
             ]
+          },
+          "valueWrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
           },
           "variant": {
             "type": "'surface' | 'ghost'",
@@ -24915,6 +24929,12 @@
             "type": "ReactNode",
             "required": true,
             "description": "The label."
+          },
+          "valueWrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Let this value wrap over several lines (overrides the list)."
           }
         }
       },
@@ -24931,12 +24951,13 @@
         "termWidth": {
           "values": [
             "auto",
+            "xs",
             "sm",
             "md",
             "lg"
           ],
           "default": "auto",
-          "description": "Width of the term column. auto = 140 (size-list-term); sm 96, md 128, lg 160, built from space tokens. Below 480px the term still sits on its own line.",
+          "description": "Width of the term column. auto = 140 (size-list-term); xs 64, sm 96, md 128, lg 160, built from space tokens. Below 480px the term still sits on its own line.",
           "owner": "root"
         },
         "flush": {
@@ -24958,6 +24979,14 @@
           ],
           "default": "md",
           "description": "Corner radius of the surface. A container takes no full corner. Unset keeps md, as List.",
+          "owner": "root"
+        },
+        "valueWrap": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
           "owner": "root"
         }
       },
@@ -25010,7 +25039,7 @@
         {
           "slot": "value-text",
           "dataSlot": "list-description-value-text",
-          "el": "span",
+          "el": "div",
           "parent": "value",
           "optional": false
         },
@@ -25056,6 +25085,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "value-wrap",
+          "title": "Value wrap",
+          "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+        },
         {
           "id": "description-list",
           "title": "Description list",
