@@ -4615,6 +4615,33 @@
         }
       ]
     },
+    "text-link": {
+      "id": "text-link",
+      "name": "TextLink",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "An inline text link that runs an in-app action, or navigates, inside a sentence, without a control box.",
+      "keywords": [
+        "inline link",
+        "text link",
+        "link in a sentence",
+        "anchor",
+        "link button",
+        "clickable name",
+        "inline action"
+      ],
+      "pairs": [
+        "agent-request",
+        "alert",
+        "tool-call"
+      ],
+      "consider": [
+        {
+          "id": "button",
+          "when": "it is a standalone control with a box, a height and a hover fill"
+        }
+      ]
+    },
     "text-properties": {
       "id": "text-properties",
       "name": "TextProperties",

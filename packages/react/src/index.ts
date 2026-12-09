@@ -108,6 +108,7 @@ export * from './components/table/index.ts';
 export * from './components/tabs/index.ts';
 export * from './components/tag-input/index.ts';
 export * from './components/text-properties/index.ts';
+export * from './components/text-link/index.ts';
 export * from './components/textarea/index.ts';
 export * from './components/theme-gallery/index.ts';
 export * from './components/thinking/index.ts';

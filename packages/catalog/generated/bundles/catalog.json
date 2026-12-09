@@ -19370,6 +19370,76 @@
         }
       }
     },
+    "text-link": {
+      "id": "text-link",
+      "name": "TextLink",
+      "scope": "core",
+      "category": "primitive",
+      "import": "import { TextLink } from '@caustic-ui/react';",
+      "exports": [
+        "TextLink"
+      ],
+      "el": "any",
+      "intent": "An inline text link that runs an in-app action, or navigates, inside a sentence, without a control box.",
+      "keywords": [
+        "inline link",
+        "text link",
+        "link in a sentence",
+        "anchor",
+        "link button",
+        "clickable name",
+        "inline action"
+      ],
+      "pairs": [
+        "agent-request",
+        "alert",
+        "tool-call"
+      ],
+      "consider": [
+        {
+          "id": "button",
+          "when": "it is a standalone control with a box, a height and a hover fill"
+        }
+      ],
+      "guidance": [
+        "Use it for one clickable name or phrase inside running text, such as \"Thread: Refactor the parser\".",
+        "It is a button by default (an in-app action). For navigation, render an anchor with asChild so it keeps the href.",
+        "It has no box, so it keeps the line height and baseline of the sentence. Do not wrap it in a Button."
+      ],
+      "labelRequired": false,
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "parts": [],
+      "exportProps": {
+        "TextLink": {
+          "asChild": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the child element (an anchor, a router link) and give it the link styling instead of rendering a button."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Link text."
+          },
+          "onClick": {
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "required": false,
+            "description": "activated by pointer, Enter or Space"
+          },
+          "quiet": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Keep the colour of the surrounding text at rest instead of text-secondary."
+          }
+        }
+      }
+    },
     "text-properties": {
       "id": "text-properties",
       "name": "TextProperties",

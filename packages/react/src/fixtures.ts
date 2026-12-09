@@ -101,6 +101,7 @@ import { fixture as table } from './components/table/table.fixture.tsx';
 import { fixture as tabs } from './components/tabs/tabs.fixture.tsx';
 import { fixture as tagInput } from './components/tag-input/tag-input.fixture.tsx';
 import { fixture as textProperties } from './components/text-properties/text-properties.fixture.tsx';
+import { fixture as textLink } from './components/text-link/text-link.fixture.tsx';
 import { fixture as textarea } from './components/textarea/textarea.fixture.tsx';
 import { fixture as themeGallery } from './components/theme-gallery/theme-gallery.fixture.tsx';
 import { fixture as thinking } from './components/thinking/thinking.fixture.tsx';
@@ -214,6 +215,7 @@ export const fixtures: Record<string, Fixture> = {
   tabs: tabs,
   'tag-input': tagInput,
   'text-properties': textProperties,
+  'text-link': textLink,
   textarea: textarea,
   'theme-gallery': themeGallery,
   thinking: thinking,
