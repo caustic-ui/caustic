@@ -38,6 +38,8 @@ export interface SidePanelProps extends Omit<ComponentProps<'aside'>, 'title' | 
   placement?: 'start' | 'end';
   /** Structure, not a look: false (default) floats the panel inset from the stage; true sits it flush with the wall (no radius, no shadow, one hairline on the stage edge). */
   attached?: boolean;
+  /** Part of an inset shell's frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge, so frame and panel read as one. Use it beside the stage of `AppShell variant="inset"`. */
+  frame?: boolean;
   /** Corner radius. Default md when floating, none when attached. */
   radius?: BlockRadius;
   /** Elevation shadow: none (default), sm, md or lg. */
@@ -72,8 +74,8 @@ export interface SidePanelProps extends Omit<ComponentProps<'aside'>, 'title' | 
   actions?: ReactNode;
   /** Footer content. */
   footer?: ReactNode;
-  /** Hairlines under the header and above the footer. The header hairline shows only once the body has scrolled. */
-  dividers?: boolean;
+  /** Hairlines: true (default) draws both, false none, "header" only the line under the header and "footer" only the line above the footer. The header hairline shows only once the body has scrolled. */
+  dividers?: boolean | 'header' | 'footer';
   /** Region label for the body scroller when it is a primary reading surface. */
   scrollLabel?: string;
   /** Collapse was requested (button, shortcut): true to collapse, false to expand. */
@@ -106,6 +108,7 @@ export function SidePanel({
   label,
   placement,
   attached = false,
+  frame = false,
   radius,
   shadow,
   size,
@@ -138,6 +141,8 @@ export function SidePanel({
   const generated = useId();
   const panelId = id ?? generated;
   const edge = placement ?? 'start';
+  const headerDivider = dividers === true || dividers === 'header';
+  const footerDivider = dividers === true || dividers === 'footer';
   const ref = useRef<HTMLElement | null>(null);
 
   // The header hairline separates it from content that slid under it: it shows only once the body is scrolled.
@@ -190,6 +195,7 @@ export function SidePanel({
       data-slot="side-panel"
       data-placement={edge}
       data-attached={attached || undefined}
+      data-frame={frame || undefined}
       data-state={isCollapsed ? 'collapsed' : 'expanded'}
       data-resizing={resizing || undefined}
       aria-label={label}
@@ -198,6 +204,7 @@ export function SidePanel({
         sidePanelVariants({
           placement: edge,
           attached,
+          frame,
           radius: radius ?? null,
           shadow: shadow ?? 'none',
         }),
@@ -219,7 +226,8 @@ export function SidePanel({
       <div
         data-slot="side-panel-header"
         data-scrolled={scrolled || undefined}
-        className={sidePanelHeaderVariants({ dividers: dividers && scrolled, size })}
+        data-divider={headerDivider || undefined}
+        className={sidePanelHeaderVariants({ dividers: headerDivider && scrolled, size })}
       >
         {header !== null && header !== undefined && (
           <div data-slot="side-panel-header-content" className="min-w-0 flex-1">
@@ -262,7 +270,11 @@ export function SidePanel({
         {children}
       </ScrollArea>
       {footer !== null && footer !== undefined && (
-        <div data-slot="side-panel-footer" className={sidePanelFooterVariants({ dividers, size })}>
+        <div
+          data-slot="side-panel-footer"
+          data-divider={footerDivider || undefined}
+          className={sidePanelFooterVariants({ dividers: footerDivider, size })}
+        >
           {footer}
         </div>
       )}

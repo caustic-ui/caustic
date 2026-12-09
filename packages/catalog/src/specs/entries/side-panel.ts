@@ -23,6 +23,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'Structure: false floats the panel inset from the stage (radius md, default edge hairline); true sits it flush with the wall (no radius, no shadow, one hairline on the stage edge). Not a look.',
     radius:
       'Corner radius. Default md when floating, none when attached; a value sets every corner.',
+    frame:
+      'Part of an inset shell frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge. Use it beside the stage of AppShell variant="inset".',
     shadow: 'Height shadow. Default none (edge hairline when floating).',
     size: 'Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the footer padding steps 8, 12, 16 and 24.',
     label:
@@ -47,7 +49,7 @@ export const entry: CatalogEntryInput = defineEntry({
     actions: 'Header actions.',
     footer: 'Footer content.',
     dividers:
-      'Hairlines under the header and above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header); the footer hairline is always on.',
+      'Hairlines: true (default) both, false none, "header" only the line under the header, "footer" only the line above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header).',
     scrollLabel:
       'Passed to the body ScrollArea as its region label when the body is a primary reading surface.',
     id: 'Panel id, the target of aria-controls on the collapse button and on any external toggle. Generated when omitted.',

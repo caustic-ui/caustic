@@ -106,5 +106,19 @@ export const fixture: Fixture = defineFixture({
   examples: {
     floating: () => <Pair attached={false} />,
     attached: () => <Pair attached />,
+    frame: () => (
+      <div className="flex h-[480px] w-full bg-bg-sunken">
+        <SidePanel
+          label="Layers"
+          title="Layers"
+          frame
+          dividers="header"
+          collapseLabel="Hide layers panel"
+        >
+          <Rows label="Layers" />
+        </SidePanel>
+        <div className="m-8 flex-1 rounded-lg bg-bg" />
+      </div>
+    ),
   },
 });

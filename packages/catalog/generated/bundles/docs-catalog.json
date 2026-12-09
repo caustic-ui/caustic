@@ -36416,10 +36416,10 @@
           "description": "Uncontrolled initial width in px; 352 when omitted."
         },
         "dividers": {
-          "type": "boolean",
+          "type": "boolean | 'header' | 'footer'",
           "default": true,
           "required": false,
-          "description": "Hairlines under the header and above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header); the footer hairline is always on."
+          "description": "Hairlines: true (default) both, false none, \"header\" only the line under the header, \"footer\" only the line above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header)."
         },
         "footer": {
           "type": "ReactNode",
@@ -36430,6 +36430,12 @@
           "type": "(width: number) => string",
           "required": false,
           "description": "aria-valuetext builder passed to the handle."
+        },
+        "frame": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Part of an inset shell frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge. Use it beside the stage of AppShell variant=\"inset\"."
         },
         "header": {
           "type": "ReactNode",
@@ -36572,10 +36578,10 @@
             "description": "Uncontrolled initial width in px; 352 when omitted."
           },
           "dividers": {
-            "type": "boolean",
+            "type": "boolean | 'header' | 'footer'",
             "default": true,
             "required": false,
-            "description": "Hairlines under the header and above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header); the footer hairline is always on."
+            "description": "Hairlines: true (default) both, false none, \"header\" only the line under the header, \"footer\" only the line above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header)."
           },
           "footer": {
             "type": "ReactNode",
@@ -36586,6 +36592,12 @@
             "type": "(width: number) => string",
             "required": false,
             "description": "aria-valuetext builder passed to the handle."
+          },
+          "frame": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Part of an inset shell frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge. Use it beside the stage of AppShell variant=\"inset\"."
           },
           "header": {
             "type": "ReactNode",
@@ -36703,6 +36715,14 @@
           "owner": "root"
         },
         "attached": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
+        },
+        "frame": {
           "values": [
             "true",
             "false"
@@ -36869,6 +36889,11 @@
           "id": "attached",
           "title": "Attached",
           "code": "const rowNames = ['Header', 'Navigation', 'Footer'];\n\nfunction Rows({ label }: { label: string }) {\n  return (\n    <div className=\"grid py-4\">\n      {rowNames.map((r) => (\n        <div\n          key={r}\n          className=\"px-inset-regular-x py-8 font-ui text-body font-medium text-text-secondary\"\n        >\n          {label}: {r}\n        </div>\n      ))}\n    </div>\n  );\n}\n\nfunction Pair({ attached }: { attached: boolean }) {\n  return (\n    <div className={`flex h-[480px] w-full justify-between bg-bg ${attached ? 'p-0' : 'p-10'}`}>\n      <SidePanel\n        label=\"Layers\"\n        title=\"Layers\"\n        attached={attached}\n        resizable\n        resizeLabel=\"Panel width\"\n        collapseLabel=\"Hide layers panel\"\n      >\n        <Rows label=\"Layers\" />\n      </SidePanel>\n      <SidePanel\n        label=\"Inspector\"\n        title=\"Inspector\"\n        attached={attached}\n        placement=\"end\"\n        defaultWidth={272}\n        collapseLabel=\"Hide inspector panel\"\n      >\n        <Rows label=\"Inspector\" />\n      </SidePanel>\n    </div>\n  );\n}\n\n<Pair attached />"
+        },
+        {
+          "id": "frame",
+          "title": "Frame",
+          "code": "const rowNames = ['Header', 'Navigation', 'Footer'];\n\nfunction Rows({ label }: { label: string }) {\n  return (\n    <div className=\"grid py-4\">\n      {rowNames.map((r) => (\n        <div\n          key={r}\n          className=\"px-inset-regular-x py-8 font-ui text-body font-medium text-text-secondary\"\n        >\n          {label}: {r}\n        </div>\n      ))}\n    </div>\n  );\n}\n\n<div className=\"flex h-[480px] w-full bg-bg-sunken\">\n  <SidePanel\n    label=\"Layers\"\n    title=\"Layers\"\n    frame\n    dividers=\"header\"\n    collapseLabel=\"Hide layers panel\"\n  >\n    <Rows label=\"Layers\" />\n  </SidePanel>\n  <div className=\"m-8 flex-1 rounded-lg bg-bg\" />\n</div>"
         }
       ]
     },
