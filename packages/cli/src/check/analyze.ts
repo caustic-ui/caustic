@@ -12,6 +12,7 @@ import {
   KICKER_TRACKING_UTILS,
   LEGACY_SPACE_RE,
   MEASURE_CH,
+  OFF_POLAR_SIDE_SPACING_RE,
   OFF_POLAR_SPACING_RE,
   RAW_MEASURE_RE,
   RESTING_EDGE_RE,
@@ -334,6 +335,7 @@ export type CatalogIndex = {
 
 const CONTROL_EL_OVERRIDE: Record<string, string> = {
   'app-tile': 'button',
+  combobox: 'input',
   input: 'input',
   'number-field': 'input',
   'number-stepper': 'input',
@@ -975,13 +977,18 @@ export function analyzeFile(
         `Use canonical Polar spacing utilities (${SPACE_CANONICAL_PX.join(', ')}) or short semantic tokens (gap-sm, p-card).`,
       );
     }
-    if (OFF_POLAR_SPACING_RE.test(utility)) {
+    const offPolar = (OFF_POLAR_SPACING_RE.exec(utility) ??
+      OFF_POLAR_SIDE_SPACING_RE.exec(utility))?.[1];
+    if (offPolar !== undefined) {
+      const px = Number(offPolar);
+      const up = SPACE_CANONICAL_PX.find((step) => step > px);
+      const down = SPACE_CANONICAL_PX.toReversed().find((step) => step < px);
       report(
         'layout-polar-ladder',
         at,
         cls,
         `"${cls}" uses an off-Polar intermediate spacing step.`,
-        `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}.`,
+        `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}. ${px} sits between ${down} and ${up}: round up to ${up}, or down to ${down} when the box has a fixed height or must not grow.`,
       );
     }
     if (utility === 'box-content') {

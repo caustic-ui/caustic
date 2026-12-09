@@ -243,11 +243,11 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, `p-*`, `px-*`, or `py-*`.
+**Catches** off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).
 
 **Why.** Caustic spacing locks onto the 10-step canonical Polar ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`) so hierarchy jumps stay consistent.
 
-**Fix.** Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`).
+**Fix.** Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`). A midpoint rounds up (6 to 8, 10 to 12, 14 to 16, 20 to 24), or down (4, 8, 12, 16) when the box has a fixed height or must not grow.
 
 <a id="layout-proximity"></a>
 ## layout-proximity
