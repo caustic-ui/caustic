@@ -36,7 +36,9 @@ export const entry: CatalogEntryInput = defineEntry({
     valueText:
       'Human text for the value (aria-valuetext), e.g. "6.2 of 10 hours". Pass it for a meter so the state is in words.',
     layout: 'Horizontal bar, or compact ring.',
-    tone: 'Fill colour. neutral is the ink; status tones fill with the status solid.',
+    tone: 'Fill colour. neutral is the ink; status tones fill with the status solid; category fills with a category hue (what the bar measures, never a status).',
+    category:
+      'The hue of tone category: 1 to 9, or a kind (inject, hook, drive, tool, block), as on Badge. Unset is blue. Ignored unless tone is category.',
     size: 'Bar height: xs 2px, sm 4px, md size-progress-h (6px), lg 8px. Ring and stroke: xs icon-xs 1.5px, sm icon-sm (14) 1.5px, md icon-lg (20) 2px, lg size-spinner-lg (28) 2px.',
     label: 'Accessible name (aria-label); or use aria-labelledby.',
     decorative:
