@@ -1877,6 +1877,26 @@
       ]
     },
     {
+      "id": "page-indicator",
+      "kind": "component",
+      "title": "page-indicator",
+      "files": [
+        "components/page-indicator/index.ts",
+        "components/page-indicator/page-indicator.tsx",
+        "components/page-indicator/page-indicator.variants.ts"
+      ],
+      "dependencies": {
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "hook-use-controllable-state",
+        "icon-button",
+        "icons",
+        "lib-cn",
+        "lib-cva-types"
+      ]
+    },
+    {
       "id": "pagination",
       "kind": "component",
       "title": "pagination",

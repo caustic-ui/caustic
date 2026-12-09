@@ -3596,6 +3596,38 @@
         }
       ]
     },
+    "page-indicator": {
+      "id": "page-indicator",
+      "name": "PageIndicator",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "A compact pager for a card that shows a few items one at a time: pressable bars, previous and next, and an n / total count.",
+      "keywords": [
+        "pager",
+        "page dots",
+        "carousel dots",
+        "page indicator",
+        "bars",
+        "one at a time",
+        "questions pager",
+        "wizard dots"
+      ],
+      "pairs": [
+        "card",
+        "agent-request",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "stepper",
+          "when": "it shows linear progress through labelled steps, not pressable pages"
+        },
+        {
+          "id": "pagination",
+          "when": "it pages a long data set with page numbers"
+        }
+      ]
+    },
     "pagination": {
       "id": "pagination",
       "name": "Pagination",
