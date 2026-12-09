@@ -15,11 +15,11 @@ import {
 /** Message steps sm, md (default) and lg. */
 type MessageSize = Extract<Size, 'sm' | 'md' | 'lg'>;
 
-/** The three looks of a bubble. */
-type MessageVariant = Extract<Variant, 'subtle' | 'soft' | 'outline'>;
+/** The looks of a message: three bubbles and ghost (plain prose, no face, edge or inset). */
+type MessageVariant = Extract<Variant, 'subtle' | 'soft' | 'outline' | 'ghost'>;
 
 export interface MessageProps extends Omit<ComponentProps<'div'>, 'children'> {
-  /** Look of the bubble: soft (default), outline or subtle (soft plus a border edge). */
+  /** Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset: prose on the page, such as an agent reply). */
   variant?: MessageVariant;
   /** Corner radius of the bubble. Default md. */
   radius?: BlockRadius;

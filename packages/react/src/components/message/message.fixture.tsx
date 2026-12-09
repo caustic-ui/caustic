@@ -25,6 +25,11 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    ghost: () => (
+      <Message variant="ghost">
+        Here is the updated theme, with the buttons kept recognizable.
+      </Message>
+    ),
     'messages-and-thinking': () => (
       <div className="grid gap-16">
         <Message>Generate a dark variant of the theme. Keep the buttons recognizable.</Message>

@@ -25966,14 +25966,15 @@
           "description": "The message is still being written: aria-busy while true so partial text is not announced; the body carries data-streaming and a writing cursor (a 2px bar after the last paragraph, in the text colour, never blinking) that goes when the turn is done. The mark moves only while streaming."
         },
         "variant": {
-          "type": "'soft' | 'subtle' | 'outline'",
+          "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Look of the bubble: soft (default), outline or subtle (soft plus a border edge).",
+          "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
           "values": [
             "soft",
             "subtle",
-            "outline"
+            "outline",
+            "ghost"
           ]
         }
       },
@@ -26043,14 +26044,15 @@
             "description": "The message is still being written: aria-busy while true so partial text is not announced; the body carries data-streaming and a writing cursor (a 2px bar after the last paragraph, in the text colour, never blinking) that goes when the turn is done. The mark moves only while streaming."
           },
           "variant": {
-            "type": "'soft' | 'subtle' | 'outline'",
+            "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Look of the bubble: soft (default), outline or subtle (soft plus a border edge).",
+            "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
             "values": [
               "soft",
               "subtle",
-              "outline"
+              "outline",
+              "ghost"
             ]
           }
         },
@@ -26061,10 +26063,11 @@
           "values": [
             "soft",
             "subtle",
-            "outline"
+            "outline",
+            "ghost"
           ],
           "default": "soft",
-          "description": "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge. solid and ghost are not offered.",
+          "description": "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge; ghost = no face, no edge and no inset, so the text reads as prose on the page (an agent reply). solid is not offered. Who is speaking is the parent's business: align, name or mark the turn outside the message.",
           "owner": "root"
         },
         "radius": {
@@ -26204,6 +26207,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "ghost",
+          "title": "Ghost",
+          "code": "<Message variant=\"ghost\">\n  Here is the updated theme, with the buttons kept recognizable.\n</Message>"
+        },
         {
           "id": "messages-and-thinking",
           "title": "Messages and thinking",
