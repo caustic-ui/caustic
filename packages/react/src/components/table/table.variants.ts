@@ -36,9 +36,11 @@ type TableHeadingVariantAxes = {
   dividers?: boolean;
 };
 
-/** Column header cell. Sticky at the top of the scroll area with an opaque fill matching the table body (bg-surface for
- *  outline, bg-bg for ghost), separated only by a crisp 1px border-subtle bottom hairline via inset shadow so it travels
- *  with the sticky cell. */
+/** Column header cell. Sticky at the top of the scroll area, separated only by a crisp 1px border-subtle bottom hairline
+ *  via inset shadow so it travels with the sticky cell. outline fills it bg-surface, the face of its container. ghost has
+ *  no face, so its header is transparent and shows whatever the table sits on (a page, a popover, a card); only when the
+ *  body scrolls under it (maxHeight, marked by data-sticky-header on the scroll area) does it take the opaque page fill
+ *  bg-bg, because rows would otherwise show through. */
 export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
   'sticky top-0 z-10 whitespace-nowrap text-caption font-normal text-text-tertiary',
   {
@@ -46,7 +48,7 @@ export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
       // Same clean matte face as the body: no heavy contrasting top band.
       variant: {
         outline: 'bg-surface',
-        ghost: 'bg-bg',
+        ghost: 'bg-transparent in-data-[sticky-header]:bg-bg',
       },
       size: {
         sm: 'h-32 px-12 py-4',
