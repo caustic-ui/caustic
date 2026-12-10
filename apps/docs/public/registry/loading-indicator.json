@@ -3,7 +3,7 @@
   "id": "loading-indicator",
   "kind": "component",
   "title": "loading-indicator",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/loading-indicator/index.ts",

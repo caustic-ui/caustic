@@ -3,7 +3,7 @@
   "id": "gradient-editor",
   "kind": "component",
   "title": "gradient-editor",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/gradient-editor/gradient-editor-strip.tsx",

@@ -3,7 +3,7 @@
   "id": "policy-findings",
   "kind": "component",
   "title": "policy-findings",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/policy-findings/index.ts",

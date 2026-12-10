@@ -3,7 +3,7 @@
   "id": "radio-group",
   "kind": "component",
   "title": "radio-group",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/radio-group/index.ts",

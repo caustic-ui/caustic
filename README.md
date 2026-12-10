@@ -91,7 +91,7 @@ Inspect the system interactively before installing anything:
 
 Requirements: **React 19** (`^19`), **Tailwind CSS 4** (`^4`), and **Node.js ≥ 20.10** (Node 20+ for CLI).
 
-> **v2.0.0-alpha.0 (`@next`)**: During the 2.0 alpha prerelease, append `@next` to install or run v2 packages (`npm install @caustic-ui/react@next`, `npx @caustic-ui/cli@next …`). Stable v1 remains on `@latest`.
+> **v2.0.0-alpha.1 (`@next`)**: During the 2.0 alpha prerelease, append `@next` to install or run v2 packages (`npm install @caustic-ui/react@next`, `npx @caustic-ui/cli@next …`). Stable v1 remains on `@latest`.
 
 ### Option A — Install packages
 

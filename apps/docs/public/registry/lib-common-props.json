@@ -3,7 +3,7 @@
   "id": "lib-common-props",
   "kind": "lib",
   "title": "lib/common-props.ts",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "lib/common-props.ts",

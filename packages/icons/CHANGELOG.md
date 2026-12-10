@@ -1,5 +1,9 @@
 # @caustic-ui/icons
 
+## 2.0.0-alpha.1
+
+No changes in this release.
+
 ## 2.0.0-alpha.0
 
 ### Major Changes

@@ -3,7 +3,7 @@
   "id": "text-link",
   "kind": "component",
   "title": "text-link",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/text-link/index.ts",

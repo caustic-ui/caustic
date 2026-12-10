@@ -3,7 +3,7 @@
   "id": "nav-list",
   "kind": "component",
   "title": "nav-list",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/nav-list/index.ts",
