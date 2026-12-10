@@ -3,7 +3,7 @@
   "id": "change-detail",
   "kind": "component",
   "title": "change-detail",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/change-detail/change-detail.tsx",

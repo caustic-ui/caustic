@@ -3,7 +3,7 @@
   "id": "message",
   "kind": "component",
   "title": "message",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/message/index.ts",

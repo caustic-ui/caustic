@@ -3,7 +3,7 @@
   "id": "page-indicator",
   "kind": "component",
   "title": "page-indicator",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/page-indicator/index.ts",

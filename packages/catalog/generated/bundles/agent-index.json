@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.0",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.0, @caustic-ui/tokens 2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.1, @caustic-ui/tokens 2.0.0-alpha.1",
   "archetypes": [
     {
       "id": "asymmetric-narrative-chapter",

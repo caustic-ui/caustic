@@ -3,7 +3,7 @@
   "id": "choice-tiles",
   "kind": "component",
   "title": "choice-tiles",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/choice-tiles/choice-tiles.tsx",

@@ -3,7 +3,7 @@
   "id": "list-row-button",
   "kind": "component",
   "title": "list-row-button",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/list-row-button/index.ts",

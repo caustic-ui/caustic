@@ -3,7 +3,7 @@
   "id": "lib-color-track-slider",
   "kind": "lib",
   "title": "lib/color-track-slider.tsx",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "lib/color-track-slider.tsx",

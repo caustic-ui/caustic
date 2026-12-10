@@ -3,7 +3,7 @@
   "id": "styles",
   "kind": "tokens",
   "title": "stylesheet entry: imports Tailwind, the token CSS and scans the copied files",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "styles.css",

@@ -3,7 +3,7 @@
   "id": "lib-merge-refs",
   "kind": "lib",
   "title": "lib/merge-refs.ts",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "lib/merge-refs.ts",

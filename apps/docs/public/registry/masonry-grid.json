@@ -3,7 +3,7 @@
   "id": "masonry-grid",
   "kind": "component",
   "title": "masonry-grid",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/masonry-grid/index.ts",

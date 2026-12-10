@@ -232,7 +232,7 @@ export default {
   },
   "meta": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.0",
+    "version": "2.0.0-alpha.1",
     "prefix": "cs"
   },
   "grayLight": {

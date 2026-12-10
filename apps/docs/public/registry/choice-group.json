@@ -3,7 +3,7 @@
   "id": "choice-group",
   "kind": "component",
   "title": "choice-group",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/choice-group/choice-group.tsx",

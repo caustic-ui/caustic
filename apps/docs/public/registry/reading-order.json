@@ -3,7 +3,7 @@
   "id": "reading-order",
   "kind": "component",
   "title": "reading-order",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/reading-order/index.ts",
