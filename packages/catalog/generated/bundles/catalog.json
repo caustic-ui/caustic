@@ -18909,9 +18909,9 @@
             "description": "Escape or a press outside asks the list to close"
           },
           "onSelect": {
-            "type": "(option: ComboboxOptionData) => void",
+            "type": "(option: ComboboxOptionData, trigger: SuggestionSelectTrigger) => void",
             "required": true,
-            "description": "an option is chosen by Enter, Tab or a press"
+            "description": "an option is chosen by plain Enter, plain Tab or a press; the second argument says which (\"enter\", \"tab\" or \"press\")"
           },
           "open": {
             "type": "boolean",

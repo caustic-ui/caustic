@@ -53,6 +53,9 @@ export function suggestionInputProps({
   };
 }
 
+/** What chose an option: the Enter key, the Tab key or a pointer press on the row. */
+export type SuggestionSelectTrigger = 'enter' | 'tab' | 'press';
+
 export interface SuggestionListProps {
   /** The text field (a textarea, an input) the list is attached to and keeps focus. */
   anchor: RefObject<HTMLElement | null>;
@@ -66,8 +69,8 @@ export interface SuggestionListProps {
   activeIndex: number;
   /** Fires when the arrow keys, Home or End move the active option, or the pointer hovers one. */
   onActiveIndexChange: (index: number) => void;
-  /** Fires with the chosen option (Enter, Tab or a press). */
-  onSelect: (option: ComboboxOptionData) => void;
+  /** Fires with the chosen option and what chose it: plain Enter, plain Tab or a press. */
+  onSelect: (option: ComboboxOptionData, trigger: SuggestionSelectTrigger) => void;
   /** Shown when there are no options. Without it the list closes when empty. */
   emptyMessage?: ReactNode;
   /** The `id` of the listbox, used for aria-controls. Default is generated; pass it to suggestionInputProps. */
@@ -83,7 +86,8 @@ export interface SuggestionListProps {
  * A listbox for suggestions (slash commands, mentions) that appears beside a text field while the user types in it. The
  * field keeps DOM focus: this component listens for Up, Down, Home, End, Enter, Tab and Escape on the field itself and
  * reports them, and the caller spreads suggestionInputProps on the field for the combobox semantics. Enter and Tab choose the
- * active option and are kept from the field (a Composer does not send); with no active option they pass through.
+ * active option and are kept from the field (a Composer does not send); with no active option they pass through. Enter
+ * with Shift, Meta or Ctrl, Shift+Tab and the Enter that commits an IME composition are left to the field.
  */
 export function SuggestionList({
   anchor,
@@ -122,7 +126,8 @@ export function SuggestionList({
     };
     const onKey = (e: KeyboardEvent) => {
       const now = live.current;
-      if (!now.shown || e.isComposing) return;
+      // keyCode 229: WebKit sends the Enter that commits an IME composition after compositionend, with isComposing false.
+      if (!now.shown || e.isComposing || e.keyCode === 229) return;
       const swallow = () => {
         e.preventDefault();
         e.stopPropagation();
@@ -132,10 +137,12 @@ export function SuggestionList({
         swallow();
         now.onActiveIndexChange(step(now.activeIndex, e.key === 'ArrowDown' ? 1 : -1));
       } else if (e.key === 'Enter' || e.key === 'Tab') {
+        // Shift+Enter (new line), Meta/Ctrl+Enter (send) and Shift+Tab (focus back) belong to the field.
+        if (e.key === 'Enter' ? e.shiftKey || e.metaKey || e.ctrlKey : e.shiftKey) return;
         const option = now.options[now.activeIndex];
         if (!option || option.disabled) return;
         swallow();
-        now.onSelect(option);
+        now.onSelect(option, e.key === 'Enter' ? 'enter' : 'tab');
       } else if (e.key === 'Escape') {
         swallow();
         now.onOpenChange?.(false);
@@ -213,7 +220,7 @@ export function SuggestionList({
                       if (!off && !active) onActiveIndexChange(i);
                     }}
                     onClick={() => {
-                      if (!off) onSelect(o);
+                      if (!off) onSelect(o, 'press');
                     }}
                   >
                     {o.leading !== null && o.leading !== undefined && (

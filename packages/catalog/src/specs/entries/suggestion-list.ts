@@ -37,7 +37,8 @@ export const entry: CatalogEntryInput = defineEntry({
     side: 'Side of the field the list opens on. Default top, with collision flip.',
   },
   events: {
-    onSelect: 'an option is chosen by Enter, Tab or a press',
+    onSelect:
+      'an option is chosen by plain Enter, plain Tab or a press; the second argument says which ("enter", "tab" or "press")',
     onActiveIndexChange: 'the arrow keys or the pointer move the active option',
     onOpenChange: 'Escape or a press outside asks the list to close',
   },
