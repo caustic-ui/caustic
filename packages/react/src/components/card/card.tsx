@@ -1,5 +1,6 @@
 'use client';
 
+import { Slot } from '@radix-ui/react-slot';
 import { createElement, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
@@ -28,10 +29,12 @@ export interface CardProps extends ComponentProps<'div'> {
   flush?: boolean;
   /** A 1px border-subtle hairline between the direct children (rows of a list card). */
   divided?: boolean;
+  /** Render the child element as the card (an li in a list, an article, a link target's wrapper) instead of a div. Its children are the card content. */
+  asChild?: boolean;
 }
 
 /**
- * A static card: header, body and footer parts on one of the skins. It stays a div. A card that is one target is an
+ * A static card: header, body and footer parts on one of the skins. It is a div, or the child element with asChild (an li in a ul). A card that is one target is an
  * AppTile, a figure in a double bezel is a WellCard, and one option of a set is a ChoiceGroup card item.
  */
 export function Card({
@@ -41,6 +44,7 @@ export function Card({
   shadow,
   flush,
   divided,
+  asChild = false,
   className,
   ...props
 }: CardProps): JSX.Element {
@@ -54,8 +58,9 @@ export function Card({
     flush: flush ?? false,
     divided: divided ?? false,
   });
+  const Root = asChild ? Slot : 'div';
   return (
-    <div
+    <Root
       data-slot="card"
       data-variant={v}
       data-size={s}

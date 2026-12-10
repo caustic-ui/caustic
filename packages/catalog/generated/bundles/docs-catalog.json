@@ -8933,6 +8933,12 @@
       ],
       "el": "div",
       "props": {
+        "asChild": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Render the child element as the card (an li inside a ul, an article) instead of a div; its children are the card content."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
@@ -9001,6 +9007,12 @@
       },
       "exportProps": {
         "Card": {
+          "asChild": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the child element as the card (an li inside a ul, an article) instead of a div; its children are the card content."
+          },
           "children": {
             "type": "ReactNode",
             "required": false,
@@ -9381,6 +9393,11 @@
         "agent-request"
       ],
       "examples": [
+        {
+          "id": "as-child",
+          "title": "As child",
+          "code": "<ul className=\"m-0 grid list-none gap-12 p-0\">\n  <Card asChild>\n    <li>\n      <CardTitle>First</CardTitle>\n    </li>\n  </Card>\n  <Card asChild>\n    <li>\n      <CardTitle>Second</CardTitle>\n    </li>\n  </Card>\n</ul>"
+        },
         {
           "id": "header-variations",
           "title": "Header variations"

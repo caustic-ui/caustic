@@ -4951,6 +4951,12 @@
       ],
       "exportProps": {
         "Card": {
+          "asChild": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the child element as the card (an li inside a ul, an article) instead of a div; its children are the card content."
+          },
           "children": {
             "type": "ReactNode",
             "required": false,
