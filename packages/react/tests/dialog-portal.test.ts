@@ -87,4 +87,15 @@ void describe('dialog portal', () => {
       }
     });
   }
+
+  void test('alertdialog first focus skips a disabled footer button', async () => {
+    if (!page) throw new Error('page is not open');
+    await renderFixture(page, 'dialog', { ex: 'alert-first-disabled' });
+    const focus = await page.evaluate(() => ({
+      text: document.activeElement?.textContent?.trim() ?? null,
+      inside:
+        document.querySelector('[data-slot="dialog"]')?.contains(document.activeElement) ?? false,
+    }));
+    assert.deepEqual(focus, { text: 'Stop sync', inside: true });
+  });
 });
