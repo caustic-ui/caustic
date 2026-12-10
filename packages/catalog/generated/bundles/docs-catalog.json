@@ -40629,6 +40629,13 @@
           "el": "button",
           "parent": "listbox",
           "optional": true
+        },
+        {
+          "slot": "badge",
+          "dataSlot": "suggestion-list-badge",
+          "el": "span",
+          "parent": "option",
+          "optional": true
         }
       ],
       "events": {
