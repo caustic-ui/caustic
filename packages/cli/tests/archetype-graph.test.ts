@@ -14,7 +14,12 @@ import {
   loadArchetypeGraph,
   queryArchetypes,
 } from '@caustic-ui/catalog';
-import { runCompose } from '../src/archetypes.ts';
+import {
+  ArchetypeOverlayError,
+  overlayArchetypePacks,
+  runCompose,
+  type ArchetypePack,
+} from '../src/archetypes.ts';
 import { discover, discoverLines } from '../src/discover.ts';
 import { graphForCatalog } from '../src/info.ts';
 import { testCatalog } from './check/cli.ts';
@@ -382,5 +387,109 @@ void describe('3-Hop Knowledge Graph Engine', () => {
         `Archetype "${arch.id}" must declare at least one sampleQueries entry`,
       );
     }
+  });
+});
+
+void describe('archetype pack overlay', () => {
+  const metricWell = catalog.archetypes.find((a) => a.id === 'recessed-metric-well');
+  assert.ok(metricWell, 'fixture archetype recessed-metric-well exists');
+  const packArchetype = {
+    ...metricWell,
+    id: 'pack-metric-well',
+    name: 'Pack metric well',
+    density: 'compact' as const,
+    mixes: [
+      {
+        with: 'recessed-metric-well',
+        relation: 'stack-band' as const,
+        boundary: 'space-only' as const,
+        note: 'Follows the core metric well.',
+      },
+    ],
+  };
+  const pack: ArchetypePack = { name: 'test-pack', archetypes: [packArchetype] };
+
+  void it('returns the core graph unchanged when no pack is given', () => {
+    const overlay = overlayArchetypePacks(catalog, []);
+    assert.equal(overlay.catalog, catalog);
+    assert.equal(overlay.graph, graphForCatalog(catalog));
+    assert.ok(Object.values(overlay.origin).every((o) => o === 'core'));
+  });
+
+  void it('merges pack archetypes into one graph built by buildArchetypeGraph', () => {
+    const overlay = overlayArchetypePacks(catalog, [pack]);
+    assert.equal(overlay.graph.totalArchetypes, catalog.archetypes.length + 1);
+    assert.equal(overlay.origin['pack-metric-well'], 'test-pack');
+    assert.equal(overlay.origin['recessed-metric-well'], 'core');
+    assert.ok(overlay.graph.nodes['pack-metric-well']);
+    assert.ok(
+      (overlay.graph.adj.out['pack-metric-well'] ?? []).some(
+        (e) => e.target === 'recessed-metric-well' && e.kind === 'follows',
+      ),
+      'pack archetype may mix with a core archetype',
+    );
+    assert.equal(overlay.graph.generatedFrom, `${catalog.generatedFrom}+test-pack`);
+    const composed = runCompose(overlay.catalog, overlay.graph, {
+      ids: ['recessed-metric-well', 'pack-metric-well'],
+    });
+    assert.deepEqual(
+      composed.sequence.map((a) => a.id),
+      ['recessed-metric-well', 'pack-metric-well'],
+    );
+    assert.equal(catalog.archetypes.length, graph.totalArchetypes, 'core catalog is not mutated');
+  });
+
+  void it('rejects an id that core or another pack already defines', () => {
+    assert.throws(
+      () =>
+        overlayArchetypePacks(catalog, [
+          { name: 'dup', archetypes: [{ ...metricWell }] },
+          pack,
+          { name: 'dup-2', archetypes: [packArchetype] },
+        ]),
+      (err: unknown) =>
+        err instanceof ArchetypeOverlayError &&
+        err.problems.length === 2 &&
+        err.problems.some((p) => p.includes('"recessed-metric-well"') && p.includes('core')) &&
+        err.problems.some((p) => p.includes('"pack-metric-well"') && p.includes('"test-pack"')),
+    );
+  });
+
+  void it('rejects a core archetype that names a pack archetype in mixes[].with', () => {
+    const coreWithPackMix = {
+      ...catalog,
+      archetypes: catalog.archetypes.map((a) =>
+        a.id === 'recessed-metric-well'
+          ? {
+              ...a,
+              mixes: [
+                ...a.mixes,
+                {
+                  with: 'pack-metric-well',
+                  relation: 'stack-band' as const,
+                  boundary: 'space-only' as const,
+                  note: 'Core must not depend on a pack id.',
+                },
+              ],
+            }
+          : a,
+      ),
+    };
+    assert.throws(
+      () => overlayArchetypePacks(coreWithPackMix, [pack]),
+      (err: unknown) =>
+        err instanceof ArchetypeOverlayError &&
+        err.problems.length === 1 &&
+        (err.problems[0] ?? '').includes(
+          'core archetype "recessed-metric-well" mixes with "pack-metric-well"',
+        ),
+    );
+  });
+
+  void it('rejects the reserved pack name', () => {
+    assert.throws(
+      () => overlayArchetypePacks(catalog, [{ name: 'core', archetypes: [packArchetype] }]),
+      ArchetypeOverlayError,
+    );
   });
 });

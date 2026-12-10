@@ -6,6 +6,7 @@ import {
   SCROLL_MODELS,
   SURFACE_MODES,
   TOPOLOGY_KINDS,
+  buildArchetypeGraph,
   composeArchetypes,
   getMacroMap,
   queryArchetypes,
@@ -18,6 +19,7 @@ import {
   type ArchetypeQueryResult,
   type ArchetypeTier,
   type Catalog,
+  type CompositionArchetypeGrammar,
   type ComposeInput,
   type ComposeResult,
   type ScrollModel,
@@ -389,6 +391,93 @@ export function composeLines(res: ComposeResult): string[] {
   }
   lines.push('', `next: ${run('show <component-ids> --depth api')}; ${run('check <files>')}`);
   return lines;
+}
+
+/**
+ * An archetype pack that is merged over the public (core) archetypes.
+ * The caller loads the pack; this module neither fetches nor authenticates.
+ */
+export interface ArchetypePack {
+  /** Shown in error messages and in the merged graph's `generatedFrom`. */
+  name: string;
+  archetypes: readonly CompositionArchetypeGrammar[];
+}
+
+export interface ArchetypeOverlay {
+  /** The catalog with `archetypes` = core archetypes followed by every pack's archetypes. */
+  catalog: Catalog;
+  graph: ArchetypeGraph;
+  /** Archetype id -> `core` or the name of the pack that supplied it. */
+  origin: Record<string, string>;
+}
+
+export class ArchetypeOverlayError extends Error {
+  readonly problems: readonly string[];
+  constructor(problems: readonly string[]) {
+    super(`archetype packs cannot be merged:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+    this.name = 'ArchetypeOverlayError';
+    this.problems = problems;
+  }
+}
+
+export const CORE_ARCHETYPE_ORIGIN = 'core';
+
+/**
+ * Merges archetype packs over the catalog's core archetypes and rebuilds the graph with
+ * `buildArchetypeGraph`. Rules:
+ * - an archetype id appears once across core and all packs;
+ * - a core archetype must not name a pack archetype in `mixes[].with`, because core
+ *   archetypes ship on their own and cannot depend on an id that only a pack provides.
+ *   Family rules (`mixes[].withFamily`) may still reach pack archetypes in the merged graph.
+ * With no packs the core graph is returned unchanged.
+ */
+export function overlayArchetypePacks(
+  catalog: Catalog,
+  packs: readonly ArchetypePack[],
+): ArchetypeOverlay {
+  const core = catalog.archetypes;
+  const origin: Record<string, string> = {};
+  for (const a of core) origin[a.id] = CORE_ARCHETYPE_ORIGIN;
+  if (packs.length === 0) return { catalog, graph: graphForCatalog(catalog), origin };
+
+  const problems: string[] = [];
+  const merged: CompositionArchetypeGrammar[] = [...core];
+  for (const pack of packs) {
+    if (!pack.name.trim()) problems.push('a pack has an empty name');
+    if (pack.name === CORE_ARCHETYPE_ORIGIN) {
+      problems.push(`pack name "${CORE_ARCHETYPE_ORIGIN}" is reserved for the public archetypes`);
+    }
+    for (const a of pack.archetypes) {
+      const owner = origin[a.id];
+      if (owner !== undefined) {
+        problems.push(
+          `archetype "${a.id}" from pack "${pack.name}" is already defined by ${owner === CORE_ARCHETYPE_ORIGIN ? 'the core archetypes' : `pack "${owner}"`}`,
+        );
+        continue;
+      }
+      origin[a.id] = pack.name;
+      merged.push(a);
+    }
+  }
+  for (const a of core) {
+    for (const mix of a.mixes) {
+      if (!mix.with) continue;
+      const owner = origin[mix.with];
+      if (owner !== undefined && owner !== CORE_ARCHETYPE_ORIGIN) {
+        problems.push(
+          `core archetype "${a.id}" mixes with "${mix.with}" from pack "${owner}"; core archetypes may only name core archetypes in mixes[].with`,
+        );
+      }
+    }
+  }
+  if (problems.length) throw new ArchetypeOverlayError(problems);
+
+  const generatedFrom = `${catalog.generatedFrom}+${packs.map((p) => p.name).join('+')}`;
+  return {
+    catalog: { ...catalog, archetypes: merged },
+    graph: buildArchetypeGraph(merged, catalog.version, generatedFrom),
+    origin,
+  };
 }
 
 export function loadGraphForCli(catalog: Catalog): ArchetypeGraph {
