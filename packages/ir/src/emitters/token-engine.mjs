@@ -73,12 +73,30 @@ const parse = (spec) => {
   const [name, a] = spec.split('/');
   return { name, alpha: a === undefined ? 1 : +a };
 };
+/* The tint inputs reach the gray steps by role: paper is steps 50-400 of either ladder, ink is 500-950. A step at
+   near-white lightness cannot carry chroma and stays neutral (see "Tint inputs" below). */
+const NEUTRAL_MAX_L = 0.99;
+const neutralRole = (step) => (Number(step) <= 400 ? 'paper' : 'ink');
+/** The tint role of a primitive, or null when no tint input reaches it. */
+function tintRole(name, c) {
+  const gray = name.match(/^gray-(?:light|dark)-(\d+)$/);
+  return gray && c[0] < NEUTRAL_MAX_L ? neutralRole(gray[1]) : null;
+}
+/* The hue sweep sets TINT to one point of the tint input space and records the primitives a rule reads in TOUCHED.
+   Both stay null while the shipped themes are checked and emitted. */
+let TINT = null;
+let TOUCHED = null;
 function primitive(spec) {
   const { name } = parse(spec);
   if (name === 'white') return [1, 0, 0];
   if (name === 'black') return [0, 0, 0];
   const c = T.primitives[name];
   if (!c) throw new Error(`unknown primitive ${name}`);
+  TOUCHED?.add(name);
+  if (TINT !== null) {
+    const role = tintRole(name, c);
+    if (role) return [c[0], TINT[`${role}Chroma`], TINT[`${role}Hue`]];
+  }
   return c;
 }
 const oklch = ([L, C, h], alpha = 1) =>
@@ -234,6 +252,86 @@ for (const theme of MODES) {
   }
 }
 
+/* ── Tint sweep ── The tint inputs (--cs-paper-hue/-chroma, --cs-ink-hue/-chroma) keep the lightness of every gray
+   step and change its hue and chroma, so a pair that passes untinted can lose contrast at some hue and chroma. The
+   sweep checks every contrast rule again over a grid of tints, up to the largest chroma the customizer allows (RANGE
+   in @caustic-ui/tokens/theme-input: paper 30, ink 160 thousandths), and keeps the worst ratio of each pair. Light
+   and dark have tints of their own, so each theme is swept alone. It reports and never fails the build: the shipped
+   themes are the untinted point, checked above. */
+const SWEEP_HUE_STEP = 15;
+const SWEEP_CHROMA = { paper: [0, 0.01, 0.02, 0.03], ink: [0, 0.04, 0.08, 0.12, 0.16] };
+const SWEEP_HUES = Array.from({ length: 360 / SWEEP_HUE_STEP }, (_, i) => i * SWEEP_HUE_STEP);
+/** Every tint of a role on the grid. Chroma 0 has no hue, so it is one point. */
+const sweepTints = (role) =>
+  SWEEP_CHROMA[role].flatMap((chroma) =>
+    chroma === 0 ? [{ hue: 0, chroma }] : SWEEP_HUES.map((hue) => ({ hue, chroma })),
+  );
+const UNTINTED = [{ hue: 0, chroma: 0 }];
+
+/** The rule's ratio under both gamut mappings, as the checks above compute it. */
+function pairRatio(theme, fg, bg) {
+  let worst = Infinity;
+  for (const mode of ['map', 'clip']) {
+    GAMUT = mode;
+    const bgRgb = layer(theme, bg);
+    const f = resolveRgb(theme, fg);
+    const fgRgb = f.alpha < 1 ? over(f.rgb, f.alpha, bgRgb) : f.rgb;
+    worst = Math.min(worst, ratio(fgRgb, bgRgb));
+  }
+  GAMUT = 'map';
+  return worst;
+}
+
+/** Sweeps every result in place (sweep, worstHue) and returns the hueSweep report. */
+function runHueSweep() {
+  const below = [];
+  for (const r of results) {
+    TOUCHED = new Set();
+    pairRatio(r.theme, r.fg, r.bg);
+    const roles = new Set([...TOUCHED].map((name) => tintRole(name, T.primitives[name])));
+    TOUCHED = null;
+    r.sweep = true;
+    if (!roles.has('paper') && !roles.has('ink')) {
+      r.worstHue = null;
+      continue;
+    }
+    let worst = { ratio: Infinity };
+    for (const paper of roles.has('paper') ? sweepTints('paper') : UNTINTED) {
+      for (const ink of roles.has('ink') ? sweepTints('ink') : UNTINTED) {
+        TINT = {
+          paperHue: paper.hue,
+          paperChroma: paper.chroma,
+          inkHue: ink.hue,
+          inkChroma: ink.chroma,
+        };
+        const value = pairRatio(r.theme, r.fg, r.bg);
+        if (value < worst.ratio) worst = { ratio: value, ...TINT };
+      }
+    }
+    TINT = null;
+    // Rounded down: a worst case never reads better than it is (4.499 is not shown as 4.5).
+    r.worstHue = { ...worst, ratio: Math.floor(worst.ratio * 100) / 100 };
+    if (worst.ratio < r.min) {
+      below.push({
+        theme: r.theme,
+        fg: r.fg,
+        bg: r.bg,
+        min: r.min,
+        warn: r.warn,
+        ratio: r.ratio,
+        worst: r.worstHue,
+      });
+    }
+  }
+  return {
+    hueStep: SWEEP_HUE_STEP,
+    paperChroma: SWEEP_CHROMA.paper,
+    inkChroma: SWEEP_CHROMA.ink,
+    pairs: results.length,
+    below,
+  };
+}
+
 // Contrast results & spring logging execute inside runTokenBuild().
 
 /* ── Motion ── a spring is a CSS linear() curve and a settle time, so `ease-spring duration-spring` always pair. */
@@ -279,8 +377,6 @@ root.push('', '  /* primitives: gray, hues and alpha (theme-free) */');
    ink: tinting the ink is how a brand colour reaches the solid button, the selection and the focus ring. A step at
    near-white lightness cannot carry chroma and stays neutral. Each hue ramp turns on its own angle. The defaults
    reproduce the neutral, untinted values exactly. */
-const NEUTRAL_MAX_L = 0.99;
-const neutralRole = (step) => (Number(step) <= 400 ? 'paper' : 'ink');
 for (const role of ['paper', 'ink']) root.push(v(`${role}-hue`, 0), v(`${role}-chroma`, 0));
 root.push(v('shadow-strength', 1));
 for (const [name, [h]] of Object.entries(T.hues)) root.push(v(`hue-${name}`, r4(h)));
@@ -296,7 +392,9 @@ const primitiveCss = (name, c) => {
   if (!hue) throw new Error(`primitive ${name} has no tint input`);
   return `oklch(${r4(c[0])} ${r4(c[1])} var(--${P}-hue-${hue}))`;
 };
-const primitiveDecls = Object.entries(T.primitives).map(([name, c]) => v(name, primitiveCss(name, c)));
+const primitiveDecls = Object.entries(T.primitives).map(([name, c]) =>
+  v(name, primitiveCss(name, c)),
+);
 root.push(...primitiveDecls);
 for (const a of T.alphaSteps) {
   root.push(
@@ -406,7 +504,8 @@ const themeBlock = (theme) => {
   out.push('  /* opaque interaction fills over each surface (see FILLS) */');
   for (const f of FILLS)
     for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
-  for (const [k, s] of Object.entries(T.elevation[theme])) out.push(v(`elevation-${k}`, shadowRef(s)));
+  for (const [k, s] of Object.entries(T.elevation[theme]))
+    out.push(v(`elevation-${k}`, shadowRef(s)));
   // A focused text field uses a calm mid-neutral edge plus a soft halo instead of the heavy keyboard focus ring.
   out.push(v('focus-field-halo', `0 0 0 3px var(--${P}-color-focus-field-halo)`));
   out.push(
@@ -820,6 +919,14 @@ export function runTokenBuild(options = {}) {
     return { ok: false, stale: [], written: 0 };
   }
 
+  const hueSweep = runHueSweep();
+  if (hueSweep.below.length || verbose) {
+    const hard = hueSweep.below.filter((b) => !b.warn).length;
+    process.stdout.write(
+      `hue sweep: ${hueSweep.below.length} of ${hueSweep.pairs} contrast pairs fall below their minimum at some tint (${hard} hard rules, ${hueSweep.below.length - hard} design-over-contrast); see hueSweep in contrast.json\n`,
+    );
+  }
+
   const stale = [];
   const emitted = new Set();
   const emit = (name, text) => {
@@ -836,7 +943,7 @@ export function runTokenBuild(options = {}) {
     emit('tokens.core.json', JSON.stringify(core, null, 2));
     emit('tokens.light.json', JSON.stringify(semantic('light'), null, 2));
     emit('tokens.dark.json', JSON.stringify(semantic('dark'), null, 2));
-    const report = { version: T.meta.version, hueSweep: [], results };
+    const report = { version: T.meta.version, hueSweep, results };
     emit('contrast.json', JSON.stringify(report, null, 2));
     emit('contrast.js', `window.CS_CONTRAST = ${JSON.stringify(report)};\n`);
     const {

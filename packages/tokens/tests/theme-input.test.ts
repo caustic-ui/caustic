@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import contrast from '../dist/contrast.json' with { type: 'json' };
 import {
   CORNER_DEFAULT,
   DEFAULT_THEME,
@@ -112,5 +113,11 @@ void describe('theme input', () => {
     assert.equal(shared['--font-mono'], 'var(--cs-font-mono)');
     assert.equal(shared['--text-title--font-weight'], '600');
     assert.equal(shared['--cs-control-md'], '26px');
+  });
+
+  void it('the contrast hue sweep reaches the largest chroma RANGE allows', () => {
+    assert.equal(Math.max(...contrast.hueSweep.paperChroma), RANGE.paperChroma.max / 1000);
+    assert.equal(Math.max(...contrast.hueSweep.inkChroma), RANGE.inkChroma.max / 1000);
+    assert.ok(contrast.results.every((r) => r.sweep));
   });
 });
