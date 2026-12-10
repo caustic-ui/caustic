@@ -12,6 +12,7 @@ import {
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { Size } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
 import { Kbd } from '../kbd/kbd.tsx';
@@ -133,6 +134,7 @@ export function Tooltip({
   children,
   ...props
 }: TooltipProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   const hasProvider = useContext(TooltipProviderContext);
   const closed = useSyncExternalStore(
     subscribeSkip,
@@ -188,7 +190,7 @@ export function Tooltip({
       <T.Trigger asChild data-slot="tooltip-trigger">
         {children}
       </T.Trigger>
-      {inline ? bubble : <T.Portal>{bubble}</T.Portal>}
+      {inline ? bubble : <T.Portal container={portalContainer}>{bubble}</T.Portal>}
     </T.Root>
   );
   if (hasProvider) return root;

@@ -112,6 +112,8 @@ export const NON_COMPONENT_EXPORTS: Set<string> = new Set([
   'cn',
   'ToneScopeContext',
   'useToneScope',
+  'PortalContainerContext',
+  'usePortalContainer',
   'useControllableState',
   'useScrub',
   'scrubValue',

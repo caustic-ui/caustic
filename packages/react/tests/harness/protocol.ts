@@ -11,6 +11,8 @@ export interface RecordedEvent {
 export interface RenderOptions {
   ex?: string;
   props?: Record<string, unknown>;
+  /** Provide PortalContainerContext with an element `[data-portal-container]` inside #root. */
+  portalContainer?: boolean;
 }
 
 /** The part of an axe-core result the tests read. */

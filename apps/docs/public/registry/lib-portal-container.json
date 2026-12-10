@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-portal-container",
+  "kind": "lib",
+  "title": "lib/portal-container.ts",
+  "version": "2.0.0-alpha.1",
+  "files": [
+    {
+      "path": "lib/portal-container.ts",
+      "content": "'use client';\nimport { createContext, useContext, type Context } from 'react';\n\n/**\n * Where floating layers (Menu, Select, Popover, Tooltip, Dialog, DatePicker, Combobox, SuggestionList, ColorPicker\n * popover) mount their portal. Without a provider they mount in `document.body`. Provide an element to keep the layers\n * inside a scoped subtree, for example a preview pane that sets its own theme variables: a layer mounted in `body`\n * would not inherit them.\n */\nexport const PortalContainerContext: Context<HTMLElement | null> =\n  createContext<HTMLElement | null>(null);\n\n/** The element floating layers mount in, or null for `document.body`. */\nexport function usePortalContainer(): HTMLElement | null {\n  return useContext(PortalContainerContext);\n}\n",
+      "sha256": "95d1b5484821aa820b92b682100509a16a5b694e972fec4e38e7dc27d57081f9"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

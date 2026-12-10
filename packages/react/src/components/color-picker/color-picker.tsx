@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 import {
   blockRadiusClass,
@@ -977,6 +978,7 @@ export function ColorPickerPopover({
   onClose,
   ...props
 }: ColorPickerPopoverProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   const [isOpen, setIsOpen] = useControllableState<boolean>({
     value: open,
     defaultValue: defaultOpen ?? false,
@@ -985,7 +987,7 @@ export function ColorPickerPopover({
   return (
     <P.Root open={isOpen} onOpenChange={setIsOpen}>
       <P.Trigger asChild>{anchor}</P.Trigger>
-      <P.Portal>
+      <P.Portal container={portalContainer}>
         <P.Content asChild side={side} align={align} sideOffset={10}>
           <ColorPicker
             {...props}

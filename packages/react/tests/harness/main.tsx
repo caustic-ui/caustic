@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import type { Fixture } from '../../src/lib/fixture.ts';
+import { PortalContainerContext } from '../../src/lib/portal-container.ts';
 import catalog from '../../../catalog/generated/bundles/docs-catalog.json';
 import type { RecordedEvent, RenderOptions } from './protocol.ts';
 
@@ -155,9 +156,16 @@ async function renderFixture(id: string, options: RenderOptions = {}): Promise<v
   delete window.harnessError;
   const host = document.createElement('div');
   root.replaceChildren(host);
+  let tree = content;
+  if (options.portalContainer) {
+    const portalHost = document.createElement('div');
+    portalHost.dataset.portalContainer = '';
+    root.append(portalHost);
+    tree = <PortalContainerContext value={portalHost}>{content}</PortalContainerContext>;
+  }
   const next = createRoot(host);
   mounted = next;
-  flushSync(() => next.render(content));
+  flushSync(() => next.render(tree));
   await settle();
   const failure = window.harnessError;
   if (failure !== undefined) throw new Error(`render of "${id}" failed: ${String(failure)}`);

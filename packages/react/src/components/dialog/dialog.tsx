@@ -3,6 +3,7 @@ import * as D from '@radix-ui/react-dialog';
 import { X } from '../../icons/index.ts';
 import { createContext, use, useMemo, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
 import { ToneScopeContext } from '../../lib/tone-scope.ts';
@@ -152,6 +153,7 @@ export function DialogSurface({
   onPointerDownOutside,
   ...props
 }: DialogSurfaceProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   const frame: Frame =
     placement !== 'center' || (title !== null && title !== undefined) ? 'sectioned' : 'compact';
   const edge = placement !== 'center';
@@ -280,7 +282,7 @@ export function DialogSurface({
       {inline ? (
         body
       ) : (
-        <D.Portal>
+        <D.Portal container={portalContainer}>
           <D.Overlay data-slot="dialog-overlay" className={overlayClass} />
           {body}
         </D.Portal>
