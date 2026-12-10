@@ -46,7 +46,7 @@ export const entry: CatalogEntryInput = defineEntry({
     pageCount: 'Total pages.',
     fit: 'page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, for a small table with short columns inside a Popover or a side panel.',
     maxHeight:
-      'Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows (the header is sticky either way).',
+      'Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set.',
     variant: 'Container look (see variants).',
     radius: 'Container corner by radius token.',
     size: 'Row height and type: sm 36 (small text), md 44 (body text, default), lg 48 (body), xl 56 (body, 12px block padding). Header cells: sm 32, md 36, lg 36, xl 40. Regular weight in every size.',
@@ -61,7 +61,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border, sitting directly on the page. A table is a layout component and has no tone.',
+      'Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border and a transparent header, so it sits on the page or inside a Popover or Card without a band; with maxHeight its sticky header takes the page fill (bg). A table is a layout component and has no tone.',
     radius: 'Container corner by radius token. md is the card corner.',
   },
   docs: {

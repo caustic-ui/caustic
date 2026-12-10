@@ -76,7 +76,7 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
   onPageChange?: (page: number) => void;
   /** Accessible name of the pager nav. Distinguish it when several tables share a page. */
   pagerLabel?: string;
-  /** Caps the scroll area height in px; the body then scrolls under the sticky header. Unset, the table grows with its rows. */
+  /** Caps the scroll area height in px; the body then scrolls under the sticky header (a ghost header takes the opaque bg fill for that). Unset, the table grows with its rows. */
   maxHeight?: number;
   /** outline: matte bg-surface container and matching bg-surface header with quiet border-subtle hairlines (default); ghost: bare hairline table on the page. */
   variant?: TableVariant;
@@ -205,6 +205,8 @@ export function Table({
       : null);
   const hasFooter = (footerSummary !== null && footerSummary !== undefined) || pager;
   const sizeOf = size ?? 'md';
+  // Only a capped scroll area scrolls rows under the header.
+  const capped = maxHeight !== null && maxHeight !== undefined;
   const heading = tableHeadingVariants({ variant, size: sizeOf, dividers });
   const cell = tableCellVariants({ size: sizeOf });
 
@@ -225,15 +227,13 @@ export function Table({
       )}
       <div
         data-slot="table-scroll"
+        data-sticky-header={capped || undefined}
         style={
           maxHeight === null || maxHeight === undefined
             ? undefined
             : cssVars({ '--table-max-h': `${maxHeight}px` })
         }
-        className={cn(
-          'overflow-x-auto',
-          maxHeight !== null && maxHeight !== undefined && 'max-h-(--table-max-h) overflow-y-auto',
-        )}
+        className={cn('overflow-x-auto', capped && 'max-h-(--table-max-h) overflow-y-auto')}
       >
         <table
           data-slot="table-grid"

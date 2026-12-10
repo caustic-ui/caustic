@@ -41326,7 +41326,7 @@
         "maxHeight": {
           "type": "number",
           "required": false,
-          "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows (the header is sticky either way)."
+          "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
         },
         "page": {
           "type": "number",
@@ -41469,7 +41469,7 @@
           "maxHeight": {
             "type": "number",
             "required": false,
-            "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows (the header is sticky either way)."
+            "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
           },
           "onPageChange": {
             "type": "(page: number) => void",
@@ -41608,7 +41608,7 @@
             "ghost"
           ],
           "default": "outline",
-          "description": "Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border, sitting directly on the page. A table is a layout component and has no tone.",
+          "description": "Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border and a transparent header, so it sits on the page or inside a Popover or Card without a band; with maxHeight its sticky header takes the page fill (bg). A table is a layout component and has no tone.",
           "owner": "root"
         },
         "radius": {
