@@ -54,4 +54,48 @@ void describe('dialog portal', () => {
       });
     });
   }
+
+  for (const kind of ['alertdialog', 'dialog'] as const) {
+    void test(`dialog (${kind}) outside press and initial focus`, async () => {
+      if (!page) throw new Error('page is not open');
+      await renderFixture(page, 'dialog', {
+        props: {
+          ...(kind === 'alertdialog' ? { role: 'alertdialog' } : {}),
+          inline: false,
+          defaultOpen: true,
+          title: 'Delete theme',
+          description: 'This removes 14 tokens.',
+        },
+      });
+      const focused = await page.evaluate(
+        () => document.activeElement?.textContent?.trim() ?? null,
+      );
+      if (kind === 'alertdialog') assert.equal(focused, 'Cancel');
+      await page.mouse.click(2, 2);
+      await page.waitForTimeout(300);
+      const open = await page.evaluate(
+        () => document.querySelector('[data-slot="dialog"]') !== null,
+      );
+      assert.equal(open, kind === 'alertdialog');
+      if (kind === 'alertdialog') {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        assert.equal(
+          await page.evaluate(() => document.querySelector('[data-slot="dialog"]') !== null),
+          false,
+        );
+      }
+    });
+  }
+
+  void test('alertdialog first focus skips a disabled footer button', async () => {
+    if (!page) throw new Error('page is not open');
+    await renderFixture(page, 'dialog', { ex: 'alert-first-disabled' });
+    const focus = await page.evaluate(() => ({
+      text: document.activeElement?.textContent?.trim() ?? null,
+      inside:
+        document.querySelector('[data-slot="dialog"]')?.contains(document.activeElement) ?? false,
+    }));
+    assert.deepEqual(focus, { text: 'Stop sync', inside: true });
+  });
 });

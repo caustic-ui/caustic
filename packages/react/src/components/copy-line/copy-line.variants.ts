@@ -78,26 +78,59 @@ export const codeBlockFrameVariants: VariantFn<CodeBlockFrameVariantAxes> = cva(
   },
 );
 
-type CodeBlockTextVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; wrap?: boolean };
+type CodeBlockTextVariantAxes = {
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  wrap?: boolean;
+  headed?: boolean;
+};
 
-/** CodeBlock code area: padding by size, 40px kept clear at the end for the floating copy button. The height limit is the
- *  --copy-line-max-h custom property, set inline from the maxHeight prop (CSS custom properties only). */
+/** CodeBlock code area: padding by size, 40px kept clear at the end for the floating copy button (no header), or flush under the
+ *  header row (headed). The height limit is the --copy-line-max-h custom property, set inline from the maxHeight prop (CSS custom properties only). */
 export const codeBlockTextVariants: VariantFn<CodeBlockTextVariantAxes> = cva(
   'm-0 max-h-(--copy-line-max-h) overflow-auto rounded-xs font-mono text-text outline-none focus-visible:shadow-focus',
   {
     variants: {
       size: {
-        xs: 'p-8 pe-48 text-code-sm',
-        sm: 'p-12 pe-48 text-code-sm',
-        md: 'p-16 pe-48 text-code',
-        lg: 'p-24 pe-48 text-code',
+        xs: 'text-code-sm',
+        sm: 'text-code-sm',
+        md: 'text-code',
+        lg: 'text-code',
       },
       wrap: {
         true: 'whitespace-pre-wrap break-words',
         false: 'whitespace-pre',
       },
+      headed: { true: '', false: '' },
     },
-    defaultVariants: { size: 'md', wrap: false },
+    compoundVariants: [
+      { headed: false, size: 'xs', className: 'p-8 pe-48' },
+      { headed: false, size: 'sm', className: 'p-12 pe-48' },
+      { headed: false, size: 'md', className: 'p-16 pe-48' },
+      { headed: false, size: 'lg', className: 'p-24 pe-48' },
+      { headed: true, size: 'xs', className: 'px-8 pb-8' },
+      { headed: true, size: 'sm', className: 'px-12 pb-12' },
+      { headed: true, size: 'md', className: 'px-16 pb-16' },
+      { headed: true, size: 'lg', className: 'px-24 pb-24' },
+    ],
+    defaultVariants: { size: 'md', wrap: false, headed: false },
+  },
+);
+
+type CodeBlockHeaderVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+/** The optional header row: the language name at the start and the copy button at the end, inset like the code below. */
+export const codeBlockHeaderVariants: VariantFn<CodeBlockHeaderVariantAxes> = cva(
+  'flex min-h-control-md items-center justify-between gap-8 text-caption text-text-tertiary',
+  {
+    variants: {
+      size: {
+        xs: 'px-8 pt-4',
+        sm: 'px-12 pt-8',
+        md: 'px-16 pt-8',
+        lg: 'px-24 pt-12',
+      },
+    },
+    defaultVariants: { size: 'md' },
   },
 );
 

@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.0",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.0, @caustic-ui/tokens 2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.1, @caustic-ui/tokens 2.0.0-alpha.1",
   "archetypes": [
     {
       "id": "asymmetric-narrative-chapter",
@@ -3055,6 +3055,37 @@
         }
       ]
     },
+    "info-tip": {
+      "id": "info-tip",
+      "name": "InfoTip",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A small info button beside a label that opens a short help panel on press.",
+      "keywords": [
+        "info icon",
+        "help tooltip",
+        "hint",
+        "help button",
+        "explain a setting",
+        "what is this",
+        "learn more"
+      ],
+      "pairs": [
+        "settings-list",
+        "section-header",
+        "field"
+      ],
+      "consider": [
+        {
+          "id": "tooltip",
+          "when": "the text only names or labels a control and needs no interaction"
+        },
+        {
+          "id": "popover",
+          "when": "the panel has a title, controls or more than a short note"
+        }
+      ]
+    },
     "input": {
       "id": "input",
       "name": "Input",
@@ -3562,6 +3593,38 @@
         {
           "id": "cover",
           "when": "centering content vertically across a full viewport or dialog height"
+        }
+      ]
+    },
+    "page-indicator": {
+      "id": "page-indicator",
+      "name": "PageIndicator",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "A compact pager for a card that shows a few items one at a time: pressable bars, previous and next, and an n / total count.",
+      "keywords": [
+        "pager",
+        "page dots",
+        "carousel dots",
+        "page indicator",
+        "bars",
+        "one at a time",
+        "questions pager",
+        "wizard dots"
+      ],
+      "pairs": [
+        "card",
+        "agent-request",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "stepper",
+          "when": "it shows linear progress through labelled steps, not pressable pages"
+        },
+        {
+          "id": "pagination",
+          "when": "it pages a long data set with page numbers"
         }
       ]
     },
@@ -4422,6 +4485,42 @@
         }
       ]
     },
+    "suggestion-list": {
+      "id": "suggestion-list",
+      "name": "SuggestionList",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A listbox of suggestions (slash commands, mentions) that opens beside an existing text field while the user types in it.",
+      "keywords": [
+        "autocomplete",
+        "slash command",
+        "mention",
+        "suggestions",
+        "typeahead",
+        "at mention",
+        "composer menu",
+        "listbox above input"
+      ],
+      "pairs": [
+        "composer",
+        "textarea",
+        "input"
+      ],
+      "consider": [
+        {
+          "id": "combobox",
+          "when": "the list belongs to its own search field that the component renders"
+        },
+        {
+          "id": "command-palette",
+          "when": "it is a global dialog opened by a shortcut"
+        },
+        {
+          "id": "menu",
+          "when": "the list takes focus and is opened by a button"
+        }
+      ]
+    },
     "switch": {
       "id": "switch",
       "name": "Switch",
@@ -4612,6 +4711,33 @@
         {
           "id": "badge",
           "when": "the tags are only shown, not edited"
+        }
+      ]
+    },
+    "text-link": {
+      "id": "text-link",
+      "name": "TextLink",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "An inline text link that runs an in-app action, or navigates, inside a sentence, without a control box.",
+      "keywords": [
+        "inline link",
+        "text link",
+        "link in a sentence",
+        "anchor",
+        "link button",
+        "clickable name",
+        "inline action"
+      ],
+      "pairs": [
+        "agent-request",
+        "alert",
+        "tool-call"
+      ],
+      "consider": [
+        {
+          "id": "button",
+          "when": "it is a standalone control with a box, a height and a hover fill"
         }
       ]
     },

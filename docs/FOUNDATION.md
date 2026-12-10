@@ -25,7 +25,7 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 
 - **Two layers only (Primitive + Semantic).** Primitive tokens (`--cs-gray-light-*`, `--cs-gray-dark-*`, OKLCH hues) define theme-independent ramps that components never read directly. Semantic tokens map each role in light and dark themes to a single primitive or alpha step. We intentionally omit a third component-token layer: a value used by only one component stays inside that component.
 - **Emphasis is ink, not brand tint.** Primary actions use `surface-inverse` + `text-inverse`. There is no tinted accent or selection color group. Keeping chrome neutral gray lets user content, photography, code, and status signals stand out without fighting a branded UI tint.
-- **Symmetric neutral ladders.** Light and dark themes use dedicated 11-step neutral ladders (`grayLight` and `grayDark`, OKLCH chroma `0`) running symmetrically from surfaces (`50`–`300`) to primary ink (`950`), so semantic mappings stay balanced without compressing midtones.
+- **Symmetric neutral ladders.** Light and dark themes use dedicated 11-step neutral ladders (`grayLight` and `grayDark`, OKLCH chroma `0`) running symmetrically from surfaces (`50`–`300`) to primary ink (`950`), so semantic mappings stay balanced without compressing midtones. In both themes `bg-sunken` is the step one past `bg` (light `200` after the `100` page, dark `50` below the `100` page), so the four surface steps stay strictly ordered and the inset shell frame and its stage differ by fill in both themes.
 - **Color means state or category—never decoration.** State colors (`success`, `warning`, `danger`, `info`) signal system state; category hues (`category-*`) distinguish taxonomy items, charts, and dots (adjacent labels stay in neutral `text`). Neither is used for decorative chrome, and agents have no separate color group.
 - **Contrast verified at build time.** `packages/ir/src/emitters/token-engine.mjs` verifies every pair in `contrastRules` across both light and dark themes. Only `text-placeholder` and `text-disabled` intentionally sit below body contrast floors so empty placeholders and unavailable controls read quietly beside entered values.
 
@@ -59,8 +59,10 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 
 OKLCH, `color-mix()`, and `linear()` curves require Chrome/Edge 113+, Safari 17+, or Firefox 128+. Squircle `corner-shape` requires Chromium 139+; elsewhere corners render as calibrated circular arcs (`--cs-corner-scale: 0.941`).
 
+The radius tokens are scaled for the squircle, so plain CSS must pair them with the shape token: `border-radius: var(--cs-radius-sm); corner-shape: var(--cs-corner-shape);`. `--cs-corner-shape` is `squircle` where supported and `round` elsewhere. `rounded-*` classes get this automatically.
+
 ## Not covered
 
 - Terminal colors (`ansi-*`) and extended syntax highlighting.
-- High-contrast theme (the token checker already accepts a third item in `themes`).
+- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines and quiet text, and `tokens:check` verifies those pairs.
 - Design canvas tokens (artboard selection, guides, rulers).

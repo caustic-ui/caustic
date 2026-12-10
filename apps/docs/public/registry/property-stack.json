@@ -3,7 +3,7 @@
   "id": "property-stack",
   "kind": "component",
   "title": "property-stack",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/property-stack/index.ts",

@@ -18,6 +18,13 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // A bar coloured by what it measures: the category hue, not a status.
+    category: () => (
+      <div className="grid w-240 gap-12">
+        <Progress label="Storage" value={64} tone="category" category="tool" />
+        <Progress layout="ring" label="Storage" value={64} tone="category" category="tool" />
+      </div>
+    ),
     'progress-ring': () => (
       <div className="flex flex-wrap items-center gap-16">
         <Progress layout="ring" label="Upload" value={64} size="xs" />

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type ComponentProps, type JSX } from 'react';
+import { useEffect, useState, type ComponentProps, type JSX, type ReactNode } from 'react';
 import { Check, Copy } from '../../icons/index.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Radius } from '../../lib/common-props.ts';
@@ -7,6 +7,7 @@ import { IconButton } from '../icon-button/icon-button.tsx';
 import {
   codeBlockButtonVariants,
   codeBlockFrameVariants,
+  codeBlockHeaderVariants,
   codeBlockTextVariants,
   copyLineText,
   copyLineVariants,
@@ -108,16 +109,22 @@ export function CopyLine({
   );
 }
 
-export interface CodeBlockProps extends Omit<ComponentProps<'div'>, 'children' | 'onCopy'> {
-  /** The code, one or more lines. */
+export interface CodeBlockProps extends Omit<ComponentProps<'div'>, 'onCopy'> {
+  /** The code, one or more lines. It is what the copy button writes to the clipboard, and what is shown unless `children` is given. */
   text: string;
+  /** What is shown inside the code element in place of `text`, for pre-highlighted code (syntax tokens in spans) or streamed output. `text` is still the clipboard source and stays required. */
+  children?: ReactNode;
+  /** Language name: shows a small header row (caption, tertiary) with the name, and the copy button moves into it. */
+  language?: string;
+  /** The code is still arriving (an unclosed fence): sets aria-busy on the region and holds back the copied announcement until it is false. */
+  streaming?: boolean;
   /** Called with the text when the copy button is activated. The text is also written to the clipboard when available. */
   onCopy?: (text: string) => void;
   /** Accessible name of the copy button before a copy. */
   copyLabel?: string;
   /** Accessible name of the copy button after a copy, and the text the live region announces. */
   copiedLabel?: string;
-  /** Padding 8, 10, 12 or 16 (xs, sm, md default, lg) and the matching code step. */
+  /** Padding 8, 12, 16 or 24 (xs, sm, md default, lg) and the matching code step. */
   size?: CopyLineSize;
   /** Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline). */
   variant?: CopyLineVariant;
@@ -134,6 +141,9 @@ export interface CodeBlockProps extends Omit<ComponentProps<'div'>, 'children' |
 /** Several lines of copyable code in the same well, with a maximum height and the copy button floating at the top right. */
 export function CodeBlock({
   text,
+  children,
+  language,
+  streaming = false,
   onCopy,
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
@@ -147,37 +157,49 @@ export function CodeBlock({
   ...props
 }: CodeBlockProps): JSX.Element {
   const { copied, copy } = useCopied(text, onCopy);
+  const headed = language !== undefined && language !== '';
+  const copyButton = (
+    <IconButton
+      data-slot="copy-line-code-block-button"
+      size="xs"
+      variant="ghost"
+      radius="sm"
+      label={copied ? copiedLabel : copyLabel}
+      onClick={copy}
+      className={headed ? undefined : codeBlockButtonVariants({ size })}
+    >
+      {copied ? <Check /> : <Copy />}
+    </IconButton>
+  );
   return (
     <div
       data-slot="copy-line-code-block"
       data-size={size}
       data-variant={variant}
+      data-streaming={streaming || undefined}
       className={cn(codeBlockFrameVariants({ variant, radius }), className)}
       {...props}
     >
+      {headed ? (
+        <div data-slot="copy-line-code-block-header" className={codeBlockHeaderVariants({ size })}>
+          <span data-slot="copy-line-code-block-language">{language}</span>
+          {copyButton}
+        </div>
+      ) : null}
       <pre
         data-slot="copy-line-code-block-text"
         role="region"
         aria-label={ariaLabel}
+        aria-busy={streaming || undefined}
         tabIndex={0}
         style={cssVars({ '--copy-line-max-h': `${maxHeight}px` })}
-        className={codeBlockTextVariants({ size, wrap })}
+        className={codeBlockTextVariants({ size, wrap, headed })}
       >
-        <code>{text}</code>
+        <code>{children ?? text}</code>
       </pre>
-      <IconButton
-        data-slot="copy-line-code-block-button"
-        size="xs"
-        variant="ghost"
-        radius="sm"
-        label={copied ? copiedLabel : copyLabel}
-        onClick={copy}
-        className={codeBlockButtonVariants({ size })}
-      >
-        {copied ? <Check /> : <Copy />}
-      </IconButton>
+      {headed ? null : copyButton}
       <span data-slot="copy-line-status" role="status" className="sr-only">
-        {copied ? copiedLabel : ''}
+        {copied && !streaming ? copiedLabel : ''}
       </span>
     </div>
   );

@@ -3,7 +3,7 @@
   "id": "bento-grid",
   "kind": "component",
   "title": "bento-grid",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/bento-grid/bento-grid.tsx",

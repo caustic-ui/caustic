@@ -3,7 +3,7 @@
   "id": "inspector-bindings",
   "kind": "component",
   "title": "inspector-bindings",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "components/inspector-bindings/index.ts",

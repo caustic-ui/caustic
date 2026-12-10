@@ -30,7 +30,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Set size once on the list and pass labelId per row; use layout="stacked" for paths, lists, tables, and code.',
-    'Inline SettingsRow (layout="inline") downshifts controls one notch (md 36px to 32px) via zero-specificity :where(...) and --cs-field-compact-* tokens.',
+    'Inline SettingsRow (layout="inline") steps h-field-* controls down one notch (md 36px to 32px) through one :where() rule in caustic.css; stacked keeps 36px.',
     'Give the section a title, or a label when it has none.',
   ],
   category: 'list',
@@ -48,9 +48,11 @@ export const entry: CatalogEntryInput = defineEntry({
     info: 'Info mark after the label: an IconButton with a Tooltip or any node, in an inline-flex box.',
     badges: 'Badges after the label, 6px apart.',
     lead: 'Before the control at its end: an undo or a secondary button.',
+    leadReveal:
+      'SettingsRow: when the lead shows. always (default), or hover: hidden until the row is hovered or has focus inside; it stays in the tab order and is always shown on touch devices.',
     notes: 'SettingsNote items below the row, 4px apart.',
     children:
-      'SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control. SettingsNote: the note text.',
+      'SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control; omit it for a read-only row, which keeps its height and hover band. SettingsNote: the note text.',
     variant: 'SettingsList: surface emphasis, surface by default.',
     radius: 'SettingsList: corner of the surface, md by default.',
     gap: 'SettingsList: space between the rows; auto keeps the dividers.',
@@ -64,7 +66,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay).',
+      'Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay). bare: only the header is drawn and the children render untouched (no face, inset, divider or clip), for a Table or a card grid that draws its own surface.',
     radius:
       'Corner radius of the surface (a container takes no full corner). Unset keeps md, the List corner.',
     gap: 'Space between the rows. auto keeps them flush with a 1px border-subtle divider between them. A token adds that space and drops the dividers: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',

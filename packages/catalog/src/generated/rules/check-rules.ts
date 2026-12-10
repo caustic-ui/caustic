@@ -18,6 +18,7 @@ export type CheckRuleId =
   | 'compose-multi-primary'
   | 'layout-sibling-margin'
   | 'layout-card-in-card'
+  | 'layout-section-gap'
   | 'layout-card-soup'
   | 'layout-polar-ladder'
   | 'layout-proximity'
@@ -225,6 +226,17 @@ export const CHECK_RULES: CheckRule[] = [
     fix: 'Separate groups inside a card with spacing (`gap-16` or `gap-24`) or a symmetric 1px hairline divider (`border-t border-border-subtle pt-24`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-4 gap-4`) instead of nesting one card inside another.',
   },
   {
+    id: 'layout-section-gap',
+    severity: 'warning',
+    scope: 'design-system',
+    description:
+      'Two or more section parts (SettingsList, Card, WellCard) are direct children of a container with no gap-* or space-y-*.',
+    catches:
+      'a plain JSX element (`div`, `section`, ...) with a static class list whose direct children include two or more `SettingsList`, `Card` or `WellCard`, and whose classes have none of `gap-*`, `gap-x-*`, `gap-y-*`, `space-y-*`. A dynamic `className` (a variable, `cn()`, a template with holes) or a props spread is skipped, because the gap may come from elsewhere. A section with its own outer `mt-*` is reported by `layout-sibling-margin`.',
+    why: 'Sections do not carry their own outer margin; the page sets the spacing between them with the parent `gap`. Without it the sections touch at 0px and nothing else reports it.',
+    fix: 'Put `gap-16` or `gap-24` on the container (for example `grid gap-24` or `flex flex-col gap-24`).',
+  },
+  {
     id: 'layout-card-soup',
     severity: 'warning',
     scope: 'design-system',
@@ -240,11 +252,11 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'design-system',
     description:
-      'An off-Polar intermediate spacing step (6, 10, 14, 20) on gap/p/px/py instead of the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96).',
+      'An off-Polar intermediate spacing step (6, 10, 14, 20) on gap, padding (all sides) or margin (all sides) instead of the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96).',
     catches:
-      'off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, `p-*`, `px-*`, or `py-*`.',
+      'off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).',
     why: 'Caustic spacing locks onto the 10-step canonical Polar ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`) so hierarchy jumps stay consistent.',
-    fix: 'Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`).',
+    fix: 'Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`). A midpoint rounds up (6 to 8, 10 to 12, 14 to 16, 20 to 24), or down (4, 8, 12, 16) when the box has a fixed height or must not grow.',
   },
   {
     id: 'layout-proximity',

@@ -1,5 +1,6 @@
 'use client';
 import * as DM from '@radix-ui/react-dropdown-menu';
+import { Check } from '../../icons/index.ts';
 import {
   createContext,
   useCallback,
@@ -27,9 +28,12 @@ import { ToneScopeContext } from '../../lib/tone-scope.ts';
 import { useRovingItems } from '../../hooks/use-roving-items.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import {
+  menuCheckVariants,
+  menuDescriptionVariants,
   menuEndVariants,
   menuHeadingVariants,
   menuIconVariants,
+  menuTextVariants,
   menuItemVariants,
   menuSeparatorVariants,
   menuSurfaceVariants,
@@ -57,7 +61,7 @@ interface MenuGroupContextValue {
 const GroupContext = createContext<MenuGroupContextValue | null>(null);
 
 export interface MenuItemProps extends Omit<ComponentProps<'button'>, 'onSelect' | 'color'> {
-  /** Marks the chosen item (fill-selected; the check goes in the icon slot); sets aria-checked on radio / checkbox roles. */
+  /** Marks the chosen item (fill-selected); sets aria-checked on radio / checkbox roles, which also draw a trailing check (an empty box when not chosen, so the end content lines up). */
   selected?: boolean;
   /** Destructive item: the label and icon take the danger text colour; the hover and highlight take danger-wash. */
   danger?: boolean;
@@ -65,6 +69,8 @@ export interface MenuItemProps extends Omit<ComponentProps<'button'>, 'onSelect'
   disabled?: boolean;
   /** Leading icon or swatch. */
   icon?: ReactNode;
+  /** One line after the label on the same baseline (caption, tertiary), cut with an ellipsis before the label. The row keeps its height; for a longer explanation use the `end` slot or a Popover. */
+  description?: ReactNode;
   /** Trailing meta text or Kbd chord. */
   end?: ReactNode;
   /** Activated by pointer, Enter or Space. Call preventDefault() to keep the menu open. */
@@ -243,6 +249,7 @@ export function MenuItem({
   danger = false,
   disabled = false,
   icon,
+  description,
   end,
   onSelect,
   onClick,
@@ -274,12 +281,32 @@ export function MenuItem({
           {icon}
         </span>
       )}
-      <span data-slot="menu-label" className="min-w-0 truncate">
-        {children}
-      </span>
+      {description !== null && description !== undefined ? (
+        <span data-slot="menu-text" className={menuTextVariants()}>
+          <span data-slot="menu-label" className="max-w-full shrink-0 truncate">
+            {children}
+          </span>
+          <span data-slot="menu-description" className={menuDescriptionVariants()}>
+            {description}
+          </span>
+        </span>
+      ) : (
+        <span data-slot="menu-label" className="min-w-0 truncate">
+          {children}
+        </span>
+      )}
       {end !== null && end !== undefined && (
         <span data-slot="menu-end" className={menuEndVariants()}>
           {end}
+        </span>
+      )}
+      {checkable && (
+        <span
+          data-slot="menu-check"
+          aria-hidden="true"
+          className={menuCheckVariants({ end: end !== null && end !== undefined })}
+        >
+          {selected && <Check />}
         </span>
       )}
     </>

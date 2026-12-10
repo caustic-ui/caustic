@@ -53,6 +53,21 @@ export const fixture: Fixture = defineFixture({
     </Menu>
   )),
   examples: {
+    // Radio and checkbox items draw their own trailing check; an unchosen item keeps an empty box.
+    checkable: () => (
+      <Menu aria-label="Sort" inline defaultOpen>
+        <MenuGroup>
+          <MenuHeading>Sort by</MenuHeading>
+          <MenuItem role="menuitemradio" selected>
+            Name
+          </MenuItem>
+          <MenuItem role="menuitemradio">Modified</MenuItem>
+          <MenuItem role="menuitemcheckbox" selected end="⌘1">
+            Show hidden
+          </MenuItem>
+        </MenuGroup>
+      </Menu>
+    ),
     'select-and-menu': () => (
       <>
         <PickerTrigger
@@ -94,6 +109,16 @@ export const fixture: Fixture = defineFixture({
           </MenuItem>
         </Menu>
       </>
+    ),
+    description: () => (
+      <Menu aria-label="Permission mode" inline defaultOpen>
+        <MenuItem selected icon={<Check />} description="Ask before each edit">
+          Default
+        </MenuItem>
+        <MenuItem icon={<Moon />} description="Edits apply without asking">
+          Accept edits
+        </MenuItem>
+      </Menu>
     ),
   },
 });

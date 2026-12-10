@@ -27,7 +27,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Visual form: flush hairline rows (default) or separated matte surface cards.',
     radius: 'Item corner radius. Unset keeps the own radius (none on flush rows, md on cards).',
     shadow: 'Item elevation. Unset keeps none.',
-    size: 'Header row: xs 28 / small, sm 32 / body, md 44 / body medium, lg 48 / prose (16) medium with 8px block padding; leading icons and chevrons scale with the row and align in a 1lh box.',
+    size: 'Header row: xs 28 / small medium, sm 32 / body, md 48 / body medium, lg 56 / prose (16), with 4, 8, 12 and 16px block padding; leading icons and chevrons scale with the row and align in a 1lh box.',
     gap: 'Space between items: auto (8 on cards, none on flush rows) or a gap token.',
     value: 'Controlled open item value(s): string for single, string[] for multiple.',
     defaultValue: 'Uncontrolled initially open item value(s).',

@@ -30,9 +30,11 @@ export const entry: CatalogEntryInput = defineEntry({
     inline:
       'Render the surface in place, open, without portal, positioning or dismissal on outside press. For documentation pages.',
     selected:
-      'MenuItem prop. Marks the chosen item (fill-selected, text colours kept, trailing check); sets aria-checked inside a radio group.',
+      'MenuItem prop. Marks the chosen item (fill-selected, text colours kept); on role="menuitemradio" or "menuitemcheckbox" it sets aria-checked and the item draws a trailing check (an empty box when not chosen, so the end content lines up).',
     disabled: 'MenuItem prop. Not activatable; label, icon and end in disabled text colour.',
     icon: 'MenuItem prop. Leading icon or swatch.',
+    description:
+      'MenuItem prop. One line after the label on the same baseline (caption, tertiary): the label keeps its width and the description is cut first. The row height does not change.',
     end: 'MenuItem prop. Trailing meta text or Kbd chord.',
   },
   events: {

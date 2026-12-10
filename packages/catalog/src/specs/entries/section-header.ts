@@ -12,7 +12,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   category: 'structure',
   props: {
-    size: 'Title and description steps: lg = title-lg (21) / prose (page); md = title (17) / body (section); sm = title-sm (15) / body (list group, dense panel).',
+    size: 'Title and description steps: lg = title-lg (24) / prose (page); md = title (20) / body (section); sm = title-sm (16) / body (list group, dense panel).',
     title: 'Heading text.',
     headingLevel: 'Heading element level, independent of size.',
     eyebrow: 'Kicker above the title, always muted.',

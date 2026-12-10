@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.0",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.0, @caustic-ui/tokens 2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.1, @caustic-ui/tokens 2.0.0-alpha.1",
   "archetypes": [
     {
       "id": "asymmetric-narrative-chapter",
@@ -1621,7 +1621,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Header row: xs 28 / small, sm 32 / body, md 44 / body medium, lg 48 / prose (16) medium with 8px block padding; leading icons and chevrons scale with the row and align in a 1lh box.",
+          "description": "Header row: xs 28 / small medium, sm 32 / body, md 48 / body medium, lg 56 / prose (16), with 4, 8, 12 and 16px block padding; leading icons and chevrons scale with the row and align in a 1lh box.",
           "values": [
             "xs",
             "sm",
@@ -1733,7 +1733,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Header row: xs 28 / small, sm 32 / body, md 44 / body medium, lg 48 / prose (16) medium with 8px block padding; leading icons and chevrons scale with the row and align in a 1lh box.",
+            "description": "Header row: xs 28 / small medium, sm 32 / body, md 48 / body medium, lg 56 / prose (16), with 4, 8, 12 and 16px block padding; leading icons and chevrons scale with the row and align in a 1lh box.",
             "values": [
               "xs",
               "sm",
@@ -1893,7 +1893,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "sm",
             "required": false,
-            "description": "Header row height and type: xs 28, sm 32 (default), md 44, lg 48 with larger type.",
+            "description": "Header row height and type: xs 28, sm 32 (default), md 48, lg 56 with larger type.",
             "values": [
               "xs",
               "sm",
@@ -2592,17 +2592,38 @@
         "actions": {
           "type": "AgentRequestAction[]",
           "required": false,
-          "description": "{ id, label, tone: primary | secondary | danger } in reading order; unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer."
+          "description": "{ id, label, tone: primary | secondary | danger, disabled } in reading order (disabled: the action is not pressable); unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer."
         },
         "badge": {
           "type": "ReactNode",
           "required": false,
-          "description": "Header badge text (Badge tone info), e.g. \"Plan mode\"."
+          "description": "Header badge, pushed to the end. A string is drawn as a Badge tone info, e.g. \"Plan mode\"; any other node is rendered as given, so several Badge elements with their own tones can be composed."
+        },
+        "busy": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "The answer is being sent: every action is disabled and the root is aria-busy. Say what is happening with busyLabel."
+        },
+        "busyLabel": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Short status text at the start of the footer while busy (for example \"Sending\"). Announced politely; there is no built-in text."
         },
         "children": {
           "type": "ReactNode",
           "required": false,
           "description": "The free body: AgentRequestProse, AgentRequestSummary, a TokenDiff, a ChoiceGroup."
+        },
+        "footerStart": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Content at the start of the footer, before the actions: a disclosure button, a page indicator, a secondary button. The actions then sit at the end of the row."
+        },
+        "icon": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Replaces the kind's glyph: the tile glyph of a permission or question, or the orb of a proposal or review."
         },
         "kind": {
           "type": "'proposal' | 'review' | 'permission' | 'question'",
@@ -2651,7 +2672,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "proposal: the band padding with the header type (xs 8 / 6, sm 10 / 8, md 12 / 10, lg 16 / 12). review: padding and gap (xs 10 / 8, sm compact / 10, md regular / 12, lg 20 / 16) and the title (body medium, title-sm). permission and question: inset and gap (xs 8 / 6, sm 10 / 8, md compact / 10, lg 16 / 12). Also the action buttons.",
+          "description": "proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.",
           "values": [
             "xs",
             "sm",
@@ -2711,17 +2732,38 @@
           "actions": {
             "type": "AgentRequestAction[]",
             "required": false,
-            "description": "{ id, label, tone: primary | secondary | danger } in reading order; unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer."
+            "description": "{ id, label, tone: primary | secondary | danger, disabled } in reading order (disabled: the action is not pressable); unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer."
           },
           "badge": {
             "type": "ReactNode",
             "required": false,
-            "description": "Header badge text (Badge tone info), e.g. \"Plan mode\"."
+            "description": "Header badge, pushed to the end. A string is drawn as a Badge tone info, e.g. \"Plan mode\"; any other node is rendered as given, so several Badge elements with their own tones can be composed."
+          },
+          "busy": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "The answer is being sent: every action is disabled and the root is aria-busy. Say what is happening with busyLabel."
+          },
+          "busyLabel": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Short status text at the start of the footer while busy (for example \"Sending\"). Announced politely; there is no built-in text."
           },
           "children": {
             "type": "ReactNode",
             "required": false,
             "description": "The free body: AgentRequestProse, AgentRequestSummary, a TokenDiff, a ChoiceGroup."
+          },
+          "footerStart": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Content at the start of the footer, before the actions: a disclosure button, a page indicator, a secondary button. The actions then sit at the end of the row."
+          },
+          "icon": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Replaces the kind's glyph: the tile glyph of a permission or question, or the orb of a proposal or review."
           },
           "kind": {
             "type": "'proposal' | 'review' | 'permission' | 'question'",
@@ -2775,7 +2817,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "proposal: the band padding with the header type (xs 8 / 6, sm 10 / 8, md 12 / 10, lg 16 / 12). review: padding and gap (xs 10 / 8, sm compact / 10, md regular / 12, lg 20 / 16) and the title (body medium, title-sm). permission and question: inset and gap (xs 8 / 6, sm 10 / 8, md compact / 10, lg 16 / 12). Also the action buttons.",
+            "description": "proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.",
             "values": [
               "xs",
               "sm",
@@ -2953,6 +2995,13 @@
           "slot": "footer",
           "dataSlot": "agent-request-footer",
           "el": "div",
+          "optional": true
+        },
+        {
+          "slot": "status",
+          "dataSlot": "agent-request-status",
+          "el": "span",
+          "parent": "footer",
           "optional": true
         },
         {
@@ -3466,7 +3515,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Chip height and type and the arrow size: xs 18 / sm 20 / md 24 / lg 28 high; arrow 12 / 12 / 14 / 16.",
+          "description": "Chip height and type and the arrow size: xs 20 / sm 24 / md 28 / lg 32 high; arrow 12 / 12 / 14 / 16.",
           "values": [
             "xs",
             "sm",
@@ -3506,7 +3555,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Chip height and type and the arrow size: xs 18 / sm 20 / md 24 / lg 28 high; arrow 12 / 12 / 14 / 16.",
+            "description": "Chip height and type and the arrow size: xs 20 / sm 24 / md 28 / lg 32 high; arrow 12 / 12 / 14 / 16.",
             "values": [
               "xs",
               "sm",
@@ -4892,9 +4941,16 @@
       ],
       "slots": [
         {
+          "slot": "frame",
+          "dataSlot": "app-shell-frame",
+          "el": "div",
+          "optional": false
+        },
+        {
           "slot": "root",
           "dataSlot": "app-shell",
           "el": "div",
+          "parent": "frame",
           "optional": false
         },
         {
@@ -4976,7 +5032,8 @@
         "notes": [
           "AppShellRail, AppShellSidebar, AppShellHeader, AppShellMain and AppShellAside render semantic nav, aside, header and main landmarks.",
           "Supply distinct label props on AppShellRail, AppShellSidebar and AppShellAside when multiple landmarks appear on the same page.",
-          "Below 900px the sidebar opens inside a modal Sheet with focus trapping and Escape dismissal."
+          "Below 900px the sidebar opens inside a modal Sheet with focus trapping and Escape dismissal.",
+          "The 900px and 1280px breakpoints are container queries on the shell width, not the viewport: an embedded shell or a scaled root (CSS zoom) follows its own width. Give the shell a definite width (a block parent, w-full in a normal flow); a shrink-wrapped flex or inline parent collapses it."
         ]
       },
       "flags": {
@@ -8705,7 +8762,7 @@
           "type": "'sm' | 'md'",
           "default": "md",
           "required": false,
-          "description": "Type size: md 13 / 18 (body, default), sm 12 / 18 (small).",
+          "description": "Type size: md 14 / 20 (body, default), sm 13 / 18 (small).",
           "values": [
             "sm",
             "md"
@@ -8751,7 +8808,7 @@
             "type": "'sm' | 'md'",
             "default": "md",
             "required": false,
-            "description": "Type size: md 13 / 18 (body, default), sm 12 / 18 (small).",
+            "description": "Type size: md 14 / 20 (body, default), sm 13 / 18 (small).",
             "values": [
               "sm",
               "md"
@@ -8876,6 +8933,12 @@
       ],
       "el": "div",
       "props": {
+        "asChild": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Render the child element as the card (an li inside a ul, an article) instead of a div; its children are the card content."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
@@ -8923,7 +8986,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Inset and gap: xs 8 / 6, sm 12 / 8, md 16 / 10, lg 20 / 12. Parts read it from the root (data-size).",
+          "description": "Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).",
           "values": [
             "xs",
             "sm",
@@ -8944,6 +9007,12 @@
       },
       "exportProps": {
         "Card": {
+          "asChild": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the child element as the card (an li inside a ul, an article) instead of a div; its children are the card content."
+          },
           "children": {
             "type": "ReactNode",
             "required": false,
@@ -8991,7 +9060,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Inset and gap: xs 8 / 6, sm 12 / 8, md 16 / 10, lg 20 / 12. Parts read it from the root (data-size).",
+            "description": "Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).",
             "values": [
               "xs",
               "sm",
@@ -9324,6 +9393,11 @@
         "agent-request"
       ],
       "examples": [
+        {
+          "id": "as-child",
+          "title": "As child",
+          "code": "<ul className=\"m-0 grid list-none gap-12 p-0\">\n  <Card asChild>\n    <li>\n      <CardTitle>First</CardTitle>\n    </li>\n  </Card>\n  <Card asChild>\n    <li>\n      <CardTitle>Second</CardTitle>\n    </li>\n  </Card>\n</ul>"
+        },
         {
           "id": "header-variations",
           "title": "Header variations"
@@ -11871,6 +11945,12 @@
             "outline",
             "ghost"
           ]
+        },
+        "wrap": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
         }
       },
       "exportProps": {
@@ -11951,6 +12031,12 @@
               "outline",
               "ghost"
             ]
+          },
+          "wrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false."
           }
         },
         "CodeDiffComment": {
@@ -12343,6 +12429,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "wrap",
+          "title": "Wrap",
+          "code": "<div className=\"w-[320px]\">\n  <CodeDiff aria-label=\"Changes to parser.ts\" filename=\"parser.ts\" wrap>\n    <CodeDiffLine number={1}>{'const a = 1;'}</CodeDiffLine>\n    <CodeDiffLine kind=\"add\" number={2}>\n      {\n        'const veryLongIdentifierName = someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree);'\n      }\n    </CodeDiffLine>\n  </CodeDiff>\n</div>"
+        },
         {
           "id": "realization-review",
           "title": "Realization review",
@@ -14143,6 +14234,16 @@
           "required": false,
           "description": "popup mode: aria-label of the panel (dialog); defaults to aria-label."
         },
+        "popupWidth": {
+          "type": "'trigger' | 'content'",
+          "default": "trigger",
+          "required": false,
+          "description": "popup mode: width of the floating panel. trigger (default): as wide as the trigger. content: as wide as the widest option, never narrower than the trigger and never past the viewport, for long labels with a description or meta.",
+          "values": [
+            "trigger",
+            "content"
+          ]
+        },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
           "required": false,
@@ -14362,6 +14463,16 @@
             "type": "string",
             "required": false,
             "description": "popup mode: aria-label of the panel (dialog); defaults to aria-label."
+          },
+          "popupWidth": {
+            "type": "'trigger' | 'content'",
+            "default": "trigger",
+            "required": false,
+            "description": "popup mode: width of the floating panel. trigger (default): as wide as the trigger. content: as wide as the widest option, never narrower than the trigger and never past the viewport, for long labels with a description or meta.",
+            "values": [
+              "trigger",
+              "content"
+            ]
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -14801,7 +14912,8 @@
         "select"
       ],
       "usedBy": [
-        "command-palette"
+        "command-palette",
+        "suggestion-list"
       ],
       "examples": [
         {
@@ -15109,6 +15221,12 @@
           "required": false,
           "description": "Footer chips at the start, after the attach button."
         },
+        "allowEmptySend": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Lets send and Enter submit an empty text, for a message that carries only attachments in context. Gate it with sendDisabled when nothing is attached either."
+        },
         "attachLabel": {
           "type": "string",
           "default": "",
@@ -15199,6 +15317,12 @@
             "required": false,
             "description": "Footer chips at the start, after the attach button."
           },
+          "allowEmptySend": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Lets send and Enter submit an empty text, for a message that carries only attachments in context. Gate it with sendDisabled when nothing is attached either."
+          },
           "attachLabel": {
             "type": "string",
             "default": "",
@@ -15246,6 +15370,16 @@
             "type": "() => void",
             "required": false,
             "description": "the attach button is pressed"
+          },
+          "onInputKeyDown": {
+            "type": "((event: KeyboardEvent<HTMLTextAreaElement>) => void)",
+            "required": false,
+            "description": "keydown on the textarea, called before the built-in Enter-to-send. Call preventDefault() to take the key, for example arrows and Enter in a suggestion list."
+          },
+          "onInputPaste": {
+            "type": "((event: ClipboardEvent<HTMLTextAreaElement>) => void)",
+            "required": false,
+            "description": "paste on the textarea (files, images). Call preventDefault() to stop the text paste."
           },
           "onStop": {
             "type": "() => void",
@@ -15554,6 +15688,16 @@
           "when": "the attach button is pressed",
           "owner": "root"
         },
+        "onInputKeyDown": {
+          "payload": "KeyboardEvent<HTMLTextAreaElement>",
+          "when": "",
+          "owner": "root"
+        },
+        "onInputPaste": {
+          "payload": "ClipboardEvent<HTMLTextAreaElement>",
+          "when": "",
+          "owner": "root"
+        },
         "onStop": {
           "payload": "",
           "when": "the stop control is pressed",
@@ -15578,6 +15722,7 @@
         "notes": [
           "Every accessible name is a prop (inputLabel, sendLabel, stopLabel, attachLabel); there is no English default.",
           "The placeholder is not a label.",
+          "Focus: the Composer is a control shell, so focus inside it draws the 2px focus ring around the whole box; text fields (Input, Textarea) draw the field halo instead.",
           "The stop control is aria-busy while stopping.",
           "A disabled composer disables the textarea and every footer control and makes the context row inert."
         ]
@@ -16612,6 +16757,11 @@
             "required": false,
             "description": "Accessible name of the scroll region that holds the code. Default Code."
           },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "What is shown inside the code element in place of `text`, for pre-highlighted code (syntax tokens in spans) or streamed output. `text` is still the clipboard source and stays required."
+          },
           "copiedLabel": {
             "type": "string",
             "default": "Copied",
@@ -16623,6 +16773,11 @@
             "default": "Copy",
             "required": false,
             "description": "Accessible name of the copy button before a copy."
+          },
+          "language": {
+            "type": "string",
+            "required": false,
+            "description": "Language name: shows a small header row (caption, tertiary) with the name, and the copy button moves into it."
           },
           "maxHeight": {
             "type": "number",
@@ -16653,7 +16808,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Padding 8, 10, 12 or 16 (xs, sm, md default, lg) and the matching code step.",
+            "description": "Padding 8, 12, 16 or 24 (xs, sm, md default, lg) and the matching code step.",
             "values": [
               "xs",
               "sm",
@@ -16661,10 +16816,16 @@
               "lg"
             ]
           },
+          "streaming": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "The code is still arriving (an unclosed fence): sets aria-busy on the region and holds back the copied announcement until it is false."
+          },
           "text": {
             "type": "string",
             "required": true,
-            "description": "The code, one or more lines."
+            "description": "The code, one or more lines. It is what the copy button writes to the clipboard, and what is shown unless `children` is given."
           },
           "variant": {
             "type": "'soft' | 'ghost'",
@@ -16756,22 +16917,35 @@
           "optional": false
         },
         {
+          "slot": "code-block-button",
+          "dataSlot": "copy-line-code-block-button",
+          "el": "any",
+          "optional": false
+        },
+        {
           "slot": "code-block",
           "dataSlot": "copy-line-code-block",
           "el": "div",
           "optional": false
         },
         {
+          "slot": "code-block-header",
+          "dataSlot": "copy-line-code-block-header",
+          "el": "div",
+          "parent": "code-block",
+          "optional": true
+        },
+        {
+          "slot": "code-block-language",
+          "dataSlot": "copy-line-code-block-language",
+          "el": "span",
+          "parent": "code-block-header",
+          "optional": true
+        },
+        {
           "slot": "code-block-text",
           "dataSlot": "copy-line-code-block-text",
           "el": "pre",
-          "parent": "code-block",
-          "optional": false
-        },
-        {
-          "slot": "code-block-button",
-          "dataSlot": "copy-line-code-block-button",
-          "el": "any",
           "parent": "code-block",
           "optional": false
         }
@@ -16809,6 +16983,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "headed",
+          "title": "Headed",
+          "code": "const CONFIG = `{\n  \"host\": \"192.168.0.12\",\n  \"port\": 7878,\n  \"providers\": [\"local\"],\n  \"theme\": \"system\"\n}`;\n\n<CodeBlock language=\"json\" text={CONFIG}>\n  <span className=\"text-text-secondary\">{CONFIG}</span>\n</CodeBlock>"
+        },
         {
           "id": "default",
           "title": "Default",
@@ -18514,7 +18693,7 @@
         "Tab": "cycles inside while modal"
       },
       "pointer": [
-        "pressing the overlay closes it",
+        "pressing the overlay closes it (not when role=\"alertdialog\")",
         "DialogClose buttons close it through onOpenChange(false)",
         "motion: scales in from 96% with a fade, duration-slow, ease-spring; the overlay fades with duration-base; reduced motion shows the surface without moving"
       ],
@@ -18523,7 +18702,7 @@
         "notes": [
           "The close button has no built-in English name: your code supplies closeLabel whenever showClose is true (Sheet passes \"Close\").",
           "Always render a title (the title prop or DialogTitle); a description when there is supporting text. Without a description the sectioned frame drops aria-describedby.",
-          "A confirm that must be answered can pass role=\"alertdialog\"; it is a plain pass-through, the dialog still closes on an outside press unless onInteractOutside prevents it.",
+          "A confirm that must be answered takes role=\"alertdialog\": an outside press no longer dismisses it, Escape still closes it, and initial focus lands on the element marked data-autofocus or else the first footer button, so put the cancelling action first. Name the confirm Button by its outcome and give it tone=\"danger\" only for a destructive one.",
           "Buttons name the outcome (Detach, Delete theme, Keep theme), not OK / Cancel pairs.",
           "The icon tile is aria-hidden."
         ]
@@ -18555,6 +18734,11 @@
           "id": "modal-alert-dialog",
           "title": "Modal alert dialog",
           "code": "const stage =\n  'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';\n\n<div className={stage}>\n  <Dialog\n    inline\n    defaultOpen\n    role=\"alertdialog\"\n    size=\"sm\"\n    icon={<Trash2 />}\n    title=\"Delete “Lagoon Dark”?\"\n    description=\"14 tokens and 3 bindings are removed. You can restore it from history for 30 days.\"\n    footer={\n      <>\n        <DialogClose asChild>\n          <Button variant=\"soft\" size=\"sm\">\n            Keep theme\n          </Button>\n        </DialogClose>\n        <DialogClose asChild>\n          <Button tone=\"danger\" size=\"sm\">\n            Delete theme\n          </Button>\n        </DialogClose>\n      </>\n    }\n  />\n</div>"
+        },
+        {
+          "id": "alert-first-disabled",
+          "title": "Alert first disabled",
+          "code": "<Dialog\n  defaultOpen\n  role=\"alertdialog\"\n  size=\"sm\"\n  title=\"Stop the sync?\"\n  description=\"The current upload finishes first.\"\n  footer={\n    <>\n      <Button variant=\"soft\" size=\"sm\" disabled>\n        Close\n      </Button>\n      <Button tone=\"danger\" size=\"sm\">\n        Stop sync\n      </Button>\n    </>\n  }\n/>"
         },
         {
           "id": "padding",
@@ -18979,7 +19163,7 @@
         "actions": {
           "type": "ReactNode | EmptyStateActions",
           "required": false,
-          "description": "One to three actions. Button elements, or 1–3 action objects { label: ReactNode; icon?: ReactNode } plus any Button prop: by position ink (neutral solid), secondary (neutral outline), quiet (neutral ghost), at the size's button step. An object's own tone, variant or size wins."
+          "description": "One to three actions. Button elements, or 1–3 action objects { label: ReactNode; icon?: ReactNode } plus any Button prop: by position ink (neutral solid), secondary (neutral soft), quiet (neutral ghost), at the size's button step. An object's own tone, variant or size wins."
         },
         "description": {
           "type": "ReactNode",
@@ -18989,17 +19173,17 @@
         "icon": {
           "type": "ReactNode",
           "required": false,
-          "description": "The glyph above the title, drawn bare (no tile or fill)."
+          "description": "The glyph above the title, in a quiet matte tile (1px subtle edge, muted fill) that steps with size; tone colours the glyph."
         },
         "mark": {
           "type": "EmptyStateMark | Exclude<ReactNode, string>",
           "required": false,
-          "description": "What sits above the title: 'icon' (the bare glyph of icon), an element (drawn in the media row, like media) or null (nothing)."
+          "description": "What sits above the title: 'icon' (the glyph of icon, in its tile), an element (drawn in the media row, like media) or null (nothing)."
         },
         "media": {
           "type": "ReactNode",
           "required": false,
-          "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\"."
+          "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\". A Caustic icon takes the size icon step; any other inline svg is an illustration and keeps its own size."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -19019,7 +19203,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "xs: 12px padding, 8px group gap, 2px text gap, 16px glyph, body medium title; sm: 20px block padding, 12 / 4 gaps, 20px glyph, title-sm; md: 28px block padding, 16 / 4 gaps, 24px glyph, title-sm; lg: 40px block padding, 20 / 6 gaps, 24px glyph, title-lg. Action objects take Button xs, xs, sm, md.",
+          "description": "xs: padding 16, gaps 12 / 4, tile 32 with a 14 glyph, body medium title; sm: padding 24, gaps 12 / 4, tile 40 with a 16 glyph, title-sm; md: padding 32, gaps 16 / 4, tile 48 with a 20 glyph, title-sm; lg: padding 32 / 48 (inline / block), gaps 24 / 8, tile 56 with a 24 glyph, title-lg. Gaps are group / text. Action objects take Button xs, xs, sm, md.",
           "values": [
             "xs",
             "sm",
@@ -19061,7 +19245,7 @@
           "actions": {
             "type": "ReactNode | EmptyStateActions",
             "required": false,
-            "description": "One to three actions. Button elements, or 1–3 action objects { label: ReactNode; icon?: ReactNode } plus any Button prop: by position ink (neutral solid), secondary (neutral outline), quiet (neutral ghost), at the size's button step. An object's own tone, variant or size wins."
+            "description": "One to three actions. Button elements, or 1–3 action objects { label: ReactNode; icon?: ReactNode } plus any Button prop: by position ink (neutral solid), secondary (neutral soft), quiet (neutral ghost), at the size's button step. An object's own tone, variant or size wins."
           },
           "description": {
             "type": "ReactNode",
@@ -19071,17 +19255,17 @@
           "icon": {
             "type": "ReactNode",
             "required": false,
-            "description": "The glyph above the title, drawn bare (no tile or fill)."
+            "description": "The glyph above the title, in a quiet matte tile (1px subtle edge, muted fill) that steps with size; tone colours the glyph."
           },
           "mark": {
             "type": "EmptyStateMark | Exclude<ReactNode, string>",
             "required": false,
-            "description": "What sits above the title: 'icon' (the bare glyph of icon), an element (drawn in the media row, like media) or null (nothing)."
+            "description": "What sits above the title: 'icon' (the glyph of icon, in its tile), an element (drawn in the media row, like media) or null (nothing)."
           },
           "media": {
             "type": "ReactNode",
             "required": false,
-            "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\"."
+            "description": "Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt=\"\". A Caustic icon takes the size icon step; any other inline svg is an illustration and keeps its own size."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -19101,7 +19285,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "xs: 12px padding, 8px group gap, 2px text gap, 16px glyph, body medium title; sm: 20px block padding, 12 / 4 gaps, 20px glyph, title-sm; md: 28px block padding, 16 / 4 gaps, 24px glyph, title-sm; lg: 40px block padding, 20 / 6 gaps, 24px glyph, title-lg. Action objects take Button xs, xs, sm, md.",
+            "description": "xs: padding 16, gaps 12 / 4, tile 32 with a 14 glyph, body medium title; sm: padding 24, gaps 12 / 4, tile 40 with a 16 glyph, title-sm; md: padding 32, gaps 16 / 4, tile 48 with a 20 glyph, title-sm; lg: padding 32 / 48 (inline / block), gaps 24 / 8, tile 56 with a 24 glyph, title-lg. Gaps are group / text. Action objects take Button xs, xs, sm, md.",
             "values": [
               "xs",
               "sm",
@@ -19146,7 +19330,7 @@
             "dashed"
           ],
           "default": "plain",
-          "description": "Outline of the region. plain (default) = no outline and no fill; dashed = a 1px dashed border-strong outline drawn inside the edge. The empty region has no emphasis scale, so the emphasis values (solid, subtle, soft, outline, ghost) do not apply.",
+          "description": "Outline of the region. plain (default) = no outline and no fill; dashed = a 1px dashed border outline drawn inside the edge. The empty region has no emphasis scale, so the emphasis values (solid, subtle, soft, outline, ghost) do not apply.",
           "owner": "root"
         },
         "radius": {
@@ -19254,6 +19438,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "illustration",
+          "title": "Illustration",
+          "code": "<EmptyState\n  size=\"xs\"\n  media={\n    <svg\n      data-testid=\"illustration\"\n      viewBox=\"0 0 240 60\"\n      width={240}\n      height={60}\n      role=\"img\"\n      aria-label=\"Empty chart\"\n    >\n      <rect x=\"0\" y=\"40\" width=\"240\" height=\"2\" fill=\"currentColor\" opacity=\"0.4\" />\n      <rect x=\"20\" y=\"20\" width=\"24\" height=\"20\" fill=\"currentColor\" opacity=\"0.4\" />\n      <rect x=\"60\" y=\"10\" width=\"24\" height=\"30\" fill=\"currentColor\" opacity=\"0.4\" />\n    </svg>\n  }\n  title=\"No data yet\"\n/>"
+        },
         {
           "id": "empty-state",
           "title": "Empty state",
@@ -22101,11 +22290,13 @@
         "file-upload",
         "gradient-editor",
         "grid-tracks",
+        "info-tip",
         "inspector-bindings",
         "list",
         "list-description",
         "message",
         "nav-list",
+        "page-indicator",
         "paint-well",
         "popover",
         "position-size",
@@ -22136,6 +22327,304 @@
           "id": "kind-glyph-buttons",
           "title": "Kind glyph buttons",
           "code": "<div className=\"grid gap-12\">\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"soft\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"outline\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"solid\" tone=\"info\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n</div>"
+        }
+      ]
+    },
+    "info-tip": {
+      "id": "info-tip",
+      "name": "InfoTip",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A small info button beside a label that opens a short help panel on press.",
+      "keywords": [
+        "info icon",
+        "help tooltip",
+        "hint",
+        "help button",
+        "explain a setting",
+        "what is this",
+        "learn more"
+      ],
+      "pairs": [
+        "settings-list",
+        "section-header",
+        "field"
+      ],
+      "consider": [
+        {
+          "id": "tooltip",
+          "when": "the text only names or labels a control and needs no interaction"
+        },
+        {
+          "id": "popover",
+          "when": "the panel has a title, controls or more than a short note"
+        }
+      ],
+      "guidance": [
+        "Use it for one or two sentences of help next to a label, a SettingsRow info slot or a SectionHeader slot.",
+        "It opens on press, never on hover: a popover is not a tooltip. A hover hint that cannot be pressed is a Tooltip.",
+        "A string child renders as a description; pass nodes for richer content (links are allowed because the panel is a popover)."
+      ],
+      "labelRequired": false,
+      "import": "import { InfoTip } from '@caustic-ui/react';",
+      "exports": [
+        "InfoTip"
+      ],
+      "el": "any",
+      "props": {
+        "align": {
+          "type": "'center' | 'start' | 'end'",
+          "default": "start",
+          "required": false,
+          "description": "Alignment of the panel against the button. Default start.",
+          "values": [
+            "center",
+            "start",
+            "end"
+          ]
+        },
+        "buttonSize": {
+          "type": "'xs' | 'sm'",
+          "default": "xs",
+          "required": false,
+          "description": "Hit target of the info button: xs (28, default) or sm (32).",
+          "values": [
+            "xs",
+            "sm"
+          ]
+        },
+        "children": {
+          "type": "ReactNode",
+          "required": true,
+          "description": "The help text. A string renders as a description."
+        },
+        "defaultOpen": {
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "description": "Initial open state when uncontrolled."
+        },
+        "inline": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
+        },
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the info button, for example \"About retention\". Required."
+        },
+        "open": {
+          "type": "boolean",
+          "required": false,
+          "description": "Controlled open state."
+        },
+        "radius": {
+          "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+          "required": false,
+          "description": "Corner radius of the panel. Default md.",
+          "values": [
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "shadow": {
+          "type": "'none' | 'sm' | 'md' | 'lg'",
+          "required": false,
+          "description": "Elevation of the panel. Default md.",
+          "values": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "side": {
+          "type": "'top' | 'bottom' | 'left' | 'right'",
+          "default": "top",
+          "required": false,
+          "description": "Side of the button the panel opens on. Default top.",
+          "values": [
+            "top",
+            "bottom",
+            "left",
+            "right"
+          ]
+        },
+        "size": {
+          "type": "'xs' | 'sm' | 'md' | 'lg'",
+          "default": "md",
+          "required": false,
+          "description": "Panel width and inset. Default md.",
+          "values": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "title": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Optional heading that names the panel."
+        }
+      },
+      "exportProps": {
+        "InfoTip": {
+          "align": {
+            "type": "'center' | 'start' | 'end'",
+            "default": "start",
+            "required": false,
+            "description": "Alignment of the panel against the button. Default start.",
+            "values": [
+              "center",
+              "start",
+              "end"
+            ]
+          },
+          "buttonSize": {
+            "type": "'xs' | 'sm'",
+            "default": "xs",
+            "required": false,
+            "description": "Hit target of the info button: xs (28, default) or sm (32).",
+            "values": [
+              "xs",
+              "sm"
+            ]
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": true,
+            "description": "The help text. A string renders as a description."
+          },
+          "defaultOpen": {
+            "type": "boolean",
+            "default": true,
+            "required": false,
+            "description": "Initial open state when uncontrolled."
+          },
+          "inline": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
+          },
+          "label": {
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the info button, for example \"About retention\". Required."
+          },
+          "onOpenChange": {
+            "type": "(open: boolean) => void",
+            "required": false,
+            "description": "the panel opens or closes"
+          },
+          "open": {
+            "type": "boolean",
+            "required": false,
+            "description": "Controlled open state."
+          },
+          "radius": {
+            "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+            "required": false,
+            "description": "Corner radius of the panel. Default md.",
+            "values": [
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          "shadow": {
+            "type": "'none' | 'sm' | 'md' | 'lg'",
+            "required": false,
+            "description": "Elevation of the panel. Default md.",
+            "values": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "side": {
+            "type": "'top' | 'bottom' | 'left' | 'right'",
+            "default": "top",
+            "required": false,
+            "description": "Side of the button the panel opens on. Default top.",
+            "values": [
+              "top",
+              "bottom",
+              "left",
+              "right"
+            ]
+          },
+          "size": {
+            "type": "'xs' | 'sm' | 'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "Panel width and inset. Default md.",
+            "values": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "title": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional heading that names the panel."
+          }
+        }
+      },
+      "variants": {},
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "info-tip",
+          "el": "any",
+          "optional": false
+        }
+      ],
+      "events": {
+        "onOpenChange": {
+          "payload": "boolean",
+          "when": "the panel opens or closes",
+          "owner": "root"
+        }
+      },
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "The button is named by label and exposes aria-expanded and aria-controls. Escape and an outside press close the panel and focus returns to the button.",
+          "The panel is non-modal and does not open on hover or focus alone."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [
+        "icon-button",
+        "popover"
+      ],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "open",
+          "title": "Open",
+          "code": "<div className=\"flex min-h-[120px] items-end gap-4 text-small text-text\">\n  Retention\n  <InfoTip label=\"About retention\" defaultOpen inline>\n    Runs are kept for 30 days, then deleted.\n  </InfoTip>\n</div>"
         }
       ]
     },
@@ -24314,7 +24803,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Whole-row size. Minimum height 32, 36, 44, 52. Inline padding 12, 12, 14, 16. Padding above and below the separator 4, 6, 8, 12. Type small (medium), body, body, body (medium). The separator spacing grows with the row. Mono values keep mono.",
+          "description": "Whole-row size. Minimum height 32, 32, 40, 52. Inline padding 12, 16, 16, 24. Padding above and below the separator 8, 8, 12, 16. Type small (medium), body, body, body (medium). The separator spacing grows with the row. Mono values keep mono.",
           "values": [
             "xs",
             "sm",
@@ -24323,16 +24812,23 @@
           ]
         },
         "termWidth": {
-          "type": "'auto' | 'sm' | 'md' | 'lg'",
+          "type": "'auto' | 'xs' | 'sm' | 'md' | 'lg'",
           "default": "auto",
           "required": false,
-          "description": "Width of the term column: auto 140, sm 96, md 128, lg 160.",
+          "description": "Width of the term column: auto 140, xs 64, sm 96, md 128, lg 160.",
           "values": [
             "auto",
+            "xs",
             "sm",
             "md",
             "lg"
           ]
+        },
+        "valueWrap": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
         },
         "variant": {
           "type": "'surface' | 'ghost'",
@@ -24386,7 +24882,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Whole-row size. Minimum height 32, 36, 44, 52. Inline padding 12, 12, 14, 16. Padding above and below the separator 4, 6, 8, 12. Type small (medium), body, body, body (medium). The separator spacing grows with the row. Mono values keep mono.",
+            "description": "Whole-row size. Minimum height 32, 32, 40, 52. Inline padding 12, 16, 16, 24. Padding above and below the separator 8, 8, 12, 16. Type small (medium), body, body, body (medium). The separator spacing grows with the row. Mono values keep mono.",
             "values": [
               "xs",
               "sm",
@@ -24395,16 +24891,23 @@
             ]
           },
           "termWidth": {
-            "type": "'auto' | 'sm' | 'md' | 'lg'",
+            "type": "'auto' | 'xs' | 'sm' | 'md' | 'lg'",
             "default": "auto",
             "required": false,
-            "description": "Width of the term column: auto 140, sm 96, md 128, lg 160.",
+            "description": "Width of the term column: auto 140, xs 64, sm 96, md 128, lg 160.",
             "values": [
               "auto",
+              "xs",
               "sm",
               "md",
               "lg"
             ]
+          },
+          "valueWrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
           },
           "variant": {
             "type": "'surface' | 'ghost'",
@@ -24429,6 +24932,11 @@
             "required": false,
             "description": "Set the value with tabular digits at the code size (ids, hashes, counts)."
           },
+          "copyLabel": {
+            "type": "string | ((term: ReactNode) => string)",
+            "required": false,
+            "description": "Accessible name of the copy button: a string, or a function of the term. Unset is \"Copy <term>\" (\"Copy\" when the term is not a string); set it to translate."
+          },
           "copyValue": {
             "type": "string",
             "required": false,
@@ -24443,6 +24951,12 @@
             "type": "ReactNode",
             "required": true,
             "description": "The label."
+          },
+          "valueWrap": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Let this value wrap over several lines (overrides the list)."
           }
         }
       },
@@ -24459,12 +24973,13 @@
         "termWidth": {
           "values": [
             "auto",
+            "xs",
             "sm",
             "md",
             "lg"
           ],
           "default": "auto",
-          "description": "Width of the term column. auto = 140 (size-list-term); sm 96, md 128, lg 160, built from space tokens. Below 480px the term still sits on its own line.",
+          "description": "Width of the term column. auto = 140 (size-list-term); xs 64, sm 96, md 128, lg 160, built from space tokens. Below 480px the term still sits on its own line.",
           "owner": "root"
         },
         "flush": {
@@ -24486,6 +25001,14 @@
           ],
           "default": "md",
           "description": "Corner radius of the surface. A container takes no full corner. Unset keeps md, as List.",
+          "owner": "root"
+        },
+        "valueWrap": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
           "owner": "root"
         }
       },
@@ -24538,7 +25061,7 @@
         {
           "slot": "value-text",
           "dataSlot": "list-description-value-text",
-          "el": "span",
+          "el": "div",
           "parent": "value",
           "optional": false
         },
@@ -24584,6 +25107,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "value-wrap",
+          "title": "Value wrap",
+          "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+        },
         {
           "id": "description-list",
           "title": "Description list",
@@ -24679,6 +25207,11 @@
           "required": false,
           "description": "Lead icon or tile, in a 16px box."
         },
+        "lead": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Lead content wider than an icon (a Badge, a kind chip): auto width, before the title and after any icon. Read by assistive tech."
+        },
         "meta": {
           "type": "ReactNode",
           "required": false,
@@ -24767,6 +25300,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "Lead icon or tile, in a 16px box."
+          },
+          "lead": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Lead content wider than an icon (a Badge, a kind chip): auto width, before the title and after any icon. Read by assistive tech."
           },
           "meta": {
             "type": "ReactNode",
@@ -24884,6 +25422,13 @@
           "optional": true
         },
         {
+          "slot": "lead",
+          "dataSlot": "list-row-button-lead",
+          "el": "span",
+          "parent": "root",
+          "optional": true
+        },
+        {
           "slot": "title",
           "dataSlot": "list-row-button-title",
           "el": "span",
@@ -24947,6 +25492,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "lead",
+          "title": "Lead",
+          "code": "<div className=\"grid w-full max-w-[calc(var(--spacing)*320)] gap-4\">\n  <ListRowButton lead={<Badge>Draft</Badge>}>Release notes</ListRowButton>\n</div>"
+        },
         {
           "id": "list-row-button",
           "title": "List row button",
@@ -25569,6 +26119,11 @@
             "required": false,
             "description": "Destructive item: the label and icon take the danger text colour; the hover and highlight take danger-wash."
           },
+          "description": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "One line after the label on the same baseline (caption, tertiary), cut with an ellipsis before the label. The row keeps its height; for a longer explanation use the `end` slot or a Popover."
+          },
           "disabled": {
             "type": "boolean",
             "default": false,
@@ -25577,6 +26132,7 @@
           },
           "end": {
             "type": "ReactNode",
+            "default": false,
             "required": false,
             "description": "Trailing meta text or Kbd chord."
           },
@@ -25594,7 +26150,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Marks the chosen item (fill-selected; the check goes in the icon slot); sets aria-checked on radio / checkbox roles."
+            "description": "Marks the chosen item (fill-selected); sets aria-checked on radio / checkbox roles, which also draw a trailing check (an empty box when not chosen, so the end content lines up)."
           }
         },
         "MenuHeading": {
@@ -25702,14 +26258,34 @@
           "optional": true
         },
         {
+          "slot": "text",
+          "dataSlot": "menu-text",
+          "el": "span",
+          "optional": true
+        },
+        {
           "slot": "label",
           "dataSlot": "menu-label",
           "el": "span",
-          "optional": false
+          "parent": "text",
+          "optional": true
+        },
+        {
+          "slot": "description",
+          "dataSlot": "menu-description",
+          "el": "span",
+          "parent": "text",
+          "optional": true
         },
         {
           "slot": "end",
           "dataSlot": "menu-end",
+          "el": "span",
+          "optional": true
+        },
+        {
+          "slot": "check",
+          "dataSlot": "menu-check",
           "el": "span",
           "optional": true
         },
@@ -25780,13 +26356,24 @@
         "list-row-button",
         "nav-list",
         "position-size",
-        "select"
+        "select",
+        "suggestion-list"
       ],
       "examples": [
+        {
+          "id": "checkable",
+          "title": "Checkable",
+          "code": "<Menu aria-label=\"Sort\" inline defaultOpen>\n  <MenuGroup>\n    <MenuHeading>Sort by</MenuHeading>\n    <MenuItem role=\"menuitemradio\" selected>\n      Name\n    </MenuItem>\n    <MenuItem role=\"menuitemradio\">Modified</MenuItem>\n    <MenuItem role=\"menuitemcheckbox\" selected end=\"⌘1\">\n      Show hidden\n    </MenuItem>\n  </MenuGroup>\n</Menu>"
+        },
         {
           "id": "select-and-menu",
           "title": "Select and menu",
           "code": "<>\n  <PickerTrigger\n    open\n    aria-haspopup=\"menu\"\n    trailing={<PickerTriggerChevron />}\n    leading={\n      <Badge token size=\"sm\" swatch=\"var(--cs-color-category-blue)\">\n        lagoon\n      </Badge>\n    }\n  >\n    Theme\n  </PickerTrigger>\n  <Menu aria-label=\"Themes\" inline defaultOpen>\n    <MenuGroup>\n      <MenuHeading>Themes</MenuHeading>\n      <MenuItem selected icon={<Check />} end=\"default\">\n        Lagoon\n      </MenuItem>\n      <MenuItem icon={<Moon />}>Lagoon Dark</MenuItem>\n      <MenuItem\n        data-highlighted=\"\"\n        icon={<Palette />}\n        end={\n          <>\n            <Kbd>⌘</Kbd>\n            <Kbd>3</Kbd>\n          </>\n        }\n      >\n        Orbit Brand\n      </MenuItem>\n    </MenuGroup>\n    <MenuSeparator />\n    <MenuItem icon={<WandSparkles />}>Generate from prompt…</MenuItem>\n    <MenuItem danger icon={<Trash2 />}>\n      Delete theme\n    </MenuItem>\n  </Menu>\n</>"
+        },
+        {
+          "id": "description",
+          "title": "Description",
+          "code": "<Menu aria-label=\"Permission mode\" inline defaultOpen>\n  <MenuItem selected icon={<Check />} description=\"Ask before each edit\">\n    Default\n  </MenuItem>\n  <MenuItem icon={<Moon />} description=\"Edits apply without asking\">\n    Accept edits\n  </MenuItem>\n</Menu>"
         }
       ]
     },
@@ -25870,7 +26457,7 @@
           "type": "'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Inset and type: sm 6 / 10 body; md 8 / 12 body; lg 10 / 14 prose.",
+          "description": "Inset (block / inline) and type: sm 8 / 12 body; md 12 / 16 body; lg 16 / 24 prose.",
           "values": [
             "sm",
             "md",
@@ -25884,14 +26471,15 @@
           "description": "The message is still being written: aria-busy while true so partial text is not announced; the body carries data-streaming and a writing cursor (a 2px bar after the last paragraph, in the text colour, never blinking) that goes when the turn is done. The mark moves only while streaming."
         },
         "variant": {
-          "type": "'soft' | 'subtle' | 'outline'",
+          "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Look of the bubble: soft (default), outline or subtle (soft plus a border edge).",
+          "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
           "values": [
             "soft",
             "subtle",
-            "outline"
+            "outline",
+            "ghost"
           ]
         }
       },
@@ -25947,7 +26535,7 @@
             "type": "'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Inset and type: sm 6 / 10 body; md 8 / 12 body; lg 10 / 14 prose.",
+            "description": "Inset (block / inline) and type: sm 8 / 12 body; md 12 / 16 body; lg 16 / 24 prose.",
             "values": [
               "sm",
               "md",
@@ -25961,14 +26549,15 @@
             "description": "The message is still being written: aria-busy while true so partial text is not announced; the body carries data-streaming and a writing cursor (a 2px bar after the last paragraph, in the text colour, never blinking) that goes when the turn is done. The mark moves only while streaming."
           },
           "variant": {
-            "type": "'soft' | 'subtle' | 'outline'",
+            "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Look of the bubble: soft (default), outline or subtle (soft plus a border edge).",
+            "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
             "values": [
               "soft",
               "subtle",
-              "outline"
+              "outline",
+              "ghost"
             ]
           }
         },
@@ -25979,10 +26568,11 @@
           "values": [
             "soft",
             "subtle",
-            "outline"
+            "outline",
+            "ghost"
           ],
           "default": "soft",
-          "description": "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge. solid and ghost are not offered.",
+          "description": "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge; ghost = no face, no edge and no inset, so the text reads as prose on the page (an agent reply). solid is not offered. Who is speaking is the parent's business: align, name or mark the turn outside the message.",
           "owner": "root"
         },
         "radius": {
@@ -26123,6 +26713,11 @@
       "usedBy": [],
       "examples": [
         {
+          "id": "ghost",
+          "title": "Ghost",
+          "code": "<Message variant=\"ghost\">\n  Here is the updated theme, with the buttons kept recognizable.\n</Message>"
+        },
+        {
           "id": "messages-and-thinking",
           "title": "Messages and thinking",
           "code": "<div className=\"grid gap-16\">\n  <Message>Generate a dark variant of the theme. Keep the buttons recognizable.</Message>\n  <Thinking defaultOpen>\n    Dark surfaces need the text colour to flip. Moving the fill from surface-inverse to\n    text-inverse keeps the contrast on the surface.\n  </Thinking>\n  <Message\n    meta=\"Agent, 3 tool calls, 12s\"\n    onCopy={() => {}}\n    onRetry={() => {}}\n    copyLabel=\"Copy\"\n    retryLabel=\"Retry\"\n  >\n    <p>\n      I derived 14 tokens for dark. The fill moves from{' '}\n      <MessageCode>surface-inverse</MessageCode> to <MessageCode>text-inverse</MessageCode>,\n      so buttons stay recognizable and pass AA on every surface.\n    </p>\n  </Message>\n</div>"
@@ -26172,6 +26767,8 @@
         "NavListSubItem",
         "navListVariants",
         "navListHeading",
+        "navListHeadingEnd",
+        "navListHeadingCount",
         "navListGroup",
         "navListLink",
         "navListIcon",
@@ -26365,6 +26962,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "NavListItem entries in the group."
+          },
+          "count": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Count at the end of the heading row, before the action (for example the number of items in the group)."
           },
           "heading": {
             "type": "ReactNode",
@@ -26637,10 +27239,24 @@
           "optional": true
         },
         {
+          "slot": "heading-end",
+          "dataSlot": "nav-list-heading-end",
+          "el": "div",
+          "parent": "heading",
+          "optional": true
+        },
+        {
+          "slot": "heading-count",
+          "dataSlot": "nav-list-heading-count",
+          "el": "span",
+          "parent": "heading-end",
+          "optional": true
+        },
+        {
           "slot": "heading-action",
           "dataSlot": "nav-list-heading-action",
           "el": "div",
-          "parent": "heading",
+          "parent": "heading-end",
           "optional": true
         },
         {
@@ -28432,6 +29048,271 @@
         }
       ]
     },
+    "page-indicator": {
+      "id": "page-indicator",
+      "name": "PageIndicator",
+      "scope": "core",
+      "category": "navigation",
+      "intent": "A compact pager for a card that shows a few items one at a time: pressable bars, previous and next, and an n / total count.",
+      "keywords": [
+        "pager",
+        "page dots",
+        "carousel dots",
+        "page indicator",
+        "bars",
+        "one at a time",
+        "questions pager",
+        "wizard dots"
+      ],
+      "pairs": [
+        "card",
+        "agent-request",
+        "button"
+      ],
+      "consider": [
+        {
+          "id": "stepper",
+          "when": "it shows linear progress through labelled steps, not pressable pages"
+        },
+        {
+          "id": "pagination",
+          "when": "it pages a long data set with page numbers"
+        }
+      ],
+      "guidance": [
+        "Use it when a card pages through two to about eight items and the user can jump to any of them.",
+        "It is not progress: a page can be done out of order. Pass done(index) for the filled bars.",
+        "Name each page with labels (for example the question text) so a bar has an accessible name."
+      ],
+      "labelRequired": false,
+      "import": "import { PageIndicator } from '@caustic-ui/react';",
+      "exports": [
+        "PageIndicator"
+      ],
+      "el": "div",
+      "props": {
+        "count": {
+          "type": "number",
+          "required": true,
+          "description": "Number of pages."
+        },
+        "defaultValue": {
+          "type": "number",
+          "default": 0,
+          "required": false,
+          "description": "Initial current page when uncontrolled. Default 0."
+        },
+        "done": {
+          "type": "(index: number) => boolean",
+          "default": false,
+          "required": false,
+          "description": "Function from a page index to whether that page is done. A done bar is filled, an open bar is hollow."
+        },
+        "labels": {
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Accessible name of each page, one per index. Default \"Page n\"."
+        },
+        "nextLabel": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the next button."
+        },
+        "previousLabel": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the previous button."
+        },
+        "showControls": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Show previous and next buttons around the bars. Needs previousLabel and nextLabel."
+        },
+        "showCount": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Show the \"n / total\" count after the bars."
+        },
+        "size": {
+          "type": "'xs' | 'sm'",
+          "default": "sm",
+          "required": false,
+          "description": "Mark size: xs (4px bars) or sm (6px bars, default).",
+          "values": [
+            "xs",
+            "sm"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "required": false,
+          "description": "Controlled current page, 0-based."
+        }
+      },
+      "exportProps": {
+        "PageIndicator": {
+          "count": {
+            "type": "number",
+            "required": true,
+            "description": "Number of pages."
+          },
+          "defaultValue": {
+            "type": "number",
+            "default": 0,
+            "required": false,
+            "description": "Initial current page when uncontrolled. Default 0."
+          },
+          "done": {
+            "type": "(index: number) => boolean",
+            "default": false,
+            "required": false,
+            "description": "Function from a page index to whether that page is done. A done bar is filled, an open bar is hollow."
+          },
+          "labels": {
+            "type": "readonly string[]",
+            "required": false,
+            "description": "Accessible name of each page, one per index. Default \"Page n\"."
+          },
+          "nextLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the next button."
+          },
+          "onValueChange": {
+            "type": "(index: number) => void",
+            "required": false,
+            "description": "a page is chosen by press, the arrow keys, Home, End or the previous and next buttons"
+          },
+          "previousLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the previous button."
+          },
+          "showControls": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Show previous and next buttons around the bars. Needs previousLabel and nextLabel."
+          },
+          "showCount": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Show the \"n / total\" count after the bars."
+          },
+          "size": {
+            "type": "'xs' | 'sm'",
+            "default": "sm",
+            "required": false,
+            "description": "Mark size: xs (4px bars) or sm (6px bars, default).",
+            "values": [
+              "xs",
+              "sm"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "required": false,
+            "description": "Controlled current page, 0-based."
+          }
+        }
+      },
+      "variants": {
+        "done": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
+        }
+      },
+      "sizes": {
+        "values": [
+          "xs",
+          "sm"
+        ],
+        "default": "sm"
+      },
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "page-indicator",
+          "el": "div",
+          "optional": false
+        },
+        {
+          "slot": "previous",
+          "dataSlot": "page-indicator-previous",
+          "el": "any",
+          "parent": "root",
+          "optional": true
+        },
+        {
+          "slot": "track",
+          "dataSlot": "page-indicator-track",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
+          "slot": "bar",
+          "dataSlot": "page-indicator-bar",
+          "el": "button",
+          "parent": "track",
+          "optional": false
+        },
+        {
+          "slot": "next",
+          "dataSlot": "page-indicator-next",
+          "el": "any",
+          "parent": "root",
+          "optional": true
+        },
+        {
+          "slot": "count",
+          "dataSlot": "page-indicator-count",
+          "el": "span",
+          "parent": "root",
+          "optional": true
+        }
+      ],
+      "events": {
+        "onValueChange": {
+          "payload": "number",
+          "when": "a page is chosen by press, the arrow keys, Home, End or the previous and next buttons",
+          "owner": "root"
+        }
+      },
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "The bars are buttons in a group; the current one has aria-current=\"step\" and is the only tab stop. Arrow keys, Home and End move between pages.",
+          "Each bar is named by labels[index], so done and open pages are announced by the page name rather than by colour."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [
+        "icon-button"
+      ],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "code": "<div className=\"grid justify-items-start gap-12\">\n  <PageIndicator count={4} size=\"xs\" defaultValue={1} done={(i) => i === 0} />\n  <PageIndicator count={4} size=\"sm\" defaultValue={1} done={(i) => i === 0} />\n</div>"
+        }
+      ]
+    },
     "pagination": {
       "id": "pagination",
       "name": "Pagination",
@@ -30043,7 +30924,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Width and inset. xs: 240 wide, 10px padding, small type. sm: 240 wide, 14px padding. md: 280 wide, 14px padding. lg: 320 wide, 20px padding. Maximum width is 100% of the container.",
+          "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 24px padding. lg: 320 wide, 24px padding. Maximum width is 100% of the container.",
           "values": [
             "xs",
             "sm",
@@ -30162,7 +31043,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Width and inset. xs: 240 wide, 10px padding, small type. sm: 240 wide, 14px padding. md: 280 wide, 14px padding. lg: 320 wide, 20px padding. Maximum width is 100% of the container.",
+            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 24px padding. lg: 320 wide, 24px padding. Maximum width is 100% of the container.",
             "values": [
               "xs",
               "sm",
@@ -30307,6 +31188,7 @@
       ],
       "usedBy": [
         "calendar",
+        "info-tip",
         "overflow-cluster",
         "property-stack"
       ],
@@ -30935,6 +31817,11 @@
       ],
       "el": "div",
       "props": {
+        "category": {
+          "type": "CategoryIndex | CategoryKind",
+          "required": false,
+          "description": "The hue of tone category: 1 to 9, or a kind (inject, hook, drive, tool, block), as on Badge. Unset is blue. Ignored unless tone is category."
+        },
         "decorative": {
           "type": "boolean",
           "default": false,
@@ -30994,15 +31881,16 @@
           ]
         },
         "tone": {
-          "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+          "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'category'",
           "required": false,
-          "description": "Fill colour. neutral is the ink; status tones fill with the status solid.",
+          "description": "Fill colour. neutral is the ink; status tones fill with the status solid; category fills with a category hue (what the bar measures, never a status).",
           "values": [
             "neutral",
             "success",
             "warning",
             "danger",
-            "info"
+            "info",
+            "category"
           ]
         },
         "value": {
@@ -31018,6 +31906,11 @@
       },
       "exportProps": {
         "Progress": {
+          "category": {
+            "type": "CategoryIndex | CategoryKind",
+            "required": false,
+            "description": "The hue of tone category: 1 to 9, or a kind (inject, hook, drive, tool, block), as on Badge. Unset is blue. Ignored unless tone is category."
+          },
           "decorative": {
             "type": "boolean",
             "default": false,
@@ -31077,15 +31970,16 @@
             ]
           },
           "tone": {
-            "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+            "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'category'",
             "required": false,
-            "description": "Fill colour. neutral is the ink; status tones fill with the status solid.",
+            "description": "Fill colour. neutral is the ink; status tones fill with the status solid; category fills with a category hue (what the bar measures, never a status).",
             "values": [
               "neutral",
               "success",
               "warning",
               "danger",
-              "info"
+              "info",
+              "category"
             ]
           },
           "value": {
@@ -31116,7 +32010,8 @@
             "success",
             "warning",
             "danger",
-            "info"
+            "info",
+            "category"
           ],
           "description": "Status colour of the fill. neutral (default) is the ink: surface-inverse on a bar, the same ink arc on a ring. success = finished, warning = at risk, danger = failed, info = informational; each fills with its status solid.",
           "owner": "root"
@@ -31174,6 +32069,11 @@
         "file-upload"
       ],
       "examples": [
+        {
+          "id": "category",
+          "title": "Category",
+          "code": "<div className=\"grid w-240 gap-12\">\n  <Progress label=\"Storage\" value={64} tone=\"category\" category=\"tool\" />\n  <Progress layout=\"ring\" label=\"Storage\" value={64} tone=\"category\" category=\"tool\" />\n</div>"
+        },
         {
           "id": "progress-ring",
           "title": "Progress ring",
@@ -33835,7 +34735,7 @@
           "type": "'sm' | 'md' | 'lg'",
           "default": "sm",
           "required": false,
-          "description": "Title and description steps: lg = title-lg (21) / prose (page); md = title (17) / body (section); sm = title-sm (15) / body (list group, dense panel).",
+          "description": "Title and description steps: lg = title-lg (24) / prose (page); md = title (20) / body (section); sm = title-sm (16) / body (list group, dense panel).",
           "values": [
             "sm",
             "md",
@@ -33891,7 +34791,7 @@
             "type": "'sm' | 'md' | 'lg'",
             "default": "sm",
             "required": false,
-            "description": "Title and description steps: lg = title-lg (21) / prose (page); md = title (17) / body (section); sm = title-sm (15) / body (list group, dense panel).",
+            "description": "Title and description steps: lg = title-lg (24) / prose (page); md = title (20) / body (section); sm = title-sm (16) / body (list group, dense panel).",
             "values": [
               "sm",
               "md",
@@ -34949,6 +35849,16 @@
           "required": false,
           "description": "Centered label; horizontal only."
         },
+        "labelStyle": {
+          "type": "'kicker' | 'text'",
+          "default": "kicker",
+          "required": false,
+          "description": "Voice of the label. kicker (default): an uppercase section heading. text: a sentence in the flow, such as an event line in a transcript, keeping its case and normal tracking.",
+          "values": [
+            "kicker",
+            "text"
+          ]
+        },
         "orientation": {
           "type": "'horizontal' | 'vertical'",
           "default": "horizontal",
@@ -34998,6 +35908,16 @@
             "type": "ReactNode",
             "required": false,
             "description": "Centered label; horizontal only."
+          },
+          "labelStyle": {
+            "type": "'kicker' | 'text'",
+            "default": "kicker",
+            "required": false,
+            "description": "Voice of the label. kicker (default): an uppercase section heading. text: a sentence in the flow, such as an event line in a transcript, keeping its case and normal tracking.",
+            "values": [
+              "kicker",
+              "text"
+            ]
           },
           "orientation": {
             "type": "'horizontal' | 'vertical'",
@@ -35059,6 +35979,14 @@
           "default": "none",
           "description": "Space kept on both sides across the line: above and below a horizontal rule, left and right of a vertical one. none 0, xs 4, sm 8, md 12, lg 16, xl 24 px.",
           "owner": "root"
+        },
+        "labelStyle": {
+          "values": [
+            "kicker",
+            "text"
+          ],
+          "default": "kicker",
+          "owner": "root"
         }
       },
       "sizes": {
@@ -35111,6 +36039,11 @@
       "uses": [],
       "usedBy": [],
       "examples": [
+        {
+          "id": "sentence-label",
+          "title": "Sentence label",
+          "code": "<div className=\"grid w-320 max-w-full\">\n  <Separator label=\"Model changed to Sonnet\" labelStyle=\"text\" />\n</div>"
+        },
         {
           "id": "spacing",
           "title": "Spacing",
@@ -35165,7 +36098,7 @@
       ],
       "guidance": [
         "Set size once on the list and pass labelId per row; use layout=\"stacked\" for paths, lists, tables, and code.",
-        "Inline SettingsRow (layout=\"inline\") downshifts controls one notch (md 36px to 32px) via zero-specificity :where(...) and --cs-field-compact-* tokens.",
+        "Inline SettingsRow (layout=\"inline\") steps h-field-* controls down one notch (md 36px to 32px) through one :where() rule in caustic.css; stacked keeps 36px.",
         "Give the section a title, or a label when it has none."
       ],
       "labelRequired": true,
@@ -35180,7 +36113,7 @@
         "children": {
           "type": "ReactNode",
           "required": false,
-          "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control. SettingsNote: the note text."
+          "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control; omit it for a read-only row, which keeps its height and hover band. SettingsNote: the note text."
         },
         "description": {
           "type": "ReactNode",
@@ -35250,13 +36183,14 @@
           "description": "The section title (title-sm, text). It names the section."
         },
         "variant": {
-          "type": "'surface' | 'ghost'",
+          "type": "'surface' | 'ghost' | 'bare'",
           "default": "surface",
           "required": false,
           "description": "SettingsList: surface emphasis, surface by default.",
           "values": [
             "surface",
-            "ghost"
+            "ghost",
+            "bare"
           ]
         }
       },
@@ -35265,7 +36199,7 @@
           "children": {
             "type": "ReactNode",
             "required": false,
-            "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control. SettingsNote: the note text."
+            "description": "SettingsList: SettingsRow, SettingsNote or any node (a list, an empty state). SettingsRow: the control; omit it for a read-only row, which keeps its height and hover band. SettingsNote: the note text."
           },
           "description": {
             "type": "ReactNode",
@@ -35335,13 +36269,14 @@
             "description": "The section title (title-sm, text). It names the section."
           },
           "variant": {
-            "type": "'surface' | 'ghost'",
+            "type": "'surface' | 'ghost' | 'bare'",
             "default": "surface",
             "required": false,
             "description": "SettingsList: surface emphasis, surface by default.",
             "values": [
               "surface",
-              "ghost"
+              "ghost",
+              "bare"
             ]
           }
         },
@@ -35353,8 +36288,8 @@
           },
           "children": {
             "type": "ReactNode",
-            "required": true,
-            "description": "The control. inline: on the right of the label; stacked: full width under the label."
+            "required": false,
+            "description": "The control. inline: on the right of the label; stacked: full width under the label. Omit it for a read-only row (a status line or an explanation): the row keeps its height and hover band and reserves no control column."
           },
           "description": {
             "type": "ReactNode",
@@ -35402,6 +36337,16 @@
             "type": "ReactNode",
             "required": false,
             "description": "Before the control at its end: an undo or a secondary button."
+          },
+          "leadReveal": {
+            "type": "'always' | 'hover'",
+            "default": "always",
+            "required": false,
+            "description": "When the lead shows: always (default), or hover (hidden until the row is hovered or has focus inside; it stays in the tab order and is always shown on touch devices).",
+            "values": [
+              "always",
+              "hover"
+            ]
           },
           "notes": {
             "type": "ReactNode",
@@ -35451,10 +36396,11 @@
         "variant": {
           "values": [
             "surface",
-            "ghost"
+            "ghost",
+            "bare"
           ],
           "default": "surface",
-          "description": "Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay).",
+          "description": "Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay). bare: only the header is drawn and the children render untouched (no face, inset, divider or clip), for a Table or a card grid that draws its own surface.",
           "owner": "root"
         },
         "radius": {
@@ -35696,6 +36642,21 @@
           "id": "default",
           "title": "Default",
           "code": "<SettingsList title=\"Preferences\" description=\"Application defaults.\">\n  <SettingsRow label=\"Auto-save\" labelId=\"auto-save-ex\">\n    <Switch aria-labelledby=\"auto-save-ex\" size=\"sm\" defaultChecked />\n  </SettingsRow>\n</SettingsList>"
+        },
+        {
+          "id": "readOnly",
+          "title": "ReadOnly",
+          "code": "<SettingsList title=\"Connection\">\n  <SettingsRow label=\"Status\" description=\"Not available on this device\" />\n</SettingsList>"
+        },
+        {
+          "id": "leadReveal",
+          "title": "LeadReveal",
+          "code": "<SettingsList title=\"Editor\">\n  <SettingsRow\n    label=\"Font size\"\n    labelId=\"font-size-ex\"\n    leadReveal=\"hover\"\n    lead={\n      <IconButton size=\"xs\" label=\"Reset font size\">\n        <RotateCcw />\n      </IconButton>\n    }\n  >\n    <Select aria-labelledby=\"font-size-ex\" size=\"sm\" defaultValue=\"14\">\n      <SelectOption value=\"14\">14</SelectOption>\n      <SelectOption value=\"16\">16</SelectOption>\n    </Select>\n  </SettingsRow>\n</SettingsList>"
+        },
+        {
+          "id": "bare",
+          "title": "Bare",
+          "code": "<SettingsList variant=\"bare\" title=\"Decisions\" description=\"The table draws its own surface.\">\n  <Table\n    size=\"sm\"\n    columns={[\n      { key: 'tool', header: 'Tool' },\n      { key: 'rule', header: 'Rule' },\n    ]}\n    rows={[{ id: '1', tool: 'Read', rule: 'Allow' }]}\n  />\n</SettingsList>"
         }
       ]
     },
@@ -36390,10 +37351,10 @@
           "description": "Uncontrolled initial width in px; 352 when omitted."
         },
         "dividers": {
-          "type": "boolean",
+          "type": "boolean | 'header' | 'footer'",
           "default": true,
           "required": false,
-          "description": "Hairlines under the header and above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header); the footer hairline is always on."
+          "description": "Hairlines: true (default) both, false none, \"header\" only the line under the header, \"footer\" only the line above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header)."
         },
         "footer": {
           "type": "ReactNode",
@@ -36404,6 +37365,12 @@
           "type": "(width: number) => string",
           "required": false,
           "description": "aria-valuetext builder passed to the handle."
+        },
+        "frame": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Part of an inset shell frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge. Use it beside the stage of AppShell variant=\"inset\"."
         },
         "header": {
           "type": "ReactNode",
@@ -36546,10 +37513,10 @@
             "description": "Uncontrolled initial width in px; 352 when omitted."
           },
           "dividers": {
-            "type": "boolean",
+            "type": "boolean | 'header' | 'footer'",
             "default": true,
             "required": false,
-            "description": "Hairlines under the header and above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header); the footer hairline is always on."
+            "description": "Hairlines: true (default) both, false none, \"header\" only the line under the header, \"footer\" only the line above the footer. The header hairline appears only once the body is scrolled (data-scrolled on the header)."
           },
           "footer": {
             "type": "ReactNode",
@@ -36560,6 +37527,12 @@
             "type": "(width: number) => string",
             "required": false,
             "description": "aria-valuetext builder passed to the handle."
+          },
+          "frame": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Part of an inset shell frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge. Use it beside the stage of AppShell variant=\"inset\"."
           },
           "header": {
             "type": "ReactNode",
@@ -36677,6 +37650,14 @@
           "owner": "root"
         },
         "attached": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
+        },
+        "frame": {
           "values": [
             "true",
             "false"
@@ -36843,6 +37824,11 @@
           "id": "attached",
           "title": "Attached",
           "code": "const rowNames = ['Header', 'Navigation', 'Footer'];\n\nfunction Rows({ label }: { label: string }) {\n  return (\n    <div className=\"grid py-4\">\n      {rowNames.map((r) => (\n        <div\n          key={r}\n          className=\"px-inset-regular-x py-8 font-ui text-body font-medium text-text-secondary\"\n        >\n          {label}: {r}\n        </div>\n      ))}\n    </div>\n  );\n}\n\nfunction Pair({ attached }: { attached: boolean }) {\n  return (\n    <div className={`flex h-[480px] w-full justify-between bg-bg ${attached ? 'p-0' : 'p-10'}`}>\n      <SidePanel\n        label=\"Layers\"\n        title=\"Layers\"\n        attached={attached}\n        resizable\n        resizeLabel=\"Panel width\"\n        collapseLabel=\"Hide layers panel\"\n      >\n        <Rows label=\"Layers\" />\n      </SidePanel>\n      <SidePanel\n        label=\"Inspector\"\n        title=\"Inspector\"\n        attached={attached}\n        placement=\"end\"\n        defaultWidth={272}\n        collapseLabel=\"Hide inspector panel\"\n      >\n        <Rows label=\"Inspector\" />\n      </SidePanel>\n    </div>\n  );\n}\n\n<Pair attached />"
+        },
+        {
+          "id": "frame",
+          "title": "Frame",
+          "code": "const rowNames = ['Header', 'Navigation', 'Footer'];\n\nfunction Rows({ label }: { label: string }) {\n  return (\n    <div className=\"grid py-4\">\n      {rowNames.map((r) => (\n        <div\n          key={r}\n          className=\"px-inset-regular-x py-8 font-ui text-body font-medium text-text-secondary\"\n        >\n          {label}: {r}\n        </div>\n      ))}\n    </div>\n  );\n}\n\n<div className=\"flex h-[480px] w-full bg-bg-sunken\">\n  <SidePanel\n    label=\"Layers\"\n    title=\"Layers\"\n    frame\n    dividers=\"header\"\n    collapseLabel=\"Hide layers panel\"\n  >\n    <Rows label=\"Layers\" />\n  </SidePanel>\n  <div className=\"m-8 flex-1 rounded-lg bg-bg\" />\n</div>"
         }
       ]
     },
@@ -39446,6 +40432,250 @@
         }
       ]
     },
+    "suggestion-list": {
+      "id": "suggestion-list",
+      "name": "SuggestionList",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "A listbox of suggestions (slash commands, mentions) that opens beside an existing text field while the user types in it.",
+      "keywords": [
+        "autocomplete",
+        "slash command",
+        "mention",
+        "suggestions",
+        "typeahead",
+        "at mention",
+        "composer menu",
+        "listbox above input"
+      ],
+      "pairs": [
+        "composer",
+        "textarea",
+        "input"
+      ],
+      "consider": [
+        {
+          "id": "combobox",
+          "when": "the list belongs to its own search field that the component renders"
+        },
+        {
+          "id": "command-palette",
+          "when": "it is a global dialog opened by a shortcut"
+        },
+        {
+          "id": "menu",
+          "when": "the list takes focus and is opened by a button"
+        }
+      ],
+      "guidance": [
+        "The caller owns the trigger rule: open on \"/\" or \"@\", close when the token ends. Spread suggestionInputProps on the field.",
+        "Focus stays in the field; Up, Down, Enter, Tab and Escape on it drive the list, and a chosen Enter never sends a Composer.",
+        "Options are Combobox options: label, leading, description, meta, badge, disabled."
+      ],
+      "labelRequired": false,
+      "import": "import { SuggestionList } from '@caustic-ui/react';",
+      "exports": [
+        "SuggestionList",
+        "suggestionInputProps"
+      ],
+      "el": "any",
+      "props": {
+        "activeIndex": {
+          "type": "number",
+          "required": true,
+          "description": "Index of the active option, or -1 for none. Controlled."
+        },
+        "anchor": {
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "description": "Ref to the text field the list is attached to and that keeps focus."
+        },
+        "className": {
+          "type": "string",
+          "required": false,
+          "description": "Additional CSS classes merged onto the root element."
+        },
+        "emptyMessage": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Shown when there are no options. Without it the list closes when empty."
+        },
+        "id": {
+          "type": "string",
+          "required": false,
+          "description": "The id of the listbox, for aria-controls. Generated when omitted."
+        },
+        "label": {
+          "type": "string",
+          "required": true,
+          "description": "Accessible name of the listbox."
+        },
+        "open": {
+          "type": "boolean",
+          "required": true,
+          "description": "Whether the list is shown. Controlled by the caller."
+        },
+        "options": {
+          "type": "readonly ComboboxOptionData[]",
+          "required": true,
+          "description": "The suggestions, as Combobox options."
+        },
+        "side": {
+          "type": "'top' | 'bottom'",
+          "default": "top",
+          "required": false,
+          "description": "Side of the field the list opens on. Default top, with collision flip.",
+          "values": [
+            "top",
+            "bottom"
+          ]
+        }
+      },
+      "exportProps": {
+        "SuggestionList": {
+          "activeIndex": {
+            "type": "number",
+            "required": true,
+            "description": "Index of the active option, or -1 for none. Controlled."
+          },
+          "anchor": {
+            "type": "RefObject<HTMLElement | null>",
+            "required": true,
+            "description": "Ref to the text field the list is attached to and that keeps focus."
+          },
+          "className": {
+            "type": "string",
+            "required": false,
+            "description": "Additional CSS classes merged onto the root element."
+          },
+          "emptyMessage": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Shown when there are no options. Without it the list closes when empty."
+          },
+          "id": {
+            "type": "string",
+            "required": false,
+            "description": "The id of the listbox, for aria-controls. Generated when omitted."
+          },
+          "label": {
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the listbox."
+          },
+          "onActiveIndexChange": {
+            "type": "(index: number) => void",
+            "required": true,
+            "description": "the arrow keys or the pointer move the active option"
+          },
+          "onOpenChange": {
+            "type": "(open: boolean) => void",
+            "required": false,
+            "description": "Escape or a press outside asks the list to close"
+          },
+          "onSelect": {
+            "type": "(option: ComboboxOptionData, trigger: SuggestionSelectTrigger) => void",
+            "required": true,
+            "description": "an option is chosen by plain Enter, plain Tab or a press; the second argument says which (\"enter\", \"tab\" or \"press\")"
+          },
+          "open": {
+            "type": "boolean",
+            "required": true,
+            "description": "Whether the list is shown. Controlled by the caller."
+          },
+          "options": {
+            "type": "readonly ComboboxOptionData[]",
+            "required": true,
+            "description": "The suggestions, as Combobox options."
+          },
+          "side": {
+            "type": "'top' | 'bottom'",
+            "default": "top",
+            "required": false,
+            "description": "Side of the field the list opens on. Default top, with collision flip.",
+            "values": [
+              "top",
+              "bottom"
+            ]
+          }
+        }
+      },
+      "variants": {},
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "suggestion-list",
+          "el": "any",
+          "optional": false
+        },
+        {
+          "slot": "listbox",
+          "dataSlot": "suggestion-list-listbox",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
+          "slot": "empty",
+          "dataSlot": "suggestion-list-empty",
+          "el": "div",
+          "parent": "listbox",
+          "optional": true
+        },
+        {
+          "slot": "option",
+          "dataSlot": "suggestion-list-option",
+          "el": "button",
+          "parent": "listbox",
+          "optional": true
+        },
+        {
+          "slot": "badge",
+          "dataSlot": "suggestion-list-badge",
+          "el": "span",
+          "parent": "option",
+          "optional": true
+        }
+      ],
+      "events": {
+        "onActiveIndexChange": {
+          "payload": "number",
+          "when": "the arrow keys or the pointer move the active option",
+          "owner": "root"
+        },
+        "onOpenChange": {
+          "payload": "boolean",
+          "when": "Escape or a press outside asks the list to close",
+          "owner": "root"
+        },
+        "onSelect": {
+          "payload": "ComboboxOptionData",
+          "when": "an option is chosen by plain Enter, plain Tab or a press; the second argument says which (\"enter\", \"tab\" or \"press\")",
+          "owner": "root"
+        }
+      },
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "suggestionInputProps links the field to the list with aria-controls, aria-autocomplete and aria-activedescendant. A textarea stays a textbox (ARIA allows no combobox role on it); pass field: \"input\" for a single-line input, which becomes a combobox.",
+          "Focus stays in the text field; the list is never a Tab stop."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [
+        "combobox",
+        "menu"
+      ],
+      "usedBy": [],
+      "examples": []
+    },
     "switch": {
       "id": "switch",
       "name": "Switch",
@@ -40083,10 +41313,20 @@
           "required": false,
           "description": "false drops the hairlines between rows and under the header; the row hover fill moves to the cells and rounds (md) at the row ends, so the table sits on the page without lines. Default true keeps the hairlines."
         },
+        "fit": {
+          "type": "'page' | 'content'",
+          "default": "page",
+          "required": false,
+          "description": "page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, for a small table with short columns inside a Popover or a side panel.",
+          "values": [
+            "page",
+            "content"
+          ]
+        },
         "maxHeight": {
           "type": "number",
           "required": false,
-          "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows (the header is sticky either way)."
+          "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
         },
         "page": {
           "type": "number",
@@ -40163,7 +41403,7 @@
           "type": "'sm' | 'md' | 'lg' | 'xl'",
           "default": "md",
           "required": false,
-          "description": "Row height and type: sm 28 (small text), md 32 (row-md, body text, default), lg 36 (body, medium weight), xl 40 (body, medium weight, 16px side padding). Header cells take the same height as the rows.",
+          "description": "Row height and type: sm 36 (small text), md 44 (body text, default), lg 48 (body), xl 56 (body, 12px block padding). Header cells: sm 32, md 36, lg 36, xl 40. Regular weight in every size.",
           "values": [
             "sm",
             "md",
@@ -40216,10 +41456,20 @@
             "required": false,
             "description": "false drops the hairlines between rows and under the header; the row hover fill moves to the cells and rounds (md) at the row ends, so the table sits on the page without lines. Default true keeps the hairlines."
           },
+          "fit": {
+            "type": "'page' | 'content'",
+            "default": "page",
+            "required": false,
+            "description": "page (default): the grid keeps its 560px minimum width and scrolls sideways in a narrower container. content: no minimum width, for a small table with short columns inside a Popover or a side panel.",
+            "values": [
+              "page",
+              "content"
+            ]
+          },
           "maxHeight": {
             "type": "number",
             "required": false,
-            "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows (the header is sticky either way)."
+            "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
           },
           "onPageChange": {
             "type": "(page: number) => void",
@@ -40316,7 +41566,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
             "required": false,
-            "description": "Row height and type: sm 28 (small text), md 32 (row-md, body text, default), lg 36 (body, medium weight), xl 40 (body, medium weight, 16px side padding). Header cells take the same height as the rows.",
+            "description": "Row height and type: sm 36 (small text), md 44 (body text, default), lg 48 (body), xl 56 (body, 12px block padding). Header cells: sm 32, md 36, lg 36, xl 40. Regular weight in every size.",
             "values": [
               "sm",
               "md",
@@ -40358,7 +41608,7 @@
             "ghost"
           ],
           "default": "outline",
-          "description": "Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border, sitting directly on the page. A table is a layout component and has no tone.",
+          "description": "Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border and a transparent header, so it sits on the page or inside a Popover or Card without a band; with maxHeight its sticky header takes the page fill (bg). A table is a layout component and has no tone.",
           "owner": "root"
         },
         "radius": {
@@ -40573,6 +41823,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "fit-content",
+          "title": "Fit content",
+          "code": "<div className=\"w-320 max-w-full\">\n  <Table\n    size=\"sm\"\n    variant=\"ghost\"\n    fit=\"content\"\n    columns={[\n      { key: 'turn', header: 'Turn', align: 'end' },\n      { key: 'model', header: 'Model' },\n      { key: 'time', header: 'Time', align: 'end' },\n      { key: 'tokens', header: 'Tokens', align: 'end' },\n      { key: 'cost', header: 'Cost', align: 'end' },\n    ]}\n    rows={[\n      { id: '1', turn: '1', model: 'Model A', time: '1s', tokens: '1.2k', cost: '$0.01' },\n    ]}\n  />\n</div>"
+        },
         {
           "id": "table",
           "title": "Table",
@@ -41395,6 +42650,144 @@
         }
       ]
     },
+    "text-link": {
+      "id": "text-link",
+      "name": "TextLink",
+      "scope": "core",
+      "category": "primitive",
+      "intent": "An inline text link that runs an in-app action, or navigates, inside a sentence, without a control box.",
+      "keywords": [
+        "inline link",
+        "text link",
+        "link in a sentence",
+        "anchor",
+        "link button",
+        "clickable name",
+        "inline action"
+      ],
+      "pairs": [
+        "agent-request",
+        "alert",
+        "tool-call"
+      ],
+      "consider": [
+        {
+          "id": "button",
+          "when": "it is a standalone control with a box, a height and a hover fill"
+        }
+      ],
+      "guidance": [
+        "Use it for one clickable name or phrase inside running text, such as \"Thread: Refactor the parser\".",
+        "It is a button by default (an in-app action). For navigation, render an anchor with asChild so it keeps the href.",
+        "It has no box, so it keeps the line height and baseline of the sentence. Do not wrap it in a Button."
+      ],
+      "labelRequired": false,
+      "import": "import { TextLink } from '@caustic-ui/react';",
+      "exports": [
+        "TextLink"
+      ],
+      "el": "any",
+      "props": {
+        "asChild": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Render the child element (an anchor, a router link) and give it the link styling instead of rendering a button."
+        },
+        "children": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Link text."
+        },
+        "quiet": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Keep the colour of the surrounding text at rest instead of text-secondary."
+        }
+      },
+      "exportProps": {
+        "TextLink": {
+          "asChild": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render the child element (an anchor, a router link) and give it the link styling instead of rendering a button."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Link text."
+          },
+          "onClick": {
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "required": false,
+            "description": "activated by pointer, Enter or Space"
+          },
+          "quiet": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Keep the colour of the surrounding text at rest instead of text-secondary."
+          }
+        }
+      },
+      "variants": {
+        "quiet": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "description": "false (default) rests in text-secondary; true keeps the sentence colour. Both keep a hairline underline at rest, so the link is not told apart by colour alone, and go to text colour with a solid underline on hover.",
+          "owner": "root"
+        }
+      },
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "text-link",
+          "el": "any",
+          "optional": true
+        }
+      ],
+      "events": {
+        "onClick": {
+          "payload": "MouseEvent<HTMLButtonElement, MouseEvent>",
+          "when": "activated by pointer, Enter or Space",
+          "owner": "root"
+        }
+      },
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "A button by default, so a press runs an action and Space and Enter work. Use asChild with an anchor for navigation so the link role and href stay.",
+          "The focus ring is the system ring. The hit target is the line of text: inline links in a sentence are exempt from the 24px floor."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "as-anchor",
+          "title": "As anchor",
+          "code": "<p className=\"max-w-prose text-small text-text\">\n  See the{' '}\n  <TextLink asChild>\n    <a href=\"#changelog\">changelog</a>\n  </TextLink>{' '}\n  for what changed.\n</p>"
+        },
+        {
+          "id": "quiet",
+          "title": "Quiet",
+          "code": "<p className=\"max-w-prose text-small text-text\">\n  Sent by <TextLink quiet>Dana</TextLink>, last edited today.\n</p>"
+        }
+      ]
+    },
     "text-properties": {
       "id": "text-properties",
       "name": "TextProperties",
@@ -42116,7 +43509,7 @@
           "type": "'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "sm, md (default), or lg. md = form field (92px minimum, padding 10 12, body text, resizable); lg = form field with padding 12 16 and prose text; sm = compact field whose height follows rows, padding 8 10, body text, no resize.",
+          "description": "sm, md (default), or lg. md = form field (92px minimum, padding 12, body text, resizable); lg = form field with padding 16 and prose text; sm = compact field whose height follows rows, padding 8 12, body text, no resize.",
           "values": [
             "sm",
             "md",
@@ -42129,14 +43522,15 @@
           "description": "Controlled value."
         },
         "variant": {
-          "type": "'outline' | 'soft' | 'ghost'",
+          "type": "'outline' | 'soft' | 'ghost' | 'bare'",
           "default": "outline",
           "required": false,
-          "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+          "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
           "values": [
             "outline",
             "soft",
-            "ghost"
+            "ghost",
+            "bare"
           ]
         }
       },
@@ -42194,7 +43588,7 @@
             "type": "'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "sm, md (default), or lg. md = form field (92px minimum, padding 10 12, body text, resizable); lg = form field with padding 12 16 and prose text; sm = compact field whose height follows rows, padding 8 10, body text, no resize.",
+            "description": "sm, md (default), or lg. md = form field (92px minimum, padding 12, body text, resizable); lg = form field with padding 16 and prose text; sm = compact field whose height follows rows, padding 8 12, body text, no resize.",
             "values": [
               "sm",
               "md",
@@ -42207,14 +43601,15 @@
             "description": "Controlled value."
           },
           "variant": {
-            "type": "'outline' | 'soft' | 'ghost'",
+            "type": "'outline' | 'soft' | 'ghost' | 'bare'",
             "default": "outline",
             "required": false,
-            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
             "values": [
               "outline",
               "soft",
-              "ghost"
+              "ghost",
+              "bare"
             ]
           }
         }
@@ -42224,10 +43619,11 @@
           "values": [
             "outline",
             "soft",
-            "ghost"
+            "ghost",
+            "bare"
           ],
           "default": "outline",
-          "description": "outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring.",
+          "description": "outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring. bare = nothing of its own in any state: the surrounding box draws the face, the focus treatment and the disabled, invalid and forced-colors looks, so two boxes or rings never stack.",
           "owner": "root"
         }
       },
@@ -42275,6 +43671,7 @@
         "notes": [
           "Wrap in Field for the label, hint, count and error wiring (htmlFor, aria-describedby).",
           "A character count is not live-announced on every keystroke; announce only on reaching the limit.",
+          "Focus rule: text fields (Input, Textarea) show focus across the field with the focus halo; interactive controls and the Composer shell show the 2px focus ring. Inside another focusable box use variant=\"bare\" so only the box draws focus.",
           "Forced colours (Windows high contrast): the field gets a CanvasText border and, on focus, a Highlight outline, since the browser drops the box-shadow edges there."
         ]
       },
@@ -42289,6 +43686,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "bare",
+          "title": "Bare",
+          "code": "<div className=\"w-full max-w-320 rounded-md bg-surface p-12 focus-within:shadow-focus\">\n  <Textarea variant=\"bare\" aria-label=\"Note\" rows={2} placeholder=\"Add a note\" />\n</div>"
+        },
         {
           "id": "textarea",
           "title": "Textarea",
@@ -44538,10 +45940,26 @@
       ],
       "el": "div",
       "props": {
+        "badge": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Before the target: where the tool came from, a Badge size xs naming the server or plugin."
+        },
+        "below": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "A strip under the row that stays visible while the row is closed: the last output line, a block reason, source chips. The result replaces it when the row opens."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
           "description": "The result. With it the row opens it."
+        },
+        "compact": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "A row inside a group: 28 high, a smaller status mark, and the chevron cell kept when the row cannot open so the rows of the group end on one line."
         },
         "defaultOpen": {
           "type": "boolean",
@@ -44564,6 +45982,12 @@
           "required": false,
           "description": "Controlled open state."
         },
+        "quiet": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "A low-signal tool (a memory read, a skill load): regular weight, tertiary verb."
+        },
         "status": {
           "type": "'running' | 'waiting' | 'done' | 'failed' | 'blocked'",
           "default": "done",
@@ -44581,6 +46005,11 @@
           "type": "string",
           "required": false,
           "description": "Text beside the status icon: elapsed time while running or waiting; the reason when failed or blocked (required for those)."
+        },
+        "tags": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "After the target: inline tags, each its own button. They sit above the press layer of the row and do not toggle it. A row with tags and a result lays its press target under the content."
         },
         "target": {
           "type": "string",
@@ -44602,14 +46031,40 @@
           "type": "string",
           "required": true,
           "description": "What the tool does, one word."
+        },
+        "verbKind": {
+          "type": "'text' | 'name'",
+          "default": "text",
+          "required": false,
+          "description": "How the verb is drawn: text (default) or name (a raw tool name in the code voice, when no friendly verb is known).",
+          "values": [
+            "text",
+            "name"
+          ]
         }
       },
       "exportProps": {
         "ToolCall": {
+          "badge": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Before the target: where the tool came from, a Badge size xs naming the server or plugin."
+          },
+          "below": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "A strip under the row that stays visible while the row is closed: the last output line, a block reason, source chips. The result replaces it when the row opens."
+          },
           "children": {
             "type": "ReactNode",
             "required": false,
             "description": "The result. With it the row opens it."
+          },
+          "compact": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "A row inside a group: 28 high, a smaller status mark, and the chevron cell kept when the row cannot open so the rows of the group end on one line."
           },
           "defaultOpen": {
             "type": "boolean",
@@ -44637,6 +46092,12 @@
             "required": false,
             "description": "Controlled open state."
           },
+          "quiet": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "A low-signal tool (a memory read, a skill load): regular weight, tertiary verb."
+          },
           "status": {
             "type": "'running' | 'waiting' | 'done' | 'failed' | 'blocked'",
             "default": "done",
@@ -44654,6 +46115,11 @@
             "type": "string",
             "required": false,
             "description": "Text beside the status icon: elapsed time while running or waiting; the reason when failed or blocked (required for those)."
+          },
+          "tags": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "After the target: inline tags, each its own button. They sit above the press layer of the row and do not toggle it. A row with tags and a result lays its press target under the content."
           },
           "target": {
             "type": "string",
@@ -44675,6 +46141,16 @@
             "type": "string",
             "required": true,
             "description": "What the tool does, one word."
+          },
+          "verbKind": {
+            "type": "'text' | 'name'",
+            "default": "text",
+            "required": false,
+            "description": "How the verb is drawn: text (default) or name (a raw tool name in the code voice, when no friendly verb is known).",
+            "values": [
+              "text",
+              "name"
+            ]
           }
         },
         "ToolCallOutput": {
@@ -44687,6 +46163,22 @@
         }
       },
       "variants": {
+        "quiet": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
+        },
+        "verbKind": {
+          "values": [
+            "text",
+            "name"
+          ],
+          "default": "text",
+          "owner": "root"
+        },
         "status": {
           "values": [
             "running",
@@ -44697,6 +46189,14 @@
           ],
           "default": "done",
           "description": "The state of the call. Each has its own bare icon.",
+          "owner": "root"
+        },
+        "compact": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
           "owner": "root"
         }
       },
@@ -44748,6 +46248,20 @@
           "optional": false
         },
         {
+          "slot": "badge",
+          "dataSlot": "tool-call-badge",
+          "el": "span",
+          "parent": "target",
+          "optional": true
+        },
+        {
+          "slot": "tags",
+          "dataSlot": "tool-call-tags",
+          "el": "span",
+          "parent": "target",
+          "optional": true
+        },
+        {
           "slot": "meta",
           "dataSlot": "tool-call-meta",
           "el": "span",
@@ -44775,6 +46289,13 @@
           "optional": true
         },
         {
+          "slot": "chevron-cell",
+          "dataSlot": "tool-call-chevron-cell",
+          "el": "span",
+          "parent": "end",
+          "optional": true
+        },
+        {
           "slot": "root",
           "dataSlot": "tool-call",
           "el": "div",
@@ -44783,7 +46304,21 @@
         {
           "slot": "row",
           "dataSlot": "tool-call-row",
+          "el": "div",
+          "parent": "root",
+          "optional": true
+        },
+        {
+          "slot": "toggle",
+          "dataSlot": "tool-call-toggle",
           "el": "button",
+          "parent": "row",
+          "optional": true
+        },
+        {
+          "slot": "below",
+          "dataSlot": "tool-call-below",
+          "el": "div",
           "parent": "root",
           "optional": true
         },
@@ -44830,6 +46365,11 @@
       "uses": [],
       "usedBy": [],
       "examples": [
+        {
+          "id": "slots",
+          "title": "Slots",
+          "code": "<div className=\"grid w-480 max-w-full gap-4\">\n  <ToolCall\n    icon={<Terminal />}\n    verb=\"Run\"\n    target=\"pnpm build\"\n    targetKind=\"command\"\n    badge={\n      <Badge size=\"xs\" variant=\"outline\">\n        Server A\n      </Badge>\n    }\n    tags={\n      <Button size=\"xs\" variant=\"ghost\">\n        Rewritten by policy\n      </Button>\n    }\n    below=\"built 148 items\"\n    status=\"running\"\n    statusLabel=\"12s\"\n  />\n  <ToolCall icon={<FileText />} verb=\"memory_read\" verbKind=\"name\" quiet compact />\n  <ToolCall\n    icon={<FileText />}\n    verb=\"Read\"\n    target=\"notes.md\"\n    targetKind=\"path\"\n    compact\n    status=\"done\"\n  />\n</div>"
+        },
         {
           "id": "states",
           "title": "States",
@@ -45006,7 +46546,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 2 and 6, 4 and 8, 6 and 8, 6 and 10 for xs, sm, md, lg.",
+          "description": "Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 4 and 8, 4 and 8, 8 and 12, 8 and 12 for xs, sm, md, lg.",
           "values": [
             "xs",
             "sm",
@@ -45177,7 +46717,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 2 and 6, 4 and 8, 6 and 8, 6 and 10 for xs, sm, md, lg.",
+            "description": "Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 4 and 8, 4 and 8, 8 and 12, 8 and 12 for xs, sm, md, lg.",
             "values": [
               "xs",
               "sm",
@@ -45412,7 +46952,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Bezel, paddings and type together: bezel 2 / 3 / 4 / 6, panel padding 8 / 10 / 12 / 16.",
+          "description": "Bezel, paddings and type together: bezel 2 / 4 / 4 / 8, panel padding 12 / 16 / 24 / 32.",
           "values": [
             "xs",
             "sm",
@@ -45468,7 +47008,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Bezel, paddings and type together: bezel 2 / 3 / 4 / 6, panel padding 8 / 10 / 12 / 16.",
+            "description": "Bezel, paddings and type together: bezel 2 / 4 / 4 / 8, panel padding 12 / 16 / 24 / 32.",
             "values": [
               "xs",
               "sm",
@@ -45689,38 +47229,47 @@
       "category-green-face",
       "category-green-edge",
       "category-green-ink",
+      "category-green-text",
       "category-yellow",
       "category-yellow-face",
       "category-yellow-edge",
       "category-yellow-ink",
+      "category-yellow-text",
       "category-coral",
       "category-coral-face",
       "category-coral-edge",
       "category-coral-ink",
+      "category-coral-text",
       "category-blue",
       "category-blue-face",
       "category-blue-edge",
       "category-blue-ink",
+      "category-blue-text",
       "category-purple",
       "category-purple-face",
       "category-purple-edge",
       "category-purple-ink",
+      "category-purple-text",
       "category-cobalt",
       "category-cobalt-face",
       "category-cobalt-edge",
       "category-cobalt-ink",
+      "category-cobalt-text",
       "category-teal",
       "category-teal-face",
       "category-teal-edge",
       "category-teal-ink",
+      "category-teal-text",
       "category-orange",
       "category-orange-face",
       "category-orange-edge",
       "category-orange-ink",
+      "category-orange-text",
       "category-pink",
       "category-pink-face",
       "category-pink-edge",
       "category-pink-ink",
+      "category-pink-text",
       "syntax-keyword",
       "syntax-string",
       "syntax-property",
@@ -46158,7 +47707,7 @@
   },
   "semantic": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.0",
+    "version": "2.0.0-alpha.1",
     "groups": {
       "surface": "Backgrounds and surfaces",
       "text": "Text",
@@ -46192,9 +47741,9 @@
           "css": "#f0f0f0"
         },
         "dark": {
-          "hex": "#090909",
+          "hex": "#040404",
           "alpha": 1,
-          "css": "#090909"
+          "css": "#040404"
         }
       },
       "surface": {
@@ -46939,6 +48488,20 @@
           "css": "#00280c"
         }
       },
+      "category-green-text": {
+        "group": "category",
+        "use": "Text of a green category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#27713d",
+          "alpha": 1,
+          "css": "#27713d"
+        },
+        "dark": {
+          "hex": "#a2e8b0",
+          "alpha": 1,
+          "css": "#a2e8b0"
+        }
+      },
       "category-yellow": {
         "group": "category",
         "use": "Mark for the yellow category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -46993,6 +48556,20 @@
           "hex": "#291d00",
           "alpha": 1,
           "css": "#291d00"
+        }
+      },
+      "category-yellow-text": {
+        "group": "category",
+        "use": "Text of a yellow category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#7c631f",
+          "alpha": 1,
+          "css": "#7c631f"
+        },
+        "dark": {
+          "hex": "#f1d181",
+          "alpha": 1,
+          "css": "#f1d181"
         }
       },
       "category-coral": {
@@ -47051,6 +48628,20 @@
           "css": "#380400"
         }
       },
+      "category-coral-text": {
+        "group": "category",
+        "use": "Text of a coral category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#a84532",
+          "alpha": 1,
+          "css": "#a84532"
+        },
+        "dark": {
+          "hex": "#f6b0a1",
+          "alpha": 1,
+          "css": "#f6b0a1"
+        }
+      },
       "category-blue": {
         "group": "category",
         "use": "Mark for the blue category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -47105,6 +48696,20 @@
           "hex": "#002334",
           "alpha": 1,
           "css": "#002334"
+        }
+      },
+      "category-blue-text": {
+        "group": "category",
+        "use": "Text of a blue category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#1c6b91",
+          "alpha": 1,
+          "css": "#1c6b91"
+        },
+        "dark": {
+          "hex": "#addcf8",
+          "alpha": 1,
+          "css": "#addcf8"
         }
       },
       "category-purple": {
@@ -47163,6 +48768,20 @@
           "css": "#260c5d"
         }
       },
+      "category-purple-text": {
+        "group": "category",
+        "use": "Text of a purple category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#6a5bb8",
+          "alpha": 1,
+          "css": "#6a5bb8"
+        },
+        "dark": {
+          "hex": "#b4abfd",
+          "alpha": 1,
+          "css": "#b4abfd"
+        }
+      },
       "category-cobalt": {
         "group": "category",
         "use": "Mark for the cobalt category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -47217,6 +48836,20 @@
           "hex": "#001f56",
           "alpha": 1,
           "css": "#001f56"
+        }
+      },
+      "category-cobalt-text": {
+        "group": "category",
+        "use": "Text of a cobalt category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#105fd9",
+          "alpha": 1,
+          "css": "#105fd9"
+        },
+        "dark": {
+          "hex": "#8eb8fd",
+          "alpha": 1,
+          "css": "#8eb8fd"
         }
       },
       "category-teal": {
@@ -47275,6 +48908,20 @@
           "css": "#002a30"
         }
       },
+      "category-teal-text": {
+        "group": "category",
+        "use": "Text of a teal category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#0a7381",
+          "alpha": 1,
+          "css": "#0a7381"
+        },
+        "dark": {
+          "hex": "#59e7fe",
+          "alpha": 1,
+          "css": "#59e7fe"
+        }
+      },
       "category-orange": {
         "group": "category",
         "use": "Mark for the orange category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -47331,6 +48978,20 @@
           "css": "#3a1b00"
         }
       },
+      "category-orange-text": {
+        "group": "category",
+        "use": "Text of a orange category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#9b540c",
+          "alpha": 1,
+          "css": "#9b540c"
+        },
+        "dark": {
+          "hex": "#fec397",
+          "alpha": 1,
+          "css": "#fec397"
+        }
+      },
       "category-pink": {
         "group": "category",
         "use": "Mark for the pink category: a dot, tile or chip accent. The name beside a dot is set in `text`.",
@@ -47385,6 +49046,20 @@
           "hex": "#450030",
           "alpha": 1,
           "css": "#450030"
+        }
+      },
+      "category-pink-text": {
+        "group": "category",
+        "use": "Text of a pink category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+        "light": {
+          "hex": "#b82989",
+          "alpha": 1,
+          "css": "#b82989"
+        },
+        "dark": {
+          "hex": "#ffa2d7",
+          "alpha": 1,
+          "css": "#ffa2d7"
         }
       },
       "syntax-keyword": {

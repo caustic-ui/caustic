@@ -36,13 +36,20 @@ export const entry: CatalogEntryInput = defineEntry({
       "Root corner. Unset keeps the kind's own (proposal md, review lg, permission and question md, record md).",
     shadow:
       "Root elevation, floating only. Unset: lg for a review panel (none on ghost), none for the resting kinds. A set level on a resting kind takes the hairline's place.",
-    size: 'proposal: the band padding with the header type (xs 8 / 6, sm 10 / 8, md 12 / 10, lg 16 / 12). review: padding and gap (xs 10 / 8, sm compact / 10, md regular / 12, lg 20 / 16) and the title (body medium, title-sm). permission and question: inset and gap (xs 8 / 6, sm 10 / 8, md compact / 10, lg 16 / 12). Also the action buttons.',
+    size: 'proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.',
     title:
       'The request. For a proposal, the plan name (it follows the lead, "Proposal: name"). For a review, a count title with AgentRequestCount. On a record, the outcome.',
     subtitle: 'Source line, consequence and undo hint, or the record detail.',
-    badge: 'Header badge text (Badge tone info), e.g. "Plan mode".',
+    badge:
+      'Header badge, pushed to the end. A string is drawn as a Badge tone info, e.g. "Plan mode"; any other node is rendered as given, so several Badge elements with their own tones can be composed.',
+    icon: "Replaces the kind's glyph: the tile glyph of a permission or question, or the orb of a proposal or review.",
+    busy: 'The answer is being sent: every action is disabled and the root is aria-busy. Say what is happening with busyLabel.',
+    busyLabel:
+      'Short status text at the start of the footer while busy (for example "Sending"). Announced politely; there is no built-in text.',
+    footerStart:
+      'Content at the start of the footer, before the actions: a disclosure button, a page indicator, a secondary button. The actions then sit at the end of the row.',
     actions:
-      "{ id, label, tone: primary | secondary | danger } in reading order; unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer.",
+      "{ id, label, tone: primary | secondary | danger, disabled } in reading order (disabled: the action is not pressable); unset = the kind's defaults (proposal: build Build it, edit Edit plan; review: reject Reject, approve Approve all; permission: deny Deny, always Always for this project, once Allow once). [] hides the footer.",
     children: 'The free body: AgentRequestProse, AgentRequestSummary, a TokenDiff, a ChoiceGroup.',
   },
   events: {

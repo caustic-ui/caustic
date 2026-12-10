@@ -28,6 +28,27 @@ export const fixture: Fixture = defineFixture({
     />
   ),
   examples: {
+    // An inline illustration keeps its own size; only Caustic icons (svg[data-icon]) take the icon step.
+    illustration: () => (
+      <EmptyState
+        size="xs"
+        media={
+          <svg
+            data-testid="illustration"
+            viewBox="0 0 240 60"
+            width={240}
+            height={60}
+            role="img"
+            aria-label="Empty chart"
+          >
+            <rect x="0" y="40" width="240" height="2" fill="currentColor" opacity="0.4" />
+            <rect x="20" y="20" width="24" height="20" fill="currentColor" opacity="0.4" />
+            <rect x="60" y="10" width="24" height="30" fill="currentColor" opacity="0.4" />
+          </svg>
+        }
+        title="No data yet"
+      />
+    ),
     'empty-state': () => (
       <>
         <EmptyState

@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial open state.',
     children: 'The trigger element.',
-    size: 'Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 2 and 6, 4 and 8, 6 and 8, 6 and 10 for xs, sm, md, lg.',
+    size: 'Height and type: xs and sm 24 (control-sm), md 28 (control-md), lg 32 (control-lg). Type: xs caption, sm and md small, lg body. Padding (vertical and horizontal): 4 and 8, 4 and 8, 8 and 12, 8 and 12 for xs, sm, md, lg.',
   },
   events: {
     onOpenChange: 'the bubble opens or closes',

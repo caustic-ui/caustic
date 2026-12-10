@@ -1,5 +1,17 @@
 # @caustic-ui/tokens
 
+## 2.0.0-alpha.1
+
+### Minor Changes
+
+- 5e2170e: New `--cs-corner-shape` token (`squircle` where `corner-shape` is supported, `round` elsewhere). The radius tokens are scaled for the squircle, so plain CSS now writes `border-radius: var(--cs-radius-sm); corner-shape: var(--cs-corner-shape);` and gets the same corner as a `rounded-sm` element.
+- b92969d: Dark `bg-sunken` is now darker than `bg`, so wells, tracks and the inset `AppShell` frame read as recessed in both themes. The dark neutral ladder keeps its 11 steps: its low steps move down one place (`50` is the new deepest value, 0.105; `100` to `400` hold the former `50` to `300`; the former `400`, used by no semantic token, is gone), and the semantic tokens move with them, so every dark semantic value except `bg-sunken` is unchanged. Code that reads `--cs-gray-dark-50` to `--cs-gray-dark-400` directly gets the new values; semantic tokens are the supported interface. No `bg-stage` token is added: the inset stage stays `bg`.
+- daafb09: Increased-contrast branch: under `@media (prefers-contrast: more)`, or on `:root[data-contrast="more"]`, the hairlines (`border-subtle`, `border`, `border-strong`) and the quiet text steps (`text-secondary`, `text-tertiary`, `text-placeholder`) are raised in both themes. Every other token is unchanged, and the checker verifies the new pairs.
+
+### Patch Changes
+
+- ce964d7: Category `Badge` and `Chip` with `variant="outline"` or `"ghost"` read in dark: they use the new per-theme `category-<hue>-text` token instead of `category-<hue>-ink`, which has one dark value in both themes and is meant for a pale face. Adds the `category-<hue>-text` tokens (with contrast rules on `surface` and `surface-raised`) and `categoryTextClass`.
+
 ## 2.0.0-alpha.0
 
 ### Major Changes

@@ -30,6 +30,8 @@ import {
   navListGroup,
   navListHeading,
   navListHeadingAction,
+  navListHeadingCount,
+  navListHeadingEnd,
   navListIcon,
   navListFrameVariants,
   navListLabel,
@@ -97,6 +99,8 @@ const MAX_DEPTH = 3;
 export interface NavListGroupProps extends Omit<ComponentProps<'ul'>, 'children'> {
   /** Section heading text; labels the group. */
   heading?: ReactNode;
+  /** Count at the end of the heading row, before the action (for example the number of items in the group). */
+  count?: ReactNode;
   /** One IconButton xs at the end of the heading. */
   headingAction?: ReactNode;
   /** Shortcut for the common add action: renders an IconButton xs with a plus glyph and this aria-label as the heading action. */
@@ -283,6 +287,7 @@ export function NavList({
 /** A run of items, with an optional heading that labels it. */
 export function NavListGroup({
   heading,
+  count,
   headingAction,
   addLabel,
   onAdd,
@@ -303,16 +308,27 @@ export function NavListGroup({
         <Plus />
       </IconButton>
     ) : null);
+  const hasCount = count !== null && count !== undefined && count !== false;
+  const hasAction = action !== null && action !== undefined;
   return (
     <>
       {heading !== null && heading !== undefined && (
         <div data-slot="nav-list-heading" id={headingId} className={navListHeading({ kind })}>
           {heading}
-          {action !== null && action !== undefined && (
-            <div data-slot="nav-list-heading-action" className={navListHeadingAction({ kind })}>
-              {action}
+          {hasCount || hasAction ? (
+            <div data-slot="nav-list-heading-end" className={navListHeadingEnd()}>
+              {hasCount && (
+                <span data-slot="nav-list-heading-count" className={navListHeadingCount()}>
+                  {count}
+                </span>
+              )}
+              {hasAction && (
+                <div data-slot="nav-list-heading-action" className={navListHeadingAction({ kind })}>
+                  {action}
+                </div>
+              )}
             </div>
-          )}
+          ) : null}
         </div>
       )}
       <GroupLeadingContext.Provider value={groupHasLeading}>

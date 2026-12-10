@@ -109,6 +109,21 @@ export interface DialogSurfaceProps extends DialogProps {
 
 const keep = (e: Event) => e.preventDefault();
 
+/**
+ * Initial focus of an alert dialog: the element marked data-autofocus, else the first enabled footer button (the safe,
+ * cancelling action by convention). Disabled candidates are skipped; with none left, Radix's default focus applies.
+ */
+function focusSafeAction(e: Event): void {
+  const root = e.target;
+  if (!(root instanceof HTMLElement)) return;
+  const target = root.querySelector<HTMLElement>(
+    '[data-autofocus]:not(:disabled), [data-slot="dialog-footer"] button:not(:disabled)',
+  );
+  if (!target) return;
+  e.preventDefault();
+  target.focus();
+}
+
 /** The shared surface behind Dialog (centre) and Sheet (right, left, bottom). Not part of the public API: use Dialog or Sheet. */
 export function DialogSurface({
   open,
@@ -225,14 +240,27 @@ export function DialogSurface({
     </DialogContext>
   );
 
+  // role="alertdialog": a decision that must be answered. An outside press does not dismiss it (Escape still closes) and
+  // focus starts on the safe action. The handlers you pass still run first; they cannot re-enable the dismissal.
+  const alert = props.role === 'alertdialog';
   const body = (
     <D.Content
       data-slot="dialog"
       {...defined({
-        onOpenAutoFocus: onOpenAutoFocus ?? (inline ? keep : undefined),
+        onOpenAutoFocus: onOpenAutoFocus ?? (inline ? keep : alert ? focusSafeAction : undefined),
         onFocusOutside: onFocusOutside ?? (inline ? keep : undefined),
-        onInteractOutside: onInteractOutside ?? (inline ? keep : undefined),
-        onPointerDownOutside,
+        onInteractOutside: alert
+          ? (e: Parameters<NonNullable<DialogProps['onInteractOutside']>>[0]) => {
+              onInteractOutside?.(e);
+              keep(e);
+            }
+          : (onInteractOutside ?? (inline ? keep : undefined)),
+        onPointerDownOutside: alert
+          ? (e: Parameters<NonNullable<DialogProps['onPointerDownOutside']>>[0]) => {
+              onPointerDownOutside?.(e);
+              keep(e);
+            }
+          : onPointerDownOutside,
       })}
       {...surface}
     >

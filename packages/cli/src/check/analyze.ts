@@ -12,6 +12,7 @@ import {
   KICKER_TRACKING_UTILS,
   LEGACY_SPACE_RE,
   MEASURE_CH,
+  OFF_POLAR_SIDE_SPACING_RE,
   OFF_POLAR_SPACING_RE,
   RAW_MEASURE_RE,
   RESTING_EDGE_RE,
@@ -334,6 +335,7 @@ export type CatalogIndex = {
 
 const CONTROL_EL_OVERRIDE: Record<string, string> = {
   'app-tile': 'button',
+  combobox: 'input',
   input: 'input',
   'number-field': 'input',
   'number-stepper': 'input',
@@ -413,7 +415,7 @@ const INPUT_TYPES: Record<string, string[]> = {
   tel: ['Input'],
 };
 const RAW_TAGS: Record<string, string[]> = {
-  button: ['Button', 'IconButton'],
+  button: ['Button', 'IconButton', 'TextLink'],
   select: ['Select'],
   textarea: ['Textarea'],
   dialog: ['Dialog'],
@@ -975,13 +977,18 @@ export function analyzeFile(
         `Use canonical Polar spacing utilities (${SPACE_CANONICAL_PX.join(', ')}) or short semantic tokens (gap-sm, p-card).`,
       );
     }
-    if (OFF_POLAR_SPACING_RE.test(utility)) {
+    const offPolar = (OFF_POLAR_SPACING_RE.exec(utility) ??
+      OFF_POLAR_SIDE_SPACING_RE.exec(utility))?.[1];
+    if (offPolar !== undefined) {
+      const px = Number(offPolar);
+      const up = SPACE_CANONICAL_PX.find((step) => step > px);
+      const down = SPACE_CANONICAL_PX.toReversed().find((step) => step < px);
       report(
         'layout-polar-ladder',
         at,
         cls,
         `"${cls}" uses an off-Polar intermediate spacing step.`,
-        `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}.`,
+        `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}. ${px} sits between ${down} and ${up}: round up to ${up}, or down to ${down} when the box has a fixed height or must not grow.`,
       );
     }
     if (utility === 'box-content') {
@@ -2232,6 +2239,49 @@ export function analyzeFile(
     }
   };
 
+  /** Section parts whose stacking spacing belongs to the parent container. */
+  const SECTION_GAP_PARTS = new Set(['SettingsList']);
+  const checkSectionGap = (el: ts.JsxElement) => {
+    if (!usesCaustic || !enabled.has('layout-section-gap')) return;
+    const open = el.openingElement;
+    if (!isIntrinsic(open.tagName)) return;
+    if (attrsOf(open).some((a) => ts.isJsxSpreadAttribute(a))) return;
+    let classes = '';
+    const cls = attrNamed(open, 'className');
+    if (cls) {
+      const init = cls.initializer;
+      const literal =
+        init && ts.isStringLiteral(init)
+          ? init
+          : init && ts.isJsxExpression(init) && init.expression
+            ? init.expression
+            : undefined;
+      if (!literal || !(ts.isStringLiteral(literal) || ts.isNoSubstitutionTemplateLiteral(literal)))
+        return; // a dynamic class list: the gap may come from anywhere
+      classes = literal.text;
+    }
+    if (/(^|\s)(gap|gap-x|gap-y|space-y)-/.test(classes)) return;
+    let sections = 0;
+    for (const ch of el.children) {
+      const o = ts.isJsxElement(ch)
+        ? ch.openingElement
+        : ts.isJsxSelfClosingElement(ch)
+          ? ch
+          : undefined;
+      if (!o) continue;
+      const exp = resolveTag(o.tagName);
+      if (exp && (SECTION_GAP_PARTS.has(exp) || idx.cardExports.has(exp))) sections++;
+    }
+    if (sections < 2) return;
+    report(
+      'layout-section-gap',
+      open.getStart(),
+      firstLine(open.getText(sf)),
+      `<${open.tagName.getText(sf)}> stacks ${sections} section parts (SettingsList, Card) with no gap-* or space-y-* on the container, so they touch at 0px.`,
+      'Set the spacing on the container: gap-16 / gap-24 on a flex-col or grid parent. Sections never carry their own outer margin.',
+    );
+  };
+
   const checkNavListGroup = (el: ts.JsxElement) => {
     if (!usesCaustic || !enabled.has('navlist-mixed-leading')) return;
     const exp = resolveTag(el.openingElement.tagName);
@@ -2407,6 +2457,7 @@ export function analyzeFile(
     if (ts.isJsxElement(n)) {
       checkMultiPrimary(n);
       checkNavListGroup(n);
+      checkSectionGap(n);
     } else if (ts.isJsxSelfClosingElement(n)) {
       checkMultiPrimary(n);
     }

@@ -13,7 +13,8 @@ export const meta = {
 /* ── Colour (FOUNDATION.md) ─────────────────────────────
    Primitives are OKLCH values named in 50/100 steps. Dedicated 11-step Light and Dark neutral ladders (grayLight,
    grayDark) both run from background/surface (50..300) to primary ink (950), giving each theme crisp Polar-grade
-   separation without squeezing midtones. Alpha primitives are written in place: black-aN is gray-light-950/0.0N,
+   separation without squeezing midtones. In both themes bg-sunken is the step one past bg (light 200 after 100, dark 50
+   below 100), so the four surface steps stay strictly ordered. Alpha primitives are written in place: black-aN is gray-light-950/0.0N,
    white-aN is white/0.0N, black-a50 is black/0.5. */
 export const grayLight = {
   50: 1.0,
@@ -28,12 +29,14 @@ export const grayLight = {
   900: 0.24,
   950: 0.18,
 };
+// 50 is the deepest step, one below the page background (100), as grayLight 200 sits one step past its page (100):
+// bg-sunken is one step past bg in both themes.
 export const grayDark = {
-  50: 0.14,
-  100: 0.175,
-  200: 0.208,
-  300: 0.248,
-  400: 0.281,
+  50: 0.105,
+  100: 0.14,
+  200: 0.175,
+  300: 0.208,
+  400: 0.248,
   500: 0.4,
   600: 0.52,
   700: 0.65,
@@ -142,11 +145,11 @@ export const categoryHues = [
 ];
 /** The semantic tokens: name → [light spec, dark spec]. */
 export const semantic = {
-  bg: ['gray-light-100', 'gray-dark-50'],
+  bg: ['gray-light-100', 'gray-dark-100'],
   'bg-sunken': ['gray-light-200', 'gray-dark-50'],
-  surface: ['gray-light-50', 'gray-dark-100'],
-  'surface-raised': ['gray-light-50', 'gray-dark-200'],
-  'surface-muted': ['gray-light-300', 'gray-dark-300'],
+  surface: ['gray-light-50', 'gray-dark-200'],
+  'surface-raised': ['gray-light-50', 'gray-dark-300'],
+  'surface-muted': ['gray-light-300', 'gray-dark-400'],
   'surface-inverse': ['gray-light-800', 'gray-dark-900'],
   scrim: ['gray-light-950/0.24', 'black/0.5'],
   text: ['gray-light-950', 'gray-dark-950'],
@@ -154,14 +157,14 @@ export const semantic = {
   'text-tertiary': ['gray-light-600', 'gray-dark-700'],
   'text-placeholder': ['gray-light-500', 'gray-dark-600'],
   'text-disabled': ['gray-light-500', 'gray-dark-600'],
-  'text-inverse': ['gray-light-50', 'gray-dark-50'],
+  'text-inverse': ['gray-light-50', 'gray-dark-100'],
   // Secondary text and a faint fill on an inverse surface (a selected solid row): alpha lives here, not in classes.
-  'text-inverse-secondary': ['gray-light-50/0.75', 'gray-dark-50/0.75'],
-  'fill-inverse': ['gray-light-50/0.15', 'gray-dark-50/0.15'],
+  'text-inverse-secondary': ['gray-light-50/0.75', 'gray-dark-100/0.75'],
+  'fill-inverse': ['gray-light-50/0.15', 'gray-dark-100/0.15'],
   // Off track of a muted control, plus recessed track and active thumb for segmented controls.
   'track-off': ['gray-light-400', 'gray-dark-500'],
-  'track-surface': ['gray-light-300', 'gray-dark-100'],
-  'track-thumb': ['gray-light-50', 'gray-dark-300'],
+  'track-surface': ['gray-light-300', 'gray-dark-200'],
+  'track-thumb': ['gray-light-50', 'gray-dark-400'],
   'border-subtle': ['gray-light-950/0.05', 'white/0.04'],
   border: ['gray-light-950/0.08', 'white/0.07'],
   'border-strong': ['gray-light-950/0.13', 'white/0.11'],
@@ -187,6 +190,7 @@ export const semantic = {
       [`category-${h}-face`, both(`${h}-100`)],
       [`category-${h}-edge`, both(`${h}-300/0.4`)],
       [`category-${h}-ink`, both(`${h}-900`)],
+      [`category-${h}-text`, [`${h}-500`, `${h}-100`]],
     ]),
   ),
   'syntax-keyword': ['pink-500', 'pink-200'],
@@ -215,6 +219,46 @@ export const themes = { light: themeOf(0), dark: themeOf(1) };
    [foreground, background, minimum, note, level?]. Only the core text and the labels on fills fail the build; every
    other pair is reported ('warn'). text-disabled is not measured. A background may be "<token>@<token>". */
 const tone4 = ['success', 'warning', 'danger', 'info'];
+/**
+ * The increased-contrast branch (`prefers-contrast: more`, or `data-contrast="more"` as a manual override): the tokens
+ * that carry hairlines and quiet text (secondary, tertiary and placeholder) are raised, everything else keeps its theme value. Borders reach 3:1 against the
+ * adjacent surface (WCAG 1.4.11), secondary and tertiary text reach 7:1, and placeholder text reaches 4.5:1.
+ */
+export const contrastMore = {
+  light: {
+    'border-subtle': 'gray-light-950/0.5',
+    border: 'gray-light-950/0.6',
+    'border-strong': 'gray-light-950/0.7',
+    'text-secondary': 'gray-light-900',
+    'text-tertiary': 'gray-light-800',
+    'text-placeholder': 'gray-light-700',
+  },
+  dark: {
+    'border-subtle': 'white/0.5',
+    border: 'white/0.6',
+    'border-strong': 'white/0.7',
+    'text-secondary': 'gray-dark-900',
+    'text-tertiary': 'gray-dark-800',
+    'text-placeholder': 'gray-dark-700',
+  },
+};
+/** Rules for the increased-contrast branch: [foreground, background, minimum ratio, note]. A failure fails the token build. */
+export const contrastMoreRules = [
+  ...['border-subtle', 'border', 'border-strong'].flatMap((b) =>
+    ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [b, s, 3, `${b} against ${s}`]),
+  ),
+  ...['text-secondary', 'text-tertiary'].flatMap((t) =>
+    ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [t, s, 7, `${t} on ${s}`]),
+  ),
+  // Placeholder stays quieter than entered text but reaches the body floor, one step below text-tertiary.
+  ...['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [
+    'text-placeholder',
+    s,
+    4.5,
+    `text-placeholder on ${s}`,
+  ]),
+];
+
 export const contrastRules = [
   ...['bg', 'surface', 'surface-raised'].map((bg) => ['text', bg, 4.5, 'text on bg and surfaces']),
   ...['bg', 'surface', 'surface-raised'].map((bg) => [
@@ -269,6 +313,8 @@ export const contrastRules = [
   ...categoryHues.flatMap((h) => [
     [`category-${h}`, 'surface', 3, 'category mark on surface', 'warn'],
     [`category-${h}-ink`, `category-${h}-face`, 4.5, 'ink on a category face', 'warn'],
+    [`category-${h}-text`, 'surface', 4.5, 'category text on the surface', 'warn'],
+    [`category-${h}-text`, 'surface-raised', 4.5, 'category text on the raised surface', 'warn'],
   ]),
   ...['keyword', 'string', 'property', 'number', 'function', 'type', 'comment'].map((s) => [
     `syntax-${s}`,

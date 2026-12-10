@@ -44,6 +44,19 @@ export const categoryInkClass: Record<CategoryKey, string> = {
   block: 'text-text-secondary',
 };
 
+export const categoryTextClass: Record<CategoryKey, string> = {
+  green: 'text-category-green-text',
+  yellow: 'text-category-yellow-text',
+  coral: 'text-category-coral-text',
+  blue: 'text-category-blue-text',
+  purple: 'text-category-purple-text',
+  cobalt: 'text-category-cobalt-text',
+  teal: 'text-category-teal-text',
+  orange: 'text-category-orange-text',
+  pink: 'text-category-pink-text',
+  block: 'text-text-secondary',
+};
+
 export const categoryMarkClass: Record<CategoryKey, string> = {
   green: 'text-category-green',
   yellow: 'text-category-yellow',

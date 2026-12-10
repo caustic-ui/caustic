@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "items": [
     {
       "id": "accordion",
@@ -422,6 +422,7 @@
         "components/card/index.ts"
       ],
       "dependencies": {
+        "@radix-ui/react-slot": "1.3.3",
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
@@ -1273,6 +1274,21 @@
       ]
     },
     {
+      "id": "info-tip",
+      "kind": "component",
+      "title": "info-tip",
+      "files": [
+        "components/info-tip/index.ts",
+        "components/info-tip/info-tip.tsx"
+      ],
+      "dependencies": {},
+      "registryDependencies": [
+        "icon-button",
+        "icons",
+        "popover"
+      ]
+    },
+    {
       "id": "input",
       "kind": "component",
       "title": "input",
@@ -1705,6 +1721,7 @@
       "registryDependencies": [
         "hook-use-controllable-state",
         "hook-use-roving-items",
+        "icons",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
@@ -1862,6 +1879,26 @@
       ]
     },
     {
+      "id": "page-indicator",
+      "kind": "component",
+      "title": "page-indicator",
+      "files": [
+        "components/page-indicator/index.ts",
+        "components/page-indicator/page-indicator.tsx",
+        "components/page-indicator/page-indicator.variants.ts"
+      ],
+      "dependencies": {
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "hook-use-controllable-state",
+        "icon-button",
+        "icons",
+        "lib-cn",
+        "lib-cva-types"
+      ]
+    },
+    {
       "id": "pagination",
       "kind": "component",
       "title": "pagination",
@@ -2014,6 +2051,7 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "lib-category",
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
@@ -2470,6 +2508,23 @@
       ]
     },
     {
+      "id": "suggestion-list",
+      "kind": "component",
+      "title": "suggestion-list",
+      "files": [
+        "components/suggestion-list/index.ts",
+        "components/suggestion-list/suggestion-list.tsx"
+      ],
+      "dependencies": {
+        "@radix-ui/react-popover": "1.1.23"
+      },
+      "registryDependencies": [
+        "combobox",
+        "lib-cn",
+        "menu"
+      ]
+    },
+    {
       "id": "switch",
       "kind": "component",
       "title": "switch",
@@ -2592,6 +2647,24 @@
         "lib-cva-types",
         "lib-field-face",
         "lib-merge-refs"
+      ]
+    },
+    {
+      "id": "text-link",
+      "kind": "component",
+      "title": "text-link",
+      "files": [
+        "components/text-link/index.ts",
+        "components/text-link/text-link.tsx",
+        "components/text-link/text-link.variants.ts"
+      ],
+      "dependencies": {
+        "@radix-ui/react-slot": "1.3.3",
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "lib-cn",
+        "lib-cva-types"
       ]
     },
     {

@@ -2,6 +2,12 @@ import type { Scenario } from '../scenario-types.ts';
 
 export const scenarios = [
   {
+    name: 'fit content drops the minimum width',
+    props: { fit: 'content' },
+    steps: [],
+    expect: [{ slot: 'grid', attr: { 'data-fit': 'content' } }],
+  },
+  {
     name: 'select all',
     props: {
       selectable: true,

@@ -2,6 +2,12 @@ import type { Scenario } from '../scenario-types.ts';
 
 export const scenarios = [
   {
+    name: 'popupWidth content marks the panel',
+    props: { mode: 'popup', popupWidth: 'content', defaultOpen: true },
+    steps: [],
+    expect: [{ slot: 'panel', attr: { 'data-popup-width': 'content' } }],
+  },
+  {
     name: 'typing filters the options',
     props: {},
     steps: [

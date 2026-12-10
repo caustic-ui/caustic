@@ -41,9 +41,9 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   variant?: EmptyStateVariant | undefined;
   /** Corner radius of the region; unset = md. */
   radius?: BlockRadius | undefined;
-  /** What sits above the title: 'icon' (the bare glyph of `icon`), any element (drawn in the media row) or null (nothing). Unset is 'icon'. */
+  /** What sits above the title: 'icon' (the glyph of `icon`, in its tile), any element (drawn in the media row) or null (nothing). Unset is 'icon'. */
   mark?: EmptyStateMark | Exclude<ReactNode, string>;
-  /** The glyph above the title, drawn bare (no tile or fill behind it). */
+  /** The glyph above the title, in a quiet matte tile (subtle edge, muted fill) that steps with size. */
   icon?: ReactNode;
   /** Replaces the icon: icons or images (one or several, a fragment) drawn bare in a centred row. Decorative images take alt="". */
   media?: ReactNode;

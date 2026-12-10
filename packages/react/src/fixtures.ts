@@ -50,6 +50,7 @@ import { fixture as fontOptions } from './components/font-options/font-options.f
 import { fixture as gradientEditor } from './components/gradient-editor/gradient-editor.fixture.tsx';
 import { fixture as gridTracks } from './components/grid-tracks/grid-tracks.fixture.tsx';
 import { fixture as iconButton } from './components/icon-button/icon-button.fixture.tsx';
+import { fixture as infoTip } from './components/info-tip/info-tip.fixture.tsx';
 import { fixture as input } from './components/input/input.fixture.tsx';
 import { fixture as inspectorBindings } from './components/inspector-bindings/inspector-bindings.fixture.tsx';
 import { fixture as kbd } from './components/kbd/kbd.fixture.tsx';
@@ -66,6 +67,7 @@ import { fixture as numberStepper } from './components/number-stepper/number-ste
 import { fixture as otpInput } from './components/otp-input/otp-input.fixture.tsx';
 import { fixture as overflowCluster } from './components/overflow-cluster/overflow-cluster.fixture.tsx';
 import { fixture as pageContainer } from './components/page-container/page-container.fixture.tsx';
+import { fixture as pageIndicator } from './components/page-indicator/page-indicator.fixture.tsx';
 import { fixture as pagination } from './components/pagination/pagination.fixture.tsx';
 import { fixture as paintWell } from './components/paint-well/paint-well.fixture.tsx';
 import { fixture as pickerTrigger } from './components/picker-trigger/picker-trigger.fixture.tsx';
@@ -94,6 +96,7 @@ import { fixture as splitLayout } from './components/split-layout/split-layout.f
 import { fixture as stackRow } from './components/stack-row/stack-row.fixture.tsx';
 import { fixture as stepper } from './components/stepper/stepper.fixture.tsx';
 import { fixture as strokeEditor } from './components/stroke-editor/stroke-editor.fixture.tsx';
+import { fixture as suggestionList } from './components/suggestion-list/suggestion-list.fixture.tsx';
 import { fixture as switch_ } from './components/switch/switch.fixture.tsx';
 import { fixture as switcher } from './components/switcher/switcher.fixture.tsx';
 import { fixture as systemRow } from './components/system-row/system-row.fixture.tsx';
@@ -101,6 +104,7 @@ import { fixture as table } from './components/table/table.fixture.tsx';
 import { fixture as tabs } from './components/tabs/tabs.fixture.tsx';
 import { fixture as tagInput } from './components/tag-input/tag-input.fixture.tsx';
 import { fixture as textProperties } from './components/text-properties/text-properties.fixture.tsx';
+import { fixture as textLink } from './components/text-link/text-link.fixture.tsx';
 import { fixture as textarea } from './components/textarea/textarea.fixture.tsx';
 import { fixture as themeGallery } from './components/theme-gallery/theme-gallery.fixture.tsx';
 import { fixture as thinking } from './components/thinking/thinking.fixture.tsx';
@@ -162,6 +166,7 @@ export const fixtures: Record<string, Fixture> = {
   'font-options': fontOptions,
   'gradient-editor': gradientEditor,
   'grid-tracks': gridTracks,
+  'info-tip': infoTip,
   'icon-button': iconButton,
   input: input,
   'inspector-bindings': inspectorBindings,
@@ -179,6 +184,7 @@ export const fixtures: Record<string, Fixture> = {
   'otp-input': otpInput,
   'overflow-cluster': overflowCluster,
   'page-container': pageContainer,
+  'page-indicator': pageIndicator,
   pagination: pagination,
   'paint-well': paintWell,
   'picker-trigger': pickerTrigger,
@@ -207,6 +213,7 @@ export const fixtures: Record<string, Fixture> = {
   'stack-row': stackRow,
   stepper: stepper,
   'stroke-editor': strokeEditor,
+  'suggestion-list': suggestionList,
   switch: switch_,
   switcher: switcher,
   'system-row': systemRow,
@@ -214,6 +221,7 @@ export const fixtures: Record<string, Fixture> = {
   tabs: tabs,
   'tag-input': tagInput,
   'text-properties': textProperties,
+  'text-link': textLink,
   textarea: textarea,
   'theme-gallery': themeGallery,
   thinking: thinking,

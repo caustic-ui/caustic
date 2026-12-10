@@ -26,6 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Card emphasis: outline (default) or ghost.',
     radius: 'Card corner radius.',
     size: 'Line height and code type, read by every CodeDiffLine: xs 16px / mono-sm, sm 18px / mono-md, md 20px / mono-relaxed, lg 24px / mono. The header does not change.',
+    wrap: 'Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false.',
     'aria-label': 'Accessible name of the figure.',
     filename: 'File name.',
     added: 'Added line count for "+N". Derived from the lines when omitted.',

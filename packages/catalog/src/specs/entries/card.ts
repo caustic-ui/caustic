@@ -21,13 +21,15 @@ export const entry: CatalogEntryInput = defineEntry({
       'No inset and no gap; children run to the inside line and the card clips them there (1px of padding keeps the rows off the edge line). A list card: rows with their own padding.',
     divided:
       'A 1px border-subtle hairline between the direct children. Use with flush for a card of rows.',
+    asChild:
+      'Render the child element as the card (an li inside a ul, an article) instead of a div; its children are the card content.',
     badge:
       'CardHeader: one short Badge at the end of the header row (slot badge). Absent renders nothing; the header is unchanged.',
     variant: 'The emphasis. See the variant axis.',
     radius: 'Root corner radius (radius token).',
     shadow:
       'Root elevation (elevation token). An elevation replaces the resting line (one depth cue).',
-    size: 'Inset and gap: xs 8 / 6, sm 12 / 8, md 16 / 10, lg 20 / 12. Parts read it from the root (data-size).',
+    size: 'Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).',
     headerAlign: 'CardHeader alignment.',
     footer: 'CardFooter layout.',
     children: 'Parts: header, body, footer, or any other section.',

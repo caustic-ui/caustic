@@ -2,6 +2,22 @@ import type { Scenario } from '../scenario-types.ts';
 
 export const scenarios = [
   {
+    name: 'busy disables the actions and marks the root busy',
+    props: { busy: true, busyLabel: 'Sending' },
+    steps: [],
+    expect: [
+      { slot: 'root', attr: { 'aria-busy': 'true' } },
+      { slot: 'action', attr: { disabled: '' } },
+      { slot: 'status', attr: { role: 'status' } },
+    ],
+  },
+  {
+    name: 'a disabled action does not report',
+    props: { busy: true },
+    steps: [{ do: 'click', slot: 'action' }],
+    expect: [{ event: 'onAction', calls: 0 }],
+  },
+  {
     name: 'Build it',
     steps: [
       {

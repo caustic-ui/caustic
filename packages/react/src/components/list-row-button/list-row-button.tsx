@@ -15,6 +15,8 @@ import {
 export interface ListRowButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'value'> {
   /** Lead icon or tile, in a 16px box. */
   icon?: ReactNode;
+  /** Lead content that is wider than an icon (a Badge, a kind chip): auto width, before the title and after any icon. It is read by assistive tech, unlike the decorative icon. */
+  lead?: ReactNode;
   /** The title: one line, truncates. */
   children?: ReactNode;
   /** Small text after the title, tertiary. Truncates. */
@@ -39,6 +41,7 @@ export interface ListRowButtonProps extends Omit<ComponentProps<'button'>, 'chil
 
 export function ListRowButton({
   icon,
+  lead,
   children,
   meta,
   value,
@@ -77,6 +80,11 @@ export function ListRowButton({
           className={listRowIconVariants({ danger })}
         >
           {icon}
+        </span>
+      ) : null}
+      {lead ? (
+        <span data-slot="list-row-button-lead" className={listRowPartVariants.lead}>
+          {lead}
         </span>
       ) : null}
       {asChild ? (

@@ -20,6 +20,15 @@ export const OFF_POLAR_SPACING_RE: RegExp = new RegExp(
   `^(?:gap(?:-[xy])?|p[xy]?)-(${OFF_POLAR_STEPS_PX.join('|')})$`,
 );
 
+/**
+ * Off-Polar intermediate steps on the single-side paddings (`pt`, `pb`, `ps`, `pe`, `pl`, `pr`) and on every margin
+ * (`m`, `mx`, `my`, `mt` …, negative or not). `caustic check` reports these with `layout-polar-ladder`; the gateway's SL3
+ * keeps to `OFF_POLAR_SPACING_RE`.
+ */
+export const OFF_POLAR_SIDE_SPACING_RE: RegExp = new RegExp(
+  `^-?(?:p[trblse]|m[xytrblse]?)-(${OFF_POLAR_STEPS_PX.join('|')})$`,
+);
+
 /** Removed v1 doubled/legacy spacing shims (`gap-gap-*`, `p-pad-*`, `p-inset-compact-*`). */
 export const LEGACY_SPACE_RE: RegExp =
   /^(?:gap(?:-[xy])?-gap-|p(?:[xytrblse])?-(?:pad-|inset-compact-))/;

@@ -2,6 +2,39 @@ import type { Scenario } from '../scenario-types.ts';
 
 export const scenarios = [
   {
+    name: 'dividers footer draws only the footer hairline',
+    props: {
+      label: 'Layers',
+      title: 'Layers',
+      collapseLabel: 'Hide layers panel',
+      footer: 'Footer',
+      dividers: 'footer',
+    },
+    steps: [],
+    expect: [
+      { slot: 'footer', attr: { 'data-divider': 'true' } },
+      { slot: 'header', attr: { 'data-divider': null } },
+    ],
+  },
+  {
+    name: 'dividers false draws no hairline',
+    props: {
+      label: 'Layers',
+      title: 'Layers',
+      collapseLabel: 'Hide layers panel',
+      footer: 'Footer',
+      dividers: false,
+    },
+    steps: [],
+    expect: [{ slot: 'footer', attr: { 'data-divider': null } }],
+  },
+  {
+    name: 'frame marks the root',
+    props: { label: 'Layers', title: 'Layers', collapseLabel: 'Hide layers panel', frame: true },
+    steps: [],
+    expect: [{ slot: 'root', attr: { 'data-frame': 'true' } }],
+  },
+  {
     name: 'collapse button collapses',
     props: {
       label: 'Layers',

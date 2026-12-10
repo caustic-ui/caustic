@@ -1,6 +1,6 @@
 {
   "name": "@caustic-ui/tokens",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "description": "Caustic design tokens: CSS variables, a Tailwind CSS 4 theme, font URLs and DTCG token files.",
   "homepage": "https://caustic-ui.github.io/caustic/",
   "bugs": "https://github.com/caustic-ui/caustic/issues",

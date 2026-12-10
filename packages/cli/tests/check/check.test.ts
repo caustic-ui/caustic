@@ -59,6 +59,37 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('token-unknown-class: retired 1.0 token names and template-literal branches are reported, own class names are not', async () => {
+    const fs = await findings('token-unknown-class-retired.tsx');
+    assert.deepEqual(pick(fs, 'token-unknown-class'), [
+      '5:text-text-primary',
+      '5:border-border-default',
+      '6:bg-neutral-selected',
+    ]);
+  });
+
+  void it('prop-unknown: props and attributes the field forwards to its input are accepted on Combobox', async () => {
+    const fs = await findings('prop-inherited.tsx');
+    assert.deepEqual(pick(fs, 'prop-unknown'), []);
+  });
+
+  void it('layout-polar-ladder: single-side padding and every margin side are checked, and the fix states the rounding', async () => {
+    const fs = await findings('layout-polar-ladder-sides.tsx');
+    assert.deepEqual(pick(fs, 'layout-polar-ladder'), [
+      '4:pt-6',
+      '4:pb-10',
+      '4:ps-14',
+      '4:pe-6',
+      '5:mt-6',
+      '5:-ms-10',
+      '5:mx-20',
+      '6:px-6',
+    ]);
+    const up = fs.find((f) => f.snippet === 'pb-10');
+    assert.ok(up);
+    assert.match(up.fix, /round up to 12, or down to 8 when the box has a fixed height/);
+  });
+
   void it('token-literal: colours are errors; lengths are warnings except on type, radius and shadow', async () => {
     const fs = await findings('token-literal.tsx');
     assert.deepEqual(
@@ -324,6 +355,15 @@ void describe('caustic check', () => {
     assert.match(fs[0]?.message ?? '', /<Card> is nested inside <Card>/);
     assert.match(fs[2]?.message ?? '', /<WellCard> is nested inside <Card>/);
     assert.match(fs[3]?.message ?? '', /<Card> is nested inside <WellCard>/);
+  });
+
+  void it('layout-section-gap: warns on stacked sections with no container gap', async () => {
+    const fs = await findings('layout-section-gap.tsx', { rules: ['layout-section-gap'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      ['4:warning:<div className="grid">', '25:warning:<div>'],
+    );
+    assert.match(fs[0]?.message ?? '', /stacks 2 section parts/);
   });
 
   void it('typo-semibold-banned: flags font-semibold in class strings', async () => {

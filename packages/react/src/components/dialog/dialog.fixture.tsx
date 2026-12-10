@@ -169,6 +169,26 @@ export const fixture: Fixture = defineFixture({
         />
       </div>
     ),
+    // An alert dialog whose first footer button is disabled at open: first focus skips it to the next enabled button.
+    'alert-first-disabled': () => (
+      <Dialog
+        defaultOpen
+        role="alertdialog"
+        size="sm"
+        title="Stop the sync?"
+        description="The current upload finishes first."
+        footer={
+          <>
+            <Button variant="soft" size="sm" disabled>
+              Close
+            </Button>
+            <Button tone="danger" size="sm">
+              Stop sync
+            </Button>
+          </>
+        }
+      />
+    ),
     // padding steps the inset: compact 10 / 12 / 16, sectioned 12 / 16 / 20.
     padding: () => (
       <div className="grid gap-12 rounded-md bg-bg-sunken p-16">

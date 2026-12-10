@@ -63,6 +63,12 @@ export function useIndicator(
           : sel.classList.contains('rounded-none') || rPx === 0
             ? 'none'
             : 'squircle';
+      // A DOM without layout (jsdom, linkedom) reports undefined offsets, so the box is NaN. NaN never equals itself, so the
+      // state would change on every render; no measurable box means no indicator.
+      if (![x, y, w, h].every(Number.isFinite)) {
+        setBox(null);
+        return;
+      }
       const next: IndicatorBox = { x, y, w, h, r, shape };
       setBox((prev) =>
         prev &&

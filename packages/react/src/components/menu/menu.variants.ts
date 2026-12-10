@@ -120,9 +120,27 @@ export const menuIconVariants: VariantFn<MenuIconVariantAxes> = cva(
   },
 );
 
+/** Label and description on one baseline (the Combobox option pattern): the label keeps its width, the description truncates first. */
+export const menuTextVariants: StaticVariantFn = cva('flex min-w-0 flex-1 items-baseline gap-8');
+
+export const menuDescriptionVariants: StaticVariantFn = cva(
+  'min-w-0 truncate text-caption text-text-tertiary group-data-[selected]:not-group-data-[disabled]:text-text-secondary group-data-[disabled]:text-text-disabled',
+);
+
 /** Trailing meta text, shortcut chord or check, pushed to the end. Tertiary (the selected item keeps it); disabled colour. */
 export const menuEndVariants: StaticVariantFn = cva(
   'ms-auto flex shrink-0 items-center gap-8 ps-12 text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
+);
+
+type MenuCheckVariantAxes = { end?: boolean };
+
+/** The selection mark of a radio or checkbox item: a 16px box after the label (and after any end content) that holds the check when chosen and stays empty when not, so the end content lines up across the items. Secondary, as the chosen option check of Combobox and Select; disabled colour. */
+export const menuCheckVariants: VariantFn<MenuCheckVariantAxes> = cva(
+  'flex size-icon-md shrink-0 items-center justify-center text-text-secondary group-data-[disabled]:text-text-disabled [&_svg]:size-full',
+  {
+    variants: { end: { true: '', false: 'ms-auto' } },
+    defaultVariants: { end: false },
+  },
 );
 
 /** A 1px rule. The list gap spaces it symmetrically from the rows. */

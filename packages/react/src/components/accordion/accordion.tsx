@@ -55,7 +55,7 @@ export interface AccordionProps extends Omit<
   radius?: BlockRadius;
   /** Item elevation. Unset keeps none. */
   shadow?: Shadow;
-  /** Header row height and type: xs 28, sm 32, md 44 (default), lg 48 with larger type. */
+  /** Header row height and type: xs 28, sm 32, md 48 (default), lg 56 with larger type. */
   size?: AccordionSize;
   /** Space between the items: auto (8 on cards, none on flush rows) or a gap token. */
   gap?: Gap;

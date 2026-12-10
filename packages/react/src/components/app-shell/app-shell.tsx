@@ -29,6 +29,7 @@ import {
   appShellRailVariants,
   appShellSidebarHeaderVariants,
   appShellSidebarVariants,
+  appShellFrameVariants,
   appShellVariants,
   type AppShellAsideWidth,
   type AppShellHeaderSpan,
@@ -202,19 +203,21 @@ export function AppShell({
 
   return (
     <AppShellContext.Provider value={ctx}>
-      <div
-        data-slot="app-shell"
-        data-variant={v}
-        data-header-span={span}
-        data-sidebar-width={sw}
-        data-sidebar-state={isSidebarOpen ? 'open' : 'closed'}
-        data-aside-state={isAsideOpen ? 'open' : 'closed'}
-        data-traffic-light-inset={trafficLightInset || undefined}
-        data-contained={contained || undefined}
-        className={cn(appShellVariants({ variant: v, contained }), className)}
-        {...props}
-      >
-        {children}
+      <div data-slot="app-shell-frame" className={appShellFrameVariants({ contained })}>
+        <div
+          data-slot="app-shell"
+          data-variant={v}
+          data-header-span={span}
+          data-sidebar-width={sw}
+          data-sidebar-state={isSidebarOpen ? 'open' : 'closed'}
+          data-aside-state={isAsideOpen ? 'open' : 'closed'}
+          data-traffic-light-inset={trafficLightInset || undefined}
+          data-contained={contained || undefined}
+          className={cn(appShellVariants({ variant: v, contained }), className)}
+          {...props}
+        >
+          {children}
+        </div>
       </div>
     </AppShellContext.Provider>
   );
@@ -462,11 +465,9 @@ export function AppShellSidebarTrigger({
       className={className}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
-        if (
-          typeof window !== 'undefined' &&
-          typeof window.matchMedia === 'function' &&
-          window.matchMedia('(min-width: 900px)').matches
-        ) {
+        // The breakpoint follows the shell's own width (a container query), so a scaled root or an embedded shell agrees with the CSS.
+        const frame = e.currentTarget.closest('[data-slot="app-shell-frame"]');
+        if (frame ? frame.clientWidth >= 900 : false) {
           toggleSidebar();
         } else {
           setMobileNavOpen(!mobileNavOpen);
@@ -548,7 +549,7 @@ export function AppShellMobileTrigger({
       radius="sm"
       label={label}
       aria-expanded={mobileNavOpen}
-      className={cn('min-[900px]:hidden', className)}
+      className={cn('@min-[900px]:hidden', className)}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
         setMobileNavOpen(!mobileNavOpen);

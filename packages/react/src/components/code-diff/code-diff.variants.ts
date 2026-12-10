@@ -13,7 +13,7 @@ type CodeDiffVariantAxes = {
 // card corner (BlockRadius, md by default). size steps the line height and the code type. The diff tints are status washes:
 // success for added, danger for removed, the sign in the matching text colour. Radius is a variant too.
 export const codeDiffVariants: VariantFn<CodeDiffVariantAxes> = cva(
-  'm-0 max-w-full min-w-0 overflow-hidden font-mono text-text',
+  'group/diff m-0 max-w-full min-w-0 overflow-hidden font-mono text-text',
   {
     variants: {
       variant: {
@@ -73,9 +73,9 @@ type CodeDiffLineVariantAxes = {
   lineSize?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
-/** One line: grid 34 / 16 / 1fr plus a 12px end track, no wrap; centred vertically so code never clips and aligns with the + comment button. */
+/** One line: grid 34 / 16 / 1fr plus a 12px end track, no wrap; centred vertically so code never clips and aligns with the + comment button. With the card's wrap the content wraps anywhere and the number and sign cells sit at the first line (items-start). */
 export const codeDiffLine: VariantFn<CodeDiffLineVariantAxes> = cva(
-  'group/line relative grid grid-cols-[calc(var(--spacing)*34)_calc(var(--spacing)*16)_1fr_calc(var(--spacing)*12)] items-center whitespace-pre font-mono text-text',
+  'group/line relative grid grid-cols-[calc(var(--spacing)*34)_calc(var(--spacing)*16)_1fr_calc(var(--spacing)*12)] items-center whitespace-pre font-mono text-text group-data-[wrap]/diff:items-start group-data-[wrap]/diff:whitespace-pre-wrap group-data-[wrap]/diff:[overflow-wrap:anywhere]',
   {
     variants: {
       kind: { context: '', add: 'bg-success-wash', remove: 'bg-danger-wash' },
@@ -111,7 +111,7 @@ export const codeDiffCommentAuthor: StaticVariantFn = cva('shrink-0 font-medium 
 
 /** The add-comment button over the line number: hidden until the line is hovered or the button has focus (always shown without hover). */
 export const codeDiffCommentAdd: StaticVariantFn = cva(
-  'absolute start-4 top-1/2 inline-flex size-16 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs bg-surface-inverse text-text-inverse opacity-0 outline-none transition-control focus-visible:opacity-100 focus-visible:shadow-focus group-hover/line:opacity-100 [@media(hover:none)]:opacity-100 [&_svg]:size-icon-sm',
+  'absolute start-4 top-1/2 group-data-[wrap]/diff:top-[0.5lh] inline-flex size-16 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs bg-surface-inverse text-text-inverse opacity-0 outline-none transition-control focus-visible:opacity-100 focus-visible:shadow-focus group-hover/line:opacity-100 [@media(hover:none)]:opacity-100 [&_svg]:size-icon-sm',
 );
 
 export const codeDiffNumber: StaticVariantFn = cva(

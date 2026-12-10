@@ -290,6 +290,21 @@ const namespacesOf = (root: string): string[] => {
     : SPACE;
 };
 
+const familyCache = new WeakMap<Map<string, Set<string>>, Set<string>>();
+/** The first words of the theme's colour keys (text, border, neutral, danger …). */
+function colorFamilies(vocabulary: Map<string, Set<string>>): Set<string> {
+  let families = familyCache.get(vocabulary);
+  if (!families) {
+    families = new Set();
+    for (const key of vocabulary.get('color') ?? []) {
+      const first = key.split('-')[0];
+      if (first) families.add(first);
+    }
+    familyCache.set(vocabulary, families);
+  }
+  return families;
+}
+
 /**
  * Whether a class token is meant as a Tailwind utility. A consumer's own class names (card-title, top-bar, text-block)
  * must not be reported, so a token counts only when it has a variant colon, or a theme-dependent root followed by a
@@ -313,7 +328,14 @@ export function looksLikeUtility(cls: string, vocabulary: Map<string, Set<string
   if (r.root === 'shadow' && LEGACY_SHADOW_NAMES.has(value)) return true;
   if (/^-?\d|^\[|^\(|^\d+\/\d+$/.test(value)) return true;
   if (PALETTE.test(value) || KEYWORDS.has(value)) return true;
-  for (const ns of namespacesOf(r.root))
+  const namespaces = namespacesOf(r.root);
+  // A colour utility whose value starts with the name of a theme colour family or a Tailwind hue (text-text-primary,
+  // border-border-default, bg-neutral-selected) is a mistyped or retired token, not a consumer's own class: it is reported once it does not compile.
+  if (namespaces.includes('color')) {
+    const family = value.split('-')[0] ?? '';
+    if (colorFamilies(vocabulary).has(family) || PALETTE.test(family)) return true;
+  }
+  for (const ns of namespaces)
     for (const key of vocabulary.get(ns) ?? []) {
       if (key === value || key.endsWith('-' + value) || key.startsWith(value + '-')) return true;
       if (

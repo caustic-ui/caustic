@@ -7,6 +7,7 @@ import {
   categoryInkClass,
   categoryOnSolidClass,
   categorySolidClass,
+  categoryTextClass,
   type Category,
   type CategoryKey,
 } from './category.generated.ts';
@@ -31,7 +32,10 @@ export function categoryKey(category: Category | undefined): CategoryKey {
   return KIND_KEY[category];
 }
 
-/** Class set for a tag (chip, badge) in tone "category" at a given variant. */
+/**
+ * Class set for a tag (chip, badge) in tone "category" at a given variant. A face variant (subtle, soft) sets ink on the
+ * category's pale face; outline and ghost have no face, so they use the per-theme text step.
+ */
 export function categoryTagClass(
   variant: 'solid' | 'subtle' | 'soft' | 'outline' | 'ghost',
   key: CategoryKey,
@@ -44,9 +48,9 @@ export function categoryTagClass(
     case 'soft':
       return `${categoryFaceClass[key]} ${categoryInkClass[key]}`;
     case 'outline':
-      return `bg-transparent ${categoryInkClass[key]} ${categoryEdgeClass[key]}`;
+      return `bg-transparent ${categoryTextClass[key]} ${categoryEdgeClass[key]}`;
     case 'ghost':
-      return `bg-transparent ${categoryInkClass[key]}`;
+      return `bg-transparent ${categoryTextClass[key]}`;
     default:
       return '';
   }

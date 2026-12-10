@@ -1,9 +1,9 @@
 {
-  "$description": "Caustic 2.0.0-alpha.0 semantic tokens — dark",
+  "$description": "Caustic 2.0.0-alpha.1 semantic tokens — dark",
   "bg": {
     "$root": {
       "$type": "color",
-      "$value": "{color.gray-dark.50}",
+      "$value": "{color.gray-dark.100}",
       "$description": "Page background behind every other surface. Use as `bg-bg`."
     },
     "sunken": {
@@ -15,17 +15,17 @@
   "surface": {
     "$root": {
       "$type": "color",
-      "$value": "{color.gray-dark.100}",
+      "$value": "{color.gray-dark.200}",
       "$description": "Resting card, panel, field and dialog surface. Use as `bg-surface`."
     },
     "raised": {
       "$type": "color",
-      "$value": "{color.gray-dark.200}",
+      "$value": "{color.gray-dark.300}",
       "$description": "Surface that floats above other surfaces, such as a popover, menu or toast. Use as `bg-surface-raised` together with one elevation shadow."
     },
     "muted": {
       "$type": "color",
-      "$value": "{color.gray-dark.300}",
+      "$value": "{color.gray-dark.400}",
       "$description": "Pale fill for a quiet control, tag or track on a surface. Use as `bg-surface-muted`."
     },
     "inverse": {
@@ -77,7 +77,7 @@
     },
     "inverse": {
       "$type": "color",
-      "$value": "{color.gray-dark.50}",
+      "$value": "{color.gray-dark.100}",
       "$description": "Text and icons on `surface-inverse` and other deep fills."
     },
     "inverse-secondary": {
@@ -158,12 +158,12 @@
     },
     "surface": {
       "$type": "color",
-      "$value": "{color.gray-dark.100}",
+      "$value": "{color.gray-dark.200}",
       "$description": "Recessed track behind a segmented control when paired with `track-thumb`. Use as `bg-track-surface`."
     },
     "thumb": {
       "$type": "color",
-      "$value": "{color.gray-dark.300}",
+      "$value": "{color.gray-dark.400}",
       "$description": "Active segment thumb sitting inside a recessed `bg-bg-sunken` or `track-surface` track. Use as `bg-track-thumb`."
     }
   },
@@ -391,6 +391,11 @@
       "$value": "{color.green.900}",
       "$description": "Ink on `category-green-face`."
     },
+    "green-text": {
+      "$type": "color",
+      "$value": "{color.green.100}",
+      "$description": "Text of a green category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
+    },
     "yellow": {
       "$type": "color",
       "$value": "{color.yellow.300}",
@@ -419,6 +424,11 @@
       "$type": "color",
       "$value": "{color.yellow.900}",
       "$description": "Ink on `category-yellow-face`."
+    },
+    "yellow-text": {
+      "$type": "color",
+      "$value": "{color.yellow.100}",
+      "$description": "Text of a yellow category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
     },
     "coral": {
       "$type": "color",
@@ -449,6 +459,11 @@
       "$value": "{color.coral.900}",
       "$description": "Ink on `category-coral-face`."
     },
+    "coral-text": {
+      "$type": "color",
+      "$value": "{color.coral.100}",
+      "$description": "Text of a coral category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
+    },
     "blue": {
       "$type": "color",
       "$value": "{color.blue.300}",
@@ -477,6 +492,11 @@
       "$type": "color",
       "$value": "{color.blue.900}",
       "$description": "Ink on `category-blue-face`."
+    },
+    "blue-text": {
+      "$type": "color",
+      "$value": "{color.blue.100}",
+      "$description": "Text of a blue category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
     },
     "purple": {
       "$type": "color",
@@ -507,6 +527,11 @@
       "$value": "{color.purple.900}",
       "$description": "Ink on `category-purple-face`."
     },
+    "purple-text": {
+      "$type": "color",
+      "$value": "{color.purple.100}",
+      "$description": "Text of a purple category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
+    },
     "cobalt": {
       "$type": "color",
       "$value": "{color.cobalt.300}",
@@ -535,6 +560,11 @@
       "$type": "color",
       "$value": "{color.cobalt.900}",
       "$description": "Ink on `category-cobalt-face`."
+    },
+    "cobalt-text": {
+      "$type": "color",
+      "$value": "{color.cobalt.100}",
+      "$description": "Text of a cobalt category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
     },
     "teal": {
       "$type": "color",
@@ -565,6 +595,11 @@
       "$value": "{color.teal.900}",
       "$description": "Ink on `category-teal-face`."
     },
+    "teal-text": {
+      "$type": "color",
+      "$value": "{color.teal.100}",
+      "$description": "Text of a teal category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
+    },
     "orange": {
       "$type": "color",
       "$value": "{color.orange.300}",
@@ -594,6 +629,11 @@
       "$value": "{color.orange.900}",
       "$description": "Ink on `category-orange-face`."
     },
+    "orange-text": {
+      "$type": "color",
+      "$value": "{color.orange.100}",
+      "$description": "Text of a orange category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
+    },
     "pink": {
       "$type": "color",
       "$value": "{color.pink.300}",
@@ -622,6 +662,11 @@
       "$type": "color",
       "$value": "{color.pink.900}",
       "$description": "Ink on `category-pink-face`."
+    },
+    "pink-text": {
+      "$type": "color",
+      "$value": "{color.pink.100}",
+      "$description": "Text of a pink category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
     }
   },
   "syntax": {

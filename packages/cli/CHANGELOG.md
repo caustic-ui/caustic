@@ -1,5 +1,56 @@
 # @caustic-ui/cli
 
+## 2.0.0-alpha.1
+
+### Minor Changes
+
+- ae51a78: New `caustic check` warning `layout-section-gap`: two or more `SettingsList`, `Card` or `WellCard` that are direct children of a plain container with no `gap-*` or `space-y-*` touch at 0px. Containers with a dynamic `className` or a props spread are skipped.
+
+### Patch Changes
+
+- a6cf661: `caustic check` now reports retired 1.0 colour utilities (`text-text-primary`, `border-border-default`, `bg-neutral-selected`) as `token-unknown-class`, including inside template-literal branches. `Combobox` accepts the input attributes it forwards (`placeholder`) without `prop-unknown`. `layout-polar-ladder` checks single-side padding and every margin side, and its fix states the rounding rule for midpoint values.
+- Updated dependencies [14f1300]
+- Updated dependencies [9e5b139]
+- Updated dependencies [75f75c0]
+- Updated dependencies [b5c9252]
+- Updated dependencies [885d569]
+- Updated dependencies [34233af]
+- Updated dependencies [ce964d7]
+- Updated dependencies [38fcc36]
+- Updated dependencies [3f304fb]
+- Updated dependencies [0708596]
+- Updated dependencies [d2444d7]
+- Updated dependencies [892f215]
+- Updated dependencies [2027b50]
+- Updated dependencies [1a688a1]
+- Updated dependencies [627f34a]
+- Updated dependencies [40d22bd]
+- Updated dependencies [8b3e8da]
+- Updated dependencies [23626ac]
+- Updated dependencies [3b311d6]
+- Updated dependencies [e066f6c]
+- Updated dependencies [2ebcc61]
+- Updated dependencies [383f71a]
+- Updated dependencies [d34cbdb]
+- Updated dependencies [cb624b3]
+- Updated dependencies [1ccac7d]
+- Updated dependencies [604bc60]
+- Updated dependencies [0adb75f]
+- Updated dependencies [f9fa2e7]
+- Updated dependencies [431b6e4]
+- Updated dependencies [2ec9c98]
+- Updated dependencies [c3fa3fb]
+- Updated dependencies [af7be72]
+- Updated dependencies [7dea6e2]
+- Updated dependencies [9b37652]
+- Updated dependencies [7f95c5e]
+- Updated dependencies [e0032b1]
+- Updated dependencies [ecca8f1]
+- Updated dependencies [8db4c84]
+- Updated dependencies [3470dbe]
+  - @caustic-ui/react@2.0.0-alpha.1
+  - @caustic-ui/catalog@2.0.0-alpha.1
+
 ## 2.0.0-alpha.0
 
 ### Major Changes

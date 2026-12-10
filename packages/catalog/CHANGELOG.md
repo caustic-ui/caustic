@@ -1,5 +1,14 @@
 # @caustic-ui/catalog
 
+## 2.0.0-alpha.1
+
+### Patch Changes
+
+- 885d569: The size texts of `accordion`, `agent-request`, `alias-chain`, `caption`, `section-header`, `textarea`, `tooltip`, `well-card` and `list-description` state the sizes the components build (for example Accordion rows md 48 and lg 56, Caption md 14 / 20, Tooltip padding 4 and 8 at xs). A test now checks every size text in the catalog for numbers its component cannot produce.
+- 34233af: The `table`, `card`, `message` and `popover` size texts state the sizes the variants build (for example Table rows sm 36, md 44, lg 48, xl 56). A drift test now checks the size text of nine components (empty-state, table, card, message, popover, badge, chip, switch, tabs) against their variants.
+- 2027b50: The `empty-state` catalog text states the sizes and the icon tile the build uses (xs: padding 16, gaps 12 / 4, a 32 tile), and a new test checks the size text against `empty-state.variants.ts`.
+- f9fa2e7: Clarify where the inline `SettingsRow` field step-down lives (one `:where(...)` rule in `caustic.css`) and add a browser test that a field in an inline row is 32px and in a stacked row 36px.
+
 ## 2.0.0-alpha.0
 
 ### Major Changes

@@ -21,9 +21,10 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   category: 'agent',
   props: {
-    variant: 'Look of the bubble: soft (default), outline or subtle (soft plus a border edge).',
+    variant:
+      'Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).',
     radius: 'Corner radius token of the bubble.',
-    size: 'Inset and type: sm 6 / 10 body; md 8 / 12 body; lg 10 / 14 prose.',
+    size: 'Inset (block / inline) and type: sm 8 / 12 body; md 12 / 16 body; lg 16 / 24 prose.',
     streaming:
       'The message is still being written: aria-busy while true so partial text is not announced; the body carries data-streaming and a writing cursor (a 2px bar after the last paragraph, in the text colour, never blinking) that goes when the turn is done. The mark moves only while streaming.',
     meta: 'Summary text of the meta row; the row (and its mark) renders when this or an action handler is given.',
@@ -41,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge. solid and ghost are not offered.',
+      "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge; ghost = no face, no edge and no inset, so the text reads as prose on the page (an agent reply). solid is not offered. Who is speaking is the parent's business: align, name or mark the turn outside the message.",
     radius: 'Corner radius of the bubble. A container radius: full is not offered.',
   },
   docs: {

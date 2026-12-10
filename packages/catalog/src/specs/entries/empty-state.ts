@@ -19,20 +19,20 @@ export const entry: CatalogEntryInput = defineEntry({
     tone: 'Colour of the icon glyph (text-secondary when neutral, the tone text otherwise).',
     variant: 'Outline of the region: plain (default, none) or dashed.',
     radius: 'Corner radius of the region (the dashed outline, when set, follows it).',
-    size: 'xs: 12px padding, 8px group gap, 2px text gap, 16px glyph, body medium title; sm: 20px block padding, 12 / 4 gaps, 20px glyph, title-sm; md: 28px block padding, 16 / 4 gaps, 24px glyph, title-sm; lg: 40px block padding, 20 / 6 gaps, 24px glyph, title-lg. Action objects take Button xs, xs, sm, md.',
-    mark: "What sits above the title: 'icon' (the bare glyph of icon), an element (drawn in the media row, like media) or null (nothing).",
-    icon: 'The glyph above the title, drawn bare (no tile or fill).',
+    size: 'xs: padding 16, gaps 12 / 4, tile 32 with a 14 glyph, body medium title; sm: padding 24, gaps 12 / 4, tile 40 with a 16 glyph, title-sm; md: padding 32, gaps 16 / 4, tile 48 with a 20 glyph, title-sm; lg: padding 32 / 48 (inline / block), gaps 24 / 8, tile 56 with a 24 glyph, title-lg. Gaps are group / text. Action objects take Button xs, xs, sm, md.',
+    mark: "What sits above the title: 'icon' (the glyph of icon, in its tile), an element (drawn in the media row, like media) or null (nothing).",
+    icon: 'The glyph above the title, in a quiet matte tile (1px subtle edge, muted fill) that steps with size; tone colours the glyph.',
     media:
-      'Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt="".',
+      'Replaces the icon: icons or images (one or several, a fragment) drawn bare. Wins over mark and icon. Decorative images take alt="". A Caustic icon takes the size icon step; any other inline svg is an illustration and keeps its own size.',
     title: 'Short statement of what is missing.',
     description: 'One or two sentences.',
     actions:
-      "One to three actions. Button elements, or 1–3 action objects { label: ReactNode; icon?: ReactNode } plus any Button prop: by position ink (neutral solid), secondary (neutral outline), quiet (neutral ghost), at the size's button step. An object's own tone, variant or size wins.",
+      "One to three actions. Button elements, or 1–3 action objects { label: ReactNode; icon?: ReactNode } plus any Button prop: by position ink (neutral solid), secondary (neutral soft), quiet (neutral ghost), at the size's button step. An object's own tone, variant or size wins.",
   },
   variants: {
     tone: 'Colour of the icon glyph: neutral is text-secondary; a status tone takes its -text colour.',
     variant:
-      'Outline of the region. plain (default) = no outline and no fill; dashed = a 1px dashed border-strong outline drawn inside the edge. The empty region has no emphasis scale, so the emphasis values (solid, subtle, soft, outline, ghost) do not apply.',
+      'Outline of the region. plain (default) = no outline and no fill; dashed = a 1px dashed border outline drawn inside the edge. The empty region has no emphasis scale, so the emphasis values (solid, subtle, soft, outline, ghost) do not apply.',
     radius:
       'Corner radius of the region (the dashed outline, when set, follows it). A container takes a block radius; full is not offered. Unset = md.',
   },

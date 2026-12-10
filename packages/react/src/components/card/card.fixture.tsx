@@ -142,6 +142,21 @@ export const fixture: Fixture = defineFixture({
   frame: (children) => <div className="w-320 max-w-full">{children}</div>,
   render: (props: CaseProps) => <CaseCard {...props} />,
   examples: {
+    // A card in a list is the li itself: no wrapper element.
+    'as-child': () => (
+      <ul className="m-0 grid list-none gap-12 p-0">
+        <Card asChild>
+          <li>
+            <CardTitle>First</CardTitle>
+          </li>
+        </Card>
+        <Card asChild>
+          <li>
+            <CardTitle>Second</CardTitle>
+          </li>
+        </Card>
+      </ul>
+    ),
     'header-variations': () => (
       <div className={grid}>
         <Card>

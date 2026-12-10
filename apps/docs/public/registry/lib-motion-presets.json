@@ -3,7 +3,7 @@
   "id": "lib-motion-presets",
   "kind": "lib",
   "title": "lib/motion-presets.tsx",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "files": [
     {
       "path": "lib/motion-presets.tsx",

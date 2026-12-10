@@ -83,9 +83,14 @@ function primitive(spec) {
 }
 const oklch = ([L, C, h], alpha = 1) =>
   `oklch(${r4(L)} ${r4(C)} ${r4(h)}${alpha < 1 ? ` / ${alpha}` : ''})`;
+/** The semantic map of a theme; 'light-more' and 'dark-more' are the increased-contrast branch (the theme with its overrides). */
+const MORE = Object.fromEntries(
+  MODES.map((m) => [`${m}-more`, { ...T.themes[m], ...T.contrastMore[m] }]),
+);
+const themeMap = (theme) => T.themes[theme] ?? MORE[theme];
 /** The primitive spec a semantic token points at in a theme. */
 function specOf(theme, name) {
-  const spec = T.themes[theme][name];
+  const spec = themeMap(theme)[name];
   if (spec === undefined) throw new Error(`${theme}: unknown semantic color ${name}`);
   return spec;
 }
@@ -137,7 +142,7 @@ rampOrder('gray-dark', T.grayDark, 'asc');
 
 /* ── Contrast validation ── */
 function resolveRgb(theme, name) {
-  const spec = name in T.themes[theme] ? specOf(theme, name) : name;
+  const spec = name in themeMap(theme) ? specOf(theme, name) : name;
   const { alpha } = parse(spec);
   return { rgb: toSrgb(...primitive(spec)), alpha };
 }
@@ -177,6 +182,23 @@ const refOver = (theme, f, u) => {
 
 const results = [];
 let failures = 0;
+// The increased-contrast branch must meet its own floors; unlike the theme rules there is no design-over-contrast waiver.
+for (const theme of Object.keys(MORE)) {
+  for (const [fg, bg, min, note] of T.contrastMoreRules) {
+    let worst = Infinity;
+    for (const mode of ['map', 'clip']) {
+      GAMUT = mode;
+      const bgRgb = layer(theme, bg);
+      const f = resolveRgb(theme, fg);
+      const fgRgb = f.alpha < 1 ? over(f.rgb, f.alpha, bgRgb) : f.rgb;
+      worst = Math.min(worst, ratio(fgRgb, bgRgb));
+    }
+    GAMUT = 'map';
+    const pass = worst >= min;
+    if (!pass) failures++;
+    results.push({ theme, fg, bg, min, ratio: +worst.toFixed(2), pass, warn: false, note });
+  }
+}
 for (const theme of MODES) {
   for (const [fg, bg, min, note, level] of T.contrastRules) {
     let worst = Infinity;
@@ -357,6 +379,12 @@ const shadowRef = (shadow) =>
     (_, a) => `oklch(0 0 0 / calc(${+a} * var(--${P}-shadow-strength)))`,
   );
 
+/** The increased-contrast overrides of a theme as custom-property declarations, as references to primitives like the base themes. */
+const moreBlock = (theme) =>
+  Object.entries(T.contrastMore[theme])
+    .map(([name, spec]) => v(`color-${kebab(name)}`, refSpec(spec)))
+    .join('\n');
+
 const themeBlock = (theme) => {
   const out = [];
   out.push('  /* agent spectrum: three category hues */');
@@ -401,6 +429,8 @@ const themeBlock = (theme) => {
 // 0.57 x the squircle's corner size stays within 0.012 x that size of the superellipse (0.17px at the 12px token,
 // measured in WKWebView against Chrome corner-shape). Tokens in that browser are
 // therefore scaled by 1.65 x 0.57 = 0.941; with the nominal radius the arc was up to 0.12 x too round.
+// The radius tokens are only correct together with the matching shape, so --cs-corner-shape (squircle or round) is
+// emitted next to the scale: plain CSS pairs border-radius: var(--cs-radius-*) with corner-shape: var(--cs-corner-shape).
 const CORNER_SCALE = 1.65;
 const CORNER_SCALE_FALLBACK = +(CORNER_SCALE * 0.57).toFixed(3);
 const cornerScaled = [
@@ -485,6 +515,7 @@ ${themeBlock('light')}
 @supports (corner-shape: squircle) {
   :root {
 ${v('corner-scale', CORNER_SCALE)}
+${v('corner-shape', 'squircle')}
 ${cornerScaled}
   }
 }
@@ -492,6 +523,7 @@ ${cornerScaled}
 @supports not (corner-shape: squircle) {
   :root {
 ${v('corner-scale', CORNER_SCALE_FALLBACK)}
+${v('corner-shape', 'round')}
 ${cornerScaled}
   }
 }
@@ -525,6 +557,45 @@ ${themeBlock('dark')}
   /* primitives again, so tint inputs set on a themed subtree re-resolve there */
 ${primitiveDecls.join('\n')}
 ${scopedTailwindThemeDecls}
+}
+
+/* Increased contrast: prefers-contrast: more, or data-contrast="more" as a manual override. Only the hairlines and the
+   secondary and tertiary text change (tokens.mjs contrastMore). Placed after the theme blocks so equal specificity resolves by order. */
+@media (prefers-contrast: more) {
+  :root {
+${moreBlock('light')}
+  }
+  :where([data-theme="light"]) {
+${moreBlock('light')}
+  }
+}
+
+:root[data-contrast="more"] {
+${moreBlock('light')}
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+${moreBlock('dark').replace(/^/gm, '  ')}
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-contrast="more"]:not([data-theme="light"]) {
+${moreBlock('dark').replace(/^/gm, '  ')}
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"],
+  :where([data-theme="dark"]) {
+${moreBlock('dark').replace(/^/gm, '  ')}
+  }
+}
+
+:root[data-contrast="more"][data-theme="dark"],
+:root[data-contrast="more"] :where([data-theme="dark"]) {
+${moreBlock('dark')}
 }
 
 :root[data-density="compact"] {
