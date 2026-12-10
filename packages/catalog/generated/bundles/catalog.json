@@ -21594,6 +21594,219 @@
         }
       }
     },
+    "tree": {
+      "id": "tree",
+      "name": "Tree",
+      "scope": "core",
+      "category": "list",
+      "import": "import { Tree, TreeItem } from '@caustic-ui/react';",
+      "exports": [
+        "Tree",
+        "TreeItem"
+      ],
+      "el": "div",
+      "intent": "A hierarchy of rows that open and close, such as files and folders, with one selected row and full keyboard movement.",
+      "keywords": [
+        "file tree",
+        "folder tree",
+        "tree view",
+        "explorer",
+        "outline",
+        "hierarchy",
+        "changed files"
+      ],
+      "pairs": [
+        "resizable-split",
+        "code-diff",
+        "scroll-area",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "nav-list",
+          "when": "the rows are places to go in a sidebar, at most three levels deep"
+        },
+        {
+          "id": "list",
+          "when": "the rows are flat and carry their own actions"
+        },
+        {
+          "id": "activity-tree",
+          "when": "the rows are steps and calls of an agent run"
+        }
+      ],
+      "guidance": [
+        "Give every item a value that is unique in the whole tree, such as its path; value, expanded and the callbacks speak in these values.",
+        "Keep the end slot short and tabular (counts, a status letter); put actions in the view the selection opens, not in the row.",
+        "Render the children of a branch only when it is open, or pass loading while they are fetched; for thousands of rows, show the open part only."
+      ],
+      "labelRequired": true,
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "parts": [
+        {
+          "name": "TreeItem",
+          "slot": "item",
+          "el": "div",
+          "parent": "Tree",
+          "required": false,
+          "description": "One row. Nest TreeItem elements as its children to make it a branch; branch or loading make one without children."
+        }
+      ],
+      "exportProps": {
+        "Tree": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the tree (\"Changed files\")."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "TreeItem elements: the top level of the tree."
+          },
+          "defaultExpanded": {
+            "type": "readonly string[]",
+            "default": [],
+            "required": false,
+            "description": "Values of the branches open at first (uncontrolled)."
+          },
+          "defaultValue": {
+            "type": "string | null",
+            "default": null,
+            "required": false,
+            "description": "Selected item value at first (uncontrolled)."
+          },
+          "emptyLabel": {
+            "type": "ReactNode",
+            "default": "Empty",
+            "required": false,
+            "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+          },
+          "expanded": {
+            "type": "readonly string[]",
+            "required": false,
+            "description": "Values of the open branches (controlled)."
+          },
+          "gap": {
+            "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+            "default": "auto",
+            "required": false,
+            "description": "Space between rows: auto (flush, the default) or a gap token.",
+            "values": [
+              "auto",
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          "guides": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Draws a 1px border-subtle guide down the centre of each indent level; the guides of the hovered and the selected row step up to border."
+          },
+          "loadingLabel": {
+            "type": "string",
+            "default": "Loading",
+            "required": false,
+            "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+          },
+          "onExpandedChange": {
+            "type": "(expanded: readonly string[]) => void",
+            "required": false,
+            "description": "a branch opens or closes by pointer, Enter, Space or the arrow keys; the argument is the new list of open branches"
+          },
+          "onValueChange": {
+            "type": "(value: string) => void",
+            "required": false,
+            "description": "an item is chosen by pointer, Enter or Space; the argument is its value (also fires for branches)"
+          },
+          "size": {
+            "type": "'sm' | 'md'",
+            "default": "md",
+            "required": false,
+            "description": "Row height and type: md 28 with body text (default), sm 24 with small text. The end slot is one step smaller (small, caption).",
+            "values": [
+              "sm",
+              "md"
+            ]
+          },
+          "value": {
+            "type": "string | null",
+            "required": false,
+            "description": "Selected item value (controlled). null selects nothing."
+          }
+        },
+        "TreeItem": {
+          "branch": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "A branch with no children yet: it shows the disclosure, and the empty line when open."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Nested TreeItem elements; any child makes the item a branch."
+          },
+          "disabled": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Cannot be selected or opened; it still takes focus so it can be read."
+          },
+          "end": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "End of the row: counts, marks, a status letter. Several nodes sit 8 apart."
+          },
+          "icon": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Leading glyph (a file or folder icon), in a 16 box on the first line."
+          },
+          "label": {
+            "type": "ReactNode",
+            "required": true,
+            "description": "The row text."
+          },
+          "loading": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "The children are loading: the item is a branch and, when open, shows the busy line."
+          },
+          "muted": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Quiet row text (text-tertiary), for an item that is gone or ignored. Still selectable."
+          },
+          "openIcon": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Leading glyph while the branch is open (an open folder); unset keeps icon."
+          },
+          "textValue": {
+            "type": "string",
+            "required": false,
+            "description": "The text typeahead matches; set it when label is not a plain string."
+          },
+          "value": {
+            "type": "string",
+            "required": true,
+            "description": "Identifies the item in value, expanded and the callbacks; unique in the tree."
+          }
+        }
+      }
+    },
     "well-card": {
       "id": "well-card",
       "name": "WellCard",
