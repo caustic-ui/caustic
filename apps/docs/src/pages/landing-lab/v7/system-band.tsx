@@ -20,7 +20,7 @@ interface SystemPart {
 
 /** Clockwise from the top left: the order the pulse visits them. */
 const PARTS: readonly SystemPart[] = [
-  { corner: 'tl', name: 'Design system', figure: '85', unit: 'components' },
+  { corner: 'tl', name: 'Design system', figure: '89', unit: 'components' },
   { corner: 'tr', name: 'Design grammar', figure: '12', unit: 'archetypes' },
   { corner: 'br', name: 'Progressive discovery', figure: '6', unit: 'steps' },
   { corner: 'bl', name: 'Static checker', figure: '38', unit: 'rules' },

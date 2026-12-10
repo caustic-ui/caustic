@@ -55,8 +55,8 @@ export const EDITIONS_V7: readonly EditionV7[] = [
     status: 'Available now',
     open: true,
     summary: CORE.summary,
-    // v4 counts 55 primitives. The site counts the 85 public components (data.ts componentIds), so the line says that.
-    lines: CORE.lines.map((line) => (line.text === '55 core primitives' ? { text: '85 components' } : line)),
+    // v4 counts 55 primitives. The site counts the public components (data.ts componentIds; prerender.ts checks the figure), so the line says that.
+    lines: CORE.lines.map((line) => (line.text === '55 core primitives' ? { text: '89 components' } : line)),
     cta: 'Start Free',
     action: 'install',
   },

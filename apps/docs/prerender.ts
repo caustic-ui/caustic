@@ -410,6 +410,33 @@ function checkLinks(origin: string): { readonly checked: number; readonly broken
   return { checked, broken: lines };
 }
 
+/**
+ * The landing and pricing pages write the component count by hand, so they
+ * are checked against the count the install page derives from the public
+ * component list. A new public component then fails the build until the
+ * hand-written figures follow.
+ */
+function checkComponentCount(): string[] {
+  const text = (file: string): string | undefined => {
+    const path = join(distDir, file);
+    return existsSync(path) ? decodeEntities(readFileSync(path, 'utf8').replace(/<[^>]*>/g, ' ')) : undefined;
+  };
+  const install = text('docs/install/index.html');
+  const derived = install?.match(/\((\d+) public components\)/)?.[1];
+  if (derived === undefined) return ['component count: the install page has no "(N public components)" line'];
+  const problems: string[] = [];
+  for (const file of ['index.html', 'pricing/index.html']) {
+    const page = text(file);
+    if (page === undefined) continue;
+    for (const match of page.matchAll(/\b(\d+)\s+components\b/g)) {
+      if (match[1] !== derived) {
+        problems.push(`component count: ${file} says ${match[1]} components, the public list has ${derived}`);
+      }
+    }
+  }
+  return problems;
+}
+
 async function main(): Promise<void> {
   const ssrEntryPath = join(ssrDir, 'entry-server.js');
   if (!existsSync(ssrEntryPath)) {
@@ -528,7 +555,11 @@ async function main(): Promise<void> {
 
   // Last, the checks on what was written. A failure lists every finding and ends the build with exit code 1.
   const links = checkLinks(origin);
-  const problems = [...checkCspHashes(builtTemplate), ...links.broken.map((line) => `broken link: ${line}`)];
+  const problems = [
+    ...checkCspHashes(builtTemplate),
+    ...checkComponentCount(),
+    ...links.broken.map((line) => `broken link: ${line}`),
+  ];
   if (problems.length > 0) {
     process.stderr.write(`\nThe built site failed ${problems.length} check(s):\n${problems.map((line) => `  ${line}`).join('\n')}\n\n`);
     throw new Error(`The built site failed ${problems.length} check(s), listed above`);
