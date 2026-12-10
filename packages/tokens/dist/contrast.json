@@ -203,6 +203,46 @@
       "note": "text-tertiary on surface-raised"
     },
     {
+      "theme": "light-more",
+      "fg": "text-placeholder",
+      "bg": "bg",
+      "min": 4.5,
+      "ratio": 7.73,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on bg"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-placeholder",
+      "bg": "bg-sunken",
+      "min": 4.5,
+      "ratio": 7.27,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on bg-sunken"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-placeholder",
+      "bg": "surface",
+      "min": 4.5,
+      "ratio": 8.28,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on surface"
+    },
+    {
+      "theme": "light-more",
+      "fg": "text-placeholder",
+      "bg": "surface-raised",
+      "min": 4.5,
+      "ratio": 8.28,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on surface-raised"
+    },
+    {
       "theme": "dark-more",
       "fg": "border-subtle",
       "bg": "bg",
@@ -401,6 +441,46 @@
       "pass": true,
       "warn": false,
       "note": "text-tertiary on surface-raised"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-placeholder",
+      "bg": "bg",
+      "min": 4.5,
+      "ratio": 6.15,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on bg"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-placeholder",
+      "bg": "bg-sunken",
+      "min": 4.5,
+      "ratio": 6.15,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on bg-sunken"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-placeholder",
+      "bg": "surface",
+      "min": 4.5,
+      "ratio": 5.86,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on surface"
+    },
+    {
+      "theme": "dark-more",
+      "fg": "text-placeholder",
+      "bg": "surface-raised",
+      "min": 4.5,
+      "ratio": 5.5,
+      "pass": true,
+      "warn": false,
+      "note": "text-placeholder on surface-raised"
     },
     {
       "theme": "light",

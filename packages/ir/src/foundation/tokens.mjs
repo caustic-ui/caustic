@@ -218,8 +218,8 @@ export const themes = { light: themeOf(0), dark: themeOf(1) };
 const tone4 = ['success', 'warning', 'danger', 'info'];
 /**
  * The increased-contrast branch (`prefers-contrast: more`, or `data-contrast="more"` as a manual override): the tokens
- * that carry hairlines and quiet text are raised, everything else keeps its theme value. Borders reach 3:1 against the
- * adjacent surface (WCAG 1.4.11) and secondary and tertiary text reach 7:1.
+ * that carry hairlines and quiet text (secondary, tertiary and placeholder) are raised, everything else keeps its theme value. Borders reach 3:1 against the
+ * adjacent surface (WCAG 1.4.11), secondary and tertiary text reach 7:1, and placeholder text reaches 4.5:1.
  */
 export const contrastMore = {
   light: {
@@ -228,6 +228,7 @@ export const contrastMore = {
     'border-strong': 'gray-light-950/0.7',
     'text-secondary': 'gray-light-900',
     'text-tertiary': 'gray-light-800',
+    'text-placeholder': 'gray-light-700',
   },
   dark: {
     'border-subtle': 'white/0.5',
@@ -235,6 +236,7 @@ export const contrastMore = {
     'border-strong': 'white/0.7',
     'text-secondary': 'gray-dark-900',
     'text-tertiary': 'gray-dark-800',
+    'text-placeholder': 'gray-dark-700',
   },
 };
 /** Rules for the increased-contrast branch: [foreground, background, minimum ratio, note]. A failure fails the token build. */
@@ -245,6 +247,13 @@ export const contrastMoreRules = [
   ...['text-secondary', 'text-tertiary'].flatMap((t) =>
     ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [t, s, 7, `${t} on ${s}`]),
   ),
+  // Placeholder stays quieter than entered text but reaches the body floor, one step below text-tertiary.
+  ...['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [
+    'text-placeholder',
+    s,
+    4.5,
+    `text-placeholder on ${s}`,
+  ]),
 ];
 
 export const contrastRules = [

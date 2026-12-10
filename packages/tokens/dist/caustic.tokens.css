@@ -1388,6 +1388,7 @@
   --cs-color-border-strong: oklch(0.18 0 0 / 0.7);
   --cs-color-text-secondary: oklch(0.24 0 0);
   --cs-color-text-tertiary: oklch(0.4 0 0);
+  --cs-color-text-placeholder: oklch(0.425 0 0);
   }
   :where([data-theme="light"]) {
   --cs-color-border-subtle: oklch(0.18 0 0 / 0.5);
@@ -1395,6 +1396,7 @@
   --cs-color-border-strong: oklch(0.18 0 0 / 0.7);
   --cs-color-text-secondary: oklch(0.24 0 0);
   --cs-color-text-tertiary: oklch(0.4 0 0);
+  --cs-color-text-placeholder: oklch(0.425 0 0);
   }
 }
 
@@ -1404,6 +1406,7 @@
   --cs-color-border-strong: oklch(0.18 0 0 / 0.7);
   --cs-color-text-secondary: oklch(0.24 0 0);
   --cs-color-text-tertiary: oklch(0.4 0 0);
+  --cs-color-text-placeholder: oklch(0.425 0 0);
 }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
@@ -1413,6 +1416,7 @@
     --cs-color-border-strong: oklch(1 0 0 / 0.7);
     --cs-color-text-secondary: oklch(0.835 0 0);
     --cs-color-text-tertiary: oklch(0.76 0 0);
+    --cs-color-text-placeholder: oklch(0.65 0 0);
   }
 }
 
@@ -1423,6 +1427,7 @@
     --cs-color-border-strong: oklch(1 0 0 / 0.7);
     --cs-color-text-secondary: oklch(0.835 0 0);
     --cs-color-text-tertiary: oklch(0.76 0 0);
+    --cs-color-text-placeholder: oklch(0.65 0 0);
   }
 }
 
@@ -1434,6 +1439,7 @@
     --cs-color-border-strong: oklch(1 0 0 / 0.7);
     --cs-color-text-secondary: oklch(0.835 0 0);
     --cs-color-text-tertiary: oklch(0.76 0 0);
+    --cs-color-text-placeholder: oklch(0.65 0 0);
   }
 }
 
@@ -1444,6 +1450,7 @@
   --cs-color-border-strong: oklch(1 0 0 / 0.7);
   --cs-color-text-secondary: oklch(0.835 0 0);
   --cs-color-text-tertiary: oklch(0.76 0 0);
+  --cs-color-text-placeholder: oklch(0.65 0 0);
 }
 
 :root[data-density="compact"] {
