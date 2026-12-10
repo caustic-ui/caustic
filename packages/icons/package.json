@@ -52,7 +52,7 @@
     "prepublishOnly": "node -e \"if(!String(process.env.npm_config_user_agent||'').startsWith('pnpm/')){console.error('Publish with pnpm (pnpm publish or pnpm release); npm ships src exports and workspace: ranges.');process.exit(1)}\""
   },
   "devDependencies": {
-    "@types/node": "26.6.3",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.0",
     "react": "19.3.0",
     "typescript": "5.9.3"

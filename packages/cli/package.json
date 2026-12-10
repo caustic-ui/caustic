@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/node": "26.6.3"
+    "@types/node": "26.6.11"
   },
   "peerDependencies": {
     "@caustic-ui/react": "workspace:^",
