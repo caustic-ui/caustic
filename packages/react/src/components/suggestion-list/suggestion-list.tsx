@@ -3,6 +3,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { useEffect, useId, useRef, type JSX, type ReactNode, type RefObject } from 'react';
 import { cn } from '../../lib/cn.ts';
 import {
+  comboboxBadgeVariants,
   comboboxDescriptionVariants,
   comboboxEmptyVariants,
   comboboxLabelVariants,
@@ -236,6 +237,11 @@ export function SuggestionList({
                     </span>
                     {o.meta !== null && o.meta !== undefined && (
                       <span className={comboboxMetaVariants()}>{o.meta}</span>
+                    )}
+                    {o.badge !== null && o.badge !== undefined && (
+                      <span data-slot="suggestion-list-badge" className={comboboxBadgeVariants()}>
+                        {o.badge}
+                      </span>
                     )}
                   </button>
                 );

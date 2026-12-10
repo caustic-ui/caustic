@@ -20,10 +20,11 @@ const COMMANDS: ComboboxOptionData[] = [
   { value: 'archive', label: '/archive', description: 'Archive this thread', meta: 'Admin' },
 ];
 
-type DemoProps = Partial<Omit<SuggestionListProps, 'anchor' | 'options'>>;
+type DemoProps = Partial<Omit<SuggestionListProps, 'anchor'>>;
 
 function Demo({
   open,
+  options = COMMANDS,
   onSelect,
   onOpenChange,
   onActiveIndexChange,
@@ -49,7 +50,7 @@ function Demo({
         label="Commands"
         anchor={ref}
         open={shown}
-        options={COMMANDS}
+        options={options}
         activeIndex={active}
         onActiveIndexChange={(i) => {
           setActive(i);
