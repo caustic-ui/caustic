@@ -1,12 +1,18 @@
 import { useState, type JSX } from 'react';
 import { ArrowRight } from '@caustic-ui/icons';
+import {
+  CORNER_DEFAULT,
+  sameMode,
+  withBothModes,
+  type Mode,
+  type ThemeState,
+} from '@caustic-ui/tokens/theme-input';
 import { navigate } from '../../router.ts';
 import { LightField } from './light-field.tsx';
 import { SettingsScreen } from './screens/settings.tsx';
 import { BillingScreen } from './screens/billing.tsx';
 import { SITE_HREF } from './chrome.tsx';
 import { ChipAxis, ThemedScreen, type ChipOption } from './theme-controls.tsx';
-import { CORNER_DEFAULT, sameMode, withBothModes, type Mode, type ThemeState } from './theme-model.ts';
 import { updateTheme, useTheme } from './theme-store.ts';
 
 /*

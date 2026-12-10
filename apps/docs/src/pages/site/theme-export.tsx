@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState, type JSX } from 'react';
 import { Check, Copy, Download } from '@caustic-ui/icons';
 import { Button, Caption, CodeBlock, CopyLine, Dialog, Tabs, TabsContent, TabsList, TabsTrigger } from '@caustic-ui/react';
-import { EXPORT_FILE, agentPrompt, encodeTheme, exportCss, uploadedFiles, type ThemeState } from './theme-model.ts';
+import {
+  EXPORT_FILE,
+  encodeTheme,
+  exportCss,
+  uploadedFiles,
+  type ThemeState,
+} from '@caustic-ui/tokens/theme-input';
+import { agentPrompt } from './theme-model.ts';
 
 /*
  * The Export dialog of the theme tool: a Caustic Dialog with three tabs. In

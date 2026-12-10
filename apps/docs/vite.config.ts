@@ -34,6 +34,10 @@ export default defineConfig({
       { find: /^@caustic-ui\/react\/orbs$/, replacement: pkg('react/src/icons/dot-orb.tsx') },
       { find: /^@caustic-ui\/tokens\/tokens$/, replacement: pkg('tokens/dist/tokens.mjs') },
       { find: /^@caustic-ui\/tokens\/contrast$/, replacement: pkg('tokens/dist/contrast.json') },
+      {
+        find: /^@caustic-ui\/tokens\/theme-input$/,
+        replacement: pkg('tokens/src/theme-input/index.ts'),
+      },
     ],
   },
   // allowedHosts: temporary tunnels (cloudflared) for remote review.

@@ -1,11 +1,14 @@
 import { memo, useEffect, useMemo, useRef, useState, type JSX, type ReactNode, type RefObject } from 'react';
 import { Search } from '@caustic-ui/icons';
 import { AutoGrid, Badge, Caption, Input } from '@caustic-ui/react';
+import {
+  type Mode,
+  type ThemeState,
+} from '@caustic-ui/tokens/theme-input';
 import type { Fixture } from '../../../../../packages/react/src/lib/fixture.ts';
 import { componentGroups, loadFixture, type CatalogComponent } from '../../data.ts';
 import { Boundary } from '../../ui.tsx';
 import { ThemeScope } from './theme-controls.tsx';
-import { type Mode, type ThemeState } from './theme-model.ts';
 
 /*
  * The Components view of the theme tool: the public Caustic components a

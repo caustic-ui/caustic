@@ -10,6 +10,7 @@ packages/cli/dist/
 packages/cli/skills/
 packages/icons/dist/
 packages/react/dist/
+packages/tokens/lib/
 
 # Backups left by BSD sed -i -E
 *-E

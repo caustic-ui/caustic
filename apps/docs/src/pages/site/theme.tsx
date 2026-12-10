@@ -38,6 +38,16 @@ import {
   TooltipProvider,
 } from '@caustic-ui/react';
 import tokens from '@caustic-ui/tokens/tokens';
+import {
+  HUE_NAMES,
+  changesOf,
+  colourVars,
+  modesOf,
+  withAppearance,
+  withFocus,
+  type Mode,
+  type ThemeState,
+} from '@caustic-ui/tokens/theme-input';
 import { navigate, SITE_NAV, type SiteNavItem } from '../../router.ts';
 import { CausticMark } from '../../brand.tsx';
 import { cssVars } from './tokens.ts';
@@ -46,18 +56,7 @@ import { ContrastWarning } from './theme-contrast.tsx';
 import { BoardScreen, useThemeFonts } from './theme-controls.tsx';
 import { ExportDialog } from './theme-export.tsx';
 import { Gallery } from './theme-gallery.tsx';
-import {
-  HUE_NAMES,
-  HUE_ROLE,
-  changesOf,
-  colourVars,
-  modesOf,
-  randomizeTheme,
-  withAppearance,
-  withFocus,
-  type Mode,
-  type ThemeState,
-} from './theme-model.ts';
+import { HUE_ROLE, randomizeTheme } from './theme-model.ts';
 import { ThemePanel, type PanelReveal } from './theme-panel.tsx';
 import { THEME_SCREENS } from './theme-screens.tsx';
 import { getTheme, redoTheme, undoTheme, updateTheme, useTheme } from './theme-store.ts';

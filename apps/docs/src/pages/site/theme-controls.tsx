@@ -8,10 +8,15 @@ import {
   type JSX,
   type ReactNode,
 } from 'react';
+import {
+  fontHref,
+  type Mode,
+  type ThemeState,
+} from '@caustic-ui/tokens/theme-input';
 import { FitScreen } from './skin.tsx';
 import { cssVars } from './tokens.ts';
-import { ensureFontLoaded, fontHref, getFontsVersion, subscribeFonts, syncUploadedFonts } from './theme-fonts.ts';
-import { themeStyle, type Mode, type ThemeState } from './theme-model.ts';
+import { ensureFontLoaded, getFontsVersion, subscribeFonts, syncUploadedFonts } from './theme-fonts.ts';
+import { themeStyle } from './theme-model.ts';
 
 /*
  * The pieces the landing page's teaser and the theme tool share: one real

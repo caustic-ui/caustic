@@ -27,56 +27,51 @@ import {
   Tooltip,
 } from '@caustic-ui/react';
 // Not exported from the package index: the gradient-track slider the colour components are built on.
-import { ColorTrackSlider } from '../../../../../packages/react/src/lib/color-track-slider.tsx';
-import { cssVars } from './tokens.ts';
-import { useFontsVersion } from './theme-controls.tsx';
-import {
-  DEFAULT_FAMILY,
-  DEFAULT_FONT,
-  FILE_WEIGHTS,
-  FONT_FILE_TYPES,
-  FONT_LIBRARY,
-  cleanFamily,
-  cleanUrl,
-  familyFromFile,
-  fileWeightOf,
-  filesOf,
-  fontFileState,
-  fontLabel,
-  fontLoadState,
-  fontStack,
-  guessFile,
-  keepFontFiles,
-  sameFont,
-  type FileWeight,
-  type FontChoice,
-  type FontFile,
-  type FontRole,
-} from './theme-fonts.ts';
 import {
   CORNER_DEFAULT,
+  DEFAULT_FAMILY,
+  DEFAULT_FONT,
   DEFAULT_HUES,
   DEFAULT_MODE,
   DEFAULT_THEME,
   DENSITY_LABELS,
+  FILE_WEIGHTS,
+  FONT_FILE_TYPES,
+  FONT_LIBRARY,
   HEADING_WEIGHTS,
   HUE_NAMES,
-  HUE_ROLE,
   RANGE,
-  TINT_START,
+  cleanFamily,
+  cleanUrl,
   colourVars,
   densitySizes,
+  familyFromFile,
+  fileWeightOf,
+  filesOf,
+  fontLabel,
+  fontStack,
+  guessFile,
   headingWeightOf,
   isDefaultTheme,
   otherMode,
+  sameFont,
   sameHues,
   withMode,
+  type FileWeight,
+  type FontChoice,
+  type FontFile,
+  type FontRole,
   type HeadingWeight,
   type HueName,
   type LockId,
   type Mode,
   type ThemeState,
-} from './theme-model.ts';
+} from '@caustic-ui/tokens/theme-input';
+import { ColorTrackSlider } from '../../../../../packages/react/src/lib/color-track-slider.tsx';
+import { cssVars } from './tokens.ts';
+import { useFontsVersion } from './theme-controls.tsx';
+import { fontFileState, fontLoadState, keepFontFiles } from './theme-fonts.ts';
+import { HUE_ROLE, TINT_START } from './theme-model.ts';
 import { getTheme, updateTheme } from './theme-store.ts';
 
 /*

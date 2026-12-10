@@ -28,7 +28,8 @@
       "@caustic-ui/react/styles.css": ["./packages/react/src/styles.css"],
       "@caustic-ui/react/icons": ["./packages/react/src/icons/index.ts"],
       "@caustic-ui/react/orbs": ["./packages/react/src/icons/dot-orb.tsx"],
-      "@caustic-ui/catalog": ["./packages/catalog/src/index.ts"]
+      "@caustic-ui/catalog": ["./packages/catalog/src/index.ts"],
+      "@caustic-ui/tokens/theme-input": ["./packages/tokens/src/theme-input/index.ts"]
     }
   },
   "include": [

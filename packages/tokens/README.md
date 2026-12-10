@@ -33,6 +33,7 @@ npx @caustic-ui/cli fonts local    # downloads SHA-256-verified SUIT-Variable.wo
 | `@caustic-ui/tokens/theme.css` | Tailwind CSS v4 `@theme` bindings & Caustic utilities |
 | `@caustic-ui/tokens/tokens` | ESM token metadata, font URLs (`fontHref`, `suitFontHref`, `hangulUnicodeRange`), and contrast specs (`dist/tokens.mjs`) |
 | `@caustic-ui/tokens/contrast` | Build-verified WCAG contrast pair results (`dist/contrast.json`) |
+| `@caustic-ui/tokens/theme-input` | The theme input model of the customizer: `ThemeState`, `RANGE`, `sanitizeTheme`, the override stylesheet (`exportCss`), the share-link codec (`encodeTheme`, `decodeTheme`) and the custom properties of a themed scope (`colourVars`, `sharedVars`). No DOM, no React. |
 | `@caustic-ui/tokens/tw-merge.json` | Custom `tailwind-merge` class group scale definitions |
 | `@caustic-ui/tokens/tokens.core.json`, `@caustic-ui/tokens/tokens.light.json`, `@caustic-ui/tokens/tokens.dark.json` | W3C DTCG JSON token files (`core`, `light`, `dark`) |
 

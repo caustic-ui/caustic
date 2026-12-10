@@ -7,7 +7,7 @@ import {
   sameTheme,
   sanitizeTheme,
   type ThemeState,
-} from './theme-model.ts';
+} from '@caustic-ui/tokens/theme-input';
 
 /*
  * The theme a visitor is shaping, shared by the landing page's teaser and the

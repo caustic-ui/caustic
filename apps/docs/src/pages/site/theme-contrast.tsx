@@ -2,8 +2,15 @@ import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react
 import { TriangleAlert } from '@caustic-ui/icons';
 import { Badge, Button, Popover, PopoverDescription } from '@caustic-ui/react';
 import tokens from '@caustic-ui/tokens/tokens';
+import {
+  DEFAULT_THEME,
+  MODES,
+  colourVars,
+  type Mode,
+  type ThemeState,
+} from '@caustic-ui/tokens/theme-input';
 import { cssVars } from './tokens.ts';
-import { DEFAULT_THEME, MODES, colourKey, colourVars, type Mode, type ThemeState } from './theme-model.ts';
+import { colourKey } from './theme-model.ts';
 
 /*
  * The live contrast check of the theme editor.
