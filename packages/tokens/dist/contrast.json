@@ -257,7 +257,7 @@
       "fg": "border-subtle",
       "bg": "bg-sunken",
       "min": 3,
-      "ratio": 5.32,
+      "ratio": 5.3,
       "pass": true,
       "warn": false,
       "note": "border-subtle against bg-sunken"
@@ -297,7 +297,7 @@
       "fg": "border",
       "bg": "bg-sunken",
       "min": 3,
-      "ratio": 7.31,
+      "ratio": 7.34,
       "pass": true,
       "warn": false,
       "note": "border against bg-sunken"
@@ -337,7 +337,7 @@
       "fg": "border-strong",
       "bg": "bg-sunken",
       "min": 3,
-      "ratio": 9.73,
+      "ratio": 9.86,
       "pass": true,
       "warn": false,
       "note": "border-strong against bg-sunken"
@@ -377,7 +377,7 @@
       "fg": "text-secondary",
       "bg": "bg-sunken",
       "min": 7,
-      "ratio": 11.99,
+      "ratio": 12.36,
       "pass": true,
       "warn": false,
       "note": "text-secondary on bg-sunken"
@@ -417,7 +417,7 @@
       "fg": "text-tertiary",
       "bg": "bg-sunken",
       "min": 7,
-      "ratio": 9.27,
+      "ratio": 9.56,
       "pass": true,
       "warn": false,
       "note": "text-tertiary on bg-sunken"
@@ -457,7 +457,7 @@
       "fg": "text-placeholder",
       "bg": "bg-sunken",
       "min": 4.5,
-      "ratio": 6.15,
+      "ratio": 6.35,
       "pass": true,
       "warn": false,
       "note": "text-placeholder on bg-sunken"
@@ -2131,7 +2131,7 @@
       "fg": "text",
       "bg": "bg-sunken",
       "min": 4.5,
-      "ratio": 19.68,
+      "ratio": 20.29,
       "pass": true,
       "warn": true,
       "note": "text on a sunken area",
@@ -2143,7 +2143,7 @@
       "fg": "text-secondary",
       "bg": "bg-sunken",
       "min": 4.5,
-      "ratio": 9.27,
+      "ratio": 9.56,
       "pass": true,
       "warn": true,
       "note": "secondary text on a sunken area",

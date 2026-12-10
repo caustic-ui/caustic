@@ -249,11 +249,11 @@ export default {
     "950": 0.18
   },
   "grayDark": {
-    "50": 0.14,
-    "100": 0.175,
-    "200": 0.208,
-    "300": 0.248,
-    "400": 0.281,
+    "50": 0.105,
+    "100": 0.14,
+    "200": 0.175,
+    "300": 0.208,
+    "400": 0.248,
     "500": 0.4,
     "600": 0.52,
     "700": 0.65,
@@ -593,27 +593,27 @@ export default {
       0
     ],
     "gray-dark-50": [
-      0.14,
+      0.105,
       0,
       0
     ],
     "gray-dark-100": [
-      0.175,
+      0.14,
       0,
       0
     ],
     "gray-dark-200": [
-      0.208,
+      0.175,
       0,
       0
     ],
     "gray-dark-300": [
-      0.248,
+      0.208,
       0,
       0
     ],
     "gray-dark-400": [
-      0.281,
+      0.248,
       0,
       0
     ],
@@ -945,11 +945,11 @@ export default {
     "gray-light-800": "#484848",
     "gray-light-900": "#1f1f1f",
     "gray-light-950": "#121212",
-    "gray-dark-50": "#090909",
-    "gray-dark-100": "#101010",
-    "gray-dark-200": "#181818",
-    "gray-dark-300": "#212121",
-    "gray-dark-400": "#292929",
+    "gray-dark-50": "#040404",
+    "gray-dark-100": "#090909",
+    "gray-dark-200": "#101010",
+    "gray-dark-300": "#181818",
+    "gray-dark-400": "#212121",
     "gray-dark-500": "#484848",
     "gray-dark-600": "#696969",
     "gray-dark-700": "#8f8f8f",
@@ -1017,7 +1017,7 @@ export default {
   "semantic": {
     "bg": [
       "gray-light-100",
-      "gray-dark-50"
+      "gray-dark-100"
     ],
     "bg-sunken": [
       "gray-light-200",
@@ -1025,15 +1025,15 @@ export default {
     ],
     "surface": [
       "gray-light-50",
-      "gray-dark-100"
+      "gray-dark-200"
     ],
     "surface-raised": [
       "gray-light-50",
-      "gray-dark-200"
+      "gray-dark-300"
     ],
     "surface-muted": [
       "gray-light-300",
-      "gray-dark-300"
+      "gray-dark-400"
     ],
     "surface-inverse": [
       "gray-light-800",
@@ -1065,15 +1065,15 @@ export default {
     ],
     "text-inverse": [
       "gray-light-50",
-      "gray-dark-50"
+      "gray-dark-100"
     ],
     "text-inverse-secondary": [
       "gray-light-50/0.75",
-      "gray-dark-50/0.75"
+      "gray-dark-100/0.75"
     ],
     "fill-inverse": [
       "gray-light-50/0.15",
-      "gray-dark-50/0.15"
+      "gray-dark-100/0.15"
     ],
     "track-off": [
       "gray-light-400",
@@ -1081,11 +1081,11 @@ export default {
     ],
     "track-surface": [
       "gray-light-300",
-      "gray-dark-100"
+      "gray-dark-200"
     ],
     "track-thumb": [
       "gray-light-50",
-      "gray-dark-300"
+      "gray-dark-400"
     ],
     "border-subtle": [
       "gray-light-950/0.05",
@@ -1565,11 +1565,11 @@ export default {
       "canvas-handle": "gray-light-50"
     },
     "dark": {
-      "bg": "gray-dark-50",
+      "bg": "gray-dark-100",
       "bg-sunken": "gray-dark-50",
-      "surface": "gray-dark-100",
-      "surface-raised": "gray-dark-200",
-      "surface-muted": "gray-dark-300",
+      "surface": "gray-dark-200",
+      "surface-raised": "gray-dark-300",
+      "surface-muted": "gray-dark-400",
       "surface-inverse": "gray-dark-900",
       "scrim": "black/0.5",
       "text": "gray-dark-950",
@@ -1577,12 +1577,12 @@ export default {
       "text-tertiary": "gray-dark-700",
       "text-placeholder": "gray-dark-600",
       "text-disabled": "gray-dark-600",
-      "text-inverse": "gray-dark-50",
-      "text-inverse-secondary": "gray-dark-50/0.75",
-      "fill-inverse": "gray-dark-50/0.15",
+      "text-inverse": "gray-dark-100",
+      "text-inverse-secondary": "gray-dark-100/0.75",
+      "fill-inverse": "gray-dark-100/0.15",
       "track-off": "gray-dark-500",
-      "track-surface": "gray-dark-100",
-      "track-thumb": "gray-dark-300",
+      "track-surface": "gray-dark-200",
+      "track-thumb": "gray-dark-400",
       "border-subtle": "white/0.04",
       "border": "white/0.07",
       "border-strong": "white/0.11",
@@ -2121,7 +2121,7 @@ export default {
         "alpha": 1
       },
       "bg-sunken": {
-        "hex": "#090909",
+        "hex": "#040404",
         "alpha": 1
       },
       "surface": {

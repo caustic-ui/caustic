@@ -13,7 +13,8 @@ export const meta = {
 /* ── Colour (FOUNDATION.md) ─────────────────────────────
    Primitives are OKLCH values named in 50/100 steps. Dedicated 11-step Light and Dark neutral ladders (grayLight,
    grayDark) both run from background/surface (50..300) to primary ink (950), giving each theme crisp Polar-grade
-   separation without squeezing midtones. Alpha primitives are written in place: black-aN is gray-light-950/0.0N,
+   separation without squeezing midtones. In both themes bg-sunken is the step one past bg (light 200 after 100, dark 50
+   below 100), so the four surface steps stay strictly ordered. Alpha primitives are written in place: black-aN is gray-light-950/0.0N,
    white-aN is white/0.0N, black-a50 is black/0.5. */
 export const grayLight = {
   50: 1.0,
@@ -28,12 +29,14 @@ export const grayLight = {
   900: 0.24,
   950: 0.18,
 };
+// 50 is the deepest step, one below the page background (100), as grayLight 200 sits one step past its page (100):
+// bg-sunken is one step past bg in both themes.
 export const grayDark = {
-  50: 0.14,
-  100: 0.175,
-  200: 0.208,
-  300: 0.248,
-  400: 0.281,
+  50: 0.105,
+  100: 0.14,
+  200: 0.175,
+  300: 0.208,
+  400: 0.248,
   500: 0.4,
   600: 0.52,
   700: 0.65,
@@ -142,11 +145,11 @@ export const categoryHues = [
 ];
 /** The semantic tokens: name → [light spec, dark spec]. */
 export const semantic = {
-  bg: ['gray-light-100', 'gray-dark-50'],
+  bg: ['gray-light-100', 'gray-dark-100'],
   'bg-sunken': ['gray-light-200', 'gray-dark-50'],
-  surface: ['gray-light-50', 'gray-dark-100'],
-  'surface-raised': ['gray-light-50', 'gray-dark-200'],
-  'surface-muted': ['gray-light-300', 'gray-dark-300'],
+  surface: ['gray-light-50', 'gray-dark-200'],
+  'surface-raised': ['gray-light-50', 'gray-dark-300'],
+  'surface-muted': ['gray-light-300', 'gray-dark-400'],
   'surface-inverse': ['gray-light-800', 'gray-dark-900'],
   scrim: ['gray-light-950/0.24', 'black/0.5'],
   text: ['gray-light-950', 'gray-dark-950'],
@@ -154,14 +157,14 @@ export const semantic = {
   'text-tertiary': ['gray-light-600', 'gray-dark-700'],
   'text-placeholder': ['gray-light-500', 'gray-dark-600'],
   'text-disabled': ['gray-light-500', 'gray-dark-600'],
-  'text-inverse': ['gray-light-50', 'gray-dark-50'],
+  'text-inverse': ['gray-light-50', 'gray-dark-100'],
   // Secondary text and a faint fill on an inverse surface (a selected solid row): alpha lives here, not in classes.
-  'text-inverse-secondary': ['gray-light-50/0.75', 'gray-dark-50/0.75'],
-  'fill-inverse': ['gray-light-50/0.15', 'gray-dark-50/0.15'],
+  'text-inverse-secondary': ['gray-light-50/0.75', 'gray-dark-100/0.75'],
+  'fill-inverse': ['gray-light-50/0.15', 'gray-dark-100/0.15'],
   // Off track of a muted control, plus recessed track and active thumb for segmented controls.
   'track-off': ['gray-light-400', 'gray-dark-500'],
-  'track-surface': ['gray-light-300', 'gray-dark-100'],
-  'track-thumb': ['gray-light-50', 'gray-dark-300'],
+  'track-surface': ['gray-light-300', 'gray-dark-200'],
+  'track-thumb': ['gray-light-50', 'gray-dark-400'],
   'border-subtle': ['gray-light-950/0.05', 'white/0.04'],
   border: ['gray-light-950/0.08', 'white/0.07'],
   'border-strong': ['gray-light-950/0.13', 'white/0.11'],

@@ -3,7 +3,7 @@
   "bg": {
     "$root": {
       "$type": "color",
-      "$value": "{color.gray-dark.50}",
+      "$value": "{color.gray-dark.100}",
       "$description": "Page background behind every other surface. Use as `bg-bg`."
     },
     "sunken": {
@@ -15,17 +15,17 @@
   "surface": {
     "$root": {
       "$type": "color",
-      "$value": "{color.gray-dark.100}",
+      "$value": "{color.gray-dark.200}",
       "$description": "Resting card, panel, field and dialog surface. Use as `bg-surface`."
     },
     "raised": {
       "$type": "color",
-      "$value": "{color.gray-dark.200}",
+      "$value": "{color.gray-dark.300}",
       "$description": "Surface that floats above other surfaces, such as a popover, menu or toast. Use as `bg-surface-raised` together with one elevation shadow."
     },
     "muted": {
       "$type": "color",
-      "$value": "{color.gray-dark.300}",
+      "$value": "{color.gray-dark.400}",
       "$description": "Pale fill for a quiet control, tag or track on a surface. Use as `bg-surface-muted`."
     },
     "inverse": {
@@ -77,7 +77,7 @@
     },
     "inverse": {
       "$type": "color",
-      "$value": "{color.gray-dark.50}",
+      "$value": "{color.gray-dark.100}",
       "$description": "Text and icons on `surface-inverse` and other deep fills."
     },
     "inverse-secondary": {
@@ -158,12 +158,12 @@
     },
     "surface": {
       "$type": "color",
-      "$value": "{color.gray-dark.100}",
+      "$value": "{color.gray-dark.200}",
       "$description": "Recessed track behind a segmented control when paired with `track-thumb`. Use as `bg-track-surface`."
     },
     "thumb": {
       "$type": "color",
-      "$value": "{color.gray-dark.300}",
+      "$value": "{color.gray-dark.400}",
       "$description": "Active segment thumb sitting inside a recessed `bg-bg-sunken` or `track-surface` track. Use as `bg-track-thumb`."
     }
   },
