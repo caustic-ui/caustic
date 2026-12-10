@@ -2,6 +2,7 @@
 //   pnpm -s test:check
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -21,7 +22,11 @@ import {
   sha256,
   type RegistryItem,
 } from '../../src/registry/item.ts';
-import { openRegistry, RegistryUnavailableError } from '../../src/registry/source.ts';
+import {
+  openRegistry,
+  REGISTRY_TOKEN_ENV,
+  RegistryUnavailableError,
+} from '../../src/registry/source.ts';
 import { rewriteImports, unifiedDiff } from '../../src/registry/rewrite.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -473,6 +478,151 @@ void describe('init, add, diff, update (synthetic registry)', () => {
   void it('cleans up', () => {
     rmSync(regDir, { recursive: true, force: true });
     rmSync(app, { recursive: true, force: true });
+  });
+});
+
+void describe('template items and dotted ids', () => {
+  const regDir = tmp();
+  const app = tmp();
+  const block = item(
+    'marketing.pricing.04',
+    {
+      'blocks/marketing/pricing-04/index.tsx':
+        "import { util } from '../../../lib/util.ts';\nexport const Pricing = () => util;\n",
+    },
+    ['lib-util'],
+  );
+  const template = {
+    ...item(
+      'launch.landing',
+      {
+        'templates/launch.landing/page.tsx':
+          "import { Pricing } from '../../blocks/marketing/pricing-04/index.tsx';\nexport const Page = Pricing;\n",
+      },
+      ['marketing.pricing.04'],
+    ),
+    kind: 'template' as const,
+  };
+  writeRegistry(regDir, [
+    item('lib-util', { 'lib/util.ts': 'export const util = 1;\n' }),
+    block,
+    template,
+    item('styles', { 'styles.css': '@import "tailwindcss";\n' }),
+  ]);
+  writeFileSync(join(app, 'package.json'), JSON.stringify({ dependencies: { react: '19.0.0' } }));
+  mkdirSync(join(app, 'src'));
+
+  void it('parses the template kind in items and in the index', async () => {
+    assert.equal(parseItem(JSON.parse(JSON.stringify(template))).kind, 'template');
+    const index = await openRegistry(regDir).index();
+    assert.equal(index.items.find((e) => e.id === 'launch.landing')?.kind, 'template');
+    assert.throws(() => parseItem({ ...template, kind: 'page' }), /unknown kind page/);
+  });
+
+  void it('reads a dotted id as <id>.json and installs it under its file paths', async () => {
+    assert.ok(existsSync(join(regDir, 'marketing.pricing.04.json')));
+    assert.equal(
+      (await openRegistry(regDir).item('marketing.pricing.04')).id,
+      'marketing.pricing.04',
+    );
+    await run(['init', '--cwd', app, '--registry', regDir]);
+    const r = await run(['add', 'launch.landing', '--cwd', app, '--json']);
+    assert.equal(r.code, 0, r.out);
+    const result = JSON.parse(r.out);
+    assert.deepEqual(result.items.toSorted(), [
+      'launch.landing',
+      'lib-util',
+      'marketing.pricing.04',
+      'styles',
+    ]);
+    assert.equal(
+      read(app, 'src/caustic/templates/launch.landing/page.tsx'),
+      "import { Pricing } from '../../blocks/marketing/pricing-04/index';\nexport const Page = Pricing;\n",
+    );
+    assert.equal(
+      read(app, 'src/caustic/blocks/marketing/pricing-04/index.tsx'),
+      "import { util } from '../../../lib/util';\nexport const Pricing = () => util;\n",
+    );
+    const config = JSON.parse(read(app, 'caustic.json'));
+    assert.equal(config.installed['marketing.pricing.04'].version, '1.0.0');
+    assert.equal(config.installed['launch.landing'].version, '1.0.0');
+    const diff = await run(['diff', 'launch.landing', '--cwd', app, '--json']);
+    assert.equal(diff.code, 0, diff.out);
+  });
+
+  void it('cleans up', () => {
+    rmSync(regDir, { recursive: true, force: true });
+    rmSync(app, { recursive: true, force: true });
+  });
+});
+
+void describe('registry token', () => {
+  const token = 'test-token-123';
+  const index = { formatVersion: FORMAT_VERSION, version: '1.0.0', items: [] };
+  const seen: (string | undefined)[] = [];
+  const server = createServer((req, res) => {
+    seen.push(req.headers.authorization);
+    if (req.headers.authorization !== `Bearer ${token}`) {
+      res.writeHead(401).end();
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(index));
+  });
+  let base = '';
+
+  void it('starts a loopback registry', async () => {
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const address = server.address();
+    assert.ok(address !== null && typeof address === 'object');
+    base = `http://127.0.0.1:${address.port}`;
+  });
+
+  void it('sends the token as a bearer header and explains a 401 without one', async () => {
+    assert.equal((await openRegistry(base, { token }).index()).version, '1.0.0');
+    assert.equal(seen.at(-1), `Bearer ${token}`);
+    await assert.rejects(
+      openRegistry(base).index(),
+      (e: unknown) =>
+        e instanceof RegistryUnavailableError &&
+        e.message.includes('answered 401') &&
+        e.message.includes(REGISTRY_TOKEN_ENV),
+    );
+    assert.equal(seen.at(-1), undefined);
+  });
+
+  void it('reads the token from the environment in caustic add', async () => {
+    const app = tmp();
+    writeFileSync(join(app, 'package.json'), '{}');
+    mkdirSync(join(app, 'src'));
+    await run(['init', '--cwd', app, '--registry', base]);
+    const before = process.env[REGISTRY_TOKEN_ENV];
+    try {
+      delete process.env[REGISTRY_TOKEN_ENV];
+      const denied = await run(['add', 'x', '--cwd', app, '--json']);
+      assert.equal(denied.code, 2);
+      assert.match(denied.out, /answered 401; this registry may need a token/);
+      process.env[REGISTRY_TOKEN_ENV] = token;
+      await assert.rejects(run(['add', 'x', '--cwd', app]), /unknown registry item "x"/);
+      assert.equal(seen.at(-1), `Bearer ${token}`);
+    } finally {
+      if (before === undefined) delete process.env[REGISTRY_TOKEN_ENV];
+      else process.env[REGISTRY_TOKEN_ENV] = before;
+      rmSync(app, { recursive: true, force: true });
+    }
+  });
+
+  void it('never sends the token over plain http to another host', async () => {
+    const count = seen.length;
+    await assert.rejects(
+      openRegistry('http://registry.example.invalid', { token }).index(),
+      (e: unknown) =>
+        e instanceof RegistryUnavailableError && e.message.includes('only sent over https'),
+    );
+    assert.equal(seen.length, count);
+  });
+
+  void it('stops the registry', async () => {
+    await new Promise<void>((done) => server.close(() => done()));
   });
 });
 

@@ -6,8 +6,10 @@ import { posix } from 'node:path';
 
 export const FORMAT_VERSION = 1;
 
-export type ItemKind = 'component' | 'lib' | 'tokens';
-const isKind = (v: unknown): v is ItemKind => v === 'component' || v === 'lib' || v === 'tokens';
+/** `template`: a set of page files that use other items through `registryDependencies`. */
+export type ItemKind = 'component' | 'lib' | 'tokens' | 'template';
+const ITEM_KINDS: readonly ItemKind[] = ['component', 'lib', 'tokens', 'template'];
+const isKind = (v: unknown): v is ItemKind => ITEM_KINDS.some((k) => k === v);
 
 export type RegistryFile = {
   /** Target path relative to the app's Caustic folder (`dir` in caustic.json). Imports between files use this layout. */

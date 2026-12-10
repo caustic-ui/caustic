@@ -107,3 +107,5 @@ write the code with the token utilities from `tokens`, then run `check`.
 - `CAUSTIC_CATALOG`: path to another `catalog.json` build. The default is the catalog that `@caustic-ui/catalog` ships.
 - `CAUSTIC_REGISTRY`: registry location for `add`, `diff` and `update`, in place of the one in `caustic.json`. `prompt`
   reads component source from it too.
+- `CAUSTIC_REGISTRY_TOKEN`: token for a registry that needs one. `add`, `diff` and `update` send it as
+  `Authorization: Bearer <token>`, only over https (or http to localhost).

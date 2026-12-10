@@ -227,7 +227,7 @@ The type and the reader are in `packages/cli/src/registry/item.ts`. An item is o
 | Field | Meaning |
 |---|---|
 | `formatVersion` | `1`. A reader refuses a version it does not know. |
-| `id`, `kind`, `title` | `kind` is `component`, `lib`, or `tokens`. |
+| `id`, `kind`, `title` | `kind` is `component`, `lib`, `tokens`, or `template` (page files that use other items through `registryDependencies`). An id may contain dots (`marketing.pricing.04`); it is read from `<id>.json`. |
 | `version` | The `@caustic-ui/react` version the item was built from. |
 | `files` | `{ path, content, encoding?, sha256 }`. `path` is relative to the app's Caustic folder, and the relative imports inside the sources follow that layout. `encoding: "base64"` marks binary assets if any are ever added (fonts are zero-redistribution MIT and are never bundled). |
 | `dependencies` | npm packages the files import, name to exact version. |

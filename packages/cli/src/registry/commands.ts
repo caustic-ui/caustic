@@ -16,7 +16,12 @@ import {
 } from './config.ts';
 import { fileBytes, RegistryFormatError, sha256, type RegistryItem } from './item.ts';
 import { rewriteImports, unifiedDiff } from './rewrite.ts';
-import { openRegistry, RegistryUnavailableError, type RegistrySource } from './source.ts';
+import {
+  openRegistry,
+  REGISTRY_TOKEN_ENV,
+  RegistryUnavailableError,
+  type RegistrySource,
+} from './source.ts';
 import { run } from '../run.ts';
 
 export const REGISTRY_COMMANDS = {
@@ -241,7 +246,9 @@ function context(p: Parsed): Context {
   return {
     cwd,
     config,
-    source: openRegistry(resolveLocation(cwd, location)),
+    source: openRegistry(resolveLocation(cwd, location), {
+      token: process.env[REGISTRY_TOKEN_ENV],
+    }),
     asJson: Boolean(p.flags.json),
   };
 }
