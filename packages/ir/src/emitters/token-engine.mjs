@@ -83,9 +83,14 @@ function primitive(spec) {
 }
 const oklch = ([L, C, h], alpha = 1) =>
   `oklch(${r4(L)} ${r4(C)} ${r4(h)}${alpha < 1 ? ` / ${alpha}` : ''})`;
+/** The semantic map of a theme; 'light-more' and 'dark-more' are the increased-contrast branch (the theme with its overrides). */
+const MORE = Object.fromEntries(
+  MODES.map((m) => [`${m}-more`, { ...T.themes[m], ...T.contrastMore[m] }]),
+);
+const themeMap = (theme) => T.themes[theme] ?? MORE[theme];
 /** The primitive spec a semantic token points at in a theme. */
 function specOf(theme, name) {
-  const spec = T.themes[theme][name];
+  const spec = themeMap(theme)[name];
   if (spec === undefined) throw new Error(`${theme}: unknown semantic color ${name}`);
   return spec;
 }
@@ -127,7 +132,7 @@ rampOrder('gray-dark', T.grayDark, 'asc');
 
 /* ── Contrast validation ── */
 function resolveRgb(theme, name) {
-  const spec = name in T.themes[theme] ? specOf(theme, name) : name;
+  const spec = name in themeMap(theme) ? specOf(theme, name) : name;
   const { alpha } = parse(spec);
   return { rgb: toSrgb(...primitive(spec)), alpha };
 }
@@ -169,6 +174,23 @@ const opaqueOver = (theme, f, u) => {
 
 const results = [];
 let failures = 0;
+// The increased-contrast branch must meet its own floors; unlike the theme rules there is no design-over-contrast waiver.
+for (const theme of Object.keys(MORE)) {
+  for (const [fg, bg, min, note] of T.contrastMoreRules) {
+    let worst = Infinity;
+    for (const mode of ['map', 'clip']) {
+      GAMUT = mode;
+      const bgRgb = layer(theme, bg);
+      const f = resolveRgb(theme, fg);
+      const fgRgb = f.alpha < 1 ? over(f.rgb, f.alpha, bgRgb) : f.rgb;
+      worst = Math.min(worst, ratio(fgRgb, bgRgb));
+    }
+    GAMUT = 'map';
+    const pass = worst >= min;
+    if (!pass) failures++;
+    results.push({ theme, fg, bg, min, ratio: +worst.toFixed(2), pass, warn: false, note });
+  }
+}
 for (const theme of MODES) {
   for (const [fg, bg, min, note, level] of T.contrastRules) {
     let worst = Infinity;
@@ -316,6 +338,12 @@ root.push('', '  /* shell */');
 for (const [k, px] of Object.entries(T.shell)) root.push(v(`shell-${k}`, `${px}px`));
 root.push('', '  /* studio shell */');
 for (const [k, px] of Object.entries(T.studio)) root.push(v(`studio-${k}`, `${px}px`));
+
+/** The increased-contrast overrides of a theme as custom-property declarations. */
+const moreBlock = (theme) =>
+  Object.entries(T.contrastMore[theme])
+    .map(([name, spec]) => v(`color-${kebab(name)}`, oklchSpec(theme, spec)))
+    .join('\n');
 
 const themeBlock = (theme) => {
   const out = [];
@@ -483,6 +511,45 @@ ${themeBlock('dark')}
 
 :where([data-theme="light"], [data-theme="dark"]) {
 ${scopedTailwindThemeDecls}
+}
+
+/* Increased contrast: prefers-contrast: more, or data-contrast="more" as a manual override. Only the hairlines and the
+   secondary and tertiary text change (tokens.mjs contrastMore). Placed after the theme blocks so equal specificity resolves by order. */
+@media (prefers-contrast: more) {
+  :root {
+${moreBlock('light')}
+  }
+  :where([data-theme="light"]) {
+${moreBlock('light')}
+  }
+}
+
+:root[data-contrast="more"] {
+${moreBlock('light')}
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+${moreBlock('dark').replace(/^/gm, '  ')}
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-contrast="more"]:not([data-theme="light"]) {
+${moreBlock('dark').replace(/^/gm, '  ')}
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"],
+  :where([data-theme="dark"]) {
+${moreBlock('dark').replace(/^/gm, '  ')}
+  }
+}
+
+:root[data-contrast="more"][data-theme="dark"],
+:root[data-contrast="more"] :where([data-theme="dark"]) {
+${moreBlock('dark')}
 }
 
 :root[data-density="compact"] {

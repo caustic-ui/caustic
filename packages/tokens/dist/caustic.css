@@ -1379,6 +1379,80 @@
   --shadow-focus-field: var(--cs-focus-field);
 }
 
+/* Increased contrast: prefers-contrast: more, or data-contrast="more" as a manual override. Only the hairlines and the
+   secondary and tertiary text change (tokens.mjs contrastMore). Placed after the theme blocks so equal specificity resolves by order. */
+@media (prefers-contrast: more) {
+  :root {
+  --cs-color-border-subtle: oklch(0.18 0 0 / 0.5);
+  --cs-color-border: oklch(0.18 0 0 / 0.6);
+  --cs-color-border-strong: oklch(0.18 0 0 / 0.7);
+  --cs-color-text-secondary: oklch(0.24 0 0);
+  --cs-color-text-tertiary: oklch(0.4 0 0);
+  --cs-color-text-placeholder: oklch(0.425 0 0);
+  }
+  :where([data-theme="light"]) {
+  --cs-color-border-subtle: oklch(0.18 0 0 / 0.5);
+  --cs-color-border: oklch(0.18 0 0 / 0.6);
+  --cs-color-border-strong: oklch(0.18 0 0 / 0.7);
+  --cs-color-text-secondary: oklch(0.24 0 0);
+  --cs-color-text-tertiary: oklch(0.4 0 0);
+  --cs-color-text-placeholder: oklch(0.425 0 0);
+  }
+}
+
+:root[data-contrast="more"] {
+  --cs-color-border-subtle: oklch(0.18 0 0 / 0.5);
+  --cs-color-border: oklch(0.18 0 0 / 0.6);
+  --cs-color-border-strong: oklch(0.18 0 0 / 0.7);
+  --cs-color-text-secondary: oklch(0.24 0 0);
+  --cs-color-text-tertiary: oklch(0.4 0 0);
+  --cs-color-text-placeholder: oklch(0.425 0 0);
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cs-color-border-subtle: oklch(1 0 0 / 0.5);
+    --cs-color-border: oklch(1 0 0 / 0.6);
+    --cs-color-border-strong: oklch(1 0 0 / 0.7);
+    --cs-color-text-secondary: oklch(0.835 0 0);
+    --cs-color-text-tertiary: oklch(0.76 0 0);
+    --cs-color-text-placeholder: oklch(0.65 0 0);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-contrast="more"]:not([data-theme="light"]) {
+    --cs-color-border-subtle: oklch(1 0 0 / 0.5);
+    --cs-color-border: oklch(1 0 0 / 0.6);
+    --cs-color-border-strong: oklch(1 0 0 / 0.7);
+    --cs-color-text-secondary: oklch(0.835 0 0);
+    --cs-color-text-tertiary: oklch(0.76 0 0);
+    --cs-color-text-placeholder: oklch(0.65 0 0);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"],
+  :where([data-theme="dark"]) {
+    --cs-color-border-subtle: oklch(1 0 0 / 0.5);
+    --cs-color-border: oklch(1 0 0 / 0.6);
+    --cs-color-border-strong: oklch(1 0 0 / 0.7);
+    --cs-color-text-secondary: oklch(0.835 0 0);
+    --cs-color-text-tertiary: oklch(0.76 0 0);
+    --cs-color-text-placeholder: oklch(0.65 0 0);
+  }
+}
+
+:root[data-contrast="more"][data-theme="dark"],
+:root[data-contrast="more"] :where([data-theme="dark"]) {
+  --cs-color-border-subtle: oklch(1 0 0 / 0.5);
+  --cs-color-border: oklch(1 0 0 / 0.6);
+  --cs-color-border-strong: oklch(1 0 0 / 0.7);
+  --cs-color-text-secondary: oklch(0.835 0 0);
+  --cs-color-text-tertiary: oklch(0.76 0 0);
+  --cs-color-text-placeholder: oklch(0.65 0 0);
+}
+
 :root[data-density="compact"] {
   --cs-control-xs: 18px;
   --cs-control-sm: 22px;
