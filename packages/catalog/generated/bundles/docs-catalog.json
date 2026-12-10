@@ -18736,6 +18736,11 @@
           "code": "const stage =\n  'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';\n\n<div className={stage}>\n  <Dialog\n    inline\n    defaultOpen\n    role=\"alertdialog\"\n    size=\"sm\"\n    icon={<Trash2 />}\n    title=\"Delete “Lagoon Dark”?\"\n    description=\"14 tokens and 3 bindings are removed. You can restore it from history for 30 days.\"\n    footer={\n      <>\n        <DialogClose asChild>\n          <Button variant=\"soft\" size=\"sm\">\n            Keep theme\n          </Button>\n        </DialogClose>\n        <DialogClose asChild>\n          <Button tone=\"danger\" size=\"sm\">\n            Delete theme\n          </Button>\n        </DialogClose>\n      </>\n    }\n  />\n</div>"
         },
         {
+          "id": "alert-first-disabled",
+          "title": "Alert first disabled",
+          "code": "<Dialog\n  defaultOpen\n  role=\"alertdialog\"\n  size=\"sm\"\n  title=\"Stop the sync?\"\n  description=\"The current upload finishes first.\"\n  footer={\n    <>\n      <Button variant=\"soft\" size=\"sm\" disabled>\n        Close\n      </Button>\n      <Button tone=\"danger\" size=\"sm\">\n        Stop sync\n      </Button>\n    </>\n  }\n/>"
+        },
+        {
           "id": "padding",
           "title": "Padding",
           "code": "<div className=\"grid gap-12 rounded-md bg-bg-sunken p-16\">\n  {(['sm', 'md', 'lg'] as const).map((padding) => (\n    <Dialog\n      key={padding}\n      inline\n      defaultOpen\n      padding={padding}\n      size=\"sm\"\n      title={`Padding ${padding}`}\n      description=\"The inset of the header, body and footer.\"\n      footer={<Button size=\"sm\">Apply</Button>}\n    >\n      <p className=\"text-body text-text-secondary\">Orbit Pay</p>\n    </Dialog>\n  ))}\n</div>"

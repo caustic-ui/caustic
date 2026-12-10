@@ -109,12 +109,15 @@ export interface DialogSurfaceProps extends DialogProps {
 
 const keep = (e: Event) => e.preventDefault();
 
-/** Initial focus of an alert dialog: the element marked data-autofocus, else the first footer button (the safe, cancelling action by convention). */
+/**
+ * Initial focus of an alert dialog: the element marked data-autofocus, else the first enabled footer button (the safe,
+ * cancelling action by convention). Disabled candidates are skipped; with none left, Radix's default focus applies.
+ */
 function focusSafeAction(e: Event): void {
   const root = e.target;
   if (!(root instanceof HTMLElement)) return;
   const target = root.querySelector<HTMLElement>(
-    '[data-autofocus], [data-slot="dialog-footer"] button',
+    '[data-autofocus]:not(:disabled), [data-slot="dialog-footer"] button:not(:disabled)',
   );
   if (!target) return;
   e.preventDefault();
