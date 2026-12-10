@@ -55,10 +55,10 @@ function Demo({
           setActive(i);
           onActiveIndexChange?.(i);
         }}
-        onSelect={(o) => {
+        onSelect={(o, trigger) => {
           setText(o.label);
           setShown(false);
-          onSelect?.(o);
+          onSelect?.(o, trigger);
         }}
         onOpenChange={(next) => {
           setShown(next);
