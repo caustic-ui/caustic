@@ -611,6 +611,7 @@
 @supports (corner-shape: squircle) {
   :root {
   --cs-corner-scale: 1.65;
+  --cs-corner-shape: squircle;
   --cs-radius-xs: calc(6px * var(--cs-corner-scale));
   --cs-radius-sm: calc(10px * var(--cs-corner-scale));
   --cs-radius-md: calc(14px * var(--cs-corner-scale));
@@ -627,6 +628,7 @@
 @supports not (corner-shape: squircle) {
   :root {
   --cs-corner-scale: 0.94;
+  --cs-corner-shape: round;
   --cs-radius-xs: calc(6px * var(--cs-corner-scale));
   --cs-radius-sm: calc(10px * var(--cs-corner-scale));
   --cs-radius-md: calc(14px * var(--cs-corner-scale));

@@ -59,6 +59,8 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 
 OKLCH, `color-mix()`, and `linear()` curves require Chrome/Edge 113+, Safari 17+, or Firefox 128+. Squircle `corner-shape` requires Chromium 139+; elsewhere corners render as calibrated circular arcs (`--cs-corner-scale: 0.941`).
 
+The radius tokens are scaled for the squircle, so plain CSS must pair them with the shape token: `border-radius: var(--cs-radius-sm); corner-shape: var(--cs-corner-shape);`. `--cs-corner-shape` is `squircle` where supported and `round` elsewhere. `rounded-*` classes get this automatically.
+
 ## Not covered
 
 - Terminal colors (`ansi-*`) and extended syntax highlighting.
