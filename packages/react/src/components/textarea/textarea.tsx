@@ -15,7 +15,7 @@ export interface TextareaProps extends Omit<
 > {
   /** Field size: md and lg are form fields, sm the inspector size. */
   size?: FieldSize;
-  /** Field emphasis: outline (default), soft, or ghost. bare draws no face, edge, focus halo or padding, for a Textarea placed inside another focusable box that owns the face and the focus ring. */
+  /** Field emphasis: outline (default), soft, or ghost. bare draws no face, edge, focus halo or padding in any state (disabled, invalid and forced colors included), for a Textarea placed inside another focusable box that owns the face, the focus ring and those states. */
   variant?: TextareaVariant;
   value?: string;
   defaultValue?: string;
