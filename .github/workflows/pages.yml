@@ -41,7 +41,7 @@ jobs:
         env:
           DOCS_BASE: /caustic/
           DOCS_ORIGIN: https://caustic-ui.github.io
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist-docs
   deploy:
