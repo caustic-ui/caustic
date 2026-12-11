@@ -103,8 +103,8 @@ import { fixture as systemRow } from './components/system-row/system-row.fixture
 import { fixture as table } from './components/table/table.fixture.tsx';
 import { fixture as tabs } from './components/tabs/tabs.fixture.tsx';
 import { fixture as tagInput } from './components/tag-input/tag-input.fixture.tsx';
-import { fixture as textProperties } from './components/text-properties/text-properties.fixture.tsx';
 import { fixture as textLink } from './components/text-link/text-link.fixture.tsx';
+import { fixture as textProperties } from './components/text-properties/text-properties.fixture.tsx';
 import { fixture as textarea } from './components/textarea/textarea.fixture.tsx';
 import { fixture as themeGallery } from './components/theme-gallery/theme-gallery.fixture.tsx';
 import { fixture as thinking } from './components/thinking/thinking.fixture.tsx';
@@ -114,6 +114,7 @@ import { fixture as toggleGroup } from './components/toggle-group/toggle-group.f
 import { fixture as tokenDiff } from './components/token-diff/token-diff.fixture.tsx';
 import { fixture as toolCall } from './components/tool-call/tool-call.fixture.tsx';
 import { fixture as tooltip } from './components/tooltip/tooltip.fixture.tsx';
+import { fixture as tree } from './components/tree/tree.fixture.tsx';
 import { fixture as wellCard } from './components/well-card/well-card.fixture.tsx';
 
 export const fixtures: Record<string, Fixture> = {
@@ -166,8 +167,8 @@ export const fixtures: Record<string, Fixture> = {
   'font-options': fontOptions,
   'gradient-editor': gradientEditor,
   'grid-tracks': gridTracks,
-  'info-tip': infoTip,
   'icon-button': iconButton,
+  'info-tip': infoTip,
   input: input,
   'inspector-bindings': inspectorBindings,
   kbd: kbd,
@@ -220,8 +221,8 @@ export const fixtures: Record<string, Fixture> = {
   table: table,
   tabs: tabs,
   'tag-input': tagInput,
-  'text-properties': textProperties,
   'text-link': textLink,
+  'text-properties': textProperties,
   textarea: textarea,
   'theme-gallery': themeGallery,
   thinking: thinking,
@@ -231,5 +232,6 @@ export const fixtures: Record<string, Fixture> = {
   'token-diff': tokenDiff,
   'tool-call': toolCall,
   tooltip: tooltip,
+  tree: tree,
   'well-card': wellCard,
 };
