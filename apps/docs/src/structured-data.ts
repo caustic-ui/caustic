@@ -56,8 +56,8 @@ function pageNode(meta: PageMeta, homeUrl: string): JsonLd {
 
 async function landingNodes(entry: RouteEntry, homeUrl: string): Promise<readonly JsonLd[]> {
   const [links, faq] = await Promise.all([
-    import('./pages/landing-lab/v4/sections.tsx'),
-    import('./pages/landing-lab/v6/sections.tsx'),
+    import('./pages/site/logo.tsx'),
+    import('./pages/site/faq.tsx'),
   ]);
   return [
     {
@@ -93,13 +93,13 @@ async function landingNodes(entry: RouteEntry, homeUrl: string): Promise<readonl
 
 async function pricingNodes(meta: PageMeta, homeUrl: string): Promise<readonly JsonLd[]> {
   const [pricing, links] = await Promise.all([
-    import('./pages/landing-lab/v7/pricing.tsx'),
-    import('./pages/landing-lab/v4/sections.tsx'),
+    import('./pages/site/pricing.tsx'),
+    import('./pages/site/logo.tsx'),
   ]);
   const landing = locate({ page: 'landing' }).entry;
   const pageUrl = `${homeUrl}${meta.canonicalPath}`;
   // An edition with one fixed price is an offer. Bespoke is priced per package from a floor, so it is not listed.
-  const offers = pricing.EDITIONS_V7.flatMap((edition) => {
+  const offers = pricing.EDITION_CARDS.flatMap((edition) => {
     const price = fixedPrice(edition.price);
     if (price === undefined) return [];
     return [

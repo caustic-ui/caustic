@@ -540,7 +540,7 @@ async function main(): Promise<void> {
     'Content-Signal: search=yes, ai-input=yes, ai-train=no',
     ...(noindexAll
       ? ['# A preview deployment (DOCS_NOINDEX=1): nothing is to be crawled.', 'Disallow: /']
-      : ['Allow: /', `Disallow: ${base}landing-lab/`]),
+      : ['Allow: /']),
     '',
     `Sitemap: ${origin}${base}sitemap.xml`,
     '',

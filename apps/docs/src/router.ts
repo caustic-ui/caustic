@@ -67,8 +67,6 @@ export const hrefFor: {
   readonly principles: string;
   readonly designLanguage: string;
   readonly changelog: string;
-  /** The v4 landing experiment. */
-  readonly labV4: string;
   readonly foundation: (slug: string) => string;
   readonly component: (id: string) => string;
 } = {
@@ -83,7 +81,6 @@ export const hrefFor: {
   principles: pathFor({ page: 'principles' }),
   designLanguage: pathFor({ page: 'design-language' }),
   changelog: pathFor({ page: 'changelog' }),
-  labV4: pathFor({ page: 'lab', view: 'v4' }),
   foundation: (slug: string) => pathFor({ page: 'foundation', slug }),
   component: (id: string) => pathFor({ page: 'component', id }),
 };

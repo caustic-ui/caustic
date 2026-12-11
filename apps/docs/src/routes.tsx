@@ -24,7 +24,6 @@ export type Route =
   | { page: 'agents' }
   | { page: 'foundation'; slug: string }
   | { page: 'component'; id: string }
-  | { page: 'lab'; view: 'v4' | 'v5' | 'v6' }
   /** No page has this address. `scope` picks the chrome: the docs shell under /docs/, the site's everywhere else. */
   | { page: 'not-found'; scope: 'site' | 'docs' };
 
@@ -104,7 +103,6 @@ const FOUNDATION_DESCRIPTIONS: Readonly<Record<string, string>> = {
 const LANDING: RouteEntry = {
   id: 'landing',
   path: '',
-  aliases: ['landing-lab/v7'],
   layout: 'site',
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
@@ -112,9 +110,9 @@ const LANDING: RouteEntry = {
   nav: { id: 'product', label: 'Product' },
   schema: 'WebSite',
   markdown: 'grammar.md',
-  source: 'src/pages/landing-lab/v7/landing.tsx',
+  source: 'src/pages/site/landing.tsx',
   route: () => ({ page: 'landing' }),
-  load: () => import('./pages/landing-lab/v7/landing.tsx').then((m) => ({ Page: m.LandingV7 })),
+  load: () => import('./pages/site/landing.tsx').then((m) => ({ Page: m.Landing })),
 };
 
 export const NOT_FOUND_TITLE = 'Page not found | Caustic';
@@ -138,9 +136,9 @@ const NOT_FOUND: RouteEntry = {
   prerender: false,
   noindex: true,
   schema: 'WebPage',
-  source: 'src/pages/landing-lab/v7/not-found.tsx',
+  source: 'src/pages/site/not-found.tsx',
   route: () => ({ page: 'not-found', scope: 'site' }),
-  load: () => import('./pages/landing-lab/v7/not-found.tsx').then((m) => ({ Page: m.NotFoundV7 })),
+  load: () => import('./pages/site/not-found.tsx').then((m) => ({ Page: m.NotFound })),
 };
 
 const DOCS_NOT_FOUND: RouteEntry = {
@@ -181,22 +179,20 @@ export const ROUTES: readonly RouteEntry[] = [
   {
     id: 'customize',
     path: 'customize',
-    aliases: ['landing-lab/customize', 'landing-lab/theme'],
     layout: 'tool',
     title: 'Customize | Caustic',
     description: 'Set tone, type and corners, preview them on working screens in light and dark, and export the theme.',
     prerender: true,
     nav: { id: 'theme', label: 'Customize' },
     schema: 'WebPage',
-    source: 'src/pages/landing-lab/v7/theme.tsx',
+    source: 'src/pages/site/theme.tsx',
     route: () => ({ page: 'customize' }),
-    load: () => import('./pages/landing-lab/v7/theme.tsx').then((m) => ({ Page: m.ThemePage })),
+    load: () => import('./pages/site/theme.tsx').then((m) => ({ Page: m.ThemePage })),
   },
   DOCS_HOME,
   {
     id: 'pricing',
     path: 'pricing',
-    aliases: ['landing-lab/pricing'],
     layout: 'site',
     title: 'Pricing | Caustic',
     description:
@@ -204,9 +200,9 @@ export const ROUTES: readonly RouteEntry[] = [
     prerender: true,
     nav: { id: 'pricing', label: 'Pricing' },
     schema: 'WebPage',
-    source: 'src/pages/landing-lab/v7/pricing-page.tsx',
+    source: 'src/pages/site/pricing-page.tsx',
     route: () => ({ page: 'pricing' }),
-    load: () => import('./pages/landing-lab/v7/pricing-page.tsx').then((m) => ({ Page: m.PricingPageV7 })),
+    load: () => import('./pages/site/pricing-page.tsx').then((m) => ({ Page: m.PricingPage })),
   },
 
   // ── Docs ───────────────────────────────────────────────────────────────────
@@ -392,47 +388,6 @@ export const ROUTES: readonly RouteEntry[] = [
       };
     },
   },
-
-  // ── Experiments: not in the navigation, not prerendered, not indexed ───────
-  {
-    id: 'lab-v4',
-    path: 'landing-lab',
-    layout: 'site',
-    title: 'Landing lab v4 | Caustic',
-    description: SITE_DESCRIPTION,
-    prerender: false,
-    noindex: true,
-    schema: 'WebSite',
-    source: 'src/pages/landing-lab/v4/landing.tsx',
-    route: () => ({ page: 'lab', view: 'v4' }),
-    load: () => import('./pages/landing-lab/v4/landing.tsx').then((m) => ({ Page: m.LandingV4 })),
-  },
-  {
-    id: 'lab-v5',
-    path: 'landing-lab/v5',
-    layout: 'site',
-    title: 'Landing lab v5 | Caustic',
-    description: SITE_DESCRIPTION,
-    prerender: false,
-    noindex: true,
-    schema: 'WebSite',
-    source: 'src/pages/landing-lab/v5/landing.tsx',
-    route: () => ({ page: 'lab', view: 'v5' }),
-    load: () => import('./pages/landing-lab/v5/landing.tsx').then((m) => ({ Page: m.LandingV5 })),
-  },
-  {
-    id: 'lab-v6',
-    path: 'landing-lab/v6',
-    layout: 'site',
-    title: 'Landing lab v6 | Caustic',
-    description: SITE_DESCRIPTION,
-    prerender: false,
-    noindex: true,
-    schema: 'WebSite',
-    source: 'src/pages/landing-lab/v6/landing.tsx',
-    route: () => ({ page: 'lab', view: 'v6' }),
-    load: () => import('./pages/landing-lab/v6/landing.tsx').then((m) => ({ Page: m.LandingV6 })),
-  },
 ];
 
 /** Every entry a route can name: the table and the two not-found pages. */
@@ -496,8 +451,6 @@ function keyOf(route: Route): { readonly id: string; readonly params: RouteParam
       return { id: 'foundation', params: { slug: route.slug } };
     case 'component':
       return { id: 'component', params: { id: route.id } };
-    case 'lab':
-      return { id: `lab-${route.view}`, params: {} };
     case 'not-found':
       return { id: route.scope === 'docs' ? DOCS_NOT_FOUND.id : NOT_FOUND.id, params: {} };
     default:

@@ -6,7 +6,7 @@ import { Page, PageHeader } from '../ui.tsx';
 /*
  * The page for an address under /docs/ that leads nowhere, inside the docs
  * shell: an unknown path, or a component or foundation page that does not exist.
- * Every other address gets the site version (landing-lab/v7/not-found.tsx).
+ * Every other address gets the site version (site/not-found.tsx).
  */
 export function DocsNotFoundPage(): JSX.Element {
   return (
