@@ -25714,7 +25714,8 @@
       },
       "uses": [],
       "usedBy": [
-        "file-upload"
+        "file-upload",
+        "tree"
       ],
       "examples": [
         {
@@ -46870,6 +46871,442 @@
           "id": "default",
           "title": "Default",
           "code": "<Tooltip content=\"Undo last edit\" shortcut=\"⌘Z\">\n  <button\n    type=\"button\"\n    aria-label=\"Undo\"\n    className=\"inline-grid size-control-md place-items-center rounded-sm text-text-secondary [&_svg]:size-icon-md\"\n  >\n    <Undo2 />\n  </button>\n</Tooltip>"
+        }
+      ]
+    },
+    "tree": {
+      "id": "tree",
+      "name": "Tree",
+      "scope": "core",
+      "category": "list",
+      "intent": "A hierarchy of rows that open and close, such as files and folders, with one selected row and full keyboard movement.",
+      "keywords": [
+        "file tree",
+        "folder tree",
+        "tree view",
+        "explorer",
+        "outline",
+        "hierarchy",
+        "changed files"
+      ],
+      "pairs": [
+        "resizable-split",
+        "code-diff",
+        "scroll-area",
+        "side-panel"
+      ],
+      "consider": [
+        {
+          "id": "nav-list",
+          "when": "the rows are places to go in a sidebar, at most three levels deep"
+        },
+        {
+          "id": "list",
+          "when": "the rows are flat and carry their own actions"
+        },
+        {
+          "id": "activity-tree",
+          "when": "the rows are steps and calls of an agent run"
+        }
+      ],
+      "guidance": [
+        "Give every item a value that is unique in the whole tree, such as its path; value, expanded and the callbacks speak in these values.",
+        "Keep the end slot short and tabular (counts, a status letter); put actions in the view the selection opens, not in the row.",
+        "Render the children of a branch only when it is open, or pass loading while they are fetched; for thousands of rows, show the open part only."
+      ],
+      "labelRequired": true,
+      "import": "import { Tree, TreeItem } from '@caustic-ui/react';",
+      "exports": [
+        "Tree",
+        "TreeItem"
+      ],
+      "el": "div",
+      "props": {
+        "aria-label": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the tree (\"Changed files\")."
+        },
+        "children": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "TreeItem elements: the top level of the tree."
+        },
+        "defaultExpanded": {
+          "type": "readonly string[]",
+          "default": [],
+          "required": false,
+          "description": "Values of the branches open at first (uncontrolled)."
+        },
+        "defaultValue": {
+          "type": "string | null",
+          "default": null,
+          "required": false,
+          "description": "Selected item value at first (uncontrolled)."
+        },
+        "emptyLabel": {
+          "type": "ReactNode",
+          "default": "Empty",
+          "required": false,
+          "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+        },
+        "expanded": {
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Values of the open branches (controlled)."
+        },
+        "gap": {
+          "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+          "default": "auto",
+          "required": false,
+          "description": "Space between rows: auto (flush, the default) or a gap token.",
+          "values": [
+            "auto",
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ]
+        },
+        "guides": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Draws a 1px border-subtle guide down the centre of each indent level; the guides of the hovered and the selected row step up to border."
+        },
+        "loadingLabel": {
+          "type": "string",
+          "default": "Loading",
+          "required": false,
+          "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+        },
+        "size": {
+          "type": "'sm' | 'md'",
+          "default": "md",
+          "required": false,
+          "description": "Row height and type: md 28 with body text (default), sm 24 with small text. The end slot is one step smaller (small, caption).",
+          "values": [
+            "sm",
+            "md"
+          ]
+        },
+        "value": {
+          "type": "string | null",
+          "required": false,
+          "description": "Selected item value (controlled). null selects nothing."
+        }
+      },
+      "exportProps": {
+        "Tree": {
+          "aria-label": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the tree (\"Changed files\")."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "TreeItem elements: the top level of the tree."
+          },
+          "defaultExpanded": {
+            "type": "readonly string[]",
+            "default": [],
+            "required": false,
+            "description": "Values of the branches open at first (uncontrolled)."
+          },
+          "defaultValue": {
+            "type": "string | null",
+            "default": null,
+            "required": false,
+            "description": "Selected item value at first (uncontrolled)."
+          },
+          "emptyLabel": {
+            "type": "ReactNode",
+            "default": "Empty",
+            "required": false,
+            "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+          },
+          "expanded": {
+            "type": "readonly string[]",
+            "required": false,
+            "description": "Values of the open branches (controlled)."
+          },
+          "gap": {
+            "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+            "default": "auto",
+            "required": false,
+            "description": "Space between rows: auto (flush, the default) or a gap token.",
+            "values": [
+              "auto",
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          "guides": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Draws a 1px border-subtle guide down the centre of each indent level; the guides of the hovered and the selected row step up to border."
+          },
+          "loadingLabel": {
+            "type": "string",
+            "default": "Loading",
+            "required": false,
+            "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+          },
+          "onExpandedChange": {
+            "type": "(expanded: readonly string[]) => void",
+            "required": false,
+            "description": "a branch opens or closes by pointer, Enter, Space or the arrow keys; the argument is the new list of open branches"
+          },
+          "onValueChange": {
+            "type": "(value: string) => void",
+            "required": false,
+            "description": "an item is chosen by pointer, Enter or Space; the argument is its value (also fires for branches)"
+          },
+          "size": {
+            "type": "'sm' | 'md'",
+            "default": "md",
+            "required": false,
+            "description": "Row height and type: md 28 with body text (default), sm 24 with small text. The end slot is one step smaller (small, caption).",
+            "values": [
+              "sm",
+              "md"
+            ]
+          },
+          "value": {
+            "type": "string | null",
+            "required": false,
+            "description": "Selected item value (controlled). null selects nothing."
+          }
+        },
+        "TreeItem": {
+          "branch": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "A branch with no children yet: it shows the disclosure, and the empty line when open."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Nested TreeItem elements; any child makes the item a branch."
+          },
+          "disabled": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Cannot be selected or opened; it still takes focus so it can be read."
+          },
+          "end": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "End of the row: counts, marks, a status letter. Several nodes sit 8 apart."
+          },
+          "icon": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Leading glyph (a file or folder icon), in a 16 box on the first line."
+          },
+          "label": {
+            "type": "ReactNode",
+            "required": true,
+            "description": "The row text."
+          },
+          "loading": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "The children are loading: the item is a branch and, when open, shows the busy line."
+          },
+          "muted": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Quiet row text (text-tertiary), for an item that is gone or ignored. Still selectable."
+          },
+          "openIcon": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Leading glyph while the branch is open (an open folder); unset keeps icon."
+          },
+          "textValue": {
+            "type": "string",
+            "required": false,
+            "description": "The text typeahead matches; set it when label is not a plain string."
+          },
+          "value": {
+            "type": "string",
+            "required": true,
+            "description": "Identifies the item in value, expanded and the callbacks; unique in the tree."
+          }
+        }
+      },
+      "variants": {
+        "gap": {
+          "values": [
+            "auto",
+            "none",
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "default": "auto",
+          "description": "Space between rows. auto keeps them flush (0); a token sets none 0, xs 4, sm 8, md 12, lg 16, xl 24.",
+          "owner": "root"
+        },
+        "guides": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
+        }
+      },
+      "sizes": {
+        "values": [
+          "sm",
+          "md"
+        ],
+        "default": "md"
+      },
+      "parts": [
+        {
+          "name": "TreeItem",
+          "slot": "item",
+          "el": "div",
+          "parent": "Tree",
+          "required": false,
+          "description": "One row. Nest TreeItem elements as its children to make it a branch; branch or loading make one without children."
+        }
+      ],
+      "slots": [
+        {
+          "slot": "indent",
+          "dataSlot": "tree-indent",
+          "el": "span",
+          "optional": false
+        },
+        {
+          "slot": "root",
+          "dataSlot": "tree",
+          "el": "div",
+          "optional": false
+        },
+        {
+          "slot": "item",
+          "dataSlot": "tree-item",
+          "el": "div",
+          "optional": false
+        },
+        {
+          "slot": "toggle",
+          "dataSlot": "tree-toggle",
+          "el": "span",
+          "parent": "item",
+          "optional": false
+        },
+        {
+          "slot": "icon",
+          "dataSlot": "tree-icon",
+          "el": "span",
+          "parent": "item",
+          "optional": true
+        },
+        {
+          "slot": "label",
+          "dataSlot": "tree-label",
+          "el": "span",
+          "parent": "item",
+          "optional": false
+        },
+        {
+          "slot": "end",
+          "dataSlot": "tree-end",
+          "el": "span",
+          "parent": "item",
+          "optional": true
+        },
+        {
+          "slot": "note",
+          "dataSlot": "tree-note",
+          "el": "div",
+          "optional": false
+        }
+      ],
+      "events": {
+        "onExpandedChange": {
+          "payload": "readonly string[]",
+          "when": "a branch opens or closes by pointer, Enter, Space or the arrow keys; the argument is the new list of open branches",
+          "owner": "root"
+        },
+        "onValueChange": {
+          "payload": "string",
+          "when": "an item is chosen by pointer, Enter or Space; the argument is its value (also fires for branches)",
+          "owner": "root"
+        }
+      },
+      "keyboard": {
+        "Tab": "enters the tree on one row (the last focused, else the selected, else the first) and leaves it on the next Tab",
+        "Arrow Down / Arrow Up": "moves to the next or previous visible row; it stops at the ends",
+        "Arrow Right": "opens a closed branch; on an open branch moves to its first child; does nothing on a leaf",
+        "Arrow Left": "closes an open branch; otherwise moves to the parent row",
+        "Home / End": "moves to the first or last visible row",
+        "Enter / Space": "selects the row; on a branch also opens or closes it",
+        "Type letters": "moves to the next row whose text starts with the typed letters"
+      },
+      "pointer": [
+        "hovering a row fills it with fill-hover; the selected row keeps fill-selected",
+        "pressing a row selects it; pressing a branch also opens or closes it and turns the chevron"
+      ],
+      "a11y": {
+        "labelRequired": true,
+        "notes": [
+          "role tree with role treeitem rows. The rows are siblings in the DOM, so each carries aria-level, aria-setsize and aria-posinset; branches carry aria-expanded and the selected row aria-selected.",
+          "One row is in the tab order at a time (roving tabindex); focus is a visible ring apart from the selected fill, so the two never read as one.",
+          "The chevron, the icon, the indent guides and the busy and empty lines are decorative; a loading branch says it with aria-busy.",
+          "Put the meaning of end marks into words when it matters: a status letter alone (\"M\") is a visual code; give the row an aria-label or visually hidden text such as \"modified\".",
+          "The chevron turn uses duration-quick and stops under reduced motion."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [
+        "loading-indicator"
+      ],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "tree",
+          "title": "Tree",
+          "code": "<Files />"
+        },
+        {
+          "id": "tree-guides",
+          "title": "Tree guides",
+          "code": "<Files guides />"
+        },
+        {
+          "id": "tree-small",
+          "title": "Tree small",
+          "code": "<Files size=\"sm\" guides />"
+        },
+        {
+          "id": "tree-states",
+          "title": "Tree states",
+          "code": "function States(props: Record<string, unknown>) {\n  return (\n    <Tree\n      aria-label=\"Project\"\n      defaultExpanded={['generated', 'empty']}\n      loadingLabel=\"Loading\"\n      emptyLabel=\"Empty\"\n      {...props}\n    >\n      <TreeItem\n        value=\"generated\"\n        label=\"generated\"\n        icon={<Folder />}\n        openIcon={<FolderOpen />}\n        loading\n      />\n      <TreeItem\n        value=\"empty\"\n        label=\"empty-folder\"\n        icon={<Folder />}\n        openIcon={<FolderOpen />}\n        branch\n      />\n      <TreeItem value=\"locked\" label=\"locked.lock\" icon={<File />} disabled />\n      <TreeItem\n        value=\"long\"\n        label=\"an-extremely-long-file-name-that-does-not-fit-the-row.tsx\"\n        icon={<File />}\n        end={\n          <>\n            <span>+1902</span>\n            <span>−473</span>\n            <span>M</span>\n          </>\n        }\n      />\n    </Tree>\n  );\n}\n\n<States />"
         }
       ]
     },

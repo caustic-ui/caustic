@@ -2902,6 +2902,27 @@
       ]
     },
     {
+      "id": "tree",
+      "kind": "component",
+      "title": "tree",
+      "files": [
+        "components/tree/index.ts",
+        "components/tree/tree.tsx",
+        "components/tree/tree.variants.ts"
+      ],
+      "dependencies": {
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "hook-use-controllable-state",
+        "icons",
+        "lib-cn",
+        "lib-common-props",
+        "lib-cva-types",
+        "loading-indicator"
+      ]
+    },
+    {
       "id": "well-card",
       "kind": "component",
       "title": "well-card",
