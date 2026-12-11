@@ -1,0 +1,329 @@
+/* ───────────────────────────────────────────────────────────────────────────
+ * The theme tool
+ *
+ * The tool's chrome is Caustic components and token utilities; nothing of it
+ * is styled here. This file holds only what a utility cannot say: the dotted
+ * canvas, the boards (the largest 16:10 that fits the canvas, a frame that
+ * scrolls a zoomed screen, the grid of all screens) and the control panel's
+ * place in fullscreen (an overlay that slides in from the end edge).
+ * Everything reads --cs-* tokens from the tool's own data-theme="dark" root.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/* The canvas: a dotted grid on the sunken ground. */
+.cx-tt-canvas {
+  background-color: var(--cs-color-bg-sunken);
+  background-image: radial-gradient(var(--cs-color-border) 1px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
+/* The boards fit the room the canvas has, whatever its shape. The box is a
+   size container and each board takes the largest 16:10 that fits with its
+   caption (24px) and the gap above it (8px). */
+.cx-tt-stagebox {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 24px;
+  container-type: size;
+}
+
+.cx-tt-boards {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+}
+
+.cx-tt-board {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: min(100cqw, calc((100cqh - 32px) * 1.6));
+}
+
+.cx-tt-boards[data-count='2'] .cx-tt-board {
+  width: min(calc((100cqw - 24px) / 2), calc((100cqh - 32px) * 1.6));
+}
+
+/* A canvas too narrow for two boards side by side stacks them, each as large
+   as half the height allows. */
+@container (max-width: 720px) {
+  .cx-tt-boards[data-count='2'] {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cx-tt-boards[data-count='2'] .cx-tt-board {
+    width: min(100cqw, calc((100cqh - 72px) / 2 * 1.6));
+  }
+}
+
+/* All screens at once: two columns of thumbnails, each with its name under it
+   (24px, 8px above it), sized so both rows fit the canvas: two boards, two
+   captions with their gaps (64px) and the gap between the rows (16px). */
+.cx-tt-all {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 16px 24px;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.cx-tt-all .cx-tt-board {
+  width: min(calc((100cqw - 24px) / 2), calc((100cqh - 80px) / 2 * 1.6));
+}
+
+/* A narrow canvas takes one column at its full width and scrolls the list.
+   The padding keeps the focus ring of a thumbnail inside the scroller. */
+@container (max-width: 720px) {
+  .cx-tt-all {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100cqw;
+    max-height: 100cqh;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .cx-tt-all .cx-tt-board {
+    width: 100%;
+  }
+}
+
+/* The frame scrolls the screen inside it when the screen is taller than 16:10.
+   The gutter is always kept, so the zoom does not change when a bar appears. */
+.cx-tt-board-frame {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--cs-radius-md);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  box-shadow: 0 0 0 1px var(--cs-color-border);
+}
+
+.cx-tt-board-frame:focus-visible {
+  outline: 2px solid var(--cs-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.cx-tt-board-frame[data-pick] {
+  cursor: pointer;
+}
+
+/* A thumbnail shows the top of the screen and does not scroll. */
+.cx-tt-board-frame[data-thumb] {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.cx-tt-board-frame[data-thumb]:hover {
+  box-shadow: 0 0 0 1.5px var(--cs-color-text-tertiary);
+}
+
+/* The appearance being edited, when both are on show: the edge takes ink. */
+.cx-tt-board[data-edited] .cx-tt-board-frame {
+  box-shadow: 0 0 0 1.5px var(--cs-color-text);
+}
+
+.cx-tt-board-skin {
+  min-height: 100%;
+}
+
+/* The screen at its layout width, zoomed to the frame (width and zoom are set
+   inline). One grid row, at least as tall as the layout height, so a screen
+   fills the frame and grows past it when its content needs more. */
+.cx-tt-board-fit {
+  display: grid;
+  grid-template-rows: minmax(var(--cx-tt-board-h), auto);
+  transform-origin: 0 0;
+}
+
+/* The screens ask for the height of a fixed frame (h-full). In a board the
+   row is the height, and it may be taller than the frame. */
+.cx-tt-board-fit > * {
+  height: auto;
+  min-width: 0;
+}
+
+/* ── The control panel ───────────────────────────────────────────────────────
+ * Docked, the panel is a column of the shell. In fullscreen it leaves the
+ * flow and lies over the preview from the end edge, under the stage's tab row
+ * (--cx-tt-panel-top), and slides in when it is opened. The preview keeps its
+ * size either way. */
+.cx-tt-panel {
+  position: relative;
+  display: flex;
+  flex: none;
+  min-height: 0;
+  transition: transform var(--cs-duration-base) cubic-bezier(0.2, 0, 0, 1);
+}
+
+.cx-tt-panel[data-overlay] {
+  position: absolute;
+  top: var(--cx-tt-panel-top, 0px);
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  transform: translateX(100%);
+}
+
+.cx-tt-panel[data-overlay][data-open] {
+  transform: none;
+}
+
+.cx-tt-panel-body {
+  display: flex;
+  min-height: 0;
+}
+
+/* Closed, the panel is off the edge; it is hidden once it has slid out, so
+   its shadow does not show at the edge. */
+.cx-tt-panel[data-overlay]:not([data-open]) .cx-tt-panel-body {
+  visibility: hidden;
+  transition: visibility 0s linear var(--cs-duration-base);
+}
+
+/* The Controls button: at the end edge, centred on the preview. Inside the
+   panel's box it sits just outside the start edge and travels with the panel. */
+.cx-tt-panel-handle {
+  position: absolute;
+  top: calc(50% + var(--cx-tt-panel-top, 0px) / 2);
+  right: 0;
+  z-index: 20;
+  padding: 8px;
+  transform: translateY(-50%);
+}
+
+.cx-tt-panel > .cx-tt-panel-handle {
+  top: 50%;
+  right: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-tt-panel,
+  .cx-tt-panel[data-overlay]:not([data-open]) .cx-tt-panel-body {
+    transition: none;
+  }
+}
+
+/* Fullscreen: the top bar's tools as one floating toolbar, centred at the
+   bottom of the preview, above the overlay panel. */
+.cx-tt-toolbar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 30;
+  transform: translateX(-50%);
+}
+
+/* Fullscreen: the screen fills the stage edge to edge. No canvas shows around
+   it, and the frame, its radius and the caption go. With both appearances on
+   show each takes half the width. */
+.cx-tt-stagebox[data-fill] {
+  margin: 0;
+  place-items: stretch;
+}
+
+.cx-tt-stagebox[data-fill] .cx-tt-boards {
+  gap: 0;
+  align-items: stretch;
+}
+
+.cx-tt-stagebox[data-fill] .cx-tt-board {
+  display: block;
+  width: 100cqw;
+  height: 100cqh;
+}
+
+.cx-tt-stagebox[data-fill] .cx-tt-boards[data-count='2'] .cx-tt-board {
+  width: 50cqw;
+  height: 100cqh;
+}
+
+.cx-tt-stagebox[data-fill] .cx-tt-board > :not(.cx-tt-board-frame) {
+  display: none;
+}
+
+.cx-tt-stagebox[data-fill] .cx-tt-board-frame {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@container (max-width: 720px) {
+  .cx-tt-stagebox[data-fill] .cx-tt-boards[data-count='2'] .cx-tt-board {
+    width: 100cqw;
+    height: 50cqh;
+  }
+}
+
+/* ── A live board ────────────────────────────────────────────────────────────
+ * The link before the boards that takes the keyboard past the live screen to
+ * the controls. It is out of sight until it has focus. */
+.cx-tt-skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+}
+
+.cx-tt-skip:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* An overlay a live board opened (a menu, a listbox, a popover, a tooltip, a
+   dialog and its scrim). It is a child of the body, marked by BoardScreen with
+   data-theme and the board's inline inputs. Like `.cx-skin`, it derives again
+   what the token file derives only on :root: the radii and the Tailwind twins.
+   It paints no background of its own. */
+body {
+  --cx-tt-corner-base: var(--cs-corner-scale);
+}
+
+[data-cx-board-layer] {
+  --cs-corner-scale: calc(var(--cx-tt-corner-base) * var(--cx-corner, 1));
+  --cs-radius-xs: calc(6px * var(--cs-corner-scale));
+  --cs-radius-sm: calc(10px * var(--cs-corner-scale));
+  --cs-radius-md: calc(14px * var(--cs-corner-scale));
+  --cs-radius-lg: calc(18px * var(--cs-corner-scale));
+  --cs-radius-xl: calc(24px * var(--cs-corner-scale));
+  --radius-xs: var(--cs-radius-xs);
+  --radius-sm: var(--cs-radius-sm);
+  --radius-md: var(--cs-radius-md);
+  --radius-lg: var(--cs-radius-lg);
+  --radius-xl: var(--cs-radius-xl);
+
+  --font-ui: var(--cs-font-ui);
+
+  --spacing-control-xs: var(--cs-control-xs);
+  --spacing-control-sm: var(--cs-control-sm);
+  --spacing-control-md: var(--cs-control-md);
+  --spacing-control-lg: var(--cs-control-lg);
+  --spacing-control-xl: var(--cs-control-xl);
+  --spacing-control-2xl: var(--cs-control-2xl);
+  --spacing-field-xs: var(--cs-field-xs);
+  --spacing-field-sm: var(--cs-field-sm);
+  --spacing-field-md: var(--cs-field-md);
+  --spacing-field-lg: var(--cs-field-lg);
+  --spacing-row-xs: var(--cs-row-xs);
+  --spacing-row-sm: var(--cs-row-sm);
+  --spacing-row-md: var(--cs-row-md);
+  --spacing-row-lg: var(--cs-row-lg);
+  --spacing-row-xl: var(--cs-row-xl);
+  --spacing-row-2xl: var(--cs-row-2xl);
+
+  color: var(--cs-color-text);
+  font-family: var(--cs-font-ui);
+}

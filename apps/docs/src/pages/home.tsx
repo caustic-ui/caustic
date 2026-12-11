@@ -8,7 +8,7 @@ import {
   foundationPages,
 } from '../data.ts';
 import { hrefFor, navigate } from '../router.ts';
-import { CausticMark } from '../shell.tsx';
+import { CausticMark } from '../brand.tsx';
 import { CopyButton, Page, Section } from '../ui.tsx';
 
 const QUICK_START_LINES = [

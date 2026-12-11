@@ -1,0 +1,3203 @@
+/* ───────────────────────────────────────────────────────────────────────────
+ * Caustic site
+ * A bespoke marketing stage: obsidian ground, two-tone type, hairline frames,
+ * one dithered light material and one signal colour. App tokens are
+ * intentionally not used here. Everything is prefixed cx-. Spacing uses
+ * 4, 8, 12, 16, 24, 32, 48, 64, 96.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+@property --cx-split {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+.cx {
+  --cx-bg: #070708;
+  --cx-ink: #edeef0;
+  --cx-mut: #85868c;
+  --cx-faint: #57585e;
+  --cx-line: rgba(255, 255, 255, 0.08);
+  --cx-line-2: rgba(255, 255, 255, 0.15);
+  --cx-panel: #0d0d0f;
+  --cx-signal: #ff7a4d;
+  --cx-sans: 'Geist', 'SUIT Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cx-mono-font: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --cx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  min-height: 100vh;
+  background: var(--cx-bg);
+  color: var(--cx-ink);
+  font-family: var(--cx-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+  overflow-x: clip;
+}
+
+.cx *,
+.cx *::before,
+.cx *::after {
+  box-sizing: border-box;
+}
+
+/* Real Caustic screens live inside .cx-real and keep their own styles: this
+   sheet is unlayered, so every element rule below has to step around them. */
+.cx :where(:is(h1, h2, h3, p, ul, dl, dd, figure):not(.cx-real *)) {
+  margin: 0;
+  padding: 0;
+}
+
+.cx :where(button:not(.cx-real *)) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+.cx :where(a:not(.cx-real *)) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cx :where(:focus-visible:not(.cx-real *)) {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.cx-wrap {
+  width: 100%;
+  max-width: 1264px;
+  margin-inline: auto;
+  padding-inline: 40px;
+}
+
+.cx-mono {
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+.cx-dim {
+  color: var(--cx-faint);
+}
+
+.cx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Navigation ──────────────────────────────────────────────────────────── */
+.cx-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.cx-nav[data-scrolled] {
+  background: rgba(7, 7, 8, 0.78);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-bottom-color: var(--cx-line);
+}
+
+.cx-nav-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 64px;
+}
+
+.cx-nav-row > :last-child {
+  justify-self: end;
+}
+
+.cx-brandmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--cx-ink);
+}
+
+.cx-brandmark svg {
+  color: var(--cx-ink);
+}
+
+.cx-nav-links {
+  display: flex;
+  gap: 30px;
+  font-size: 14px;
+  color: var(--cx-mut);
+}
+
+.cx-nav-links a {
+  transition: color 0.2s;
+}
+
+.cx-nav-links a:hover {
+  color: var(--cx-ink);
+}
+
+/* ── Buttons & links ─────────────────────────────────────────────────────── */
+.cx .cx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--cx-ease);
+}
+
+.cx .cx-btn:active {
+  transform: scale(0.975);
+}
+
+.cx .cx-btn svg {
+  transition: transform 0.3s var(--cx-ease);
+}
+
+.cx .cx-btn:hover svg {
+  transform: translateX(3px);
+}
+
+.cx .cx-btn-solid {
+  background: #f1f1f2;
+  color: #0a0a0b;
+}
+
+.cx .cx-btn-solid:hover {
+  background: #ffffff;
+}
+
+.cx .cx-btn-quiet {
+  border: 1px solid var(--cx-line-2);
+  color: var(--cx-ink);
+}
+
+.cx .cx-btn-quiet:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.cx .cx-btn-sm {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.cx .cx-textlink {
+  font-size: 13px;
+  color: var(--cx-mut);
+  text-decoration: underline;
+  text-decoration-color: var(--cx-line-2);
+  text-underline-offset: 4px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+
+.cx .cx-textlink:hover,
+.cx .cx-textlink[aria-expanded='true'] {
+  color: var(--cx-ink);
+  text-decoration-color: var(--cx-ink);
+}
+
+.cx .cx-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  font-family: var(--cx-mono-font);
+  font-size: 12.5px;
+  color: var(--cx-mut);
+  transition: color 0.2s;
+}
+
+.cx .cx-copy:hover,
+.cx .cx-copy[data-copied] {
+  color: var(--cx-ink);
+}
+
+.cx-copy-prompt {
+  color: var(--cx-faint);
+}
+
+.cx-copy-icon {
+  display: inline-flex;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.cx-copy:hover .cx-copy-icon,
+.cx-copy[data-copied] .cx-copy-icon {
+  opacity: 1;
+}
+
+.cx .cx-arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cx-arrow-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  transition:
+    background-color 0.2s,
+    transform 0.3s var(--cx-ease);
+}
+
+.cx-arrow-link:hover .cx-arrow-ring {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateX(3px);
+}
+
+/* ── Type ────────────────────────────────────────────────────────────────── */
+.cx-h1 {
+  font-size: clamp(34px, 4vw, 54px);
+  line-height: 1.07;
+  font-weight: 450;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+
+.cx-h1 span,
+.cx-h2 span {
+  display: block;
+  color: var(--cx-mut);
+}
+
+.cx-h2 {
+  font-size: clamp(26px, 2.7vw, 36px);
+  line-height: 1.14;
+  font-weight: 450;
+  letter-spacing: -0.032em;
+}
+
+.cx-lede {
+  max-width: 500px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--cx-mut);
+}
+
+/* ── Stage: the dithered light plate every vignette sits on ──────────────── */
+.cx-stage {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--cx-line);
+  background: #0a0a0b;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cx-field {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.cx-stage-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.85;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+.cx-hero {
+  padding-top: 56px;
+}
+
+.cx-hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: start;
+  padding-bottom: 72px;
+}
+
+.cx-hero-copy {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  max-width: 780px;
+  padding-top: 24px;
+}
+
+.cx-hero-sub {
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--cx-mut);
+}
+
+.cx-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.cx-fig {
+  display: grid;
+  gap: 18px;
+  width: 380px;
+}
+
+.cx-fig-canvas {
+  display: block;
+  width: 380px;
+  height: 380px;
+}
+
+.cx-fig figcaption {
+  max-width: 330px;
+  line-height: 1.65;
+}
+
+.cx-fig figcaption span {
+  color: var(--cx-mut);
+  margin-right: 8px;
+}
+
+.cx-hero-stage {
+  height: 700px;
+  padding: 48px 40px 0;
+}
+
+/* A frame for real Caustic screens: the landing page only draws the window. */
+.cx-real {
+  position: relative;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  overflow: hidden;
+  box-shadow:
+    0 40px 120px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+  animation: cx-rise 1.1s var(--cx-ease) both;
+}
+
+.cx-real::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  background: linear-gradient(180deg, transparent, rgba(7, 7, 8, 0.9));
+  pointer-events: none;
+}
+
+/* ── Method strip ────────────────────────────────────────────────────────── */
+
+.cx-principle-canvas {
+  display: block;
+  width: 100%;
+  height: 200px;
+}
+
+/* ── Governance vignette ─────────────────────────────────────────────────── */
+
+/* Real screens that keep their own frame: only the reset exclusion applies. */
+.cx-real.cx-real-bare {
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  animation: none;
+}
+
+.cx-real.cx-real-bare::after {
+  display: none;
+}
+
+/* ── Grammar vignette ────────────────────────────────────────────────────── */
+
+@keyframes cx-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cx-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Adaptation vignette ─────────────────────────────────────────────────── */
+
+.cx-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 0 0;
+}
+
+.cx-bridge p {
+  font-size: clamp(18px, 1.7vw, 22px);
+  font-weight: 450;
+  letter-spacing: -0.022em;
+  line-height: 1.35;
+}
+
+.cx-bridge p span {
+  color: var(--cx-mut);
+}
+
+/* ── Close & footer ──────────────────────────────────────────────────────── */
+
+.cx-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 36px 104px;
+  font-size: 13px;
+}
+
+.cx-footer .cx-brandmark {
+  font-size: 15px;
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes cx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+
+  .cx-fig,
+  .cx-fig-canvas {
+    width: 300px;
+  }
+
+  .cx-fig-canvas {
+    height: 300px;
+  }
+}
+
+@media (max-width: 860px) {
+  .cx-wrap {
+    padding-inline: 20px;
+  }
+
+  .cx-nav-links {
+    display: none;
+  }
+
+  .cx-nav-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .cx-hero-top {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 48px;
+  }
+
+  .cx-fig {
+    display: none;
+  }
+
+  .cx-hero-stage {
+    height: 440px;
+    padding: 24px 0 0 24px;
+  }
+
+  .cx-bridge {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx *,
+  .cx *::before,
+  .cx *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Logos, chips, trust band ────────────────────────────────────────────── */
+.cx-logo {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.cx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.cx .cx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--cx-line-2);
+  border-radius: 999px;
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  color: var(--cx-mut);
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.cx .cx-chip:not([data-static]):hover {
+  color: var(--cx-ink);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.cx-chip-meta {
+  padding-left: 8px;
+  border-left: 1px solid var(--cx-line-2);
+  color: var(--cx-ink);
+}
+
+.cx-nav-end {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.cx-band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 56px;
+  padding-block: 44px;
+  border-bottom: 1px solid var(--cx-line);
+}
+
+.cx-band-trust,
+.cx-band-works {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.cx-band-label {
+  flex: none;
+  font-family: var(--cx-mono-font);
+  font-size: 11px;
+  color: var(--cx-faint);
+}
+
+.cx-band-org {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.cx-band-org img {
+  filter: grayscale(1) brightness(1.5) contrast(0.95);
+  opacity: 0.9;
+}
+
+.cx-band-org .cx-dim {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+
+.cx-marquee {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.cx-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cx-marquee 38s linear infinite;
+}
+
+.cx-marquee:hover .cx-marquee-track {
+  animation-play-state: paused;
+}
+
+.cx-marquee-row {
+  display: flex;
+  flex: none;
+  gap: 56px;
+  margin: 0;
+  padding: 0 28px;
+  list-style: none;
+}
+
+.cx-marquee-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  white-space: nowrap;
+  color: #c9cace;
+}
+
+@keyframes cx-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Segmented switch ────────────────────────────────────────────────────── */
+.cx-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--cx-line);
+  border-radius: 7px;
+}
+
+.cx .cx-seg-item {
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-family: var(--cx-mono-font);
+  font-size: 11px;
+  color: var(--cx-mut);
+}
+
+.cx .cx-seg-item[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--cx-ink);
+}
+
+/* ── Runs anywhere: a half-height band ───────────────────────────────────── */
+.cx-any {
+  padding-top: 24px;
+}
+
+.cx-any-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 56px;
+  align-items: center;
+  padding: 40px 48px;
+  border: 1px solid var(--cx-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.cx-any-copy {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.cx-any-copy h3 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cx-any-copy h3 span {
+  color: var(--cx-mut);
+}
+
+.cx-any-copy p {
+  max-width: 440px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cx-mut);
+}
+
+.cx-any-cmd {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--cx-mono-font);
+  font-size: 12.5px;
+  color: var(--cx-ink);
+}
+
+.cx-any-cmd span {
+  margin-right: 6px;
+  color: var(--cx-faint);
+}
+
+.cx-any-map {
+  display: grid;
+  grid-template-columns: auto 88px minmax(0, 1fr);
+  align-items: stretch;
+  height: 200px;
+}
+
+.cx-any-sources {
+  display: grid;
+  align-content: space-around;
+  padding: 26px 0;
+}
+
+.cx-any-source {
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  font-family: var(--cx-mono-font);
+  font-size: 13px;
+  color: var(--cx-ink);
+}
+
+.cx-any-source small {
+  font-size: 10.5px;
+  color: var(--cx-mut);
+}
+
+.cx-any-wires {
+  width: 100%;
+  height: 100%;
+}
+
+.cx-any-wires path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  vector-effect: non-scaling-stroke;
+  animation: cx-any-flow 1.4s linear infinite;
+}
+
+.cx-any-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cx-any-targets li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13.5px;
+  color: var(--cx-ink);
+  white-space: nowrap;
+}
+
+.cx-any-glyph {
+  width: 18px;
+  font-family: var(--cx-mono-font);
+  font-size: 11px;
+  color: var(--cx-mut);
+}
+
+@keyframes cx-any-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+/* ── Grammar and check: the drifted screen and its finding ───────────────── */
+.cx-fit {
+  transform-origin: 0 0;
+}
+
+@media (max-width: 980px) {
+  .cx-any-frame {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 20px;
+  }
+
+  .cx-any-map {
+    grid-template-columns: auto 48px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .cx-any-targets {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: 36px;
+  }
+
+  .cx-any-map {
+    height: auto;
+  }
+}
+
+/* ── FAQ ─────────────────────────────────────────────────────────────────── */
+.cx-faq {
+  display: grid;
+  margin-left: 340px;
+  border-top: 1px solid var(--cx-line);
+}
+
+.cx-faq-item {
+  border-bottom: 1px solid var(--cx-line);
+}
+
+.cx-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+  font-size: 17px;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cx-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.cx-faq-mark {
+  position: relative;
+  flex: none;
+  width: 11px;
+  height: 11px;
+}
+
+.cx-faq-mark::before,
+.cx-faq-mark::after {
+  content: '';
+  position: absolute;
+  inset: 5px 0 auto;
+  height: 1px;
+  background: var(--cx-mut);
+  transition: transform 0.3s var(--cx-ease);
+}
+
+.cx-faq-mark::after {
+  transform: rotate(90deg);
+}
+
+.cx-faq-item[open] .cx-faq-mark::after {
+  transform: rotate(0deg);
+}
+
+.cx .cx-faq-item p {
+  max-width: 620px;
+  padding-bottom: 24px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--cx-mut);
+}
+
+.cx-footer-links {
+  display: flex;
+  gap: 22px;
+  color: var(--cx-mut);
+}
+
+.cx-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.2s;
+}
+
+.cx-footer-links a:hover {
+  color: var(--cx-ink);
+}
+
+@media (max-width: 980px) {
+  .cx-band {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .cx-faq {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-marquee-track {
+    animation: none;
+  }
+}
+
+/* ── Pricing page and the landing page's price strip ─────────────────────── */
+.cx-nav-links a[aria-current='page'] {
+  color: var(--cx-ink);
+}
+
+.cx-bespoke {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cx-pack {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 40px 36px;
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx-pack:first-child {
+  border-left: 0;
+}
+
+.cx-pack h3 {
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cx-pack p {
+  min-height: 66px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--cx-mut);
+}
+
+.cx-pack dl {
+  display: flex;
+  gap: 40px;
+  margin: 12px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--cx-line);
+}
+
+.cx-pack dt {
+  font-family: var(--cx-mono-font);
+  font-size: 11px;
+  color: var(--cx-faint);
+}
+
+.cx-pack dd {
+  margin: 6px 0 0;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  color: var(--cx-ink);
+}
+
+.cx-papers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+}
+
+.cx-paper h3 {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--cx-line);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--cx-ink);
+}
+
+.cx-paper dl {
+  margin: 0;
+}
+
+.cx-paper dl > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cx-line);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.cx-paper dt {
+  color: var(--cx-mut);
+}
+
+.cx-paper dd {
+  margin: 0;
+  color: #c4c5c9;
+}
+
+@media (max-width: 980px) {
+  .cx-bespoke,
+  .cx-papers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx-pack {
+    padding: 24px 0;
+    border-left: 0;
+    border-top: 1px solid var(--cx-line);
+  }
+
+  .cx-pack:first-child {
+    border-top: 0;
+  }
+
+  .cx-bespoke {
+    padding: 0 24px;
+  }
+
+  .cx-pack p {
+    min-height: 0;
+  }
+}
+@property --cx-wipe {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+/* ── Token scope ─────────────────────────────────────────────────────────────
+ * A skin is data-theme plus --cs-* overrides set inline (tokens.ts). The token
+ * file derives the radii and the Tailwind theme twins on :root, where a nested
+ * override cannot reach them, so the scope derives them again. On :root, in an
+ * app, the --cs-* overrides alone are enough.
+ */
+.cx-skin {
+  --cs-corner-scale: calc(var(--cx-corner-base) * var(--cx-corner, 1));
+  --cs-radius-xs: calc(6px * var(--cs-corner-scale));
+  --cs-radius-sm: calc(10px * var(--cs-corner-scale));
+  --cs-radius-md: calc(14px * var(--cs-corner-scale));
+  --cs-radius-lg: calc(18px * var(--cs-corner-scale));
+  --cs-radius-xl: calc(24px * var(--cs-corner-scale));
+  --radius-xs: var(--cs-radius-xs);
+  --radius-sm: var(--cs-radius-sm);
+  --radius-md: var(--cs-radius-md);
+  --radius-lg: var(--cs-radius-lg);
+  --radius-xl: var(--cs-radius-xl);
+
+  --font-ui: var(--cs-font-ui);
+
+  --spacing-control-xs: var(--cs-control-xs);
+  --spacing-control-sm: var(--cs-control-sm);
+  --spacing-control-md: var(--cs-control-md);
+  --spacing-control-lg: var(--cs-control-lg);
+  --spacing-control-xl: var(--cs-control-xl);
+  --spacing-control-2xl: var(--cs-control-2xl);
+  --spacing-field-xs: var(--cs-field-xs);
+  --spacing-field-sm: var(--cs-field-sm);
+  --spacing-field-md: var(--cs-field-md);
+  --spacing-field-lg: var(--cs-field-lg);
+  --spacing-row-xs: var(--cs-row-xs);
+  --spacing-row-sm: var(--cs-row-sm);
+  --spacing-row-md: var(--cs-row-md);
+  --spacing-row-lg: var(--cs-row-lg);
+  --spacing-row-xl: var(--cs-row-xl);
+  --spacing-row-2xl: var(--cs-row-2xl);
+
+  background: var(--cs-color-bg);
+}
+
+.cx-real.cx-real-bare.cx-fill {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── 03 Customizer ───────────────────────────────────────────────────────── */
+
+.cx-axis {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border-bottom: 1px solid var(--cx-line);
+}
+
+.cx-axis:last-child {
+  border-bottom: 0;
+}
+
+.cx-axis-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cx-axis-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+
+.cx-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cx .cx-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--cx-line);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--cx-mut);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.cx .cx-opt:hover {
+  border-color: var(--cx-line-2);
+  color: var(--cx-ink);
+}
+
+.cx .cx-opt[aria-pressed='true'] {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cx-ink);
+}
+
+.cx-opt-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+
+.cx-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cx-ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.cx-swatch[data-ink] {
+  background: linear-gradient(135deg, #f1f1f2 50%, #1c1c1f 50%);
+}
+
+.cx-corner {
+  width: 12px;
+  height: 12px;
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+}
+
+.cx-cz-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.cx-cz-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 32px 96px rgba(0, 0, 0, 0.6);
+}
+
+/* ── 04 Pro preview ──────────────────────────────────────────────────────── */
+
+.cx .cx-textlink:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cx-wait {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 48px;
+  align-items: center;
+  margin-top: 48px;
+  padding: 48px;
+  border: 1px solid var(--cx-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.012);
+  scroll-margin-top: 96px;
+}
+
+.cx-wait-copy {
+  display: grid;
+  gap: 12px;
+}
+
+.cx-wait-copy h3 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cx-wait-copy h3 span {
+  color: var(--cx-mut);
+}
+
+.cx-wait-copy p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cx-mut);
+}
+
+.cx-wait-form {
+  display: grid;
+  gap: 24px;
+}
+
+.cx-wait-tags {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cx-wait-tags legend {
+  padding: 0 0 12px;
+}
+
+.cx-wait-tags > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cx .cx-want {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--cx-line-2);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--cx-mut);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.cx .cx-want:hover {
+  color: var(--cx-ink);
+}
+
+.cx .cx-want[aria-pressed='true'] {
+  border-color: transparent;
+  background: #f1f1f2;
+  color: #0a0a0b;
+}
+
+.cx-wait-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cx-wait-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--cx-line-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--cx-ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.cx-wait-input::placeholder {
+  color: var(--cx-faint);
+}
+
+.cx .cx-wait-input:focus-visible {
+  border-radius: 999px;
+}
+
+.cx-wait-done {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--cx-line-2);
+  border-radius: 12px;
+}
+
+.cx-wait-done > div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.cx-wait-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cx-ink);
+  color: var(--cx-bg);
+}
+
+.cx-wait-small {
+  font-size: 13.5px;
+  color: var(--cx-mut);
+}
+
+/* ── Dual close ──────────────────────────────────────────────────────────── */
+.cx-close {
+  padding-top: 96px;
+}
+
+.cx-close-stage {
+  display: grid;
+  gap: 48px;
+  padding: 64px 48px 48px;
+}
+
+.cx-close-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--cx-line);
+}
+
+.cx-close-track {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  align-content: start;
+  padding: 32px 32px 0 0;
+}
+
+.cx-close-track + .cx-close-track {
+  padding-left: 32px;
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx-close-track p {
+  max-width: 360px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--cx-mut);
+}
+
+/* ── Narrow screens: one column ──────────────────────────────────────────── */
+
+@media (max-width: 980px) {
+  .cx-close {
+    padding-top: 64px;
+  }
+
+  .cx-wait,
+  .cx-close-tracks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx-axis {
+    padding: 16px;
+  }
+
+  .cx-wait {
+    gap: 32px;
+    padding: 24px 16px;
+  }
+
+  .cx-close-stage {
+    gap: 32px;
+    padding: 32px 16px;
+  }
+
+  .cx-close-track,
+  .cx-close-track + .cx-close-track {
+    padding: 24px 0 0;
+    border-left: 0;
+  }
+
+  .cx-close-track + .cx-close-track {
+    margin-top: 24px;
+    border-top: 1px solid var(--cx-line);
+  }
+}
+@property --cx-beam {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.cx-site {
+  /* The corner scale the token file chose for this browser, kept under another
+     name so a skin can multiply it. The theme builder's screens (FitScreen)
+     and the film read it. */
+  --cx-corner-base: var(--cs-corner-scale);
+}
+
+/* The light plate sits further back on this page, so what is on it reads first. */
+.cx-site .cx-stage-field {
+  opacity: 0.4;
+}
+
+.cx-section {
+  padding-top: 96px;
+  scroll-margin-top: -32px;
+}
+
+/* The pricing page ends on its questions, so it keeps the room the landing page's close has. */
+.cx-pricing {
+  padding-bottom: 96px;
+}
+
+/* ── Skip link ───────────────────────────────────────────────────────────────
+ * The first link of the navigation. It stays out of view until the keyboard
+ * reaches it, then sits at the top left of the bar.
+ */
+.cx .cx-skip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--cx-ink);
+  color: var(--cx-bg);
+  font-size: 14px;
+  font-weight: 500;
+  transform: translateY(-64px);
+}
+
+.cx .cx-skip:focus,
+.cx .cx-skip:focus-visible {
+  transform: none;
+}
+
+/* ── The one heading pattern ─────────────────────────────────────────────────
+ * A two-tone headline with one sentence under it, set at the left edge of the
+ * section. No index, no label.
+ */
+.cx-head {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 640px;
+  padding-bottom: 48px;
+}
+
+.cx-head[data-level='3'] {
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.cx-head-sm {
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cx-head-sm span {
+  color: var(--cx-mut);
+}
+
+.cx-head[data-level='3'] .cx-lede {
+  font-size: 14.5px;
+}
+
+/* The questions sit beside their heading instead of under it. */
+.cx-faq-band {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.cx-faq-band .cx-head {
+  padding-bottom: 0;
+}
+
+.cx-site .cx-faq-band .cx-faq {
+  margin-left: 0;
+}
+
+.cx-footer-links a[aria-current='page'] {
+  color: var(--cx-ink);
+}
+
+.cx-site .cx-textlink:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ── Token scope ─────────────────────────────────────────────────────────────
+ * The film's copy of .cx-skin, without the control and row spacing. A skin is
+ * data-theme plus --cs-* overrides set inline (tokens.ts). The token file derives the radii and the Tailwind
+ * theme twins on :root, where a nested override cannot reach them, so the
+ * scope derives them again.
+ */
+.cx-film-skin {
+  --cs-corner-scale: calc(var(--cx-corner-base) * var(--cx-corner, 1));
+  --cs-radius-xs: calc(6px * var(--cs-corner-scale));
+  --cs-radius-sm: calc(10px * var(--cs-corner-scale));
+  --cs-radius-md: calc(14px * var(--cs-corner-scale));
+  --cs-radius-lg: calc(18px * var(--cs-corner-scale));
+  --cs-radius-xl: calc(24px * var(--cs-corner-scale));
+  --radius-xs: var(--cs-radius-xs);
+  --radius-sm: var(--cs-radius-sm);
+  --radius-md: var(--cs-radius-md);
+  --radius-lg: var(--cs-radius-lg);
+  --radius-xl: var(--cs-radius-xl);
+
+  --font-ui: var(--cs-font-ui);
+
+  background: var(--cs-color-bg);
+}
+
+/* ── One system: a half-height band ──────────────────────────────────────── */
+.cx-sys {
+  padding-top: 24px;
+  scroll-margin-top: 64px;
+}
+
+.cx-sys-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 48px;
+  align-items: center;
+  padding: 32px 48px;
+  border: 1px solid var(--cx-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.cx-sys-copy {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.cx-sys-copy h2 {
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cx-sys-copy h2 span {
+  color: var(--cx-mut);
+}
+
+.cx-sys-copy p {
+  max-width: 440px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cx-mut);
+}
+
+.cx-sys-fig {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  height: 200px;
+}
+
+.cx-sys-art {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: block;
+  width: 200px;
+  height: 200px;
+  overflow: visible;
+}
+
+.cx-sys-ring circle {
+  fill: none;
+  stroke: rgba(237, 238, 240, 0.2);
+  stroke-width: 0.75;
+}
+
+.cx-sys-ring .cx-sys-ticks {
+  stroke: rgba(237, 238, 240, 0.6);
+  stroke-width: 5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cx-sys-turn 64s linear infinite;
+}
+
+.cx-sys-ring[data-turn='ccw'] .cx-sys-ticks {
+  animation-direction: reverse;
+}
+
+.cx-sys-lens {
+  fill: rgba(237, 238, 240, 0.05);
+  animation: cx-sys-lens 8s linear infinite;
+  animation-delay: calc(var(--i) * 2s - 6.5s);
+}
+
+.cx-sys-loop,
+.cx-sys-pulse {
+  fill: none;
+}
+
+.cx-sys-loop {
+  stroke: rgba(237, 238, 240, 0.28);
+  stroke-width: 0.75;
+  stroke-dasharray: 1 4;
+}
+
+.cx-sys-pulse {
+  stroke: var(--cx-signal);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: cx-sys-loop 8s linear infinite;
+}
+
+.cx-sys-cross {
+  fill: none;
+  stroke: rgba(237, 238, 240, 0.5);
+  stroke-width: 0.75;
+}
+
+.cx-sys-core {
+  fill: var(--cx-signal);
+}
+
+.cx-sys-parts {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cx-sys-part {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 0;
+}
+
+.cx-sys-part[data-corner='tl'] {
+  grid-area: 1 / 1;
+}
+
+.cx-sys-part[data-corner='tr'] {
+  grid-area: 1 / 3;
+}
+
+.cx-sys-part[data-corner='br'] {
+  grid-area: 2 / 3;
+}
+
+.cx-sys-part[data-corner='bl'] {
+  grid-area: 2 / 1;
+}
+
+.cx-sys-part[data-corner='tl'],
+.cx-sys-part[data-corner='bl'] {
+  justify-items: end;
+  text-align: right;
+}
+
+.cx-sys-name {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 20px;
+  color: var(--cx-ink);
+}
+
+.cx-sys-count {
+  font-family: var(--cx-mono-font);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cx-mut);
+}
+
+.cx-sys-count b {
+  font-weight: 500;
+  color: var(--cx-ink);
+  animation: cx-sys-on 8s linear infinite;
+  animation-delay: calc(var(--i) * 2s);
+}
+
+@keyframes cx-sys-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cx-sys-loop {
+  to {
+    stroke-dashoffset: var(--cx-loop);
+  }
+}
+
+@keyframes cx-sys-lens {
+  0%,
+  22%,
+  100% {
+    fill: rgba(237, 238, 240, 0.05);
+  }
+  7% {
+    fill: rgba(255, 122, 77, 0.34);
+  }
+}
+
+@keyframes cx-sys-on {
+  0%,
+  22% {
+    color: var(--cx-signal);
+  }
+  30%,
+  100% {
+    color: var(--cx-ink);
+  }
+}
+
+/* ── 01 Agent toolkit ────────────────────────────────────────────────────── */
+.cx-kit-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'steps brief'
+    'steps main';
+  gap: 32px 48px;
+  align-items: start;
+  padding: 48px;
+}
+
+/* The plan: the whole left column. */
+.cx-kit-steps {
+  grid-area: steps;
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cx .cx-kit-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  padding: 16px 0 16px 24px;
+  border-left: 1px solid var(--cx-line);
+  color: var(--cx-faint);
+  text-align: left;
+  transition: color 0.35s var(--cx-ease);
+}
+
+.cx .cx-kit-step:hover,
+.cx .cx-kit-step[data-done] {
+  color: var(--cx-mut);
+}
+
+.cx .cx-kit-step[aria-pressed='true'] {
+  color: var(--cx-ink);
+}
+
+.cx-kit-rail {
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 1px;
+  background: var(--cx-ink);
+  transform-origin: top;
+}
+
+.cx-kit-rail[data-state='todo'] {
+  transform: scaleY(0);
+}
+
+.cx-kit-rail[data-state='done'] {
+  transform: scaleY(1);
+}
+
+.cx-kit-rail[data-state='run'] {
+  animation: cx-rail var(--cx-dur, 3.4s) linear both;
+}
+
+.cx-kit[data-paused] .cx-kit-rail {
+  animation-play-state: paused;
+}
+
+@keyframes cx-rail {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.cx-kit-step-index {
+  font-family: var(--cx-mono-font);
+  font-size: 13px;
+  color: var(--cx-faint);
+}
+
+.cx-kit-step-text {
+  display: grid;
+}
+
+.cx-kit-step-name {
+  font-size: 30px;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.cx-kit-step-more {
+  display: grid;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition:
+    max-height 0.5s var(--cx-ease),
+    opacity 0.3s;
+}
+
+.cx-kit-step[aria-pressed='true'] .cx-kit-step-more {
+  max-height: 128px;
+  padding-top: 8px;
+  opacity: 1;
+}
+
+.cx-kit-step-note {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--cx-mut);
+}
+
+/* The brief: the one sentence everything else answers. */
+.cx-kit-brief {
+  grid-area: brief;
+  max-width: 640px;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+  color: var(--cx-ink);
+  text-wrap: balance;
+}
+
+.cx-kit-main {
+  grid-area: main;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cx-build-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.cx-verdict {
+  color: var(--cx-faint);
+  transition: color 0.3s;
+}
+
+.cx-verdict[data-tone='found'] {
+  color: var(--cx-signal);
+}
+
+.cx-verdict[data-tone='run'] {
+  color: var(--cx-mut);
+}
+
+.cx-verdict[data-tone='pass'] {
+  color: var(--cx-ink);
+}
+
+/* Said only while step 06 shows the two real files. Its line is always there, so nothing moves. */
+.cx-kit-foot {
+  padding-top: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cx-kit-foot[data-on] {
+  opacity: 1;
+}
+
+/* What the agent builds. The inner sheet is laid out at 1180 by 700 and
+   scaled, so the drawing and the real screens share one coordinate space. */
+.cx-build {
+  position: relative;
+  aspect-ratio: 1180 / 700;
+  border: 1px solid var(--cx-line-2);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a0a0b;
+  --cx-beam: 0%;
+}
+
+.cx-build[data-check] {
+  transition: --cx-beam 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.cx-build[data-check][data-phase='scan'],
+.cx-build[data-check][data-phase='clean'] {
+  --cx-beam: 100%;
+}
+
+.cx-build-fit {
+  position: relative;
+  overflow: hidden;
+  transform-origin: 0 0;
+  /* One device pixel, whatever the zoom. */
+  --cx-ln: calc(1px / var(--cx-z, 1));
+}
+
+.cx-real.cx-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s var(--cx-ease);
+}
+
+.cx-build[data-check] .cx-shot {
+  opacity: 1;
+}
+
+.cx-real.cx-shot-clean {
+  clip-path: inset(0 0 calc(100% - var(--cx-beam)) 0);
+}
+
+.cx-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--cx-beam);
+  height: var(--cx-ln);
+  background: #fff;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.cx-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.1));
+}
+
+.cx-build[data-check][data-phase='scan'] .cx-beam {
+  opacity: 1;
+}
+
+/* The grid the checked screen sits on, shown for a moment as it lands. */
+.cx-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.16) var(--cx-ln), transparent var(--cx-ln)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) var(--cx-ln), transparent var(--cx-ln));
+  background-size: 48px 48px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cx-build[data-check][data-phase='clean'] .cx-grid {
+  animation: cx-grid 1.6s var(--cx-ease) both;
+}
+
+@keyframes cx-grid {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.cx-find {
+  position: absolute;
+  border: var(--cx-ln) solid var(--cx-signal);
+  border-radius: 6px;
+  background: rgba(255, 122, 77, 0.08);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cx-build[data-check] .cx-find {
+  animation: cx-mark 0.45s var(--cx-ease) both;
+  animation-delay: calc(350ms + var(--i) * 120ms);
+}
+
+.cx-find-label {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--cx-signal);
+  color: #160a05;
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.cx-find[data-rule='token-literal'] .cx-find-label,
+.cx-find[data-rule='compose-multi-primary'] .cx-find-label {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+
+.cx-find[data-rule='layout-card-in-card'] .cx-find-label {
+  top: 8px;
+  right: 8px;
+  bottom: auto;
+}
+
+.cx-find[data-rule='layout-sibling-margin'] .cx-find-label {
+  right: auto;
+  left: 0;
+}
+
+/* The drawing, steps 01 to 05. Each stage adds to the same sheet and nothing
+   on it overlaps: zones, then the picked archetypes, then rules, parts, fills. */
+.cx-wire {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.5s var(--cx-ease);
+}
+
+.cx-build[data-check] .cx-wire {
+  opacity: 0;
+}
+
+/* 01 Plan: four named zones, dashed because nothing is decided yet. */
+.cx-zone {
+  position: absolute;
+  border: var(--cx-ln) dashed rgba(237, 238, 240, 0.45);
+  border-radius: 12px;
+  transition:
+    opacity 0.5s var(--cx-ease),
+    border-color 0.5s var(--cx-ease);
+}
+
+.cx-build[data-arch] .cx-zone {
+  border-style: solid;
+  border-color: rgba(237, 238, 240, 0.24);
+}
+
+.cx-build[data-comp] .cx-zone {
+  opacity: 0;
+}
+
+.cx-zone-label {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  display: grid;
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--cx-mut);
+  white-space: nowrap;
+}
+
+.cx-zone-label span {
+  grid-area: 1 / 1;
+  transition: opacity 0.4s;
+}
+
+.cx-zone-label span:last-child {
+  opacity: 0;
+  color: var(--cx-ink);
+}
+
+.cx-build[data-arch] .cx-zone-label span:first-child {
+  opacity: 0;
+}
+
+.cx-build[data-arch] .cx-zone-label span:last-child {
+  opacity: 1;
+}
+
+/* 02 Archetypes: twelve layouts in the open zone, two of them picked. */
+.cx-thumb {
+  position: absolute;
+  border: var(--cx-ln) solid rgba(237, 238, 240, 0.5);
+  border-radius: 6px;
+  color: rgba(237, 238, 240, 0.5);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s var(--cx-ease),
+    transform 0.3s var(--cx-ease),
+    border-color 0.4s,
+    background-color 0.4s,
+    color 0.4s;
+}
+
+.cx-thumb i {
+  position: absolute;
+  background: currentColor;
+}
+
+.cx-thumb i[data-axis='y'] {
+  top: 0;
+  bottom: 0;
+  width: var(--cx-ln);
+}
+
+.cx-thumb i[data-axis='x'] {
+  left: 0;
+  right: 0;
+  height: var(--cx-ln);
+}
+
+.cx-build[data-step='1'] .cx-thumb {
+  opacity: 0.36;
+  transform: none;
+  transition-delay: calc(200ms + var(--i) * 40ms), calc(200ms + var(--i) * 40ms), 1.1s, 1.1s, 1.1s;
+}
+
+.cx-build[data-step='1'] .cx-thumb[data-picked] {
+  opacity: 1;
+  border-color: var(--cx-ink);
+  background: rgba(237, 238, 240, 0.08);
+  color: var(--cx-ink);
+}
+
+.cx-thumb-cap {
+  position: absolute;
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--cx-ink);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cx-build[data-step='1'] .cx-thumb-cap {
+  opacity: 1;
+  transition-delay: 1.3s;
+}
+
+/* 03 Compose: the zones resolve into hairlines, drawn one after another. */
+.cx-rule {
+  position: absolute;
+  background: rgba(237, 238, 240, 0.42);
+  transition:
+    transform 0.7s var(--cx-ease),
+    background-color 0.5s;
+  transition-delay: calc(150ms + var(--i) * 70ms), 0s;
+}
+
+.cx-rule[data-axis='x'] {
+  height: var(--cx-ln);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.cx-rule[data-axis='y'] {
+  width: var(--cx-ln);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.cx-build[data-comp] .cx-rule {
+  transform: none;
+}
+
+.cx-build[data-tok] .cx-rule {
+  background: rgba(237, 238, 240, 0.16);
+}
+
+.cx-gap {
+  position: absolute;
+  border-block: var(--cx-ln) solid var(--cx-signal);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.cx-gap::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--cx-ln);
+  background: var(--cx-signal);
+}
+
+.cx-gap span {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 4px);
+  transform: translateY(-50%);
+  font-family: var(--cx-mono-font);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--cx-signal);
+}
+
+.cx-build[data-step='2'] .cx-gap {
+  opacity: 1;
+  transition-delay: 0.9s;
+}
+
+/* 04 Components arrive as outlines, 05 Tokens fill them in. */
+.cx-part {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(12px);
+  background: rgba(237, 238, 240, 0);
+  box-shadow: inset 0 0 0 var(--cx-ln) rgba(237, 238, 240, 0.62);
+  transition:
+    opacity 0.35s var(--cx-ease),
+    transform 0.6s var(--cx-ease),
+    background-color 0.6s var(--cx-ease),
+    box-shadow 0.6s var(--cx-ease);
+  transition-delay: calc(var(--i) * 20ms);
+}
+
+.cx-build[data-parts] .cx-part {
+  opacity: 1;
+  transform: none;
+}
+
+.cx-build[data-tok] .cx-part {
+  background: rgba(237, 238, 240, var(--a));
+  box-shadow: inset 0 0 0 var(--cx-ln) rgba(237, 238, 240, 0);
+}
+
+/* A new loop starts from a clean sheet, not from the last one coming apart. */
+.cx-build[data-step='0'] .cx-rule,
+.cx-build[data-step='0'] .cx-part,
+.cx-build[data-step='0'] .cx-zone,
+.cx-build[data-step='0'] .cx-zone-label span {
+  transition: none;
+}
+
+/* The plan arrives zone by zone. */
+.cx-build[data-step='0'] .cx-zone {
+  animation: cx-fade 0.5s var(--cx-ease) both;
+  animation-delay: calc(150ms + var(--i) * 120ms);
+}
+
+.cx-tag {
+  position: absolute;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--cx-ink);
+  color: var(--cx-bg);
+  font-family: var(--cx-mono-font);
+  font-size: 16px;
+  line-height: 24px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s var(--cx-ease);
+}
+
+.cx-build[data-step='2'] .cx-tag[data-for='2'],
+.cx-build[data-step='3'] .cx-tag[data-for='3'],
+.cx-build[data-step='4'] .cx-tag[data-for='4'] {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.8s;
+}
+
+/* ── 02 Before and after: the film ───────────────────────────────────────── */
+/* The only chrome: three equal columns, one per state. Each carries its number,
+   its name and its result, and a hairline that fills while it runs. */
+.cx-film-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--cx-line);
+  background: rgba(7, 7, 8, 0.72);
+}
+
+.cx .cx-film-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 16px 24px;
+  color: var(--cx-faint);
+  text-align: left;
+  transition:
+    color 0.3s,
+    background-color 0.2s;
+}
+
+.cx .cx-film-step + .cx-film-step {
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx .cx-film-step:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cx .cx-film-step[data-state='done'],
+.cx .cx-film-step[data-state='active'] {
+  color: var(--cx-ink);
+}
+
+.cx-film-step-index {
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  color: var(--cx-faint);
+}
+
+.cx-film-step-name {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  line-height: 24px;
+}
+
+.cx-film-step-result {
+  grid-column: 2;
+  overflow: hidden;
+  font-family: var(--cx-mono-font);
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--cx-faint);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.cx-film-step[data-state='done'] .cx-film-step-result {
+  color: var(--cx-mut);
+}
+
+.cx-film-step[data-state='active'] .cx-film-step-result {
+  color: var(--cx-ink);
+}
+
+.cx-film-step[data-state='active'] .cx-film-step-result[data-open] {
+  color: var(--cx-signal);
+}
+
+/* Lies on the header's own bottom rule: lit for a finished state, filling for the running one. */
+.cx-film-step-bar {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cx-film-step-bar span {
+  display: block;
+  height: 100%;
+  background: var(--cx-ink);
+  transform-origin: left;
+}
+
+.cx-film-set {
+  position: relative;
+  padding: 32px;
+}
+
+/* The window the camera looks through. The plane behind it carries a faint
+   grid that stays put, so the camera move reads as a move. */
+.cx-film-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background-color: #060607;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 40px 120px rgba(0, 0, 0, 0.7);
+}
+
+/* The plane: three screens side by side, moved under the frame by one transform. */
+.cx-film-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  /* One CSS pixel of the frame, in plane pixels. Set inline on every frame. */
+  --cx-u: 1px;
+}
+
+.cx-film-slot {
+  position: absolute;
+  top: 0;
+}
+
+.cx-film-file,
+.cx-film-chip {
+  position: absolute;
+  left: 0;
+  font-family: var(--cx-mono-font);
+  font-size: calc(11 * var(--cx-u));
+  line-height: calc(16 * var(--cx-u));
+  color: var(--cx-mut);
+  white-space: nowrap;
+}
+
+.cx-film-file {
+  bottom: calc(100% + 8 * var(--cx-u));
+}
+
+.cx-film-chip {
+  top: calc(100% + 8 * var(--cx-u));
+  font-variant-numeric: tabular-nums;
+}
+
+.cx-film-chip[data-open] {
+  color: var(--cx-signal);
+}
+
+.cx-film-chip[data-pass] {
+  color: var(--cx-ink);
+}
+
+.cx-film-stack {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(8 * var(--cx-u));
+  box-shadow: 0 0 0 var(--cx-u) rgba(255, 255, 255, 0.14);
+}
+
+.cx-real.cx-real-bare.cx-film-layer {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+/* The edge of a token wipe. It inverts what is under it, so it shows on any surface. */
+.cx-film-wipe {
+  position: absolute;
+  top: -2%;
+  bottom: -2%;
+  width: calc(2 * var(--cx-u));
+  background: #fff;
+  mix-blend-mode: difference;
+  transform: skewX(-9.09deg);
+  pointer-events: none;
+}
+
+/* The crosshair that flashes as a marker locks on. */
+.cx-film-lock {
+  position: absolute;
+  background: var(--cx-signal);
+  pointer-events: none;
+}
+
+.cx-film-lock[data-axis='x'] {
+  left: 0;
+  right: 0;
+  height: var(--cx-u);
+}
+
+.cx-film-lock[data-axis='y'] {
+  top: 0;
+  bottom: 0;
+  width: var(--cx-u);
+}
+
+/* A tracking marker: four corner brackets in the signal colour. */
+.cx-film-mark {
+  --cx-arm: calc(10 * var(--cx-u));
+  --cx-w: calc(1.5 * var(--cx-u));
+  --cx-mark: var(--cx-signal);
+  position: absolute;
+  box-sizing: content-box;
+  margin: calc(-5 * var(--cx-u));
+  padding: calc(5 * var(--cx-u));
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--cx-mark), var(--cx-mark)), linear-gradient(var(--cx-mark), var(--cx-mark)),
+    linear-gradient(var(--cx-mark), var(--cx-mark)), linear-gradient(var(--cx-mark), var(--cx-mark)),
+    linear-gradient(var(--cx-mark), var(--cx-mark)), linear-gradient(var(--cx-mark), var(--cx-mark)),
+    linear-gradient(var(--cx-mark), var(--cx-mark)), linear-gradient(var(--cx-mark), var(--cx-mark)),
+    linear-gradient(rgba(255, 122, 77, 0.07), rgba(255, 122, 77, 0.07));
+  background-repeat: no-repeat;
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom,
+    center;
+  background-size:
+    var(--cx-arm) var(--cx-w),
+    var(--cx-w) var(--cx-arm),
+    var(--cx-arm) var(--cx-w),
+    var(--cx-w) var(--cx-arm),
+    var(--cx-arm) var(--cx-w),
+    var(--cx-w) var(--cx-arm),
+    var(--cx-arm) var(--cx-w),
+    var(--cx-w) var(--cx-arm),
+    100% 100%;
+}
+
+/* The moment the light reaches a marker, it turns from signal to white. */
+.cx-film-mark[data-hit] {
+  --cx-mark: #fff;
+}
+
+/* A sibling margin is a gap, so it is hatched instead of bracketed. */
+.cx-film-mark[data-kind='band'] {
+  margin: 0;
+  padding: 0;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 122, 77, 0.75) 0 var(--cx-u),
+    rgba(255, 122, 77, 0.12) var(--cx-u) calc(5 * var(--cx-u))
+  );
+  box-shadow: 0 0 0 var(--cx-u) rgba(255, 122, 77, 0.8);
+}
+
+.cx-film-mark[data-kind='tag'] {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.cx-film-tag {
+  position: absolute;
+  display: inline-flex;
+  gap: calc(8 * var(--cx-u));
+  padding: var(--cx-u) calc(6 * var(--cx-u));
+  border: var(--cx-u) solid rgba(255, 122, 77, 0.45);
+  border-radius: calc(3 * var(--cx-u));
+  background: rgba(7, 7, 8, 0.92);
+  font-family: var(--cx-mono-font);
+  font-size: calc(10.5 * var(--cx-u));
+  line-height: calc(16 * var(--cx-u));
+  color: var(--cx-signal);
+  white-space: nowrap;
+}
+
+.cx-film-tag-line {
+  color: var(--cx-ink);
+}
+
+.cx-film-tag-hit {
+  color: var(--cx-mut);
+}
+
+.cx-film-tag[data-place='below-start'] {
+  top: calc(100% + 3 * var(--cx-u));
+  left: 0;
+}
+
+.cx-film-tag[data-place='below-end'] {
+  top: calc(100% + 3 * var(--cx-u));
+  right: 0;
+}
+
+.cx-film-tag[data-place='inside-start'] {
+  top: calc(12 * var(--cx-u));
+  left: calc(12 * var(--cx-u));
+}
+
+.cx-film-tag[data-place='inside-end'] {
+  top: calc(12 * var(--cx-u));
+  right: calc(12 * var(--cx-u));
+}
+
+.cx-film-tag[data-place='centre-start'] {
+  top: 50%;
+  left: calc(12 * var(--cx-u));
+  transform: translateY(-50%);
+}
+
+.cx-film-tag[data-place='above-start'] {
+  bottom: calc(100% + 3 * var(--cx-u));
+  left: 0;
+}
+
+.cx-film-tag[data-place='above-end'] {
+  right: 0;
+  bottom: calc(100% + 3 * var(--cx-u));
+}
+
+/* A measurement on a checked screen: a dimension line with its value. It
+   belongs to its layer, so it is wiped with it and takes its ink. */
+.cx-film-tick {
+  --cx-tick: rgba(237, 238, 240, 0.8);
+  position: absolute;
+  width: 0;
+  border-left: var(--cx-u) solid var(--cx-tick);
+  pointer-events: none;
+}
+
+.cx-film-layer[data-theme='light'] .cx-film-tick {
+  --cx-tick: rgba(10, 10, 11, 0.8);
+}
+
+.cx-film-tick::before,
+.cx-film-tick::after {
+  content: '';
+  position: absolute;
+  left: calc(-4 * var(--cx-u));
+  width: calc(7 * var(--cx-u));
+  height: var(--cx-u);
+  background: var(--cx-tick);
+}
+
+.cx-film-tick::before {
+  top: 0;
+}
+
+.cx-film-tick::after {
+  bottom: 0;
+}
+
+.cx-film-tick span {
+  position: absolute;
+  top: 50%;
+  right: calc(8 * var(--cx-u));
+  transform: translateY(-50%);
+  font-family: var(--cx-mono-font);
+  font-size: calc(10.5 * var(--cx-u));
+  line-height: 1;
+  color: var(--cx-tick);
+}
+
+.cx-film-light,
+.cx-film-flash {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cx-film-flash {
+  background: #fff;
+}
+
+/* ── Method strip ────────────────────────────────────────────────────────── */
+.cx-method {
+  padding-top: 64px;
+  scroll-margin-top: 32px;
+}
+
+.cx-method-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cx-method-cell {
+  display: grid;
+  gap: 8px;
+  padding: 16px 32px 24px;
+  border-left: 1px solid var(--cx-line);
+  border-block: 1px solid var(--cx-line);
+}
+
+.cx-method-cell:last-child {
+  border-right: 1px solid var(--cx-line);
+}
+
+.cx-method .cx-principle-canvas {
+  height: 128px;
+}
+
+.cx-method-text {
+  display: grid;
+  gap: 4px;
+}
+
+.cx-method-text h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 24px;
+}
+
+.cx-method-text p {
+  max-width: 320px;
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--cx-mut);
+}
+
+/* ── Brand adaptation: a part of the theme builder ───────────────────────── */
+.cx-tease-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr);
+}
+
+.cx-tease-panel {
+  display: grid;
+  align-content: start;
+  border-right: 1px solid var(--cx-line);
+  background: rgba(7, 7, 8, 0.6);
+}
+
+.cx-tease-more {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 24px;
+}
+
+.cx-tease-more p {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--cx-mut);
+}
+
+.cx-tease-stage {
+  display: grid;
+  gap: 16px;
+  justify-items: end;
+  align-content: start;
+  min-width: 0;
+  padding: 24px 32px 32px;
+}
+
+/* The preview keeps one shape, whatever the screen or the tokens. */
+.cx-live {
+  width: 100%;
+}
+
+/* The screen switch, at a size that is easy to hit. */
+.cx-site .cx-seg .cx-seg-item {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+/* ── Pricing: the four editions ──────────────────────────────────────────── */
+.cx-eds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--cx-line);
+}
+
+.cx-ed {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 32px 24px;
+  border-left: 1px solid var(--cx-line);
+}
+
+.cx-ed:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cx-ed:last-child {
+  padding-right: 0;
+}
+
+.cx-ed-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.cx-ed-name {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.cx-ed-status {
+  font-size: 11px;
+  color: var(--cx-faint);
+}
+
+.cx-ed-status[data-open] {
+  color: var(--cx-ink);
+}
+
+.cx-ed-price {
+  margin-top: 24px;
+  font-size: 44px;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.cx-ed-term {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--cx-mut);
+}
+
+.cx-site .cx-ed-summary {
+  min-height: 66px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--cx-mut);
+}
+
+.cx-site .cx-ed-lines {
+  margin-top: 16px;
+  padding: 0;
+  border-top: 1px solid var(--cx-line);
+  list-style: none;
+}
+
+.cx-ed-lines li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cx-line);
+  font-size: 13.5px;
+  line-height: 20px;
+  color: #c4c5c9;
+}
+
+.cx-ed-value {
+  flex: none;
+  font-family: var(--cx-mono-font);
+  font-size: 12px;
+  color: var(--cx-mut);
+}
+
+.cx-ed-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.cx-wait legend {
+  padding: 0 0 12px;
+  font-size: 14px;
+  color: var(--cx-mut);
+}
+
+.cx-site .cx-bridge {
+  padding-top: 48px;
+}
+
+.cx-close-name {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* ── Theme ───────────────────────────────────────────────────────────────────
+ * The element that carries a theme's inputs around a FitScreen, on this page's
+ * teaser and in the theme tool. The tool's own styles are in theme-tool.css.
+ */
+.cx-themed {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Narrow screens: one column ──────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .cx-kit-grid {
+    grid-template-columns: 272px minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .cx-kit-step-name {
+    font-size: 26px;
+  }
+
+  .cx-eds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cx-ed,
+  .cx-ed:first-child,
+  .cx-ed:last-child {
+    padding: 32px 24px;
+  }
+
+  .cx-ed:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .cx-ed:nth-child(n + 3) {
+    border-top: 1px solid var(--cx-line);
+  }
+}
+
+@media (max-width: 980px) {
+  .cx-section,
+  .cx-method {
+    padding-top: 64px;
+  }
+
+  .cx-sys-frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 16px;
+  }
+
+  .cx-kit-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'brief'
+      'main'
+      'steps';
+    gap: 24px;
+    padding: 24px 16px;
+  }
+
+  .cx .cx-kit-step {
+    padding-block: 12px;
+  }
+
+  .cx-film-set {
+    padding: 16px;
+  }
+
+  /* A taller window, so one screen still fits with its file name and its count. */
+  .cx-film-frame {
+    aspect-ratio: 1.5;
+  }
+
+  .cx .cx-film-step {
+    padding: 12px 16px;
+  }
+
+  .cx-head {
+    padding-bottom: 32px;
+  }
+
+  .cx-faq-band,
+  .cx-tease-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx-faq-band {
+    gap: 32px;
+  }
+
+  .cx-tease-panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--cx-line);
+  }
+
+  .cx-tease-stage {
+    padding: 16px;
+  }
+
+  .cx-site .cx-wait {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 16px;
+  }
+
+  .cx-method-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx-method-cell {
+    padding-inline: 16px;
+    border-right: 1px solid var(--cx-line);
+    border-top: 0;
+  }
+
+  .cx-method-cell:first-child {
+    border-top: 1px solid var(--cx-line);
+  }
+}
+
+@media (max-width: 620px) {
+  .cx-sys-fig {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 16px;
+    height: auto;
+  }
+
+  .cx-sys-art {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .cx-sys-part[data-corner='tl'] {
+    grid-area: 2 / 1;
+  }
+
+  .cx-sys-part[data-corner='tr'] {
+    grid-area: 2 / 2;
+  }
+
+  .cx-sys-part[data-corner='bl'] {
+    grid-area: 3 / 1;
+  }
+
+  .cx-sys-part[data-corner='br'] {
+    grid-area: 3 / 2;
+  }
+
+  .cx-sys-part[data-corner='tl'],
+  .cx-sys-part[data-corner='bl'] {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .cx-kit-foot {
+    display: none;
+  }
+
+  .cx .cx-film-step {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .cx-film-step-index {
+    display: none;
+  }
+
+  .cx-film-step-name {
+    font-size: 14px;
+  }
+
+  .cx-film-step-result {
+    grid-column: 1;
+    font-size: 10.5px;
+  }
+
+  .cx-eds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx-ed,
+  .cx-ed:first-child,
+  .cx-ed:last-child,
+  .cx-ed:nth-child(odd) {
+    padding: 32px 0;
+    border-left: 0;
+  }
+
+  .cx-ed:nth-child(n + 2) {
+    border-top: 1px solid var(--cx-line);
+  }
+
+  .cx-site .cx-ed-summary {
+    min-height: 0;
+  }
+
+  .cx-site .cx-seg .cx-seg-item {
+    padding: 0 8px;
+  }
+
+  .cx-tease-more .cx-btn,
+  .cx-wait .cx-wait-row .cx-btn {
+    width: 100%;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────────
+ * The rules above already cut every animation and transition to an instant. The loops of
+ * the one-system figure stop entirely, so the figure rests as drawn.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .cx-site .cx-sys-ticks,
+  .cx-site .cx-sys-lens,
+  .cx-site .cx-sys-pulse,
+  .cx-site .cx-sys-count b {
+    animation: none;
+  }
+}
