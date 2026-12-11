@@ -100,13 +100,13 @@
   --cs-pink-300: oklch(0.66 0.2 var(--cs-hue-pink));
   --cs-pink-500: oklch(0.54 0.2 var(--cs-hue-pink));
   --cs-pink-900: oklch(0.26 0.13 var(--cs-hue-pink));
-  --cs-black-a5: oklch(0.18 0 0 / 0.05);
+  --cs-black-a5: color-mix(in oklab, var(--cs-gray-light-950) 5%, transparent);
   --cs-white-a5: oklch(1 0 0 / 0.05);
-  --cs-black-a8: oklch(0.18 0 0 / 0.08);
+  --cs-black-a8: color-mix(in oklab, var(--cs-gray-light-950) 8%, transparent);
   --cs-white-a8: oklch(1 0 0 / 0.08);
-  --cs-black-a12: oklch(0.18 0 0 / 0.12);
+  --cs-black-a12: color-mix(in oklab, var(--cs-gray-light-950) 12%, transparent);
   --cs-white-a12: oklch(1 0 0 / 0.12);
-  --cs-black-a24: oklch(0.18 0 0 / 0.24);
+  --cs-black-a24: color-mix(in oklab, var(--cs-gray-light-950) 24%, transparent);
   --cs-white-a24: oklch(1 0 0 / 0.24);
   --cs-black-a50: oklch(0 0 0 / 0.5);
   --cs-white-a50: oklch(1 0 0 / 0.5);
@@ -614,8 +614,8 @@
   --cs-elevation-sm: 0 1px 2px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.03 * var(--cs-shadow-strength)));
   --cs-elevation-md: 0 1px 2px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength))), 0 6px 16px -2px oklch(0 0 0 / calc(0.06 * var(--cs-shadow-strength))), 0 2px 4px -1px oklch(0 0 0 / calc(0.03 * var(--cs-shadow-strength)));
   --cs-elevation-lg: 0 2px 6px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength))), 0 16px 36px -6px oklch(0 0 0 / calc(0.09 * var(--cs-shadow-strength))), 0 4px 10px -2px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / calc(0.1 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.08 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / calc(0.12 * var(--cs-shadow-strength)));
+  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08);
+  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / 0.12);
   --cs-elevation-thumb-swatch: inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm);
   --cs-focus-field-halo: 0 0 0 3px var(--cs-color-focus-field-halo);
   --cs-focus-field: inset 0 0 0 1px var(--cs-color-focus-field-border), var(--cs-focus-field-halo);
@@ -641,7 +641,7 @@
 
 @supports not (corner-shape: squircle) {
   :root {
-  --cs-corner-scale: 0.94;
+  --cs-corner-scale: 0.941;
   --cs-corner-shape: round;
   --cs-radius-xs: calc(6px * var(--cs-corner-scale));
   --cs-radius-sm: calc(10px * var(--cs-corner-scale));
@@ -801,8 +801,8 @@
     --cs-elevation-sm: 0 1px 2px oklch(0 0 0 / calc(0.24 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.18 * var(--cs-shadow-strength)));
     --cs-elevation-md: 0 2px 4px oklch(0 0 0 / calc(0.24 * var(--cs-shadow-strength))), 0 10px 24px -4px oklch(0 0 0 / calc(0.36 * var(--cs-shadow-strength)));
     --cs-elevation-lg: 0 4px 12px oklch(0 0 0 / calc(0.3 * var(--cs-shadow-strength))), 0 22px 48px -10px oklch(0 0 0 / calc(0.48 * var(--cs-shadow-strength)));
-    --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / calc(0.1 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.08 * var(--cs-shadow-strength)));
-    --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / calc(0.12 * var(--cs-shadow-strength)));
+    --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08);
+    --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / 0.12);
     --cs-elevation-thumb-swatch: inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm);
     --cs-focus-field-halo: 0 0 0 3px var(--cs-color-focus-field-halo);
     --cs-focus-field: inset 0 0 0 1px var(--cs-color-focus-field-border), var(--cs-focus-field-halo);
@@ -954,8 +954,8 @@
   --cs-elevation-sm: 0 1px 2px oklch(0 0 0 / calc(0.24 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.18 * var(--cs-shadow-strength)));
   --cs-elevation-md: 0 2px 4px oklch(0 0 0 / calc(0.24 * var(--cs-shadow-strength))), 0 10px 24px -4px oklch(0 0 0 / calc(0.36 * var(--cs-shadow-strength)));
   --cs-elevation-lg: 0 4px 12px oklch(0 0 0 / calc(0.3 * var(--cs-shadow-strength))), 0 22px 48px -10px oklch(0 0 0 / calc(0.48 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / calc(0.1 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.08 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / calc(0.12 * var(--cs-shadow-strength)));
+  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08);
+  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / 0.12);
   --cs-elevation-thumb-swatch: inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm);
   --cs-focus-field-halo: 0 0 0 3px var(--cs-color-focus-field-halo);
   --cs-focus-field: inset 0 0 0 1px var(--cs-color-focus-field-border), var(--cs-focus-field-halo);
@@ -1109,8 +1109,8 @@
   --cs-elevation-sm: 0 1px 2px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.03 * var(--cs-shadow-strength)));
   --cs-elevation-md: 0 1px 2px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength))), 0 6px 16px -2px oklch(0 0 0 / calc(0.06 * var(--cs-shadow-strength))), 0 2px 4px -1px oklch(0 0 0 / calc(0.03 * var(--cs-shadow-strength)));
   --cs-elevation-lg: 0 2px 6px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength))), 0 16px 36px -6px oklch(0 0 0 / calc(0.09 * var(--cs-shadow-strength))), 0 4px 10px -2px oklch(0 0 0 / calc(0.04 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / calc(0.1 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.08 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / calc(0.12 * var(--cs-shadow-strength)));
+  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08);
+  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / 0.12);
   --cs-elevation-thumb-swatch: inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm);
   --cs-focus-field-halo: 0 0 0 3px var(--cs-color-focus-field-halo);
   --cs-focus-field: inset 0 0 0 1px var(--cs-color-focus-field-border), var(--cs-focus-field-halo);
@@ -1261,8 +1261,8 @@
   --cs-elevation-sm: 0 1px 2px oklch(0 0 0 / calc(0.24 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.18 * var(--cs-shadow-strength)));
   --cs-elevation-md: 0 2px 4px oklch(0 0 0 / calc(0.24 * var(--cs-shadow-strength))), 0 10px 24px -4px oklch(0 0 0 / calc(0.36 * var(--cs-shadow-strength)));
   --cs-elevation-lg: 0 4px 12px oklch(0 0 0 / calc(0.3 * var(--cs-shadow-strength))), 0 22px 48px -10px oklch(0 0 0 / calc(0.48 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / calc(0.1 * var(--cs-shadow-strength))), 0 2px 6px oklch(0 0 0 / calc(0.08 * var(--cs-shadow-strength)));
-  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / calc(0.12 * var(--cs-shadow-strength)));
+  --cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08);
+  --cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / 0.12);
   --cs-elevation-thumb-swatch: inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm);
   --cs-focus-field-halo: 0 0 0 3px var(--cs-color-focus-field-halo);
   --cs-focus-field: inset 0 0 0 1px var(--cs-color-focus-field-border), var(--cs-focus-field-halo);
@@ -1270,7 +1270,8 @@
 }
 
 :where([data-theme="light"], [data-theme="dark"]) {
-  /* primitives again, so tint inputs set on a themed subtree re-resolve there */
+  /* primitives again, so tint inputs set on a themed subtree re-resolve there. A primitive an app overrides itself must
+     be set on :root and [data-theme] alike (README, "Theme inputs"), or a nested theme re-derives it from the inputs. */
   --cs-gray-light-50: oklch(1 0 0);
   --cs-gray-light-100: oklch(0.976 var(--cs-paper-chroma) var(--cs-paper-hue));
   --cs-gray-light-200: oklch(0.955 var(--cs-paper-chroma) var(--cs-paper-hue));
@@ -1547,6 +1548,16 @@
   --cs-color-text-secondary: var(--cs-gray-dark-900);
   --cs-color-text-tertiary: var(--cs-gray-dark-800);
   --cs-color-text-placeholder: var(--cs-gray-dark-700);
+}
+
+/* A light subtree inside a manually raised root (a light panel on a dark page) raises with it. */
+:root[data-contrast="more"] :where([data-theme="light"]) {
+  --cs-color-border-subtle: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 60%, transparent);
+  --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
+  --cs-color-text-secondary: var(--cs-gray-light-900);
+  --cs-color-text-tertiary: var(--cs-gray-light-800);
+  --cs-color-text-placeholder: var(--cs-gray-light-700);
 }
 
 :root[data-density="compact"] {

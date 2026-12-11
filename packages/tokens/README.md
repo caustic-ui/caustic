@@ -24,6 +24,17 @@ npx @caustic-ui/cli fonts          # auto-detects Electron (local), Next.js (nex
 npx @caustic-ui/cli fonts local    # downloads SHA-256-verified SUIT-Variable.woff2 + OFL.txt locally
 ```
 
+## Theme inputs
+
+Semantic colours resolve from primitive custom properties at runtime, so an app can tint its palette without overriding individual semantic tokens:
+
+- `--cs-paper-hue`, `--cs-paper-chroma` — background end of the neutral ladders (steps `50`–`400`, except near-white `gray-light-50`)
+- `--cs-ink-hue`, `--cs-ink-chroma` — text and emphasis end of the neutral ladders (steps `500`–`950`, except near-white `gray-dark-950`)
+- `--cs-hue-{green,yellow,coral,blue,purple,cobalt,teal,orange,pink}` — per-ramp hue angles
+- `--cs-shadow-strength` — drop-shadow alpha multiplier for depth elevations (`sm`, `md`, `lg`; `1` by default, `0` for flat; component-geometry `thumb` shadows keep their weight)
+
+Primitives are re-declared under `[data-theme="light"]` and `[data-theme="dark"]` so tint inputs set on a scoped subtree re-resolve there. If an app overrides a raw `--cs-gray-*` or `--cs-<hue>-*` primitive directly rather than using tint inputs, set it on both `:root` and `[data-theme]`.
+
 ## Subpath Exports
 
 | Import path | Output |

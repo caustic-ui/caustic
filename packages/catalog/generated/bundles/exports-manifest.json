@@ -13,6 +13,7 @@
           "default": "./dist/tokens.mjs"
         },
         "./contrast": "./dist/contrast.json",
+        "./theme-input": "./src/theme-input/index.ts",
         "./tw-merge.json": "./dist/tw-merge.json",
         "./tokens.core.json": "./dist/tokens.core.json",
         "./tokens.light.json": "./dist/tokens.light.json",
@@ -27,6 +28,10 @@
           "default": "./dist/tokens.mjs"
         },
         "./contrast": "./dist/contrast.json",
+        "./theme-input": {
+          "types": "./lib/theme-input/index.d.ts",
+          "default": "./lib/theme-input/index.js"
+        },
         "./tw-merge.json": "./dist/tw-merge.json",
         "./tokens.core.json": "./dist/tokens.core.json",
         "./tokens.light.json": "./dist/tokens.light.json",
@@ -131,6 +136,8 @@
     "@caustic-ui/cli": {
       "version": "2.0.0-alpha.1",
       "exports": {
+        "./check": "./src/check/index.ts",
+        "./mcp": "./src/mcp.ts",
         "./registry-item": "./src/registry/item.ts"
       },
       "publishExports": {

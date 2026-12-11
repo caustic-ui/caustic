@@ -9,7 +9,11 @@
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
-      "entry": ["apps/docs/src/entry-server.tsx", "apps/docs/src/styles.css"]
+      "entry": [
+        "apps/docs/src/entry-server.tsx",
+        "apps/docs/src/styles.css",
+        "apps/docs/src/site-meta.ts"
+      ]
     },
     "packages/react": {
       "entry": ["tests/*.test.{ts,tsx}", "tests/harness/main.tsx", "tests/scenarios/*.scenarios.ts"]

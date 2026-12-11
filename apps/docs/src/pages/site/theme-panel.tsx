@@ -98,7 +98,6 @@ const WEIGHT_LABEL: Readonly<Record<HeadingWeight, string>> = {
   0: 'Default',
   400: 'Regular',
   500: 'Medium',
-  600: 'Semibold',
 };
 
 /** Lightness of what a tint colours, per appearance: the colour a strength thumb shows. */

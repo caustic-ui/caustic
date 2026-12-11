@@ -1,6 +1,5 @@
 /* caustic-theme.css: Caustic theme overrides. Import after the Caustic styles. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap");
-/* If your bundler drops a remote @import, load the same address with a <link> in the document head. */
+/* Load "Inter" (UI font) in your app: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"> in the document head. */
 
 /* Uploaded fonts: put these files in a fonts/ folder beside caustic-theme.css. */
 @font-face {
@@ -29,29 +28,28 @@
   --cs-text-prose: 400 16.75px/25px var(--cs-font-ui);
   --text-prose: 16.75px;
   --text-prose--line-height: 25px;
-  --cs-text-title-sm: 600 16.75px/23px var(--cs-font-ui);
+  --cs-text-title-sm: 500 16.75px/23px var(--cs-font-ui);
   --text-title-sm: 16.75px;
   --text-title-sm--line-height: 23px;
-  --text-title-sm--font-weight: 600;
-  --cs-text-title: 600 20.75px/29px var(--cs-font-ui);
+  --cs-text-title: 500 20.75px/29px var(--cs-font-ui);
   --text-title: 20.75px;
   --text-title--line-height: 29px;
-  --text-title--font-weight: 600;
-  --cs-text-title-lg: 600 25px/33px var(--cs-font-ui);
+  --text-title--font-weight: 500;
+  --cs-text-title-lg: 500 25px/33px var(--cs-font-ui);
   --text-title-lg: 25px;
   --text-title-lg--line-height: 33px;
-  --text-title-lg--font-weight: 600;
+  --text-title-lg--font-weight: 500;
   --cs-text-stat: 400 31.25px/42px var(--cs-font-ui);
   --text-stat: 31.25px;
   --text-stat--line-height: 42px;
-  --cs-text-display: 600 37.5px/46px var(--cs-font-ui);
+  --cs-text-display: 500 37.5px/46px var(--cs-font-ui);
   --text-display: 37.5px;
   --text-display--line-height: 46px;
-  --text-display--font-weight: 600;
-  --cs-text-display-lg: 600 50px/54px var(--cs-font-ui);
+  --text-display--font-weight: 500;
+  --cs-text-display-lg: 500 50px/54px var(--cs-font-ui);
   --text-display-lg: 50px;
   --text-display-lg--line-height: 54px;
-  --text-display-lg--font-weight: 600;
+  --text-display-lg--font-weight: 500;
   --cs-text-code-sm: 400 12.5px/19px var(--cs-font-mono);
   --text-code-sm: 12.5px;
   --text-code-sm--line-height: 19px;
@@ -79,16 +77,16 @@
 /* The large text steps step down on narrow screens in the Caustic styles; this keeps that. */
 @media (max-width: 720px) {
   :root {
-    --cs-text-title-lg: 600 20.75px/29px var(--cs-font-ui);
+    --cs-text-title-lg: 500 20.75px/29px var(--cs-font-ui);
     --text-title-lg: 20.75px;
     --text-title-lg--line-height: 29px;
     --cs-text-stat: 400 25px/33px var(--cs-font-ui);
     --text-stat: 25px;
     --text-stat--line-height: 33px;
-    --cs-text-display: 600 31.25px/42px var(--cs-font-ui);
+    --cs-text-display: 500 31.25px/42px var(--cs-font-ui);
     --text-display: 31.25px;
     --text-display--line-height: 42px;
-    --cs-text-display-lg: 600 37.5px/46px var(--cs-font-ui);
+    --cs-text-display-lg: 500 37.5px/46px var(--cs-font-ui);
     --text-display-lg: 37.5px;
     --text-display-lg--line-height: 46px;
   }
@@ -116,7 +114,8 @@
 }
 
 /* Dark: paper, ink, shadow. */
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] {
   --cs-paper-hue: 262;
   --cs-paper-chroma: 0.006;
   --cs-shadow-strength: 1.4;
@@ -127,4 +126,11 @@
     --cs-paper-chroma: 0.006;
     --cs-shadow-strength: 1.4;
   }
+}
+
+/* A light subtree inside a dark page: the light inputs again. */
+[data-theme="light"] {
+  --cs-paper-hue: 85;
+  --cs-paper-chroma: 0.01;
+  --cs-shadow-strength: 0.6;
 }

@@ -12,9 +12,18 @@ import {
   sanitizeFont,
   type FontChoice,
 } from './fonts.ts';
-import { tokenRadius, tokenSizes, tokenTypeRoles } from './source.ts';
+import {
+  tokenBreakpoint,
+  tokenCorner,
+  tokenHueAngles,
+  tokenRadius,
+  tokenSizes,
+  tokenTypeCompact,
+  tokenTypeRoles,
+} from './source.ts';
 
 export * from './fonts.ts';
+export * from './contrast.ts';
 
 /*
  * The theme input model of the Caustic customizer and everything derived from
@@ -82,9 +91,12 @@ export const LOCK_IDS = [
 export type LockId = (typeof LOCK_IDS)[number];
 export type Locks = Readonly<Record<LockId, boolean>>;
 
-/** 0 keeps the weight each heading step has in the tokens. */
-export type HeadingWeight = 0 | 400 | 500 | 600;
-export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500, 600] as const;
+/**
+ * 0 keeps the weight each heading step has in the tokens. Caustic sets type in 400 and 500 only (FOUNDATION.md, mood
+ * invariant 5; `caustic check` typo-semibold-banned), so a theme can lift headings to 500 and no further.
+ */
+export type HeadingWeight = 0 | 400 | 500;
+export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500] as const;
 
 export interface ThemeState {
   readonly light: ModeInputs;
@@ -108,21 +120,33 @@ export interface ThemeState {
   readonly locks: Locks;
 }
 
-/** The angles in @caustic-ui/tokens (caustic.tokens.css, --cs-hue-*). */
+const HUE_ANGLES = tokenHueAngles();
+function tokenHue(name: HueName): number {
+  const angle = HUE_ANGLES[name];
+  if (angle === undefined)
+    throw new Error(`@caustic-ui/tokens/theme-input: tokens.hues.${name} is missing`);
+  return angle;
+}
+
+/** The angles in @caustic-ui/tokens (tokens.hues, emitted as --cs-hue-*). */
 export const DEFAULT_HUES: HueAngles = {
-  green: 150,
-  yellow: 88,
-  coral: 33,
-  blue: 235,
-  purple: 288,
-  cobalt: 260,
-  teal: 210,
-  orange: 58,
-  pink: 345,
+  green: tokenHue('green'),
+  yellow: tokenHue('yellow'),
+  coral: tokenHue('coral'),
+  blue: tokenHue('blue'),
+  purple: tokenHue('purple'),
+  cobalt: tokenHue('cobalt'),
+  teal: tokenHue('teal'),
+  orange: tokenHue('orange'),
+  pink: tokenHue('pink'),
 };
 
+const RADIUS_MD = tokenRadius('md');
+if (RADIUS_MD === undefined)
+  throw new Error('@caustic-ui/tokens/theme-input: tokens.radius.md is missing');
+
 /** The radius of a medium control in the tokens (radius.md), before the browser's corner scale. */
-export const CORNER_DEFAULT: number = tokenRadius('md') ?? 14;
+export const CORNER_DEFAULT: number = RADIUS_MD;
 
 export const DEFAULT_MODE: ModeInputs = {
   paperHue: 0,
@@ -179,8 +203,8 @@ export function densityLabel(step: number): string {
   return DENSITY_LABELS[step - RANGE.density.min] ?? 'Regular';
 }
 
-/** The default --cs-corner-scale: one value for squircle corners, one for circular arcs. */
-const CORNER_SCALE = { squircle: 1.65, arc: 0.94 } as const;
+/** The default --cs-corner-scale (tokens.corner): one value for squircle corners, one for circular arcs. */
+const CORNER_SCALE = tokenCorner();
 
 // ── Validation ───────────────────────────────────────────────────────────────
 
@@ -393,6 +417,12 @@ export interface TextStep {
   readonly weight: number;
 }
 
+/**
+ * The smallest size a scaled text step may take: the smallest step of the tokens, which is the 12px functional floor
+ * (FOUNDATION.md). Scaling the type down never takes caption or code-sm under it.
+ */
+export const TYPE_FLOOR: number = Math.min(...tokenTypeRoles().map(([, [, size]]) => size));
+
 function scaledStep(
   role: string,
   family: 'ui' | 'mono',
@@ -402,8 +432,9 @@ function scaledStep(
   state: ThemeState,
 ): TextStep {
   const factor = state.scale / 100;
-  // Sizes land on quarter pixels and never under 11px; line heights on whole pixels.
-  const nextSize = state.scale === 100 ? size : Math.max(11, Math.round(size * factor * 4) / 4);
+  // Sizes land on quarter pixels and never under TYPE_FLOOR; line heights on whole pixels.
+  const nextSize =
+    state.scale === 100 ? size : Math.max(TYPE_FLOOR, Math.round(size * factor * 4) / 4);
   const nextLine =
     state.scale === 100 ? line : Math.max(Math.ceil(nextSize), Math.round(line * factor));
   const heading = state.headingWeight !== 0 && HEADING_ROLES.includes(role);
@@ -425,16 +456,17 @@ export function textSteps(state: ThemeState): readonly TextStep[] {
 
 /*
  * The steps the token file sets again at or under its compact breakpoint
- * (caustic.tokens.css, "Responsive compact heading scale"). An override on
- * :root would otherwise undo them, so the export scales these too.
+ * (tokens.typeCompact and breakpoint.compact; caustic.tokens.css, "Responsive
+ * compact heading scale"). An override on :root would otherwise undo them, so
+ * the export scales these too.
  */
-const COMPACT_STEPS: readonly (readonly [role: string, size: number, line: number])[] = [
-  ['title-lg', 20, 28],
-  ['stat', 24, 32],
-  ['display', 30, 40],
-  ['display-lg', 36, 44],
-] as const;
-const COMPACT_BREAKPOINT = 720;
+const TYPE_ROLES = new Map(tokenTypeRoles());
+const COMPACT_STEPS: readonly (readonly [role: string, size: number, line: number])[] =
+  tokenTypeCompact().flatMap(([role, target]) => {
+    const spec = TYPE_ROLES.get(target);
+    return spec ? [[role, spec[1], spec[2]] as const] : [];
+  });
+const COMPACT_BREAKPOINT = tokenBreakpoint('compact');
 
 function shorthand(step: TextStep): string {
   return `${step.weight} ${step.size}px/${step.line}px var(--cs-font-${step.family})`;
@@ -665,6 +697,11 @@ function fontFaces(state: ThemeState): string[] {
   return out;
 }
 
+/*
+ * Fonts the theme names. The export never writes a remote @import: Caustic stylesheets stay free of remote requests
+ * (safe under a strict CSP and offline, tokens.mjs `font`). A library or named font gets a comment with the <link> to
+ * put in the document head instead; `npx @caustic-ui/cli fonts` sets up the default faces.
+ */
 function fontImports(state: ThemeState): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
@@ -673,14 +710,18 @@ function fontImports(state: ThemeState): string[] {
     [state.monoFont, 'mono'],
   ] as const) {
     if (choice.source === 'default' || choice.source === 'upload') continue;
+    const label = `"${choice.family}" (${role === 'ui' ? 'UI' : 'mono'} font)`;
     const href = fontHref(choice);
     if (href !== undefined) {
-      if (!seen.has(href)) out.push(`@import url("${href}");`);
+      if (seen.has(href)) continue;
       seen.add(href);
-    } else {
+      // A comment cannot hold "*/": the address is percent-encoded there.
+      const safe = href.replaceAll('*/', '*%2F');
       out.push(
-        `/* "${choice.family}" (${role === 'ui' ? 'UI' : 'mono'} font) is not imported here: load it in your app. */`,
+        `/* Load ${label} in your app: <link rel="stylesheet" href="${safe}"> in the document head. */`,
       );
+    } else {
+      out.push(`/* ${label} is not loaded here: load it in your app. */`);
     }
   }
   return out;
@@ -703,14 +744,7 @@ export function exportCss(state: ThemeState): string {
     `/* ${EXPORT_FILE}: Caustic theme overrides. Import after the Caustic styles. */`,
   ];
   const imports = fontImports(state);
-  if (imports.length > 0) {
-    head.push(...imports);
-    if (imports.some((line) => line.startsWith('@import'))) {
-      head.push(
-        '/* If your bundler drops a remote @import, load the same address with a <link> in the document head. */',
-      );
-    }
-  }
+  if (imports.length > 0) head.push(...imports);
   const out: string[] = [head.join('\n')];
 
   const faces = fontFaces(state);
@@ -784,7 +818,7 @@ export function exportCss(state: ThemeState): string {
         block(':root', [['--cs-corner-scale', round2(CORNER_SCALE.squircle * factor)]], '  '),
         '}',
         '@supports not (corner-shape: squircle) {',
-        block(':root', [['--cs-corner-scale', round2(CORNER_SCALE.arc * factor)]], '  '),
+        block(':root', [['--cs-corner-scale', round2(CORNER_SCALE.round * factor)]], '  '),
         '}',
       ].join('\n'),
     );
@@ -793,15 +827,23 @@ export function exportCss(state: ThemeState): string {
   const light = modeLines(state.light, d.light);
   if (light.length > 0) out.push(`/* Light: paper, ink, shadow. */\n${block(':root', light)}`);
 
+  // Written against the light block, which :root carries into dark. A nested [data-theme="dark"] subtree takes it too.
   const dark = modeLines(state.dark, state.light);
   if (dark.length > 0) {
     out.push(
       [
         '/* Dark: paper, ink, shadow. */',
-        block(':root[data-theme="dark"]', dark),
+        block(':root[data-theme="dark"],\n[data-theme="dark"]', dark),
         '@media (prefers-color-scheme: dark) {',
         block(':root:not([data-theme="light"])', dark, '  '),
         '}',
+      ].join('\n'),
+    );
+    // A light subtree inside a dark page inherits the dark inputs, so it takes back each light value that differs.
+    out.push(
+      [
+        '/* A light subtree inside a dark page: the light inputs again. */',
+        block('[data-theme="light"]', modeLines(state.light, state.dark)),
       ].join('\n'),
     );
   }

@@ -1,6 +1,5 @@
-// The theme input model (@caustic-ui/tokens/theme-input): validation, the exported stylesheet and the share link.
-// fixtures/theme-input-export.css is the stylesheet of the state below. Regenerate it only when a token value it
-// reads (fonts, type steps, control heights, radius.md) changes on purpose.
+// The theme input model (@caustic-ui/tokens/theme-input) and token-engine invariants:
+// validation, exported stylesheet, share link, pure OKLCH contrast math, and generated CSS guarantees.
 //   pnpm exec tsx --test packages/tokens/tests/theme-input.test.ts
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,15 +8,22 @@ import contrast from '../dist/contrast.json' with { type: 'json' };
 import {
   CORNER_DEFAULT,
   DEFAULT_THEME,
+  FONT_LIBRARY,
+  HEADING_WEIGHTS,
   RANGE,
+  TYPE_FLOOR,
+  cleanFileName,
   colourVars,
   decodeTheme,
   encodeTheme,
+  evaluatePairContrast,
+  evaluateThemeContrast,
   exportCss,
   isDefaultTheme,
   sameInputs,
   sanitizeTheme,
   sharedVars,
+  textSteps,
 } from '@caustic-ui/tokens/theme-input';
 
 const state = sanitizeTheme({
@@ -32,23 +38,25 @@ const state = sanitizeTheme({
     files: [{ name: 'Code-Var.woff2', weight: 0, style: 'normal' }],
   },
   scale: 104,
-  headingWeight: 600,
+  headingWeight: 500,
   density: -1,
   appearance: 'both',
 });
 
 void describe('theme input', () => {
-  void it('reads the medium radius from the tokens', () => {
+  void it('reads the medium radius and type floor from the tokens', () => {
     assert.equal(CORNER_DEFAULT, 14);
+    assert.equal(TYPE_FLOOR, 12);
   });
 
-  void it('clamps every input into RANGE', () => {
+  void it('clamps every input into RANGE and rejects banned 600 weight', () => {
+    assert.deepEqual(HEADING_WEIGHTS, [0, 400, 500]);
     const clamped = sanitizeTheme({
       light: { paperChroma: 99, inkChroma: -4, depth: 999, paperHue: 725 },
       corner: 99,
       scale: 10,
       density: 9,
-      headingWeight: 700,
+      headingWeight: 600,
     });
     assert.equal(clamped.light.paperChroma, RANGE.paperChroma.max);
     assert.equal(clamped.light.inkChroma, RANGE.inkChroma.min);
@@ -61,6 +69,29 @@ void describe('theme input', () => {
     assert.ok(isDefaultTheme(sanitizeTheme('not a theme')));
   });
 
+  void it('never scales any text step below the 12px functional floor', () => {
+    const minScaled = sanitizeTheme({ scale: RANGE.scale.min });
+    const steps = textSteps(minScaled);
+    assert.ok(steps.length > 0);
+    for (const step of steps) {
+      assert.ok(step.size >= 12, `${step.role} scaled below 12px: ${step.size}`);
+    }
+  });
+
+  void it('keeps FONT_LIBRARY on 400/500 weights only and handles Unicode font filenames', () => {
+    for (const font of FONT_LIBRARY) {
+      assert.equal(
+        font.weights,
+        '400;500',
+        `${font.family} has unexpected weights ${font.weights}`,
+      );
+    }
+    assert.equal(cleanFileName('프리텐다드.woff2'), '프리텐다드.woff2');
+    assert.equal(cleanFileName('Pretendard-Medium.woff2'), 'Pretendard-Medium.woff2');
+    assert.equal(cleanFileName('.woff2'), '');
+    assert.equal(cleanFileName('../../../evil.woff2'), 'evil.woff2');
+  });
+
   void it('exports the defaults as an empty override sheet', () => {
     assert.equal(
       exportCss(DEFAULT_THEME),
@@ -68,19 +99,21 @@ void describe('theme input', () => {
     );
   });
 
-  void it('exports a theme byte for byte', () => {
+  void it('exports a theme byte for byte with zero remote @import calls', () => {
+    const css = exportCss(state);
+    assert.ok(!css.includes('@import'), 'exportCss must never emit remote @import');
     const expected = readFileSync(
       new URL('./fixtures/theme-input-export.css', import.meta.url),
       'utf8',
     );
-    assert.equal(exportCss(state), expected);
+    assert.equal(css, expected);
   });
 
   void it('round-trips a share link and still reads first-version links', () => {
     const query = encodeTheme(state);
     assert.equal(
       query,
-      't=lp85-10_li262-40_ls60_dp262-6_di262-40_ds140_c8_z104_w600_m1_ab_hco20&uf=g%3AInter&mf=c%3ACode',
+      't=lp85-10_li262-40_ls60_dp262-6_di262-40_ds140_c8_z104_w500_m1_ab_hco20&uf=g%3AInter&mf=c%3ACode',
     );
     const back = decodeTheme(new URLSearchParams(query));
     // An uploaded font travels as its family name only.
@@ -111,13 +144,43 @@ void describe('theme input', () => {
     });
     const shared = sharedVars(state);
     assert.equal(shared['--font-mono'], 'var(--cs-font-mono)');
-    assert.equal(shared['--text-title--font-weight'], '600');
+    assert.equal(shared['--text-title--font-weight'], '500');
     assert.equal(shared['--cs-control-md'], '26px');
+  });
+
+  void it('evaluates contrast with pure OKLCH math over each mode bg', () => {
+    assert.deepEqual(evaluateThemeContrast(DEFAULT_THEME), []);
+    const darkTextOnBg = evaluatePairContrast(DEFAULT_THEME, 'dark', 'text', 'bg');
+    assert.ok(darkTextOnBg > 15, `expected high dark contrast, got ${darkTextOnBg}`);
+    // Extreme ink tint at yellow hue lowers contrast on light text-tertiary / surface-inverse
+    const extreme = sanitizeTheme({
+      light: { paperHue: 90, paperChroma: 30, inkHue: 90, inkChroma: 160, depth: 100 },
+      dark: { paperHue: 260, paperChroma: 30, inkHue: 260, inkChroma: 160, depth: 100 },
+    });
+    const fails = evaluateThemeContrast(extreme);
+    assert.ok(fails.length > 0, 'expected extreme chroma to produce contrast failures');
+    assert.ok(fails.every((f) => f.ratio < f.min && f.baselineRatio >= f.min));
   });
 
   void it('the contrast hue sweep reaches the largest chroma RANGE allows', () => {
     assert.equal(Math.max(...contrast.hueSweep.paperChroma), RANGE.paperChroma.max / 1000);
     assert.equal(Math.max(...contrast.hueSweep.inkChroma), RANGE.inkChroma.max / 1000);
     assert.ok(contrast.results.every((r) => r.sweep));
+  });
+
+  void it('generated caustic.tokens.css preserves thumb shadows, references black-a*, uses 0.941 arc scale, and raises nested light contrast', () => {
+    const css = readFileSync(new URL('../dist/caustic.tokens.css', import.meta.url), 'utf8');
+    assert.ok(css.includes('--cs-corner-scale: 0.941;'));
+    assert.ok(
+      css.includes(
+        '--cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / 0.10), 0 2px 6px oklch(0 0 0 / 0.08);',
+      ),
+    );
+    assert.ok(css.includes('--cs-elevation-thumb-sm: 0 1px 4px oklch(0 0 0 / 0.12);'));
+    assert.ok(!css.includes('--cs-elevation-thumb: 0 1px 2px oklch(0 0 0 / calc('));
+    assert.ok(
+      css.includes('--cs-black-a5: color-mix(in oklab, var(--cs-gray-light-950) 5%, transparent);'),
+    );
+    assert.ok(css.includes(':root[data-contrast="more"] :where([data-theme="light"]) {'));
   });
 });

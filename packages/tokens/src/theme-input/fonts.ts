@@ -17,44 +17,41 @@ export interface FontOption {
   readonly weights: string;
 }
 
-const W456 = '400;500;600';
+// Caustic uses 400 and 500 only (FOUNDATION.md); every library font supports both weights natively.
+const W45 = '400;500';
 
 export const FONT_LIBRARY: readonly FontOption[] = [
-  { family: 'Inter', kind: 'sans', weights: W456 },
-  { family: 'Roboto', kind: 'sans', weights: '400;500;700' },
-  { family: 'Open Sans', kind: 'sans', weights: W456 },
-  { family: 'Noto Sans', kind: 'sans', weights: W456 },
-  { family: 'Source Sans 3', kind: 'sans', weights: W456 },
-  { family: 'IBM Plex Sans', kind: 'sans', weights: W456 },
-  { family: 'DM Sans', kind: 'sans', weights: W456 },
-  { family: 'Manrope', kind: 'sans', weights: W456 },
-  { family: 'Plus Jakarta Sans', kind: 'sans', weights: W456 },
-  { family: 'Figtree', kind: 'sans', weights: W456 },
-  { family: 'Public Sans', kind: 'sans', weights: W456 },
-  { family: 'Work Sans', kind: 'sans', weights: W456 },
-  { family: 'Outfit', kind: 'sans', weights: W456 },
-  { family: 'Space Grotesk', kind: 'sans', weights: W456 },
-  { family: 'Lexend', kind: 'sans', weights: W456 },
-  { family: 'Montserrat', kind: 'sans', weights: W456 },
-  { family: 'Poppins', kind: 'sans', weights: W456 },
-  { family: 'Nunito Sans', kind: 'sans', weights: W456 },
-  { family: 'Rubik', kind: 'sans', weights: W456 },
-  { family: 'Mulish', kind: 'sans', weights: W456 },
-  { family: 'Lato', kind: 'sans', weights: '400;700' },
-  { family: 'Newsreader', kind: 'serif', weights: W456 },
-  { family: 'Source Serif 4', kind: 'serif', weights: W456 },
-  { family: 'Lora', kind: 'serif', weights: W456 },
-  { family: 'IBM Plex Serif', kind: 'serif', weights: W456 },
-  { family: 'Merriweather', kind: 'serif', weights: '400;700' },
-  { family: 'JetBrains Mono', kind: 'mono', weights: W456 },
-  { family: 'IBM Plex Mono', kind: 'mono', weights: W456 },
-  { family: 'Fira Code', kind: 'mono', weights: W456 },
-  { family: 'Source Code Pro', kind: 'mono', weights: W456 },
-  { family: 'Roboto Mono', kind: 'mono', weights: W456 },
-  { family: 'DM Mono', kind: 'mono', weights: '400;500' },
-  { family: 'Inconsolata', kind: 'mono', weights: W456 },
-  { family: 'Space Mono', kind: 'mono', weights: '400;700' },
-  { family: 'Ubuntu Mono', kind: 'mono', weights: '400;700' },
+  { family: 'Inter', kind: 'sans', weights: W45 },
+  { family: 'Roboto', kind: 'sans', weights: W45 },
+  { family: 'Open Sans', kind: 'sans', weights: W45 },
+  { family: 'Noto Sans', kind: 'sans', weights: W45 },
+  { family: 'Source Sans 3', kind: 'sans', weights: W45 },
+  { family: 'IBM Plex Sans', kind: 'sans', weights: W45 },
+  { family: 'DM Sans', kind: 'sans', weights: W45 },
+  { family: 'Manrope', kind: 'sans', weights: W45 },
+  { family: 'Plus Jakarta Sans', kind: 'sans', weights: W45 },
+  { family: 'Figtree', kind: 'sans', weights: W45 },
+  { family: 'Public Sans', kind: 'sans', weights: W45 },
+  { family: 'Work Sans', kind: 'sans', weights: W45 },
+  { family: 'Outfit', kind: 'sans', weights: W45 },
+  { family: 'Space Grotesk', kind: 'sans', weights: W45 },
+  { family: 'Lexend', kind: 'sans', weights: W45 },
+  { family: 'Montserrat', kind: 'sans', weights: W45 },
+  { family: 'Poppins', kind: 'sans', weights: W45 },
+  { family: 'Nunito Sans', kind: 'sans', weights: W45 },
+  { family: 'Rubik', kind: 'sans', weights: W45 },
+  { family: 'Mulish', kind: 'sans', weights: W45 },
+  { family: 'Newsreader', kind: 'serif', weights: W45 },
+  { family: 'Source Serif 4', kind: 'serif', weights: W45 },
+  { family: 'Lora', kind: 'serif', weights: W45 },
+  { family: 'IBM Plex Serif', kind: 'serif', weights: W45 },
+  { family: 'JetBrains Mono', kind: 'mono', weights: W45 },
+  { family: 'IBM Plex Mono', kind: 'mono', weights: W45 },
+  { family: 'Fira Code', kind: 'mono', weights: W45 },
+  { family: 'Source Code Pro', kind: 'mono', weights: W45 },
+  { family: 'Roboto Mono', kind: 'mono', weights: W45 },
+  { family: 'DM Mono', kind: 'mono', weights: W45 },
+  { family: 'Inconsolata', kind: 'mono', weights: W45 },
 ] as const;
 
 export type FontSource = 'default' | 'library' | 'custom' | 'upload';
@@ -158,15 +155,22 @@ export function fontFormat(name: string): string | undefined {
   return undefined;
 }
 
-/** A file name that is safe inside a quoted CSS url() and a path. Empty when it is not a font file. */
+/**
+ * A file name that is safe inside a quoted CSS url() and a path, preserving Unicode letters and digits
+ * (e.g. Hangul such as "프리텐다드.woff2"). Empty when it is not a font file or has no stem before its extension.
+ */
 export function cleanFileName(text: string): string {
   const name = text
-    .replace(/[^A-Za-z0-9._ -]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}._ -]/gu, '')
     .replace(/\.{2,}/g, '.')
+    .replace(/^\.+/, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(-96);
-  return fontFormat(name) === undefined ? '' : name;
+  const format = fontFormat(name);
+  if (format === undefined) return '';
+  const stem = name.replace(/\.[A-Za-z0-9]+$/, '').trim();
+  return stem === '' ? '' : name;
 }
 
 export function fileWeightOf(value: unknown): FileWeight | undefined {

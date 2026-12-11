@@ -36,6 +36,7 @@ jobs:
       - run: pnpm icons:check
       - run: pnpm tokens:check
       - run: pnpm catalog:check
+      - run: pnpm site-meta:check
       - run: pnpm registry:check
       - run: pnpm docs:build
         env:
