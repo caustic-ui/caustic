@@ -2,7 +2,14 @@ import { useEffect, useState, useSyncExternalStore, type JSX } from 'react';
 import { CausticMark } from './brand.tsx';
 import { isChunkLoadError, triggerChunkReload } from './chunk-recovery.ts';
 import { hrefFor, RouterProvider, useRoute, type Route } from './router.ts';
-import { loadRoute, loadedRoute, locate, type LoadedRoute, type RouteEntry, type RouteParams } from './routes.tsx';
+import {
+  loadRoute,
+  loadedRoute,
+  locate,
+  type LoadedRoute,
+  type RouteEntry,
+  type RouteParams,
+} from './routes.tsx';
 import { applyHeadMeta, metaForRoute } from './seo.ts';
 import { SettingsProvider } from './settings.tsx';
 
@@ -38,6 +45,7 @@ function useView(route: Route): View | null {
     void loadRoute(locate(route).entry).then(
       () => {
         if (live) setLoads((count) => count + 1);
+        return undefined;
       },
       (error: unknown) => {
         // A chunk that is gone means a new deploy: reload once to pick it up.
@@ -70,9 +78,16 @@ function useHydrated(): boolean {
  */
 function ToolShell({ name }: { name: string }): JSX.Element {
   return (
-    <div className="flex h-dvh flex-col bg-bg font-ui text-body text-text" data-theme="dark" aria-busy="true">
+    <div
+      className="flex h-dvh flex-col bg-bg font-ui text-body text-text"
+      data-theme="dark"
+      aria-busy="true"
+    >
       <header className="flex h-shell-header-h flex-none items-center gap-8 border-b border-border-subtle px-12">
-        <a href={hrefFor.site} className="inline-flex items-center gap-8 px-8 font-medium text-text no-underline">
+        <a
+          href={hrefFor.site}
+          className="inline-flex items-center gap-8 px-8 font-medium text-text no-underline"
+        >
           <CausticMark size={16} />
           Caustic
         </a>

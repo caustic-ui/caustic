@@ -1,17 +1,16 @@
 import { useRef, type JSX } from 'react';
 import { ArrowRight } from '@caustic-ui/icons';
+import { Button } from '@caustic-ui/react';
 import { hrefFor, navigate } from '../../router.ts';
-import { CopyLine, scrollToId } from './chrome.tsx';
+import { CopyLine, Heading, SiteFooter, SiteNav, scrollToId } from './chrome.tsx';
 import { useFitZoom } from './hooks.ts';
 import { LightField } from './light-field.tsx';
 import { CausticFigure } from './line-art.tsx';
-import { HeroChips, LogoBand } from './sections.tsx';
 import { BuyerFaq } from './faq.tsx';
-import { Heading, SiteFooter, SiteNav } from './chrome.tsx';
 import { CheckFilm } from './film.tsx';
 import { BespokeBridge, Editions, Waitlist } from './pricing.tsx';
 import { ShowcaseScreen } from './screens/showcase.tsx';
-import { AnywhereBand, Close, MethodStrip } from './sections.tsx';
+import { AnywhereBand, Close, HeroChips, LogoBand, MethodStrip } from './sections.tsx';
 import { SystemBand } from './system-band.tsx';
 import { ThemeTeaser } from './theme-teaser.tsx';
 import { ToolkitVignette } from './vignette-toolkit.tsx';
@@ -32,7 +31,16 @@ const HERO_LOGICAL_WIDTH = 1440;
 /** The product screen, laid out for a wide display and scaled to the frame. */
 function HeroScreen(): JSX.Element {
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const zoom = useFitZoom(frameRef, HERO_LOGICAL_WIDTH);
+  const scale = useFitZoom(frameRef, HERO_LOGICAL_WIDTH);
+  const fit =
+    scale < 1
+      ? {
+          width: HERO_LOGICAL_WIDTH,
+          height: `${100 / scale}%`,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+        }
+      : { width: '100%', height: '100%' };
   return (
     <div
       className="cx-real"
@@ -41,12 +49,7 @@ function HeroScreen(): JSX.Element {
       aria-label="A product screen built with Caustic: an evaluation run with its suites, release gate and activity."
     >
       {/* The frame takes no pointer (.cx-fit), so the screen is a picture: its landmarks, headings and buttons stay out of the page's own. */}
-      <div
-        className="cx-fit"
-        style={{ width: HERO_LOGICAL_WIDTH, height: `${100 / zoom}%`, zoom }}
-        aria-hidden="true"
-        inert
-      >
+      <div className="cx-fit" style={fit} aria-hidden="true" inert>
         <ShowcaseScreen />
       </div>
     </div>
@@ -68,25 +71,34 @@ export function Landing(): JSX.Element {
                 Make your product look <span>as solid as your engineering.</span>
               </h1>
               <p className="cx-hero-sub">
-                A React UI system for the dense, working screens of SaaS and AI products. Its rules are checked before
-                merge, so the interface holds when coding agents write it.
+                A React UI system for the dense, working screens of SaaS and AI products. Its rules
+                are checked before merge, so the interface holds when coding agents write it.
               </p>
               <div className="cx-hero-actions">
-                <button type="button" className="cx-btn cx-btn-solid" onClick={() => navigate(hrefFor.install)}>
+                <Button
+                  size="lg"
+                  radius="full"
+                  iconEnd={<ArrowRight />}
+                  onClick={() => navigate(hrefFor.install)}
+                >
                   Start Free
-                  <ArrowRight size={14} />
-                </button>
-                <button type="button" className="cx-btn cx-btn-quiet" onClick={() => scrollToId('waitlist')}>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  radius="full"
+                  onClick={() => scrollToId('waitlist')}
+                >
                   Join Waitlist
-                </button>
+                </Button>
               </div>
               <CopyLine />
             </div>
             <figure className="cx-fig">
               <CausticFigure className="cx-fig-canvas" />
               <figcaption className="cx-mono cx-dim">
-                <span>Fig. 1</span> Light reflected inside a circle. Nothing draws the bright curve. It is where the rays
-                agree. That curve is called a caustic.
+                <span>Fig. 1</span> Light reflected inside a circle. Nothing draws the bright curve.
+                It is where the rays agree. That curve is called a caustic.
               </figcaption>
             </figure>
           </div>
@@ -107,8 +119,8 @@ export function Landing(): JSX.Element {
         {/* ── Agent toolkit ────────────────────────────────────────────────── */}
         <section className="cx-wrap cx-section" id="toolkit">
           <Heading lead="No giant prompt file." rest="The agent asks.">
-            Plan, archetypes, composition, component detail, tokens, then the check: each call returns only what is
-            needed next.
+            Plan, archetypes, composition, component detail, tokens, then the check: each call
+            returns only what is needed next.
           </Heading>
           <ToolkitVignette />
         </section>
@@ -118,7 +130,8 @@ export function Landing(): JSX.Element {
         {/* ── Before and after ─────────────────────────────────────────────── */}
         <section className="cx-wrap cx-section" id="film">
           <Heading lead="It looked finished." rest="Then the check ran.">
-            Three screens as an agent first wrote them, after caustic check, then in tokens of your own.
+            Three screens as an agent first wrote them, after caustic check, then in tokens of your
+            own.
           </Heading>
           <CheckFilm />
         </section>
@@ -137,7 +150,8 @@ export function Landing(): JSX.Element {
         {/* ── Pricing, with the waitlist and the Bespoke row ───────────────── */}
         <section className="cx-wrap cx-section" id="pricing">
           <Heading lead="Free core now." rest="Paid editions soon.">
-            Core is open source today, and Individual and Studio & Team open with the founding waitlist.
+            Core is open source today, and Individual and Studio & Team open with the founding
+            waitlist.
           </Heading>
           <Editions />
           <Waitlist />

@@ -5,8 +5,6 @@ import {
   EXPORT_FILE,
   FONT_LIBRARY,
   HEADING_WEIGHTS,
-  HUE_NAMES,
-  MODES,
   RANGE,
   colourVars,
   cornerFactor,
@@ -23,7 +21,7 @@ import { cssVars } from './tokens.ts';
 /*
  * What the theme tool adds to the theme input model of @caustic-ui/tokens/theme-input:
  * the ramp roles shown beside the hues, the randomizer, the inline style of a
- * preview, the contrast cache key and the agent prompt of the export dialog.
+ * preview, and the agent prompt of the export dialog.
  */
 
 /** What each ramp is used for, where it has a status role. */
@@ -111,7 +109,8 @@ export function randomizeTheme(state: ThemeState): ThemeState {
       monoFont: code ? { source: 'library', family: code.family, url: '' } : DEFAULT_FONT,
     };
   }
-  if (!locks.scale) next = { ...next, scale: randomInt(96, 106), headingWeight: pick(HEADING_WEIGHTS, 0) };
+  if (!locks.scale)
+    next = { ...next, scale: randomInt(96, 106), headingWeight: pick(HEADING_WEIGHTS, 0) };
   if (!locks.density) next = { ...next, density: randomInt(-1, 1) };
   return next;
 }
@@ -132,14 +131,6 @@ export function themeStyle(state: ThemeState, mode: Mode): CSSProperties {
   });
 }
 
-/** A key that changes only when a colour input does. */
-export function colourKey(state: ThemeState): string {
-  return [
-    ...MODES.flatMap((mode) => [state[mode].paperHue, state[mode].paperChroma, state[mode].inkHue, state[mode].inkChroma]),
-    ...HUE_NAMES.map((name) => state.hues[name]),
-  ].join('.');
-}
-
 /** The prompt a coding agent can follow to put the theme into a project. */
 export function agentPrompt(css: string, state: ThemeState): string {
   const files = uploadedFiles(state);
@@ -151,7 +142,9 @@ export function agentPrompt(css: string, state: ThemeState): string {
     steps.push(
       `Create a \`fonts/\` folder beside \`${EXPORT_FILE}\` and put these font files in it, with these exact names: ${files
         .map((name) => `\`${name}\``)
-        .join(', ')}. The user has the files. If one is not in the project, stop and ask the user for it; do not download or replace a font.`,
+        .join(
+          ', ',
+        )}. The user has the files. If one is not in the project, stop and ask the user for it; do not download or replace a font.`,
     );
   }
   steps.push(

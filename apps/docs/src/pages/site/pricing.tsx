@@ -1,16 +1,12 @@
-import { useState, type FormEvent, type JSX } from 'react';
-import { ArrowRight, Check } from '@caustic-ui/icons';
-import { hrefFor, navigate } from '../../router.ts';
-import { openPricing, scrollToId } from './chrome.tsx';
-import { BESPOKE, EDITIONS } from './editions.ts';
+import { useState, type JSX } from 'react';
+import { ArrowRight } from '@caustic-ui/icons';
+import { hrefFor } from '../../router.ts';
+import { scrollToId } from './chrome.tsx';
+import { BESPOKE, EDITIONS, WAITLIST_EMAIL, buildWaitlistMailto } from './editions.ts';
 
 /*
  * Pricing on the landing page, as a full section: the four editions with
  * what each includes, the founding waitlist, then the Bespoke row.
- *
- * The include lines are the ones in editions.ts. The status wording: Core is
- * available, the two paid editions are not on sale yet, Bespoke is open. Each
- * price stands alone, with no second price beside it.
  */
 
 type EditionAction = 'install' | 'waitlist' | 'bespoke';
@@ -55,8 +51,7 @@ export const EDITION_CARDS: readonly EditionCard[] = [
     status: 'Available now',
     open: true,
     summary: CORE.summary,
-    // editions.ts counts 55 primitives. The site counts the public components (data.ts componentIds; prerender.ts checks the figure), so the line says that.
-    lines: CORE.lines.map((line) => (line.text === '55 core primitives' ? { text: '89 components' } : line)),
+    lines: CORE.lines,
     cta: 'Start Free',
     action: 'install',
   },
@@ -96,12 +91,6 @@ export const EDITION_CARDS: readonly EditionCard[] = [
   },
 ] as const;
 
-function run(action: EditionAction): void {
-  if (action === 'install') navigate(hrefFor.install);
-  else if (action === 'waitlist') scrollToId('waitlist');
-  else openPricing('bespoke');
-}
-
 export function Editions(): JSX.Element {
   return (
     <div className="cx-eds">
@@ -125,17 +114,27 @@ export function Editions(): JSX.Element {
             ))}
           </ul>
           <div className="cx-ed-foot">
-            <button
-              type="button"
-              className={`cx-btn cx-btn-sm ${edition.action === 'install' ? 'cx-btn-solid' : 'cx-btn-quiet'}`}
-              onClick={() => run(edition.action)}
-            >
-              {edition.cta}
-            </button>
-            {edition.brief ? (
-              <button type="button" className="cx-textlink" onClick={() => openPricing('paperwork')}>
-                Expense brief
+            {edition.action === 'install' ? (
+              <a className="cx-btn cx-btn-sm cx-btn-solid" href={hrefFor.install}>
+                {edition.cta}
+              </a>
+            ) : edition.action === 'bespoke' ? (
+              <a className="cx-btn cx-btn-sm cx-btn-quiet" href={`${hrefFor.pricing}#bespoke`}>
+                {edition.cta}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="cx-btn cx-btn-sm cx-btn-quiet"
+                onClick={() => scrollToId('waitlist')}
+              >
+                {edition.cta}
               </button>
+            )}
+            {edition.brief ? (
+              <a className="cx-textlink" href={`${hrefFor.pricing}#paperwork`}>
+                Expense brief
+              </a>
             ) : null}
           </div>
         </article>
@@ -145,7 +144,8 @@ export function Editions(): JSX.Element {
 }
 
 /* ── Founding waitlist ───────────────────────────────────────────────────────
- * It is a design comp: nothing is sent.
+ * Prefills a direct mailto inquiry to hello@causticui.com; nothing is stored
+ * or sent by the page itself.
  */
 const WANTS: readonly string[] = [
   'Dashboards and analytics',
@@ -157,20 +157,12 @@ const WANTS: readonly string[] = [
 ] as const;
 
 export function Waitlist(): JSX.Element {
-  const [email, setEmail] = useState('');
   const [wants, setWants] = useState<readonly string[]>([]);
-  const [done, setDone] = useState(false);
 
   const toggle = (want: string): void => {
-    setWants((current) => (current.includes(want) ? current.filter((item) => item !== want) : [...current, want]));
-  };
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    // Design comp: the waitlist endpoint is not wired. Nothing leaves the page;
-    // the email and the tags stay in component state and only the local
-    // confirmation below is shown.
-    setDone(true);
+    setWants((current) =>
+      current.includes(want) ? current.filter((item) => item !== want) : [...current, want],
+    );
   };
 
   return (
@@ -179,64 +171,36 @@ export function Waitlist(): JSX.Element {
         <h3>
           Join the founding waitlist. <span>Pick your screens first.</span>
         </h3>
-        <p>One email when the paid editions open, with no payment and no account today.</p>
+        <p>
+          Select the screens you want first and email {WAITLIST_EMAIL}. Opens your mail client —
+          nothing is stored on this page.
+        </p>
       </div>
 
-      {done ? (
-        <div className="cx-wait-done" role="status">
-          <span className="cx-wait-tick" aria-hidden="true">
-            <Check size={14} />
-          </span>
+      <div className="cx-wait-form">
+        <fieldset className="cx-wait-tags">
+          <legend>Which screens do you want first? (optional)</legend>
           <div>
-            <p>Noted{wants.length > 0 ? `, with ${wants.length} ${wants.length === 1 ? 'request' : 'requests'}` : ''}.</p>
-            <p className="cx-wait-small">
-              This page is a preview and the waitlist is not connected yet, so nothing was sent or stored.
-            </p>
+            {WANTS.map((want) => (
+              <button
+                key={want}
+                type="button"
+                className="cx-want"
+                aria-pressed={wants.includes(want)}
+                onClick={() => toggle(want)}
+              >
+                {want}
+              </button>
+            ))}
           </div>
-          <button type="button" className="cx-textlink" onClick={() => setDone(false)}>
-            Edit
-          </button>
+        </fieldset>
+        <div className="cx-wait-row">
+          <a className="cx-btn cx-btn-solid" href={buildWaitlistMailto(wants)}>
+            Email Founding Waitlist
+            <ArrowRight size={14} />
+          </a>
         </div>
-      ) : (
-        <form className="cx-wait-form" onSubmit={onSubmit}>
-          <fieldset className="cx-wait-tags">
-            <legend>Which screens do you want first?</legend>
-            <div>
-              {WANTS.map((want) => (
-                <button
-                  key={want}
-                  type="button"
-                  className="cx-want"
-                  aria-pressed={wants.includes(want)}
-                  onClick={() => toggle(want)}
-                >
-                  {want}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="cx-wait-row">
-            <label className="cx-sr" htmlFor="cx-wait-email">
-              Work email
-            </label>
-            <input
-              id="cx-wait-email"
-              className="cx-wait-input"
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="you@company.com"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <button type="submit" className="cx-btn cx-btn-solid">
-              Join Waitlist
-              <ArrowRight size={14} />
-            </button>
-          </div>
-        </form>
-      )}
+      </div>
     </div>
   );
 }
@@ -246,14 +210,15 @@ export function BespokeBridge(): JSX.Element {
   return (
     <div className="cx-bridge">
       <p>
-        Want it unmistakably yours? <span>We adapt the whole system to your brand. Bespoke starts at $2,400+.</span>
+        Want it unmistakably yours?{' '}
+        <span>We adapt the whole system to your brand. Bespoke starts at $2,400+.</span>
       </p>
-      <button type="button" className="cx-arrow-link" onClick={() => openPricing('bespoke')}>
+      <a className="cx-arrow-link" href={`${hrefFor.pricing}#bespoke`}>
         <span className="cx-arrow-ring" aria-hidden="true">
           <ArrowRight size={14} />
         </span>
         See Bespoke
-      </button>
+      </a>
     </div>
   );
 }

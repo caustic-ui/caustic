@@ -17,15 +17,11 @@ import {
  * A real Caustic screen for the grammar vignette: the notification settings of
  * a workspace. Every part is an unmodified @caustic-ui/react component laid
  * out with theme utilities, and the file passes `caustic check`.
- *
- * The data-* attributes only tell the vignette which elements to measure:
- * data-gv / data-gh pair two neighbours (above/below, start/end), data-t names
- * a type role, data-line a hairline, data-c a status colour, data-act an action.
  */
 export function SettingsScreen(): JSX.Element {
   return (
     <div className="flex h-full min-h-0 bg-bg font-ui text-text">
-      <aside data-line="end" className="flex w-240 shrink-0 flex-col gap-16 border-e border-border-subtle p-16">
+      <aside className="flex w-240 shrink-0 flex-col gap-16 border-e border-border-subtle p-16">
         <span className="px-8 text-body font-medium text-text">Acme Cloud</span>
         <NavList aria-label="Settings">
           <NavListGroup heading="Workspace">
@@ -43,21 +39,19 @@ export function SettingsScreen(): JSX.Element {
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col gap-32 px-48 py-32">
-        <header data-gv="head" className="flex items-end justify-between gap-24">
+        <header className="flex items-end justify-between gap-24">
           <div className="flex min-w-0 flex-col gap-4">
-            <span data-t="small" className="text-small font-medium text-text-secondary">
-              Workspace settings
-            </span>
-            <h2 data-t="display" className="text-display font-normal text-balance text-text">
+            <span className="text-small font-medium text-text-secondary">Workspace settings</span>
+            <h2 className="text-display font-normal text-balance text-text">
               Notifications <span className="text-text-secondary">What reaches your team</span>
             </h2>
           </div>
-          <Badge tone="warning" size="xs" dot data-c="warning">
+          <Badge tone="warning" size="xs" dot>
             Unsaved changes
           </Badge>
         </header>
 
-        <div data-gv="head lists" className="flex flex-col">
+        <div className="flex flex-col">
           <SettingsList title="Releases" description="Sent to #releases and by email.">
             <SettingsRow
               label="Failed deploys"
@@ -89,7 +83,7 @@ export function SettingsScreen(): JSX.Element {
           </SettingsList>
         </div>
 
-        <div data-gv="lists foot" className="flex flex-col">
+        <div className="flex flex-col">
           <SettingsList title="Security" description="Sent to workspace owners only.">
             <SettingsRow
               label="New sign-in"
@@ -108,19 +102,13 @@ export function SettingsScreen(): JSX.Element {
           </SettingsList>
         </div>
 
-        <footer
-          data-gv="foot"
-          data-line="top"
-          className="flex items-center justify-between gap-16 border-t border-border-subtle pt-24"
-        >
-          <span data-t="caption" className="text-caption text-text-tertiary">
+        <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-24">
+          <span className="text-caption text-text-tertiary">
             Last changed by Mina Park, 3 days ago
           </span>
           <div className="flex items-center gap-8">
-            <Button variant="ghost" data-act="ghost">
-              Discard
-            </Button>
-            <Button data-act="solid">Save changes</Button>
+            <Button variant="ghost">Discard</Button>
+            <Button>Save changes</Button>
           </div>
         </footer>
       </main>

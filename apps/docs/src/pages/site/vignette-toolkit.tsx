@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type JSX } from 'react';
+import { Button } from '@caustic-ui/react';
+import { SITE_META, type SiteMetaFinding } from '../../site-meta.ts';
 import { useFitZoom, useInView, usePrefersReducedMotion } from './hooks.ts';
 import { LightField } from './light-field.tsx';
 import { SettingsDriftScreen } from './screens/settings.drift.tsx';
@@ -28,12 +30,27 @@ interface StoryStep {
 }
 
 const STEPS: readonly StoryStep[] = [
-  { title: 'Plan', note: 'The brief becomes a plan: which archetypes, components and tokens fit this screen.' },
-  { title: 'Archetypes', note: 'It filters the 12 screen archetypes for the layout that fits, instead of guessing one.' },
-  { title: 'Compose', note: 'Zones, rhythm and the seams between bands are laid down from the archetypes.' },
-  { title: 'Components', note: 'It reads the real components and their props from the catalog. Nothing is invented.' },
-  { title: 'Tokens', note: 'Spacing, type and colour are filled in from the utilities that exist.' },
-  { title: 'Check', note: 'The file is checked against 38 rules. Each finding names its line and its fix.' },
+  {
+    title: 'Plan',
+    note: 'The brief becomes a plan: which archetypes, components and tokens fit this screen.',
+  },
+  {
+    title: 'Archetypes',
+    note: `It filters the ${SITE_META.archetypeCount} screen archetypes for the layout that fits, instead of guessing one.`,
+  },
+  {
+    title: 'Compose',
+    note: 'Zones, rhythm and the seams between bands are laid down from the archetypes.',
+  },
+  {
+    title: 'Components',
+    note: 'It reads the real components and their props from the catalog. Nothing is invented.',
+  },
+  { title: 'Tokens', note: 'Spacing, type and color are filled in from the utilities that exist.' },
+  {
+    title: 'Check',
+    note: `The file is checked against ${SITE_META.checkRuleCount} rules. Each finding names its line and its fix.`,
+  },
 ] as const;
 
 const CHECK = STEPS.length - 1;
@@ -73,6 +90,7 @@ const ZONES: readonly Zone[] = [
 
 /** 02 Archetypes: twelve layouts as thumbnails, two of them picked. */
 interface Thumb {
+  readonly id: string;
   /** Vertical and horizontal dividers, as percentages of the thumbnail. */
   readonly v?: readonly number[];
   readonly h?: readonly number[];
@@ -80,18 +98,18 @@ interface Thumb {
 }
 
 const THUMBS: readonly Thumb[] = [
-  { v: [24], picked: true },
-  { h: [24] },
-  { v: [50] },
-  { v: [36] },
-  { v: [22, 72] },
-  { h: [30, 50, 70], picked: true },
-  { v: [50], h: [50] },
-  { v: [34], h: [24] },
-  { v: [30, 70] },
-  { h: [76] },
-  { h: [22, 78] },
-  { v: [76] },
+  { id: 't-shell', v: [24], picked: true },
+  { id: 't-top', h: [24] },
+  { id: 't-split', v: [50] },
+  { id: 't-master', v: [36] },
+  { id: 't-tri', v: [22, 72] },
+  { id: 't-ruled', h: [30, 50, 70], picked: true },
+  { id: 't-bento', v: [50], h: [50] },
+  { id: 't-aside', v: [34], h: [24] },
+  { id: 't-cols', v: [30, 70] },
+  { id: 't-footer', h: [76] },
+  { id: 't-stage', h: [22, 78] },
+  { id: 't-rail', v: [76] },
 ];
 
 const THUMB = { x: 334, y: 228, w: 112, h: 72, gap: 16, cols: 6 } as const;
@@ -99,7 +117,12 @@ const THUMB = { x: 334, y: 228, w: 112, h: 72, gap: 16, cols: 6 } as const;
 function thumbBox(index: number): Box {
   const col = index % THUMB.cols;
   const row = Math.floor(index / THUMB.cols);
-  return { x: THUMB.x + col * (THUMB.w + THUMB.gap), y: THUMB.y + row * (THUMB.h + THUMB.gap), w: THUMB.w, h: THUMB.h };
+  return {
+    x: THUMB.x + col * (THUMB.w + THUMB.gap),
+    y: THUMB.y + row * (THUMB.h + THUMB.gap),
+    w: THUMB.w,
+    h: THUMB.h,
+  };
 }
 
 /** 03 Compose: the layout as hairlines. One rail divider, then the ruled flow. */
@@ -204,18 +227,45 @@ const TAGS: readonly Tag[] = [
 
 /* ── The findings, located on the drifted screen as it is rendered ───────── */
 interface Finding {
+  readonly key: string;
   readonly rule: string;
+  readonly target: string;
   readonly line: number;
+  readonly isMarginBand: boolean;
 }
 
-/** What `caustic check` prints for screens/settings.drift.tsx: 2 errors, 4 warnings. */
-const FINDINGS: readonly Finding[] = [
-  { rule: 'typo-semibold-banned', line: 47 },
-  { rule: 'token-literal', line: 51 },
-  { rule: 'layout-card-in-card', line: 58 },
-  { rule: 'layout-sibling-margin', line: 87 },
-  { rule: 'compose-multi-primary', line: 106 },
-];
+const SETTINGS_DRIFT = SITE_META.driftFindings.find((entry) =>
+  entry.file.endsWith('/settings.drift.tsx'),
+);
+
+function targetOf(item: SiteMetaFinding): string | undefined {
+  if (item.rule === 'typo-semibold-banned') return 'typo-semibold-banned';
+  if (item.rule === 'layout-card-in-card') return 'layout-card-in-card';
+  if (item.rule === 'layout-sibling-margin') return 'layout-sibling-margin';
+  if (item.rule === 'compose-multi-primary') return 'compose-multi-primary';
+  if (item.rule === 'token-literal') {
+    return item.severity === 'error' ? 'token-literal' : 'layout-sibling-margin';
+  }
+  return undefined;
+}
+
+/** Derived from SITE_META.driftFindings (live `caustic check` output for screens/settings.drift.tsx). */
+const FINDINGS: readonly Finding[] = (SETTINGS_DRIFT?.findings ?? []).flatMap((item, index) => {
+  const target = targetOf(item);
+  if (!target) return [];
+  return [
+    {
+      key: `${item.line}-${item.rule}-${index}`,
+      rule: item.rule,
+      target,
+      line: item.line,
+      isMarginBand: target === 'layout-sibling-margin',
+    },
+  ];
+});
+
+const DRIFT_ERRORS = SETTINGS_DRIFT?.errors ?? 0;
+const DRIFT_WARNINGS = SETTINGS_DRIFT?.warnings ?? 0;
 
 const DRIFT_MARGIN = 19;
 
@@ -233,11 +283,11 @@ function locate(root: HTMLElement): Located[] {
   const scale = base.width / LOGICAL.w;
   const found: Located[] = [];
   for (const finding of FINDINGS) {
-    const el = root.querySelector(`[data-v="${finding.rule}"]`);
+    const el = root.querySelector(`[data-v="${finding.target}"]`);
     if (!el) continue;
     const rect = el.getBoundingClientRect();
     // The sibling margin is the band above the element, not the element.
-    const band = finding.rule === 'layout-sibling-margin' ? DRIFT_MARGIN * scale : 0;
+    const band = finding.isMarginBand ? DRIFT_MARGIN * scale : 0;
     const top = band > 0 ? rect.top - band : rect.top;
     const height = band > 0 ? band : rect.height;
     found.push({
@@ -251,10 +301,22 @@ function locate(root: HTMLElement): Located[] {
   return found;
 }
 
-function verdict(step: number, phase: Phase): { readonly text: string; readonly tone: 'idle' | 'found' | 'run' | 'pass' } {
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
+function verdict(
+  step: number,
+  phase: Phase,
+): { readonly text: string; readonly tone: 'idle' | 'found' | 'run' | 'pass' } {
   if (step < CHECK) return { text: 'not checked yet', tone: 'idle' };
-  if (phase === 'drift') return { text: '2 errors, 4 warnings in 1 file', tone: 'found' };
-  if (phase === 'scan') return { text: 'checking 38 rules', tone: 'run' };
+  if (phase === 'drift') {
+    return {
+      text: `${plural(DRIFT_ERRORS, 'error')}, ${plural(DRIFT_WARNINGS, 'warning')} in 1 file`,
+      tone: 'found',
+    };
+  }
+  if (phase === 'scan') return { text: `checking ${SITE_META.checkRuleCount} rules`, tone: 'run' };
   return { text: '0 errors, 0 warnings in 1 file', tone: 'pass' };
 }
 
@@ -270,8 +332,8 @@ export function ToolkitVignette(): JSX.Element {
   const [phase, setPhase] = useState<Phase>('drift');
   /** The visitor picked a step. With reduced motion the figure then shows that step. */
   const [picked, setPicked] = useState(false);
-  /** Bumped to restart the running step: on a pick and each time the stage comes back on screen. */
-  const [run, setRun] = useState(0);
+  /** Bumped on manual step picks to restart the running timer and progress rail. */
+  const [pickRun, setPickRun] = useState(0);
   const [marks, setMarks] = useState<readonly Located[]>([]);
 
   // With reduced motion and no choice made, the figure rests on the checked screen.
@@ -280,11 +342,7 @@ export function ToolkitVignette(): JSX.Element {
   const running = inView && !reduced;
 
   useEffect(() => {
-    if (inView) setRun((value) => value + 1);
-  }, [inView]);
-
-  useEffect(() => {
-    if (!running) return undefined;
+    if (!running || pickRun < 0) return undefined;
     let wait = STEP_MS;
     let next = (): void => {
       setPhase('drift');
@@ -305,7 +363,7 @@ export function ToolkitVignette(): JSX.Element {
     }
     const timer = window.setTimeout(next, wait);
     return () => window.clearTimeout(timer);
-  }, [running, step, phase, run]);
+  }, [running, step, phase, pickRun]);
 
   const remeasure = useCallback((): void => {
     const root = driftRef.current;
@@ -326,12 +384,18 @@ export function ToolkitVignette(): JSX.Element {
     setPicked(true);
     setPhase('drift');
     setStep(index);
-    setRun((value) => value + 1);
+    setPickRun((value) => value + 1);
   };
 
   const current = STEPS[shownStep] ?? STEPS[0];
   const state = verdict(shownStep, shownPhase);
-  const fit: CSSProperties = { width: LOGICAL.w, height: LOGICAL.h, zoom, ...cssVars({ '--cx-z': zoom }) };
+  const fit: CSSProperties = {
+    width: LOGICAL.w,
+    height: LOGICAL.h,
+    transform: zoom < 1 ? `scale(${zoom})` : undefined,
+    transformOrigin: 'top left',
+    ...cssVars({ '--cx-z': zoom }),
+  };
 
   return (
     <div className="cx-stage cx-kit" ref={stageRef} data-paused={running ? undefined : ''}>
@@ -340,17 +404,19 @@ export function ToolkitVignette(): JSX.Element {
         <ol className="cx-kit-steps">
           {STEPS.map((item, i) => (
             <li key={item.title}>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
                 className="cx-kit-step"
                 aria-pressed={i === shownStep}
                 data-done={i < shownStep ? '' : undefined}
                 onClick={() => pickStep(i)}
               >
                 <span
-                  key={i === shownStep ? `run-${run}` : 'rest'}
+                  key={i === shownStep ? `run-${inView ? 'in' : 'out'}-${pickRun}` : 'rest'}
                   className="cx-kit-rail"
-                  data-state={i < shownStep ? 'done' : i === shownStep ? (running ? 'run' : 'done') : 'todo'}
+                  data-state={
+                    i < shownStep ? 'done' : i === shownStep ? (running ? 'run' : 'done') : 'todo'
+                  }
                   style={cssVars({
                     '--cx-dur': `${i === CHECK ? DRIFT_MS + SCAN_MS + CLEAN_MS : STEP_MS}ms`,
                   })}
@@ -363,7 +429,7 @@ export function ToolkitVignette(): JSX.Element {
                     <span className="cx-kit-step-note">{item.note}</span>
                   </span>
                 </span>
-              </button>
+              </Button>
             </li>
           ))}
         </ol>
@@ -387,14 +453,16 @@ export function ToolkitVignette(): JSX.Element {
             data-check={shownStep >= CHECK ? '' : undefined}
             data-phase={shownPhase}
             role="img"
-            aria-label={current ? `Step ${shownStep + 1}, ${current.title}. ${current.note}` : undefined}
+            aria-label={
+              current ? `Step ${shownStep + 1}, ${current.title}. ${current.note}` : undefined
+            }
           >
             <div className="cx-build-fit" style={fit} aria-hidden="true" inert>
               <div className="cx-real cx-real-bare cx-fill cx-shot" ref={driftRef}>
                 <SettingsDriftScreen />
                 {marks.map((mark, i) => (
                   <span
-                    key={mark.rule}
+                    key={mark.key}
                     className="cx-find"
                     data-rule={mark.rule}
                     style={{
@@ -419,7 +487,11 @@ export function ToolkitVignette(): JSX.Element {
 
               <div className="cx-wire">
                 {ZONES.map((zone, i) => (
-                  <span key={zone.plan} className="cx-zone" style={{ ...place(zone), ...cssVars({ '--i': i }) }}>
+                  <span
+                    key={zone.plan}
+                    className="cx-zone"
+                    style={{ ...place(zone), ...cssVars({ '--i': i }) }}
+                  >
                     <span className="cx-zone-label">
                       <span>{zone.plan}</span>
                       <span>{zone.zone}</span>
@@ -429,7 +501,7 @@ export function ToolkitVignette(): JSX.Element {
 
                 {THUMBS.map((thumb, i) => (
                   <span
-                    key={`thumb-${i}`}
+                    key={thumb.id}
                     className="cx-thumb"
                     data-picked={thumb.picked ? '' : undefined}
                     style={{ ...place(thumbBox(i)), ...cssVars({ '--i': i }) }}
@@ -442,8 +514,12 @@ export function ToolkitVignette(): JSX.Element {
                     ))}
                   </span>
                 ))}
-                <span className="cx-thumb-cap" style={{ left: THUMB.x, top: THUMB.y + THUMB.h * 2 + THUMB.gap + 16 }}>
-                  2 of 12 fit: contextual-product-shell, borderless-ruled-flow
+                <span
+                  className="cx-thumb-cap"
+                  style={{ left: THUMB.x, top: THUMB.y + THUMB.h * 2 + THUMB.gap + 16 }}
+                >
+                  2 of {SITE_META.archetypeCount} fit: contextual-product-shell,
+                  borderless-ruled-flow
                 </span>
 
                 {RULES.map((rule, i) => (
@@ -468,11 +544,20 @@ export function ToolkitVignette(): JSX.Element {
                   <span
                     key={`part-${part.x}-${part.y}`}
                     className="cx-part"
-                    style={{ ...place(part), borderRadius: part.r, ...cssVars({ '--a': part.a, '--i': i }) }}
+                    style={{
+                      ...place(part),
+                      borderRadius: part.r,
+                      ...cssVars({ '--a': part.a, '--i': i }),
+                    }}
                   />
                 ))}
                 {TAGS.map((tag) => (
-                  <span key={tag.text} className="cx-tag" data-for={tag.step} style={{ left: tag.x, top: tag.y }}>
+                  <span
+                    key={tag.text}
+                    className="cx-tag"
+                    data-for={tag.step}
+                    style={{ left: tag.x, top: tag.y }}
+                  >
                     {tag.text}
                   </span>
                 ))}
@@ -480,7 +565,10 @@ export function ToolkitVignette(): JSX.Element {
             </div>
           </div>
           {/* Always laid out, so the frame above does not move when step 06 shows it. */}
-          <span className="cx-kit-foot cx-mono cx-dim" data-on={shownStep >= CHECK ? '' : undefined}>
+          <span
+            className="cx-kit-foot cx-mono cx-dim"
+            data-on={shownStep >= CHECK ? '' : undefined}
+          >
             Both screens are real files. The findings are what caustic check prints.
           </span>
         </div>

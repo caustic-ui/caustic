@@ -89,6 +89,23 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
+function linkProgram(
+  gl: WebGLRenderingContext,
+): { program: WebGLProgram; vs: WebGLShader; fs: WebGLShader } | null {
+  const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+  const program = gl.createProgram();
+  if (!vs || !fs || !program) return null;
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  return { program, vs, fs };
+}
+
+const DEFAULT_FOCUS: readonly [number, number] = [0.72, 0.7];
+
 export interface LightFieldProps {
   /** Where the light pools, in 0..1 canvas space (origin bottom-left). */
   readonly focus?: readonly [number, number];
@@ -101,7 +118,7 @@ export interface LightFieldProps {
 }
 
 export function LightField({
-  focus = [0.72, 0.7],
+  focus = DEFAULT_FOCUS,
   gain = 1,
   scale = 0.9,
   seed = 0,
@@ -134,17 +151,15 @@ export function LightField({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    const gl = canvas.getContext('webgl', {
+      antialias: false,
+      alpha: false,
+      powerPreference: 'low-power',
+    });
     if (!gl) return undefined;
-    const vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
-    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-    const program = gl.createProgram();
-    if (!vs || !fs || !program) return undefined;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
-    gl.useProgram(program);
+    const linked = linkProgram(gl);
+    if (!linked) return undefined;
+    const { program, vs, fs } = linked;
 
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -216,5 +231,11 @@ export function LightField({
     };
   }, [inView, reduced, gain, scale, seed]);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className={className ? `cx-field ${className}` : 'cx-field'} />;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={className ? `cx-field ${className}` : 'cx-field'}
+    />
+  );
 }

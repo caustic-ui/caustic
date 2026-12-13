@@ -1,12 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState, type JSX, type ReactNode } from 'react';
-import { Copy, Ellipsis, Lock, LockOpen, RotateCcw, Search, SlidersHorizontal, Trash2 } from '@caustic-ui/icons';
+import {
+  Copy,
+  Ellipsis,
+  Lock,
+  LockOpen,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+} from '@caustic-ui/icons';
 import {
   Button,
   Caption,
+  ColorTrackSlider,
   FileUpload,
   IconButton,
   Input,
   List,
+  ListDescription,
+  ListDescriptionRow,
   ListRow,
   Menu,
   MenuGroup,
@@ -26,7 +38,6 @@ import {
   TabsTrigger,
   Tooltip,
 } from '@caustic-ui/react';
-// Not exported from the package index: the gradient-track slider the colour components are built on.
 import {
   CORNER_DEFAULT,
   DEFAULT_FAMILY,
@@ -44,6 +55,7 @@ import {
   cleanFamily,
   cleanUrl,
   colourVars,
+  cornerFactor,
   densitySizes,
   familyFromFile,
   fileWeightOf,
@@ -67,10 +79,9 @@ import {
   type Mode,
   type ThemeState,
 } from '@caustic-ui/tokens/theme-input';
-import { ColorTrackSlider } from '../../../../../packages/react/src/lib/color-track-slider.tsx';
 import { cssVars } from './tokens.ts';
 import { useFontsVersion } from './theme-controls.tsx';
-import { fontFileState, fontLoadState, keepFontFiles } from './theme-fonts.ts';
+import { fontFileState, fontLoadState, keepFontFiles, releaseFontFile } from './theme-fonts.ts';
 import { HUE_ROLE, TINT_START } from './theme-model.ts';
 import { getTheme, updateTheme } from './theme-store.ts';
 
@@ -138,7 +149,15 @@ function clamp(value: number, min: number, max: number): number {
 
 // ── Parts ────────────────────────────────────────────────────────────────────
 
-function LockToggle({ id, what, state }: { id: LockId; what: string; state: ThemeState }): JSX.Element {
+function LockToggle({
+  id,
+  what,
+  state,
+}: {
+  id: LockId;
+  what: string;
+  state: ThemeState;
+}): JSX.Element {
   const locked = state.locks[id];
   return (
     <Tooltip content={locked ? 'Locked: Randomize keeps this' : 'Lock: Randomize will keep this'}>
@@ -146,7 +165,9 @@ function LockToggle({ id, what, state }: { id: LockId; what: string; state: Them
         label={locked ? `Unlock ${what}` : `Lock ${what}`}
         size="xs"
         pressed={locked}
-        onPressedChange={(next) => patch((now) => ({ ...now, locks: { ...now.locks, [id]: next } }))}
+        onPressedChange={(next) =>
+          patch((now) => ({ ...now, locks: { ...now.locks, [id]: next } }))
+        }
       >
         {locked ? <Lock /> : <LockOpen />}
       </IconButton>
@@ -154,7 +175,15 @@ function LockToggle({ id, what, state }: { id: LockId; what: string; state: Them
   );
 }
 
-function ResetButton({ label, dirty, onReset }: { label: string; dirty: boolean; onReset: () => void }): JSX.Element {
+function ResetButton({
+  label,
+  dirty,
+  onReset,
+}: {
+  label: string;
+  dirty: boolean;
+  onReset: () => void;
+}): JSX.Element {
   return (
     <Tooltip content="Reset">
       <IconButton label={label} size="xs" disabled={!dirty} onClick={onReset}>
@@ -252,7 +281,15 @@ function ParamRow({
             onValueChange={onChange}
           />
         ) : (
-          <Slider aria-label={name} size="sm" min={min} max={max} step={step} value={value} onValueChange={onChange} />
+          <Slider
+            aria-label={name}
+            size="sm"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onValueChange={onChange}
+          />
         )}
       </div>
       <div className="w-80 flex-none">
@@ -307,7 +344,15 @@ function TintSample({ state }: { state: ThemeState }): JSX.Element {
   );
 }
 
-function TintSection({ what, state }: { what: 'paper' | 'ink'; state: ThemeState }): JSX.Element {
+function TintSection({
+  what,
+  state,
+  extraActions,
+}: {
+  what: 'paper' | 'ink';
+  state: ThemeState;
+  extraActions?: ReactNode;
+}): JSX.Element {
   const mode = state.focus;
   const inputs = state[mode];
   const hue = what === 'paper' ? inputs.paperHue : inputs.inkHue;
@@ -341,6 +386,7 @@ function TintSection({ what, state }: { what: 'paper' | 'ink'; state: ThemeState
             Neutral
           </Button>
           <LockToggle id={what} what={copy.lock} state={state} />
+          {extraActions}
         </>
       }
     >
@@ -354,7 +400,9 @@ function TintSection({ what, state }: { what: 'paper' | 'ink'; state: ThemeState
         unit="°"
         track={{ gradient: SPECTRUM, thumb: spectrumColour(hue) }}
         // Moving the hue of a neutral tint gives it a little strength, so the move shows.
-        onChange={(next) => set(next, amount === 0 ? TINT_START[what] : amount, `${what}-hue-${mode}`)}
+        onChange={(next) =>
+          set(next, amount === 0 ? TINT_START[what] : amount, `${what}-hue-${mode}`)
+        }
       />
       <ParamRow
         label="Strength"
@@ -364,7 +412,9 @@ function TintSection({ what, state }: { what: 'paper' | 'ink'; state: ThemeState
         max={100}
         unit="%"
         track={{ gradient: strengthTrack(hue), thumb: result }}
-        onChange={(next) => set(hue, Math.round((next * range.max) / 100), `${what}-strength-${mode}`)}
+        onChange={(next) =>
+          set(hue, Math.round((next * range.max) / 100), `${what}-strength-${mode}`)
+        }
       />
     </Section>
   );
@@ -386,12 +436,16 @@ function HueRow({ name, value }: { name: HueName; value: number }): JSX.Element 
       max={359}
       unit="°"
       track={{ gradient: SPECTRUM, thumb: spectrumColour(value) }}
-      onChange={(next) => patch((now) => ({ ...now, hues: { ...now.hues, [name]: next } }), `hue-${name}`)}
+      onChange={(next) =>
+        patch((now) => ({ ...now, hues: { ...now.hues, [name]: next } }), `hue-${name}`)
+      }
       trailing={
         <ResetButton
           label={`Reset ${full}`}
           dirty={value !== DEFAULT_HUES[name]}
-          onReset={() => patch((now) => ({ ...now, hues: { ...now.hues, [name]: DEFAULT_HUES[name] } }))}
+          onReset={() =>
+            patch((now) => ({ ...now, hues: { ...now.hues, [name]: DEFAULT_HUES[name] } }))
+          }
         />
       }
     />
@@ -411,47 +465,40 @@ function sameTints(state: ThemeState): boolean {
 function ColourTab({ state }: { state: ThemeState }): JSX.Element {
   const mode = state.focus;
   const other = otherMode(mode);
+  const copyMenu = (
+    <Menu
+      align="end"
+      size="sm"
+      trigger={
+        <IconButton label="Color actions" size="xs">
+          <Ellipsis />
+        </IconButton>
+      }
+    >
+      <MenuGroup>
+        <MenuItem
+          icon={<Copy />}
+          disabled={sameTints(state)}
+          onSelect={() =>
+            patch((now) => {
+              const from = now[now.focus];
+              return withMode(now, otherMode(now.focus), {
+                paperHue: from.paperHue,
+                paperChroma: from.paperChroma,
+                inkHue: from.inkHue,
+                inkChroma: from.inkChroma,
+              });
+            })
+          }
+        >
+          Copy to {other}
+        </MenuItem>
+      </MenuGroup>
+    </Menu>
+  );
   return (
     <>
-      <Section
-        title="Colour"
-        scope={mode}
-        hint="Light and dark keep their own tints. Pick which one to edit in the top bar."
-        actions={
-          <Menu
-            align="end"
-            size="sm"
-            trigger={
-              <IconButton label="Colour actions" size="xs">
-                <Ellipsis />
-              </IconButton>
-            }
-          >
-            <MenuGroup>
-              <MenuItem
-                icon={<Copy />}
-                disabled={sameTints(state)}
-                onSelect={() =>
-                  patch((now) => {
-                    const from = now[now.focus];
-                    return withMode(now, otherMode(now.focus), {
-                      paperHue: from.paperHue,
-                      paperChroma: from.paperChroma,
-                      inkHue: from.inkHue,
-                      inkChroma: from.inkChroma,
-                    });
-                  })
-                }
-              >
-                Copy to {other}
-              </MenuItem>
-            </MenuGroup>
-          </Menu>
-        }
-      >
-        {null}
-      </Section>
-      <TintSection what="paper" state={state} />
+      <TintSection what="paper" state={state} extraActions={copyMenu} />
       <TintSection what="ink" state={state} />
       <Section
         title="Status and category hues"
@@ -515,15 +562,29 @@ function fontOf(state: ThemeState, role: FontRole): FontChoice {
   return role === 'ui' ? state.uiFont : state.monoFont;
 }
 
-function FontLibrary({ role, choice, what }: { role: FontRole; choice: FontChoice; what: string }): JSX.Element {
+function FontLibrary({
+  role,
+  choice,
+  what,
+}: {
+  role: FontRole;
+  choice: FontChoice;
+  what: string;
+}): JSX.Element {
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
   const options = FONT_LIBRARY.filter(
-    (option) => (role === 'ui' || option.kind === 'mono') && option.family.toLowerCase().includes(needle),
+    (option) =>
+      (role === 'ui' || option.kind === 'mono') && option.family.toLowerCase().includes(needle),
   );
   const showDefault = DEFAULT_FAMILY[role].toLowerCase().includes(needle);
   const failed = fontLoadState(choice) === 'error';
-  const current = choice.source === 'library' ? choice.family : choice.source === 'default' ? DEFAULT_ROW : NO_ROW;
+  const current =
+    choice.source === 'library'
+      ? choice.family
+      : choice.source === 'default'
+        ? DEFAULT_ROW
+        : NO_ROW;
 
   return (
     <>
@@ -548,37 +609,59 @@ function FontLibrary({ role, choice, what }: { role: FontRole; choice: FontChoic
             onValueChange={(value) => {
               if (typeof value !== 'string') return;
               patch((now) =>
-                withFont(now, role, value === DEFAULT_ROW ? DEFAULT_FONT : { source: 'library', family: value, url: '' }),
+                withFont(
+                  now,
+                  role,
+                  value === DEFAULT_ROW
+                    ? DEFAULT_FONT
+                    : { source: 'library', family: value, url: '' },
+                ),
               );
             }}
           >
-            {showDefault ? <ListRow itemValue={DEFAULT_ROW} title={DEFAULT_FAMILY[role]} value="Default" /> : null}
+            {showDefault ? (
+              <ListRow itemValue={DEFAULT_ROW} title={DEFAULT_FAMILY[role]} value="Default" />
+            ) : null}
             {options.map((option) => (
               <ListRow
                 key={option.family}
                 itemValue={option.family}
                 title={option.family}
-                value={failed && option.family === current ? 'Could not load' : titleCase(option.kind)}
+                value={
+                  failed && option.family === current ? 'Could not load' : titleCase(option.kind)
+                }
               />
             ))}
           </List>
         </div>
       )}
       {failed ? (
-        <Caption role="alert">Could not load {choice.family}. The preview shows the fallback font.</Caption>
+        <Caption role="alert">
+          Could not load {choice.family}. The preview shows the fallback font.
+        </Caption>
       ) : null}
     </>
   );
 }
 
-function FontUpload({ role, choice, what }: { role: FontRole; choice: FontChoice; what: string }): JSX.Element {
+function FontUpload({
+  role,
+  choice,
+  what,
+}: {
+  role: FontRole;
+  choice: FontChoice;
+  what: string;
+}): JSX.Element {
   const uploaded = choice.source === 'upload';
   const files = filesOf(choice);
-  const [family, setFamily] = useState(uploaded ? choice.family : '');
+  const [familyDraft, setFamilyDraft] = useState<string | null>(null);
   const [rejected, setRejected] = useState(false);
+  const family = familyDraft ?? (uploaded ? choice.family : '');
 
   const add = (picked: File[]): void => {
-    void keepFontFiles(picked).then((names) => {
+    void (async () => {
+      const names = await keepFontFiles(picked);
       setRejected(names.length < picked.length);
       const first = names[0];
       if (first === undefined) return;
@@ -588,21 +671,40 @@ function FontUpload({ role, choice, what }: { role: FontRole; choice: FontChoice
         const kept = before.source === 'upload' ? filesOf(before) : [];
         const added: FontFile[] = names
           .filter((name) => !kept.some((file) => file.name === name))
-          .map((name) => ({ name, ...guessFile(name) }));
+          .map((name) => {
+            const guessed = guessFile(name);
+            return { name, weight: guessed.weight, style: guessed.style };
+          });
         const name = before.source === 'upload' ? before.family : typed || familyFromFile(first);
-        return withFont(now, role, { source: 'upload', family: name, url: '', files: [...kept, ...added] });
+        return withFont(now, role, {
+          source: 'upload',
+          family: name,
+          url: '',
+          files: [...kept, ...added],
+        });
       });
-      if (!uploaded && typed === '') setFamily(familyFromFile(first));
-    });
+      if (!uploaded && typed === '') setFamilyDraft(null);
+    })();
   };
 
-  const setFiles = (change: (list: readonly FontFile[]) => readonly FontFile[]): void =>
+  const setFiles = (
+    change: (list: readonly FontFile[]) => readonly FontFile[],
+    removedName?: string,
+  ): void => {
     patch((now) => {
       const before = fontOf(now, role);
       if (before.source !== 'upload') return now;
       const next = change(filesOf(before));
       return withFont(now, role, next.length === 0 ? DEFAULT_FONT : { ...before, files: next });
     });
+    if (removedName !== undefined) {
+      const after = getTheme();
+      const stillReferenced = [after.uiFont, after.monoFont].some(
+        (item) => item.source === 'upload' && filesOf(item).some((f) => f.name === removedName),
+      );
+      releaseFontFile(removedName, stillReferenced);
+    }
+  };
 
   return (
     <>
@@ -615,11 +717,16 @@ function FontUpload({ role, choice, what }: { role: FontRole; choice: FontChoice
         uploadLabel={`Upload ${what} files`}
         onFilesSelected={add}
       />
-      {rejected ? <Caption role="alert">Some files were skipped: they are not font files.</Caption> : null}
+      {rejected ? (
+        <Caption role="alert">Some files were skipped: they are not font files.</Caption>
+      ) : null}
       {uploaded ? (
         <>
           <div className="flex items-center gap-8">
-            <span id={`cx-tt-family-${role}`} className="w-56 flex-none text-caption text-text-secondary">
+            <span
+              id={`cx-tt-family-${role}`}
+              className="w-56 flex-none text-caption text-text-secondary"
+            >
               Family
             </span>
             <div className="min-w-0 flex-1">
@@ -629,14 +736,20 @@ function FontUpload({ role, choice, what }: { role: FontRole; choice: FontChoice
                 placeholder="Family name"
                 value={family}
                 onValueChange={(text) => {
-                  setFamily(text);
                   const name = cleanFamily(text);
-                  if (name === '') return;
+                  if (name === '') {
+                    setFamilyDraft(text);
+                    return;
+                  }
+                  setFamilyDraft(text === name ? null : text);
                   patch((now) => {
                     const before = fontOf(now, role);
-                    return before.source === 'upload' ? withFont(now, role, { ...before, family: name }) : now;
+                    return before.source === 'upload'
+                      ? withFont(now, role, { ...before, family: name })
+                      : now;
                   }, `font-family-${role}`);
                 }}
+                onBlur={() => setFamilyDraft(null)}
               />
             </div>
           </div>
@@ -644,14 +757,22 @@ function FontUpload({ role, choice, what }: { role: FontRole; choice: FontChoice
             {files.map((file) => {
               const note = FILE_STATE_NOTE[fontFileState(file.name)];
               return (
-                <li key={file.name} className="flex flex-col gap-8 border-t border-border-subtle py-12">
+                <li
+                  key={file.name}
+                  className="flex flex-col gap-8 border-t border-border-subtle py-12"
+                >
                   <div className="flex items-center gap-8">
                     <span className="min-w-0 flex-1 truncate text-body text-text">{file.name}</span>
                     <Tooltip content="Remove">
                       <IconButton
                         label={`Remove ${file.name}`}
                         size="xs"
-                        onClick={() => setFiles((list) => list.filter((item) => item.name !== file.name))}
+                        onClick={() =>
+                          setFiles(
+                            (list) => list.filter((item) => item.name !== file.name),
+                            file.name,
+                          )
+                        }
                       >
                         <Trash2 />
                       </IconButton>
@@ -669,7 +790,11 @@ function FontUpload({ role, choice, what }: { role: FontRole; choice: FontChoice
                         onValueChange={(value) => {
                           const weight = fileWeightOf(value);
                           if (weight === undefined) return;
-                          setFiles((list) => list.map((item) => (item.name === file.name ? { ...item, weight } : item)));
+                          setFiles((list) =>
+                            list.map((item) =>
+                              item.name === file.name ? { ...item, weight } : item,
+                            ),
+                          );
                         }}
                       >
                         {FILE_WEIGHTS.map((weight) => (
@@ -685,14 +810,24 @@ function FontUpload({ role, choice, what }: { role: FontRole; choice: FontChoice
               );
             })}
           </ul>
-          <Caption muted>The export expects these files in a fonts folder beside the stylesheet.</Caption>
+          <Caption muted>
+            The export expects these files in a fonts folder beside the stylesheet.
+          </Caption>
         </>
       ) : null}
     </>
   );
 }
 
-function FontOwn({ role, choice, what }: { role: FontRole; choice: FontChoice; what: string }): JSX.Element {
+function FontOwn({
+  role,
+  choice,
+  what,
+}: {
+  role: FontRole;
+  choice: FontChoice;
+  what: string;
+}): JSX.Element {
   const [family, setFamily] = useState(choice.source === 'custom' ? choice.family : '');
   const [url, setUrl] = useState(choice.source === 'custom' ? choice.url : '');
   const ownFamily = cleanFamily(family);
@@ -764,8 +899,12 @@ function FontSection({ role, state }: { role: FontRole; state: ThemeState }): JS
       }
     >
       <div
-        className="flex min-w-0 flex-col gap-4 rounded-md bg-surface-muted p-12"
-        style={{ fontFamily: fontStack(choice, role) ?? (role === 'ui' ? 'var(--cs-font-ui)' : 'var(--cs-font-mono)') }}
+        className="flex min-w-0 flex-col gap-4 rounded-md bg-surface-muted p-12 font-[family-name:var(--cx-font-sample)]"
+        style={cssVars({
+          '--cx-font-sample':
+            fontStack(choice, role) ??
+            (role === 'ui' ? 'var(--cs-font-ui)' : 'var(--cs-font-mono)'),
+        })}
       >
         <span className="truncate text-body font-medium text-text">{fontLabel(choice, role)}</span>
         <span aria-hidden="true" className="truncate text-body text-text-secondary">
@@ -794,7 +933,12 @@ function FontSection({ role, state }: { role: FontRole; state: ThemeState }): JS
       ) : view === 'upload' ? (
         <FontUpload role={role} choice={choice} what={what} />
       ) : (
-        <FontOwn role={role} choice={choice} what={what} />
+        <FontOwn
+          key={`${choice.source}:${choice.family}:${choice.url}`}
+          role={role}
+          choice={choice}
+          what={what}
+        />
       )}
     </Section>
   );
@@ -813,9 +957,16 @@ function TypeTab({ state }: { state: ThemeState }): JSX.Element {
           <>
             <ResetButton
               label="Reset type scale and heading weight"
-              dirty={state.scale !== DEFAULT_THEME.scale || state.headingWeight !== DEFAULT_THEME.headingWeight}
+              dirty={
+                state.scale !== DEFAULT_THEME.scale ||
+                state.headingWeight !== DEFAULT_THEME.headingWeight
+              }
               onReset={() =>
-                patch((now) => ({ ...now, scale: DEFAULT_THEME.scale, headingWeight: DEFAULT_THEME.headingWeight }))
+                patch((now) => ({
+                  ...now,
+                  scale: DEFAULT_THEME.scale,
+                  headingWeight: DEFAULT_THEME.headingWeight,
+                }))
               }
             />
             <LockToggle id="scale" what="type scale and heading weight" state={state} />
@@ -880,17 +1031,18 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
       >
         <div
           aria-hidden="true"
+          inert
           className="flex items-end gap-12 rounded-md bg-surface-muted p-12"
           style={cssVars({
-            '--cx-tt-r': `${state.corner}px`,
-            '--cx-tt-r-lg': `${Math.round((state.corner * 18) / 14)}px`,
+            '--radius-md': `calc(var(--cs-radius-md) * ${cornerFactor(state.corner)})`,
+            '--radius-lg': `calc(var(--cs-radius-lg) * ${cornerFactor(state.corner)})`,
           })}
         >
-          <span className="flex h-control-md flex-none items-center rounded-(--cx-tt-r) bg-surface-inverse px-12 text-caption font-medium text-text-inverse">
+          <Button size="sm" className="flex-none">
             Button
-          </span>
-          <span className="h-field-md min-w-0 flex-1 rounded-(--cx-tt-r) bg-surface shadow-edge" />
-          <span className="h-64 w-80 flex-none rounded-(--cx-tt-r-lg) bg-surface shadow-edge" />
+          </Button>
+          <span className="h-field-md min-w-0 flex-1 rounded-md bg-surface shadow-edge" />
+          <span className="h-64 w-80 flex-none rounded-lg bg-surface shadow-edge" />
         </div>
         <ParamRow
           label="Radius"
@@ -913,7 +1065,9 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
             <ResetButton
               label={`Reset depth, ${mode}`}
               dirty={state[mode].depth !== DEFAULT_MODE.depth}
-              onReset={() => patch((now) => withMode(now, now.focus, { depth: DEFAULT_MODE.depth }))}
+              onReset={() =>
+                patch((now) => withMode(now, now.focus, { depth: DEFAULT_MODE.depth }))
+              }
             />
             <LockToggle id="depth" what="depth" state={state} />
           </>
@@ -937,7 +1091,9 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
           max={RANGE.depth.max}
           step={RANGE.depth.step}
           scale={100}
-          onChange={(value) => patch((now) => withMode(now, now.focus, { depth: value }), `depth-${mode}`)}
+          onChange={(value) =>
+            patch((now) => withMode(now, now.focus, { depth: value }), `depth-${mode}`)
+          }
         />
       </Section>
     </>
@@ -946,7 +1102,10 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
 
 // ── Density ──────────────────────────────────────────────────────────────────
 
-const DENSITY_SAMPLES: readonly { readonly group: 'control' | 'field' | 'row'; readonly label: string }[] = [
+const DENSITY_SAMPLES: readonly {
+  readonly group: 'control' | 'field' | 'row';
+  readonly label: string;
+}[] = [
   { group: 'control', label: 'Control' },
   { group: 'field', label: 'Field' },
   { group: 'row', label: 'Row' },
@@ -975,18 +1134,19 @@ function DensityTab({ state }: { state: ThemeState }): JSX.Element {
         levels={[...DENSITY_LABELS]}
         endLabels={['Compact', 'Comfortable']}
         value={state.density - RANGE.density.min}
-        onValueChange={(value) => patch((now) => ({ ...now, density: value + RANGE.density.min }), 'density')}
+        onValueChange={(value) =>
+          patch((now) => ({ ...now, density: value + RANGE.density.min }), 'density')
+        }
       />
-      <dl className="m-0 flex flex-col rounded-md bg-surface-muted px-12 py-4">
+      <ListDescription aria-label="Medium control heights" size="xs" flush>
         {DENSITY_SAMPLES.map((sample) => (
-          <div key={sample.group} className="flex items-center justify-between gap-12 py-4">
-            <dt className="text-caption text-text-secondary">{sample.label}, medium</dt>
-            <dd className="m-0 text-caption tabular-nums text-text">
+          <ListDescriptionRow key={sample.group} term={`${sample.label}, medium`}>
+            <span className="tabular-nums">
               {sizes.find((size) => size.group === sample.group && size.step === 'md')?.px ?? 0}px
-            </dd>
-          </div>
+            </span>
+          </ListDescriptionRow>
         ))}
-      </dl>
+      </ListDescription>
     </Section>
   );
 }
@@ -994,11 +1154,13 @@ function DensityTab({ state }: { state: ThemeState }): JSX.Element {
 // ── Panel ────────────────────────────────────────────────────────────────────
 
 function panelTabOf(value: string): PanelTab | undefined {
-  return value === 'colour' || value === 'type' || value === 'shape' || value === 'density' ? value : undefined;
+  return value === 'colour' || value === 'type' || value === 'shape' || value === 'density'
+    ? value
+    : undefined;
 }
 
 const PANEL_TABS: readonly { readonly id: PanelTab; readonly label: string }[] = [
-  { id: 'colour', label: 'Colour' },
+  { id: 'colour', label: 'Color' },
   { id: 'type', label: 'Type' },
   { id: 'shape', label: 'Shape' },
   { id: 'density', label: 'Density' },
@@ -1043,7 +1205,14 @@ function ResetAll({ state }: { state: ThemeState }): JSX.Element {
       size="sm"
       iconStart={<RotateCcw />}
       disabled={isDefaultTheme(state)}
-      onClick={() => patch((now) => ({ ...DEFAULT_THEME, appearance: now.appearance, focus: now.focus, locks: now.locks }))}
+      onClick={() =>
+        patch((now) => ({
+          ...DEFAULT_THEME,
+          appearance: now.appearance,
+          focus: now.focus,
+          locks: now.locks,
+        }))
+      }
     >
       Reset all
     </Button>
@@ -1110,7 +1279,8 @@ function useHoverReveal({
       window.clearTimeout(timer);
       timer = undefined;
     };
-    const held = (): boolean => pressed || (body.current?.querySelector(REVEAL_HOLD) ?? null) !== null;
+    const held = (): boolean =>
+      pressed || (body.current?.querySelector(REVEAL_HOLD) ?? null) !== null;
     const close = (): void => {
       timer = undefined;
       // Something still needs the panel: look again after the same delay.
@@ -1118,7 +1288,8 @@ function useHoverReveal({
       else onReveal('closed');
     };
     const away = (): void => {
-      if (reveal === 'hover' && timer === undefined) timer = window.setTimeout(close, REVEAL_CLOSE_MS);
+      if (reveal === 'hover' && timer === undefined)
+        timer = window.setTimeout(close, REVEAL_CLOSE_MS);
     };
 
     const onMove = (event: PointerEvent): void => {
@@ -1126,7 +1297,8 @@ function useHoverReveal({
       const box = wrap.current;
       if (!box) return;
       const rect = box.getBoundingClientRect();
-      const inEdge = event.clientX >= window.innerWidth * (1 - REVEAL_EDGE) && event.clientY >= rect.top;
+      const inEdge =
+        event.clientX >= window.innerWidth * (1 - REVEAL_EDGE) && event.clientY >= rect.top;
       if (!inEdge) waitForExit.current = false;
       if (reveal === 'closed') {
         // A pointer that is dragging something does not open the panel.
@@ -1264,7 +1436,13 @@ export function ThemePanel({
           closeLabel="Close controls"
           footer={<ResetAll state={state} />}
         >
-          <Tabs aria-label="Theme inputs" variant="soft" size="sm" value={tab} onValueChange={onTab}>
+          <Tabs
+            aria-label="Theme inputs"
+            variant="soft"
+            size="sm"
+            value={tab}
+            onValueChange={onTab}
+          >
             <PanelTabs />
             <PanelBody state={state} />
           </Tabs>

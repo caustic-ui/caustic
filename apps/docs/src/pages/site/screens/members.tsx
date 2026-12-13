@@ -32,16 +32,81 @@ type Member = {
 };
 
 const MEMBERS: Member[] = [
-  { id: 'm1', name: 'Mina Park', email: 'mina@acme.cloud', color: 'coral', role: 'Owner', team: 'Platform', seen: 'Now', pending: false },
-  { id: 'm2', name: 'Jun Seo', email: 'jun@acme.cloud', color: 'iris', role: 'Admin', team: 'Billing', seen: '12 minutes ago', pending: false },
-  { id: 'm3', name: 'Ana Ruiz', email: 'ana@acme.cloud', color: 'mint', role: 'Member', team: 'Platform', seen: '2 hours ago', pending: false },
-  { id: 'm4', name: 'Tom Ek', email: 'tom@acme.cloud', color: 'amber', role: 'Member', team: 'Shell', seen: 'Yesterday', pending: false },
-  { id: 'm5', name: 'Ivo Lang', email: 'ivo@acme.cloud', color: 'slate', role: 'Billing', team: 'Finance', seen: '3 days ago', pending: false },
-  { id: 'm6', name: 'Noor Haddad', email: 'noor@acme.cloud', color: 'iris', role: 'Member', team: 'Usage', seen: 'Invite sent Dec 4', pending: true },
-  { id: 'm7', name: 'Leo Brandt', email: 'leo@acme.cloud', color: 'mint', role: 'Member', team: 'Security', seen: 'Invite sent Dec 7', pending: true },
+  {
+    id: 'm1',
+    name: 'Mina Park',
+    email: 'mina@acme.cloud',
+    color: 'coral',
+    role: 'Owner',
+    team: 'Platform',
+    seen: 'Now',
+    pending: false,
+  },
+  {
+    id: 'm2',
+    name: 'Jun Seo',
+    email: 'jun@acme.cloud',
+    color: 'iris',
+    role: 'Admin',
+    team: 'Billing',
+    seen: '12 minutes ago',
+    pending: false,
+  },
+  {
+    id: 'm3',
+    name: 'Ana Ruiz',
+    email: 'ana@acme.cloud',
+    color: 'mint',
+    role: 'Member',
+    team: 'Platform',
+    seen: '2 hours ago',
+    pending: false,
+  },
+  {
+    id: 'm4',
+    name: 'Tom Ek',
+    email: 'tom@acme.cloud',
+    color: 'amber',
+    role: 'Member',
+    team: 'Shell',
+    seen: 'Yesterday',
+    pending: false,
+  },
+  {
+    id: 'm5',
+    name: 'Ivo Lang',
+    email: 'ivo@acme.cloud',
+    color: 'slate',
+    role: 'Billing',
+    team: 'Finance',
+    seen: '3 days ago',
+    pending: false,
+  },
+  {
+    id: 'm6',
+    name: 'Noor Haddad',
+    email: 'noor@acme.cloud',
+    color: 'iris',
+    role: 'Member',
+    team: 'Usage',
+    seen: 'Invite sent Dec 4',
+    pending: true,
+  },
+  {
+    id: 'm7',
+    name: 'Leo Brandt',
+    email: 'leo@acme.cloud',
+    color: 'mint',
+    role: 'Member',
+    team: 'Security',
+    seen: 'Invite sent Dec 7',
+    pending: true,
+  },
 ];
 
-const MEMBER_BY_ID: ReadonlyMap<string, Member> = new Map(MEMBERS.map((member) => [member.id, member]));
+const MEMBER_BY_ID: ReadonlyMap<string, Member> = new Map(
+  MEMBERS.map((member) => [member.id, member]),
+);
 
 const COLUMNS: TableColumn[] = [
   { key: 'name', header: 'Member' },
@@ -120,7 +185,9 @@ export function MembersScreen(): JSX.Element {
         />
 
         <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-24">
-          <span className="text-caption text-text-tertiary">7 of 12 members shown, 2 invites pending</span>
+          <span className="text-caption text-text-tertiary">
+            7 of 12 members shown, 2 invites pending
+          </span>
           <Button variant="ghost" size="sm">
             Show all
           </Button>

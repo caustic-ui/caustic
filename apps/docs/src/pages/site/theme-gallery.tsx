@@ -1,11 +1,16 @@
-import { memo, useEffect, useMemo, useRef, useState, type JSX, type ReactNode, type RefObject } from 'react';
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type JSX,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Search } from '@caustic-ui/icons';
 import { AutoGrid, Badge, Caption, Input } from '@caustic-ui/react';
-import {
-  type Mode,
-  type ThemeState,
-} from '@caustic-ui/tokens/theme-input';
-import type { Fixture } from '../../../../../packages/react/src/lib/fixture.ts';
+import { type Mode, type ThemeState } from '@caustic-ui/tokens/theme-input';
 import { componentGroups, loadFixture, type CatalogComponent } from '../../data.ts';
 import { Boundary } from '../../ui.tsx';
 import { ThemeScope } from './theme-controls.tsx';
@@ -64,7 +69,11 @@ const LAYOUT_ONLY: ReadonlySet<string> = new Set([
 
 /** The docs app's groups without the layout-only components; a group left empty is dropped. */
 const GALLERY_GROUPS = componentGroups
-  .map((group) => ({ id: group.id, title: group.title, items: group.items.filter((entry) => !LAYOUT_ONLY.has(entry.id)) }))
+  .map((group) => ({
+    id: group.id,
+    title: group.title,
+    items: group.items.filter((entry) => !LAYOUT_ONLY.has(entry.id)),
+  }))
   .filter((group) => group.items.length > 0);
 
 const TOTAL = GALLERY_GROUPS.reduce((sum, group) => sum + group.items.length, 0);
@@ -92,9 +101,20 @@ function useNear(ref: RefObject<Element | null>, root: RefObject<Element | null>
   return near;
 }
 
-type Loaded = { readonly status: 'wait' } | { readonly status: 'none' } | { readonly status: 'ready'; readonly fixture: Fixture };
+/** The fixture type, read off the docs app's loader so no private package path is imported. */
+type Fixture = NonNullable<Awaited<ReturnType<typeof loadFixture>>>;
+type Loaded =
+  | { readonly status: 'wait' }
+  | { readonly status: 'none' }
+  | { readonly status: 'ready'; readonly fixture: Fixture };
 
-function Card({ entry, root }: { entry: CatalogComponent; root: RefObject<Element | null> }): JSX.Element {
+function Card({
+  entry,
+  root,
+}: {
+  entry: CatalogComponent;
+  root: RefObject<Element | null>;
+}): JSX.Element {
   const ref = useRef<HTMLElement | null>(null);
   const near = useNear(ref, root);
   const [loaded, setLoaded] = useState<Loaded>({ status: 'wait' });
@@ -102,22 +122,25 @@ function Card({ entry, root }: { entry: CatalogComponent; root: RefObject<Elemen
   useEffect(() => {
     if (!near) return undefined;
     let live = true;
-    loadFixture(entry.id).then(
-      (fixture) => {
+    void (async () => {
+      try {
+        const fixture = await loadFixture(entry.id);
         if (live) setLoaded(fixture ? { status: 'ready', fixture } : { status: 'none' });
-      },
-      () => {
+      } catch {
         if (live) setLoaded({ status: 'none' });
-      },
-    );
+      }
+    })();
     return () => {
       live = false;
     };
   }, [near, entry.id]);
 
   // A card keeps a floor before its example arrives, so the list does not collapse and then grow under the pointer.
-  let body: ReactNode = <span className="block h-96 rounded-sm bg-surface-muted" aria-hidden="true" />;
-  if (loaded.status === 'none') body = <p className="m-0 text-small text-text-tertiary">No example.</p>;
+  let body: ReactNode = (
+    <span className="block h-96 rounded-sm bg-surface-muted" aria-hidden="true" />
+  );
+  if (loaded.status === 'none')
+    body = <p className="m-0 text-small text-text-tertiary">No example.</p>;
   if (loaded.status === 'ready') {
     const { fixture } = loaded;
     const first = Object.values(fixture.examples)[0];
@@ -157,21 +180,40 @@ function matches(entry: CatalogComponent, needle: string): boolean {
 }
 
 /** The groups and their cards. It takes no theme, so a theme change does not render it again. */
-const Groups = memo(function Groups({ needle, root }: { needle: string; root: RefObject<Element | null> }): JSX.Element {
+const Groups = memo(function Groups({
+  needle,
+  root,
+}: {
+  needle: string;
+  root: RefObject<Element | null>;
+}): JSX.Element {
   const groups = useMemo(
     () =>
-      GALLERY_GROUPS.map((group) => ({ id: group.id, title: group.title, items: group.items.filter((entry) => matches(entry, needle)) }))
-        .filter((group) => group.items.length > 0),
+      GALLERY_GROUPS.map((group) => ({
+        id: group.id,
+        title: group.title,
+        items: group.items.filter((entry) => matches(entry, needle)),
+      })).filter((group) => group.items.length > 0),
     [needle],
   );
-  if (groups.length === 0) return <p className="m-0 text-body text-text-secondary">No component matches.</p>;
+  if (groups.length === 0)
+    return <p className="m-0 text-body text-text-secondary">No component matches.</p>;
   return (
     <>
       {groups.map((group) => (
-        <section className="flex min-w-0 flex-col gap-12" key={group.id} aria-labelledby={`cx-tt-g-${group.id}`}>
-          <h3 id={`cx-tt-g-${group.id}`} className="m-0 flex items-baseline gap-8 truncate text-title-sm font-medium text-text">
+        <section
+          className="flex min-w-0 flex-col gap-12"
+          key={group.id}
+          aria-labelledby={`cx-tt-g-${group.id}`}
+        >
+          <h3
+            id={`cx-tt-g-${group.id}`}
+            className="m-0 flex items-baseline gap-8 truncate text-title-sm font-medium text-text"
+          >
             {group.title}
-            <span className="text-caption font-normal tabular-nums text-text-tertiary">{group.items.length}</span>
+            <span className="text-caption font-normal tabular-nums text-text-tertiary">
+              {group.items.length}
+            </span>
           </h3>
           <AutoGrid minItemWidth="md" gap="md" align="start">
             {group.items.map((entry) => (
@@ -189,7 +231,11 @@ export function Gallery({ state, mode }: { state: ThemeState; mode: Mode }): JSX
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
   const shown = useMemo(
-    () => GALLERY_GROUPS.reduce((sum, group) => sum + group.items.filter((entry) => matches(entry, needle)).length, 0),
+    () =>
+      GALLERY_GROUPS.reduce(
+        (sum, group) => sum + group.items.filter((entry) => matches(entry, needle)).length,
+        0,
+      ),
     [needle],
   );
 

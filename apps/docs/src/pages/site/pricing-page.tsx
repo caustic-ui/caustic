@@ -1,6 +1,6 @@
-import { useEffect, type JSX } from 'react';
-import { scrollToId, takePendingAnchor } from './chrome.tsx';
-import { BESPOKE, TRUST } from './editions.ts';
+import { type JSX } from 'react';
+import { ArrowRight } from '@caustic-ui/icons';
+import { BESPOKE, BESPOKE_EMAIL, TRUST, buildBespokeMailto } from './editions.ts';
 import { LightField } from './light-field.tsx';
 import { BuyerFaq } from './faq.tsx';
 import { Heading, SiteFooter, SiteNav } from './chrome.tsx';
@@ -16,26 +16,9 @@ import './site.css';
 
 type Paper = (typeof TRUST)['license'];
 
-/**
- * The expense brief with the cost as the site states it: one price, standing alone.
- * The row in editions.ts also names a later price, which the site does not show.
- */
-const EXPENSE: Paper = {
-  title: TRUST.expense.title,
-  rows: TRUST.expense.rows.map(([term, detail]) =>
-    term === 'Cost' ? ([term, '$399. One payment, no recurring subscription.'] as const) : ([term, detail] as const),
-  ),
-};
-
-const PAPERS: readonly Paper[] = [TRUST.license, EXPENSE] as const;
+const PAPERS: readonly Paper[] = [TRUST.license, TRUST.expense] as const;
 
 export function PricingPage(): JSX.Element {
-  // A button on another page can ask for a section of this one.
-  useEffect(() => {
-    const anchor = takePendingAnchor();
-    if (anchor) scrollToId(anchor);
-  }, []);
-
   return (
     <div className="cx cx-site" data-theme="dark">
       <SiteNav current="pricing" />
@@ -44,8 +27,8 @@ export function PricingPage(): JSX.Element {
         {/* ── Editions, with the waitlist and the Bespoke row ──────────────── */}
         <section className="cx-wrap cx-section" id="editions">
           <Heading level={1} lead="Pay once." rest="Start on the free core.">
-            Core is open source today. Individual and Studio & Team are one payment each and open with the founding
-            waitlist.
+            Core is open source today. Individual and Studio & Team are one payment each and open
+            with the founding waitlist.
           </Heading>
           {/* The edition names are h3, as on the landing page. This names the level between them and the page title. */}
           <h2 className="cx-sr">Editions</h2>
@@ -57,7 +40,8 @@ export function PricingPage(): JSX.Element {
         {/* ── Bespoke packages ─────────────────────────────────────────────── */}
         <section className="cx-wrap cx-section" id="bespoke">
           <Heading lead="Unmistakably yours." rest="Built on the same system.">
-            Three packages at a fixed price. We do the work and you keep the source.
+            Three packages at a fixed price. We do the work and you keep the source. Write to{' '}
+            {BESPOKE_EMAIL} to start.
           </Heading>
           <div className="cx-stage cx-bespoke-stage">
             <LightField className="cx-stage-field" focus={[0.8, 0.1]} seed={7} gain={0.6} />
@@ -76,6 +60,10 @@ export function PricingPage(): JSX.Element {
                       <dd>{pack.time}</dd>
                     </div>
                   </dl>
+                  <a className="cx-btn cx-btn-sm cx-btn-quiet" href={buildBespokeMailto(pack.name)}>
+                    Inquire
+                    <ArrowRight size={14} />
+                  </a>
                 </article>
               ))}
             </div>

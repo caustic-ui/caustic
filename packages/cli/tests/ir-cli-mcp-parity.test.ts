@@ -119,11 +119,12 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
     const { resources } = await client.listResources();
     const uris = new Set(resources.map((r) => r.uri));
 
-    // Every JSON bundle in packages/catalog/generated/bundles/ (except L2/L3 catalog giants)
+    // Every JSON bundle in packages/catalog/generated/bundles/ (except L2/L3 catalog giants
+    // and docs-only site-meta.json, which carries docs counts & drift screen findings)
     // must be reachable as an MCP resource.
-    const excludedGiants = new Set(['catalog.json', 'docs-catalog.json']);
+    const excludedBundles = new Set(['catalog.json', 'docs-catalog.json', 'site-meta.json']);
     const bundleFiles = readdirSync(bundlesDir).filter(
-      (f) => f.endsWith('.json') && !excludedGiants.has(f),
+      (f) => f.endsWith('.json') && !excludedBundles.has(f),
     );
     for (const file of bundleFiles) {
       const expectedUri = file === 'grammar.json' ? 'caustic://grammar' : `caustic://${file}`;

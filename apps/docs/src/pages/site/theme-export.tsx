@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState, type JSX } from 'react';
 import { Check, Copy, Download } from '@caustic-ui/icons';
-import { Button, Caption, CodeBlock, CopyLine, Dialog, Tabs, TabsContent, TabsList, TabsTrigger } from '@caustic-ui/react';
+import {
+  Button,
+  Caption,
+  CodeBlock,
+  CopyLine,
+  Dialog,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@caustic-ui/react';
 import {
   EXPORT_FILE,
   encodeTheme,
@@ -61,7 +71,15 @@ function download(name: string, text: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export function ExportDialog({ state, open, onClose }: { state: ThemeState; open: boolean; onClose: () => void }): JSX.Element {
+export function ExportDialog({
+  state,
+  open,
+  onClose,
+}: {
+  state: ThemeState;
+  open: boolean;
+  onClose: () => void;
+}): JSX.Element {
   const [tab, setTab] = useState<ExportTab>('agent');
   const [copied, copy] = useCopy();
 
@@ -71,7 +89,9 @@ export function ExportDialog({ state, open, onClose }: { state: ThemeState; open
   const query = encodeTheme(state);
   // The link works wherever this route is served; serving it is a matter of the deployment, not of this page.
   const link =
-    typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}${query ? `?${query}` : ''}`;
+    typeof window === 'undefined'
+      ? ''
+      : `${window.location.origin}${window.location.pathname}${query ? `?${query}` : ''}`;
 
   const action =
     tab === 'file' ? (
@@ -79,7 +99,10 @@ export function ExportDialog({ state, open, onClose }: { state: ThemeState; open
         Download {EXPORT_FILE}
       </Button>
     ) : (
-      <Button iconStart={copied ? <Check /> : <Copy />} onClick={() => copy(tab === 'agent' ? prompt : link)}>
+      <Button
+        iconStart={copied ? <Check /> : <Copy />}
+        onClick={() => copy(tab === 'agent' ? prompt : link)}
+      >
         {copied ? 'Copied' : tab === 'agent' ? 'Copy prompt' : 'Copy link'}
       </Button>
     );
@@ -115,7 +138,9 @@ export function ExportDialog({ state, open, onClose }: { state: ThemeState; open
 
         <TabsContent value="agent">
           <div className="flex flex-col gap-12 pt-16">
-            <Caption>A prompt with the file and where it goes. Paste it into your coding agent.</Caption>
+            <Caption>
+              A prompt with the file and where it goes. Paste it into your coding agent.
+            </Caption>
             <CodeBlock
               aria-label="Prompt for a coding agent"
               text={prompt}
@@ -130,13 +155,14 @@ export function ExportDialog({ state, open, onClose }: { state: ThemeState; open
         <TabsContent value="file">
           <div className="flex flex-col gap-12 pt-16">
             <Caption>
-              Save it beside the stylesheet entry named in caustic.json and import it after the Caustic styles. No caustic.json
-              yet? Run npx @caustic-ui/cli init first.
+              Save it beside the stylesheet entry named in caustic.json and import it after the
+              Caustic styles. No caustic.json yet? Run npx @caustic-ui/cli init first.
             </Caption>
             {files.length > 0 ? (
               <Caption>
-                This theme uses fonts you uploaded. Put {files.length === 1 ? 'this file' : 'these files'} in a fonts folder
-                beside {EXPORT_FILE}: {files.join(', ')}.
+                This theme uses fonts you uploaded. Put{' '}
+                {files.length === 1 ? 'this file' : 'these files'} in a fonts folder beside{' '}
+                {EXPORT_FILE}: {files.join(', ')}.
               </Caption>
             ) : null}
             <CodeBlock
@@ -153,10 +179,15 @@ export function ExportDialog({ state, open, onClose }: { state: ThemeState; open
         <TabsContent value="link">
           <div className="flex flex-col gap-12 pt-16">
             <Caption>
-              Opens this tool with the same theme. The stylesheet address of your own font and the files of an uploaded font
-              are left out; only the family name travels.
+              Opens this tool with the same theme. The stylesheet address of your own font and the
+              files of an uploaded font are left out; only the family name travels.
             </Caption>
-            <CopyLine aria-label="Share link" text={link} copyLabel="Copy link" copiedLabel="Link copied" />
+            <CopyLine
+              aria-label="Share link"
+              text={link}
+              copyLabel="Copy link"
+              copiedLabel="Link copied"
+            />
           </div>
         </TabsContent>
       </Tabs>

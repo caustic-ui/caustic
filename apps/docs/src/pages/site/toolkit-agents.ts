@@ -1,6 +1,8 @@
+import { SITE_META } from '../../site-meta.ts';
+
 /*
- * What `caustic init --client <id>` wrote in an empty project, captured from the
- * real CLI (2.0.0-alpha.0). `reads` is the short description shown on the tile.
+ * What `caustic init --client <id>` writes in an empty project, matching
+ * packages/cli/src/client.ts. `reads` is the short description shown on the tile.
  */
 export interface AgentClient {
   readonly id: string;
@@ -20,7 +22,11 @@ export const AGENT_CLIENTS: readonly AgentClient[] = [
     logo: 'claude',
     client: 'claude',
     reads: 'CLAUDE.md, skill and MCP',
-    wrote: ['created CLAUDE.md', 'created .mcp.json', 'installed the caustic skill in .claude/skills/caustic'],
+    wrote: [
+      'created CLAUDE.md',
+      'created .mcp.json',
+      'installed the caustic skill in .claude/skills/caustic',
+    ],
     mcp: '.mcp.json',
   },
   {
@@ -60,24 +66,13 @@ export const AGENT_CLIENTS: readonly AgentClient[] = [
     logo: 'githubcopilot',
     client: 'vscode',
     reads: 'AGENTS.md, skill and MCP',
-    wrote: ['created AGENTS.md', 'created .vscode/mcp.json', 'installed the caustic skill in .agents/skills/caustic'],
+    wrote: [
+      'created AGENTS.md',
+      'created .vscode/mcp.json',
+      'installed the caustic skill in .agents/skills/caustic',
+    ],
     mcp: '.vscode/mcp.json',
   },
 ] as const;
 
-export const MCP_TOOLS: readonly string[] = [
-  'discover_components',
-  'list_archetypes',
-  'compose_archetypes',
-  'list_components',
-  'find_components',
-  'component_info',
-  'docs',
-  'prompt',
-  'tokens',
-  'fonts',
-  'grammar',
-  'check',
-  'plan',
-  'info',
-] as const;
+export const MCP_TOOLS: readonly string[] = SITE_META.mcpTools;

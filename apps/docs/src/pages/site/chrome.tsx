@@ -1,6 +1,6 @@
-import { useEffect, useState, type JSX, type ReactNode } from 'react';
+import { useEffect, useState, type JSX, type MouseEvent, type ReactNode } from 'react';
 import { Check, Copy } from '@caustic-ui/icons';
-import { hrefFor, navigate, SITE_NAV, type SiteNavItem } from '../../router.ts';
+import { hrefFor, SITE_NAV } from '../../router.ts';
 import { CausticMark } from '../../brand.tsx';
 import { GITHUB_URL, Logo, NPM_URL } from './logo.tsx';
 
@@ -15,22 +15,15 @@ export function scrollToId(id: string): void {
   node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
 
-/** An anchor to land on once the pricing page has rendered. */
-let pendingAnchor: string | null = null;
-
-export function takePendingAnchor(): string | null {
-  const anchor = pendingAnchor;
-  pendingAnchor = null;
-  return anchor;
-}
-
-export function openPricing(anchor?: string): void {
-  if (window.location.pathname === hrefFor.pricing) {
-    if (anchor) scrollToId(anchor);
-    return;
-  }
-  pendingAnchor = anchor ?? null;
-  navigate(hrefFor.pricing);
+function isPlainClick(event: MouseEvent): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
 }
 
 export function CopyLine(): JSX.Element {
@@ -66,7 +59,11 @@ export function CopyLine(): JSX.Element {
   );
 }
 
-export const SITE_HREF: { readonly landing: string; readonly theme: string; readonly pricing: string } = {
+export const SITE_HREF: {
+  readonly landing: string;
+  readonly theme: string;
+  readonly pricing: string;
+} = {
   landing: hrefFor.site,
   theme: hrefFor.customize,
   pricing: hrefFor.pricing,
@@ -74,20 +71,6 @@ export const SITE_HREF: { readonly landing: string; readonly theme: string; read
 
 /** The page a component is rendered on. 'none' is a page outside the navigation, such as the not-found page. */
 export type SitePage = 'product' | 'theme' | 'pricing' | 'none';
-
-/** Follow a navigation item. The item of the page itself scrolls instead of navigating. */
-function go(item: SiteNavItem, current: SitePage): void {
-  if (item.id === current) {
-    if (item.id === 'product') scrollToId('toolkit');
-    else window.scrollTo({ top: 0 });
-  } else if (item.id === 'pricing') openPricing();
-  else navigate(item.href);
-}
-
-function goHome(current: SitePage): void {
-  if (current === 'product') window.scrollTo({ top: 0 });
-  else navigate(SITE_HREF.landing);
-}
 
 /** The site navigation: four items and one button. */
 export function SiteNav({ current }: { current: SitePage }): JSX.Element {
@@ -109,10 +92,12 @@ export function SiteNav({ current }: { current: SitePage }): JSX.Element {
       <div className="cx-wrap cx-nav-row">
         <a
           className="cx-brandmark"
-          href={SITE_HREF.landing}
+          href={hrefFor.site}
           onClick={(event) => {
-            event.preventDefault();
-            goHome(current);
+            if (current === 'product' && isPlainClick(event)) {
+              event.preventDefault();
+              window.scrollTo({ top: 0 });
+            }
           }}
         >
           <CausticMark size={20} />
@@ -125,8 +110,11 @@ export function SiteNav({ current }: { current: SitePage }): JSX.Element {
               href={item.href}
               aria-current={item.id === current ? 'page' : undefined}
               onClick={(event) => {
-                event.preventDefault();
-                go(item, current);
+                if (item.id === current && isPlainClick(event)) {
+                  event.preventDefault();
+                  if (item.id === 'product') scrollToId('toolkit');
+                  else window.scrollTo({ top: 0 });
+                }
               }}
             >
               {item.label}
@@ -134,9 +122,9 @@ export function SiteNav({ current }: { current: SitePage }): JSX.Element {
           ))}
         </nav>
         <div className="cx-nav-end">
-          <button type="button" className="cx-btn cx-btn-solid cx-btn-sm" onClick={() => navigate(hrefFor.install)}>
+          <a className="cx-btn cx-btn-solid cx-btn-sm" href={hrefFor.install}>
             Start Free
-          </button>
+          </a>
         </div>
       </div>
     </header>
@@ -148,10 +136,12 @@ export function SiteFooter({ current }: { current: SitePage }): JSX.Element {
     <footer className="cx-wrap cx-footer">
       <a
         className="cx-brandmark"
-        href={SITE_HREF.landing}
+        href={hrefFor.site}
         onClick={(event) => {
-          event.preventDefault();
-          goHome(current);
+          if (current === 'product' && isPlainClick(event)) {
+            event.preventDefault();
+            window.scrollTo({ top: 0 });
+          }
         }}
       >
         <CausticMark size={16} />
@@ -164,9 +154,10 @@ export function SiteFooter({ current }: { current: SitePage }): JSX.Element {
             href={item.href}
             aria-current={item.id === current ? 'page' : undefined}
             onClick={(event) => {
-              event.preventDefault();
-              if (item.id === current) window.scrollTo({ top: 0 });
-              else go(item, current);
+              if (item.id === current && isPlainClick(event)) {
+                event.preventDefault();
+                window.scrollTo({ top: 0 });
+              }
             }}
           >
             {item.label}

@@ -5,7 +5,7 @@ import { skinStyle, surfaceMode, type TokenChoice } from './tokens.ts';
 /*
  * A real Caustic screen laid out at a wide logical width and scaled to its
  * frame, inside a token scope. The scope is only `data-theme` plus `--cs-*`
- * overrides (see tokens.ts and `.cx-skin` in landing.css).
+ * overrides (see tokens.ts and `.cx-skin` in site.css).
  *
  * The screens are demonstrations, so they are inert: a visitor tabbing through
  * the page does not have to cross every control of every preview.
@@ -26,9 +26,16 @@ export function FitScreen({
   children: ReactNode;
 }): JSX.Element {
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const zoom = useFitZoom(frameRef, width);
+  const scale = useFitZoom(frameRef, width);
   const fit: CSSProperties =
-    zoom < 1 ? { width, height: `${100 / zoom}%`, zoom } : { width: '100%', height: '100%' };
+    scale < 1
+      ? {
+          width,
+          height: `${100 / scale}%`,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+        }
+      : { width: '100%', height: '100%' };
   return (
     <div
       ref={frameRef}

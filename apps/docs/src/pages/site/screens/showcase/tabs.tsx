@@ -24,14 +24,62 @@ type Notify = (title: string, description?: string) => void;
 type Case = { id: string; input: string; suite: string; passed: boolean; latency: string };
 
 const CASES: Case[] = [
-  { id: 'case-0412', input: 'Where is order 88213? It was due on Friday.', suite: 'Order status and tracking', passed: true, latency: '1.18 s' },
-  { id: 'case-0977', input: 'I returned the jacket 12 days ago and have no refund.', suite: 'Refunds and returns', passed: false, latency: '1.96 s' },
-  { id: 'case-0031', input: 'You charged me twice for the same order.', suite: 'Billing disputes', passed: true, latency: '1.44 s' },
-  { id: 'case-1108', input: 'I cannot sign in after changing my phone.', suite: 'Account access', passed: true, latency: '1.21 s' },
-  { id: 'case-0689', input: 'I want to talk to a person about this.', suite: 'Escalation to a person', passed: true, latency: '0.94 s' },
-  { id: 'case-0754', input: 'Wann wird meine Rückerstattung bearbeitet?', suite: 'Korean, Japanese and German', passed: false, latency: '1.73 s' },
-  { id: 'case-0298', input: 'Cancel the order and send it to my new address.', suite: 'Order API tool calls', passed: false, latency: '2.31 s' },
-  { id: 'case-0540', input: 'This is the third time I am asking. Fix it.', suite: 'Tone and safety', passed: true, latency: '1.02 s' },
+  {
+    id: 'case-0412',
+    input: 'Where is order 88213? It was due on Friday.',
+    suite: 'Order status and tracking',
+    passed: true,
+    latency: '1.18 s',
+  },
+  {
+    id: 'case-0977',
+    input: 'I returned the jacket 12 days ago and have no refund.',
+    suite: 'Refunds and returns',
+    passed: false,
+    latency: '1.96 s',
+  },
+  {
+    id: 'case-0031',
+    input: 'You charged me twice for the same order.',
+    suite: 'Billing disputes',
+    passed: true,
+    latency: '1.44 s',
+  },
+  {
+    id: 'case-1108',
+    input: 'I cannot sign in after changing my phone.',
+    suite: 'Account access',
+    passed: true,
+    latency: '1.21 s',
+  },
+  {
+    id: 'case-0689',
+    input: 'I want to talk to a person about this.',
+    suite: 'Escalation to a person',
+    passed: true,
+    latency: '0.94 s',
+  },
+  {
+    id: 'case-0754',
+    input: 'Wann wird meine Rückerstattung bearbeitet?',
+    suite: 'Korean, Japanese and German',
+    passed: false,
+    latency: '1.73 s',
+  },
+  {
+    id: 'case-0298',
+    input: 'Cancel the order and send it to my new address.',
+    suite: 'Order API tool calls',
+    passed: false,
+    latency: '2.31 s',
+  },
+  {
+    id: 'case-0540',
+    input: 'This is the third time I am asking. Fix it.',
+    suite: 'Tone and safety',
+    passed: true,
+    latency: '1.02 s',
+  },
 ];
 
 const CASE_COLUMNS: TableColumn[] = [
@@ -49,7 +97,10 @@ function CasesTab(): JSX.Element {
     <section className="flex min-w-0 flex-col gap-12">
       <div className="flex items-center justify-between gap-16">
         <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
-          Cases <span className="font-normal tabular-nums text-text-tertiary">{rows.length} of 1,240 shown</span>
+          Cases{' '}
+          <span className="font-normal tabular-nums text-text-tertiary">
+            {rows.length} of 1,240 shown
+          </span>
         </h3>
         <SegmentedControl aria-label="Filter cases" value={show} onValueChange={setShow} size="sm">
           <SegmentedControlItem value="all">All</SegmentedControlItem>
@@ -65,12 +116,21 @@ function CasesTab(): JSX.Element {
         renderCell={(row, column) => {
           const item = CASES.find((entry) => entry.id === row.id);
           if (!item) return null;
-          if (column.key === 'id') return <span className="tabular-nums text-text-secondary">{item.id}</span>;
-          if (column.key === 'input') return <span className="block truncate text-text">{item.input}</span>;
-          if (column.key === 'suite') return <span className="block truncate text-text-secondary">{item.suite}</span>;
-          if (column.key === 'latency') return <span className="tabular-nums text-text-secondary">{item.latency}</span>;
+          if (column.key === 'id')
+            return <span className="tabular-nums text-text-secondary">{item.id}</span>;
+          if (column.key === 'input')
+            return <span className="block truncate text-text">{item.input}</span>;
+          if (column.key === 'suite')
+            return <span className="block truncate text-text-secondary">{item.suite}</span>;
+          if (column.key === 'latency')
+            return <span className="tabular-nums text-text-secondary">{item.latency}</span>;
           return (
-            <Badge variant="soft" size="xs" tone={item.passed ? 'neutral' : 'danger'} dot={!item.passed}>
+            <Badge
+              variant="soft"
+              size="xs"
+              tone={item.passed ? 'neutral' : 'danger'}
+              dot={!item.passed}
+            >
               {item.passed ? 'Passed' : 'Failed'}
             </Badge>
           );
@@ -83,14 +143,62 @@ function CasesTab(): JSX.Element {
 type Failure = { id: string; suite: string; owner: string; failed: number; reason: string };
 
 const FAILURES: Failure[] = [
-  { id: 'f2', suite: 'Refunds and returns', owner: 'Priya Nair', failed: 30, reason: 'Refund window misquoted' },
-  { id: 'f7', suite: 'Korean, Japanese and German', owner: 'Kenji Mori', failed: 9, reason: 'Wrong level of formality' },
-  { id: 'f3', suite: 'Billing disputes', owner: 'Marcus Oyelaran', failed: 8, reason: 'Dispute reference left out' },
-  { id: 'f5', suite: 'Escalation to a person', owner: 'Priya Nair', failed: 7, reason: 'Handoff offered too late' },
-  { id: 'f8', suite: 'Order API tool calls', owner: 'Marcus Oyelaran', failed: 5, reason: 'Wrong argument to the order API' },
-  { id: 'f1', suite: 'Order status and tracking', owner: 'Dana Whitfield', failed: 4, reason: 'Wrong carrier named' },
-  { id: 'f4', suite: 'Account access', owner: 'Sofia Lindqvist', failed: 3, reason: 'Identity check skipped' },
-  { id: 'f6', suite: 'Tone and safety', owner: 'Kenji Mori', failed: 1, reason: 'Curt closing line' },
+  {
+    id: 'f2',
+    suite: 'Refunds and returns',
+    owner: 'Priya Nair',
+    failed: 30,
+    reason: 'Refund window misquoted',
+  },
+  {
+    id: 'f7',
+    suite: 'Korean, Japanese and German',
+    owner: 'Kenji Mori',
+    failed: 9,
+    reason: 'Wrong level of formality',
+  },
+  {
+    id: 'f3',
+    suite: 'Billing disputes',
+    owner: 'Marcus Oyelaran',
+    failed: 8,
+    reason: 'Dispute reference left out',
+  },
+  {
+    id: 'f5',
+    suite: 'Escalation to a person',
+    owner: 'Priya Nair',
+    failed: 7,
+    reason: 'Handoff offered too late',
+  },
+  {
+    id: 'f8',
+    suite: 'Order API tool calls',
+    owner: 'Marcus Oyelaran',
+    failed: 5,
+    reason: 'Wrong argument to the order API',
+  },
+  {
+    id: 'f1',
+    suite: 'Order status and tracking',
+    owner: 'Dana Whitfield',
+    failed: 4,
+    reason: 'Wrong carrier named',
+  },
+  {
+    id: 'f4',
+    suite: 'Account access',
+    owner: 'Sofia Lindqvist',
+    failed: 3,
+    reason: 'Identity check skipped',
+  },
+  {
+    id: 'f6',
+    suite: 'Tone and safety',
+    owner: 'Kenji Mori',
+    failed: 1,
+    reason: 'Curt closing line',
+  },
 ];
 
 const FAILURE_COLUMNS: TableColumn[] = [
@@ -107,7 +215,11 @@ function FailuresTab({ notify }: { notify: Notify }): JSX.Element {
         <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
           Failures by suite <span className="font-normal tabular-nums text-text-tertiary">67</span>
         </h3>
-        <Button variant="outline" size="sm" onClick={() => notify('Reviews assigned', '67 failures went to 5 suite owners.')}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => notify('Reviews assigned', '67 failures went to 5 suite owners.')}
+        >
           Assign to owners
         </Button>
       </div>
@@ -119,7 +231,8 @@ function FailuresTab({ notify }: { notify: Notify }): JSX.Element {
         renderCell={(row, column) => {
           const item = FAILURES.find((entry) => entry.id === row.id);
           if (!item) return null;
-          if (column.key === 'suite') return <span className="block truncate text-text">{item.suite}</span>;
+          if (column.key === 'suite')
+            return <span className="block truncate text-text">{item.suite}</span>;
           if (column.key === 'failed') {
             return (
               <span className="flex items-center gap-12">
@@ -137,7 +250,8 @@ function FailuresTab({ notify }: { notify: Notify }): JSX.Element {
               </span>
             );
           }
-          if (column.key === 'reason') return <span className="block truncate text-text-secondary">{item.reason}</span>;
+          if (column.key === 'reason')
+            return <span className="block truncate text-text-secondary">{item.reason}</span>;
           return <span className="block truncate text-text-secondary">{item.owner}</span>;
         }}
       />
@@ -177,10 +291,14 @@ function TracesTab(): JSX.Element {
         renderCell={(row, column) => {
           const item = TRACES.find((entry) => entry.id === row.id);
           if (!item) return null;
-          if (column.key === 'id') return <span className="font-mono text-small text-text">{item.id}</span>;
-          if (column.key === 'test') return <span className="tabular-nums text-text-secondary">{item.test}</span>;
-          if (column.key === 'steps') return <span className="tabular-nums text-text-secondary">{item.steps}</span>;
-          if (column.key === 'tools') return <span className="tabular-nums text-text-secondary">{item.tools}</span>;
+          if (column.key === 'id')
+            return <span className="font-mono text-small text-text">{item.id}</span>;
+          if (column.key === 'test')
+            return <span className="tabular-nums text-text-secondary">{item.test}</span>;
+          if (column.key === 'steps')
+            return <span className="tabular-nums text-text-secondary">{item.steps}</span>;
+          if (column.key === 'tools')
+            return <span className="tabular-nums text-text-secondary">{item.tools}</span>;
           return (
             <span className="flex items-center gap-12">
               <Progress
@@ -224,13 +342,23 @@ function ConfigurationTab(): JSX.Element {
 export type RunTabId = 'overview' | 'cases' | 'failures' | 'traces' | 'config';
 
 export function runTabOf(value: string): RunTabId | undefined {
-  return value === 'overview' || value === 'cases' || value === 'failures' || value === 'traces' || value === 'config'
+  return value === 'overview' ||
+    value === 'cases' ||
+    value === 'failures' ||
+    value === 'traces' ||
+    value === 'config'
     ? value
     : undefined;
 }
 
 /** The content of a tab other than Overview. */
-export function RunTab({ tab, notify }: { tab: Exclude<RunTabId, 'overview'>; notify: Notify }): JSX.Element {
+export function RunTab({
+  tab,
+  notify,
+}: {
+  tab: Exclude<RunTabId, 'overview'>;
+  notify: Notify;
+}): JSX.Element {
   if (tab === 'cases') return <CasesTab />;
   if (tab === 'failures') return <FailuresTab notify={notify} />;
   if (tab === 'traces') return <TracesTab />;

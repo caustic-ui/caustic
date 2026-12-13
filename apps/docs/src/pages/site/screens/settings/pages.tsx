@@ -25,7 +25,16 @@ import {
   type TableRow,
 } from '@caustic-ui/react';
 import { Download, Mail, Plus, Search } from '@caustic-ui/icons';
-import { SEAT_LIMIT, policyOf, roleOf, type ApiKey, type Member, type MethodId, type Role, type Workspace } from './model.ts';
+import {
+  SEAT_LIMIT,
+  policyOf,
+  roleOf,
+  type ApiKey,
+  type Member,
+  type MethodId,
+  type Role,
+  type Workspace,
+} from './model.ts';
 
 /*
  * The parts the General page shares with the smaller pages of the workspace
@@ -39,7 +48,13 @@ type Notify = (title: string, description?: string, tone?: 'success' | 'warning'
 // ── Shared parts ─────────────────────────────────────────────────────────────
 
 /** An address, a role and the button that sends the invitation. */
-export function InviteRow({ workspace, notify }: { workspace: Workspace; notify: Notify }): JSX.Element {
+export function InviteRow({
+  workspace,
+  notify,
+}: {
+  workspace: Workspace;
+  notify: Notify;
+}): JSX.Element {
   const [address, setAddress] = useState('');
   const [role, setRole] = useState<Role>('editor');
   const [invalid, setInvalid] = useState(false);
@@ -124,7 +139,12 @@ export function MemberTable({
     if (column.key === 'name') {
       return (
         <span className="flex min-w-0 items-center gap-8">
-          <Avatar name={member.name} color={member.color} size="xs" variant={member.pending ? 'outline' : 'soft'} />
+          <Avatar
+            name={member.name}
+            color={member.color}
+            size="xs"
+            variant={member.pending ? 'outline' : 'soft'}
+          />
           <span className="truncate text-text">{member.name}</span>
           <span className="truncate text-text-tertiary">{member.email}</span>
           {member.pending ? (
@@ -161,12 +181,19 @@ export function MemberTable({
       return member.pending ? (
         <span className="text-text-tertiary">Not joined</span>
       ) : (
-        <Badge variant="soft" tone={member.twoStep ? 'neutral' : 'warning'} size="xs" dot={!member.twoStep}>
+        <Badge
+          variant="soft"
+          tone={member.twoStep ? 'neutral' : 'warning'}
+          size="xs"
+          dot={!member.twoStep}
+        >
           {member.twoStep ? 'On' : 'Off'}
         </Badge>
       );
     }
-    return <span className="whitespace-nowrap tabular-nums text-text-secondary">{member.seen}</span>;
+    return (
+      <span className="whitespace-nowrap tabular-nums text-text-secondary">{member.seen}</span>
+    );
   };
   return (
     <Table
@@ -188,16 +215,32 @@ interface CheckOptionProps {
 }
 
 /** One sign-in method: a checkbox named by its visible label. */
-function CheckOption({ label, checked, disabled = false, onChange }: CheckOptionProps): JSX.Element {
+function CheckOption({
+  label,
+  checked,
+  disabled = false,
+  onChange,
+}: CheckOptionProps): JSX.Element {
   return (
-    <label className={`inline-flex items-center gap-8 text-body ${disabled ? 'text-text-disabled' : 'text-text'}`}>
-      <Checkbox checked={checked} onCheckedChange={(next) => onChange(next === true)} disabled={disabled} size="sm" />
+    <label
+      className={`inline-flex items-center gap-8 text-body ${disabled ? 'text-text-disabled' : 'text-text'}`}
+    >
+      <Checkbox
+        checked={checked}
+        onCheckedChange={(next) => onChange(next === true)}
+        disabled={disabled}
+        size="sm"
+      />
       <span>{label}</span>
     </label>
   );
 }
 
-const METHODS: readonly { readonly id: MethodId; readonly label: string; readonly disabled: boolean }[] = [
+const METHODS: readonly {
+  readonly id: MethodId;
+  readonly label: string;
+  readonly disabled: boolean;
+}[] = [
   { id: 'password', label: 'Email and password', disabled: false },
   { id: 'passkey', label: 'Passkey', disabled: false },
   { id: 'magic', label: 'Magic link', disabled: false },
@@ -219,7 +262,12 @@ export function SecuritySettings({ workspace }: { workspace: Workspace }): JSX.E
         labelId="ws-two-step"
         description={`${workspace.joined - off} of ${workspace.joined} members have it on. The other is asked at next sign-in.`}
       >
-        <Switch aria-labelledby="ws-two-step" size="sm" checked={workspace.twoStep} onCheckedChange={workspace.setTwoStep} />
+        <Switch
+          aria-labelledby="ws-two-step"
+          size="sm"
+          checked={workspace.twoStep}
+          onCheckedChange={workspace.setTwoStep}
+        />
       </SettingsRow>
       <SettingsRow
         label="Single sign-on with SAML"
@@ -275,13 +323,23 @@ export function KeyRow({ apiKey, end }: { apiKey: ApiKey; end: ReactNode }): JSX
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-8">
           <span className="truncate text-body text-text">{apiKey.name}</span>
-          <Badge variant="soft" tone={apiKey.expiring ? 'warning' : 'neutral'} size="xs" dot={apiKey.expiring}>
+          <Badge
+            variant="soft"
+            tone={apiKey.expiring ? 'warning' : 'neutral'}
+            size="xs"
+            dot={apiKey.expiring}
+          >
             {apiKey.scope}
           </Badge>
         </span>
         <span className="truncate text-small tabular-nums text-text-tertiary">{apiKey.detail}</span>
       </div>
-      <CopyLine className="w-240 shrink-0" text={apiKey.token} copyLabel={`Copy the ${apiKey.name} key`} size="sm" />
+      <CopyLine
+        className="w-240 shrink-0"
+        text={apiKey.token}
+        copyLabel={`Copy the ${apiKey.name} key`}
+        size="sm"
+      />
       {end}
     </div>
   );
@@ -290,14 +348,22 @@ export function KeyRow({ apiKey, end }: { apiKey: ApiKey; end: ReactNode }): JSX
 // ── Pages ────────────────────────────────────────────────────────────────────
 
 /** Everyone in the workspace: find, invite, change roles. */
-export function MembersPage({ workspace, notify }: { workspace: Workspace; notify: Notify }): JSX.Element {
+export function MembersPage({
+  workspace,
+  notify,
+}: {
+  workspace: Workspace;
+  notify: Notify;
+}): JSX.Element {
   const [query, setQuery] = useState('');
   const [role, setRole] = useState('any');
   const needle = query.trim().toLowerCase();
   const shown = workspace.members.filter(
     (member) =>
       (role === 'any' || member.role === role) &&
-      (needle === '' || member.name.toLowerCase().includes(needle) || member.email.toLowerCase().includes(needle)),
+      (needle === '' ||
+        member.name.toLowerCase().includes(needle) ||
+        member.email.toLowerCase().includes(needle)),
   );
   return (
     <section className="flex min-w-0 flex-col gap-16">
@@ -320,7 +386,13 @@ export function MembersPage({ workspace, notify }: { workspace: Workspace; notif
             value={query}
             onValueChange={setQuery}
           />
-          <Select className="w-144" aria-label="Filter by role" value={role} onValueChange={setRole} size="sm">
+          <Select
+            className="w-144"
+            aria-label="Filter by role"
+            value={role}
+            onValueChange={setRole}
+            size="sm"
+          >
             <SelectGroup>
               <SelectOption value="any">Any role</SelectOption>
               <SelectOption value="owner">Owner</SelectOption>
@@ -334,7 +406,11 @@ export function MembersPage({ workspace, notify }: { workspace: Workspace; notif
       {shown.length > 0 ? (
         <MemberTable workspace={workspace} members={shown} full />
       ) : (
-        <EmptyState size="sm" title="No members found" description="Nobody matches the search and the role." />
+        <EmptyState
+          size="sm"
+          title="No members found"
+          description="Nobody matches the search and the role."
+        />
       )}
     </section>
   );
@@ -343,9 +419,27 @@ export function MembersPage({ workspace, notify }: { workspace: Workspace; notif
 type Session = { id: string; device: string; place: string; seen: string; current: boolean };
 
 const SESSIONS: Session[] = [
-  { id: 's1', device: 'Laptop, desktop browser', place: 'Rotterdam, Netherlands', seen: 'Now', current: true },
-  { id: 's2', device: 'Phone, mobile app', place: 'Rotterdam, Netherlands', seen: '2 h ago', current: false },
-  { id: 's3', device: 'Tablet, mobile browser', place: 'Lisbon, Portugal', seen: 'Dec 2', current: false },
+  {
+    id: 's1',
+    device: 'Laptop, desktop browser',
+    place: 'Rotterdam, Netherlands',
+    seen: 'Now',
+    current: true,
+  },
+  {
+    id: 's2',
+    device: 'Phone, mobile app',
+    place: 'Rotterdam, Netherlands',
+    seen: '2 h ago',
+    current: false,
+  },
+  {
+    id: 's3',
+    device: 'Tablet, mobile browser',
+    place: 'Lisbon, Portugal',
+    seen: 'Dec 2',
+    current: false,
+  },
 ];
 
 const SESSION_COLUMNS: TableColumn[] = [
@@ -355,7 +449,13 @@ const SESSION_COLUMNS: TableColumn[] = [
 ];
 
 /** Sign-in rules, and where the person is signed in. */
-export function SecurityPage({ workspace, notify }: { workspace: Workspace; notify: Notify }): JSX.Element {
+export function SecurityPage({
+  workspace,
+  notify,
+}: {
+  workspace: Workspace;
+  notify: Notify;
+}): JSX.Element {
   const [sessions, setSessions] = useState(SESSIONS);
   const [trusted, setTrusted] = useState(true);
   const others = sessions.filter((session) => !session.current).length;
@@ -365,7 +465,12 @@ export function SecurityPage({ workspace, notify }: { workspace: Workspace; noti
         <SecuritySettings workspace={workspace} />
       </div>
       <div className="flex min-w-0 flex-col gap-24">
-        <SettingsList title="Sessions" description="How long a sign-in lasts on one device." headingLevel={3} size="sm">
+        <SettingsList
+          title="Sessions"
+          description="How long a sign-in lasts on one device."
+          headingLevel={3}
+          size="sm"
+        >
           <SettingsRow label="Sign out after inactivity" labelId="ws-idle">
             <Select className="w-144" aria-labelledby="ws-idle" defaultValue="8h" size="sm">
               <SelectGroup>
@@ -380,7 +485,12 @@ export function SecurityPage({ workspace, notify }: { workspace: Workspace; noti
             labelId="ws-trusted"
             description="Skip the second step for 30 days on a device that passed it."
           >
-            <Switch aria-labelledby="ws-trusted" size="sm" checked={trusted} onCheckedChange={setTrusted} />
+            <Switch
+              aria-labelledby="ws-trusted"
+              size="sm"
+              checked={trusted}
+              onCheckedChange={setTrusted}
+            />
           </SettingsRow>
         </SettingsList>
         <section className="flex flex-col gap-12 border-t border-border-subtle pt-24">
@@ -395,7 +505,10 @@ export function SecurityPage({ workspace, notify }: { workspace: Workspace; noti
                 disabled={others === 0}
                 onClick={() => {
                   setSessions((before) => before.filter((session) => session.current));
-                  notify('Signed out elsewhere', `${others} other ${others === 1 ? 'session' : 'sessions'} ended.`);
+                  notify(
+                    'Signed out elsewhere',
+                    `${others} other ${others === 1 ? 'session' : 'sessions'} ended.`,
+                  );
                 }}
               >
                 Sign out the others
@@ -421,8 +534,13 @@ export function SecurityPage({ workspace, notify }: { workspace: Workspace; noti
                   </span>
                 );
               }
-              if (column.key === 'place') return <span className="truncate text-text-secondary">{session.place}</span>;
-              return <span className="whitespace-nowrap tabular-nums text-text-secondary">{session.seen}</span>;
+              if (column.key === 'place')
+                return <span className="truncate text-text-secondary">{session.place}</span>;
+              return (
+                <span className="whitespace-nowrap tabular-nums text-text-secondary">
+                  {session.seen}
+                </span>
+              );
             }}
           />
         </section>
@@ -448,20 +566,46 @@ const INVOICE_COLUMNS: TableColumn[] = [
   { key: 'state', header: 'Status', width: 88 },
 ];
 
+function renderInvoiceAction(id: string, notify: Notify): ReactNode {
+  return (
+    <Tooltip content="Download PDF">
+      <IconButton
+        label={`Download ${id}`}
+        size="sm"
+        onClick={() => notify('Download started', `${id}.pdf`)}
+      >
+        <Download />
+      </IconButton>
+    </Tooltip>
+  );
+}
+
 /** The plan, how it is paid and what was billed. Twenty seats at $48 a month is $960.00; a year costs ten months. */
-export function BillingPage({ workspace, notify }: { workspace: Workspace; notify: Notify }): JSX.Element {
+export function BillingPage({
+  workspace,
+  notify,
+}: {
+  workspace: Workspace;
+  notify: Notify;
+}): JSX.Element {
   const [cycle, setCycle] = useState('monthly');
   return (
     <div className="grid grid-cols-2 items-start gap-48">
       <div className="flex min-w-0 flex-col gap-24">
         <section className="flex flex-col gap-16">
-          <SectionHeader title="Plan" description="Scale, with 20 seats at $48 each per month." headingLevel={3} />
+          <SectionHeader
+            title="Plan"
+            description="Scale, with 20 seats at $48 each per month."
+            headingLevel={3}
+          />
           <div className="flex flex-col gap-8 rounded-lg bg-bg-sunken p-16">
             <div className="flex items-baseline justify-between gap-8">
               <span className="text-body font-medium text-text">Scale plan</span>
               <span className="text-body tabular-nums text-text">
                 {cycle === 'annual' ? '$9,600.00' : '$960.00'}{' '}
-                <span className="text-text-tertiary">{cycle === 'annual' ? 'per year' : 'per month'}</span>
+                <span className="text-text-tertiary">
+                  {cycle === 'annual' ? 'per year' : 'per month'}
+                </span>
               </span>
             </div>
             <Progress
@@ -474,23 +618,42 @@ export function BillingPage({ workspace, notify }: { workspace: Workspace; notif
               size="xs"
             />
             <span className="text-small tabular-nums text-text-tertiary">
-              {workspace.seats} of {SEAT_LIMIT} seats in use. Renews on {cycle === 'annual' ? 'Dec 1, 2027' : 'Jan 1'}.
+              {workspace.seats} of {SEAT_LIMIT} seats in use. Renews on{' '}
+              {cycle === 'annual' ? 'Dec 1, 2027' : 'Jan 1'}.
             </span>
           </div>
           <Field label="Billing cycle" multiControl>
-            <RadioGroup aria-label="Billing cycle" value={cycle} onValueChange={setCycle} orientation="horizontal" size="sm" gap="lg">
+            <RadioGroup
+              aria-label="Billing cycle"
+              value={cycle}
+              onValueChange={setCycle}
+              orientation="horizontal"
+              size="sm"
+              gap="lg"
+            >
               <RadioGroupItem value="monthly">Monthly</RadioGroupItem>
               <RadioGroupItem value="annual">Annual, two months free</RadioGroupItem>
             </RadioGroup>
           </Field>
         </section>
-        <SettingsList title="Payment" description="Charged on the first day of each cycle." headingLevel={3} size="sm">
-          <SettingsRow label="Card ending 4417" labelId="ws-card" description="Expires 08/28. Added by Simone Achterberg.">
+        <SettingsList
+          title="Payment"
+          description="Charged on the first day of each cycle."
+          headingLevel={3}
+          size="sm"
+        >
+          <SettingsRow
+            label="Card ending 4417"
+            labelId="ws-card"
+            description="Expires 08/28. Added by Simone Achterberg."
+          >
             <Button
               variant="outline"
               size="sm"
               aria-describedby="ws-card"
-              onClick={() => notify('Link sent', 'A secure link to change the card is in your inbox.')}
+              onClick={() =>
+                notify('Link sent', 'A secure link to change the card is in your inbox.')
+              }
             >
               Change
             </Button>
@@ -513,20 +676,22 @@ export function BillingPage({ workspace, notify }: { workspace: Workspace; notif
           columns={INVOICE_COLUMNS}
           rows={INVOICES}
           rowLabel={(row) => row.id}
-          rowActions={(row) => (
-            <Tooltip content="Download PDF">
-              <IconButton label={`Download ${row.id}`} size="sm" onClick={() => notify('Download started', `${row.id}.pdf`)}>
-                <Download />
-              </IconButton>
-            </Tooltip>
-          )}
+          rowActions={(row) => renderInvoiceAction(row.id, notify)}
           renderCell={(row, column) => {
             const invoice = INVOICES.find((item) => item.id === row.id);
             if (!invoice) return null;
-            if (column.key === 'id') return <span className="tabular-nums text-text">{invoice.id}</span>;
-            if (column.key === 'date') return <span className="whitespace-nowrap tabular-nums text-text-secondary">{invoice.date}</span>;
-            if (column.key === 'seats') return <span className="tabular-nums text-text-secondary">{invoice.seats}</span>;
-            if (column.key === 'amount') return <span className="tabular-nums text-text">{invoice.amount}</span>;
+            if (column.key === 'id')
+              return <span className="tabular-nums text-text">{invoice.id}</span>;
+            if (column.key === 'date')
+              return (
+                <span className="whitespace-nowrap tabular-nums text-text-secondary">
+                  {invoice.date}
+                </span>
+              );
+            if (column.key === 'seats')
+              return <span className="tabular-nums text-text-secondary">{invoice.seats}</span>;
+            if (column.key === 'amount')
+              return <span className="tabular-nums text-text">{invoice.amount}</span>;
             return (
               <Badge variant="soft" tone="success" size="xs">
                 Paid
@@ -560,7 +725,13 @@ export function KeysPage({
           description="A key acts with the role of the member who created it."
           headingLevel={3}
           action={
-            <Button variant="outline" size="sm" iconStart={<Plus />} aria-haspopup="dialog" onClick={onCreate}>
+            <Button
+              variant="outline"
+              size="sm"
+              iconStart={<Plus />}
+              aria-haspopup="dialog"
+              onClick={onCreate}
+            >
               Create key
             </Button>
           }
@@ -589,19 +760,42 @@ export function KeysPage({
             ))}
           </div>
         ) : (
-          <EmptyState size="sm" title="No API keys" description="Create a key to send data from your own systems." />
+          <EmptyState
+            size="sm"
+            title="No API keys"
+            description="Create a key to send data from your own systems."
+          />
         )}
       </section>
-      <SettingsList title="Rules for keys" description="They apply to every key of the workspace." headingLevel={3} size="sm">
-        <SettingsRow label="Expire keys after 12 months" labelId="ws-key-expiry" description="The creator is reminded two weeks before.">
-          <Switch aria-labelledby="ws-key-expiry" size="sm" checked={expire} onCheckedChange={setExpire} />
+      <SettingsList
+        title="Rules for keys"
+        description="They apply to every key of the workspace."
+        headingLevel={3}
+        size="sm"
+      >
+        <SettingsRow
+          label="Expire keys after 12 months"
+          labelId="ws-key-expiry"
+          description="The creator is reminded two weeks before."
+        >
+          <Switch
+            aria-labelledby="ws-key-expiry"
+            size="sm"
+            checked={expire}
+            onCheckedChange={setExpire}
+          />
         </SettingsRow>
         <SettingsRow
           label="Only accept listed addresses"
           labelId="ws-key-allow"
           description="Requests from any other address are refused."
         >
-          <Switch aria-labelledby="ws-key-allow" size="sm" checked={restrict} onCheckedChange={setRestrict} />
+          <Switch
+            aria-labelledby="ws-key-allow"
+            size="sm"
+            checked={restrict}
+            onCheckedChange={setRestrict}
+          />
         </SettingsRow>
       </SettingsList>
     </div>

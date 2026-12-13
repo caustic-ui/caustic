@@ -9,6 +9,9 @@ import {
   Field,
   IconButton,
   Input,
+  Menu,
+  MenuGroup,
+  MenuItem,
   NavList,
   NavListGroup,
   NavListItem,
@@ -40,7 +43,16 @@ import {
 } from '@caustic-ui/icons';
 import { ScreenNotice, useNotice } from './kit.tsx';
 import { SEAT_LIMIT, useWorkspace } from './settings/model.ts';
-import { BillingPage, InviteRow, KeyRow, KeysPage, MemberTable, MembersPage, SecurityPage, SecuritySettings } from './settings/pages.tsx';
+import {
+  BillingPage,
+  InviteRow,
+  KeyRow,
+  KeysPage,
+  MemberTable,
+  MembersPage,
+  SecurityPage,
+  SecuritySettings,
+} from './settings/pages.tsx';
 
 /*
  * The settings of one workspace ("Marlowe Analytics" on a product called
@@ -110,6 +122,12 @@ const SECTIONS: readonly { readonly heading: string; readonly items: readonly Se
   },
 ];
 
+const WORKSPACES = [
+  { id: 'marlowe', name: 'Marlowe Analytics', color: 'iris' },
+  { id: 'staging', name: 'Marlowe Staging', color: 'mint' },
+  { id: 'sandbox', name: 'Personal sandbox', color: 'slate' },
+] as const;
+
 /** "Workspace URL, invite policy and sign-in methods." */
 function sentence(names: readonly string[]): string {
   const head = names.slice(0, -1).join(', ');
@@ -120,6 +138,11 @@ function sentence(names: readonly string[]): string {
 
 export function WorkspaceSettingsScreen(): JSX.Element {
   const workspace = useWorkspace();
+  const [activeWorkspace, setActiveWorkspace] = useState<(typeof WORKSPACES)[number]>(
+    WORKSPACES[0],
+  );
+  const [switching, setSwitching] = useState(false);
+  const [logoUploaded, setLogoUploaded] = useState(false);
   const [section, setSection] = useState<SectionId>('general');
   const [creating, setCreating] = useState(false);
   const [keyName, setKeyName] = useState('');
@@ -128,12 +151,20 @@ export function WorkspaceSettingsScreen(): JSX.Element {
   const { notice, notify, dismiss } = useNotice();
 
   const { changes, urlError } = workspace;
-  const label = SECTIONS.flatMap((group) => group.items).find((item) => item.id === section)?.label ?? '';
+  const label =
+    SECTIONS.flatMap((group) => group.items).find((item) => item.id === section)?.label ?? '';
   // The General page lists the first four members and everyone who has not joined yet.
-  const shortList = [...workspace.members.filter((member) => !member.pending).slice(0, 4), ...workspace.members.filter((member) => member.pending)];
+  const shortList = [
+    ...workspace.members.filter((member) => !member.pending).slice(0, 4),
+    ...workspace.members.filter((member) => member.pending),
+  ];
 
   const countOf = (item: SectionEntry): number | undefined =>
-    item.id === 'members' ? workspace.seats : item.id === 'keys' ? workspace.keys.length : item.count;
+    item.id === 'members'
+      ? workspace.seats
+      : item.id === 'keys'
+        ? workspace.keys.length
+        : item.count;
 
   const openCreate = (): void => {
     setKeyName('');
@@ -145,19 +176,44 @@ export function WorkspaceSettingsScreen(): JSX.Element {
     <div className="grid grid-cols-2 items-start gap-48">
       <div className="flex min-w-0 flex-col gap-24">
         <section className="flex flex-col gap-16">
-          <SectionHeader title="Workspace profile" description="Shown on invoices, invitations and shared links." headingLevel={3} />
+          <SectionHeader
+            title="Workspace profile"
+            description="Shown on invoices, invitations and shared links."
+            headingLevel={3}
+          />
           <div className="flex items-center gap-16">
             <Avatar name="Marlowe Analytics" color="iris" size="lg" radius="md" />
             <div className="flex min-w-0 flex-col gap-4">
               <div className="flex items-center gap-8">
-                <Button variant="outline" size="sm" iconStart={<Upload />}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  iconStart={<Upload />}
+                  onClick={() => {
+                    setLogoUploaded(true);
+                    notify(
+                      'Logo uploaded',
+                      'marlowe-mark.svg will appear on invoices and invitations.',
+                    );
+                  }}
+                >
                   Upload logo
                 </Button>
-                <Button variant="ghost" size="sm" disabled>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={!logoUploaded}
+                  onClick={() => {
+                    setLogoUploaded(false);
+                    notify('Logo removed', 'Reverted to workspace initials.');
+                  }}
+                >
                   Remove
                 </Button>
               </div>
-              <span className="text-small text-text-tertiary">PNG or SVG, at least 256 px square, up to 1 MB</span>
+              <span className="text-small text-text-tertiary">
+                PNG or SVG, at least 256 px square, up to 1 MB
+              </span>
             </div>
           </div>
           <div className="grid grid-cols-2 items-start gap-16">
@@ -165,7 +221,12 @@ export function WorkspaceSettingsScreen(): JSX.Element {
               <Input value={workspace.name} onValueChange={workspace.setName} />
             </Field>
             <Field label="Workspace URL" error={urlError}>
-              <Input addons prefix="sextant.example/" value={workspace.url} onValueChange={workspace.setUrl} />
+              <Input
+                addons
+                prefix="sextant.example/"
+                value={workspace.url}
+                onValueChange={workspace.setUrl}
+              />
             </Field>
             <Field label="Billing email" hint="Receipts and renewal notices go here.">
               <Input prefix={<Mail />} value={workspace.email} onValueChange={workspace.setEmail} />
@@ -208,7 +269,13 @@ export function WorkspaceSettingsScreen(): JSX.Element {
             description="A key acts with the role of the member who created it."
             headingLevel={3}
             action={
-              <Button variant="outline" size="sm" iconStart={<Plus />} aria-haspopup="dialog" onClick={openCreate}>
+              <Button
+                variant="outline"
+                size="sm"
+                iconStart={<Plus />}
+                aria-haspopup="dialog"
+                onClick={openCreate}
+              >
                 Create key
               </Button>
             }
@@ -220,7 +287,11 @@ export function WorkspaceSettingsScreen(): JSX.Element {
                 apiKey={key}
                 end={
                   <Tooltip content="Key actions">
-                    <IconButton label={`Actions for the ${key.name} key`} size="sm" onClick={() => setSection('keys')}>
+                    <IconButton
+                      label={`Actions for the ${key.name} key`}
+                      size="sm"
+                      onClick={() => setSection('keys')}
+                    >
                       <Ellipsis />
                     </IconButton>
                   </Tooltip>
@@ -234,8 +305,8 @@ export function WorkspaceSettingsScreen(): JSX.Element {
           <div className="flex min-w-0 flex-col gap-4">
             <h3 className="text-body font-medium text-text">Delete this workspace</h3>
             <span className="text-small text-text-secondary">
-              Removes 23 projects, {workspace.keys.length} API keys and access for {workspace.joined} members after a 30 day
-              grace period.
+              Removes 23 projects, {workspace.keys.length} API keys and access for{' '}
+              {workspace.joined} members after a 30 day grace period.
             </span>
           </div>
           <Button
@@ -260,15 +331,44 @@ export function WorkspaceSettingsScreen(): JSX.Element {
           <span className="text-body font-medium text-text">Sextant</span>
           <span className="text-small text-text-tertiary">Settings</span>
         </div>
-        <PickerTrigger
-          aria-label="Switch workspace"
-          size="sm"
-          variant="soft"
-          leading={<Avatar name="Marlowe Analytics" color="iris" size="xs" radius="sm" />}
-          trailing={<PickerTriggerChevron />}
+        <Menu
+          open={switching}
+          onOpenChange={setSwitching}
+          trigger={
+            <PickerTrigger
+              aria-label="Switch workspace"
+              size="sm"
+              variant="soft"
+              open={switching}
+              leading={
+                <Avatar
+                  name={activeWorkspace.name}
+                  color={activeWorkspace.color}
+                  size="xs"
+                  radius="sm"
+                />
+              }
+              trailing={<PickerTriggerChevron />}
+            >
+              {activeWorkspace.name}
+            </PickerTrigger>
+          }
         >
-          Marlowe Analytics
-        </PickerTrigger>
+          <MenuGroup>
+            {WORKSPACES.map((item) => (
+              <MenuItem
+                key={item.id}
+                selected={item.id === activeWorkspace.id}
+                onSelect={() => {
+                  setActiveWorkspace(item);
+                  notify('Workspace switched', `Viewing ${item.name}.`);
+                }}
+              >
+                {item.name}
+              </MenuItem>
+            ))}
+          </MenuGroup>
+        </Menu>
         <NavList aria-label="Settings">
           {SECTIONS.map((group) => (
             <NavListGroup key={group.heading} heading={group.heading}>
@@ -305,16 +405,20 @@ export function WorkspaceSettingsScreen(): JSX.Element {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col">
-        <div className="flex min-h-0 flex-1 flex-col gap-24 overflow-hidden px-32 pt-24">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-24 overflow-y-auto px-32 pt-24 pb-24">
           <header className="flex items-end justify-between gap-32">
             <div className="flex min-w-0 flex-col gap-4">
-              <h2 className="min-w-0 text-display font-normal truncate text-text">Workspace settings</h2>
+              <h2 className="min-w-0 text-display font-normal truncate text-text">
+                Workspace settings
+              </h2>
               <span className="truncate text-small text-text-tertiary">
                 Changes apply to everyone in Marlowe Analytics once you save them.
               </span>
             </div>
-            <span className="shrink-0 text-small tabular-nums text-text-tertiary">{workspace.savedLine}</span>
+            <span className="shrink-0 text-small tabular-nums text-text-tertiary">
+              {workspace.savedLine}
+            </span>
           </header>
 
           {section === 'general' ? (
@@ -352,8 +456,12 @@ export function WorkspaceSettingsScreen(): JSX.Element {
             </Badge>
           )}
           <span className="min-w-0 flex-1 truncate text-small text-text-secondary">
-            {changes.length > 0 ? sentence(changes) : 'Everyone in Marlowe Analytics has the new settings.'}
-            {changes.length > 0 && urlError !== undefined ? ' The workspace URL needs a new address.' : ''}
+            {changes.length > 0
+              ? sentence(changes)
+              : 'Everyone in Marlowe Analytics has the new settings.'}
+            {changes.length > 0 && urlError !== undefined
+              ? ' The workspace URL needs a new address.'
+              : ''}
           </span>
           <Button
             variant="ghost"
@@ -368,7 +476,8 @@ export function WorkspaceSettingsScreen(): JSX.Element {
           <Button
             disabled={changes.length === 0}
             onClick={() => {
-              if (workspace.save()) notify('Settings saved', 'They apply to everyone in Marlowe Analytics.');
+              if (workspace.save())
+                notify('Settings saved', 'They apply to everyone in Marlowe Analytics.');
               else notify('Not saved', 'The workspace URL needs a new address.', 'warning');
             }}
           >
@@ -435,7 +544,17 @@ export function WorkspaceSettingsScreen(): JSX.Element {
               </Button>
             </DialogClose>
             <DialogClose asChild>
-              <Button tone="danger" size="sm">
+              <Button
+                tone="danger"
+                size="sm"
+                onClick={() =>
+                  notify(
+                    'Deletion scheduled',
+                    'Marlowe Analytics will be removed after the 30 day grace period.',
+                    'warning',
+                  )
+                }
+              >
                 Delete workspace
               </Button>
             </DialogClose>

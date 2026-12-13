@@ -12,7 +12,7 @@
       "entry": [
         "apps/docs/src/entry-server.tsx",
         "apps/docs/src/styles.css",
-        "apps/docs/src/site-meta.ts"
+        "apps/docs/tests/*.test.ts"
       ]
     },
     "packages/react": {
@@ -20,6 +20,9 @@
     },
     "packages/ir": {
       "entry": ["src/grammar/archetypes/*.ts"]
+    },
+    "packages/tokens": {
+      "entry": ["tests/*.test.ts"]
     },
     "packages/catalog": {
       "entry": ["src/specs/entries/*.ts", "src/generated/**/*.ts"]

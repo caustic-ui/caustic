@@ -1,9 +1,9 @@
 import { type CSSProperties } from 'react';
+import rawTokens from '@caustic-ui/tokens/tokens';
 
 /*
- * The five axes of the template preview and the one source both outputs read:
- * the inline custom properties that restyle the real screens on the page, and
- * the tokens.css text the visitor copies.
+ * The five axes of the template preview: inline custom properties that restyle
+ * the real screens on the page.
  *
  * Every axis is a set of real `--cs-*` tokens from @caustic-ui/tokens:
  *   Surface  data-theme plus --cs-color-bg / surface / bg-sunken / border(-subtle)
@@ -12,11 +12,10 @@ import { type CSSProperties } from 'react';
  *            the solid Button and the neutral Progress both use.
  *   Corner   --cs-corner-scale
  *   Type     --cs-font-ui
- *   Density  --cs-control-* / --cs-field-* / --cs-row-* (the values of
- *            data-density="compact")
+ *   Density  --cs-control-* / --cs-field-* / --cs-row-* (derived from tokens.mjs)
  *
  * The token file derives radii and the Tailwind theme twins on :root, so a
- * scope that is not :root has to derive them again. `.cx-skin` in landing.css
+ * scope that is not :root has to derive them again. `.cx-skin` in site.css
  * does that; in an app the overrides sit on :root and need no such help.
  */
 
@@ -43,7 +42,7 @@ export interface TokenChoice {
 interface Option<Id extends string> {
   readonly id: Id;
   readonly label: string;
-  /** The colour shown on the option's swatch, when the axis is a colour. */
+  /** The color shown on the option's swatch, when the axis is a color. */
   readonly swatch?: string;
   readonly decls: readonly Decl[];
 }
@@ -57,7 +56,7 @@ interface CornerOption extends Option<CornerId> {
   readonly factor: number;
 }
 
-export const SURFACES: readonly SurfaceOption[] = [
+const SURFACES: readonly SurfaceOption[] = [
   { id: 'paper', label: 'Paper', mode: 'light', swatch: '#fbfbfa', decls: [] },
   {
     id: 'warm',
@@ -101,7 +100,7 @@ function accent(id: AccentId, label: string, hex: string): Option<AccentId> {
   };
 }
 
-export const ACCENTS: readonly Option<AccentId>[] = [
+const ACCENTS: readonly Option<AccentId>[] = [
   { id: 'ink', label: 'Ink', decls: [] },
   accent('cobalt', 'Cobalt', '#2f5fe0'),
   accent('violet', 'Violet', '#6a4fd6'),
@@ -109,13 +108,13 @@ export const ACCENTS: readonly Option<AccentId>[] = [
   accent('ember', 'Ember', '#c2491d'),
 ] as const;
 
-export const CORNERS: readonly CornerOption[] = [
+const CORNERS: readonly CornerOption[] = [
   { id: 'sharp', label: 'Sharp', factor: 0.3, decls: [] },
   { id: 'soft', label: 'Soft', factor: 1, decls: [] },
   { id: 'round', label: 'Round', factor: 1.4, decls: [] },
 ] as const;
 
-export const TYPES: readonly Option<TypeId>[] = [
+const TYPES: readonly Option<TypeId>[] = [
   { id: 'geist', label: 'Geist', decls: [] },
   {
     id: 'system',
@@ -125,41 +124,56 @@ export const TYPES: readonly Option<TypeId>[] = [
   {
     id: 'serif',
     label: 'Serif',
-    decls: [['--cs-font-ui', '"Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif']],
+    decls: [
+      [
+        '--cs-font-ui',
+        '"Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+      ],
+    ],
   },
   {
     id: 'mono',
     label: 'Mono',
-    decls: [['--cs-font-ui', '"Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace']],
+    decls: [
+      [
+        '--cs-font-ui',
+        '"Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
+      ],
+    ],
   },
 ] as const;
 
+function compactScale(
+  group: 'control-compact' | 'field-compact' | 'row-compact',
+  prefix: 'control' | 'field' | 'row',
+): readonly Decl[] {
+  const size: unknown = rawTokens.size;
+  if (typeof size !== 'object' || size === null || !(group in size)) return [];
+  const entries: unknown = Reflect.get(size, group);
+  if (typeof entries !== 'object' || entries === null) return [];
+  const out: Decl[] = [];
+  for (const [step, px] of Object.entries(entries)) {
+    if (typeof px === 'number') out.push([`--cs-${prefix}-${step}`, `${px}px`]);
+  }
+  return out;
+}
+
 /** The values `:root[data-density="compact"]` sets in @caustic-ui/tokens. */
 const COMPACT: readonly Decl[] = [
-  ['--cs-control-xs', '18px'],
-  ['--cs-control-sm', '22px'],
-  ['--cs-control-md', '24px'],
-  ['--cs-control-lg', '28px'],
-  ['--cs-control-xl', '36px'],
-  ['--cs-control-2xl', '44px'],
-  ['--cs-field-xs', '24px'],
-  ['--cs-field-sm', '28px'],
-  ['--cs-field-md', '32px'],
-  ['--cs-field-lg', '36px'],
-  ['--cs-row-xs', '24px'],
-  ['--cs-row-sm', '28px'],
-  ['--cs-row-md', '32px'],
-  ['--cs-row-lg', '36px'],
-  ['--cs-row-xl', '40px'],
-  ['--cs-row-2xl', '44px'],
+  ...compactScale('control-compact', 'control'),
+  ...compactScale('field-compact', 'field'),
+  ...compactScale('row-compact', 'row'),
 ] as const;
 
-export const DENSITIES: readonly Option<DensityId>[] = [
+const DENSITIES: readonly Option<DensityId>[] = [
   { id: 'regular', label: 'Regular', decls: [] },
   { id: 'compact', label: 'Compact', decls: COMPACT },
 ] as const;
 
-function pick<Id extends string, T extends Option<Id>>(options: readonly T[], id: Id): T | undefined {
+function pick<Id extends string, T extends Option<Id>>(
+  options: readonly T[],
+  id: Id,
+): T | undefined {
   return options.find((option) => option.id === id);
 }
 
@@ -184,7 +198,9 @@ export function skinStyle(choice: TokenChoice): CSSProperties {
 }
 
 /** The choice as short readable pairs, for the token strip of the preview. */
-export function choiceSummary(choice: TokenChoice): readonly { readonly axis: string; readonly value: string }[] {
+export function choiceSummary(
+  choice: TokenChoice,
+): readonly { readonly axis: string; readonly value: string }[] {
   return [
     { axis: 'Surface', value: pick(SURFACES, choice.surface)?.label ?? '' },
     { axis: 'Accent', value: pick(ACCENTS, choice.accent)?.label ?? '' },

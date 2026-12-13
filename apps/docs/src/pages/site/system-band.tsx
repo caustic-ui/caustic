@@ -1,4 +1,5 @@
 import { type JSX } from 'react';
+import { SITE_META } from '../../site-meta.ts';
 import { cssVars } from './tokens.ts';
 
 /*
@@ -20,10 +21,20 @@ interface SystemPart {
 
 /** Clockwise from the top left: the order the pulse visits them. */
 const PARTS: readonly SystemPart[] = [
-  { corner: 'tl', name: 'Design system', figure: '89', unit: 'components' },
-  { corner: 'tr', name: 'Design grammar', figure: '12', unit: 'archetypes' },
+  {
+    corner: 'tl',
+    name: 'Design system',
+    figure: String(SITE_META.publicComponentCount),
+    unit: 'components',
+  },
+  {
+    corner: 'tr',
+    name: 'Design grammar',
+    figure: String(SITE_META.archetypeCount),
+    unit: 'archetypes',
+  },
   { corner: 'br', name: 'Progressive discovery', figure: '6', unit: 'steps' },
-  { corner: 'bl', name: 'Static checker', figure: '38', unit: 'rules' },
+  { corner: 'bl', name: 'Static checker', figure: String(SITE_META.checkRuleCount), unit: 'rules' },
 ] as const;
 
 const RADIUS = 52;
@@ -31,14 +42,14 @@ const OFFSET = 40;
 const LOOP = 40;
 const TICKS = 48;
 
-const CENTRES: Record<Corner, readonly [number, number]> = {
+const CENTERS: Record<Corner, readonly [number, number]> = {
   tl: [-OFFSET, -OFFSET],
   tr: [OFFSET, -OFFSET],
   br: [OFFSET, OFFSET],
   bl: [-OFFSET, OFFSET],
 };
 
-/** Half the height of the lens two neighbouring rings share. */
+/** Half the height of the lens two neighboring rings share. */
 const LENS = Math.sqrt(RADIUS * RADIUS - OFFSET * OFFSET);
 /** The lens between the two top rings. The other three are this one, turned. */
 const LENS_PATH = `M0 ${(-OFFSET - LENS).toFixed(2)}A${RADIUS} ${RADIUS} 0 0 1 0 ${(-OFFSET + LENS).toFixed(2)}A${RADIUS} ${RADIUS} 0 0 1 0 ${(-OFFSET - LENS).toFixed(2)}Z`;
@@ -55,7 +66,10 @@ export function SystemBand(): JSX.Element {
           <h2 id="cx-sys-title">
             Four parts. One system. <span>Each feeds the next.</span>
           </h2>
-          <p>Components, a design grammar, step-by-step discovery and a static check, all reading from one catalog.</p>
+          <p>
+            Components, a design grammar, step-by-step discovery and a static check, all reading
+            from one catalog.
+          </p>
         </div>
 
         <div className="cx-sys-fig">
@@ -72,7 +86,7 @@ export function SystemBand(): JSX.Element {
             ))}
 
             {PARTS.map((part, i) => {
-              const [cx, cy] = CENTRES[part.corner];
+              const [cx, cy] = CENTERS[part.corner];
               return (
                 <g key={part.corner} className="cx-sys-ring" data-turn={i % 2 === 0 ? 'cw' : 'ccw'}>
                   <circle cx={cx} cy={cy} r={RADIUS} />
@@ -103,7 +117,12 @@ export function SystemBand(): JSX.Element {
 
           <ol className="cx-sys-parts">
             {PARTS.map((part, i) => (
-              <li key={part.corner} className="cx-sys-part" data-corner={part.corner} style={cssVars({ '--i': i })}>
+              <li
+                key={part.corner}
+                className="cx-sys-part"
+                data-corner={part.corner}
+                style={cssVars({ '--i': i })}
+              >
                 <span className="cx-sys-name">{part.name}</span>
                 <span className="cx-sys-count">
                   <b>{part.figure}</b> {part.unit}

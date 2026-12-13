@@ -22,6 +22,10 @@ import {
   Kbd,
   List,
   ListRow,
+  Menu,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
   NavList,
   NavListGroup,
   NavListItem,
@@ -209,7 +213,11 @@ const NAV: readonly { readonly heading: string; readonly items: readonly NavEntr
   },
 ];
 
-const SHORT_DATE = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const SHORT_DATE = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
 
 function shortDate(iso: string): string {
   return SHORT_DATE.format(new Date(`${iso}T00:00:00Z`));
@@ -231,6 +239,7 @@ const LABEL_COLUMNS: Readonly<Record<PeriodId, string>> = {
 
 export function AnalyticsScreen(): JSX.Element {
   const [nav, setNav] = useState('Overview');
+  const [query, setQuery] = useState('');
   const [periodId, setPeriodId] = useState<PeriodId>('13w');
   const [range, setRange] = useState({ from: PERIODS['13w'].from, to: PERIODS['13w'].to });
   const [picking, setPicking] = useState(false);
@@ -253,14 +262,31 @@ export function AnalyticsScreen(): JSX.Element {
 
   const breakdown = BREAKDOWNS[breakdownId];
   const columns = useMemo(() => breakdownColumns(breakdown.noun), [breakdown.noun]);
+  const needle = query.trim().toLowerCase();
   const rows = useMemo(
     () =>
       sortRows(
-        breakdown.rows.filter((row) => segment === 'all' || row.segment === 'all' || row.segment === segment),
+        breakdown.rows.filter(
+          (row) =>
+            (segment === 'all' || row.segment === 'all' || row.segment === segment) &&
+            (needle === '' ||
+              [row.name, row.detail ?? '', row.state].some((text) =>
+                text.toLowerCase().includes(needle),
+              )),
+        ),
         sort,
         sortValue,
       ),
-    [breakdown.rows, segment, sort],
+    [breakdown.rows, needle, segment, sort],
+  );
+  const accounts = useMemo(
+    () =>
+      needle === ''
+        ? ACCOUNTS
+        : ACCOUNTS.filter((account) =>
+            [account.name, account.plan].some((text) => text.toLowerCase().includes(needle)),
+          ),
+    [needle],
   );
 
   const choosePeriod = (id: PeriodId): void => {
@@ -284,6 +310,8 @@ export function AnalyticsScreen(): JSX.Element {
           variant="soft"
           prefix={<Search />}
           suffix={<Kbd>⌘K</Kbd>}
+          value={query}
+          onValueChange={setQuery}
         />
         <NavList aria-label="Workspace">
           {NAV.map((group) => (
@@ -318,7 +346,9 @@ export function AnalyticsScreen(): JSX.Element {
           <div className="flex min-w-min flex-1 flex-col gap-4">
             <h2 className="text-display font-normal truncate text-text">Revenue overview</h2>
             <span className="w-0 min-w-full truncate text-small tabular-nums text-text-tertiary">
-              {custom ? `${rangeText(range.from, range.to)}, a custom range. Updated today at 08:15.` : period.subtitle}
+              {custom
+                ? `${rangeText(range.from, range.to)}, a custom range. Updated today at 08:15.`
+                : period.subtitle}
             </span>
           </div>
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-8">
@@ -387,12 +417,19 @@ export function AnalyticsScreen(): JSX.Element {
                 label="Export as CSV"
                 variant="outline"
                 size="sm"
-                onClick={() => notify('Export started', 'revenue-overview.csv will be in your downloads.')}
+                onClick={() =>
+                  notify('Export started', 'revenue-overview.csv will be in your downloads.')
+                }
               >
                 <Download />
               </IconButton>
             </Tooltip>
-            <Button size="sm" iconStart={<Share />} aria-haspopup="dialog" onClick={() => setSharing(true)}>
+            <Button
+              size="sm"
+              iconStart={<Share />}
+              aria-haspopup="dialog"
+              onClick={() => setSharing(true)}
+            >
               Share report
             </Button>
           </div>
@@ -449,7 +486,9 @@ export function AnalyticsScreen(): JSX.Element {
                     {/* The readout keeps out of the way of the bar it describes. */}
                     <div
                       className={`pointer-events-none absolute top-0 flex flex-col gap-4 rounded-md bg-surface-raised p-12 shadow-md ${
-                        active === last || active < series.subscription.length / 2 ? 'end-0' : 'start-0'
+                        active === last || active < series.subscription.length / 2
+                          ? 'end-0'
+                          : 'start-0'
                       }`}
                     >
                       <span className="text-caption text-text-tertiary">
@@ -457,7 +496,9 @@ export function AnalyticsScreen(): JSX.Element {
                       </span>
                       <span className="flex items-baseline justify-between gap-24 text-small">
                         <span className="text-text-secondary">Subscription</span>
-                        <span className="tabular-nums text-text">${series.subscription[active]}k</span>
+                        <span className="tabular-nums text-text">
+                          ${series.subscription[active]}k
+                        </span>
                       </span>
                       <span className="flex items-baseline justify-between gap-24 text-small">
                         <span className="text-text-secondary">Usage</span>
@@ -465,12 +506,16 @@ export function AnalyticsScreen(): JSX.Element {
                       </span>
                       <span className="flex items-baseline justify-between gap-24 border-t border-border-subtle pt-4 text-small">
                         <span className="text-text-secondary">Total</span>
-                        <span className="font-medium tabular-nums text-text">${totals[active]}k</span>
+                        <span className="font-medium tabular-nums text-text">
+                          ${totals[active]}k
+                        </span>
                       </span>
                     </div>
                   </div>
                   <span />
-                  <div className={`grid ${LABEL_COLUMNS[periodId]} text-center text-caption tabular-nums text-text-tertiary`}>
+                  <div
+                    className={`grid ${LABEL_COLUMNS[periodId]} text-center text-caption tabular-nums text-text-tertiary`}
+                  >
                     {series.labels.map((label) => (
                       <span key={label} className="whitespace-nowrap">
                         {label}
@@ -508,11 +553,49 @@ export function AnalyticsScreen(): JSX.Element {
                     <SegmentedControlItem value="region">Region</SegmentedControlItem>
                     <SegmentedControlItem value="industry">Industry</SegmentedControlItem>
                   </SegmentedControl>
-                  <Tooltip content="More options">
-                    <IconButton label="More options" size="sm">
-                      <Ellipsis />
-                    </IconButton>
-                  </Tooltip>
+                  <Menu
+                    align="end"
+                    trigger={
+                      <IconButton label="More options" size="sm">
+                        <Ellipsis />
+                      </IconButton>
+                    }
+                  >
+                    <MenuGroup>
+                      <MenuItem
+                        icon={<Download />}
+                        onSelect={() =>
+                          notify(
+                            'Breakdown exported',
+                            `revenue-by-${breakdown.noun.toLowerCase()}.csv will be in your downloads.`,
+                          )
+                        }
+                      >
+                        Export breakdown CSV
+                      </MenuItem>
+                      <MenuItem
+                        icon={<Repeat />}
+                        onSelect={() => {
+                          setSort({ key: 'revenue', direction: 'descending' });
+                          notify('Sort reset', 'Ordered by net revenue, highest first.');
+                        }}
+                      >
+                        Reset sort order
+                      </MenuItem>
+                    </MenuGroup>
+                    <MenuSeparator />
+                    <MenuGroup>
+                      <MenuItem
+                        onSelect={() => {
+                          setSegment('all');
+                          setQuery('');
+                          notify('Filters cleared', 'Showing all segments.');
+                        }}
+                      >
+                        Clear filters
+                      </MenuItem>
+                    </MenuGroup>
+                  </Menu>
                 </div>
               </div>
               <Table
@@ -530,22 +613,35 @@ export function AnalyticsScreen(): JSX.Element {
           <aside className="flex min-w-0 flex-col gap-24">
             <section className="flex flex-col gap-12">
               <div className="flex items-center justify-between gap-8">
-                <h3 className="min-w-0 text-title-sm font-medium truncate text-text">Top accounts</h3>
-                <Button variant="ghost" size="xs" onClick={() => setNav('Accounts')}>
+                <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
+                  Top accounts
+                </h3>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => {
+                    setNav('Accounts');
+                    notify('All 412 accounts', 'Showing the top 5 accounts in this preview.');
+                  }}
+                >
                   View all 412
                 </Button>
               </div>
               <List aria-label="Top accounts by net revenue" rowSize="sm">
-                {ACCOUNTS.map((account) => (
+                {accounts.map((account) => (
                   <ListRow
                     key={account.id}
-                    leading={<Avatar name={account.name} color={account.color} size="sm" radius="md" />}
+                    leading={
+                      <Avatar name={account.name} color={account.color} size="sm" radius="md" />
+                    }
                     title={account.name}
                     description={account.plan}
                     end={
                       <span className="flex flex-col items-end">
                         <span className="text-small tabular-nums text-text">{account.revenue}</span>
-                        <span className="text-caption tabular-nums text-text-tertiary">{account.delta}</span>
+                        <span className="text-caption tabular-nums text-text-tertiary">
+                          {account.delta}
+                        </span>
                       </span>
                     }
                   />
@@ -555,7 +651,9 @@ export function AnalyticsScreen(): JSX.Element {
 
             <section className="flex flex-col gap-16 border-t border-border-subtle pt-24">
               <div className="flex items-baseline justify-between gap-8">
-                <h3 className="min-w-0 text-title-sm font-medium truncate text-text">Revenue by region</h3>
+                <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
+                  Revenue by region
+                </h3>
                 <span className="text-small tabular-nums text-text-tertiary">$1,274.0k</span>
               </div>
               {REGIONS.map((region) => (
@@ -563,7 +661,8 @@ export function AnalyticsScreen(): JSX.Element {
                   <div className="flex items-baseline justify-between gap-8">
                     <span className="text-body text-text">{region.name}</span>
                     <span className="text-small tabular-nums text-text">
-                      ${region.revenue.toFixed(1)}k <span className="text-text-tertiary">{region.share}%</span>
+                      ${region.revenue.toFixed(1)}k{' '}
+                      <span className="text-text-tertiary">{region.share}%</span>
                     </span>
                   </div>
                   <Progress

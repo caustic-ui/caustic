@@ -50,7 +50,9 @@ function pageNode(meta: PageMeta, homeUrl: string): JsonLd {
     description: meta.description,
     url: `${homeUrl}${meta.canonicalPath}`,
     isPartOf: { '@type': 'WebSite', '@id': websiteId(homeUrl), name: SITE_NAME, url: homeUrl },
-    ...(meta.markdownPath === undefined ? {} : { mainEntityOfPage: `${homeUrl}${meta.markdownPath}` }),
+    ...(meta.markdownPath === undefined
+      ? {}
+      : { mainEntityOfPage: `${homeUrl}${meta.markdownPath}` }),
   };
 }
 
@@ -66,7 +68,7 @@ async function landingNodes(entry: RouteEntry, homeUrl: string): Promise<readonl
       '@id': organizationId(homeUrl),
       name: SITE_NAME,
       url: homeUrl,
-      logo: `${homeUrl}favicon.svg`,
+      logo: `${homeUrl}og.png`,
       sameAs: [links.GITHUB_URL, links.NPM_URL],
     },
     {
@@ -98,8 +100,10 @@ async function pricingNodes(meta: PageMeta, homeUrl: string): Promise<readonly J
   ]);
   const landing = locate({ page: 'landing' }).entry;
   const pageUrl = `${homeUrl}${meta.canonicalPath}`;
-  // An edition with one fixed price is an offer. Bespoke is priced per package from a floor, so it is not listed.
+  // Only editions currently available at a fixed price are emitted as Offers.
+  // Waitlist-only editions are omitted so structured data never claims a PreOrder checkout that does not exist.
   const offers = pricing.EDITION_CARDS.flatMap((edition) => {
+    if (!edition.open) return [];
     const price = fixedPrice(edition.price);
     if (price === undefined) return [];
     return [
@@ -109,8 +113,7 @@ async function pricingNodes(meta: PageMeta, homeUrl: string): Promise<readonly J
         description: edition.summary,
         price,
         priceCurrency: 'USD',
-        // An edition that is not on sale yet can be reserved on the waitlist.
-        availability: `${CONTEXT}/${edition.open ? 'InStock' : 'PreOrder'}`,
+        availability: `${CONTEXT}/InStock`,
         url: pageUrl,
       },
     ];
@@ -158,7 +161,11 @@ function breadcrumbs(meta: PageMeta, homeUrl: string): JsonLd {
  * with its trailing slash; the page's module is expected to be loaded, so that
  * `meta` carries the page's own title.
  */
-export async function structuredData(route: Route, meta: PageMeta, homeUrl: string): Promise<readonly JsonLd[]> {
+export async function structuredData(
+  route: Route,
+  meta: PageMeta,
+  homeUrl: string,
+): Promise<readonly JsonLd[]> {
   if (meta.notFound) return [];
   const { entry } = locate(route);
   if (!ROUTES.includes(entry)) return [];

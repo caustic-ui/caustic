@@ -3,36 +3,33 @@ import { ArrowRight } from '@caustic-ui/icons';
 import { CopyLine, Heading, scrollToId } from './chrome.tsx';
 import { LightField } from './light-field.tsx';
 import { PrincipleFigure, type PrincipleKind } from './line-art.tsx';
-import { GITHUB_URL, Logo, logoUrl, NPM_URL } from './logo.tsx';
+import { GITHUB_URL, Logo, NPM_URL } from './logo.tsx';
 import { AGENT_CLIENTS, MCP_TOOLS } from './toolkit-agents.ts';
 
-/* The parts of the landing page that are mostly copy: hero chips, the trust band, the runs-anywhere band, the method strip and the close. */
-
-const VERSION = '2.0.0-alpha.0';
+/* The parts of the landing page that are mostly copy: hero chips, the compatibility band, the runs-anywhere band, the method strip and the close. */
 
 /* ── Hero chips ──────────────────────────────────────────────────────────── */
 export function HeroChips(): JSX.Element {
   return (
     <div className="cx-chips">
+      <span className="cx-chip" data-static="">
+        <span>MIT Open Source</span>
+      </span>
       <a className="cx-chip" href={NPM_URL} target="_blank" rel="noreferrer">
         <Logo name="npm" size={14} />
         <span>@caustic-ui/react</span>
-        <span className="cx-chip-meta">{VERSION}</span>
       </a>
       <a className="cx-chip" href={GITHUB_URL} target="_blank" rel="noreferrer">
         <Logo name="github" size={14} />
         <span>caustic-ui/caustic</span>
       </a>
-      <span className="cx-chip" data-static="">
-        <span>MIT core</span>
-      </span>
     </div>
   );
 }
 
-/* ── Trust and compatibility band ────────────────────────────────────────── */
-export function LogoBand(): JSX.Element {
-  const row = (hidden: boolean): JSX.Element => (
+/* ── Compatibility band ──────────────────────────────────────────────────── */
+function LogoRow({ hidden }: { hidden: boolean }): JSX.Element {
+  return (
     <ul className="cx-marquee-row" aria-hidden={hidden ? 'true' : undefined}>
       {AGENT_CLIENTS.map((client) => (
         <li key={client.id}>
@@ -46,24 +43,17 @@ export function LogoBand(): JSX.Element {
       </li>
     </ul>
   );
+}
+
+export function LogoBand(): JSX.Element {
   return (
-    <section className="cx-wrap cx-band" aria-label="Trusted by and works with">
-      <div className="cx-band-trust">
-        <span className="cx-band-label">Trusted by</span>
-        <span className="cx-band-org">
-          <img src={logoUrl('rokaf')} alt="" width={30} height={30} />
-          <span>
-            ROKAF
-            <span className="cx-dim">Republic of Korea Air Force</span>
-          </span>
-        </span>
-      </div>
+    <section className="cx-wrap cx-band" aria-label="Works with">
       <div className="cx-band-works">
         <span className="cx-band-label">Works in</span>
         <div className="cx-marquee">
           <div className="cx-marquee-track">
-            {row(false)}
-            {row(true)}
+            <LogoRow hidden={false} />
+            <LogoRow hidden />
           </div>
         </div>
       </div>
@@ -98,7 +88,12 @@ export function AnywhereBand(): JSX.Element {
               MCP <small>{MCP_TOOLS.length} tools, stdio</small>
             </span>
           </div>
-          <svg className="cx-any-wires" viewBox="0 0 120 200" preserveAspectRatio="none" aria-hidden="true">
+          <svg
+            className="cx-any-wires"
+            viewBox="0 0 120 200"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
             <path d="M0 62 C34 62 30 100 60 100" />
             <path d="M0 138 C34 138 30 100 60 100" />
             <path d="M60 100 C92 100 88 33 120 33" />
@@ -128,7 +123,11 @@ export function AnywhereBand(): JSX.Element {
 /* ── Method strip ────────────────────────────────────────────────────────────
  * Why the film above works.
  */
-const PRINCIPLES: readonly { readonly kind: PrincipleKind; readonly name: string; readonly body: string }[] = [
+const PRINCIPLES: readonly {
+  readonly kind: PrincipleKind;
+  readonly name: string;
+  readonly body: string;
+}[] = [
   {
     kind: 'extract',
     name: 'Extract',
@@ -149,8 +148,14 @@ const PRINCIPLES: readonly { readonly kind: PrincipleKind; readonly name: string
 export function MethodStrip(): JSX.Element {
   return (
     <section className="cx-wrap cx-method" id="method" aria-labelledby="cx-method-title">
-      <Heading level={3} id="cx-method-title" lead="Why the check works." rest="Taste, made checkable.">
-        Judgment becomes patterns, patterns become a catalog, and a static check holds them on every change.
+      <Heading
+        level={3}
+        id="cx-method-title"
+        lead="Why the check works."
+        rest="Taste, made checkable."
+      >
+        Judgment becomes patterns, patterns become a catalog, and a static check holds them on every
+        change.
       </Heading>
       <div className="cx-method-row">
         {PRINCIPLES.map((item) => (
@@ -186,8 +191,12 @@ export function Close(): JSX.Element {
           </div>
           <div className="cx-close-track">
             <h3 className="cx-close-name">Pro, soon</h3>
-            <p>Pick the screens you want first and leave an email for the founding release.</p>
-            <button type="button" className="cx-btn cx-btn-quiet" onClick={() => scrollToId('waitlist')}>
+            <p>Pick the screens you want first and email us for the founding release.</p>
+            <button
+              type="button"
+              className="cx-btn cx-btn-quiet"
+              onClick={() => scrollToId('waitlist')}
+            >
               Join Waitlist
               <ArrowRight size={14} />
             </button>

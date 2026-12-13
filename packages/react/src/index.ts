@@ -3,6 +3,11 @@
 export { cn } from './lib/cn.ts';
 export { ToneScopeContext, useToneScope, type ToneScope } from './lib/tone-scope.ts';
 export { PortalContainerContext, usePortalContainer } from './lib/portal-container.ts';
+export {
+  ColorTrackSlider,
+  type ColorTrackSliderFieldOptions,
+  type ColorTrackSliderProps,
+} from './lib/color-track-slider.tsx';
 export { useControllableState } from './hooks/use-controllable-state.ts';
 export { useScrub, scrubValue } from './hooks/use-scrub.ts';
 export * from './lib/motion-presets.tsx';

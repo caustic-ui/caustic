@@ -1,4 +1,11 @@
-import { cleanFileName, filesOf, fontHref, weightDescriptor, type FontChoice, type FontFile } from '@caustic-ui/tokens/theme-input';
+import {
+  cleanFileName,
+  filesOf,
+  fontHref,
+  weightDescriptor,
+  type FontChoice,
+  type FontFile,
+} from '@caustic-ui/tokens/theme-input';
 
 /*
  * Loading the fonts of the theme tool in this document. The font model (the
@@ -72,7 +79,8 @@ function appendStylesheet(href: string, onLoad: () => void, onError: () => void)
  * font stack, which is what the same theme would do in an app.
  */
 export function ensureFontLoaded(href: string | undefined): void {
-  if (href === undefined || href === '' || typeof document === 'undefined' || loadStates.has(href)) return;
+  if (href === undefined || href === '' || typeof document === 'undefined' || loadStates.has(href))
+    return;
   const settle = (state: FontLoadState): void => {
     loadStates.set(href, state);
     notifyFonts();
@@ -97,6 +105,9 @@ export function ensureFontLoaded(href: string | undefined): void {
 
 // ── Uploaded files ───────────────────────────────────────────────────────────
 
+/** Maximum uploaded font buffers retained in memory per page load. */
+const MAX_UPLOAD_BYTES = 24;
+
 /** The bytes of the files uploaded in this page load, by file name. Never stored, never put in a link. */
 const uploadBytes = new Map<string, ArrayBuffer>();
 /** The faces registered with the document, by family, file, weight and style. */
@@ -111,26 +122,57 @@ export function fontFileState(name: string): FontFileState {
   return uploadBytes.has(name) ? 'ready' : 'missing';
 }
 
+/** Release the cached bytes and faces for a removed font file if no longer referenced. */
+export function releaseFontFile(name: string, stillReferenced: boolean): void {
+  if (stillReferenced) return;
+  uploadBytes.delete(name);
+  uploadErrors.delete(name);
+  for (const [key, face] of uploadFaces) {
+    if (key.split('|')[1] === name) {
+      if (typeof document !== 'undefined') document.fonts.delete(face);
+      uploadFaces.delete(key);
+    }
+  }
+  notifyFonts();
+}
+
 /** Keep the bytes of the chosen files. Resolves with the names kept, in order; files that are not fonts are skipped. */
 export async function keepFontFiles(files: readonly File[]): Promise<readonly string[]> {
-  const kept: string[] = [];
-  for (const file of files) {
-    const name = cleanFileName(file.name);
-    if (name === '') continue;
-    try {
-      uploadBytes.set(name, await file.arrayBuffer());
-      uploadErrors.delete(name);
-      // A face made from older bytes of the same name is stale.
-      for (const [key, face] of uploadFaces) {
-        if (key.split('|')[1] === name) {
-          document.fonts.delete(face);
-          uploadFaces.delete(key);
-        }
+  const candidates = files
+    .map((file) => ({ file, name: cleanFileName(file.name) }))
+    .filter((item) => item.name !== '');
+  const read = await Promise.all(
+    candidates.map(async ({ file, name }) => {
+      try {
+        return { name, bytes: await file.arrayBuffer() };
+      } catch {
+        // A file that cannot be read is left out.
+        return null;
       }
-      kept.push(name);
-    } catch {
-      // A file that cannot be read is left out.
+    }),
+  );
+  const kept: string[] = [];
+  for (const item of read) {
+    if (!item) continue;
+    const { name, bytes } = item;
+    // Refresh insertion order for bounded LRU eviction.
+    uploadBytes.delete(name);
+    uploadBytes.set(name, bytes);
+    uploadErrors.delete(name);
+    while (uploadBytes.size > MAX_UPLOAD_BYTES) {
+      const oldest = uploadBytes.keys().next().value;
+      if (oldest === undefined) break;
+      uploadBytes.delete(oldest);
+      uploadErrors.delete(oldest);
     }
+    // A face made from older bytes of the same name is stale.
+    for (const [key, face] of uploadFaces) {
+      if (key.split('|')[1] === name) {
+        document.fonts.delete(face);
+        uploadFaces.delete(key);
+      }
+    }
+    kept.push(name);
   }
   if (kept.length > 0) notifyFonts();
   return kept;
@@ -147,7 +189,10 @@ export function syncUploadedFonts(choices: readonly FontChoice[]): void {
   for (const choice of choices) {
     if (choice.source !== 'upload') continue;
     for (const file of filesOf(choice)) {
-      wanted.set(`${choice.family}|${file.name}|${file.weight}|${file.style}`, { family: choice.family, file });
+      wanted.set(`${choice.family}|${file.name}|${file.weight}|${file.style}`, {
+        family: choice.family,
+        file,
+      });
     }
   }
   for (const [key, face] of uploadFaces) {
@@ -158,19 +203,22 @@ export function syncUploadedFonts(choices: readonly FontChoice[]): void {
   for (const [key, { family, file }] of wanted) {
     const bytes = uploadBytes.get(file.name);
     if (uploadFaces.has(key) || bytes === undefined || uploadErrors.has(file.name)) continue;
-    const face = new FontFace(family, bytes, { weight: weightDescriptor(file.weight), style: file.style });
+    const face = new FontFace(family, bytes, {
+      weight: weightDescriptor(file.weight),
+      style: file.style,
+    });
     uploadFaces.set(key, face);
-    face.load().then(
-      () => {
+    void (async () => {
+      try {
+        await face.load();
         // The theme may have moved on while the file was parsed.
         if (uploadFaces.get(key) === face) document.fonts.add(face);
         notifyFonts();
-      },
-      () => {
+      } catch {
         uploadFaces.delete(key);
         uploadErrors.add(file.name);
         notifyFonts();
-      },
-    );
+      }
+    })();
   }
 }

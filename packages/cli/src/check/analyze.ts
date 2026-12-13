@@ -114,6 +114,7 @@ export const NON_COMPONENT_EXPORTS: Set<string> = new Set([
   'useToneScope',
   'PortalContainerContext',
   'usePortalContainer',
+  'ColorTrackSlider',
   'useControllableState',
   'useScrub',
   'scrubValue',

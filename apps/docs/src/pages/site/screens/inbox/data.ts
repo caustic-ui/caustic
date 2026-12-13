@@ -22,13 +22,27 @@ export interface Person {
 export const MATEO: Person = { name: 'Mateo Vargas', color: 'iris' };
 const HANA: Person = { name: 'Hana Ito', color: 'mint' };
 const YUSRA: Person = { name: 'Yusra Demir', color: 'amber' };
+export const TEAM: readonly Person[] = [MATEO, HANA, YUSRA];
 
 /** The time on screen: what a message sent from the composer is stamped with. */
 export const NOW = '11:02';
 
 export type Message =
-  | { readonly kind: 'turn'; readonly name: string; readonly color: AvatarColor; readonly role: string; readonly time: string; readonly text: string }
-  | { readonly kind: 'note'; readonly author: string; readonly time: string; readonly mention?: string; readonly text: string };
+  | {
+      readonly kind: 'turn';
+      readonly name: string;
+      readonly color: AvatarColor;
+      readonly role: string;
+      readonly time: string;
+      readonly text: string;
+    }
+  | {
+      readonly kind: 'note';
+      readonly author: string;
+      readonly time: string;
+      readonly mention?: string;
+      readonly text: string;
+    };
 
 export interface Suggestion {
   readonly sources: string;
@@ -55,9 +69,17 @@ export interface Details {
   readonly role: string;
   readonly sla: { readonly label: string; readonly tone: 'success' | 'warning' };
   readonly meters: readonly Meter[];
-  readonly account: readonly { readonly term: string; readonly value: string; readonly code?: boolean }[];
+  readonly account: readonly {
+    readonly term: string;
+    readonly value: string;
+    readonly code?: boolean;
+  }[];
   readonly tags: readonly string[];
-  readonly activity: readonly { readonly title: string; readonly detail: string; readonly time: string }[];
+  readonly activity: readonly {
+    readonly title: string;
+    readonly detail: string;
+    readonly time: string;
+  }[];
 }
 
 export interface Conversation {
@@ -125,16 +147,42 @@ function brief(item: Brief): Conversation {
     opened: item.opened,
     mentioned: item.mentioned ?? false,
     draft: '',
-    thread: [turn({ name: item.customer, color: item.color }, item.company, item.time, item.preview)],
+    thread: [
+      turn({ name: item.customer, color: item.color }, item.company, item.time, item.preview),
+    ],
     details: {
       title: item.company,
       role: 'Member',
       sla: { label: 'On track', tone: 'success' },
       meters: [
-        { label: 'First response', value: '11m', target: 'target 30m', amount: 11, max: 30, valueText: '11 minutes of 30', tone: 'success' },
+        {
+          label: 'First response',
+          value: '11m',
+          target: 'target 30m',
+          amount: 11,
+          max: 30,
+          valueText: '11 minutes of 30',
+          tone: 'success',
+        },
         closed
-          ? { label: 'Resolution', value: 'met', target: 'target 4h', amount: 240, max: 240, valueText: 'Resolved within 4 hours', tone: 'success' }
-          : { label: 'Resolution', value: 'paused', target: 'target 4h', amount: 80, max: 240, valueText: '1 hour 20 minutes of 4 hours', tone: 'neutral' },
+          ? {
+              label: 'Resolution',
+              value: 'met',
+              target: 'target 4h',
+              amount: 240,
+              max: 240,
+              valueText: 'Resolved within 4 hours',
+              tone: 'success',
+            }
+          : {
+              label: 'Resolution',
+              value: 'paused',
+              target: 'target 4h',
+              amount: 80,
+              max: 240,
+              valueText: '1 hour 20 minutes of 4 hours',
+              tone: 'neutral',
+            },
       ],
       account: [
         { term: 'Plan', value: item.plan },
@@ -143,8 +191,16 @@ function brief(item: Brief): Conversation {
       ],
       tags: item.tags.map((tag) => tag.label),
       activity: [
-        { title: closed ? 'Conversation closed' : 'Last message received', detail: `From ${item.customer}`, time: item.time },
-        { title: item.assignee ? `Assigned to ${item.assignee.name}` : 'Waiting for an owner', detail: 'Routed by the inbox rules', time: item.time },
+        {
+          title: closed ? 'Conversation closed' : 'Last message received',
+          detail: `From ${item.customer}`,
+          time: item.time,
+        },
+        {
+          title: item.assignee ? `Assigned to ${item.assignee.name}` : 'Waiting for an owner',
+          detail: 'Routed by the inbox rules',
+          time: item.time,
+        },
       ],
     },
   };
@@ -158,7 +214,8 @@ const INGRID: Conversation = {
   company: 'Tessellate Logistics',
   email: 'ingrid.solberg@tessellate.example',
   subject: 'Invoice still shows 42 seats after we removed 6',
-  preview: 'Appreciated. A credit note works for us as long as it references the original invoice number.',
+  preview:
+    'Appreciated. A credit note works for us as long as it references the original invoice number.',
   time: '10:48',
   unread: false,
   tags: [
@@ -170,12 +227,34 @@ const INGRID: Conversation = {
   ticket: '#48213',
   opened: 'Email, opened today at 09:12',
   mentioned: false,
-  draft: 'Hi Ingrid, thanks for confirming. A credit note is on its way and it will reference INV-20418.',
+  draft:
+    'Hi Ingrid, thanks for confirming. A credit note is on its way and it will reference INV-20418.',
   thread: [
-    turn({ name: 'Ingrid Solberg', color: 'coral' }, 'Tessellate Logistics', '09:12', 'Hi, we removed six people on November 28, but invoice INV-20418 still bills 42 seats at $84 each. Could you correct it to 36 before our finance close on Friday?'),
-    turn(MATEO, 'Support', '09:26', 'Thanks Ingrid, I can see the six removals. The invoice used the seat count from November 27, one day earlier. I will confirm how we credit it today.'),
-    { kind: 'note', author: 'Mateo Vargas', time: '09:31', mention: '@Yusra Demir', text: 'the seat sync ran after invoice generation. Can we issue a $504 credit note against INV-20418? Their close is Friday.' },
-    turn({ name: 'Ingrid Solberg', color: 'coral' }, 'Tessellate Logistics', '10:48', 'Appreciated. A credit note works for us as long as it references the original invoice number.'),
+    turn(
+      { name: 'Ingrid Solberg', color: 'coral' },
+      'Tessellate Logistics',
+      '09:12',
+      'Hi, we removed six people on November 28, but invoice INV-20418 still bills 42 seats at $84 each. Could you correct it to 36 before our finance close on Friday?',
+    ),
+    turn(
+      MATEO,
+      'Support',
+      '09:26',
+      'Thanks Ingrid, I can see the six removals. The invoice used the seat count from November 27, one day earlier. I will confirm how we credit it today.',
+    ),
+    {
+      kind: 'note',
+      author: 'Mateo Vargas',
+      time: '09:31',
+      mention: '@Yusra Demir',
+      text: 'the seat sync ran after invoice generation. Can we issue a $504 credit note against INV-20418? Their close is Friday.',
+    },
+    turn(
+      { name: 'Ingrid Solberg', color: 'coral' },
+      'Tessellate Logistics',
+      '10:48',
+      'Appreciated. A credit note works for us as long as it references the original invoice number.',
+    ),
   ],
   suggestion: {
     sources: 'Drafted from 3 sources, not sent',
@@ -184,7 +263,8 @@ const INGRID: Conversation = {
       { label: 'CN-3371', kind: 'document' },
     ],
     text: 'Hi Ingrid, we have issued credit note CN-3371 for $504.00 against INV-20418, which brings December to 36 seats ($3,024.00). It references the original invoice number, and the PDF is attached.',
-    short: 'Hi Ingrid, credit note CN-3371 for $504.00 is issued against INV-20418. The PDF is attached.',
+    short:
+      'Hi Ingrid, credit note CN-3371 for $504.00 is issued against INV-20418. The PDF is attached.',
     checked: 'Checked against billing at 10:55',
   },
   details: {
@@ -192,8 +272,24 @@ const INGRID: Conversation = {
     role: 'Admin',
     sla: { label: 'On track', tone: 'success' },
     meters: [
-      { label: 'First response', value: '14m', target: 'target 30m', amount: 14, max: 30, valueText: '14 minutes of 30', tone: 'success' },
-      { label: 'Resolution', value: 'due in 2h 10m', target: 'target 4h', amount: 110, max: 240, valueText: '1 hour 50 minutes of 4 hours', tone: 'neutral' },
+      {
+        label: 'First response',
+        value: '14m',
+        target: 'target 30m',
+        amount: 14,
+        max: 30,
+        valueText: '14 minutes of 30',
+        tone: 'success',
+      },
+      {
+        label: 'Resolution',
+        value: 'due in 2h 10m',
+        target: 'target 4h',
+        amount: 110,
+        max: 240,
+        valueText: '1 hour 50 minutes of 4 hours',
+        tone: 'neutral',
+      },
     ],
     account: [
       { term: 'Plan', value: 'Scale, billed annually' },
@@ -223,7 +319,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     company: 'Osprey Labs',
     email: 'rafael.quintero@ospreylabs.example',
     subject: 'SSO login loops back to the sign-in page',
-    preview: 'It started after we rotated the certificate this morning, and now nobody on the team can get in.',
+    preview:
+      'It started after we rotated the certificate this morning, and now nobody on the team can get in.',
     time: '10:57',
     unread: true,
     tags: [
@@ -237,16 +334,38 @@ export const CONVERSATIONS: readonly Conversation[] = [
     mentioned: true,
     draft: '',
     thread: [
-      turn({ name: 'Rafael Quintero', color: 'amber' }, 'Osprey Labs', '10:20', 'Since about 10:05 every SSO sign-in sends us back to the sign-in page. We use SAML with our own identity provider, and password sign-in is turned off for the workspace.'),
-      turn(HANA, 'Support', '10:26', 'Sorry about that, Rafael. I can see the assertions arriving, but the signature check fails on each one. Did anything change on the identity provider side today?'),
-      { kind: 'note', author: 'Hana Ito', time: '10:31', mention: '@Mateo Vargas', text: 'their metadata still lists the old signing certificate. Can you stay on this one while I am in the incident review?' },
-      turn({ name: 'Rafael Quintero', color: 'amber' }, 'Osprey Labs', '10:57', 'It started after we rotated the certificate this morning, and now nobody on the team can get in.'),
+      turn(
+        { name: 'Rafael Quintero', color: 'amber' },
+        'Osprey Labs',
+        '10:20',
+        'Since about 10:05 every SSO sign-in sends us back to the sign-in page. We use SAML with our own identity provider, and password sign-in is turned off for the workspace.',
+      ),
+      turn(
+        HANA,
+        'Support',
+        '10:26',
+        'Sorry about that, Rafael. I can see the assertions arriving, but the signature check fails on each one. Did anything change on the identity provider side today?',
+      ),
+      {
+        kind: 'note',
+        author: 'Hana Ito',
+        time: '10:31',
+        mention: '@Mateo Vargas',
+        text: 'their metadata still lists the old signing certificate. Can you stay on this one while I am in the incident review?',
+      },
+      turn(
+        { name: 'Rafael Quintero', color: 'amber' },
+        'Osprey Labs',
+        '10:57',
+        'It started after we rotated the certificate this morning, and now nobody on the team can get in.',
+      ),
     ],
     suggestion: {
       sources: 'Drafted from 2 sources, not sent',
       chips: [{ label: 'SAML certificate rotation', kind: 'policy' }],
       text: 'Hi Rafael, that explains it: the workspace still trusts the old signing certificate. Under Settings, Security, Single sign-on, upload the new certificate or paste the new metadata address, then try again. Sessions that are already open keep working in the meantime.',
-      short: 'Hi Rafael, please upload the new signing certificate under Settings, Security, Single sign-on. Sign-in works again as soon as it is saved.',
+      short:
+        'Hi Rafael, please upload the new signing certificate under Settings, Security, Single sign-on. Sign-in works again as soon as it is saved.',
       checked: 'Checked against the sign-in log at 10:58',
     },
     details: {
@@ -254,8 +373,24 @@ export const CONVERSATIONS: readonly Conversation[] = [
       role: 'Owner',
       sla: { label: 'At risk', tone: 'warning' },
       meters: [
-        { label: 'First response', value: '6m', target: 'target 15m', amount: 6, max: 15, valueText: '6 minutes of 15', tone: 'success' },
-        { label: 'Resolution', value: 'due in 18m', target: 'target 1h', amount: 42, max: 60, valueText: '42 minutes of 1 hour', tone: 'danger' },
+        {
+          label: 'First response',
+          value: '6m',
+          target: 'target 15m',
+          amount: 6,
+          max: 15,
+          valueText: '6 minutes of 15',
+          tone: 'success',
+        },
+        {
+          label: 'Resolution',
+          value: 'due in 18m',
+          target: 'target 1h',
+          amount: 42,
+          max: 60,
+          valueText: '42 minutes of 1 hour',
+          tone: 'danger',
+        },
       ],
       account: [
         { term: 'Plan', value: 'Enterprise, billed annually' },
@@ -282,7 +417,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     company: 'Fieldnote',
     email: 'amara.okafor@fieldnote.example',
     subject: 'Can we export audit logs older than 90 days?',
-    preview: 'Our auditors asked for the full year. Is there an archive we can request, or an API for it?',
+    preview:
+      'Our auditors asked for the full year. Is there an archive we can request, or an API for it?',
     time: '10:17',
     unread: true,
     tags: [
@@ -296,9 +432,24 @@ export const CONVERSATIONS: readonly Conversation[] = [
     mentioned: false,
     draft: '',
     thread: [
-      turn({ name: 'Amara Okafor', color: 'mint' }, 'Fieldnote', '10:02', 'Hi, the audit log page only goes back 90 days. We are in the middle of a security audit and need every entry from January onwards.'),
-      turn(MATEO, 'Support', '10:09', 'Hi Amara, the page shows 90 days, but entries are kept for 13 months on your plan. I am checking the quickest way to get you the full year.'),
-      turn({ name: 'Amara Okafor', color: 'mint' }, 'Fieldnote', '10:17', 'Our auditors asked for the full year. Is there an archive we can request, or an API for it?'),
+      turn(
+        { name: 'Amara Okafor', color: 'mint' },
+        'Fieldnote',
+        '10:02',
+        'Hi, the audit log page only goes back 90 days. We are in the middle of a security audit and need every entry from January onwards.',
+      ),
+      turn(
+        MATEO,
+        'Support',
+        '10:09',
+        'Hi Amara, the page shows 90 days, but entries are kept for 13 months on your plan. I am checking the quickest way to get you the full year.',
+      ),
+      turn(
+        { name: 'Amara Okafor', color: 'mint' },
+        'Fieldnote',
+        '10:17',
+        'Our auditors asked for the full year. Is there an archive we can request, or an API for it?',
+      ),
     ],
     suggestion: {
       sources: 'Drafted from 2 sources, not sent',
@@ -307,7 +458,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
         { label: 'API reference', kind: 'document' },
       ],
       text: 'Hi Amara, yes to both. The audit log API returns entries up to 13 months old: pass a start and an end date and page through the results. If a file is easier, I can start an archive export for January to December and send you the download link within the hour.',
-      short: 'Hi Amara, the audit log API covers 13 months. If a file is easier, I can send an archive export within the hour.',
+      short:
+        'Hi Amara, the audit log API covers 13 months. If a file is easier, I can send an archive export within the hour.',
       checked: 'Checked against retention settings at 10:20',
     },
     details: {
@@ -315,8 +467,24 @@ export const CONVERSATIONS: readonly Conversation[] = [
       role: 'Admin',
       sla: { label: 'On track', tone: 'success' },
       meters: [
-        { label: 'First response', value: '7m', target: 'target 30m', amount: 7, max: 30, valueText: '7 minutes of 30', tone: 'success' },
-        { label: 'Resolution', value: 'due in 3h 00m', target: 'target 4h', amount: 60, max: 240, valueText: '1 hour of 4 hours', tone: 'neutral' },
+        {
+          label: 'First response',
+          value: '7m',
+          target: 'target 30m',
+          amount: 7,
+          max: 30,
+          valueText: '7 minutes of 30',
+          tone: 'success',
+        },
+        {
+          label: 'Resolution',
+          value: 'due in 3h 00m',
+          target: 'target 4h',
+          amount: 60,
+          max: 240,
+          valueText: '1 hour of 4 hours',
+          tone: 'neutral',
+        },
       ],
       account: [
         { term: 'Plan', value: 'Scale, billed monthly' },
@@ -328,7 +496,11 @@ export const CONVERSATIONS: readonly Conversation[] = [
       ],
       tags: ['Question', 'Compliance', 'Audit log'],
       activity: [
-        { title: 'Assigned to Mateo Vargas', detail: 'Routed by the compliance rule', time: '10:03' },
+        {
+          title: 'Assigned to Mateo Vargas',
+          detail: 'Routed by the compliance rule',
+          time: '10:03',
+        },
         { title: 'Audit log opened 14 times', detail: 'By Amara Okafor', time: '10:01' },
         { title: 'Read-only API key created', detail: 'By Amara Okafor', time: 'Dec 4' },
         { title: 'Security report requested', detail: 'Sent by Yusra Demir', time: 'Nov 19' },
@@ -342,7 +514,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     company: 'Kestrel Studio',
     email: 'tobias.engel@kestrelstudio.example',
     subject: 'Webhook retries arrive out of order',
-    preview: 'Attaching the delivery log. Event 3 lands before event 2 whenever the first attempt times out.',
+    preview:
+      'Attaching the delivery log. Event 3 lands before event 2 whenever the first attempt times out.',
     time: '09:54',
     unread: false,
     tags: [
@@ -356,9 +529,24 @@ export const CONVERSATIONS: readonly Conversation[] = [
     mentioned: false,
     draft: '',
     thread: [
-      turn({ name: 'Tobias Engel', color: 'slate' }, 'Kestrel Studio', '09:31', 'We apply order events in sequence. Since last week some of them arrive out of order, and it breaks our stock counts.'),
-      turn(HANA, 'Support', '09:40', 'Thanks Tobias. Each event is retried on its own, so a retried event can land after a later one. Could you share a delivery log so I can confirm that is what you are seeing?'),
-      turn({ name: 'Tobias Engel', color: 'slate' }, 'Kestrel Studio', '09:54', 'Attaching the delivery log. Event 3 lands before event 2 whenever the first attempt times out.'),
+      turn(
+        { name: 'Tobias Engel', color: 'slate' },
+        'Kestrel Studio',
+        '09:31',
+        'We apply order events in sequence. Since last week some of them arrive out of order, and it breaks our stock counts.',
+      ),
+      turn(
+        HANA,
+        'Support',
+        '09:40',
+        'Thanks Tobias. Each event is retried on its own, so a retried event can land after a later one. Could you share a delivery log so I can confirm that is what you are seeing?',
+      ),
+      turn(
+        { name: 'Tobias Engel', color: 'slate' },
+        'Kestrel Studio',
+        '09:54',
+        'Attaching the delivery log. Event 3 lands before event 2 whenever the first attempt times out.',
+      ),
     ],
     suggestion: {
       sources: 'Drafted from 2 sources, not sent',
@@ -367,7 +555,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
         { label: 'Delivery log', kind: 'document' },
       ],
       text: 'Hi Tobias, the log confirms it: event 2 timed out and was retried after event 3 had been delivered. Every event carries a sequence number in its payload, so you can apply them in order or drop an older one. Ordered delivery per endpoint is in beta, and I can turn it on for your workspace if you would like to try it.',
-      short: 'Hi Tobias, a retried event can arrive late. Order them by the sequence number in the payload, or I can turn on ordered delivery (beta) for you.',
+      short:
+        'Hi Tobias, a retried event can arrive late. Order them by the sequence number in the payload, or I can turn on ordered delivery (beta) for you.',
       checked: 'Checked against the delivery log at 10:02',
     },
     details: {
@@ -375,8 +564,24 @@ export const CONVERSATIONS: readonly Conversation[] = [
       role: 'Member',
       sla: { label: 'On track', tone: 'success' },
       meters: [
-        { label: 'First response', value: '9m', target: 'target 30m', amount: 9, max: 30, valueText: '9 minutes of 30', tone: 'success' },
-        { label: 'Resolution', value: 'due in 2h 29m', target: 'target 4h', amount: 91, max: 240, valueText: '1 hour 31 minutes of 4 hours', tone: 'neutral' },
+        {
+          label: 'First response',
+          value: '9m',
+          target: 'target 30m',
+          amount: 9,
+          max: 30,
+          valueText: '9 minutes of 30',
+          tone: 'success',
+        },
+        {
+          label: 'Resolution',
+          value: 'due in 2h 29m',
+          target: 'target 4h',
+          amount: 91,
+          max: 240,
+          valueText: '1 hour 31 minutes of 4 hours',
+          tone: 'neutral',
+        },
       ],
       account: [
         { term: 'Plan', value: 'Team, billed monthly' },
@@ -390,7 +595,11 @@ export const CONVERSATIONS: readonly Conversation[] = [
       activity: [
         { title: 'Delivery log attached', detail: '128 events, 6 retried', time: '09:54' },
         { title: 'Assigned to Hana Ito', detail: 'Routed by the technical rule', time: '09:32' },
-        { title: 'Orders endpoint timed out 6 times', detail: 'Retried within 30 seconds', time: 'Dec 8' },
+        {
+          title: 'Orders endpoint timed out 6 times',
+          detail: 'Retried within 30 seconds',
+          time: 'Dec 8',
+        },
         { title: 'Webhook endpoint added', detail: 'By Tobias Engel', time: 'Nov 21' },
       ],
     },
@@ -402,7 +611,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
     company: 'Harbor and Vane',
     email: 'meiling.zhou@harborandvane.example',
     subject: 'Moving from Team to Scale in the middle of a cycle',
-    preview: 'We would like to switch this week. How is the remaining time on the current plan handled?',
+    preview:
+      'We would like to switch this week. How is the remaining time on the current plan handled?',
     time: '09:30',
     tags: [{ label: 'Billing', tone: 'neutral' }],
     assignee: null,
@@ -542,7 +752,8 @@ export function inView(view: ViewId, conversation: Conversation, status: Status)
   if (view === 'billing') return tagged(conversation, 'Billing');
   if (view === 'technical') return tagged(conversation, 'Technical');
   if (view === 'onboarding') return tagged(conversation, 'Onboarding');
-  if (view === 'due') return status === 'open' && conversation.tags.some((tag) => tag.tone === 'danger');
+  if (view === 'due')
+    return status === 'open' && conversation.tags.some((tag) => tag.tone === 'danger');
   if (view === 'snoozed') return status === 'waiting';
   if (view === 'closed') return status === 'closed';
   return true;

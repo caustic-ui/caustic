@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 /** True when the visitor asked the system for reduced motion. False during SSR. */
 export function usePrefersReducedMotion(): boolean {
@@ -43,7 +43,7 @@ export interface LoopClock {
  */
 export function useLoopClock(running: boolean, durationMs: number, restMs: number): LoopClock {
   const [ms, setMs] = useState(restMs);
-  const elapsed = useRef(0);
+  const elapsed = useRef(restMs);
 
   useEffect(() => {
     if (!running) return undefined;
@@ -73,7 +73,9 @@ export function useLoopClock(running: boolean, durationMs: number, restMs: numbe
 /** Runs a draw callback on every animation frame while `running` is true. */
 export function useFrame(running: boolean, draw: (seconds: number) => void): void {
   const drawRef = useRef(draw);
-  drawRef.current = draw;
+  useLayoutEffect(() => {
+    drawRef.current = draw;
+  });
   const seconds = useRef(0);
   useEffect(() => {
     if (!running) {

@@ -47,18 +47,28 @@ export function BillingDriftScreen(): JSX.Element {
               Billing <span className="text-text-secondary">Plan, usage and invoices</span>
             </h2>
           </div>
-          <Button variant="ghost">Download statement</Button>
+          <Button data-v="motion" variant="ghost" className="transition-colors duration-[350ms]">
+            Download statement
+          </Button>
         </header>
 
         <div className="grid grid-cols-[minmax(0,1fr)_420px] items-start gap-32">
           <div className="flex min-w-0 flex-col">
             <SettingsList title="Invoices" description="Sent on the first day of each month.">
-              <SettingsRow label="Billing email" labelId="bill-email" description="Receives every invoice and receipt.">
+              <SettingsRow
+                label="Billing email"
+                labelId="bill-email"
+                description="Receives every invoice and receipt."
+              >
                 <span data-v="literal-type" className="text-[13px] text-text-secondary">
                   finance@acme.cloud
                 </span>
               </SettingsRow>
-              <SettingsRow label="Invoice currency" labelId="bill-currency" description="Applies from the next invoice.">
+              <SettingsRow
+                label="Invoice currency"
+                labelId="bill-currency"
+                description="Applies from the next invoice."
+              >
                 <Select aria-labelledby="bill-currency" defaultValue="usd" size="sm">
                   <SelectGroup>
                     <SelectOption value="usd">USD</SelectOption>
@@ -67,26 +77,36 @@ export function BillingDriftScreen(): JSX.Element {
                   </SelectGroup>
                 </Select>
               </SettingsRow>
-              <SettingsRow label="Attach PDF" labelId="bill-pdf" description="Adds the invoice as a file to the email.">
+              <SettingsRow
+                label="Attach PDF"
+                labelId="bill-pdf"
+                description="Adds the invoice as a file to the email."
+              >
                 <Switch aria-labelledby="bill-pdf" size="sm" defaultChecked />
               </SettingsRow>
             </SettingsList>
 
             <div data-v="sibling-margin" className="mt-48 flex flex-col">
               <SettingsList title="Limits" description="Applies to every member of the workspace.">
-                <SettingsRow label="Spend alert" labelId="bill-alert" description="Email owners at 80% of the monthly quota.">
+                <SettingsRow
+                  label="Spend alert"
+                  labelId="bill-alert"
+                  description="Email owners at 80% of the monthly quota."
+                >
                   <Switch aria-labelledby="bill-alert" size="sm" defaultChecked />
                 </SettingsRow>
-                <SettingsRow label="Hard cap" labelId="bill-cap" description="Stop API requests when the quota is spent.">
+                <SettingsRow
+                  label="Hard cap"
+                  labelId="bill-cap"
+                  description="Stop API requests when the quota is spent."
+                >
                   <Switch aria-labelledby="bill-cap" size="sm" />
                 </SettingsRow>
               </SettingsList>
             </div>
           </div>
 
-          <div data-v="motion" className="flex flex-col transition-opacity duration-[350ms]">
-            <UsageSeatsScreen />
-          </div>
+          <UsageSeatsScreen />
         </div>
       </main>
     </div>

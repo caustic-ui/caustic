@@ -42,7 +42,15 @@ export function catalogMarkdown(contextsDir: string, repoRoot?: string): Plugin 
         let path: string | undefined;
         if (FILES.test(url)) path = url.slice(1);
         else if (wantsMarkdown && FOLDER.test(url)) path = `${FOLDER.exec(url)?.[1] ?? ''}.md`;
-        else if (wantsMarkdown && url === '/') path = 'grammar.md';
+        else if (wantsMarkdown && (url === '/' || url === '/docs')) path = 'grammar.md';
+        else if (wantsMarkdown && (url === '/docs/install' || url === '/install'))
+          path = 'guide.md';
+        else if (wantsMarkdown && (url === '/docs/principles' || url === '/principles'))
+          path = 'principles.md';
+        else if (wantsMarkdown && (url === '/docs/design-language' || url === '/design-language'))
+          path = 'design-language.md';
+        else if (wantsMarkdown && (url === '/docs/icons' || url === '/icons'))
+          path = 'foundation/icons.md';
         const body = path ? read(path) : undefined;
         if (path === undefined || body === undefined) return next();
         res.setHeader(

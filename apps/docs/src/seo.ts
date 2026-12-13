@@ -1,12 +1,15 @@
-import { BASE_URL } from './router.ts';
-import { fillPath, loadedRoute, locate, type Route, type SchemaType } from './routes.tsx';
+/// <reference types="vite/client" />
+import { BASE_URL, fillPath, type Route, type SchemaType } from './route-paths.ts';
+import { loadedRoute, locate } from './routes.tsx';
 
 /**
- * The origin canonical and og URLs are built from. The site is served from
- * GitHub Pages today; change this when the custom domain is live. The
- * prerender takes it as its default and lets DOCS_ORIGIN override it.
+ * The origin canonical and og URLs are built from. Set DOCS_ORIGIN at build
+ * time (wired into VITE_DOCS_ORIGIN by vite.config.ts) to target a different
+ * host; defaults to https://causticui.com.
  */
-export const SITE_ORIGIN = 'https://caustic-ui.github.io';
+const metaEnv: Record<string, unknown> | undefined = import.meta.env;
+const envOrigin = typeof metaEnv?.VITE_DOCS_ORIGIN === 'string' ? metaEnv.VITE_DOCS_ORIGIN : '';
+export const SITE_ORIGIN: string = (envOrigin || 'https://causticui.com').replace(/\/+$/, '');
 
 /** On each JSON-LD script the prerender writes: the canonical path of the page it describes. */
 export const JSON_LD_ATTRIBUTE = 'data-caustic-ld';
@@ -79,7 +82,21 @@ export function applyHeadMeta(meta: PageMeta): void {
   setMeta('name', 'robots', meta.noindex || preview ? 'noindex' : null);
   // The structured data in the static HTML describes the page it was written for, and no other.
   for (const script of document.head.querySelectorAll(`script[${JSON_LD_ATTRIBUTE}]`)) {
-    if (meta.notFound || script.getAttribute(JSON_LD_ATTRIBUTE) !== meta.canonicalPath) script.remove();
+    if (meta.notFound || script.getAttribute(JSON_LD_ATTRIBUTE) !== meta.canonicalPath)
+      script.remove();
+  }
+  // Keep the markdown alternate link in sync with the active route.
+  const altFound = document.head.querySelector('link[rel="alternate"][type="text/markdown"]');
+  if (!meta.markdownPath || meta.notFound) {
+    altFound?.remove();
+  } else {
+    const altLink = altFound ?? document.createElement('link');
+    if (!altFound) {
+      altLink.setAttribute('rel', 'alternate');
+      altLink.setAttribute('type', 'text/markdown');
+      document.head.append(altLink);
+    }
+    altLink.setAttribute('href', canonicalUrl(meta.markdownPath));
   }
   const found = document.head.querySelector('link[rel="canonical"]');
   if (meta.notFound) {

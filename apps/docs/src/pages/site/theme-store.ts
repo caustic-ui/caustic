@@ -83,6 +83,22 @@ export function getTheme(): ThemeState {
 }
 
 /**
+ * Re-reads `?t=` / `?uf=` / `?mf=` from the current URL after client-side SPA
+ * navigation (e.g. from `/` to `/theme?t=...`). No-op if the URL carries no
+ * shared theme or matches the current state.
+ */
+export function syncSharedThemeFromLocation(): void {
+  if (typeof window === 'undefined') return;
+  const shared = readShared();
+  if (!shared || sameTheme(shared, current)) return;
+  current = shared;
+  past = [];
+  future = [];
+  lastTag = undefined;
+  publish();
+}
+
+/**
  * Set the theme. A tag names the control that changed it: repeated changes
  * with one tag inside a short window are one undo step.
  */
@@ -94,7 +110,8 @@ export function updateTheme(next: ThemeState, tag?: string): void {
     return;
   }
   const now = Date.now();
-  const coalesce = tag !== undefined && tag === lastTag && now - lastAt < COALESCE_MS && past.length > 0;
+  const coalesce =
+    tag !== undefined && tag === lastTag && now - lastAt < COALESCE_MS && past.length > 0;
   if (!coalesce) past = [...past, current].slice(-HISTORY_LIMIT);
   future = [];
   lastTag = tag;

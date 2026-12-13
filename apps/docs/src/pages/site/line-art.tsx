@@ -1,5 +1,12 @@
 import { useEffect, useRef, type JSX } from 'react';
-import { clamp01, easeInOut, easeOut, useFrame, useInView, usePrefersReducedMotion } from './hooks.ts';
+import {
+  clamp01,
+  easeInOut,
+  easeOut,
+  useFrame,
+  useInView,
+  usePrefersReducedMotion,
+} from './hooks.ts';
 
 const INK = '237, 238, 240';
 const SIGNAL = '255, 122, 77';
@@ -154,7 +161,7 @@ function drawMark(
 }
 
 const UPRIGHT = Math.PI / 2;
-const DRIFTED: readonly number[] = [14, 30, 41];
+const DRIFTED = new Set<number>([14, 30, 41]);
 
 export function PrincipleFigure({ kind }: { kind: PrincipleKind }): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -183,7 +190,7 @@ export function PrincipleFigure({ kind }: { kind: PrincipleKind }): JSX.Element 
         ctx.strokeStyle = `rgba(${INK}, ${0.16 * fade})`;
         ctx.beginPath();
         ctx.moveTo(left - cell * 0.4, y);
-        ctx.lineTo(left - cell * 0.4 + (cell * (COLS - 0.2)) * grow, y);
+        ctx.lineTo(left - cell * 0.4 + cell * (COLS - 0.2) * grow, y);
         ctx.stroke();
       }
     }
@@ -205,14 +212,22 @@ export function PrincipleFigure({ kind }: { kind: PrincipleKind }): JSX.Element 
           const step = 1 + (c % 4);
           const settle = easeOut((cycle - c * 0.03) / 0.35) * fade;
           const length = cell * (0.46 + (step * 0.18 - 0.26) * settle);
-          drawMark(ctx, x, y + cell * 0.42 - length / 2, length, UPRIGHT, `rgba(${INK}, ${0.5 + 0.4 * settle})`);
+          drawMark(
+            ctx,
+            x,
+            y + cell * 0.42 - length / 2,
+            length,
+            UPRIGHT,
+            `rgba(${INK}, ${0.5 + 0.4 * settle})`,
+          );
         } else {
-          const off = DRIFTED.includes(index);
+          const off = DRIFTED.has(index);
           const passed = clamp01((sweepX - x) / (cell * 0.9));
           const fixed = off ? easeOut(passed) : 1;
           const angle = UPRIGHT + (off ? 0.62 * (1 - fixed) : 0);
           const shift = off ? cell * 0.24 * (1 - fixed) : 0;
-          const color = off && fixed < 0.98 ? `rgba(${SIGNAL}, 0.95)` : `rgba(${INK}, ${0.36 + passed * 0.54})`;
+          const color =
+            off && fixed < 0.98 ? `rgba(${SIGNAL}, 0.95)` : `rgba(${INK}, ${0.36 + passed * 0.54})`;
           drawMark(ctx, x + shift, y - shift * 0.5, cell * 0.46, angle, color);
         }
       }
@@ -223,7 +238,12 @@ export function PrincipleFigure({ kind }: { kind: PrincipleKind }): JSX.Element 
       gradient.addColorStop(0, `rgba(${INK}, 0)`);
       gradient.addColorStop(1, `rgba(${INK}, 0.09)`);
       ctx.fillStyle = gradient;
-      ctx.fillRect(sweepX - cell * 2.2, top - cell * 0.7, cell * 2.2, cell * (ROWS - 1) + cell * 1.4);
+      ctx.fillRect(
+        sweepX - cell * 2.2,
+        top - cell * 0.7,
+        cell * 2.2,
+        cell * (ROWS - 1) + cell * 1.4,
+      );
       ctx.strokeStyle = `rgba(${INK}, 0.85)`;
       ctx.beginPath();
       ctx.moveTo(sweepX, top - cell * 0.7);

@@ -1,6 +1,6 @@
 import { type JSX } from 'react';
 import { SITE_NAV } from '../../router.ts';
-import { NOT_FOUND_DESCRIPTION } from '../../routes.tsx';
+import { NOT_FOUND_DESCRIPTION } from '../../route-paths.ts';
 import { Heading, SiteFooter, SiteNav } from './chrome.tsx';
 import './site.css';
 

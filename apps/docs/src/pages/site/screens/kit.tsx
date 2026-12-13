@@ -24,9 +24,12 @@ export interface NoticeApi {
 /** One confirmation at a time; a new one replaces the one on show. */
 export function useNotice(): NoticeApi {
   const [notice, setNotice] = useState<Notice | null>(null);
-  const notify = useCallback((title: string, description?: string, tone: 'success' | 'warning' = 'success'): void => {
-    setNotice((before) => ({ id: (before?.id ?? 0) + 1, title, description, tone }));
-  }, []);
+  const notify = useCallback(
+    (title: string, description?: string, tone: 'success' | 'warning' = 'success'): void => {
+      setNotice((before) => ({ id: (before?.id ?? 0) + 1, title, description, tone }));
+    },
+    [],
+  );
   const dismiss = useCallback((): void => setNotice(null), []);
   return { notice, notify, dismiss };
 }
@@ -36,7 +39,13 @@ export function useNotice(): NoticeApi {
  * takes no room: a zero-size box held at the bottom of the scrolling frame,
  * with the toast placed from it. The toast leaves on its own.
  */
-export function ScreenNotice({ notice, onDismiss }: { notice: Notice | null; onDismiss: () => void }): JSX.Element | null {
+export function ScreenNotice({
+  notice,
+  onDismiss,
+}: {
+  notice: Notice | null;
+  onDismiss: () => void;
+}): JSX.Element | null {
   if (!notice) return null;
   return (
     <div className="pointer-events-none sticky bottom-0 z-10 h-0 w-0 self-end">

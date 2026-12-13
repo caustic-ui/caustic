@@ -13,7 +13,13 @@ import {
   type RouteEntry,
   type RouteParams,
 } from './routes.tsx';
-import { JSON_LD_ATTRIBUTE, PREVIEW_ATTRIBUTE, SITE_ORIGIN, metaForRoute, type PageMeta } from './seo.ts';
+import {
+  JSON_LD_ATTRIBUTE,
+  PREVIEW_ATTRIBUTE,
+  SITE_ORIGIN,
+  metaForRoute,
+  type PageMeta,
+} from './seo.ts';
 import { structuredData, type JsonLd } from './structured-data.ts';
 
 export { JSON_LD_ATTRIBUTE, PREVIEW_ATTRIBUTE, SITE_ORIGIN };
@@ -45,27 +51,31 @@ async function paramSets(entry: RouteEntry): Promise<readonly RouteParams[]> {
   return page.staticParams?.() ?? [];
 }
 
+/** Every prerendered entry with its parameter sets, loaded in parallel. */
+async function prerenderedEntries(): Promise<
+  readonly { readonly entry: RouteEntry; readonly sets: readonly RouteParams[] }[]
+> {
+  const entries = ROUTES.filter((entry) => entry.prerender);
+  const sets = await Promise.all(entries.map((entry) => paramSets(entry)));
+  return entries.map((entry, index) => ({ entry, sets: sets[index] ?? [] }));
+}
+
 export async function getAllPrerenderRoutes(): Promise<Route[]> {
-  const routes: Route[] = [];
-  for (const entry of ROUTES) {
-    if (!entry.prerender) continue;
-    for (const params of await paramSets(entry)) routes.push(entry.route(params));
-  }
-  return routes;
+  return (await prerenderedEntries()).flatMap(({ entry, sets }) =>
+    sets.map((params) => entry.route(params)),
+  );
 }
 
 /** The old URLs of every prerendered page, for the redirect stubs in the static output. */
 export async function getRedirects(): Promise<Redirect[]> {
-  const redirects: Redirect[] = [];
-  for (const entry of ROUTES) {
-    if (!entry.prerender || !entry.aliases) continue;
-    for (const params of await paramSets(entry)) {
-      for (const alias of entry.aliases) {
-        redirects.push({ from: fillPath(alias, params), to: fillPath(entry.path, params) });
-      }
-    }
-  }
-  return redirects;
+  return (await prerenderedEntries()).flatMap(({ entry, sets }) =>
+    sets.flatMap((params) =>
+      (entry.aliases ?? []).map((alias) => ({
+        from: fillPath(alias, params),
+        to: fillPath(entry.path, params),
+      })),
+    ),
+  );
 }
 
 /** The two not-found pages: the site's, written to 404.html, and the docs', written to docs/404.html. */
@@ -73,36 +83,26 @@ export function getNotFoundRoutes(): Route[] {
   return [...NOT_FOUND_ROUTES];
 }
 
-/**
- * The pages that are not prerendered (the experiments). Each gets a static
- * shell with its own head and an empty root, so its address answers with a
- * page the client fills in, instead of falling through to 404.html.
- */
-export function getShellRoutes(): Route[] {
-  return ROUTES.filter((entry) => !entry.prerender && !entry.path.includes(':')).map((entry) => entry.route({}));
-}
-
-/** The head of a page that is not rendered here. */
-export function describeRoute(route: Route): Omit<PrerenderResult, 'html'> {
-  return { meta: metaForRoute(route), sources: sourcesOf(locate(route).entry), jsonLd: [] };
-}
-
 /** The markdown endpoints the prerendered pages name as their twins, as paths under the base URL. */
 export async function getMarkdownPaths(): Promise<string[]> {
   const paths = new Set<string>();
-  for (const entry of ROUTES) {
-    if (!entry.prerender || entry.markdown === undefined) continue;
-    for (const params of await paramSets(entry)) paths.add(fillPath(entry.markdown, params));
+  for (const { entry, sets } of await prerenderedEntries()) {
+    const pattern = entry.markdown;
+    if (pattern === undefined) continue;
+    for (const params of sets) paths.add(fillPath(pattern, params));
   }
   return [...paths];
 }
 
 /** The text of llms.txt. `markdown` lists the markdown endpoints that exist in the output. */
 export async function renderLlmsTxt(site: Site, markdown: readonly string[]): Promise<string> {
+  const routes = await getAllPrerenderRoutes();
+  const located = routes.map((route) => ({ route, entry: locate(route).entry }));
+  await Promise.all(
+    located.filter(({ entry }) => entry.layout !== 'tool').map(({ entry }) => loadRoute(entry)),
+  );
   const pages: LlmsPage[] = [];
-  for (const route of await getAllPrerenderRoutes()) {
-    const { entry } = locate(route);
-    if (entry.layout !== 'tool') await loadRoute(entry);
+  for (const { route, entry } of located) {
     const meta = metaForRoute(route);
     if (!meta.noindex) pages.push({ entry, meta });
   }
@@ -119,5 +119,10 @@ export async function renderRoute(route: Route, site: Site): Promise<PrerenderRe
     </StrictMode>,
   );
   const meta = metaForRoute(route);
-  return { html, meta, sources: sourcesOf(entry), jsonLd: await structuredData(route, meta, site.homeUrl) };
+  return {
+    html,
+    meta,
+    sources: sourcesOf(entry),
+    jsonLd: await structuredData(route, meta, site.homeUrl),
+  };
 }

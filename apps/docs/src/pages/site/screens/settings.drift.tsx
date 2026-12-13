@@ -44,11 +44,17 @@ export function SettingsDriftScreen(): JSX.Element {
         <header className="flex items-end justify-between gap-24">
           <div className="flex min-w-0 flex-col gap-4">
             <span className="text-small font-medium text-text-secondary">Workspace settings</span>
-            <h2 data-v="typo-semibold-banned" className="text-display font-semibold text-balance text-text">
+            <h2
+              data-v="typo-semibold-banned"
+              className="text-display font-semibold text-balance text-text"
+            >
               Notifications <span className="text-text-secondary">What reaches your team</span>
             </h2>
           </div>
-          <span data-v="token-literal" className="rounded-full bg-[#7c5cff] px-8 py-2 text-caption text-text">
+          <span
+            data-v="token-literal"
+            className="rounded-full bg-[#7c5cff] px-8 py-2 text-caption text-text"
+          >
             Unsaved changes
           </span>
         </header>
@@ -78,6 +84,13 @@ export function SettingsDriftScreen(): JSX.Element {
                       </SelectGroup>
                     </Select>
                   </SettingsRow>
+                  <SettingsRow
+                    label="Quota warnings"
+                    labelId="drift-quota"
+                    description="When usage passes 80% of the plan."
+                  >
+                    <Switch aria-labelledby="drift-quota" size="sm" defaultChecked />
+                  </SettingsRow>
                 </SettingsList>
               </CardBody>
             </Card>
@@ -93,14 +106,20 @@ export function SettingsDriftScreen(): JSX.Element {
             >
               <Switch aria-labelledby="drift-signin" size="sm" defaultChecked />
             </SettingsRow>
-            <SettingsRow label="API key created" labelId="drift-key" description="Any key, including scoped tokens.">
+            <SettingsRow
+              label="API key created"
+              labelId="drift-key"
+              description="Any key, including scoped tokens."
+            >
               <Switch aria-labelledby="drift-key" size="sm" />
             </SettingsRow>
           </SettingsList>
         </div>
 
         <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-24">
-          <span className="text-caption text-text-tertiary">Last changed by Mina Park, 3 days ago</span>
+          <span className="text-caption text-text-tertiary">
+            Last changed by Mina Park, 3 days ago
+          </span>
           <div data-v="compose-multi-primary" className="flex items-center gap-8">
             <Button>Discard</Button>
             <Button>Save changes</Button>

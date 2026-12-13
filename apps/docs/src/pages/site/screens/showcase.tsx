@@ -26,6 +26,7 @@ import {
   Switch,
   Table,
   Tabs,
+  TabsContent,
   TabsList,
   TabsTrigger,
   Timeline,
@@ -87,14 +88,102 @@ type Suite = {
 };
 
 const SUITES: Suite[] = [
-  { id: 's1', name: 'Order status and tracking', scope: 'Lookup', owner: 'Dana Whitfield', color: 'coral', cases: 260, passed: 256, rate: 98.5, delta: '+1.5', state: 'Passing' },
-  { id: 's2', name: 'Refunds and returns', scope: 'Policy', owner: 'Priya Nair', color: 'iris', cases: 220, passed: 190, rate: 86.4, delta: '−3.2', state: 'Below floor' },
-  { id: 's3', name: 'Billing disputes', scope: 'Policy', owner: 'Marcus Oyelaran', color: 'mint', cases: 180, passed: 172, rate: 95.6, delta: '+3.9', state: 'Passing' },
-  { id: 's4', name: 'Account access', scope: 'Security', owner: 'Sofia Lindqvist', color: 'amber', cases: 160, passed: 157, rate: 98.1, delta: '+1.3', state: 'Passing' },
-  { id: 's5', name: 'Escalation to a person', scope: 'Handoff', owner: 'Priya Nair', color: 'iris', cases: 140, passed: 133, rate: 95.0, delta: '+6.4', state: 'Passing' },
-  { id: 's6', name: 'Tone and safety', scope: 'Safety', owner: 'Kenji Mori', color: 'slate', cases: 120, passed: 119, rate: 99.2, delta: '+0.8', state: 'Passing' },
-  { id: 's7', name: 'Korean, Japanese and German', scope: 'Language', owner: 'Kenji Mori', color: 'slate', cases: 100, passed: 91, rate: 91.0, delta: '+4.0', state: 'At risk' },
-  { id: 's8', name: 'Order API tool calls', scope: 'Tools', owner: 'Marcus Oyelaran', color: 'mint', cases: 60, passed: 55, rate: 91.7, delta: '+4.1', state: 'At risk' },
+  {
+    id: 's1',
+    name: 'Order status and tracking',
+    scope: 'Lookup',
+    owner: 'Dana Whitfield',
+    color: 'coral',
+    cases: 260,
+    passed: 256,
+    rate: 98.5,
+    delta: '+1.5',
+    state: 'Passing',
+  },
+  {
+    id: 's2',
+    name: 'Refunds and returns',
+    scope: 'Policy',
+    owner: 'Priya Nair',
+    color: 'iris',
+    cases: 220,
+    passed: 190,
+    rate: 86.4,
+    delta: '−3.2',
+    state: 'Below floor',
+  },
+  {
+    id: 's3',
+    name: 'Billing disputes',
+    scope: 'Policy',
+    owner: 'Marcus Oyelaran',
+    color: 'mint',
+    cases: 180,
+    passed: 172,
+    rate: 95.6,
+    delta: '+3.9',
+    state: 'Passing',
+  },
+  {
+    id: 's4',
+    name: 'Account access',
+    scope: 'Security',
+    owner: 'Sofia Lindqvist',
+    color: 'amber',
+    cases: 160,
+    passed: 157,
+    rate: 98.1,
+    delta: '+1.3',
+    state: 'Passing',
+  },
+  {
+    id: 's5',
+    name: 'Escalation to a person',
+    scope: 'Handoff',
+    owner: 'Priya Nair',
+    color: 'iris',
+    cases: 140,
+    passed: 133,
+    rate: 95.0,
+    delta: '+6.4',
+    state: 'Passing',
+  },
+  {
+    id: 's6',
+    name: 'Tone and safety',
+    scope: 'Safety',
+    owner: 'Kenji Mori',
+    color: 'slate',
+    cases: 120,
+    passed: 119,
+    rate: 99.2,
+    delta: '+0.8',
+    state: 'Passing',
+  },
+  {
+    id: 's7',
+    name: 'Korean, Japanese and German',
+    scope: 'Language',
+    owner: 'Kenji Mori',
+    color: 'slate',
+    cases: 100,
+    passed: 91,
+    rate: 91.0,
+    delta: '+4.0',
+    state: 'At risk',
+  },
+  {
+    id: 's8',
+    name: 'Order API tool calls',
+    scope: 'Tools',
+    owner: 'Marcus Oyelaran',
+    color: 'mint',
+    cases: 60,
+    passed: 55,
+    rate: 91.7,
+    delta: '+4.1',
+    state: 'At risk',
+  },
 ];
 
 const SUITE_BY_ID: ReadonlyMap<string, Suite> = new Map(SUITES.map((suite) => [suite.id, suite]));
@@ -108,7 +197,9 @@ const STATE_TONE = {
 type BaselineId = 'v37' | 'v36' | 'prod';
 
 /* What a baseline is called in the column header, and how far its pass rates sit from those of 3.7. */
-const BASELINES: Readonly<Record<BaselineId, { readonly header: string; readonly name: string; readonly shift: number }>> = {
+const BASELINES: Readonly<
+  Record<BaselineId, { readonly header: string; readonly name: string; readonly shift: number }>
+> = {
   v37: { header: 'vs 3.7', name: 'run 409, support-agent 3.7', shift: 0 },
   v36: { header: 'vs 3.6', name: 'run 402, support-agent 3.6', shift: 1.2 },
   prod: { header: 'vs prod', name: 'production, support-agent 3.7', shift: -0.4 },
@@ -181,7 +272,11 @@ function renderSuiteCell(row: TableRow, column: TableColumn, baseline: BaselineI
     );
   }
   if (column.key === 'delta') {
-    return <span className="whitespace-nowrap tabular-nums text-text-secondary">{deltaText(suite, baseline)}</span>;
+    return (
+      <span className="whitespace-nowrap tabular-nums text-text-secondary">
+        {deltaText(suite, baseline)}
+      </span>
+    );
   }
   return (
     <Badge variant="soft" size="xs" tone={STATE_TONE[suite.state]} dot={suite.state !== 'Passing'}>
@@ -191,7 +286,22 @@ function renderSuiteCell(row: TableRow, column: TableColumn, baseline: BaselineI
 }
 
 /* Pass rate of the 14 nightly runs from Nov 26 to Dec 9, oldest first. */
-const TREND: readonly number[] = [91.9, 92.3, 92.1, 92.6, 92.4, 92.9, 92.7, 93.0, 92.5, 92.8, 93.4, 93.1, 93.9, 94.6];
+const TREND: readonly { readonly day: string; readonly rate: number }[] = [
+  { day: 'Nov 26', rate: 91.9 },
+  { day: 'Nov 27', rate: 92.3 },
+  { day: 'Nov 28', rate: 92.1 },
+  { day: 'Nov 29', rate: 92.6 },
+  { day: 'Nov 30', rate: 92.4 },
+  { day: 'Dec 1', rate: 92.9 },
+  { day: 'Dec 2', rate: 92.7 },
+  { day: 'Dec 3', rate: 93.0 },
+  { day: 'Dec 4', rate: 92.5 },
+  { day: 'Dec 5', rate: 92.8 },
+  { day: 'Dec 6', rate: 93.4 },
+  { day: 'Dec 7', rate: 93.1 },
+  { day: 'Dec 8', rate: 93.9 },
+  { day: 'Dec 9', rate: 94.6 },
+];
 const TREND_FLOOR = 90;
 const TREND_CEILING = 95;
 const BAR_STEP = 20;
@@ -210,11 +320,13 @@ function TrendBars(): JSX.Element {
       shapeRendering="crispEdges"
       className="h-64 w-full"
     >
-      {TREND.map((rate, index) => {
-        const height = Math.round(((rate - TREND_FLOOR) / (TREND_CEILING - TREND_FLOOR)) * CHART_HEIGHT);
+      {TREND.map(({ day, rate }, index) => {
+        const height = Math.round(
+          ((rate - TREND_FLOOR) / (TREND_CEILING - TREND_FLOOR)) * CHART_HEIGHT,
+        );
         return (
           <rect
-            key={index}
+            key={day}
             x={index * BAR_STEP}
             y={CHART_HEIGHT - height}
             width={BAR_WIDTH}
@@ -266,7 +378,13 @@ function GateRow({ label, value, limit, percent, tone }: GateRowProps): JSX.Elem
           {value} <span className="text-text-tertiary">{limit}</span>
         </span>
       </div>
-      <Progress value={percent} label={label} valueText={`${value}, ${limit}`} tone={tone} size="xs" />
+      <Progress
+        value={percent}
+        label={label}
+        valueText={`${value}, ${limit}`}
+        tone={tone}
+        size="xs"
+      />
     </div>
   );
 }
@@ -306,6 +424,7 @@ const NAV: readonly { readonly heading: string; readonly items: readonly NavEntr
 
 export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JSX.Element {
   const [nav, setNav] = useState('Runs');
+  const [query, setQuery] = useState('');
   const [tab, setTab] = useState<RunTabId>('overview');
   const [filter, setFilter] = useState('all');
   const [baseline, setBaseline] = useState<BaselineId>('v37');
@@ -316,16 +435,23 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
   const { notice, notify, dismiss } = useNotice();
 
   const columns = useMemo(() => suiteColumns(baseline, sortable), [baseline, sortable]);
+  const needle = query.trim().toLowerCase();
   const rows = useMemo(
     () =>
       sortRows(
         SUITES.filter(
-          (suite) => filter === 'all' || (filter === 'risk' ? suite.state === 'At risk' : suite.state === 'Below floor'),
+          (suite) =>
+            (filter === 'all' ||
+              (filter === 'risk' ? suite.state === 'At risk' : suite.state === 'Below floor')) &&
+            (needle === '' ||
+              [suite.name, suite.scope, suite.owner, suite.state].some((text) =>
+                text.toLowerCase().includes(needle),
+              )),
         ),
         sort,
         sortValue,
       ),
-    [filter, sort],
+    [filter, needle, sort],
   );
   return (
     <div className="flex h-full min-h-0 bg-bg font-ui text-text">
@@ -341,6 +467,11 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
           variant="soft"
           prefix={<Search />}
           suffix={<Kbd>⌘K</Kbd>}
+          value={query}
+          onValueChange={(value) => {
+            setQuery(value);
+            if (value.trim() !== '' && tab !== 'overview') setTab('overview');
+          }}
         />
         <NavList aria-label="Workspace">
           {NAV.map((group) => (
@@ -406,6 +537,7 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
         </header>
 
         <Tabs
+          className="gap-24"
           value={tab}
           onValueChange={(value) => {
             const next = runTabOf(value);
@@ -423,133 +555,202 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
             <TabsTrigger value="traces">Traces</TabsTrigger>
             <TabsTrigger value="config">Configuration</TabsTrigger>
           </TabsList>
-        </Tabs>
 
-        {tab === 'overview' ? null : <RunTab tab={tab} notify={notify} />}
-        <div className={tab === 'overview' ? 'grid grid-cols-[minmax(0,1fr)_320px] items-start gap-32' : 'hidden'}>
-          <div className="flex min-w-0 flex-col gap-32">
-            <WellCard>
-              <WellCardHeader>
-                <CardTitle>Pass rate</CardTitle>
-                <CardMeta>Last 14 nightly runs</CardMeta>
-              </WellCardHeader>
-              <WellCardPanel>
-                <div className="grid grid-cols-[176px_minmax(0,1fr)_264px] items-stretch gap-24">
-                  <div className="flex flex-col justify-between gap-8">
-                    <span className="flex items-baseline gap-4">
-                      <span className="text-stat font-normal tabular-nums text-text">94.6</span>
-                      <span className="text-body text-text-tertiary">%</span>
-                    </span>
-                    <div className="flex flex-col gap-4">
-                      <span className="text-small tabular-nums text-text-secondary">1,173 of 1,240 cases</span>
-                      <span className="flex items-center gap-8">
-                        <Badge variant="soft" tone="success" size="xs">
-                          +1.8 pts
-                        </Badge>
-                        <span className="text-small text-text-tertiary">vs 3.7</span>
+          <TabsContent value="overview">
+            <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-32">
+              <div className="flex min-w-0 flex-col gap-32">
+                <WellCard>
+                  <WellCardHeader>
+                    <CardTitle>Pass rate</CardTitle>
+                    <CardMeta>Last 14 nightly runs</CardMeta>
+                  </WellCardHeader>
+                  <WellCardPanel>
+                    <div className="grid grid-cols-[176px_minmax(0,1fr)_264px] items-stretch gap-24">
+                      <div className="flex flex-col justify-between gap-8">
+                        <span className="flex items-baseline gap-4">
+                          <span className="text-stat font-normal tabular-nums text-text">94.6</span>
+                          <span className="text-body text-text-tertiary">%</span>
+                        </span>
+                        <div className="flex flex-col gap-4">
+                          <span className="text-small tabular-nums text-text-secondary">
+                            1,173 of 1,240 cases
+                          </span>
+                          <span className="flex items-center gap-8">
+                            <Badge variant="soft" tone="success" size="xs">
+                              +1.8 pts
+                            </Badge>
+                            <span className="text-small text-text-tertiary">vs 3.7</span>
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex min-w-0 flex-col justify-end gap-8 border-s border-border-subtle ps-24">
+                        <TrendBars />
+                        <div className="flex items-center justify-between gap-8 text-caption tabular-nums text-text-tertiary">
+                          <span>Nov 26</span>
+                          <span>Dec 9</span>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 content-between gap-16 border-s border-border-subtle ps-24">
+                        <Fact label="Failures" value="67" note="−22" />
+                        <Fact label="Median latency" value="1.42 s" note="−0.11" />
+                        <Fact label="Cost per case" value="$0.018" note="+$0.002" />
+                        <Fact label="Judge agreement" value="96.1%" note="+0.4" />
+                      </div>
+                    </div>
+                  </WellCardPanel>
+                  <WellCardFooter>
+                    <CardMeta>Baseline: run 409, support-agent 3.7, Dec 6</CardMeta>
+                    <CardSpacer />
+                    <CardMeta>Run cost $22.32</CardMeta>
+                  </WellCardFooter>
+                </WellCard>
+
+                <section className="flex min-w-0 flex-col gap-12">
+                  <div className="flex items-center justify-between gap-16">
+                    <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
+                      Suites{' '}
+                      <span className="font-normal tabular-nums text-text-tertiary">
+                        {rows.length}
                       </span>
+                    </h3>
+                    <div className="flex shrink-0 items-center gap-8">
+                      <SegmentedControl
+                        aria-label="Filter suites"
+                        value={filter}
+                        onValueChange={setFilter}
+                        size="sm"
+                      >
+                        <SegmentedControlItem value="all">All</SegmentedControlItem>
+                        <SegmentedControlItem value="risk" count={2}>
+                          At risk
+                        </SegmentedControlItem>
+                        <SegmentedControlItem value="below" count={1}>
+                          Below floor
+                        </SegmentedControlItem>
+                      </SegmentedControl>
+                      <Select
+                        className="w-176"
+                        aria-label="Baseline to compare with"
+                        value={baseline}
+                        onValueChange={(value) => {
+                          const next = baselineOf(value);
+                          if (next) setBaseline(next);
+                        }}
+                        size="sm"
+                      >
+                        <SelectGroup>
+                          <SelectOption value="v37">Against 3.7</SelectOption>
+                          <SelectOption value="v36">Against 3.6</SelectOption>
+                          <SelectOption value="prod">Against production</SelectOption>
+                        </SelectGroup>
+                      </Select>
                     </div>
                   </div>
-                  <div className="flex min-w-0 flex-col justify-end gap-8 border-s border-border-subtle ps-24">
-                    <TrendBars />
-                    <div className="flex items-center justify-between gap-8 text-caption tabular-nums text-text-tertiary">
-                      <span>Nov 26</span>
-                      <span>Dec 9</span>
-                    </div>
+                  <Table
+                    aria-label="Suites in run 412"
+                    columns={columns}
+                    rows={rows}
+                    renderCell={(row, column) => renderSuiteCell(row, column, baseline)}
+                    rowLabel={(row) => SUITE_BY_ID.get(row.id)?.name ?? row.id}
+                    selectionMode="single"
+                    selectedKeys={chosen}
+                    onSelectedKeysChange={setChosen}
+                    sort={sort}
+                    onSortChange={setSort}
+                  />
+                </section>
+              </div>
+
+              <aside className="flex min-w-0 flex-col gap-24">
+                <section className="flex flex-col gap-16">
+                  <div className="flex items-center justify-between gap-8">
+                    <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
+                      Release gate
+                    </h3>
+                    <span className="text-small tabular-nums text-text-tertiary">3 of 4 met</span>
                   </div>
-                  <div className="grid grid-cols-2 content-between gap-16 border-s border-border-subtle ps-24">
-                    <Fact label="Failures" value="67" note="−22" />
-                    <Fact label="Median latency" value="1.42 s" note="−0.11" />
-                    <Fact label="Cost per case" value="$0.018" note="+$0.002" />
-                    <Fact label="Judge agreement" value="96.1%" note="+0.4" />
+                  <GateRow
+                    label="Overall pass rate"
+                    value="94.6%"
+                    limit="floor 93%"
+                    percent={94.6}
+                    tone="neutral"
+                  />
+                  <GateRow
+                    label="Suites above 90%"
+                    value="7 of 8"
+                    limit="needs 8"
+                    percent={87.5}
+                    tone="danger"
+                  />
+                  <GateRow
+                    label="Median latency"
+                    value="1.42 s"
+                    limit="limit 2.00 s"
+                    percent={71}
+                    tone="neutral"
+                  />
+                  <GateRow
+                    label="Cost per case"
+                    value="$0.018"
+                    limit="limit $0.025"
+                    percent={72}
+                    tone="neutral"
+                  />
+                  <div className="flex items-center justify-between gap-16">
+                    <span id="showcase-auto-promote" className="text-body text-text-secondary">
+                      Promote when the gate is met
+                    </span>
+                    <Switch aria-labelledby="showcase-auto-promote" size="sm" defaultChecked />
                   </div>
-                </div>
-              </WellCardPanel>
-              <WellCardFooter>
-                <CardMeta>Baseline: run 409, support-agent 3.7, Dec 6</CardMeta>
-                <CardSpacer />
-                <CardMeta>Run cost $22.32</CardMeta>
-              </WellCardFooter>
-            </WellCard>
+                </section>
 
-            <section className="flex min-w-0 flex-col gap-12">
-              <div className="flex items-center justify-between gap-16">
-                <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
-                  Suites <span className="font-normal tabular-nums text-text-tertiary">{rows.length}</span>
-                </h3>
-                <div className="flex shrink-0 items-center gap-8">
-                  <SegmentedControl aria-label="Filter suites" value={filter} onValueChange={setFilter} size="sm">
-                    <SegmentedControlItem value="all">All</SegmentedControlItem>
-                    <SegmentedControlItem value="risk" count={2}>
-                      At risk
-                    </SegmentedControlItem>
-                    <SegmentedControlItem value="below" count={1}>
-                      Below floor
-                    </SegmentedControlItem>
-                  </SegmentedControl>
-                  <Select
-                    className="w-176"
-                    aria-label="Baseline to compare with"
-                    value={baseline}
-                    onValueChange={(value) => {
-                      const next = baselineOf(value);
-                      if (next) setBaseline(next);
-                    }}
-                    size="sm"
-                  >
-                    <SelectGroup>
-                      <SelectOption value="v37">Against 3.7</SelectOption>
-                      <SelectOption value="v36">Against 3.6</SelectOption>
-                      <SelectOption value="prod">Against production</SelectOption>
-                    </SelectGroup>
-                  </Select>
-                </div>
-              </div>
-              <Table
-                aria-label="Suites in run 412"
-                columns={columns}
-                rows={rows}
-                renderCell={(row, column) => renderSuiteCell(row, column, baseline)}
-                rowLabel={(row) => SUITE_BY_ID.get(row.id)?.name ?? row.id}
-                selectionMode="single"
-                selectedKeys={chosen}
-                onSelectedKeysChange={setChosen}
-                sort={sort}
-                onSortChange={setSort}
-              />
-            </section>
-          </div>
-
-          <aside className="flex min-w-0 flex-col gap-24">
-            <section className="flex flex-col gap-16">
-              <div className="flex items-center justify-between gap-8">
-                <h3 className="min-w-0 text-title-sm font-medium truncate text-text">Release gate</h3>
-                <span className="text-small tabular-nums text-text-tertiary">3 of 4 met</span>
-              </div>
-              <GateRow label="Overall pass rate" value="94.6%" limit="floor 93%" percent={94.6} tone="neutral" />
-              <GateRow label="Suites above 90%" value="7 of 8" limit="needs 8" percent={87.5} tone="danger" />
-              <GateRow label="Median latency" value="1.42 s" limit="limit 2.00 s" percent={71} tone="neutral" />
-              <GateRow label="Cost per case" value="$0.018" limit="limit $0.025" percent={72} tone="neutral" />
-              <div className="flex items-center justify-between gap-16">
-                <span id="showcase-auto-promote" className="text-body text-text-secondary">
-                  Promote when the gate is met
-                </span>
-                <Switch aria-labelledby="showcase-auto-promote" size="sm" defaultChecked />
-              </div>
-            </section>
-
-            <section className="flex flex-col gap-12 border-t border-border-subtle pt-24">
-              <h3 className="min-w-0 text-title-sm font-medium truncate text-text">Activity</h3>
-              <Timeline aria-label="Activity of run 412" size="sm">
-                <TimelineItem title="Gate not met" detail="Refunds and returns at 86.4%" time="09:41" />
-                <TimelineItem title="Run finished" detail="1,240 cases in 28m 40s" time="09:41" />
-                <TimelineItem title="Judge sent 12 cases to review" detail="Assigned to Priya Nair" time="09:38" />
-                <TimelineItem title="Run started by Dana Whitfield" detail="support-agent 3.8 on dataset 2026-12" time="09:12" />
-                <TimelineItem title="Dataset synced" detail="38 cases added from November tickets" time="08:55" />
-              </Timeline>
-            </section>
-          </aside>
-        </div>
+                <section className="flex flex-col gap-12 border-t border-border-subtle pt-24">
+                  <h3 className="min-w-0 text-title-sm font-medium truncate text-text">Activity</h3>
+                  <Timeline aria-label="Activity of run 412" size="sm">
+                    <TimelineItem
+                      title="Gate not met"
+                      detail="Refunds and returns at 86.4%"
+                      time="09:41"
+                    />
+                    <TimelineItem
+                      title="Run finished"
+                      detail="1,240 cases in 28m 40s"
+                      time="09:41"
+                    />
+                    <TimelineItem
+                      title="Judge sent 12 cases to review"
+                      detail="Assigned to Priya Nair"
+                      time="09:38"
+                    />
+                    <TimelineItem
+                      title="Run started by Dana Whitfield"
+                      detail="support-agent 3.8 on dataset 2026-12"
+                      time="09:12"
+                    />
+                    <TimelineItem
+                      title="Dataset synced"
+                      detail="38 cases added from November tickets"
+                      time="08:55"
+                    />
+                  </Timeline>
+                </section>
+              </aside>
+            </div>
+          </TabsContent>
+          <TabsContent value="cases">
+            <RunTab tab="cases" notify={notify} />
+          </TabsContent>
+          <TabsContent value="failures">
+            <RunTab tab="failures" notify={notify} />
+          </TabsContent>
+          <TabsContent value="traces">
+            <RunTab tab="traces" notify={notify} />
+          </TabsContent>
+          <TabsContent value="config">
+            <RunTab tab="config" notify={notify} />
+          </TabsContent>
+        </Tabs>
       </main>
 
       <Dialog

@@ -1,11 +1,13 @@
 import { type JSX } from 'react';
+import { SITE_META } from '../../site-meta.ts';
+import { WAITLIST_EMAIL } from './editions.ts';
 
 /* ── Buyer questions ─────────────────────────────────────────────────────── */
 /** The questions BuyerFaq shows. The FAQPage structured data of a page that shows them reads the same list. */
 export const FAQ: readonly { readonly q: string; readonly a: string }[] = [
   {
     q: 'How is this different from combining a free component library, a theme tool and a free design skill?',
-    a: 'You can assemble that stack, and each part does its own job well. The parts do not know about each other: the skill cannot look up the real props of the library, the theme tool does not see layout, and nothing checks the result. Caustic ships the components, the tokens, 12 archetypes, the agent skill and a 38-rule static check from one catalog, so what the agent is told, what it can look up and what is checked before merge agree.',
+    a: `You can assemble that stack, and each part does its own job well. The parts do not know about each other: the skill cannot look up the real props of the library, the theme tool does not see layout, and nothing checks the result. Caustic ships the components, the tokens, ${SITE_META.archetypeCount} archetypes, the agent skill and a ${SITE_META.checkRuleCount}-rule static check from one catalog, so what the agent is told, what it can look up and what is checked before merge agree.`,
   },
   {
     q: 'What is free, and what will be paid?',
@@ -21,7 +23,7 @@ export const FAQ: readonly { readonly q: string; readonly a: string }[] = [
   },
   {
     q: 'What does the check actually catch?',
-    a: '38 static rules, among them literal colours and lengths, banned weights, nested cards, sibling margins and more than one primary action in a band. Each finding prints the rule, the line and the fix.',
+    a: `${SITE_META.checkRuleCount} static rules, among them literal colors and lengths, banned weights, nested cards, sibling margins and more than one primary action in a band. Each finding prints the rule, the line and the fix.`,
   },
   {
     q: 'Does it fit an existing React and Tailwind app?',
@@ -29,7 +31,7 @@ export const FAQ: readonly { readonly q: string; readonly a: string }[] = [
   },
   {
     q: 'What happens when I join the waitlist?',
-    a: 'You get one email when the paid editions open, and the designs you asked for inform which templates are built first. Nothing is charged and no account is created.',
+    a: `Clicking Email Founding Waitlist opens a prefilled email to ${WAITLIST_EMAIL} with the screens you picked. Nothing is stored on this page, nothing is charged and no account is created.`,
   },
 ] as const;
 

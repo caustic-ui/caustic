@@ -26,7 +26,8 @@ const SECTION_OF: Readonly<Record<string, Section>> = {
   component: 'Components',
 };
 
-const sectionOf = (entry: RouteEntry): Section => SECTION_OF[entry.id] ?? (entry.layout === 'docs' ? 'Docs' : 'Site');
+const sectionOf = (entry: RouteEntry): Section =>
+  SECTION_OF[entry.id] ?? (entry.layout === 'docs' ? 'Docs' : 'Site');
 
 const titleOf = (title: string): string => title.replace(/ \| Caustic$/, '');
 
@@ -40,7 +41,11 @@ function item(name: string, url: string, note: string): string {
  * its trailing slash, `pages` the prerendered pages that may be indexed, and
  * `markdown` the markdown endpoints that exist in the output.
  */
-export function buildLlmsTxt(homeUrl: string, pages: readonly LlmsPage[], markdown: readonly string[]): string {
+export function buildLlmsTxt(
+  homeUrl: string,
+  pages: readonly LlmsPage[],
+  markdown: readonly string[],
+): string {
   const root = pages.find((page) => page.entry.path === '');
   const lines: string[] = [`# ${SITE_NAME}`, ''];
   if (root) lines.push(`> ${root.entry.description}`, '');
@@ -52,12 +57,20 @@ export function buildLlmsTxt(homeUrl: string, pages: readonly LlmsPage[], markdo
             const twins = pages
               .filter((page) => page.meta.markdownPath === path)
               .map((page) => page.entry.nav?.label ?? titleOf(page.meta.title));
-            return item(path, `${homeUrl}${path}`, `Plain markdown, linked from ${twins.join(', ')}.`);
+            return item(
+              path,
+              `${homeUrl}${path}`,
+              `Plain markdown, linked from ${twins.join(', ')}.`,
+            );
           })
         : pages
             .filter((page) => sectionOf(page.entry) === section)
             .map((page) =>
-              item(titleOf(page.meta.title), `${homeUrl}${page.meta.canonicalPath}`, page.meta.description),
+              item(
+                titleOf(page.meta.title),
+                `${homeUrl}${page.meta.canonicalPath}`,
+                page.meta.description,
+              ),
             );
     if (items.length > 0) lines.push(`## ${section}`, '', ...items, '');
   }

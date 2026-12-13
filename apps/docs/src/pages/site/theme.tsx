@@ -1,4 +1,12 @@
-import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore, type JSX } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type JSX,
+} from 'react';
 import {
   Columns,
   Download,
@@ -59,7 +67,14 @@ import { Gallery } from './theme-gallery.tsx';
 import { HUE_ROLE, randomizeTheme } from './theme-model.ts';
 import { ThemePanel, type PanelReveal } from './theme-panel.tsx';
 import { THEME_SCREENS } from './theme-screens.tsx';
-import { getTheme, redoTheme, undoTheme, updateTheme, useTheme } from './theme-store.ts';
+import {
+  getTheme,
+  redoTheme,
+  syncSharedThemeFromLocation,
+  undoTheme,
+  updateTheme,
+  useTheme,
+} from './theme-store.ts';
 import './site.css';
 import './theme-tool.css';
 
@@ -105,7 +120,9 @@ const BOARD_HEIGHT = 900;
 const ALL_SCREENS = 'all';
 
 function viewOf(value: string): ViewId | undefined {
-  return value === 'screens' || value === 'components' || value === 'ramps' || value === 'changes' ? value : undefined;
+  return value === 'screens' || value === 'components' || value === 'ramps' || value === 'changes'
+    ? value
+    : undefined;
 }
 
 function titleCase(text: string): string {
@@ -133,12 +150,14 @@ function isTyping(target: EventTarget | null): boolean {
     target instanceof HTMLSelectElement ||
     target.isContentEditable ||
     // A listbox, a menu and a closed select match the letters typed on them, and a dialog owns its keys.
-    target.closest('[role="menu"], [role="listbox"], [role="combobox"], [role="dialog"], [role="alertdialog"]') !== null
+    target.closest(
+      '[role="menu"], [role="listbox"], [role="combobox"], [role="dialog"], [role="alertdialog"]',
+    ) !== null
   );
 }
 
 /** The border-box height of an element, kept current; 0 until it is measured. */
-function useHeight(): { ref: (node: HTMLDivElement | null) => void; height: number } {
+function useHeight(): readonly [measureRef: (node: HTMLDivElement | null) => void, height: number] {
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const [height, setHeight] = useState(0);
   useEffect(() => {
@@ -149,7 +168,7 @@ function useHeight(): { ref: (node: HTMLDivElement | null) => void; height: numb
     observer.observe(node);
     return () => observer.disconnect();
   }, [node]);
-  return { ref: setNode, height };
+  return [setNode, height] as const;
 }
 
 /** Asks the browser for real fullscreen. It may refuse or not offer it; the tool's own mode does not depend on it. */
@@ -207,7 +226,13 @@ const ScreenBody = memo(function ScreenBody({ id }: { id: string }): JSX.Element
 });
 
 /** Every screen at once, in the edited appearance: a grid of thumbnails, each a button that opens its screen alone. */
-function AllBoards({ state, onOpen }: { state: ThemeState; onOpen: (id: string) => void }): JSX.Element {
+function AllBoards({
+  state,
+  onOpen,
+}: {
+  state: ThemeState;
+  onOpen: (id: string) => void;
+}): JSX.Element {
   return (
     <div className="cx-tt-stagebox">
       <div className="cx-tt-all">
@@ -235,7 +260,15 @@ function AllBoards({ state, onOpen }: { state: ThemeState; onOpen: (id: string) 
 }
 
 /** `fill` (fullscreen): the boards take the whole stage, edge to edge, with no canvas, frame or caption around them. */
-function Boards({ state, screen, fill }: { state: ThemeState; screen: string; fill: boolean }): JSX.Element {
+function Boards({
+  state,
+  screen,
+  fill,
+}: {
+  state: ThemeState;
+  screen: string;
+  fill: boolean;
+}): JSX.Element {
   const active = THEME_SCREENS.find((item) => item.id === screen) ?? THEME_SCREENS[0];
   const modes = modesOf(state.appearance);
   const compare = modes.length > 1;
@@ -289,17 +322,27 @@ interface Ramp {
 }
 
 const RAMPS: readonly Ramp[] = [
-  { label: 'Neutral, light', note: 'Background to 400, text from 500', prefix: 'gray-light', mode: 'light', steps: Object.keys(tokens.grayLight) },
-  { label: 'Neutral, dark', note: 'Background to 400, text from 500', prefix: 'gray-dark', mode: 'dark', steps: Object.keys(tokens.grayDark) },
-  ...HUE_NAMES.map(
-    (name): Ramp => ({
-      label: titleCase(name),
-      note: HUE_ROLE[name],
-      prefix: name,
-      mode: 'light',
-      steps: Object.keys(tokens.hues[name]?.[1] ?? {}),
-    }),
-  ),
+  {
+    label: 'Neutral, light',
+    note: 'Background to 400, text from 500',
+    prefix: 'gray-light',
+    mode: 'light',
+    steps: Object.keys(tokens.grayLight),
+  },
+  {
+    label: 'Neutral, dark',
+    note: 'Background to 400, text from 500',
+    prefix: 'gray-dark',
+    mode: 'dark',
+    steps: Object.keys(tokens.grayDark),
+  },
+  ...HUE_NAMES.map((name): Ramp => ({
+    label: titleCase(name),
+    note: HUE_ROLE[name],
+    prefix: name,
+    mode: 'light',
+    steps: Object.keys(tokens.hues[name]?.[1] ?? {}),
+  })),
 ];
 
 /** The two neutral ladders, each from its own appearance's tints, and the nine shared hue ramps, resolved live. */
@@ -313,7 +356,11 @@ function Ramps({ state }: { state: ThemeState }): JSX.Element {
               <span className="text-body font-medium text-text">{ramp.label}</span>
               <span className="text-caption text-text-tertiary">{ramp.note}</span>
             </div>
-            <div className="flex min-w-(--cs-size-popover-sm) flex-1 flex-col gap-4" role="group" aria-label={`${ramp.label} steps`}>
+            <div
+              className="flex min-w-(--cs-size-popover-sm) flex-1 flex-col gap-4"
+              role="group"
+              aria-label={`${ramp.label} steps`}
+            >
               {/* Only the swatches sit in the ramp's own appearance; the labels stay in the tool's. */}
               <div
                 className="flex gap-2"
@@ -324,14 +371,17 @@ function Ramps({ state }: { state: ThemeState }): JSX.Element {
                 {ramp.steps.map((step) => (
                   <i
                     key={step}
-                    className="h-32 min-w-0 flex-1 rounded-xs shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]"
-                    style={{ background: `var(--cs-${ramp.prefix}-${step})` }}
+                    className="h-32 min-w-0 flex-1 rounded-xs bg-(--cx-swatch) shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]"
+                    style={cssVars({ '--cx-swatch': `var(--cs-${ramp.prefix}-${step})` })}
                   />
                 ))}
               </div>
               <div className="flex gap-2">
                 {ramp.steps.map((step) => (
-                  <span key={step} className="min-w-0 flex-1 truncate text-center text-caption tabular-nums text-text-tertiary">
+                  <span
+                    key={step}
+                    className="min-w-0 flex-1 truncate text-center text-caption tabular-nums text-text-tertiary"
+                  >
                     {step}
                   </span>
                 ))}
@@ -346,7 +396,11 @@ function Ramps({ state }: { state: ThemeState }): JSX.Element {
 
 /** The inputs that differ from the defaults. */
 function Changes({ state }: { state: ThemeState }): JSX.Element {
-  const rows = changesOf(state).map((change) => ({ ...change }));
+  const rows = changesOf(state).map((change) => ({
+    name: change.name,
+    from: change.from,
+    to: change.to,
+  }));
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-bg p-24">
       <div className="mx-auto flex max-w-page-md flex-col">
@@ -361,7 +415,9 @@ function Changes({ state }: { state: ThemeState }): JSX.Element {
 }
 
 /** The site pages the top bar links to. The brand link covers the product page. */
-const SITE_LINKS: readonly SiteNavItem[] = SITE_NAV.filter((item) => item.id === 'docs' || item.id === 'pricing');
+const SITE_LINKS: readonly SiteNavItem[] = SITE_NAV.filter(
+  (item) => item.id === 'docs' || item.id === 'pricing',
+);
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
@@ -373,12 +429,15 @@ export function ThemePage(): JSX.Element {
   const [panelOpen, setPanelOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [reveal, setReveal] = useState<PanelReveal>('closed');
-  const tabRow = useHeight();
+  const [tabRowRef, tabRowHeight] = useHeight();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const enterRef = useRef<HTMLSpanElement | null>(null);
   const exitRef = useRef<HTMLDivElement | null>(null);
   // Under this width the panel is a sheet over the preview and the top bar takes two rows.
   const drawer = useMediaQuery('(max-width: 900px)');
+  useEffect(() => {
+    syncSharedThemeFromLocation();
+  }, []);
   useThemeFonts(state);
   useDarkDocument();
 
@@ -419,7 +478,9 @@ export function ThemePage(): JSX.Element {
   useEffect(() => {
     if (!refocus.current) return;
     refocus.current = false;
-    (fullscreen ? exitRef : enterRef).current?.querySelector<HTMLButtonElement>(fullscreen ? 'button[data-exit]' : 'button')?.focus();
+    (fullscreen ? exitRef : enterRef).current
+      ?.querySelector<HTMLButtonElement>(fullscreen ? 'button[data-exit]' : 'button')
+      ?.focus();
   }, [fullscreen]);
 
   // Undo, redo, Randomize and fullscreen from the keyboard, unless the keys belong to a text field or a dialog or
@@ -468,7 +529,10 @@ export function ThemePage(): JSX.Element {
   const skipToControls = (): void => {
     if (drawer) setPanelOpen(true);
     else if (fullscreen) setReveal('pinned');
-    else rootRef.current?.querySelector<HTMLElement>('.cx-tt-panel-body [role="tab"][aria-selected="true"]')?.focus();
+    else
+      rootRef.current
+        ?.querySelector<HTMLElement>('.cx-tt-panel-body [role="tab"][aria-selected="true"]')
+        ?.focus();
   };
 
   const brand = (
@@ -478,6 +542,14 @@ export function ThemePage(): JSX.Element {
           href={SITE_HREF.landing}
           aria-label="Caustic, to the product page"
           onClick={(event) => {
+            if (
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0
+            )
+              return;
             event.preventDefault();
             navigate(SITE_HREF.landing);
           }}
@@ -511,7 +583,23 @@ export function ThemePage(): JSX.Element {
         <nav aria-label="Site" className="flex items-center gap-2">
           {SITE_LINKS.map((item) => (
             <Button key={item.id} asChild variant="ghost" size="sm">
-              <a href={item.href}>{item.label}</a>
+              <a
+                href={item.href}
+                onClick={(event) => {
+                  if (
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.button !== 0
+                  )
+                    return;
+                  event.preventDefault();
+                  navigate(item.href);
+                }}
+              >
+                {item.label}
+              </a>
             </Button>
           ))}
         </nav>
@@ -538,7 +626,13 @@ export function ThemePage(): JSX.Element {
               <Sparkles />
             </IconButton>
           ) : (
-            <Button variant="ghost" size="sm" iconStart={<Sparkles />} aria-keyshortcuts="R" onClick={randomize}>
+            <Button
+              variant="ghost"
+              size="sm"
+              iconStart={<Sparkles />}
+              aria-keyshortcuts="R"
+              onClick={randomize}
+            >
               Randomize
             </Button>
           )}
@@ -588,7 +682,12 @@ export function ThemePage(): JSX.Element {
           </IconButton>
         </Tooltip>
       </span>
-      <Button size="sm" iconStart={<Download />} aria-haspopup="dialog" onClick={() => setExporting(true)}>
+      <Button
+        size="sm"
+        iconStart={<Download />}
+        aria-haspopup="dialog"
+        onClick={() => setExporting(true)}
+      >
         Export
       </Button>
     </div>
@@ -647,7 +746,7 @@ export function ThemePage(): JSX.Element {
               className="min-h-0 flex-1"
             >
               <div
-                ref={tabRow.ref}
+                ref={tabRowRef}
                 className="flex flex-none flex-wrap items-center justify-between gap-x-16 gap-y-8 border-b border-border-subtle px-12 py-8"
               >
                 <TabsList aria-label="Preview">
@@ -659,7 +758,12 @@ export function ThemePage(): JSX.Element {
                   </TabsTrigger>
                 </TabsList>
                 {view === 'screens' ? (
-                  <SegmentedControl aria-label="Screen" size="xs" value={screen} onValueChange={setScreen}>
+                  <SegmentedControl
+                    aria-label="Screen"
+                    size="xs"
+                    value={screen}
+                    onValueChange={setScreen}
+                  >
                     <SegmentedControlItem value={ALL_SCREENS}>All</SegmentedControlItem>
                     {THEME_SCREENS.map((item) => (
                       <SegmentedControlItem key={item.id} value={item.id}>
@@ -677,7 +781,12 @@ export function ThemePage(): JSX.Element {
                   <>
                     {/* The screen is live, so Tab walks through it. This comes first and goes past it. */}
                     <div className="cx-tt-skip">
-                      <Button variant="outline" size="sm" aria-haspopup={drawer ? 'dialog' : undefined} onClick={skipToControls}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-haspopup={drawer ? 'dialog' : undefined}
+                        onClick={skipToControls}
+                      >
                         Skip to controls
                       </Button>
                     </div>
@@ -705,15 +814,25 @@ export function ThemePage(): JSX.Element {
             fullscreen={fullscreen}
             reveal={reveal}
             onReveal={setReveal}
-            top={tabRow.height}
+            top={tabRowHeight}
           />
 
           {fullscreen ? (
             <div ref={exitRef} className="cx-tt-toolbar">
               <FloatingBar label="Customize tools" size="md">
                 <FloatingBarGroup>
-                  <FloatingBarItem aria-label="Undo" icon={<Undo2 />} disabled={!canUndo} onClick={undoTheme} />
-                  <FloatingBarItem aria-label="Redo" icon={<Redo2 />} disabled={!canRedo} onClick={redoTheme} />
+                  <FloatingBarItem
+                    aria-label="Undo"
+                    icon={<Undo2 />}
+                    disabled={!canUndo}
+                    onClick={undoTheme}
+                  />
+                  <FloatingBarItem
+                    aria-label="Redo"
+                    icon={<Redo2 />}
+                    disabled={!canRedo}
+                    onClick={redoTheme}
+                  />
                   <FloatingBarItem
                     aria-label="Randomize unlocked values"
                     icon={<Sparkles />}

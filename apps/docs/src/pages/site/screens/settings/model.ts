@@ -26,20 +26,146 @@ export type Member = {
 };
 
 const MEMBERS: readonly Member[] = [
-  { id: 'm1', name: 'Simone Achterberg', email: 'simone@marlowe.example', color: 'iris', role: 'owner', seen: 'Now', pending: false, twoStep: true },
-  { id: 'm2', name: 'Kwame Mensah', email: 'kwame@marlowe.example', color: 'mint', role: 'admin', seen: '8 min ago', pending: false, twoStep: true },
-  { id: 'm3', name: 'Lucía Ferrand', email: 'lucia@marlowe.example', color: 'coral', role: 'editor', seen: 'Yesterday', pending: false, twoStep: true },
-  { id: 'm4', name: 'Henrik Dahl', email: 'henrik@marlowe.example', color: 'slate', role: 'viewer', seen: 'Dec 2', pending: false, twoStep: true },
-  { id: 'm6', name: 'Aiko Tanabe', email: 'aiko@marlowe.example', color: 'amber', role: 'editor', seen: '2 h ago', pending: false, twoStep: true },
-  { id: 'm7', name: 'Bashir Rahimi', email: 'bashir@marlowe.example', color: 'iris', role: 'editor', seen: 'Yesterday', pending: false, twoStep: true },
-  { id: 'm8', name: 'Camille Okonkwo', email: 'camille@marlowe.example', color: 'mint', role: 'admin', seen: 'Dec 8', pending: false, twoStep: true },
-  { id: 'm9', name: 'Dmitri Volkov', email: 'dmitri@marlowe.example', color: 'slate', role: 'viewer', seen: 'Dec 7', pending: false, twoStep: true },
-  { id: 'm10', name: 'Esi Boateng', email: 'esi@marlowe.example', color: 'coral', role: 'editor', seen: 'Dec 7', pending: false, twoStep: true },
-  { id: 'm11', name: 'Farid Nasser', email: 'farid@marlowe.example', color: 'amber', role: 'viewer', seen: 'Dec 5', pending: false, twoStep: true },
-  { id: 'm12', name: 'Greta Lindholm', email: 'greta@marlowe.example', color: 'iris', role: 'editor', seen: 'Dec 5', pending: false, twoStep: true },
-  { id: 'm13', name: 'Hoang Minh', email: 'hoang@marlowe.example', color: 'mint', role: 'editor', seen: 'Dec 4', pending: false, twoStep: true },
-  { id: 'm14', name: 'Isabela Costa', email: 'isabela@marlowe.example', color: 'slate', role: 'viewer', seen: 'Nov 27', pending: false, twoStep: false },
-  { id: 'm5', name: 'Priyanka Rao', email: 'priyanka@marlowe.example', color: 'amber', role: 'editor', seen: 'Invited Dec 7', pending: true, twoStep: false },
+  {
+    id: 'm1',
+    name: 'Simone Achterberg',
+    email: 'simone@marlowe.example',
+    color: 'iris',
+    role: 'owner',
+    seen: 'Now',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm2',
+    name: 'Kwame Mensah',
+    email: 'kwame@marlowe.example',
+    color: 'mint',
+    role: 'admin',
+    seen: '8 min ago',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm3',
+    name: 'Lucía Ferrand',
+    email: 'lucia@marlowe.example',
+    color: 'coral',
+    role: 'editor',
+    seen: 'Yesterday',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm4',
+    name: 'Henrik Dahl',
+    email: 'henrik@marlowe.example',
+    color: 'slate',
+    role: 'viewer',
+    seen: 'Dec 2',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm6',
+    name: 'Aiko Tanabe',
+    email: 'aiko@marlowe.example',
+    color: 'amber',
+    role: 'editor',
+    seen: '2 h ago',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm7',
+    name: 'Bashir Rahimi',
+    email: 'bashir@marlowe.example',
+    color: 'iris',
+    role: 'editor',
+    seen: 'Yesterday',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm8',
+    name: 'Camille Okonkwo',
+    email: 'camille@marlowe.example',
+    color: 'mint',
+    role: 'admin',
+    seen: 'Dec 8',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm9',
+    name: 'Dmitri Volkov',
+    email: 'dmitri@marlowe.example',
+    color: 'slate',
+    role: 'viewer',
+    seen: 'Dec 7',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm10',
+    name: 'Esi Boateng',
+    email: 'esi@marlowe.example',
+    color: 'coral',
+    role: 'editor',
+    seen: 'Dec 7',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm11',
+    name: 'Farid Nasser',
+    email: 'farid@marlowe.example',
+    color: 'amber',
+    role: 'viewer',
+    seen: 'Dec 5',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm12',
+    name: 'Greta Lindholm',
+    email: 'greta@marlowe.example',
+    color: 'iris',
+    role: 'editor',
+    seen: 'Dec 5',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm13',
+    name: 'Hoang Minh',
+    email: 'hoang@marlowe.example',
+    color: 'mint',
+    role: 'editor',
+    seen: 'Dec 4',
+    pending: false,
+    twoStep: true,
+  },
+  {
+    id: 'm14',
+    name: 'Isabela Costa',
+    email: 'isabela@marlowe.example',
+    color: 'slate',
+    role: 'viewer',
+    seen: 'Nov 27',
+    pending: false,
+    twoStep: false,
+  },
+  {
+    id: 'm5',
+    name: 'Priyanka Rao',
+    email: 'priyanka@marlowe.example',
+    color: 'amber',
+    role: 'editor',
+    seen: 'Invited Dec 7',
+    pending: true,
+    twoStep: false,
+  },
 ];
 
 export const SEAT_LIMIT = 20;
@@ -54,9 +180,30 @@ export interface ApiKey {
 }
 
 const API_KEYS: readonly ApiKey[] = [
-  { id: 'k1', name: 'Production ingest', token: 'sx_live_••••••••••••4f2a', detail: 'Created Aug 12 by Kwame Mensah, used 2 min ago', scope: 'Read and write', expiring: false },
-  { id: 'k2', name: 'Staging', token: 'sx_test_••••••••••••91bc', detail: 'Created Oct 3 by Lucía Ferrand, used yesterday', scope: 'Read and write', expiring: false },
-  { id: 'k3', name: 'Warehouse export', token: 'sx_live_••••••••••••c07e', detail: 'Created Dec 12, 2025 by Simone Achterberg', scope: 'Expires Dec 12', expiring: true },
+  {
+    id: 'k1',
+    name: 'Production ingest',
+    token: 'sx_live_••••••••••••4f2a',
+    detail: 'Created Aug 12 by Kwame Mensah, used 2 min ago',
+    scope: 'Read and write',
+    expiring: false,
+  },
+  {
+    id: 'k2',
+    name: 'Staging',
+    token: 'sx_test_••••••••••••91bc',
+    detail: 'Created Oct 3 by Lucía Ferrand, used yesterday',
+    scope: 'Read and write',
+    expiring: false,
+  },
+  {
+    id: 'k3',
+    name: 'Warehouse export',
+    token: 'sx_live_••••••••••••c07e',
+    detail: 'Created Dec 12, 2025 by Simone Achterberg',
+    scope: 'Expires Dec 12',
+    expiring: true,
+  },
 ];
 
 /** The last four characters of the keys made on screen, in order. */
@@ -67,7 +214,9 @@ export type InvitePolicy = 'owners' | 'admins' | 'anyone';
 export type MethodId = 'password' | 'passkey' | 'magic' | 'saml';
 
 export function roleOf(value: string): Role | undefined {
-  return value === 'owner' || value === 'admin' || value === 'editor' || value === 'viewer' ? value : undefined;
+  return value === 'owner' || value === 'admin' || value === 'editor' || value === 'viewer'
+    ? value
+    : undefined;
 }
 
 export function policyOf(value: string): InvitePolicy | undefined {
@@ -76,7 +225,12 @@ export function policyOf(value: string): InvitePolicy | undefined {
 
 /* What the screen opens with: three changes already waiting to be saved. */
 const OPENING_CHANGES: readonly string[] = ['workspace URL', 'invite policy', 'sign-in methods'];
-const OPENING_METHODS: Readonly<Record<MethodId, boolean>> = { password: true, passkey: true, magic: false, saml: false };
+const OPENING_METHODS: Readonly<Record<MethodId, boolean>> = {
+  password: true,
+  passkey: true,
+  magic: false,
+  saml: false,
+};
 const OPENING_SAVED = 'Last saved Dec 8 at 16:42 by Simone Achterberg';
 
 function nameFromEmail(email: string): string {
@@ -133,7 +287,8 @@ export function useWorkspace(): Workspace {
   const [changes, setChanges] = useState<readonly string[]>(OPENING_CHANGES);
   const [savedLine, setSavedLine] = useState(OPENING_SAVED);
 
-  const mark = (change: string): void => setChanges((before) => (before.includes(change) ? before : [...before, change]));
+  const mark = (change: string): void =>
+    setChanges((before) => (before.includes(change) ? before : [...before, change]));
 
   const slug = url.trim();
   const urlError =
@@ -170,7 +325,9 @@ export function useWorkspace(): Workspace {
     pending,
     seats: members.length,
     setRole: (id, role) => {
-      setMembers((before) => before.map((member) => (member.id === id ? { ...member, role } : member)));
+      setMembers((before) =>
+        before.map((member) => (member.id === id ? { ...member, role } : member)),
+      );
       mark('member roles');
     },
     invite: (address, role) => {
@@ -232,7 +389,9 @@ export function useWorkspace(): Workspace {
       setNameValue('Marlowe Analytics');
       setUrlValue('marlowe');
       setEmailValue('accounts@marlowe.example');
-      setMembers((before) => before.map((member) => MEMBERS.find((first) => first.id === member.id) ?? member));
+      setMembers((before) =>
+        before.map((member) => MEMBERS.find((first) => first.id === member.id) ?? member),
+      );
       setTwoStepValue(true);
       setPolicyValue('admins');
       setMethods(OPENING_METHODS);

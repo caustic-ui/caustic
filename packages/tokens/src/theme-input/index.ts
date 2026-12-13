@@ -22,8 +22,31 @@ import {
   tokenTypeRoles,
 } from './source.ts';
 
+import type {
+  Appearance,
+  HeadingWeight,
+  HueAngles,
+  HueName,
+  LockId,
+  Locks,
+  Mode,
+  ModeInputs,
+  ThemeState,
+} from './types.ts';
+
 export * from './fonts.ts';
 export * from './contrast.ts';
+export type {
+  Appearance,
+  HeadingWeight,
+  HueAngles,
+  HueName,
+  LockId,
+  Locks,
+  Mode,
+  ModeInputs,
+  ThemeState,
+} from './types.ts';
 
 /*
  * The theme input model of the Caustic customizer and everything derived from
@@ -45,7 +68,7 @@ export * from './contrast.ts';
 /** Custom properties by name. */
 export type ThemeVars = Record<`--${string}`, string | number>;
 
-export const HUE_NAMES = [
+export const HUE_NAMES: readonly HueName[] = [
   'green',
   'yellow',
   'coral',
@@ -56,29 +79,11 @@ export const HUE_NAMES = [
   'orange',
   'pink',
 ] as const;
-export type HueName = (typeof HUE_NAMES)[number];
-export type HueAngles = Readonly<Record<HueName, number>>;
 
-export type Appearance = 'light' | 'dark' | 'both';
-export type Mode = 'light' | 'dark';
 export const MODES: readonly Mode[] = ['light', 'dark'] as const;
 
-/** The inputs one appearance has of its own. */
-export interface ModeInputs {
-  /** Hue angle of the backgrounds, 0 to 359. */
-  readonly paperHue: number;
-  /** Chroma of the backgrounds in thousandths, 0 to 30. */
-  readonly paperChroma: number;
-  /** Hue angle of text and emphasis, 0 to 359. */
-  readonly inkHue: number;
-  /** Chroma of text and emphasis in thousandths, 0 to 160. */
-  readonly inkChroma: number;
-  /** Shadow strength in percent, 0 (flat) to 200. */
-  readonly depth: number;
-}
-
 /** What Randomize can leave alone. */
-export const LOCK_IDS = [
+export const LOCK_IDS: readonly LockId[] = [
   'paper',
   'ink',
   'hues',
@@ -88,37 +93,8 @@ export const LOCK_IDS = [
   'scale',
   'density',
 ] as const;
-export type LockId = (typeof LOCK_IDS)[number];
-export type Locks = Readonly<Record<LockId, boolean>>;
 
-/**
- * 0 keeps the weight each heading step has in the tokens. Caustic sets type in 400 and 500 only (FOUNDATION.md, mood
- * invariant 5; `caustic check` typo-semibold-banned), so a theme can lift headings to 500 and no further.
- */
-export type HeadingWeight = 0 | 400 | 500;
 export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500] as const;
-
-export interface ThemeState {
-  readonly light: ModeInputs;
-  readonly dark: ModeInputs;
-  /** One angle per status and category ramp, shared by both appearances. */
-  readonly hues: HueAngles;
-  /** Radius of a medium control in px, 0 to 24. */
-  readonly corner: number;
-  readonly uiFont: FontChoice;
-  readonly monoFont: FontChoice;
-  /** Type scale in percent, 90 to 112. */
-  readonly scale: number;
-  readonly headingWeight: HeadingWeight;
-  /** Density level, -2 to 2. */
-  readonly density: number;
-  /** The appearance the preview shows. Not an input: it is not exported and not undone. */
-  readonly appearance: Appearance;
-  /** The appearance the panel edits. Not an input. */
-  readonly focus: Mode;
-  /** Not an input. */
-  readonly locks: Locks;
-}
 
 const HUE_ANGLES = tokenHueAngles();
 function tokenHue(name: HueName): number {

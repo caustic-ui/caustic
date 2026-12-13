@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type JSX } from 'react';
+import { Button } from '@caustic-ui/react';
+import { SITE_META, type SiteMetaFinding } from '../../site-meta.ts';
 import {
   clamp01,
   easeInOut,
@@ -145,11 +147,7 @@ type TagPlace =
   | 'above-start'
   | 'above-end';
 
-interface Finding {
-  readonly line: number;
-  readonly rule: string;
-  readonly hit?: string;
-  readonly level: 'error' | 'warning';
+interface MarkerPlacement {
   /** The data-v attribute of the offending element in the drifted file. */
   readonly target: string;
   readonly kind: 'box' | 'band' | 'tag';
@@ -158,33 +156,86 @@ interface Finding {
   readonly margin?: number;
 }
 
-/* What `caustic check screens/members.drift.tsx` prints: 3 errors, 3 warnings. */
-const MEMBERS_FINDINGS: readonly Finding[] = [
-  { line: 103, rule: 'typo-kicker-tracking', hit: 'uppercase', level: 'warning', target: 'kicker', kind: 'box', tag: 'above-start' },
-  { line: 108, rule: 'token-unknown-class', hit: 'text-gray-500', level: 'error', target: 'unknown-class', kind: 'box', tag: 'below-start' },
-  { line: 115, rule: 'compose-multi-primary', level: 'warning', target: 'multi-primary', kind: 'box', tag: 'above-end' },
-  { line: 119, rule: 'token-literal', hit: 'rounded-[10px]', level: 'error', target: 'literal-frame', kind: 'box', tag: 'inside-end' },
-  { line: 119, rule: 'token-literal', hit: 'p-[14px]', level: 'warning', target: 'literal-frame', kind: 'tag', tag: 'inside-start' },
-  { line: 130, rule: 'token-dark-variant', hit: 'dark:text-text', level: 'error', target: 'dark-variant', kind: 'box', tag: 'above-start' },
-] as const;
+interface Finding extends MarkerPlacement {
+  readonly line: number;
+  readonly rule: string;
+  readonly hit?: string;
+  readonly level: 'error' | 'warning';
+}
 
-/* What `caustic check screens/settings.drift.tsx` prints: 2 errors, 4 warnings. */
-const SETTINGS_FINDINGS: readonly Finding[] = [
-  { line: 47, rule: 'typo-semibold-banned', hit: 'font-semibold', level: 'warning', target: 'typo-semibold-banned', kind: 'box', tag: 'below-start' },
-  { line: 51, rule: 'token-literal', hit: 'bg-[#7c5cff]', level: 'error', target: 'token-literal', kind: 'box', tag: 'below-end' },
-  { line: 58, rule: 'layout-card-in-card', level: 'error', target: 'layout-card-in-card', kind: 'box', tag: 'inside-end' },
-  { line: 87, rule: 'layout-sibling-margin', hit: 'mt-[19px]', level: 'warning', target: 'layout-sibling-margin', kind: 'band', tag: 'above-start', margin: 19 },
-  { line: 87, rule: 'token-literal', hit: 'mt-[19px]', level: 'warning', target: 'layout-sibling-margin', kind: 'tag', tag: 'above-end', margin: 19 },
-  { line: 106, rule: 'compose-multi-primary', level: 'warning', target: 'compose-multi-primary', kind: 'box', tag: 'above-end' },
-] as const;
+function hitFromMessage(message: string): string | undefined {
+  return /^"([^"]+)"/.exec(message)?.[1];
+}
 
-/* What `caustic check screens/billing.drift.tsx` prints: 1 error, 3 warnings. */
-const BILLING_FINDINGS: readonly Finding[] = [
-  { line: 46, rule: 'typo-semibold-banned', hit: 'font-bold', level: 'warning', target: 'bold', kind: 'box', tag: 'below-start' },
-  { line: 57, rule: 'token-literal', hit: 'text-[13px]', level: 'error', target: 'literal-type', kind: 'box', tag: 'below-end' },
-  { line: 75, rule: 'layout-sibling-margin', hit: 'mt-48', level: 'warning', target: 'sibling-margin', kind: 'band', tag: 'centre-start', margin: 48 },
-  { line: 87, rule: 'motion-literal', hit: 'duration-[350ms]', level: 'warning', target: 'motion', kind: 'box', tag: 'inside-end' },
-] as const;
+function findingsFor(
+  fileSuffix: string,
+  placeOf: (finding: SiteMetaFinding) => MarkerPlacement | undefined,
+): readonly Finding[] {
+  const entry = SITE_META.driftFindings.find((item) => item.file.endsWith(fileSuffix));
+  if (!entry) return [];
+  const out: Finding[] = [];
+  for (const item of entry.findings) {
+    if (item.severity === 'advisory') continue;
+    const placement = placeOf(item);
+    if (!placement) continue;
+    const hit = hitFromMessage(item.message);
+    out.push({
+      line: item.line,
+      rule: item.rule,
+      ...(hit === undefined ? {} : { hit }),
+      level: item.severity,
+      ...placement,
+    });
+  }
+  return out;
+}
+
+/* Derived from SITE_META.driftFindings (live `caustic check` output for screens/*.drift.tsx). */
+const MEMBERS_FINDINGS: readonly Finding[] = findingsFor('/members.drift.tsx', (item) => {
+  if (item.rule === 'typo-kicker-tracking')
+    return { target: 'kicker', kind: 'box', tag: 'above-start' };
+  if (item.rule === 'token-unknown-class')
+    return { target: 'unknown-class', kind: 'box', tag: 'below-start' };
+  if (item.rule === 'compose-multi-primary')
+    return { target: 'multi-primary', kind: 'box', tag: 'above-end' };
+  if (item.rule === 'token-literal') {
+    return item.severity === 'error'
+      ? { target: 'literal-frame', kind: 'box', tag: 'inside-end' }
+      : { target: 'literal-frame', kind: 'tag', tag: 'inside-start' };
+  }
+  if (item.rule === 'token-dark-variant')
+    return { target: 'dark-variant', kind: 'box', tag: 'above-start' };
+  return undefined;
+});
+
+const SETTINGS_FINDINGS: readonly Finding[] = findingsFor('/settings.drift.tsx', (item) => {
+  if (item.rule === 'typo-semibold-banned')
+    return { target: 'typo-semibold-banned', kind: 'box', tag: 'below-start' };
+  if (item.rule === 'layout-card-in-card')
+    return { target: 'layout-card-in-card', kind: 'box', tag: 'inside-end' };
+  if (item.rule === 'layout-sibling-margin') {
+    return { target: 'layout-sibling-margin', kind: 'band', tag: 'above-start', margin: 19 };
+  }
+  if (item.rule === 'token-literal') {
+    return item.severity === 'error'
+      ? { target: 'token-literal', kind: 'box', tag: 'below-end' }
+      : { target: 'layout-sibling-margin', kind: 'tag', tag: 'above-end', margin: 19 };
+  }
+  if (item.rule === 'compose-multi-primary')
+    return { target: 'compose-multi-primary', kind: 'box', tag: 'above-end' };
+  return undefined;
+});
+
+const BILLING_FINDINGS: readonly Finding[] = findingsFor('/billing.drift.tsx', (item) => {
+  if (item.rule === 'typo-semibold-banned')
+    return { target: 'bold', kind: 'box', tag: 'below-start' };
+  if (item.rule === 'token-literal')
+    return { target: 'literal-type', kind: 'box', tag: 'below-end' };
+  if (item.rule === 'layout-sibling-margin')
+    return { target: 'sibling-margin', kind: 'band', tag: 'centre-start', margin: 48 };
+  if (item.rule === 'motion-literal') return { target: 'motion', kind: 'box', tag: 'below-end' };
+  return undefined;
+});
 
 interface SlotDef {
   readonly name: string;
@@ -198,9 +249,30 @@ interface SlotDef {
 
 /* The screens never change, so the same elements are reused on every frame. */
 const SLOTS: readonly SlotDef[] = [
-  { name: 'members', drift: <MembersDriftScreen />, pass: <MembersScreen />, findings: MEMBERS_FINDINGS, cue: 700, every: 110 },
-  { name: 'settings', drift: <SettingsDriftScreen />, pass: <SettingsScreen />, findings: SETTINGS_FINDINGS, cue: 1700, every: 110 },
-  { name: 'billing', drift: <BillingDriftScreen />, pass: <BillingScreen />, findings: BILLING_FINDINGS, cue: 2700, every: 130 },
+  {
+    name: 'members',
+    drift: <MembersDriftScreen />,
+    pass: <MembersScreen />,
+    findings: MEMBERS_FINDINGS,
+    cue: 700,
+    every: 110,
+  },
+  {
+    name: 'settings',
+    drift: <SettingsDriftScreen />,
+    pass: <SettingsScreen />,
+    findings: SETTINGS_FINDINGS,
+    cue: 1700,
+    every: 110,
+  },
+  {
+    name: 'billing',
+    drift: <BillingDriftScreen />,
+    pass: <BillingScreen />,
+    findings: BILLING_FINDINGS,
+    cue: 2700,
+    every: 130,
+  },
 ] as const;
 
 function cueOf(def: SlotDef, index: number): number {
@@ -289,7 +361,9 @@ function measureGaps(root: HTMLElement): Tick[] {
   const base = root.getBoundingClientRect();
   const main = root.querySelector('main');
   if (!main || base.width === 0 || base.height === 0) return [];
-  const blocks = Array.from(main.children).map((child) => fracOf(base, child.getBoundingClientRect()));
+  const blocks = Array.from(main.children).map((child) =>
+    fracOf(base, child.getBoundingClientRect()),
+  );
   const ticks: Tick[] = [];
   for (let i = 1; i < blocks.length; i += 1) {
     const above = blocks[i - 1];
@@ -297,7 +371,12 @@ function measureGaps(root: HTMLElement): Tick[] {
     if (!above || !below) continue;
     const gap = below.y - (above.y + above.h);
     if (gap <= 0) continue;
-    ticks.push({ x: above.x - 24 / S_W, y: above.y + above.h, h: gap, label: String(Math.round(gap * S_H)) });
+    ticks.push({
+      x: above.x - 24 / S_W,
+      y: above.y + above.h,
+      h: gap,
+      label: String(Math.round(gap * S_H)),
+    });
   }
   return ticks;
 }
@@ -424,7 +503,12 @@ function useElementSize(ref: { readonly current: HTMLElement | null }): FrameSiz
 }
 
 /** The token set each of the two checked layers wears at `t`, and how far the upper one is wiped in. */
-function skinsAt(t: number): { readonly lower: number; readonly upper: number; readonly wipe: 'none' | 'in' | 'out'; readonly p: number } {
+function skinsAt(t: number): {
+  readonly lower: number;
+  readonly upper: number;
+  readonly wipe: 'none' | 'in' | 'out';
+  readonly p: number;
+} {
   const [c1 = 0, c2 = 0, c3 = 0, c4 = 0] = CUES;
   const lower = t < c2 ? 0 : t < c4 ? 2 : 4;
   const upper = t < c3 ? 1 : 3;
@@ -473,7 +557,7 @@ function Slot({
 
   // Measured again whenever a layer changes its token set, so the ticks stay true.
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || state.lower < 0 || state.upper < 0) return;
     remeasure();
   }, [ready, remeasure, state.lower, state.upper]);
 
@@ -560,7 +644,7 @@ function Slot({
         opacity: easeOut(span(ms, start, start + 400)) * tickFade,
       };
       return (
-        <span key={`${tick.y.toFixed(4)}`} className="cx-film-tick" style={style}>
+        <span key={tick.y.toFixed(4)} className="cx-film-tick" style={style}>
           <span>{tick.label}</span>
         </span>
       );
@@ -592,7 +676,12 @@ function Slot({
           {def.pass}
           {ticksOf(upperTicks)}
         </div>
-        <div className="cx-real cx-real-bare cx-film-layer" ref={driftRef} data-theme="dark" style={drift}>
+        <div
+          className="cx-real cx-real-bare cx-film-layer"
+          ref={driftRef}
+          data-theme="dark"
+          style={drift}
+        >
           {def.drift}
         </div>
 
@@ -624,7 +713,10 @@ function Slot({
             width: percent(box.w),
             height: percent(box.h),
             opacity: mark.level,
-            transform: finding.kind === 'box' ? `scale(${(1.3 - 0.3 * easeOut(span(ms, at, at + 260))).toFixed(4)})` : undefined,
+            transform:
+              finding.kind === 'box'
+                ? `scale(${(1.3 - 0.3 * easeOut(span(ms, at, at + 260))).toFixed(4)})`
+                : undefined,
           };
           const tag: CSSProperties = { opacity: span(ms, at + 120, at + 320) * closeness };
           return (
@@ -645,7 +737,11 @@ function Slot({
         })}
       </div>
 
-      <span className="cx-film-chip" data-open={open ? '' : undefined} data-pass={checked ? '' : undefined}>
+      <span
+        className="cx-film-chip"
+        data-open={open ? '' : undefined}
+        data-pass={checked ? '' : undefined}
+      >
         {checked || (passing && !open)
           ? '0 errors, 0 warnings'
           : `${count(errors, 'error')}, ${count(warnings, 'warning')}`}
@@ -719,11 +815,18 @@ export function CheckFilm(): JSX.Element {
       <div className="cx-film-steps" role="group" aria-label="Jump to a state">
         {BEATS.map((item, i) => {
           const state: StepState = i < beat ? 'done' : i === beat ? 'active' : 'todo';
-          const progress = state === 'done' ? 1 : state === 'todo' ? 0 : reduced ? 1 : span(ms, item.start, item.end);
+          const progress =
+            state === 'done'
+              ? 1
+              : state === 'todo'
+                ? 0
+                : reduced
+                  ? 1
+                  : span(ms, item.start, item.end);
           return (
-            <button
+            <Button
               key={item.label}
-              type="button"
+              variant="ghost"
               className="cx-film-step"
               data-state={state}
               aria-pressed={i === beat}
@@ -734,27 +837,39 @@ export function CheckFilm(): JSX.Element {
             >
               <span className="cx-film-step-index">0{i + 1}</span>
               <span className="cx-film-step-name">{item.label}</span>
-              <span className="cx-film-step-result" data-open={i === 0 && state === 'active' ? '' : undefined}>
+              <span
+                className="cx-film-step-result"
+                data-open={i === 0 && state === 'active' ? '' : undefined}
+              >
                 {results[i]}
               </span>
               <span className="cx-film-step-bar" aria-hidden="true">
                 <span style={{ transform: `scaleX(${progress.toFixed(4)})` }} />
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>
 
       <div className="cx-film-set">
         <p className="cx-sr">
-          Three screens of one product: members, notification settings and billing. As first written they fail caustic
-          check with {TOTAL.errors} errors and {TOTAL.warnings} warnings. After the check is followed they have 0
-          findings, and they keep their layout while the surface, corner, type and accent tokens change.
+          Three screens of one product: members, notification settings and billing. As first written
+          they fail caustic check with {TOTAL.errors} errors and {TOTAL.warnings} warnings. After
+          the check is followed they have 0 findings, and they keep their layout while the surface,
+          corner, type and accent tokens change.
         </p>
         <div className="cx-film-frame" ref={frameRef}>
           <div className="cx-film-world" style={world} aria-hidden="true" inert>
             {SLOTS.map((def, i) => (
-              <Slot key={def.name} def={def} index={i} ms={ms} camera={camera} aspect={aspect} ready={ready} />
+              <Slot
+                key={def.name}
+                def={def}
+                index={i}
+                ms={ms}
+                camera={camera}
+                aspect={aspect}
+                ready={ready}
+              />
             ))}
           </div>
           <canvas className="cx-film-light" ref={canvasRef} aria-hidden="true" />

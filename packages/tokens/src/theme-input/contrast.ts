@@ -1,7 +1,7 @@
 // Pure floating-point OKLCH -> sRGB gamut-mapped/clipped and WCAG 2.1 contrast evaluation for ThemeState.
 // Matches packages/ir/src/emitters/token-engine.mjs without a DOM or <canvas>, compositing translucent layers
 // over each appearance's actual `bg` token (never hardcoded white).
-import type { HueName, Mode, ThemeState } from './index.ts';
+import type { HueName, Mode, ThemeState } from './types.ts';
 import {
   tokenContrastRules,
   tokenPrimitive,

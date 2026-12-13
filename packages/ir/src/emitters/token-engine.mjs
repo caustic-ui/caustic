@@ -406,10 +406,10 @@ for (const a of T.alphaSteps) {
   root.push(v(`white-a${a}`, oklch([1, 0, 0], a / 100)));
 }
 const SPECTRUM = ['purple', 'cobalt', 'teal'];
-const inkMix = (pct) =>
-  pct === 100
+const inkMix = (weight) =>
+  weight === 100
     ? `var(--${P}-color-text-inverse)`
-    : `color-mix(in oklab, var(--${P}-color-text-inverse) ${pct}%, var(--${P}-color-surface-inverse))`;
+    : `color-mix(in oklab, var(--${P}-color-text-inverse) ${weight}%, var(--${P}-color-surface-inverse))`;
 const stop = (i) => `var(--${P}-color-category-${SPECTRUM[i - 1]})`;
 root.push(
   v(

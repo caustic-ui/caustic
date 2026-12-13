@@ -100,6 +100,7 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: var(--cs-radius-md);
+  corner-shape: var(--cs-corner-shape);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -162,7 +163,7 @@
   display: flex;
   flex: none;
   min-height: 0;
-  transition: transform var(--cs-duration-base) cubic-bezier(0.2, 0, 0, 1);
+  transition: transform var(--cs-duration-base) var(--cs-ease-standard);
 }
 
 .cx-tt-panel[data-overlay] {
@@ -187,7 +188,7 @@
    its shadow does not show at the edge. */
 .cx-tt-panel[data-overlay]:not([data-open]) .cx-tt-panel-body {
   visibility: hidden;
-  transition: visibility 0s linear var(--cs-duration-base);
+  transition: visibility var(--cs-duration-instant) var(--cs-ease-linear) var(--cs-duration-base);
 }
 
 /* The Controls button: at the end edge, centred on the preview. Inside the
@@ -247,7 +248,7 @@
   height: 100cqh;
 }
 
-.cx-tt-stagebox[data-fill] .cx-tt-board > :not(.cx-tt-board-frame) {
+.cx-tt-stagebox[data-fill] .cx-tt-board > :not(.cx-tt-board-frame):not(.cx-tt-portal) {
   display: none;
 }
 
@@ -283,47 +284,11 @@
   white-space: nowrap;
 }
 
-/* An overlay a live board opened (a menu, a listbox, a popover, a tooltip, a
-   dialog and its scrim). It is a child of the body, marked by BoardScreen with
-   data-theme and the board's inline inputs. Like `.cx-skin`, it derives again
-   what the token file derives only on :root: the radii and the Tailwind twins.
-   It paints no background of its own. */
-body {
-  --cx-tt-corner-base: var(--cs-corner-scale);
-}
-
-[data-cx-board-layer] {
-  --cs-corner-scale: calc(var(--cx-tt-corner-base) * var(--cx-corner, 1));
-  --cs-radius-xs: calc(6px * var(--cs-corner-scale));
-  --cs-radius-sm: calc(10px * var(--cs-corner-scale));
-  --cs-radius-md: calc(14px * var(--cs-corner-scale));
-  --cs-radius-lg: calc(18px * var(--cs-corner-scale));
-  --cs-radius-xl: calc(24px * var(--cs-corner-scale));
-  --radius-xs: var(--cs-radius-xs);
-  --radius-sm: var(--cs-radius-sm);
-  --radius-md: var(--cs-radius-md);
-  --radius-lg: var(--cs-radius-lg);
-  --radius-xl: var(--cs-radius-xl);
-
-  --font-ui: var(--cs-font-ui);
-
-  --spacing-control-xs: var(--cs-control-xs);
-  --spacing-control-sm: var(--cs-control-sm);
-  --spacing-control-md: var(--cs-control-md);
-  --spacing-control-lg: var(--cs-control-lg);
-  --spacing-control-xl: var(--cs-control-xl);
-  --spacing-control-2xl: var(--cs-control-2xl);
-  --spacing-field-xs: var(--cs-field-xs);
-  --spacing-field-sm: var(--cs-field-sm);
-  --spacing-field-md: var(--cs-field-md);
-  --spacing-field-lg: var(--cs-field-lg);
-  --spacing-row-xs: var(--cs-row-xs);
-  --spacing-row-sm: var(--cs-row-sm);
-  --spacing-row-md: var(--cs-row-md);
-  --spacing-row-lg: var(--cs-row-lg);
-  --spacing-row-xl: var(--cs-row-xl);
-  --spacing-row-2xl: var(--cs-row-2xl);
-
+/* Scoped portal host for overlays opened by a live board or ThemeScope.
+   Carries `.cx-skin`, `data-theme` and the board's inline theme inputs so
+   portalled overlays inherit them without painting or taking layout. */
+.cx-tt-portal {
+  display: contents;
   color: var(--cs-color-text);
   font-family: var(--cs-font-ui);
 }

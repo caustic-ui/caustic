@@ -451,13 +451,13 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           {
             value: hrefFor.showcase,
             label: 'Showcase',
-            description: '4 production SaaS sample screens built with Caustic',
+            description: 'Production SaaS sample screens built with Caustic',
             icon: <LayoutGrid />,
           },
           {
             value: hrefFor.icons,
             label: 'Icons',
-            description: 'Caustic dedicated G2 squircle icon catalog',
+            description: 'Caustic dedicated icon catalog',
             icon: <Sparkles />,
           },
         ],
@@ -681,7 +681,13 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 }
 
 /** The layout of every docs page: the shell with the page inside it, and the toasts the pages raise. */
-export function DocsLayout({ route, children }: { route: Route; children: ReactNode }): JSX.Element {
+export function DocsLayout({
+  route,
+  children,
+}: {
+  route: Route;
+  children: ReactNode;
+}): JSX.Element {
   return (
     <>
       <Shell route={route}>{children}</Shell>

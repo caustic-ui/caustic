@@ -11,12 +11,16 @@ const pkg = (p: string) => resolve(repo, 'packages', p);
 const rawBase = process.env.DOCS_BASE ?? '/';
 const withLead = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
 const base = withLead.endsWith('/') ? withLead : `${withLead}/`;
+const docsOrigin = (process.env.DOCS_ORIGIN ?? 'https://causticui.com').replace(/\/+$/, '');
 
 // apps/docs is not a workspace package with its own node_modules, so the workspace packages
 // are aliased to their sources (the same files the gateway renders).
 export default defineConfig({
   root: here,
   base,
+  define: {
+    'import.meta.env.VITE_DOCS_ORIGIN': JSON.stringify(docsOrigin),
+  },
   plugins: [
     react(),
     tailwindcss(),
