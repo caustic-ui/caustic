@@ -2194,6 +2194,38 @@
         }
       ]
     },
+    "branch-graph": {
+      "id": "branch-graph",
+      "name": "BranchGraph",
+      "scope": "core",
+      "category": "data",
+      "intent": "Display a Git trunk with parallel branch or worktree lanes, fork and merge curves, uncommitted working entries, and expandable folded commit ranges.",
+      "keywords": [
+        "git graph",
+        "branch graph",
+        "commit history",
+        "worktrees",
+        "fork merge",
+        "lanes",
+        "trunk"
+      ],
+      "pairs": [
+        "badge",
+        "code-diff",
+        "tree",
+        "empty-state"
+      ],
+      "consider": [
+        {
+          "id": "timeline",
+          "when": "events sit on a single linear spine with no parallel branches, forks, or merges"
+        },
+        {
+          "id": "tree",
+          "when": "displaying a nested file or folder hierarchy rather than commit lanes"
+        }
+      ]
+    },
     "breadcrumb": {
       "id": "breadcrumb",
       "name": "Breadcrumb",
@@ -3158,6 +3190,47 @@
         {
           "id": "toggle-group",
           "when": "text-labelled toggle buttons align without capsule elevation"
+        }
+      ]
+    },
+    "floating-panel": {
+      "id": "floating-panel",
+      "name": "FloatingPanel",
+      "scope": "core",
+      "category": "overlay",
+      "intent": "Float a non-modal inspector, tool palette or property panel over a canvas without blocking interaction underneath.",
+      "keywords": [
+        "floating panel",
+        "non-modal",
+        "inspector",
+        "tool palette",
+        "hud",
+        "draggable panel",
+        "overlay panel"
+      ],
+      "pairs": [
+        "button",
+        "icon-button",
+        "switch",
+        "slider",
+        "input"
+      ],
+      "consider": [
+        {
+          "id": "dialog",
+          "when": "the user must answer a blocking decision or form before continuing"
+        },
+        {
+          "id": "sheet",
+          "when": "an edge-attached modal drawer with a scrim is needed"
+        },
+        {
+          "id": "side-panel",
+          "when": "the panel stays docked inside the layout flow instead of floating over the canvas"
+        },
+        {
+          "id": "popover",
+          "when": "a compact surface should anchor to a single trigger control"
         }
       ]
     },
@@ -4931,6 +5004,40 @@
         {
           "id": "badge",
           "when": "the tags are only shown, not edited"
+        }
+      ]
+    },
+    "terminal": {
+      "id": "terminal",
+      "name": "Terminal",
+      "scope": "core",
+      "category": "agent",
+      "intent": "Frame an embedded live terminal renderer (such as xterm.js) with session header, release key, lifecycle status bar, and theme-synced ANSI tokens.",
+      "keywords": [
+        "terminal",
+        "console",
+        "shell",
+        "pty",
+        "xterm",
+        "ansi",
+        "live shell",
+        "command line"
+      ],
+      "pairs": [
+        "tabs",
+        "icon-button",
+        "button",
+        "empty-state",
+        "alert"
+      ],
+      "consider": [
+        {
+          "id": "tool-call",
+          "when": "showing finished command output rather than an interactive live shell"
+        },
+        {
+          "id": "code-diff",
+          "when": "reviewing file diffs and patch hunks rather than an interactive shell"
         }
       ]
     },

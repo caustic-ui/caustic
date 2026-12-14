@@ -295,6 +295,7 @@ export function DialogSurface({
     }
   };
 
+  const sideWidth = sheetWidthClass[size ?? 'md'];
   const surface = {
     'data-placement': placement,
     'data-size': size ?? 'md',
@@ -320,7 +321,7 @@ export function DialogSurface({
             : 'fixed left-1/2 top-1/2 z-60 w-[calc(100%-var(--cs-space-32))] max-h-[calc(100%-var(--cs-space-32))] -translate-x-1/2 -translate-y-1/2'),
       edge && (inline || isScoped ? 'absolute' : 'fixed'),
       (placement === 'right' || placement === 'left') &&
-        cn(sheetWidthClass[size ?? 'md'], 'max-w-[calc(100%-var(--cs-space-16))]'),
+        cn(sideWidth, 'max-w-[calc(100%-var(--cs-space-16))]'),
       className,
     ),
     ...props,

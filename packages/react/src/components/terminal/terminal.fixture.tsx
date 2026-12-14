@@ -30,7 +30,7 @@ function Sample(props: Record<string, unknown>) {
         <div className="text-terminal-bright-black">Running 238 checks…</div>
         <div className="text-terminal-bright-green">PASS 238/238 checks</div>
       </TerminalViewport>
-      <TerminalStatus end="80×24">Connected · zsh</TerminalStatus>
+      <TerminalStatus end="80×24">Connected, zsh</TerminalStatus>
     </Terminal>
   );
 }

@@ -69,8 +69,6 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     size: 'md: 28px commit rows, 32px headers, 24px sub-rows. sm: 24px commit rows, 28px headers, 20px sub-rows.',
-    layout:
-      'grouped uses role="tree" with collapsible lanes; interleaved uses role="listbox" with multi-lane columns.',
   },
   docs: {
     keyboard: {

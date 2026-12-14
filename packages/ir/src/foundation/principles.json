@@ -29,6 +29,7 @@
       "menu",
       "toast",
       "floating-bar",
+      "floating-panel",
       "date-picker",
       "color-picker",
       "combobox",
@@ -51,7 +52,7 @@
   },
   "fontMono": {
     "$comment": "font-mono (the monospace family) only for real code.",
-    "allow": ["code-diff", "copy-line", "message", "tool-call"]
+    "allow": ["branch-graph", "code-diff", "copy-line", "message", "tool-call"]
   },
   "floating": {
     "color-picker": true,
@@ -60,6 +61,7 @@
     "date-picker": true,
     "dialog": true,
     "floating-bar": true,
+    "floating-panel": true,
     "gradient-editor": true,
     "menu": true,
     "popover": true,

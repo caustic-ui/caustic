@@ -310,6 +310,27 @@
       ]
     },
     {
+      "id": "branch-graph",
+      "kind": "component",
+      "title": "branch-graph",
+      "files": [
+        "components/branch-graph/branch-graph.tsx",
+        "components/branch-graph/branch-graph.variants.ts",
+        "components/branch-graph/index.ts"
+      ],
+      "dependencies": {
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "hook-use-controllable-state",
+        "icons",
+        "lib-category",
+        "lib-cn",
+        "lib-css-vars",
+        "lib-cva-types"
+      ]
+    },
+    {
       "id": "breadcrumb",
       "kind": "component",
       "title": "breadcrumb",
@@ -876,6 +897,7 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-controllable-state",
         "icon-button",
         "icons",
         "lib-cn",
@@ -1018,6 +1040,29 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-merge-refs"
+      ]
+    },
+    {
+      "id": "floating-panel",
+      "kind": "component",
+      "title": "floating-panel",
+      "files": [
+        "components/floating-panel/floating-panel.tsx",
+        "components/floating-panel/floating-panel.variants.ts",
+        "components/floating-panel/index.ts"
+      ],
+      "dependencies": {
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "hook-use-controllable-state",
+        "icon-button",
+        "icons",
+        "lib-cn",
+        "lib-common-props",
+        "lib-cva-types",
+        "lib-portal-container",
+        "lib-tone-scope"
       ]
     },
     {
@@ -1289,6 +1334,7 @@
       "registryDependencies": [
         "icon-button",
         "icons",
+        "lib-cn",
         "popover"
       ]
     },
@@ -2665,6 +2711,27 @@
         "lib-cva-types",
         "lib-field-face",
         "lib-merge-refs"
+      ]
+    },
+    {
+      "id": "terminal",
+      "kind": "component",
+      "title": "terminal",
+      "files": [
+        "components/terminal/index.ts",
+        "components/terminal/terminal.tsx",
+        "components/terminal/terminal.variants.ts"
+      ],
+      "dependencies": {
+        "class-variance-authority": "0.7.1"
+      },
+      "registryDependencies": [
+        "icons",
+        "lib-cn",
+        "lib-common-props",
+        "lib-cva-types",
+        "lib-merge-refs",
+        "skeleton"
       ]
     },
     {

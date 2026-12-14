@@ -3,7 +3,7 @@ import { defineEntry, type CatalogEntryInput } from '../../schema/catalog.schema
 export const entry: CatalogEntryInput = defineEntry({
   id: 'terminal',
   intent:
-    'Frame an embedded live terminal renderer (such as xterm.js) with session header, keyboard-trapping release key, lifecycle status bar, and theme-synced ANSI tokens.',
+    'Frame an embedded live terminal renderer (such as xterm.js) with session header, release key, lifecycle status bar, and theme-synced ANSI tokens.',
   keywords: ['terminal', 'console', 'shell', 'pty', 'xterm', 'ansi', 'live shell', 'command line'],
   pairs: ['tabs', 'icon-button', 'button', 'empty-state', 'alert'],
   consider: [
@@ -12,8 +12,8 @@ export const entry: CatalogEntryInput = defineEntry({
       when: 'showing finished command output rather than an interactive live shell',
     },
     {
-      id: 'code-block',
-      when: 'displaying static code snippets or copyable shell commands',
+      id: 'code-diff',
+      when: 'reviewing file diffs and patch hunks rather than an interactive shell',
     },
   ],
   guidance: [

@@ -7,7 +7,7 @@ type BarAxes = { size?: PageIndicatorSize; current?: boolean; done?: boolean };
 
 /** One pressable page. The button is the 24px hit target; the bar inside it is the mark. */
 export const pageIndicatorBarVariants: VariantFn<{ size?: PageIndicatorSize }> = cva(
-  'group/bar inline-flex min-h-24 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-transparent p-0 outline-none transition-control focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-muted',
+  'group/bar inline-flex min-h-24 min-w-24 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-transparent p-0 outline-none transition-control focus-visible:shadow-focus disabled:cursor-not-allowed',
   {
     variants: { size: { xs: '', sm: '' } },
     defaultVariants: { size: 'sm' },
@@ -25,8 +25,9 @@ export const pageIndicatorMarkVariants: VariantFn<BarAxes> = cva(
       size: { xs: 'h-4', sm: 'h-6' },
       current: { true: '', false: '' },
       done: {
-        true: 'border-text-secondary bg-text-secondary',
-        false: 'border-border-strong bg-transparent group-hover/bar:border-text-tertiary',
+        true: 'border-text-secondary bg-text-secondary group-disabled/bar:border-text-disabled group-disabled/bar:bg-text-disabled',
+        false:
+          'border-border-strong bg-transparent group-hover/bar:border-text-tertiary group-disabled/bar:border-border-subtle',
       },
     },
     compoundVariants: [

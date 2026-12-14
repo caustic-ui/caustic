@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.1",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.1, @caustic-ui/tokens 2.0.0-alpha.1",
-  "dsFingerprint": "4e468d56c4e5",
+  "dsFingerprint": "35b3a083ff91",
   "inputs": {
     "packages/catalog/package.json": "bdda6aaf833df7a1a80c7ce1939fd4c6d79d8ef6cbf71d1d4a1e07ace35c9dd2",
     "packages/icons/package.json": "21f85e20b65d2f7540b87f547a383ce38ad16213e6d7b12a76e7a3d32f766524",
@@ -11,9 +11,9 @@
     "packages/ir/src/emitters/fingerprint.ts": "661b94bc239c447c10fefa481491d50b8ab70f08a28b39d758a27957d7743f68",
     "packages/ir/src/emitters/token-engine.mjs": "927faedd6c7b64b22be757ec7c7d1d4aef7d8873c09d8b8a282797b8de7d8b34",
     "packages/ir/src/foundation/base.css": "35ab428a73d907d5c8875b8faebb17cd33314af77182d4705b206843b08a841f",
-    "packages/ir/src/foundation/principles.json": "a8dbbe418aa2f56152a940f385aae272cd99746a549c284094e0f65b8cd76e61",
+    "packages/ir/src/foundation/principles.json": "c63db1452602cdcf8474aee44caabea1805dcd797114cf16bfe91c3688641807",
     "packages/ir/src/foundation/style-vocab.ts": "6bc8f46afb07900e86490ed64ff48f8de3d654aa0b0e61b5de86a698239f6b93",
-    "packages/ir/src/foundation/tokens.mjs": "ea1fe0bfd19a1230f2bd2af9127c0675ddcce394194f951ddb8500c5710ef4c1",
+    "packages/ir/src/foundation/tokens.mjs": "c4f70e8eda6bfe46f85b34ac8703feefaef0ed0ee6f75cd60039fc7a8b45e946",
     "packages/ir/src/foundation/usage.mjs": "d2cf04db26d03200edcdb5214349187b337e3faaf1dfb19f5e552310a8956f20",
     "packages/ir/src/grammar/archetypes/_schema.ts": "db5d3e71976666858fec3736ae58f03c2eab3afb3cfbc740294a8e24fe1fcc05",
     "packages/ir/src/grammar/archetypes/asymmetric-narrative-chapter.ts": "bc9907e614d9e7bc2adc394a442d22d46b42de50858c38dccf5c4c5f7a6b82ed",

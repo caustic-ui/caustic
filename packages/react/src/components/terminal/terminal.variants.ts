@@ -54,7 +54,7 @@ export const terminalViewportVariants: VariantFn<{
         false: 'shrink-0',
       },
       dimmed: {
-        true: 'opacity-muted',
+        true: 'text-text-tertiary',
         false: '',
       },
     },

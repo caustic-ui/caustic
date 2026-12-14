@@ -4321,6 +4321,358 @@
         }
       }
     },
+    "branch-graph": {
+      "id": "branch-graph",
+      "name": "BranchGraph",
+      "scope": "core",
+      "category": "data",
+      "import": "import { BranchGraph, BranchGraphTrunk, BranchGraphLane, BranchGraphCommit, BranchGraphFold, BRANCH_GRAPH_LANE_COLORS } from '@caustic-ui/react';",
+      "exports": [
+        "BranchGraph",
+        "BranchGraphTrunk",
+        "BranchGraphLane",
+        "BranchGraphCommit",
+        "BranchGraphFold",
+        "BRANCH_GRAPH_LANE_COLORS",
+        "branchGraphRoot",
+        "branchGraphHeaderRowVariants",
+        "branchGraphCommitRowVariants",
+        "branchGraphSubRowVariants"
+      ],
+      "el": "div",
+      "intent": "Display a Git trunk with parallel branch or worktree lanes, fork and merge curves, uncommitted working entries, and expandable folded commit ranges.",
+      "keywords": [
+        "git graph",
+        "branch graph",
+        "commit history",
+        "worktrees",
+        "fork merge",
+        "lanes",
+        "trunk"
+      ],
+      "pairs": [
+        "badge",
+        "code-diff",
+        "tree",
+        "empty-state"
+      ],
+      "consider": [
+        {
+          "id": "timeline",
+          "when": "events sit on a single linear spine with no parallel branches, forks, or merges"
+        },
+        {
+          "id": "tree",
+          "when": "displaying a nested file or folder hierarchy rather than commit lanes"
+        }
+      ],
+      "guidance": [
+        "Use layout=\"grouped\" (default) in sidebars and worktree panels; use layout=\"interleaved\" in wide chronological views.",
+        "Pass forkFrom and mergedInto on BranchGraphLane so the graph draws connected fork/merge curves when the referenced commit exists in BranchGraphTrunk.",
+        "Localize forkLabel, mergeLabel, and BranchGraphFold label when translating the UI."
+      ],
+      "labelRequired": true,
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "parts": [
+        {
+          "name": "BranchGraphTrunk",
+          "slot": "trunk",
+          "el": "div",
+          "parent": "BranchGraph",
+          "required": false,
+          "description": "Declarative base trunk inside BranchGraph."
+        },
+        {
+          "name": "BranchGraphLane",
+          "slot": "lane",
+          "el": "div",
+          "parent": "BranchGraph",
+          "required": false,
+          "description": "Declarative branch/worktree lane inside BranchGraph."
+        },
+        {
+          "name": "BranchGraphCommit",
+          "slot": "commit",
+          "el": "div",
+          "parent": "BranchGraph",
+          "required": false,
+          "description": "Declarative commit item inside BranchGraphTrunk or BranchGraphLane."
+        },
+        {
+          "name": "BranchGraphFold",
+          "slot": "fold",
+          "el": "div",
+          "parent": "BranchGraphTrunk",
+          "required": false,
+          "description": "Declarative folded commit span inside BranchGraphTrunk or BranchGraphLane."
+        },
+        {
+          "name": "BRANCH_GRAPH_LANE_COLORS",
+          "slot": "",
+          "el": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "exportProps": {
+        "BranchGraph": {
+          "aria-label": {
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the branch graph. Required."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "BranchGraphTrunk and BranchGraphLane elements."
+          },
+          "color": {
+            "type": "string",
+            "required": false,
+            "description": "BranchGraphLane prop. CategoryHue or \"auto\" (status hues last)."
+          },
+          "defaultExpanded": {
+            "type": "readonly string[]",
+            "required": false,
+            "description": "Initial uncontrolled open trunk/lane ids."
+          },
+          "defaultValue": {
+            "type": "string",
+            "default": "",
+            "required": false,
+            "description": "Initial uncontrolled selected commit id."
+          },
+          "expanded": {
+            "type": "readonly string[]",
+            "required": false,
+            "description": "Controlled open trunk/lane ids in grouped layout (defaults to all open)."
+          },
+          "id": {
+            "type": "string",
+            "required": false,
+            "description": "BranchGraphLane / BranchGraphCommit prop. Unique identifier."
+          },
+          "layout": {
+            "type": "'grouped' | 'interleaved'",
+            "default": "grouped",
+            "required": false,
+            "description": "grouped (default, collapsible trunk and lanes) or interleaved (single chronological list).",
+            "values": [
+              "grouped",
+              "interleaved"
+            ]
+          },
+          "onExpandedChange": {
+            "type": "(ids: readonly string[]) => void",
+            "required": false,
+            "description": "a trunk or lane header expands or collapses in grouped layout"
+          },
+          "onValueChange": {
+            "type": "(id: string) => void",
+            "required": false,
+            "description": "a commit row is selected by click or keyboard"
+          },
+          "size": {
+            "type": "'sm' | 'md'",
+            "default": "md",
+            "required": false,
+            "description": "Row height and typography density: md (default) or sm.",
+            "values": [
+              "sm",
+              "md"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "required": false,
+            "description": "Controlled selected commit id."
+          }
+        },
+        "BranchGraphTrunk": {
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "BranchGraphCommit and BranchGraphFold elements."
+          },
+          "end": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional trailing header slot."
+          },
+          "name": {
+            "type": "string",
+            "required": true,
+            "description": "Base branch name (e.g. \"main\")."
+          }
+        },
+        "BranchGraphLane": {
+          "badges": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Header badges (for example <Badge size=\"xs\">Current</Badge>)."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "BranchGraphCommit and BranchGraphFold elements."
+          },
+          "color": {
+            "type": "'auto' | 'coral' | 'green' | 'yellow' | 'blue' | 'purple' | 'cobalt' | 'teal' | 'orange' | 'pink'",
+            "required": false,
+            "description": "Lane color from Caustic category hues, or \"auto\" (default) following BRANCH_GRAPH_LANE_COLORS.",
+            "values": [
+              "auto",
+              "coral",
+              "green",
+              "yellow",
+              "blue",
+              "purple",
+              "cobalt",
+              "teal",
+              "orange",
+              "pink"
+            ]
+          },
+          "current": {
+            "type": "boolean",
+            "required": false,
+            "description": "Marks the active checkout lane and rings its top commit dot."
+          },
+          "end": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Trailing header slot (for example commit/file counts)."
+          },
+          "forkFrom": {
+            "type": "string",
+            "required": false,
+            "description": "Trunk commit id this lane forked from. Draws the fork curve row."
+          },
+          "forkLabel": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Localized fork row text. Default \"Forked from {trunk} {forkFrom}\"."
+          },
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Unique lane identifier (used for expanded state)."
+          },
+          "mergedInto": {
+            "type": "string",
+            "required": false,
+            "description": "Trunk commit id this lane merged into. Draws the merge curve row."
+          },
+          "mergeLabel": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Localized merge row text. Default \"Merged into {trunk} {mergedInto}\"."
+          },
+          "meta": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional single meta row rendered below the lane header (path, owner, overlap)."
+          },
+          "muted": {
+            "type": "boolean",
+            "required": false,
+            "description": "Quiet styling for merged or archived lanes."
+          },
+          "name": {
+            "type": "string",
+            "required": true,
+            "description": "Branch or worktree display name (monospace weight 500)."
+          }
+        },
+        "BranchGraphCommit": {
+          "dateTime": {
+            "type": "string",
+            "required": false,
+            "description": "Optional machine-readable dateTime attribute for the <time> element."
+          },
+          "disabled": {
+            "type": "boolean",
+            "required": false,
+            "description": "Disabled commits cannot be selected and are skipped by keyboard navigation."
+          },
+          "end": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Custom end slot used instead of hash and time."
+          },
+          "hash": {
+            "type": "string",
+            "required": false,
+            "description": "Optional short commit hash rendered in the end slot in monospace caption text."
+          },
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Unique commit identifier used for selection, forkFrom, mergedInto, and interleaved parents."
+          },
+          "kind": {
+            "type": "'commit' | 'working'",
+            "required": false,
+            "description": "commit (filled dot, default) or working (dashed empty circle for uncommitted changes).",
+            "values": [
+              "commit",
+              "working"
+            ]
+          },
+          "parents": {
+            "type": "readonly string[]",
+            "required": false,
+            "description": "Parent commit ids (interleaved layout only; two or more draws a merge connector)."
+          },
+          "refs": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Inline branch/ref badges rendered before the title (interleaved layout only)."
+          },
+          "textValue": {
+            "type": "string",
+            "required": false,
+            "description": "Plain text for typeahead search when title is not a string."
+          },
+          "time": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional timestamp text rendered in the end slot."
+          },
+          "title": {
+            "type": "ReactNode",
+            "required": true,
+            "description": "Commit subject line (single line with ellipsis)."
+          }
+        },
+        "BranchGraphFold": {
+          "count": {
+            "type": "number",
+            "required": true,
+            "description": "Number of folded/hidden commits."
+          },
+          "label": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Custom row label. Default \"{count} commits folded\"."
+          },
+          "loading": {
+            "type": "boolean",
+            "required": false,
+            "description": "Shows a spinner while folded commits are loading."
+          },
+          "onExpand": {
+            "type": "() => void",
+            "required": false,
+            "description": "Fires when the user clicks or presses Enter/Space on the folded range."
+          }
+        }
+      }
+    },
     "breadcrumb": {
       "id": "breadcrumb",
       "name": "Breadcrumb",
@@ -6444,6 +6796,11 @@
             "required": true,
             "description": "File name."
           },
+          "labels": {
+            "type": "CodeDiffLabels",
+            "required": false,
+            "description": "CodeDiff prop. Localizable labels for Accept/Reject buttons and added/removed screen-reader prefixes."
+          },
           "onAccept": {
             "type": "(event: MouseEvent<HTMLButtonElement>) => void",
             "required": false,
@@ -6510,6 +6867,11 @@
           }
         },
         "CodeDiffHunk": {
+          "acceptLabel": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Override the Accept button label for this hunk. Falls back to CodeDiff labels.accept or \"Accept\"."
+          },
           "actions": {
             "type": "boolean",
             "default": true,
@@ -6532,6 +6894,11 @@
               "rejected"
             ]
           },
+          "extraActions": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Extra controls rendered in the hunk header actions slot before Reject and Accept (or alone when actions={false})."
+          },
           "header": {
             "type": "ReactNode",
             "required": true,
@@ -6541,6 +6908,11 @@
             "type": "(decision: 'accepted' | 'rejected') => void",
             "required": false,
             "description": "Reject or Accept of this hunk is pressed."
+          },
+          "rejectLabel": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Override the Reject button label for this hunk. Falls back to CodeDiff labels.reject or \"Reject\"."
           }
         },
         "CodeDiffLine": {
@@ -6575,6 +6947,11 @@
             "type": "() => void",
             "required": false,
             "description": "Shows the add-comment button over the line number on hover or focus."
+          },
+          "signLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Override the screen-reader text announced for the sign column (\"added\" / \"removed\")."
           }
         },
         "CodeDiffToken": {
@@ -9418,6 +9795,11 @@
             "required": false,
             "description": "aria-label of the close button (e.g. \"Close\"). Required whenever showClose is true; no built-in default. Optional in the type only because it is unused when showClose is false."
           },
+          "container": {
+            "type": "HTMLElement | null",
+            "required": false,
+            "description": "Mount and scope the dialog inside this container element instead of the viewport. With modal enabled, only sibling children of container become inert while the rest of the page stays interactive."
+          },
           "defaultOpen": {
             "type": "boolean",
             "required": false,
@@ -10353,6 +10735,268 @@
         "FloatingBarSeparator": {}
       }
     },
+    "floating-panel": {
+      "id": "floating-panel",
+      "name": "FloatingPanel",
+      "scope": "core",
+      "category": "overlay",
+      "import": "import { FloatingPanel } from '@caustic-ui/react';",
+      "exports": [
+        "FloatingPanel",
+        "floatingPanelBody",
+        "floatingPanelFooter",
+        "floatingPanelHeaderVariants",
+        "floatingPanelVariants"
+      ],
+      "el": "div",
+      "intent": "Float a non-modal inspector, tool palette or property panel over a canvas without blocking interaction underneath.",
+      "keywords": [
+        "floating panel",
+        "non-modal",
+        "inspector",
+        "tool palette",
+        "hud",
+        "draggable panel",
+        "overlay panel"
+      ],
+      "pairs": [
+        "button",
+        "icon-button",
+        "switch",
+        "slider",
+        "input"
+      ],
+      "consider": [
+        {
+          "id": "dialog",
+          "when": "the user must answer a blocking decision or form before continuing"
+        },
+        {
+          "id": "sheet",
+          "when": "an edge-attached modal drawer with a scrim is needed"
+        },
+        {
+          "id": "side-panel",
+          "when": "the panel stays docked inside the layout flow instead of floating over the canvas"
+        },
+        {
+          "id": "popover",
+          "when": "a compact surface should anchor to a single trigger control"
+        }
+      ],
+      "guidance": [
+        "FloatingPanel is strictly non-modal: no backdrop scrim, no focus trap, and the page stays interactive.",
+        "Keep body controls compact and pass collapsible when users need to tuck the panel into a header bar.",
+        "Use container to bound a floating panel inside a specific canvas or workspace pane."
+      ],
+      "labelRequired": true,
+      "flags": {
+        "agent": false,
+        "floating": true,
+        "field": false
+      },
+      "parts": [],
+      "exportProps": {
+        "FloatingPanel": {
+          "actions": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Extra header controls placed before collapse and close buttons."
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Body content, hidden while collapsed."
+          },
+          "closeLabel": {
+            "type": "string",
+            "default": "Close",
+            "required": false,
+            "description": "aria-label of the close button (default \"Close\")."
+          },
+          "collapsed": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Controlled collapsed state (shows only the header bar)."
+          },
+          "collapseLabel": {
+            "type": "string",
+            "default": "Collapse",
+            "required": false,
+            "description": "aria-label of the collapse button (default \"Collapse\")."
+          },
+          "collapsible": {
+            "type": "boolean",
+            "required": false,
+            "description": "Show the collapse/expand button in the header."
+          },
+          "container": {
+            "type": "HTMLElement | null",
+            "required": false,
+            "description": "Optional container element to portal and scope absolute positioning within."
+          },
+          "defaultCollapsed": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Uncontrolled initial collapsed state."
+          },
+          "defaultOpen": {
+            "type": "boolean",
+            "default": true,
+            "required": false,
+            "description": "Uncontrolled initial open state (default true)."
+          },
+          "defaultPosition": {
+            "type": "FloatingPanelPosition",
+            "required": false,
+            "description": "Uncontrolled initial coordinates { x, y } in pixels (overrides dock)."
+          },
+          "description": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional supporting text under the title."
+          },
+          "dock": {
+            "type": "'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'none'",
+            "default": "top-right",
+            "required": false,
+            "description": "Corner anchor when position is unset: top-left, top-right (default), bottom-left, bottom-right, or none.",
+            "values": [
+              "top-left",
+              "top-right",
+              "bottom-left",
+              "bottom-right",
+              "none"
+            ]
+          },
+          "draggable": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Allow dragging the panel by its header with pointer capture."
+          },
+          "expandLabel": {
+            "type": "string",
+            "default": "Expand",
+            "required": false,
+            "description": "aria-label of the expand button (default \"Expand\")."
+          },
+          "footer": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional footer band, hidden while collapsed."
+          },
+          "icon": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Optional leading icon in the header."
+          },
+          "initialFocus": {
+            "type": "RefObject<HTMLElement | null>",
+            "required": false,
+            "description": "Optional element ref focused when the panel opens."
+          },
+          "inline": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Render in place without portal or fixed positioning (docs, previews, embedded layouts)."
+          },
+          "onCollapsedChange": {
+            "type": "(collapsed: boolean) => void",
+            "required": false,
+            "description": "Fires when the collapse toggle or Escape (onEscape=\"collapse\") changes collapsed state."
+          },
+          "onEscape": {
+            "type": "'close' | 'collapse' | 'none'",
+            "default": "close",
+            "required": false,
+            "description": "Escape key action while focus is inside the panel: close (default), collapse, or none.",
+            "values": [
+              "close",
+              "collapse",
+              "none"
+            ]
+          },
+          "onOpenChange": {
+            "type": "(open: boolean) => void",
+            "required": false,
+            "description": "Fires when the close button or Escape closes the panel."
+          },
+          "onPositionChange": {
+            "type": "(position: FloatingPanelPosition) => void",
+            "required": false,
+            "description": "Fires with { x, y } coordinates while dragging a draggable panel."
+          },
+          "open": {
+            "type": "boolean",
+            "required": false,
+            "description": "Controlled open state."
+          },
+          "position": {
+            "type": "FloatingPanelPosition",
+            "required": false,
+            "description": "Controlled top-left coordinates { x, y } in pixels (overrides dock)."
+          },
+          "radius": {
+            "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+            "default": "md",
+            "required": false,
+            "description": "Surface corner radius (default md).",
+            "values": [
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          "returnFocus": {
+            "type": "boolean | RefObject<HTMLElement | null>",
+            "default": true,
+            "required": false,
+            "description": "Restore focus on Escape or close when focus is inside the panel: true (default), false, or a target RefObject."
+          },
+          "shadow": {
+            "type": "'none' | 'sm' | 'md' | 'lg'",
+            "default": "lg",
+            "required": false,
+            "description": "Elevation shadow (default lg).",
+            "values": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "showClose": {
+            "type": "boolean",
+            "default": true,
+            "required": false,
+            "description": "Show the close button in the header (default true)."
+          },
+          "size": {
+            "type": "'sm' | 'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "Panel width step: sm 280, md 320 (default), lg 380.",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "title": {
+            "type": "ReactNode",
+            "required": true,
+            "description": "Accessible heading rendered in the header."
+          }
+        }
+      }
+    },
     "font-options": {
       "id": "font-options",
       "name": "FontOptions",
@@ -11026,7 +11670,7 @@
       "exports": [
         "InfoTip"
       ],
-      "el": "any",
+      "el": "button",
       "intent": "A small info button beside a label that opens a short help panel on press.",
       "keywords": [
         "info icon",
@@ -11078,13 +11722,14 @@
             ]
           },
           "buttonSize": {
-            "type": "'xs' | 'sm'",
+            "type": "'xs' | 'sm' | 'inline'",
             "default": "xs",
             "required": false,
-            "description": "Hit target of the info button: xs (28, default) or sm (32).",
+            "description": "Hit target of the info button: xs (28, default), sm (32), or inline (20 visual box with expanded 24 hit target for tight label lines).",
             "values": [
               "xs",
-              "sm"
+              "sm",
+              "inline"
             ]
           },
           "children": {
@@ -11171,6 +11816,12 @@
             "type": "ReactNode",
             "required": false,
             "description": "Optional heading that names the panel."
+          },
+          "triggerProps": {
+            "type": "InfoTipTriggerProps",
+            "default": {},
+            "required": false,
+            "description": "Extra props forwarded to the trigger button (such as disabled, id, className, or data-*)."
           }
         }
       }
@@ -14169,11 +14820,22 @@
             "required": true,
             "description": "Number of pages."
           },
+          "countLabel": {
+            "type": "(current: number, total: number) => ReactNode",
+            "required": false,
+            "description": "Formatter for the visible count when showCount is true (receives 1-based current page and total)."
+          },
           "defaultValue": {
             "type": "number",
             "default": 0,
             "required": false,
             "description": "Initial current page when uncontrolled. Default 0."
+          },
+          "disabled": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Disable all bars and navigation controls. Default false."
           },
           "done": {
             "type": "(index: number) => boolean",
@@ -14222,6 +14884,11 @@
               "xs",
               "sm"
             ]
+          },
+          "titles": {
+            "type": "readonly (string | undefined)[]",
+            "required": false,
+            "description": "Optional hover tooltip title per bar, one per index."
           },
           "value": {
             "type": "number",
@@ -16094,7 +16761,7 @@
           "el": "div",
           "parent": "ResizableSplit",
           "required": false,
-          "description": "Primary (start or top) panel of a ResizableSplit. Receives the controlled split ratio and becomes inert when collapsed."
+          "description": "Primary (start or top) panel of a ResizableSplit. Receives the controlled split size when sizedPane is primary and becomes inert when collapsed."
         },
         {
           "name": "ResizableSplitSecondary",
@@ -16102,7 +16769,7 @@
           "el": "div",
           "parent": "ResizableSplit",
           "required": false,
-          "description": "Secondary (end or bottom) panel of a ResizableSplit. Expands to fill the remaining track."
+          "description": "Secondary (end or bottom) panel of a ResizableSplit. Expands to fill the remaining track, or owns the sized track and collapse state when sizedPane is secondary."
         }
       ],
       "exportProps": {
@@ -16112,17 +16779,34 @@
             "required": false,
             "description": "ResizableSplitPrimary and ResizableSplitSecondary slots."
           },
+          "collapsed": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Controlled collapsed state of the sized panel; keeps the other panel mounted without remounting."
+          },
           "collapsible": {
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Allow collapsing the primary panel to 0 when dragged or stepped below minRatio."
+            "description": "Allow collapsing the sized panel to 0 when dragged or stepped below its minimum."
+          },
+          "defaultCollapsed": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Initial uncontrolled collapsed state of the sized panel (default false)."
           },
           "defaultRatio": {
             "type": "number",
             "default": 0.4,
             "required": false,
-            "description": "Initial uncontrolled primary panel ratio (0 to 1, default 0.4) and the double-click reset target."
+            "description": "Initial uncontrolled sized-panel ratio (0 to 1, default 0.4) and the double-click reset target."
+          },
+          "defaultSizePx": {
+            "type": "number",
+            "required": false,
+            "description": "Initial uncontrolled sized-panel size in pixels (enables pixel sizing mode and double-click reset target)."
           },
           "direction": {
             "type": "'horizontal' | 'vertical'",
@@ -16151,27 +16835,72 @@
             "required": false,
             "description": "Accessible label for the separator handle. Defaults to \"Resize panels\"."
           },
+          "maxPrimaryPx": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum primary panel size in pixels (applied in both ratio and pixel modes)."
+          },
           "maxRatio": {
             "type": "number",
             "default": 0.8,
             "required": false,
-            "description": "Highest allowed primary panel ratio (default 0.8)."
+            "description": "Highest allowed sized-panel ratio (default 0.8)."
+          },
+          "maxSecondaryPx": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum secondary panel size in pixels (applied in both ratio and pixel modes)."
+          },
+          "minPrimaryPx": {
+            "type": "number",
+            "required": false,
+            "description": "Minimum primary panel size in pixels (applied in both ratio and pixel modes)."
           },
           "minRatio": {
             "type": "number",
             "default": 0.2,
             "required": false,
-            "description": "Lowest allowed primary panel ratio (default 0.2)."
+            "description": "Lowest allowed sized-panel ratio (default 0.2)."
+          },
+          "minSecondaryPx": {
+            "type": "number",
+            "required": false,
+            "description": "Minimum secondary panel size in pixels (applied in both ratio and pixel modes)."
+          },
+          "onCollapsedChange": {
+            "type": "(collapsed: boolean) => void",
+            "required": false,
+            "description": "Fires when the sized panel collapses or expands."
           },
           "onRatioChange": {
             "type": "(ratio: number) => void",
             "required": false,
             "description": "Fires with the clamped ratio (0 to 1) whenever the user resizes or resets the split."
           },
+          "onSizePxChange": {
+            "type": "(px: number) => void",
+            "required": false,
+            "description": "Fires with the clamped pixel size of the sized panel whenever the user resizes or resets the split."
+          },
           "ratio": {
             "type": "number",
             "required": false,
-            "description": "Controlled primary panel ratio between 0 and 1."
+            "description": "Controlled sized-panel ratio between 0 and 1 (used when sizePx/defaultSizePx are omitted)."
+          },
+          "sizedPane": {
+            "type": "'primary' | 'secondary'",
+            "default": "primary",
+            "required": false,
+            "description": "Which panel owns the sized track and collapse target: primary (default) or secondary.",
+            "values": [
+              "primary",
+              "secondary"
+            ]
+          },
+          "sizePx": {
+            "type": "number",
+            "required": false,
+            "description": "Controlled sized-panel size in pixels (enables pixel sizing mode)."
           },
           "stackBelow": {
             "type": "'sm' | 'md' | 'none'",
@@ -17559,6 +18288,11 @@
             "required": false,
             "description": "aria-label of the close button."
           },
+          "container": {
+            "type": "HTMLElement",
+            "required": false,
+            "description": "Mount and scope the sheet inside this container element instead of the viewport. Sibling children of container become inert while the rest of the workspace stays interactive."
+          },
           "defaultOpen": {
             "type": "boolean",
             "required": false,
@@ -17594,7 +18328,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Render the surface open, in place, without portal or overlay, positioned absolutely inside the nearest positioned ancestor (right: 56% of it wide)."
+            "description": "Render the surface open, in place, without portal or overlay, positioned absolutely inside the nearest positioned ancestor with width derived from size."
           },
           "onCloseAutoFocus": {
             "type": "(event: Event) => void",
@@ -17692,7 +18426,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Steps the band padding, the body gap and the title: xs for a short list, md (default) for forms, lg for a roomier sheet.",
+            "description": "Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), band padding, body gap and title.",
             "values": [
               "xs",
               "sm",
@@ -19091,7 +19825,7 @@
           "activeIndex": {
             "type": "number",
             "required": true,
-            "description": "Index of the active option, or -1 for none. Controlled."
+            "description": "Index of the active option across flattened options, or -1 for none. Controlled."
           },
           "anchor": {
             "type": "RefObject<HTMLElement | null>",
@@ -19106,7 +19840,17 @@
           "emptyMessage": {
             "type": "ReactNode",
             "required": false,
-            "description": "Shown when there are no options. Without it the list closes when empty."
+            "description": "Shown when there are no options. Without it (and without notice/footer) the list closes when empty."
+          },
+          "footer": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Non-selectable footer rendered below the listbox outside role=\"listbox\"."
+          },
+          "groups": {
+            "type": "readonly ComboboxGroupData[]",
+            "required": false,
+            "description": "Grouped suggestions with section headings and dividers. Indices flatten in document order for activeIndex."
           },
           "id": {
             "type": "string",
@@ -19117,6 +19861,11 @@
             "type": "string",
             "required": true,
             "description": "Accessible name of the listbox."
+          },
+          "notice": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Non-selectable status or hint notice rendered outside role=\"listbox\" (never receives activeIndex)."
           },
           "onActiveIndexChange": {
             "type": "(index: number) => void",
@@ -19140,8 +19889,9 @@
           },
           "options": {
             "type": "readonly ComboboxOptionData[]",
-            "required": true,
-            "description": "The suggestions, as Combobox options."
+            "default": [],
+            "required": false,
+            "description": "Flat suggestions, as Combobox options (optional when groups is passed)."
           },
           "side": {
             "type": "'top' | 'bottom'",
@@ -20021,6 +20771,193 @@
               "soft",
               "ghost"
             ]
+          }
+        }
+      }
+    },
+    "terminal": {
+      "id": "terminal",
+      "name": "Terminal",
+      "scope": "core",
+      "category": "agent",
+      "import": "import { Terminal, TerminalHeader, TerminalViewport, TerminalStatus } from '@caustic-ui/react';",
+      "exports": [
+        "Terminal",
+        "TerminalHeader",
+        "TerminalViewport",
+        "TerminalStatus",
+        "readTerminalTheme",
+        "useTerminalTheme",
+        "terminalVariants",
+        "terminalHeaderVariants",
+        "terminalViewportVariants",
+        "terminalStatusVariants",
+        "terminalDotVariants"
+      ],
+      "el": "div",
+      "intent": "Frame an embedded live terminal renderer (such as xterm.js) with session header, release key, lifecycle status bar, and theme-synced ANSI tokens.",
+      "keywords": [
+        "terminal",
+        "console",
+        "shell",
+        "pty",
+        "xterm",
+        "ansi",
+        "live shell",
+        "command line"
+      ],
+      "pairs": [
+        "tabs",
+        "icon-button",
+        "button",
+        "empty-state",
+        "alert"
+      ],
+      "consider": [
+        {
+          "id": "tool-call",
+          "when": "showing finished command output rather than an interactive live shell"
+        },
+        {
+          "id": "code-diff",
+          "when": "reviewing file diffs and patch hunks rather than an interactive shell"
+        }
+      ],
+      "guidance": [
+        "Caustic does not bundle a terminal renderer: mount xterm.js (or another renderer) into TerminalViewport via ref and pass the palette from useTerminalTheme().",
+        "Keep session tabs in TerminalHeader with Tabs variant=\"soft\" size=\"sm\" and put Reconnect or grid size in TerminalStatus end (outside the live region).",
+        "Use variant=\"bare\" when the surrounding panel already draws its own surface and edge."
+      ],
+      "labelRequired": true,
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "parts": [
+        {
+          "name": "TerminalHeader",
+          "slot": "header",
+          "el": "div",
+          "parent": "Terminal",
+          "required": false,
+          "description": "Optional header bar of a Terminal, holding session Tabs or a title and trailing actions."
+        },
+        {
+          "name": "TerminalViewport",
+          "slot": "viewport",
+          "el": "div",
+          "parent": "Terminal",
+          "required": false,
+          "description": "Mount target for the terminal renderer. Forwards ref and handles releaseKey focus escape."
+        },
+        {
+          "name": "TerminalStatus",
+          "slot": "status",
+          "el": "div",
+          "parent": "Terminal",
+          "required": false,
+          "description": "Optional status bar of a Terminal. Announces status text via a polite live region while keeping end outside it."
+        }
+      ],
+      "exportProps": {
+        "Terminal": {
+          "aria-label": {
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the terminal region. Required."
+          },
+          "radius": {
+            "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+            "default": "md",
+            "required": false,
+            "description": "Frame corner radius (BlockRadius, default md). Ignored when variant is bare.",
+            "values": [
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          "readOnly": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Output-only mode (default false). Exposed as data-readonly."
+          },
+          "size": {
+            "type": "'sm' | 'md'",
+            "default": "md",
+            "required": false,
+            "description": "Frame density: md (default, header 36 / pad 12 / status 28) or sm (header 32 / pad 8 / status 24). Viewport text stays 12/18 in both.",
+            "values": [
+              "sm",
+              "md"
+            ]
+          },
+          "state": {
+            "type": "'connecting' | 'live' | 'disconnected' | 'exited'",
+            "default": "live",
+            "required": false,
+            "description": "Connection lifecycle: connecting, live (default), disconnected, or exited. Drives the status dot, viewport dimming, and connecting skeleton.",
+            "values": [
+              "connecting",
+              "live",
+              "disconnected",
+              "exited"
+            ]
+          },
+          "variant": {
+            "type": "'framed' | 'bare'",
+            "default": "framed",
+            "required": false,
+            "description": "Frame emphasis: framed (surface + edge + radius, default) or bare (viewport only).",
+            "values": [
+              "framed",
+              "bare"
+            ]
+          }
+        },
+        "TerminalHeader": {
+          "actions": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Trailing action controls (for example New session / Close icon buttons)."
+          }
+        },
+        "TerminalViewport": {
+          "fill": {
+            "type": "boolean",
+            "default": true,
+            "required": false,
+            "description": "Fill remaining height inside the Terminal frame. When false, height is derived from rows × 18px. Default true."
+          },
+          "releaseKey": {
+            "type": "string | null",
+            "default": "F6",
+            "required": false,
+            "description": "Key that moves focus out of the viewport to prevent a keyboard trap (Shift moves backward). Default \"F6\"; pass null to disable."
+          },
+          "rows": {
+            "type": "number",
+            "default": 10,
+            "required": false,
+            "description": "Visible row count when fill is false (each row is 18px line-height). Default 10."
+          }
+        },
+        "TerminalStatus": {
+          "dot": {
+            "type": "boolean",
+            "default": true,
+            "required": false,
+            "description": "Show the lifecycle status dot (or spinner while connecting). Default true."
+          },
+          "end": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Trailing content outside the live region (such as grid size \"80×24\" or a Reconnect button)."
           }
         }
       }
@@ -22358,6 +23295,23 @@
       "syntax-function",
       "syntax-type",
       "syntax-comment",
+      "terminal-black",
+      "terminal-red",
+      "terminal-green",
+      "terminal-yellow",
+      "terminal-blue",
+      "terminal-magenta",
+      "terminal-cyan",
+      "terminal-white",
+      "terminal-bright-black",
+      "terminal-bright-red",
+      "terminal-bright-green",
+      "terminal-bright-yellow",
+      "terminal-bright-blue",
+      "terminal-bright-magenta",
+      "terminal-bright-cyan",
+      "terminal-bright-white",
+      "terminal-selection",
       "media-on",
       "media-scrim",
       "media-shade",
@@ -22676,6 +23630,7 @@
     "font": [
       "ui",
       "mono",
+      "terminal",
       "normal",
       "medium"
     ],
@@ -22796,6 +23751,7 @@
       "status": "Status",
       "category": "Category",
       "syntax": "Syntax highlighting",
+      "terminal": "Terminal ANSI palette",
       "fixed": "Fixed colors for media, swatches and the canvas"
     },
     "tokens": {
@@ -24239,6 +25195,244 @@
           "hex": "#8f8f8f",
           "alpha": 1,
           "css": "#8f8f8f"
+        }
+      },
+      "terminal-black": {
+        "group": "terminal",
+        "use": "ANSI black ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#1f1f1f",
+          "alpha": 1,
+          "css": "#1f1f1f"
+        },
+        "dark": {
+          "hex": "#212121",
+          "alpha": 1,
+          "css": "#212121"
+        }
+      },
+      "terminal-red": {
+        "group": "terminal",
+        "use": "ANSI red ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#a84532",
+          "alpha": 1,
+          "css": "#a84532"
+        },
+        "dark": {
+          "hex": "#ed826c",
+          "alpha": 1,
+          "css": "#ed826c"
+        }
+      },
+      "terminal-green": {
+        "group": "terminal",
+        "use": "ANSI green ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#27713d",
+          "alpha": 1,
+          "css": "#27713d"
+        },
+        "dark": {
+          "hex": "#65c27c",
+          "alpha": 1,
+          "css": "#65c27c"
+        }
+      },
+      "terminal-yellow": {
+        "group": "terminal",
+        "use": "ANSI yellow ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#7c631f",
+          "alpha": 1,
+          "css": "#7c631f"
+        },
+        "dark": {
+          "hex": "#d1ac4e",
+          "alpha": 1,
+          "css": "#d1ac4e"
+        }
+      },
+      "terminal-blue": {
+        "group": "terminal",
+        "use": "ANSI blue ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#1c6b91",
+          "alpha": 1,
+          "css": "#1c6b91"
+        },
+        "dark": {
+          "hex": "#53b6eb",
+          "alpha": 1,
+          "css": "#53b6eb"
+        }
+      },
+      "terminal-magenta": {
+        "group": "terminal",
+        "use": "ANSI magenta ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#b82989",
+          "alpha": 1,
+          "css": "#b82989"
+        },
+        "dark": {
+          "hex": "#fb72c6",
+          "alpha": 1,
+          "css": "#fb72c6"
+        }
+      },
+      "terminal-cyan": {
+        "group": "terminal",
+        "use": "ANSI cyan ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#0a7381",
+          "alpha": 1,
+          "css": "#0a7381"
+        },
+        "dark": {
+          "hex": "#1ac6de",
+          "alpha": 1,
+          "css": "#1ac6de"
+        }
+      },
+      "terminal-white": {
+        "group": "terminal",
+        "use": "ANSI white ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#d4d4d4",
+          "alpha": 1,
+          "css": "#d4d4d4"
+        },
+        "dark": {
+          "hex": "#c9c9c9",
+          "alpha": 1,
+          "css": "#c9c9c9"
+        }
+      },
+      "terminal-bright-black": {
+        "group": "terminal",
+        "use": "ANSI bright black ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#656565",
+          "alpha": 1,
+          "css": "#656565"
+        },
+        "dark": {
+          "hex": "#8f8f8f",
+          "alpha": 1,
+          "css": "#8f8f8f"
+        }
+      },
+      "terminal-bright-red": {
+        "group": "terminal",
+        "use": "ANSI bright red ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#7c3325",
+          "alpha": 1,
+          "css": "#7c3325"
+        },
+        "dark": {
+          "hex": "#f6b0a1",
+          "alpha": 1,
+          "css": "#f6b0a1"
+        }
+      },
+      "terminal-bright-green": {
+        "group": "terminal",
+        "use": "ANSI bright green ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#225a31",
+          "alpha": 1,
+          "css": "#225a31"
+        },
+        "dark": {
+          "hex": "#a2e8b0",
+          "alpha": 1,
+          "css": "#a2e8b0"
+        }
+      },
+      "terminal-bright-yellow": {
+        "group": "terminal",
+        "use": "ANSI bright yellow ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#5d4a18",
+          "alpha": 1,
+          "css": "#5d4a18"
+        },
+        "dark": {
+          "hex": "#f1d181",
+          "alpha": 1,
+          "css": "#f1d181"
+        }
+      },
+      "terminal-bright-blue": {
+        "group": "terminal",
+        "use": "ANSI bright blue ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#22536d",
+          "alpha": 1,
+          "css": "#22536d"
+        },
+        "dark": {
+          "hex": "#addcf8",
+          "alpha": 1,
+          "css": "#addcf8"
+        }
+      },
+      "terminal-bright-magenta": {
+        "group": "terminal",
+        "use": "ANSI bright magenta ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#8d1767",
+          "alpha": 1,
+          "css": "#8d1767"
+        },
+        "dark": {
+          "hex": "#ffa2d7",
+          "alpha": 1,
+          "css": "#ffa2d7"
+        }
+      },
+      "terminal-bright-cyan": {
+        "group": "terminal",
+        "use": "ANSI bright cyan ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#085762",
+          "alpha": 1,
+          "css": "#085762"
+        },
+        "dark": {
+          "hex": "#59e7fe",
+          "alpha": 1,
+          "css": "#59e7fe"
+        }
+      },
+      "terminal-bright-white": {
+        "group": "terminal",
+        "use": "ANSI bright white ink for an embedded terminal renderer (read by useTerminalTheme).",
+        "light": {
+          "hex": "#ebebeb",
+          "alpha": 1,
+          "css": "#ebebeb"
+        },
+        "dark": {
+          "hex": "#fefefe",
+          "alpha": 1,
+          "css": "#fefefe"
+        }
+      },
+      "terminal-selection": {
+        "group": "terminal",
+        "use": "Selection highlight fill inside a terminal viewport, tuned so `text` clears 7:1 in both themes.",
+        "light": {
+          "hex": "#c2e4f8",
+          "alpha": 1,
+          "css": "#c2e4f8"
+        },
+        "dark": {
+          "hex": "#123d52",
+          "alpha": 1,
+          "css": "#123d52"
         }
       },
       "media-on": {
