@@ -24,6 +24,7 @@ const stage =
 
 export const fixture: Fixture = defineFixture({
   id: 'dialog',
+  playgroundDefaults: { inline: true, open: true },
   // Two renders by frame: the title prop (the sectioned centre) and the compact parts-only dialog (the default case).
   render: (props: Partial<DialogProps>) => {
     if (props.title !== undefined && props.title !== null)
@@ -172,19 +173,25 @@ export const fixture: Fixture = defineFixture({
     // An alert dialog whose first footer button is disabled at open: first focus skips it to the next enabled button.
     'alert-first-disabled': () => (
       <Dialog
-        defaultOpen
         role="alertdialog"
         size="sm"
         title="Stop the sync?"
         description="The current upload finishes first."
+        trigger={
+          <Button variant="soft" size="sm">
+            Open alert dialog
+          </Button>
+        }
         footer={
           <>
             <Button variant="soft" size="sm" disabled>
               Close
             </Button>
-            <Button tone="danger" size="sm">
-              Stop sync
-            </Button>
+            <DialogClose asChild>
+              <Button tone="danger" size="sm">
+                Stop sync
+              </Button>
+            </DialogClose>
           </>
         }
       />

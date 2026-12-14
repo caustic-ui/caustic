@@ -4,27 +4,42 @@ import { Button } from '../button/button.tsx';
 import { NumberField } from '../number-field/number-field.tsx';
 import { Popover, PopoverDescription } from './popover.tsx';
 
+const inlineLayoutBySide: Record<string, string> = {
+  top: 'flex flex-col-reverse items-start gap-10',
+  bottom: 'flex flex-col items-start gap-10',
+  left: 'flex flex-row-reverse items-start gap-10',
+  right: 'flex flex-row items-start gap-10',
+};
+
 export const fixture: Fixture = defineFixture({
   id: 'popover',
-  render: (props) => (
-    <div className="grid justify-items-start gap-10">
-      <Popover
-        inline
-        defaultOpen
-        title="Spacing"
-        showClose
-        closeLabel="Close"
-        anchor={
-          <Button variant="soft" size="sm">
-            Spacing
-          </Button>
-        }
-        {...props}
-      >
-        <PopoverDescription>Gap and padding are bound to tokens.</PopoverDescription>
-      </Popover>
-    </div>
-  ),
+  playgroundDefaults: { inline: true, showClose: true, open: true },
+  render: (props) => {
+    const side = typeof props.side === 'string' ? props.side : 'bottom';
+    const layoutClass =
+      props.inline === false
+        ? 'grid justify-items-start gap-10'
+        : (inlineLayoutBySide[side] ?? inlineLayoutBySide.bottom);
+    return (
+      <div className={layoutClass}>
+        <Popover
+          inline
+          defaultOpen
+          title="Spacing"
+          showClose
+          closeLabel="Close"
+          anchor={
+            <Button variant="soft" size="sm">
+              Spacing
+            </Button>
+          }
+          {...props}
+        >
+          <PopoverDescription>Gap and padding are bound to tokens.</PopoverDescription>
+        </Popover>
+      </div>
+    );
+  },
   examples: {
     anchored: () => (
       <div className="flex items-start gap-24">

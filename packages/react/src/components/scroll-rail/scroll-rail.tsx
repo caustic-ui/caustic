@@ -178,39 +178,34 @@ export function ScrollRail({
           </div>
         </div>
 
-        {controls && scrollable ? (
-          <>
-            <div
-              data-slot="scroll-rail-prev"
-              className={scrollRailControlVariants({ side: 'start' })}
+        {controls && overflow.start ? (
+          <div
+            data-slot="scroll-rail-prev"
+            className={scrollRailControlVariants({ side: 'start' })}
+          >
+            <IconButton
+              label={previousLabel}
+              variant="soft"
+              size="sm"
+              className="pointer-events-auto border border-border-subtle bg-surface-raised"
+              onClick={() => scrollByPage(-1)}
             >
-              <IconButton
-                label={previousLabel}
-                variant="soft"
-                size="sm"
-                disabled={!overflow.start}
-                className="pointer-events-auto border border-border-subtle bg-surface-raised"
-                onClick={() => scrollByPage(-1)}
-              >
-                <ChevronLeft />
-              </IconButton>
-            </div>
-            <div
-              data-slot="scroll-rail-next"
-              className={scrollRailControlVariants({ side: 'end' })}
+              <ChevronLeft />
+            </IconButton>
+          </div>
+        ) : null}
+        {controls && overflow.end ? (
+          <div data-slot="scroll-rail-next" className={scrollRailControlVariants({ side: 'end' })}>
+            <IconButton
+              label={nextLabel}
+              variant="soft"
+              size="sm"
+              className="pointer-events-auto border border-border-subtle bg-surface-raised"
+              onClick={() => scrollByPage(1)}
             >
-              <IconButton
-                label={nextLabel}
-                variant="soft"
-                size="sm"
-                disabled={!overflow.end}
-                className="pointer-events-auto border border-border-subtle bg-surface-raised"
-                onClick={() => scrollByPage(1)}
-              >
-                <ChevronRight />
-              </IconButton>
-            </div>
-          </>
+              <ChevronRight />
+            </IconButton>
+          </div>
         ) : null}
       </div>
     </ScrollRailContext.Provider>

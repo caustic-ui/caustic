@@ -16,17 +16,23 @@ function PreviewArtwork() {
 export const fixture: Fixture = defineFixture({
   id: 'aspect-frame',
   frame: (children) => <div className="w-full max-w-dialog-md">{children}</div>,
-  render: (props) => (
-    <AspectFrame {...props}>
-      <PreviewArtwork />
-      <AspectFrameOverlay placement="top-start">
-        <Badge variant="soft">Preview</Badge>
-      </AspectFrameOverlay>
-      <AspectFrameOverlay placement="bottom-end">
-        <Badge variant="outline">16:9</Badge>
-      </AspectFrameOverlay>
-    </AspectFrame>
-  ),
+  render: (props) => {
+    const ratioLabel =
+      typeof props.ratio === 'string' && props.ratio.length > 0
+        ? props.ratio.replace('/', ':')
+        : '16:9';
+    return (
+      <AspectFrame {...props}>
+        <PreviewArtwork />
+        <AspectFrameOverlay placement="top-start">
+          <Badge variant="soft">Preview</Badge>
+        </AspectFrameOverlay>
+        <AspectFrameOverlay placement="bottom-end">
+          <Badge variant="outline">{ratioLabel}</Badge>
+        </AspectFrameOverlay>
+      </AspectFrame>
+    );
+  },
   examples: {
     framedAndRatios: () => (
       <div className="grid w-full grid-cols-1 gap-16 min-[640px]:grid-cols-2">

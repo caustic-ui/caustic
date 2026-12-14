@@ -21,6 +21,7 @@ const RELEASES = [
 
 export const fixture: Fixture = defineFixture({
   id: 'scroll-rail',
+  playgroundDefaults: { controls: true },
   render: (props: Props) => (
     <ScrollRail controls label="Featured modules" {...props}>
       {RELEASES.map((item) => (

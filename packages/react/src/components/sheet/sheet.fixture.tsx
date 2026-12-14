@@ -1,11 +1,12 @@
 import { Copy, PanelBottom, PanelLeft, PanelRight } from '../../icons/index.ts';
 import type { ReactNode } from 'react';
+import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Button } from '../button/button.tsx';
 import { Checkbox } from '../checkbox/checkbox.tsx';
 import { Input } from '../input/input.tsx';
 import { Switch } from '../switch/switch.tsx';
-import { Sheet } from './sheet.tsx';
+import { Sheet, type SheetProps } from './sheet.tsx';
 
 // Canvas stage with a scrim over it; the sheet sits inside it. Sizes are token arithmetic.
 const sideStage =
@@ -13,7 +14,7 @@ const sideStage =
 const caseStage =
   'relative h-[calc(var(--cs-size-dialog-sm)-var(--cs-space-20))] w-[calc(var(--cs-size-sheet-md)*2)] max-w-full overflow-hidden rounded-md bg-bg-sunken canvas-grid [background-size:var(--cs-space-16)_var(--cs-space-16)]';
 const bottomStage =
-  'relative mx-auto h-[var(--cs-size-popover-md)] w-full max-w-[calc(var(--cs-size-sheet-md)-var(--cs-space-20))] overflow-hidden rounded-md bg-bg-sunken canvas-grid [background-size:var(--cs-space-16)_var(--cs-space-16)]';
+  'relative mx-auto h-[var(--cs-size-popover-md)] w-[calc(var(--cs-size-sheet-md)-var(--cs-space-20))] max-w-full overflow-hidden rounded-md bg-bg-sunken canvas-grid [background-size:var(--cs-space-16)_var(--cs-space-16)]';
 const scrim = <div aria-hidden className="absolute inset-0 bg-scrim" />;
 
 const Row = ({ children }: { children: ReactNode }) => (
@@ -23,33 +24,50 @@ const Count = ({ children }: { children: ReactNode }) => (
   <span className="text-caption tabular-nums text-text-tertiary">{children}</span>
 );
 
+function SheetDemo(props: Partial<SheetProps>) {
+  const [isOpen, setIsOpen] = useControllableState<boolean>({
+    value: props.open,
+    defaultValue: props.defaultOpen ?? true,
+    onChange: props.onOpenChange,
+  });
+  const edge = props.placement;
+  const isInline = props.inline !== false;
+  return (
+    <div className={edge === 'bottom' ? bottomStage : caseStage}>
+      {isOpen && isInline ? scrim : null}
+      {!isOpen ? (
+        <div className="grid h-full w-full place-items-center">
+          <Button variant="soft" size="sm" onClick={() => setIsOpen(true)}>
+            Open sheet
+          </Button>
+        </div>
+      ) : null}
+      <Sheet
+        inline
+        title="Filters"
+        footer={
+          <>
+            <Button variant="ghost" size="sm">
+              Reset
+            </Button>
+            <Button size="sm">Apply</Button>
+          </>
+        }
+        {...props}
+        open={isOpen}
+        onOpenChange={setIsOpen}
+      >
+        <p className="text-body text-text-secondary">Components</p>
+      </Sheet>
+    </div>
+  );
+}
+
 export const fixture: Fixture = defineFixture({
   id: 'sheet',
+  playgroundDefaults: { inline: true, open: true },
   // The stage follows the edge: a bottom sheet gets the short wide stage, a right sheet the side stage.
-  render: (props) => {
-    const edge = props.placement;
-    return (
-      <div className={edge === 'bottom' ? bottomStage : caseStage}>
-        {scrim}
-        <Sheet
-          inline
-          defaultOpen
-          title="Filters"
-          footer={
-            <>
-              <Button variant="ghost" size="sm">
-                Reset
-              </Button>
-              <Button size="sm">Apply</Button>
-            </>
-          }
-          {...props}
-        >
-          <p className="text-body text-text-secondary">Components</p>
-        </Sheet>
-      </div>
-    );
-  },
+  render: (props: Partial<SheetProps>) => <SheetDemo {...props} />,
   examples: {
     side: () => (
       <>

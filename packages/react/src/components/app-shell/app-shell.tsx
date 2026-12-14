@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useState,
   type ComponentProps,
   type JSX,
   type MouseEvent,
@@ -74,6 +75,9 @@ const AppShellContext = createContext<AppShellContextValue>({
 /** Tracks when sidebar children are rendered inside the mobile Sheet drawer. */
 const AppShellSheetContext = createContext(false);
 
+/** Internal host element ref used to scope the mobile navigation Sheet inside contained shells. */
+const AppShellFrameElementContext = createContext<HTMLDivElement | null>(null);
+
 /** Read the current AppShell layout state and panel toggle actions from any nested slot or control. */
 export function useAppShell(): AppShellContextValue {
   return useContext(AppShellContext);
@@ -140,6 +144,8 @@ export function AppShell({
   const span = headerSpan ?? 'stage';
   const sw = sidebarWidth ?? 'sm';
 
+  const [frameEl, setFrameEl] = useState<HTMLDivElement | null>(null);
+
   const [isSidebarOpen, setSidebarOpen] = useControllableState({
     value: sidebarOpen,
     defaultValue: defaultSidebarOpen,
@@ -203,22 +209,28 @@ export function AppShell({
 
   return (
     <AppShellContext.Provider value={ctx}>
-      <div data-slot="app-shell-frame" className={appShellFrameVariants({ contained })}>
+      <AppShellFrameElementContext.Provider value={frameEl}>
         <div
-          data-slot="app-shell"
-          data-variant={v}
-          data-header-span={span}
-          data-sidebar-width={sw}
-          data-sidebar-state={isSidebarOpen ? 'open' : 'closed'}
-          data-aside-state={isAsideOpen ? 'open' : 'closed'}
-          data-traffic-light-inset={trafficLightInset || undefined}
-          data-contained={contained || undefined}
-          className={cn(appShellVariants({ variant: v, contained }), className)}
-          {...props}
+          ref={setFrameEl}
+          data-slot="app-shell-frame"
+          className={appShellFrameVariants({ contained })}
         >
-          {children}
+          <div
+            data-slot="app-shell"
+            data-variant={v}
+            data-header-span={span}
+            data-sidebar-width={sw}
+            data-sidebar-state={isSidebarOpen ? 'open' : 'closed'}
+            data-aside-state={isAsideOpen ? 'open' : 'closed'}
+            data-traffic-light-inset={trafficLightInset || undefined}
+            data-contained={contained || undefined}
+            className={cn(appShellVariants({ variant: v, contained }), className)}
+            {...props}
+          >
+            {children}
+          </div>
         </div>
-      </div>
+      </AppShellFrameElementContext.Provider>
     </AppShellContext.Provider>
   );
 }
@@ -314,6 +326,7 @@ export function AppShellSidebar({
     setMobileNavOpen,
     mobileNavTitle,
   } = useContext(AppShellContext);
+  const frameEl = useContext(AppShellFrameElementContext);
   const w = width ?? sidebarWidth;
 
   return (
@@ -336,6 +349,7 @@ export function AppShellSidebar({
       <Sheet
         open={mobileNavOpen}
         onOpenChange={setMobileNavOpen}
+        container={contained ? frameEl : undefined}
         placement="left"
         size="sm"
         title={mobileNavTitle}

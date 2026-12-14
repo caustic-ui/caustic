@@ -791,7 +791,12 @@ export function BranchGraph({
                 <span className="flex shrink-0 items-center gap-4">{c.refs}</span>
               )}
               <span className="min-w-48 flex-1 truncate">{c.title}</span>
-              <span className="flex shrink-0 items-center gap-8 text-caption tabular-nums text-text-tertiary">
+              <span
+                className={cn(
+                  'flex shrink-0 items-center gap-8 text-caption tabular-nums',
+                  isSel ? 'text-text-secondary' : 'text-text-tertiary',
+                )}
+              >
                 {c.end !== undefined ? (
                   c.end
                 ) : (
@@ -926,7 +931,12 @@ export function BranchGraph({
                     color="var(--cs-color-text-tertiary)"
                   />
                   <span className="min-w-48 flex-1 truncate">{c.title}</span>
-                  <span className="flex shrink-0 items-center gap-8 text-caption tabular-nums text-text-tertiary">
+                  <span
+                    className={cn(
+                      'flex shrink-0 items-center gap-8 text-caption tabular-nums',
+                      isSel ? 'text-text-secondary' : 'text-text-tertiary',
+                    )}
+                  >
                     {c.end !== undefined ? (
                       c.end
                     ) : (
@@ -1126,7 +1136,12 @@ export function BranchGraph({
                       color="var(--branch-graph-lane-color)"
                     />
                     <span className="min-w-48 flex-1 truncate">{c.title}</span>
-                    <span className="flex shrink-0 items-center gap-8 text-caption tabular-nums text-text-tertiary">
+                    <span
+                      className={cn(
+                        'flex shrink-0 items-center gap-8 text-caption tabular-nums',
+                        isSel ? 'text-text-secondary' : 'text-text-tertiary',
+                      )}
+                    >
                       {c.end !== undefined ? (
                         c.end
                       ) : (

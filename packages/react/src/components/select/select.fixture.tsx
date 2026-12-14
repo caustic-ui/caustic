@@ -1,6 +1,13 @@
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Field } from '../field/field.tsx';
-import { Select, SelectGroup, SelectHeading, SelectOption, SelectSeparator } from './select.tsx';
+import {
+  Select,
+  SelectGroup,
+  SelectHeading,
+  SelectOption,
+  SelectSeparator,
+  type SelectProps,
+} from './select.tsx';
 
 const options = (selected: boolean) => (
   <>
@@ -18,9 +25,11 @@ const options = (selected: boolean) => (
 
 export const fixture: Fixture = defineFixture({
   id: 'select',
+  playgroundDefaults: { open: false },
   // Item-level props apply to the first option. The closed (portal) select is followed by an open inline
-  // listbox so every slot is present; in inline cases the single inline select carries the props.
-  render: ({ selected, inline, ...props }) =>
+  // listbox when open/defaultOpen are unset so every slot is present in tests; in inline or explicit open modes
+  // the single select carries the props.
+  render: ({ selected, inline, ...props }: Partial<SelectProps> & { selected?: boolean }) =>
     inline ? (
       <Select aria-label="Role" placeholder="Select a role" {...props} inline>
         {options(Boolean(selected))}
@@ -30,9 +39,21 @@ export const fixture: Fixture = defineFixture({
         <Select aria-label="Role" placeholder="Select a role" {...props}>
           {options(Boolean(selected))}
         </Select>
-        <Select aria-label="Role (open)" placeholder="Select a role" inline defaultOpen>
-          {options(Boolean(selected))}
-        </Select>
+        {props.open === undefined && props.defaultOpen === undefined ? (
+          <Select
+            aria-label="Role (open)"
+            placeholder="Select a role"
+            inline
+            defaultOpen
+            {...(props.variant !== undefined ? { variant: props.variant } : {})}
+            {...(props.size !== undefined ? { size: props.size } : {})}
+            {...(props.invalid !== undefined ? { invalid: props.invalid } : {})}
+            {...(props.disabled !== undefined ? { disabled: props.disabled } : {})}
+            {...(props.onValueChange !== undefined ? { onValueChange: props.onValueChange } : {})}
+          >
+            {options(Boolean(selected))}
+          </Select>
+        ) : null}
       </div>
     ),
   examples: {

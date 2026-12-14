@@ -1,5 +1,6 @@
 import { useRef, useState, type JSX } from 'react';
 import { Sparkles, Terminal } from '../../icons/index.ts';
+import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import type { ComboboxOptionData } from '../combobox/combobox.tsx';
 import { Textarea } from '../textarea/textarea.tsx';
@@ -32,11 +33,16 @@ function Demo({
 }: DemoProps): JSX.Element {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('/');
-  const [shown, setShown] = useState(open ?? true);
+  const [shown, setShown] = useControllableState<boolean>({
+    value: open,
+    defaultValue: true,
+    onChange: onOpenChange,
+  });
   const [active, setActive] = useState(0);
   const listId = 'suggestions-demo';
+  const alignClass = rest.side === 'bottom' ? 'content-start' : 'content-end';
   return (
-    <div className="grid min-h-[260px] w-[360px] content-end">
+    <div className={`grid min-h-[260px] w-[360px] max-w-full ${alignClass}`}>
       <Textarea
         ref={ref}
         aria-label="Message"
@@ -63,7 +69,6 @@ function Demo({
         }}
         onOpenChange={(next) => {
           setShown(next);
-          onOpenChange?.(next);
         }}
         {...rest}
       />
@@ -73,6 +78,7 @@ function Demo({
 
 export const fixture: Fixture = defineFixture({
   id: 'suggestion-list',
+  playgroundDefaults: { open: true },
   render: (props: DemoProps) => <Demo {...props} />,
   examples: {},
 });

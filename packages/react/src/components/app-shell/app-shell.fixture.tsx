@@ -22,8 +22,14 @@ const CHANNELS = ['Metrics', 'Logs', 'Traces', 'Alerts', 'Dashboards'];
 
 export const fixture: Fixture = defineFixture({
   id: 'app-shell',
+  playgroundDefaults: {
+    variant: 'connected',
+    sidebarWidth: 'sm',
+    trafficLightInset: true,
+    contained: true,
+  },
   render: (props: Props) => (
-    <div className="h-[360px] w-[min(960px,100vw)] overflow-hidden rounded-md border border-border-subtle">
+    <div className="h-[360px] w-[960px] max-w-full overflow-hidden rounded-md border border-border-subtle">
       <AppShell variant="connected" sidebarWidth="sm" trafficLightInset contained {...props}>
         <AppShellSidebar>
           <AppShellSidebarHeader draggable>

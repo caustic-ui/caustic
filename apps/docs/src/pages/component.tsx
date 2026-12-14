@@ -229,7 +229,7 @@ function ChoiceControl({
 }) {
   const long = choice.values.length > 4 || choice.values.join('').length > 34;
   return (
-    <div className="grid min-w-0 gap-8">
+    <div className="grid min-w-0 content-start self-start gap-8">
       <span className="font-ui text-caption font-medium text-text-tertiary">{choice.name}</span>
       {long ? (
         <Select aria-label={choice.name} value={value} onValueChange={onChange}>
@@ -276,6 +276,15 @@ const brief = (v: unknown): string => {
   }
 };
 
+const REOPEN_OVERLAY_IDS = new Set(['dialog', 'menu', 'command-palette']);
+
+function propNameFromChangeEvent(eventName: string): string | null {
+  const match = /^on([A-Z].*)Change$/.exec(eventName);
+  if (!match?.[1]) return null;
+  const stem = match[1];
+  return stem.charAt(0).toLowerCase() + stem.slice(1);
+}
+
 function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
   const { theme: globalTheme } = useSettings();
   const [prevGlobalTheme, setPrevGlobalTheme] = useState<Theme>(globalTheme);
@@ -288,38 +297,102 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [viewport, setViewport] = useState<ViewportPreset>('full');
   const [showControls, setShowControls] = useState(true);
+  const [resetKey, setResetKey] = useState(0);
+  const controlsPointerRef = useRef(false);
+  const controlsPointerTimerRef = useRef<number | undefined>(undefined);
   const isLayout = isLayoutComponent(entry);
 
   const choices = useMemo(() => choicesOf(entry), [entry]);
   const switches = useMemo(() => switchesOf(entry), [entry]);
   const eventNames = useMemo(() => rootEventsOf(entry), [entry]);
+  const switchNames = useMemo(() => new Set(switches.map((s) => s.name)), [switches]);
+  const choiceMap = useMemo(() => new Map(choices.map((c) => [c.name, c])), [choices]);
 
   const initialValues = useMemo(
-    () => Object.fromEntries(choices.map((c) => [c.name, c.default])),
-    [choices],
+    () =>
+      Object.fromEntries(
+        choices.map((c) => {
+          const override = fx.playgroundDefaults?.[c.name];
+          const val =
+            typeof override === 'string' && c.values.includes(override) ? override : c.default;
+          return [c.name, val];
+        }),
+      ),
+    [choices, fx.playgroundDefaults],
   );
+  const initialFlags = useMemo(() => {
+    const out: Record<string, boolean> = {};
+    for (const s of switches) {
+      const override = fx.playgroundDefaults?.[s.name];
+      if (typeof override === 'boolean') out[s.name] = override;
+    }
+    return out;
+  }, [switches, fx.playgroundDefaults]);
+
   const [values, setValues] = useState<Record<string, string>>(initialValues);
-  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const [flags, setFlags] = useState<Record<string, boolean>>(initialFlags);
   const [log, setLog] = useState<{ id: number; text: string }[]>([]);
+
+  useEffect(
+    () => () => {
+      if (controlsPointerTimerRef.current !== undefined) {
+        window.clearTimeout(controlsPointerTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const markControlsPointer = () => {
+    controlsPointerRef.current = true;
+    if (controlsPointerTimerRef.current !== undefined) {
+      window.clearTimeout(controlsPointerTimerRef.current);
+    }
+    controlsPointerTimerRef.current = window.setTimeout(() => {
+      controlsPointerRef.current = false;
+      controlsPointerTimerRef.current = undefined;
+    }, 0);
+  };
 
   const recorders = useMemo(
     () =>
       Object.fromEntries(
-        eventNames.map((name) => [
-          name,
-          (...args: unknown[]) =>
-            setLog((l) =>
-              [
-                {
-                  id: (l[0]?.id ?? 0) + 1,
-                  text: `${name}(${args.map(brief).filter(Boolean).join(', ')})`,
-                },
-                ...l,
-              ].slice(0, 6),
-            ),
-        ]),
+        eventNames.map((name) => {
+          const syncedProp = propNameFromChangeEvent(name);
+          const syncsBoolean = syncedProp !== null && switchNames.has(syncedProp);
+          const syncedChoice = syncedProp !== null ? choiceMap.get(syncedProp) : undefined;
+          const isOpenFlag =
+            syncedProp !== null && (syncedProp === 'open' || syncedProp.endsWith('Open'));
+          return [
+            name,
+            (...args: unknown[]) => {
+              setLog((l) =>
+                [
+                  {
+                    id: (l[0]?.id ?? 0) + 1,
+                    text: `${name}(${args.map(brief).filter(Boolean).join(', ')})`,
+                  },
+                  ...l,
+                ].slice(0, 6),
+              );
+              const next = args[0];
+              if (syncsBoolean && syncedProp !== null && typeof next === 'boolean') {
+                // Keep controlled open overlays mounted while the user interacts with Props panel controls
+                // (e.g. changing Tooltip/Popover `side` without outside-pointer dismissal turning `open` off).
+                if (!next && isOpenFlag && controlsPointerRef.current) return;
+                setFlags((f) => (f[syncedProp] === next ? f : { ...f, [syncedProp]: next }));
+              } else if (
+                syncedChoice !== undefined &&
+                syncedProp !== null &&
+                typeof next === 'string' &&
+                syncedChoice.values.includes(next)
+              ) {
+                setValues((v) => (v[syncedProp] === next ? v : { ...v, [syncedProp]: next }));
+              }
+            },
+          ];
+        }),
       ),
-    [eventNames],
+    [eventNames, switchNames, choiceMap],
   );
 
   const props: Record<string, unknown> = {
@@ -337,13 +410,31 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
 
   const reset = () => {
     setValues(initialValues);
-    setFlags({});
+    setFlags(initialFlags);
     setLog([]);
+    setResetKey((k) => k + 1);
   };
 
+  // Remount only on explicit Reset or when a `default*` prop changes (which React reads only on mount),
+  // preserving internal uncontrolled state (e.g. Select chosen value) across unrelated prop edits.
+  const remountKey = useMemo(() => {
+    const defaultEntries = [
+      ...Object.entries(values).filter(([k]) => k.startsWith('default')),
+      ...Object.entries(flags).filter(([k]) => k.startsWith('default')),
+    ];
+    return `${resetKey}:${JSON.stringify(defaultEntries)}`;
+  }, [resetKey, values, flags]);
+
+  const showReopenTrigger = REOPEN_OVERLAY_IDS.has(entry.id) && flags.open === false;
+
   const renderStageContent = () => (
-    <Boundary key={JSON.stringify([values, flags])} label={`${entry.id} playground`}>
+    <Boundary key={remountKey} label={`${entry.id} playground`}>
       {frameOf(fx)(fx.render(props))}
+      {showReopenTrigger ? (
+        <Button size="sm" variant="soft" onClick={() => setFlags((f) => ({ ...f, open: true }))}>
+          Open {entry.name}
+        </Button>
+      ) : null}
     </Boundary>
   );
 
@@ -501,9 +592,10 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
 
           {hasControls ? (
             <div
+              onPointerDownCapture={markControlsPointer}
               className={
                 isLayout
-                  ? 'grid min-w-0 content-start gap-16 rounded-lg bg-surface p-16 min-[900px]:grid-cols-2'
+                  ? 'grid min-w-0 content-start items-start gap-16 rounded-lg bg-surface p-16 min-[900px]:grid-cols-2'
                   : 'grid min-w-0 content-start gap-16 rounded-lg bg-surface p-16'
               }
             >
@@ -595,6 +687,7 @@ function Playground({ entry, fx }: { entry: CatalogComponent; fx: Fixture }) {
             {hasControls && showControls ? (
               <aside
                 aria-label="Playground controls"
+                onPointerDownCapture={markControlsPointer}
                 className="hidden w-shell-list shrink-0 overflow-y-auto border-l border-border-subtle bg-surface p-16 min-[900px]:grid min-[900px]:content-start min-[900px]:gap-16"
               >
                 {controlsContent}

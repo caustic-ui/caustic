@@ -23,7 +23,7 @@ type AppShellFrameAxes = { contained?: boolean };
 export const appShellFrameVariants: VariantFn<AppShellFrameAxes> = cva(
   '@container w-full min-w-0',
   {
-    variants: { contained: { true: 'h-full min-h-0', false: '' } },
+    variants: { contained: { true: 'relative h-full min-h-0 overflow-hidden', false: '' } },
     defaultVariants: { contained: false },
   },
 );

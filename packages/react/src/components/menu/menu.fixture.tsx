@@ -2,6 +2,7 @@ import { Check, Moon, Palette, Trash2, WandSparkles } from '../../icons/index.ts
 import { defined } from '../../lib/defined.ts';
 import { defineFixture, withParts, type Fixture } from '../../lib/fixture.ts';
 import { Badge } from '../badge/badge.tsx';
+import { Button } from '../button/button.tsx';
 import { Kbd } from '../kbd/kbd.tsx';
 import { PickerTrigger, PickerTriggerChevron } from '../picker-trigger/picker-trigger.tsx';
 import { Menu, MenuGroup, MenuHeading, MenuItem, MenuSeparator } from './menu.tsx';
@@ -17,9 +18,24 @@ const recorder = (value: unknown) => {
 
 export const fixture: Fixture = defineFixture({
   id: 'menu',
+  playgroundDefaults: { inline: true, open: true },
   // Item-level props (selected, danger, disabled, onSelect) apply to the first MenuItem.
   render: withParts(({ selected, danger, disabled, onSelect, icon: _i, end: _e, ...menu }) => (
-    <Menu aria-label="Themes" {...menu} inline defaultOpen>
+    <Menu
+      aria-label="Themes"
+      inline
+      defaultOpen
+      {...(menu.inline === false
+        ? {
+            trigger: (
+              <Button variant="soft" size="sm">
+                Themes
+              </Button>
+            ),
+          }
+        : {})}
+      {...menu}
+    >
       <MenuGroup>
         <MenuHeading>Themes</MenuHeading>
         <MenuItem

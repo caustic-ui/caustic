@@ -13,6 +13,8 @@ export interface Fixture {
   examples: Record<string, () => ReactNode>;
   /** Optional wrapper for cases (e.g. a fixed-width column or an open overlay container). */
   frame?: (children: ReactNode) => ReactNode;
+  /** Initial Docs Playground control values when the fixture overrides component defaults (e.g. inline, showClose, controls, contained). */
+  playgroundDefaults?: Record<string, unknown>;
 }
 
 /** A render that also wants the part events: they are merged under the root props. */

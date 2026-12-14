@@ -25,10 +25,11 @@ export const fixture: Fixture = defineFixture({
       maxRatio={0.75}
       stackBelow="sm"
       gap="sm"
+      className={props.direction === 'vertical' ? 'h-[440px]' : undefined}
       {...props}
     >
       <ResizableSplitPrimary>
-        <Card className="h-full">
+        <Card className="h-full overflow-y-auto">
           <CardHeader>
             <CardHeading>
               <CardTitle>Request outline</CardTitle>
@@ -43,7 +44,7 @@ export const fixture: Fixture = defineFixture({
         </Card>
       </ResizableSplitPrimary>
       <ResizableSplitSecondary>
-        <Card className="h-full">
+        <Card className="h-full overflow-y-auto">
           <CardHeader>
             <CardHeading>
               <CardTitle>Response inspector</CardTitle>

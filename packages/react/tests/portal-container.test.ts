@@ -19,7 +19,11 @@ void test('every Radix portal in a component takes the portal container', () => 
       const text = readFileSync(join(components, dir, file), 'utf8');
       for (const m of text.matchAll(/<[A-Za-z]+\.Portal\b[^>]*>/g)) {
         portals += 1;
-        if (!m[0].includes('container={portalContainer}')) missing.push(`${dir}/${file}: ${m[0]}`);
+        const usesContext =
+          m[0].includes('container={portalContainer}') ||
+          (m[0].includes('container={mountContainer}') &&
+            /const\s+mountContainer\s*=\s*[^;\n]*portalContainer/.test(text));
+        if (!usesContext) missing.push(`${dir}/${file}: ${m[0]}`);
       }
     }
   }

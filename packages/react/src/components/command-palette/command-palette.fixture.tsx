@@ -21,6 +21,7 @@ const groups: CommandPaletteGroup[] = [
 
 export const fixture: Fixture = defineFixture({
   id: 'command-palette',
+  playgroundDefaults: { inline: true, open: true },
   render: (props) => (
     <CommandPalette
       inline

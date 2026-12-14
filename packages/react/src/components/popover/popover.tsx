@@ -1,7 +1,9 @@
 'use client';
 import * as P from '@radix-ui/react-popover';
 import {
+  cloneElement,
   createContext,
+  isValidElement,
   useContext,
   useEffect,
   useId,
@@ -9,6 +11,7 @@ import {
   useState,
   type ComponentProps,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type JSX,
 } from 'react';
@@ -150,9 +153,21 @@ export function Popover({
       onKeyDown?.(e);
       if (e.key === 'Escape') setShown(false);
     };
+    const inlineAnchor = isValidElement<{
+      onClick?: (e: MouseEvent) => void;
+      'aria-expanded'?: boolean;
+    }>(anchor)
+      ? cloneElement(anchor, {
+          'aria-expanded': shown,
+          onClick: (e: MouseEvent) => {
+            anchor.props.onClick?.(e);
+            if (!e.defaultPrevented) setShown(!shown);
+          },
+        })
+      : anchor;
     return (
       <>
-        {anchor}
+        {inlineAnchor}
         {entry && (
           <div
             data-slot="popover"
