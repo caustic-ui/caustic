@@ -26,7 +26,10 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     label: 'Accessible name of the info button, for example "About retention". Required.',
     children: 'The help text. A string renders as a description.',
-    buttonSize: 'Hit target of the info button: xs (28, default) or sm (32).',
+    buttonSize:
+      'Hit target of the info button: xs (28, default), sm (32), or inline (20 visual box with expanded 24 hit target for tight label lines).',
+    triggerProps:
+      'Extra props forwarded to the trigger button (such as disabled, id, className, or data-*).',
     side: 'Side of the button the panel opens on. Default top.',
     align: 'Alignment of the panel against the button. Default start.',
     open: 'Controlled open state.',

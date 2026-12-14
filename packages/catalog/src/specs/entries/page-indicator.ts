@@ -31,12 +31,16 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultValue: 'Initial current page when uncontrolled. Default 0.',
     done: 'Function from a page index to whether that page is done. A done bar is filled, an open bar is hollow.',
     labels: 'Accessible name of each page, one per index. Default "Page n".',
+    titles: 'Optional hover tooltip title per bar, one per index.',
+    disabled: 'Disable all bars and navigation controls. Default false.',
     size: 'Mark size: xs (4px bars) or sm (6px bars, default).',
     showControls:
       'Show previous and next buttons around the bars. Needs previousLabel and nextLabel.',
     previousLabel: 'Accessible name of the previous button.',
     nextLabel: 'Accessible name of the next button.',
     showCount: 'Show the "n / total" count after the bars.',
+    countLabel:
+      'Formatter for the visible count when showCount is true (receives 1-based current page and total).',
   },
   events: {
     onValueChange:

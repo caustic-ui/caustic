@@ -29,9 +29,15 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     anchor: 'Ref to the text field the list is attached to and that keeps focus.',
     open: 'Whether the list is shown. Controlled by the caller.',
-    options: 'The suggestions, as Combobox options.',
-    activeIndex: 'Index of the active option, or -1 for none. Controlled.',
-    emptyMessage: 'Shown when there are no options. Without it the list closes when empty.',
+    options: 'Flat suggestions, as Combobox options (optional when groups is passed).',
+    groups:
+      'Grouped suggestions with section headings and dividers. Indices flatten in document order for activeIndex.',
+    activeIndex: 'Index of the active option across flattened options, or -1 for none. Controlled.',
+    emptyMessage:
+      'Shown when there are no options. Without it (and without notice/footer) the list closes when empty.',
+    notice:
+      'Non-selectable status or hint notice rendered outside role="listbox" (never receives activeIndex).',
+    footer: 'Non-selectable footer rendered below the listbox outside role="listbox".',
     id: 'The id of the listbox, for aria-controls. Generated when omitted.',
     label: 'Accessible name of the listbox.',
     side: 'Side of the field the list opens on. Default top, with collision flip.',

@@ -1,5 +1,5 @@
 'use client';
-import { useRef, type ComponentProps, type JSX, type KeyboardEvent } from 'react';
+import { useRef, type ComponentProps, type JSX, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from '../../icons/index.ts';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -26,6 +26,10 @@ export interface PageIndicatorProps extends Omit<ComponentProps<'div'>, 'onChang
   done?: (index: number) => boolean;
   /** Accessible name of each page, one per index. Default "Page n". */
   labels?: readonly string[];
+  /** Optional hover tooltip title per bar, one per index. */
+  titles?: readonly (string | undefined)[];
+  /** Disable all bars and navigation controls. Default false. */
+  disabled?: boolean;
   /** Mark size: xs or sm (default). */
   size?: PageIndicatorSize;
   /** Show previous and next buttons around the bars. Needs previousLabel and nextLabel. Default false. */
@@ -36,6 +40,8 @@ export interface PageIndicatorProps extends Omit<ComponentProps<'div'>, 'onChang
   nextLabel?: string;
   /** Show the "n / total" count after the bars. Default false. */
   showCount?: boolean;
+  /** Format the visible count text when showCount is true (receives 1-based current page and total). Default `${current} / ${total}`. */
+  countLabel?: (current: number, total: number) => ReactNode;
 }
 
 /**
@@ -50,11 +56,14 @@ export function PageIndicator({
   onValueChange,
   done,
   labels,
+  titles,
+  disabled = false,
   size = 'sm',
   showControls = false,
   previousLabel,
   nextLabel,
   showCount = false,
+  countLabel,
   className,
   onKeyDown,
   ...props
@@ -68,13 +77,14 @@ export function PageIndicator({
   const at = Math.min(Math.max(current, 0), last);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const go = (index: number, focus: boolean) => {
+    if (disabled) return;
     const next = Math.min(Math.max(index, 0), last);
     setCurrent(next);
     if (focus) refs.current[next]?.focus();
   };
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
-    if (e.defaultPrevented) return;
+    if (disabled || e.defaultPrevented) return;
     const horizontal = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
     const step =
       e.key === 'ArrowRight'
@@ -98,6 +108,7 @@ export function PageIndicator({
     <div
       data-slot="page-indicator"
       data-size={size}
+      data-disabled={disabled || undefined}
       role="group"
       className={cn(pageIndicatorRoot, className)}
       {...props}
@@ -107,7 +118,7 @@ export function PageIndicator({
           data-slot="page-indicator-previous"
           size="xs"
           label={previousLabel}
-          disabled={at <= 0}
+          disabled={disabled || at <= 0}
           onClick={() => go(at - 1, false)}
         >
           <ChevronLeft />
@@ -123,12 +134,14 @@ export function PageIndicator({
                 refs.current[index] = el;
               }}
               type="button"
+              disabled={disabled}
+              title={titles?.[index]}
               data-slot="page-indicator-bar"
               data-current={index === at || undefined}
               data-done={isDone || undefined}
               aria-label={labels?.[index] ?? `Page ${index + 1}`}
               aria-current={index === at ? 'step' : undefined}
-              tabIndex={index === at ? 0 : -1}
+              tabIndex={disabled ? -1 : index === at ? 0 : -1}
               className={pageIndicatorBarVariants({ size })}
               onClick={() => go(index, false)}
             >
@@ -145,7 +158,7 @@ export function PageIndicator({
           data-slot="page-indicator-next"
           size="xs"
           label={nextLabel}
-          disabled={at >= last}
+          disabled={disabled || at >= last}
           onClick={() => go(at + 1, false)}
         >
           <ChevronRight />
@@ -153,7 +166,7 @@ export function PageIndicator({
       )}
       {showCount && (
         <span data-slot="page-indicator-count" className={pageIndicatorCount}>
-          {at + 1} / {count}
+          {countLabel ? countLabel(at + 1, count) : `${at + 1} / ${count}`}
         </span>
       )}
     </div>

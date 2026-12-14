@@ -1,1 +1,6 @@
-export { InfoTip, type InfoTipProps } from './info-tip.tsx';
+export {
+  InfoTip,
+  type InfoTipButtonSize,
+  type InfoTipProps,
+  type InfoTipTriggerProps,
+} from './info-tip.tsx';

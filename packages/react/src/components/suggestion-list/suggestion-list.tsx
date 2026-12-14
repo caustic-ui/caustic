@@ -1,12 +1,23 @@
 'use client';
 import * as Popover from '@radix-ui/react-popover';
-import { useEffect, useId, useRef, type JSX, type ReactNode, type RefObject } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  type JSX,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import {
   comboboxBadgeVariants,
   comboboxDescriptionVariants,
   comboboxEmptyVariants,
+  comboboxFooterVariants,
+  comboboxGroupVariants,
   comboboxLabelVariants,
   comboboxLeadingVariants,
   comboboxListboxVariants,
@@ -14,8 +25,13 @@ import {
   comboboxOptionVariants,
   comboboxTextVariants,
 } from '../combobox/combobox.variants.ts';
-import type { ComboboxOptionData } from '../combobox/combobox.tsx';
-import { menuItemVariants, menuSurfaceVariants } from '../menu/menu.variants.ts';
+import type { ComboboxGroupData, ComboboxOptionData } from '../combobox/combobox.tsx';
+import {
+  menuHeadingVariants,
+  menuItemVariants,
+  menuSeparatorVariants,
+  menuSurfaceVariants,
+} from '../menu/menu.variants.ts';
 
 /** The attributes a text field needs so a screen reader links it to the list. */
 export interface SuggestionInputProps {
@@ -65,16 +81,22 @@ export interface SuggestionListProps {
   open: boolean;
   /** Fires when the list asks to close (Escape, a press outside the field and the list). */
   onOpenChange?: (open: boolean) => void;
-  /** The suggestions, as Combobox options (label, leading, description, meta, badge, disabled). */
-  options: readonly ComboboxOptionData[];
-  /** Index of the active option, or -1 for none. Controlled. */
+  /** Flat suggestions, as Combobox options (label, leading, description, meta, badge, disabled). Optional when groups is passed. */
+  options?: readonly ComboboxOptionData[];
+  /** Grouped suggestions with section headings and dividers. Indices flatten in document order for activeIndex. */
+  groups?: readonly ComboboxGroupData[];
+  /** Index of the active option across flattened options, or -1 for none. Controlled. */
   activeIndex: number;
   /** Fires when the arrow keys, Home or End move the active option, or the pointer hovers one. */
   onActiveIndexChange: (index: number) => void;
   /** Fires with the chosen option and what chose it: plain Enter, plain Tab or a press. */
   onSelect: (option: ComboboxOptionData, trigger: SuggestionSelectTrigger) => void;
-  /** Shown when there are no options. Without it the list closes when empty. */
+  /** Shown when there are no options. Without it (and without notice/footer) the list closes when empty. */
   emptyMessage?: ReactNode;
+  /** Non-selectable status or hint notice rendered outside role="listbox" (never receives activeIndex). */
+  notice?: ReactNode;
+  /** Non-selectable footer rendered below the listbox outside role="listbox". */
+  footer?: ReactNode;
   /** The `id` of the listbox, used for aria-controls. Default is generated; pass it to suggestionInputProps. */
   id?: string;
   /** Accessible name of the listbox. */
@@ -83,6 +105,11 @@ export interface SuggestionListProps {
   side?: 'top' | 'bottom';
   className?: string;
 }
+
+type IndexedSection = {
+  label?: ReactNode;
+  items: { option: ComboboxOptionData; index: number }[];
+};
 
 /**
  * A listbox for suggestions (slash commands, mentions) that appears beside a text field while the user types in it. The
@@ -96,10 +123,13 @@ export function SuggestionList({
   open,
   onOpenChange,
   options,
+  groups,
   activeIndex,
   onActiveIndexChange,
   onSelect,
   emptyMessage,
+  notice,
+  footer,
   id,
   label,
   side = 'top',
@@ -108,22 +138,71 @@ export function SuggestionList({
   const portalContainer = usePortalContainer();
   const generated = useId();
   const listId = id ?? generated;
-  const empty = options.length === 0;
-  const shown = open && (!empty || (emptyMessage !== null && emptyMessage !== undefined));
+
+  const { flatOptions, sections, grouped } = useMemo(() => {
+    const flat: ComboboxOptionData[] = [];
+    const secs: IndexedSection[] = [];
+    if (groups && groups.length > 0) {
+      for (const g of groups) {
+        if (g.options.length === 0) continue;
+        const items = g.options.map((option) => {
+          const index = flat.length;
+          flat.push(option);
+          return { option, index };
+        });
+        secs.push({ label: g.label, items });
+      }
+      return { flatOptions: flat, sections: secs, grouped: secs.length > 0 };
+    }
+    const list = options ?? [];
+    const items = list.map((option, index) => {
+      flat.push(option);
+      return { option, index };
+    });
+    if (items.length > 0) secs.push({ items });
+    return { flatOptions: flat, sections: secs, grouped: false };
+  }, [groups, options]);
+
+  const empty = flatOptions.length === 0;
+  const hasNotice = notice !== null && notice !== undefined && notice !== false;
+  const hasFooter = footer !== null && footer !== undefined && footer !== false;
+  const hasEmpty = emptyMessage !== null && emptyMessage !== undefined && emptyMessage !== false;
+  const shown = open && (!empty || hasEmpty || hasNotice || hasFooter);
+
   // Latest values for the native key listener, so it is attached once per field and never stale.
-  const live = useRef({ options, activeIndex, onActiveIndexChange, onSelect, onOpenChange, shown });
+  const live = useRef({
+    flatOptions,
+    activeIndex,
+    onActiveIndexChange,
+    onSelect,
+    onOpenChange,
+    shown,
+  });
   useEffect(() => {
-    live.current = { options, activeIndex, onActiveIndexChange, onSelect, onOpenChange, shown };
+    live.current = { flatOptions, activeIndex, onActiveIndexChange, onSelect, onOpenChange, shown };
   });
 
   useEffect(() => {
     const field = anchor.current;
     if (!field) return undefined;
     const step = (from: number, dir: 1 | -1): number => {
-      const { options: list } = live.current;
+      const { flatOptions: list } = live.current;
       for (let n = 1; n <= list.length; n += 1) {
         const at = (((from + dir * n) % list.length) + list.length) % list.length;
         if (!list[at]?.disabled) return at;
+      }
+      return -1;
+    };
+    const firstEnabled = (fromEnd: boolean): number => {
+      const { flatOptions: list } = live.current;
+      if (fromEnd) {
+        for (let i = list.length - 1; i >= 0; i -= 1) {
+          if (!list[i]?.disabled) return i;
+        }
+        return -1;
+      }
+      for (let i = 0; i < list.length; i += 1) {
+        if (!list[i]?.disabled) return i;
       }
       return -1;
     };
@@ -136,13 +215,17 @@ export function SuggestionList({
         e.stopPropagation();
       };
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        if (now.options.length === 0) return;
+        if (now.flatOptions.length === 0) return;
         swallow();
         now.onActiveIndexChange(step(now.activeIndex, e.key === 'ArrowDown' ? 1 : -1));
+      } else if (e.key === 'Home' || e.key === 'End') {
+        if (now.flatOptions.length === 0) return;
+        swallow();
+        now.onActiveIndexChange(firstEnabled(e.key === 'End'));
       } else if (e.key === 'Enter' || e.key === 'Tab') {
         // Shift+Enter (new line), Meta/Ctrl+Enter (send) and Shift+Tab (focus back) belong to the field.
         if (e.key === 'Enter' ? e.shiftKey || e.metaKey || e.ctrlKey : e.shiftKey) return;
-        const option = now.options[now.activeIndex];
+        const option = now.flatOptions[now.activeIndex];
         if (!option || option.disabled) return;
         swallow();
         now.onSelect(option, e.key === 'Enter' ? 'enter' : 'tab');
@@ -158,6 +241,54 @@ export function SuggestionList({
   }, [anchor]);
 
   if (!shown) return null;
+
+  const renderOption = ({ option: o, index: i }: { option: ComboboxOptionData; index: number }) => {
+    const off = o.disabled === true;
+    const active = i === activeIndex;
+    return (
+      <button
+        key={o.value}
+        id={`${listId}-option-${i}`}
+        type="button"
+        role="option"
+        tabIndex={-1}
+        aria-selected={active}
+        aria-disabled={off || undefined}
+        data-slot="suggestion-list-option"
+        data-highlighted={active ? '' : undefined}
+        data-disabled={off ? '' : undefined}
+        className={cn('group', menuItemVariants({ size: 'md' }), comboboxOptionVariants())}
+        onMouseDown={(e) => e.preventDefault()}
+        onMouseMove={() => {
+          if (!off && !active) onActiveIndexChange(i);
+        }}
+        onClick={() => {
+          if (!off) onSelect(o, 'press');
+        }}
+      >
+        {o.leading !== null && o.leading !== undefined && (
+          <span aria-hidden="true" className={comboboxLeadingVariants()}>
+            {o.leading}
+          </span>
+        )}
+        <span className={comboboxTextVariants()}>
+          <span className={comboboxLabelVariants()}>{o.label}</span>
+          {o.description !== null && o.description !== undefined && (
+            <span className={comboboxDescriptionVariants()}>{o.description}</span>
+          )}
+        </span>
+        {o.meta !== null && o.meta !== undefined && (
+          <span className={comboboxMetaVariants()}>{o.meta}</span>
+        )}
+        {o.badge !== null && o.badge !== undefined && (
+          <span data-slot="suggestion-list-badge" className={comboboxBadgeVariants()}>
+            {o.badge}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
     <Popover.Root open onOpenChange={(next) => onOpenChange?.(next)}>
       <Popover.Anchor virtualRef={anchor} />
@@ -180,76 +311,78 @@ export function SuggestionList({
             className,
           )}
         >
+          {hasNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              data-slot="suggestion-list-notice"
+              className="border-b border-border-subtle px-12 py-8 text-caption text-text-secondary"
+            >
+              {notice}
+            </div>
+          )}
           <div
             id={listId}
             role="listbox"
             aria-label={label}
             data-slot="suggestion-list-listbox"
-            className={comboboxListboxVariants({ mode: 'popup', grouped: false })}
+            className={comboboxListboxVariants({ mode: 'popup', grouped })}
           >
             {empty ? (
-              <div
-                role="option"
-                aria-disabled="true"
-                aria-selected="false"
-                data-slot="suggestion-list-empty"
-                className={comboboxEmptyVariants({ size: 'md' })}
-              >
-                {emptyMessage}
-              </div>
+              hasEmpty ? (
+                <div
+                  role="option"
+                  aria-disabled="true"
+                  aria-selected="false"
+                  data-slot="suggestion-list-empty"
+                  className={comboboxEmptyVariants({ size: 'md' })}
+                >
+                  {emptyMessage}
+                </div>
+              ) : null
             ) : (
-              options.map((o, i) => {
-                const off = o.disabled === true;
-                const active = i === activeIndex;
+              sections.map((s, si) => {
+                if (s.label === undefined) {
+                  return <Fragment key="options">{s.items.map(renderOption)}</Fragment>;
+                }
+                const headingId = `${listId}-g${si}`;
                 return (
-                  <button
-                    key={o.value}
-                    id={`${listId}-option-${i}`}
-                    type="button"
-                    role="option"
-                    tabIndex={-1}
-                    aria-selected={active}
-                    aria-disabled={off || undefined}
-                    data-slot="suggestion-list-option"
-                    data-highlighted={active ? '' : undefined}
-                    data-disabled={off ? '' : undefined}
-                    className={cn(
-                      'group',
-                      menuItemVariants({ size: 'md' }),
-                      comboboxOptionVariants(),
+                  <Fragment key={headingId}>
+                    {si > 0 && (
+                      <div
+                        role="presentation"
+                        data-slot="suggestion-list-separator"
+                        className={menuSeparatorVariants()}
+                      />
                     )}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onMouseMove={() => {
-                      if (!off && !active) onActiveIndexChange(i);
-                    }}
-                    onClick={() => {
-                      if (!off) onSelect(o, 'press');
-                    }}
-                  >
-                    {o.leading !== null && o.leading !== undefined && (
-                      <span aria-hidden="true" className={comboboxLeadingVariants()}>
-                        {o.leading}
-                      </span>
-                    )}
-                    <span className={comboboxTextVariants()}>
-                      <span className={comboboxLabelVariants()}>{o.label}</span>
-                      {o.description !== null && o.description !== undefined && (
-                        <span className={comboboxDescriptionVariants()}>{o.description}</span>
-                      )}
-                    </span>
-                    {o.meta !== null && o.meta !== undefined && (
-                      <span className={comboboxMetaVariants()}>{o.meta}</span>
-                    )}
-                    {o.badge !== null && o.badge !== undefined && (
-                      <span data-slot="suggestion-list-badge" className={comboboxBadgeVariants()}>
-                        {o.badge}
-                      </span>
-                    )}
-                  </button>
+                    <div
+                      role="group"
+                      aria-labelledby={headingId}
+                      data-slot="suggestion-list-group"
+                      className={comboboxGroupVariants()}
+                    >
+                      <div
+                        id={headingId}
+                        data-slot="suggestion-list-heading"
+                        className={cn(
+                          menuHeadingVariants({ caps: true, size: 'md' }),
+                          'tracking-kicker',
+                        )}
+                      >
+                        {s.label}
+                      </div>
+                      {s.items.map(renderOption)}
+                    </div>
+                  </Fragment>
                 );
               })
             )}
           </div>
+          {hasFooter && (
+            <div data-slot="suggestion-list-footer" className={comboboxFooterVariants()}>
+              {footer}
+            </div>
+          )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
