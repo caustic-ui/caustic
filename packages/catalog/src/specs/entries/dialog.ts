@@ -34,6 +34,8 @@ export const entry: CatalogEntryInput = defineEntry({
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial state. Inline defaults to open.',
     modal: 'Trap focus and hide the page from assistive tech.',
+    container:
+      'Mount and scope the dialog inside this container element instead of the viewport. With modal enabled, only sibling children of container become inert while the rest of the page stays interactive.',
     trigger: 'Element that opens the dialog (rendered with asChild).',
     title:
       'Header title. Given, the dialog renders the sectioned frame: DialogHeader (icon tile, title, description, close), DialogBody around the children and DialogFooter around footer.',

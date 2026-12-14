@@ -60,6 +60,7 @@ export * from './components/empty-state/index.ts';
 export * from './components/field/index.ts';
 export * from './components/file-upload/index.ts';
 export * from './components/floating-bar/index.ts';
+export * from './components/floating-panel/index.ts';
 export * from './components/font-options/index.ts';
 export * from './components/gradient-editor/index.ts';
 export * from './components/grid-tracks/index.ts';

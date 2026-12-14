@@ -47,6 +47,7 @@ import { fixture as emptyState } from './components/empty-state/empty-state.fixt
 import { fixture as field } from './components/field/field.fixture.tsx';
 import { fixture as fileUpload } from './components/file-upload/file-upload.fixture.tsx';
 import { fixture as floatingBar } from './components/floating-bar/floating-bar.fixture.tsx';
+import { fixture as floatingPanel } from './components/floating-panel/floating-panel.fixture.tsx';
 import { fixture as fontOptions } from './components/font-options/font-options.fixture.tsx';
 import { fixture as gradientEditor } from './components/gradient-editor/gradient-editor.fixture.tsx';
 import { fixture as gridTracks } from './components/grid-tracks/grid-tracks.fixture.tsx';
@@ -167,6 +168,7 @@ export const fixtures: Record<string, Fixture> = {
   field: field,
   'file-upload': fileUpload,
   'floating-bar': floatingBar,
+  'floating-panel': floatingPanel,
   'font-options': fontOptions,
   'gradient-editor': gradientEditor,
   'grid-tracks': gridTracks,

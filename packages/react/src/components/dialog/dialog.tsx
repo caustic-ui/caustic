@@ -1,9 +1,20 @@
 'use client';
 import * as D from '@radix-ui/react-dialog';
 import { X } from '../../icons/index.ts';
-import { createContext, use, useMemo, type ComponentProps, type ReactNode, type JSX } from 'react';
+import {
+  createContext,
+  use,
+  useEffect,
+  useMemo,
+  useRef,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  type JSX,
+} from 'react';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
+import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
 import { ToneScopeContext } from '../../lib/tone-scope.ts';
@@ -24,6 +35,12 @@ type DialogPadding = 'sm' | 'md' | 'lg';
 const edgePadStep: Record<DialogPadding, EdgePad> = { sm: '12', md: '16', lg: '20' };
 const compactPadStep: Record<DialogPadding, EdgePad> = { sm: '10', md: '12', lg: '16' };
 const sizePad: Record<DialogSize, EdgePad> = { xs: '10', sm: '12', md: '14', lg: '16' };
+const sheetWidthClass: Record<DialogSize, string> = {
+  xs: 'w-popover-md',
+  sm: 'w-dialog-sm',
+  md: 'w-sheet-md',
+  lg: 'w-dialog-md',
+};
 type DialogSize = 'xs' | 'sm' | 'md' | 'lg';
 
 type Frame = 'compact' | 'sectioned';
@@ -72,6 +89,11 @@ export interface DialogProps extends Omit<ComponentProps<typeof D.Content>, 'chi
   onOpenChange?: (open: boolean) => void;
   /** Modal dialogs trap focus and hide the page from assistive tech. */
   modal?: boolean;
+  /**
+   * Mount and scope the dialog inside this container element instead of the viewport.
+   * When set with modal (default), only sibling children of container become inert while the rest of the page stays interactive.
+   */
+  container?: HTMLElement | null | undefined;
   /** Element that opens the dialog (rendered with asChild). */
   trigger?: ReactNode;
   /** Header title. Given, the dialog renders the sectioned frame: header band, scrolling body, footer band. */
@@ -95,6 +117,63 @@ export interface DialogProps extends Omit<ComponentProps<typeof D.Content>, 'chi
 /** The scrim: a fade with the content (enter gentle, exit quick). Radix keeps it mounted until the exit has run. */
 const overlayClass =
   'fixed inset-0 z-60 bg-scrim data-[state=open]:animate-enter-dialog data-[state=closed]:animate-exit';
+const scopedOverlayClass =
+  'absolute inset-0 z-60 bg-scrim data-[state=open]:animate-enter-dialog data-[state=closed]:animate-exit';
+
+const FOCUSABLE_SELECTOR =
+  'a[href], area[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+
+function getFocusableElements(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.closest('[hidden], [inert]'),
+  );
+}
+
+function lockScopedContainer(container: HTMLElement, layer: HTMLElement | null): () => void {
+  const prevPosition = container.style.position;
+  let changedPosition = false;
+  if (typeof window !== 'undefined' && window.getComputedStyle(container).position === 'static') {
+    container.style.position = 'relative';
+    changedPosition = true;
+  }
+
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const savedSiblings: Array<{
+    el: HTMLElement;
+    prevInert: boolean;
+    prevAriaHidden: string | null;
+  }> = [];
+
+  for (const child of Array.from(container.children)) {
+    if (child instanceof HTMLElement && child !== layer) {
+      savedSiblings.push({
+        el: child,
+        prevInert: child.inert,
+        prevAriaHidden: child.getAttribute('aria-hidden'),
+      });
+      child.inert = true;
+      child.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  return () => {
+    for (const { el, prevInert, prevAriaHidden } of savedSiblings) {
+      el.inert = prevInert;
+      if (prevAriaHidden === null) el.removeAttribute('aria-hidden');
+      else el.setAttribute('aria-hidden', prevAriaHidden);
+    }
+    if (changedPosition) container.style.position = prevPosition;
+    if (
+      opener &&
+      opener.isConnected &&
+      (document.activeElement === document.body ||
+        document.activeElement === null ||
+        (layer !== null && layer.contains(document.activeElement)))
+    ) {
+      opener.focus();
+    }
+  };
+}
 
 /**
  * Opaque raised dialog, centred. Without title it is the compact stack you compose with DialogHeader/Title/Description/Footer.
@@ -131,6 +210,7 @@ export function DialogSurface({
   defaultOpen,
   onOpenChange,
   modal = true,
+  container,
   placement = 'center',
   trigger,
   size,
@@ -147,6 +227,7 @@ export function DialogSurface({
   closeLabel,
   className,
   children,
+  onKeyDown,
   onOpenAutoFocus,
   onFocusOutside,
   onInteractOutside,
@@ -154,6 +235,23 @@ export function DialogSurface({
   ...props
 }: DialogSurfaceProps): JSX.Element {
   const portalContainer = usePortalContainer();
+  const hasExplicitContainer = container !== undefined && container !== null;
+  const mountContainer = container !== undefined ? container : portalContainer;
+  const isScoped = !inline && hasExplicitContainer;
+  const isScopedModal = isScoped && modal;
+  const portalLayerRef = useRef<HTMLDivElement | null>(null);
+
+  const [isOpen, setIsOpen] = useControllableState<boolean>({
+    value: open,
+    defaultValue: defaultOpen ?? (inline && open === undefined),
+    onChange: onOpenChange,
+  });
+
+  useEffect(() => {
+    if (!isScopedModal || !isOpen || !container) return undefined;
+    return lockScopedContainer(container, portalLayerRef.current);
+  }, [isScopedModal, isOpen, container]);
+
   const frame: Frame =
     placement !== 'center' || (title !== null && title !== undefined) ? 'sectioned' : 'compact';
   const edge = placement !== 'center';
@@ -174,9 +272,34 @@ export function DialogSurface({
   // moves elsewhere. Escape and close controls still close it.
   const Close = D.Close;
 
+  const handleContentKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented || !isScopedModal || e.key !== 'Tab') return;
+    const focusables = getFocusableElements(e.currentTarget);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      e.currentTarget.focus();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || active === e.currentTarget || !e.currentTarget.contains(active)) {
+        e.preventDefault();
+        last?.focus();
+      }
+    } else if (active === last || !e.currentTarget.contains(active)) {
+      e.preventDefault();
+      first?.focus();
+    }
+  };
+
   const surface = {
     'data-placement': placement,
     'data-size': size ?? 'md',
+    ...(isScoped ? { 'data-scoped': 'true' } : {}),
+    ...(isScopedModal ? { 'aria-modal': true } : {}),
     ...(title !== null && title !== undefined && (description === null || description === undefined)
       ? { 'aria-describedby': undefined }
       : {}),
@@ -192,10 +315,12 @@ export function DialogSurface({
       placement === 'center' &&
         (inline
           ? 'relative'
-          : 'fixed left-1/2 top-1/2 z-60 w-[calc(100%-var(--cs-space-32))] max-h-[calc(100%-var(--cs-space-32))] -translate-x-1/2 -translate-y-1/2'),
-      edge && (inline ? 'absolute' : 'fixed'),
+          : isScoped
+            ? 'absolute left-1/2 top-1/2 z-60 w-[calc(100%-var(--cs-space-32))] max-h-[calc(100%-var(--cs-space-32))] -translate-x-1/2 -translate-y-1/2'
+            : 'fixed left-1/2 top-1/2 z-60 w-[calc(100%-var(--cs-space-32))] max-h-[calc(100%-var(--cs-space-32))] -translate-x-1/2 -translate-y-1/2'),
+      edge && (inline || isScoped ? 'absolute' : 'fixed'),
       (placement === 'right' || placement === 'left') &&
-        (inline ? 'w-[56%]' : 'w-sheet-md max-w-[calc(100%-var(--cs-space-16))]'),
+        cn(sheetWidthClass[size ?? 'md'], 'max-w-[calc(100%-var(--cs-space-16))]'),
       className,
     ),
     ...props,
@@ -248,21 +373,39 @@ export function DialogSurface({
   const body = (
     <D.Content
       data-slot="dialog"
+      onKeyDown={handleContentKeyDown}
       {...defined({
         onOpenAutoFocus: onOpenAutoFocus ?? (inline ? keep : alert ? focusSafeAction : undefined),
-        onFocusOutside: onFocusOutside ?? (inline ? keep : undefined),
+        onFocusOutside: isScopedModal
+          ? (e: Parameters<NonNullable<DialogProps['onFocusOutside']>>[0]) => {
+              onFocusOutside?.(e);
+              keep(e);
+            }
+          : (onFocusOutside ?? (inline ? keep : undefined)),
         onInteractOutside: alert
           ? (e: Parameters<NonNullable<DialogProps['onInteractOutside']>>[0]) => {
               onInteractOutside?.(e);
               keep(e);
             }
-          : (onInteractOutside ?? (inline ? keep : undefined)),
+          : isScopedModal
+            ? (e: Parameters<NonNullable<DialogProps['onInteractOutside']>>[0]) => {
+                onInteractOutside?.(e);
+                const target = e.target;
+                if (!(target instanceof Node) || !container?.contains(target)) keep(e);
+              }
+            : (onInteractOutside ?? (inline ? keep : undefined)),
         onPointerDownOutside: alert
           ? (e: Parameters<NonNullable<DialogProps['onPointerDownOutside']>>[0]) => {
               onPointerDownOutside?.(e);
               keep(e);
             }
-          : onPointerDownOutside,
+          : isScopedModal
+            ? (e: Parameters<NonNullable<DialogProps['onPointerDownOutside']>>[0]) => {
+                onPointerDownOutside?.(e);
+                const target = e.target;
+                if (!(target instanceof Node) || !container?.contains(target)) keep(e);
+              }
+            : onPointerDownOutside,
       })}
       {...surface}
     >
@@ -271,19 +414,36 @@ export function DialogSurface({
   );
   return (
     <D.Root
-      {...defined({
-        open,
-        defaultOpen: defaultOpen ?? (inline && open === undefined ? true : undefined),
-        onOpenChange,
-      })}
-      modal={inline ? false : modal}
+      open={isOpen}
+      onOpenChange={(next) => setIsOpen(next)}
+      modal={inline || isScopedModal ? false : modal}
     >
       {trigger !== null && trigger !== undefined && <D.Trigger asChild>{trigger}</D.Trigger>}
       {inline ? (
         body
+      ) : isScopedModal ? (
+        <D.Portal container={mountContainer}>
+          <div ref={portalLayerRef} data-slot="dialog-scoped-layer" className="contents">
+            {isOpen && (
+              <div
+                data-slot="dialog-overlay"
+                data-state="open"
+                aria-hidden="true"
+                className={scopedOverlayClass}
+                onClick={() => {
+                  if (!alert) setIsOpen(false);
+                }}
+              />
+            )}
+            {body}
+          </div>
+        </D.Portal>
       ) : (
-        <D.Portal container={portalContainer}>
-          <D.Overlay data-slot="dialog-overlay" className={overlayClass} />
+        <D.Portal container={mountContainer}>
+          <D.Overlay
+            data-slot="dialog-overlay"
+            className={isScoped ? scopedOverlayClass : overlayClass}
+          />
           {body}
         </D.Portal>
       )}

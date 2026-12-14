@@ -25,7 +25,9 @@ export const entry: CatalogEntryInput = defineEntry({
     radius:
       'Corner radius. Unset = the placement radius (right lg; bottom xl on the top corners, lg below).',
     shadow: 'Height shadow of the surface.',
-    size: 'Steps the band padding, the body gap and the title: xs for a short list, md (default) for forms, lg for a roomier sheet.',
+    size: 'Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), band padding, body gap and title.',
+    container:
+      'Mount and scope the sheet inside this container element instead of the viewport. Sibling children of container become inert while the rest of the workspace stays interactive.',
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial state. Inline defaults to open.',
     trigger: 'Element that opens the sheet (rendered with asChild).',
@@ -38,7 +40,7 @@ export const entry: CatalogEntryInput = defineEntry({
     footer: 'Footer content, usually buttons.',
     children: 'Body content.',
     inline:
-      'Render the surface open, in place, without portal or overlay, positioned absolutely inside the nearest positioned ancestor (right: 56% of it wide).',
+      'Render the surface open, in place, without portal or overlay, positioned absolutely inside the nearest positioned ancestor with width derived from size.',
   },
   events: {
     onOpenChange: 'Escape, the close control, the overlay or a footer action closes it',
