@@ -16,7 +16,7 @@
       ]
     },
     "packages/react": {
-      "entry": ["tests/*.test.{ts,tsx}", "tests/harness/main.tsx", "tests/scenarios/*.scenarios.ts"]
+      "entry": ["tests/*.test.ts", "tests/harness/main.tsx", "tests/scenarios/*.scenarios.ts"]
     },
     "packages/ir": {
       "entry": ["src/grammar/archetypes/*.ts"]

@@ -1,36 +1,46 @@
-name: Feature or enhancement
-description: Propose a new component improvement, icon glyph, CLI rule, or docs addition.
+name: Feature, primitive, or architecture proposal
+description: Propose a new behavioral primitive, archetype/grammar addition, API enhancement, consolidation, or docs improvement.
 title: '[Request]: '
 labels: ['enhancement']
 body:
   - type: dropdown
-    id: area
+    id: request_type
     attributes:
-      label: Area
+      label: Proposal type
       options:
-        - Core UI / Layout Primitive (@caustic-ui/react)
-        - Icon glyph (@caustic-ui/icons)
-        - Tokens (@caustic-ui/tokens)
+        - New Core Primitive or Layout Primitive (@caustic-ui/react)
+        - New Behavioral Composite or Agent/Studio UI (@caustic-ui/react)
+        - Composition Archetype / Design Grammar IR (@caustic-ui/ir, @caustic-ui/catalog)
+        - Existing Component API / Prop Enhancement
+        - Component Consolidation / Layering Refactor
+        - Icon glyph (@caustic-ui/icons) / Tokens (@caustic-ui/tokens)
         - CLI / Static checks / MCP (@caustic-ui/cli)
-        - Documentation
+        - Documentation / Playground DX
     validations:
       required: true
   - type: textarea
     id: problem
     attributes:
-      label: What problem does this solve?
-      description: Describe the product situation or design rule gap.
+      label: What product or accessibility gap does this solve?
+      description: Describe the real workflow gap, design rule gap, or composition limitation in existing primitives/archetypes.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed API or design behavior
-      description: Outline expected props, keyboard behavior, or constraints.
+      label: Proposed compound API, props, and WAI-ARIA keyboard contract
+      description: Outline anatomy, controlled/uncontrolled state, focus management, and Escape/arrow behavior (or spatial layout tree for archetype proposals).
+    validations:
+      required: true
+  - type: textarea
+    id: prior_art
+    attributes:
+      label: Prior art & benchmark references
+      description: Reference implementations in Radix Primitives, Base UI, React Aria, or Ark UI (if applicable).
   - type: checkboxes
     id: alignment
     attributes:
       label: Pre-submission check
       options:
-        - label: I checked existing components and PRINCIPLES.md before opening this request.
+        - label: I checked existing Caustic primitives, archetypes, open issues, and PRINCIPLES.md to avoid redundant presets.
           required: true

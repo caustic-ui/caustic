@@ -1,59 +1,109 @@
 name: Bug report
-description: Report a bug in Caustic components, tokens, icons, CLI, or docs.
+description: Report a component runtime bug, overlay/focus defect, layout clipping, or Docs Playground desync.
 title: '[Bug]: '
 labels: ['bug']
 body:
   - type: markdown
     attributes:
-      value: Thank you for helping keep Caustic sharp. Please include exact versions and reproduction details below.
+      value: Thank you for helping keep Caustic sharp. Include exact package versions, Docs URLs (if applicable), and clear reproduction steps.
   - type: dropdown
     id: package
     attributes:
-      label: Package
-      multiple: false
+      label: Affected package(s)
+      multiple: true
       options:
         - '@caustic-ui/react'
         - '@caustic-ui/icons'
         - '@caustic-ui/tokens'
         - '@caustic-ui/cli'
         - '@caustic-ui/catalog'
-        - 'Docs site'
+        - 'Docs site / Playground'
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Bug layer
+      options:
+        - Component runtime / controlled-uncontrolled state
+        - Overlay / Portal / Containment / Dismissal (Escape, Close, Focus)
+        - Docs Playground / Props panel sync / Reset harness
+        - Layout / Overflow / Clipping
+        - Accessibility / Keyboard / i18n
+        - CLI / Static checks / MCP / Catalog
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Critical (Viewport lock / blocks page without reload)
+        - High (Broken primary interaction / cannot reopen or dismiss)
+        - Medium (Prop ignored / state or event log desync)
+        - Low (Visual clipping / spacing / static demo copy)
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      placeholder: 'e.g. 2.0.0'
+      placeholder: 'e.g. 2.0.0-alpha.1'
     validations:
       required: true
   - type: input
     id: component
     attributes:
-      label: Component or CLI command
-      placeholder: 'e.g. AppShell, Button, caustic check'
+      label: Component(s) or CLI command
+      placeholder: 'e.g. Dialog, AppShell, SidePanel, Popover, caustic check'
+    validations:
+      required: true
+  - type: input
+    id: docs_url
+    attributes:
+      label: Docs URL (if reproducible on docs)
+      placeholder: 'e.g. https://caustic-ui.github.io/caustic/docs/c/dialog'
+  - type: checkboxes
+    id: surface
+    attributes:
+      label: Where does this reproduce?
+      options:
+        - label: Docs Playground Preview stage
+        - label: Docs Props panel / Reset / Events log
+        - label: Docs Examples section
+        - label: Standalone consumer application
+        - label: CLI / static check
   - type: dropdown
     id: environment
     attributes:
-      label: Theme / Density
+      label: Theme / Density / Stage mode
       multiple: true
       options:
         - Light theme
         - Dark theme
         - Compact density (data-density="compact")
+        - Contained stage (contained=true)
         - Reduced motion
   - type: textarea
-    id: description
+    id: steps
     attributes:
-      label: What happened?
-      description: Describe the expected vs. actual behavior clearly.
+      label: Steps to reproduce
+      description: Provide exact numbered steps to trigger the issue.
+      placeholder: |
+        1. Open /docs/c/...
+        2. Click or toggle ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Actual vs. expected behavior
+      description: Clearly contrast what actually happened with what should happen.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Minimal reproduction
-      description: Paste a short TSX snippet, CLI command, or repository link.
+      label: Minimal TSX snippet or CLI command (optional if Docs URL steps reproduce it)
       render: tsx
-    validations:
-      required: true

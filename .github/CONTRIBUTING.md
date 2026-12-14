@@ -135,11 +135,13 @@ pnpm depcruise       # package boundaries and import cycles
 |---|---|
 | G0 | Foundation, once per run: the token build reproduces `dist/`, contrast floors, theme coverage, token names, semantic references, the concentric studio chain, colour slot contrast. |
 | G2 | Static analysis of each component folder: classes and tokens, arbitrary values, inline styles, literal colours, spacing scale, motion and z tokens, imports, root `data-slot`, the principle rules above, and the colour/spatial/typography/geometry languages. |
-| Unit tests | `packages/react/tests/`: `axe.test.ts` (axe over every fixture and example, light and dark), `scenarios.test.ts` (keyboard and pointer scenarios from `tests/scenarios/<id>.scenarios.ts`), `reduced-motion.test.ts`, `dialog-portal.test.ts`. They render fixtures in Chromium through a small Vite harness (`tests/harness/`). |
+| E2E & invariant suites | `packages/react/tests/`: `axe.test.ts` (axe over every fixture and example, light and dark), `geometry.test.ts` (hit-target, type floor, concentric radius, box-sizing sweep), `scenarios.test.ts` (keyboard and pointer E2E scenarios from `tests/scenarios/<id>.scenarios.ts`), `reduced-motion.test.ts`, `portal-container.test.ts`, and `catalog-size-drift.test.ts`. Browser suites render fixtures in Chromium through the Vite harness (`tests/harness/`). |
 
 A failing G2 finding prints the rule, `file:line`, and a fix hint. Fix the code; do not edit a rule or an allowlist to pass. Waivers for axe colour contrast live in `packages/gateway/src/color-language.json` (`designOverContrast`), known axe failures in `packages/react/tests/axe-known.json`.
 
-Add a scenario for new behaviour: a file `packages/react/tests/scenarios/<id>.scenarios.ts` exporting an array of `Scenario` (`tests/scenario-types.ts`). Slots are named like the catalog's slot names (`root`, `close`).
+**Testing policy (strict):** Do **not** add standalone unit tests, SSR `renderToStaticMarkup` tests, or one-off single-component PR regression test files. Verification belongs strictly in:
+1. **Static, structural, dependency, and parity gates** (`typecheck`, `lint:strict`, `knip`, `depcruise`, `ir/tokens/icons/catalog/registry:check`, `check:static`, `docs-drift`, `ir-cli-mcp-parity`).
+2. **System-wide E2E sweeps** (`axe.test.ts`, `geometry.test.ts`, `reduced-motion.test.ts`, `portal-container.test.ts`, `test:install`) and declarative browser behavior scenarios (`packages/react/tests/scenarios/<id>.scenarios.ts` exporting an array of `Scenario` from `tests/scenario-types.ts`, with slots named like the catalog's slot names such as `root`, `close`).
 
 `pnpm docs:dev` serves the docs app (`apps/docs`); `pnpm docs:build` builds it.
 
