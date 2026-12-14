@@ -12,5 +12,6 @@ export {
   resizableSplitPanelVariants,
   type ResizableSplitDirection,
   type ResizableSplitGap,
+  type ResizableSplitSizedPane,
   type ResizableSplitStackBelow,
 } from './resizable-split.variants.ts';

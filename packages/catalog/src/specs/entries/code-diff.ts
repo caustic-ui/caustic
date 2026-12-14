@@ -36,6 +36,14 @@ export const entry: CatalogEntryInput = defineEntry({
     number: 'CodeDiffLine prop. Line number (old for removed, new for added and context).',
     actions:
       'CodeDiff: show Reject and Accept in the header. CodeDiffHunk: show them in the hunk header.',
+    labels:
+      'CodeDiff prop. Localizable labels for Accept/Reject buttons and added/removed screen-reader prefixes.',
+    extraActions:
+      'CodeDiffHunk prop. Extra controls rendered in the hunk header actions slot before Reject/Accept (or alone when actions is false).',
+    acceptLabel: 'CodeDiffHunk prop. Override the hunk Accept button label.',
+    rejectLabel: 'CodeDiffHunk prop. Override the hunk Reject button label.',
+    signLabel:
+      'CodeDiffLine prop. Override the visually hidden screen-reader text for the sign column.',
     header:
       'CodeDiffHunk prop. The hunk header text, e.g. "@@ -12,5 +12,6 @@ PricingCard". Fixture convention: setting it renders the lines as one hunk with a comment.',
     decision:
@@ -69,7 +77,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'pressing Reject discards the realization; pressing Accept applies it (the caller records a checkpoint)',
     ],
     a11yNotes: [
-      'Added and removed lines are told apart by the sign column text (+ / −), not by the wash alone; added and removed lines carry a visually hidden "added" / "removed" prefix for screen readers.',
+      'Added and removed lines are told apart by the sign column text (+ / −), not by the wash alone; added and removed lines carry a visually hidden "added" / "removed" prefix (overridable via CodeDiff labels or CodeDiffLine signLabel) for screen readers.',
       'Line numbers and the sign are not selectable (user-select none) so copied code is clean.',
       'Text on the added and removed washes passes 7:1. Syntax colours (syntax-*) and the sign colours (success-text, danger-text, semibold) pass 4.5:1 on both washes.',
       'The body is a pre; when it scrolls horizontally it is focusable (tabindex 0) with role="region" and the figure label.',

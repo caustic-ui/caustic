@@ -10,14 +10,19 @@ export type ResizableSplitStackBelow = 'sm' | 'md' | 'none';
 /** Spacing around the resize handle between panels on the canonical spacing ladder. */
 export type ResizableSplitGap = 'none' | 'sm' | 'md';
 
+/** Which panel owns the controlled/pixel size and collapse target. */
+export type ResizableSplitSizedPane = 'primary' | 'secondary';
+
 type ResizableSplitVariantAxes = {
   direction?: ResizableSplitDirection;
   stackBelow?: ResizableSplitStackBelow;
   gap?: ResizableSplitGap;
+  sizedPane?: ResizableSplitSizedPane;
+  singlePane?: boolean;
 };
 
 /**
- * Two-panel split container driven by an inline `--split-size` percentage custom property and a Caustic ResizeHandle.
+ * Two-panel split container driven by an inline `--split-size` custom property and a Caustic ResizeHandle.
  */
 export const resizableSplitVariants: VariantFn<ResizableSplitVariantAxes> = cva(
   'grid w-full min-w-0 min-h-0 font-ui text-text',
@@ -25,7 +30,7 @@ export const resizableSplitVariants: VariantFn<ResizableSplitVariantAxes> = cva(
     variants: {
       direction: {
         horizontal: 'grid-cols-1',
-        vertical: 'grid-cols-1 grid-rows-[minmax(0,var(--split-size))_auto_minmax(0,1fr)]',
+        vertical: 'grid-cols-1',
       },
       stackBelow: {
         sm: '',
@@ -37,28 +42,77 @@ export const resizableSplitVariants: VariantFn<ResizableSplitVariantAxes> = cva(
         sm: 'gap-8',
         md: 'gap-12',
       },
+      sizedPane: {
+        primary: '',
+        secondary: '',
+      },
+      singlePane: {
+        true: 'grid-cols-1 grid-rows-1',
+        false: '',
+      },
     },
     compoundVariants: [
       {
+        direction: 'vertical',
+        sizedPane: 'primary',
+        singlePane: false,
+        className: 'grid-rows-[minmax(0,var(--split-size))_auto_minmax(0,1fr)]',
+      },
+      {
+        direction: 'vertical',
+        sizedPane: 'secondary',
+        singlePane: false,
+        className: 'grid-rows-[minmax(0,1fr)_auto_minmax(0,var(--split-size))]',
+      },
+      {
         direction: 'horizontal',
         stackBelow: 'none',
+        sizedPane: 'primary',
+        singlePane: false,
         className: 'grid-cols-[minmax(0,var(--split-size))_auto_minmax(0,1fr)]',
       },
       {
         direction: 'horizontal',
+        stackBelow: 'none',
+        sizedPane: 'secondary',
+        singlePane: false,
+        className: 'grid-cols-[minmax(0,1fr)_auto_minmax(0,var(--split-size))]',
+      },
+      {
+        direction: 'horizontal',
         stackBelow: 'sm',
+        sizedPane: 'primary',
+        singlePane: false,
         className: 'min-[640px]:grid-cols-[minmax(0,var(--split-size))_auto_minmax(0,1fr)]',
       },
       {
         direction: 'horizontal',
+        stackBelow: 'sm',
+        sizedPane: 'secondary',
+        singlePane: false,
+        className: 'min-[640px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,var(--split-size))]',
+      },
+      {
+        direction: 'horizontal',
         stackBelow: 'md',
+        sizedPane: 'primary',
+        singlePane: false,
         className: 'min-[900px]:grid-cols-[minmax(0,var(--split-size))_auto_minmax(0,1fr)]',
+      },
+      {
+        direction: 'horizontal',
+        stackBelow: 'md',
+        sizedPane: 'secondary',
+        singlePane: false,
+        className: 'min-[900px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,var(--split-size))]',
       },
     ],
     defaultVariants: {
       direction: 'horizontal',
       stackBelow: 'md',
       gap: 'none',
+      sizedPane: 'primary',
+      singlePane: false,
     },
   },
 );

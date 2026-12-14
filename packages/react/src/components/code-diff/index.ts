@@ -7,6 +7,7 @@ export {
   type CodeDiffCommentProps,
   type CodeDiffDecision,
   type CodeDiffHunkProps,
+  type CodeDiffLabels,
   type CodeDiffProps,
   type CodeDiffLineProps,
   type CodeDiffTokenProps,

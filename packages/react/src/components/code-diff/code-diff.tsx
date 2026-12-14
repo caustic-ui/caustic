@@ -7,6 +7,7 @@ import {
   isValidElement,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentProps,
@@ -42,6 +43,18 @@ import {
 export type CodeDiffKind = 'context' | 'add' | 'remove';
 export type CodeDiffSyntax = 'keyword' | 'string' | 'property' | 'comment';
 
+/** Localizable labels for CodeDiff decision buttons and screen-reader sign prefixes. */
+export interface CodeDiffLabels {
+  /** Accept button label for file and hunk headers. Default "Accept". */
+  accept?: ReactNode;
+  /** Reject button label for file and hunk headers. Default "Reject". */
+  reject?: ReactNode;
+  /** Screen-reader prefix for added lines. Default "added". */
+  added?: string;
+  /** Screen-reader prefix for removed lines. Default "removed". */
+  removed?: string;
+}
+
 /** The code sizes: the card has no xl step. */
 type CodeSize = Exclude<Size, 'xl'>;
 
@@ -50,6 +63,8 @@ export interface CodeDiffLineProps extends Omit<ComponentProps<'span'>, 'childre
   kind?: CodeDiffKind;
   /** Line number (old for removed, new for added and context). */
   number: number;
+  /** Override the screen-reader text announced for the sign column ("added" / "removed"). */
+  signLabel?: string | undefined;
   /** Shows the add-comment button over the line number on hover or focus. */
   onComment?: () => void;
   /** aria-label of the add-comment button; required with onComment. */
@@ -69,6 +84,12 @@ export interface CodeDiffHunkProps extends Omit<ComponentProps<'span'>, 'childre
   onDecide?: (decision: 'accepted' | 'rejected') => void;
   /** Show Reject and Accept in the hunk header. Default true. */
   actions?: boolean;
+  /** Extra controls rendered in the hunk header actions slot before Reject and Accept (or alone when actions={false}). */
+  extraActions?: ReactNode;
+  /** Override the Reject button label for this hunk. Falls back to CodeDiff labels.reject or "Reject". */
+  rejectLabel?: ReactNode;
+  /** Override the Accept button label for this hunk. Falls back to CodeDiff labels.accept or "Accept". */
+  acceptLabel?: ReactNode;
   /** CodeDiffLine and CodeDiffComment elements. */
   children?: ReactNode;
 }
@@ -97,6 +118,8 @@ export interface CodeDiffProps extends Omit<ComponentProps<'figure'>, 'children'
   removed?: number;
   /** Show Reject and Accept. */
   actions?: boolean;
+  /** Localizable labels for Accept/Reject buttons and added/removed screen-reader prefixes. */
+  labels?: CodeDiffLabels;
   onReject?: (event: MouseEvent<HTMLButtonElement>) => void;
   onAccept?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Card emphasis: outline (default) or ghost. */
@@ -112,7 +135,14 @@ export interface CodeDiffProps extends Omit<ComponentProps<'figure'>, 'children'
 }
 
 const SIGN: Record<CodeDiffKind, string> = { context: ' ', add: '+', remove: '−' };
+const DEFAULT_LABELS: Required<CodeDiffLabels> = {
+  accept: 'Accept',
+  reject: 'Reject',
+  added: 'added',
+  removed: 'removed',
+};
 const SizeCtx = createContext<CodeSize | undefined>(undefined);
+const LabelsCtx = createContext<Required<CodeDiffLabels>>(DEFAULT_LABELS);
 
 function countKind(children: ReactNode, kind: CodeDiffKind): number {
   return Children.toArray(children).reduce<number>((n, c) => {
@@ -129,6 +159,7 @@ export function CodeDiff({
   added,
   removed,
   actions = true,
+  labels,
   onReject,
   onAccept,
   variant,
@@ -156,6 +187,19 @@ export function CodeDiff({
   });
   const add = added ?? countKind(children, 'add');
   const del = removed ?? countKind(children, 'remove');
+  const acceptLabel = labels?.accept ?? DEFAULT_LABELS.accept;
+  const rejectLabel = labels?.reject ?? DEFAULT_LABELS.reject;
+  const addedLabel = labels?.added ?? DEFAULT_LABELS.added;
+  const removedLabel = labels?.removed ?? DEFAULT_LABELS.removed;
+  const resolvedLabels = useMemo<Required<CodeDiffLabels>>(
+    () => ({
+      accept: acceptLabel,
+      reject: rejectLabel,
+      added: addedLabel,
+      removed: removedLabel,
+    }),
+    [acceptLabel, rejectLabel, addedLabel, removedLabel],
+  );
   return (
     <figure
       data-slot="code-diff"
@@ -188,10 +232,10 @@ export function CodeDiff({
         {actions && (
           <span data-slot="code-diff-actions" className={codeDiffActions()}>
             <Button data-slot="code-diff-reject" variant="ghost" size="xs" onClick={onReject}>
-              Reject
+              {resolvedLabels.reject}
             </Button>
             <Button data-slot="code-diff-accept" size="xs" onClick={onAccept}>
-              Accept
+              {resolvedLabels.accept}
             </Button>
           </span>
         )}
@@ -202,7 +246,9 @@ export function CodeDiff({
         className={codeDiffBody()}
         {...(overflows ? { tabIndex: 0, role: 'region', 'aria-label': ariaLabel } : {})}
       >
-        <SizeCtx.Provider value={size}>{children}</SizeCtx.Provider>
+        <LabelsCtx.Provider value={resolvedLabels}>
+          <SizeCtx.Provider value={size}>{children}</SizeCtx.Provider>
+        </LabelsCtx.Provider>
       </pre>
     </figure>
   );
@@ -212,6 +258,7 @@ export function CodeDiff({
 export function CodeDiffLine({
   kind = 'context',
   number,
+  signLabel,
   onComment,
   commentLabel,
   className,
@@ -219,6 +266,9 @@ export function CodeDiffLine({
   ...props
 }: CodeDiffLineProps): JSX.Element {
   const size = useContext(SizeCtx);
+  const labels = useContext(LabelsCtx);
+  const srSign =
+    signLabel ?? (kind === 'add' ? labels.added : kind === 'remove' ? labels.removed : undefined);
   return (
     // A span with display grid: the body is a <pre>, which only takes phrasing content.
     <span
@@ -235,9 +285,7 @@ export function CodeDiffLine({
       />
       <span data-slot="code-diff-sign" className={codeDiffSign({ kind })}>
         <span aria-hidden="true">{SIGN[kind]}</span>
-        {kind !== 'context' && (
-          <span className="sr-only">{kind === 'add' ? 'added' : 'removed'}</span>
-        )}
+        {srSign !== undefined && srSign !== '' && <span className="sr-only">{srSign}</span>}
       </span>
       <span data-slot="code-diff-content" className={codeDiffContent()}>
         {children}
@@ -263,10 +311,15 @@ export function CodeDiffHunk({
   decision = 'pending',
   onDecide,
   actions = true,
+  extraActions,
+  rejectLabel,
+  acceptLabel,
   className,
   children,
   ...props
 }: CodeDiffHunkProps): JSX.Element {
+  const labels = useContext(LabelsCtx);
+  const hasExtra = extraActions !== null && extraActions !== undefined && extraActions !== false;
   return (
     <span
       data-slot="code-diff-hunk"
@@ -278,28 +331,33 @@ export function CodeDiffHunk({
         <span data-slot="code-diff-hunk-title" className="min-w-0 break-all text-balance">
           {header}
         </span>
-        {actions && (
+        {(actions || hasExtra) && (
           <span data-slot="code-diff-hunk-actions" className={codeDiffHunkActions()}>
-            <Button
-              data-slot="code-diff-hunk-reject"
-              tone={decision === 'rejected' ? 'danger' : 'neutral'}
-              variant={decision === 'rejected' ? 'soft' : 'ghost'}
-              size="xs"
-              aria-pressed={decision === 'rejected'}
-              onClick={() => onDecide?.('rejected')}
-            >
-              Reject
-            </Button>
-            <Button
-              data-slot="code-diff-hunk-accept"
-              tone={decision === 'accepted' ? 'success' : 'neutral'}
-              variant={decision === 'accepted' ? 'soft' : 'solid'}
-              size="xs"
-              aria-pressed={decision === 'accepted'}
-              onClick={() => onDecide?.('accepted')}
-            >
-              Accept
-            </Button>
+            {extraActions}
+            {actions && (
+              <>
+                <Button
+                  data-slot="code-diff-hunk-reject"
+                  tone={decision === 'rejected' ? 'danger' : 'neutral'}
+                  variant={decision === 'rejected' ? 'soft' : 'ghost'}
+                  size="xs"
+                  aria-pressed={decision === 'rejected'}
+                  onClick={() => onDecide?.('rejected')}
+                >
+                  {rejectLabel ?? labels.reject}
+                </Button>
+                <Button
+                  data-slot="code-diff-hunk-accept"
+                  tone={decision === 'accepted' ? 'success' : 'neutral'}
+                  variant={decision === 'accepted' ? 'soft' : 'solid'}
+                  size="xs"
+                  aria-pressed={decision === 'accepted'}
+                  onClick={() => onDecide?.('accepted')}
+                >
+                  {acceptLabel ?? labels.accept}
+                </Button>
+              </>
+            )}
           </span>
         )}
       </span>

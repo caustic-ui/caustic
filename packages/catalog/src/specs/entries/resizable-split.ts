@@ -25,12 +25,27 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     direction:
       'Split axis: horizontal (default, left and right columns) or vertical (top and bottom rows).',
-    ratio: 'Controlled primary panel ratio between 0 and 1.',
+    sizedPane:
+      'Which panel owns the sized track and collapse target: primary (default) or secondary.',
+    ratio:
+      'Controlled sized-panel ratio between 0 and 1 (used when sizePx/defaultSizePx are omitted).',
     defaultRatio:
-      'Initial uncontrolled primary panel ratio (0 to 1, default 0.4) and the double-click reset target.',
-    minRatio: 'Lowest allowed primary panel ratio (default 0.2).',
-    maxRatio: 'Highest allowed primary panel ratio (default 0.8).',
-    collapsible: 'Allow collapsing the primary panel to 0 when dragged or stepped below minRatio.',
+      'Initial uncontrolled sized-panel ratio (0 to 1, default 0.4) and the double-click reset target.',
+    minRatio: 'Lowest allowed sized-panel ratio (default 0.2).',
+    maxRatio: 'Highest allowed sized-panel ratio (default 0.8).',
+    sizePx: 'Controlled sized-panel size in pixels (enables pixel sizing mode).',
+    defaultSizePx:
+      'Initial uncontrolled sized-panel size in pixels (enables pixel sizing mode and double-click reset target).',
+    minPrimaryPx: 'Minimum primary panel size in pixels (applied in both ratio and pixel modes).',
+    maxPrimaryPx: 'Maximum primary panel size in pixels (applied in both ratio and pixel modes).',
+    minSecondaryPx:
+      'Minimum secondary panel size in pixels (applied in both ratio and pixel modes).',
+    maxSecondaryPx:
+      'Maximum secondary panel size in pixels (applied in both ratio and pixel modes).',
+    collapsible: 'Allow collapsing the sized panel to 0 when dragged or stepped below its minimum.',
+    collapsed:
+      'Controlled collapsed state of the sized panel; keeps the other panel mounted without remounting.',
+    defaultCollapsed: 'Initial uncontrolled collapsed state of the sized panel (default false).',
     storageKey:
       'Optional localStorage key used on the client to persist and restore the uncontrolled split ratio.',
     stackBelow:
@@ -42,6 +57,9 @@ export const entry: CatalogEntryInput = defineEntry({
   events: {
     onRatioChange:
       'Fires with the clamped ratio (0 to 1) whenever the user resizes or resets the split.',
+    onSizePxChange:
+      'Fires with the clamped pixel size of the sized panel whenever the user resizes or resets the split.',
+    onCollapsedChange: 'Fires when the sized panel collapses or expands.',
   },
   variants: {
     direction: 'Orients the split tracks and separator horizontally or vertically.',
