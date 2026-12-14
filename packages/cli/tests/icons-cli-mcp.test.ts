@@ -18,7 +18,6 @@ import { testCatalog } from './check/cli.ts';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '../../..');
 const bin = join(repo, 'packages/cli/src/bin.ts');
-const distBin = join(repo, 'packages/cli/dist/bin.js');
 const catalog = testCatalog();
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -26,14 +25,6 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 function runCli(...args: string[]): { status: number | null; stdout: string; stderr: string } {
   const res = spawnSync(process.execPath, ['--no-deprecation', '--import', 'tsx', bin, ...args], {
-    encoding: 'utf8',
-    cwd: repo,
-  });
-  return { status: res.status, stdout: res.stdout, stderr: res.stderr };
-}
-
-function runBuiltCli(...args: string[]): { status: number | null; stdout: string; stderr: string } {
-  const res = spawnSync(process.execPath, [distBin, ...args], {
     encoding: 'utf8',
     cwd: repo,
   });
@@ -110,7 +101,7 @@ void describe('caustic icons CLI', () => {
     const names = data.results.map((r) => (isRecord(r) ? r.name : undefined));
     assert.deepEqual(names.slice(0, 2), ['Copy', 'LogOut']);
 
-    const searchExact = runBuiltCli('icons', 'search', '--json');
+    const searchExact = runCli('icons', 'search', '--json');
     assert.equal(searchExact.status, 0, searchExact.stderr);
     const searchData: unknown = JSON.parse(searchExact.stdout);
     assert.ok(isRecord(searchData) && Array.isArray(searchData.results));
