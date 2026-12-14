@@ -28,6 +28,7 @@ export * from './components/auto-layout/index.ts';
 export * from './components/avatar/index.ts';
 export * from './components/badge/index.ts';
 export * from './components/bento-grid/index.ts';
+export * from './components/branch-graph/index.ts';
 export * from './components/breadcrumb/index.ts';
 export * from './components/button/index.ts';
 export * from './components/button-group/index.ts';

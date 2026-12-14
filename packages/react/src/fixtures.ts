@@ -15,6 +15,7 @@ import { fixture as autoLayout } from './components/auto-layout/auto-layout.fixt
 import { fixture as avatar } from './components/avatar/avatar.fixture.tsx';
 import { fixture as badge } from './components/badge/badge.fixture.tsx';
 import { fixture as bentoGrid } from './components/bento-grid/bento-grid.fixture.tsx';
+import { fixture as branchGraph } from './components/branch-graph/branch-graph.fixture.tsx';
 import { fixture as breadcrumb } from './components/breadcrumb/breadcrumb.fixture.tsx';
 import { fixture as button } from './components/button/button.fixture.tsx';
 import { fixture as buttonGroup } from './components/button-group/button-group.fixture.tsx';
@@ -134,6 +135,7 @@ export const fixtures: Record<string, Fixture> = {
   avatar: avatar,
   badge: badge,
   'bento-grid': bentoGrid,
+  'branch-graph': branchGraph,
   breadcrumb: breadcrumb,
   button: button,
   'button-group': buttonGroup,
