@@ -706,6 +706,93 @@
       "$description": "Comments in code."
     }
   },
+  "terminal": {
+    "black": {
+      "$type": "color",
+      "$value": "{color.gray-dark.400}",
+      "$description": "ANSI black ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "red": {
+      "$type": "color",
+      "$value": "{color.coral.200}",
+      "$description": "ANSI red ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "green": {
+      "$type": "color",
+      "$value": "{color.green.300}",
+      "$description": "ANSI green ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "yellow": {
+      "$type": "color",
+      "$value": "{color.yellow.300}",
+      "$description": "ANSI yellow ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "blue": {
+      "$type": "color",
+      "$value": "{color.blue.300}",
+      "$description": "ANSI blue ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "magenta": {
+      "$type": "color",
+      "$value": "{color.pink.200}",
+      "$description": "ANSI magenta ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "cyan": {
+      "$type": "color",
+      "$value": "{color.teal.300}",
+      "$description": "ANSI cyan ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "white": {
+      "$type": "color",
+      "$value": "{color.gray-dark.900}",
+      "$description": "ANSI white ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-black": {
+      "$type": "color",
+      "$value": "{color.gray-dark.700}",
+      "$description": "ANSI bright black ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-red": {
+      "$type": "color",
+      "$value": "{color.coral.100}",
+      "$description": "ANSI bright red ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-green": {
+      "$type": "color",
+      "$value": "{color.green.100}",
+      "$description": "ANSI bright green ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-yellow": {
+      "$type": "color",
+      "$value": "{color.yellow.100}",
+      "$description": "ANSI bright yellow ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-blue": {
+      "$type": "color",
+      "$value": "{color.blue.100}",
+      "$description": "ANSI bright blue ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-magenta": {
+      "$type": "color",
+      "$value": "{color.pink.100}",
+      "$description": "ANSI bright magenta ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-cyan": {
+      "$type": "color",
+      "$value": "{color.teal.100}",
+      "$description": "ANSI bright cyan ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "bright-white": {
+      "$type": "color",
+      "$value": "{color.gray-dark.950}",
+      "$description": "ANSI bright white ink for an embedded terminal renderer (read by useTerminalTheme)."
+    },
+    "selection": {
+      "$type": "color",
+      "$value": "{color.blue.750}",
+      "$description": "Selection highlight fill inside a terminal viewport, tuned so `text` clears 7:1 in both themes."
+    }
+  },
   "media": {
     "on": {
       "$type": "color",

@@ -70,9 +70,9 @@ export function InfoTip({
         data-button-size={buttonSize}
         label={label}
         size={buttonSize}
-        variant={triggerVariant}
-        tone={triggerTone}
         radius={triggerRadius ?? 'full'}
+        {...(triggerVariant !== undefined ? { variant: triggerVariant } : {})}
+        {...(triggerTone !== undefined ? { tone: triggerTone } : {})}
         {...buttonTriggerProps}
         className={triggerClassName}
       >

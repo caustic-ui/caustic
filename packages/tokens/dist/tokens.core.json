@@ -667,6 +667,19 @@
           "hex": "#e2f1fa"
         }
       },
+      "75": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9,
+            0.045,
+            235
+          ],
+          "alpha": 1,
+          "hex": "#c2e4f8"
+        }
+      },
       "100": {
         "$type": "color",
         "$value": {
@@ -743,6 +756,19 @@
           ],
           "alpha": 1,
           "hex": "#22536d"
+        }
+      },
+      "750": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.34,
+            0.06,
+            235
+          ],
+          "alpha": 1,
+          "hex": "#123d52"
         }
       },
       "800": {
@@ -923,6 +949,19 @@
           "hex": "#0a7381"
         }
       },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.42,
+            0.07,
+            210
+          ],
+          "alpha": 1,
+          "hex": "#085762"
+        }
+      },
       "900": {
         "$type": "color",
         "$value": {
@@ -1044,6 +1083,19 @@
           ],
           "alpha": 1,
           "hex": "#b82989"
+        }
+      },
+      "600": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.44,
+            0.17,
+            345
+          ],
+          "alpha": 1,
+          "hex": "#8d1767"
         }
       },
       "900": {
@@ -1425,6 +1477,18 @@
       "mono": {
         "$type": "fontFamily",
         "$value": [
+          "Geist Mono",
+          "ui-monospace",
+          "SF Mono",
+          "Cascadia Code",
+          "Consolas",
+          "monospace"
+        ]
+      },
+      "terminal": {
+        "$type": "fontFamily",
+        "$value": [
+          "D2Coding",
           "Geist Mono",
           "ui-monospace",
           "SF Mono",

@@ -100,6 +100,29 @@ for (const h of categoryHues) {
   entries[`category-${h}-text`] =
     `Text of a ${h} category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.`;
 }
+for (const ansi of [
+  'black',
+  'red',
+  'green',
+  'yellow',
+  'blue',
+  'magenta',
+  'cyan',
+  'white',
+  'bright-black',
+  'bright-red',
+  'bright-green',
+  'bright-yellow',
+  'bright-blue',
+  'bright-magenta',
+  'bright-cyan',
+  'bright-white',
+]) {
+  entries[`terminal-${ansi}`] =
+    `ANSI ${ansi.replace('-', ' ')} ink for an embedded terminal renderer (read by useTerminalTheme).`;
+}
+entries['terminal-selection'] =
+  'Selection highlight fill inside a terminal viewport, tuned so `text` clears 7:1 in both themes.';
 
 /** group id → title, in display order. */
 export const semanticGroups = {
@@ -109,6 +132,7 @@ export const semanticGroups = {
   status: 'Status',
   category: 'Category',
   syntax: 'Syntax highlighting',
+  terminal: 'Terminal ANSI palette',
   fixed: 'Fixed colors for media, swatches and the canvas',
 };
 
@@ -120,6 +144,7 @@ export function semanticGroupOf(name) {
   if (/^(success|warning|danger|info)(-|$)/.test(name)) return 'status';
   if (name.startsWith('category-')) return 'category';
   if (name.startsWith('syntax-')) return 'syntax';
+  if (name.startsWith('terminal-')) return 'terminal';
   return 'fixed';
 }
 

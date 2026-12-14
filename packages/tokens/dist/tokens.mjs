@@ -108,7 +108,24 @@ export default {
     "category-pink-face": "Pale face of a pink category chip or tile.",
     "category-pink-edge": "Border of a pink category chip or tile.",
     "category-pink-ink": "Ink on `category-pink-face`.",
-    "category-pink-text": "Text of a pink category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme."
+    "category-pink-text": "Text of a pink category label on a surface with no face of its own (outline or ghost chip, badge): a step per theme.",
+    "terminal-black": "ANSI black ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-red": "ANSI red ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-green": "ANSI green ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-yellow": "ANSI yellow ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-blue": "ANSI blue ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-magenta": "ANSI magenta ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-cyan": "ANSI cyan ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-white": "ANSI white ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-black": "ANSI bright black ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-red": "ANSI bright red ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-green": "ANSI bright green ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-yellow": "ANSI bright yellow ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-blue": "ANSI bright blue ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-magenta": "ANSI bright magenta ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-cyan": "ANSI bright cyan ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-bright-white": "ANSI bright white ink for an embedded terminal renderer (read by useTerminalTheme).",
+    "terminal-selection": "Selection highlight fill inside a terminal viewport, tuned so `text` clears 7:1 in both themes."
   },
   "semanticGroups": {
     "surface": "Backgrounds and surfaces",
@@ -117,6 +134,7 @@ export default {
     "status": "Status",
     "category": "Category",
     "syntax": "Syntax highlighting",
+    "terminal": "Terminal ANSI palette",
     "fixed": "Fixed colors for media, swatches and the canvas"
   },
   "semanticGroupOf": {
@@ -223,6 +241,23 @@ export default {
     "syntax-function": "syntax",
     "syntax-type": "syntax",
     "syntax-comment": "syntax",
+    "terminal-black": "terminal",
+    "terminal-red": "terminal",
+    "terminal-green": "terminal",
+    "terminal-yellow": "terminal",
+    "terminal-blue": "terminal",
+    "terminal-magenta": "terminal",
+    "terminal-cyan": "terminal",
+    "terminal-white": "terminal",
+    "terminal-bright-black": "terminal",
+    "terminal-bright-red": "terminal",
+    "terminal-bright-green": "terminal",
+    "terminal-bright-yellow": "terminal",
+    "terminal-bright-blue": "terminal",
+    "terminal-bright-magenta": "terminal",
+    "terminal-bright-cyan": "terminal",
+    "terminal-bright-white": "terminal",
+    "terminal-selection": "terminal",
     "media-on": "fixed",
     "media-scrim": "fixed",
     "media-shade": "fixed",
@@ -392,6 +427,10 @@ export default {
           0.95,
           0.02
         ],
+        "75": [
+          0.9,
+          0.045
+        ],
         "100": [
           0.87,
           0.062
@@ -415,6 +454,10 @@ export default {
         "600": [
           0.42,
           0.068
+        ],
+        "750": [
+          0.34,
+          0.06
         ],
         "800": [
           0.25,
@@ -483,6 +526,10 @@ export default {
           0.51,
           0.086
         ],
+        "600": [
+          0.42,
+          0.07
+        ],
         "900": [
           0.26,
           0.06
@@ -528,6 +575,10 @@ export default {
         "500": [
           0.54,
           0.2
+        ],
+        "600": [
+          0.44,
+          0.17
         ],
         "900": [
           0.26,
@@ -787,6 +838,11 @@ export default {
       0.02,
       235
     ],
+    "blue-75": [
+      0.9,
+      0.045,
+      235
+    ],
     "blue-100": [
       0.87,
       0.062,
@@ -815,6 +871,11 @@ export default {
     "blue-600": [
       0.42,
       0.068,
+      235
+    ],
+    "blue-750": [
+      0.34,
+      0.06,
       235
     ],
     "blue-800": [
@@ -882,6 +943,11 @@ export default {
       0.086,
       210
     ],
+    "teal-600": [
+      0.42,
+      0.07,
+      210
+    ],
     "teal-900": [
       0.26,
       0.06,
@@ -925,6 +991,11 @@ export default {
     "pink-500": [
       0.54,
       0.2,
+      345
+    ],
+    "pink-600": [
+      0.44,
+      0.17,
       345
     ],
     "pink-900": [
@@ -984,12 +1055,14 @@ export default {
     "coral-800": "#361811",
     "coral-900": "#380400",
     "blue-50": "#e2f1fa",
+    "blue-75": "#c2e4f8",
     "blue-100": "#addcf8",
     "blue-200": "#6bc3f4",
     "blue-300": "#53b6eb",
     "blue-400": "#2d90c1",
     "blue-500": "#1c6b91",
     "blue-600": "#22536d",
+    "blue-750": "#123d52",
     "blue-800": "#0f2430",
     "blue-900": "#002334",
     "purple-100": "#b4abfd",
@@ -1003,6 +1076,7 @@ export default {
     "teal-100": "#59e7fe",
     "teal-300": "#1ac6de",
     "teal-500": "#0a7381",
+    "teal-600": "#085762",
     "teal-900": "#002a30",
     "orange-100": "#fec397",
     "orange-300": "#fd8d18",
@@ -1012,6 +1086,7 @@ export default {
     "pink-200": "#fb72c6",
     "pink-300": "#e253ae",
     "pink-500": "#b82989",
+    "pink-600": "#8d1767",
     "pink-900": "#450030"
   },
   "semantic": {
@@ -1427,6 +1502,74 @@ export default {
       "gray-light-600",
       "gray-dark-700"
     ],
+    "terminal-black": [
+      "gray-light-900",
+      "gray-dark-400"
+    ],
+    "terminal-red": [
+      "coral-500",
+      "coral-200"
+    ],
+    "terminal-green": [
+      "green-500",
+      "green-300"
+    ],
+    "terminal-yellow": [
+      "yellow-500",
+      "yellow-300"
+    ],
+    "terminal-blue": [
+      "blue-500",
+      "blue-300"
+    ],
+    "terminal-magenta": [
+      "pink-500",
+      "pink-200"
+    ],
+    "terminal-cyan": [
+      "teal-500",
+      "teal-300"
+    ],
+    "terminal-white": [
+      "gray-light-400",
+      "gray-dark-900"
+    ],
+    "terminal-bright-black": [
+      "gray-light-600",
+      "gray-dark-700"
+    ],
+    "terminal-bright-red": [
+      "coral-600",
+      "coral-100"
+    ],
+    "terminal-bright-green": [
+      "green-600",
+      "green-100"
+    ],
+    "terminal-bright-yellow": [
+      "yellow-600",
+      "yellow-100"
+    ],
+    "terminal-bright-blue": [
+      "blue-600",
+      "blue-100"
+    ],
+    "terminal-bright-magenta": [
+      "pink-600",
+      "pink-100"
+    ],
+    "terminal-bright-cyan": [
+      "teal-600",
+      "teal-100"
+    ],
+    "terminal-bright-white": [
+      "gray-light-300",
+      "gray-dark-950"
+    ],
+    "terminal-selection": [
+      "blue-75",
+      "blue-750"
+    ],
     "media-on": [
       "white/1",
       "white/1"
@@ -1557,6 +1700,23 @@ export default {
       "syntax-function": "cobalt-500",
       "syntax-type": "teal-500",
       "syntax-comment": "gray-light-600",
+      "terminal-black": "gray-light-900",
+      "terminal-red": "coral-500",
+      "terminal-green": "green-500",
+      "terminal-yellow": "yellow-500",
+      "terminal-blue": "blue-500",
+      "terminal-magenta": "pink-500",
+      "terminal-cyan": "teal-500",
+      "terminal-white": "gray-light-400",
+      "terminal-bright-black": "gray-light-600",
+      "terminal-bright-red": "coral-600",
+      "terminal-bright-green": "green-600",
+      "terminal-bright-yellow": "yellow-600",
+      "terminal-bright-blue": "blue-600",
+      "terminal-bright-magenta": "pink-600",
+      "terminal-bright-cyan": "teal-600",
+      "terminal-bright-white": "gray-light-300",
+      "terminal-selection": "blue-75",
       "media-on": "white/1",
       "media-scrim": "black/0.55",
       "media-shade": "black/1",
@@ -1668,6 +1828,23 @@ export default {
       "syntax-function": "cobalt-300",
       "syntax-type": "teal-300",
       "syntax-comment": "gray-dark-700",
+      "terminal-black": "gray-dark-400",
+      "terminal-red": "coral-200",
+      "terminal-green": "green-300",
+      "terminal-yellow": "yellow-300",
+      "terminal-blue": "blue-300",
+      "terminal-magenta": "pink-200",
+      "terminal-cyan": "teal-300",
+      "terminal-white": "gray-dark-900",
+      "terminal-bright-black": "gray-dark-700",
+      "terminal-bright-red": "coral-100",
+      "terminal-bright-green": "green-100",
+      "terminal-bright-yellow": "yellow-100",
+      "terminal-bright-blue": "blue-100",
+      "terminal-bright-magenta": "pink-100",
+      "terminal-bright-cyan": "teal-100",
+      "terminal-bright-white": "gray-dark-950",
+      "terminal-selection": "blue-750",
       "media-on": "white/1",
       "media-scrim": "black/0.55",
       "media-shade": "black/1",
@@ -2088,6 +2265,74 @@ export default {
       },
       "syntax-comment": {
         "hex": "#656565",
+        "alpha": 1
+      },
+      "terminal-black": {
+        "hex": "#1f1f1f",
+        "alpha": 1
+      },
+      "terminal-red": {
+        "hex": "#a84532",
+        "alpha": 1
+      },
+      "terminal-green": {
+        "hex": "#27713d",
+        "alpha": 1
+      },
+      "terminal-yellow": {
+        "hex": "#7c631f",
+        "alpha": 1
+      },
+      "terminal-blue": {
+        "hex": "#1c6b91",
+        "alpha": 1
+      },
+      "terminal-magenta": {
+        "hex": "#b82989",
+        "alpha": 1
+      },
+      "terminal-cyan": {
+        "hex": "#0a7381",
+        "alpha": 1
+      },
+      "terminal-white": {
+        "hex": "#d4d4d4",
+        "alpha": 1
+      },
+      "terminal-bright-black": {
+        "hex": "#656565",
+        "alpha": 1
+      },
+      "terminal-bright-red": {
+        "hex": "#7c3325",
+        "alpha": 1
+      },
+      "terminal-bright-green": {
+        "hex": "#225a31",
+        "alpha": 1
+      },
+      "terminal-bright-yellow": {
+        "hex": "#5d4a18",
+        "alpha": 1
+      },
+      "terminal-bright-blue": {
+        "hex": "#22536d",
+        "alpha": 1
+      },
+      "terminal-bright-magenta": {
+        "hex": "#8d1767",
+        "alpha": 1
+      },
+      "terminal-bright-cyan": {
+        "hex": "#085762",
+        "alpha": 1
+      },
+      "terminal-bright-white": {
+        "hex": "#ebebeb",
+        "alpha": 1
+      },
+      "terminal-selection": {
+        "hex": "#c2e4f8",
         "alpha": 1
       },
       "media-on": {
@@ -2528,6 +2773,74 @@ export default {
         "hex": "#8f8f8f",
         "alpha": 1
       },
+      "terminal-black": {
+        "hex": "#212121",
+        "alpha": 1
+      },
+      "terminal-red": {
+        "hex": "#ed826c",
+        "alpha": 1
+      },
+      "terminal-green": {
+        "hex": "#65c27c",
+        "alpha": 1
+      },
+      "terminal-yellow": {
+        "hex": "#d1ac4e",
+        "alpha": 1
+      },
+      "terminal-blue": {
+        "hex": "#53b6eb",
+        "alpha": 1
+      },
+      "terminal-magenta": {
+        "hex": "#fb72c6",
+        "alpha": 1
+      },
+      "terminal-cyan": {
+        "hex": "#1ac6de",
+        "alpha": 1
+      },
+      "terminal-white": {
+        "hex": "#c9c9c9",
+        "alpha": 1
+      },
+      "terminal-bright-black": {
+        "hex": "#8f8f8f",
+        "alpha": 1
+      },
+      "terminal-bright-red": {
+        "hex": "#f6b0a1",
+        "alpha": 1
+      },
+      "terminal-bright-green": {
+        "hex": "#a2e8b0",
+        "alpha": 1
+      },
+      "terminal-bright-yellow": {
+        "hex": "#f1d181",
+        "alpha": 1
+      },
+      "terminal-bright-blue": {
+        "hex": "#addcf8",
+        "alpha": 1
+      },
+      "terminal-bright-magenta": {
+        "hex": "#ffa2d7",
+        "alpha": 1
+      },
+      "terminal-bright-cyan": {
+        "hex": "#59e7fe",
+        "alpha": 1
+      },
+      "terminal-bright-white": {
+        "hex": "#fefefe",
+        "alpha": 1
+      },
+      "terminal-selection": {
+        "hex": "#123d52",
+        "alpha": 1
+      },
       "media-on": {
         "hex": "#ffffff",
         "alpha": 1
@@ -2833,7 +3146,8 @@ export default {
     "ui": "\"Geist\", \"SUIT Variable\", \"SUIT\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
     "voice": "\"Geist\", \"SUIT Variable\", \"SUIT\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif",
     "serif": "\"Newsreader\", \"Noto Serif KR\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, \"AppleMyungjo\", \"Nanum Myeongjo\", Georgia, \"Times New Roman\", serif",
-    "mono": "\"Geist Mono\", ui-monospace, \"SF Mono\", \"Cascadia Code\", Consolas, monospace"
+    "mono": "\"Geist Mono\", ui-monospace, \"SF Mono\", \"Cascadia Code\", Consolas, monospace",
+    "terminal": "\"D2Coding\", \"Geist Mono\", ui-monospace, \"SF Mono\", \"Cascadia Code\", Consolas, monospace"
   },
   "fontHref": "https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap",
   "suitFontHref": "https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css",
@@ -3784,6 +4098,90 @@ export default {
       4.5,
       "syntax on the code surface",
       "warn"
+    ],
+    [
+      "terminal-red",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-green",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-yellow",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-blue",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-magenta",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-cyan",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-bright-black",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-bright-red",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-bright-green",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-bright-yellow",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-bright-blue",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-bright-magenta",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "terminal-bright-cyan",
+      "surface",
+      4.5,
+      "terminal ANSI color on surface"
+    ],
+    [
+      "text",
+      "terminal-selection",
+      7,
+      "terminal text on selection fill"
     ],
     [
       "focus-ring",

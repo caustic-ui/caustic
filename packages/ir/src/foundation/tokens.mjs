@@ -94,19 +94,30 @@ export const hues = {
     235,
     {
       50: [0.95, 0.02],
+      75: [0.9, 0.045],
       100: [0.87, 0.062],
       200: [0.78, 0.11],
       300: [0.74, 0.12],
       400: [0.62, 0.115],
       500: [0.5, 0.095],
       600: [0.42, 0.068],
+      750: [0.34, 0.06],
       800: [0.25, 0.036],
       900: [0.24, 0.058],
     },
   ],
   purple: [288, { 100: [0.78, 0.115], 300: [0.64, 0.199], 500: [0.53, 0.142], 900: [0.26, 0.13] }],
   cobalt: [260, { 100: [0.78, 0.109], 300: [0.64, 0.1875], 500: [0.52, 0.2], 900: [0.26, 0.13] }],
-  teal: [210, { 100: [0.86, 0.124], 300: [0.76, 0.128], 500: [0.51, 0.086], 900: [0.26, 0.06] }],
+  teal: [
+    210,
+    {
+      100: [0.86, 0.124],
+      300: [0.76, 0.128],
+      500: [0.51, 0.086],
+      600: [0.42, 0.07],
+      900: [0.26, 0.06],
+    },
+  ],
   orange: [58, { 100: [0.86, 0.089], 300: [0.75, 0.174], 500: [0.52, 0.12], 900: [0.26, 0.084] }],
   pink: [
     345,
@@ -115,6 +126,7 @@ export const hues = {
       200: [0.74, 0.19],
       300: [0.66, 0.2],
       500: [0.54, 0.2],
+      600: [0.44, 0.17],
       900: [0.26, 0.13],
     },
   ],
@@ -207,6 +219,24 @@ export const semantic = {
   'syntax-function': ['cobalt-500', 'cobalt-300'],
   'syntax-type': ['teal-500', 'teal-300'],
   'syntax-comment': ['gray-light-600', 'gray-dark-700'],
+  // Interactive terminal ANSI 16-color palette and selection fill (#142). Background, foreground and cursor reuse surface and text.
+  'terminal-black': ['gray-light-900', 'gray-dark-400'],
+  'terminal-red': ['coral-500', 'coral-200'],
+  'terminal-green': ['green-500', 'green-300'],
+  'terminal-yellow': ['yellow-500', 'yellow-300'],
+  'terminal-blue': ['blue-500', 'blue-300'],
+  'terminal-magenta': ['pink-500', 'pink-200'],
+  'terminal-cyan': ['teal-500', 'teal-300'],
+  'terminal-white': ['gray-light-400', 'gray-dark-900'],
+  'terminal-bright-black': ['gray-light-600', 'gray-dark-700'],
+  'terminal-bright-red': ['coral-600', 'coral-100'],
+  'terminal-bright-green': ['green-600', 'green-100'],
+  'terminal-bright-yellow': ['yellow-600', 'yellow-100'],
+  'terminal-bright-blue': ['blue-600', 'blue-100'],
+  'terminal-bright-magenta': ['pink-600', 'pink-100'],
+  'terminal-bright-cyan': ['teal-600', 'teal-100'],
+  'terminal-bright-white': ['gray-light-300', 'gray-dark-950'],
+  'terminal-selection': ['blue-75', 'blue-750'],
   // Fixed colours for media, swatches, and editor handles. They do not follow the theme on purpose:
   // text on a photo stays white, and a swatch keeps a subtle black hairline.
   'media-on': both('white/1'),
@@ -330,6 +360,22 @@ export const contrastRules = [
     'syntax on the code surface',
     'warn',
   ]),
+  ...[
+    'red',
+    'green',
+    'yellow',
+    'blue',
+    'magenta',
+    'cyan',
+    'bright-black',
+    'bright-red',
+    'bright-green',
+    'bright-yellow',
+    'bright-blue',
+    'bright-magenta',
+    'bright-cyan',
+  ].map((c) => [`terminal-${c}`, 'surface', 4.5, 'terminal ANSI color on surface']),
+  ['text', 'terminal-selection', 7, 'terminal text on selection fill'],
   ['focus-ring', 'surface', 3, 'focus indicator', 'warn'],
   ['text', 'track-surface', 4.5, 'text on control track'],
   ['text-secondary', 'track-surface', 4.5, 'secondary text on control track'],
@@ -584,6 +630,9 @@ export const font = {
   serif:
     '"Newsreader", "Noto Serif KR", "Iowan Old Style", "Palatino Linotype", Palatino, "AppleMyungjo", "Nanum Myeongjo", Georgia, "Times New Roman", serif',
   mono: '"Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
+  // Terminal stack leads with D2Coding (1:2 Latin:CJK cell alignment) before falling back to Geist Mono.
+  terminal:
+    '"D2Coding", "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace',
 };
 
 // Official web font URLs & Hangul unicode-range. caustic.css and styles.css never emit remote @import calls;
