@@ -267,7 +267,7 @@ export default {
   },
   "meta": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.1",
+    "version": "2.0.0-alpha.2",
     "prefix": "cs"
   },
   "grayLight": {

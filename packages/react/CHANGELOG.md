@@ -1,5 +1,27 @@
 # @caustic-ui/react
 
+## 2.0.0-alpha.2
+
+### Minor Changes
+
+- 52b330e6: New `Tree` and `TreeItem`: a hierarchy of rows that open and close (such as files and folders) with controlled/uncontrolled selection (`value`, `expanded`), `sm`/`md` density, indent guides, leading `icon`/`openIcon`, `end` slot, `branch`/`loading`/`muted`/`disabled` rows, and full ARIA tree keyboard navigation + typeahead.
+- 253abd2e: New `PortalContainerContext` and `usePortalContainer` so floating layers (`Menu`, `Select`, `Popover`, `Tooltip`, `Dialog`, `Sheet`, `CommandPalette`, `DatePicker`, `Combobox`, `SuggestionList`, `ColorPicker`) mount inside a scoped subtree when provided.
+- 253abd2e: Export `ColorTrackSlider`, `ColorTrackSliderProps`, and `ColorTrackSliderFieldOptions` publicly from `@caustic-ui/react`.
+- c0f74871: Add localizable `labels` (`accept`, `reject`, `added`, `removed`) on `CodeDiff`, `signLabel` on `CodeDiffLine`, and `extraActions` / `acceptLabel` / `rejectLabel` on `CodeDiffHunk` (#138, #139).
+- c0f74871: Fix `ResizableSplit` primary pane remounting and 8px drag/paint track drift, add single-pane full-width grid handling, pixel bounds (`minPrimaryPx`, `maxPrimaryPx`, `minSecondaryPx`, `maxSecondaryPx`, `sizePx`, `defaultSizePx`, `onSizePxChange`), and `sizedPane="secondary"` / `collapsed` support (#136).
+- 75c337e9: Add `disabled`, `titles`, and `countLabel` to `PageIndicator` (#128), `triggerProps` and `buttonSize="inline"` to `InfoTip` (#129), and `groups`, `notice`, `footer`, and `Home`/`End` navigation to `SuggestionList` (#130).
+- 68d247f2: Add `Terminal` (`TerminalHeader`, `TerminalViewport`, `TerminalStatus`), `readTerminalTheme`, and `useTerminalTheme` (#142).
+- 64683600: Add `BranchGraph` (`BranchGraphTrunk`, `BranchGraphLane`, `BranchGraphCommit`, `BranchGraphFold`) with `grouped` and `interleaved` layouts, SVG fork/merge curves, token-driven lane colors, and roving-tabindex keyboard navigation (#143).
+- d0ec772b: Add explicit container-scoped modal support (`container` prop) on `Dialog` and `Sheet`, inerting only sibling children inside the container while keeping the rest of the page interactive, and align side `Sheet` width (including `inline`) with `size` (#107).
+- d0ec772b: Add `FloatingPanel` non-modal overlay composite (`aria-modal="false"`, no backdrop or focus trap) with docking, draggable header positioning, collapse toggle, configurable `onEscape`, `container` scoping, and focus return (#102).
+
+### Patch Changes
+
+- a4c42943: Resolve overlay containment, `AppShell`/`Popover`/`ScrollRail` sizing, and Wave 2 `BranchGraph` accessibility defects.
+- Updated dependencies
+  - @caustic-ui/tokens@2.0.0-alpha.2
+  - @caustic-ui/icons@2.0.0-alpha.2
+
 ## 2.0.0-alpha.1
 
 ### Minor Changes

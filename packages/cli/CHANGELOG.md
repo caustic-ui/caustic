@@ -1,5 +1,19 @@
 # @caustic-ui/cli
 
+## 2.0.0-alpha.2
+
+### Minor Changes
+
+- 0c34497d: Add `overlayArchetypePacks(catalog, packs)` and `CAUSTIC_ARCHETYPE_PACKS` loading to merge archetype packs over the core archetype graph.
+- eca9a899: Support `template` registry items and `CAUSTIC_REGISTRY_TOKEN` bearer authentication (enforcing HTTPS or localhost).
+- 96246107: Add `caustic icons` CLI and `find_icons` MCP tool + `caustic://icons.json` resource, AST-based `caustic show --depth api` extraction, compact `grammar.md`, advisory grammar checks, and `pro/` registry routing.
+
+### Patch Changes
+
+- Updated dependencies
+  - @caustic-ui/catalog@2.0.0-alpha.2
+  - @caustic-ui/tokens@2.0.0-alpha.2
+
 ## 2.0.0-alpha.1
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.1",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.1, @caustic-ui/tokens 2.0.0-alpha.1",
+  "version": "2.0.0-alpha.2",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
   "archetypes": [
     {
       "id": "asymmetric-narrative-chapter",
@@ -50331,7 +50331,7 @@
   },
   "semantic": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.1",
+    "version": "2.0.0-alpha.2",
     "groups": {
       "surface": "Backgrounds and surfaces",
       "text": "Text",

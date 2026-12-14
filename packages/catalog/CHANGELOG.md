@@ -1,5 +1,12 @@
 # @caustic-ui/catalog
 
+## 2.0.0-alpha.2
+
+### Minor Changes
+
+- 96246107: Emit `icons.json` bundle (`iconsPath`, `loadIcons`), add AST-based component API extraction, compact `grammar.md` emission, advisory grammar check rules, `proof`/`conversion`/`entry`/`state` archetype families, and core archetypes `credential-entry-surface` & `threaded-prompt-stream` (14 archetypes total).
+- 68d247f2: Add catalog specs and metadata for `Tree`, `Terminal`, `BranchGraph`, `FloatingPanel`, and Wave 1–2 component updates (119 components total).
+
 ## 2.0.0-alpha.1
 
 ### Patch Changes

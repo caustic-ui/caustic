@@ -1,5 +1,14 @@
 # @caustic-ui/tokens
 
+## 2.0.0-alpha.2
+
+### Minor Changes
+
+- 253abd2e: New `@caustic-ui/tokens/theme-input` subpath exporting `ThemeState`, `RANGE`, `sanitizeTheme`, `exportCss`, `encodeTheme`, `decodeTheme`, font metadata, and scoped theme custom-property helpers.
+- 253abd2e: Semantic colors and increased-contrast overrides now resolve live from primitive CSS custom properties driven by 14 `:root` theme inputs (`--cs-paper-hue`, `--cs-paper-chroma`, `--cs-ink-hue`, `--cs-ink-chroma`, `--cs-shadow-strength`, and `--cs-hue-*`); `tokens.mjs` exposes `corner`, `typeCompact`, `tintInputs`, and `depthShadows`.
+- 253abd2e: `contrast.json` now records a full hue sweep (`sweep`, `worstHue`, top-level `hueSweep`) across the theme input range.
+- 68d247f2: Add 17 contrast-verified `--cs-color-terminal-*` ANSI & selection tokens and `--cs-font-terminal` (`D2Coding` + `Geist Mono`) (#142).
+
 ## 2.0.0-alpha.1
 
 ### Minor Changes
