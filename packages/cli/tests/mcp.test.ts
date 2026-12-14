@@ -77,6 +77,7 @@ void describe('caustic mcp', () => {
       'discover_components',
       'docs',
       'find_components',
+      'find_icons',
       'fonts',
       'grammar',
       'info',
@@ -241,6 +242,7 @@ void describe('caustic mcp', () => {
       'caustic://grammar',
       'caustic://grammar.md',
       'caustic://guide.md',
+      'caustic://icons.json',
       'caustic://ir-fingerprint.json',
       'caustic://token-scales.json',
     ]);

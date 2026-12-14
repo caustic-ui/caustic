@@ -193,6 +193,20 @@ export type AgentIndex = {
   components: Record<string, AgentIndexComponent>;
 };
 
+/** A static/namespace member on an imperative function export (e.g. `toast.dismiss`). */
+export type CatalogFunctionMember = {
+  signature: string;
+  description: string;
+};
+/** An imperative function exported by a component module (e.g. `toast(options: ToastOptions): number`). */
+export type CatalogFunction = {
+  name: string;
+  signature: string;
+  description: string;
+  optionsType?: string;
+  options?: Record<string, CatalogProp>;
+  members?: Record<string, CatalogFunctionMember>;
+};
 /** L2 slimmed agent API & static-check contract (generated/bundles/catalog.json). */
 export type CatalogComponent = {
   id: string;
@@ -213,6 +227,8 @@ export type CatalogComponent = {
   parts: CatalogPart[];
   /** Every export's props (including events and documented HTML attributes), keyed by export name. */
   exportProps: Record<string, Record<string, CatalogProp>>;
+  /** Imperative function APIs exported alongside the component (e.g. `toast`). */
+  functions?: CatalogFunction[];
 };
 
 /** A semantic color in one theme: `hex` is sRGB, `alpha` 0 to 1, `css` the hex with the alpha channel when it is below 1. */

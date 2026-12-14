@@ -165,6 +165,23 @@ export interface TokenScalesBundle {
   readonly strokePx: Readonly<Record<string, number>>;
 }
 
+export interface IconMetaEntry {
+  readonly name: string;
+  readonly kebab: string;
+  readonly category: string;
+  readonly domain: string;
+  readonly tags: readonly string[];
+  readonly hasSolid: boolean;
+}
+
+export interface IconsBundle {
+  readonly count: number;
+  readonly importPath: string;
+  readonly categories: readonly string[];
+  readonly domains: readonly string[];
+  readonly icons: readonly IconMetaEntry[];
+}
+
 export interface ExportsManifestBundle {
   readonly version: string;
   readonly generatedFrom: string;
@@ -208,6 +225,10 @@ export function exportsManifestPath(): string {
 
 export function grammarPath(): string {
   return req.resolve('@caustic-ui/catalog/grammar.json');
+}
+
+export function iconsPath(): string {
+  return req.resolve('@caustic-ui/catalog/icons.json');
 }
 
 export function irFingerprintPath(): string {
@@ -327,6 +348,41 @@ function isTokenScalesBundle(value: unknown): value is TokenScalesBundle {
   ]);
 }
 
+function isIconMetaEntry(value: unknown): value is IconMetaEntry {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const tags = Reflect.get(value, 'tags');
+  return (
+    hasKeys(value, ['name', 'kebab', 'category', 'domain', 'tags', 'hasSolid']) &&
+    typeof Reflect.get(value, 'name') === 'string' &&
+    typeof Reflect.get(value, 'kebab') === 'string' &&
+    typeof Reflect.get(value, 'category') === 'string' &&
+    typeof Reflect.get(value, 'domain') === 'string' &&
+    Array.isArray(tags) &&
+    tags.every((t) => typeof t === 'string') &&
+    typeof Reflect.get(value, 'hasSolid') === 'boolean'
+  );
+}
+
+function isIconsBundle(value: unknown): value is IconsBundle {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  if (!hasKeys(value, ['count', 'importPath', 'categories', 'domains', 'icons'])) return false;
+  const count = Reflect.get(value, 'count');
+  const importPath = Reflect.get(value, 'importPath');
+  const categories = Reflect.get(value, 'categories');
+  const domains = Reflect.get(value, 'domains');
+  const icons = Reflect.get(value, 'icons');
+  return (
+    typeof count === 'number' &&
+    typeof importPath === 'string' &&
+    Array.isArray(categories) &&
+    categories.every((c) => typeof c === 'string') &&
+    Array.isArray(domains) &&
+    domains.every((d) => typeof d === 'string') &&
+    Array.isArray(icons) &&
+    icons.every(isIconMetaEntry)
+  );
+}
+
 export function loadIrFingerprint(path: string = irFingerprintPath()): IrFingerprintBundle {
   const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
   if (!isIrFingerprintBundle(parsed))
@@ -344,6 +400,12 @@ export function loadExportsManifest(path: string = exportsManifestPath()): Expor
 export function loadTokenScales(path: string = tokenScalesPath()): TokenScalesBundle {
   const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
   if (!isTokenScalesBundle(parsed)) throw new Error(`${path} is not a valid token-scales bundle`);
+  return parsed;
+}
+
+export function loadIcons(path: string = iconsPath()): IconsBundle {
+  const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
+  if (!isIconsBundle(parsed)) throw new Error(`${path} is not a valid icons bundle`);
   return parsed;
 }
 

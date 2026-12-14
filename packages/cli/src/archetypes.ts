@@ -1,4 +1,6 @@
 // Hop 1 (`caustic archetypes`) & Hop 2 (`caustic compose`) CLI/MCP handlers over the compiled Archetype Knowledge Graph.
+import { readFileSync } from 'node:fs';
+import { delimiter } from 'node:path';
 import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
@@ -7,7 +9,9 @@ import {
   SURFACE_MODES,
   TOPOLOGY_KINDS,
   buildArchetypeGraph,
+  CompositionArchetype,
   composeArchetypes,
+  defineArchetype,
   getMacroMap,
   queryArchetypes,
   type ArchetypeDensity,
@@ -480,8 +484,38 @@ export function overlayArchetypePacks(
   };
 }
 
+export const ARCHETYPE_PACKS_ENV = 'CAUSTIC_ARCHETYPE_PACKS';
+
+export function loadArchetypePacksFromEnv(): ArchetypePack[] {
+  const raw = process.env[ARCHETYPE_PACKS_ENV]?.trim();
+  if (!raw) return [];
+  const files = raw
+    .split(delimiter)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return files.map((file, idx) => {
+    const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new Error(`invalid archetype pack JSON at ${file}: expected { name, archetypes }`);
+    }
+    const nameRaw = Reflect.get(parsed, 'name');
+    const archetypesRaw = Reflect.get(parsed, 'archetypes');
+    const name = typeof nameRaw === 'string' && nameRaw.trim() ? nameRaw.trim() : `pack-${idx + 1}`;
+    if (!Array.isArray(archetypesRaw)) {
+      throw new Error(`invalid archetype pack at ${file}: archetypes must be an array`);
+    }
+    return {
+      name,
+      archetypes: archetypesRaw.map((item: unknown) =>
+        defineArchetype(CompositionArchetype.parse(item)),
+      ),
+    };
+  });
+}
+
 export function loadGraphForCli(catalog: Catalog): ArchetypeGraph {
-  return graphForCatalog(catalog);
+  const packs = loadArchetypePacksFromEnv();
+  return packs.length ? overlayArchetypePacks(catalog, packs).graph : graphForCatalog(catalog);
 }
 
 export { getMacroMap };

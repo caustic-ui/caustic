@@ -32,6 +32,7 @@ import { run as runCheck } from '../src/check/index.ts';
 import { loadTheme } from '../src/check/theme.ts';
 import { SCOPES } from '../src/discover.ts';
 import { FONT_MODES, fontSetupGuidance } from '../src/fonts.ts';
+import { iconsBundleFacetEnums } from '../src/icons.ts';
 import { grammarDomainNames, readGrammarJson } from '../src/info.ts';
 import { semanticValuesData } from '../src/values.ts';
 import { testCatalog } from './check/cli.ts';
@@ -113,6 +114,9 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
     assert.deepEqual(propEnum(byName.get('check'), 'rules'), [...CHECK_RULE_IDS]);
     assert.deepEqual(propEnum(byName.get('fonts'), 'mode'), [...FONT_MODES]);
     assert.deepEqual(propEnum(byName.get('tokens'), 'theme'), ['light', 'dark']);
+    const iconFacets = iconsBundleFacetEnums();
+    assert.deepEqual(propEnum(byName.get('find_icons'), 'category'), iconFacets.categories);
+    assert.deepEqual(propEnum(byName.get('find_icons'), 'domain'), iconFacets.domains);
   });
 
   void it('exposes every lightweight IR bundle via MCP resources and CLI info/tokens', async () => {

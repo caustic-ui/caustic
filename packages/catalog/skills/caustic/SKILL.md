@@ -23,8 +23,8 @@ learn what is installed instead of guessing, and stop to tell the user when `@ca
 missing. Then run `npx @caustic-ui/cli` once for the component count, categories and the next commands. Neither changes anything.
 If a command exits with 2, the catalog could not be read: report that, do not guess the API.
 
-When you cannot run the CLI (`discover`, `show`, `grammar`, `tokens --values`) or the MCP server, `@caustic-ui/catalog`
-bundles `grammar.md`, `guide.md`, `archetype-graph.json`, `catalog.json`, `agent-index.json`, `docs-catalog.json`, `ir-fingerprint.json`, `token-scales.json`, `exports-manifest.json`, and `archetype.schema.json`.
+When you cannot run the CLI (`discover`, `show`, `grammar`, `tokens --values`, `icons`) or the MCP server, `@caustic-ui/catalog`
+bundles `grammar.md`, `guide.md`, `archetype-graph.json`, `catalog.json`, `agent-index.json`, `docs-catalog.json`, `icons.json`, `ir-fingerprint.json`, `token-scales.json`, `exports-manifest.json`, and `archetype.schema.json`.
 
 ### Fonts
 
@@ -65,19 +65,20 @@ Keep the loop small: route and expand only what the current region needs, and ch
 | `npx @caustic-ui/cli plan "<requirement>" [--json]` | Legacy single-pass lexical planner: Grammar Archetypes and category-grouped components | this file |
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | Every component, one line each (id, category, intent) | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c]` | Ranked fits for a need, plus "also consider" siblings | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]` | Search 330 MIT icons exported from `@caustic-ui/react/icons` (never hand-code `<svg>`) | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli grammar [domain]` | 7-domain design grammar (`boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `page-layout`) | this file |
 | `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli tokens --values [group\|scales]` | Semantic colors (light/dark), elevation/shadow, motion (UI durations + springs), and IR numeric scales | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path]` | Configure Geist, Geist Mono, and SUIT Variable (auto-detects Electron, Next.js, or web) | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli prompt <id>` | A ready prompt: install paths, fit rules, what not to change, checks and the source | this file |
-| `npx @caustic-ui/cli mcp` | The same lookups as a local MCP server on stdio (14 tools: `discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, `info` + 9 `caustic://*` resources). Run as `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | this file |
+| `npx @caustic-ui/cli mcp` | The same lookups as a local MCP server on stdio (15 tools: `discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `find_icons`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, `info` + 10 `caustic://*` resources). Run as `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | this file |
 | `npx @caustic-ui/cli add <id…> [--install]`, `npx @caustic-ui/cli diff`, `npx @caustic-ui/cli update` | Copy components from the registry into the app, compare copies, bring them up to date. Needs `caustic.json` from `npx @caustic-ui/cli init` | this file |
 | `npx @caustic-ui/cli init --client claude\|agents\|cursor\|vscode [--dry-run]` | Writes the Caustic Constitution block into CLAUDE.md, AGENTS.md or `.cursor/rules/caustic.mdc`, and sets `mcp` config | this file |
 | `npx @caustic-ui/cli check <files…> [--json] [--rules a,b] [--advisory] [--github] [--list-rules]` | Static check of code against tokens, component APIs, layout/typography/geometry rules, and CSS | [check](reference/check.md) |
 
 Every command takes `--json` when you want to parse the output. The bundled context and IR data live in
-`@caustic-ui/catalog/{grammar.md,guide.md,catalog.json,agent-index.json,archetype-graph.json,ir-fingerprint.json,token-scales.json,exports-manifest.json,archetype.schema.json}`.
+`@caustic-ui/catalog/{grammar.md,guide.md,catalog.json,agent-index.json,archetype-graph.json,icons.json,ir-fingerprint.json,token-scales.json,exports-manifest.json,archetype.schema.json}`.
 
 ## Routing rules
 

@@ -25,6 +25,7 @@ Every command takes `--json`, which writes structured output to stdout. Text out
 | `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Hop 2 assemble multi-band or slot-nested Zone Blueprints with transition boundaries, rhythm checks, and layout primitives. |
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | All components, one line each. `--tree` groups them by category. |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c] [--limit n]` | Ranks components for a need written in plain words, each with its category, and lists alternatives under "also consider". `--category` filters results strictly to that category. |
+| `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid] [--limit n]` | Searches the 330 MIT icons exported from `@caustic-ui/react/icons` (by name, kebab slug, tags, category, domain, or Optical Solid support), or prints the category/domain summary when bare. |
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Component detail. `brief` gives the intent, category, import line and parts. `api` adds props, sub-part props, defaults, flags, pairs, consider, guidance and the label requirement. `full` adds prop descriptions and part anatomy. Takes ids (`segmented-control`) or export names (`SegmentedControlItem`). |
 | `npx @caustic-ui/cli tokens [group] [--values [--theme light\|dark]]` | Token utilities by group (`color`, `size`, `spacing`, `radius`, `shadow`, `text`, `font`, `motion`, `tracking`, `blur`, `breakpoint`, `z`, `opacity`, `material`). `--values` lists semantic color, elevation (shadow), motion (UI durations + springs), and IR numeric scales (`--values scales`). |
 | `npx @caustic-ui/cli prompt <id> [--no-source] [--registry dir]` | One prompt that installs and fits a component. It includes the component's source when copied into the app via `add` or read from `--registry`; `--no-source` leaves the source out. |
@@ -91,7 +92,7 @@ tokens: Caustic 2.0.0-alpha.1, 109 semantic tokens, package 2.0.0-alpha.1
 
 ## For agents
 
-Run the local MCP server with this command. It exposes all 14 tools (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, and `info`) and 9 `caustic://*` resources over stdio:
+Run the local MCP server with this command. It exposes all 15 tools (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `find_icons`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, and `info`) and 10 `caustic://*` resources over stdio:
 
 ```sh
 npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp

@@ -40,12 +40,14 @@ import { InputError, run as runCheck } from './check/index.ts';
 import { discover, SCOPES, type ScopeFilter } from './discover.ts';
 import { find } from './find.ts';
 import { detectFontMode, FONT_MODES, fontSetupGuidance, parseFontMode } from './fonts.ts';
+import { IconsError, iconsBundleFacetEnums, queryIconsFromBundle } from './icons.ts';
 import {
   TOKEN_USE,
   bundledSkill,
   bundleFile,
   catalogFile,
   collectInfo,
+  compactGrammar,
   contextFile,
   grammarDomainMarkdown,
   grammarDomainNames,
@@ -77,6 +79,7 @@ const GRAMMAR_DOMAIN_ENUM: string[] = [
   ...Object.keys(designGrammar.domains),
   ...('pagePolicies' in designGrammar ? ['page-layout'] : []),
 ];
+const ICON_FACET_ENUMS = iconsBundleFacetEnums();
 
 const DOC_NAMES = [
   'guide',
@@ -94,31 +97,6 @@ function assertAllowedKeys(args: Args, toolName: string, allowed: ReadonlySet<st
       throw new UsageError(`unknown ${toolName} parameter "${k}"`, closest(k, [...allowed]));
     }
   }
-}
-
-function compactGrammarObj(rawGrammar: ReturnType<typeof readGrammarJson>) {
-  const rawComp = rawGrammar.domains.composition;
-  if (!rawComp || !Array.isArray(rawComp.archetypes)) return rawGrammar;
-  const rawArchs = rawComp.archetypes;
-  const archetypeFamilyCounts: Record<string, number> = {};
-  for (const arch of rawArchs) {
-    if (isRecord(arch) && typeof arch.family === 'string') {
-      archetypeFamilyCounts[arch.family] = (archetypeFamilyCounts[arch.family] ?? 0) + 1;
-    }
-  }
-  return {
-    ...rawGrammar,
-    domains: {
-      ...rawGrammar.domains,
-      composition: {
-        ...rawComp,
-        archetypeCount: rawArchs.length,
-        archetypeFamilyCounts,
-        archetypeLookup: 'list_archetypes / compose_archetypes',
-        archetypes: undefined,
-      },
-    },
-  };
 }
 
 export const TOOLS: Tool[] = [
@@ -224,6 +202,41 @@ export const TOOLS: Tool[] = [
         limit: { type: 'integer', minimum: 1 },
       },
       required: ['need'],
+    },
+  },
+  {
+    name: 'find_icons',
+    description:
+      'Search or summarize the 330 MIT icons exported from @caustic-ui/react/icons (Lucide-compatible props + Optical Solid emphasis; never hand-code inline <svg>). Omit query and filters for a category/domain summary; pass query/category/domain/solid for matched export names and a ready import line.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description:
+            'Optional search query across icon name, kebab slug, tags, category, and domain (supports multi-term queries like "logout copy"). Omit for a category/domain summary.',
+        },
+        category: {
+          type: 'string',
+          ...(ICON_FACET_ENUMS.categories.length ? { enum: ICON_FACET_ENUMS.categories } : {}),
+          description: 'Optional icon category filter.',
+        },
+        domain: {
+          type: 'string',
+          ...(ICON_FACET_ENUMS.domains.length ? { enum: ICON_FACET_ENUMS.domains } : {}),
+          description: 'Optional icon domain filter.',
+        },
+        solid: {
+          type: 'boolean',
+          description:
+            'When true, return only icons supporting Optical Solid emphasis (hasSolid: true).',
+        },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          description: 'Max matched icons to return (default 24).',
+        },
+      },
     },
   },
   {
@@ -396,6 +409,11 @@ const DOC_RESOURCE_FILES: Record<
     mimeType: 'application/json',
     kind: 'bundle',
   },
+  'caustic://icons.json': {
+    file: 'icons.json',
+    mimeType: 'application/json',
+    kind: 'bundle',
+  },
   'caustic://ir-fingerprint.json': {
     file: 'ir-fingerprint.json',
     mimeType: 'application/json',
@@ -461,6 +479,13 @@ export const RESOURCES: Resource[] = [
     uri: 'caustic://exports-manifest.json',
     name: 'Caustic Package Exports Manifest (JSON IR)',
     description: 'Workspace and publishConfig subpath exports across @caustic-ui/* packages.',
+    mimeType: 'application/json',
+  },
+  {
+    uri: 'caustic://icons.json',
+    name: 'Caustic Icons Metadata (JSON)',
+    description:
+      'Metadata for all 330 MIT icons exported from @caustic-ui/react/icons (export names, kebab slugs, categories, domains, tags, Optical Solid support).',
     mimeType: 'application/json',
   },
   {
@@ -654,6 +679,31 @@ export async function callTool(
         ...(scope ? { scope } : {}),
       });
     }
+    case 'find_icons': {
+      const query = optStr(a, 'query');
+      const category = optStr(a, 'category');
+      const domain = optStr(a, 'domain');
+      const solid = optBool(a, 'solid');
+      let limit: number | undefined;
+      if ('limit' in a && a.limit !== undefined) {
+        if (typeof a.limit !== 'number' || !Number.isInteger(a.limit) || a.limit < 1) {
+          throw new UsageError('limit must be a positive integer');
+        }
+        limit = a.limit;
+      }
+      try {
+        return queryIconsFromBundle({
+          ...(query ? { query } : {}),
+          ...(category ? { category } : {}),
+          ...(domain ? { domain } : {}),
+          ...(solid !== undefined ? { solid } : {}),
+          ...(limit !== undefined ? { limit } : {}),
+        });
+      } catch (e) {
+        if (e instanceof IconsError) throw new UsageError(e.message);
+        throw e;
+      }
+    }
     case 'component_info': {
       const depth = optStr(a, 'depth') ?? 'api';
       const picked = DEPTHS.find((d): d is Depth => d === depth);
@@ -807,18 +857,14 @@ export async function callTool(
       } catch (e) {
         throw new UsageError(e instanceof Error ? e.message : String(e));
       }
+      const compact = compactGrammar(rawGrammar, 'mcp');
       const domain = optStr(a, 'domain');
       const format = optStr(a, 'format') ?? 'json';
       if (format !== 'json' && format !== 'markdown')
         throw new UsageError(`format must be json or markdown, got "${format}"`);
       if (domain) {
-        const rawComp = rawGrammar.domains.composition;
-        const domainSource =
-          rawComp && Array.isArray(rawComp.archetypes) && rawComp.archetypes.length > 20
-            ? compactGrammarObj(rawGrammar)
-            : rawGrammar;
-        const domains = grammarDomainNames(domainSource);
-        const resolved = resolveGrammarDomain(domainSource, domain);
+        const domains = grammarDomainNames(compact);
+        const resolved = resolveGrammarDomain(compact, domain);
         if (!resolved)
           throw new UsageError(
             `unknown grammar domain "${domain}"; domains: ${domains.join(', ')}`,
@@ -846,7 +892,7 @@ export async function callTool(
           throw new UsageError(e instanceof Error ? e.message : String(e));
         }
       }
-      return compactGrammarObj(rawGrammar);
+      return compact;
     }
     case 'info':
       return collectInfo(catalog, catalogFile(), cwd);
@@ -867,11 +913,14 @@ export async function callTool(
   }
 }
 
-const MCP_INSTRUCTIONS = CORE_DESIGN_CONSTITUTION.map((line) =>
-  line.startsWith('Workflow (Progressive Disclosure):')
-    ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify (`check`).'
-    : line,
-).join('\n');
+const MCP_INSTRUCTIONS = [
+  ...CORE_DESIGN_CONSTITUTION.map((line) =>
+    line.startsWith('Workflow (Progressive Disclosure):')
+      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) & search 330 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify (`check`).'
+      : line,
+  ),
+  'Icons (@caustic-ui/react/icons): 330 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
+].join('\n');
 
 export function createServer(catalog: Catalog, cwd: string): Server {
   const server = new Server(
@@ -942,7 +991,7 @@ export function createServer(catalog: Catalog, cwd: string): Server {
             {
               uri,
               mimeType: 'application/json',
-              text: JSON.stringify(compactGrammarObj(readGrammarJson()), null, 2),
+              text: JSON.stringify(compactGrammar(readGrammarJson(), 'mcp'), null, 2),
             },
           ],
         };

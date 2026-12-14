@@ -6,8 +6,6 @@ import {
   HAIRLINE_LENGTHS_LIST,
   loadCatalog as loadCatalogFromFile,
   type Catalog,
-  type CatalogComponent,
-  type CatalogProp,
 } from '@caustic-ui/catalog';
 import { closest, parseArgs, str, UsageError, type Parsed } from './args.ts';
 import {
@@ -26,6 +24,7 @@ import {
   bundledSkill,
   catalogFile,
   collectInfo,
+  compactGrammar,
   contextFile,
   grammarDomainMarkdown,
   grammarDomainNames,
@@ -37,7 +36,7 @@ import {
 import { promptCommand } from './prompt.ts';
 import { planFor, planLines } from './plan.ts';
 import { run } from './run.ts';
-import { component, DEPTHS, showData, type Depth } from './show.ts';
+import { component, DEPTHS, showData, showText, type Depth } from './show.ts';
 import { MCP_RUN, detectClients, parseClient, writeClient, type ClientResult } from './client.ts';
 import {
   FONT_MODES,
@@ -47,6 +46,13 @@ import {
   parseFontMode,
   runFonts,
 } from './fonts.ts';
+import {
+  IconsError,
+  formatIconsLines,
+  parseIconsLimit,
+  queryIconsFromBundle,
+  tryReadIconsBundle,
+} from './icons.ts';
 import { assertTheme, valuesCommand } from './values.ts';
 import {
   INIT_FLAGS,
@@ -66,6 +72,7 @@ const NEXT: readonly (readonly [string, string])[] = [
     'compose Grammar Archetypes + category-grouped components for a screen',
   ],
   [run('find "<need>"'), 'route a need to fitting components'],
+  [run('icons [query]'), 'search 330 MIT icons in @caustic-ui/react/icons (never hand-code <svg>)'],
   [run('show <id…> --depth api'), 'full Root + Compound Sub-part props, variants, and guidance'],
   [run('tokens | grammar'), 'the tokens and 7-domain design grammar'],
   [run('prompt <id>'), 'a ready prompt that installs and fits a component'],
@@ -91,6 +98,10 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ['list [--tree] [--scope core|studio|all] [--category c]'],
   ['find "<need>" [--scope core|studio|all] [--category c] [--limit n]'],
   [
+    'icons [query] [--category c] [--domain d] [--solid] [--limit n]',
+    'search 330 MIT icons in @caustic-ui/react/icons (omit query for category/domain summary)',
+  ],
+  [
     'show <id…> [--depth brief|api|full]',
     'Root and Compound Sub-part props, guidance, and consider',
   ],
@@ -112,7 +123,7 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ],
   [
     'mcp',
-    'run the local MCP server on stdio (discover_components, list_archetypes, compose_archetypes, list_components, find_components, component_info, docs, prompt, tokens, fonts, grammar, check, plan, info)',
+    'run the local MCP server on stdio (discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, docs, prompt, tokens, fonts, grammar, check, plan, info)',
   ],
   [
     'fonts [cdn|local|next|system] [--dir path] [--force]',
@@ -173,9 +184,6 @@ const out = (lines: string[]) => process.stdout.write(`${lines.join('\n')}\n`);
 const json = (v: unknown) => process.stdout.write(`${JSON.stringify(v, null, 2)}\n`);
 const pad = (s: string, n: number) => s.padEnd(n);
 const width = (xs: string[]) => Math.max(0, ...xs.map((x) => x.length));
-const valueList = (values: string[], dflt?: unknown) =>
-  values.map((v) => (v === dflt ? `${v}*` : v)).join(' | ');
-const fmtDefault = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v));
 /** Orders `Object.entries` pairs by key in code-unit order, the order `Array#sort()` gives strings. */
 const byKey = ([a]: [string, unknown], [b]: [string, unknown]): number =>
   a < b ? -1 : a > b ? 1 : 0;
@@ -196,6 +204,17 @@ function parseScope(value: string): ScopeFilter {
 function status(catalog: Catalog, asJson: boolean) {
   const comps = Object.values(catalog.components);
   const coreCount = comps.filter((c) => c.scope === 'core').length;
+  const iconsBundle = tryReadIconsBundle();
+  const icons = iconsBundle
+    ? {
+        count: iconsBundle.count,
+        solidCount: iconsBundle.icons.filter((i) => i.hasSolid).length,
+        importPath: iconsBundle.importPath,
+        categories: iconsBundle.categories.length,
+        domains: iconsBundle.domains.length,
+        command: run('icons <query>'),
+      }
+    : null;
   const data = {
     version: catalog.version,
     generatedFrom: catalog.generatedFrom,
@@ -204,6 +223,7 @@ function status(catalog: Catalog, asJson: boolean) {
     studioComponents: comps.length - coreCount,
     categories: [...new Set(comps.map((c) => c.category))].toSorted(),
     archetypes: catalog.archetypes?.length ?? 0,
+    ...(icons ? { icons } : {}),
     tokens: Object.fromEntries(
       Object.entries(catalog.tokens).map(([g, names]) => [g, names.length]),
     ),
@@ -212,8 +232,13 @@ function status(catalog: Catalog, asJson: boolean) {
   if (asJson) return json(data);
   const w = width(NEXT.map((n) => n[0]));
   return out([
-    `Caustic catalog ${data.version}, ${data.components} components (${data.coreComponents} core, ${data.studioComponents} studio), ${data.archetypes} archetypes`,
+    `Caustic catalog ${data.version}, ${data.components} components (${data.coreComponents} core, ${data.studioComponents} studio), ${data.archetypes} archetypes${icons ? `, ${icons.count} MIT icons` : ''}`,
     `import { … } from '@caustic-ui/react'   (${data.generatedFrom})`,
+    ...(icons
+      ? [
+          `import { … } from '${icons.importPath}'   (${icons.count} MIT icons — search with \`${icons.command}\`; never hand-code inline <svg>)`,
+        ]
+      : []),
     '',
     'next:',
     ...NEXT.map(([cmd, what]) => `  ${pad(cmd, w)}  ${what}`),
@@ -337,6 +362,23 @@ function findCmd(catalog: Catalog, p: Parsed, asJson: boolean) {
   return out(lines);
 }
 
+function iconsCmd(p: Parsed, asJson: boolean): void {
+  const query = p.positionals.join(' ').trim() || undefined;
+  const category = str(p.flags.category);
+  const domain = str(p.flags.domain);
+  const solid = Boolean(p.flags.solid);
+  const limit = parseIconsLimit(str(p.flags.limit));
+  const res = queryIconsFromBundle({
+    ...(query ? { query } : {}),
+    ...(category ? { category } : {}),
+    ...(domain ? { domain } : {}),
+    ...(solid ? { solid } : {}),
+    ...(limit !== undefined ? { limit } : {}),
+  });
+  if (asJson) json(res);
+  else out(formatIconsLines(res));
+}
+
 /** The bundled docs in @caustic-ui/catalog. Keys are the names `caustic docs` takes. */
 const DOC_FILES: Record<string, string> = {
   guide: 'guide.md',
@@ -362,31 +404,6 @@ function docs(p: Parsed, asJson: boolean) {
   else process.stdout.write(text);
 }
 
-function compactGrammarForJson(grammar: ReturnType<typeof readGrammarJson>) {
-  const comp = grammar.domains.composition;
-  const archetypes = Array.isArray(comp?.archetypes) ? comp.archetypes : [];
-  if (archetypes.length <= 20) return grammar;
-  const byFamily: Record<string, number> = {};
-  for (const a of archetypes) {
-    if (typeof a === 'object' && a !== null && 'family' in a && typeof a.family === 'string') {
-      byFamily[a.family] = (byFamily[a.family] ?? 0) + 1;
-    }
-  }
-  return {
-    ...grammar,
-    domains: {
-      ...grammar.domains,
-      composition: {
-        ...comp,
-        archetypeCount: archetypes.length,
-        archetypeFamilyCounts: byFamily,
-        archetypeLookup: run('archetypes --family <f>'),
-        archetypes: undefined,
-      },
-    },
-  };
-}
-
 function grammarCmd(p: Parsed, asJson: boolean): void {
   let grammar;
   try {
@@ -394,7 +411,7 @@ function grammarCmd(p: Parsed, asJson: boolean): void {
   } catch (e) {
     throw new CatalogError(e instanceof Error ? e.message : String(e));
   }
-  const compact = compactGrammarForJson(grammar);
+  const compact = compactGrammar(grammar, 'cli');
   const arg = p.positionals[0];
   if (!arg) {
     if (asJson) {
@@ -410,7 +427,7 @@ function grammarCmd(p: Parsed, asJson: boolean): void {
     process.stdout.write(md);
     return;
   }
-  const domain = oneOf('grammar domain', arg, grammarDomainNames(grammar));
+  const domain = oneOf('grammar domain', arg, grammarDomainNames(compact));
   const resolved = resolveGrammarDomain(compact, domain);
   if (!resolved) throw new CatalogError(`grammar domain "${domain}" is missing`);
   if (asJson) {
@@ -429,67 +446,6 @@ function grammarCmd(p: Parsed, asJson: boolean): void {
   } catch (e) {
     throw new CatalogError(e instanceof Error ? e.message : String(e));
   }
-}
-
-function formatPropEntry(k: string, v: CatalogProp, full: boolean): string[] {
-  const type = v.values
-    ? valueList(v.values, typeof v.default === 'string' ? v.default : undefined)
-    : v.type;
-  const dflt = v.default !== undefined && !v.values ? ` = ${fmtDefault(v.default)}` : '';
-  const deprecated = v.deprecated || /^deprecated/i.test(v.description) ? '  (deprecated)' : '';
-  const lines = [`  ${k}${v.required ? '' : '?'}: ${type}${dflt}${deprecated}`];
-  if (full && v.description && !deprecated) lines.push(`      ${v.description}`);
-  return lines;
-}
-
-function showText(c: CatalogComponent, depth: Depth): string[] {
-  const lines = [`${c.name} (${c.id}), ${c.category}, scope: ${c.scope}`, c.intent, c.import];
-  const parts = c.parts.filter((p) => p.slot);
-  const extra = c.parts.filter((p) => !p.slot);
-  if (parts.length)
-    lines.push(
-      `parts: ${parts.map((p) => `${p.name}${p.parent ? ` (in ${p.parent})` : ''}`).join(', ')}`,
-    );
-  if (extra.length) lines.push(`also exported: ${extra.map((p) => p.name).join(', ')}`);
-  if (depth === 'brief') return lines;
-
-  const full = depth === 'full';
-  const rootProps = Object.entries(c.exportProps?.[c.name] ?? {});
-  if (rootProps.length) {
-    lines.push(`props of ${c.name}:`);
-    for (const [k, v] of rootProps) lines.push(...formatPropEntry(k, v, full));
-  }
-  const partMap = new Map(c.parts.map((p) => [p.name, p]));
-  for (const [exp, map] of Object.entries(c.exportProps ?? {})) {
-    if (exp === c.name) continue;
-    const entries = Object.entries(map);
-    if (!entries.length) continue;
-    const meta = partMap.get(exp);
-    lines.push(`part props of ${exp}${meta?.parent ? ` (in ${meta.parent})` : ''}:`);
-    for (const [k, v] of entries) lines.push(...formatPropEntry(k, v, full));
-  }
-  if (c.labelRequired)
-    lines.push('a11y: needs an accessible name (aria-label, aria-labelledby or label)');
-  const flags = [
-    c.flags.floating && 'floating (may take a shadow)',
-    c.flags.agent && 'agent (may use orb, shimmer, spectrum-*)',
-    c.flags.field && 'field (owns its focus)',
-  ].filter(Boolean);
-  if (flags.length) lines.push(`flags: ${flags.join(', ')}`);
-  if (c.pairs.length) lines.push(`pairs with: ${c.pairs.join(', ')}`);
-  if (c.consider.length)
-    lines.push('also consider:', ...c.consider.map((k) => `  - ${k.id}: ${k.when}`));
-  if (c.guidance.length) lines.push('guidance:', ...c.guidance.map((g) => `  - ${g}`));
-  if (!full) return lines;
-
-  if (parts.length)
-    lines.push(
-      'anatomy:',
-      ...parts.map(
-        (p) => `  ${p.name} [${p.slot}${p.required ? '' : ', optional'}]: ${p.description}`,
-      ),
-    );
-  return lines;
 }
 
 function show(catalog: Catalog, p: Parsed, asJson: boolean) {
@@ -760,6 +716,7 @@ const COMMANDS: Record<string, { bools: string[]; values: string[] }> = {
   compose: { bools: [], values: ['root', 'slot'] },
   list: { bools: ['tree'], values: ['scope', 'category'] },
   find: { bools: [], values: ['scope', 'category', 'limit'] },
+  icons: { bools: ['solid'], values: ['category', 'domain', 'limit'] },
   show: { bools: [], values: ['depth'] },
   tokens: { bools: ['values'], values: ['theme'] },
   grammar: { bools: [], values: [] },
@@ -829,6 +786,10 @@ export async function main(argv: string[]): Promise<number> {
     }
     if (name === 'grammar') {
       grammarCmd(p, asJson);
+      return 0;
+    }
+    if (name === 'icons') {
+      iconsCmd(p, asJson);
       return 0;
     }
     const catalog = loadCatalog();
@@ -904,7 +865,7 @@ export async function main(argv: string[]): Promise<number> {
         );
       return 1;
     }
-    if (e instanceof CatalogError || e instanceof FontError) {
+    if (e instanceof CatalogError || e instanceof FontError || e instanceof IconsError) {
       if (asJson) json({ error: e.message });
       else console.error(`caustic: ${e.message}`);
       return 2;

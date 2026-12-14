@@ -50,7 +50,11 @@
           "reading-viewer",
           "narrative",
           "showcase",
-          "comparison"
+          "comparison",
+          "proof",
+          "conversion",
+          "entry",
+          "state"
         ]
       },
       "secondaryFamilies": {
@@ -71,7 +75,11 @@
             "reading-viewer",
             "narrative",
             "showcase",
-            "comparison"
+            "comparison",
+            "proof",
+            "conversion",
+            "entry",
+            "state"
           ]
         }
       },
@@ -407,7 +415,11 @@
                       "reading-viewer",
                       "narrative",
                       "showcase",
-                      "comparison"
+                      "comparison",
+                      "proof",
+                      "conversion",
+                      "entry",
+                      "state"
                     ]
                   }
                 }
@@ -470,7 +482,11 @@
                 "reading-viewer",
                 "narrative",
                 "showcase",
-                "comparison"
+                "comparison",
+                "proof",
+                "conversion",
+                "entry",
+                "state"
               ]
             },
             "slot": {
@@ -613,7 +629,11 @@
             "reading-viewer",
             "narrative",
             "showcase",
-            "comparison"
+            "comparison",
+            "proof",
+            "conversion",
+            "entry",
+            "state"
           ]
         },
         "secondaryFamilies": {
@@ -634,7 +654,11 @@
               "reading-viewer",
               "narrative",
               "showcase",
-              "comparison"
+              "comparison",
+              "proof",
+              "conversion",
+              "entry",
+              "state"
             ]
           }
         },
@@ -970,7 +994,11 @@
                         "reading-viewer",
                         "narrative",
                         "showcase",
-                        "comparison"
+                        "comparison",
+                        "proof",
+                        "conversion",
+                        "entry",
+                        "state"
                       ]
                     }
                   }
@@ -1033,7 +1061,11 @@
                   "reading-viewer",
                   "narrative",
                   "showcase",
-                  "comparison"
+                  "comparison",
+                  "proof",
+                  "conversion",
+                  "entry",
+                  "state"
                 ]
               },
               "slot": {

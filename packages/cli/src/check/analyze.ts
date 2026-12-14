@@ -21,8 +21,10 @@ import {
   gapPx,
   hasTopPadding,
   isDisabledOpacityClass,
+  isFourSideBorderClass,
   isPlaceholderNonTokenClass,
   isSlotOverrideClass,
+  isSurfaceOrWashBgClass,
   uniformPadPx,
   type Catalog,
   type CatalogComponent,
@@ -485,6 +487,136 @@ const stringValues = (a: ts.JsxAttribute): { value: string; node: ts.Node }[] =>
 };
 type Step = 'yes' | 'unknown' | 'nested' | 'skip';
 type Ctx = 'yes' | 'no' | 'unknown';
+
+const OVERLAY_MODAL_TAGS = new Set([
+  'Dialog',
+  'AlertDialog',
+  'Drawer',
+  'Sheet',
+  'Popover',
+  'DropdownMenu',
+  'CommandDialog',
+  'CommandPalette',
+  'Modal',
+  'Menu',
+  'SidePanel',
+  'FloatingBar',
+  'Toast',
+]);
+const OVERLAY_PART_SUFFIX_RE = /^(?:Content|Body|Footer|Header|Portal|Overlay|Root|Panel|Dialog)$/;
+
+const literalKeyOf = (expr: ts.Expression): string | undefined => {
+  const e = unwrapExpr(expr);
+  if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return `s:${e.text}`;
+  if (ts.isNumericLiteral(e)) return `n:${e.text}`;
+  if (e.kind === ts.SyntaxKind.TrueKeyword) return 'b:true';
+  if (e.kind === ts.SyntaxKind.FalseKeyword) return 'b:false';
+  if (e.kind === ts.SyntaxKind.NullKeyword) return 'null';
+  return undefined;
+};
+
+const isNullishOrFalseExpr = (expr: ts.Expression): boolean => {
+  const e = unwrapExpr(expr);
+  return (
+    e.kind === ts.SyntaxKind.NullKeyword ||
+    e.kind === ts.SyntaxKind.FalseKeyword ||
+    (ts.isIdentifier(e) && e.text === 'undefined')
+  );
+};
+
+const isComponentHoc = (call: ts.CallExpression): boolean => {
+  const callee = unwrapExpr(call.expression);
+  const hocName = ts.isIdentifier(callee)
+    ? callee.text
+    : ts.isPropertyAccessExpression(callee)
+      ? callee.name.text
+      : undefined;
+  return hocName === 'memo' || hocName === 'forwardRef';
+};
+
+const componentOwnerNode = (n: ts.Node): ts.Node => {
+  let p = n.parent;
+  while (
+    ts.isParenthesizedExpression(p) ||
+    ts.isAsExpression(p) ||
+    ts.isSatisfiesExpression(p) ||
+    (ts.isCallExpression(p) && isComponentHoc(p))
+  ) {
+    p = p.parent;
+  }
+  return p;
+};
+
+type PrimaryCount = { maxCount: number; buttons: Opening[] };
+const EMPTY_PRIMARY: PrimaryCount = { maxCount: 0, buttons: [] };
+const pickMaxPrimary = (a: PrimaryCount, b: PrimaryCount): PrimaryCount =>
+  a.maxCount >= b.maxCount ? a : b;
+
+type FnLike =
+  | ts.FunctionDeclaration
+  | ts.ArrowFunction
+  | ts.FunctionExpression
+  | ts.MethodDeclaration;
+
+type ScopeBindings = {
+  vars: Map<string, ts.Expression[]>;
+  helpers: Map<string, FnLike>;
+  parent?: ScopeBindings;
+};
+
+const collectScopeBindings = (fn: FnLike, parent?: ScopeBindings): ScopeBindings => {
+  const vars = new Map<string, ts.Expression[]>();
+  const helpers = new Map<string, FnLike>();
+  const addVar = (name: string, expr: ts.Expression) => {
+    const list = vars.get(name) ?? [];
+    list.push(expr);
+    vars.set(name, list);
+  };
+  const walk = (n: ts.Node) => {
+    if (ts.isFunctionDeclaration(n) && n.name) {
+      helpers.set(n.name.text, n);
+      return;
+    }
+    if (ts.isArrowFunction(n) || ts.isFunctionExpression(n)) return;
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
+      const init = unwrapExpr(n.initializer);
+      if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) {
+        helpers.set(n.name.text, init);
+        return;
+      }
+      addVar(n.name.text, n.initializer);
+    } else if (
+      ts.isBinaryExpression(n) &&
+      n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      ts.isIdentifier(n.left)
+    ) {
+      addVar(n.left.text, n.right);
+    }
+    ts.forEachChild(n, walk);
+  };
+  if (fn.body) walk(fn.body);
+  return parent ? { vars, helpers, parent } : { vars, helpers };
+};
+
+const componentFnName = (n: FnLike): string | undefined => {
+  if (ts.isFunctionDeclaration(n)) return n.name?.text;
+  if (ts.isMethodDeclaration(n)) {
+    return ts.isClassDeclaration(n.parent) && n.parent.name ? n.parent.name.text : 'render';
+  }
+  const owner = componentOwnerNode(n);
+  return ts.isVariableDeclaration(owner) && ts.isIdentifier(owner.name)
+    ? owner.name.text
+    : undefined;
+};
+
+const isDefaultExported = (n: ts.Node): boolean => {
+  if (ts.isFunctionDeclaration(n)) {
+    const mods = ts.getModifiers(n);
+    return Boolean(mods?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword));
+  }
+  const owner = componentOwnerNode(n);
+  return ts.isExportAssignment(owner) && !owner.isExportEquals;
+};
 
 /** `copied` matches the module specifiers of components copied into the app by `caustic add` (see check/index.ts). */
 export function analyzeFile(
@@ -1359,6 +1491,7 @@ export function analyzeFile(
   ) => {
     const needMargin = usesCaustic && enabled.has('layout-sibling-margin');
     const needDepth = enabled.has('geometry-depth-double');
+    const needBoundaryDouble = enabled.has('geometry-boundary-double');
     const needProx = enabled.has('layout-proximity');
     const needHairline = enabled.has('layout-hairline-padding');
     const needFullRadius = enabled.has('geometry-container-full-radius');
@@ -1368,6 +1501,7 @@ export function analyzeFile(
     if (
       !needMargin &&
       !needDepth &&
+      !needBoundaryDouble &&
       !needProx &&
       !needHairline &&
       !needFullRadius &&
@@ -1452,6 +1586,27 @@ export function analyzeFile(
             `${edge.cls} ${elevation.cls}`,
             `Resting edge ("${edge.cls}") and floating shadow ("${elevation.cls}") coexist in the same unprefixed state.`,
             'Use at most one depth cue per state: shadow-edge (or shadow-edge-strong) for resting surfaces, or shadow-sm / shadow-md / shadow-lg for floating surfaces.',
+          );
+          break;
+        }
+      }
+    }
+
+    if (needBoundaryDouble) {
+      for (const branch of branches) {
+        const unprefixed = branch.filter((t) => t.variants.length === 0);
+        const surface = unprefixed.find((t) => isSurfaceOrWashBgClass(t.utility));
+        const borderCue = unprefixed.find((t) => isFourSideBorderClass(t.utility));
+        const borderReset = unprefixed.findLast(
+          (t) => t.utility === 'border-0' || t.utility === 'border-none',
+        );
+        if (surface && borderCue && !(borderReset && borderReset.at > borderCue.at)) {
+          report(
+            'geometry-boundary-double',
+            Math.max(surface.at, borderCue.at),
+            `${surface.cls} ${borderCue.cls}`,
+            `BL1 / GL3 (Single Depth / Boundary Escalation): resting container combines matte surface/wash fill ("${surface.cls}") with a 4-side border ("${borderCue.cls}"). Resting containers should use either a matte surface fill OR a hairline divider, not both simultaneously.`,
+            'Drop the 4-side border utility so the matte surface or wash fill carries the boundary alone, or remove the surface fill and use a single-edge hairline divider such as border-t.',
           );
           break;
         }
@@ -2036,8 +2191,6 @@ export function analyzeFile(
     }
     return true;
   };
-  type PrimaryCount = { maxCount: number; buttons: Opening[] };
-  const EMPTY_PRIMARY: PrimaryCount = { maxCount: 0, buttons: [] };
   const combinePrimary = (items: PrimaryCount[]): PrimaryCount => {
     let maxCount = 0;
     const buttons: Opening[] = [];
@@ -2195,6 +2348,420 @@ export function analyzeFile(
         `Multiple primary solid <Button> actions (${maxCount}) inside the same <${scopeName}> scope.`,
         'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="outline", variant="soft", or variant="ghost".',
       );
+    }
+  };
+
+  // ---- component-scope multi-primary CTA competition (CG Emphasis Budget / multi-primary-competition) ----
+  const isOverlayModalScope = (o: Opening): boolean => {
+    const exp = resolveTag(o.tagName);
+    if (exp) {
+      if (idx.floatingScopeExports.has(exp) || OVERLAY_MODAL_TAGS.has(exp)) return true;
+      const comp = idx.byExport.get(exp);
+      if (comp && (idx.floatingScopeExports.has(comp.name) || OVERLAY_MODAL_TAGS.has(comp.name)))
+        return true;
+    }
+    if (ts.isIdentifier(o.tagName)) {
+      const name = o.tagName.text;
+      if (OVERLAY_MODAL_TAGS.has(name)) return true;
+      for (const prefix of OVERLAY_MODAL_TAGS) {
+        if (name.startsWith(prefix) && OVERLAY_PART_SUFFIX_RE.test(name.slice(prefix.length)))
+          return true;
+      }
+    } else if (ts.isPropertyAccessExpression(o.tagName)) {
+      const rootName = ts.isIdentifier(o.tagName.expression)
+        ? o.tagName.expression.text
+        : undefined;
+      const propName = o.tagName.name.text;
+      if (rootName && OVERLAY_MODAL_TAGS.has(rootName) && propName !== 'Trigger') return true;
+    }
+    return false;
+  };
+  const isCompetitionSolidButton = (o: Opening, inAlertWithoutToneScope: boolean): boolean => {
+    const tag = resolveTag(o.tagName);
+    if (tag !== 'Button' && tag !== 'IconButton') return false;
+    const hasSpread = attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a));
+    const variantAttr = attrNamed(o, 'variant');
+    if (variantAttr) {
+      const vals = stringValues(variantAttr);
+      if (!vals.length || !vals.every((v) => v.value === 'solid')) return false;
+    } else {
+      // Button defaults to variant="solid" (except inside <Alert> without tone, which defaults to "soft");
+      // IconButton defaults to variant="ghost".
+      if (tag === 'IconButton' || hasSpread) return false;
+      if (inAlertWithoutToneScope && !attrNamed(o, 'tone')) return false;
+    }
+    return true;
+  };
+
+  type PrimaryState = {
+    inAlert: boolean;
+    seenVars: Set<string>;
+    seenFns: Set<string>;
+  };
+  type ExclusivityKey =
+    | { kind: 'bool'; key: string; want: boolean }
+    | { kind: 'eq'; key: string; value: string };
+
+  const normExprText = (expr: ts.Expression): string => expr.getText(sf).replace(/\s+/g, '');
+  const extractExclusivityKey = (
+    expr: ts.Expression,
+    negate = false,
+  ): ExclusivityKey | undefined => {
+    const e = unwrapExpr(expr);
+    if (ts.isPrefixUnaryExpression(e) && e.operator === ts.SyntaxKind.ExclamationToken) {
+      return extractExclusivityKey(e.operand, !negate);
+    }
+    if (ts.isBinaryExpression(e)) {
+      const op = e.operatorToken.kind;
+      if (
+        !negate &&
+        (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.EqualsEqualsToken)
+      ) {
+        const rightLit = literalKeyOf(e.right);
+        if (rightLit !== undefined)
+          return { kind: 'eq', key: normExprText(unwrapExpr(e.left)), value: rightLit };
+        const leftLit = literalKeyOf(e.left);
+        if (leftLit !== undefined)
+          return { kind: 'eq', key: normExprText(unwrapExpr(e.right)), value: leftLit };
+      }
+      return undefined;
+    }
+    if (ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)) {
+      return { kind: 'bool', key: normExprText(e), want: !negate };
+    }
+    return undefined;
+  };
+  const unwrapConditionalNode = (
+    node: ts.Node,
+  ): { key?: ExclusivityKey; target: ts.Node } | undefined => {
+    let cur = node;
+    if (ts.isJsxExpression(cur)) {
+      if (!cur.expression) return undefined;
+      cur = cur.expression;
+    }
+    if (ts.isExpression(cur)) {
+      const unwrapped = unwrapExpr(cur);
+      if (
+        ts.isBinaryExpression(unwrapped) &&
+        unwrapped.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+      ) {
+        const key = extractExclusivityKey(unwrapped.left);
+        return key ? { key, target: unwrapped.right } : { target: unwrapped.right };
+      }
+      if (ts.isConditionalExpression(unwrapped)) {
+        if (isNullishOrFalseExpr(unwrapped.whenFalse)) {
+          const key = extractExclusivityKey(unwrapped.condition);
+          return key ? { key, target: unwrapped.whenTrue } : { target: unwrapped.whenTrue };
+        }
+        if (isNullishOrFalseExpr(unwrapped.whenTrue)) {
+          const key = extractExclusivityKey(unwrapped.condition, true);
+          return key ? { key, target: unwrapped.whenFalse } : { target: unwrapped.whenFalse };
+        }
+      }
+    }
+    return { target: cur };
+  };
+
+  const lookupVarExprs = (name: string, bindings: ScopeBindings): ts.Expression[] | undefined => {
+    for (let cur: ScopeBindings | undefined = bindings; cur; cur = cur.parent) {
+      const hit = cur.vars.get(name);
+      if (hit) return hit;
+    }
+    const mod = constExprs.get(name);
+    return mod ? [mod] : undefined;
+  };
+  const lookupHelperFn = (name: string, bindings: ScopeBindings): FnLike | undefined => {
+    for (let cur: ScopeBindings | undefined = bindings; cur; cur = cur.parent) {
+      const hit = cur.helpers.get(name);
+      if (hit) return hit;
+    }
+    if (/^[A-Z]/.test(name)) return undefined;
+    const mod = localFns.get(name);
+    if (
+      mod &&
+      (ts.isFunctionDeclaration(mod) || ts.isArrowFunction(mod) || ts.isFunctionExpression(mod))
+    ) {
+      return mod;
+    }
+    return undefined;
+  };
+  const evalCompExpr = (
+    node: ts.Node,
+    state: PrimaryState,
+    bindings: ScopeBindings,
+  ): PrimaryCount => {
+    const evalSiblings = (children: readonly ts.Node[], childState: PrimaryState): PrimaryCount => {
+      const unconditional: PrimaryCount[] = [];
+      const boolGroups = new Map<string, { t: PrimaryCount[]; f: PrimaryCount[] }>();
+      const eqGroups = new Map<string, Map<string, PrimaryCount[]>>();
+      for (const ch of children) {
+        const unwrapped = unwrapConditionalNode(ch);
+        if (!unwrapped) continue;
+        const res = evalCompExpr(unwrapped.target, childState, bindings);
+        if (res.maxCount === 0) continue;
+        const key = unwrapped.key;
+        if (!key) {
+          unconditional.push(res);
+        } else if (key.kind === 'bool') {
+          const grp = boolGroups.get(key.key) ?? { t: [], f: [] };
+          (key.want ? grp.t : grp.f).push(res);
+          boolGroups.set(key.key, grp);
+        } else {
+          const valMap = eqGroups.get(key.key) ?? new Map<string, PrimaryCount[]>();
+          const list = valMap.get(key.value) ?? [];
+          list.push(res);
+          valMap.set(key.value, list);
+          eqGroups.set(key.key, valMap);
+        }
+      }
+      const parts = [...unconditional];
+      for (const grp of boolGroups.values()) {
+        parts.push(pickMaxPrimary(combinePrimary(grp.t), combinePrimary(grp.f)));
+      }
+      for (const valMap of eqGroups.values()) {
+        let best = EMPTY_PRIMARY;
+        for (const list of valMap.values()) {
+          best = pickMaxPrimary(best, combinePrimary(list));
+        }
+        if (best.maxCount > 0) parts.push(best);
+      }
+      return combinePrimary(parts);
+    };
+
+    if (ts.isJsxElement(node)) {
+      const open = node.openingElement;
+      if (isOverlayModalScope(open)) {
+        const parts: PrimaryCount[] = [];
+        for (const p of open.attributes.properties) {
+          if (
+            ts.isJsxAttribute(p) &&
+            ts.isIdentifier(p.name) &&
+            (p.name.text === 'trigger' || p.name.text === 'anchor')
+          ) {
+            parts.push(evalCompExpr(p, { ...state, inAlert: false }, bindings));
+          }
+        }
+        return combinePrimary(parts);
+      }
+      const parts: PrimaryCount[] = [];
+      if (isCompetitionSolidButton(open, state.inAlert)) {
+        parts.push({ maxCount: 1, buttons: [open] });
+      }
+      const childState = resolveTag(open.tagName) === 'Alert' ? { ...state, inAlert: true } : state;
+      parts.push(evalCompExpr(open.attributes, childState, bindings));
+      parts.push(evalSiblings(node.children, childState));
+      return combinePrimary(parts);
+    }
+    if (ts.isJsxSelfClosingElement(node)) {
+      if (isOverlayModalScope(node)) {
+        const parts: PrimaryCount[] = [];
+        for (const p of node.attributes.properties) {
+          if (
+            ts.isJsxAttribute(p) &&
+            ts.isIdentifier(p.name) &&
+            (p.name.text === 'trigger' || p.name.text === 'anchor')
+          ) {
+            parts.push(evalCompExpr(p, { ...state, inAlert: false }, bindings));
+          }
+        }
+        return combinePrimary(parts);
+      }
+      const parts: PrimaryCount[] = [];
+      if (isCompetitionSolidButton(node, state.inAlert)) {
+        parts.push({ maxCount: 1, buttons: [node] });
+      }
+      const childState = resolveTag(node.tagName) === 'Alert' ? { ...state, inAlert: true } : state;
+      parts.push(evalCompExpr(node.attributes, childState, bindings));
+      return combinePrimary(parts);
+    }
+    if (ts.isJsxFragment(node)) return evalSiblings(node.children, state);
+    if (ts.isJsxExpression(node))
+      return node.expression ? evalCompExpr(node.expression, state, bindings) : EMPTY_PRIMARY;
+    if (ts.isJsxAttributes(node))
+      return combinePrimary(node.properties.map((p) => evalCompExpr(p, state, bindings)));
+    if (ts.isJsxAttribute(node))
+      return node.initializer && ts.isJsxExpression(node.initializer)
+        ? evalCompExpr(node.initializer, state, bindings)
+        : EMPTY_PRIMARY;
+    if (
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isSatisfiesExpression(node) ||
+      ts.isNonNullExpression(node)
+    ) {
+      return evalCompExpr(node.expression, state, bindings);
+    }
+    if (ts.isConditionalExpression(node)) {
+      return pickMaxPrimary(
+        evalCompExpr(node.whenTrue, state, bindings),
+        evalCompExpr(node.whenFalse, state, bindings),
+      );
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken)
+        return evalCompExpr(node.right, state, bindings);
+      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+        return pickMaxPrimary(
+          evalCompExpr(node.left, state, bindings),
+          evalCompExpr(node.right, state, bindings),
+        );
+      }
+      return EMPTY_PRIMARY;
+    }
+    if (ts.isArrayLiteralExpression(node)) return evalSiblings(node.elements, state);
+    if (ts.isIdentifier(node) && !state.seenVars.has(node.text)) {
+      const exprs = lookupVarExprs(node.text, bindings);
+      if (exprs) {
+        const nextSeen = new Set(state.seenVars).add(node.text);
+        let best = EMPTY_PRIMARY;
+        for (const expr of exprs) {
+          best = pickMaxPrimary(
+            best,
+            evalCompExpr(expr, { ...state, seenVars: nextSeen }, bindings),
+          );
+        }
+        return best;
+      }
+      return EMPTY_PRIMARY;
+    }
+    if (ts.isCallExpression(node)) {
+      const callee = unwrapExpr(node.expression);
+      // Array.map / Array.flatMap
+      if (
+        ts.isPropertyAccessExpression(callee) &&
+        (callee.name.text === 'map' || callee.name.text === 'flatMap') &&
+        node.arguments[0]
+      ) {
+        const rawArg = unwrapExpr(node.arguments[0]);
+        const cbFn: FnLike | undefined =
+          ts.isArrowFunction(rawArg) || ts.isFunctionExpression(rawArg)
+            ? rawArg
+            : ts.isIdentifier(rawArg) && !state.seenFns.has(rawArg.text)
+              ? lookupHelperFn(rawArg.text, bindings)
+              : undefined;
+        if (cbFn) {
+          const nextSeenFns = ts.isIdentifier(rawArg)
+            ? new Set(state.seenFns).add(rawArg.text)
+            : state.seenFns;
+          const inner = evalFnBody(cbFn, { ...state, seenFns: nextSeenFns }, bindings);
+          if (inner.maxCount > 0)
+            return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+        }
+        return EMPTY_PRIMARY;
+      }
+      // IIFE (() => ...)()
+      if (ts.isArrowFunction(callee) || ts.isFunctionExpression(callee)) {
+        return evalFnBody(callee, state, bindings);
+      }
+      // useMemo(() => ..., deps)
+      const isUseMemo =
+        (ts.isIdentifier(callee) && callee.text === 'useMemo') ||
+        (ts.isPropertyAccessExpression(callee) && callee.name.text === 'useMemo');
+      if (isUseMemo && node.arguments[0]) {
+        const memoArg = unwrapExpr(node.arguments[0]);
+        if (ts.isArrowFunction(memoArg) || ts.isFunctionExpression(memoArg)) {
+          return evalFnBody(memoArg, state, bindings);
+        }
+      }
+      // Local render helper call: renderActions()
+      if (ts.isIdentifier(callee) && !state.seenFns.has(callee.text)) {
+        const helper = lookupHelperFn(callee.text, bindings);
+        if (helper) {
+          return evalFnBody(
+            helper,
+            { ...state, seenFns: new Set(state.seenFns).add(callee.text) },
+            bindings,
+          );
+        }
+      }
+      return EMPTY_PRIMARY;
+    }
+    return EMPTY_PRIMARY;
+  };
+  const evalFnBody = (
+    fn: FnLike,
+    state: PrimaryState,
+    parentBindings?: ScopeBindings,
+  ): PrimaryCount => {
+    if (!fn.body) return EMPTY_PRIMARY;
+    const bindings = collectScopeBindings(fn, parentBindings);
+    if (!ts.isBlock(fn.body)) return evalCompExpr(fn.body, state, bindings);
+    const rets: ts.Expression[] = [];
+    for (const st of fn.body.statements) collectReturnExprs(st, rets);
+    let best = EMPTY_PRIMARY;
+    for (const expr of rets) {
+      best = pickMaxPrimary(best, evalCompExpr(expr, state, bindings));
+    }
+    return best;
+  };
+
+  const checkComponentPrimaryCompetition = () => {
+    if (!usesCaustic || !enabled.has('multi-primary-competition')) return;
+    const calledNames = new Set<string>();
+    const componentFns: { fn: FnLike; name: string | undefined; isTopLowercase: boolean }[] = [];
+    const seenFns = new Set<ts.Node>();
+    const isTopLevelStmt = (n: ts.Node): boolean => {
+      if (ts.isFunctionDeclaration(n)) return n.parent === sf;
+      const owner = componentOwnerNode(n);
+      return (
+        ts.isVariableDeclaration(owner) &&
+        ts.isVariableDeclarationList(owner.parent) &&
+        ts.isVariableStatement(owner.parent.parent) &&
+        owner.parent.parent.parent === sf
+      );
+    };
+    const collectFns = (n: ts.Node) => {
+      if (ts.isCallExpression(n)) {
+        if (ts.isIdentifier(n.expression)) calledNames.add(n.expression.text);
+        if (
+          ts.isPropertyAccessExpression(n.expression) &&
+          (n.expression.name.text === 'map' || n.expression.name.text === 'flatMap') &&
+          n.arguments[0] &&
+          ts.isIdentifier(n.arguments[0])
+        ) {
+          calledNames.add(n.arguments[0].text);
+        }
+      }
+      if (
+        (ts.isFunctionDeclaration(n) ||
+          ts.isArrowFunction(n) ||
+          ts.isFunctionExpression(n) ||
+          (ts.isMethodDeclaration(n) && n.name.getText(sf) === 'render')) &&
+        !seenFns.has(n)
+      ) {
+        const name = componentFnName(n);
+        const pascal = name !== undefined && /^[A-Z]/.test(name);
+        const defExport = isDefaultExported(n);
+        const topLower = !pascal && !defExport && isTopLevelStmt(n);
+        if (pascal || defExport || topLower) {
+          seenFns.add(n);
+          componentFns.push({ fn: n, name, isTopLowercase: topLower });
+        }
+      }
+      ts.forEachChild(n, collectFns);
+    };
+    collectFns(sf);
+
+    for (const { fn, name, isTopLowercase } of componentFns) {
+      if (isTopLowercase && name && calledNames.has(name)) continue;
+      const { maxCount, buttons } = evalFnBody(fn, {
+        inAlert: false,
+        seenVars: new Set(),
+        seenFns: new Set(),
+      });
+      if (maxCount < 2) continue;
+      const scopeDesc = name ? `component "${name}"` : 'component render scope';
+      const toReport = buttons.length >= 2 ? buttons.slice(1) : buttons;
+      for (const extra of toReport) {
+        report(
+          'multi-primary-competition',
+          extra.getStart(),
+          firstLine(extra.getText(sf)),
+          `CG Emphasis Budget: ${scopeDesc} renders ${maxCount} simultaneous solid CTA buttons (<Button variant="solid"> / <IconButton variant="solid">); step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".`,
+          'Keep at most one solid primary CTA per render scope and step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".',
+        );
+      }
     }
   };
 
@@ -2468,6 +3035,7 @@ export function analyzeFile(
   };
   visit(sf);
   checkCardSoup();
+  checkComponentPrimaryCompetition();
   return findings;
 }
 

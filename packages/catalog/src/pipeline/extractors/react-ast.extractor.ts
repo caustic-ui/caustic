@@ -6,6 +6,8 @@ import ts from 'typescript';
 import { z } from 'zod';
 import type {
   CatalogEntry,
+  CatalogFunction,
+  CatalogFunctionMember,
   CatalogPart,
   CatalogProp,
   CatalogSlot,
@@ -663,6 +665,120 @@ function cvaAxes(
   return { axes, shared };
 }
 
+const PRIMITIVE_MEMBER_FLAGS = ts.TypeFlags.BooleanLike | ts.TypeFlags.String | ts.TypeFlags.Number;
+
+function primitiveUnionAlias(t: ts.Type): { name: string; expanded: string } | undefined {
+  if (!t.aliasSymbol || !t.isUnion() || t.aliasSymbol.name === 'ReactNode') return undefined;
+  if (t.types.length > 6) return undefined;
+  const allPrimitiveOrLiteral = t.types.every(
+    (m) => m.isLiteral() || (m.flags & PRIMITIVE_MEMBER_FLAGS) !== 0,
+  );
+  if (!allPrimitiveOrLiteral) return undefined;
+  const aliasDecl = t.aliasSymbol.declarations?.find(ts.isTypeAliasDeclaration);
+  if (!aliasDecl || aliasDecl.getSourceFile().fileName.includes('node_modules')) return undefined;
+  const expanded = aliasDecl.type.getText(aliasDecl.getSourceFile()).replace(/\s+/g, ' ').trim();
+  return { name: t.aliasSymbol.name, expanded };
+}
+
+function formatAliasType(
+  raw: string,
+  type: ts.Type,
+  decl: ts.Declaration,
+  exportedNames: Set<string>,
+  tc: ts.TypeChecker,
+): string {
+  const direct = primitiveUnionAlias(type);
+  if (direct && raw === direct.name) {
+    return exportedNames.has(direct.name)
+      ? `${direct.expanded} (type ${direct.name})`
+      : direct.expanded;
+  }
+  const sig = type.getCallSignatures()[0];
+  if (sig) {
+    let out = raw;
+    const exportedRefs: string[] = [];
+    for (const paramSym of sig.parameters) {
+      const paramType = tc.getNonNullableType(tc.getTypeOfSymbolAtLocation(paramSym, decl));
+      const pAlias = primitiveUnionAlias(paramType);
+      if (!pAlias) continue;
+      const re = new RegExp(`\\b${pAlias.name}\\b`, 'g');
+      if (re.test(out)) {
+        out = out.replace(re, pAlias.expanded);
+        if (exportedNames.has(pAlias.name) && !exportedRefs.includes(pAlias.name)) {
+          exportedRefs.push(pAlias.name);
+        }
+      }
+    }
+    if (exportedRefs.length > 0) {
+      return `${out} (${exportedRefs.map((n) => `type ${n}`).join(', ')})`;
+    }
+    return out;
+  }
+  return raw;
+}
+
+const cleanSignatureText = (sigText: string): string =>
+  sigText.replace(/\?:\s*([^)=,]+?)\s*\|\s*undefined(?=\s*[,)])/g, '?: $1');
+
+function extractPropsFromType(
+  objType: ts.Type,
+  decl: ts.Declaration,
+  defaults: Map<string, Literal>,
+  declAxes: Map<string, Axis>,
+  exportedNames: Set<string>,
+  tc: ts.TypeChecker,
+  text: (t: ts.Type) => string,
+): RawProp[] {
+  const props: RawProp[] = [];
+  for (const p of objType.getProperties()) {
+    const declared = tc.getTypeOfSymbolAtLocation(p, decl);
+    const type = tc.getNonNullableType(declared);
+    const members = type.isUnion() ? type.types : [type];
+    const strings = members.flatMap((m) => (m.isStringLiteral() ? [m.value] : []));
+    const signature = type.getCallSignatures()[0];
+    const firstParam = signature?.parameters[0];
+    const def = defaults.get(p.name);
+    const html = (p.declarations ?? []).every((d) =>
+      d.getSourceFile().fileName.includes('@types/react'),
+    );
+    const rawType =
+      (html ? undefined : declaredTypeText(p)) ??
+      (declared.aliasSymbol ? text(declared).replace(/\s*\|\s*undefined$/, '') : text(type));
+    const resolvedType = html ? rawType : formatAliasType(rawType, type, decl, exportedNames, tc);
+    const firstParamType = firstParam ? tc.getTypeOfSymbolAtLocation(firstParam, decl) : undefined;
+    const firstParamAlias = firstParamType
+      ? primitiveUnionAlias(tc.getNonNullableType(firstParamType))
+      : undefined;
+    const payload = firstParamType
+      ? firstParamAlias
+        ? exportedNames.has(firstParamAlias.name)
+          ? `${firstParamAlias.expanded} (type ${firstParamAlias.name})`
+          : firstParamAlias.expanded
+        : text(firstParamType)
+      : '';
+    props.push({
+      name: p.name,
+      type: resolvedType,
+      required: !(p.flags & ts.SymbolFlags.Optional),
+      doc: ts.displayPartsToString(p.getDocumentationComment(tc)).trim(),
+      deprecated: p.getJsDocTags(tc).some((tag) => tag.name === 'deprecated'),
+      html,
+      ...(strings.length === members.length
+        ? {
+            values: inSourceOrder(
+              strings,
+              literalOrder(typeNodeOf(p), tc),
+              declAxes.get(p.name)?.values,
+            ),
+          }
+        : {}),
+      ...(signature ? { payload } : {}),
+      ...(def !== undefined ? { defaultValue: def } : {}),
+    });
+  }
+  return props.toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
 /** Props of every PascalCase export of each component, read with the TypeScript checker. */
 export function readExportProps(
   program: ts.Program,
@@ -681,8 +797,10 @@ export function readExportProps(
     const sf = program.getSourceFile(join(componentsDir, id, 'index.ts'));
     const mod = sf && tc.getSymbolAtLocation(sf);
     if (!mod) continue;
+    const modExports = tc.getExportsOfModule(mod);
+    const exportedNames = new Set(modExports.map((e) => e.name));
     const byExport = new Map<string, ExportApi>();
-    for (const exp of tc.getExportsOfModule(mod)) {
+    for (const exp of modExports) {
       if (!/^[A-Z]/.test(exp.name)) continue;
       const sym = exp.flags & ts.SymbolFlags.Alias ? tc.getAliasedSymbol(exp) : exp;
       const decl = sym.valueDeclaration;
@@ -691,44 +809,17 @@ export function readExportProps(
       if (!param) continue;
       const defaults = destructuringDefaults(decl, tc);
       const declAxes = axesOfExport(decl, tc);
-      const props: RawProp[] = [];
-      for (const p of tc.getTypeOfSymbolAtLocation(param, decl).getProperties()) {
-        const declared = tc.getTypeOfSymbolAtLocation(p, decl);
-        const type = tc.getNonNullableType(declared);
-        const members = type.isUnion() ? type.types : [type];
-        const strings = members.flatMap((m) => (m.isStringLiteral() ? [m.value] : []));
-        const signature = type.getCallSignatures()[0];
-        const firstParam = signature?.parameters[0];
-        const def = defaults.get(p.name);
-        const html = (p.declarations ?? []).every((d) =>
-          d.getSourceFile().fileName.includes('@types/react'),
-        );
-        props.push({
-          name: p.name,
-          type:
-            (html ? undefined : declaredTypeText(p)) ??
-            (declared.aliasSymbol ? text(declared).replace(/\s*\|\s*undefined$/, '') : text(type)),
-          required: !(p.flags & ts.SymbolFlags.Optional),
-          doc: ts.displayPartsToString(p.getDocumentationComment(tc)).trim(),
-          deprecated: p.getJsDocTags(tc).some((tag) => tag.name === 'deprecated'),
-          html,
-          ...(strings.length === members.length
-            ? {
-                values: inSourceOrder(
-                  strings,
-                  literalOrder(typeNodeOf(p), tc),
-                  declAxes.get(p.name)?.values,
-                ),
-              }
-            : {}),
-          ...(signature
-            ? { payload: firstParam ? text(tc.getTypeOfSymbolAtLocation(firstParam, decl)) : '' }
-            : {}),
-          ...(def !== undefined ? { defaultValue: def } : {}),
-        });
-      }
+      const props = extractPropsFromType(
+        tc.getTypeOfSymbolAtLocation(param, decl),
+        decl,
+        defaults,
+        declAxes,
+        exportedNames,
+        tc,
+        text,
+      );
       byExport.set(exp.name, {
-        props: props.toSorted((a, b) => a.name.localeCompare(b.name)),
+        props,
         axes: declAxes,
         doc: ts.displayPartsToString(sym.getDocumentationComment(tc)).trim(),
       });
@@ -1119,6 +1210,90 @@ function checkNotes(
   return errors;
 }
 
+function readComponentFunctions(
+  program: ts.Program,
+  componentsDir: string,
+  id: string,
+  entry: CatalogEntry,
+): CatalogFunction[] {
+  const tc = program.getTypeChecker();
+  const text = (t: ts.Type) =>
+    tc.typeToString(
+      t,
+      undefined,
+      ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
+    );
+  const sf = program.getSourceFile(join(componentsDir, id, 'index.ts'));
+  const mod = sf && tc.getSymbolAtLocation(sf);
+  if (!mod) return [];
+  const modExports = tc.getExportsOfModule(mod);
+  const exportedNames = new Set(modExports.map((e) => e.name));
+  const out: CatalogFunction[] = [];
+  for (const exp of modExports) {
+    if (exp.name !== id) continue;
+    const sym = exp.flags & ts.SymbolFlags.Alias ? tc.getAliasedSymbol(exp) : exp;
+    const decl = sym.valueDeclaration ?? sym.declarations?.[0];
+    if (!decl) continue;
+    const t = tc.getTypeOfSymbolAtLocation(sym, decl);
+    const sig = t.getCallSignatures()[0];
+    if (!sig) continue;
+    const signature = `${exp.name}${cleanSignatureText(tc.signatureToString(sig))}`;
+    const description = partDescription(
+      ts.displayPartsToString(sig.getDocumentationComment(tc)) ||
+        ts.displayPartsToString(sym.getDocumentationComment(tc)),
+    );
+    const p0 = sig.parameters[0];
+    const p0Type = p0 ? tc.getTypeOfSymbolAtLocation(p0, decl) : undefined;
+    const optionsTypeName =
+      p0Type?.symbol?.name &&
+      p0Type.symbol.name !== '__type' &&
+      exportedNames.has(p0Type.symbol.name)
+        ? p0Type.symbol.name
+        : undefined;
+    const rawOptions =
+      p0Type && p0Type.getProperties().length > 0
+        ? extractPropsFromType(p0Type, decl, new Map(), new Map(), exportedNames, tc, text)
+        : [];
+    const options =
+      rawOptions.length > 0
+        ? recordOf(
+            rawOptions.map((p) => {
+              const note = isEvent(p)
+                ? (noteOf(entry.events, p.name) ?? noteOf(entry.props, p.name))
+                : noteOf(entry.props, p.name);
+              return propEntry(p, note, () => undefined);
+            }),
+          )
+        : undefined;
+    const members: Record<string, CatalogFunctionMember> = {};
+    const compFolder = join(componentsDir, id);
+    for (const memberProp of t.getProperties()) {
+      const inComp = (memberProp.declarations ?? []).some((d) =>
+        d.getSourceFile().fileName.startsWith(compFolder),
+      );
+      if (!inComp) continue;
+      const mType = tc.getTypeOfSymbolAtLocation(memberProp, decl);
+      const mSig = mType.getCallSignatures()[0];
+      const mSignature = mSig
+        ? `${exp.name}.${memberProp.name}${cleanSignatureText(tc.signatureToString(mSig))}`
+        : `${exp.name}.${memberProp.name}: ${text(mType)}`;
+      const mDesc = partDescription(
+        ts.displayPartsToString(memberProp.getDocumentationComment(tc)),
+      );
+      members[memberProp.name] = { signature: mSignature, description: mDesc };
+    }
+    out.push({
+      name: exp.name,
+      signature,
+      description,
+      ...(optionsTypeName ? { optionsType: optionsTypeName } : {}),
+      ...(options ? { options } : {}),
+      ...(Object.keys(members).length > 0 ? { members } : {}),
+    });
+  }
+  return out;
+}
+
 export function deriveComponent(
   componentsDir: string,
   id: string,
@@ -1255,7 +1430,8 @@ export function deriveComponent(
   }
   const size = [...axes.keys(), ...allAxes.keys()].includes('size') ? axisOf('size') : undefined;
   const el = slots.find((s) => s.slot === 'root')?.el ?? slots[0]?.el ?? 'any';
-  const importNames = [name, ...parts.map((p) => p.name)];
+  const functions = readComponentFunctions(program, componentsDir, id, entry);
+  const importNames = [name, ...parts.map((p) => p.name), ...functions.map((f) => f.name)];
   const code = fixtureExamples(join(componentsDir, id, `${id}.fixture.tsx`));
   const examples = [...code].map(([key, candidates]) => {
     const src = candidates.find((c) => c.split('\n').length < EXAMPLE_MAX_LINES);
@@ -1285,6 +1461,7 @@ export function deriveComponent(
       el,
       props,
       exportProps,
+      ...(functions.length > 0 ? { functions } : {}),
       variants,
       ...(size ? { sizes: size } : {}),
       parts,

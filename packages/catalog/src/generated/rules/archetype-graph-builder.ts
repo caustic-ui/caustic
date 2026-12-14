@@ -200,6 +200,10 @@ export function buildArchetypeGraph(
     narrative: [],
     showcase: [],
     comparison: [],
+    proof: [],
+    conversion: [],
+    entry: [],
+    state: [],
   };
   const byTopology: Record<TopologyKind, string[]> = {
     'vertical-stack': [],
@@ -483,6 +487,10 @@ export function buildArchetypeGraph(
     narrative: makeSuper('narrative'),
     showcase: makeSuper('showcase'),
     comparison: makeSuper('comparison'),
+    proof: makeSuper('proof'),
+    conversion: makeSuper('conversion'),
+    entry: makeSuper('entry'),
+    state: makeSuper('state'),
   };
 
   for (const a of sorted) {

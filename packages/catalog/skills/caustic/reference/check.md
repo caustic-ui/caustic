@@ -189,6 +189,18 @@ Severity: `warning`.
 
 **Fix.** Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"`.
 
+<a id="multi-primary-competition"></a>
+## multi-primary-competition
+<!-- rule:multi-primary-competition -->
+
+Severity: `advisory` (shown with `--advisory`).
+
+**Catches** two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`) pass.
+
+**Why.** CG Emphasis Budget reserves solid emphasis for a single primary CTA per resting render scope so primary actions do not compete with secondary or destructive triggers.
+
+**Fix.** Keep at most one simultaneous solid primary CTA per component render scope and step secondary or destructive triggers down to `variant="outline"`, `variant="soft"`, or `variant="ghost"`.
+
 <a id="compose-decorative-button-tone"></a>
 ## compose-decorative-button-tone
 <!-- rule:compose-decorative-button-tone -->
@@ -368,6 +380,18 @@ Severity: `error`.
 **Why.** Every surface carries at most one depth cue per state: a hairline edge for resting surfaces, or one elevation shadow for floating layers. Combining both produces muddy double outlines.
 
 **Fix.** Keep `shadow-edge` (or `shadow-edge-strong`) for resting surfaces, or use a single floating shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) for elevated overlays, never both in the same state.
+
+<a id="geometry-boundary-double"></a>
+## geometry-boundary-double
+<!-- rule:geometry-boundary-double -->
+
+Severity: `advisory` (shown with `--advisory`).
+
+**Catches** an element `className` that combines a matte surface or semantic wash background (`bg-surface`, `bg-surface-muted`, `bg-surface-raised`, `bg-sunken`, `bg-bg-sunken`, `bg-danger-wash`, `bg-warning-wash`, `bg-success-wash`, `bg-info-wash`, or `bg-*-wash`) with a full 4-side `border` width utility (`border`, `border-1`, `border-2`, `border-[…]`) in the same unprefixed state. Single-edge hairlines (`border-t`, `border-b`, `border-l`, `border-r`, `border-s`, `border-e`, `border-x`, `border-y`) and resets (`border-0`, `border-none`) pass.
+
+**Why.** BL1 (Boundary Escalation) and GL3 (Single Depth Cue) separate content using the weakest sufficient boundary signal: resting containers should use either a matte surface fill or a hairline divider, not both simultaneously.
+
+**Fix.** Remove the 4-side `border` utility so the matte surface or wash fill carries the boundary alone, or remove the surface fill and use a single-edge hairline divider such as `border-t`.
 
 <a id="geometry-container-full-radius"></a>
 ## geometry-container-full-radius

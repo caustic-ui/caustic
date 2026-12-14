@@ -58,6 +58,12 @@ const commandRows: TableRow[] = [
     gives: 'Components ranked for a need in plain words, plus siblings to also consider.',
   },
   {
+    id: 'icons',
+    command: 'npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]',
+    gives:
+      'Search 330 MIT icons exported from @caustic-ui/react/icons (omit query for category/domain summary).',
+  },
+  {
     id: 'show',
     command: 'npx @caustic-ui/cli show <ids> --depth brief|api|full',
     gives:
@@ -107,7 +113,7 @@ const commandRows: TableRow[] = [
     id: 'mcp',
     command: 'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
     gives:
-      'A local MCP server on stdio with 14 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, component_info, prompt, tokens, grammar, check, docs, info, plan and fonts.',
+      'A local MCP server on stdio with 15 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, prompt, tokens, grammar, check, docs, info, plan and fonts.',
   },
   {
     id: 'client',

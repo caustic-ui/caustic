@@ -39,7 +39,8 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultValue: 'Uncontrolled initial value(s).',
     disabled:
       'Disables every item (on ChoiceGroupItem: that item). Disabled is a colour, not opacity.',
-    columns: "Equal columns; auto = the layout's own (answer 1, card auto-fit).",
+    columns:
+      'Equal columns as string literals ("1".."5" or "auto"); auto = the layout\'s own (answer 1, card auto-fit).',
     selection:
       'How the chosen item is marked: invert (ink face, paper text) or tint (a tone wash and a stronger edge, text unchanged). See the selection variant.',
     question: 'Labels the group (aria-labelledby) and renders above the items.',

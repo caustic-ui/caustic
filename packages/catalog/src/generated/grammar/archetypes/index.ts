@@ -13,6 +13,8 @@ import { archetype as masterDetailSplit } from './master-detail-split.ts';
 import { archetype as filterableCollectionIndex } from './filterable-collection-index.ts';
 import { archetype as chronologicalActivitySpine } from './chronological-activity-spine.ts';
 import { archetype as stickyRailWorkspace } from './sticky-rail-workspace.ts';
+import { archetype as credentialEntrySurface } from './credential-entry-surface.ts';
+import { archetype as threadedPromptStream } from './threaded-prompt-stream.ts';
 
 export const compositionArchetypes: CompositionArchetypeGrammar[] =
   CompositionArchetypesSchema.parse([
@@ -28,4 +30,6 @@ export const compositionArchetypes: CompositionArchetypeGrammar[] =
     filterableCollectionIndex,
     chronologicalActivitySpine,
     stickyRailWorkspace,
+    credentialEntrySurface,
+    threadedPromptStream,
   ]);

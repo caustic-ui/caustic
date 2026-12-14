@@ -1512,6 +1512,226 @@
       "sampleQueries": [
         "checkout flow with sticky order summary rail and invoice details"
       ]
+    },
+    {
+      "id": "credential-entry-surface",
+      "name": "Credential Entry Surface",
+      "tier": "solo-screen",
+      "alsoFitsTiers": [
+        "section"
+      ],
+      "family": "entry",
+      "secondaryFamilies": [
+        "configuration"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M2",
+      "density": "default",
+      "pageWidth": "page-narrow",
+      "measure": "measure-narrow",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-32",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-12",
+        "containerPad": "p-card",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "topology": {
+        "kind": "centered-focus",
+        "tracks": "minmax(0, 1fr)",
+        "gap": "gap-24",
+        "align": "items-center"
+      },
+      "zones": [
+        {
+          "slot": "identity-brand-head",
+          "surface": "bg-surface",
+          "emphasis": "supporting",
+          "pad": "p-16",
+          "measure": "measure-narrow",
+          "radius": "md",
+          "typography": "TL3-1",
+          "border": "none",
+          "role": "Centered monogram mark, entry title, and concise workspace destination caption."
+        },
+        {
+          "slot": "credential-intake",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-card",
+          "measure": "measure-narrow",
+          "radius": "md",
+          "typography": "TL3-2",
+          "border": "divider-bottom",
+          "role": "Primary credential fields with inline recovery action, session duration toggle, and one full-width primary submit trigger."
+        },
+        {
+          "slot": "federated-alternatives",
+          "surface": "bg-surface",
+          "emphasis": "primary",
+          "pad": "p-16",
+          "measure": "measure-narrow",
+          "radius": "md",
+          "typography": "TL3-2",
+          "border": "none",
+          "role": "Equal-width secondary identity provider triggers beneath a quiet divider caption."
+        },
+        {
+          "slot": "entry-colophon",
+          "surface": "bg-bg",
+          "emphasis": "supporting",
+          "pad": "p-8",
+          "measure": "measure-narrow",
+          "typography": "TL3-2",
+          "border": "none",
+          "role": "Unframed account-switch prompt and quiet policy links resting on the outer canvas."
+        }
+      ],
+      "summary": "Centered narrow-measure M2 authentication stage uniting brand header, primary credential intake, federated provider triggers, and unframed legal colophon.",
+      "spatialSignature": "page-narrow, centered-focus M2 sheet, p-card credential-intake + bottom hairline federated row + bg-bg colophon",
+      "bestFor": "Sign-in screens, workspace access gates, passkey and SSO authentication prompts, and account recovery entry points.",
+      "keywords": [
+        "signin",
+        "authentication",
+        "credentials",
+        "passkey",
+        "sso",
+        "federated",
+        "access",
+        "gate",
+        "login",
+        "identity"
+      ],
+      "mixes": [
+        {
+          "with": "borderless-ruled-flow",
+          "slot": "credential-intake",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-16",
+          "note": "Separate credential fields from secondary provider options with a clean single hairline."
+        }
+      ],
+      "avoid": [
+        "Giving secondary identity provider buttons equal solid emphasis alongside the primary submit trigger",
+        "Stretching credential inputs wider than narrow reading measure on desktop viewports"
+      ],
+      "sampleQueries": [
+        "authentication sign in screen with credential inputs and federated sso providers"
+      ]
+    },
+    {
+      "id": "threaded-prompt-stream",
+      "name": "Threaded Prompt Stream",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "solo-screen",
+        "panel"
+      ],
+      "family": "messaging",
+      "secondaryFamilies": [
+        "authoring",
+        "reading-viewer"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-md",
+      "measure": "measure-prose",
+      "scrollModel": "document",
+      "rhythm": {
+        "sectionGap": "gap-32",
+        "blockGap": "gap-24",
+        "lockupGap": "gap-8",
+        "containerPad": "p-16",
+        "dividerRule": "none"
+      },
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "topology": {
+        "kind": "header-canvas-footer",
+        "tracks": "minmax(0, 1fr)",
+        "gap": "gap-24",
+        "align": "items-stretch"
+      },
+      "zones": [
+        {
+          "slot": "session-bar",
+          "surface": "bg-bg",
+          "emphasis": "chrome",
+          "pad": "p-12",
+          "measure": "none",
+          "typography": "TL3-2",
+          "border": "divider-bottom",
+          "role": "Compact top session bar displaying thread title, active model or runtime scope, and quiet thread controls."
+        },
+        {
+          "slot": "exchange-spine",
+          "surface": "bg-bg",
+          "emphasis": "primary",
+          "pad": "p-16",
+          "measure": "measure-prose",
+          "typography": "TL3-1",
+          "border": "none",
+          "role": "Chronological exchange spine interleaving user prompts, compact tool-execution disclosures, prose answers, and source chips."
+        },
+        {
+          "slot": "docked-prompt-box",
+          "surface": "bg-surface",
+          "emphasis": "focal",
+          "pad": "p-16",
+          "measure": "measure-prose",
+          "radius": "lg",
+          "typography": "TL3-2",
+          "border": "hairline",
+          "role": "Elevated bottom prompt container housing attached context chips, multi-line text entry, attachment trigger, and single primary send action."
+        }
+      ],
+      "summary": "Prose-measure M1/M2 conversational stream framing an unframed exchange and tool-trace spine between a slim session bar and an elevated docked prompt surface.",
+      "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg hairline docked-prompt-box",
+      "bestFor": "AI assistant threads, investigative copilot sessions, cited research dialogues, and interactive troubleshooting consoles.",
+      "keywords": [
+        "chat",
+        "conversation",
+        "assistant",
+        "thread",
+        "prompt",
+        "citations",
+        "copilot",
+        "dialogue",
+        "messages",
+        "stream"
+      ],
+      "mixes": [
+        {
+          "with": "contextual-product-shell",
+          "slot": "work-stage",
+          "relation": "nest-inside",
+          "boundary": "pane-hairline",
+          "note": "Mount the conversational stream inside the main work-stage of an application shell."
+        },
+        {
+          "with": "master-detail-split",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "gap": "gap-0",
+          "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
+        }
+      ],
+      "avoid": [
+        "Wrapping every assistant response paragraph in heavy bordered boxes instead of letting prose breathe on bg-bg",
+        "Placing multiple competing solid primary buttons inside the docked prompt toolbar"
+      ],
+      "sampleQueries": [
+        "conversational assistant chat thread with tool traces citations and docked prompt"
+      ]
     }
   ],
   "components": {
@@ -4057,7 +4277,7 @@
             "description": "BentoItem wrappers or direct tile elements such as Card."
           },
           "columns": {
-            "type": "BentoGridColumns",
+            "type": "1 | 2 | 3 | 4 (type BentoGridColumns)",
             "default": 3,
             "required": false,
             "description": "Maximum desktop column count: 1, 2, 3 (default) or 4."
@@ -4087,13 +4307,13 @@
         },
         "BentoItem": {
           "colSpan": {
-            "type": "BentoItemColSpan",
+            "type": "1 | 2 | 3 | 4 (type BentoItemColSpan)",
             "default": 1,
             "required": false,
             "description": "Number of columns spanned on wider viewports: 1 (default), 2, 3, or 4."
           },
           "rowSpan": {
-            "type": "BentoItemRowSpan",
+            "type": "1 | 2 (type BentoItemRowSpan)",
             "default": 1,
             "required": false,
             "description": "Number of rows spanned on wider viewports: 1 (default) or 2."
@@ -5306,7 +5526,7 @@
             "description": "Footnote under the rows."
           },
           "onSpaceChange": {
-            "type": "(space: ChannelSpace) => void",
+            "type": "(space: 'oklch' | 'hsl' | 'hex') => void",
             "required": false,
             "description": "a space is chosen in the switch"
           },
@@ -5410,7 +5630,7 @@
         }
       ],
       "guidance": [
-        "Use the mixed state on a parent checkbox when only some of its children are checked."
+        "Use the mixed state ('indeterminate', type CheckedState = boolean | 'indeterminate') on a parent checkbox when only some of its children are checked."
       ],
       "labelRequired": true,
       "flags": {
@@ -5422,15 +5642,15 @@
       "exportProps": {
         "Checkbox": {
           "checked": {
-            "type": "CheckedState",
+            "type": "boolean | 'indeterminate' (type CheckedState)",
             "required": false,
-            "description": "Controlled state."
+            "description": "Controlled state (boolean | 'indeterminate', exported as type CheckedState)."
           },
           "defaultChecked": {
-            "type": "CheckedState",
+            "type": "boolean | 'indeterminate' (type CheckedState)",
             "default": false,
             "required": false,
-            "description": "Uncontrolled initial state."
+            "description": "Uncontrolled initial state (boolean | 'indeterminate', exported as type CheckedState)."
           },
           "disabled": {
             "type": "boolean",
@@ -5444,9 +5664,9 @@
             "description": "Danger edge, shown together with the focus ring; sets aria-invalid."
           },
           "onCheckedChange": {
-            "type": "(checked: CheckedState) => void",
+            "type": "(checked: boolean | 'indeterminate') => void (type CheckedState)",
             "required": false,
-            "description": "the user toggles it; mixed becomes checked"
+            "description": "the user toggles it; 'indeterminate' (mixed) becomes true (checked)"
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -5727,7 +5947,7 @@
             "type": "'auto' | '1' | '2' | '3' | '4' | '5'",
             "default": "auto",
             "required": false,
-            "description": "Equal columns; auto = the layout's own (answer 1, card auto-fit).",
+            "description": "Equal columns as string literals (\"1\"..\"5\" or \"auto\"); auto = the layout's own (answer 1, card auto-fit).",
             "values": [
               "auto",
               "1",
@@ -6537,12 +6757,12 @@
             "description": "Focus enters a field, or a scrub or drag starts on its label (NumberField onScrubStart). Your code takes the reservation for that field here. Not raised while the field is reserved or disabled."
           },
           "onModeChange": {
-            "type": "((mode: PickerMode) => void)",
+            "type": "((mode: 'custom' | 'tokens') => void) (type PickerMode)",
             "required": false,
             "description": "a header tab is chosen"
           },
           "onPaintTypeChange": {
-            "type": "((type: PaintType) => void)",
+            "type": "((type: 'solid' | 'linear' | 'radial' | 'angular' | 'diamond' | 'image') => void) (type PaintType)",
             "required": false,
             "description": "a paint type is chosen"
           },
@@ -6754,7 +6974,7 @@
             "description": "Called when a numeric or hex field receives focus."
           },
           "onModeChange": {
-            "type": "((mode: PickerMode) => void)",
+            "type": "((mode: 'custom' | 'tokens') => void) (type PickerMode)",
             "required": false,
             "description": "Called when the picker mode changes."
           },
@@ -6764,7 +6984,7 @@
             "description": "Called when the popover open state changes."
           },
           "onPaintTypeChange": {
-            "type": "((type: PaintType) => void)",
+            "type": "((type: 'solid' | 'linear' | 'radial' | 'angular' | 'diamond' | 'image') => void) (type PaintType)",
             "required": false,
             "description": "Called when the paint type changes."
           },
@@ -12428,7 +12648,7 @@
             "description": "MasonryItem wrappers around variable-height cards or media frames."
           },
           "columns": {
-            "type": "MasonryGridColumns",
+            "type": "2 | 3 | 4 (type MasonryGridColumns)",
             "default": 3,
             "required": false,
             "description": "Maximum desktop column count: 2, 3 (default) or 4."
@@ -15050,7 +15270,7 @@
             "description": "a sizing mode is chosen from the menu or the select"
           },
           "onModeOpen": {
-            "type": "((axis: SizeAxis) => void)",
+            "type": "((axis: 'width' | 'height') => void) (type SizeAxis)",
             "required": false,
             "description": "a sizing-mode pill is pressed; the sizing menu opens"
           },
@@ -17038,9 +17258,9 @@
         }
       ],
       "guidance": [
-        "Set size once on the list and pass labelId per row; use layout=\"stacked\" for paths, lists, tables, and code.",
+        "Give the section a title or label; set size once on the list, pass labelId per row, and use layout=\"stacked\" for paths, lists, tables, and code.",
         "Inline SettingsRow (layout=\"inline\") steps h-field-* controls down one notch (md 36px to 32px) through one :where() rule in caustic.css; stacked keeps 36px.",
-        "Give the section a title, or a label when it has none."
+        "SettingsRow.lead renders after the label block (never before the label): inline just before the trailing control, or stacked at the end of the label row."
       ],
       "labelRequired": true,
       "flags": {
@@ -18909,7 +19129,7 @@
             "description": "Escape or a press outside asks the list to close"
           },
           "onSelect": {
-            "type": "(option: ComboboxOptionData, trigger: SuggestionSelectTrigger) => void",
+            "type": "(option: ComboboxOptionData, trigger: 'enter' | 'tab' | 'press') => void (type SuggestionSelectTrigger)",
             "required": true,
             "description": "an option is chosen by plain Enter, plain Tab or a press; the second argument says which (\"enter\", \"tab\" or \"press\")"
           },
@@ -20706,7 +20926,7 @@
       "name": "Toast",
       "scope": "core",
       "category": "overlay",
-      "import": "import { Toast, Toaster, ToastViewport } from '@caustic-ui/react';",
+      "import": "import { Toast, Toaster, ToastViewport, toast } from '@caustic-ui/react';",
       "exports": [
         "Toast",
         "Toaster",
@@ -20734,7 +20954,8 @@
         }
       ],
       "guidance": [
-        "Mount one Toaster, then call toast({ tone, variant, title, description, actionLabel }) from anywhere.",
+        "Mount one Toaster, then call toast({ title, tone, variant, description, actionLabel }) from anywhere (pass tone; no toast.success/error helpers).",
+        "toast(options) returns a numeric id; call toast.dismiss(id) to close one toast or toast.dismiss() to close all.",
         "One title, one line of detail and at most one action."
       ],
       "labelRequired": false,
@@ -20905,7 +21126,89 @@
             "description": "aria-label of the region; supplied by the consumer (no built-in text)."
           }
         }
-      }
+      },
+      "functions": [
+        {
+          "name": "toast",
+          "signature": "toast(options: ToastOptions): number",
+          "description": "Shows a toast in the mounted Toaster and returns its id.",
+          "optionsType": "ToastOptions",
+          "options": {
+            "action": {
+              "type": "ReactNode",
+              "required": false,
+              "description": "A custom action element in the action slot in place of the actionLabel button (a link, a ghost or soft Button); before the close button. Also lengthens the default duration to 8000ms."
+            },
+            "actionLabel": {
+              "type": "string",
+              "required": false,
+              "description": "Label of the action button (ghost xs Button, calls onAction); omit for none."
+            },
+            "description": {
+              "type": "ReactNode",
+              "required": false,
+              "description": "One line of detail."
+            },
+            "dismissLabel": {
+              "type": "string",
+              "required": false,
+              "description": "aria-label of an optional trailing close button (IconButton xs) for pointer users; omit for none (the default: Escape and the timer still dismiss). Clicking it calls onDismiss."
+            },
+            "duration": {
+              "type": "number",
+              "required": false,
+              "description": "Milliseconds before auto-dismiss; 0 keeps it until dismissed. Default by tone: 4000, or 8000 for warning and for a toast with an action; danger never auto-dismisses. Paused while the pointer moves over it or focus is inside; a toast that appears under a resting pointer keeps counting."
+            },
+            "onAction": {
+              "type": "() => void",
+              "required": false,
+              "description": "the action button is activated"
+            },
+            "onDismiss": {
+              "type": "() => void",
+              "required": false,
+              "description": "the duration elapses, Escape is pressed on a focused toast, or the close button is clicked"
+            },
+            "statusLabel": {
+              "type": "string",
+              "required": false,
+              "description": "Hidden status word read before the title, e.g. \"Failed\". Use it with tone=\"danger\"."
+            },
+            "title": {
+              "type": "ReactNode",
+              "required": true,
+              "description": "What happened."
+            },
+            "tone": {
+              "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
+              "required": false,
+              "description": "Status glyph colour. Danger also sets the detail to danger-text and the role to alert. neutral shows plain text with no glyph.",
+              "values": [
+                "neutral",
+                "success",
+                "warning",
+                "danger",
+                "info"
+              ]
+            },
+            "variant": {
+              "type": "'solid' | 'soft'",
+              "required": false,
+              "description": "Look of the panel: solid (matte raised, default) or soft (muted status wash).",
+              "values": [
+                "solid",
+                "soft"
+              ]
+            }
+          },
+          "members": {
+            "dismiss": {
+              "signature": "toast.dismiss(id?: number): void",
+              "description": ""
+            }
+          }
+        }
+      ]
     },
     "toggle-group": {
       "id": "toggle-group",

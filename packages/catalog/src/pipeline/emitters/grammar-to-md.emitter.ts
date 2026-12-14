@@ -200,56 +200,24 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `### Generative Composition Archetypes (${composition.archetypes.length})`,
     '',
-    ...(composition.archetypes.length <= 20
-      ? [
-          '| Archetype | Tier | Family | Mode | Width | Topology | Pairings |',
-          '|---|---|---|---|---|---|---|',
-          ...composition.archetypes.map(
-            (a) =>
-              `| ${code(a.id)} (**${esc(a.name)}**) | ${code(a.tier)} | ${code(a.family)} | ${code(a.surfaceMode)} | ${code(a.pageWidth)} | ${code(a.topology.kind)} | ${a.typographyPairings.map(code).join(', ')} |`,
-          ),
-          '',
-          ...composition.archetypes.flatMap((a) => [
-            `#### ${a.name} (${code(a.id)}, ${code(a.tier)}/${code(a.family)}, ${code(a.surfaceMode)})`,
-            '',
-            a.summary,
-            `- **Best for:** ${a.bestFor}`,
-            `- **Classification:** tier ${code(a.tier)}${a.alsoFitsTiers?.length ? ` (also fits ${a.alsoFitsTiers.map(code).join(', ')})` : ''}, family ${code(a.family)}${a.secondaryFamilies?.length ? ` (secondary ${a.secondaryFamilies.map(code).join(', ')})` : ''}${a.flowAxis ? `, flow ${code(a.flowAxis)}` : ''}`,
-            `- **Page & scroll:** ${code(a.pageWidth)}, density ${code(a.density)}, measure ${code(a.measure)}, scroll ${code(a.scrollModel)}`,
-            `- **Topology:** ${code(a.topology.kind)} (${code(a.topology.tracks)}), ${code(a.topology.gap)}, ${code(a.topology.align)}${a.topology.collapseBelow ? `, collapse below ${code(a.topology.collapseBelow)}` : ''}${a.topology.stickyOffset ? `, stickyOffset ${code(a.topology.stickyOffset)}` : ''}`,
-            `- **Rhythm:** section ${code(a.rhythm.sectionGap)}, block ${code(a.rhythm.blockGap)}, lockup ${code(a.rhythm.lockupGap)}, pad ${code(a.rhythm.containerPad)}, divider ${code(a.rhythm.dividerRule)}`,
-            `- **Typography pairings:** ${a.typographyPairings.map(code).join(', ')}`,
-            `- **Spatial signature:** ${a.spatialSignature}`,
-            '- **Zones:**',
-            ...a.zones.map(
-              (z) =>
-                `  - ${code(z.slot)} (${code(z.surface)}, ${z.emphasis}, pad ${code(z.pad)}${z.measure ? `, ${code(z.measure)}` : ''}${z.typography ? `, ${code(z.typography)}` : ''}${z.accepts ? `, accepts ${[...(z.accepts.tiers ?? []).map(code), ...(z.accepts.families ?? []).map(code)].join('/')}` : ''}): ${z.role}`,
-            ),
-            `- **Mixes:** ${a.mixes.map((m) => `${code(m.with ?? `family:${m.withFamily ?? ''}`)} [${m.relation}, ${m.boundary}${m.gap ? `, ${m.gap}` : ''}${m.slot ? `, slot:${m.slot}` : ''}]: ${m.note}`).join('; ')}`,
-            `- **Avoid:** ${a.avoid.join('; ')}`,
-            '',
-          ]),
-        ]
-      : [
-          `This catalog defines **${composition.archetypes.length}** Composition Archetypes across 4 tiers and 14 families. Navigate progressively via the 3-Hop Archetype Knowledge Graph instead of loading the full roster inline:`,
-          '',
-          `- **Hop 0 (Super-Graph):** ${code('npx @caustic-ui/cli discover')} / MCP ${code('discover_components')}`,
-          `- **Hop 1 (Filter & Graph Walk):** ${code('npx @caustic-ui/cli archetypes --family <f> [--tier t] [--inside id --slot s] [--q terms]')} / MCP ${code('list_archetypes')}`,
-          `- **Hop 2 (Compose & Slot Tree):** ${code('npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id]')} / MCP ${code('compose_archetypes')}`,
-          '',
-          '| Family | Count | Primary Tiers | Archetype IDs (sample) |',
-          '|---|---:|---|---|',
-          ...[...new Set(composition.archetypes.map((a) => a.family))].toSorted().map((fam) => {
-            const items = composition.archetypes.filter((a) => a.family === fam);
-            const tiers = [...new Set(items.map((a) => a.tier))].join(', ');
-            const sample = items
-              .slice(0, 4)
-              .map((a) => code(a.id))
-              .join(', ');
-            return `| ${code(fam)} | ${items.length} | ${tiers} | ${sample}${items.length > 4 ? `, +${items.length - 4}` : ''} |`;
-          }),
-          '',
-        ]),
+    `This catalog defines **${composition.archetypes.length}** Composition Archetypes across 4 tiers and 14 families. Navigate progressively via the 3-Hop Archetype Knowledge Graph instead of loading the full roster inline:`,
+    '',
+    `- **Hop 0 (Super-Graph):** ${code('npx @caustic-ui/cli discover')} / MCP ${code('discover_components')}`,
+    `- **Hop 1 (Filter & Graph Walk):** ${code('npx @caustic-ui/cli archetypes --family <f> [--tier t] [--inside id --slot s] [--q terms]')} / MCP ${code('list_archetypes')}`,
+    `- **Hop 2 (Compose & Slot Tree):** ${code('npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id]')} / MCP ${code('compose_archetypes')}`,
+    '',
+    '| Family | Count | Primary Tiers | Archetype IDs (sample) |',
+    '|---|---:|---|---|',
+    ...[...new Set(composition.archetypes.map((a) => a.family))].toSorted().map((fam) => {
+      const items = composition.archetypes.filter((a) => a.family === fam);
+      const tiers = [...new Set(items.map((a) => a.tier))].join(', ');
+      const sample = items
+        .slice(0, 4)
+        .map((a) => code(a.id))
+        .join(', ');
+      return `| ${code(fam)} | ${items.length} | ${tiers} | ${sample}${items.length > 4 ? `, +${items.length - 4}` : ''} |`;
+    }),
+    '',
     `### Creative Anti-Patterns (${composition.antiPatterns.length})`,
     '',
     '| Anti-Pattern | Violates | Symptom | Remedy |',

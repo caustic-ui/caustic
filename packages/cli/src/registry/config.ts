@@ -5,6 +5,8 @@ import { run } from '../run.ts';
 
 export const CONFIG_FILE = 'caustic.json';
 export const DEFAULT_REGISTRY = 'https://caustic-ui.github.io/caustic/registry';
+export const DEFAULT_PRO_REGISTRY = 'https://registry.causticui.com/pro';
+export const PRO_REGISTRY_ENV = 'CAUSTIC_PRO_REGISTRY';
 
 type InstalledItem = {
   /** The registry version the files came from. */
@@ -17,6 +19,8 @@ export type CausticConfig = {
   formatVersion: 1;
   /** Registry location: https URL, file: URL or a local folder. `CAUSTIC_REGISTRY` overrides it. */
   registry: string;
+  /** Optional Pro registry location for `pro/<id>` items. `CAUSTIC_PRO_REGISTRY` overrides it. */
+  proRegistry?: string;
   /** Folder (relative to caustic.json) that receives components/, lib/, hooks/, icons/, tokens/ and styles.css. */
   dir: string;
   /** Import prefix that maps to `dir` (for example "@/caustic"); empty means relative imports. */
@@ -53,9 +57,10 @@ export function readConfig(cwd: string): CausticConfig {
   }
   if (!isRecord(raw) || raw.formatVersion !== 1)
     throw new ConfigError(`${CONFIG_FILE} has an unsupported formatVersion`);
-  const { registry, dir, alias, css, installed } = raw;
+  const { registry, proRegistry, dir, alias, css, installed } = raw;
   if (
     typeof registry !== 'string' ||
+    (proRegistry !== undefined && typeof proRegistry !== 'string') ||
     typeof dir !== 'string' ||
     typeof alias !== 'string' ||
     typeof css !== 'string' ||
@@ -74,7 +79,15 @@ export function readConfig(cwd: string): CausticConfig {
       ),
     };
   }
-  return { formatVersion: 1, registry, dir, alias, css, installed: record };
+  return {
+    formatVersion: 1,
+    registry,
+    ...(typeof proRegistry === 'string' ? { proRegistry } : {}),
+    dir,
+    alias,
+    css,
+    installed: record,
+  };
 }
 
 export function writeConfig(cwd: string, config: CausticConfig): void {

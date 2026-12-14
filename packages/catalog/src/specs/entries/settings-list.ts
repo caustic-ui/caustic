@@ -29,9 +29,9 @@ export const entry: CatalogEntryInput = defineEntry({
     { id: 'accordion', when: 'the sections should collapse to save room on a long page' },
   ],
   guidance: [
-    'Set size once on the list and pass labelId per row; use layout="stacked" for paths, lists, tables, and code.',
+    'Give the section a title or label; set size once on the list, pass labelId per row, and use layout="stacked" for paths, lists, tables, and code.',
     'Inline SettingsRow (layout="inline") steps h-field-* controls down one notch (md 36px to 32px) through one :where() rule in caustic.css; stacked keeps 36px.',
-    'Give the section a title, or a label when it has none.',
+    'SettingsRow.lead renders after the label block (never before the label): inline just before the trailing control, or stacked at the end of the label row.',
   ],
   category: 'list',
   labelRequired: true,
@@ -47,7 +47,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Id of the label element. The control names itself with it (aria-labelledby), or the group does when group is set.',
     info: 'Info mark after the label: an IconButton with a Tooltip or any node, in an inline-flex box.',
     badges: 'Badges after the label, 6px apart.',
-    lead: 'Before the control at its end: an undo or a secondary button.',
+    lead: 'SettingsRow prop (e.g. undo or secondary button): renders after the label block (never before the label), inline just before the trailing control or at the end of the label row when layout="stacked".',
     leadReveal:
       'SettingsRow: when the lead shows. always (default), or hover: hidden until the row is hovered or has focus inside; it stays in the tab order and is always shown on touch devices.',
     notes: 'SettingsNote items below the row, 4px apart.',

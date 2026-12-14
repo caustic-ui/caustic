@@ -34,6 +34,8 @@ void describe('init --client', () => {
       'npx @caustic-ui/cli prompt',
       'npx @caustic-ui/cli info',
       'npx @caustic-ui/cli find',
+      'npx @caustic-ui/cli icons',
+      '@caustic-ui/react/icons',
       'npx @caustic-ui/cli check',
       'npx @caustic-ui/cli docs guide',
     ])

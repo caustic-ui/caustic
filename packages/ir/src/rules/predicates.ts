@@ -140,6 +140,30 @@ export const RESTING_EDGE_RE: RegExp = /^(?:shadow-edge(?:-strong)?|inset-ring(?
 /** Floating elevation shadow utilities (canonical sm/md/lg). */
 export const FLOATING_SHADOW_RE: RegExp = /^shadow-(?:sm|md|lg)$/;
 
+const SURFACE_OR_WASH_BG_RE =
+  /^bg-(?:surface(?:-(?:muted|raised))?|(?:bg-)?sunken|[a-z0-9-]+-wash)$/;
+
+/** Whether a class utility applies a matte surface or semantic wash background fill. */
+export function isSurfaceOrWashBgClass(util: string): boolean {
+  const base = util.replace(/\/[\w.[\]()-]+$/, '');
+  return SURFACE_OR_WASH_BG_RE.test(base);
+}
+
+/** Whether a class utility sets a non-zero 4-side border (excludes border-0, border-none, and single-edge hairlines). */
+export function isFourSideBorderClass(util: string): boolean {
+  if (util === 'border') return true;
+  const numMatch = util.match(/^border-(\d+(?:\.\d+)?|\.\d+)$/);
+  if (numMatch) return Number(numMatch[1]) > 0;
+  if (util.startsWith('border-[') && util.endsWith(']')) {
+    const inner = util.slice('border-['.length, -1).trim();
+    if (!inner || inner === 'none' || /^0(?:[a-z%]+)?$/i.test(inner)) return false;
+    if (/^(?:color:|#|rgba?\(|hsla?\(|oklch\(|oklab\(|lab\(|lch\(|hwb\()/i.test(inner))
+      return false;
+    return true;
+  }
+  return false;
+}
+
 /** Status tones forbidden on general CTA buttons (ink-first hierarchy). */
 export const DECORATIVE_BUTTON_TONES: ReadonlySet<string> = new Set(['info', 'success', 'warning']);
 
@@ -208,7 +232,7 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   {
     grammarId: 'BL1-BL2',
     gatewayRule: '-',
-    cliRule: 'layout-card-in-card / layout-card-soup',
+    cliRule: 'layout-card-in-card / layout-card-soup / geometry-boundary-double',
     summary: 'Boundary escalation (Space -> Surface -> Hairline) and M1/M2/M3 surface discipline',
   },
   {
@@ -259,15 +283,17 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   {
     grammarId: 'GL1 / GL3',
     gatewayRule: 'GL1 / GL2 / GL3',
-    cliRule: 'geometry-depth-double / geometry-container-full-radius / geometry-slot-override',
+    cliRule:
+      'geometry-depth-double / geometry-boundary-double / geometry-container-full-radius / geometry-slot-override',
     summary:
-      'Single depth cue per state; reserve rounded-full for single-piece controls; keep border-box and avoid ancestor data-slot ink overrides',
+      'Single depth cue per state; avoid stacking matte surface/wash fills with 4-side borders; reserve rounded-full for single-piece controls; keep border-box and avoid ancestor data-slot ink overrides',
   },
   {
     grammarId: 'CG1 / Ink-first',
     gatewayRule: 'CL2 / tone',
-    cliRule: 'color-disabled-opacity / compose-multi-primary / compose-decorative-button-tone',
+    cliRule:
+      'color-disabled-opacity / compose-multi-primary / multi-primary-competition / compose-decorative-button-tone',
     summary:
-      'Disabled uses disabled color tokens; one neutral solid CTA per band; no decorative status tones',
+      'Disabled uses disabled color tokens; one neutral solid CTA per band and render scope; no decorative status tones',
   },
 ];

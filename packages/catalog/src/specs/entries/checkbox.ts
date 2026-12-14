@@ -11,20 +11,21 @@ export const entry: CatalogEntryInput = defineEntry({
     { id: 'choice-group', when: 'each option needs a description, a price or a larger target' },
   ],
   guidance: [
-    'Use the mixed state on a parent checkbox when only some of its children are checked.',
+    "Use the mixed state ('indeterminate', type CheckedState = boolean | 'indeterminate') on a parent checkbox when only some of its children are checked.",
   ],
   category: 'form',
   labelRequired: true,
   props: {
-    checked: 'Controlled state.',
-    defaultChecked: 'Uncontrolled initial state.',
+    checked: "Controlled state (boolean | 'indeterminate', exported as type CheckedState).",
+    defaultChecked:
+      "Uncontrolled initial state (boolean | 'indeterminate', exported as type CheckedState).",
     tone: 'Colour of the checked and mixed box. neutral is ink.',
     size: 'Box and mark: xs 14 / 10, sm 16 / 12, md 18 / 14 (size-check, the radio size), lg 20 / 16 (default).',
     disabled: 'Disables the box.',
     invalid: 'Danger edge, shown together with the focus ring; sets aria-invalid.',
   },
   events: {
-    onCheckedChange: 'the user toggles it; mixed becomes checked',
+    onCheckedChange: "the user toggles it; 'indeterminate' (mixed) becomes true (checked)",
   },
   variants: {
     tone: 'Colour of the checked and mixed box. neutral is ink (surface-inverse fill with text-inverse mark); status tones colour the checked/mixed fill only. The unchecked box keeps border-strong in every tone.',

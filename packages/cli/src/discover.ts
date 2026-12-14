@@ -8,6 +8,7 @@ import {
   type Scope,
 } from '@caustic-ui/catalog';
 import { getMacroMap, macroMapLines } from './archetypes.ts';
+import { tryReadIconsBundle } from './icons.ts';
 import { graphForCatalog } from './info.ts';
 import { run } from './run.ts';
 
@@ -48,6 +49,15 @@ export type DiscoverResult = {
     zones: string[];
     bestFor: string;
   }[];
+  icons?: {
+    count: number;
+    solidCount: number;
+    importPath: string;
+    categories: number;
+    domains: number;
+    command: string;
+    mcpTool: string;
+  };
 };
 
 export function discover(
@@ -104,6 +114,19 @@ export function discover(
         }))
       : undefined;
 
+  const iconsBundle = tryReadIconsBundle();
+  const icons = iconsBundle
+    ? {
+        count: iconsBundle.count,
+        solidCount: iconsBundle.icons.filter((i) => i.hasSolid).length,
+        importPath: iconsBundle.importPath,
+        categories: iconsBundle.categories.length,
+        domains: iconsBundle.domains.length,
+        command: run('icons <query>'),
+        mcpTool: 'find_icons',
+      }
+    : undefined;
+
   return {
     scope,
     total: filtered.length,
@@ -112,6 +135,7 @@ export function discover(
     totalArchetypes,
     ...(archetypeMap ? { archetypeMap } : {}),
     ...(archetypes ? { archetypes } : {}),
+    ...(icons ? { icons } : {}),
   };
 }
 
@@ -141,9 +165,16 @@ export function discoverLines(res: DiscoverResult): string[] {
       );
     }
   }
+  if (res.icons) {
+    lines.push(
+      '',
+      `Icons (${res.icons.count} MIT icons — never hand-code inline <svg>):`,
+      `  import { IconName } from '${res.icons.importPath}'   (${res.icons.solidCount} Optical Solid, ${res.icons.categories} categories, ${res.icons.domains} domains; search with \`${res.icons.command}\`)`,
+    );
+  }
   lines.push(
     '',
-    `next: ${run('archetypes --family <f>')}; ${run('compose <ids...>')}; ${run('plan "<requirement>"')}; ${run('show <ids...> --depth api')}`,
+    `next: ${run('archetypes --family <f>')}; ${run('compose <ids...>')}; ${run('plan "<requirement>"')}; ${run('show <ids...> --depth api')}; ${run('icons <query>')}`,
   );
   return lines;
 }

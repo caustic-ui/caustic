@@ -16,6 +16,7 @@ export type CheckRuleId =
   | 'compose-outside-parent'
   | 'compose-reinvented'
   | 'compose-multi-primary'
+  | 'multi-primary-competition'
   | 'layout-sibling-margin'
   | 'layout-card-in-card'
   | 'layout-section-gap'
@@ -30,6 +31,7 @@ export type CheckRuleId =
   | 'typo-stat-tabular'
   | 'typo-placeholder-token'
   | 'geometry-depth-double'
+  | 'geometry-boundary-double'
   | 'geometry-container-full-radius'
   | 'geometry-slot-override'
   | 'color-disabled-opacity'
@@ -194,6 +196,18 @@ export const CHECK_RULES: CheckRule[] = [
     fix: 'Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"`.',
   },
   {
+    id: 'multi-primary-competition',
+    severity: 'advisory',
+    scope: 'design-system',
+    description:
+      'CG Emphasis Budget: two or more simultaneous solid <Button> or <IconButton> CTAs in the same React component render scope.',
+    severityNote: '`advisory` (shown with `--advisory`).',
+    catches:
+      'two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`) pass.',
+    why: 'CG Emphasis Budget reserves solid emphasis for a single primary CTA per resting render scope so primary actions do not compete with secondary or destructive triggers.',
+    fix: 'Keep at most one simultaneous solid primary CTA per component render scope and step secondary or destructive triggers down to `variant="outline"`, `variant="soft"`, or `variant="ghost"`.',
+  },
+  {
     id: 'compose-decorative-button-tone',
     severity: 'warning',
     scope: 'design-system',
@@ -348,6 +362,18 @@ export const CHECK_RULES: CheckRule[] = [
       'a resting hairline edge (`shadow-edge`, `shadow-edge-strong`, or `inset-ring-*`) coexisting with a floating elevation shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) in the same unprefixed state on a JSX element. State-prefixed combinations (such as `shadow-edge hover:shadow-md`) and mutually exclusive conditional branches pass.',
     why: 'Every surface carries at most one depth cue per state: a hairline edge for resting surfaces, or one elevation shadow for floating layers. Combining both produces muddy double outlines.',
     fix: 'Keep `shadow-edge` (or `shadow-edge-strong`) for resting surfaces, or use a single floating shadow (`shadow-sm`, `shadow-md`, or `shadow-lg`) for elevated overlays, never both in the same state.',
+  },
+  {
+    id: 'geometry-boundary-double',
+    severity: 'advisory',
+    scope: 'design-system',
+    description:
+      'BL1 / GL3 Double Boundary Cue: matte surface or semantic wash fill (bg-surface*, bg-sunken, bg-*-wash) combined with a 4-side border utility.',
+    severityNote: '`advisory` (shown with `--advisory`).',
+    catches:
+      'an element `className` that combines a matte surface or semantic wash background (`bg-surface`, `bg-surface-muted`, `bg-surface-raised`, `bg-sunken`, `bg-bg-sunken`, `bg-danger-wash`, `bg-warning-wash`, `bg-success-wash`, `bg-info-wash`, or `bg-*-wash`) with a full 4-side `border` width utility (`border`, `border-1`, `border-2`, `border-[…]`) in the same unprefixed state. Single-edge hairlines (`border-t`, `border-b`, `border-l`, `border-r`, `border-s`, `border-e`, `border-x`, `border-y`) and resets (`border-0`, `border-none`) pass.',
+    why: 'BL1 (Boundary Escalation) and GL3 (Single Depth Cue) separate content using the weakest sufficient boundary signal: resting containers should use either a matte surface fill or a hairline divider, not both simultaneously.',
+    fix: 'Remove the 4-side `border` utility so the matte surface or wash fill carries the boundary alone, or remove the surface fill and use a single-edge hairline divider such as `border-t`.',
   },
   {
     id: 'geometry-container-full-radius',

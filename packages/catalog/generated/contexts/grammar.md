@@ -182,219 +182,28 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 4. **1px hairline diagram grammar.** Structural diagrams use 1px vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface.
 5. **Calm 400/500 typography.** Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold.
 
-### Generative Composition Archetypes (12)
+### Generative Composition Archetypes (14)
 
-| Archetype | Tier | Family | Mode | Width | Topology | Pairings |
-|---|---|---|---|---|---|---|
-| `asymmetric-narrative-chapter` (**Asymmetric Narrative Chapter**) | `section` | `narrative` | `M1/M2` | `page-lg` | `dual-weighted` | `TL3-1` |
-| `concentric-bento-tray` (**Concentric Bento Tray**) | `section` | `showcase` | `M3` | `page-lg` | `bento-grid` | `TL3-1`, `TL3-3` |
-| `borderless-ruled-flow` (**Borderless Ruled Flow**) | `section` | `configuration` | `M1` | `page-narrow` | `vertical-stack` | `TL3-2` |
-| `recessed-metric-well` (**Recessed Metric Well**) | `section` | `analytics` | `M2/M3` | `page-xl` | `vertical-stack` | `TL3-3`, `TL3-4` |
-| `pinned-footer-comparison-grid` (**Pinned-Footer Comparison Grid**) | `section` | `comparison` | `M2` | `page-lg` | `uniform-grid` | `TL3-1`, `TL3-3` |
-| `contextual-product-shell` (**Contextual Product Shell**) | `app-frame` | `navigation-frame` | `M2` | `full` | `tri-pane` | `TL3-2`, `TL3-4` |
-| `centered-reading-rail` (**Centered Reading Rail**) | `section` | `reading-viewer` | `M1/M2` | `page-narrow` | `vertical-stack` | `TL3-1`, `TL3-2` |
-| `centered-focus-stage` (**Centered Focus Stage**) | `solo-screen` | `configuration` | `M1/M2` | `page-narrow` | `centered-focus` | `TL3-1`, `TL3-2` |
-| `master-detail-split` (**Master-Detail Split**) | `app-frame` | `review-triage` | `M1/M2` | `full` | `dual-weighted` | `TL3-2`, `TL3-4` |
-| `filterable-collection-index` (**Filterable Collection Index**) | `section` | `collection` | `M1/M2` | `page-xl` | `header-canvas-footer` | `TL3-2`, `TL3-4` |
-| `chronological-activity-spine` (**Chronological Activity Spine**) | `section` | `reading-viewer` | `M1` | `page-md` | `gutter-track` | `TL3-2`, `TL3-4` |
-| `sticky-rail-workspace` (**Sticky Rail Workspace**) | `section` | `ledger` | `M1/M2` | `page-md` | `sticky-sidebar` | `TL3-1`, `TL3-2` |
+This catalog defines **14** Composition Archetypes across 4 tiers and 14 families. Navigate progressively via the 3-Hop Archetype Knowledge Graph instead of loading the full roster inline:
 
-#### Asymmetric Narrative Chapter (`asymmetric-narrative-chapter`, `section`/`narrative`, `M1/M2`)
+- **Hop 0 (Super-Graph):** `npx @caustic-ui/cli discover` / MCP `discover_components`
+- **Hop 1 (Filter & Graph Walk):** `npx @caustic-ui/cli archetypes --family <f> [--tier t] [--inside id --slot s] [--q terms]` / MCP `list_archetypes`
+- **Hop 2 (Compose & Slot Tree):** `npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id]` / MCP `compose_archetypes`
 
-Asymmetric 5:7 two-column editorial chapter contrasting an unframed copy rail against an elevated matte visual stage.
-- **Best for:** Product narrative sections, landing chapters, feature walkthroughs, and docs introductions.
-- **Classification:** tier `section`, family `narrative` (secondary `showcase`), flow `vertical`
-- **Page & scroll:** `page-lg`, density `spacious`, measure `measure-narrow`, scroll `document`
-- **Topology:** `dual-weighted` (`minmax(0, 5fr) minmax(0, 7fr)`), `gap-32`, `items-center`, collapse below `900px`
-- **Rhythm:** section `gap-48`, block `gap-24`, lockup `gap-0`, pad `none`, divider `none`
-- **Typography pairings:** `TL3-1`
-- **Spatial signature:** page-lg, spacious, 5:7 split, M1 copy-rail (measure-narrow) + M2 visual-stage, TL3-1
-- **Zones:**
-  - `copy-rail` (`bg-bg`, supporting, pad `none`, `measure-narrow`, `TL3-1`): Unframed editorial 2-tone narrative copy rail holding heading, concise lead, and single primary action.
-  - `visual-stage` (`bg-surface`, focal, pad `p-card`): Elevated matte canvas anchoring an interactive preview, live telemetry stage, or 1px diagram.
-- **Mixes:** `concentric-bento-tray` [stack-band, surface-shift, gap-48]: Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-48 without a horizontal hairline.; `borderless-ruled-flow` [stack-band, symmetric-hairline, gap-48]: Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider.; `pinned-footer-comparison-grid` [stack-band, surface-shift, gap-48]: Pair narrative problem statement above equal-height comparison columns.; `centered-focus-stage` [stack-band, space-only, gap-64]: Conclude product narrative with a single centered conversion gate.
-- **Avoid:** Symmetric 50/50 text walls without focal hierarchy or figure-ground contrast between rail and stage; Wrapping the copy rail inside a bordered container when the background surface already holds the hierarchy
-
-#### Concentric Bento Tray (`concentric-bento-tray`, `section`/`showcase`, `M3`)
-
-Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-surface sheets (gap-4, rounded-md, p-card).
-- **Best for:** Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.
-- **Classification:** tier `section` (also fits `panel`), family `showcase` (secondary `analytics`), flow `vertical`
-- **Page & scroll:** `page-lg`, density `default`, measure `measure-body`, scroll `document`
-- **Topology:** `bento-grid` (`repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)`), `gap-4`, `items-stretch`, collapse below `900px`
-- **Rhythm:** section `gap-32`, block `gap-4`, lockup `gap-4`, pad `p-card`, divider `none`
-- **Typography pairings:** `TL3-1`, `TL3-3`
-- **Spatial signature:** page-lg, M3 3-col bento grid, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3
-- **Zones:**
-  - `outer-tray` (`bg-bg-sunken`, chrome, pad `p-4`): Recessed outer bezel (bg-bg-sunken + 1px subtle border + p-4) tightly framing inner matte tiles.
-  - `focal-tile` (`bg-surface`, focal, pad `p-card`, `measure-body`, `TL3-1`, accepts `panel`/`analytics`/`showcase`): Hero bento sheet carrying rich interactive visual or primary feature narrative with concentric md corners.
-  - `supporting-tiles` (`bg-surface`, supporting, pad `p-card`, `measure-narrow`, `TL3-3`): Peer asymmetric matte sheets presenting secondary metrics, compact visuals, or short claims.
-- **Mixes:** `asymmetric-narrative-chapter` [stack-band, surface-shift, gap-48]: Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-48.; `recessed-metric-well` [nest-inside, surface-shift, gap-4, slot:kpi-tray]: Serve as the top KPI bezel inside a full analytics dashboard stage.; `borderless-ruled-flow` [stack-band, symmetric-hairline, gap-48]: Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider.; `pinned-footer-comparison-grid` [stack-band, surface-shift, gap-48]: Pair visual bento capabilities above standalone plan comparison columns.
-- **Avoid:** Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or bezel larger than 4px; Uniform 3x3 equal grid squares that lose asymmetric focal hierarchy or card clutter outside the tray
-
-#### Borderless Ruled Flow (`borderless-ruled-flow`, `section`/`configuration`, `M1`)
-
-Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-24 + border-t + pt-24) instead of bordered containers.
-- **Best for:** Workspace settings, account preferences, multi-section forms, and configuration pages.
-- **Classification:** tier `section` (also fits `panel`), family `configuration` (secondary `reading-viewer`), flow `vertical`
-- **Page & scroll:** `page-narrow`, density `default`, measure `measure-body`, scroll `document`
-- **Topology:** `vertical-stack` (`minmax(0, 1fr)`), `gap-48`, `items-stretch`
-- **Rhythm:** section `gap-48`, block `gap-24`, lockup `gap-4`, pad `none`, divider `gap-24 + border-t border-border-subtle pt-24`
-- **Typography pairings:** `TL3-2`
-- **Spatial signature:** page-narrow, M1 single column, gap-48 sections, 1:1 ruled bands, measure-body, TL3-2
-- **Zones:**
-  - `section-band` (`bg-bg`, primary, pad `none`, `measure-body`, `TL3-2`): Unframed vertical section sitting directly on canvas separated by symmetric 24px-above / 24px-below 1px hairlines.
-  - `inline-row` (`bg-bg`, supporting, pad `none`, `measure-body`, `TL3-2`): Compact single setting or preference row aligned without outer box borders.
-- **Mixes:** `asymmetric-narrative-chapter` [stack-band, symmetric-hairline, gap-48]: Introduce an unframed settings or documentation flow after an editorial header band.; `centered-reading-rail` [nest-inside, space-only, gap-32, slot:inline-artifact]: Embed ruled configuration controls inline along a centered reading column.; `recessed-metric-well` [stack-band, surface-shift, gap-48]: Place quota/usage M3 metrics above unframed billing or configuration rules.; `sticky-rail-workspace` [companion-pane, space-only, gap-32]: Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet.; `centered-focus-stage` [stack-band, space-only, gap-48]: Pair multi-step setup inside a focused stage before expanding into full ruled preferences.
-- **Avoid:** Boxing every settings section or form group in bordered surface containers when hairlines suffice; Adding a top hairline without symmetric gap-24 above and pt-24 below (violates BL3)
-
-#### Recessed Metric Well (`recessed-metric-well`, `section`/`analytics`, `M2/M3`)
-
-Wide analytics stage pairing an M3 KPI tray (tabular-nums) with standalone M2 chart sheets and a light-header data grid.
-- **Best for:** Analytics dashboards, billing overviews, usage telemetry, and financial summaries.
-- **Classification:** tier `section`, family `analytics` (secondary `ledger`), flow `vertical`
-- **Page & scroll:** `page-xl`, density `default`, measure `none`, scroll `document`
-- **Topology:** `vertical-stack` (`minmax(0, 1fr)`), `gap-48`, `items-stretch`
-- **Rhythm:** section `gap-48`, block `gap-24`, lockup `gap-4`, pad `p-card`, divider `none`
-- **Typography pairings:** `TL3-3`, `TL3-4`
-- **Spatial signature:** page-xl, M3 p-4/gap-4 kpi-tray + M2 gap-24 chart/data sheets, TL3-3 stat + TL3-4 grid
-- **Zones:**
-  - `kpi-tray` (`bg-bg-sunken`, focal, pad `p-4`, `TL3-3`, accepts `panel`/`analytics`): M3 recessed horizontal metric bezel holding light-weight tabular KPI figures and deltas.
-  - `chart-sheet` (`bg-surface`, primary, pad `p-card`): Standalone matte visualization canvas using semantic category colors strictly for data series.
-  - `data-grid` (`bg-surface`, supporting, pad `p-card`, `TL3-4`, accepts `panel`/`collection`/`ledger`): Structured tabular breakdown with light header row and 1px horizontal row dividers.
-- **Mixes:** `filterable-collection-index` [stack-band, surface-shift, gap-48]: Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band.; `chronological-activity-spine` [stack-band, surface-shift, gap-48]: Append an unframed M1 event spine beneath telemetry summaries.; `concentric-bento-tray` [contains, surface-shift, gap-4, slot:kpi-tray]: Compose asymmetric KPI + chart sub-tiles inside the top recessed tray.; `borderless-ruled-flow` [stack-band, surface-shift, gap-48]: Pair quota telemetry above unframed billing or threshold rules.; `contextual-product-shell` [nest-inside, pane-hairline, slot:work-stage]: Host recessed telemetry stage inside the center work-stage of a full workspace chrome.
-- **Avoid:** Rendering raw HTML numbers without tabular-nums on KPI tiles or numeric data columns; Painting data-grid column headers with heavy sunken background fills instead of light 1px bottom dividers
-
-#### Pinned-Footer Comparison Grid (`pinned-footer-comparison-grid`, `section`/`comparison`, `M2`)
-
-Equal-height M2 matte columns in an auto-fit grid with top-ruled action footers horizontally aligned along the bottom edge.
-- **Best for:** Plan tiers, model comparisons, review options, template pickers, and tier matrices.
-- **Classification:** tier `section`, family `comparison` (secondary `narrative`), flow `vertical`
-- **Page & scroll:** `page-lg`, density `default`, measure `measure-narrow`, scroll `document`
-- **Topology:** `uniform-grid` (`repeat(auto-fit, minmax(17.5rem, 1fr))`), `gap-24`, `items-stretch`
-- **Rhythm:** section `gap-48`, block `gap-24`, lockup `gap-16`, pad `p-card`, divider `none`
-- **Typography pairings:** `TL3-1`, `TL3-3`
-- **Spatial signature:** page-lg, auto-fit 17.5rem+ M2 grid, gap-24, p-card, bottom-pinned divided footers, TL3-1/TL3-3
-- **Zones:**
-  - `peer-sheet` (`bg-surface`, primary, pad `p-card`, `measure-narrow`, `TL3-1`): Standalone matte comparison sheet framing tier headline, price figure, and feature list.
-  - `pinned-footer` (`bg-surface`, focal, pad `p-card`, `TL3-3`): Bottom-locked footer carrying a single solid primary CTA on the recommended tier and quiet secondary triggers elsewhere.
-- **Mixes:** `asymmetric-narrative-chapter` [stack-band, surface-shift, gap-48]: Place comparison columns beneath a narrative framing band separated by gap-48.; `concentric-bento-tray` [stack-band, surface-shift, gap-48]: Follow tier sheets with a recessed M3 feature matrix tray.; `sticky-rail-workspace` [stack-band, surface-shift, gap-48]: Transition from tier comparison selection straight into a sticky checkout flow.; `recessed-metric-well` [stack-band, surface-shift, gap-48]: Pair usage summary tiers with comparison upgrade cards.
-- **Avoid:** Nesting bordered sheets inside peer sheets or placing solid high-contrast CTAs on every column simultaneously; Allowing unconstrained media heights or variable bullet counts to desynchronize footer baselines
-
-#### Contextual Product Shell (`contextual-product-shell`, `app-frame`/`navigation-frame`, `M2`)
-
-Full-viewport compact multi-pane workbench dividing an open central work stage from crisp 248px nav and 320px inspector rails.
-- **Best for:** Design editors, code-review studios, visual builders, and multi-pane IDEs.
-- **Classification:** tier `app-frame`, family `navigation-frame` (secondary `authoring`), flow `fixed`
-- **Page & scroll:** `full`, density `compact`, measure `none`, scroll `independent-panes`
-- **Topology:** `tri-pane` (`248px minmax(0, 1fr) 320px`), `gap-0`, `items-stretch`, collapse below `900px`
-- **Rhythm:** section `gap-24`, block `gap-8`, lockup `gap-2`, pad `p-16`, divider `none`
-- **Typography pairings:** `TL3-2`, `TL3-4`
-- **Spatial signature:** full, compact, 248px + 1fr + 320px shell, independent single scroll panes (PL4), TL3-2/TL3-4
-- **Zones:**
-  - `top-chrome` (`bg-bg`, chrome, pad `p-12`): Compact top workspace bar hosting context switcher, global search trigger, and primary publish action.
-  - `navigation-pane` (`bg-bg`, supporting, pad `p-12`, `TL3-2`, accepts `panel`/`navigation-frame`/`collection`): Tree or workspace hierarchy rail with independent vertical scroll.
-  - `work-stage` (`bg-bg`, focal, pad `p-16`, accepts `section`/`panel`): Open M1 central workspace stage framing canvas, code diff, telemetry, or multi-column board.
-  - `inspector-pane` (`bg-surface`, supporting, pad `p-16`, `TL3-4`, accepts `panel`/`record-detail`/`review-triage`/`messaging`/`reading-viewer`): Compact property inspector with dense 28px/32px controls and tabular numerals.
-- **Mixes:** `centered-reading-rail` [contains, pane-hairline, slot:inspector-pane]: Host an agent session transcript rail inside the inspector pane or center stage alongside the workbench.; `master-detail-split` [contains, pane-hairline, slot:work-stage]: Swap the central stage for a split review queue when navigating workspace issues.; `recessed-metric-well` [contains, space-only, gap-24, slot:work-stage]: Render live telemetry inside the main work-stage when switching to workspace metrics.
-- **Avoid:** Creating nested conflicting scrollbars inside panes instead of giving each pane min-h-0 flex-1 overflow-y-auto; Using relaxed 40px controls and bloated 24px+ padding inside dense compact inspector rails
-
-#### Centered Reading Rail (`centered-reading-rail`, `section`/`reading-viewer`, `M1/M2`)
-
-Single centered 68ch reading column aligning prose, agent transcripts, inline tool blocks, and diffs to one optical scan line.
-- **Best for:** Agent sessions, technical articles, changelogs, and long-form reviews.
-- **Classification:** tier `section` (also fits `panel`), family `reading-viewer` (secondary `narrative`), flow `vertical`
-- **Page & scroll:** `page-narrow`, density `default`, measure `measure-prose`, scroll `document`
-- **Topology:** `vertical-stack` (`minmax(0, 68ch)`), `gap-32`, `items-stretch`
-- **Rhythm:** section `gap-32`, block `gap-16`, lockup `gap-4`, pad `p-card`, divider `none`
-- **Typography pairings:** `TL3-1`, `TL3-2`
-- **Spatial signature:** page-narrow, measure-prose (68ch), gap-32 turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2
-- **Zones:**
-  - `reading-column` (`bg-bg`, primary, pad `none`, `measure-prose`, `TL3-1`): Unframed single-column prose, changelog narrative, or conversational turns pinned to measure-prose (68ch).
-  - `inline-artifact` (`bg-surface`, focal, pad `p-card`, `measure-prose`, `TL3-2`, accepts `panel`/`reading-viewer`/`configuration`/`showcase`/`analytics`): Grounded matte block elevating interactive tool calls or inline approvals without modal interruption.
-- **Mixes:** `contextual-product-shell` [companion-pane, pane-hairline]: Dock the reading rail inside an outer workspace shell with file tree or inspector panes.; `chronological-activity-spine` [contains, space-only, gap-24, slot:inline-artifact]: Embed structured execution steps inline between conversational prose turns.; `sticky-rail-workspace` [companion-pane, space-only, gap-32]: Add a sticky outline rail alongside long technical articles.; `borderless-ruled-flow` [stack-band, symmetric-hairline, gap-32]: Follow a long-form brief with unframed configuration rows.
-- **Avoid:** Allowing conversational turns or prose blocks to stretch wide past measure-prose (68ch); Interrupting the inline scan flow with blocking modal overlays for routine single-step approvals
-
-#### Centered Focus Stage (`centered-focus-stage`, `solo-screen`/`configuration`, `M1/M2`)
-
-Optically centered viewport stage isolating one verification, sign-in, or multi-step wizard sheet inside measure-narrow (45ch).
-- **Best for:** Authentication, OTP verification, multi-step onboarding wizards, invite acceptance, and empty-workspace activation.
-- **Classification:** tier `solo-screen` (also fits `section`), family `configuration` (secondary `narrative`), flow `fixed`
-- **Page & scroll:** `page-narrow`, density `spacious`, measure `measure-narrow`, scroll `viewport-stage`
-- **Topology:** `centered-focus` (`minmax(0, 45ch)`), `gap-24`, `items-center`
-- **Rhythm:** section `gap-32`, block `gap-24`, lockup `gap-4`, pad `p-card`, divider `none`
-- **Typography pairings:** `TL3-1`, `TL3-2`
-- **Spatial signature:** viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-24, TL3-1/TL3-2
-- **Zones:**
-  - `stage-backdrop` (`bg-bg`, chrome, pad `p-24`): Calm distraction-free neutral backdrop isolating one high-focus interaction.
-  - `focus-sheet` (`bg-surface`, focal, pad `p-card`, `measure-narrow`, `TL3-1`, accepts `panel`/`configuration`/`ledger`): Single centered matte frame holding sign-in fields, verification code cells, multi-step progress, or empty activation.
-- **Mixes:** `borderless-ruled-flow` [contains, symmetric-hairline, gap-24, slot:focus-sheet]: Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider.; `asymmetric-narrative-chapter` [stack-band, space-only, gap-48]: Anchor an unframed narrative chapter above an interactive activation stage.; `sticky-rail-workspace` [stack-band, surface-shift, gap-48]: Hand off completed workspace creation cleanly to plan/checkout confirmation.
-- **Avoid:** Stretching authentication or wizard fields wider than measure-narrow (45ch); Placing competing high-emphasis solid actions inside the single focus gate
-
-#### Master-Detail Split (`master-detail-split`, `app-frame`/`review-triage`, `M1/M2`)
-
-Full-bleed 320px/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.
-- **Best for:** Inboxes, support ticket queues, issue triage, run review queues, CRM contact browsers, and notifications.
-- **Classification:** tier `app-frame` (also fits `section`), family `review-triage` (secondary `record-detail`, `messaging`), flow `fixed`
-- **Page & scroll:** `full`, density `default`, measure `measure-body`, scroll `independent-panes`
-- **Topology:** `dual-weighted` (`minmax(20rem, 22.5rem) minmax(0, 1fr)`), `gap-0`, `items-stretch`, collapse below `900px`
-- **Rhythm:** section `gap-24`, block `gap-16`, lockup `gap-4`, pad `p-card`, divider `gap-24 + border-t border-border-subtle pt-24`
-- **Typography pairings:** `TL3-2`, `TL3-4`
-- **Spatial signature:** full, 320px-360px bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4
-- **Zones:**
-  - `index-rail` (`bg-bg`, supporting, pad `p-12`, `TL3-2`): Dense unboxed row index with quiet active selection fill, status indicator, and single scroll owner.
-  - `detail-canvas` (`bg-surface`, focal, pad `p-card`, `measure-body`, `TL3-2`, accepts `panel`/`section`/`record-detail`/`review-triage`/`reading-viewer`/`messaging`): Primary matte reading and decision canvas featuring item header, primary action bar, and hairline-ruled detail bands.
-- **Mixes:** `chronological-activity-spine` [contains, symmetric-hairline, gap-24, slot:detail-canvas]: Render the selected item execution log or reply history inside detail-canvas beneath a 1:1 divider.; `filterable-collection-index` [companion-pane, space-only, gap-16, slot:index-rail]: Pair compact filter controls with the index-rail without card wrappers.; `contextual-product-shell` [nest-inside, pane-hairline, slot:work-stage]: Mount inside the main workspace chrome work-stage when paired with a far-left navigation rail.; `centered-reading-rail` [contains, space-only, gap-24, slot:detail-canvas]: Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure.
-- **Avoid:** Wrapping every item inside the master index-rail in standalone bordered boxes instead of subtle selection tint on bg-bg; Creating nested double scrollbars instead of independent single scroll containers per pane (PL4)
-
-#### Filterable Collection Index (`filterable-collection-index`, `section`/`collection`, `M1/M2`)
-
-Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.
-- **Best for:** Order tables, member directories, project lists, asset inventories, and filterable management screens.
-- **Classification:** tier `section` (also fits `panel`), family `collection` (secondary `pipeline`), flow `vertical`
-- **Page & scroll:** `page-xl`, density `default`, measure `none`, scroll `document`
-- **Topology:** `header-canvas-footer` (`minmax(0, 1fr)`), `gap-16`, `items-stretch`
-- **Rhythm:** section `gap-32`, block `gap-16`, lockup `gap-4`, pad `none`, divider `none`
-- **Typography pairings:** `TL3-2`, `TL3-4`
-- **Spatial signature:** page-xl, M1 header-toolbar + gap-16 + M2 collection-grid + footer-bar, TL3-2/TL3-4
-- **Zones:**
-  - `header-toolbar` (`bg-bg`, supporting, pad `none`, `TL3-2`): Open control strip sitting directly on background without a box wrapper, carrying one solid creation CTA.
-  - `collection-grid` (`bg-surface`, focal, pad `none`, `TL3-4`, accepts `panel`/`collection`): Clean matte data surface with light border-b column headers, 1px horizontal row dividers, and tabular numbers.
-  - `footer-bar` (`bg-bg`, chrome, pad `none`, `TL3-2`): Quiet bottom summary count and page navigation bar aligned below the collection.
-- **Mixes:** `recessed-metric-well` [stack-band, surface-shift, gap-48]: Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested.; `master-detail-split` [companion-pane, pane-hairline]: Open a trailing slide-over or split detail canvas when inspecting a selected directory record.; `sticky-rail-workspace` [companion-pane, space-only, gap-24]: Pair collection results with a sticky summary or facet filter sidebar on wide screens.; `borderless-ruled-flow` [stack-band, symmetric-hairline, gap-48]: Place directory retention settings beneath a horizontal 1:1 divider.
-- **Avoid:** Injecting decorative KPI trays above an operational directory when no summary telemetry was requested; Boxing the search and filter toolbar inside an outer matte sheet instead of letting it rest on bg-bg
-
-#### Chronological Activity Spine (`chronological-activity-spine`, `section`/`reading-viewer`, `M1`)
-
-Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with 1px hairlines and tabular timestamps.
-- **Best for:** Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.
-- **Classification:** tier `section` (also fits `panel`), family `reading-viewer` (secondary `review-triage`, `messaging`), flow `vertical`
-- **Page & scroll:** `page-md`, density `default`, measure `measure-body`, scroll `document`
-- **Topology:** `gutter-track` (`minmax(0, 1fr)`), `gap-32`, `items-stretch`
-- **Rhythm:** section `gap-32`, block `gap-16`, lockup `gap-4`, pad `none`, divider `gap-24 + border-t border-border-subtle pt-24`
-- **Typography pairings:** `TL3-2`, `TL3-4`
-- **Spatial signature:** page-md, M1 unframed vertical spine, measure-body, gap-32 bands, gap-16 entries, tabular-nums, TL3-2/TL3-4
-- **Zones:**
-  - `date-band` (`bg-bg`, supporting, pad `none`, `measure-body`, `TL3-2`): Chronological group heading separated from prior days or releases by a symmetric 1:1 hairline.
-  - `event-spine` (`bg-bg`, focal, pad `none`, `measure-body`, `TL3-4`): Unframed vertical spine connecting deployment steps, audit events, or execution traces cleanly on background.
-- **Mixes:** `recessed-metric-well` [stack-band, surface-shift, gap-48]: Follow uptime or deploy frequency summary metrics with the unframed chronological spine.; `master-detail-split` [nest-inside, symmetric-hairline, gap-24, slot:detail-canvas]: Show chronological step traces inside a selected triage detail canvas.; `sticky-rail-workspace` [companion-pane, space-only, gap-32]: Pair release timeline primary stream with a sticky environment or filter summary rail.; `centered-reading-rail` [nest-inside, space-only, gap-24, slot:inline-artifact]: Embed compact step trace spines inline within long-form postmortems.
-- **Avoid:** Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet 1px spine; Omitting tabular-nums on timestamps or painting neutral activity rows with decorative status fills
-
-#### Sticky Rail Workspace (`sticky-rail-workspace`, `section`/`ledger`, `M1/M2`)
-
-Asymmetric sticky-companion split pairing an unframed M1 primary flow against a pinned M2 summary or outline rail offset by shell-header-h.
-- **Best for:** Checkout and upgrade flows, documentation pages with sticky outlines, invoice reviews, and resource detail screens.
-- **Classification:** tier `section`, family `ledger` (secondary `record-detail`, `configuration`, `reading-viewer`), flow `vertical`
-- **Page & scroll:** `page-md`, density `default`, measure `measure-body`, scroll `sticky-companion`
-- **Topology:** `sticky-sidebar` (`minmax(0, 1fr) minmax(12.5rem, 20rem)`), `gap-32`, `items-start`, collapse below `1024px`, stickyOffset `var(--cs-shell-header-h, 48px)`
-- **Rhythm:** section `gap-48`, block `gap-24`, lockup `gap-4`, pad `p-card`, divider `gap-24 + border-t border-border-subtle pt-24`
-- **Typography pairings:** `TL3-1`, `TL3-2`
-- **Spatial signature:** page-md, sticky-companion 1fr + 320px/200px, M1 primary-flow + M2 sticky-rail, sticky top-shell-header-h, TL3-1/TL3-2
-- **Zones:**
-  - `primary-flow` (`bg-bg`, primary, pad `none`, `measure-body`, `TL3-1`, accepts `section`/`panel`): Unframed primary decision, configuration, or long-form content stream resting directly on background.
-  - `sticky-rail` (`bg-surface`, focal, pad `p-card`, `measure-narrow`, `TL3-2`, accepts `panel`/`ledger`/`record-detail`/`reading-viewer`): Elevated matte summary, pricing ledger, or sticky outline rail holding itemized totals and the single primary action.
-- **Mixes:** `borderless-ruled-flow` [contains, symmetric-hairline, gap-48, slot:primary-flow]: Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail.; `pinned-footer-comparison-grid` [stack-band, surface-shift, gap-48]: Transition from tier selection columns straight into sticky checkout summary.; `chronological-activity-spine` [contains, symmetric-hairline, gap-32, slot:primary-flow]: Display invoice or resource change history inside the primary-flow beside sticky metadata.; `centered-reading-rail` [companion-pane, space-only, gap-32]: Attach a sticky outline rail beside a 68ch documentation column.; `filterable-collection-index` [companion-pane, space-only, gap-24]: Pair line-item collections alongside a sticky summary ledger.
-- **Avoid:** Wrapping both primary-flow and sticky-rail in equal-weight matte sheets so neither side holds hierarchy; Omitting shell-header-h sticky top offset or placing overflow-hidden on an ancestor that disables sticky positioning
+| Family | Count | Primary Tiers | Archetype IDs (sample) |
+|---|---:|---|---|
+| `analytics` | 1 | section | `recessed-metric-well` |
+| `collection` | 1 | section | `filterable-collection-index` |
+| `comparison` | 1 | section | `pinned-footer-comparison-grid` |
+| `configuration` | 2 | section, solo-screen | `borderless-ruled-flow`, `centered-focus-stage` |
+| `entry` | 1 | solo-screen | `credential-entry-surface` |
+| `ledger` | 1 | section | `sticky-rail-workspace` |
+| `messaging` | 1 | section | `threaded-prompt-stream` |
+| `narrative` | 1 | section | `asymmetric-narrative-chapter` |
+| `navigation-frame` | 1 | app-frame | `contextual-product-shell` |
+| `reading-viewer` | 2 | section | `centered-reading-rail`, `chronological-activity-spine` |
+| `review-triage` | 1 | app-frame | `master-detail-split` |
+| `showcase` | 1 | section | `concentric-bento-tray` |
 
 ### Creative Anti-Patterns (9)
 

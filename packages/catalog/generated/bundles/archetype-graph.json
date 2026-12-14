@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.1",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.1, @caustic-ui/tokens 2.0.0-alpha.1",
-  "totalArchetypes": 12,
+  "totalArchetypes": 14,
   "nodes": {
     "asymmetric-narrative-chapter": {
       "id": "asymmetric-narrative-chapter",
@@ -311,6 +311,51 @@
       "bestFor": "Design editors, code-review studios, visual builders, and multi-pane IDEs.",
       "signature": "app-frame|navigation-frame|tri-pane|M2|independent-panes|inspector-pane,navigation-pane,top-chrome,work-stage"
     },
+    "credential-entry-surface": {
+      "id": "credential-entry-surface",
+      "name": "Credential Entry Surface",
+      "tier": "solo-screen",
+      "alsoFitsTiers": [
+        "section"
+      ],
+      "family": "entry",
+      "secondaryFamilies": [
+        "configuration"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M2",
+      "density": "default",
+      "pageWidth": "page-narrow",
+      "measure": "measure-narrow",
+      "scrollModel": "document",
+      "topologyKind": "centered-focus",
+      "tracks": "minmax(0, 1fr)",
+      "zoneSlots": [
+        "identity-brand-head",
+        "credential-intake",
+        "federated-alternatives",
+        "entry-colophon"
+      ],
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "keywords": [
+        "signin",
+        "authentication",
+        "credentials",
+        "passkey",
+        "sso",
+        "federated",
+        "access",
+        "gate",
+        "login",
+        "identity"
+      ],
+      "summary": "Centered narrow-measure M2 authentication stage uniting brand header, primary credential intake, federated provider triggers, and unframed legal colophon.",
+      "bestFor": "Sign-in screens, workspace access gates, passkey and SSO authentication prompts, and account recovery entry points.",
+      "signature": "solo-screen|entry|centered-focus|M2|document|credential-intake,entry-colophon,federated-alternatives,identity-brand-head"
+    },
     "filterable-collection-index": {
       "id": "filterable-collection-index",
       "name": "Filterable Collection Index",
@@ -536,6 +581,52 @@
       "summary": "Asymmetric sticky-companion split pairing an unframed M1 primary flow against a pinned M2 summary or outline rail offset by shell-header-h.",
       "bestFor": "Checkout and upgrade flows, documentation pages with sticky outlines, invoice reviews, and resource detail screens.",
       "signature": "section|ledger|sticky-sidebar|M1/M2|sticky-companion|primary-flow,sticky-rail"
+    },
+    "threaded-prompt-stream": {
+      "id": "threaded-prompt-stream",
+      "name": "Threaded Prompt Stream",
+      "tier": "section",
+      "alsoFitsTiers": [
+        "solo-screen",
+        "panel"
+      ],
+      "family": "messaging",
+      "secondaryFamilies": [
+        "authoring",
+        "reading-viewer"
+      ],
+      "flowAxis": "vertical",
+      "surfaceMode": "M1/M2",
+      "density": "default",
+      "pageWidth": "page-md",
+      "measure": "measure-prose",
+      "scrollModel": "document",
+      "topologyKind": "header-canvas-footer",
+      "tracks": "minmax(0, 1fr)",
+      "zoneSlots": [
+        "session-bar",
+        "exchange-spine",
+        "docked-prompt-box"
+      ],
+      "typographyPairings": [
+        "TL3-1",
+        "TL3-2"
+      ],
+      "keywords": [
+        "chat",
+        "conversation",
+        "assistant",
+        "thread",
+        "prompt",
+        "citations",
+        "copilot",
+        "dialogue",
+        "messages",
+        "stream"
+      ],
+      "summary": "Prose-measure M1/M2 conversational stream framing an unframed exchange and tool-trace spine between a slim session bar and an elevated docked prompt surface.",
+      "bestFor": "AI assistant threads, investigative copilot sessions, cited research dialogues, and interactive troubleshooting consoles.",
+      "signature": "section|messaging|header-canvas-footer|M1/M2|document|docked-prompt-box,exchange-spine,session-bar"
     }
   },
   "facets": {
@@ -545,7 +636,9 @@
         "master-detail-split"
       ],
       "solo-screen": [
-        "centered-focus-stage"
+        "centered-focus-stage",
+        "credential-entry-surface",
+        "threaded-prompt-stream"
       ],
       "section": [
         "asymmetric-narrative-chapter",
@@ -554,18 +647,21 @@
         "centered-reading-rail",
         "chronological-activity-spine",
         "concentric-bento-tray",
+        "credential-entry-surface",
         "filterable-collection-index",
         "master-detail-split",
         "pinned-footer-comparison-grid",
         "recessed-metric-well",
-        "sticky-rail-workspace"
+        "sticky-rail-workspace",
+        "threaded-prompt-stream"
       ],
       "panel": [
         "borderless-ruled-flow",
         "centered-reading-rail",
         "chronological-activity-spine",
         "concentric-bento-tray",
-        "filterable-collection-index"
+        "filterable-collection-index",
+        "threaded-prompt-stream"
       ]
     },
     "byFamily": {
@@ -574,10 +670,12 @@
       ],
       "messaging": [
         "chronological-activity-spine",
-        "master-detail-split"
+        "master-detail-split",
+        "threaded-prompt-stream"
       ],
       "authoring": [
-        "contextual-product-shell"
+        "contextual-product-shell",
+        "threaded-prompt-stream"
       ],
       "collection": [
         "filterable-collection-index"
@@ -604,13 +702,15 @@
       "configuration": [
         "borderless-ruled-flow",
         "centered-focus-stage",
+        "credential-entry-surface",
         "sticky-rail-workspace"
       ],
       "reading-viewer": [
         "borderless-ruled-flow",
         "centered-reading-rail",
         "chronological-activity-spine",
-        "sticky-rail-workspace"
+        "sticky-rail-workspace",
+        "threaded-prompt-stream"
       ],
       "narrative": [
         "asymmetric-narrative-chapter",
@@ -624,7 +724,13 @@
       ],
       "comparison": [
         "pinned-footer-comparison-grid"
-      ]
+      ],
+      "proof": [],
+      "conversion": [],
+      "entry": [
+        "credential-entry-surface"
+      ],
+      "state": []
     },
     "byTopology": {
       "vertical-stack": [
@@ -645,7 +751,8 @@
         "contextual-product-shell"
       ],
       "header-canvas-footer": [
-        "filterable-collection-index"
+        "filterable-collection-index",
+        "threaded-prompt-stream"
       ],
       "gutter-track": [
         "chronological-activity-spine"
@@ -659,7 +766,8 @@
       "masonry": [],
       "horizontal-strip": [],
       "centered-focus": [
-        "centered-focus-stage"
+        "centered-focus-stage",
+        "credential-entry-surface"
       ]
     },
     "bySurface": {
@@ -669,6 +777,7 @@
       ],
       "M2": [
         "contextual-product-shell",
+        "credential-entry-surface",
         "pinned-footer-comparison-grid"
       ],
       "M3": [
@@ -680,7 +789,8 @@
         "centered-reading-rail",
         "filterable-collection-index",
         "master-detail-split",
-        "sticky-rail-workspace"
+        "sticky-rail-workspace",
+        "threaded-prompt-stream"
       ],
       "M2/M3": [
         "recessed-metric-well"
@@ -693,9 +803,11 @@
         "centered-reading-rail",
         "chronological-activity-spine",
         "concentric-bento-tray",
+        "credential-entry-surface",
         "filterable-collection-index",
         "pinned-footer-comparison-grid",
-        "recessed-metric-well"
+        "recessed-metric-well",
+        "threaded-prompt-stream"
       ],
       "independent-panes": [
         "contextual-product-shell",
@@ -714,11 +826,13 @@
         "centered-reading-rail",
         "chronological-activity-spine",
         "concentric-bento-tray",
+        "credential-entry-surface",
         "filterable-collection-index",
         "master-detail-split",
         "pinned-footer-comparison-grid",
         "recessed-metric-well",
-        "sticky-rail-workspace"
+        "sticky-rail-workspace",
+        "threaded-prompt-stream"
       ],
       "spacious": [
         "asymmetric-narrative-chapter",
@@ -755,18 +869,24 @@
     },
     "messaging": {
       "family": "messaging",
-      "count": 0,
-      "totalMatches": 2,
-      "archetypeIds": [],
-      "primaryTiers": [],
+      "count": 1,
+      "totalMatches": 3,
+      "archetypeIds": [
+        "threaded-prompt-stream"
+      ],
+      "primaryTiers": [
+        "section"
+      ],
       "follows": [],
       "contains": [],
-      "companions": []
+      "companions": [
+        "review-triage"
+      ]
     },
     "authoring": {
       "family": "authoring",
       "count": 0,
-      "totalMatches": 1,
+      "totalMatches": 2,
       "archetypeIds": [],
       "primaryTiers": [],
       "follows": [],
@@ -830,7 +950,8 @@
         "record-detail"
       ],
       "companions": [
-        "collection"
+        "collection",
+        "messaging"
       ]
     },
     "ledger": {
@@ -882,7 +1003,7 @@
     "configuration": {
       "family": "configuration",
       "count": 2,
-      "totalMatches": 3,
+      "totalMatches": 4,
       "archetypeIds": [
         "borderless-ruled-flow",
         "centered-focus-stage"
@@ -906,7 +1027,7 @@
     "reading-viewer": {
       "family": "reading-viewer",
       "count": 2,
-      "totalMatches": 4,
+      "totalMatches": 5,
       "archetypeIds": [
         "centered-reading-rail",
         "chronological-activity-spine"
@@ -982,6 +1103,52 @@
         "narrative",
         "showcase"
       ],
+      "contains": [],
+      "companions": []
+    },
+    "proof": {
+      "family": "proof",
+      "count": 0,
+      "totalMatches": 0,
+      "archetypeIds": [],
+      "primaryTiers": [],
+      "follows": [],
+      "contains": [],
+      "companions": []
+    },
+    "conversion": {
+      "family": "conversion",
+      "count": 0,
+      "totalMatches": 0,
+      "archetypeIds": [],
+      "primaryTiers": [],
+      "follows": [],
+      "contains": [],
+      "companions": []
+    },
+    "entry": {
+      "family": "entry",
+      "count": 1,
+      "totalMatches": 1,
+      "archetypeIds": [
+        "credential-entry-surface"
+      ],
+      "primaryTiers": [
+        "solo-screen"
+      ],
+      "follows": [],
+      "contains": [
+        "configuration"
+      ],
+      "companions": []
+    },
+    "state": {
+      "family": "state",
+      "count": 0,
+      "totalMatches": 0,
+      "archetypeIds": [],
+      "primaryTiers": [],
+      "follows": [],
       "contains": [],
       "companions": []
     }
@@ -1227,6 +1394,27 @@
           "slot": "work-stage",
           "source": "curated",
           "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
+        },
+        {
+          "target": "threaded-prompt-stream",
+          "kind": "contains",
+          "relation": "nest-inside",
+          "boundary": "pane-hairline",
+          "slot": "work-stage",
+          "source": "curated",
+          "note": "Mount the conversational stream inside the main work-stage of an application shell."
+        }
+      ],
+      "credential-entry-surface": [
+        {
+          "target": "borderless-ruled-flow",
+          "kind": "contains",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-16",
+          "slot": "credential-intake",
+          "source": "curated",
+          "note": "Separate credential fields from secondary provider options with a clean single hairline."
         }
       ],
       "filterable-collection-index": [
@@ -1314,6 +1502,15 @@
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
+        },
+        {
+          "target": "threaded-prompt-stream",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "gap": "gap-0",
+          "source": "curated",
+          "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
         }
       ],
       "pinned-footer-comparison-grid": [
@@ -1459,6 +1656,17 @@
           "source": "curated",
           "note": "Transition from tier selection columns straight into sticky checkout summary."
         }
+      ],
+      "threaded-prompt-stream": [
+        {
+          "target": "master-detail-split",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "gap": "gap-0",
+          "source": "curated",
+          "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
+        }
       ]
     },
     "in": {
@@ -1547,6 +1755,16 @@
           "gap": "gap-48",
           "source": "curated",
           "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
+        },
+        {
+          "target": "credential-entry-surface",
+          "kind": "nested-in",
+          "relation": "contains",
+          "boundary": "symmetric-hairline",
+          "gap": "gap-16",
+          "slot": "credential-intake",
+          "source": "curated",
+          "note": "Separate credential fields from secondary provider options with a clean single hairline."
         },
         {
           "target": "filterable-collection-index",
@@ -1734,6 +1952,7 @@
           "note": "Dock the reading rail inside an outer workspace shell with file tree or inspector panes."
         }
       ],
+      "credential-entry-surface": [],
       "filterable-collection-index": [
         {
           "target": "master-detail-split",
@@ -1799,6 +2018,15 @@
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
+        },
+        {
+          "target": "threaded-prompt-stream",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "gap": "gap-0",
+          "source": "curated",
+          "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
         }
       ],
       "pinned-footer-comparison-grid": [
@@ -1933,6 +2161,26 @@
           "source": "curated",
           "note": "Transition from tier comparison selection straight into a sticky checkout flow."
         }
+      ],
+      "threaded-prompt-stream": [
+        {
+          "target": "contextual-product-shell",
+          "kind": "nested-in",
+          "relation": "nest-inside",
+          "boundary": "pane-hairline",
+          "slot": "work-stage",
+          "source": "curated",
+          "note": "Mount the conversational stream inside the main work-stage of an application shell."
+        },
+        {
+          "target": "master-detail-split",
+          "kind": "companion",
+          "relation": "companion-pane",
+          "boundary": "pane-hairline",
+          "gap": "gap-0",
+          "source": "curated",
+          "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
+        }
       ]
     }
   },
@@ -1967,7 +2215,8 @@
         "compatibleIds": [
           "borderless-ruled-flow",
           "chronological-activity-spine",
-          "concentric-bento-tray"
+          "concentric-bento-tray",
+          "threaded-prompt-stream"
         ]
       }
     },
@@ -2012,11 +2261,13 @@
           "centered-reading-rail",
           "chronological-activity-spine",
           "concentric-bento-tray",
+          "credential-entry-surface",
           "filterable-collection-index",
           "master-detail-split",
           "pinned-footer-comparison-grid",
           "recessed-metric-well",
-          "sticky-rail-workspace"
+          "sticky-rail-workspace",
+          "threaded-prompt-stream"
         ]
       },
       "inspector-pane": {
@@ -2033,7 +2284,8 @@
         "compatibleIds": [
           "borderless-ruled-flow",
           "centered-reading-rail",
-          "chronological-activity-spine"
+          "chronological-activity-spine",
+          "threaded-prompt-stream"
         ]
       }
     },
@@ -2066,7 +2318,8 @@
           "borderless-ruled-flow",
           "centered-reading-rail",
           "chronological-activity-spine",
-          "sticky-rail-workspace"
+          "sticky-rail-workspace",
+          "threaded-prompt-stream"
         ]
       }
     },
@@ -2112,10 +2365,12 @@
           "centered-reading-rail",
           "chronological-activity-spine",
           "concentric-bento-tray",
+          "credential-entry-surface",
           "filterable-collection-index",
           "master-detail-split",
           "pinned-footer-comparison-grid",
-          "recessed-metric-well"
+          "recessed-metric-well",
+          "threaded-prompt-stream"
         ]
       },
       "sticky-rail": {
@@ -2131,7 +2386,8 @@
         "compatibleIds": [
           "borderless-ruled-flow",
           "centered-reading-rail",
-          "chronological-activity-spine"
+          "chronological-activity-spine",
+          "threaded-prompt-stream"
         ]
       }
     }

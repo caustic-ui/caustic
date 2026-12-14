@@ -8,7 +8,8 @@ export const entry: CatalogEntryInput = defineEntry({
   pairs: ['button'],
   consider: [{ id: 'alert', when: 'the message must stay until the situation changes' }],
   guidance: [
-    'Mount one Toaster, then call toast({ tone, variant, title, description, actionLabel }) from anywhere.',
+    'Mount one Toaster, then call toast({ title, tone, variant, description, actionLabel }) from anywhere (pass tone; no toast.success/error helpers).',
+    'toast(options) returns a numeric id; call toast.dismiss(id) to close one toast or toast.dismiss() to close all.',
     'One title, one line of detail and at most one action.',
   ],
   category: 'overlay',

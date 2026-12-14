@@ -13,6 +13,7 @@ import {
   catalogPath as catalogBundlePath,
   contextsDir,
   loadArchetypeGraph,
+  loadIcons,
   loadIrFingerprint,
   skillsDir,
   type ArchetypeGraph,
@@ -103,6 +104,36 @@ export function resolveGrammarDomain(
   if ((domain === 'page-layout' || domain === 'pagePolicies') && g.pagePolicies)
     return { key: 'page-layout', section: g.pagePolicies };
   return undefined;
+}
+
+/**
+ * Compacts `grammar.json` by replacing the inline `domains.composition.archetypes`
+ * array with summary counts and Hop 1/2 lookup guidance while keeping `moodInvariants`,
+ * `antiPatterns`, and all other domains intact.
+ */
+export function compactGrammar(grammar: GrammarDoc, mode: 'cli' | 'mcp' = 'cli'): GrammarDoc {
+  const comp = grammar.domains.composition;
+  if (!comp || !Array.isArray(comp.archetypes)) return grammar;
+  const archetypeFamilyCounts: Record<string, number> = {};
+  for (const arch of comp.archetypes) {
+    if (isRecord(arch) && typeof arch.family === 'string') {
+      archetypeFamilyCounts[arch.family] = (archetypeFamilyCounts[arch.family] ?? 0) + 1;
+    }
+  }
+  const restComp = Object.fromEntries(Object.entries(comp).filter(([key]) => key !== 'archetypes'));
+  return {
+    ...grammar,
+    domains: {
+      ...grammar.domains,
+      composition: {
+        ...restComp,
+        archetypeCount: comp.archetypes.length,
+        archetypeFamilyCounts,
+        archetypeLookup:
+          mode === 'mcp' ? 'list_archetypes / compose_archetypes' : run('archetypes --family <f>'),
+      },
+    },
+  };
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -407,6 +438,14 @@ export type Info = {
     generatedFrom: string;
   } | null;
   tokens: { designVersion: string; name: string; package: string | null; semanticTokens: number };
+  icons: {
+    count: number;
+    solidCount: number;
+    importPath: string;
+    categories: number;
+    domains: number;
+    command: string;
+  } | null;
   skill: {
     path: string;
     version: string | null;
@@ -460,6 +499,23 @@ export function collectInfo(catalog: Catalog, catalogPath: string | undefined, c
       /* ignore unreadable fingerprint bundle */
     }
   }
+  let icons: Info['icons'] = null;
+  const iconsBundlePath = bundleFile('icons.json');
+  if (iconsBundlePath) {
+    try {
+      const b = loadIcons(iconsBundlePath);
+      icons = {
+        count: b.count,
+        solidCount: b.icons.filter((ic) => ic.hasSolid).length,
+        importPath: b.importPath,
+        categories: b.categories.length,
+        domains: b.domains.length,
+        command: run('icons <query>'),
+      };
+    } catch {
+      /* ignore unreadable icons bundle */
+    }
+  }
   let skill: Info['skill'] = null;
   for (const dir of ancestors(cwd)) {
     const hit = SKILL_DIRS.map((d) => join(dir, d)).find((d) => existsSync(join(d, 'SKILL.md')));
@@ -502,6 +558,7 @@ export function collectInfo(catalog: Catalog, catalogPath: string | undefined, c
       package: packages['@caustic-ui/tokens']?.installed ?? null,
       semanticTokens: Object.keys(catalog.semantic?.tokens ?? {}).length,
     },
+    icons,
     skill,
   };
 }
@@ -522,6 +579,13 @@ export function infoLines(i: Info): string[] {
     '',
     `tokens: ${i.tokens.name} ${i.tokens.designVersion}, ${i.tokens.semanticTokens} semantic tokens${i.tokens.package ? `, package ${i.tokens.package}` : ', package not installed'}`,
   );
+  if (i.icons) {
+    lines.push(
+      '',
+      `icons: ${i.icons.count} MIT icons (${i.icons.solidCount} Optical Solid, ${i.icons.categories} categories, ${i.icons.domains} domains) from ${i.icons.importPath}`,
+      `  search with \`${i.icons.command}\` (never hand-code inline <svg>)`,
+    );
+  }
   if (i.skill)
     lines.push(
       '',
@@ -530,7 +594,7 @@ export function infoLines(i: Info): string[] {
   else lines.push('', `skill: not installed (${run('init')} installs it)`);
   lines.push(
     '',
-    `next: ${run('discover')}; ${run('archetypes --family <f>')}; ${run('find "<need>"')}`,
+    `next: ${run('discover')}; ${run('archetypes --family <f>')}; ${run('find "<need>"')}; ${run('icons <query>')}`,
   );
   return lines;
 }

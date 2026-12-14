@@ -9,7 +9,9 @@ import { closest, str, UsageError, type Parsed } from '../args.ts';
 import {
   CONFIG_FILE,
   ConfigError,
+  DEFAULT_PRO_REGISTRY,
   DEFAULT_REGISTRY,
+  PRO_REGISTRY_ENV,
   readConfig,
   writeConfig,
   type CausticConfig,
@@ -25,9 +27,9 @@ import {
 import { run } from '../run.ts';
 
 export const REGISTRY_COMMANDS = {
-  add: { bools: ['force', 'install'], values: ['cwd', 'registry'] },
-  diff: { bools: [], values: ['cwd', 'registry'] },
-  update: { bools: ['force', 'dry-run', 'install'], values: ['cwd', 'registry'] },
+  add: { bools: ['force', 'install'], values: ['cwd', 'registry', 'pro-registry'] },
+  diff: { bools: [], values: ['cwd', 'registry', 'pro-registry'] },
+  update: { bools: ['force', 'dry-run', 'install'], values: ['cwd', 'registry', 'pro-registry'] },
 } as const;
 
 /** Extra init flags for caustic.json (init itself lives in cli.ts because it also installs the skill). */
@@ -227,10 +229,15 @@ export async function initProject(p: Parsed, cwd: string): Promise<InitResult> {
 
 // ---- shared ----
 
+const PRO_PREFIX = 'pro/';
+const isProId = (id: string): boolean => id.startsWith(PRO_PREFIX);
+const stripProPrefix = (id: string): string => (isProId(id) ? id.slice(PRO_PREFIX.length) : id);
+
 type Context = {
   cwd: string;
   config: CausticConfig;
   source: RegistrySource;
+  proSource: RegistrySource;
   asJson: boolean;
 };
 
@@ -243,12 +250,18 @@ function context(p: Parsed): Context {
   const config = readConfig(cwd);
   const explicitRegistry = str(p.flags.registry);
   const location = explicitRegistry ?? process.env.CAUSTIC_REGISTRY ?? config.registry;
+  const explicitProRegistry = str(p.flags['pro-registry']);
+  const proLocation =
+    explicitProRegistry ??
+    process.env[PRO_REGISTRY_ENV] ??
+    config.proRegistry ??
+    DEFAULT_PRO_REGISTRY;
+  const token = process.env[REGISTRY_TOKEN_ENV];
   return {
     cwd,
     config,
-    source: openRegistry(resolveLocation(cwd, location), {
-      token: process.env[REGISTRY_TOKEN_ENV],
-    }),
+    source: openRegistry(resolveLocation(cwd, location), { token }),
+    proSource: openRegistry(resolveLocation(cwd, proLocation), { token }),
     asJson: Boolean(p.flags.json),
   };
 }
@@ -267,7 +280,27 @@ function materialize(ctx: Context, item: RegistryItem): Materialized[] {
   });
 }
 
+async function normalizeProItem(
+  ctx: Context,
+  bareId: string,
+  proValid: ReadonlySet<string>,
+): Promise<RegistryItem> {
+  const raw = await ctx.proSource.item(bareId);
+  return {
+    ...raw,
+    id: `${PRO_PREFIX}${raw.id}`,
+    registryDependencies: raw.registryDependencies.map((dep) =>
+      isProId(dep) ? dep : proValid.has(dep) ? `${PRO_PREFIX}${dep}` : dep,
+    ),
+  };
+}
+
 async function fetchInstalledItem(ctx: Context, id: string): Promise<RegistryItem> {
+  if (isProId(id)) {
+    const proIdx = await ctx.proSource.index();
+    const proValid = new Set(proIdx.items.map((i) => i.id));
+    return normalizeProItem(ctx, stripProPrefix(id), proValid);
+  }
   return ctx.source.item(id);
 }
 
@@ -280,24 +313,36 @@ async function resolveItems(
   const seen = new Set<string>();
   const order: RegistryItem[] = [];
   let indexCache: Awaited<ReturnType<Context['source']['index']>> | undefined;
+  let proIndexCache: Awaited<ReturnType<Context['proSource']['index']>> | undefined;
 
   const ensureIndex = async () => {
     if (!indexCache) indexCache = await ctx.source.index();
     return indexCache;
   };
 
+  const ensureProIndex = async () => {
+    if (!proIndexCache) proIndexCache = await ctx.proSource.index();
+    return proIndexCache;
+  };
+
   const visit = async (id: string, requested: boolean): Promise<void> => {
-    const idx = await ensureIndex();
+    const pro = isProId(id);
+    const bareId = stripProPrefix(id);
+    const idx = pro ? await ensureProIndex() : await ensureIndex();
     const valid = idx.items.map((i) => i.id);
-    if (!valid.includes(id))
-      throw new UsageError(`unknown registry item "${id}"`, closest(id, valid));
+    if (!valid.includes(bareId)) {
+      const candidates = pro ? valid.map((v) => `${PRO_PREFIX}${v}`) : valid;
+      throw new UsageError(`unknown registry item "${id}"`, closest(id, candidates));
+    }
     const installedVersion = ctx.config.installed[id]?.version;
     const upToDateInstalled =
       skip.has(id) && (installedVersion === undefined || installedVersion === idx.version);
     if (seen.has(id) || (!requested && upToDateInstalled)) return;
     seen.add(id);
 
-    const item = await ctx.source.item(id);
+    const item = pro
+      ? await normalizeProItem(ctx, bareId, new Set(valid))
+      : await ctx.source.item(id);
     await eachSequentially(item.registryDependencies, (dep) => visit(dep, false));
     order.push(item);
   };
@@ -579,16 +624,27 @@ async function diffCommand(p: Parsed): Promise<number> {
   const ids = targets(ctx, p);
   const explicit = p.positionals.length > 0;
   let availableIds: Set<string> | undefined;
+  let availableProIds: Set<string> | undefined;
   if (!explicit) {
     try {
       availableIds = new Set((await ctx.source.index()).items.map((i) => i.id));
     } catch {
       /* fall through to per-item fetch so RegistryUnavailableError surfaces as before */
     }
+    if (ids.some(isProId)) {
+      try {
+        availableProIds = new Set(
+          (await ctx.proSource.index()).items.map((i) => `${PRO_PREFIX}${i.id}`),
+        );
+      } catch {
+        /* fall through to per-item fetch */
+      }
+    }
   }
   const activeIds: string[] = [];
   for (const id of ids) {
-    if (availableIds && !availableIds.has(id)) {
+    const checkSet = isProId(id) ? availableProIds : availableIds;
+    if (checkSet && !checkSet.has(id)) {
       const files = Object.keys(ctx.config.installed[id]?.files ?? {});
       for (const path of files.length ? files : [id]) {
         report.push({ id, path, state: 'removed' });
@@ -666,6 +722,10 @@ async function updateCommand(p: Parsed): Promise<number> {
   if (!explicit) {
     const idx = await ctx.source.index();
     const available = new Set(idx.items.map((i) => i.id));
+    if (ids.some(isProId)) {
+      const proIdx = await ctx.proSource.index();
+      for (const item of proIdx.items) available.add(`${PRO_PREFIX}${item.id}`);
+    }
     const removed = ids.filter((id) => !available.has(id));
     if (removed.length) {
       result.removed = removed;

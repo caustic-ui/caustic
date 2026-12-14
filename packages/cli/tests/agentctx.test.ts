@@ -8,6 +8,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promptFor } from '@caustic-ui/catalog';
 import { causticBlock } from '../src/client.ts';
+import { compactGrammar, readGrammarJson } from '../src/info.ts';
 import { planFor, planLines } from '../src/plan.ts';
 import { testCatalog } from './check/cli.ts';
 
@@ -140,17 +141,17 @@ void describe('caustic docs', () => {
 });
 
 void describe('caustic grammar', () => {
-  void it('prints grammar.md by default and grammar.json with --json', () => {
+  void it('prints compact grammar.md by default and compact grammar JSON with --json', () => {
     const md = run('grammar');
     assert.equal(md.status, 0, md.stderr);
     assert.equal(md.stdout, readFileSync(join(contexts, 'grammar.md'), 'utf8'));
 
     const js = run('grammar', '--json');
     assert.equal(js.status, 0, js.stderr);
-    assert.deepEqual(
-      JSON.parse(js.stdout),
-      JSON.parse(readFileSync(join(bundles, 'grammar.json'), 'utf8')),
-    );
+    const rawGrammar = readGrammarJson();
+    const rawFromDisk: unknown = JSON.parse(readFileSync(join(bundles, 'grammar.json'), 'utf8'));
+    assert.deepEqual(rawGrammar, rawFromDisk);
+    assert.deepEqual(JSON.parse(js.stdout), compactGrammar(rawGrammar, 'cli'));
   });
   void it('filters to a single domain in markdown or --json and rejects unknown domains', () => {
     const md = run('grammar', 'spatial');

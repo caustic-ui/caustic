@@ -118,13 +118,17 @@ export function causticBlock(links: BlockLinks = 'files', hasMcp = false): strin
         '',
         '### MCP server (preferred when connected)',
         '',
-        'When the `caustic` MCP server is connected, prefer calling MCP tools (`info`, `discover_components`, `list_archetypes`, `compose_archetypes`, `find_components`, `component_info`, `tokens`, `grammar`, `fonts`, `plan`, `prompt`, `check`, `docs`) and reading `caustic://*` resources directly over shelling out to the CLI.',
+        'When the `caustic` MCP server is connected, prefer calling MCP tools (`info`, `discover_components`, `list_archetypes`, `compose_archetypes`, `find_components`, `find_icons`, `component_info`, `tokens`, `grammar`, `fonts`, `plan`, `prompt`, `check`, `docs`) and reading `caustic://*` resources directly over shelling out to the CLI.',
       ]
     : [];
   return [
     BEGIN,
     ...headerFor(links),
     ...mcpNote,
+    '',
+    '### Icons (`@caustic-ui/react/icons`)',
+    '',
+    `Import UI icons from \`@caustic-ui/react/icons\` (330 MIT icons with Lucide-compatible props + \`emphasis\`) — never hand-code inline \`<svg>\`. Search exports with \`${run('icons <query>')}\`${hasMcp ? ' or MCP `find_icons`' : ''}.`,
     '',
     '### Commands',
     '',
@@ -134,6 +138,7 @@ export function causticBlock(links: BlockLinks = 'files', hasMcp = false): strin
     `- \`${run('plan "<requirement>"')}\`: compose Grammar Archetypes + category-grouped components for any screen.`,
     `- \`${run('list [--tree] [--scope core|studio|all]')}\`: list components alphabetically or grouped by category.`,
     `- \`${run('find "<need>" [--scope core|studio|all]')}\`: route a need in words to fitting components.`,
+    `- \`${run('icons [query] [--category c] [--domain d] [--solid]')}\`: search 330 MIT icons in \`@caustic-ui/react/icons\` (never hand-code inline \`<svg>\`).`,
     `- \`${run('show <id...> --depth api')}\`: full Root and Compound Sub-part props, variants, defaults, and guidance.`,
     `- \`${run('tokens [group] [--values [--theme light|dark]]')}\`: token utilities, semantic values, and IR numeric scales (\`--values scales\`).`,
     `- \`${run('prompt <id>')}\`: one prompt that installs and fits a component with its source.`,

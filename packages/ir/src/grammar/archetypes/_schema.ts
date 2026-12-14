@@ -34,6 +34,10 @@ export const ARCHETYPE_FAMILIES = [
   'narrative',
   'showcase',
   'comparison',
+  'proof',
+  'conversion',
+  'entry',
+  'state',
 ] as const;
 export type ArchetypeFamily = (typeof ARCHETYPE_FAMILIES)[number];
 

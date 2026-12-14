@@ -52,6 +52,7 @@ const pkgDir = join(srcDir, '..');
 const root = join(pkgDir, '..', '..');
 const componentsDir = join(root, 'packages/react/src/components');
 const tokensDist = join(root, 'packages/tokens/dist');
+const iconsMetaFile = join(root, 'packages/icons/src/meta.ts');
 const principlesFile = join(root, 'packages/ir/src/foundation/principles.json');
 const entriesDir = join(srcDir, 'specs/entries');
 const archetypesDir = join(root, 'packages/ir/src/grammar/archetypes');
@@ -70,6 +71,20 @@ const rel = (f: string) => relative(root, f);
 const errorMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const readJsonFile = (f: string): unknown => JSON.parse(readFileSync(f, 'utf8'));
 const Version = z.object({ version: z.string() });
+const IconMetaSchema = z.object({
+  name: z.string(),
+  kebab: z.string(),
+  category: z.string(),
+  domain: z.string(),
+  tags: z.array(z.string()),
+  hasSolid: z.boolean(),
+});
+const IconsMetaModule = z.object({
+  iconCount: z.number().int().nonnegative(),
+  ICON_CATEGORIES: z.array(z.string()),
+  ICON_DOMAINS: z.array(z.string()),
+  iconMeta: z.array(IconMetaSchema),
+});
 
 const folders = readdirSync(componentsDir, { withFileTypes: true })
   .filter((d) => d.isDirectory() && !isExcludedFromCatalog(d.name))
@@ -158,6 +173,7 @@ function toAgentCatalogComponent(c: DocsCatalogComponent): CatalogComponent {
     flags: c.flags,
     parts: c.parts,
     exportProps: c.exportProps,
+    ...(c.functions?.length ? { functions: c.functions } : {}),
   };
 }
 
@@ -292,6 +308,7 @@ async function build() {
         parts: c.parts,
         slots: c.slots,
         variants: c.variants,
+        ...(c.functions ? { functions: c.functions } : {}),
       }),
     );
   }
@@ -314,6 +331,19 @@ async function build() {
   const { semantic, errors: semanticErrors } = deriveSemantic(tokensSource);
   problems.invalid.push(...semanticErrors);
   const archetypes = grammar.domains.composition.archetypes;
+  const iconsMeta = IconsMetaModule.parse(await import(pathToFileURL(iconsMetaFile).href));
+  if (iconsMeta.iconCount !== iconsMeta.iconMeta.length) {
+    problems.invalid.push(
+      `icons: iconCount (${iconsMeta.iconCount}) does not match iconMeta length (${iconsMeta.iconMeta.length})`,
+    );
+  }
+  const iconsBundle = {
+    count: iconsMeta.iconCount,
+    importPath: '@caustic-ui/react/icons',
+    categories: iconsMeta.ICON_CATEGORIES,
+    domains: iconsMeta.ICON_DOMAINS,
+    icons: iconsMeta.iconMeta,
+  };
 
   const catalog: Catalog = {
     version: pkg.version,
@@ -408,6 +438,7 @@ async function build() {
     ['catalog.json', `${JSON.stringify(catalog, null, 2)}\n`],
     ['docs-catalog.json', `${JSON.stringify(docsCatalog, null, 2)}\n`],
     ['grammar.json', `${JSON.stringify(grammar, null, 2)}\n`],
+    ['icons.json', `${JSON.stringify(iconsBundle, null, 2)}\n`],
   ]);
 
   return { catalog, bundleFiles, contextFiles, checkMdText };

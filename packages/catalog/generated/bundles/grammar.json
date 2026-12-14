@@ -2178,6 +2178,226 @@
           "sampleQueries": [
             "checkout flow with sticky order summary rail and invoice details"
           ]
+        },
+        {
+          "id": "credential-entry-surface",
+          "name": "Credential Entry Surface",
+          "tier": "solo-screen",
+          "alsoFitsTiers": [
+            "section"
+          ],
+          "family": "entry",
+          "secondaryFamilies": [
+            "configuration"
+          ],
+          "flowAxis": "vertical",
+          "surfaceMode": "M2",
+          "density": "default",
+          "pageWidth": "page-narrow",
+          "measure": "measure-narrow",
+          "scrollModel": "document",
+          "rhythm": {
+            "sectionGap": "gap-32",
+            "blockGap": "gap-24",
+            "lockupGap": "gap-12",
+            "containerPad": "p-card",
+            "dividerRule": "none"
+          },
+          "typographyPairings": [
+            "TL3-1",
+            "TL3-2"
+          ],
+          "topology": {
+            "kind": "centered-focus",
+            "tracks": "minmax(0, 1fr)",
+            "gap": "gap-24",
+            "align": "items-center"
+          },
+          "zones": [
+            {
+              "slot": "identity-brand-head",
+              "surface": "bg-surface",
+              "emphasis": "supporting",
+              "pad": "p-16",
+              "measure": "measure-narrow",
+              "radius": "md",
+              "typography": "TL3-1",
+              "border": "none",
+              "role": "Centered monogram mark, entry title, and concise workspace destination caption."
+            },
+            {
+              "slot": "credential-intake",
+              "surface": "bg-surface",
+              "emphasis": "focal",
+              "pad": "p-card",
+              "measure": "measure-narrow",
+              "radius": "md",
+              "typography": "TL3-2",
+              "border": "divider-bottom",
+              "role": "Primary credential fields with inline recovery action, session duration toggle, and one full-width primary submit trigger."
+            },
+            {
+              "slot": "federated-alternatives",
+              "surface": "bg-surface",
+              "emphasis": "primary",
+              "pad": "p-16",
+              "measure": "measure-narrow",
+              "radius": "md",
+              "typography": "TL3-2",
+              "border": "none",
+              "role": "Equal-width secondary identity provider triggers beneath a quiet divider caption."
+            },
+            {
+              "slot": "entry-colophon",
+              "surface": "bg-bg",
+              "emphasis": "supporting",
+              "pad": "p-8",
+              "measure": "measure-narrow",
+              "typography": "TL3-2",
+              "border": "none",
+              "role": "Unframed account-switch prompt and quiet policy links resting on the outer canvas."
+            }
+          ],
+          "summary": "Centered narrow-measure M2 authentication stage uniting brand header, primary credential intake, federated provider triggers, and unframed legal colophon.",
+          "spatialSignature": "page-narrow, centered-focus M2 sheet, p-card credential-intake + bottom hairline federated row + bg-bg colophon",
+          "bestFor": "Sign-in screens, workspace access gates, passkey and SSO authentication prompts, and account recovery entry points.",
+          "keywords": [
+            "signin",
+            "authentication",
+            "credentials",
+            "passkey",
+            "sso",
+            "federated",
+            "access",
+            "gate",
+            "login",
+            "identity"
+          ],
+          "mixes": [
+            {
+              "with": "borderless-ruled-flow",
+              "slot": "credential-intake",
+              "relation": "contains",
+              "boundary": "symmetric-hairline",
+              "gap": "gap-16",
+              "note": "Separate credential fields from secondary provider options with a clean single hairline."
+            }
+          ],
+          "avoid": [
+            "Giving secondary identity provider buttons equal solid emphasis alongside the primary submit trigger",
+            "Stretching credential inputs wider than narrow reading measure on desktop viewports"
+          ],
+          "sampleQueries": [
+            "authentication sign in screen with credential inputs and federated sso providers"
+          ]
+        },
+        {
+          "id": "threaded-prompt-stream",
+          "name": "Threaded Prompt Stream",
+          "tier": "section",
+          "alsoFitsTiers": [
+            "solo-screen",
+            "panel"
+          ],
+          "family": "messaging",
+          "secondaryFamilies": [
+            "authoring",
+            "reading-viewer"
+          ],
+          "flowAxis": "vertical",
+          "surfaceMode": "M1/M2",
+          "density": "default",
+          "pageWidth": "page-md",
+          "measure": "measure-prose",
+          "scrollModel": "document",
+          "rhythm": {
+            "sectionGap": "gap-32",
+            "blockGap": "gap-24",
+            "lockupGap": "gap-8",
+            "containerPad": "p-16",
+            "dividerRule": "none"
+          },
+          "typographyPairings": [
+            "TL3-1",
+            "TL3-2"
+          ],
+          "topology": {
+            "kind": "header-canvas-footer",
+            "tracks": "minmax(0, 1fr)",
+            "gap": "gap-24",
+            "align": "items-stretch"
+          },
+          "zones": [
+            {
+              "slot": "session-bar",
+              "surface": "bg-bg",
+              "emphasis": "chrome",
+              "pad": "p-12",
+              "measure": "none",
+              "typography": "TL3-2",
+              "border": "divider-bottom",
+              "role": "Compact top session bar displaying thread title, active model or runtime scope, and quiet thread controls."
+            },
+            {
+              "slot": "exchange-spine",
+              "surface": "bg-bg",
+              "emphasis": "primary",
+              "pad": "p-16",
+              "measure": "measure-prose",
+              "typography": "TL3-1",
+              "border": "none",
+              "role": "Chronological exchange spine interleaving user prompts, compact tool-execution disclosures, prose answers, and source chips."
+            },
+            {
+              "slot": "docked-prompt-box",
+              "surface": "bg-surface",
+              "emphasis": "focal",
+              "pad": "p-16",
+              "measure": "measure-prose",
+              "radius": "lg",
+              "typography": "TL3-2",
+              "border": "hairline",
+              "role": "Elevated bottom prompt container housing attached context chips, multi-line text entry, attachment trigger, and single primary send action."
+            }
+          ],
+          "summary": "Prose-measure M1/M2 conversational stream framing an unframed exchange and tool-trace spine between a slim session bar and an elevated docked prompt surface.",
+          "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg hairline docked-prompt-box",
+          "bestFor": "AI assistant threads, investigative copilot sessions, cited research dialogues, and interactive troubleshooting consoles.",
+          "keywords": [
+            "chat",
+            "conversation",
+            "assistant",
+            "thread",
+            "prompt",
+            "citations",
+            "copilot",
+            "dialogue",
+            "messages",
+            "stream"
+          ],
+          "mixes": [
+            {
+              "with": "contextual-product-shell",
+              "slot": "work-stage",
+              "relation": "nest-inside",
+              "boundary": "pane-hairline",
+              "note": "Mount the conversational stream inside the main work-stage of an application shell."
+            },
+            {
+              "with": "master-detail-split",
+              "relation": "companion-pane",
+              "boundary": "pane-hairline",
+              "gap": "gap-0",
+              "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
+            }
+          ],
+          "avoid": [
+            "Wrapping every assistant response paragraph in heavy bordered boxes instead of letting prose breathe on bg-bg",
+            "Placing multiple competing solid primary buttons inside the docked prompt toolbar"
+          ],
+          "sampleQueries": [
+            "conversational assistant chat thread with tool traces citations and docked prompt"
+          ]
         }
       ],
       "antiPatterns": [

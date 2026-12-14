@@ -5,8 +5,10 @@ import { CORE_DESIGN_CONSTITUTION } from '../../generated/grammar/constitution.t
 
 const link = (label: string, path: string) => `[${label}](${path})`;
 const code = (s: string) => `\`${s}\``;
+const isNumericString = (v: string): boolean => /^-?\d+(?:\.\d+)?$/.test(v);
+const fmtValueToken = (v: string): string => (isNumericString(v) ? JSON.stringify(v) : v);
 const fmtValues = (values: string[], dflt?: string): string =>
-  values.map((v) => (v === dflt ? `${v}*` : v)).join(', ');
+  values.map((v) => (v === dflt ? `${fmtValueToken(v)}*` : fmtValueToken(v))).join(', ');
 const fmtDefault = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v));
 const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
 
@@ -94,6 +96,27 @@ export function renderComponentApi(c: CatalogComponent): string[] {
   const rootProps = Object.entries(c.exportProps[c.name] ?? {});
   if (rootProps.length) {
     L.push(`## Props of ${code(c.name)}`, '', ...rootProps.map(([k, p]) => propLine(k, p)), '');
+  }
+
+  if (c.functions?.length) {
+    L.push('## Imperative API', '');
+    for (const fn of c.functions) {
+      L.push(`- ${code(fn.signature)}${fn.description ? ` ${oneLine(fn.description)}` : ''}`);
+      for (const member of Object.values(fn.members ?? {})) {
+        L.push(
+          `- ${code(member.signature)}${member.description ? ` ${oneLine(member.description)}` : ''}`,
+        );
+      }
+      if (fn.options && Object.keys(fn.options).length > 0) {
+        L.push(
+          '',
+          `### ${fn.optionsType ? code(fn.optionsType) : `Options of ${code(fn.name)}()`}`,
+          '',
+          ...Object.entries(fn.options).map(([k, p]) => propLine(k, p)),
+        );
+      }
+    }
+    L.push('');
   }
 
   const subParts = Object.entries(c.exportProps).filter(
