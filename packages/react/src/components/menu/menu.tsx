@@ -16,6 +16,7 @@ import {
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
 import { AnimatePresence, motion, motionStyle, useIsPresent } from '../../lib/motion.ts';
@@ -145,6 +146,7 @@ export function Menu({
   onAnimationStart: _onAnimationStart,
   ...props
 }: MenuProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   // A floating menu starts closed, as Radix does. An inline one (a specimen) starts open.
   const [isOpen, setOpen] = useControllableState<boolean>({
     value: open,
@@ -181,7 +183,7 @@ export function Menu({
         <DM.Root open={isOpen} onOpenChange={setOpen}>
           {trigger !== null && trigger !== undefined && <DM.Trigger asChild>{trigger}</DM.Trigger>}
           {/* The portal and the content stay mounted while the exit plays. AnimatePresence removes the content when the exit ends. */}
-          <DM.Portal forceMount>
+          <DM.Portal forceMount container={portalContainer}>
             <AnimatePresence>
               {isOpen && (
                 <DM.Content

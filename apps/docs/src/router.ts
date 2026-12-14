@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import {
   createContext,
   createElement,
@@ -8,121 +7,101 @@ import {
   type JSX,
   type ReactNode,
 } from 'react';
+import {
+  BASE_URL,
+  DOCS_HOME_ROUTE,
+  SITE_NAV,
+  assetHref,
+  hrefFor,
+  matchSegments,
+  normalizeBase,
+  pathFor,
+  type Route,
+  type SiteNavItem,
+} from './route-paths.ts';
 
-type DocPage = 'install' | 'principles' | 'design-language' | 'changelog';
-const docPages: readonly DocPage[] = ['install', 'principles', 'design-language', 'changelog'];
-
-export type Route =
-  | { page: 'home' }
-  | { page: 'showcase' }
-  | { page: 'icons' }
-  | { page: 'install' }
-  | { page: 'principles' }
-  | { page: 'design-language' }
-  | { page: 'changelog' }
-  | { page: 'agents' }
-  | { page: 'foundation'; slug: string }
-  | { page: 'component'; id: string };
-
-export function normalizeBase(base: string): string {
-  const withLead = base.startsWith('/') ? base : `/${base}`;
-  return withLead.endsWith('/') ? withLead : `${withLead}/`;
-}
-
-export const BASE_URL: string = normalizeBase(import.meta.env.BASE_URL || '/');
+export {
+  BASE_URL,
+  SITE_NAV,
+  assetHref,
+  hrefFor,
+  normalizeBase,
+  pathFor,
+  type Route,
+  type SiteNavItem,
+};
 
 const STATIC_EXT_RE = /\.(md|txt|json|xml|png|svg|ico|zip|css|js|mjs)$/i;
 const NAV_EVENT = 'caustic:navigate';
 
-function parseSegments(segments: readonly string[]): Route {
-  const head = segments[0];
-  const second = segments[1];
-  if (head === 'showcase') return { page: 'showcase' };
-  if (head === 'icons') return { page: 'icons' };
-  if (head === 'agents') return { page: 'agents' };
-  const doc = docPages.find((p) => p === head);
-  if (doc) return { page: doc };
-  if (head === 'foundation' && second) return { page: 'foundation', slug: second };
-  if (head === 'c' && second) return { page: 'component', id: second };
-  return { page: 'home' };
-}
-
-export function parsePath(pathname: string, base: string = BASE_URL): Route {
+function segmentsOf(pathname: string, base: string): string[] {
   const normBase = normalizeBase(base);
   const trimmedBase = normBase.length > 1 ? normBase.slice(0, -1) : '';
   const stripped =
-    trimmedBase && pathname.startsWith(trimmedBase) ? pathname.slice(trimmedBase.length) : pathname;
-  const segments = stripped.split('/').filter(Boolean);
-  return parseSegments(segments);
+    trimmedBase && (pathname === trimmedBase || pathname.startsWith(`${trimmedBase}/`))
+      ? pathname.slice(trimmedBase.length)
+      : pathname;
+  return stripped.split('/').filter(Boolean);
 }
 
-function parseHashRoute(hash: string): Route | null {
-  if (!hash.startsWith('#/')) return null;
-  const segments = hash.slice(2).split('/').filter(Boolean);
-  return parseSegments(segments);
+interface Located {
+  readonly route: Route;
+  /** The address to put in place of the current one, when it is an old URL. */
+  readonly redirect: string | null;
 }
 
-export function pathFor(route: Route, base: string = BASE_URL): string {
-  const normBase = normalizeBase(base);
-  switch (route.page) {
-    case 'home':
-      return normBase;
-    case 'foundation':
-      return `${normBase}foundation/${route.slug}`;
-    case 'component':
-      return `${normBase}c/${route.id}`;
-    default:
-      return `${normBase}${route.page}`;
+/** The route of the current address. Old hash routes (#/...) and old paths map to the current URLs. */
+function locateWindow(): Located {
+  const { pathname, search, hash } = window.location;
+  if (hash.startsWith('#/')) {
+    const match = matchSegments(hash.slice(2).split('/').filter(Boolean));
+    const route = match.found && match.entry.path !== '' ? match.route : DOCS_HOME_ROUTE;
+    return { route, redirect: `${pathFor(route)}${search}` };
   }
+  const match = matchSegments(segmentsOf(pathname, BASE_URL));
+  return {
+    route: match.route,
+    redirect: match.legacy ? `${pathFor(match.route)}${search}${hash}` : null,
+  };
 }
 
-export function assetHref(relPath: string, base: string = BASE_URL): string {
-  const normBase = normalizeBase(base);
-  return `${normBase}${relPath.replace(/^\/+/, '')}`;
+/** The current route. The address of an old URL is replaced with the new one, without a history entry. */
+export function currentRoute(): Route {
+  const { route, redirect } = locateWindow();
+  if (redirect !== null) window.history.replaceState(null, '', redirect);
+  return route;
 }
 
-export const hrefFor: {
-  readonly home: string;
-  readonly showcase: string;
-  readonly icons: string;
-  readonly agents: string;
-  readonly install: string;
-  readonly principles: string;
-  readonly designLanguage: string;
-  readonly changelog: string;
-  readonly foundation: (slug: string) => string;
-  readonly component: (id: string) => string;
-} = {
-  home: BASE_URL,
-  showcase: `${BASE_URL}showcase`,
-  icons: `${BASE_URL}icons`,
-  agents: `${BASE_URL}agents`,
-  install: `${BASE_URL}install`,
-  principles: `${BASE_URL}principles`,
-  designLanguage: `${BASE_URL}design-language`,
-  changelog: `${BASE_URL}changelog`,
-  foundation: (slug: string) => `${BASE_URL}foundation/${slug}`,
-  component: (id: string) => `${BASE_URL}c/${id}`,
-};
-
-export function redirectLegacyHash(): void {
-  if (typeof window === 'undefined') return;
-  const parsed = parseHashRoute(window.location.hash);
-  if (parsed) {
-    window.history.replaceState(null, '', pathFor(parsed));
-  }
+function scrollToHash(hash: string): void {
+  const id = decodeURIComponent(hash.slice(1));
+  if (!id) return;
+  const tryScroll = (attemptsLeft: number): void => {
+    const node = document.getElementById(id);
+    if (node) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      return;
+    }
+    if (attemptsLeft > 0) window.requestAnimationFrame(() => tryScroll(attemptsLeft - 1));
+  };
+  window.requestAnimationFrame(() => tryScroll(12));
 }
 
 export function navigate(to: string): void {
   if (typeof window === 'undefined') return;
   const current = window.location.pathname + window.location.search + window.location.hash;
-  if (current === to) return;
+  const target = new URL(to, window.location.origin);
+  if (current === to) {
+    if (target.hash) scrollToHash(target.hash);
+    return;
+  }
   window.history.pushState(null, '', to);
   window.dispatchEvent(new Event(NAV_EVENT));
-  window.scrollTo(0, 0);
+  if (target.hash) scrollToHash(target.hash);
+  else window.scrollTo(0, 0);
 }
 
-const RouterContext = createContext<Route>({ page: 'home' });
+const RouterContext = createContext<Route>({ page: 'landing' });
 
 export function RouterProvider({
   initialRoute,
@@ -133,27 +112,19 @@ export function RouterProvider({
 }): JSX.Element {
   const [route, setRoute] = useState<Route>(() => {
     if (initialRoute) return initialRoute;
-    if (typeof window !== 'undefined') {
-      const legacy = parseHashRoute(window.location.hash);
-      if (legacy) return legacy;
-      return parsePath(window.location.pathname);
-    }
-    return { page: 'home' };
+    if (typeof window !== 'undefined') return currentRoute();
+    return { page: 'landing' };
   });
 
   useEffect(() => {
-    const sync = () => {
-      const legacy = parseHashRoute(window.location.hash);
-      if (legacy) {
-        window.history.replaceState(null, '', pathFor(legacy));
-        setRoute(legacy);
-        return;
-      }
-      setRoute(parsePath(window.location.pathname));
-    };
+    const sync = () => setRoute(currentRoute());
     const onHash = () => {
       sync();
-      window.scrollTo(0, 0);
+      if (window.location.hash && !window.location.hash.startsWith('#/')) {
+        scrollToHash(window.location.hash);
+      } else {
+        window.scrollTo(0, 0);
+      }
     };
     window.addEventListener('popstate', sync);
     window.addEventListener(NAV_EVENT, sync);

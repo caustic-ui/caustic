@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import { defined } from '../../lib/defined.ts';
 import type { Size } from '../../lib/common-props.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
@@ -199,6 +200,7 @@ export function Select({
   ref,
   ...props
 }: SelectProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   const [val, setVal] = useControllableState<string>({
     value: value === null ? '' : value,
     defaultValue: defaultValue ?? '',
@@ -279,7 +281,7 @@ export function Select({
               </RS.Value>
             </PickerTrigger>
           </RS.Trigger>
-          <RS.Portal>
+          <RS.Portal container={portalContainer}>
             {/* forceMount keeps the content mounted while the exit plays. AnimatePresence removes it when the exit ends. */}
             <AnimatePresence>
               {isOpen && (

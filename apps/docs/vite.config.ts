@@ -11,12 +11,16 @@ const pkg = (p: string) => resolve(repo, 'packages', p);
 const rawBase = process.env.DOCS_BASE ?? '/';
 const withLead = rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
 const base = withLead.endsWith('/') ? withLead : `${withLead}/`;
+const docsOrigin = (process.env.DOCS_ORIGIN ?? 'https://causticui.com').replace(/\/+$/, '');
 
 // apps/docs is not a workspace package with its own node_modules, so the workspace packages
 // are aliased to their sources (the same files the gateway renders).
 export default defineConfig({
   root: here,
   base,
+  define: {
+    'import.meta.env.VITE_DOCS_ORIGIN': JSON.stringify(docsOrigin),
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -34,6 +38,10 @@ export default defineConfig({
       { find: /^@caustic-ui\/react\/orbs$/, replacement: pkg('react/src/icons/dot-orb.tsx') },
       { find: /^@caustic-ui\/tokens\/tokens$/, replacement: pkg('tokens/dist/tokens.mjs') },
       { find: /^@caustic-ui\/tokens\/contrast$/, replacement: pkg('tokens/dist/contrast.json') },
+      {
+        find: /^@caustic-ui\/tokens\/theme-input$/,
+        replacement: pkg('tokens/src/theme-input/index.ts'),
+      },
     ],
   },
   // allowedHosts: temporary tunnels (cloudflared) for remote review.
@@ -46,5 +54,11 @@ export default defineConfig({
       resolve(repo, 'packages/react/src/components/*/*.fixture.tsx'),
     ],
   },
-  build: { outDir: resolve(repo, 'dist-docs'), emptyOutDir: true, chunkSizeWarningLimit: 4000 },
+  // manifest: the prerender reads it to link each lazy page's CSS and chunks from its static HTML.
+  build: {
+    outDir: resolve(repo, 'dist-docs'),
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 4000,
+    manifest: true,
+  },
 });

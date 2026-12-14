@@ -3120,6 +3120,26 @@ export default {
     "toolbar-item-radius": 10,
     "toast-radius": 22
   },
+  "corner": {
+    "squircle": 1.65,
+    "round": 0.941
+  },
+  "typeCompact": {
+    "title-lg": "title",
+    "stat": "title-lg",
+    "display": "stat",
+    "display-lg": "display"
+  },
+  "tintInputs": {
+    "paperMaxStep": 400,
+    "neutralMaxL": 0.99,
+    "shadowStrength": 1
+  },
+  "depthShadows": [
+    "sm",
+    "md",
+    "lg"
+  ],
   "contrastRules": [
     [
       "text",

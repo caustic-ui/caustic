@@ -160,7 +160,7 @@ export interface ColorTrackSliderProps extends Omit<
 const round = (v: number) => Math.round(v * 1e6) / 1e6;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** Internal gradient and alpha-checkerboard track slider used by ChannelSlider and ColorPicker. */
+/** Gradient and alpha-checkerboard track slider, also used by ChannelSlider and ColorPicker. */
 export function ColorTrackSlider({
   alpha = false,
   gradient,

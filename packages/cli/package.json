@@ -19,6 +19,8 @@
   ],
   "type": "module",
   "exports": {
+    "./check": "./src/check/index.ts",
+    "./mcp": "./src/mcp.ts",
     "./registry-item": "./src/registry/item.ts"
   },
   "publishConfig": {

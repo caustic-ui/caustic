@@ -73,12 +73,30 @@ const parse = (spec) => {
   const [name, a] = spec.split('/');
   return { name, alpha: a === undefined ? 1 : +a };
 };
+/* The tint inputs reach the gray steps by role: paper is steps 50-400 of either ladder, ink is 500-950. A step at
+   near-white lightness cannot carry chroma and stays neutral (see "Tint inputs" below). */
+const NEUTRAL_MAX_L = T.tintInputs.neutralMaxL;
+const neutralRole = (step) => (Number(step) <= T.tintInputs.paperMaxStep ? 'paper' : 'ink');
+/** The tint role of a primitive, or null when no tint input reaches it. */
+function tintRole(name, c) {
+  const gray = name.match(/^gray-(?:light|dark)-(\d+)$/);
+  return gray && c[0] < NEUTRAL_MAX_L ? neutralRole(gray[1]) : null;
+}
+/* The hue sweep sets TINT to one point of the tint input space and records the primitives a rule reads in TOUCHED.
+   Both stay null while the shipped themes are checked and emitted. */
+let TINT = null;
+let TOUCHED = null;
 function primitive(spec) {
   const { name } = parse(spec);
   if (name === 'white') return [1, 0, 0];
   if (name === 'black') return [0, 0, 0];
   const c = T.primitives[name];
   if (!c) throw new Error(`unknown primitive ${name}`);
+  TOUCHED?.add(name);
+  if (TINT !== null) {
+    const role = tintRole(name, c);
+    if (role) return [c[0], TINT[`${role}Chroma`], TINT[`${role}Hue`]];
+  }
   return c;
 }
 const oklch = ([L, C, h], alpha = 1) =>
@@ -94,11 +112,21 @@ function specOf(theme, name) {
   if (spec === undefined) throw new Error(`${theme}: unknown semantic color ${name}`);
   return spec;
 }
-const oklchSpec = (theme, spec) => {
-  const p = parse(spec);
-  return oklch(primitive(spec), p.alpha);
-};
 const kebab = (s) => String(s).replace(/\./g, '-');
+
+/* Runtime references: a semantic colour is emitted as a reference to its primitive, not as the resolved value, so
+   an app that overrides a primitive on :root moves every semantic colour that reads it. Alpha is color-mix() with
+   transparent; white and black are fixed and stay literal. The resolved values still drive contrast validation, the
+   JSON files and the docs below. */
+const primitiveRef = (name) =>
+  name === 'white' ? oklch([1, 0, 0]) : name === 'black' ? oklch([0, 0, 0]) : `var(--${P}-${name})`;
+const pct = (alpha) => `${+(alpha * 100).toFixed(4)}%`;
+const refSpec = (spec) => {
+  const { name, alpha } = parse(spec);
+  return alpha < 1
+    ? `color-mix(in oklab, ${primitiveRef(name)} ${pct(alpha)}, transparent)`
+    : primitiveRef(name);
+};
 
 // Every spec must resolve in both themes before anything is emitted.
 for (const theme of MODES)
@@ -162,14 +190,12 @@ const UNDER = {
   // surface-inverse: the selected item (the selected utility re-points the fills itself; no static class)
 };
 const onVar = (f, u) => `${P}-color-${kebab(f)}--on-${kebab(u)}`;
-// Over the inverted selection the fill direction flips too: it reads the dark theme's fill (paper alpha) on the ink.
-const opaqueOver = (theme, f, u) => {
-  const rgb =
-    u === 'surface-inverse'
-      ? ((fd) => over(fd.rgb, fd.alpha, layer(theme, u)))(resolveRgb('dark', f))
-      : layer(theme, `${f}@${u}`);
-  const [r, g, b] = rgb.map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255));
-  return `rgb(${r} ${g} ${b})`;
+/** The composite is left for the browser: color-mix in sRGB is the alpha-over of the fill on the surface, and it
+    follows an overridden primitive or surface. Over the inverted selection the fill direction flips too: it reads
+    the dark theme's fill (paper alpha) on the ink. */
+const refOver = (theme, f, u) => {
+  const { name, alpha } = parse(specOf(u === 'surface-inverse' ? 'dark' : theme, f));
+  return `color-mix(in srgb, ${primitiveRef(name)} ${pct(alpha)}, var(--${P}-color-${kebab(u)}))`;
 };
 
 const results = [];
@@ -226,6 +252,86 @@ for (const theme of MODES) {
   }
 }
 
+/* ── Tint sweep ── The tint inputs (--cs-paper-hue/-chroma, --cs-ink-hue/-chroma) keep the lightness of every gray
+   step and change its hue and chroma, so a pair that passes untinted can lose contrast at some hue and chroma. The
+   sweep checks every contrast rule again over a grid of tints, up to the largest chroma the customizer allows (RANGE
+   in @caustic-ui/tokens/theme-input: paper 30, ink 160 thousandths), and keeps the worst ratio of each pair. Light
+   and dark have tints of their own, so each theme is swept alone. It reports and never fails the build: the shipped
+   themes are the untinted point, checked above. */
+const SWEEP_HUE_STEP = 15;
+const SWEEP_CHROMA = { paper: [0, 0.01, 0.02, 0.03], ink: [0, 0.04, 0.08, 0.12, 0.16] };
+const SWEEP_HUES = Array.from({ length: 360 / SWEEP_HUE_STEP }, (_, i) => i * SWEEP_HUE_STEP);
+/** Every tint of a role on the grid. Chroma 0 has no hue, so it is one point. */
+const sweepTints = (role) =>
+  SWEEP_CHROMA[role].flatMap((chroma) =>
+    chroma === 0 ? [{ hue: 0, chroma }] : SWEEP_HUES.map((hue) => ({ hue, chroma })),
+  );
+const UNTINTED = [{ hue: 0, chroma: 0 }];
+
+/** The rule's ratio under both gamut mappings, as the checks above compute it. */
+function pairRatio(theme, fg, bg) {
+  let worst = Infinity;
+  for (const mode of ['map', 'clip']) {
+    GAMUT = mode;
+    const bgRgb = layer(theme, bg);
+    const f = resolveRgb(theme, fg);
+    const fgRgb = f.alpha < 1 ? over(f.rgb, f.alpha, bgRgb) : f.rgb;
+    worst = Math.min(worst, ratio(fgRgb, bgRgb));
+  }
+  GAMUT = 'map';
+  return worst;
+}
+
+/** Sweeps every result in place (sweep, worstHue) and returns the hueSweep report. */
+function runHueSweep() {
+  const below = [];
+  for (const r of results) {
+    TOUCHED = new Set();
+    pairRatio(r.theme, r.fg, r.bg);
+    const roles = new Set([...TOUCHED].map((name) => tintRole(name, T.primitives[name])));
+    TOUCHED = null;
+    r.sweep = true;
+    if (!roles.has('paper') && !roles.has('ink')) {
+      r.worstHue = null;
+      continue;
+    }
+    let worst = { ratio: Infinity };
+    for (const paper of roles.has('paper') ? sweepTints('paper') : UNTINTED) {
+      for (const ink of roles.has('ink') ? sweepTints('ink') : UNTINTED) {
+        TINT = {
+          paperHue: paper.hue,
+          paperChroma: paper.chroma,
+          inkHue: ink.hue,
+          inkChroma: ink.chroma,
+        };
+        const value = pairRatio(r.theme, r.fg, r.bg);
+        if (value < worst.ratio) worst = { ratio: value, ...TINT };
+      }
+    }
+    TINT = null;
+    // Rounded down: a worst case never reads better than it is (4.499 is not shown as 4.5).
+    r.worstHue = { ...worst, ratio: Math.floor(worst.ratio * 100) / 100 };
+    if (worst.ratio < r.min) {
+      below.push({
+        theme: r.theme,
+        fg: r.fg,
+        bg: r.bg,
+        min: r.min,
+        warn: r.warn,
+        ratio: r.ratio,
+        worst: r.worstHue,
+      });
+    }
+  }
+  return {
+    hueStep: SWEEP_HUE_STEP,
+    paperChroma: SWEEP_CHROMA.paper,
+    inkChroma: SWEEP_CHROMA.ink,
+    pairs: results.length,
+    below,
+  };
+}
+
 // Contrast results & spring logging execute inside runTokenBuild().
 
 /* ── Motion ── a spring is a CSS linear() curve and a settle time, so `ease-spring duration-spring` always pair. */
@@ -265,18 +371,45 @@ root.push(
   `  /* ${T.meta.name} ${T.meta.version} — generated by packages/ir/src/emitters/token-engine.mjs. Do not edit. */`,
 );
 root.push('', '  /* primitives: gray, hues and alpha (theme-free) */');
-for (const [name, c] of Object.entries(T.primitives)) root.push(v(name, oklch(c)));
+/* Tint inputs (tokens.mjs tintInputs). The lightness of every step is fixed; an app changes only hue and chroma, so the
+   contrast the ladders were built for holds. The neutral ladders are split by role, the way a photo is split-toned:
+   paper is the background end (steps 50-400 of either ladder) and ink is the text and emphasis end (steps 500-950).
+   Emphasis stays ink: tinting the ink is how a brand colour reaches the solid button (surface-inverse) and the selection
+   in both themes, and the light focus ring. A step at near-white lightness (L >= neutralMaxL) cannot carry chroma in
+   sRGB and stays neutral: light gray-light-50 (surfaces) and dark gray-dark-950, so dark text and the dark focus ring
+   stay white whatever the ink tint. Each hue ramp turns on its own angle. The defaults reproduce the neutral, untinted
+   values exactly. */
+for (const role of ['paper', 'ink']) root.push(v(`${role}-hue`, 0), v(`${role}-chroma`, 0));
+root.push(v('shadow-strength', T.tintInputs.shadowStrength));
+for (const [name, [h]] of Object.entries(T.hues)) root.push(v(`hue-${name}`, r4(h)));
+const hueNames = Object.keys(T.hues).toSorted((x, y) => y.length - x.length);
+const primitiveCss = (name, c) => {
+  const gray = name.match(/^gray-(?:light|dark)-(\d+)$/);
+  if (gray) {
+    if (c[0] >= NEUTRAL_MAX_L) return oklch(c);
+    const role = neutralRole(gray[1]);
+    return `oklch(${r4(c[0])} var(--${P}-${role}-chroma) var(--${P}-${role}-hue))`;
+  }
+  const hue = hueNames.find((h) => name.startsWith(`${h}-`));
+  if (!hue) throw new Error(`primitive ${name} has no tint input`);
+  return `oklch(${r4(c[0])} ${r4(c[1])} var(--${P}-hue-${hue}))`;
+};
+const primitiveDecls = Object.entries(T.primitives).map(([name, c]) =>
+  v(name, primitiveCss(name, c)),
+);
+root.push(...primitiveDecls);
+// black-aN is gray-light-950 at N% (black-a50 is pure black), as a reference so the ink tint reaches it too.
 for (const a of T.alphaSteps) {
   root.push(
-    v(`black-a${a}`, oklch(a === 50 ? [0, 0, 0] : T.primitives['gray-light-950'], a / 100)),
+    v(`black-a${a}`, a === 50 ? oklch([0, 0, 0], a / 100) : refSpec(`gray-light-950/${a / 100}`)),
   );
   root.push(v(`white-a${a}`, oklch([1, 0, 0], a / 100)));
 }
 const SPECTRUM = ['purple', 'cobalt', 'teal'];
-const inkMix = (pct) =>
-  pct === 100
+const inkMix = (weight) =>
+  weight === 100
     ? `var(--${P}-color-text-inverse)`
-    : `color-mix(in oklab, var(--${P}-color-text-inverse) ${pct}%, var(--${P}-color-surface-inverse))`;
+    : `color-mix(in oklab, var(--${P}-color-text-inverse) ${weight}%, var(--${P}-color-surface-inverse))`;
 const stop = (i) => `var(--${P}-color-category-${SPECTRUM[i - 1]})`;
 root.push(
   v(
@@ -339,10 +472,29 @@ for (const [k, px] of Object.entries(T.shell)) root.push(v(`shell-${k}`, `${px}p
 root.push('', '  /* studio shell */');
 for (const [k, px] of Object.entries(T.studio)) root.push(v(`studio-${k}`, `${px}px`));
 
-/** The increased-contrast overrides of a theme as custom-property declarations. */
+/* Shadow strength input: the alpha of every depth shadow (tokens.mjs depthShadows: sm, md, lg) is multiplied by
+   --cs-shadow-strength (1 by default, 0 is flat). Offsets and blur stay as authored, so depth keeps its shape and only
+   its weight changes. Component geometry (thumb, thumb-sm) keeps its weight: a switch or slider thumb needs its edge on
+   a flat theme too. A depth shadow whose alpha layers the pattern does not find is a build error, never a silent no-op. */
+const SHADOW_ALPHA = /oklch\(0 0 0 \/ ([0-9.]+)\)/g;
+const shadowRef = (key, shadow) => {
+  if (!T.depthShadows.includes(key)) return shadow;
+  let layers = 0;
+  const out = shadow.replace(SHADOW_ALPHA, (_, a) => {
+    layers++;
+    return `oklch(0 0 0 / calc(${+a} * var(--${P}-shadow-strength)))`;
+  });
+  if (layers !== shadow.split(/,(?![^(]*\))/).length)
+    throw new Error(
+      `elevation ${key}: every layer of a depth shadow must be oklch(0 0 0 / <alpha>)`,
+    );
+  return out;
+};
+
+/** The increased-contrast overrides of a theme as custom-property declarations, as references to primitives like the base themes. */
 const moreBlock = (theme) =>
   Object.entries(T.contrastMore[theme])
-    .map(([name, spec]) => v(`color-${kebab(name)}`, oklchSpec(theme, spec)))
+    .map(([name, spec]) => v(`color-${kebab(name)}`, refSpec(spec)))
     .join('\n');
 
 const themeBlock = (theme) => {
@@ -355,7 +507,7 @@ const themeBlock = (theme) => {
     out.push(
       v(
         `color-${kebab(name)}`,
-        FILLS.includes(name) ? `var(--${onVar(name, 'bg')})` : oklchSpec(theme, spec),
+        FILLS.includes(name) ? `var(--${onVar(name, 'bg')})` : refSpec(spec),
       ),
     );
   // A tint of the current text colour, for a control that sits on any face (a chip's remove button): alpha lives here.
@@ -365,8 +517,9 @@ const themeBlock = (theme) => {
   );
   out.push('  /* opaque interaction fills over each surface (see FILLS) */');
   for (const f of FILLS)
-    for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${opaqueOver(theme, f, u)};`);
-  for (const [k, s] of Object.entries(T.elevation[theme])) out.push(v(`elevation-${k}`, s));
+    for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
+  for (const [k, s] of Object.entries(T.elevation[theme]))
+    out.push(v(`elevation-${k}`, shadowRef(k, s)));
   // A focused text field uses a calm mid-neutral edge plus a soft halo instead of the heavy keyboard focus ring.
   out.push(v('focus-field-halo', `0 0 0 3px var(--${P}-color-focus-field-halo)`));
   out.push(
@@ -388,11 +541,12 @@ const themeBlock = (theme) => {
 // focus ring on it (a mask or clip-path cuts them). The fallback is the best-fit circular arc instead: a circle of
 // 0.57 x the squircle's corner size stays within 0.012 x that size of the superellipse (0.17px at the 12px token,
 // measured in WKWebView against Chrome corner-shape). Tokens in that browser are
-// therefore scaled by 1.65 x 0.57 = 0.941; with the nominal radius the arc was up to 0.12 x too round.
+// therefore scaled by 1.65 x 0.57 = 0.9405, written 0.941; with the nominal radius the arc was up to 0.12 x too round.
 // The radius tokens are only correct together with the matching shape, so --cs-corner-shape (squircle or round) is
 // emitted next to the scale: plain CSS pairs border-radius: var(--cs-radius-*) with corner-shape: var(--cs-corner-shape).
-const CORNER_SCALE = 1.65;
-const CORNER_SCALE_FALLBACK = +(CORNER_SCALE * 0.57).toFixed(3);
+// Both scales are data (tokens.mjs corner), so @caustic-ui/tokens/theme-input reads the same numbers.
+const CORNER_SCALE = T.corner.squircle;
+const CORNER_SCALE_FALLBACK = T.corner.round;
 const cornerScaled = [
   ...Object.entries(T.radius)
     .filter(([k]) => k !== 'none' && k !== 'full')
@@ -443,13 +597,8 @@ const SURFACE_RULE = Object.entries(UNDER)
   })
   .join('\n');
 
-/* Responsive compact heading scale (tokens.mjs breakpoint.compact): top 4 large roles step down one tier. */
-const compactTypeDecls = [
-  ['title-lg', 'title'],
-  ['stat', 'title-lg'],
-  ['display', 'stat'],
-  ['display-lg', 'display'],
-]
+/* Responsive compact heading scale (tokens.mjs breakpoint.compact, typeCompact): the large roles step down one tier. */
+const compactTypeDecls = Object.entries(T.typeCompact)
   .flatMap(([role, target]) => {
     const [fam, sz, lh, w] = T.type[target];
     return [
@@ -514,6 +663,9 @@ ${themeBlock('dark')}
 }
 
 :where([data-theme="light"], [data-theme="dark"]) {
+  /* primitives again, so tint inputs set on a themed subtree re-resolve there. A primitive an app overrides itself must
+     be set on :root and [data-theme] alike (README, "Theme inputs"), or a nested theme re-derives it from the inputs. */
+${primitiveDecls.join('\n')}
 ${scopedTailwindThemeDecls}
 }
 
@@ -554,6 +706,11 @@ ${moreBlock('dark').replace(/^/gm, '  ')}
 :root[data-contrast="more"][data-theme="dark"],
 :root[data-contrast="more"] :where([data-theme="dark"]) {
 ${moreBlock('dark')}
+}
+
+/* A light subtree inside a manually raised root (a light panel on a dark page) raises with it. */
+:root[data-contrast="more"] :where([data-theme="light"]) {
+${moreBlock('light')}
 }
 
 :root[data-density="compact"] {
@@ -778,6 +935,14 @@ export function runTokenBuild(options = {}) {
     return { ok: false, stale: [], written: 0 };
   }
 
+  const hueSweep = runHueSweep();
+  if (hueSweep.below.length || verbose) {
+    const hard = hueSweep.below.filter((b) => !b.warn).length;
+    process.stdout.write(
+      `hue sweep: ${hueSweep.below.length} of ${hueSweep.pairs} contrast pairs fall below their minimum at some tint (${hard} hard rules, ${hueSweep.below.length - hard} design-over-contrast); see hueSweep in contrast.json\n`,
+    );
+  }
+
   const stale = [];
   const emitted = new Set();
   const emit = (name, text) => {
@@ -794,7 +959,7 @@ export function runTokenBuild(options = {}) {
     emit('tokens.core.json', JSON.stringify(core, null, 2));
     emit('tokens.light.json', JSON.stringify(semantic('light'), null, 2));
     emit('tokens.dark.json', JSON.stringify(semantic('dark'), null, 2));
-    const report = { version: T.meta.version, hueSweep: [], results };
+    const report = { version: T.meta.version, hueSweep, results };
     emit('contrast.json', JSON.stringify(report, null, 2));
     emit('contrast.js', `window.CS_CONTRAST = ${JSON.stringify(report)};\n`);
     const {
@@ -829,6 +994,10 @@ export function runTokenBuild(options = {}) {
       breakpoint,
       shell,
       studio,
+      corner,
+      typeCompact,
+      tintInputs,
+      depthShadows,
     } = T;
     const resolved = {};
     for (const theme of MODES) {
@@ -900,6 +1069,10 @@ export function runTokenBuild(options = {}) {
       breakpoint,
       shell,
       studio,
+      corner,
+      typeCompact,
+      tintInputs,
+      depthShadows,
     };
     emit('tokens.js', `window.CS_TOKENS = ${JSON.stringify(source)};\n`);
     emit(

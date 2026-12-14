@@ -1,0 +1,142 @@
+{
+  "version": "2.0.0-alpha.1",
+  "publicComponentCount": 90,
+  "archetypeCount": 12,
+  "checkRuleCount": 39,
+  "iconCount": 330,
+  "mcpTools": [
+    "discover_components",
+    "list_archetypes",
+    "compose_archetypes",
+    "list_components",
+    "find_components",
+    "component_info",
+    "prompt",
+    "tokens",
+    "fonts",
+    "check",
+    "plan",
+    "grammar",
+    "info",
+    "docs"
+  ],
+  "driftFindings": [
+    {
+      "file": "apps/docs/src/pages/site/screens/billing.drift.tsx",
+      "errors": 1,
+      "warnings": 3,
+      "findings": [
+        {
+          "line": 46,
+          "rule": "typo-semibold-banned",
+          "severity": "warning",
+          "message": "\"font-bold\" uses font-bold, which is disallowed in Caustic typography."
+        },
+        {
+          "line": 50,
+          "rule": "motion-literal",
+          "severity": "warning",
+          "message": "\"duration-[350ms]\" hard-codes 350ms."
+        },
+        {
+          "line": 63,
+          "rule": "token-literal",
+          "severity": "error",
+          "message": "\"text-[13px]\" hard-codes 13px where a token exists."
+        },
+        {
+          "line": 89,
+          "rule": "layout-sibling-margin",
+          "severity": "warning",
+          "message": "\"mt-48\" uses a positive sibling margin instead of parent gap."
+        }
+      ]
+    },
+    {
+      "file": "apps/docs/src/pages/site/screens/members.drift.tsx",
+      "errors": 3,
+      "warnings": 3,
+      "findings": [
+        {
+          "line": 168,
+          "rule": "typo-kicker-tracking",
+          "severity": "warning",
+          "message": "\"uppercase\" is used without tracking-kicker or cs-caption."
+        },
+        {
+          "line": 173,
+          "rule": "token-unknown-class",
+          "severity": "error",
+          "message": "\"text-gray-500\" is not a utility of the Caustic theme."
+        },
+        {
+          "line": 180,
+          "rule": "compose-multi-primary",
+          "severity": "warning",
+          "message": "Multiple primary solid <Button> actions (2) inside the same <header> scope."
+        },
+        {
+          "line": 184,
+          "rule": "token-literal",
+          "severity": "error",
+          "message": "\"rounded-[10px]\" hard-codes 10px where a token exists."
+        },
+        {
+          "line": 184,
+          "rule": "token-literal",
+          "severity": "warning",
+          "message": "\"p-[14px]\" hard-codes 14px."
+        },
+        {
+          "line": 195,
+          "rule": "token-dark-variant",
+          "severity": "error",
+          "message": "\"dark:text-text\" uses the dark: variant."
+        }
+      ]
+    },
+    {
+      "file": "apps/docs/src/pages/site/screens/settings.drift.tsx",
+      "errors": 2,
+      "warnings": 4,
+      "findings": [
+        {
+          "line": 49,
+          "rule": "typo-semibold-banned",
+          "severity": "warning",
+          "message": "\"font-semibold\" uses font-semibold, which is disallowed in Caustic typography."
+        },
+        {
+          "line": 56,
+          "rule": "token-literal",
+          "severity": "error",
+          "message": "\"bg-[#7c5cff]\" hard-codes the colour #7c5cff."
+        },
+        {
+          "line": 64,
+          "rule": "layout-card-in-card",
+          "severity": "error",
+          "message": "<Card> is nested inside <Card>."
+        },
+        {
+          "line": 100,
+          "rule": "layout-sibling-margin",
+          "severity": "warning",
+          "message": "\"mt-[19px]\" uses a positive sibling margin instead of parent gap."
+        },
+        {
+          "line": 100,
+          "rule": "token-literal",
+          "severity": "warning",
+          "message": "\"mt-[19px]\" hard-codes 19px."
+        },
+        {
+          "line": 125,
+          "rule": "compose-multi-primary",
+          "severity": "warning",
+          "message": "Multiple primary solid <Button> actions (2) inside the same <footer> scope."
+        }
+      ]
+    }
+  ]
+}

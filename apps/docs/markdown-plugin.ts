@@ -7,7 +7,8 @@ import { buildFoundationMarkdownMap } from './foundation-markdown.ts';
 
 const FILES =
   /^\/(guide\.md|grammar\.md|principles\.md|design-language\.md|foundation\/[\w.-]+\.md)$/;
-const FOLDER = /^\/(foundation\/[\w.-]+)$/;
+// A Foundation page asked for as markdown, at its docs URL or its old one.
+const FOLDER = /^\/(?:docs\/)?(foundation\/[\w.-]+)$/;
 
 export function catalogMarkdown(contextsDir: string, repoRoot?: string): Plugin {
   const root = repoRoot ?? resolve(contextsDir, '../../../..');
@@ -40,8 +41,16 @@ export function catalogMarkdown(contextsDir: string, repoRoot?: string): Plugin 
         const wantsMarkdown = /text\/markdown/.test(req.headers.accept ?? '');
         let path: string | undefined;
         if (FILES.test(url)) path = url.slice(1);
-        else if (wantsMarkdown && FOLDER.test(url)) path = `${url.slice(1)}.md`;
-        else if (wantsMarkdown && url === '/') path = 'grammar.md';
+        else if (wantsMarkdown && FOLDER.test(url)) path = `${FOLDER.exec(url)?.[1] ?? ''}.md`;
+        else if (wantsMarkdown && (url === '/' || url === '/docs')) path = 'grammar.md';
+        else if (wantsMarkdown && (url === '/docs/install' || url === '/install'))
+          path = 'guide.md';
+        else if (wantsMarkdown && (url === '/docs/principles' || url === '/principles'))
+          path = 'principles.md';
+        else if (wantsMarkdown && (url === '/docs/design-language' || url === '/design-language'))
+          path = 'design-language.md';
+        else if (wantsMarkdown && (url === '/docs/icons' || url === '/icons'))
+          path = 'foundation/icons.md';
         const body = path ? read(path) : undefined;
         if (path === undefined || body === undefined) return next();
         res.setHeader(

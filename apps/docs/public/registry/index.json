@@ -615,6 +615,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-merge-refs",
+        "lib-portal-container",
         "number-field",
         "segmented-control"
       ]
@@ -683,6 +684,7 @@
         "lib-defined",
         "lib-field-face",
         "lib-merge-refs",
+        "lib-portal-container",
         "menu",
         "picker-trigger",
         "select"
@@ -856,6 +858,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-field-face",
+        "lib-portal-container",
         "picker-trigger"
       ]
     },
@@ -879,6 +882,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-portal-container",
         "lib-tone-scope"
       ]
     },
@@ -1577,6 +1581,16 @@
       "registryDependencies": []
     },
     {
+      "id": "lib-portal-container",
+      "kind": "lib",
+      "title": "lib/portal-container.ts",
+      "files": [
+        "lib/portal-container.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "lib-react-svg-compat",
       "kind": "lib",
       "title": "lib/react-svg-compat.ts",
@@ -1728,6 +1742,7 @@
         "lib-defined",
         "lib-motion",
         "lib-motion-presets",
+        "lib-portal-container",
         "lib-tone-scope"
       ]
     },
@@ -2010,6 +2025,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-portal-container",
         "lib-tone-scope"
       ]
     },
@@ -2275,6 +2291,7 @@
         "lib-merge-refs",
         "lib-motion",
         "lib-motion-presets",
+        "lib-portal-container",
         "menu",
         "picker-trigger"
       ]
@@ -2521,6 +2538,7 @@
       "registryDependencies": [
         "combobox",
         "lib-cn",
+        "lib-portal-container",
         "menu"
       ]
     },
@@ -2898,7 +2916,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
-        "lib-defined"
+        "lib-defined",
+        "lib-portal-container"
       ]
     },
     {

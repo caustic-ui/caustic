@@ -1,0 +1,29 @@
+# Response headers for Cloudflare Workers Static Assets (the same syntax as Cloudflare Pages and Netlify).
+# GitHub Pages ignores this file.
+#
+# The Content-Security-Policy is report-only: a browser logs what the policy would block and blocks nothing.
+# It is written from what the built site loads. Before it can be enforced:
+#   - script-src: the sha256 is the theme script inlined in apps/docs/index.html. The build fails when that
+#     script changes without this hash (apps/docs/prerender.ts). The redirect stubs of old URLs each carry a
+#     different inline script, which this policy does not allow: under enforcement they fall back to their
+#     meta refresh, which drops the query string and the hash of the old address.
+#   - style-src 'unsafe-inline': the prerendered markup carries style attributes, and the motion and dialog
+#     code adds <style> elements at run time. Neither can take a hash or a nonce on a static host.
+#   - style-src and font-src https: the Customize tool loads Google Fonts stylesheets on demand and accepts
+#     any https stylesheet for a custom font. data: and blob: in font-src cover uploaded font files.
+#   - there is no report-to endpoint yet, so violations show in the browser console only.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-Pa4skfuSGd1HLLqa6ucWas6A9iqfh8yvWbtRa9ls2Aw='; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: blob: https:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Vite writes every file under /assets/ with a content hash in its name, so it never changes.
+# A header set by two matching rules is joined with a comma, so the rule above is detached first.
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

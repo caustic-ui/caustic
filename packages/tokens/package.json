@@ -12,6 +12,7 @@
   },
   "files": [
     "dist",
+    "lib",
     "!dist/tokens.js",
     "!dist/contrast.js"
   ],
@@ -25,6 +26,7 @@
       "default": "./dist/tokens.mjs"
     },
     "./contrast": "./dist/contrast.json",
+    "./theme-input": "./src/theme-input/index.ts",
     "./tw-merge.json": "./dist/tw-merge.json",
     "./tokens.core.json": "./dist/tokens.core.json",
     "./tokens.light.json": "./dist/tokens.light.json",
@@ -40,6 +42,10 @@
         "default": "./dist/tokens.mjs"
       },
       "./contrast": "./dist/contrast.json",
+      "./theme-input": {
+        "types": "./lib/theme-input/index.d.ts",
+        "default": "./lib/theme-input/index.js"
+      },
       "./tw-merge.json": "./dist/tw-merge.json",
       "./tokens.core.json": "./dist/tokens.core.json",
       "./tokens.light.json": "./dist/tokens.light.json",
@@ -49,9 +55,12 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node src/build.mjs",
-    "prepack": "node src/build.mjs",
+    "build": "node src/build.mjs && node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
     "prepublishOnly": "node -e \"if(!String(process.env.npm_config_user_agent||'').startsWith('pnpm/')){console.error('Publish with pnpm (pnpm publish or pnpm release); npm ships src exports and workspace: ranges.');process.exit(1)}\""
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": ">=20.10.0"

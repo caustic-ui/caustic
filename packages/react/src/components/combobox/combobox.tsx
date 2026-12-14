@@ -17,6 +17,7 @@ import {
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import { defined } from '../../lib/defined.ts';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { radiusClass, type BlockRadius, type Shadow } from '../../lib/common-props.ts';
@@ -302,6 +303,7 @@ export function Combobox({
   ref,
   ...props
 }: ComboboxProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   const popup = mode === 'popup';
   // In place (in flow, no portal): set by a surface that owns the layer, such as the command palette dialog, or by a docs specimen.
   const inline = useContext(ComboboxInPlace);
@@ -657,7 +659,7 @@ export function Combobox({
           {inline ? (
             listbox
           ) : (
-            <Popover.Portal>
+            <Popover.Portal container={portalContainer}>
               <Popover.Content
                 side="bottom"
                 align="start"
@@ -837,7 +839,7 @@ export function Combobox({
     >
       <Popover.Root open={wanted} onOpenChange={setOpen}>
         {triggerEl && <Popover.Trigger asChild>{triggerEl}</Popover.Trigger>}
-        <Popover.Portal>
+        <Popover.Portal container={portalContainer}>
           <Popover.Content
             {...panelProps}
             data-slot="combobox-panel"

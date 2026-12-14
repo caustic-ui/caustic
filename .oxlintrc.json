@@ -43,6 +43,7 @@
     "import/no-self-import": "warn",
     "import/no-duplicates": "warn",
     "import/no-default-export": "warn",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }],
     "unicorn/prefer-node-protocol": "warn"
   },
   "overrides": [

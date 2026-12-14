@@ -3,6 +3,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { Calendar as CalendarIcon } from '../../icons/index.ts';
 import { useRef, type ComponentProps, type KeyboardEvent, type ReactNode, type JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import { defined } from '../../lib/defined.ts';
 import type { Radius, Shadow, Size } from '../../lib/common-props.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
@@ -82,6 +83,7 @@ export function DatePicker({
   onKeyDown,
   ...props
 }: DatePickerProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   const field = useFieldContext();
   const size = sizeProp ?? field?.size;
   const [val, setVal] = useControllableState<DateValue | null>({
@@ -218,7 +220,7 @@ export function DatePicker({
     >
       <Popover.Root open={isOpen} onOpenChange={setOpen}>
         <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-        <Popover.Portal>
+        <Popover.Portal container={portalContainer}>
           <Popover.Content
             ref={panelRef}
             aria-label={label}

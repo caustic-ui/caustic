@@ -15,6 +15,7 @@ import {
 import { X } from '../../icons/index.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
 import { ToneScopeContext } from '../../lib/tone-scope.ts';
@@ -87,6 +88,7 @@ export function Popover({
   onKeyDown,
   ...props
 }: PopoverProps): JSX.Element {
+  const portalContainer = usePortalContainer();
   const id = useId();
   const [titled, setTitled] = useState(false);
   const ctx: TitleCtx = useMemo(() => ({ id, register: setTitled }), [id]);
@@ -179,7 +181,7 @@ export function Popover({
   return (
     <P.Root {...defined({ open, defaultOpen, onOpenChange })}>
       {anchor !== null && anchor !== undefined && <P.Trigger asChild>{anchor}</P.Trigger>}
-      <P.Portal>
+      <P.Portal container={portalContainer}>
         <P.Content
           data-slot="popover"
           side={side}

@@ -119,6 +119,13 @@ export const hues = {
     },
   ],
 };
+/* Tint inputs (--cs-paper-hue/-chroma, --cs-ink-hue/-chroma, --cs-hue-<name>, --cs-shadow-strength). Lightness never moves:
+   an app turns hue and chroma only, so the contrast the ladders were built for holds. The gray ladders are split by role:
+   steps up to paperMaxStep are paper (backgrounds), the steps above are ink (text and emphasis). A step at or above
+   neutralMaxL lightness cannot carry chroma in sRGB and stays neutral: light gray-light-50 (surfaces) and dark
+   gray-dark-950 (dark text and the dark focus ring). shadowStrength is the default multiplier of every depth shadow. */
+export const tintInputs = { paperMaxStep: 400, neutralMaxL: 0.99, shadowStrength: 1 };
+
 /** name → [L, C, h] for every primitive (gray-light-*, gray-dark-*, <hue>-*) */
 export const primitives = {
   ...Object.fromEntries(Object.entries(grayLight).map(([s, L]) => [`gray-light-${s}`, [L, 0, 0]])),
@@ -372,6 +379,9 @@ export const inset = { compact: [16, 16], regular: [24, 24] };
 
 // Radius: smooth Caustic squircle corners, scaled by --cs-corner-scale at render time (squircle corners).
 export const radius = { none: 0, xs: 6, sm: 10, md: 14, lg: 18, xl: 24, full: 999 };
+// --cs-corner-scale: where CSS corner-shape exists the radius tokens are scaled by `squircle`; elsewhere by `round`, the
+// best-fit circular arc (0.57 of the squircle's corner size: 1.65 x 0.57 = 0.9405, rounded to 0.941). See token-engine.mjs.
+export const corner = { squircle: 1.65, round: 0.941 };
 
 export const size = {
   control: { xs: 20, sm: 24, md: 28, lg: 32, xl: 40, '2xl': 48 },
@@ -606,6 +616,15 @@ export const type = {
   code: ['mono', 13, 24, 400, 0],
 };
 
+// Responsive compact heading scale: at or under breakpoint.compact each large role takes the size, line height, family
+// and weight of the role named here (one tier down).
+export const typeCompact = {
+  'title-lg': 'title',
+  stat: 'title-lg',
+  display: 'stat',
+  'display-lg': 'display',
+};
+
 // Uppercase eyebrow/kicker letter-spacing (0em under Korean). Tailwind: tracking-kicker.
 export const tracking = { kicker: 0.05 };
 
@@ -649,6 +668,8 @@ const thumbs = {
   'thumb-swatch':
     'inset 0 0 0 1px var(--cs-color-swatch-edge), var(--cs-elevation-thumb), var(--cs-elevation-thumb-sm)',
 };
+/** The depth shadows: the elevation keys --cs-shadow-strength scales. thumb* are component geometry and keep their weight. */
+export const depthShadows = Object.keys(shadow2.light);
 const depth = (m) => ({
   edge: 'inset 0 0 0 1px var(--cs-color-border-subtle)',
   'edge-strong': 'inset 0 0 0 1px var(--cs-color-border-strong)',

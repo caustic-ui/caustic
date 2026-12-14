@@ -2,6 +2,7 @@
 import * as Popover from '@radix-ui/react-popover';
 import { useEffect, useId, useRef, type JSX, type ReactNode, type RefObject } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { usePortalContainer } from '../../lib/portal-container.ts';
 import {
   comboboxBadgeVariants,
   comboboxDescriptionVariants,
@@ -104,6 +105,7 @@ export function SuggestionList({
   side = 'top',
   className,
 }: SuggestionListProps): JSX.Element | null {
+  const portalContainer = usePortalContainer();
   const generated = useId();
   const listId = id ?? generated;
   const empty = options.length === 0;
@@ -159,7 +161,7 @@ export function SuggestionList({
   return (
     <Popover.Root open onOpenChange={(next) => onOpenChange?.(next)}>
       <Popover.Anchor virtualRef={anchor} />
-      <Popover.Portal>
+      <Popover.Portal container={portalContainer}>
         <Popover.Content
           data-slot="suggestion-list"
           side={side}

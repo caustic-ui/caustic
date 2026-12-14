@@ -59,7 +59,7 @@ declare module '@caustic-ui/tokens/tokens' {
 
 declare module '@caustic-ui/tokens/contrast' {
   interface ContrastResult {
-    theme: 'light' | 'dark';
+    theme: 'light' | 'dark' | 'light-more' | 'dark-more';
     fg: string;
     bg: string;
     min: number;
@@ -67,9 +67,35 @@ declare module '@caustic-ui/tokens/contrast' {
     pass: boolean;
     warn: boolean;
     note: string;
+    /** Checked again over the tint inputs (hueSweep). */
     sweep: boolean;
-    worstHue: number | null;
+    /** The tint with the lowest ratio, or null when no tint input reaches the pair. */
+    worstHue: SweepPoint | null;
   }
-  const contrast: { version: string; hueSweep: number[]; results: ContrastResult[] };
+  /** One point of the tint input space: hue angles and OKLCH chroma of paper and ink. */
+  interface SweepPoint {
+    ratio: number;
+    paperHue: number;
+    paperChroma: number;
+    inkHue: number;
+    inkChroma: number;
+  }
+  interface HueSweep {
+    hueStep: number;
+    paperChroma: number[];
+    inkChroma: number[];
+    pairs: number;
+    /** Pairs whose worst ratio is under their minimum. */
+    below: {
+      theme: string;
+      fg: string;
+      bg: string;
+      min: number;
+      warn: boolean;
+      ratio: number;
+      worst: SweepPoint;
+    }[];
+  }
+  const contrast: { version: string; hueSweep: HueSweep; results: ContrastResult[] };
   export default contrast;
 }
