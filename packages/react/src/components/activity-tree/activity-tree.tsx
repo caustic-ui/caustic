@@ -295,7 +295,7 @@ export function ActivityTree({
         <div
           data-slot="activity-tree-worker"
           className={cn(
-            'flex items-center gap-8 rounded-md bg-bg-sunken px-12 py-8 text-small font-normal text-text',
+            'flex items-center gap-glyph rounded-md bg-bg-sunken px-12 py-8 text-small font-normal text-text',
             !workerAtMount && 'animate-rise',
           )}
         >

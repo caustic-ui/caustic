@@ -14,7 +14,7 @@ type MessageVariantAxes = {
 // ghost = no face, no edge and no inset: the text sits on the page as prose (an agent reply). size steps
 // the inset and the type (ghost keeps only the type); radius is a block radius (no full). Motion: animate-rise on mount.
 export const messageVariants: VariantFn<MessageVariantAxes> = cva(
-  'grid min-w-0 animate-rise grid-cols-[minmax(0,1fr)] gap-8',
+  'grid min-w-0 animate-rise grid-cols-[minmax(0,1fr)] gap-beat',
   {
     variants: {
       variant: {
