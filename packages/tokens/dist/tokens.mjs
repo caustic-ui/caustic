@@ -3775,6 +3775,96 @@ export default {
       "info-wash",
       "info-text",
       0.08
+    ],
+    "category-green-face-hover": [
+      "category-green-face",
+      "category-green-ink",
+      0.05
+    ],
+    "category-green-face-pressed": [
+      "category-green-face",
+      "category-green-ink",
+      0.08
+    ],
+    "category-yellow-face-hover": [
+      "category-yellow-face",
+      "category-yellow-ink",
+      0.05
+    ],
+    "category-yellow-face-pressed": [
+      "category-yellow-face",
+      "category-yellow-ink",
+      0.08
+    ],
+    "category-coral-face-hover": [
+      "category-coral-face",
+      "category-coral-ink",
+      0.05
+    ],
+    "category-coral-face-pressed": [
+      "category-coral-face",
+      "category-coral-ink",
+      0.08
+    ],
+    "category-blue-face-hover": [
+      "category-blue-face",
+      "category-blue-ink",
+      0.05
+    ],
+    "category-blue-face-pressed": [
+      "category-blue-face",
+      "category-blue-ink",
+      0.08
+    ],
+    "category-purple-face-hover": [
+      "category-purple-face",
+      "category-purple-ink",
+      0.05
+    ],
+    "category-purple-face-pressed": [
+      "category-purple-face",
+      "category-purple-ink",
+      0.08
+    ],
+    "category-cobalt-face-hover": [
+      "category-cobalt-face",
+      "category-cobalt-ink",
+      0.05
+    ],
+    "category-cobalt-face-pressed": [
+      "category-cobalt-face",
+      "category-cobalt-ink",
+      0.08
+    ],
+    "category-teal-face-hover": [
+      "category-teal-face",
+      "category-teal-ink",
+      0.05
+    ],
+    "category-teal-face-pressed": [
+      "category-teal-face",
+      "category-teal-ink",
+      0.08
+    ],
+    "category-orange-face-hover": [
+      "category-orange-face",
+      "category-orange-ink",
+      0.05
+    ],
+    "category-orange-face-pressed": [
+      "category-orange-face",
+      "category-orange-ink",
+      0.08
+    ],
+    "category-pink-face-hover": [
+      "category-pink-face",
+      "category-pink-ink",
+      0.05
+    ],
+    "category-pink-face-pressed": [
+      "category-pink-face",
+      "category-pink-ink",
+      0.08
     ]
   },
   "toneStateSteps": {
@@ -4244,6 +4334,20 @@ export default {
       "warn"
     ],
     [
+      "category-green-ink",
+      "category-green-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-green-ink",
+      "category-green-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-green-text",
       "surface",
       4.5,
@@ -4269,6 +4373,20 @@ export default {
       "category-yellow-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-yellow-ink",
+      "category-yellow-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-yellow-ink",
+      "category-yellow-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -4300,6 +4418,20 @@ export default {
       "warn"
     ],
     [
+      "category-coral-ink",
+      "category-coral-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-coral-ink",
+      "category-coral-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-coral-text",
       "surface",
       4.5,
@@ -4325,6 +4457,20 @@ export default {
       "category-blue-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-blue-ink",
+      "category-blue-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-blue-ink",
+      "category-blue-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -4356,6 +4502,20 @@ export default {
       "warn"
     ],
     [
+      "category-purple-ink",
+      "category-purple-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-purple-ink",
+      "category-purple-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-purple-text",
       "surface",
       4.5,
@@ -4381,6 +4541,20 @@ export default {
       "category-cobalt-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-cobalt-ink",
+      "category-cobalt-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-cobalt-ink",
+      "category-cobalt-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -4412,6 +4586,20 @@ export default {
       "warn"
     ],
     [
+      "category-teal-ink",
+      "category-teal-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-teal-ink",
+      "category-teal-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-teal-text",
       "surface",
       4.5,
@@ -4440,6 +4628,20 @@ export default {
       "warn"
     ],
     [
+      "category-orange-ink",
+      "category-orange-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-orange-ink",
+      "category-orange-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-orange-text",
       "surface",
       4.5,
@@ -4465,6 +4667,20 @@ export default {
       "category-pink-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-pink-ink",
+      "category-pink-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-pink-ink",
+      "category-pink-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [

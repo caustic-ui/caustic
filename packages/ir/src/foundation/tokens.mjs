@@ -266,8 +266,9 @@ export const toneStateSteps = { hover: 0.05, pressed: 0.08 };
    contrast: at 8% white on coral-400 is 4.27:1, under the 4.5 floor. Its steps are the largest that keep 4.5 (pressed 5%)
    with hover one step lighter than the face can still be seen (4%, lightness +0.018). */
 const toneStateStepOverride = { 'danger-solid': { hover: 0.04, pressed: 0.05 } };
-export const toneStates = Object.fromEntries(
-  tone4.flatMap((t) =>
+/* A category face (a hued chip) is the same: its pale face moved toward its own ink by the neutral steps, per hue. */
+export const toneStates = Object.fromEntries([
+  ...tone4.flatMap((t) =>
     [
       ['solid', `${t}-solid`, `${t}-on`],
       ['wash', `${t}-wash`, `${t}-text`],
@@ -277,7 +278,13 @@ export const toneStates = Object.fromEntries(
       ),
     ),
   ),
-);
+  ...categoryHues.flatMap((h) =>
+    Object.entries(toneStateSteps).map(([state, step]) => [
+      `category-${h}-face-${state}`,
+      [`category-${h}-face`, `category-${h}-ink`, step],
+    ]),
+  ),
+]);
 /**
  * The increased-contrast branch (`prefers-contrast: more`, or `data-contrast="more"` as a manual override): the tokens
  * that carry hairlines and quiet text (secondary, tertiary and placeholder) are raised, everything else keeps its theme value. Borders reach 3:1 against the
@@ -382,6 +389,20 @@ export const contrastRules = [
   ...categoryHues.flatMap((h) => [
     [`category-${h}`, 'surface', 3, 'category mark on surface', 'warn'],
     [`category-${h}-ink`, `category-${h}-face`, 4.5, 'ink on a category face', 'warn'],
+    [
+      `category-${h}-ink`,
+      `category-${h}-face-hover`,
+      4.5,
+      'ink on a hovered category face',
+      'warn',
+    ],
+    [
+      `category-${h}-ink`,
+      `category-${h}-face-pressed`,
+      4.5,
+      'ink on a pressed category face',
+      'warn',
+    ],
     [`category-${h}-text`, 'surface', 4.5, 'category text on the surface', 'warn'],
     [`category-${h}-text`, 'surface-raised', 4.5, 'category text on the raised surface', 'warn'],
   ]),

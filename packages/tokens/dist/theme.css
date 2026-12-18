@@ -163,6 +163,24 @@
   --color-info-solid-pressed: var(--cs-color-info-solid-pressed);
   --color-info-wash-hover: var(--cs-color-info-wash-hover);
   --color-info-wash-pressed: var(--cs-color-info-wash-pressed);
+  --color-category-green-face-hover: var(--cs-color-category-green-face-hover);
+  --color-category-green-face-pressed: var(--cs-color-category-green-face-pressed);
+  --color-category-yellow-face-hover: var(--cs-color-category-yellow-face-hover);
+  --color-category-yellow-face-pressed: var(--cs-color-category-yellow-face-pressed);
+  --color-category-coral-face-hover: var(--cs-color-category-coral-face-hover);
+  --color-category-coral-face-pressed: var(--cs-color-category-coral-face-pressed);
+  --color-category-blue-face-hover: var(--cs-color-category-blue-face-hover);
+  --color-category-blue-face-pressed: var(--cs-color-category-blue-face-pressed);
+  --color-category-purple-face-hover: var(--cs-color-category-purple-face-hover);
+  --color-category-purple-face-pressed: var(--cs-color-category-purple-face-pressed);
+  --color-category-cobalt-face-hover: var(--cs-color-category-cobalt-face-hover);
+  --color-category-cobalt-face-pressed: var(--cs-color-category-cobalt-face-pressed);
+  --color-category-teal-face-hover: var(--cs-color-category-teal-face-hover);
+  --color-category-teal-face-pressed: var(--cs-color-category-teal-face-pressed);
+  --color-category-orange-face-hover: var(--cs-color-category-orange-face-hover);
+  --color-category-orange-face-pressed: var(--cs-color-category-orange-face-pressed);
+  --color-category-pink-face-hover: var(--cs-color-category-pink-face-hover);
+  --color-category-pink-face-pressed: var(--cs-color-category-pink-face-pressed);
 
   /* radius */
   --radius-none: var(--cs-radius-none);
