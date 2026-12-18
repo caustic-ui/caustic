@@ -276,14 +276,16 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   },
   {
     grammarId: 'TL4',
-    gatewayRule: 'type.heading-balance / type.semantic-measure / type.kicker-tracking / type.stat-tabular-nums',
+    gatewayRule:
+      'type.heading-balance / type.semantic-measure / type.kicker-tracking / type.stat-tabular-nums',
     cliRule: 'typo-heading-balance / typo-raw-measure / typo-kicker-tracking / typo-stat-tabular',
     summary:
       'Heading balance, semantic measures, uppercase tracking-kicker, and tabular-nums on stats',
   },
   {
     grammarId: 'GL1 / GL3',
-    gatewayRule: 'geometry.single-depth-cue / geometry.container-no-full-radius / geometry.no-box-content-specificity',
+    gatewayRule:
+      'geometry.single-depth-cue / geometry.container-no-full-radius / geometry.no-box-content-specificity',
     cliRule:
       'geometry-depth-double / geometry-boundary-double / geometry-container-full-radius / geometry-slot-override',
     summary:
