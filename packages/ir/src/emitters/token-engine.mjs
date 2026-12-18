@@ -471,9 +471,23 @@ root.push(
   v('spectrum-linear', `linear-gradient(90deg, ${stop(1)}, ${stop(2)}, ${stop(3)}, ${stop(1)})`),
 );
 
+// A space role points at the surface padding it reuses, else at the size step (gap-xs … gap-5xl) with its value,
+// else at the raw step (0 and 2 have no size step).
+function spaceRoleValue(spec) {
+  if (spec.pad) return `var(--${P}-${spec.pad})`;
+  const step = Object.entries(T.spaceSemantic).find(
+    ([k, px]) => k.startsWith('gap-') && px === spec.default,
+  );
+  if (step) return `var(--${P}-${step[0]})`;
+  if (String(spec.default) in T.space) return `var(--${P}-space-${spec.default})`;
+  throw new Error(`space role default ${spec.default}px is not on the space scale`);
+}
 root.push('', '  /* space */');
 for (const [k, px] of Object.entries(T.space)) root.push(v(`space-${k}`, `${px}px`));
 for (const [k, px] of Object.entries(T.spaceSemantic)) root.push(v(k, `${px}px`));
+root.push('', '  /* space roles (default density) */');
+for (const [role, spec] of Object.entries(T.spaceRoles))
+  root.push(v(`space-${role}`, spaceRoleValue(spec)));
 for (const [k, px] of Object.entries(T.stroke)) root.push(v(`stroke-${k}`, `${px}px`));
 root.push('', '  /* inset (container padding) */');
 for (const [k, [y, x]] of Object.entries(T.inset)) {
@@ -1032,6 +1046,7 @@ export function runTokenBuild(options = {}) {
       space,
       spaceCanonical,
       spaceSemantic,
+      spaceRoles,
       stroke,
       inset,
       radius,
@@ -1090,6 +1105,7 @@ export function runTokenBuild(options = {}) {
       space,
       spaceCanonical,
       spaceSemantic,
+      spaceRoles,
       stroke,
       inset,
       radius,
@@ -1222,6 +1238,9 @@ function tailwindTheme() {
     else if (k.startsWith('pad-') && !k.startsWith('pad-control-'))
       add(`spacing-${k.slice(4)}`, `var(--${P}-${k})`);
   }
+  // Space roles: gap-part, p-dialog. Roles that reuse a surface padding already have their alias above.
+  for (const [role, spec] of Object.entries(T.spaceRoles))
+    if (!spec.pad) add(`spacing-${role}`, `var(--${P}-space-${role})`);
   for (const k of Object.keys(T.size.row)) add(`spacing-row-${k}`, `var(--${P}-row-${k})`);
   for (const k of Object.keys(T.size['row-compact']))
     add(`spacing-row-compact-${k}`, `var(--${P}-row-compact-${k})`);

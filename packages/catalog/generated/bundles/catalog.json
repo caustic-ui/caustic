@@ -17,9 +17,9 @@
       "measure": "measure-narrow",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-0",
+        "sectionGap": "band",
+        "blockGap": "part",
+        "lockupGap": "none",
         "containerPad": "none",
         "dividerRule": "none"
       },
@@ -29,9 +29,13 @@
       "topology": {
         "kind": "dual-weighted",
         "tracks": "minmax(0, 5fr) minmax(0, 7fr)",
-        "gap": "gap-32",
+        "gap": "stack",
         "align": "items-center",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+        }
       },
       "zones": [
         {
@@ -48,11 +52,11 @@
           "slot": "visual-stage",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "radius": "md",
           "border": "none",
           "span": "aspect 16/10 or 4/3 framed visual stage",
-          "role": "Elevated matte canvas anchoring an interactive preview, live telemetry stage, or 1px diagram."
+          "role": "Elevated matte canvas anchoring an interactive preview, live telemetry stage, or hairline diagram."
         }
       ],
       "summary": "Asymmetric 5:7 two-column editorial chapter contrasting an unframed copy rail against an elevated matte visual stage.",
@@ -77,28 +81,28 @@
           "with": "concentric-bento-tray",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
-          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-48 without a horizontal hairline."
+          "gap": "band",
+          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-band without a horizontal hairline."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider."
         },
         {
           "with": "pinned-footer-comparison-grid",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Pair narrative problem statement above equal-height comparison columns."
         },
         {
           "with": "centered-focus-stage",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "gap-64",
+          "gap": "band",
           "note": "Conclude product narrative with a single centered conversion gate."
         }
       ],
@@ -128,10 +132,10 @@
       "measure": "measure-body",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-4",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "stack",
+        "blockGap": "tile",
+        "lockupGap": "lockup",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -141,25 +145,29 @@
       "topology": {
         "kind": "bento-grid",
         "tracks": "repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)",
-        "gap": "gap-4",
+        "gap": "tile",
         "align": "items-stretch",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+        }
       },
       "zones": [
         {
           "slot": "outer-tray",
           "surface": "bg-bg-sunken",
           "emphasis": "chrome",
-          "pad": "p-4",
+          "pad": "bezel",
           "radius": "lg",
           "border": "concentric-tray",
-          "role": "Recessed outer bezel (bg-bg-sunken + 1px subtle border + p-4) tightly framing inner matte tiles."
+          "role": "Recessed outer bezel (bg-bg-sunken + hairline subtle border + p-bezel) tightly framing inner matte tiles."
         },
         {
           "slot": "focal-tile",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-body",
           "radius": "md",
           "typography": "TL3-1",
@@ -180,7 +188,7 @@
           "slot": "supporting-tiles",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-3",
@@ -189,8 +197,8 @@
           "role": "Peer asymmetric matte sheets presenting secondary metrics, compact visuals, or short claims."
         }
       ],
-      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-surface sheets (gap-4, rounded-md, p-card).",
-      "spatialSignature": "page-lg, M3 3-col bento grid, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3",
+      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-bezel + rounded-lg) hugging asymmetric bg-surface sheets (gap-tile, rounded-md, p-card).",
+      "spatialSignature": "page-lg, M3 3-col bento grid, p-bezel outer bezel + gap-tile tiles, p-card inner sheets, TL3-1/TL3-3",
       "bestFor": "Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.",
       "keywords": [
         "bento",
@@ -209,34 +217,34 @@
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
-          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-48."
+          "gap": "band",
+          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-band."
         },
         {
           "with": "recessed-metric-well",
           "slot": "kpi-tray",
           "relation": "nest-inside",
           "boundary": "surface-shift",
-          "gap": "gap-4",
+          "gap": "tile",
           "note": "Serve as the top KPI bezel inside a full analytics dashboard stage."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
         },
         {
           "with": "pinned-footer-comparison-grid",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Pair visual bento capabilities above standalone plan comparison columns."
         }
       ],
       "avoid": [
-        "Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or bezel larger than 4px",
+        "Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or a bezel other than p-bezel",
         "Uniform 3x3 equal grid squares that lose asymmetric focal hierarchy or card clutter outside the tray"
       ],
       "sampleQueries": [
@@ -261,11 +269,11 @@
       "measure": "measure-body",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
+        "sectionGap": "band",
+        "blockGap": "part",
+        "lockupGap": "lockup",
         "containerPad": "none",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "dividerRule": "gap-stack + border-t border-border-subtle pt-stack"
       },
       "typographyPairings": [
         "TL3-2"
@@ -273,7 +281,7 @@
       "topology": {
         "kind": "vertical-stack",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-48",
+        "gap": "band",
         "align": "items-stretch"
       },
       "zones": [
@@ -285,7 +293,7 @@
           "measure": "measure-body",
           "typography": "TL3-2",
           "border": "divider-top",
-          "role": "Unframed vertical section sitting directly on canvas separated by symmetric 24px-above / 24px-below 1px hairlines."
+          "role": "Unframed vertical section sitting directly on canvas separated by symmetric hairlines with the same space above and below."
         },
         {
           "slot": "inline-row",
@@ -299,8 +307,8 @@
           "role": "Compact single setting or preference row aligned without outer box borders."
         }
       ],
-      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-24 + border-t + pt-24) instead of bordered containers.",
-      "spatialSignature": "page-narrow, M1 single column, gap-48 sections, 1:1 ruled bands, measure-body, TL3-2",
+      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-stack + border-t + pt-stack) instead of bordered containers.",
+      "spatialSignature": "page-narrow, M1 single column, gap-band sections, 1:1 ruled bands, measure-body, TL3-2",
       "bestFor": "Workspace settings, account preferences, multi-section forms, and configuration pages.",
       "keywords": [
         "settings",
@@ -319,7 +327,7 @@
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Introduce an unframed settings or documentation flow after an editorial header band."
         },
         {
@@ -327,34 +335,34 @@
           "slot": "inline-artifact",
           "relation": "nest-inside",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "stack",
           "note": "Embed ruled configuration controls inline along a centered reading column."
         },
         {
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Place quota/usage M3 metrics above unframed billing or configuration rules."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "stack",
           "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
         },
         {
           "with": "centered-focus-stage",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Pair multi-step setup inside a focused stage before expanding into full ruled preferences."
         }
       ],
       "avoid": [
         "Boxing every settings section or form group in bordered surface containers when hairlines suffice",
-        "Adding a top hairline without symmetric gap-24 above and pt-24 below (violates BL3)"
+        "Adding a top hairline without symmetric gap-stack above and pt-stack below (violates BL3)"
       ],
       "sampleQueries": [
         "workspace account settings and preferences"
@@ -375,10 +383,10 @@
       "measure": "none",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "band",
+        "blockGap": "part",
+        "lockupGap": "lockup",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -388,7 +396,7 @@
       "topology": {
         "kind": "vertical-stack",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-48",
+        "gap": "band",
         "align": "items-stretch"
       },
       "zones": [
@@ -396,11 +404,11 @@
           "slot": "kpi-tray",
           "surface": "bg-bg-sunken",
           "emphasis": "focal",
-          "pad": "p-4",
+          "pad": "bezel",
           "radius": "lg",
           "typography": "TL3-3",
           "border": "concentric-tray",
-          "span": "3 to 4 equal matte stat sheets spaced by gap-4",
+          "span": "3 to 4 equal matte stat sheets spaced by gap-tile",
           "accepts": {
             "tiers": [
               "panel"
@@ -415,17 +423,17 @@
           "slot": "chart-sheet",
           "surface": "bg-surface",
           "emphasis": "primary",
-          "pad": "p-card",
+          "pad": "card",
           "radius": "md",
           "border": "none",
-          "span": "full width or 2-column chart split spaced by gap-24",
+          "span": "full width or 2-column chart split spaced by gap-part",
           "role": "Standalone matte visualization canvas using semantic category colors strictly for data series."
         },
         {
           "slot": "data-grid",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-card",
+          "pad": "card",
           "radius": "md",
           "typography": "TL3-4",
           "border": "divider-bottom",
@@ -438,11 +446,11 @@
               "ledger"
             ]
           },
-          "role": "Structured tabular breakdown with light header row and 1px horizontal row dividers."
+          "role": "Structured tabular breakdown with light header row and hairline horizontal row dividers."
         }
       ],
       "summary": "Wide analytics stage pairing an M3 KPI tray (tabular-nums) with standalone M2 chart sheets and a light-header data grid.",
-      "spatialSignature": "page-xl, M3 p-4/gap-4 kpi-tray + M2 gap-24 chart/data sheets, TL3-3 stat + TL3-4 grid",
+      "spatialSignature": "page-xl, M3 p-bezel/gap-tile kpi-tray + M2 gap-part chart/data sheets, TL3-3 stat + TL3-4 grid",
       "bestFor": "Analytics dashboards, billing overviews, usage telemetry, and financial summaries.",
       "keywords": [
         "analytics",
@@ -463,14 +471,14 @@
           "with": "filterable-collection-index",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band."
         },
         {
           "with": "chronological-activity-spine",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Append an unframed M1 event spine beneath telemetry summaries."
         },
         {
@@ -478,14 +486,14 @@
           "slot": "kpi-tray",
           "relation": "contains",
           "boundary": "surface-shift",
-          "gap": "gap-4",
+          "gap": "tile",
           "note": "Compose asymmetric KPI + chart sub-tiles inside the top recessed tray."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Pair quota telemetry above unframed billing or threshold rules."
         },
         {
@@ -498,7 +506,7 @@
       ],
       "avoid": [
         "Rendering raw HTML numbers without tabular-nums on KPI tiles or numeric data columns",
-        "Painting data-grid column headers with heavy sunken background fills instead of light 1px bottom dividers"
+        "Painting data-grid column headers with heavy sunken background fills instead of light hairline bottom dividers"
       ],
       "sampleQueries": [
         "a dashboard with analytics, charts and filters"
@@ -519,10 +527,10 @@
       "measure": "measure-narrow",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-16",
-        "containerPad": "p-card",
+        "sectionGap": "band",
+        "blockGap": "part",
+        "lockupGap": "lead",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -532,7 +540,7 @@
       "topology": {
         "kind": "uniform-grid",
         "tracks": "repeat(auto-fit, minmax(17.5rem, 1fr))",
-        "gap": "gap-24",
+        "gap": "part",
         "align": "items-stretch"
       },
       "zones": [
@@ -540,7 +548,7 @@
           "slot": "peer-sheet",
           "surface": "bg-surface",
           "emphasis": "primary",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-1",
@@ -552,7 +560,7 @@
           "slot": "pinned-footer",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "radius": "md",
           "typography": "TL3-3",
           "border": "divider-top",
@@ -561,7 +569,7 @@
         }
       ],
       "summary": "Equal-height M2 matte columns in an auto-fit grid with top-ruled action footers horizontally aligned along the bottom edge.",
-      "spatialSignature": "page-lg, auto-fit 17.5rem+ M2 grid, gap-24, p-card, bottom-pinned divided footers, TL3-1/TL3-3",
+      "spatialSignature": "page-lg, auto-fit 17.5rem+ M2 grid, gap-part, p-card, bottom-pinned divided footers, TL3-1/TL3-3",
       "bestFor": "Plan tiers, model comparisons, review options, template pickers, and tier matrices.",
       "keywords": [
         "pricing",
@@ -580,28 +588,28 @@
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
-          "note": "Place comparison columns beneath a narrative framing band separated by gap-48."
+          "gap": "band",
+          "note": "Place comparison columns beneath a narrative framing band separated by gap-band."
         },
         {
           "with": "concentric-bento-tray",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Follow tier sheets with a recessed M3 feature matrix tray."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Transition from tier comparison selection straight into a sticky checkout flow."
         },
         {
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Pair usage summary tiers with comparison upgrade cards."
         }
       ],
@@ -628,10 +636,10 @@
       "measure": "none",
       "scrollModel": "independent-panes",
       "rhythm": {
-        "sectionGap": "gap-24",
-        "blockGap": "gap-8",
-        "lockupGap": "gap-2",
-        "containerPad": "p-16",
+        "sectionGap": "part",
+        "blockGap": "group",
+        "lockupGap": "lockup",
+        "containerPad": "card-sm",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -640,17 +648,21 @@
       ],
       "topology": {
         "kind": "tri-pane",
-        "tracks": "248px minmax(0, 1fr) 320px",
-        "gap": "gap-0",
+        "tracks": "var(--cs-shell-sidebar-md) minmax(0, 1fr) var(--cs-shell-inspector)",
+        "gap": "none",
         "align": "items-stretch",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+        }
       },
       "zones": [
         {
           "slot": "top-chrome",
           "surface": "bg-bg",
           "emphasis": "chrome",
-          "pad": "p-12",
+          "pad": "item",
           "border": "divider-bottom",
           "span": "h-48 sticky shell chrome bar",
           "role": "Compact top workspace bar hosting context switcher, global search trigger, and primary publish action."
@@ -659,10 +671,10 @@
           "slot": "navigation-pane",
           "surface": "bg-bg",
           "emphasis": "supporting",
-          "pad": "p-12",
+          "pad": "item",
           "typography": "TL3-2",
           "border": "hairline",
-          "span": "w-shell-sidebar-md (248px) collapsible left rail",
+          "span": "w-shell-sidebar-md collapsible left rail",
           "accepts": {
             "tiers": [
               "panel"
@@ -678,7 +690,7 @@
           "slot": "work-stage",
           "surface": "bg-bg",
           "emphasis": "focal",
-          "pad": "p-16",
+          "pad": "card-sm",
           "border": "none",
           "span": "minmax(0, 1fr) flex-1 central viewport stage",
           "accepts": {
@@ -693,10 +705,10 @@
           "slot": "inspector-pane",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-16",
+          "pad": "card-sm",
           "typography": "TL3-4",
           "border": "hairline",
-          "span": "w-shell-inspector (320px) trailing contextual inspector",
+          "span": "w-shell-inspector trailing contextual inspector",
           "accepts": {
             "tiers": [
               "panel"
@@ -708,11 +720,11 @@
               "reading-viewer"
             ]
           },
-          "role": "Compact property inspector with dense 28px/32px controls and tabular numerals."
+          "role": "Compact property inspector with dense field-xs/field-sm controls and tabular numerals."
         }
       ],
-      "summary": "Full-viewport compact multi-pane workbench dividing an open central work stage from crisp 248px nav and 320px inspector rails.",
-      "spatialSignature": "full, compact, 248px + 1fr + 320px shell, independent single scroll panes (PL4), TL3-2/TL3-4",
+      "summary": "Full-viewport compact multi-pane workbench dividing an open central work stage from crisp shell-sidebar-md nav and shell-inspector rails.",
+      "spatialSignature": "full, compact, shell-sidebar-md + 1fr + shell-inspector shell, independent single scroll panes (PL4), TL3-2/TL3-4",
       "bestFor": "Design editors, code-review studios, visual builders, and multi-pane IDEs.",
       "keywords": [
         "shell",
@@ -747,13 +759,13 @@
           "slot": "work-stage",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
         }
       ],
       "avoid": [
         "Creating nested conflicting scrollbars inside panes instead of giving each pane min-h-0 flex-1 overflow-y-auto",
-        "Using relaxed 40px controls and bloated 24px+ padding inside dense compact inspector rails"
+        "Using relaxed field-lg controls and bloated p-card or larger padding inside dense compact inspector rails"
       ],
       "sampleQueries": [
         "multi-pane code review studio with inspector and sidebar"
@@ -777,10 +789,10 @@
       "measure": "measure-prose",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "stack",
+        "blockGap": "block",
+        "lockupGap": "lockup",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -790,7 +802,7 @@
       "topology": {
         "kind": "vertical-stack",
         "tracks": "minmax(0, 68ch)",
-        "gap": "gap-32",
+        "gap": "stack",
         "align": "items-stretch"
       },
       "zones": [
@@ -808,7 +820,7 @@
           "slot": "inline-artifact",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-prose",
           "radius": "md",
           "typography": "TL3-2",
@@ -829,7 +841,7 @@
         }
       ],
       "summary": "Single centered 68ch reading column aligning prose, agent transcripts, inline tool blocks, and diffs to one optical scan line.",
-      "spatialSignature": "page-narrow, measure-prose (68ch), gap-32 turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2",
+      "spatialSignature": "page-narrow, measure-prose (68ch), gap-stack turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2",
       "bestFor": "Agent sessions, technical articles, changelogs, and long-form reviews.",
       "keywords": [
         "chat",
@@ -856,21 +868,21 @@
           "slot": "inline-artifact",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Embed structured execution steps inline between conversational prose turns."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "stack",
           "note": "Add a sticky outline rail alongside long technical articles."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-32",
+          "gap": "stack",
           "note": "Follow a long-form brief with unframed configuration rows."
         }
       ],
@@ -900,10 +912,10 @@
       "measure": "measure-narrow",
       "scrollModel": "viewport-stage",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "stack",
+        "blockGap": "part",
+        "lockupGap": "lockup",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -913,7 +925,7 @@
       "topology": {
         "kind": "centered-focus",
         "tracks": "minmax(0, 45ch)",
-        "gap": "gap-24",
+        "gap": "part",
         "align": "items-center"
       },
       "zones": [
@@ -921,7 +933,7 @@
           "slot": "stage-backdrop",
           "surface": "bg-bg",
           "emphasis": "chrome",
-          "pad": "p-24",
+          "pad": "panel",
           "border": "none",
           "span": "full-viewport optical vertical center (slightly above geometric middle)",
           "role": "Calm distraction-free neutral backdrop isolating one high-focus interaction."
@@ -930,7 +942,7 @@
           "slot": "focus-sheet",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-1",
@@ -949,7 +961,7 @@
         }
       ],
       "summary": "Optically centered viewport stage isolating one verification, sign-in, or multi-step wizard sheet inside measure-narrow (45ch).",
-      "spatialSignature": "viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-24, TL3-1/TL3-2",
+      "spatialSignature": "viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-part, TL3-1/TL3-2",
       "bestFor": "Authentication, OTP verification, multi-step onboarding wizards, invite acceptance, and empty-workspace activation.",
       "keywords": [
         "auth",
@@ -972,21 +984,21 @@
           "slot": "focus-sheet",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider."
         },
         {
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Anchor an unframed narrative chapter above an interactive activation stage."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Hand off completed workspace creation cleanly to plan/checkout confirmation."
         }
       ],
@@ -1017,11 +1029,11 @@
       "measure": "measure-body",
       "scrollModel": "independent-panes",
       "rhythm": {
-        "sectionGap": "gap-24",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "sectionGap": "part",
+        "blockGap": "block",
+        "lockupGap": "lockup",
+        "containerPad": "card",
+        "dividerRule": "gap-stack + border-t border-border-subtle pt-stack"
       },
       "typographyPairings": [
         "TL3-2",
@@ -1030,26 +1042,30 @@
       "topology": {
         "kind": "dual-weighted",
         "tracks": "minmax(20rem, 22.5rem) minmax(0, 1fr)",
-        "gap": "gap-0",
+        "gap": "none",
         "align": "items-stretch",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+        }
       },
       "zones": [
         {
           "slot": "index-rail",
           "surface": "bg-bg",
           "emphasis": "supporting",
-          "pad": "p-12",
+          "pad": "item",
           "typography": "TL3-2",
           "border": "hairline",
-          "span": "w-shell-list (320px-360px) scrollable scannable queue rail",
+          "span": "w-shell-list (or w-shell-list-lg) scrollable scannable queue rail",
           "role": "Dense unboxed row index with quiet active selection fill, status indicator, and single scroll owner."
         },
         {
           "slot": "detail-canvas",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-body",
           "typography": "TL3-2",
           "border": "none",
@@ -1069,8 +1085,8 @@
           "role": "Primary matte reading and decision canvas featuring item header, primary action bar, and hairline-ruled detail bands."
         }
       ],
-      "summary": "Full-bleed 320px/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.",
-      "spatialSignature": "full, 320px-360px bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4",
+      "summary": "Full-bleed shell-list/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.",
+      "spatialSignature": "full, shell-list to shell-list-lg bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4",
       "bestFor": "Inboxes, support ticket queues, issue triage, run review queues, CRM contact browsers, and notifications.",
       "keywords": [
         "inbox",
@@ -1093,7 +1109,7 @@
           "slot": "detail-canvas",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Render the selected item execution log or reply history inside detail-canvas beneath a 1:1 divider."
         },
         {
@@ -1101,7 +1117,7 @@
           "slot": "index-rail",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-16",
+          "gap": "block",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
         },
         {
@@ -1116,7 +1132,7 @@
           "slot": "detail-canvas",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure."
         }
       ],
@@ -1146,9 +1162,9 @@
       "measure": "none",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
+        "sectionGap": "stack",
+        "blockGap": "block",
+        "lockupGap": "lockup",
         "containerPad": "none",
         "dividerRule": "none"
       },
@@ -1159,7 +1175,7 @@
       "topology": {
         "kind": "header-canvas-footer",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-16",
+        "gap": "block",
         "align": "items-stretch"
       },
       "zones": [
@@ -1189,7 +1205,7 @@
               "collection"
             ]
           },
-          "role": "Clean matte data surface with light border-b column headers, 1px horizontal row dividers, and tabular numbers."
+          "role": "Clean matte data surface with light border-b column headers, hairline horizontal row dividers, and tabular numbers."
         },
         {
           "slot": "footer-bar",
@@ -1202,7 +1218,7 @@
         }
       ],
       "summary": "Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.",
-      "spatialSignature": "page-xl, M1 header-toolbar + gap-16 + M2 collection-grid + footer-bar, TL3-2/TL3-4",
+      "spatialSignature": "page-xl, M1 header-toolbar + gap-block + M2 collection-grid + footer-bar, TL3-2/TL3-4",
       "bestFor": "Order tables, member directories, project lists, asset inventories, and filterable management screens.",
       "keywords": [
         "directory",
@@ -1225,7 +1241,7 @@
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested."
         },
         {
@@ -1238,14 +1254,14 @@
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Place directory retention settings beneath a horizontal 1:1 divider."
         }
       ],
@@ -1276,11 +1292,11 @@
       "measure": "measure-body",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
+        "sectionGap": "stack",
+        "blockGap": "block",
+        "lockupGap": "lockup",
         "containerPad": "none",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "dividerRule": "gap-stack + border-t border-border-subtle pt-stack"
       },
       "typographyPairings": [
         "TL3-2",
@@ -1289,7 +1305,7 @@
       "topology": {
         "kind": "gutter-track",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-32",
+        "gap": "stack",
         "align": "items-stretch"
       },
       "zones": [
@@ -1311,12 +1327,12 @@
           "measure": "measure-body",
           "typography": "TL3-4",
           "border": "none",
-          "span": "continuous 1px vertical track anchoring status markers, actor lockups, and right-aligned tabular timestamps",
+          "span": "continuous hairline vertical track anchoring status markers, actor lockups, and right-aligned tabular timestamps",
           "role": "Unframed vertical spine connecting deployment steps, audit events, or execution traces cleanly on background."
         }
       ],
-      "summary": "Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with 1px hairlines and tabular timestamps.",
-      "spatialSignature": "page-md, M1 unframed vertical spine, measure-body, gap-32 bands, gap-16 entries, tabular-nums, TL3-2/TL3-4",
+      "summary": "Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with hairlines and tabular timestamps.",
+      "spatialSignature": "page-md, M1 unframed vertical spine, measure-body, gap-stack bands, gap-block entries, tabular-nums, TL3-2/TL3-4",
       "bestFor": "Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.",
       "keywords": [
         "timeline",
@@ -1337,7 +1353,7 @@
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Follow uptime or deploy frequency summary metrics with the unframed chronological spine."
         },
         {
@@ -1345,14 +1361,14 @@
           "slot": "detail-canvas",
           "relation": "nest-inside",
           "boundary": "symmetric-hairline",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Show chronological step traces inside a selected triage detail canvas."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "stack",
           "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
         },
         {
@@ -1360,12 +1376,12 @@
           "slot": "inline-artifact",
           "relation": "nest-inside",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Embed compact step trace spines inline within long-form postmortems."
         }
       ],
       "avoid": [
-        "Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet 1px spine",
+        "Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet hairline spine",
         "Omitting tabular-nums on timestamps or painting neutral activity rows with decorative status fills"
       ],
       "sampleQueries": [
@@ -1389,11 +1405,11 @@
       "measure": "measure-body",
       "scrollModel": "sticky-companion",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "sectionGap": "band",
+        "blockGap": "part",
+        "lockupGap": "lockup",
+        "containerPad": "card",
+        "dividerRule": "gap-stack + border-t border-border-subtle pt-stack"
       },
       "typographyPairings": [
         "TL3-1",
@@ -1402,10 +1418,14 @@
       "topology": {
         "kind": "sticky-sidebar",
         "tracks": "minmax(0, 1fr) minmax(12.5rem, 20rem)",
-        "gap": "gap-32",
+        "gap": "stack",
         "align": "items-start",
-        "collapseBelow": "1024px",
-        "stickyOffset": "var(--cs-shell-header-h, 48px)"
+        "collapseBelow": {
+          "value": 1024,
+          "unit": "px",
+          "reason": "Inspector splits stack below this viewport width (stackBelow=\"lg\")."
+        },
+        "stickyOffset": "var(--cs-shell-header-h)"
       },
       "zones": [
         {
@@ -1429,12 +1449,12 @@
           "slot": "sticky-rail",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-2",
           "border": "none",
-          "span": "200px (shell-toc) or 320px (shell-inspector) sticky companion column offset by 48px",
+          "span": "shell-toc or shell-inspector sticky companion column offset by shell-header-h",
           "accepts": {
             "tiers": [
               "panel"
@@ -1449,7 +1469,7 @@
         }
       ],
       "summary": "Asymmetric sticky-companion split pairing an unframed M1 primary flow against a pinned M2 summary or outline rail offset by shell-header-h.",
-      "spatialSignature": "page-md, sticky-companion 1fr + 320px/200px, M1 primary-flow + M2 sticky-rail, sticky top-shell-header-h, TL3-1/TL3-2",
+      "spatialSignature": "page-md, sticky-companion 1fr + shell-inspector/shell-toc, M1 primary-flow + M2 sticky-rail, sticky top-shell-header-h, TL3-1/TL3-2",
       "bestFor": "Checkout and upgrade flows, documentation pages with sticky outlines, invoice reviews, and resource detail screens.",
       "keywords": [
         "checkout",
@@ -1472,14 +1492,14 @@
           "slot": "primary-flow",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail."
         },
         {
           "with": "pinned-footer-comparison-grid",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "band",
           "note": "Transition from tier selection columns straight into sticky checkout summary."
         },
         {
@@ -1487,21 +1507,21 @@
           "slot": "primary-flow",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-32",
+          "gap": "stack",
           "note": "Display invoice or resource change history inside the primary-flow beside sticky metadata."
         },
         {
           "with": "centered-reading-rail",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "stack",
           "note": "Attach a sticky outline rail beside a 68ch documentation column."
         },
         {
           "with": "filterable-collection-index",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "part",
           "note": "Pair line-item collections alongside a sticky summary ledger."
         }
       ],
@@ -1531,10 +1551,10 @@
       "measure": "measure-narrow",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-12",
-        "containerPad": "p-card",
+        "sectionGap": "stack",
+        "blockGap": "part",
+        "lockupGap": "head",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -1544,7 +1564,7 @@
       "topology": {
         "kind": "centered-focus",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-24",
+        "gap": "part",
         "align": "items-center"
       },
       "zones": [
@@ -1552,7 +1572,7 @@
           "slot": "identity-brand-head",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-16",
+          "pad": "card-sm",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-1",
@@ -1563,7 +1583,7 @@
           "slot": "credential-intake",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-2",
@@ -1574,7 +1594,7 @@
           "slot": "federated-alternatives",
           "surface": "bg-surface",
           "emphasis": "primary",
-          "pad": "p-16",
+          "pad": "card-sm",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-2",
@@ -1585,7 +1605,7 @@
           "slot": "entry-colophon",
           "surface": "bg-bg",
           "emphasis": "supporting",
-          "pad": "p-8",
+          "pad": "chip",
           "measure": "measure-narrow",
           "typography": "TL3-2",
           "border": "none",
@@ -1613,7 +1633,7 @@
           "slot": "credential-intake",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-16",
+          "gap": "block",
           "note": "Separate credential fields from secondary provider options with a clean single hairline."
         }
       ],
@@ -1645,10 +1665,10 @@
       "measure": "measure-prose",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-8",
-        "containerPad": "p-16",
+        "sectionGap": "stack",
+        "blockGap": "part",
+        "lockupGap": "beat",
+        "containerPad": "card-sm",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -1658,7 +1678,7 @@
       "topology": {
         "kind": "header-canvas-footer",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-24",
+        "gap": "part",
         "align": "items-stretch"
       },
       "zones": [
@@ -1666,7 +1686,7 @@
           "slot": "session-bar",
           "surface": "bg-bg",
           "emphasis": "chrome",
-          "pad": "p-12",
+          "pad": "item",
           "measure": "none",
           "typography": "TL3-2",
           "border": "divider-bottom",
@@ -1676,7 +1696,7 @@
           "slot": "exchange-spine",
           "surface": "bg-bg",
           "emphasis": "primary",
-          "pad": "p-16",
+          "pad": "card-sm",
           "measure": "measure-prose",
           "typography": "TL3-1",
           "border": "none",
@@ -1686,7 +1706,7 @@
           "slot": "docked-prompt-box",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-16",
+          "pad": "card-sm",
           "measure": "measure-prose",
           "radius": "lg",
           "typography": "TL3-2",
@@ -1721,7 +1741,7 @@
           "with": "master-detail-split",
           "relation": "companion-pane",
           "boundary": "pane-hairline",
-          "gap": "gap-0",
+          "gap": "none",
           "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
         }
       ],
@@ -23370,6 +23390,40 @@
       "section",
       "section-lg",
       "page",
+      "chip",
+      "item",
+      "cell",
+      "cell-y",
+      "notice",
+      "bubble",
+      "bubble-y",
+      "tip",
+      "popover",
+      "dialog",
+      "bezel",
+      "lockup",
+      "label",
+      "help",
+      "glyph",
+      "inline",
+      "actions",
+      "tools",
+      "rows",
+      "nav",
+      "group",
+      "fields",
+      "fieldsets",
+      "head",
+      "block",
+      "part",
+      "tile",
+      "grid",
+      "lead",
+      "stack",
+      "band",
+      "turn",
+      "beat",
+      "trace",
       "row-xs",
       "row-sm",
       "row-md",

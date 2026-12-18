@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTokenBuild } from './token-engine.mjs';
 import { emitIconContracts, emitReactContracts } from './emit-react-contracts.ts';
-import { emitCatalogIr, themeTokenEntries } from './emit-catalog-ir.ts';
+import { emitCatalogIr, spaceRoleProblems, themeTokenEntries } from './emit-catalog-ir.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../../..');
@@ -33,6 +33,16 @@ if (missingThemeTokens.length > 0) {
   process.stderr.write(
     `ir: theme tokens missing from packages/tokens/dist/caustic.css: ${missingThemeTokens.join(', ')}\n`,
   );
+  process.exit(1);
+}
+
+// G-7 and G-8: space roles reach gap-<role> and p-<role> without colliding, and keep their order in every density.
+const roleProblems = spaceRoleProblems(
+  builtCss,
+  readFileSync(join(repoRoot, 'packages/tokens/dist/theme.css'), 'utf8'),
+);
+if (roleProblems.length > 0) {
+  process.stderr.write(`ir: space roles:\n${roleProblems.map((p) => `  ${p}`).join('\n')}\n`);
   process.exit(1);
 }
 

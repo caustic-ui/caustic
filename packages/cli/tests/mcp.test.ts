@@ -203,7 +203,7 @@ void describe('caustic mcp', () => {
   void it('exposes design grammar, context docs, and agent-index via tools and resources', async () => {
     const full = await call('grammar', {});
     assert.equal(full.isError, false);
-    assert.equal(field(full.data, 'version'), '2.0.0');
+    assert.equal(field(full.data, 'version'), '2.1.0');
     assert.ok(field(field(full.data, 'domains'), 'spatial'));
     const compDomain = record(field(field(full.data, 'domains'), 'composition'));
     assert.equal(compDomain.archetypeCount, expectedArchetypeCount);

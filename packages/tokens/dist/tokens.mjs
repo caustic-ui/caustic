@@ -2921,6 +2921,247 @@ export default {
     "pad-section-lg": 64,
     "pad-page": 48
   },
+  "spaceRoles": {
+    "chip": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "item": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 16
+    },
+    "cell": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "cell-y": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 12
+    },
+    "notice": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 16
+    },
+    "bubble": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 16
+    },
+    "bubble-y": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 12
+    },
+    "tip": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 8,
+      "spacious": 12
+    },
+    "popover": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 24
+    },
+    "card-sm": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 24,
+      "pad": "pad-card-sm"
+    },
+    "card": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 32,
+      "pad": "pad-card"
+    },
+    "dialog": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 32
+    },
+    "panel": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24,
+      "pad": "pad-panel"
+    },
+    "bezel": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "section": {
+      "kind": "inset",
+      "compact": 32,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-section"
+    },
+    "page": {
+      "kind": "inset",
+      "compact": 24,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-page"
+    },
+    "lockup": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "label": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "help": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 8
+    },
+    "glyph": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "inline": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 12
+    },
+    "actions": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 8,
+      "spacious": 12
+    },
+    "tools": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 8
+    },
+    "rows": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 2
+    },
+    "nav": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 2,
+      "spacious": 4
+    },
+    "group": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 12
+    },
+    "fields": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 24
+    },
+    "fieldsets": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 48
+    },
+    "head": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 16
+    },
+    "block": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 24
+    },
+    "part": {
+      "kind": "gap",
+      "compact": 16,
+      "default": 24,
+      "spacious": 32
+    },
+    "tile": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "grid": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 24
+    },
+    "lead": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 24
+    },
+    "stack": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 48
+    },
+    "band": {
+      "kind": "gap",
+      "compact": 32,
+      "default": 48,
+      "spacious": 96
+    },
+    "turn": {
+      "kind": "gap",
+      "compact": 16,
+      "default": 24,
+      "spacious": 32
+    },
+    "beat": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 12
+    },
+    "trace": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 2
+    }
+  },
   "stroke": {
     "1": 1,
     "2": 2,

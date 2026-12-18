@@ -345,7 +345,7 @@ function formatArchetypeBlock(a: ComposeResult['sequence'][number]): string[] {
   return [
     `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel})`,
     `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
-    `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow})` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
+    `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow.value}px)` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
     `      typography: ${a.typographyPairings.join(', ')}`,
     `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, pad=${z.pad}${z.accepts ? `, accepts=${[...(z.accepts.tiers ?? []), ...(z.accepts.families ?? [])].join('/')}` : ''})`).join(' | ')}`,
   ];

@@ -1,18 +1,22 @@
 // Generated from @caustic-ui/ir — do not edit by hand.
-// Vendorless Level 2 Zone Blueprint schema for Design Grammar v2, token-synced with generated scales.
+// Vendorless Level 2 Zone Blueprint schema for Design Grammar v2. Spacing is named by space role (gap-part, p-card),
+// never by pixel step, so a theme can resize every archetype without editing it.
 import { z } from 'zod';
 import {
-  CANONICAL_GAP_TOKENS,
-  CONTAINER_PAD_TOKENS,
   MEASURE_TOKENS,
   PAGE_WIDTH_TOKENS,
   RADIUS_TOKENS,
-  type ContainerPadToken,
-  type GapToken,
   type MeasureToken,
   type PageWidthToken,
   type RadiusTokenId,
 } from '../../foundation/token-scales.generated.ts';
+import {
+  GapRoleRef,
+  InsetRoleRef,
+  Invariant,
+  type InvariantGrammar,
+  type SpaceRoleOrNone,
+} from '../grammar-values.ts';
 
 export type ArchetypeId = string;
 export type TypographyPairingCode = string;
@@ -69,7 +73,7 @@ export const ARCHETYPE_DENSITIES = ['default', 'spacious', 'compact'] as const;
 export type ArchetypeDensity = (typeof ARCHETYPE_DENSITIES)[number];
 
 export const ARCHETYPE_DIVIDER_RULES = [
-  'gap-24 + border-t border-border-subtle pt-24',
+  'gap-stack + border-t border-border-subtle pt-stack',
   'none',
 ] as const;
 export type ArchetypeDividerRule = (typeof ARCHETYPE_DIVIDER_RULES)[number];
@@ -112,19 +116,19 @@ export const MIX_BOUNDARIES = [
 export type MixBoundary = (typeof MIX_BOUNDARIES)[number];
 
 export interface ArchetypeRhythm {
-  sectionGap: GapToken;
-  blockGap: GapToken;
-  lockupGap: GapToken;
-  containerPad: ContainerPadToken;
+  sectionGap: SpaceRoleOrNone;
+  blockGap: SpaceRoleOrNone;
+  lockupGap: SpaceRoleOrNone;
+  containerPad: SpaceRoleOrNone;
   dividerRule: ArchetypeDividerRule;
 }
 
 export interface ArchetypeTopology {
   kind: TopologyKind;
   tracks: string;
-  gap: GapToken;
+  gap: SpaceRoleOrNone;
   align: ZoneAlign;
-  collapseBelow?: string | undefined;
+  collapseBelow?: InvariantGrammar | undefined;
   stickyOffset?: string | undefined;
 }
 
@@ -137,7 +141,7 @@ export interface ArchetypeZone {
   slot: string;
   surface: ZoneSurface;
   emphasis: ZoneEmphasis;
-  pad: ContainerPadToken;
+  pad: SpaceRoleOrNone;
   measure?: MeasureToken | undefined;
   radius?: RadiusTokenId | undefined;
   typography?: TypographyPairingCode | undefined;
@@ -153,7 +157,7 @@ export interface ArchetypeMixRule {
   slot?: string | undefined;
   relation: MixRelation;
   boundary: MixBoundary;
-  gap?: GapToken | undefined;
+  gap?: SpaceRoleOrNone | undefined;
   note: string;
 }
 
@@ -187,19 +191,19 @@ const kebabId = z.string().regex(/^[a-z][a-z0-9-]*$/);
 const pairingCode = z.string().regex(/^TL3-\d+$/);
 
 const ArchetypeRhythmSchema: z.ZodType<ArchetypeRhythm> = z.object({
-  sectionGap: z.enum(CANONICAL_GAP_TOKENS),
-  blockGap: z.enum(CANONICAL_GAP_TOKENS),
-  lockupGap: z.enum(CANONICAL_GAP_TOKENS),
-  containerPad: z.enum(CONTAINER_PAD_TOKENS),
+  sectionGap: GapRoleRef,
+  blockGap: GapRoleRef,
+  lockupGap: GapRoleRef,
+  containerPad: InsetRoleRef,
   dividerRule: z.enum(ARCHETYPE_DIVIDER_RULES),
 });
 
 const ArchetypeTopologySchema: z.ZodType<ArchetypeTopology> = z.object({
   kind: z.enum(TOPOLOGY_KINDS),
   tracks: z.string().min(1),
-  gap: z.enum(CANONICAL_GAP_TOKENS),
+  gap: GapRoleRef,
   align: z.enum(ZONE_ALIGNS),
-  collapseBelow: z.string().optional(),
+  collapseBelow: Invariant.optional(),
   stickyOffset: z.string().optional(),
 });
 
@@ -212,7 +216,7 @@ const ArchetypeZoneSchema: z.ZodType<ArchetypeZone> = z.object({
   slot: kebabId,
   surface: z.enum(ZONE_SURFACES),
   emphasis: z.enum(ZONE_EMPHASES),
-  pad: z.enum(CONTAINER_PAD_TOKENS),
+  pad: InsetRoleRef,
   measure: z.enum(MEASURE_TOKENS).optional(),
   radius: z.enum(RADIUS_TOKENS).optional(),
   typography: pairingCode.optional(),
@@ -229,7 +233,7 @@ const ArchetypeMixRuleSchema: z.ZodType<ArchetypeMixRule> = z
     slot: kebabId.optional(),
     relation: z.enum(MIX_RELATIONS),
     boundary: z.enum(MIX_BOUNDARIES),
-    gap: z.enum(CANONICAL_GAP_TOKENS).optional(),
+    gap: GapRoleRef.optional(),
     note: z.string().min(1),
   })
   .superRefine((mix, ctx) => {

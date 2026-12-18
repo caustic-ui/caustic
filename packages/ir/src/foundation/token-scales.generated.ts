@@ -413,3 +413,101 @@ export const THEME_TOKEN_DEFAULT: Readonly<Record<ThemeToken, string>> = {
   'shell-inspector': '320px',
   'shell-toc': '200px',
 };
+
+/** Space roles: what a gap or an inset is for (gap-part, p-dialog). The CSS variable is `--cs-space-<role>`. */
+export const SPACE_ROLES = [
+  'chip',
+  'item',
+  'cell',
+  'cell-y',
+  'notice',
+  'bubble',
+  'bubble-y',
+  'tip',
+  'popover',
+  'card-sm',
+  'card',
+  'dialog',
+  'panel',
+  'bezel',
+  'section',
+  'page',
+  'lockup',
+  'label',
+  'help',
+  'glyph',
+  'inline',
+  'actions',
+  'tools',
+  'rows',
+  'nav',
+  'group',
+  'fields',
+  'fieldsets',
+  'head',
+  'block',
+  'part',
+  'tile',
+  'grid',
+  'lead',
+  'stack',
+  'band',
+  'turn',
+  'beat',
+  'trace',
+] as const;
+export type SpaceRole = (typeof SPACE_ROLES)[number];
+
+export const SPACE_DENSITIES = ['compact', 'default', 'spacious'] as const;
+export type SpaceDensity = (typeof SPACE_DENSITIES)[number];
+
+export interface SpaceRoleScale {
+  /** `inset` goes with p-*, px-*, py-*; `gap` goes with gap-*. */
+  readonly kind: 'inset' | 'gap';
+  readonly compact: number;
+  readonly default: number;
+  readonly spacious: number;
+}
+
+/** Pixels per density. Only `default` is emitted as CSS today; checkers and docs read the rest from here. */
+export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {
+  chip: { kind: 'inset', compact: 4, default: 8, spacious: 8 },
+  item: { kind: 'inset', compact: 8, default: 12, spacious: 16 },
+  cell: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
+  'cell-y': { kind: 'inset', compact: 4, default: 8, spacious: 12 },
+  notice: { kind: 'inset', compact: 8, default: 12, spacious: 16 },
+  bubble: { kind: 'inset', compact: 8, default: 12, spacious: 16 },
+  'bubble-y': { kind: 'inset', compact: 4, default: 8, spacious: 12 },
+  tip: { kind: 'inset', compact: 8, default: 8, spacious: 12 },
+  popover: { kind: 'inset', compact: 12, default: 16, spacious: 24 },
+  'card-sm': { kind: 'inset', compact: 12, default: 16, spacious: 24 },
+  card: { kind: 'inset', compact: 16, default: 24, spacious: 32 },
+  dialog: { kind: 'inset', compact: 16, default: 24, spacious: 32 },
+  panel: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
+  bezel: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
+  section: { kind: 'inset', compact: 32, default: 48, spacious: 64 },
+  page: { kind: 'inset', compact: 24, default: 48, spacious: 64 },
+  lockup: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  label: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  help: { kind: 'gap', compact: 4, default: 4, spacious: 8 },
+  glyph: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  inline: { kind: 'gap', compact: 4, default: 8, spacious: 12 },
+  actions: { kind: 'gap', compact: 8, default: 8, spacious: 12 },
+  tools: { kind: 'gap', compact: 2, default: 4, spacious: 8 },
+  rows: { kind: 'gap', compact: 0, default: 0, spacious: 2 },
+  nav: { kind: 'gap', compact: 0, default: 2, spacious: 4 },
+  group: { kind: 'gap', compact: 4, default: 8, spacious: 12 },
+  fields: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
+  fieldsets: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
+  head: { kind: 'gap', compact: 8, default: 12, spacious: 16 },
+  block: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
+  part: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
+  tile: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  grid: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
+  lead: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
+  stack: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
+  band: { kind: 'gap', compact: 32, default: 48, spacious: 96 },
+  turn: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
+  beat: { kind: 'gap', compact: 4, default: 8, spacious: 12 },
+  trace: { kind: 'gap', compact: 0, default: 0, spacious: 2 },
+};

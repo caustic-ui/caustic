@@ -1,14 +1,44 @@
 // Renders generated/contexts/grammar.md from the typed DesignGrammar single source of truth (specs/grammar.ts).
 // Pure function so build.ts, CLI tools, and docs produce identical Markdown.
+// Values are names (theme tokens, space roles); the default-theme value follows in brackets only so a reader can picture
+// it: `part` (24px by default). Invariants print their value, since no theme changes it.
+import {
+  SPACE_ROLE_SCALE,
+  THEME_TOKEN_DEFAULT,
+  type ThemeToken,
+} from '../../generated/foundation/token-scales.generated.ts';
 import { clauseChecksText, type ClauseId } from '../../generated/grammar/clause-checks.ts';
 import type { DesignGrammar } from '../../generated/grammar/grammar.ts';
+import type { InvariantGrammar, SpaceRoleOrNone } from '../../generated/grammar/grammar-values.ts';
 
 const code = (s: string) => `\`${s}\``;
 const esc = (s: string) => s.replace(/\|/g, '\\|');
-const formatHeights = (heights: Record<string, number>): string =>
-  Object.entries(heights)
-    .map(([k, v]) => `${code(k)} ${v}px`)
-    .join(', ');
+/** `part` (24px by default), or `none`. */
+const role = (r: SpaceRoleOrNone | null): string =>
+  r === null || r === 'none' ? 'none' : `${code(r)} (${SPACE_ROLE_SCALE[r].default}px by default)`;
+/** `field-md` (36px by default). */
+const token = (t: ThemeToken): string => `${code(t)} (${THEME_TOKEN_DEFAULT[t]} by default)`;
+/** `icon-xs` to `icon-xl` (12px to 24px by default). */
+const tokenRange = (tokens: readonly ThemeToken[]): string => {
+  const first = tokens[0];
+  const last = tokens.at(-1);
+  if (first === undefined || last === undefined) return 'none';
+  return `${code(first)} to ${code(last)} (${THEME_TOKEN_DEFAULT[first]} to ${THEME_TOKEN_DEFAULT[last]} by default)`;
+};
+/** 24px, 5 count. */
+const invariant = (i: InvariantGrammar): string =>
+  i.unit === 'px' ? `${i.value}px` : `${i.value} ${i.unit}`;
+/** Family heights: a token range, or fixed invariants with their reason. */
+const formatHeights = (heights: Record<string, ThemeToken | InvariantGrammar>): string => {
+  const values = Object.values(heights);
+  const tokens = values.filter((v): v is ThemeToken => typeof v === 'string');
+  if (tokens.length === values.length) return tokenRange(tokens);
+  const fixed = Object.entries(heights).map(([k, v]) =>
+    typeof v === 'string' ? `${code(k)} ${code(v)}` : `${code(k)} ${invariant(v)}`,
+  );
+  const reason = values.find((v): v is InvariantGrammar => typeof v !== 'string')?.reason;
+  return `${fixed.join(', ')}, fixed${reason === undefined ? '' : `: ${reason}`}`;
+};
 
 export function renderGrammarMarkdown(g: DesignGrammar): string {
   const { boundary, spatial, sizing, typography, geometry, composition } = g.domains;
@@ -27,6 +57,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `### BL1: ${boundary.BL1.title}`,
     '',
     `- **Escalation order:** ${boundary.BL1.escalationOrder.map(code).join(' -> ')}`,
+    `- **Hairline:** ${invariant(boundary.BL1.hairline)}. ${boundary.BL1.hairline.reason}`,
     `- **Rule:** ${boundary.BL1.rule}`,
     ...boundary.BL1.neverDuplicate.map((line) => `- ${line}`),
     '',
@@ -38,12 +69,16 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '|---|---|---|---|---|---|',
     ...boundary.BL2.modes.map(
       (m) =>
-        `| **${m.code} ${m.name}** | ${esc(m.surfaces)} | ${m.outerBezelToken ? `${m.outerBezelPx}px (${code(m.outerBezelToken)})` : 'none'} | ${esc(m.gapTokens)} | ${m.innerPadToken ? `${m.innerPadPx}px (${code(m.innerPadToken)})` : 'none'} | ${esc(m.concentricRule)} |`,
+        `| **${m.code} ${m.name}** | ${esc(m.surfaces)} | ${role(m.outerBezel)} | ${Object.entries(
+          m.gap,
+        )
+          .map(([k, r]) => `${role(r)} ${k}`)
+          .join(', ')} | ${role(m.innerPad)} | ${esc(m.concentricRule)} |`,
     ),
     '',
     `### BL3: ${boundary.BL3.title}`,
     '',
-    `- **Symmetric band divider:** ${boundary.BL3.symmetricBandRule.rule} (${code(boundary.BL3.symmetricBandRule.classes)}).`,
+    `- **Symmetric band divider:** ${boundary.BL3.symmetricBandRule.rule} Role ${role(boundary.BL3.symmetricBandRule.role)}: ${code(boundary.BL3.symmetricBandRule.classes)}.`,
     `- **Resting card borders:** ${boundary.BL3.cardBorderRule}`,
     `- **Table headers:** ${boundary.BL3.tableHeaderRule}`,
     '',
@@ -71,24 +106,19 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     spatial.SL3.rule,
     '',
-    '| Relationship | Tier | Product Default | Spacious | Compact |',
-    '|---|---|---|---|---|',
+    '| Relationship | Tier | Role |',
+    '|---|---|---|',
     ...spatial.SL3.matrix.map(
-      (row) =>
-        `| ${esc(row.relationship)} | ${code(row.tier)} | ${esc(row.productDefault)} | ${esc(row.spacious)} | ${esc(row.compact)} |`,
+      (row) => `| ${esc(row.relationship)} | ${code(row.tier)} | ${role(row.role)} |`,
     ),
     '',
     `### SL4: ${spatial.SL4.title}`,
     '',
     spatial.SL4.rule,
     '',
-    `- **Canonical 10-step ladder (px):** ${spatial.SL4.canonicalLadderPx.map((n) => code(String(n))).join(', ')}`,
-    `- **Semantic gap aliases:** ${Object.entries(spatial.SL4.semanticGapAliases)
-      .map(([k, v]) => `${code(k)} ${v}px`)
-      .join(', ')}`,
-    `- **Unified surface paddings:** ${Object.entries(spatial.SL4.surfacePaddingsPx)
-      .map(([k, v]) => `${code(k)} ${v}px`)
-      .join(', ')}`,
+    `- **Inset roles (${code('p-*')}, ${code('px-*')}, ${code('py-*')}):** ${spatial.SL4.insetRoles.map(code).join(', ')}`,
+    `- **Gap roles (${code('gap-*')}):** ${spatial.SL4.gapRoles.map(code).join(', ')}`,
+    `- **Size steps:** ${tokenRange(spatial.SL4.steps)}`,
     '',
 
     // ---- Domain C ----
@@ -98,19 +128,19 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     sizing.SZ1.rule,
     '',
-    '| Family | Scale | Default | Compact Delta | Notes |',
+    '| Family | Scale | Default | Compact | Notes |',
     '|---|---|---|---|---|',
     ...sizing.SZ1.families.map(
       (f) =>
-        `| **${esc(f.name)}** | ${formatHeights(f.heightsPx)} | ${f.defaultSize ? code(f.defaultSize) : 'n/a'} | ${f.compactDeltaPx !== null ? `${f.compactDeltaPx}px` : 'n/a'} | ${esc(f.notes)} |`,
+        `| **${esc(f.name)}** | ${esc(formatHeights(f.heights))} | ${f.defaultSize ? code(f.defaultSize) : 'n/a'} | ${esc(f.compact ?? 'n/a')} | ${esc(f.notes)} |`,
     ),
     '',
     `### SZ2: ${sizing.SZ2.title}`,
     '',
-    `- **Icon scale:** ${formatHeights(sizing.SZ2.iconScalePx)}`,
+    `- **Icon scale:** ${tokenRange(Object.values(sizing.SZ2.iconScale))}`,
     `- **Icon box:** ${sizing.SZ2.iconBoxRule}`,
     `- **Multi-line alignment:** ${sizing.SZ2.multiLineAlignment}`,
-    `- **Hit target floor:** >= ${sizing.SZ2.hitTargetFloorPx}px`,
+    `- **Hit target floor:** >= ${invariant(sizing.SZ2.hitTargetFloor)}. ${sizing.SZ2.hitTargetFloor.reason}`,
     `- **Box sizing:** ${code(`box-sizing: ${sizing.SZ2.boxSizingInvariant}`)}`,
     '',
 
@@ -119,13 +149,12 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `### TL1: ${typography.TL1.title}`,
     '',
-    `Minimum size floor: ${typography.TL1.minFloorPx}px. ${typography.TL1.responsiveRule}`,
+    `Minimum size floor: ${invariant(typography.TL1.minFloor)}. ${typography.TL1.minFloor.reason} ${typography.TL1.responsiveRule} Responsive breakpoint: ${invariant(typography.TL1.responsiveBreakpoint)}.`,
     '',
-    '| Role | Family | Size / Line-Height | Weight | Tracking | Below 720px |',
-    '|---|---|---|---|---|---|',
+    '| Role (size/line-height) | Weight | Tracking |',
+    '|---|---|---|',
     ...[...typography.TL1.uiScale, ...typography.TL1.codeScale].map(
-      (step) =>
-        `| ${code(step.role)} | ${step.family} | ${step.sizePx}/${step.lineHeightPx}px | ${step.weight} | ${step.trackingEm}em | ${step.compactBelow720Px ? `${step.compactBelow720Px.sizePx}/${step.compactBelow720Px.lineHeightPx}px` : 'same'} |`,
+      (step) => `| ${token(step.token)} | ${step.weight} | ${step.trackingEm}em |`,
     ),
     '',
     `### TL2: ${typography.TL2.title}`,
@@ -150,7 +179,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `### TL4: ${typography.TL4.title}`,
     '',
     `- **Headings:** ${typography.TL4.headingWrap}`,
-    `- **Ligature suppression (>= ${typography.TL4.ligatureSuppression.fromSizePx}px):** ${typography.TL4.ligatureSuppression.roles.map(code).join(', ')} apply ${code(typography.TL4.ligatureSuppression.cssRule)}`,
+    `- **Ligature suppression (${code(typography.TL4.ligatureSuppression.fromToken)} and up):** ${typography.TL4.ligatureSuppression.roles.map(code).join(', ')} apply ${code(typography.TL4.ligatureSuppression.cssRule)}`,
     `- **Descriptions:** ${typography.TL4.descriptionWrap}`,
     `- **Measure tokens:** ${Object.entries(typography.TL4.measureTokens)
       .map(([k, v]) => `${code(`max-w-measure-${k}`)} (${v})`)
@@ -172,9 +201,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `### GL1: ${geometry.GL1.title}`,
     '',
     `- **Squircle scaling:** ${geometry.GL1.squircleMultiplier}x under ${code('corner-shape: squircle')}, ${geometry.GL1.fallbackScale}x circular fallback.`,
-    `- **Base radii:** ${Object.entries(geometry.GL1.baseRadiiPx)
-      .map(([k, v]) => `${code(k)} ${v === 999 ? 'full pill' : `${v}px`}`)
-      .join(', ')}`,
+    `- **Base radii:** ${geometry.GL1.radii.map(code).join(', ')} (${geometry.GL1.radii.map((t) => THEME_TOKEN_DEFAULT[t]).join(', ')} by default)`,
     `- **Full pill rule:** ${geometry.GL1.fullRadiusRule}`,
     '',
     `### GL2: ${geometry.GL2.title}`,
@@ -239,24 +266,30 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '### Page Layout & Shell Policies (PL1-PL6)',
     '',
     ...pagePolicies.policies.map(
-      (p) => `- **${p.id} ${p.title}:** ${p.rule} ${clauseChecksText(asClauseId(p.id))}`,
+      (p) =>
+        `- **${p.id} ${p.title}:** ${p.rule}${
+          p.breakpoints
+            ? ` Breakpoints: ${Object.entries(p.breakpoints)
+                .map(([k, b]) => `${code(k)} ${invariant(b)}`)
+                .join(', ')}.`
+            : ''
+        } ${clauseChecksText(asClauseId(p.id))}`,
     ),
     '',
     '### Page Width Tokens',
     '',
-    '| Token | Size (rem) | Size (px) | Use Case |',
-    '|---|---|---|---|',
+    '| Token | Use Case |',
+    '|---|---|',
     ...pagePolicies.pageWidths.map(
-      (w) => `| ${code(w.token)} | ${code(w.rem)} | ${code(w.px)} | ${esc(w.useCase)} |`,
+      (w) =>
+        `| ${w.token === 'full' ? `${code('full')} (100%)` : token(w.token)} | ${esc(w.useCase)} |`,
     ),
     '',
     '### Shell Chrome Dimensions',
     '',
-    '| Token | CSS Variable | Size (px) | Role |',
-    '|---|---|---|---|',
-    ...pagePolicies.shellDimensions.map(
-      (d) => `| ${code(d.token)} | ${code(d.cssVar)} | ${d.px}px | ${esc(d.role)} |`,
-    ),
+    '| Token (`--cs-<token>`) | Role |',
+    '|---|---|',
+    ...pagePolicies.shellDimensions.map((d) => `| ${token(d.token)} | ${esc(d.role)} |`),
     '',
   ];
 

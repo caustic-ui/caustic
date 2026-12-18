@@ -394,11 +394,11 @@ function transitionBetween(
       to: to.id,
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: compact ? 'gap-16' : 'gap-48',
+      gap: compact ? 'block' : 'band',
       source: 'grammar-derived',
       note: compact
-        ? 'Separate recessed M3 surfaces inside compact panes using tight gap-16 separation.'
-        : 'Separate recessed M3 surfaces from neighboring M1/M2 bands via gap-48 surface contrast without adding redundant borders.',
+        ? 'Separate recessed M3 surfaces inside compact panes using tight gap-block separation.'
+        : 'Separate recessed M3 surfaces from neighboring M1/M2 bands via gap-band surface contrast without adding redundant borders.',
     };
   }
   if (from.surfaceMode === 'M1' && to.surfaceMode === 'M1') {
@@ -407,9 +407,9 @@ function transitionBetween(
       to: to.id,
       relation: 'stack-band',
       boundary: 'symmetric-hairline',
-      gap: compact ? 'gap-16' : 'gap-24',
+      gap: compact ? 'block' : 'stack',
       source: 'grammar-derived',
-      note: 'Separate sibling unframed M1 bands with symmetric 1:1 hairlines (gap-24 + border-t border-border-subtle pt-24).',
+      note: 'Separate sibling unframed M1 bands with symmetric hairlines (gap-stack + border-t border-border-subtle pt-stack).',
     };
   }
   return {
@@ -417,11 +417,11 @@ function transitionBetween(
     to: to.id,
     relation: 'stack-band',
     boundary: 'space-only',
-    gap: compact ? 'gap-16' : 'gap-48',
+    gap: compact ? 'block' : 'band',
     source: 'grammar-derived',
     note: compact
-      ? 'Separate stacked compact inspector or rail panels with canonical gap-16 spacing.'
-      : 'Separate adjacent M1/M2 sections with generous canonical gap-48 breathing room.',
+      ? 'Separate stacked compact inspector or rail panels with gap-block spacing.'
+      : 'Separate adjacent M1/M2 sections with generous gap-band breathing room.',
   };
 }
 

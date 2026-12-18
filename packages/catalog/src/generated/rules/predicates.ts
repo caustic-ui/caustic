@@ -9,6 +9,8 @@ import {
   SEMANTIC_PAD_PX,
   SEMANTIC_SPACE_STEP_PX,
   SPACE_CANONICAL_PX,
+  SPACE_ROLE_SCALE,
+  SPACE_ROLES,
   TYPE_ROLE_NAMES,
 } from '../foundation/token-scales.generated.ts';
 
@@ -47,9 +49,15 @@ export const LEGACY_SHADOW_NAMES: ReadonlySet<string> = new Set([
 export const LITERAL_COLOR_RE: RegExp =
   /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/;
 
-const SEMANTIC_STEP_PATTERN = Object.keys(SEMANTIC_SPACE_STEP_PX)
+const SEMANTIC_STEP_PATTERN = [...Object.keys(SEMANTIC_SPACE_STEP_PX), ...SPACE_ROLES]
   .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   .join('|');
+
+/** Default-density pixels of a space role name (`part`, `card`), or null when the name is not a role. */
+function spaceRolePx(name: string): number | null {
+  for (const role of SPACE_ROLES) if (role === name) return SPACE_ROLE_SCALE[role].default;
+  return null;
+}
 const TOP_PADDING_RE = new RegExp(
   `^(?:pt|py|p)-(?:\\d+|card|card-sm|panel|section|section-lg|page|inset|${SEMANTIC_STEP_PATTERN}|\\[|\\()`,
 );
@@ -60,6 +68,8 @@ export function gapPx(util: string): number | null {
   if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
     return SEMANTIC_SPACE_STEP_PX[sem[1]] ?? null;
   }
+  const role = sem?.[1] === undefined ? null : spaceRolePx(sem[1]);
+  if (role !== null) return role;
   const m = util.match(/^gap(?:-[xy])?-(\d+)$/);
   return m ? Number(m[1]) : null;
 }
@@ -70,6 +80,8 @@ export function uniformPadPx(util: string): number | null {
   if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
     return SEMANTIC_SPACE_STEP_PX[sem[1]] ?? null;
   }
+  const role = sem?.[1] === undefined ? null : spaceRolePx(sem[1]);
+  if (role !== null) return role;
   const m = util.match(/^p-(\d+)$/);
   return m ? Number(m[1]) : null;
 }

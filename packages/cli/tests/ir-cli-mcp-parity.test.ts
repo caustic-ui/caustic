@@ -294,6 +294,12 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
     assert.equal(uniformPadPx('p-md'), 12);
     assert.equal(gapPx('gap-y-xl'), 24);
     assert.equal(gapPx('gap-xs'), 4);
+    // Space roles resolve to their default-density size, read from the token scale.
+    assert.equal(gapPx('gap-part'), 24);
+    assert.equal(gapPx('gap-y-lockup'), 4);
+    assert.equal(uniformPadPx('p-dialog'), 24);
+    assert.equal(uniformPadPx('p-card'), 24);
+    assert.equal(hasTopPadding('pt-stack'), true);
 
     const dir = mkdtempSync(join(tmpdir(), 'caustic-parity-check-'));
     try {

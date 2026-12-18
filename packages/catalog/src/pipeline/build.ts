@@ -30,6 +30,7 @@ import {
   clauseCoverageLine,
   resolvedClauseChecks,
 } from '../generated/grammar/clause-checks.ts';
+import { grammarNumberProblems } from '../generated/grammar/grammar-values.ts';
 import { catalogGuide } from '../specs/guide.ts';
 import { markdownFiles } from './emitters/catalog-to-context.emitter.ts';
 import { buildArchetypeGraph } from '../generated/rules/archetype-graph-builder.ts';
@@ -231,6 +232,9 @@ async function build() {
   // G-1: every grammar clause names the check that enforces it, or why it is reviewed by eye.
   for (const problem of clauseCheckProblems(grammar))
     problems.invalid.push(`clause checks: ${problem}`);
+  // G-2: the grammar names theme tokens, space roles and invariants, never a pixel value a theme could change.
+  for (const problem of grammarNumberProblems(grammar))
+    problems.invalid.push(`grammar value: ${problem}`);
   process.stderr.write(`grammar ${clauseCoverageLine(grammar)}\n`);
   const grammarArchetypeIds = new Set(grammar.domains.composition.archetypes.map((a) => a.id));
   for (const id of authoredArchetypes.keys()) {

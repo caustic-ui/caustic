@@ -17,6 +17,7 @@ import {
   RAW_MEASURE_RE,
   RESTING_EDGE_RE,
   SPACE_CANONICAL_PX,
+  SPACE_ROLES,
   STAT_TABULAR_UTILS,
   gapPx,
   hasTopPadding,
@@ -204,10 +205,14 @@ function isVariantOwnedClass(t: ClassToken): boolean {
 
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
 
+/** Space roles (gap-part, mt-band) are spacing too, whichever utility carries them. */
+const SPACE_ROLE_VALUES: ReadonlySet<string> = new Set(SPACE_ROLES);
+
 function isPositiveSpaceValue(value: string, allowSurface: boolean): boolean {
   if (value === '0' || value === 'auto' || value === 'reverse') return false;
   if (/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) return Number(value) > 0;
   if ((allowSurface ? SEMANTIC_MARGIN_VALUE : SEMANTIC_SPACE_VALUE).test(value)) return true;
+  if (SPACE_ROLE_VALUES.has(value)) return true;
   if (/^\[.+\]$/.test(value)) {
     const inner = value.slice(1, -1).trim();
     if (inner.startsWith('-') || /^0(?:[a-z%]+)?$/i.test(inner)) return false;
