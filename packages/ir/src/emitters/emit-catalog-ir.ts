@@ -24,6 +24,8 @@ const GENERATED_HEADER = '// Generated from @caustic-ui/ir — do not edit by ha
 const CANONICAL_SIZE_ORDER = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
 const byNumber = (a: number, b: number) => a - b;
 const px = (n: number) => `${n}px`;
+const group = (prefix: string, rec: Readonly<Record<string, number>>): [string, string][] =>
+  Object.entries(rec).map(([k, v]) => [`${prefix}-${k}`, px(v)]);
 const fmtKey = (k: string) => (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? k : `'${k}'`);
 const fmtRecord = (entries: readonly (readonly [string, number])[]) =>
   entries.map(([k, v]) => `  ${fmtKey(k)}: ${v},`).join('\n');
@@ -73,8 +75,6 @@ export interface TokenScalesBundleJson {
  * them through the regular names.
  */
 export function themeTokenEntries(): [string, string][] {
-  const group = (prefix: string, rec: Readonly<Record<string, number>>): [string, string][] =>
-    Object.entries(rec).map(([k, v]) => [`${prefix}-${k}`, px(v)]);
   return [
     ...Object.entries(T.spaceSemantic).map(([k, v]): [string, string] => [k, px(v)]),
     ...group('radius', T.radius),
