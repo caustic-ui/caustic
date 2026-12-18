@@ -188,19 +188,20 @@ function srgbToOklch(srgb) {
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ]);
 }
-/** Face, hover and pressed of every toned face in every theme, measured as drawn (gamut-mapped sRGB back to OKLCH).
+/** A colour as drawn: gamut-mapped sRGB back to OKLCH, rounded. */
+const measureOklch = (theme, name) => srgbToOklch(resolveRgb(theme, name).rgb).map(r4);
+/** Face, hover and pressed of every toned face in every theme, measured as drawn.
     G0 reads this from contrast.json and checks that a state keeps the hue and chroma of its face. */
 function toneStateReport() {
   const faces = [...new Set(Object.values(T.toneStates).map(([face]) => face))];
-  const measure = (theme, name) => srgbToOklch(resolveRgb(theme, name).rgb).map(r4);
   return [...MODES, ...Object.keys(MORE)].flatMap((theme) =>
     faces.map((face) => ({
       theme,
       face,
       oklch: {
-        face: measure(theme, face),
-        hover: measure(theme, `${face}-hover`),
-        pressed: measure(theme, `${face}-pressed`),
+        face: measureOklch(theme, face),
+        hover: measureOklch(theme, `${face}-hover`),
+        pressed: measureOklch(theme, `${face}-pressed`),
       },
     })),
   );
