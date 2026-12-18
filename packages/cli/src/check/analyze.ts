@@ -174,6 +174,34 @@ function zIndexLiteral(utility: string): number | undefined {
   return m[1] ? -n : n;
 }
 
+// class-variant-override: what a variant owns (fill, depth, ring, edge, radius, inner space) and what only places it.
+const VARIANT_OWNED_RE =
+  /^(?:bg-|shadow(?:-|$)|(?:inset-)?ring(?:-|$)|border(?:-|$)|rounded(?:-|$)|p[xytrblse]?-)/;
+const NOT_VARIANT_OWNED_RE =
+  /^(?:bg-(?:fixed|local|scroll|clip-|origin-|repeat|no-repeat|blend-|center|top|bottom|left|right|cover|contain|auto|size-|position-|none)|border-(?:solid|dashed|dotted|double|hidden|none|collapse|separate|spacing))/;
+const PSEUDO_ELEMENT_VARIANTS = new Set([
+  'before',
+  'after',
+  'placeholder',
+  'file',
+  'marker',
+  'selection',
+  'first-letter',
+  'first-line',
+  'backdrop',
+]);
+/** A class that restyles what the component's variant prop owns, on the element itself and not only on focus. */
+function isVariantOwnedClass(t: ClassToken): boolean {
+  if (!VARIANT_OWNED_RE.test(t.utility) || NOT_VARIANT_OWNED_RE.test(t.utility)) return false;
+  return !t.variants.some(
+    (v) =>
+      v.includes('focus') ||
+      PSEUDO_ELEMENT_VARIANTS.has(v) ||
+      v.startsWith('*') ||
+      /^\[&[_>+~]/.test(v),
+  );
+}
+
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
 
 function isPositiveSpaceValue(value: string, allowSurface: boolean): boolean {
@@ -348,6 +376,8 @@ export type CatalogIndex = {
   primaryScopeExports: Set<string>;
   floatingScopeExports: Set<string>;
   nonCardStructureExports: Set<string>;
+  /** Exports (components and parts) whose props include a `variant` axis. */
+  variantExports: Set<string>;
 };
 
 const CONTROL_EL_OVERRIDE: Record<string, string> = {
@@ -389,7 +419,10 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
   const primaryScopeExports = new Set<string>();
   const floatingScopeExports = new Set<string>();
   const nonCardStructureExports = new Set<string>();
+  const variantExports = new Set<string>();
   for (const comp of Object.values(catalog.components)) {
+    for (const [exp, props] of Object.entries(comp.exportProps ?? {}))
+      if (props.variant?.values?.length) variantExports.add(exp);
     byName.set(comp.name, comp);
     for (const e of [comp.name, ...(comp.exports ?? [])]) {
       if (!byExport.has(e)) byExport.set(e, comp);
@@ -415,6 +448,7 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
     primaryScopeExports,
     floatingScopeExports,
     nonCardStructureExports,
+    variantExports,
   };
 }
 
@@ -3066,6 +3100,34 @@ export function analyzeFile(
     );
   };
 
+  // ---- class-variant-override ----
+  // A class string shared through a const is reported once, at the const, not once per element that uses it.
+  const variantOverrideAt = new Set<number>();
+  const checkVariantOverride = (init: ts.JsxAttributeValue, o: Opening, exp: string) => {
+    if (!enabled.has('class-variant-override') || !idx.variantExports.has(exp)) return;
+    const seen = new Set<number>();
+    const owned: ClassToken[] = [];
+    for (const branch of collectClassBranches(init, false))
+      for (const t of branch)
+        if (!seen.has(t.at) && isVariantOwnedClass(t)) {
+          seen.add(t.at);
+          owned.push(t);
+        }
+    const first = owned.toSorted((a, b) => a.at - b.at)[0];
+    if (!first || variantOverrideAt.has(first.at)) return;
+    variantOverrideAt.add(first.at);
+    const classes = owned
+      .toSorted((a, b) => a.at - b.at)
+      .map((t) => t.cls)
+      .join(' ');
+    report(
+      'class-variant-override',
+      first.at,
+      classes,
+      `<${tagText(o.tagName)}> has a variant prop, and className restyles what it owns (${classes}).`,
+      `Choose the look with the variant, tone, size or radius prop (\`${run(`show ${idx.byExport.get(exp)?.id ?? '<id>'} --depth api`)}\`) and keep className for placement (w-*, self-*, col-span-*, order-*).`,
+    );
+  };
 
 
   // ---- walk ----
@@ -3097,6 +3159,8 @@ export function analyzeFile(
             tag: isIntrinsic(n.tagName) ? tagName : undefined,
             exp,
           });
+          if (exp && /^(className|class)$/.test(attrName))
+            checkVariantOverride(a.initializer, n, exp);
         }
         if (
           attrName === 'style' &&

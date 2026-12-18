@@ -125,6 +125,19 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('class-variant-override: variant-owned classes on a component with a variant prop; layout, focus and parts pass', async () => {
+    const rule = 'class-variant-override';
+    const fs = await findings('class-variant-override.tsx');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:6:warning:bg-accent-solid px-8 rounded-full`,
+        `${rule}:7:warning:shadow-md border border-border-subtle`,
+        `${rule}:13:warning:hover:bg-surface-muted ring-2`,
+      ],
+    );
+  });
+
   void it('css-component-override: selectors on [data-slot] or .cs-* that restyle or use !important; --cs-* theme rules pass', async () => {
     const rule = 'css-component-override';
     const fs = await findings('css-component-override.css');
@@ -198,7 +211,11 @@ void describe('caustic check', () => {
       '4:dark:bg-surface-raised',
       '4:hover:dark:text-text',
     ]);
-    assert.equal(fs.length, 2);
+    // A fill on Card overrides its variant, so the same line is also a class-variant-override.
+    assert.deepEqual(pick(fs, 'class-variant-override'), [
+      '4:bg-surface-muted dark:bg-surface-raised',
+    ]);
+    assert.equal(fs.length, 3);
   });
 
   void it('component-unknown: named imports the catalog does not export', async () => {

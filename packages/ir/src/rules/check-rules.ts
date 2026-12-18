@@ -33,6 +33,7 @@ export type CheckRuleId =
   | 'geometry-boundary-double'
   | 'geometry-container-full-radius'
   | 'geometry-slot-override'
+  | 'class-variant-override'
   | 'color-disabled-opacity'
   | 'compose-decorative-button-tone'
   | 'navlist-mixed-leading'
@@ -396,6 +397,17 @@ export const CHECK_RULES: CheckRule[] = [
     catches: '`box-content` or unconditional `[&_[data-slot=...]]` text color overrides.',
     why: 'Caustic components rely on `border-box` and child-owned five-tier ink hierarchy.',
     fix: 'Keep `border-box` sizing and let child slots own their own ink color tokens.',
+  },
+  {
+    id: 'class-variant-override',
+    severity: 'warning',
+    scope: 'component-adoption',
+    description:
+      'Fill, shadow, ring, border, radius or padding classes on a Caustic component that has a variant prop.',
+    catches:
+      'a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, and components without `className` pass.',
+    why: 'The variant prop sets the fill, edge, radius and inner space together so the component keeps its contrast, its hit area and its place on the emphasis ladder. A class on top wins over one of those values, the others stay, and the component no longer matches any variant in either theme.',
+    fix: 'Pick the variant, tone, size or radius prop that gives the look (`npx @caustic-ui/cli show <id> --depth api`). Keep `className` for placement in the parent (`w-full`, `self-start`, `col-span-2`). If no variant fits, compose a plain element from tokens instead of reshaping the component.',
   },
   {
     id: 'color-disabled-opacity',
