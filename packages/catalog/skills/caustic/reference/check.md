@@ -466,6 +466,18 @@ Severity: `warning`.
 
 **Fix.** Replace custom CSS grids and `@media` rules with `<AutoGrid>`, `<BentoGrid>`, `<SplitLayout>`, `<Switcher>`, or `@container` queries.
 
+<a id="css-component-override"></a>
+## css-component-override
+<!-- rule:css-component-override -->
+
+Severity: `warning`.
+
+**Catches** a rule in an app `.css` file whose selector styles a Caustic element, through a `data-slot` that is a Caustic component id or starts with one (`[data-slot="button"]`, `.toolbar [data-slot=nav-list-item]:hover`, `[data-slot=card] > *`) or through a `.cs-` class (`.cs-caption`), when the rule sets a property or uses `!important`. Rules on the app's own classes and slots pass, and so do `:not([data-slot])` and `:has(...)` filters, a selector whose element is the app's own (`[data-slot=nav-list-item]:hover .row-menu`), and rules that only set custom properties (`--cs-*` theme values), inside `@layer` or not.
+
+**Why.** Slot names and `.cs-` classes are internal structure, not API. A selector that reaches them breaks when a component changes its markup, beats the variant styles on specificity, and stops following the theme; `!important` also blocks the state styles (hover, focus, disabled) from applying.
+
+**Fix.** Use a component prop (`variant`, `tone`, `size`, `radius`) or a part with its own `className`. To retheme, set the `--cs-*` custom properties in a theme rule (`:root`, `[data-theme]`, or the same selector with only `--cs-*` declarations). Style your own wrapper class for placement.
+
 <a id="cli-version-mismatch"></a>
 ## cli-version-mismatch
 <!-- rule:cli-version-mismatch -->

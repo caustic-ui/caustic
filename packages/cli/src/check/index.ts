@@ -166,6 +166,10 @@ export async function run(
   }
 
   const idx = indexCatalog(catalog);
+  // Caustic data-slot values are a component id or start with one (nav-list-meta); anything else is the app's own slot.
+  const componentIds = Object.values(catalog.components).map((c) => c.id);
+  const isCausticSlot = (slot: string): boolean =>
+    componentIds.some((id) => slot === id || slot.startsWith(`${id}-`));
   const copied = copiedModules(opts.cwd);
   const resolveBarrel = createBarrelResolver(opts.cwd, copied, idx);
   const findings: Finding[] = [];
@@ -279,7 +283,7 @@ export async function run(
     const rel = relPath(opts.cwd, file);
     const lines = text.split('\n');
     const rawFindings = file.endsWith('.css')
-      ? analyzeCssFile(rel, text, selected)
+      ? analyzeCssFile(rel, text, selected, isCausticSlot)
       : analyzeFile(file, text, idx, theme, selected, copied, resolveBarrel);
     for (const f of rawFindings) {
       const s = suppression(lines, f);

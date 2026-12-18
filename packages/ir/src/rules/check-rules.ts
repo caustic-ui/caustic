@@ -38,6 +38,7 @@ export type CheckRuleId =
   | 'navlist-mixed-leading'
   | 'media-unconstrained-img'
   | 'css-custom-layout'
+  | 'css-component-override'
   | 'cli-version-mismatch'
   | 'motion-literal'
   | 'motion-overshoot'
@@ -438,6 +439,17 @@ export const CHECK_RULES: CheckRule[] = [
       'consumer `.css` files defining fixed multi-column `grid-template-columns` or `@media` viewport breakpoints.',
     why: "Hand-written CSS grids bypass Caustic's responsive layout primitives and cause narrow-viewport card overflow.",
     fix: 'Replace custom CSS grids and `@media` rules with `<AutoGrid>`, `<BentoGrid>`, `<SplitLayout>`, `<Switcher>`, or `@container` queries.',
+  },
+  {
+    id: 'css-component-override',
+    severity: 'warning',
+    scope: 'component-adoption',
+    description:
+      'An app CSS rule that restyles a Caustic component through its data-slot or a .cs-* class, or uses !important there.',
+    catches:
+      'a rule in an app `.css` file whose selector styles a Caustic element, through a `data-slot` that is a Caustic component id or starts with one (`[data-slot="button"]`, `.toolbar [data-slot=nav-list-item]:hover`, `[data-slot=card] > *`) or through a `.cs-` class (`.cs-caption`), when the rule sets a property or uses `!important`. Rules on the app\'s own classes and slots pass, and so do `:not([data-slot])` and `:has(...)` filters, a selector whose element is the app\'s own (`[data-slot=nav-list-item]:hover .row-menu`), and rules that only set custom properties (`--cs-*` theme values), inside `@layer` or not.',
+    why: 'Slot names and `.cs-` classes are internal structure, not API. A selector that reaches them breaks when a component changes its markup, beats the variant styles on specificity, and stops following the theme; `!important` also blocks the state styles (hover, focus, disabled) from applying.',
+    fix: 'Use a component prop (`variant`, `tone`, `size`, `radius`) or a part with its own `className`. To retheme, set the `--cs-*` custom properties in a theme rule (`:root`, `[data-theme]`, or the same selector with only `--cs-*` declarations). Style your own wrapper class for placement.',
   },
   {
     id: 'cli-version-mismatch',

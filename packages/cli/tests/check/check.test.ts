@@ -125,6 +125,23 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('css-component-override: selectors on [data-slot] or .cs-* that restyle or use !important; --cs-* theme rules pass', async () => {
+    const rule = 'css-component-override';
+    const fs = await findings('css-component-override.css');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:1:warning:.toolbar [data-slot="button"]`,
+        `${rule}:4:warning:.cs-caption`,
+        `${rule}:5:warning:.panel [data-slot=card]`,
+        `${rule}:9:warning:.inspector [data-slot='input']`,
+        `${rule}:21:warning:.sidebar [data-slot="nav-list"]`,
+      ],
+    );
+    assert.match(fs[2]?.message ?? '', /!important/);
+    assert.doesNotMatch(fs[0]?.message ?? '', /!important/);
+  });
+
   void it('token-literal: exempts CSS grid track templates while still flagging padding, gaps and non-grid widths', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'caustic-check-grid-'));
     try {
