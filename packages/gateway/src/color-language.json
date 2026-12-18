@@ -53,7 +53,7 @@
     },
     "chip": {
       "slots": ["chip-label"],
-      "reason": "Status chips keep their tone text on the soft hover and pressed fills; light success, danger and info text measure 4.0–4.4:1 there, which tokens accept as design-over-contrast warnings."
+      "reason": "Status chips keep their tone text on their wash-hover and wash-pressed faces (#152); light warning text on warning-wash-pressed measures 4.49:1, which tokens accept as a design-over-contrast warning."
     },
     "color-tile": {
       "slots": ["color-tile-mark"],
