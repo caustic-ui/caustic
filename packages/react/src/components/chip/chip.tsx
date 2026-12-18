@@ -94,7 +94,8 @@ export function Chip({
   const emphasis: ChipVariant = variant ?? 'soft';
   // Category: the hue of the index or kind (blue when unset). block is the neutral kind, so it takes the neutral classes.
   const key = hue === 'category' ? categoryKey(category) : undefined;
-  const hueClass = key !== undefined && key !== 'block' ? chipCategoryClass(emphasis, key) : '';
+  const hueClass =
+    key !== undefined && key !== 'block' ? chipCategoryClass(emphasis, key, interactive) : '';
   const colour: Tone | 'category' = hue === 'category' && hueClass === '' ? 'neutral' : hue;
 
   const body = (

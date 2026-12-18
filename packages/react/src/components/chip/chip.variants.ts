@@ -12,11 +12,11 @@ export type ChipVariant = 'soft' | 'outline';
 // Every on chip also draws a leading check (chip.tsx).
 // Category (tone category, a plugin kind or group, never a status): takes categoryTagClass plus chipCategoryClass.
 // A category chip never inverts to ink, on or off. block is neutral: chip.tsx gives it the neutral tone.
-// Hover and press on a neutral or category chip use fill-hover and fill-pressed, drawn as a background image over the face.
-// These are opaque colours mixed over the neutral surface below, not see-through layers. A status chip never takes them
-// (they would hide the tint): soft and outline show the tone's wash-hover and wash-pressed faces instead (toneStates in
-// the token source: the wash mixed toward the tone text, so the hue stays). Only interactive chips (buttons) react to the
-// pointer.
+// Hover and press on a neutral chip use fill-hover and fill-pressed, drawn as a background image over the face.
+// These are opaque colours mixed over the neutral surface below, not see-through layers. A status or category chip never
+// takes them (they would hide the hue): a status chip shows the tone's wash-hover and wash-pressed faces, a soft category
+// chip its face-hover and face-pressed (toneStates in the token source: the face mixed toward its ink, so the hue stays),
+// an outline category chip the tint of its own text. Only interactive chips (buttons) react to the pointer.
 // Disabled is a colour, not opacity: the tone drops out. Disabled rules come after the rest of each variant.
 
 // Neutral on: the ink inversion. The count inherits the on text colour.
@@ -121,11 +121,12 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
           'text-info-text shadow-[inset_0_0_0_1px_var(--color-info-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-info-edge),var(--cs-focus)] aria-pressed:not-disabled:bg-info-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-info)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-info),var(--cs-focus)]',
       },
 
-      // Hover and press exist only on interactive chips (buttons). Neutral and category chips take the neutral fills as
-      // background images, so an on chip keeps its ink under them; a status chip takes its tone's wash states.
+      // Hover and press exist only on interactive chips (buttons). A neutral chip takes the neutral fills as background
+      // images, so an on chip keeps its ink under them; a status chip takes its tone's wash states; a category chip takes
+      // its face states from chipCategoryClass.
       {
         interactive: true,
-        tone: ['neutral', 'category'],
+        tone: 'neutral',
         className:
           'hover:bg-[linear-gradient(var(--color-fill-hover),var(--color-fill-hover))] active:bg-[linear-gradient(var(--color-fill-pressed),var(--color-fill-pressed))]',
       },
@@ -254,7 +255,8 @@ export type ChipCategoryVariant = ChipVariant;
 
 /**
  * Per hue, the classes a category chip adds beyond categoryTagClass. Each on class carries the aria-pressed prefix written
- * out, so Tailwind generates it. onFace = the wash when on, onRing = the mark ring when on (outline), onEdge = the 40% edge when on (soft).
+ * out, so Tailwind generates it. onFace = the wash when on, onRing = the mark ring when on (outline), onEdge = the 40% edge when on (soft),
+ * faceStates = hover and press of the soft face (the face moved toward its ink: category-<hue>-face-hover and -pressed).
  */
 const HUE_CLASSES: Record<
   CategoryHue,
@@ -262,6 +264,7 @@ const HUE_CLASSES: Record<
     onFace: string;
     onRing: string;
     onEdge: string;
+    faceStates: string;
   }
 > = {
   green: {
@@ -269,54 +272,63 @@ const HUE_CLASSES: Record<
     onRing: 'aria-pressed:not-disabled:inset-ring-category-green',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-green/40',
+    faceStates: 'hover:bg-category-green-face-hover active:bg-category-green-face-pressed',
   },
   yellow: {
     onFace: 'aria-pressed:not-disabled:bg-category-yellow-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-yellow',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-yellow/40',
+    faceStates: 'hover:bg-category-yellow-face-hover active:bg-category-yellow-face-pressed',
   },
   coral: {
     onFace: 'aria-pressed:not-disabled:bg-category-coral-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-coral',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-coral/40',
+    faceStates: 'hover:bg-category-coral-face-hover active:bg-category-coral-face-pressed',
   },
   blue: {
     onFace: 'aria-pressed:not-disabled:bg-category-blue-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-blue',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-blue/40',
+    faceStates: 'hover:bg-category-blue-face-hover active:bg-category-blue-face-pressed',
   },
   purple: {
     onFace: 'aria-pressed:not-disabled:bg-category-purple-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-purple',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-purple/40',
+    faceStates: 'hover:bg-category-purple-face-hover active:bg-category-purple-face-pressed',
   },
   cobalt: {
     onFace: 'aria-pressed:not-disabled:bg-category-cobalt-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-cobalt',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-cobalt/40',
+    faceStates: 'hover:bg-category-cobalt-face-hover active:bg-category-cobalt-face-pressed',
   },
   teal: {
     onFace: 'aria-pressed:not-disabled:bg-category-teal-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-teal',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-teal/40',
+    faceStates: 'hover:bg-category-teal-face-hover active:bg-category-teal-face-pressed',
   },
   orange: {
     onFace: 'aria-pressed:not-disabled:bg-category-orange-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-orange',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-orange/40',
+    faceStates: 'hover:bg-category-orange-face-hover active:bg-category-orange-face-pressed',
   },
   pink: {
     onFace: 'aria-pressed:not-disabled:bg-category-pink-face',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-pink',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-pink/40',
+    faceStates: 'hover:bg-category-pink-face-hover active:bg-category-pink-face-pressed',
   },
 };
 
@@ -324,18 +336,30 @@ const HUE_CLASSES: Record<
 const OUTLINE_ON_WIDTH = 'aria-pressed:not-disabled:inset-ring-[1.5px]';
 
 /**
- * The classes of a category chip (tone category, a hued kind or group; block is neutral and takes the neutral classes).
- * Disabled drops the hue to the chip's own disabled colours (the base variant rules and the rules below).
+ * Hover and press of an outline category chip: the tint of its own text colour (currentColor) drawn as a background image,
+ * so it keeps the hue over the clear rest and over the face when on, and the category text stays readable in dark.
  */
-export function chipCategoryClass(variant: ChipCategoryVariant, key: CategoryHue): string {
+const OUTLINE_STATES =
+  'hover:bg-[linear-gradient(var(--color-tint-hover),var(--color-tint-hover))] active:bg-[linear-gradient(var(--color-tint-pressed),var(--color-tint-pressed))]';
+
+/**
+ * The classes of a category chip (tone category, a hued kind or group; block is neutral and takes the neutral classes).
+ * Disabled drops the hue to the chip's own disabled colours (the base variant rules and the rules below). An interactive
+ * chip (a button) also takes its hover and press, which keep the hue (never the neutral fill-hover and fill-pressed).
+ */
+export function chipCategoryClass(
+  variant: ChipCategoryVariant,
+  key: CategoryHue,
+  interactive = false,
+): string {
   const h = HUE_CLASSES[key];
   switch (variant) {
     case 'soft':
-      return `${categoryTagClass('soft', key)} ${h.onEdge}`;
+      return `${categoryTagClass('soft', key)} ${h.onEdge}${interactive ? ` ${h.faceStates}` : ''}`;
     case 'outline':
       // The category edge is an inset ring, so the neutral shadow-edge is cleared, and the focus and disabled edges are
       // restated: the focus ring keeps the ring, and the disabled edge is the neutral border-subtle.
-      return `${categoryTagClass('outline', key)} shadow-none focus-visible:shadow-focus disabled:shadow-none disabled:inset-ring-border-subtle ${h.onFace} ${OUTLINE_ON_WIDTH} ${h.onRing}`;
+      return `${categoryTagClass('outline', key)} shadow-none focus-visible:shadow-focus disabled:shadow-none disabled:inset-ring-border-subtle ${h.onFace} ${OUTLINE_ON_WIDTH} ${h.onRing}${interactive ? ` ${OUTLINE_STATES}` : ''}`;
     default:
       // A value outside the variant type draws no hue class.
       return '';
