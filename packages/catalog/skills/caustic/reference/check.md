@@ -55,11 +55,11 @@ line comment; it keeps the reason next to the code.
 
 Severity: `error`.
 
-**Catches** a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-4` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries).
+**Catches** a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-card` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries).
 
 **Why.** The Caustic theme replaces Tailwind's palette and scales. An unknown utility either compiles to nothing or bypasses the tokens, so the screen drifts from the system and breaks in the other theme.
 
-**Fix.** Use the token utility for the same job: `bg-danger-solid`, `p-4` or `p-8`, `text-text-secondary`, `text-small`, `shadow-md`. `npx @caustic-ui/cli tokens <group>` lists what exists. If no token fits, use the nearest one rather than a literal.
+**Fix.** Use the token utility for the same job: `bg-danger-solid`, a space role such as `p-card` or `gap-part`, `text-text-secondary`, `text-small`, `shadow-md`. `npx @caustic-ui/cli tokens <group>` lists what exists. If no token fits, use the nearest one rather than a literal.
 
 <a id="token-literal"></a>
 ## token-literal
@@ -224,7 +224,7 @@ Severity: `warning`.
 
 **Why.** Sibling spacing belongs to the parent container's flex or grid `gap-*` so every child stays reusable across layouts and hierarchy steps stay consistent.
 
-**Fix.** Remove the margin or `space-*` class and set `gap-*` on the enclosing flex or grid container (for example `flex flex-col gap-16` or `grid gap-24`).
+**Fix.** Remove the margin or `space-*` class and set `gap-*` on the enclosing flex or grid container named by its space role (for example `flex flex-col gap-blocks` or `grid gap-part`).
 
 <a id="layout-card-in-card"></a>
 ## layout-card-in-card
@@ -236,7 +236,7 @@ Severity: `error`.
 
 **Why.** Stacking framed surfaces inside framed surfaces creates visual clutter ("card soup"), shrinks usable content width, and breaks the boundary escalation order (Space, then Surface, then 1px Hairline).
 
-**Fix.** Separate groups inside a card with spacing (`gap-16` or `gap-24`) or a symmetric 1px hairline divider (`border-t border-border-subtle pt-24`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-4 gap-4`) instead of nesting one card inside another.
+**Fix.** Separate groups inside a card with a space role (`gap-blocks` or `gap-part`) or a symmetric 1px hairline divider (`border-t border-border-subtle pt-part`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-bezel gap-tile`) instead of nesting one card inside another.
 
 <a id="layout-section-gap"></a>
 ## layout-section-gap
@@ -246,9 +246,9 @@ Severity: `warning`.
 
 **Catches** a plain JSX element (`div`, `section`, ...) with a static class list whose direct children include two or more `SettingsList`, `Card` or `WellCard`, and whose classes have none of `gap-*`, `gap-x-*`, `gap-y-*`, `space-y-*`. A dynamic `className` (a variable, `cn()`, a template with holes) or a props spread is skipped, because the gap may come from elsewhere. A section with its own outer `mt-*` is reported by `layout-sibling-margin`.
 
-**Why.** Sections do not carry their own outer margin; the page sets the spacing between them with the parent `gap`. Without it the sections touch at 0px and nothing else reports it.
+**Why.** Sections do not carry their own outer margin; the page sets the spacing between them with the parent `gap`. Without it the sections touch with no space between them and nothing else reports it.
 
-**Fix.** Put `gap-16` or `gap-24` on the container (for example `grid gap-24` or `flex flex-col gap-24`).
+**Fix.** Put a space role gap on the container: `gap-part` between parts of one surface, `gap-stack` between sections (for example `grid gap-stack` or `flex flex-col gap-part`).
 
 <a id="layout-card-soup"></a>
 ## layout-card-soup
@@ -260,7 +260,7 @@ Severity: `warning`.
 
 **Why.** Defaulting every block to a framed card creates Card Soup and breaks Caustic's M1 Unframed hierarchy.
 
-**Fix.** Use M1 Unframed (`bg-bg` + `<SectionHeader>` + `gap-24`/`gap-48`) or `<Table>`/`<List>`/`<SettingsList>` where appropriate.
+**Fix.** Use M1 Unframed (`bg-bg` + `<SectionHeader>` + `gap-part`/`gap-band`) or `<Table>`/`<List>`/`<SettingsList>` where appropriate.
 
 <a id="layout-polar-ladder"></a>
 ## layout-polar-ladder
@@ -270,9 +270,9 @@ Severity: `warning`.
 
 **Catches** off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).
 
-**Why.** Caustic spacing locks onto the 10-step canonical Polar ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`) so hierarchy jumps stay consistent.
+**Why.** Layout spacing is named by role (`gap-part`, `p-card`), and the theme and density size each role, so hierarchy jumps stay consistent. An in-between raw step sits off the canonical Polar ladder and does not follow density.
 
-**Fix.** Snap to the canonical 10-step ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`). A midpoint rounds up (6 to 8, 10 to 12, 14 to 16, 20 to 24), or down (4, 8, 12, 16) when the box has a fixed height or must not grow.
+**Fix.** Use the space role for the job: `gap-inline` or `gap-actions` on one line, `gap-fields` in a form, `gap-blocks` or `gap-part` inside a surface, `gap-cards`, `gap-stack` or `gap-band` across a page, and `p-item`, `p-card` or `p-panel` for insets (`npx @caustic-ui/cli grammar` lists every role). Where a primitive keeps an audited raw step, round the midpoint up to the next canonical step, or down when the box has a fixed height or must not grow.
 
 <a id="layout-proximity"></a>
 ## layout-proximity

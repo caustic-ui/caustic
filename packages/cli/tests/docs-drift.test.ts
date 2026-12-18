@@ -289,12 +289,16 @@ void describe('docs and CLI drift guard', () => {
     const length = /(?<![\w.])\d+(?:\.\d+)?px\b/g;
     const ladder = /\b0, 4, 8\b/;
 
-    // reference/check.md is rendered from check-rules.ts and is held to the same rule where that file lives.
+    // One narrow allowance: reference/check.md documents token-literal, the rule whose subject is a literal length. Its
+    // section may show px lengths inside a code span (`w-[312px]`, the allowed hairline widths), because those are the
+    // literals the checker reports or lets pass. Prose there, and every other rule, still names spacing by role.
+    const literalRule = 'token-literal';
+    const codeSpan = /`[^`]*`/g;
     const reference = 'packages/catalog/skills/caustic/reference';
     const skillFiles = [
       'packages/catalog/skills/caustic/SKILL.md',
       ...readdirSync(join(repo, reference))
-        .filter((f) => f.endsWith('.md') && f !== 'check.md')
+        .filter((f) => f.endsWith('.md'))
         .map((f) => `${reference}/${f}`),
     ];
     const texts: { name: string; text: string }[] = [
@@ -307,10 +311,13 @@ void describe('docs and CLI drift guard', () => {
 
     const hits: string[] = [];
     for (const { name, text } of texts) {
+      let rule = '';
       for (const [i, line] of text.split('\n').entries()) {
         const at = `${name}:${i + 1}`;
+        rule = /^<!-- rule:([\w-]+) -->$/.exec(line)?.[1] ?? rule;
+        const literals = rule === literalRule ? line.replace(codeSpan, '') : line;
         for (const m of line.matchAll(rawStep)) hits.push(`${at}: raw spacing step ${m[0]}`);
-        for (const m of line.matchAll(length)) {
+        for (const m of literals.matchAll(length)) {
           const ok = invariants.some((inv) => inv.length === m[0] && inv.context.test(line));
           if (!ok) hits.push(`${at}: pixel length ${m[0]}`);
         }
