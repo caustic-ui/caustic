@@ -25,7 +25,6 @@ import {
   TOPOLOGY_KINDS,
   checkRuleDocsFor,
   GRAMMAR_DOMAIN_IDS,
-  designGrammar,
   grammarDomainsLine,
   promptFor,
   type Catalog,
