@@ -16,6 +16,9 @@ export declare const themes: {
   readonly light: Readonly<Record<string, string>>;
   readonly dark: Readonly<Record<string, string>>;
 };
+export declare const toneStateSteps: { readonly hover: number; readonly pressed: number };
+/** Tone state faces: name → [face token, ink token, mix step toward the ink]. */
+export declare const toneStates: Readonly<Record<string, readonly [string, string, number]>>;
 export declare const contrastRules: readonly (readonly [string, string, number, string, string?])[];
 export declare const spaceCanonical: readonly number[];
 export declare const space: Readonly<Record<string, number>>;

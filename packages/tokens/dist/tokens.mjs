@@ -3454,6 +3454,92 @@ export default {
     "md",
     "lg"
   ],
+  "toneStates": {
+    "success-solid-hover": [
+      "success-solid",
+      "success-on",
+      0.05
+    ],
+    "success-solid-pressed": [
+      "success-solid",
+      "success-on",
+      0.08
+    ],
+    "success-wash-hover": [
+      "success-wash",
+      "success-text",
+      0.05
+    ],
+    "success-wash-pressed": [
+      "success-wash",
+      "success-text",
+      0.08
+    ],
+    "warning-solid-hover": [
+      "warning-solid",
+      "warning-on",
+      0.05
+    ],
+    "warning-solid-pressed": [
+      "warning-solid",
+      "warning-on",
+      0.08
+    ],
+    "warning-wash-hover": [
+      "warning-wash",
+      "warning-text",
+      0.05
+    ],
+    "warning-wash-pressed": [
+      "warning-wash",
+      "warning-text",
+      0.08
+    ],
+    "danger-solid-hover": [
+      "danger-solid",
+      "danger-on",
+      0.04
+    ],
+    "danger-solid-pressed": [
+      "danger-solid",
+      "danger-on",
+      0.05
+    ],
+    "danger-wash-hover": [
+      "danger-wash",
+      "danger-text",
+      0.05
+    ],
+    "danger-wash-pressed": [
+      "danger-wash",
+      "danger-text",
+      0.08
+    ],
+    "info-solid-hover": [
+      "info-solid",
+      "info-on",
+      0.05
+    ],
+    "info-solid-pressed": [
+      "info-solid",
+      "info-on",
+      0.08
+    ],
+    "info-wash-hover": [
+      "info-wash",
+      "info-text",
+      0.05
+    ],
+    "info-wash-pressed": [
+      "info-wash",
+      "info-text",
+      0.08
+    ]
+  },
+  "toneStateSteps": {
+    "hover": 0.05,
+    "pressed": 0.08
+  },
   "contrastRules": [
     [
       "text",
@@ -3520,6 +3606,54 @@ export default {
       "info-solid",
       4.5,
       "label on a status fill"
+    ],
+    [
+      "success-on",
+      "success-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "success-on",
+      "success-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
+    ],
+    [
+      "warning-on",
+      "warning-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "warning-on",
+      "warning-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
+    ],
+    [
+      "danger-on",
+      "danger-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "danger-on",
+      "danger-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
+    ],
+    [
+      "info-on",
+      "info-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "info-on",
+      "info-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
     ],
     [
       "text-tertiary",
@@ -3708,6 +3842,20 @@ export default {
       "warn"
     ],
     [
+      "success-text",
+      "success-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "success-text",
+      "success-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
+      "warn"
+    ],
+    [
       "success",
       "surface",
       3,
@@ -3733,6 +3881,20 @@ export default {
       "warning-wash",
       4.5,
       "status text on its wash",
+      "warn"
+    ],
+    [
+      "warning-text",
+      "warning-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "warning-text",
+      "warning-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
       "warn"
     ],
     [
@@ -3764,6 +3926,20 @@ export default {
       "warn"
     ],
     [
+      "danger-text",
+      "danger-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "danger-text",
+      "danger-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
+      "warn"
+    ],
+    [
       "danger",
       "surface",
       3,
@@ -3789,6 +3965,20 @@ export default {
       "info-wash",
       4.5,
       "status text on its wash",
+      "warn"
+    ],
+    [
+      "info-text",
+      "info-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "info-text",
+      "info-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
       "warn"
     ],
     [

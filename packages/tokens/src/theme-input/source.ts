@@ -126,6 +126,19 @@ export function tokenThemeSpec(mode: 'light' | 'dark', name: string): string | u
   return typeof spec === 'string' ? spec : undefined;
 }
 
+/** `toneStates.<name>`: a tone state face as [face token, ink token, mix step toward the ink in OKLab]. */
+export function tokenToneState(
+  name: string,
+): readonly [face: string, ink: string, step: number] | undefined {
+  const value = group('toneStates')[name];
+  if (!Array.isArray(value)) return undefined;
+  const items: readonly unknown[] = value;
+  const [face, ink, step] = items;
+  return typeof face === 'string' && typeof ink === 'string' && typeof step === 'number'
+    ? [face, ink, step]
+    : undefined;
+}
+
 /** A contrast rule of the token build: foreground, background ("a@b" is a over b), minimum, note, level. */
 export type ContrastRule = readonly [
   fg: string,

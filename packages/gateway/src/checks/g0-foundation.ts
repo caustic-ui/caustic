@@ -87,6 +87,92 @@ function checkMonotonicLadder(
   }
 }
 
+/* G0-C1 · Tone state faces keep their tone (#152). For each toned face in each theme, the token build measures face,
+   hover and pressed as drawn (gamut-mapped sRGB back to OKLCH, contrast.json toneStates). A state passes when its hue is
+   within 6° of the face, its chroma is at least 0.6 × the face chroma, and hover moves lightness by at least 0.015, so
+   the change can be seen. These three numbers are fixed. A neutral overlay fails: it has no chroma. */
+const TONE_STATE_HUE_MAX = 6;
+const TONE_STATE_CHROMA_KEEP = 0.6;
+const TONE_STATE_HOVER_L_MIN = 0.015;
+
+type Oklch = readonly [l: number, c: number, h: number];
+function oklch(v: unknown): Oklch | null {
+  if (!Array.isArray(v) || v.length !== 3) return null;
+  const items: readonly unknown[] = v;
+  const [l, c, h] = items;
+  return typeof l === 'number' && typeof c === 'number' && typeof h === 'number' ? [l, c, h] : null;
+}
+
+export interface ToneStateHit {
+  where: string;
+  message: string;
+  expected: string;
+  actual: string;
+}
+
+/** G0-C1 over the toneStates list of contrast.json: one hit per state that loses its face's hue, chroma or visibility. */
+export function toneStateHits(report: unknown): ToneStateHit[] {
+  const list = getProp(report, 'toneStates');
+  if (!Array.isArray(list) || list.length === 0)
+    return [
+      {
+        where: 'packages/tokens/dist/contrast.json',
+        message: 'contrast.json has no toneStates; the tone state faces are not measured.',
+        expected: 'toneStates for every toned face and theme',
+        actual: 'missing',
+      },
+    ];
+  const hits: ToneStateHit[] = [];
+  for (const entry of list) {
+    const theme = String(getProp(entry, 'theme'));
+    const face = String(getProp(entry, 'face'));
+    const values = getProp(entry, 'oklch');
+    const f = oklch(getProp(values, 'face'));
+    const where = `${theme} · ${face}`;
+    if (!f) {
+      hits.push({ where, message: `${where}: no face value.`, expected: '[L, C, h]', actual: '—' });
+      continue;
+    }
+    for (const state of ['hover', 'pressed'] as const) {
+      const s = oklch(getProp(values, state));
+      const name = `${face}-${state}`;
+      if (!s) {
+        hits.push({
+          where,
+          message: `${name} (${theme}) has no value.`,
+          expected: '[L, C, h]',
+          actual: '—',
+        });
+        continue;
+      }
+      const dh = Math.abs(s[2] - f[2]) % 360;
+      const hue = Math.min(dh, 360 - dh);
+      if (hue > TONE_STATE_HUE_MAX)
+        hits.push({
+          where,
+          message: `${name} (${theme}) turns the hue by ${hue.toFixed(1)}°.`,
+          expected: `≤ ${TONE_STATE_HUE_MAX}°`,
+          actual: `${hue.toFixed(1)}°`,
+        });
+      if (s[1] < TONE_STATE_CHROMA_KEEP * f[1])
+        hits.push({
+          where,
+          message: `${name} (${theme}) loses chroma: ${s[1].toFixed(4)} against ${f[1].toFixed(4)} on the face (it reads gray).`,
+          expected: `≥ ${(TONE_STATE_CHROMA_KEEP * f[1]).toFixed(4)}`,
+          actual: s[1].toFixed(4),
+        });
+      if (state === 'hover' && Math.abs(s[0] - f[0]) < TONE_STATE_HOVER_L_MIN)
+        hits.push({
+          where,
+          message: `${name} (${theme}) moves lightness by ${Math.abs(s[0] - f[0]).toFixed(4)}; the hover cannot be seen.`,
+          expected: `≥ ${TONE_STATE_HOVER_L_MIN}`,
+          actual: Math.abs(s[0] - f[0]).toFixed(4),
+        });
+    }
+  }
+  return hits;
+}
+
 /** The text of a failed child process: its stdout, else its message (execFileSync throws an Error that carries stdout). */
 function failureOutput(e: unknown): string {
   const stdout = typeof e === 'object' && e !== null && 'stdout' in e ? e.stdout : undefined;
@@ -328,6 +414,22 @@ export async function g0(c: Collector): Promise<void> {
     });
   }
 
-  // 9. Colour language color.slot-contrast: slot contrast pairs (warnings unless contrastBlocking in src/color-language.json).
+  // 9. G0-C1 · Tone state faces keep their tone: hue, chroma and a visible hover step (contrast.json toneStates).
+  const contrastPath = join(tokensDist, 'contrast.json');
+  const report: unknown = existsSync(contrastPath)
+    ? JSON.parse(readFileSync(contrastPath, 'utf8'))
+    : null;
+  for (const h of toneStateHits(report))
+    c.fail({
+      gate: 'G0',
+      check: 'G0-C1 tone-state',
+      where: h.where,
+      message: h.message,
+      expected: h.expected,
+      actual: h.actual,
+      fix: 'Tone state faces mix the face toward its own ink (toneStates in packages/ir/src/foundation/tokens.mjs); never paint a neutral fill on a toned face. Run pnpm ir.',
+    });
+
+  // 10. Colour language color.slot-contrast: slot contrast pairs (warnings unless contrastBlocking in src/color-language.json).
   colorContrast(c);
 }

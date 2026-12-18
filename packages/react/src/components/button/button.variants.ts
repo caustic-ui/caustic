@@ -6,9 +6,12 @@ import type { VariantFn } from '../../lib/cva-types.ts';
 export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
 
 // Emphasis is ink, so neutral solid (surface-inverse, text-inverse) is the primary
-// button. Hover and pressed are a translucent overlay (fill-hover, fill-pressed) over the face, never a separate colour:
-// a filled face takes it as a background image on top of its colour, a transparent face takes it as its colour. Status
-// tones are tone-solid / tone-on (solid), tone-wash + tone-text (soft), surface + tone-edge + tone-text (outline), tone-text (ghost).
+// button. Neutral hover and pressed use fill-hover and fill-pressed. These are opaque colours mixed over the neutral
+// surface below, not see-through layers: a filled face takes them as a background image on top of its colour, a
+// transparent face takes them as its colour. Status tones are tone-solid / tone-on (solid), tone-wash + tone-text (soft),
+// surface + tone-edge + tone-text (outline), tone-text (ghost). A neutral fill would hide the tint, so a toned button takes
+// its own state faces: solid moves to tone-solid-hover / -pressed, and soft, outline and ghost show tone-wash-hover /
+// -pressed (toneStates in the token source: the face mixed toward its ink, so the hue stays).
 const OVERLAY_HOVER =
   'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]';
 const OVERLAY_PRESSED =
@@ -61,29 +64,53 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
       {
         variant: 'solid',
         tone: 'success',
-        className: `bg-success-solid text-success-on ${OVERLAY}`,
+        className:
+          'bg-success-solid text-success-on hover:bg-success-solid-hover active:bg-success-solid-pressed',
       },
       {
         variant: 'solid',
         tone: 'warning',
-        className: `bg-warning-solid text-warning-on ${OVERLAY}`,
+        className:
+          'bg-warning-solid text-warning-on hover:bg-warning-solid-hover active:bg-warning-solid-pressed',
       },
-      { variant: 'solid', tone: 'danger', className: `bg-danger-solid text-danger-on ${OVERLAY}` },
-      { variant: 'solid', tone: 'info', className: `bg-info-solid text-info-on ${OVERLAY}` },
+      {
+        variant: 'solid',
+        tone: 'danger',
+        className:
+          'bg-danger-solid text-danger-on hover:bg-danger-solid-hover active:bg-danger-solid-pressed',
+      },
+      {
+        variant: 'solid',
+        tone: 'info',
+        className:
+          'bg-info-solid text-info-on hover:bg-info-solid-hover active:bg-info-solid-pressed',
+      },
       // soft: the wash (neutral = surface-muted)
       { variant: 'soft', tone: 'neutral', className: `bg-surface-muted text-text ${OVERLAY}` },
       {
         variant: 'soft',
         tone: 'success',
-        className: `bg-success-wash text-success-text ${OVERLAY}`,
+        className:
+          'bg-success-wash text-success-text hover:bg-success-wash-hover active:bg-success-wash-pressed',
       },
       {
         variant: 'soft',
         tone: 'warning',
-        className: `bg-warning-wash text-warning-text ${OVERLAY}`,
+        className:
+          'bg-warning-wash text-warning-text hover:bg-warning-wash-hover active:bg-warning-wash-pressed',
       },
-      { variant: 'soft', tone: 'danger', className: `bg-danger-wash text-danger-text ${OVERLAY}` },
-      { variant: 'soft', tone: 'info', className: `bg-info-wash text-info-text ${OVERLAY}` },
+      {
+        variant: 'soft',
+        tone: 'danger',
+        className:
+          'bg-danger-wash text-danger-text hover:bg-danger-wash-hover active:bg-danger-wash-pressed',
+      },
+      {
+        variant: 'soft',
+        tone: 'info',
+        className:
+          'bg-info-wash text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed',
+      },
       // outline: surface with crisp inset border
       {
         variant: 'outline',
@@ -93,22 +120,26 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
       {
         variant: 'outline',
         tone: 'success',
-        className: `bg-surface text-success-text inset-ring inset-ring-success-edge ${OVERLAY}`,
+        className:
+          'bg-surface text-success-text inset-ring inset-ring-success-edge hover:bg-success-wash-hover active:bg-success-wash-pressed',
       },
       {
         variant: 'outline',
         tone: 'warning',
-        className: `bg-surface text-warning-text inset-ring inset-ring-warning-edge ${OVERLAY}`,
+        className:
+          'bg-surface text-warning-text inset-ring inset-ring-warning-edge hover:bg-warning-wash-hover active:bg-warning-wash-pressed',
       },
       {
         variant: 'outline',
         tone: 'danger',
-        className: `bg-surface text-danger-text inset-ring inset-ring-danger-edge ${OVERLAY}`,
+        className:
+          'bg-surface text-danger-text inset-ring inset-ring-danger-edge hover:bg-danger-wash-hover active:bg-danger-wash-pressed',
       },
       {
         variant: 'outline',
         tone: 'info',
-        className: `bg-surface text-info-text inset-ring inset-ring-info-edge ${OVERLAY}`,
+        className:
+          'bg-surface text-info-text inset-ring inset-ring-info-edge hover:bg-info-wash-hover active:bg-info-wash-pressed',
       },
       // ghost: no face until hover
       {
@@ -119,22 +150,22 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
       {
         variant: 'ghost',
         tone: 'success',
-        className: `bg-transparent text-success-text hover:bg-fill-hover active:bg-fill-pressed ${CLEAR}`,
+        className: `bg-transparent text-success-text hover:bg-success-wash-hover active:bg-success-wash-pressed ${CLEAR}`,
       },
       {
         variant: 'ghost',
         tone: 'warning',
-        className: `bg-transparent text-warning-text hover:bg-fill-hover active:bg-fill-pressed ${CLEAR}`,
+        className: `bg-transparent text-warning-text hover:bg-warning-wash-hover active:bg-warning-wash-pressed ${CLEAR}`,
       },
       {
         variant: 'ghost',
         tone: 'danger',
-        className: `bg-transparent text-danger-text hover:bg-fill-hover active:bg-fill-pressed ${CLEAR}`,
+        className: `bg-transparent text-danger-text hover:bg-danger-wash-hover active:bg-danger-wash-pressed ${CLEAR}`,
       },
       {
         variant: 'ghost',
         tone: 'info',
-        className: `bg-transparent text-info-text hover:bg-fill-hover active:bg-fill-pressed ${CLEAR}`,
+        className: `bg-transparent text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed ${CLEAR}`,
       },
     ],
     defaultVariants: { tone: 'neutral', variant: 'solid', size: 'md', fieldHeight: false },

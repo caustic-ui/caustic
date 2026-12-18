@@ -34,6 +34,7 @@ import {
   type GeometryConfig,
   type RuleId as GeometryRuleId,
 } from './checks/geometry-language.ts';
+import { toneStateHits } from './checks/g0-foundation.ts';
 import {
   fontMonoHits,
   literalColorHits,
@@ -73,6 +74,10 @@ const known = new Set([
   'surface-inverse',
   'surface-muted',
   'danger-wash',
+  'danger-wash-hover',
+  'danger-wash-pressed',
+  'danger-solid-hover',
+  'danger-solid-pressed',
   'danger-edge',
   'text-primary',
   'text-disabled',
@@ -172,6 +177,30 @@ const ruleCases: RuleCase[] = [
     name: 'pressed chip turns ink',
     src: v(
       "export const x = cva('aria-pressed:bg-surface-inverse', { variants: { tone: { danger: 'bg-danger-wash text-danger-text' } } });",
+    ),
+  },
+  {
+    rule: 'color.emphasis-steady',
+    hit: true,
+    name: 'toned compound takes the neutral overlay through a constant (#152)',
+    src: v(
+      "const OVERLAY = 'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]';\nexport const x = cva('', { variants: { tone: { neutral: '', danger: '' }, variant: { soft: '' } }, compoundVariants: [{ variant: 'soft', tone: 'danger', className: `bg-danger-wash text-danger-text ${OVERLAY}` }] });",
+    ),
+  },
+  {
+    rule: 'color.emphasis-steady',
+    hit: true,
+    name: 'toned ghost takes the neutral hover plate (#152)',
+    src: v(
+      "export const x = cva('', { variants: { tone: { neutral: '', danger: '' }, variant: { ghost: '' } }, compoundVariants: [{ variant: 'ghost', tone: 'danger', className: 'bg-transparent text-danger-text hover:bg-fill-hover active:bg-fill-pressed' }] });",
+    ),
+  },
+  {
+    rule: 'color.emphasis-steady',
+    hit: false,
+    name: 'toned faces take their own state faces, neutral keeps the neutral fills (#152)',
+    src: v(
+      "const OVERLAY = 'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]';\nexport const x = cva('aria-pressed:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]', { variants: { tone: { neutral: '', danger: '' }, variant: { solid: '', soft: '', outline: '', ghost: '' } }, compoundVariants: [{ variant: 'soft', tone: 'neutral', className: `bg-surface-muted ${OVERLAY}` }, { variant: 'solid', tone: 'danger', className: 'bg-danger-solid hover:bg-danger-solid-hover active:bg-danger-solid-pressed' }, { variant: 'soft', tone: 'danger', className: 'bg-danger-wash hover:bg-danger-wash-hover active:bg-danger-wash-pressed' }, { variant: 'outline', tone: 'danger', className: 'bg-surface-muted hover:bg-danger-wash-hover active:bg-danger-wash-pressed' }, { variant: 'ghost', tone: 'danger', className: 'bg-transparent hover:bg-danger-wash-hover active:bg-danger-wash-pressed' }] });",
     ),
   },
   {
@@ -1106,6 +1135,72 @@ console.log(
   `\n${snippetCases.length - snippetFailed}/${snippetCases.length} G2 rule cases correct`,
 );
 
+// ── G0-C1: tone state faces keep their tone (#152) ──
+// The pass case is the shipped light danger wash. The fail case is today's gray overlay: the hover and pressed of a toned
+// face were the neutral fill composited over the page (gray-light-950 5% and 8% over bg), so they carry no chroma.
+const toneStateCases: { name: string; hit: boolean; report: unknown }[] = [
+  {
+    name: 'wash moved toward its ink keeps hue and chroma',
+    hit: false,
+    report: {
+      toneStates: [
+        {
+          theme: 'light',
+          face: 'danger-wash',
+          oklch: {
+            face: [0.95, 0.02, 33],
+            hover: [0.9285, 0.0258, 33],
+            pressed: [0.9156, 0.0292, 33],
+          },
+        },
+      ],
+    },
+  },
+  {
+    name: 'gray overlay on a toned face (fill-hover over bg)',
+    hit: true,
+    report: {
+      toneStates: [
+        {
+          theme: 'light',
+          face: 'danger-wash',
+          oklch: { face: [0.95, 0.02, 33], hover: [0.9415, 0, 0], pressed: [0.9207, 0, 0] },
+        },
+      ],
+    },
+  },
+  {
+    name: 'hover too close to the face to be seen',
+    hit: true,
+    report: {
+      toneStates: [
+        {
+          theme: 'dark',
+          face: 'success-solid',
+          oklch: {
+            face: [0.74, 0.135, 150],
+            hover: [0.735, 0.134, 150],
+            pressed: [0.7, 0.13, 150],
+          },
+        },
+      ],
+    },
+  },
+  { name: 'missing measurements', hit: true, report: {} },
+];
+let toneStateFailed = 0;
+for (const k of toneStateCases) {
+  const hits = toneStateHits(k.report);
+  const ok = k.hit ? hits.length > 0 : hits.length === 0;
+  if (!ok) toneStateFailed++;
+  console.log(
+    `${ok ? (k.hit ? 'CATCH' : 'PASS ') : 'MISS '} G0-C1 ${k.name}${ok ? '' : `: expected ${k.hit ? 'a hit' : 'no hit'}, got ${hits.map((h) => h.message).join(' | ') || 'nothing'}`}`,
+  );
+}
+console.log(
+  `\n${toneStateCases.length - toneStateFailed}/${toneStateCases.length} G0 tone state cases correct\n`,
+);
+
 // ── G-4: gateway rule names never collide with each other, with grammar clause numbers, or with `caustic check` rules ──
 const gatewayNames = [COLOR_RULES, SPATIAL_RULES, TYPOGRAPHY_RULES, GEOMETRY_RULES].flatMap((r) =>
   Object.values(r),
@@ -1137,5 +1232,12 @@ console.log(
 );
 
 process.exit(
-  ruleFailed || langFailed || snippetFailed || nameProblems.length || unknownGates.length ? 1 : 0,
+  ruleFailed ||
+    langFailed ||
+    snippetFailed ||
+    toneStateFailed ||
+    nameProblems.length ||
+    unknownGates.length
+    ? 1
+    : 0,
 );

@@ -12,8 +12,11 @@ export type ChipVariant = 'soft' | 'outline';
 // Every on chip also draws a leading check (chip.tsx).
 // Category (tone category, a plugin kind or group, never a status): takes categoryTagClass plus chipCategoryClass.
 // A category chip never inverts to ink, on or off. block is neutral: chip.tsx gives it the neutral tone.
-// Hover and press are the translucent fill-hover and fill-pressed layers, drawn as a background image over the face so the
-// face colour stays under them. Only interactive chips (buttons) react to the pointer.
+// Hover and press on a neutral or category chip use fill-hover and fill-pressed, drawn as a background image over the face.
+// These are opaque colours mixed over the neutral surface below, not see-through layers. A status chip never takes them
+// (they would hide the tint): soft and outline show the tone's wash-hover and wash-pressed faces instead (toneStates in
+// the token source: the wash mixed toward the tone text, so the hue stays). Only interactive chips (buttons) react to the
+// pointer.
 // Disabled is a colour, not opacity: the tone drops out. Disabled rules come after the rest of each variant.
 
 // Neutral on: the ink inversion. The count inherits the on text colour.
@@ -118,10 +121,11 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
           'text-info-text shadow-[inset_0_0_0_1px_var(--color-info-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-info-edge),var(--cs-focus)] aria-pressed:not-disabled:bg-info-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-info)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-info),var(--cs-focus)]',
       },
 
-      // Hover and press exist only on interactive chips (buttons). The layers are background images, so an on chip keeps
-      // its ink or wash under them.
+      // Hover and press exist only on interactive chips (buttons). Neutral and category chips take the neutral fills as
+      // background images, so an on chip keeps its ink under them; a status chip takes its tone's wash states.
       {
         interactive: true,
+        tone: ['neutral', 'category'],
         className:
           'hover:bg-[linear-gradient(var(--color-fill-hover),var(--color-fill-hover))] active:bg-[linear-gradient(var(--color-fill-pressed),var(--color-fill-pressed))]',
       },
@@ -130,6 +134,26 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
         variant: ['soft', 'outline'],
         tone: 'neutral',
         className: 'hover:text-text',
+      },
+      {
+        interactive: true,
+        tone: 'success',
+        className: 'hover:bg-success-wash-hover active:bg-success-wash-pressed',
+      },
+      {
+        interactive: true,
+        tone: 'warning',
+        className: 'hover:bg-warning-wash-hover active:bg-warning-wash-pressed',
+      },
+      {
+        interactive: true,
+        tone: 'danger',
+        className: 'hover:bg-danger-wash-hover active:bg-danger-wash-pressed',
+      },
+      {
+        interactive: true,
+        tone: 'info',
+        className: 'hover:bg-info-wash-hover active:bg-info-wash-pressed',
       },
 
       // Removable: the × target (chipRemoveVariants) sits 4px from the end, concentric with the height.
