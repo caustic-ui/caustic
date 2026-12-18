@@ -27,6 +27,13 @@ declare module '@caustic-ui/tokens/tokens' {
     space: Record<string, number>;
     /** Semantic gaps and paddings: name → px. */
     spaceSemantic: Record<string, number>;
+    /** Space roles (gap-part, p-dialog): kind and px per density. Only `default` is emitted as CSS today. */
+    spaceRoles: Record<
+      string,
+      { kind: 'inset' | 'gap'; compact: number; default: number; spacious: number; pad?: string }
+    >;
+    /** Large type roles and the role they step down to below breakpoint.compact. */
+    typeCompact: Record<string, string>;
     /** Line widths in px (never spacing). */
     stroke: Record<string, number>;
     hangul: { lang: string; tracking: [number, number][] };
@@ -48,6 +55,10 @@ declare module '@caustic-ui/tokens/tokens' {
       shift: Record<string, number>;
       stagger: { step: number; max: number };
     };
+    /** Page container widths (rem): narrow, md, lg, xl. */
+    pageWidth: Record<string, string>;
+    /** Shell chrome sizes in px: header-h, rail, sidebar-sm … */
+    shell: Record<string, number>;
     studio: Record<string, number>;
     z: Record<string, number>;
     breakpoint: Record<string, number>;

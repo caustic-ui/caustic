@@ -1,6 +1,6 @@
 // Shared canonical routing, structural signature, and SL2 rhythm validation functions
 // used across @caustic-ui/catalog, @caustic-ui/cli, and downstream catalog consumers.
-import { CANONICAL_GAP_TOKENS } from '../foundation/token-scales.generated.ts';
+import { SPACE_DENSITIES, SPACE_ROLE_SCALE } from '../foundation/token-scales.generated.ts';
 import type { CompositionArchetypeGrammar } from '../grammar/archetypes/_schema.ts';
 
 export const ROUTING_STOP_WORDS: ReadonlySet<string> = new Set([
@@ -183,46 +183,27 @@ export function canonicalSignature(arch: CanonicalSignatureInput): string {
   ].join('|');
 }
 
-const canonicalGapSet: ReadonlySet<string> = new Set(CANONICAL_GAP_TOKENS);
-
-function rhythmGapPx(token: string): number {
-  const num = Number(token.replace(/^gap-/, ''));
-  return Number.isFinite(num) ? num : -1;
-}
-
 export type Sl2RhythmInput = Pick<CompositionArchetypeGrammar, 'id' | 'surfaceMode' | 'rhythm'>;
 
-/** Validate SL2 spacing hierarchy (sectionGap >= blockGap >= lockupGap for non-M3) and canonical gap tokens. */
+/**
+ * Validate the SL2 spacing hierarchy (sectionGap >= blockGap >= lockupGap, the last pair skipped for M3 trays) in every
+ * density, reading the role sizes from the token scale so a theme density can never invert an archetype.
+ */
 export function validateSl2Rhythm(arch: Sl2RhythmInput): string[] {
   const errors: string[] = [];
-  if (!canonicalGapSet.has(arch.rhythm.sectionGap)) {
-    errors.push(
-      `archetype ${arch.id}: sectionGap (${arch.rhythm.sectionGap}) is not in CANONICAL_GAP_TOKENS`,
-    );
-  }
-  if (!canonicalGapSet.has(arch.rhythm.blockGap)) {
-    errors.push(
-      `archetype ${arch.id}: blockGap (${arch.rhythm.blockGap}) is not in CANONICAL_GAP_TOKENS`,
-    );
-  }
-  if (!canonicalGapSet.has(arch.rhythm.lockupGap)) {
-    errors.push(
-      `archetype ${arch.id}: lockupGap (${arch.rhythm.lockupGap}) is not in CANONICAL_GAP_TOKENS`,
-    );
-  }
-
-  const secPx = rhythmGapPx(arch.rhythm.sectionGap);
-  const blkPx = rhythmGapPx(arch.rhythm.blockGap);
-  const lckPx = rhythmGapPx(arch.rhythm.lockupGap);
-  if (secPx >= 0 && blkPx >= 0 && secPx < blkPx) {
-    errors.push(
-      `archetype ${arch.id}: SL2 hierarchy violated: sectionGap (${arch.rhythm.sectionGap}) must be >= blockGap (${arch.rhythm.blockGap})`,
-    );
-  }
-  if (arch.surfaceMode !== 'M3' && blkPx >= 0 && lckPx >= 0 && blkPx < lckPx) {
-    errors.push(
-      `archetype ${arch.id}: SL2 hierarchy violated: blockGap (${arch.rhythm.blockGap}) must be >= lockupGap (${arch.rhythm.lockupGap})`,
-    );
+  const { sectionGap, blockGap, lockupGap } = arch.rhythm;
+  for (const density of SPACE_DENSITIES) {
+    const px = (role: typeof sectionGap) => (role === 'none' ? 0 : SPACE_ROLE_SCALE[role][density]);
+    if (px(sectionGap) < px(blockGap)) {
+      errors.push(
+        `archetype ${arch.id}: SL2 hierarchy violated (${density}): sectionGap (${sectionGap}) must be >= blockGap (${blockGap})`,
+      );
+    }
+    if (arch.surfaceMode !== 'M3' && px(blockGap) < px(lockupGap)) {
+      errors.push(
+        `archetype ${arch.id}: SL2 hierarchy violated (${density}): blockGap (${blockGap}) must be >= lockupGap (${lockupGap})`,
+      );
+    }
   }
   return errors;
 }

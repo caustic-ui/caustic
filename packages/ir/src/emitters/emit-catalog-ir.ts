@@ -115,6 +115,9 @@ const SPACE_ROLE_ORDER: readonly {
   { a: 'turn', b: 'beat', factor: 2, strict: false },
 ];
 
+/** How many times `name:` is declared in a stylesheet. */
+const declarations = (css: string, name: string) => css.split(`${name}:`).length - 1;
+
 /**
  * G-7 and G-8: space role names collide with no other spacing name and with no other role, every role is emitted
  * where gap-<role> and p-<role> can reach it, and the ordering rules hold in all three densities. `rootCss` is the
@@ -123,16 +126,15 @@ const SPACE_ROLE_ORDER: readonly {
 export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
   const problems: string[] = [];
   const roles = Object.entries(T.spaceRoles);
-  const count = (css: string, name: string) => css.split(`${name}:`).length - 1;
   const seen = new Set<string>();
   for (const [role, spec] of roles) {
     if (seen.has(role)) problems.push(`space role ${role}: listed twice`);
     seen.add(role);
-    if (count(rootCss, `--cs-space-${role}`) !== 1)
+    if (declarations(rootCss, `--cs-space-${role}`) !== 1)
       problems.push(`space role ${role}: --cs-space-${role} must be defined exactly once`);
     const spacing = `--spacing-${role}`;
     const target = spec.pad ? `var(--cs-${spec.pad})` : `var(--cs-space-${role})`;
-    if (count(themeCss, spacing) !== 1)
+    if (declarations(themeCss, spacing) !== 1)
       problems.push(`space role ${role}: ${spacing} collides with another spacing name`);
     else if (!themeCss.includes(`${spacing}: ${target};`))
       problems.push(`space role ${role}: ${spacing} must point at ${target}`);

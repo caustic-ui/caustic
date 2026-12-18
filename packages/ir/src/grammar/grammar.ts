@@ -1,22 +1,35 @@
 // Caustic Design Grammar v2 — single source of truth (pure TypeScript + Zod).
 // Encodes the generative design domains (GRAMMAR_DOMAIN_IDS lists them)
-// so agents, docs, and static checkers read one typed definition, with spacing scales derived from @caustic-ui/tokens.
+// so agents, docs, and static checkers read one typed definition. Values are named, never written as pixels: theme
+// tokens (field-md, text-body), space roles (gap-part, p-card), or invariants a theme must not change ({ value, unit,
+// reason }). `pnpm catalog:check` fails on any other number (grammar-values.ts).
 import { z } from 'zod';
 import { CONCENTRIC_INNER_RADIUS } from '../foundation/style-vocab.ts';
 import {
-  GRAMMAR_GAP_ALIASES,
   PAGE_WIDTH_TOKENS,
   RADIUS_TOKENS,
-  SPACE_CANONICAL_PX,
-  SURFACE_PADDINGS_PX,
+  SPACE_ROLE_SCALE,
+  SPACE_ROLES,
+  THEME_TOKENS,
   type PageWidthToken,
   type RadiusTokenId,
+  type SpaceRole,
+  type ThemeToken,
 } from '../foundation/token-scales.generated.ts';
 import {
   CompositionArchetypesSchema,
   compositionArchetypes,
   type CompositionArchetypeGrammar,
 } from './archetypes/index.ts';
+import {
+  GapRoleRef,
+  InsetRoleRef,
+  Invariant,
+  SpaceRoleRef,
+  ThemeTokenRef,
+  type InvariantGrammar,
+  type SpaceRoleOrNone,
+} from './grammar-values.ts';
 
 export { RADIUS_TOKENS, type CompositionArchetypeGrammar, type RadiusTokenId };
 
@@ -47,12 +60,9 @@ const SurfaceMode = z.object({
   id: z.enum(['unframed', 'standalone-matte', 'framed-bento-shell']),
   name: z.string(),
   surfaces: z.string(),
-  outerBezelPx: z.number().nullable(),
-  outerBezelToken: z.string().nullable(),
-  gapPx: z.record(z.string(), z.number()),
-  gapTokens: z.string(),
-  innerPadPx: z.number().nullable(),
-  innerPadToken: z.string().nullable(),
+  outerBezel: InsetRoleRef.nullable(),
+  gap: z.record(z.string(), GapRoleRef),
+  innerPad: InsetRoleRef.nullable(),
   concentricRule: z.string(),
   guidance: z.string(),
 });
@@ -63,6 +73,7 @@ const BoundaryDomain = z.object({
   BL1: z.object({
     title: z.string(),
     escalationOrder: z.tuple([z.literal('space'), z.literal('surface'), z.literal('hairline')]),
+    hairline: Invariant,
     rule: z.string(),
     neverDuplicate: z.array(z.string()),
   }),
@@ -74,8 +85,7 @@ const BoundaryDomain = z.object({
   BL3: z.object({
     title: z.string(),
     symmetricBandRule: z.object({
-      gapPx: z.number(),
-      paddingTopPx: z.number(),
+      role: GapRoleRef,
       classes: z.string(),
       rule: z.string(),
     }),
@@ -96,9 +106,7 @@ const SpatialDecisionRow = z.object({
   id: z.string(),
   relationship: z.string(),
   tier: z.string(),
-  productDefault: z.string(),
-  spacious: z.string(),
-  compact: z.string(),
+  role: SpaceRoleRef,
 });
 
 const SpatialDomain = z.object({
@@ -124,9 +132,9 @@ const SpatialDomain = z.object({
   }),
   SL4: z.object({
     title: z.string(),
-    canonicalLadderPx: z.array(z.number()).min(1),
-    semanticGapAliases: z.record(z.string(), z.number()),
-    surfacePaddingsPx: z.record(z.string(), z.number()),
+    insetRoles: z.array(InsetRoleRef).min(1),
+    gapRoles: z.array(GapRoleRef).min(1),
+    steps: z.array(ThemeTokenRef).min(1),
     rule: z.string(),
   }),
 });
@@ -136,9 +144,9 @@ const SpatialDomain = z.object({
 const SizingFamily = z.object({
   id: z.string(),
   name: z.string(),
-  heightsPx: z.record(z.string(), z.number()),
+  heights: z.record(z.string(), z.union([ThemeTokenRef, Invariant])),
   defaultSize: z.string().nullable(),
-  compactDeltaPx: z.number().nullable(),
+  compact: z.string().nullable(),
   notes: z.string(),
 });
 
@@ -152,10 +160,10 @@ const SizingDomain = z.object({
   }),
   SZ2: z.object({
     title: z.string(),
-    iconScalePx: z.record(z.string(), z.number()),
+    iconScale: z.record(z.string(), ThemeTokenRef),
     iconBoxRule: z.string(),
     multiLineAlignment: z.string(),
-    hitTargetFloorPx: z.number(),
+    hitTargetFloor: Invariant,
     boxSizingInvariant: z.literal('border-box'),
   }),
 });
@@ -165,16 +173,10 @@ const SizingDomain = z.object({
 const TypeRoleStep = z.object({
   role: z.string(),
   family: z.enum(['ui', 'mono']),
-  sizePx: z.number(),
-  lineHeightPx: z.number(),
+  token: ThemeTokenRef,
   weight: z.number(),
   trackingEm: z.number(),
-  compactBelow720Px: z
-    .object({
-      sizePx: z.number(),
-      lineHeightPx: z.number(),
-    })
-    .optional(),
+  stepsDownBelowBreakpoint: z.boolean().optional(),
 });
 
 const TypographicPairing = z.object({
@@ -193,8 +195,8 @@ const TypographyDomain = z.object({
   title: z.string(),
   TL1: z.object({
     title: z.string(),
-    minFloorPx: z.number(),
-    responsiveBreakpointPx: z.number(),
+    minFloor: Invariant,
+    responsiveBreakpoint: Invariant,
     responsiveRule: z.string(),
     uiScale: uniqueBy(TypeRoleStep, (s) => s.role, 'UI type role'),
     codeScale: uniqueBy(TypeRoleStep, (s) => s.role, 'code type role'),
@@ -232,7 +234,7 @@ const TypographyDomain = z.object({
     title: z.string(),
     headingWrap: z.string(),
     ligatureSuppression: z.object({
-      fromSizePx: z.number(),
+      fromToken: ThemeTokenRef,
       roles: z.array(z.string()),
       cssRule: z.string(),
     }),
@@ -274,7 +276,7 @@ const GeometryDomain = z.object({
     title: z.string(),
     squircleMultiplier: z.number(),
     fallbackScale: z.number(),
-    baseRadiiPx: z.record(z.enum(RADIUS_TOKENS), z.number()),
+    radii: z.array(ThemeTokenRef).min(1),
     fullRadiusRule: z.string(),
   }),
   GL2: z.object({
@@ -319,15 +321,12 @@ const CompositionDomain = z.object({
 
 const PageWidthTier = z.object({
   token: z.enum(PAGE_WIDTH_TOKENS),
-  rem: z.string(),
-  px: z.string(),
   useCase: z.string(),
 });
 
 const ShellDimension = z.object({
-  token: z.string(),
+  token: ThemeTokenRef,
   cssVar: z.string(),
-  px: z.number(),
   role: z.string(),
 });
 
@@ -335,6 +334,7 @@ const PageLayoutPolicy = z.object({
   id: z.string().regex(/^PL\d+$/),
   title: z.string(),
   rule: z.string(),
+  breakpoints: z.record(z.string(), Invariant).optional(),
 });
 
 const PagePolicies = z.object({
@@ -352,12 +352,9 @@ export interface SurfaceModeGrammar {
   id: 'unframed' | 'standalone-matte' | 'framed-bento-shell';
   name: string;
   surfaces: string;
-  outerBezelPx: number | null;
-  outerBezelToken: string | null;
-  gapPx: Record<string, number>;
-  gapTokens: string;
-  innerPadPx: number | null;
-  innerPadToken: string | null;
+  outerBezel: SpaceRoleOrNone | null;
+  gap: Record<string, SpaceRoleOrNone>;
+  innerPad: SpaceRoleOrNone | null;
   concentricRule: string;
   guidance: string;
 }
@@ -368,6 +365,7 @@ export interface BoundaryDomainGrammar {
   BL1: {
     title: string;
     escalationOrder: ['space', 'surface', 'hairline'];
+    hairline: InvariantGrammar;
     rule: string;
     neverDuplicate: string[];
   };
@@ -379,8 +377,7 @@ export interface BoundaryDomainGrammar {
   BL3: {
     title: string;
     symmetricBandRule: {
-      gapPx: number;
-      paddingTopPx: number;
+      role: SpaceRoleOrNone;
       classes: string;
       rule: string;
     };
@@ -416,16 +413,14 @@ export interface SpatialDomainGrammar {
       id: string;
       relationship: string;
       tier: string;
-      productDefault: string;
-      spacious: string;
-      compact: string;
+      role: SpaceRoleOrNone;
     }[];
   };
   SL4: {
     title: string;
-    canonicalLadderPx: number[];
-    semanticGapAliases: Record<string, number>;
-    surfacePaddingsPx: Record<string, number>;
+    insetRoles: SpaceRoleOrNone[];
+    gapRoles: SpaceRoleOrNone[];
+    steps: ThemeToken[];
     rule: string;
   };
 }
@@ -439,18 +434,20 @@ export interface SizingDomainGrammar {
     families: {
       id: string;
       name: string;
-      heightsPx: Record<string, number>;
+      /** Theme tokens, or invariants for the families whose height never follows density. */
+      heights: Record<string, ThemeToken | InvariantGrammar>;
       defaultSize: string | null;
-      compactDeltaPx: number | null;
+      /** How compact density changes the family, or null when it does not. */
+      compact: string | null;
       notes: string;
     }[];
   };
   SZ2: {
     title: string;
-    iconScalePx: Record<string, number>;
+    iconScale: Record<string, ThemeToken>;
     iconBoxRule: string;
     multiLineAlignment: string;
-    hitTargetFloorPx: number;
+    hitTargetFloor: InvariantGrammar;
     boxSizingInvariant: 'border-box';
   };
 }
@@ -458,11 +455,11 @@ export interface SizingDomainGrammar {
 export interface TypeRoleStepGrammar {
   role: string;
   family: 'ui' | 'mono';
-  sizePx: number;
-  lineHeightPx: number;
+  token: ThemeToken;
   weight: number;
   trackingEm: number;
-  compactBelow720Px?: { sizePx: number; lineHeightPx: number } | undefined;
+  /** Steps down one tier below the responsive breakpoint. */
+  stepsDownBelowBreakpoint?: boolean | undefined;
 }
 
 export interface TypographyDomainGrammar {
@@ -470,8 +467,8 @@ export interface TypographyDomainGrammar {
   title: string;
   TL1: {
     title: string;
-    minFloorPx: number;
-    responsiveBreakpointPx: number;
+    minFloor: InvariantGrammar;
+    responsiveBreakpoint: InvariantGrammar;
     responsiveRule: string;
     uiScale: TypeRoleStepGrammar[];
     codeScale: TypeRoleStepGrammar[];
@@ -504,7 +501,7 @@ export interface TypographyDomainGrammar {
     title: string;
     headingWrap: string;
     ligatureSuppression: {
-      fromSizePx: number;
+      fromToken: ThemeToken;
       roles: string[];
       cssRule: string;
     };
@@ -544,7 +541,7 @@ export interface GeometryDomainGrammar {
     title: string;
     squircleMultiplier: number;
     fallbackScale: number;
-    baseRadiiPx: Record<RadiusTokenId, number>;
+    radii: ThemeToken[];
     fullRadiusRule: string;
   };
   GL2: {
@@ -577,15 +574,12 @@ export interface CompositionDomainGrammar {
 
 export interface PageWidthTierGrammar {
   token: PageWidthToken;
-  rem: string;
-  px: string;
   useCase: string;
 }
 
 export interface ShellDimensionGrammar {
-  token: string;
+  token: ThemeToken;
   cssVar: string;
-  px: number;
   role: string;
 }
 
@@ -593,6 +587,8 @@ export interface PageLayoutPolicyGrammar {
   id: string;
   title: string;
   rule: string;
+  /** Viewport widths the policy switches at; a theme does not move them. */
+  breakpoints?: Record<string, InvariantGrammar> | undefined;
 }
 
 export interface PagePoliciesGrammar {
@@ -633,8 +629,17 @@ export const DesignGrammar: z.ZodType<DesignGrammar> = z.object({
   pagePolicies: PagePolicies,
 });
 
+const rolesOfKind = (kind: 'gap' | 'inset'): SpaceRole[] =>
+  SPACE_ROLES.filter((r) => SPACE_ROLE_SCALE[r].kind === kind);
+
+const BADGE_REASON = 'Same height in every density.';
+const CHIP_REASON = 'Same height in every density.';
+
+const BREAKPOINT_REASON =
+  'Viewport widths where the layout components switch; a theme changes sizes, not these switch points.';
+
 export const designGrammar: DesignGrammar = DesignGrammar.parse({
-  version: '2.0.0',
+  version: '2.1.0',
   title: 'Caustic Design Grammar',
   summary:
     'Typed generative grammar for Caustic interfaces: one section per design domain, plus page layout and shell policies.',
@@ -645,7 +650,13 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       BL1: {
         title: 'Boundary Escalation',
         escalationOrder: ['space', 'surface', 'hairline'],
-        rule: 'Separate content using the weakest sufficient boundary signal in order: Space -> Surface -> 1px Hairline. Never combine redundant boundaries for the same grouping.',
+        hairline: {
+          value: 1,
+          unit: 'px',
+          reason:
+            'Same in every theme and density (border, divide-y); thicker lines read as frames.',
+        },
+        rule: 'Separate content using the weakest sufficient boundary signal in order: Space -> Surface -> Hairline. Never combine redundant boundaries for the same grouping.',
         neverDuplicate: [
           'Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.',
           'Do not nest a bordered card inside another card.',
@@ -656,35 +667,29 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       },
       BL2: {
         title: '3-Mode Surface-Gap Inversion Matrix',
-        rule: 'Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse bezel and tile gaps to 4px while keeping generous 24px internal sheet padding.',
+        rule: 'Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse to p-bezel and gap-tile while sheets keep full p-card padding.',
         modes: [
           {
             code: 'M1',
             id: 'unframed',
             name: 'Unframed',
             surfaces: 'bg-bg',
-            outerBezelPx: null,
-            outerBezelToken: null,
-            gapPx: { block: 24, section: 48 },
-            gapTokens: 'gap-24 (block) / gap-48 (section)',
-            innerPadPx: null,
-            innerPadToken: null,
+            outerBezel: null,
+            gap: { block: 'stack', section: 'band' },
+            innerPad: null,
             concentricRule: 'n/a',
             guidance:
-              'Content sits directly on bg-bg separated by rhythm and optional symmetric 1px hairlines.',
+              'Content sits directly on bg-bg separated by rhythm and optional symmetric hairlines.',
           },
           {
             code: 'M2',
             id: 'standalone-matte',
             name: 'Standalone Matte',
             surfaces: 'bg-surface on bg-bg',
-            outerBezelPx: null,
-            outerBezelToken: null,
-            gapPx: { grid: 16, editorial: 24 },
-            gapTokens: 'gap-16 (grid) / gap-24 (editorial)',
-            innerPadPx: 24,
-            innerPadToken: 'p-card',
-            concentricRule: 'md (14px)',
+            outerBezel: null,
+            gap: { grid: 'grid', editorial: 'part' },
+            innerPad: 'card',
+            concentricRule: 'radius-md',
             guidance:
               'Independent resting matte sheets on bg-bg with no outer tray and no default outline border.',
           },
@@ -692,31 +697,28 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             code: 'M3',
             id: 'framed-bento-shell',
             name: 'Framed Bento Shell',
-            surfaces: 'bg-bg-sunken + 1px border-subtle tray wrapping bg-surface sheets',
-            outerBezelPx: 4,
-            outerBezelToken: 'p-4',
-            gapPx: { inner: 4 },
-            gapTokens: 'gap-4',
-            innerPadPx: 24,
-            innerPadToken: 'p-card',
-            concentricRule: 'outer - 4px = inner (lg 18px -> md 14px, xl 24px -> lg 18px)',
+            surfaces: 'bg-bg-sunken + hairline border-subtle tray wrapping bg-surface sheets',
+            outerBezel: 'bezel',
+            gap: { tile: 'tile' },
+            innerPad: 'card',
+            concentricRule:
+              'outer - bezel = inner (radius-lg -> radius-md, radius-xl -> radius-lg)',
             guidance:
-              'Recessed tray tightly hugs bright matte sheets with 4px outer bezel and 4px inter-tile gaps while inner sheet content keeps full 24px padding.',
+              'Recessed tray tightly hugs bright matte sheets with a p-bezel outer bezel and gap-tile between tiles while inner sheet content keeps full p-card padding.',
           },
         ],
       },
       BL3: {
         title: 'Hairline Governance',
         symmetricBandRule: {
-          gapPx: 24,
-          paddingTopPx: 24,
-          classes: 'gap-24 + border-t border-border-subtle pt-24',
-          rule: 'Separate equal vertical bands with 1:1 optical symmetry: 24px gap before the rule and 24px top padding after the rule.',
+          role: 'stack',
+          classes: 'gap-stack + border-t border-border-subtle pt-stack',
+          rule: 'Separate equal vertical bands with the same role above the rule (gap) and below it (top padding).',
         },
         cardBorderRule:
           'Resting bg-surface cards on bg-bg carry no default outline border; apply shadow-edge only when a resting sheet sits on a same-luminance surface.',
         tableHeaderRule:
-          'Do not paint table headers with a heavy bg-bg-sunken fill; keep the header light and separate it from rows with a single 1px border-border-subtle bottom rule.',
+          'Do not paint table headers with a heavy bg-bg-sunken fill; keep the header light and separate it from rows with a single hairline border-border-subtle bottom rule.',
       },
     },
 
@@ -765,94 +767,105 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         title: 'Minimum Jump Ratio',
         minTierJumpRatio: 2,
         lockupToControlJumpRatio: 4,
-        lockupToControlExample:
-          'gap-4 (label + description) -> gap-16 (stacked input or content block)',
-        rule: 'Every step up in structural hierarchy increases separation by at least 2x so grouping reads instantaneously; a text lockup stepping to a stacked input or content block jumps 4x (4px -> 16px).',
+        lockupToControlExample: 'gap-lockup (label + description) -> gap-block (stacked control)',
+        rule: 'Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density.',
       },
       SL3: {
-        title: 'Canonical Relationship-to-Token Decision Table',
-        rule: 'Choose spacing by structural relationship and density profile rather than guessing raw pixel numbers.',
+        title: 'Relationship-to-Role Decision Table',
+        rule: 'Pick the role by relationship; the theme and density set its size.',
         matrix: [
           {
             id: 'editorial-2-tone',
             relationship: 'Editorial 2-Tone title + subtitle',
             tier: 'T0',
-            productDefault: 'gap-0',
-            spacious: 'gap-0',
-            compact: 'gap-0',
+            role: 'none',
           },
           {
             id: 'control-lockup',
-            relationship: 'Control/row label + description (T0 Lockup)',
+            relationship: 'Label + description lockup',
             tier: 'T0',
-            productDefault: 'gap-4',
-            spacious: 'gap-4',
-            compact: 'gap-2',
+            role: 'lockup',
           },
           {
-            id: 'icon-label-and-bento',
-            relationship: 'Icon to label / Bento bezel & tile (T1)',
+            id: 'field-label',
+            relationship: 'Field label to input (input to help text: help)',
             tier: 'T1',
-            productDefault: 'gap-4 / p-4',
-            spacious: 'gap-8 / p-4',
-            compact: 'gap-4',
+            role: 'label',
+          },
+          {
+            id: 'icon-label',
+            relationship: 'Icon to label',
+            tier: 'T1',
+            role: 'glyph',
           },
           {
             id: 'inline-group',
-            relationship: 'Inline action group / filter chips / list item internals (T2)',
+            relationship: 'Chips and meta items on a line (buttons: actions)',
             tier: 'T2',
-            productDefault: 'gap-8',
-            spacious: 'gap-12',
-            compact: 'gap-4',
+            role: 'inline',
           },
           {
             id: 'label-to-control',
-            relationship: 'Stacked label+description to input control',
-            tier: 'T2-T3',
-            productDefault: 'gap-16',
-            spacious: 'gap-16',
-            compact: 'gap-12',
+            relationship: 'Lockup to stacked control; card body stack',
+            tier: 'T3',
+            role: 'block',
           },
           {
             id: 'section-header-to-content',
-            relationship: 'Section header to section content / card internal stack (T3)',
+            relationship: 'Section header to content',
             tier: 'T3',
-            productDefault: 'gap-16',
-            spacious: 'gap-24',
-            compact: 'gap-12',
+            role: 'lead',
+          },
+          {
+            id: 'form-field-stack',
+            relationship: 'Field to field (fieldset to fieldset: fieldsets)',
+            tier: 'T3',
+            role: 'fields',
+          },
+          {
+            id: 'surface-parts',
+            relationship: 'Surface header, body and footer',
+            tier: 'T3',
+            role: 'part',
           },
           {
             id: 'surface-internal-padding',
-            relationship: 'Card/sheet/dialog standard internal padding (T3)',
+            relationship: 'Card padding (dialogs and sheets: dialog)',
             tier: 'T3',
-            productDefault: 'p-24 (p-card)',
-            spacious: 'p-24 / p-32',
-            compact: 'p-16 (p-card-sm)',
+            role: 'card',
           },
           {
-            id: 'grid-and-form-stack',
-            relationship: 'Standalone card grid / form field stack (T4)',
+            id: 'card-grid',
+            relationship: 'Card grid (bento tiles: tile)',
             tier: 'T4',
-            productDefault: 'gap-16 / gap-24',
-            spacious: 'gap-24 / gap-32',
-            compact: 'gap-12',
+            role: 'grid',
+          },
+          {
+            id: 'column-sections',
+            relationship: 'Sections inside one column',
+            tier: 'T4',
+            role: 'stack',
           },
           {
             id: 'page-section-separation',
-            relationship: 'Top-level page section separation (T5)',
+            relationship: 'Top-level page bands',
             tier: 'T5',
-            productDefault: 'gap-32 / gap-48',
-            spacious: 'gap-64 / gap-96',
-            compact: 'gap-24',
+            role: 'band',
+          },
+          {
+            id: 'conversation-turns',
+            relationship: 'Conversation turns (lines in a turn: beat)',
+            tier: 'T4',
+            role: 'turn',
           },
         ],
       },
       SL4: {
-        title: 'Polar 10-Step Canonical Ladder & Unified Surface Paddings',
-        canonicalLadderPx: [...SPACE_CANONICAL_PX],
-        semanticGapAliases: { ...GRAMMAR_GAP_ALIASES },
-        surfacePaddingsPx: { ...SURFACE_PADDINGS_PX },
-        rule: 'Use only the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96) for layout gaps and paddings; intermediate steps exist only for audited micro-geometry inside primitives.',
+        title: 'Space Roles, Size Steps & Raw Steps',
+        insetRoles: rolesOfKind('inset'),
+        gapRoles: rolesOfKind('gap'),
+        steps: THEME_TOKENS.filter((t) => t.startsWith('gap-')),
+        rule: 'Name layout spacing by role. A theme rescales the size steps roles point at; raw pixel steps are only for audited micro-geometry inside primitives.',
       },
     },
 
@@ -866,49 +879,70 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           {
             id: 'field-and-button',
             name: 'Field & Button',
-            heightsPx: { xs: 28, sm: 32, md: 36, lg: 40 },
+            heights: { xs: 'field-xs', sm: 'field-sm', md: 'field-md', lg: 'field-lg' },
             defaultSize: 'md',
-            compactDeltaPx: -4,
+            compact: 'One notch down (field-compact).',
             notes:
-              'Buttons share the 28/32/36/40 ladder (md=36px; compact 24/28/32/36). Input and field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use sm 32, md 36, lg 40 (compact 28/32/36) in outline, soft, or ghost variants. SegmentedControl uses 2px track padding with outer heights matching 28/32/36/40 (soft default, outline, or ghost; zero thumb shadow or ring). ToggleGroup (soft default or ghost) and ButtonGroup share p-2 track padding with 24/28/32/36 item sizes. Large controls step up text and icon together (text-prose + size-icon-lg).',
+              'Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg).',
           },
           {
             id: 'static-badge',
             name: 'Static Badge',
-            heightsPx: { xs: 20, sm: 24, md: 28, lg: 32 },
+            heights: {
+              xs: { value: 20, unit: 'px', reason: BADGE_REASON },
+              sm: { value: 24, unit: 'px', reason: BADGE_REASON },
+              md: { value: 28, unit: 'px', reason: BADGE_REASON },
+              lg: { value: 32, unit: 'px', reason: BADGE_REASON },
+            },
             defaultSize: 'xs',
-            compactDeltaPx: null,
+            compact: null,
             notes:
               'Non-interactive status, count, and category pills; never used as clickable filters.',
           },
           {
             id: 'interactive-chip',
             name: 'Interactive Chip',
-            heightsPx: { xs: 24, sm: 28, md: 32, lg: 36 },
+            heights: {
+              xs: { value: 24, unit: 'px', reason: CHIP_REASON },
+              sm: { value: 28, unit: 'px', reason: CHIP_REASON },
+              md: { value: 32, unit: 'px', reason: CHIP_REASON },
+              lg: { value: 36, unit: 'px', reason: CHIP_REASON },
+            },
             defaultSize: 'sm',
-            compactDeltaPx: null,
+            compact: null,
             notes:
-              'Interactive filter, toggle, and removable chips; xs starts at 24px to satisfy the interactive hit-target floor.',
+              'Interactive filter, toggle, and removable chips; xs starts at the interactive hit-target floor.',
           },
           {
             id: 'row',
             name: 'Row (List & Table)',
-            heightsPx: { xs: 28, sm: 32, md: 36, lg: 40, xl: 44, '2xl': 48 },
+            heights: {
+              xs: 'row-xs',
+              sm: 'row-sm',
+              md: 'row-md',
+              lg: 'row-lg',
+              xl: 'row-xl',
+              '2xl': 'row-2xl',
+            },
             defaultSize: 'md',
-            compactDeltaPx: -4,
+            compact: 'One notch down (row-compact).',
             notes:
-              'Table, list, and option rows default to row-md (36px) matching 14/20 body text and the 36px md trigger height. Menu, NavList, and ListRowButton option rows step xs 28, sm 32, md 36, lg 40 (while field-backed Select and Combobox follow the sm 32 / md 36 / lg 40 field ladder); Timeline selectable rows use a single canonical solid inverted look (no variant prop); data-density="compact" steps every row down 4px (24/28/32/36/40/44).',
+              'Table, list, and option rows default to row-md, matching text-body and the field-md trigger height. Menu, NavList, and ListRowButton option rows step row-xs to row-lg (while field-backed Select and Combobox follow the field ladder); Timeline selectable rows use a single canonical solid inverted look (no variant prop).',
           },
         ],
       },
       SZ2: {
         title: 'Icon Box Alignment, Stroke Scaling, Hit Target Floor & Box-Sizing',
-        iconScalePx: { xs: 12, sm: 14, md: 16, lg: 20, xl: 24 },
+        iconScale: { xs: 'icon-xs', sm: 'icon-sm', md: 'icon-md', lg: 'icon-lg', xl: 'icon-xl' },
         iconBoxRule:
-          'Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height. Scale 24x24 icon strokes proportionally (1.5 for default and muted = 1.0px at 16px; 1.85 or Optical Solid for selected; never non-scaling-stroke) so dense glyphs stay crisp without merging at 12-16px.',
+          'Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height. Scale 24x24 icon strokes proportionally (1.5 for default and muted, a one-pixel line at icon-md; 1.85 or Optical Solid for selected; never non-scaling-stroke) so dense glyphs stay crisp without merging at icon-xs to icon-md.',
         multiLineAlignment:
           'Use items-start whenever accompanying text can wrap to multiple lines; reserve items-center strictly for single-line controls.',
-        hitTargetFloorPx: 24,
+        hitTargetFloor: {
+          value: 24,
+          unit: 'px',
+          reason: 'WCAG 2.2 target size; no theme or density shrinks it.',
+        },
         boxSizingInvariant: 'border-box',
       },
     },
@@ -917,107 +951,68 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       id: 'typography',
       title: 'Typography & Pairing Grammar (TL1-TL4)',
       TL1: {
-        title: '12px-Floor 10-Step UI Scale & Responsive Step-Down',
-        minFloorPx: 12,
-        responsiveBreakpointPx: 720,
+        title: 'Type Floor, 10-Step UI Scale & Responsive Step-Down',
+        minFloor: {
+          value: 12,
+          unit: 'px',
+          reason: 'Smaller text stops being legible.',
+        },
+        responsiveBreakpoint: {
+          value: 720,
+          unit: 'px',
+          reason: 'breakpoint.compact; a theme changes sizes, not this switch point.',
+        },
         responsiveRule:
-          'Below 720px (breakpoint.compact), the top four roles (display-lg, display, stat, title-lg) automatically step down one tier via CSS custom properties.',
+          'Below the responsive breakpoint, the top four roles (display-lg, display, stat, title-lg) step down one tier.',
         uiScale: [
-          {
-            role: 'caption',
-            family: 'ui',
-            sizePx: 12,
-            lineHeightPx: 16,
-            weight: 400,
-            trackingEm: 0.01,
-          },
-          {
-            role: 'small',
-            family: 'ui',
-            sizePx: 13,
-            lineHeightPx: 18,
-            weight: 400,
-            trackingEm: 0.005,
-          },
-          { role: 'body', family: 'ui', sizePx: 14, lineHeightPx: 20, weight: 400, trackingEm: 0 },
-          {
-            role: 'prose',
-            family: 'ui',
-            sizePx: 16,
-            lineHeightPx: 24,
-            weight: 400,
-            trackingEm: 0.005,
-          },
+          { role: 'caption', family: 'ui', token: 'text-caption', weight: 400, trackingEm: 0.01 },
+          { role: 'small', family: 'ui', token: 'text-small', weight: 400, trackingEm: 0.005 },
+          { role: 'body', family: 'ui', token: 'text-body', weight: 400, trackingEm: 0 },
+          { role: 'prose', family: 'ui', token: 'text-prose', weight: 400, trackingEm: 0.005 },
           {
             role: 'title-sm',
             family: 'ui',
-            sizePx: 16,
-            lineHeightPx: 22,
+            token: 'text-title-sm',
             weight: 500,
             trackingEm: -0.01,
           },
-          {
-            role: 'title',
-            family: 'ui',
-            sizePx: 20,
-            lineHeightPx: 28,
-            weight: 400,
-            trackingEm: -0.015,
-          },
+          { role: 'title', family: 'ui', token: 'text-title', weight: 400, trackingEm: -0.015 },
           {
             role: 'title-lg',
             family: 'ui',
-            sizePx: 24,
-            lineHeightPx: 32,
+            token: 'text-title-lg',
             weight: 400,
             trackingEm: -0.015,
-            compactBelow720Px: { sizePx: 20, lineHeightPx: 28 },
+            stepsDownBelowBreakpoint: true,
           },
           {
             role: 'stat',
             family: 'ui',
-            sizePx: 30,
-            lineHeightPx: 40,
+            token: 'text-stat',
             weight: 400,
             trackingEm: -0.02,
-            compactBelow720Px: { sizePx: 24, lineHeightPx: 32 },
+            stepsDownBelowBreakpoint: true,
           },
           {
             role: 'display',
             family: 'ui',
-            sizePx: 36,
-            lineHeightPx: 44,
+            token: 'text-display',
             weight: 400,
             trackingEm: -0.02,
-            compactBelow720Px: { sizePx: 30, lineHeightPx: 40 },
+            stepsDownBelowBreakpoint: true,
           },
           {
             role: 'display-lg',
             family: 'ui',
-            sizePx: 48,
-            lineHeightPx: 52,
+            token: 'text-display-lg',
             weight: 400,
             trackingEm: -0.025,
-            compactBelow720Px: { sizePx: 36, lineHeightPx: 44 },
+            stepsDownBelowBreakpoint: true,
           },
         ],
         codeScale: [
-          {
-            role: 'code-sm',
-            family: 'mono',
-            sizePx: 12,
-            lineHeightPx: 18,
-            weight: 400,
-            trackingEm: 0,
-          },
-          {
-            role: 'code',
-            family: 'mono',
-            sizePx: 13,
-            lineHeightPx: 24,
-            weight: 400,
-            trackingEm: 0,
-          },
+          { role: 'code-sm', family: 'mono', token: 'text-code-sm', weight: 400, trackingEm: 0 },
+          { role: 'code', family: 'mono', token: 'text-code', weight: 400, trackingEm: 0 },
         ],
       },
       TL2: {
@@ -1077,7 +1072,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
               'text-display / text-title-lg / text-title font-normal text-text text-balance',
             secondarySlot:
               'Same or one-step smaller role, font-normal text-text-secondary text-pretty',
-            gapRule: 'gap-0 (zero gap; line-height provides the cadence)',
+            gapRule: 'none (zero gap; line-height provides the cadence)',
             notes:
               'Headline and continuation lead read as one calm editorial statement in two ink tones.',
           },
@@ -1087,7 +1082,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             name: 'Label + Description Lockup',
             primarySlot: 'text-body font-medium text-text',
             secondarySlot: 'text-small font-normal text-text-secondary text-pretty',
-            gapRule: 'gap-4 lockup (compact: gap-2); gap-16 before stacked controls',
+            gapRule: 'gap-lockup between label and description; gap-block before stacked controls',
             notes:
               'Pair inline form or preference rows with compact controls under data-density="compact" so label and control align cleanly.',
           },
@@ -1099,7 +1094,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             secondarySlot: 'Eyebrow: text-small font-medium text-text-secondary',
             tertiarySlot:
               'Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs"',
-            gapRule: 'gap-4 eyebrow-to-stat or gap-16 card internal stack inside p-card (24px)',
+            gapRule: 'gap-lockup eyebrow-to-stat or gap-block card internal stack inside p-card',
             notes:
               'Keep stat numerals light (400) and tabular so columns of KPIs align without visual shout.',
           },
@@ -1111,7 +1106,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             secondarySlot: 'Headers: text-caption font-medium text-text-secondary on light surface',
             tertiarySlot: 'Sub-labels: text-small font-normal text-text-tertiary',
             gapRule:
-              'Row height row-md (36px), compact 32px; 1px border-border-subtle row dividers',
+              'Row height row-md (compact density steps it down); hairline border-border-subtle row dividers',
             notes: 'Avoid bolding primary table columns or shading headers with bg-bg-sunken.',
           },
         ],
@@ -1121,7 +1116,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         headingWrap:
           'Apply text-balance to multi-word headings and titles (title-sm through display-lg).',
         ligatureSuppression: {
-          fromSizePx: 24,
+          fromToken: 'text-title-lg',
           roles: ['title-lg', 'stat', 'display', 'display-lg'],
           cssRule: 'font-variant-ligatures: none; font-feature-settings: "liga" 0, "ss01";',
         },
@@ -1175,7 +1170,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         title: 'Squircle Radius Scale',
         squircleMultiplier: 1.65,
         fallbackScale: 0.941,
-        baseRadiiPx: { none: 0, xs: 6, sm: 10, md: 14, lg: 18, xl: 24, full: 999 },
+        radii: THEME_TOKENS.filter((t) => t.startsWith('radius-')),
         fullRadiusRule:
           'General interactive controls (Button, IconButton, Pagination, Tabs soft, Breadcrumb soft) default to radius="md" (squircle; Breadcrumb ghost defaults to radius="sm"); rounded-full is opt-in on single-piece controls and stays the default on pill/circular items (Badge, Chip, Avatar, Switch, Radio). Multi-child containers cap at block radii (none through xl).',
       },
@@ -1190,7 +1185,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       GL3: {
         title: 'Single Depth Cue & Overlay-Only Default Shadow',
         rule: 'An element carries at most one depth cue in a given state: resting shadow-edge (or inset-ring) XOR floating shadow-sm / shadow-md / shadow-lg. Only overlay/floating components (Toast, Popover, Menu, Dialog, Sheet, Tooltip, FloatingBar, Select popup, Combobox popup, CommandPalette popup, DatePicker popup, ColorPicker popup, AgentRequest review) default to shadow >= sm (Tooltip applies shadow-sm internally without a shadow prop); inline shadow-surface components with a shadow prop (Card, WellCard, SidePanel, standalone Calendar, ThemeGallery, Accordion, ChoiceTiles, PropertyStack, StackRow) default to shadow="none", while Composer and ScrollRail carry no resting drop shadow and expose no shadow prop (color/canvas drag thumbs keep --cs-elevation-thumb for contrast over arbitrary gradients).',
-        restingCue: 'shadow-edge (1px inset border-subtle hairline)',
+        restingCue: 'shadow-edge (inset border-subtle hairline)',
         floatingCues: ['shadow-sm', 'shadow-md', 'shadow-lg'],
       },
     },
@@ -1207,7 +1202,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         {
           id: 'emphasis-budget',
           title: 'Emphasis budget',
-          rule: 'At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle 1px hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control.',
+          rule: 'At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control.',
         },
         {
           id: 'opaque-matte-surfaces',
@@ -1216,8 +1211,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         },
         {
           id: 'hairline-diagram-language',
-          title: '1px hairline diagram grammar',
-          rule: 'Structural diagrams use 1px vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface.',
+          title: 'Hairline diagram grammar',
+          rule: 'Structural diagrams use hairline strokes with vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface.',
         },
         {
           id: 'calm-typography',
@@ -1240,7 +1235,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           name: 'Double Depth',
           violates: 'GL3',
           symptom:
-            'Combining shadow-edge or a 1px border with shadow-sm/md/lg on the same resting or floating element.',
+            'Combining shadow-edge or a hairline border with shadow-sm/md/lg on the same resting or floating element.',
           remedy:
             'Use shadow-edge only for resting elements and a single elevation shadow only for floating elements.',
         },
@@ -1251,7 +1246,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           symptom:
             'Inner group gaps equal or exceed outer container gaps, blurring which label owns which control.',
           remedy:
-            'Maintain at least a 2x jump ratio across tiers and 4x (4px -> 16px) from lockup to stacked control.',
+            'Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-block) from lockup to stacked control.',
         },
         {
           id: 'margin-drift',
@@ -1316,34 +1311,24 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
     pageWidths: [
       {
         token: 'page-narrow',
-        rem: '52rem',
-        px: '832px',
         useCase: 'Settings forms, single-column wizards, status pages, and focused reading flows.',
       },
       {
         token: 'page-md',
-        rem: '64rem',
-        px: '1024px',
         useCase: 'Activity feeds, checkout flows, and moderate two-column product screens.',
       },
       {
         token: 'page-lg',
-        rem: '72rem',
-        px: '1152px',
         useCase:
           'Resource detail views, pricing comparisons, documentation guides, and editorial chapters.',
       },
       {
         token: 'page-xl',
-        rem: '80rem',
-        px: '1280px',
         useCase:
           'Executive dashboards, telemetry stages, data collections, and marketplace galleries.',
       },
       {
         token: 'full',
-        rem: '100%',
-        px: '100%',
         useCase: 'Full-bleed workspace shells, kanban boards, calendars, and workbenches.',
       },
     ],
@@ -1351,49 +1336,41 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       {
         token: 'shell-header-h',
         cssVar: '--cs-shell-header-h',
-        px: 48,
         role: 'Sticky application top bar and AppShellSidebarHeader baseline height.',
       },
       {
         token: 'shell-rail',
         cssVar: '--cs-shell-rail',
-        px: 60,
         role: 'Optional far-left product or organization icon rail via AppShellRail.',
       },
       {
         token: 'shell-sidebar-sm',
         cssVar: '--cs-shell-sidebar-sm',
-        px: 220,
         role: 'Compact AppShellSidebar width and secondary navigation rail.',
       },
       {
         token: 'shell-sidebar-md',
         cssVar: '--cs-shell-sidebar-md',
-        px: 248,
         role: 'Standard AppShellSidebar width and AutoGrid small card minimum width.',
       },
       {
         token: 'shell-list',
         cssVar: '--cs-shell-list',
-        px: 320,
         role: 'Standard AutoGrid medium item width and master list pane width.',
       },
       {
         token: 'shell-list-lg',
         cssVar: '--cs-shell-list-lg',
-        px: 360,
         role: 'Wide AutoGrid large item width and spacious list pane width.',
       },
       {
         token: 'shell-inspector',
         cssVar: '--cs-shell-inspector',
-        px: 320,
         role: 'Trailing inspector width in AppShellAside (width="inspector") and SplitLayout rails.',
       },
       {
         token: 'shell-toc',
         cssVar: '--cs-shell-toc',
-        px: 200,
         role: 'Sticky on-this-page outline width in AppShellAside (width="toc") and SplitLayout (ratio="main-toc").',
       },
     ],
@@ -1401,22 +1378,28 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       {
         id: 'PL1',
         title: 'Page Width 4-Tier Tokens',
-        rule: 'Constrain centered page content with PageContainer or the four semantic max-w-page-* tokens (max-w-page-narrow 52rem, max-w-page-md 64rem, max-w-page-lg 72rem, max-w-page-xl 80rem) or full for full-bleed workspaces; never write ad-hoc max-w-[Nrem] page wrappers.',
+        rule: 'Constrain centered page content with PageContainer or the four semantic max-w-page-* tokens or full for full-bleed workspaces; never write ad-hoc max-w-[Nrem] page wrappers.',
       },
       {
         id: 'PL2',
         title: 'Shell Chrome Proportions',
-        rule: 'Size persistent shell chrome from the --cs-shell-* tokens (48px sticky header, 60px optional AppShellRail, 220px/248px navigation sidebar, 320px/360px list/grid tracks, 320px inspector, 200px outline rail) so landmarks remain stable across routes.',
+        rule: 'Size persistent shell chrome from the shell-* tokens below so landmarks remain stable across routes.',
       },
       {
         id: 'PL3',
         title: 'Responsive Collapse & Gutters',
-        rule: 'Collapse layout chrome progressively across four breakpoints: below 720px display typography steps down one tier, below 900px AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below 1024px inspector splits stack when stackBelow="lg", and below 1280px AppShellAside rails hide. Scale horizontal gutters from 16px to 32px in product views and from 24px to 48px in editorial views.',
+        rule: 'Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views.',
+        breakpoints: {
+          type: { value: 720, unit: 'px', reason: BREAKPOINT_REASON },
+          shell: { value: 900, unit: 'px', reason: BREAKPOINT_REASON },
+          split: { value: 1024, unit: 'px', reason: BREAKPOINT_REASON },
+          aside: { value: 1280, unit: 'px', reason: BREAKPOINT_REASON },
+        },
       },
       {
         id: 'PL4',
         title: 'Single Scroll Owner & Sticky Offset Contract',
-        rule: 'Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h, 48px).',
+        rule: 'Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h).',
       },
       {
         id: 'PL5',

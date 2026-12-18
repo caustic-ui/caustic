@@ -22,6 +22,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '../../..');
 const catalog = testCatalog();
 
+/** The `kind` of a space role entry in the built tokens.mjs. */
+const kindOf = (spec: unknown): string =>
+  typeof spec === 'object' && spec !== null && 'kind' in spec && typeof spec.kind === 'string'
+    ? spec.kind
+    : '';
+
 void describe('docs and CLI drift guard', () => {
   void it('contains zero legacy spacing, font-semibold, or accent/agent poisons', () => {
     const skillFiles = [
@@ -168,14 +174,28 @@ void describe('docs and CLI drift guard', () => {
 
   void it('keeps Token SSOT, rules-core, and grammar SL4 scales aligned', async () => {
     const tokensMod = (await import(join(repo, 'packages/tokens/dist/tokens.mjs'))).default;
-    const grammarJson: { domains: { spatial: { SL4: { canonicalLadderPx: number[] } } } } =
-      JSON.parse(
-        readFileSync(join(repo, 'packages/catalog/generated/bundles/grammar.json'), 'utf8'),
-      );
+    const grammarJson: {
+      domains: { spatial: { SL4: { steps: string[]; insetRoles: string[]; gapRoles: string[] } } };
+    } = JSON.parse(
+      readFileSync(join(repo, 'packages/catalog/generated/bundles/grammar.json'), 'utf8'),
+    );
+    const { SL4 } = grammarJson.domains.spatial;
     assert.deepEqual([...POLAR_CANONICAL_STEPS_PX], tokensMod.spaceCanonical);
+    // The grammar names the size steps and every space role the token build emits, and nothing else.
     assert.deepEqual(
-      [...grammarJson.domains.spatial.SL4.canonicalLadderPx],
-      tokensMod.spaceCanonical,
+      SL4.steps,
+      Object.keys(tokensMod.spaceSemantic).filter((k) => k.startsWith('gap-')),
+    );
+    const roleKinds = Object.entries<unknown>(tokensMod.spaceRoles).map(
+      ([role, spec]): [string, string] => [role, kindOf(spec)],
+    );
+    assert.deepEqual(
+      SL4.insetRoles,
+      roleKinds.filter(([, kind]) => kind === 'inset').map(([role]) => role),
+    );
+    assert.deepEqual(
+      SL4.gapRoles,
+      roleKinds.filter(([, kind]) => kind === 'gap').map(([role]) => role),
     );
     for (const [k, v] of Object.entries(SEMANTIC_GAP_PX)) {
       assert.equal(tokensMod.spaceSemantic[k], v);

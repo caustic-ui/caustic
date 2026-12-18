@@ -15,9 +15,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'none',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'gap-32',
-    blockGap: 'gap-16',
-    lockupGap: 'gap-4',
+    sectionGap: 'stack',
+    blockGap: 'block',
+    lockupGap: 'lockup',
     containerPad: 'none',
     dividerRule: 'none',
   },
@@ -25,7 +25,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'header-canvas-footer',
     tracks: 'minmax(0, 1fr)',
-    gap: 'gap-16',
+    gap: 'block',
     align: 'items-stretch',
   },
   zones: [
@@ -48,7 +48,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       typography: 'TL3-4',
       border: 'divider-bottom',
       accepts: { tiers: ['panel'], families: ['collection'] },
-      role: 'Clean matte data surface with light border-b column headers, 1px horizontal row dividers, and tabular numbers.',
+      role: 'Clean matte data surface with light border-b column headers, hairline horizontal row dividers, and tabular numbers.',
     },
     {
       slot: 'footer-bar',
@@ -63,7 +63,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.',
   spatialSignature:
-    'page-xl, M1 header-toolbar + gap-16 + M2 collection-grid + footer-bar, TL3-2/TL3-4',
+    'page-xl, M1 header-toolbar + gap-block + M2 collection-grid + footer-bar, TL3-2/TL3-4',
   bestFor:
     'Order tables, member directories, project lists, asset inventories, and filterable management screens.',
   keywords: [
@@ -87,7 +87,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'recessed-metric-well',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'gap-48',
+      gap: 'band',
       note: 'Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested.',
     },
     {
@@ -100,14 +100,14 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'sticky-rail-workspace',
       relation: 'companion-pane',
       boundary: 'space-only',
-      gap: 'gap-24',
+      gap: 'part',
       note: 'Pair collection results with a sticky summary or facet filter sidebar on wide screens.',
     },
     {
       with: 'borderless-ruled-flow',
       relation: 'stack-band',
       boundary: 'symmetric-hairline',
-      gap: 'gap-48',
+      gap: 'band',
       note: 'Place directory retention settings beneath a horizontal 1:1 divider.',
     },
   ],

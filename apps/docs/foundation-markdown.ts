@@ -45,7 +45,7 @@ const joinNonEmpty = (parts: readonly (string | undefined)[]): string =>
 function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string[] {
   const bullets: string[] = [];
   if (id === 'TL1') {
-    const minFloor = getNumber(ruleObj, 'minFloorPx');
+    const minFloor = getNumber(getRecord(ruleObj, 'minFloor'), 'value');
     const respRule = getString(ruleObj, 'responsiveRule');
     if (minFloor) bullets.push(`- **Minimum floor:** ${minFloor}px across UI and code scales.`);
     if (respRule) bullets.push(`- **Responsive scaling:** ${respRule}`);
@@ -108,7 +108,7 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
       const val = getString(ruleObj, k);
       if (val) bullets.push(`- **${label}:** ${val}`);
     }
-    const hitFloor = getNumber(ruleObj, 'hitTargetFloorPx');
+    const hitFloor = getNumber(getRecord(ruleObj, 'hitTargetFloor'), 'value');
     if (hitFloor) bullets.push(`- **Minimum hit target:** ${hitFloor}px.`);
   }
   return bullets;
@@ -302,40 +302,49 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
     const space = getRecord(tokens, 'space');
     const spaceSemantic = getRecord(tokens, 'spaceSemantic');
     const stroke = getRecord(tokens, 'stroke');
+    const spaceRoles = getRecord(tokens, 'spaceRoles');
+    const pageWidth = getRecord(tokens, 'pageWidth');
+    // The grammar names space roles; their px per density come from the token build.
+    const rolePx = (role: string, density: string): string =>
+      role === 'none' ? '0px' : `${String(getNumber(getRecord(spaceRoles, role), density))}px`;
+    const insetCell = (role: unknown): string =>
+      typeof role === 'string' && role !== 'none'
+        ? `${rolePx(role, 'default')} (\`p-${role}\`)`
+        : 'none';
 
     const sl3 = getRecord(spatial, 'SL3');
-    const sl3Rows = getArray(sl3, 'matrix').map((m) => [
-      getString(m, 'relationship'),
-      `\`${getString(m, 'tier')}\``,
-      getString(m, 'productDefault'),
-      getString(m, 'spacious'),
-      getString(m, 'compact'),
-    ]);
-    const bl2 = getRecord(boundary, 'BL2');
-    const bl2Rows = getArray(bl2, 'modes').map((m) => {
-      const bezelTok = getProp(m, 'outerBezelToken');
-      const bezelPx = getProp(m, 'outerBezelPx');
-      const innerTok = getProp(m, 'innerPadToken');
-      const innerPx = getProp(m, 'innerPadPx');
+    const sl3Rows = getArray(sl3, 'matrix').map((m) => {
+      const role = getString(m, 'role');
       return [
-        `\`${getString(m, 'code')}\` ${getString(m, 'name')}`,
-        getString(m, 'surfaces'),
-        typeof bezelTok === 'string' && typeof bezelPx === 'number'
-          ? `${bezelPx}px (\`${bezelTok}\`)`
-          : 'none',
-        getString(m, 'gapTokens'),
-        typeof innerTok === 'string' && typeof innerPx === 'number'
-          ? `${innerPx}px (\`${innerTok}\`)`
-          : 'none',
-        getString(m, 'concentricRule'),
+        getString(m, 'relationship'),
+        `\`${getString(m, 'tier')}\``,
+        `\`${role}\``,
+        rolePx(role, 'default'),
+        rolePx(role, 'spacious'),
+        rolePx(role, 'compact'),
       ];
     });
-    const pageWidths = getArray(policiesData, 'pageWidths').map((w) => [
-      `\`max-w-${getString(w, 'token')}\``,
-      getString(w, 'rem'),
-      getString(w, 'px'),
-      getString(w, 'useCase'),
+    const bl2 = getRecord(boundary, 'BL2');
+    const bl2Rows = getArray(bl2, 'modes').map((m) => [
+      `\`${getString(m, 'code')}\` ${getString(m, 'name')}`,
+      getString(m, 'surfaces'),
+      insetCell(getProp(m, 'outerBezel')),
+      Object.entries(getRecord(m, 'gap'))
+        .map(([use, role]) => `\`gap-${String(role)}\` (${use})`)
+        .join(' / '),
+      insetCell(getProp(m, 'innerPad')),
+      getString(m, 'concentricRule'),
     ]);
+    const pageWidths = getArray(policiesData, 'pageWidths').map((w) => {
+      const token = getString(w, 'token');
+      const rem = getString(pageWidth, token.replace(/^page-/, ''), '100%');
+      return [
+        `\`max-w-${token}\``,
+        rem,
+        rem.endsWith('rem') ? `${Number.parseFloat(rem) * 16}px` : rem,
+        getString(w, 'useCase'),
+      ];
+    });
     const pagePolicies = getArray(policiesData, 'policies').map((p) => [
       `\`${getString(p, 'id')}\``,
       getString(p, 'title'),
@@ -374,7 +383,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         ...(sl3Rows.length > 0
           ? [
-              mdTable(['Relationship', 'Tier', 'Product Default', 'Spacious', 'Compact'], sl3Rows),
+              mdTable(['Relationship', 'Tier', 'Role', 'Default', 'Spacious', 'Compact'], sl3Rows),
               '',
             ]
           : []),

@@ -1,4 +1,4 @@
-# Caustic Design Grammar (v2.0.0)
+# Caustic Design Grammar (v2.1.0)
 
 > Typed generative grammar for Caustic interfaces: one section per design domain, plus page layout and shell policies.
 
@@ -11,7 +11,8 @@ This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.js
 > Checks: `geometry-boundary-double` advisory, `layout-card-in-card` error.
 
 - **Escalation order:** `space` -> `surface` -> `hairline`
-- **Rule:** Separate content using the weakest sufficient boundary signal in order: Space -> Surface -> 1px Hairline. Never combine redundant boundaries for the same grouping.
+- **Hairline:** 1px. Same in every theme and density (border, divide-y); thicker lines read as frames.
+- **Rule:** Separate content using the weakest sufficient boundary signal in order: Space -> Surface -> Hairline. Never combine redundant boundaries for the same grouping.
 - Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.
 - Do not nest a bordered card inside another card.
 - Do not combine a resting hairline edge with a floating drop shadow on the same element.
@@ -22,21 +23,21 @@ This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.js
 
 > Checks: `layout-section-gap` warning.
 
-Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse bezel and tile gaps to 4px while keeping generous 24px internal sheet padding.
+Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse to p-bezel and gap-tile while sheets keep full p-card padding.
 
 | Mode | Surfaces | Outer Bezel | Gap | Inner Pad | Concentric |
 |---|---|---|---|---|---|
-| **M1 Unframed** | bg-bg | none | gap-24 (block) / gap-48 (section) | none | n/a |
-| **M2 Standalone Matte** | bg-surface on bg-bg | none | gap-16 (grid) / gap-24 (editorial) | 24px (`p-card`) | md (14px) |
-| **M3 Framed Bento Shell** | bg-bg-sunken + 1px border-subtle tray wrapping bg-surface sheets | 4px (`p-4`) | gap-4 | 24px (`p-card`) | outer - 4px = inner (lg 18px -> md 14px, xl 24px -> lg 18px) |
+| **M1 Unframed** | bg-bg | none | `stack` (32px by default) block, `band` (48px by default) section | none | n/a |
+| **M2 Standalone Matte** | bg-surface on bg-bg | none | `grid` (16px by default) grid, `part` (24px by default) editorial | `card` (24px by default) | radius-md |
+| **M3 Framed Bento Shell** | bg-bg-sunken + hairline border-subtle tray wrapping bg-surface sheets | `bezel` (4px by default) | `tile` (4px by default) tile | `card` (24px by default) | outer - bezel = inner (radius-lg -> radius-md, radius-xl -> radius-lg) |
 
 ### BL3: Hairline Governance
 
 > Checks: `layout-hairline-padding` advisory.
 
-- **Symmetric band divider:** Separate equal vertical bands with 1:1 optical symmetry: 24px gap before the rule and 24px top padding after the rule. (`gap-24 + border-t border-border-subtle pt-24`).
+- **Symmetric band divider:** Separate equal vertical bands with the same role above the rule (gap) and below it (top padding). Role `stack` (32px by default): `gap-stack + border-t border-border-subtle pt-stack`.
 - **Resting card borders:** Resting bg-surface cards on bg-bg carry no default outline border; apply shadow-edge only when a resting sheet sits on a same-luminance surface.
-- **Table headers:** Do not paint table headers with a heavy bg-bg-sunken fill; keep the header light and separate it from rows with a single 1px border-border-subtle bottom rule.
+- **Table headers:** Do not paint table headers with a heavy bg-bg-sunken fill; keep the header light and separate it from rows with a single hairline border-border-subtle bottom rule.
 
 ## Domain B: Spatial Decision Matrix & Jump Ratio (SL1-SL4)
 
@@ -58,36 +59,41 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 > Checks: `layout-proximity` warning.
 
 - **Minimum tier jump:** >= 2x across adjacent hierarchy tiers.
-- **Lockup-to-control jump:** 4x (gap-4 (label + description) -> gap-16 (stacked input or content block)).
-- **Rule:** Every step up in structural hierarchy increases separation by at least 2x so grouping reads instantaneously; a text lockup stepping to a stacked input or content block jumps 4x (4px -> 16px).
+- **Lockup-to-control jump:** 4x (gap-lockup (label + description) -> gap-block (stacked control)).
+- **Rule:** Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density.
 
-### SL3: Canonical Relationship-to-Token Decision Table
+### SL3: Relationship-to-Role Decision Table
 
 > Review: Picking the row is a layout judgement; its values are checked by SL4.
 
-Choose spacing by structural relationship and density profile rather than guessing raw pixel numbers.
+Pick the role by relationship; the theme and density set its size.
 
-| Relationship | Tier | Product Default | Spacious | Compact |
-|---|---|---|---|---|
-| Editorial 2-Tone title + subtitle | `T0` | gap-0 | gap-0 | gap-0 |
-| Control/row label + description (T0 Lockup) | `T0` | gap-4 | gap-4 | gap-2 |
-| Icon to label / Bento bezel & tile (T1) | `T1` | gap-4 / p-4 | gap-8 / p-4 | gap-4 |
-| Inline action group / filter chips / list item internals (T2) | `T2` | gap-8 | gap-12 | gap-4 |
-| Stacked label+description to input control | `T2-T3` | gap-16 | gap-16 | gap-12 |
-| Section header to section content / card internal stack (T3) | `T3` | gap-16 | gap-24 | gap-12 |
-| Card/sheet/dialog standard internal padding (T3) | `T3` | p-24 (p-card) | p-24 / p-32 | p-16 (p-card-sm) |
-| Standalone card grid / form field stack (T4) | `T4` | gap-16 / gap-24 | gap-24 / gap-32 | gap-12 |
-| Top-level page section separation (T5) | `T5` | gap-32 / gap-48 | gap-64 / gap-96 | gap-24 |
+| Relationship | Tier | Role |
+|---|---|---|
+| Editorial 2-Tone title + subtitle | `T0` | none |
+| Label + description lockup | `T0` | `lockup` (4px by default) |
+| Field label to input (input to help text: help) | `T1` | `label` (8px by default) |
+| Icon to label | `T1` | `glyph` (8px by default) |
+| Chips and meta items on a line (buttons: actions) | `T2` | `inline` (8px by default) |
+| Lockup to stacked control; card body stack | `T3` | `block` (16px by default) |
+| Section header to content | `T3` | `lead` (16px by default) |
+| Field to field (fieldset to fieldset: fieldsets) | `T3` | `fields` (16px by default) |
+| Surface header, body and footer | `T3` | `part` (24px by default) |
+| Card padding (dialogs and sheets: dialog) | `T3` | `card` (24px by default) |
+| Card grid (bento tiles: tile) | `T4` | `grid` (16px by default) |
+| Sections inside one column | `T4` | `stack` (32px by default) |
+| Top-level page bands | `T5` | `band` (48px by default) |
+| Conversation turns (lines in a turn: beat) | `T4` | `turn` (24px by default) |
 
-### SL4: Polar 10-Step Canonical Ladder & Unified Surface Paddings
+### SL4: Space Roles, Size Steps & Raw Steps
 
 > Checks: `layout-polar-ladder` warning, `token-literal` error.
 
-Use only the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96) for layout gaps and paddings; intermediate steps exist only for audited micro-geometry inside primitives.
+Name layout spacing by role. A theme rescales the size steps roles point at; raw pixel steps are only for audited micro-geometry inside primitives.
 
-- **Canonical 10-step ladder (px):** `0`, `4`, `8`, `12`, `16`, `24`, `32`, `48`, `64`, `96`
-- **Semantic gap aliases:** `none` 0px, `xs` 4px, `sm` 8px, `md` 12px, `lg` 16px, `xl` 24px, `2xl` 32px, `3xl` 48px, `4xl` 64px, `5xl` 96px
-- **Unified surface paddings:** `card-sm` 16px, `card` 24px, `panel` 24px, `section` 48px, `section-lg` 64px, `page` 48px, `pad-control-x` 12px, `pad-control-y` 6px
+- **Inset roles (`p-*`, `px-*`, `py-*`):** `chip`, `item`, `cell`, `cell-y`, `notice`, `bubble`, `bubble-y`, `tip`, `popover`, `card-sm`, `card`, `dialog`, `panel`, `bezel`, `section`, `page`
+- **Gap roles (`gap-*`):** `lockup`, `label`, `help`, `glyph`, `inline`, `actions`, `tools`, `rows`, `nav`, `group`, `fields`, `fieldsets`, `head`, `block`, `part`, `tile`, `grid`, `lead`, `stack`, `band`, `turn`, `beat`, `trace`
+- **Size steps:** `gap-xs` to `gap-5xl` (4px to 96px by default)
 
 ## Domain C: Sizing & Density Law (SZ1-SZ2)
 
@@ -97,45 +103,45 @@ Use only the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96) for 
 
 Each component family scales height, horizontal padding, text role, and icon size together so sizes stay visually proportional.
 
-| Family | Scale | Default | Compact Delta | Notes |
+| Family | Scale | Default | Compact | Notes |
 |---|---|---|---|---|
-| **Field & Button** | `xs` 28px, `sm` 32px, `md` 36px, `lg` 40px | `md` | -4px | Buttons share the 28/32/36/40 ladder (md=36px; compact 24/28/32/36). Input and field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use sm 32, md 36, lg 40 (compact 28/32/36) in outline, soft, or ghost variants. SegmentedControl uses 2px track padding with outer heights matching 28/32/36/40 (soft default, outline, or ghost; zero thumb shadow or ring). ToggleGroup (soft default or ghost) and ButtonGroup share p-2 track padding with 24/28/32/36 item sizes. Large controls step up text and icon together (text-prose + size-icon-lg). |
-| **Static Badge** | `xs` 20px, `sm` 24px, `md` 28px, `lg` 32px | `xs` | n/a | Non-interactive status, count, and category pills; never used as clickable filters. |
-| **Interactive Chip** | `xs` 24px, `sm` 28px, `md` 32px, `lg` 36px | `sm` | n/a | Interactive filter, toggle, and removable chips; xs starts at 24px to satisfy the interactive hit-target floor. |
-| **Row (List & Table)** | `xs` 28px, `sm` 32px, `md` 36px, `lg` 40px, `xl` 44px, `2xl` 48px | `md` | -4px | Table, list, and option rows default to row-md (36px) matching 14/20 body text and the 36px md trigger height. Menu, NavList, and ListRowButton option rows step xs 28, sm 32, md 36, lg 40 (while field-backed Select and Combobox follow the sm 32 / md 36 / lg 40 field ladder); Timeline selectable rows use a single canonical solid inverted look (no variant prop); data-density="compact" steps every row down 4px (24/28/32/36/40/44). |
+| **Field & Button** | `field-xs` to `field-lg` (28px to 40px by default) | `md` | One notch down (field-compact). | Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg). |
+| **Static Badge** | `xs` 20px, `sm` 24px, `md` 28px, `lg` 32px, fixed: Same height in every density. | `xs` | n/a | Non-interactive status, count, and category pills; never used as clickable filters. |
+| **Interactive Chip** | `xs` 24px, `sm` 28px, `md` 32px, `lg` 36px, fixed: Same height in every density. | `sm` | n/a | Interactive filter, toggle, and removable chips; xs starts at the interactive hit-target floor. |
+| **Row (List & Table)** | `row-xs` to `row-2xl` (28px to 48px by default) | `md` | One notch down (row-compact). | Table, list, and option rows default to row-md, matching text-body and the field-md trigger height. Menu, NavList, and ListRowButton option rows step row-xs to row-lg (while field-backed Select and Combobox follow the field ladder); Timeline selectable rows use a single canonical solid inverted look (no variant prop). |
 
 ### SZ2: Icon Box Alignment, Stroke Scaling, Hit Target Floor & Box-Sizing
 
 > Review: Measured in a browser by the geometry suite of this repository.
 
-- **Icon scale:** `xs` 12px, `sm` 14px, `md` 16px, `lg` 20px, `xl` 24px
-- **Icon box:** Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height. Scale 24x24 icon strokes proportionally (1.5 for default and muted = 1.0px at 16px; 1.85 or Optical Solid for selected; never non-scaling-stroke) so dense glyphs stay crisp without merging at 12-16px.
+- **Icon scale:** `icon-xs` to `icon-xl` (12px to 24px by default)
+- **Icon box:** Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height. Scale 24x24 icon strokes proportionally (1.5 for default and muted, a one-pixel line at icon-md; 1.85 or Optical Solid for selected; never non-scaling-stroke) so dense glyphs stay crisp without merging at icon-xs to icon-md.
 - **Multi-line alignment:** Use items-start whenever accompanying text can wrap to multiple lines; reserve items-center strictly for single-line controls.
-- **Hit target floor:** >= 24px
+- **Hit target floor:** >= 24px. WCAG 2.2 target size; no theme or density shrinks it.
 - **Box sizing:** `box-sizing: border-box`
 
 ## Domain D: Typography & Pairing Grammar (TL1-TL4)
 
-### TL1: 12px-Floor 10-Step UI Scale & Responsive Step-Down
+### TL1: Type Floor, 10-Step UI Scale & Responsive Step-Down
 
 > Checks: `token-unknown-class` error, `token-literal` error.
 
-Minimum size floor: 12px. Below 720px (breakpoint.compact), the top four roles (display-lg, display, stat, title-lg) automatically step down one tier via CSS custom properties.
+Minimum size floor: 12px. Smaller text stops being legible. Below the responsive breakpoint, the top four roles (display-lg, display, stat, title-lg) step down one tier. Responsive breakpoint: 720px.
 
-| Role | Family | Size / Line-Height | Weight | Tracking | Below 720px |
-|---|---|---|---|---|---|
-| `caption` | ui | 12/16px | 400 | 0.01em | same |
-| `small` | ui | 13/18px | 400 | 0.005em | same |
-| `body` | ui | 14/20px | 400 | 0em | same |
-| `prose` | ui | 16/24px | 400 | 0.005em | same |
-| `title-sm` | ui | 16/22px | 500 | -0.01em | same |
-| `title` | ui | 20/28px | 400 | -0.015em | same |
-| `title-lg` | ui | 24/32px | 400 | -0.015em | 20/28px |
-| `stat` | ui | 30/40px | 400 | -0.02em | 24/32px |
-| `display` | ui | 36/44px | 400 | -0.02em | 30/40px |
-| `display-lg` | ui | 48/52px | 400 | -0.025em | 36/44px |
-| `code-sm` | mono | 12/18px | 400 | 0em | same |
-| `code` | mono | 13/24px | 400 | 0em | same |
+| Role (size/line-height) | Weight | Tracking |
+|---|---|---|
+| `text-caption` (12px/16px by default) | 400 | 0.01em |
+| `text-small` (13px/18px by default) | 400 | 0.005em |
+| `text-body` (14px/20px by default) | 400 | 0em |
+| `text-prose` (16px/24px by default) | 400 | 0.005em |
+| `text-title-sm` (16px/22px by default) | 500 | -0.01em |
+| `text-title` (20px/28px by default) | 400 | -0.015em |
+| `text-title-lg` (24px/32px by default) | 400 | -0.015em |
+| `text-stat` (30px/40px by default) | 400 | -0.02em |
+| `text-display` (36px/44px by default) | 400 | -0.02em |
+| `text-display-lg` (48px/52px by default) | 400 | -0.025em |
+| `text-code-sm` (12px/18px by default) | 400 | 0em |
+| `text-code` (13px/24px by default) | 400 | 0em |
 
 ### TL2: Weight Governance & 5-Tier Ink Hierarchy
 
@@ -155,17 +161,17 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 
 | Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule |
 |---|---|---|---|---|
-| `TL3-1` | **Editorial 2-Tone** | text-display / text-title-lg / text-title font-normal text-text text-balance | Same or one-step smaller role, font-normal text-text-secondary text-pretty | gap-0 (zero gap; line-height provides the cadence) |
-| `TL3-2` | **Label + Description Lockup** | text-body font-medium text-text | text-small font-normal text-text-secondary text-pretty | gap-4 lockup (compact: gap-2); gap-16 before stacked controls |
-| `TL3-3` | **KPI / Metric Card** | text-stat font-normal tabular-nums text-text | Eyebrow: text-small font-medium text-text-secondary; Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs" | gap-4 eyebrow-to-stat or gap-16 card internal stack inside p-card (24px) |
-| `TL3-4` | **Data Table** | Cells: text-body font-normal text-text (numeric cells add tabular-nums) | Headers: text-caption font-medium text-text-secondary on light surface; Sub-labels: text-small font-normal text-text-tertiary | Row height row-md (36px), compact 32px; 1px border-border-subtle row dividers |
+| `TL3-1` | **Editorial 2-Tone** | text-display / text-title-lg / text-title font-normal text-text text-balance | Same or one-step smaller role, font-normal text-text-secondary text-pretty | none (zero gap; line-height provides the cadence) |
+| `TL3-2` | **Label + Description Lockup** | text-body font-medium text-text | text-small font-normal text-text-secondary text-pretty | gap-lockup between label and description; gap-block before stacked controls |
+| `TL3-3` | **KPI / Metric Card** | text-stat font-normal tabular-nums text-text | Eyebrow: text-small font-medium text-text-secondary; Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs" | gap-lockup eyebrow-to-stat or gap-block card internal stack inside p-card |
+| `TL3-4` | **Data Table** | Cells: text-body font-normal text-text (numeric cells add tabular-nums) | Headers: text-caption font-medium text-text-secondary on light surface; Sub-labels: text-small font-normal text-text-tertiary | Row height row-md (compact density steps it down); hairline border-border-subtle row dividers |
 
 ### TL4: Wrapping, Ligatures, Measure, Tracking & Hangul
 
 > Checks: `typo-heading-balance` advisory, `typo-kicker-tracking` warning, `typo-stat-tabular` warning, `typo-raw-measure` warning.
 
 - **Headings:** Apply text-balance to multi-word headings and titles (title-sm through display-lg).
-- **Ligature suppression (>= 24px):** `title-lg`, `stat`, `display`, `display-lg` apply `font-variant-ligatures: none; font-feature-settings: "liga" 0, "ss01";`
+- **Ligature suppression (`text-title-lg` and up):** `title-lg`, `stat`, `display`, `display-lg` apply `font-variant-ligatures: none; font-feature-settings: "liga" 0, "ss01";`
 - **Descriptions:** Apply text-pretty to descriptions, subtitles, and paragraph copy to prevent orphan words.
 - **Measure tokens:** `max-w-measure-narrow` (45ch), `max-w-measure-body` (60ch), `max-w-measure-prose` (68ch)
 - **Kicker tracking:** `tracking-kicker` (0.05em Latin, 0em Korean)
@@ -185,7 +191,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 > Checks: `geometry-container-full-radius` warning, `token-literal` error, `token-unknown-class` error.
 
 - **Squircle scaling:** 1.65x under `corner-shape: squircle`, 0.941x circular fallback.
-- **Base radii:** `none` 0px, `xs` 6px, `sm` 10px, `md` 14px, `lg` 18px, `xl` 24px, `full` full pill
+- **Base radii:** `radius-none`, `radius-xs`, `radius-sm`, `radius-md`, `radius-lg`, `radius-xl`, `radius-full` (0px, 6px, 10px, 14px, 18px, 24px, 999px by default)
 - **Full pill rule:** General interactive controls (Button, IconButton, Pagination, Tabs soft, Breadcrumb soft) default to radius="md" (squircle; Breadcrumb ghost defaults to radius="sm"); rounded-full is opt-in on single-piece controls and stays the default on pill/circular items (Badge, Chip, Avatar, Switch, Radio). Multi-child containers cap at block radii (none through xl).
 
 ### GL2: Concentric Inner Radius & Nesting
@@ -201,7 +207,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 > Checks: `geometry-depth-double` error.
 
 - **Rule:** An element carries at most one depth cue in a given state: resting shadow-edge (or inset-ring) XOR floating shadow-sm / shadow-md / shadow-lg. Only overlay/floating components (Toast, Popover, Menu, Dialog, Sheet, Tooltip, FloatingBar, Select popup, Combobox popup, CommandPalette popup, DatePicker popup, ColorPicker popup, AgentRequest review) default to shadow >= sm (Tooltip applies shadow-sm internally without a shadow prop); inline shadow-surface components with a shadow prop (Card, WellCard, SidePanel, standalone Calendar, ThemeGallery, Accordion, ChoiceTiles, PropertyStack, StackRow) default to shadow="none", while Composer and ScrollRail carry no resting drop shadow and expose no shadow prop (color/canvas drag thumbs keep --cs-elevation-thumb for contrast over arbitrary gradients).
-- **Resting cue:** shadow-edge (1px inset border-subtle hairline)
+- **Resting cue:** shadow-edge (inset border-subtle hairline)
 - **Floating cues:** `shadow-sm`, `shadow-md`, `shadow-lg`
 
 ## Domain F: Creative Composition Grammar (CG)
@@ -209,9 +215,9 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 ### Mood Invariants (5)
 
 1. **Monochrome ink first.** Chrome is neutral gray and emphasis is inverse ink (surface-inverse + text-inverse). Chromatic hues appear only for status or category meaning. Checks: `compose-decorative-button-tone` warning, `token-unknown-class` error.
-2. **Emphasis budget.** At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle 1px hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control. Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory.
+2. **Emphasis budget.** At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control. Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory.
 3. **Opaque 4-step matte surfaces.** Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise. Selected or active sidebar and navigation list rows use the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes. Checks: `token-unknown-class` error.
-4. **1px hairline diagram grammar.** Structural diagrams use 1px vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface. Review: Diagram strokes are drawn by hand in SVG; reviewed by eye.
+4. **Hairline diagram grammar.** Structural diagrams use hairline strokes with vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface. Review: Diagram strokes are drawn by hand in SVG; reviewed by eye.
 5. **Calm 400/500 typography.** Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold. Checks: `typo-semibold-banned` warning.
 
 ### Generative Composition Archetypes (14)
@@ -242,8 +248,8 @@ This catalog defines **14** Composition Archetypes across 4 tiers and 14 familie
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
 |---|---|---|---|---|
 | **Card Soup** (`card-soup`) | `BL1` | Wrapping every group in a bordered card or nesting cards inside cards. | Escalate boundaries strictly as Space -> Surface -> Hairline; reserve cards for distinct peers. | Checks: `layout-card-soup` warning, `layout-card-in-card` error. |
-| **Double Depth** (`double-depth`) | `GL3` | Combining shadow-edge or a 1px border with shadow-sm/md/lg on the same resting or floating element. | Use shadow-edge only for resting elements and a single elevation shadow only for floating elements. | Checks: `geometry-depth-double` error. |
-| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (4px -> 16px) from lockup to stacked control. | Checks: `layout-proximity` warning. |
+| **Double Depth** (`double-depth`) | `GL3` | Combining shadow-edge or a hairline border with shadow-sm/md/lg on the same resting or floating element. | Use shadow-edge only for resting elements and a single elevation shadow only for floating elements. | Checks: `geometry-depth-double` error. |
+| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-block) from lockup to stacked control. | Checks: `layout-proximity` warning. |
 | **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. | Checks: `layout-sibling-margin` warning. |
 | **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. | Checks: component source only. |
 | **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Review: Whether text can wrap depends on the content; reviewed by eye. |
@@ -257,32 +263,32 @@ App shells, purpose-built page layouts, and core structural primitives share fou
 
 ### Page Layout & Shell Policies (PL1-PL6)
 
-- **PL1 Page Width 4-Tier Tokens:** Constrain centered page content with PageContainer or the four semantic max-w-page-* tokens (max-w-page-narrow 52rem, max-w-page-md 64rem, max-w-page-lg 72rem, max-w-page-xl 80rem) or full for full-bleed workspaces; never write ad-hoc max-w-[Nrem] page wrappers. Checks: `token-literal` error, `typo-raw-measure` warning.
-- **PL2 Shell Chrome Proportions:** Size persistent shell chrome from the --cs-shell-* tokens (48px sticky header, 60px optional AppShellRail, 220px/248px navigation sidebar, 320px/360px list/grid tracks, 320px inspector, 200px outline rail) so landmarks remain stable across routes. Review: Shell chrome sizes come from the shell tokens; reviewed by eye.
-- **PL3 Responsive Collapse & Gutters:** Collapse layout chrome progressively across four breakpoints: below 720px display typography steps down one tier, below 900px AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below 1024px inspector splits stack when stackBelow="lg", and below 1280px AppShellAside rails hide. Scale horizontal gutters from 16px to 32px in product views and from 24px to 48px in editorial views. Checks: `css-custom-layout` warning.
-- **PL4 Single Scroll Owner & Sticky Offset Contract:** Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h, 48px). Review: Nested scroll owners show only in the rendered layout.
+- **PL1 Page Width 4-Tier Tokens:** Constrain centered page content with PageContainer or the four semantic max-w-page-* tokens or full for full-bleed workspaces; never write ad-hoc max-w-[Nrem] page wrappers. Checks: `token-literal` error, `typo-raw-measure` warning.
+- **PL2 Shell Chrome Proportions:** Size persistent shell chrome from the shell-* tokens below so landmarks remain stable across routes. Review: Shell chrome sizes come from the shell tokens; reviewed by eye.
+- **PL3 Responsive Collapse & Gutters:** Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views. Breakpoints: `type` 720px, `shell` 900px, `split` 1024px, `aside` 1280px. Checks: `css-custom-layout` warning.
+- **PL4 Single Scroll Owner & Sticky Offset Contract:** Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h). Review: Nested scroll owners show only in the rendered layout.
 - **PL5 Core Structure vs. Product Composition:** Core @caustic-ui/react ships domain-agnostic Layout Primitives (11) and the unified AppShell. Compose domain-specific workspace shells and page templates in product code from these primitives rather than adding custom shell wrappers. Checks: `compose-reinvented` warning.
 - **PL6 Grid-Track vs Token Policy:** Custom CSS Grid track templates (grid-cols-[...] and grid-rows-[...]) are legitimate for proportional pane splits and asymmetric columns, while container max-widths, paddings, and gaps must use PageContainer and semantic tokens (max-w-page-*, p-*, gap-*). Checks: `css-custom-layout` warning, `token-literal` error.
 
 ### Page Width Tokens
 
-| Token | Size (rem) | Size (px) | Use Case |
-|---|---|---|---|
-| `page-narrow` | `52rem` | `832px` | Settings forms, single-column wizards, status pages, and focused reading flows. |
-| `page-md` | `64rem` | `1024px` | Activity feeds, checkout flows, and moderate two-column product screens. |
-| `page-lg` | `72rem` | `1152px` | Resource detail views, pricing comparisons, documentation guides, and editorial chapters. |
-| `page-xl` | `80rem` | `1280px` | Executive dashboards, telemetry stages, data collections, and marketplace galleries. |
-| `full` | `100%` | `100%` | Full-bleed workspace shells, kanban boards, calendars, and workbenches. |
+| Token | Use Case |
+|---|---|
+| `page-narrow` (52rem by default) | Settings forms, single-column wizards, status pages, and focused reading flows. |
+| `page-md` (64rem by default) | Activity feeds, checkout flows, and moderate two-column product screens. |
+| `page-lg` (72rem by default) | Resource detail views, pricing comparisons, documentation guides, and editorial chapters. |
+| `page-xl` (80rem by default) | Executive dashboards, telemetry stages, data collections, and marketplace galleries. |
+| `full` (100%) | Full-bleed workspace shells, kanban boards, calendars, and workbenches. |
 
 ### Shell Chrome Dimensions
 
-| Token | CSS Variable | Size (px) | Role |
-|---|---|---|---|
-| `shell-header-h` | `--cs-shell-header-h` | 48px | Sticky application top bar and AppShellSidebarHeader baseline height. |
-| `shell-rail` | `--cs-shell-rail` | 60px | Optional far-left product or organization icon rail via AppShellRail. |
-| `shell-sidebar-sm` | `--cs-shell-sidebar-sm` | 220px | Compact AppShellSidebar width and secondary navigation rail. |
-| `shell-sidebar-md` | `--cs-shell-sidebar-md` | 248px | Standard AppShellSidebar width and AutoGrid small card minimum width. |
-| `shell-list` | `--cs-shell-list` | 320px | Standard AutoGrid medium item width and master list pane width. |
-| `shell-list-lg` | `--cs-shell-list-lg` | 360px | Wide AutoGrid large item width and spacious list pane width. |
-| `shell-inspector` | `--cs-shell-inspector` | 320px | Trailing inspector width in AppShellAside (width="inspector") and SplitLayout rails. |
-| `shell-toc` | `--cs-shell-toc` | 200px | Sticky on-this-page outline width in AppShellAside (width="toc") and SplitLayout (ratio="main-toc"). |
+| Token (`--cs-<token>`) | Role |
+|---|---|
+| `shell-header-h` (48px by default) | Sticky application top bar and AppShellSidebarHeader baseline height. |
+| `shell-rail` (60px by default) | Optional far-left product or organization icon rail via AppShellRail. |
+| `shell-sidebar-sm` (220px by default) | Compact AppShellSidebar width and secondary navigation rail. |
+| `shell-sidebar-md` (248px by default) | Standard AppShellSidebar width and AutoGrid small card minimum width. |
+| `shell-list` (320px by default) | Standard AutoGrid medium item width and master list pane width. |
+| `shell-list-lg` (360px by default) | Wide AutoGrid large item width and spacious list pane width. |
+| `shell-inspector` (320px by default) | Trailing inspector width in AppShellAside (width="inspector") and SplitLayout rails. |
+| `shell-toc` (200px by default) | Sticky on-this-page outline width in AppShellAside (width="toc") and SplitLayout (ratio="main-toc"). |
