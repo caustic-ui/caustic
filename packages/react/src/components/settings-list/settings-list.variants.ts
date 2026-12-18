@@ -35,11 +35,13 @@ const OVERLAY_FOCUS =
 
 /** Root of a section: the header and the surface, separated by 16. The page sets the space between sections (gap), not a margin. */
 export const settingsListSectionVariants: StaticVariantFn = cva(
-  'grid min-w-0 gap-16 font-ui text-text',
+  'grid min-w-0 gap-lead font-ui text-text',
 );
 
 /** Header: the title row over the description. */
-export const settingsListHeaderVariants: StaticVariantFn = cva('grid min-w-0 gap-4 empty:hidden');
+export const settingsListHeaderVariants: StaticVariantFn = cva(
+  'grid min-w-0 gap-lockup empty:hidden',
+);
 
 /** Title row: at least 28 high, the title takes the free width and the end action sits at the right. */
 export const settingsListTitleRowVariants: StaticVariantFn = cva(
@@ -99,13 +101,13 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
         size: 'sm',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-16 [&>:not([data-slot=settings-list-row])]:py-12',
+          '[&>:not([data-slot=settings-list-row])]:px-card-sm [&>:not([data-slot=settings-list-row])]:py-12',
       },
       {
         size: 'md',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-24 [&>:not([data-slot=settings-list-row])]:py-16',
+          '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-16',
       },
       {
         size: 'lg',
@@ -136,8 +138,8 @@ export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
     variants: {
       size: {
         xs: 'min-h-control-lg px-12',
-        sm: 'min-h-40 px-16',
-        md: 'min-h-48 px-24',
+        sm: 'min-h-40 px-card-sm',
+        md: 'min-h-48 px-card',
         lg: 'min-h-56 px-24',
       },
       layout: { inline: 'gap-8', stacked: '' },
@@ -180,12 +182,12 @@ export const settingsRowMainVariants: VariantFn<SettingsRowMainVariantAxes> = cv
 
 /** The label block: the label line and, under it, the description. */
 export const settingsRowLabelVariants: StaticVariantFn = cva(
-  'flex min-w-0 flex-1 flex-col justify-center gap-4',
+  'flex min-w-0 flex-1 flex-col justify-center gap-lockup',
 );
 
 /** The label line: label and info, then badges, with an 8px gap between items. */
 export const settingsRowLineVariants: StaticVariantFn = cva(
-  'flex min-w-0 flex-wrap items-center gap-x-8',
+  'flex min-w-0 flex-wrap items-center gap-x-inline',
 );
 
 /** The label and its info mark, as one pair (4px apart). */
@@ -208,7 +210,7 @@ export const settingsRowLabelTextVariants: VariantFn<SettingsRowLabelTextVariant
 export const settingsRowInfoVariants: StaticVariantFn = cva('inline-flex items-center');
 
 export const settingsRowBadgesVariants: StaticVariantFn = cva(
-  'inline-flex min-w-0 flex-wrap items-center gap-8',
+  'inline-flex min-w-0 flex-wrap items-center gap-inline',
 );
 
 type SettingsRowDescriptionVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; disabled?: boolean };
@@ -225,7 +227,9 @@ export const settingsRowDescriptionVariants: VariantFn<SettingsRowDescriptionVar
 );
 
 /** The end group of the top line: lead, then control (inline). */
-export const settingsRowEndVariants: StaticVariantFn = cva('flex flex-none items-center gap-8');
+export const settingsRowEndVariants: StaticVariantFn = cva(
+  'flex flex-none items-center gap-actions',
+);
 
 type SettingsRowLeadVariantAxes = { reveal?: 'always' | 'hover' };
 
@@ -265,7 +269,7 @@ export const settingsNoteVariants: StaticVariantFn = cva('grid min-w-0 gap-8 fon
  * line. The text is secondary; only the icon takes the status colour.
  */
 export const settingsNoteTextVariants: StaticVariantFn = cva(
-  'flex min-w-0 items-start gap-8 text-body text-pretty',
+  'flex min-w-0 items-start gap-glyph text-body text-pretty',
 );
 
 type SettingsNoteIconVariantAxes = {
@@ -290,5 +294,5 @@ export const settingsNoteIconVariants: VariantFn<SettingsNoteIconVariantAxes> = 
 
 /** The actions line: indented to the text start (icon box 16 + gap 8). */
 export const settingsNoteActionVariants: StaticVariantFn = cva(
-  'flex flex-wrap items-center gap-8 ps-24',
+  'flex flex-wrap items-center gap-actions ps-24',
 );

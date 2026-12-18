@@ -28,7 +28,7 @@ export const emptyStateVariants: VariantFn<EmptyStateVariantAxes> = cva(
     compoundVariants: [
       { size: 'xs', className: 'gap-12 p-16' },
       { size: 'sm', className: 'gap-12 p-24' },
-      { size: 'md', className: 'gap-16 p-32' },
+      { size: 'md', className: 'gap-blocks p-32' },
       { size: 'lg', className: 'gap-24 px-32 py-48' },
     ],
     defaultVariants: { variant: 'plain', radius: 'md', size: 'md' },
@@ -89,7 +89,7 @@ type EmptyStateTextVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const emptyStateText: VariantFn<EmptyStateTextVariantAxes> = cva(
   'grid justify-items-center',
   {
-    variants: { size: { xs: 'gap-4', sm: 'gap-4', md: 'gap-4', lg: 'gap-8' } },
+    variants: { size: { xs: 'gap-lockup', sm: 'gap-lockup', md: 'gap-lockup', lg: 'gap-8' } },
     defaultVariants: { size: 'md' },
   },
 );
@@ -114,5 +114,5 @@ export const emptyStateMedia: VariantFn<EmptyStateMediaVariantAxes> = cva(
 
 /** One to three buttons, centred, wrapping, 8px gap. */
 export const emptyStateActions: StaticVariantFn = cva(
-  'flex flex-wrap items-center justify-center gap-8',
+  'flex flex-wrap items-center justify-center gap-actions',
 );
