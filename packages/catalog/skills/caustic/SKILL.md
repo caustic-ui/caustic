@@ -67,7 +67,7 @@ Keep the loop small: route and expand only what the current region needs, and ch
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c]` | Ranked fits for a need, plus "also consider" siblings | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]` | Search 330 MIT icons exported from `@caustic-ui/react/icons` (never hand-code `<svg>`) | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
-| `npx @caustic-ui/cli grammar [domain]` | 7-domain design grammar (`boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `page-layout`) | this file |
+| `npx @caustic-ui/cli grammar [domain]` | design grammar by domain (run it without a domain for the list) | this file |
 | `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli tokens --values [group\|scales]` | Semantic colors (light/dark), elevation/shadow, motion (UI durations + springs), and IR numeric scales | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path]` | Configure Geist, Geist Mono, and SUIT Variable (auto-detects Electron, Next.js, or web) | [tokens](reference/tokens.md) |

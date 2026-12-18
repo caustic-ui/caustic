@@ -1,7 +1,7 @@
 {
   "version": "2.0.0",
   "title": "Caustic Design Grammar",
-  "summary": "Typed generative grammar for Caustic interfaces across seven domains: Boundary, Spatial, Sizing, Typography, Geometry, Composition, and Page Layout & Shells.",
+  "summary": "Typed generative grammar for Caustic interfaces: one section per design domain, plus page layout and shell policies.",
   "domains": {
     "boundary": {
       "id": "boundary",

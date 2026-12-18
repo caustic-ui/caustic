@@ -24,7 +24,9 @@ import {
   SURFACE_MODES,
   TOPOLOGY_KINDS,
   checkRuleDocsFor,
+  GRAMMAR_DOMAIN_IDS,
   designGrammar,
+  grammarDomainsLine,
   promptFor,
   type Catalog,
 } from '@caustic-ui/catalog';
@@ -75,10 +77,7 @@ const id = {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const GRAMMAR_DOMAIN_ENUM: string[] = [
-  ...Object.keys(designGrammar.domains),
-  ...('pagePolicies' in designGrammar ? ['page-layout'] : []),
-];
+const GRAMMAR_DOMAIN_ENUM: string[] = [...GRAMMAR_DOMAIN_IDS];
 const ICON_FACET_ENUMS = iconsBundleFacetEnums();
 
 const DOC_NAMES = [
@@ -329,8 +328,7 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'grammar',
-    description:
-      'Caustic design grammar across seven domains (boundary, spatial, sizing, typography, geometry, composition, page-layout). Returns typed JSON by default, or markdown when format="markdown".',
+    description: `Caustic ${grammarDomainsLine()}. Returns typed JSON by default, or markdown when format="markdown".`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -505,8 +503,7 @@ export const RESOURCES: Resource[] = [
   {
     uri: 'caustic://grammar',
     name: 'Caustic Design Grammar (JSON)',
-    description:
-      'Typed generative design grammar across boundary, spatial, sizing, typography, geometry, composition, and page-layout.',
+    description: `Typed generative ${grammarDomainsLine()}.`,
     mimeType: 'application/json',
   },
   {

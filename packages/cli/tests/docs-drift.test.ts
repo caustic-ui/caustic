@@ -7,7 +7,9 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   CHECK_RULES,
+  GRAMMAR_DOMAIN_IDS,
   POLAR_CANONICAL_STEPS_PX,
+  designGrammar,
   SEMANTIC_GAP_PX,
   loadArchetypeGraph,
   type AgentIndex,
@@ -79,6 +81,25 @@ void describe('docs and CLI drift guard', () => {
     assert.ok(tokensSkillFile, 'tokens.md skill reference must exist');
     assert.doesNotMatch(tokensSkillFile.text, /`font-semibold` \|/, 'tokens.md Family row');
     assert.doesNotMatch(themeText, /:\s*'(?:accent|agent)'/, 'theme.ts legacy TONE_OF_HUE');
+  });
+
+  void it('names grammar domains from the schema, never from a hand-written count or list', () => {
+    assert.deepEqual(
+      [...GRAMMAR_DOMAIN_IDS],
+      [...Object.keys(designGrammar.domains), 'page-layout'],
+    );
+    const files = [
+      'packages/cli/src/cli.ts',
+      'packages/cli/src/client.ts',
+      'packages/cli/src/mcp.ts',
+      'packages/catalog/skills/caustic/SKILL.md',
+      'apps/docs/src/pages/agents.tsx',
+      'packages/ir/src/grammar/grammar.ts',
+    ];
+    const handWritten =
+      /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)[- ]domains?\b|boundary, spatial, sizing/i;
+    const hits = files.filter((f) => handWritten.test(readFileSync(join(repo, f), 'utf8')));
+    assert.deepEqual(hits, [], `hand-written domain count or list in: ${hits.join(', ')}`);
   });
 
   void it('uses bg-fill-selected for active navigation rows instead of bg-surface', () => {

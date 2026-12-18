@@ -72,8 +72,7 @@ const commandRows: TableRow[] = [
   {
     id: 'grammar',
     command: 'npx @caustic-ui/cli grammar [domain]',
-    gives:
-      'Typed 7-domain Design Grammar (boundary, spatial, sizing, typography, geometry, composition, page-layout).',
+    gives: 'Typed Design Grammar, one section per domain (run it without a domain for the list).',
   },
   {
     id: 'tokens',
@@ -151,7 +150,7 @@ next:
   npx @caustic-ui/cli plan "<requirement>"     compose Grammar Archetypes + category-grouped components for a screen
   npx @caustic-ui/cli find "<need>"            route a need to fitting components
   npx @caustic-ui/cli show <id…> --depth api   full Root + Compound Sub-part props, variants, and guidance
-  npx @caustic-ui/cli tokens | grammar         the tokens and 7-domain design grammar
+  npx @caustic-ui/cli tokens | grammar         the tokens and the design grammar
   npx @caustic-ui/cli prompt <id>              a ready prompt that installs and fits a component
   npx @caustic-ui/cli info                     installed versions, catalog digest, tokens and skill
   npx @caustic-ui/cli check <files…>           check code against the tokens and the component API

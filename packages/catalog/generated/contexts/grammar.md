@@ -1,6 +1,6 @@
 # Caustic Design Grammar (v2.0.0)
 
-> Typed generative grammar for Caustic interfaces across seven domains: Boundary, Spatial, Sizing, Typography, Geometry, Composition, and Page Layout & Shells.
+> Typed generative grammar for Caustic interfaces: one section per design domain, plus page layout and shell policies.
 
 This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.json`). Run `npx @caustic-ui/cli tokens --values` for semantic color, elevation, and motion values.
 

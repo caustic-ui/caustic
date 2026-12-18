@@ -92,7 +92,9 @@ export {
 } from './generated/rules/archetype-graph-builder.ts';
 export {
   DesignGrammar,
+  GRAMMAR_DOMAIN_IDS,
   designGrammar,
+  grammarDomainsLine,
   type DesignGrammar as DesignGrammarData,
 } from './generated/grammar/grammar.ts';
 export {

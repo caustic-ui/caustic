@@ -194,7 +194,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     );
     assert.deepEqual(normalizeLookup(cliFullJson), normalizeLookup(mcpFullJson));
 
-    // Per-domain parity across all 7 domains in both Markdown and JSON
+    // Per-domain parity across every grammar domain in both Markdown and JSON
     const domainChecks = await Promise.all(
       domains.map(async (domain) => {
         const cliDomainJson: unknown = JSON.parse(runCli('grammar', domain, '--json'));

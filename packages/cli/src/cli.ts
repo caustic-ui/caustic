@@ -3,6 +3,7 @@
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import {
+  GRAMMAR_DOMAIN_IDS,
   HAIRLINE_LENGTHS_LIST,
   loadCatalog as loadCatalogFromFile,
   type Catalog,
@@ -74,7 +75,7 @@ const NEXT: readonly (readonly [string, string])[] = [
   [run('find "<need>"'), 'route a need to fitting components'],
   [run('icons [query]'), 'search 330 MIT icons in @caustic-ui/react/icons (never hand-code <svg>)'],
   [run('show <id…> --depth api'), 'full Root + Compound Sub-part props, variants, and guidance'],
-  [run('tokens | grammar'), 'the tokens and 7-domain design grammar'],
+  [run('tokens | grammar'), `the tokens and ${GRAMMAR_DOMAIN_IDS.length}-domain design grammar`],
   [run('prompt <id>'), 'a ready prompt that installs and fits a component'],
   [run('info'), 'installed versions, catalog digest, tokens and skill'],
   [run('check <files…>'), 'check code against the tokens and the component API'],
@@ -111,7 +112,7 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ],
   [
     'grammar [domain]',
-    'the design grammar (markdown, or --json for the typed schema; domain: boundary, spatial, sizing, typography, geometry, composition, page-layout)',
+    `the design grammar (markdown, or --json for the typed schema; domain: ${GRAMMAR_DOMAIN_IDS.join(', ')})`,
   ],
   [
     'prompt <id> [--no-source] [--registry dir]',

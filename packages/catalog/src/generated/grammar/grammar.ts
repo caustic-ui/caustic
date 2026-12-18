@@ -1,6 +1,6 @@
 // Generated from @caustic-ui/ir — do not edit by hand.
 // Caustic Design Grammar v2 — single source of truth (pure TypeScript + Zod).
-// Encodes the seven generative design domains (Boundary, Spatial, Sizing, Typography, Geometry, Composition, Page Layout & Shells)
+// Encodes the generative design domains (GRAMMAR_DOMAIN_IDS lists them)
 // so agents, docs, and static checkers read one typed definition, with spacing scales derived from @caustic-ui/tokens.
 import { z } from 'zod';
 import { CONCENTRIC_INNER_RADIUS } from '../foundation/style-vocab.ts';
@@ -638,7 +638,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
   version: '2.0.0',
   title: 'Caustic Design Grammar',
   summary:
-    'Typed generative grammar for Caustic interfaces across seven domains: Boundary, Spatial, Sizing, Typography, Geometry, Composition, and Page Layout & Shells.',
+    'Typed generative grammar for Caustic interfaces: one section per design domain, plus page layout and shell policies.',
   domains: {
     boundary: {
       id: 'boundary',
@@ -1432,3 +1432,14 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
     ],
   },
 });
+
+/** The domain names `caustic grammar <domain>` accepts, in output order. Help text and agent instructions read this list. */
+export const GRAMMAR_DOMAIN_IDS: readonly string[] = [
+  ...Object.keys(designGrammar.domains),
+  'page-layout',
+];
+
+/** "N-domain design grammar (a, b, …)", built from GRAMMAR_DOMAIN_IDS so the count and names never drift. */
+export function grammarDomainsLine(): string {
+  return `${GRAMMAR_DOMAIN_IDS.length}-domain design grammar (${GRAMMAR_DOMAIN_IDS.join(', ')})`;
+}
