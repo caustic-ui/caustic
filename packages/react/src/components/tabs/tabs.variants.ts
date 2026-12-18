@@ -48,7 +48,7 @@ type TabsTriggerVariantAxes = {
 
 export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
   [
-    'group relative inline-flex items-center gap-8 whitespace-nowrap font-ui text-text-secondary [:where(&)_svg]:shrink-0',
+    'group relative inline-flex items-center gap-glyph whitespace-nowrap font-ui text-text-secondary [:where(&)_svg]:shrink-0',
     'transition-control outline-none hover:text-text focus-visible:shadow-focus',
     // Disabled is colour and the ink drops: the stacked disabled + active rule (0,3,0) beats the active text, and the bar greys out.
     'data-[state=active]:text-text disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=active]:text-text-disabled',
@@ -76,7 +76,7 @@ export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
 /** The count after the label: a small surface-muted pill (full radius, 8px inline padding), so it reads as a count, not
  *  part of the name. Tertiary numerals; text.disabled when the tab is disabled. */
 export const tabsCountVariants: StaticVariantFn = cva(
-  'inline-flex items-center rounded-full bg-surface-muted px-8 text-caption tabular-nums text-text-secondary group-disabled:text-text-disabled',
+  'inline-flex items-center rounded-full bg-surface-muted px-chip text-caption tabular-nums text-text-secondary group-disabled:text-text-disabled',
 );
 
 type TabsIndicatorVariantAxes = { variant?: TabsVariant };
