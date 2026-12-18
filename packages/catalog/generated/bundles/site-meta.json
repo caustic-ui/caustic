@@ -2,7 +2,7 @@
   "version": "2.0.0-alpha.2",
   "publicComponentCount": 93,
   "archetypeCount": 14,
-  "checkRuleCount": 43,
+  "checkRuleCount": 44,
   "iconCount": 330,
   "mcpTools": [
     "discover_components",

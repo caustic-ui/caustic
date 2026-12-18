@@ -466,6 +466,18 @@ Severity: `warning`.
 
 **Fix.** Wrap preview images in `<AspectFrame ratio="16/9">` (or `4/3`) or apply explicit height/aspect tokens.
 
+<a id="inline-svg"></a>
+## inline-svg
+<!-- rule:inline-svg -->
+
+Severity: `warning`.
+
+**Catches** an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass.
+
+**Why.** A hand-drawn icon does not follow the icon grid, stroke weight, optical size and colour tokens of the Caustic icon set, so it looks off next to the icons around it and does not change with the size of the control it sits in.
+
+**Fix.** Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.
+
 <a id="css-custom-layout"></a>
 ## css-custom-layout
 <!-- rule:css-custom-layout -->

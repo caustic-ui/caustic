@@ -39,6 +39,7 @@ export type CheckRuleId =
   | 'compose-decorative-button-tone'
   | 'navlist-mixed-leading'
   | 'media-unconstrained-img'
+  | 'inline-svg'
   | 'css-custom-layout'
   | 'css-component-override'
   | 'cli-version-mismatch'
@@ -441,6 +442,16 @@ export const CHECK_RULES: CheckRule[] = [
       'raw `<img>` elements outside `<AspectFrame>` without `aspect-*`, `h-*`, `max-h-*`, or `size-*` constraints.',
     why: 'Unconstrained portrait or tall images blow out card grids and create large empty whitespace gaps.',
     fix: 'Wrap preview images in `<AspectFrame ratio="16/9">` (or `4/3`) or apply explicit height/aspect tokens.',
+  },
+  {
+    id: 'inline-svg',
+    severity: 'warning',
+    scope: 'component-adoption',
+    description: 'A hand-written <svg> in a file that uses @caustic-ui/react.',
+    catches:
+      'an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass.',
+    why: 'A hand-drawn icon does not follow the icon grid, stroke weight, optical size and colour tokens of the Caustic icon set, so it looks off next to the icons around it and does not change with the size of the control it sits in.',
+    fix: 'Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.',
   },
   {
     id: 'css-custom-layout',

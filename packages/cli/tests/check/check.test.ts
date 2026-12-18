@@ -138,6 +138,24 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('inline-svg: a hand-written svg in a Caustic file, once per outer svg; suppressed illustrations and plain files pass', async () => {
+    const rule = 'inline-svg';
+    const r = await run(
+      [join(fixtures, 'inline-svg.tsx')],
+      { cwd: fixtures, advisory: true },
+      catalog,
+    );
+    assert.deepEqual(
+      r.findings.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:7:warning:<svg viewBox="0 0 16 16" aria-hidden="true">`,
+        `${rule}:10:warning:<svg width="24" height="24">`,
+      ],
+    );
+    assert.equal(r.summary.suppressed, 1);
+    assert.deepEqual(await findings('inline-svg-no-caustic.tsx'), []);
+  });
+
   void it('css-component-override: selectors on [data-slot] or .cs-* that restyle or use !important; --cs-* theme rules pass', async () => {
     const rule = 'css-component-override';
     const fs = await findings('css-component-override.css');

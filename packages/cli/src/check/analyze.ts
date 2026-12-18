@@ -3129,6 +3129,20 @@ export function analyzeFile(
     );
   };
 
+  // ---- inline-svg ----
+  const checkInlineSvg = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('inline-svg')) return;
+    if (!ts.isIdentifier(o.tagName) || o.tagName.text !== 'svg') return;
+    for (let n: ts.Node | undefined = elementOf(o).parent; n; n = n.parent)
+      if (ts.isJsxElement(n) && tagText(n.openingElement.tagName) === 'svg') return;
+    report(
+      'inline-svg',
+      o.getStart(),
+      firstLine(o.getText(sf)),
+      'A hand-written <svg> sits in a file that uses Caustic components.',
+      `Use a glyph from @caustic-ui/react/icons (\`${run('icons "<need>"')}\`). For an illustration or a chart, keep the <svg> and add "caustic-disable-next-line inline-svg: <reason>" above it.`,
+    );
+  };
 
   // ---- walk ----
   const visit = (n: ts.Node) => {
@@ -3187,6 +3201,7 @@ export function analyzeFile(
       }
       checkA11y(n);
       checkUnconstrainedImg(n);
+      checkInlineSvg(n);
       if (isIntrinsic(n.tagName)) checkRaw(n);
       else if (exp) {
         const comp = idx.byExport.get(exp);
