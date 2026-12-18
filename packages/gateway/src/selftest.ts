@@ -34,6 +34,7 @@ import {
   type GeometryConfig,
   type RuleId as GeometryRuleId,
 } from './checks/geometry-language.ts';
+import { toneStateHits } from './checks/g0-foundation.ts';
 import {
   fontMonoHits,
   literalColorHits,
@@ -1134,6 +1135,72 @@ console.log(
   `\n${snippetCases.length - snippetFailed}/${snippetCases.length} G2 rule cases correct`,
 );
 
+// ── G0-C1: tone state faces keep their tone (#152) ──
+// The pass case is the shipped light danger wash. The fail case is today's gray overlay: the hover and pressed of a toned
+// face were the neutral fill composited over the page (gray-light-950 5% and 8% over bg), so they carry no chroma.
+const toneStateCases: { name: string; hit: boolean; report: unknown }[] = [
+  {
+    name: 'wash moved toward its ink keeps hue and chroma',
+    hit: false,
+    report: {
+      toneStates: [
+        {
+          theme: 'light',
+          face: 'danger-wash',
+          oklch: {
+            face: [0.95, 0.02, 33],
+            hover: [0.9285, 0.0258, 33],
+            pressed: [0.9156, 0.0292, 33],
+          },
+        },
+      ],
+    },
+  },
+  {
+    name: 'gray overlay on a toned face (fill-hover over bg)',
+    hit: true,
+    report: {
+      toneStates: [
+        {
+          theme: 'light',
+          face: 'danger-wash',
+          oklch: { face: [0.95, 0.02, 33], hover: [0.9415, 0, 0], pressed: [0.9207, 0, 0] },
+        },
+      ],
+    },
+  },
+  {
+    name: 'hover too close to the face to be seen',
+    hit: true,
+    report: {
+      toneStates: [
+        {
+          theme: 'dark',
+          face: 'success-solid',
+          oklch: {
+            face: [0.74, 0.135, 150],
+            hover: [0.735, 0.134, 150],
+            pressed: [0.7, 0.13, 150],
+          },
+        },
+      ],
+    },
+  },
+  { name: 'missing measurements', hit: true, report: {} },
+];
+let toneStateFailed = 0;
+for (const k of toneStateCases) {
+  const hits = toneStateHits(k.report);
+  const ok = k.hit ? hits.length > 0 : hits.length === 0;
+  if (!ok) toneStateFailed++;
+  console.log(
+    `${ok ? (k.hit ? 'CATCH' : 'PASS ') : 'MISS '} G0-C1 ${k.name}${ok ? '' : `: expected ${k.hit ? 'a hit' : 'no hit'}, got ${hits.map((h) => h.message).join(' | ') || 'nothing'}`}`,
+  );
+}
+console.log(
+  `\n${toneStateCases.length - toneStateFailed}/${toneStateCases.length} G0 tone state cases correct\n`,
+);
+
 // ── G-4: gateway rule names never collide with each other, with grammar clause numbers, or with `caustic check` rules ──
 const gatewayNames = [COLOR_RULES, SPATIAL_RULES, TYPOGRAPHY_RULES, GEOMETRY_RULES].flatMap((r) =>
   Object.values(r),
@@ -1165,5 +1232,12 @@ console.log(
 );
 
 process.exit(
-  ruleFailed || langFailed || snippetFailed || nameProblems.length || unknownGates.length ? 1 : 0,
+  ruleFailed ||
+    langFailed ||
+    snippetFailed ||
+    toneStateFailed ||
+    nameProblems.length ||
+    unknownGates.length
+    ? 1
+    : 0,
 );
