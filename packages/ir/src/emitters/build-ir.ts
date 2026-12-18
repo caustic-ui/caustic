@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTokenBuild } from './token-engine.mjs';
 import { emitIconContracts, emitReactContracts } from './emit-react-contracts.ts';
-import { emitCatalogIr } from './emit-catalog-ir.ts';
+import { emitCatalogIr, themeTokenEntries } from './emit-catalog-ir.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../../../..');
@@ -22,6 +23,18 @@ const catalogRes = emitCatalogIr({
   repoRoot,
   checkOnly,
 });
+
+// Every theme token the grammar may name must exist in the built stylesheet, or the grammar points at nothing.
+const builtCss = readFileSync(join(repoRoot, 'packages/tokens/dist/caustic.css'), 'utf8');
+const missingThemeTokens = themeTokenEntries()
+  .map(([name]) => name)
+  .filter((name) => !builtCss.includes(`--cs-${name}:`));
+if (missingThemeTokens.length > 0) {
+  process.stderr.write(
+    `ir: theme tokens missing from packages/tokens/dist/caustic.css: ${missingThemeTokens.join(', ')}\n`,
+  );
+  process.exit(1);
+}
 
 const allStale = [
   ...tokenRes.stale.map((f: string) => `packages/tokens/dist/${f}`),

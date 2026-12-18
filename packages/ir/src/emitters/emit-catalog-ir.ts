@@ -23,6 +23,7 @@ export interface CatalogIrEmitResult {
 const GENERATED_HEADER = '// Generated from @caustic-ui/ir — do not edit by hand.\n';
 const CANONICAL_SIZE_ORDER = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
 const byNumber = (a: number, b: number) => a - b;
+const px = (n: number) => `${n}px`;
 const fmtKey = (k: string) => (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(k) ? k : `'${k}'`);
 const fmtRecord = (entries: readonly (readonly [string, number])[]) =>
   entries.map(([k, v]) => `  ${fmtKey(k)}: ${v},`).join('\n');
@@ -64,6 +65,31 @@ export interface TokenScalesBundleJson {
   readonly opacity: Readonly<Record<string, number>>;
   readonly breakpointPx: Readonly<Record<string, number>>;
   readonly strokePx: Readonly<Record<string, number>>;
+}
+
+/**
+ * Every theme token the grammar may name, with its value in the default theme. The name is the CSS variable without
+ * `--cs-` (`gap-xl` for `--cs-gap-xl`). Compact ladders and tracking are left out: the density and type scale reach
+ * them through the regular names.
+ */
+export function themeTokenEntries(): [string, string][] {
+  const group = (prefix: string, rec: Readonly<Record<string, number>>): [string, string][] =>
+    Object.entries(rec).map(([k, v]) => [`${prefix}-${k}`, px(v)]);
+  return [
+    ...Object.entries(T.spaceSemantic).map(([k, v]): [string, string] => [k, px(v)]),
+    ...group('radius', T.radius),
+    ...group('control', T.size.control),
+    ...group('field', T.size.field),
+    ...group('row', T.size.row),
+    ...group('icon', T.size.icon),
+    ...Object.entries(T.type).map(([k, spec]): [string, string] => [
+      `text-${k}`,
+      `${spec[1]}px/${spec[2]}px`,
+    ]),
+    ...Object.entries(T.pageWidth).map(([k, v]): [string, string] => [`page-${k}`, v]),
+    ...Object.entries(T.measure).map(([k, v]): [string, string] => [`measure-${k}`, v]),
+    ...group('shell', T.shell),
+  ];
 }
 
 function buildTokenScalesData(): {
@@ -162,6 +188,7 @@ function buildTokenScalesData(): {
     hangulUnicodeRange: T.hangulUnicodeRange,
   };
 
+  const themeTokens = themeTokenEntries();
   const tsText = [
     '// Generated from @caustic-ui/ir foundation tokens. Do not edit by hand.',
     '',
@@ -275,6 +302,17 @@ function buildTokenScalesData(): {
     `  suitLicenseUrl: ${JSON.stringify(fontSetup.suitLicenseUrl)},`,
     `  suitWoff2Sha256: ${JSON.stringify(fontSetup.suitWoff2Sha256)},`,
     `  hangulUnicodeRange: ${JSON.stringify(fontSetup.hangulUnicodeRange)},`,
+    '};',
+    '',
+    '/** Theme tokens the grammar may name: the CSS variable without `--cs-`. Theme input can change their values. */',
+    'export const THEME_TOKENS = [',
+    fmtStringTuple(themeTokens.map(([k]) => k)),
+    '] as const;',
+    'export type ThemeToken = (typeof THEME_TOKENS)[number];',
+    '',
+    '/** Values in the default theme, only for showing "gap-xl (24px by default)". Never compute layout from these. */',
+    'export const THEME_TOKEN_DEFAULT: Readonly<Record<ThemeToken, string>> = {',
+    fmtStringRecord(themeTokens),
     '};',
     '',
   ].join('\n');
