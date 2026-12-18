@@ -162,6 +162,46 @@ const SEMANTIC_SPACE_VALUE = /^(?:px|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl)$/;
 const PRIMARY_SCOPE_INTRINSIC = new Set(['section', 'header', 'footer']);
 const MAX_CLASS_BRANCHES = 32;
 
+// token-literal: a stacking order other than these is a literal where a layer token (--cs-z-*) exists.
+const PLAIN_Z_INDEX = new Set([0, 1, -1]);
+const Z_INDEX_FIX =
+  'Use the layer token for the job: z-(--cs-z-sticky), z-(--cs-z-chrome), z-(--cs-z-popover), z-(--cs-z-dialog), z-(--cs-z-toast), or zIndex: "var(--cs-z-popover)" in style. Only 0, 1 and -1 may be literal.';
+/** The integer in `z-[60]`, `-z-[5]`, or `z-[ -2 ]`; undefined for any other utility (tokens, var() references). */
+function zIndexLiteral(utility: string): number | undefined {
+  const m = utility.match(/^(-?)z-\[\s*(-?\d+)\s*\]$/);
+  if (!m) return undefined;
+  const n = Number(m[2]);
+  return m[1] ? -n : n;
+}
+
+// class-variant-override: what a variant owns (fill, depth, ring, edge, radius, inner space) and what only places it.
+const VARIANT_OWNED_RE =
+  /^(?:bg-|shadow(?:-|$)|(?:inset-)?ring(?:-|$)|border(?:-|$)|rounded(?:-|$)|p[xytrblse]?-)/;
+const NOT_VARIANT_OWNED_RE =
+  /^(?:bg-(?:fixed|local|scroll|clip-|origin-|repeat|no-repeat|blend-|center|top|bottom|left|right|cover|contain|auto|size-|position-|none)|border-(?:solid|dashed|dotted|double|hidden|none|collapse|separate|spacing))/;
+const PSEUDO_ELEMENT_VARIANTS = new Set([
+  'before',
+  'after',
+  'placeholder',
+  'file',
+  'marker',
+  'selection',
+  'first-letter',
+  'first-line',
+  'backdrop',
+]);
+/** A class that restyles what the component's variant prop owns, on the element itself and not only on focus. */
+function isVariantOwnedClass(t: ClassToken): boolean {
+  if (!VARIANT_OWNED_RE.test(t.utility) || NOT_VARIANT_OWNED_RE.test(t.utility)) return false;
+  return !t.variants.some(
+    (v) =>
+      v.includes('focus') ||
+      PSEUDO_ELEMENT_VARIANTS.has(v) ||
+      v.startsWith('*') ||
+      /^\[&[_>+~]/.test(v),
+  );
+}
+
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
 
 function isPositiveSpaceValue(value: string, allowSurface: boolean): boolean {
@@ -336,6 +376,8 @@ export type CatalogIndex = {
   primaryScopeExports: Set<string>;
   floatingScopeExports: Set<string>;
   nonCardStructureExports: Set<string>;
+  /** Exports (components and parts) whose props include a `variant` axis. */
+  variantExports: Set<string>;
 };
 
 const CONTROL_EL_OVERRIDE: Record<string, string> = {
@@ -377,7 +419,10 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
   const primaryScopeExports = new Set<string>();
   const floatingScopeExports = new Set<string>();
   const nonCardStructureExports = new Set<string>();
+  const variantExports = new Set<string>();
   for (const comp of Object.values(catalog.components)) {
+    for (const [exp, props] of Object.entries(comp.exportProps ?? {}))
+      if (props.variant?.values?.length) variantExports.add(exp);
     byName.set(comp.name, comp);
     for (const e of [comp.name, ...(comp.exports ?? [])]) {
       if (!byExport.has(e)) byExport.set(e, comp);
@@ -403,6 +448,7 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
     primaryScopeExports,
     floatingScopeExports,
     nonCardStructureExports,
+    variantExports,
   };
 }
 
@@ -1073,6 +1119,9 @@ export function analyzeFile(
       }
     }
     checkMotionClass(cls, utility, arb, at);
+    const z = zIndexLiteral(utility);
+    if (z !== undefined && !PLAIN_Z_INDEX.has(z))
+      report('token-literal', at, cls, `"${cls}" hard-codes the stacking order ${z}.`, Z_INDEX_FIX);
     if (BANNED_WEIGHT_UTILS.has(utility)) {
       report(
         'typo-semibold-banned',
@@ -1757,6 +1806,27 @@ export function analyzeFile(
       const key = ts.isIdentifier(p.name) || ts.isStringLiteral(p.name) ? p.name.text : undefined;
       if (!key || key.startsWith('--')) continue; // custom properties carry runtime data: allowed
       const v = unwrapExpr(p.initializer);
+      if (key === 'zIndex' || key === 'z-index') {
+        const z = ts.isNumericLiteral(v)
+          ? Number(v.text)
+          : ts.isPrefixUnaryExpression(v) &&
+              v.operator === ts.SyntaxKind.MinusToken &&
+              ts.isNumericLiteral(v.operand)
+            ? -Number(v.operand.text)
+            : (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) &&
+                /^\s*-?\d+\s*$/.test(v.text)
+              ? Number(v.text)
+              : undefined;
+        if (z !== undefined && !PLAIN_Z_INDEX.has(z))
+          report(
+            'token-literal',
+            p.getStart(),
+            p.getText(sf),
+            `Inline style zIndex hard-codes the stacking order ${z}.`,
+            Z_INDEX_FIX,
+          );
+        continue;
+      }
       if (MOTION_STYLE_TIME.test(key) || MOTION_STYLE_CURVE.test(key)) {
         if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))
           reportMotion(p.getStart(), p.getText(sf), `Inline style ${key}`, v.text);
@@ -3030,6 +3100,50 @@ export function analyzeFile(
     );
   };
 
+  // ---- class-variant-override ----
+  // A class string shared through a const is reported once, at the const, not once per element that uses it.
+  const variantOverrideAt = new Set<number>();
+  const checkVariantOverride = (init: ts.JsxAttributeValue, o: Opening, exp: string) => {
+    if (!enabled.has('class-variant-override') || !idx.variantExports.has(exp)) return;
+    const seen = new Set<number>();
+    const owned: ClassToken[] = [];
+    for (const branch of collectClassBranches(init, false))
+      for (const t of branch)
+        if (!seen.has(t.at) && isVariantOwnedClass(t)) {
+          seen.add(t.at);
+          owned.push(t);
+        }
+    const first = owned.toSorted((a, b) => a.at - b.at)[0];
+    if (!first || variantOverrideAt.has(first.at)) return;
+    variantOverrideAt.add(first.at);
+    const classes = owned
+      .toSorted((a, b) => a.at - b.at)
+      .map((t) => t.cls)
+      .join(' ');
+    report(
+      'class-variant-override',
+      first.at,
+      classes,
+      `<${tagText(o.tagName)}> has a variant prop, and className restyles what it owns (${classes}).`,
+      `Choose the look with the variant, tone, size or radius prop (\`${run(`show ${idx.byExport.get(exp)?.id ?? '<id>'} --depth api`)}\`) and keep className for placement (w-*, self-*, col-span-*, order-*).`,
+    );
+  };
+
+  // ---- inline-svg ----
+  const checkInlineSvg = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('inline-svg')) return;
+    if (!ts.isIdentifier(o.tagName) || o.tagName.text !== 'svg') return;
+    for (let n: ts.Node | undefined = elementOf(o).parent; n; n = n.parent)
+      if (ts.isJsxElement(n) && tagText(n.openingElement.tagName) === 'svg') return;
+    report(
+      'inline-svg',
+      o.getStart(),
+      firstLine(o.getText(sf)),
+      'A hand-written <svg> sits in a file that uses Caustic components.',
+      `Use a glyph from @caustic-ui/react/icons (\`${run('icons "<need>"')}\`). For an illustration or a chart, keep the <svg> and add "caustic-disable-next-line inline-svg: <reason>" above it.`,
+    );
+  };
+
   // ---- walk ----
   const visit = (n: ts.Node) => {
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
@@ -3059,6 +3173,8 @@ export function analyzeFile(
             tag: isIntrinsic(n.tagName) ? tagName : undefined,
             exp,
           });
+          if (exp && /^(className|class)$/.test(attrName))
+            checkVariantOverride(a.initializer, n, exp);
         }
         if (
           attrName === 'style' &&
@@ -3085,6 +3201,7 @@ export function analyzeFile(
       }
       checkA11y(n);
       checkUnconstrainedImg(n);
+      checkInlineSvg(n);
       if (isIntrinsic(n.tagName)) checkRaw(n);
       else if (exp) {
         const comp = idx.byExport.get(exp);

@@ -112,6 +112,67 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('token-literal: a literal z-index is an error; 0, 1, -1 and the layer tokens pass', async () => {
+    const fs = await findings('token-literal-z-index.tsx');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        'token-literal:6:error:z-[999]',
+        'token-literal:6:error:zIndex: 50',
+        'token-literal:7:error:-z-[5]',
+        "token-literal:7:error:zIndex: '200'",
+      ],
+    );
+  });
+
+  void it('class-variant-override: variant-owned classes on a component with a variant prop; layout, focus and parts pass', async () => {
+    const rule = 'class-variant-override';
+    const fs = await findings('class-variant-override.tsx');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:6:warning:bg-accent-solid px-8 rounded-full`,
+        `${rule}:7:warning:shadow-md border border-border-subtle`,
+        `${rule}:13:warning:hover:bg-surface-muted ring-2`,
+      ],
+    );
+  });
+
+  void it('inline-svg: a hand-written svg in a Caustic file, once per outer svg; suppressed illustrations and plain files pass', async () => {
+    const rule = 'inline-svg';
+    const r = await run(
+      [join(fixtures, 'inline-svg.tsx')],
+      { cwd: fixtures, advisory: true },
+      catalog,
+    );
+    assert.deepEqual(
+      r.findings.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:7:warning:<svg viewBox="0 0 16 16" aria-hidden="true">`,
+        `${rule}:10:warning:<svg width="24" height="24">`,
+      ],
+    );
+    assert.equal(r.summary.suppressed, 1);
+    assert.deepEqual(await findings('inline-svg-no-caustic.tsx'), []);
+  });
+
+  void it('css-component-override: selectors on [data-slot] or .cs-* that restyle or use !important; --cs-* theme rules pass', async () => {
+    const rule = 'css-component-override';
+    const fs = await findings('css-component-override.css');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:1:warning:.toolbar [data-slot="button"]`,
+        `${rule}:4:warning:.cs-caption`,
+        `${rule}:5:warning:.panel [data-slot=card]`,
+        `${rule}:9:warning:.inspector [data-slot='input']`,
+        `${rule}:21:warning:.sidebar [data-slot="nav-list"]`,
+      ],
+    );
+    assert.match(fs[2]?.message ?? '', /!important/);
+    assert.doesNotMatch(fs[0]?.message ?? '', /!important/);
+  });
+
   void it('token-literal: exempts CSS grid track templates while still flagging padding, gaps and non-grid widths', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'caustic-check-grid-'));
     try {
@@ -168,7 +229,11 @@ void describe('caustic check', () => {
       '4:dark:bg-surface-raised',
       '4:hover:dark:text-text',
     ]);
-    assert.equal(fs.length, 2);
+    // A fill on Card overrides its variant, so the same line is also a class-variant-override.
+    assert.deepEqual(pick(fs, 'class-variant-override'), [
+      '4:bg-surface-muted dark:bg-surface-raised',
+    ]);
+    assert.equal(fs.length, 3);
   });
 
   void it('component-unknown: named imports the catalog does not export', async () => {

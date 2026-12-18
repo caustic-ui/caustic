@@ -33,11 +33,14 @@ export type CheckRuleId =
   | 'geometry-boundary-double'
   | 'geometry-container-full-radius'
   | 'geometry-slot-override'
+  | 'class-variant-override'
   | 'color-disabled-opacity'
   | 'compose-decorative-button-tone'
   | 'navlist-mixed-leading'
   | 'media-unconstrained-img'
+  | 'inline-svg'
   | 'css-custom-layout'
+  | 'css-component-override'
   | 'cli-version-mismatch'
   | 'motion-literal'
   | 'motion-overshoot'
@@ -88,18 +91,19 @@ export const CHECK_RULES: CheckRule[] = [
     severityNote:
       '`error` for colours and for lengths where a token exists; `warning` for other lengths.',
     catches:
-      "a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`).",
+      "a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`). A literal stacking order is an error: `z-[999]`, `style={{ zIndex: 50 }}`; `0`, `1` and `-1` pass, and so do the layer tokens (`z-(--cs-z-popover)`, `zIndex: 'var(--cs-z-dialog)'`).",
     extra: [
       '| Literal | Severity | Examples |',
       '|---|---|---|',
       "| Colour (hex, `rgb()`, `hsl()`, `oklch()`, named colours) | `error` | `bg-[#0a84ff]`, `style={{ color: 'red' }}` |",
       '| Length on type, radius or shadow | `error` | `text-[16px]`, `leading-[20px]`, `rounded-[28px]`, `shadow-[0_4px_12px_…]`, `style={{ fontSize: 13 }}` |',
       '| Other length (layout widths, heights, grid tracks, offsets) | `warning` | `max-w-[42rem]`, `grid-cols-[1fr_340px]`, `top-[42px]` |',
+      '| Stacking order other than 0, 1 or -1 | `error` | `z-[999]`, `style={{ zIndex: 50 }}` |',
       '',
       "Layout lengths are warnings because a screen's own widths and tracks are legitimate; still prefer a size token (`w-(--cs-size-…)`, `max-w-…`) when one fits.",
     ].join('\n'),
     why: 'Literals do not follow the theme or density, and they skip the contrast guarantees the tokens carry.',
-    fix: "Replace the literal with a utility, or reference a token in the arbitrary value: `w-(--cs-size-color-picker-w)`, `shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]`. For runtime data (a colour the user picked), set a custom property in `style` and read it with a utility: `style={{ '--swatch': color }}` and `bg-(--swatch)`.",
+    fix: "Replace the literal with a utility, or reference a token in the arbitrary value: `w-(--cs-size-color-picker-w)`, `shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]`. For a stacking order, use the layer token: `z-(--cs-z-sticky)`, `z-(--cs-z-popover)`, `z-(--cs-z-dialog)`, `z-(--cs-z-toast)`. For runtime data (a colour the user picked), set a custom property in `style` and read it with a utility: `style={{ '--swatch': color }}` and `bg-(--swatch)`.",
   },
   {
     id: 'token-dark-variant',
@@ -396,6 +400,17 @@ export const CHECK_RULES: CheckRule[] = [
     fix: 'Keep `border-box` sizing and let child slots own their own ink color tokens.',
   },
   {
+    id: 'class-variant-override',
+    severity: 'warning',
+    scope: 'component-adoption',
+    description:
+      'Fill, shadow, ring, border, radius or padding classes on a Caustic component that has a variant prop.',
+    catches:
+      'a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, and components without `className` pass.',
+    why: 'The variant prop sets the fill, edge, radius and inner space together so the component keeps its contrast, its hit area and its place on the emphasis ladder. A class on top wins over one of those values, the others stay, and the component no longer matches any variant in either theme.',
+    fix: 'Pick the variant, tone, size or radius prop that gives the look (`npx @caustic-ui/cli show <id> --depth api`). Keep `className` for placement in the parent (`w-full`, `self-start`, `col-span-2`). If no variant fits, compose a plain element from tokens instead of reshaping the component.',
+  },
+  {
     id: 'color-disabled-opacity',
     severity: 'warning',
     scope: 'design-system',
@@ -428,6 +443,16 @@ export const CHECK_RULES: CheckRule[] = [
     fix: 'Wrap preview images in `<AspectFrame ratio="16/9">` (or `4/3`) or apply explicit height/aspect tokens.',
   },
   {
+    id: 'inline-svg',
+    severity: 'warning',
+    scope: 'component-adoption',
+    description: 'A hand-written <svg> in a file that uses @caustic-ui/react.',
+    catches:
+      'an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass.',
+    why: 'A hand-drawn icon does not follow the icon grid, stroke weight, optical size and colour tokens of the Caustic icon set, so it looks off next to the icons around it and does not change with the size of the control it sits in.',
+    fix: 'Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.',
+  },
+  {
     id: 'css-custom-layout',
     severity: 'warning',
     scope: 'component-adoption',
@@ -437,6 +462,17 @@ export const CHECK_RULES: CheckRule[] = [
       'consumer `.css` files defining fixed multi-column `grid-template-columns` or `@media` viewport breakpoints.',
     why: "Hand-written CSS grids bypass Caustic's responsive layout primitives and cause narrow-viewport card overflow.",
     fix: 'Replace custom CSS grids and `@media` rules with `<AutoGrid>`, `<BentoGrid>`, `<SplitLayout>`, `<Switcher>`, or `@container` queries.',
+  },
+  {
+    id: 'css-component-override',
+    severity: 'warning',
+    scope: 'component-adoption',
+    description:
+      'An app CSS rule that restyles a Caustic component through its data-slot or a .cs-* class, or uses !important there.',
+    catches:
+      'a rule in an app `.css` file whose selector styles a Caustic element, through a `data-slot` that is a Caustic component id or starts with one (`[data-slot="button"]`, `.toolbar [data-slot=nav-list-item]:hover`, `[data-slot=card] > *`) or through a `.cs-` class (`.cs-caption`), when the rule sets a property or uses `!important`. Rules on the app\'s own classes and slots pass, and so do `:not([data-slot])` and `:has(...)` filters, a selector whose element is the app\'s own (`[data-slot=nav-list-item]:hover .row-menu`), and rules that only set custom properties (`--cs-*` theme values), inside `@layer` or not.',
+    why: 'Slot names and `.cs-` classes are internal structure, not API. A selector that reaches them breaks when a component changes its markup, beats the variant styles on specificity, and stops following the theme; `!important` also blocks the state styles (hover, focus, disabled) from applying.',
+    fix: 'Use a component prop (`variant`, `tone`, `size`, `radius`) or a part with its own `className`. To retheme, set the `--cs-*` custom properties in a theme rule (`:root`, `[data-theme]`, or the same selector with only `--cs-*` declarations). Style your own wrapper class for placement.',
   },
   {
     id: 'cli-version-mismatch',
