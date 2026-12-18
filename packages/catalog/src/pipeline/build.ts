@@ -24,6 +24,7 @@ import {
   type CompositionArchetypeGrammar,
 } from '../generated/grammar/archetypes/_schema.ts';
 import { isExcludedFromCatalog } from '../specs/catalog-scope.ts';
+import { CORE_DESIGN_CONSTITUTION } from '../generated/grammar/constitution.ts';
 import { DesignGrammar, designGrammar } from '../generated/grammar/grammar.ts';
 import {
   clauseCheckProblems,
@@ -397,6 +398,7 @@ async function build() {
 
   problems.invalid.push(
     ...wordingProblems('grammar', grammar),
+    ...wordingProblems('constitution', CORE_DESIGN_CONSTITUTION),
     ...wordingProblems('markdown', Object.fromEntries(contextFiles)),
   );
 

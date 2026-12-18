@@ -1,12 +1,14 @@
 // Drift prevention CI test: verifies Token SSOT <-> generated scales <-> rules-core <-> grammar parity,
 // Progressive Disclosure bundle isolation, Compound Sub-part exportProps completeness, and zero doc poisons.
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
+  AGENT_HEADER,
   CHECK_RULES,
+  CORE_DESIGN_CONSTITUTION,
   GRAMMAR_DOMAIN_IDS,
   POLAR_CANONICAL_STEPS_PX,
   designGrammar,
@@ -15,6 +17,7 @@ import {
   type AgentIndex,
   type DocsCatalog,
 } from '@caustic-ui/catalog';
+import { causticBlock } from '../src/client.ts';
 import { TOKEN_USE } from '../src/info.ts';
 import { testCatalog } from './check/cli.ts';
 
@@ -272,6 +275,49 @@ void describe('docs and CLI drift guard', () => {
     assert.ok(catalog.components.button?.exportProps.Button?.disabled);
     assert.ok(Array.isArray(docsCatalog.components.button?.examples));
     assert.ok(Array.isArray(docsCatalog.components.dialog?.slots));
+  });
+
+  void it('names spacing by role and sizes by token in the constitution, init block and skill', () => {
+    // The only lengths these texts may print are the invariants the grammar fixes, stated next to what they bound.
+    const { boundary, sizing, typography } = designGrammar.domains;
+    const invariants = [
+      { value: boundary.BL1.hairline, context: /hairline|edge|border|stroke/i },
+      { value: sizing.SZ2.hitTargetFloor, context: /target/i },
+      { value: typography.TL1.minFloor, context: /floor/i },
+    ].map(({ value, context }) => ({ length: `${value.value}${value.unit}`, context }));
+    const rawStep = /(?<![\w-])(?:gap(?:-[xy])?|p[xytrblse]?)-\d+(?:\.\d+)?(?!\w|\.\d)/g;
+    const length = /(?<![\w.])\d+(?:\.\d+)?px\b/g;
+    const ladder = /\b0, 4, 8\b/;
+
+    // reference/check.md is rendered from check-rules.ts and is held to the same rule where that file lives.
+    const reference = 'packages/catalog/skills/caustic/reference';
+    const skillFiles = [
+      'packages/catalog/skills/caustic/SKILL.md',
+      ...readdirSync(join(repo, reference))
+        .filter((f) => f.endsWith('.md') && f !== 'check.md')
+        .map((f) => `${reference}/${f}`),
+    ];
+    const texts: { name: string; text: string }[] = [
+      { name: 'CORE_DESIGN_CONSTITUTION', text: CORE_DESIGN_CONSTITUTION.join('\n') },
+      { name: 'AGENT_HEADER', text: AGENT_HEADER.join('\n') },
+      { name: 'init --client block (files)', text: causticBlock('files') },
+      { name: 'init --client block (commands, MCP)', text: causticBlock('commands', true) },
+      ...skillFiles.map((f) => ({ name: f, text: readFileSync(join(repo, f), 'utf8') })),
+    ];
+
+    const hits: string[] = [];
+    for (const { name, text } of texts) {
+      for (const [i, line] of text.split('\n').entries()) {
+        const at = `${name}:${i + 1}`;
+        for (const m of line.matchAll(rawStep)) hits.push(`${at}: raw spacing step ${m[0]}`);
+        for (const m of line.matchAll(length)) {
+          const ok = invariants.some((inv) => inv.length === m[0] && inv.context.test(line));
+          if (!ok) hits.push(`${at}: pixel length ${m[0]}`);
+        }
+        if (ladder.test(line)) hits.push(`${at}: numeric spacing ladder`);
+      }
+    }
+    assert.deepEqual(hits, [], 'name spacing by role (gap-part, p-card) and sizes by theme token');
   });
 
   void it('renders check-rules without double periods and uses v2.0 version mismatch copy', async () => {

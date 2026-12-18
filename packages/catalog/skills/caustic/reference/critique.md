@@ -15,8 +15,8 @@ For each question, note one line: pass, or what you changed. Do not score.
 
 ## 2. Density
 
-- Caustic targets calm, high-density product UI: controls default to compact product heights (`md` 36px by default; `Input` and field family use `sm | md | lg` at 32 / 36 / 40px, while `Button` and `IconButton` also offer `xs` in dense toolbars and inspectors, and static `Badge` defaults to `xs` 20px), not marketing-scale chrome.
-- Space follows the 10-step Polar canonical ladder (`0, 4, 8, 12, 16, 24, 32, 48, 64, 96`): tight inside a group, at least `2x` wider between groups. Cards and panels use semantic insets (`p-card` 24px, `p-card-sm` 16px, `p-panel` 24px).
+- Caustic targets calm, high-density product UI: controls default to compact product heights (`md` (`field-md`) by default; `Input` and field family use `sm | md | lg` (`field-sm` to `field-lg`), while `Button` and `IconButton` also offer `xs` in dense toolbars and inspectors, and static `Badge` defaults to `xs`), not marketing-scale chrome.
+- Space is named by role, and the theme sets each size: tight inside a group (`gap-lockup`, `gap-label`, `gap-inline`), at least `2x` wider between groups (`gap-blocks`, `gap-part`, `gap-stack`, `gap-band`). Cards, dialogs and panels use inset roles (`p-card`, `p-card-sm`, `p-dialog`, `p-panel`).
 - No container without a reason. A section with a `SectionHeader` and plain content often reads better than the same
   content wrapped in a card. Never a card inside a card.
 
@@ -34,7 +34,7 @@ For each question, note one line: pass, or what you changed. Do not score.
 - Overlay-only default shadow: only floating overlays (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker` popup, `ColorPicker` popup, `AgentRequest` review) default to `shadow >= sm` (color/canvas drag thumbs keep `--cs-elevation-thumb` for contrast over gradients).
 - No surface has both an edge line and a shadow. No translucency, no `backdrop-blur`, no glow.
 - Selected or active sidebar and navigation list rows (`NavList`) use the muted `bg-fill-selected` state layer across light and dark themes — never pure white `bg-surface` or `bg-surface-raised`. Single-design components (`FloatingBar`, `Calendar`, `SidePanel`, `Timeline` with its single canonical `solid` selection look, `Progress`, `Separator`, and solid-track `Slider`) expose no `variant` prop.
-- `SegmentedControl` uses `soft` (default borderless recessed track + flat thumb with zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless) — never double border and fill emphasis. `ToggleGroup` defaults to `soft` (`soft | ghost`) and `ButtonGroup` matches its `p-2` track and `24/28/32/36` item scale.
+- `SegmentedControl` uses `soft` (default borderless recessed track + flat thumb with zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless) — never double border and fill emphasis. `ToggleGroup` defaults to `soft` (`soft | ghost`) and `ButtonGroup` shares the `p-segment-pad` track with `field-compact` items.
 - A `shadow` prop is set only on components that have one; a control or an editor never floats.
 - Corners are concentric: general controls (`Button`, `IconButton`, `Pagination`, `Tabs` soft, `Breadcrumb` soft; `Breadcrumb` ghost defaults to `radius="sm"`) default to `radius="md"` (squircle; `full` is opt-in, while `Badge`/`Chip`/`Avatar`/`Switch`/`Radio` stay pill/circular), and an inner radius is never larger than its container's.
 
