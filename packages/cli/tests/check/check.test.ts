@@ -395,7 +395,7 @@ void describe('caustic check', () => {
     );
   });
 
-  void it('compose-multi-primary: warns on 2+ non-danger solid Buttons in the same band; handles conditionals and nested scopes', async () => {
+  void it('compose-multi-primary: warns on 2+ non-danger solid Buttons in the same band; handles conditionals, mutually exclusive siblings, and nested scopes', async () => {
     const fs = await findings('compose-multi-primary.tsx', { rules: ['compose-multi-primary'] });
     assert.deepEqual(
       fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
@@ -405,7 +405,52 @@ void describe('caustic check', () => {
         '20:warning:<Button variant="solid">',
         '24:warning:<Button>',
         '30:warning:<Button>',
+        // Sibling conditionals on one value with different literals render one branch at a time (#150): lines 66-72
+        // pass. The same literal twice and two different values still compete.
+        '76:warning:<Button>',
+        '80:warning:<Button>',
       ],
+    );
+  });
+
+  void it('multi-primary-competition: advisory on 2+ simultaneous solid CTAs in one render scope; overlays, exclusive branches and lower rungs pass; destructive solid still competes', async () => {
+    const fs = await findings('multi-primary-competition.tsx', {
+      rules: ['multi-primary-competition'],
+    });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '9:advisory:<IconButton variant="solid" aria-label="Add">',
+        '13:advisory:<Button>',
+        '15:advisory:<Button tone="danger">',
+      ],
+    );
+  });
+
+  void it('geometry-boundary-double: advisory on a surface or wash fill with a 4-side border in the same state', async () => {
+    const fs = await findings('geometry-boundary-double.tsx', {
+      rules: ['geometry-boundary-double'],
+    });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['6:advisory', '7:advisory', '8:advisory'],
+    );
+  });
+
+  void it('every rule has a case in this file (G-3)', () => {
+    const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+    // A rule may wait for a case only with a reason. Remove the entry when the case lands.
+    const waiting: Readonly<Record<string, string>> = {
+      'prop-deprecated':
+        'no catalog prop is deprecated today; add the case with the next deprecation',
+    };
+    const missing = rules
+      .map((r) => r.id)
+      .filter((id) => !own.includes(`'${id}'`) && !(id in waiting));
+    assert.deepEqual(
+      missing,
+      [],
+      `rules without a failing and passing case here: ${missing.join(', ')}`,
     );
   });
 

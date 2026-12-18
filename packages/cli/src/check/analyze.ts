@@ -2240,6 +2240,90 @@ export function analyzeFile(
     }
     ts.forEachChild(node, (ch) => collectReturnExprs(ch, out));
   };
+  // Sibling conditionals that compare one value with different literals (`{step === 'a' ? … : null}{step === 'b' && …}`)
+  // can never render together, so such a group counts once, by its largest branch.
+  const unwrapParens = (e: ts.Expression): ts.Expression =>
+    ts.isParenthesizedExpression(e) ? unwrapParens(e.expression) : e;
+  const isEmptyBranch = (e: ts.Expression): boolean => {
+    const x = unwrapParens(e);
+    return (
+      x.kind === ts.SyntaxKind.NullKeyword ||
+      x.kind === ts.SyntaxKind.FalseKeyword ||
+      (ts.isIdentifier(x) && x.text === 'undefined')
+    );
+  };
+  const literalText = (e: ts.Expression): string | undefined => {
+    const x = unwrapParens(e);
+    if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return `s:${x.text}`;
+    if (ts.isNumericLiteral(x)) return `n:${x.text}`;
+    if (x.kind === ts.SyntaxKind.TrueKeyword || x.kind === ts.SyntaxKind.FalseKeyword)
+      return `b:${x.getText(sf)}`;
+    return undefined;
+  };
+  const discriminantOf = (child: ts.Node): { key: string; literal: string } | undefined => {
+    if (!ts.isJsxExpression(child) || !child.expression) return undefined;
+    const e = unwrapParens(child.expression);
+    let cond: ts.Expression | undefined;
+    if (ts.isConditionalExpression(e) && isEmptyBranch(e.whenFalse)) cond = e.condition;
+    else if (
+      ts.isBinaryExpression(e) &&
+      e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+    )
+      cond = e.left;
+    if (!cond) return undefined;
+    let c = unwrapParens(cond);
+    while (
+      ts.isBinaryExpression(c) &&
+      c.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
+    )
+      c = unwrapParens(c.left);
+    if (!ts.isBinaryExpression(c)) return undefined;
+    const op = c.operatorToken.kind;
+    if (op !== ts.SyntaxKind.EqualsEqualsEqualsToken && op !== ts.SyntaxKind.EqualsEqualsToken)
+      return undefined;
+    const right = literalText(c.right);
+    if (right !== undefined && literalText(c.left) === undefined)
+      return { key: c.left.getText(sf), literal: right };
+    const left = literalText(c.left);
+    if (left !== undefined && right === undefined)
+      return { key: c.right.getText(sf), literal: left };
+    return undefined;
+  };
+  const countSiblings = (children: readonly ts.Node[], scopeRoot: ts.Node): PrimaryCount => {
+    const parts: PrimaryCount[] = [];
+    const groups = new Map<
+      string,
+      { literals: Set<string>; repeated: boolean; items: PrimaryCount[] }
+    >();
+    for (const child of children) {
+      const counted = countPrimaryButtons(child, scopeRoot);
+      const d = discriminantOf(child);
+      if (!d) {
+        parts.push(counted);
+        continue;
+      }
+      const group = groups.get(d.key) ?? {
+        literals: new Set<string>(),
+        repeated: false,
+        items: [],
+      };
+      if (group.literals.has(d.literal)) group.repeated = true;
+      group.literals.add(d.literal);
+      group.items.push(counted);
+      groups.set(d.key, group);
+    }
+    for (const group of groups.values()) {
+      if (group.repeated) parts.push(...group.items);
+      else
+        parts.push(
+          group.items.reduce(
+            (best, item) => (item.maxCount > best.maxCount ? item : best),
+            EMPTY_PRIMARY,
+          ),
+        );
+    }
+    return combinePrimary(parts);
+  };
   const countPrimaryButtons = (node: ts.Node, scopeRoot: ts.Node): PrimaryCount => {
     if (ts.isJsxElement(node)) {
       if (node !== scopeRoot && primaryScopeName(node.openingElement)) return EMPTY_PRIMARY;
@@ -2254,7 +2338,7 @@ export function analyzeFile(
       } else {
         parts.push(countPrimaryButtons(node.openingElement.attributes, scopeRoot));
       }
-      for (const child of node.children) parts.push(countPrimaryButtons(child, scopeRoot));
+      parts.push(countSiblings(node.children, scopeRoot));
       return combinePrimary(parts);
     }
     if (ts.isJsxSelfClosingElement(node)) {
@@ -2272,8 +2356,7 @@ export function analyzeFile(
       }
       return combinePrimary(parts);
     }
-    if (ts.isJsxFragment(node))
-      return combinePrimary(node.children.map((c) => countPrimaryButtons(c, scopeRoot)));
+    if (ts.isJsxFragment(node)) return countSiblings(node.children, scopeRoot);
     if (ts.isJsxExpression(node))
       return node.expression ? countPrimaryButtons(node.expression, scopeRoot) : EMPTY_PRIMARY;
     if (ts.isJsxAttributes(node))

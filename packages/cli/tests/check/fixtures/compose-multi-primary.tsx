@@ -58,3 +58,27 @@ export function Emphasis({ editing }: { editing: boolean }) {
     </div>
   );
 }
+
+export function Wizard({ step, phase }: { step: 'a' | 'b' | 'c'; phase: { kind: 'input' | 'done' } }) {
+  return (
+    <Dialog open>
+      <DialogFooter>
+        {step === 'a' ? <Button>Next</Button> : null}
+        {step === 'b' ? <Button>Review</Button> : null}
+        {'c' === step && <Button>Finish</Button>}
+      </DialogFooter>
+      <footer>
+        {phase.kind === 'input' && <Button>Submit</Button>}
+        {phase.kind === 'done' && <Button>Close</Button>}
+      </footer>
+      <header>
+        {step === 'a' ? <Button>One</Button> : null}
+        {step === 'a' ? <Button>Two</Button> : null}
+      </header>
+      <section>
+        {step === 'a' ? <Button>Left</Button> : null}
+        {phase.kind === 'done' ? <Button>Right</Button> : null}
+      </section>
+    </Dialog>
+  );
+}
