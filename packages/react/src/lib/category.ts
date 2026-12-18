@@ -17,7 +17,6 @@ export {
   categoryFaceClass,
   categoryInkClass,
   categoryMarkClass,
-  categoryOnSolidClass,
   categorySolidClass,
   type Category,
   type CategoryHue,
