@@ -535,7 +535,7 @@ export function Combobox({
       data-slot="combobox-listbox"
       className={cn(
         !popup && menuSurfaceVariants({ radius, shadow: inline ? 'none' : 'md' }),
-        !popup && 'p-4',
+        !popup && 'p-bezel',
         comboboxListboxVariants({ mode, grouped }),
       )}
     >

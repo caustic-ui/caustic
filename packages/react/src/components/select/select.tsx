@@ -294,7 +294,7 @@ export function Select({
                     exit="gone"
                     className={cn(
                       surface,
-                      'z-60 min-w-[var(--radix-select-trigger-width)] max-w-modal-sm max-h-(--radix-select-content-available-height) origin-(--radix-select-content-transform-origin) overflow-y-auto p-4',
+                      'z-60 min-w-[var(--radix-select-trigger-width)] max-w-modal-sm max-h-(--radix-select-content-available-height) origin-(--radix-select-content-transform-origin) overflow-y-auto p-bezel',
                       listboxClassName,
                     )}
                   >
@@ -349,7 +349,7 @@ export function Select({
             aria-label={typeof props['aria-label'] === 'string' ? props['aria-label'] : undefined}
             className={cn(
               surface,
-              'flex flex-col gap-4 p-4 data-[state=closed]:pointer-events-none',
+              'flex flex-col gap-4 p-bezel data-[state=closed]:pointer-events-none',
               listboxClassName,
             )}
             onKeyDown={onKeyDown}

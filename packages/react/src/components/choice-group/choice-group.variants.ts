@@ -86,7 +86,12 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
         outline:
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',
       },
-      size: { xs: 'gap-4 p-8', sm: 'gap-4 p-12', md: 'gap-4 p-16', lg: 'gap-8 p-24' },
+      size: {
+        xs: 'gap-lockup p-8',
+        sm: 'gap-lockup p-12',
+        md: 'gap-lockup p-16',
+        lg: 'gap-8 p-24',
+      },
       radius: radiusClass,
       selection: {
         // The unchosen hover overlay (every variant) and the ink of a chosen card.
