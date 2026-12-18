@@ -2,6 +2,8 @@
 // A blocking violation fails the test of its component and theme. Two escape hatches are tolerated and listed in the
 // table printed at the end of the run: colour-contrast nodes inside a slot that the owner waived for the component
 // (designOverContrast in color-language.json), and rule ids listed for the component in axe-known.json.
+// A second sweep (hue under the pointer, #152) hovers and presses toned and category controls in light and dark and checks
+// that the drawn face keeps its hue: a neutral overlay on a hued face turns it gray.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
@@ -315,5 +317,192 @@ void describe('axe', () => {
         );
       });
     }
+  }
+});
+
+/* ── Hue under the pointer (#152) ── A toned or category face keeps its hue on hover and press: the state is the face moved
+   toward its own ink, never the neutral fill-hover or fill-pressed. Each case renders one control, reads the drawn pixel
+   inside its edge at rest, under the pointer and while pressed, and compares them in OKLCH. */
+const HUE_MAX = 6;
+/** Below this chroma a drawn pixel reads gray (8-bit rounding alone stays well under it). */
+const CHROMA_MIN = 0.01;
+
+interface HueCase {
+  id: string;
+  /** The control to hover, inside #root. */
+  selector: string;
+  props: Record<string, unknown>;
+  /** The face is clear at rest (ghost, outline off): the states are compared with the hue of the control's text instead. */
+  clear?: boolean;
+  /** The state is a see-through tint of the text over the page, so its hue drifts with the page under it: only checked to
+   *  carry colour (not gray). */
+  tint?: boolean;
+}
+
+const HUE_CASES: HueCase[] = [
+  ...(['solid', 'soft'] as const).flatMap((variant) =>
+    (['success', 'warning', 'danger', 'info'] as const).flatMap((tone) =>
+      ['button', 'icon-button'].map((id) => ({
+        id,
+        selector: '#root button',
+        props: { tone, variant },
+      })),
+    ),
+  ),
+  ...(['success', 'danger'] as const).map((tone) => ({
+    id: 'chip',
+    selector: '[data-slot="chip"]',
+    props: { tone, variant: 'soft', defaultPressed: false },
+  })),
+  // Every category hue, soft at rest and outline when on (the face under the tint of its text).
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((category) =>
+    [
+      { variant: 'soft', defaultPressed: false },
+      { variant: 'outline', defaultPressed: true },
+    ].map((state) => ({
+      id: 'chip',
+      selector: '[data-slot="chip"]',
+      props: { tone: 'category', category, ...state },
+    })),
+  ),
+  ...[1, 4, 9].map((category) => ({
+    id: 'chip',
+    selector: '[data-slot="chip"]',
+    props: { tone: 'category', category, variant: 'outline', defaultPressed: false },
+    clear: true,
+    tint: true,
+  })),
+  ...(['soft', 'ghost'] as const).map((variant) => ({
+    id: 'list-row-button',
+    selector: '[data-slot="list-row-button"]',
+    props: { danger: true, variant },
+    clear: variant === 'ghost',
+  })),
+];
+
+type Lch = readonly [l: number, c: number, h: number];
+
+/** One 8-bit sRGB channel to linear light. */
+function dec(v: number): number {
+  const x = v / 255;
+  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+}
+
+/** 8-bit sRGB to OKLCH. */
+function srgbToOklch(r8: number, g8: number, b8: number): Lch {
+  const [r, g, b] = [dec(r8), dec(g8), dec(b8)];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const h = (Math.atan2(B, A) * 180) / Math.PI;
+  return [L, Math.hypot(A, B), h < 0 ? h + 360 : h];
+}
+
+/** The text colour of an element, as the page's canvas draws it. */
+async function inkOf(page: Page, selector: string): Promise<Lch> {
+  const [r, g, b] = await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) throw new Error(`${sel} is missing`);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('no 2d context');
+    ctx.fillStyle = getComputedStyle(el).color;
+    ctx.fillRect(0, 0, 1, 1);
+    return [...ctx.getImageData(0, 0, 1, 1).data];
+  }, selector);
+  return srgbToOklch(r ?? 0, g ?? 0, b ?? 0);
+}
+
+/** The drawn colour of one CSS pixel: a 1×1 screenshot decoded by the page's own canvas. */
+async function pixelAt(page: Page, x: number, y: number): Promise<Lch> {
+  const png = await page.screenshot({
+    clip: { x, y, width: 1, height: 1 },
+    animations: 'disabled',
+    caret: 'hide',
+  });
+  const [r, g, b] = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('no 2d context');
+    ctx.drawImage(img, 0, 0);
+    return [...ctx.getImageData(0, 0, 1, 1).data];
+  }, png.toString('base64'));
+  return srgbToOklch(r ?? 0, g ?? 0, b ?? 0);
+}
+
+const hueDelta = (a: Lch, b: Lch) => {
+  const d = Math.abs(a[2] - b[2]) % 360;
+  return Math.min(d, 360 - d);
+};
+const fmt = (v: Lch) => `oklch(${v[0].toFixed(3)} ${v[1].toFixed(4)} ${v[2].toFixed(1)})`;
+
+/** Rest, hover and pressed of one case; returns the problems found (empty when the hue holds). */
+async function hueProblems(page: Page, c: HueCase): Promise<string[]> {
+  await page.mouse.move(0, 0);
+  await renderFixture(page, c.id, { props: c.props });
+  const box = await page.locator(c.selector).first().boundingBox();
+  if (!box) return [`${c.selector} did not render`];
+  // Inside the edge (clear of a 1.5px ring) and before the content (every control pads its start by more than 4px).
+  const x = Math.round(box.x + 4);
+  const y = Math.round(box.y + box.height / 2);
+  const rest = c.clear ? await inkOf(page, c.selector) : await pixelAt(page, x, y);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const hover = await pixelAt(page, x, y);
+  await page.mouse.down();
+  const pressed = await pixelAt(page, x, y);
+  await page.mouse.up();
+  const problems: string[] = [];
+  for (const [state, value] of [
+    ['hover', hover],
+    ['pressed', pressed],
+  ] as const) {
+    if (value[1] <= CHROMA_MIN)
+      problems.push(`${state} is gray: ${fmt(value)} (rest ${fmt(rest)})`);
+    else if (!c.tint && hueDelta(value, rest) > HUE_MAX)
+      problems.push(
+        `${state} turns the hue by ${hueDelta(value, rest).toFixed(1)}°: ${fmt(value)} (rest ${fmt(rest)})`,
+      );
+  }
+  if (rest[1] <= CHROMA_MIN)
+    problems.push(`the rest ${c.clear ? 'text' : 'face'} has no hue: ${fmt(rest)}`);
+  return problems;
+}
+
+void describe('hue under the pointer', () => {
+  let harness: Harness | undefined;
+
+  before(async () => {
+    harness = await startHarness();
+  });
+
+  after(async () => {
+    await harness?.close();
+  });
+
+  for (const theme of THEMES) {
+    void test(`toned and category faces keep their hue on hover and press [${theme}]`, async () => {
+      if (!harness) throw new Error('harness is not started');
+      const page = await harness.newPage({ theme, reducedMotion: true });
+      try {
+        const failures = (
+          await mapInSequence(HUE_CASES, async (c) =>
+            (await hueProblems(page, c)).map((p) => `${c.id} ${JSON.stringify(c.props)}: ${p}`),
+          )
+        ).flat();
+        assert.deepEqual(failures, []);
+      } finally {
+        await page.close();
+      }
+    });
   }
 });

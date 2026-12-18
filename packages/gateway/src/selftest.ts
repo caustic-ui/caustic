@@ -198,6 +198,14 @@ const ruleCases: RuleCase[] = [
   },
   {
     rule: 'color.emphasis-steady',
+    hit: true,
+    name: 'a danger row (boolean danger axis) takes the neutral overlay (#152)',
+    src: v(
+      "const HOVER_IMAGE = 'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]';\nexport const x = cva('', { variants: { danger: { true: 'text-danger-text', false: 'text-text' }, variant: { soft: '', ghost: '' } }, compoundVariants: [{ variant: 'soft', danger: false, className: `bg-surface ${HOVER_IMAGE}` }, { variant: 'soft', danger: true, className: `bg-danger-wash ${HOVER_IMAGE}` }] });",
+    ),
+  },
+  {
+    rule: 'color.emphasis-steady',
     hit: false,
     name: 'toned faces take their own state faces, neutral keeps the neutral fills (#152)',
     src: v(
@@ -1139,7 +1147,12 @@ console.log(
 // ── G0-C1: tone state faces keep their tone (#152) ──
 // The pass case is the shipped light danger wash. The fail case is today's gray overlay: the hover and pressed of a toned
 // face were the neutral fill composited over the page (gray-light-950 5% and 8% over bg), so they carry no chroma.
-const toneStateCases: { name: string; hit: boolean; report: unknown }[] = [
+const toneStateCases: {
+  name: string;
+  hit: boolean;
+  report: unknown;
+  themeTokens?: readonly string[];
+}[] = [
   {
     name: 'wash moved toward its ink keeps hue and chroma',
     hit: false,
@@ -1188,10 +1201,28 @@ const toneStateCases: { name: string; hit: boolean; report: unknown }[] = [
     },
   },
   { name: 'missing measurements', hit: true, report: {} },
+  {
+    name: 'a category face without state faces (it falls back to the gray overlay)',
+    hit: true,
+    themeTokens: ['danger-wash', 'category-blue-face'],
+    report: {
+      toneStates: [
+        {
+          theme: 'light',
+          face: 'danger-wash',
+          oklch: {
+            face: [0.95, 0.02, 33],
+            hover: [0.9285, 0.0258, 33],
+            pressed: [0.9156, 0.0292, 33],
+          },
+        },
+      ],
+    },
+  },
 ];
 let toneStateFailed = 0;
 for (const k of toneStateCases) {
-  const hits = toneStateHits(k.report);
+  const hits = toneStateHits(k.report, k.themeTokens);
   const ok = k.hit ? hits.length > 0 : hits.length === 0;
   if (!ok) toneStateFailed++;
   console.log(

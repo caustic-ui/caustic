@@ -446,8 +446,11 @@ const ALLOWED: Record<Emph, Emph[]> = {
 };
 const NEUTRAL_FILL_RE = /^(fill-hover|fill-pressed|neutral-hover|neutral-pressed)$/;
 const STATUS_TONE_RE = /^(accent|success|warning|danger|info|agent)$/;
-/** The status tone of a cva unit when every tone it applies to is one (`tone=danger`, `tone=[success, info]`), else null. */
+/** The status tone of a cva unit when every tone it applies to is one (`tone=danger`, `tone=[success, info]`), or a
+ *  boolean status axis that is on (`danger=true`, as ListRowButton), else null. */
 function tonedUnit(conds: string[] | undefined): string | null {
+  const flag = conds?.find((x) => /^[a-z]+=true$/.test(x) && STATUS_TONE_RE.test(x.slice(0, -5)));
+  if (flag) return flag.slice(0, -5);
   const c = conds?.find((x) => x.startsWith('tone='));
   if (!c) return null;
   const tones = c

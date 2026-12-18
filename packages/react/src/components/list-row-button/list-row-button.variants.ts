@@ -7,9 +7,11 @@ import type { VariantFn } from '../../lib/cva-types.ts';
 //   soft   matte bg-surface resting row (danger: danger-wash)
 //   ghost  no face until hover (default)
 // Hover and pressed draw fill-hover and fill-pressed over the face: a background colour on a transparent face, a background
-// image on a coloured face so the face colour stays (as Button does). selected draws fill-selected and keeps it under the
-// pointer. danger: the title and icon take danger-text, and a transparent danger row takes danger-wash under the pointer
-// (as Menu items). Disabled is a colour, not opacity: text-disabled, no pointer events, so no hover.
+// image on a neutral face. selected draws fill-selected and keeps it under the pointer. danger: the title and icon take
+// danger-text and the row never takes the neutral fills (they would turn it gray): a transparent danger row takes
+// danger-wash under the pointer (as Menu items) and danger-wash-pressed when pressed; a soft danger row moves its wash to
+// danger-wash-hover and danger-wash-pressed (the wash mixed toward danger-text, so the hue stays).
+// Disabled is a colour, not opacity: text-disabled, no pointer events, so no hover.
 
 export type ListRowButtonVariant = 'soft' | 'ghost';
 
@@ -55,7 +57,7 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
       {
         variant: 'ghost',
         danger: true,
-        className: `bg-transparent hover:bg-danger-wash active:bg-fill-pressed ${SELECTED}`,
+        className: `bg-transparent hover:bg-danger-wash active:bg-danger-wash-pressed ${SELECTED}`,
       },
       {
         variant: 'soft',
@@ -65,7 +67,7 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
       {
         variant: 'soft',
         danger: true,
-        className: `bg-danger-wash ${HOVER_IMAGE} ${SELECTED_IMAGE}`,
+        className: `bg-danger-wash hover:bg-danger-wash-hover active:bg-danger-wash-pressed ${SELECTED_IMAGE}`,
       },
     ],
     defaultVariants: { danger: false, variant: 'ghost', size: 'md', radius: 'sm' },
