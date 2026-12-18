@@ -1873,8 +1873,8 @@
       "fg": "warning-text",
       "bg": "warning-wash-pressed",
       "min": 4.5,
-      "ratio": 4.49,
-      "pass": false,
+      "ratio": 4.55,
+      "pass": true,
       "warn": true,
       "note": "status text on its pressed wash",
       "sweep": true,
@@ -3895,7 +3895,7 @@
       "fg": "warning-text",
       "bg": "warning-wash-pressed",
       "min": 4.5,
-      "ratio": 8.16,
+      "ratio": 8.32,
       "pass": true,
       "warn": true,
       "note": "status text on its pressed wash",
@@ -5452,8 +5452,8 @@
           88
         ],
         "pressed": [
-          0.9148,
-          0.0348,
+          0.9192,
+          0.0342,
           88
         ]
       }
@@ -5809,8 +5809,8 @@
           88
         ],
         "pressed": [
-          0.2964,
-          0.0431,
+          0.2906,
+          0.0422,
           88
         ]
       }
@@ -6166,8 +6166,8 @@
           88
         ],
         "pressed": [
-          0.9148,
-          0.0348,
+          0.9192,
+          0.0342,
           88
         ]
       }
@@ -6523,8 +6523,8 @@
           88
         ],
         "pressed": [
-          0.2964,
-          0.0431,
+          0.2906,
+          0.0422,
           88
         ]
       }

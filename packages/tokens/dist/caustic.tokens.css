@@ -658,7 +658,7 @@
   --cs-color-warning-solid-hover: color-mix(in oklab, var(--cs-color-warning-on) 5%, var(--cs-color-warning-solid));
   --cs-color-warning-solid-pressed: color-mix(in oklab, var(--cs-color-warning-on) 8%, var(--cs-color-warning-solid));
   --cs-color-warning-wash-hover: color-mix(in oklab, var(--cs-color-warning-text) 5%, var(--cs-color-warning-wash));
-  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 8%, var(--cs-color-warning-wash));
+  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 7%, var(--cs-color-warning-wash));
   --cs-color-danger-solid-hover: color-mix(in oklab, var(--cs-color-danger-on) 4%, var(--cs-color-danger-solid));
   --cs-color-danger-solid-pressed: color-mix(in oklab, var(--cs-color-danger-on) 5%, var(--cs-color-danger-solid));
   --cs-color-danger-wash-hover: color-mix(in oklab, var(--cs-color-danger-text) 5%, var(--cs-color-danger-wash));
@@ -896,7 +896,7 @@
     --cs-color-warning-solid-hover: color-mix(in oklab, var(--cs-color-warning-on) 5%, var(--cs-color-warning-solid));
     --cs-color-warning-solid-pressed: color-mix(in oklab, var(--cs-color-warning-on) 8%, var(--cs-color-warning-solid));
     --cs-color-warning-wash-hover: color-mix(in oklab, var(--cs-color-warning-text) 5%, var(--cs-color-warning-wash));
-    --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 8%, var(--cs-color-warning-wash));
+    --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 7%, var(--cs-color-warning-wash));
     --cs-color-danger-solid-hover: color-mix(in oklab, var(--cs-color-danger-on) 4%, var(--cs-color-danger-solid));
     --cs-color-danger-solid-pressed: color-mix(in oklab, var(--cs-color-danger-on) 5%, var(--cs-color-danger-solid));
     --cs-color-danger-wash-hover: color-mix(in oklab, var(--cs-color-danger-text) 5%, var(--cs-color-danger-wash));
@@ -1100,7 +1100,7 @@
   --cs-color-warning-solid-hover: color-mix(in oklab, var(--cs-color-warning-on) 5%, var(--cs-color-warning-solid));
   --cs-color-warning-solid-pressed: color-mix(in oklab, var(--cs-color-warning-on) 8%, var(--cs-color-warning-solid));
   --cs-color-warning-wash-hover: color-mix(in oklab, var(--cs-color-warning-text) 5%, var(--cs-color-warning-wash));
-  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 8%, var(--cs-color-warning-wash));
+  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 7%, var(--cs-color-warning-wash));
   --cs-color-danger-solid-hover: color-mix(in oklab, var(--cs-color-danger-on) 4%, var(--cs-color-danger-solid));
   --cs-color-danger-solid-pressed: color-mix(in oklab, var(--cs-color-danger-on) 5%, var(--cs-color-danger-solid));
   --cs-color-danger-wash-hover: color-mix(in oklab, var(--cs-color-danger-text) 5%, var(--cs-color-danger-wash));
@@ -1306,7 +1306,7 @@
   --cs-color-warning-solid-hover: color-mix(in oklab, var(--cs-color-warning-on) 5%, var(--cs-color-warning-solid));
   --cs-color-warning-solid-pressed: color-mix(in oklab, var(--cs-color-warning-on) 8%, var(--cs-color-warning-solid));
   --cs-color-warning-wash-hover: color-mix(in oklab, var(--cs-color-warning-text) 5%, var(--cs-color-warning-wash));
-  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 8%, var(--cs-color-warning-wash));
+  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 7%, var(--cs-color-warning-wash));
   --cs-color-danger-solid-hover: color-mix(in oklab, var(--cs-color-danger-on) 4%, var(--cs-color-danger-solid));
   --cs-color-danger-solid-pressed: color-mix(in oklab, var(--cs-color-danger-on) 5%, var(--cs-color-danger-solid));
   --cs-color-danger-wash-hover: color-mix(in oklab, var(--cs-color-danger-text) 5%, var(--cs-color-danger-wash));
@@ -1509,7 +1509,7 @@
   --cs-color-warning-solid-hover: color-mix(in oklab, var(--cs-color-warning-on) 5%, var(--cs-color-warning-solid));
   --cs-color-warning-solid-pressed: color-mix(in oklab, var(--cs-color-warning-on) 8%, var(--cs-color-warning-solid));
   --cs-color-warning-wash-hover: color-mix(in oklab, var(--cs-color-warning-text) 5%, var(--cs-color-warning-wash));
-  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 8%, var(--cs-color-warning-wash));
+  --cs-color-warning-wash-pressed: color-mix(in oklab, var(--cs-color-warning-text) 7%, var(--cs-color-warning-wash));
   --cs-color-danger-solid-hover: color-mix(in oklab, var(--cs-color-danger-on) 4%, var(--cs-color-danger-solid));
   --cs-color-danger-solid-pressed: color-mix(in oklab, var(--cs-color-danger-on) 5%, var(--cs-color-danger-solid));
   --cs-color-danger-wash-hover: color-mix(in oklab, var(--cs-color-danger-text) 5%, var(--cs-color-danger-wash));

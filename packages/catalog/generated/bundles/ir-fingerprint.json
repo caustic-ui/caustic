@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "b4c626d1f270",
+  "dsFingerprint": "8e804c0fdf11",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
@@ -13,7 +13,7 @@
     "packages/ir/src/foundation/base.css": "35ab428a73d907d5c8875b8faebb17cd33314af77182d4705b206843b08a841f",
     "packages/ir/src/foundation/principles.json": "c63db1452602cdcf8474aee44caabea1805dcd797114cf16bfe91c3688641807",
     "packages/ir/src/foundation/style-vocab.ts": "6bc8f46afb07900e86490ed64ff48f8de3d654aa0b0e61b5de86a698239f6b93",
-    "packages/ir/src/foundation/tokens.mjs": "3363dac8d68e3d96e3ac0247b2333de28436fc85077d9c1f4011a9e058e2c5e6",
+    "packages/ir/src/foundation/tokens.mjs": "236a02b56a8c6b2599a3b3d91df56be4409a16ef70ab6fa05036726b01ce00b6",
     "packages/ir/src/foundation/usage.mjs": "d2cf04db26d03200edcdb5214349187b337e3faaf1dfb19f5e552310a8956f20",
     "packages/ir/src/grammar/archetypes/_schema.ts": "a97837d76eb641e04120da4109463209397bbb359751e576ef33046353cd1875",
     "packages/ir/src/grammar/archetypes/asymmetric-narrative-chapter.ts": "7beb32abf24062129532c222e3d8cc9c751058d59f05ad77feb5ac8d7f606dc6",
