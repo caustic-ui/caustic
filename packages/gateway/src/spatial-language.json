@@ -1,17 +1,17 @@
 {
-  "$comment": "Spatial language gate rules SL1-SL5 (FOUNDATION.md, spatial language). Component ids in 'migrated' (resolved from migrated-components.json via '$shared') make SL1-SL4 blocking; non-migrated ids emit warnings. SL5 (hairline-rule) is always advisory (warning).",
+  "$comment": "Spatial language gate rules (space.*, FOUNDATION.md, spatial language). Component ids in 'migrated' (resolved from migrated-components.json via '$shared') make space.sibling-margin to space.proximity blocking; non-migrated ids emit warnings. space.hairline-rule is always advisory (warning).",
   "migrated": "$shared",
   "opticalBleedAllow": {
-    "$comment": "Component ids with specific optical/axis alignment tokens allowed under SL1 (hits are suppressed, not even warnings)."
+    "$comment": "Component ids with specific optical/axis alignment tokens allowed under space.sibling-margin (hits are suppressed, not even warnings)."
   },
   "designAllow": {
     "$comment": "Owner-approved design exceptions to an SL rule: rule -> component id -> reason (or { tokens, reason }). Hits stay visible as warnings.",
-    "SL1": {
+    "space.sibling-margin": {
       "separator": "Separator exposes a spacing prop (xs..xl) whose entire contract is setting my-*/mx-* around a standalone divider rule.",
       "button-group": "ButtonGroupSeparator insets its 1px vertical hairline by mx-4 my-4 inside the grouped track."
     },
-    "SL3": {},
-    "SL4": {
+    "space.polar-ladder": {},
+    "space.proximity": {
       "combobox": "Combobox listbox tray uses a tight p-4 outer rim around list items with gap-8 between grouped sections, not a card/panel container."
     }
   }

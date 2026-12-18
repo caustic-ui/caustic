@@ -1,8 +1,8 @@
 {
-  "$comment": "Typography language gate rules TL1-TL6 (FOUNDATION.md, typography language). Component ids in 'migrated' (resolved from migrated-components.json via '$shared') make TL1, TL3-TL6 blocking; non-migrated ids emit warnings. TL2 (heading-balance) is always advisory (warning).",
+  "$comment": "Typography language gate rules (type.*, FOUNDATION.md, typography language). Component ids in 'migrated' (resolved from migrated-components.json via '$shared') make every type rule except type.heading-balance blocking; non-migrated ids emit warnings. type.heading-balance is always advisory (warning).",
   "migrated": "$shared",
   "designAllow": {
     "$comment": "Owner-approved design exceptions to a TL rule: rule -> component id -> reason. Hits stay visible as warnings.",
-    "TL4": {}
+    "type.kicker-tracking": {}
   }
 }

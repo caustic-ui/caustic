@@ -1,10 +1,10 @@
 // Geometry & depth language rules (FOUNDATION.md, geometry & depth language).
-//   GL1 single-depth-cue           resting edge (shadow-edge / inset-ring) and floating elevation (shadow-sm/md/lg) never coexist in the same resting state
-//   GL2 container-no-full-radius   multi-child containers never use rounded-full (reserved for single-piece controls, pills, dots, tracks)
-//   GL3 no-box-content-specificity no box-content and no invasive [&_[data-slot=...]]:text-text specificity overrides
-//   GL4 size-family-coupling       cva variants.size ladders keep monotonic text & height scaling (respects fixed-text designAllow)
-// GL1–GL4 run inside G2 per component. Severity comes from src/geometry-language.json:
-// GL1–GL4 block for ids in migrated (unless listed in designAllow); otherwise warnings.
+//   geometry.single-depth-cue           resting edge (shadow-edge / inset-ring) and floating elevation (shadow-sm/md/lg) never coexist in the same resting state
+//   geometry.container-no-full-radius   multi-child containers never use rounded-full (reserved for single-piece controls, pills, dots, tracks)
+//   geometry.no-box-content-specificity no box-content and no invasive [&_[data-slot=...]]:text-text specificity overrides
+//   geometry.size-family-coupling       cva variants.size ladders keep monotonic text & height scaling (respects fixed-text designAllow)
+// geometry rules run inside G2 per component. Severity comes from src/geometry-language.json:
+// geometry rules block for ids in migrated (unless listed in designAllow); otherwise warnings.
 // The rule functions are pure (id, sources, cfg) => RuleHit[] so selftest.ts can feed them synthetic snippets.
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
@@ -22,12 +22,16 @@ import {
   isSlotOverrideClass,
 } from '@caustic-ui/catalog';
 
-export type RuleId = 'GL1' | 'GL2' | 'GL3' | 'GL4';
+export type RuleId =
+  | 'geometry.single-depth-cue'
+  | 'geometry.container-no-full-radius'
+  | 'geometry.no-box-content-specificity'
+  | 'geometry.size-family-coupling';
 export const RULES: Record<RuleId, string> = {
-  GL1: 'GL1 single-depth-cue',
-  GL2: 'GL2 container-no-full-radius',
-  GL3: 'GL3 no-box-content-specificity',
-  GL4: 'GL4 size-family-coupling',
+  'geometry.single-depth-cue': 'geometry.single-depth-cue',
+  'geometry.container-no-full-radius': 'geometry.container-no-full-radius',
+  'geometry.no-box-content-specificity': 'geometry.no-box-content-specificity',
+  'geometry.size-family-coupling': 'geometry.size-family-coupling',
 };
 
 export interface GeometryConfig {
@@ -55,7 +59,12 @@ const isStrings = (v: unknown): v is string[] =>
 function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, string>>> {
   const out: Partial<Record<RuleId, Record<string, string>>> = {};
   if (!isRecord(raw)) return out;
-  const ruleIds: readonly RuleId[] = ['GL1', 'GL2', 'GL3', 'GL4'];
+  const ruleIds: readonly RuleId[] = [
+    'geometry.single-depth-cue',
+    'geometry.container-no-full-radius',
+    'geometry.no-box-content-specificity',
+    'geometry.size-family-coupling',
+  ];
   for (const r of ruleIds) {
     const entry = raw[r];
     if (!isRecord(entry)) continue;
@@ -323,7 +332,7 @@ const SINGLE_PIECE_SIZE_RE =
 
 const HEIGHT_STEP_RE = /^(?:min-)?h-(field|control|row)(?:-compact)?-(xs|sm|md|lg|xl|2xl)$/;
 
-// ── GL1–GL4 for one component ──────────────────────────────────────────────────────────────
+// ── geometry rules for one component ──────────────────────────────────────────────────────────────
 
 export function checkComponent(id: string, sources: Source[], cfg: GeometryConfig): RuleHit[] {
   const hits: RuleHit[] = [];
@@ -345,7 +354,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
     sizeLadders.push(...res.sizeLadders);
   }
 
-  // Group by literal for GL1 (same-literal resting state depth cues) and by unit for GL2 context.
+  // Group by literal for geometry.single-depth-cue (same-literal resting state depth cues) and by unit for geometry.container-no-full-radius context.
   const byLiteral = new Map<string, Occ[]>();
   const byUnit = new Map<string, Occ[]>();
   for (const o of occs) {
@@ -357,7 +366,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
     byUnit.set(o.unitId, u);
   }
 
-  // GL1 · single-depth-cue
+  // geometry.single-depth-cue · single-depth-cue
   for (const list of byLiteral.values()) {
     const resting = list.filter(
       (o) => !o.variants.some((v) => STATE_VARIANT_RE.test(v)) && o.variants.length === 0,
@@ -366,7 +375,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
     const elevation = resting.find((o) => FLOATING_SHADOW_RE.test(o.util));
     if (edge && elevation) {
       hit({
-        rule: 'GL1',
+        rule: 'geometry.single-depth-cue',
         where: elevation.where,
         actual: `${edge.cls} + ${elevation.cls}`,
         message: `Resting edge ("${edge.cls}") and floating elevation ("${elevation.cls}") coexist on the same resting state.`,
@@ -378,11 +387,11 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
   const singlePieceAllowed = listed(cfg.singlePieceFullAllow, id);
 
   for (const o of occs) {
-    // GL2 · container-no-full-radius
+    // geometry.container-no-full-radius · container-no-full-radius
     if (o.util === 'rounded-full' && !o.variants.some((v) => PSEUDO_VARIANT_RE.test(v))) {
       if (o.jsxTag !== undefined && CONTAINER_FULL_RADIUS_TAGS.has(o.jsxTag)) {
         hit({
-          rule: 'GL2',
+          rule: 'geometry.container-no-full-radius',
           where: o.where,
           actual: `<${o.jsxTag} className="... ${o.cls}">`,
           message: `Multi-child container <${o.jsxTag}> uses rounded-full.`,
@@ -395,7 +404,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
           unitOccs.some((u) => SINGLE_PIECE_SIZE_RE.test(u.util));
         if (!isSmallMark) {
           hit({
-            rule: 'GL2',
+            rule: 'geometry.container-no-full-radius',
             where: o.where,
             actual: o.cls,
             message: `"${o.cls}" is used in container component "${id}" outside singlePieceFullAllow.`,
@@ -405,10 +414,10 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
       }
     }
 
-    // GL3 · no-box-content-specificity
+    // geometry.no-box-content-specificity · no-box-content-specificity
     if (o.util === 'box-content') {
       hit({
-        rule: 'GL3',
+        rule: 'geometry.no-box-content-specificity',
         where: o.where,
         actual: o.cls,
         message: '"box-content" breaks Caustic border-box layout geometry.',
@@ -417,7 +426,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
     }
     if (isSlotOverrideClass(o.util, o.variants)) {
       hit({
-        rule: 'GL3',
+        rule: 'geometry.no-box-content-specificity',
         where: o.where,
         actual: o.cls,
         message: `"${o.cls}" imposes an unconditional high-specificity descendant text-text override.`,
@@ -426,7 +435,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
     }
   }
 
-  // GL4 · size-family-coupling
+  // geometry.size-family-coupling · size-family-coupling
   for (const ladder of sizeLadders) {
     const ordered = ladder.entries
       .filter((e) => SIZE_SCALE_ORDER.some((s) => s === e.key))
@@ -453,7 +462,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
       const cur = textSteps[i];
       if (prev && cur && cur.px < prev.px) {
         hit({
-          rule: 'GL4',
+          rule: 'geometry.size-family-coupling',
           where: cur.where,
           actual: `${prev.key}: ${prev.role} (${prev.px}px) -> ${cur.key}: ${cur.role} (${cur.px}px)`,
           expected: `>= ${prev.px}px`,
@@ -466,7 +475,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
       const first = textSteps[0];
       if (first) {
         hit({
-          rule: 'GL4',
+          rule: 'geometry.size-family-coupling',
           where: ladder.where,
           actual: textSteps.map((s) => `${s.key}:${s.role}`).join(', '),
           message: `${ladder.cvaName} repeats the same text role ("${first.role}") across ${textSteps.length} size steps.`,
@@ -504,7 +513,7 @@ export function checkComponent(id: string, sources: Source[], cfg: GeometryConfi
       const cur = heightSteps[i];
       if (prev && cur && prev.family === cur.family && cur.stepIdx < prev.stepIdx) {
         hit({
-          rule: 'GL4',
+          rule: 'geometry.size-family-coupling',
           where: cur.where,
           actual: `${prev.key}: ${prev.cls} -> ${cur.key}: ${cur.cls}`,
           message: `${ladder.cvaName} size ladder inverts ${cur.family} height (${prev.key} ${prev.cls} -> ${cur.key} ${cur.cls}).`,
@@ -533,7 +542,7 @@ function emit(c: Collector, hits: RuleHit[], blocking: (r: RuleId) => boolean) {
   }
 }
 
-/** G2 entry: GL1–GL4 for one component. */
+/** G2 entry: geometry rules for one component. */
 export function geometryLanguage(
   c: Collector,
   id: string,

@@ -1,14 +1,16 @@
 // Gateway self-test: the pure rules, each proven on a passing and a failing synthetic snippet. No browser, and no
 // component file is touched: every snippet is written to a temp file in a mkdtempSync directory, read back, and handed
 // to the rule with a file name and text.
-// Colour language rules CL1–CL7 (checks/color-language.ts) come first; then the G2 rules (checks/g2-static.ts):
+// Colour language rules (checks/color-language.ts) come first; then the G2 rules (checks/g2-static.ts):
 // tone, shadow-prop, font-mono, middle-dot, P2 spectrum and literal-color.
 // Usage: pnpm check:selftest   (tsx packages/gateway/src/selftest.ts). Exit 1 when a case is wrong.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { CHECK_RULE_IDS } from '@caustic-ui/catalog';
 import {
   checkComponent,
+  RULES as COLOR_RULES,
   slotContrast,
   type ColorConfig,
   type RuleId,
@@ -16,16 +18,19 @@ import {
 } from './checks/color-language.ts';
 import {
   checkComponent as checkSpatial,
+  RULES as SPATIAL_RULES,
   type RuleId as SpatialRuleId,
   type SpatialConfig,
 } from './checks/spatial-language.ts';
 import {
   checkComponent as checkTypography,
+  RULES as TYPOGRAPHY_RULES,
   type RuleId as TypographyRuleId,
   type TypographyConfig,
 } from './checks/typography-language.ts';
 import {
   checkComponent as checkGeometry,
+  RULES as GEOMETRY_RULES,
   type GeometryConfig,
   type RuleId as GeometryRuleId,
 } from './checks/geometry-language.ts';
@@ -94,7 +99,7 @@ const css = (text: string, on: string, soft: string, graphic: string) =>
   `:root {\n  --cs-color-surface: oklch(1 0 0);\n  --cs-danger-text: ${text};\n  --cs-danger-wash: ${soft};\n  --cs-danger-solid: oklch(0.54 0.13 25);\n  --cs-danger-on: ${on};\n  --cs-danger-graphic: ${graphic};\n}\n`;
 const ruleCases: RuleCase[] = [
   {
-    rule: 'CL1',
+    rule: 'color.slot-only',
     hit: false,
     name: 'slot tokens only',
     src: v(
@@ -102,25 +107,25 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL1',
+    rule: 'color.slot-only',
     hit: true,
     name: 'legacy alias material-rim',
     src: v("export const x = cva('bg-transparent hover:bg-material-rim');"),
   },
   {
-    rule: 'CL1',
+    rule: 'color.slot-only',
     hit: false,
     name: 'interaction fill is a live token',
     src: v("export const x = cva('bg-transparent hover:bg-fill-pressed text-text-disabled');"),
   },
   {
-    rule: 'CL1',
+    rule: 'color.slot-only',
     hit: true,
     name: 'ramp step read directly',
     src: v("export const x = cva('shadow-[inset_0_0_0_1px_var(--cs-danger-light-7)]');"),
   },
   {
-    rule: 'CL2',
+    rule: 'color.disabled-colour',
     hit: false,
     name: 'disabled as colour',
     src: v(
@@ -128,13 +133,13 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL2',
+    rule: 'color.disabled-colour',
     hit: true,
     name: 'disabled:opacity-42',
     src: v("export const x = cva('disabled:pointer-events-none disabled:opacity-42');"),
   },
   {
-    rule: 'CL2',
+    rule: 'color.disabled-colour',
     hit: true,
     name: 'cn(disabled && opacity)',
     src: [
@@ -146,7 +151,7 @@ const ruleCases: RuleCase[] = [
     ],
   },
   {
-    rule: 'CL3',
+    rule: 'color.emphasis-steady',
     hit: false,
     name: 'soft hover stays soft',
     src: v(
@@ -154,7 +159,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL3',
+    rule: 'color.emphasis-steady',
     hit: true,
     name: 'danger soft -> solid on hover',
     src: v(
@@ -162,7 +167,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL3',
+    rule: 'color.emphasis-steady',
     hit: true,
     name: 'pressed chip turns ink',
     src: v(
@@ -170,7 +175,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL4',
+    rule: 'color.selection-not-focus',
     hit: false,
     name: 'selection edge + focus on focus only',
     src: v(
@@ -178,7 +183,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL4',
+    rule: 'color.selection-not-focus',
     hit: true,
     name: 'selected drawn with focus-field',
     src: v(
@@ -186,7 +191,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL5',
+    rule: 'color.invalid-with-focus',
     hit: false,
     name: 'invalid edge + focus ring together',
     src: v(
@@ -194,7 +199,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL5',
+    rule: 'color.invalid-with-focus',
     hit: false,
     name: 'danger-edge invalid edge and inset-ring-0 clear',
     src: v(
@@ -202,7 +207,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL5',
+    rule: 'color.invalid-with-focus',
     hit: true,
     name: 'invalid erases focus',
     src: v(
@@ -210,7 +215,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL5',
+    rule: 'color.invalid-with-focus',
     hit: true,
     name: 'invalid and focus fight over box-shadow',
     src: v(
@@ -218,13 +223,13 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL5',
+    rule: 'color.invalid-with-focus',
     hit: true,
     name: 'invalid edge is not danger border-strong',
     src: v("export const x = cva('data-[invalid]:border-danger-solid');"),
   },
   {
-    rule: 'CL6',
+    rule: 'color.literal-color',
     hit: false,
     name: 'colour math on the allowlist',
     id: 'color-picker',
@@ -237,14 +242,14 @@ const ruleCases: RuleCase[] = [
     ],
   },
   {
-    rule: 'CL6',
+    rule: 'color.literal-color',
     hit: false,
     name: 'content fixture on the allowlist',
     id: 'theme-gallery',
     src: fx("export const themes = ['#f7f8fa', '#0e7f93'];\n"),
   },
   {
-    rule: 'CL6',
+    rule: 'color.literal-color',
     hit: true,
     name: 'template literal colour in code',
     src: [
@@ -256,13 +261,13 @@ const ruleCases: RuleCase[] = [
     ],
   },
   {
-    rule: 'CL6',
+    rule: 'color.literal-color',
     hit: true,
     name: 'literal stage colour in a fixture',
     src: fx('export default <div className="bg-[oklch(0.2_0.01_260/0.1)] p-4" />;\n'),
   },
   {
-    rule: 'CL7',
+    rule: 'color.slot-contrast',
     hit: false,
     name: 'slot pairs meet their floors',
     css: css(
@@ -273,7 +278,7 @@ const ruleCases: RuleCase[] = [
     ),
   },
   {
-    rule: 'CL7',
+    rule: 'color.slot-contrast',
     hit: true,
     name: 'text on soft-hover below 4.5',
     css: css(
@@ -701,7 +706,7 @@ const snippetCases: SnippetCase[] = [
   },
 ];
 
-// ── Spatial (SL1–SL5), Typography (TL1–TL6), Geometry (GL1–GL4) rule cases ──
+// ── Spatial (space rules), Typography (type rules), Geometry (geometry rules) rule cases ──
 const spatialCfg: SpatialConfig = {
   migrated: ['x', 'card'],
   opticalBleedAllow: { timeline: ['ms-4'] },
@@ -728,74 +733,74 @@ interface SpatialCase {
 }
 const spatialCases: SpatialCase[] = [
   {
-    rule: 'SL1',
+    rule: 'space.sibling-margin',
     hit: false,
     name: 'm-0 reset, auto alignment, negative bleed, and parent gap',
     src: v("export const x = cva('m-0 mx-0 mt-auto ms-auto -mx-16 -mb-16 flex gap-12');"),
   },
   {
-    rule: 'SL1',
+    rule: 'space.sibling-margin',
     hit: false,
     name: 'first:mt-0 zero reset and pseudo after:ms-2 caret',
     src: v("export const x = cva('first:mt-0 after:ms-2 absolute bottom-full mb-12');"),
   },
   {
-    rule: 'SL1',
+    rule: 'space.sibling-margin',
     hit: false,
     name: 'opticalBleedAllow token passes for timeline',
     id: 'timeline',
     src: v("export const x = cva('ms-4');"),
   },
   {
-    rule: 'SL1',
+    rule: 'space.sibling-margin',
     hit: true,
     name: 'positive flow margin mt-4',
     src: v("export const x = cva('mt-4 flex');"),
   },
   {
-    rule: 'SL1',
+    rule: 'space.sibling-margin',
     hit: true,
     name: 'space-y-8 sibling utility',
     src: v("export const x = cva('space-y-8');"),
   },
   {
-    rule: 'SL2',
+    rule: 'space.legacy-space',
     hit: false,
     name: 'short semantic spacing tokens',
     src: v("export const x = cva('gap-md p-card px-page');"),
   },
   {
-    rule: 'SL2',
+    rule: 'space.legacy-space',
     hit: true,
     name: 'legacy doubled gap-gap-md',
     src: v("export const x = cva('gap-gap-md');"),
   },
   {
-    rule: 'SL2',
+    rule: 'space.legacy-space',
     hit: true,
     name: 'legacy p-pad-card and inset-regular',
     src: v("export const x = cva('p-pad-card inset-regular');"),
   },
   {
-    rule: 'SL3',
+    rule: 'space.polar-ladder',
     hit: false,
     name: 'Polar 10-step canonical spacing',
     src: v("export const x = cva('gap-12 p-16 px-24 py-8');"),
   },
   {
-    rule: 'SL3',
+    rule: 'space.polar-ladder',
     hit: true,
     name: 'off-Polar gap-6',
     src: v("export const x = cva('gap-6');"),
   },
   {
-    rule: 'SL3',
+    rule: 'space.polar-ladder',
     hit: true,
     name: 'off-Polar px-14',
     src: v("export const x = cva('px-14 py-10');"),
   },
   {
-    rule: 'SL4',
+    rule: 'space.proximity',
     hit: false,
     name: 'container gap <= padding',
     src: v(
@@ -803,13 +808,13 @@ const spatialCases: SpatialCase[] = [
     ),
   },
   {
-    rule: 'SL4',
+    rule: 'space.proximity',
     hit: false,
     name: 'scroll-bleed -m-4 paired with p-4 is exempt',
     src: v("export const x = cva('-m-4 grid gap-12 p-4');"),
   },
   {
-    rule: 'SL4',
+    rule: 'space.proximity',
     hit: true,
     name: 'container gap-24 exceeds p-12',
     src: v(
@@ -817,19 +822,19 @@ const spatialCases: SpatialCase[] = [
     ),
   },
   {
-    rule: 'SL5',
+    rule: 'space.hairline-rule',
     hit: false,
     name: 'border-t paired with pt-12',
     src: v("export const x = cva('border-t border-border-subtle pt-12');"),
   },
   {
-    rule: 'SL5',
+    rule: 'space.hairline-rule',
     hit: false,
     name: 'child selector [&>*+*]:border-t is not bare border-t',
     src: v("export const x = cva('[&>*+*]:border-t [&>*+*]:border-border-subtle');"),
   },
   {
-    rule: 'SL5',
+    rule: 'space.hairline-rule',
     hit: true,
     name: 'bare border-t without pt/py/p padding',
     src: v("export const x = cva('flex border-t border-border-subtle');"),
@@ -845,37 +850,37 @@ interface TypographyCase {
 }
 const typographyCases: TypographyCase[] = [
   {
-    rule: 'TL1',
+    rule: 'type.no-semibold-arbitrary',
     hit: false,
     name: 'font-medium and CSS var text size',
     src: v("export const x = cva('font-medium text-body text-(--cs-text-body) leading-none');"),
   },
   {
-    rule: 'TL1',
+    rule: 'type.no-semibold-arbitrary',
     hit: true,
     name: 'font-semibold disallowed',
     src: v("export const x = cva('text-title-sm font-semibold');"),
   },
   {
-    rule: 'TL1',
+    rule: 'type.no-semibold-arbitrary',
     hit: true,
     name: 'font-bold disallowed',
     src: v("export const x = cva('text-title-sm font-bold');"),
   },
   {
-    rule: 'TL1',
+    rule: 'type.no-semibold-arbitrary',
     hit: true,
     name: 'arbitrary text-[15px] disallowed',
     src: v("export const x = cva('text-[15px]');"),
   },
   {
-    rule: 'TL1',
+    rule: 'type.no-semibold-arbitrary',
     hit: true,
     name: 'arbitrary leading-[22px] disallowed',
     src: v("export const x = cva('leading-[22px]');"),
   },
   {
-    rule: 'TL2',
+    rule: 'type.heading-balance',
     hit: false,
     name: 'heading with text-balance in cva base',
     src: v(
@@ -883,55 +888,55 @@ const typographyCases: TypographyCase[] = [
     ),
   },
   {
-    rule: 'TL2',
+    rule: 'type.heading-balance',
     hit: false,
     name: 'single-line heading with truncate',
     src: v("export const x = cva('text-title truncate');"),
   },
   {
-    rule: 'TL2',
+    rule: 'type.heading-balance',
     hit: true,
     name: 'heading text-display without balance or truncate',
     src: v("export const x = cva('text-display text-text');"),
   },
   {
-    rule: 'TL3',
+    rule: 'type.semantic-measure',
     hit: false,
     name: 'semantic measure token max-w-measure-body',
     src: v("export const x = cva('max-w-measure-body text-pretty');"),
   },
   {
-    rule: 'TL3',
+    rule: 'type.semantic-measure',
     hit: true,
     name: 'raw max-w-[60ch] disallowed',
     src: v("export const x = cva('max-w-[60ch]');"),
   },
   {
-    rule: 'TL4',
+    rule: 'type.kicker-tracking',
     hit: false,
     name: 'uppercase paired with tracking-kicker',
     src: v("export const x = cva('text-caption uppercase tracking-kicker');"),
   },
   {
-    rule: 'TL4',
+    rule: 'type.kicker-tracking',
     hit: true,
     name: 'uppercase without tracking-kicker or cs-caption',
     src: v("export const x = cva('text-caption uppercase text-text-tertiary');"),
   },
   {
-    rule: 'TL5',
+    rule: 'type.stat-tabular-nums',
     hit: false,
     name: 'text-stat paired with tabular-nums',
     src: v("export const x = cva('text-stat tabular-nums');"),
   },
   {
-    rule: 'TL5',
+    rule: 'type.stat-tabular-nums',
     hit: true,
     name: 'text-stat without tabular-nums',
     src: v("export const x = cva('text-stat text-text');"),
   },
   {
-    rule: 'TL6',
+    rule: 'type.placeholder-token',
     hit: false,
     name: 'placeholder uses text-placeholder or text-disabled',
     src: v(
@@ -939,13 +944,13 @@ const typographyCases: TypographyCase[] = [
     ),
   },
   {
-    rule: 'TL6',
+    rule: 'type.placeholder-token',
     hit: true,
     name: 'placeholder:text-text-tertiary disallowed',
     src: v("export const x = cva('placeholder:text-text-tertiary');"),
   },
   {
-    rule: 'TL6',
+    rule: 'type.placeholder-token',
     hit: true,
     name: 'placeholder:text-text-secondary disallowed',
     src: v("export const x = cva('placeholder:text-text-secondary');"),
@@ -961,71 +966,71 @@ interface GeometryCase {
 }
 const geometryCases: GeometryCase[] = [
   {
-    rule: 'GL1',
+    rule: 'geometry.single-depth-cue',
     hit: false,
     name: 'single depth cue at rest; hover/focus state ignored',
     src: v("export const x = cva('shadow-edge hover:shadow-sm focus-visible:shadow-focus');"),
   },
   {
-    rule: 'GL1',
+    rule: 'geometry.single-depth-cue',
     hit: true,
     name: 'shadow-edge and shadow-md coexist at rest',
     src: v("export const x = cva('bg-surface shadow-edge shadow-md');"),
   },
   {
-    rule: 'GL1',
+    rule: 'geometry.single-depth-cue',
     hit: true,
     name: 'inset-ring and shadow-sm coexist at rest',
     src: v("export const x = cva('inset-ring inset-ring-border shadow-sm');"),
   },
   {
-    rule: 'GL2',
+    rule: 'geometry.container-no-full-radius',
     hit: false,
     name: 'single-piece button allows rounded-full',
     id: 'button',
     src: v("export const buttonVariants = cva('inline-flex rounded-full h-field-md');"),
   },
   {
-    rule: 'GL2',
+    rule: 'geometry.container-no-full-radius',
     hit: false,
     name: 'small indicator dot inside container component is allowed',
     id: 'card',
     src: v("export const cardDotVariants = cva('size-radio-dot rounded-full bg-current');"),
   },
   {
-    rule: 'GL2',
+    rule: 'geometry.container-no-full-radius',
     hit: true,
     name: 'multi-child <ul> container cannot use rounded-full',
     id: 'button',
     src: tsx('export const X = () => <ul className="flex gap-8 rounded-full"><li /></ul>;\n'),
   },
   {
-    rule: 'GL2',
+    rule: 'geometry.container-no-full-radius',
     hit: true,
     name: 'container component outside singlePieceFullAllow cannot use rounded-full',
     id: 'card',
     src: v("export const cardVariants = cva('flex flex-col rounded-full bg-surface p-24');"),
   },
   {
-    rule: 'GL3',
+    rule: 'geometry.no-box-content-specificity',
     hit: false,
     name: 'disabled descendant text-text-disabled is allowed',
     src: v("export const x = cva('data-[disabled]:[&_[data-slot=chip]]:text-text-disabled');"),
   },
   {
-    rule: 'GL3',
+    rule: 'geometry.no-box-content-specificity',
     hit: true,
     name: 'box-content is disallowed',
     src: v("export const x = cva('box-content p-12');"),
   },
   {
-    rule: 'GL3',
+    rule: 'geometry.no-box-content-specificity',
     hit: true,
     name: 'invasive [&_[data-slot=card-body]]:text-text override is disallowed',
     src: v("export const x = cva('[&_[data-slot=card-body]]:text-text');"),
   },
   {
-    rule: 'GL4',
+    rule: 'geometry.size-family-coupling',
     hit: false,
     name: 'monotonic size ladder passes',
     src: v(
@@ -1033,7 +1038,7 @@ const geometryCases: GeometryCase[] = [
     ),
   },
   {
-    rule: 'GL4',
+    rule: 'geometry.size-family-coupling',
     hit: true,
     name: 'inverted text scale in variants.size',
     src: v(
@@ -1041,7 +1046,7 @@ const geometryCases: GeometryCase[] = [
     ),
   },
   {
-    rule: 'GL4',
+    rule: 'geometry.size-family-coupling',
     hit: true,
     name: 'flat text role across 3+ size steps',
     src: v(
@@ -1076,7 +1081,9 @@ for (const k of geometryCases) {
   );
 }
 const totalLangCases = spatialCases.length + typographyCases.length + geometryCases.length;
-console.log(`\n${totalLangCases - langFailed}/${totalLangCases} SL/TL/GL rule cases correct\n`);
+console.log(
+  `\n${totalLangCases - langFailed}/${totalLangCases} space, type and geometry rule cases correct\n`,
+);
 
 const dir = mkdtempSync(join(tmpdir(), 'caustic-selftest-'));
 let snippetFailed = 0;
@@ -1098,4 +1105,23 @@ try {
 console.log(
   `\n${snippetCases.length - snippetFailed}/${snippetCases.length} G2 rule cases correct`,
 );
-process.exit(ruleFailed || langFailed || snippetFailed ? 1 : 0);
+
+// ── G-4: gateway rule names never collide with each other, with grammar clause numbers, or with `caustic check` rules ──
+const gatewayNames = [COLOR_RULES, SPATIAL_RULES, TYPOGRAPHY_RULES, GEOMETRY_RULES].flatMap((r) =>
+  Object.values(r),
+);
+const clauseLike = /^(?:BL|SL|SZ|TL|GL|PL|EL|AL|DL|IL)\d+$/;
+const checkRuleIds = new Set<string>(CHECK_RULE_IDS);
+const nameProblems = [
+  ...gatewayNames.filter((n, i) => gatewayNames.indexOf(n) !== i).map((n) => `${n}: used twice`),
+  ...gatewayNames.filter((n) => clauseLike.test(n)).map((n) => `${n}: reads as a grammar clause`),
+  ...gatewayNames
+    .filter((n) => checkRuleIds.has(n))
+    .map((n) => `${n}: same as a caustic check rule`),
+];
+for (const p of nameProblems) console.log(`MISS G-4 ${p}`);
+console.log(
+  `${nameProblems.length === 0 ? 'PASS ' : 'MISS '} G-4 ${gatewayNames.length} gateway rule names are unique`,
+);
+
+process.exit(ruleFailed || langFailed || snippetFailed || nameProblems.length ? 1 : 0);

@@ -1020,7 +1020,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
     const scan = scanSource(rel, text);
     uses.push(...scan.uses);
     slots.push(...scan.slots);
-    // Code that computes colours (color-language.json literalColorAllow.colourMath) may hold colour literals: the same allowlist CL6 reads.
+    // Code that computes colours (color-language.json literalColorAllow.colourMath) may hold colour literals: the same allowlist color.literal-color reads.
     emit(c, colourMath ? scan.hits.filter((h) => h.check !== 'literal-color') : scan.hits);
     for (const imp of scan.imports)
       if (!importAllowed(imp.module, id))
@@ -1198,7 +1198,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
         fix: `Name the slot "${id}" or "${id}-<part>".`,
       });
 
-  // Orthogonal design language rules: Colour (CL1–CL6), Spatial (SL1–SL5), Typography (TL1–TL6), Geometry (GL1–GL4).
+  // Orthogonal design language rules: Colour (color rules), Spatial (space rules), Typography (type rules), Geometry (geometry rules).
   colorLanguage(c, id);
   spatialLanguage(c, id);
   typographyLanguage(c, id);

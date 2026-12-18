@@ -23,7 +23,7 @@ export const OFF_POLAR_SPACING_RE: RegExp = new RegExp(
 
 /**
  * Off-Polar intermediate steps on the single-side paddings (`pt`, `pb`, `ps`, `pe`, `pl`, `pr`) and on every margin
- * (`m`, `mx`, `my`, `mt` …, negative or not). `caustic check` reports these with `layout-polar-ladder`; the gateway's SL3
+ * (`m`, `mx`, `my`, `mt` …, negative or not). `caustic check` reports these with `layout-polar-ladder`; the gateway's space.polar-ladder
  * keeps to `OFF_POLAR_SPACING_RE`.
  */
 export const OFF_POLAR_SIDE_SPACING_RE: RegExp = new RegExp(
@@ -238,52 +238,52 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   },
   {
     grammarId: 'SL1',
-    gatewayRule: 'SL1 sibling-margin',
+    gatewayRule: 'space.sibling-margin',
     cliRule: 'layout-sibling-margin',
     summary: 'Space siblings with parent gap-*, never positive flow margins or space-x/y',
   },
   {
     grammarId: 'SL4',
-    gatewayRule: 'SL3 polar-space-ladder',
+    gatewayRule: 'space.polar-ladder',
     cliRule: 'layout-polar-ladder',
     summary:
       'Stay on the 10-step Polar canonical spacing ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96)',
   },
   {
     grammarId: 'SL2',
-    gatewayRule: 'SL4 proximity-containment',
+    gatewayRule: 'space.proximity',
     cliRule: 'layout-proximity',
     summary: 'Inner container gap must not exceed container padding (Law of Proximity)',
   },
   {
     grammarId: 'BL3',
-    gatewayRule: 'SL5 hairline-rule',
+    gatewayRule: 'space.hairline-rule',
     cliRule: 'layout-hairline-padding',
     summary: 'Pair border-t dividers with top/vertical/all padding',
   },
   {
     grammarId: 'TL2',
-    gatewayRule: 'TL1',
+    gatewayRule: 'type.no-semibold-arbitrary',
     cliRule: 'typo-semibold-banned',
     summary: 'Use font-normal (400) and font-medium (500) only',
   },
   {
     grammarId: 'TL2',
-    gatewayRule: 'TL6',
+    gatewayRule: 'type.placeholder-token',
     cliRule: 'typo-placeholder-token',
     summary:
       'Use placeholder:text-text-placeholder (or placeholder:text-text-disabled) for placeholder text color',
   },
   {
     grammarId: 'TL4',
-    gatewayRule: 'TL2 / TL3 / TL4 / TL5',
+    gatewayRule: 'type.heading-balance / type.semantic-measure / type.kicker-tracking / type.stat-tabular-nums',
     cliRule: 'typo-heading-balance / typo-raw-measure / typo-kicker-tracking / typo-stat-tabular',
     summary:
       'Heading balance, semantic measures, uppercase tracking-kicker, and tabular-nums on stats',
   },
   {
     grammarId: 'GL1 / GL3',
-    gatewayRule: 'GL1 / GL2 / GL3',
+    gatewayRule: 'geometry.single-depth-cue / geometry.container-no-full-radius / geometry.no-box-content-specificity',
     cliRule:
       'geometry-depth-double / geometry-boundary-double / geometry-container-full-radius / geometry-slot-override',
     summary:
@@ -291,7 +291,7 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   },
   {
     grammarId: 'CG1 / Ink-first',
-    gatewayRule: 'CL2 / tone',
+    gatewayRule: 'color.disabled-colour / tone',
     cliRule:
       'color-disabled-opacity / compose-multi-primary / multi-primary-competition / compose-decorative-button-tone',
     summary:

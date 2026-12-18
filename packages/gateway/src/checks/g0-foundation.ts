@@ -328,6 +328,6 @@ export async function g0(c: Collector): Promise<void> {
     });
   }
 
-  // 9. Colour language CL7: slot contrast pairs (warnings unless contrastBlocking in src/color-language.json).
+  // 9. Colour language color.slot-contrast: slot contrast pairs (warnings unless contrastBlocking in src/color-language.json).
   colorContrast(c);
 }

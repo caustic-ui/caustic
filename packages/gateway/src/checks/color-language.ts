@@ -1,13 +1,13 @@
 // Colour language rules (FOUNDATION.md (colour language)).
-//   CL1 slot-only            components read slot, axis and family tokens; no legacy aliases, no ramps
-//   CL2 disabled-colour      disabled is colour (disabled-* slots), never opacity
-//   CL3 emphasis-steady      hover / pressed / selected stay inside the rest emphasis, and the tone stays
-//   CL4 selection-not-focus  selected is never drawn with the focus ring tokens
-//   CL5 invalid-with-focus   invalid draws the danger border-strong edge, and focus does not erase it (nor it focus)
-//   CL6 literal-color        no literal colours outside the colour-math and content-fixture allowlists
-//   CL7 slot-contrast        slot pairs meet their contrast floors (foundation, from dist/caustic.css)
-// CL1–CL6 run inside G2 per component; CL7 runs inside G0. Severity comes from src/color-language.json:
-// CL1 blocks for ids in slotOnlyBlocking, CL2–CL6 for ids in migrated, CL7 when contrastBlocking; otherwise warnings.
+//   color.slot-only            components read slot, axis and family tokens; no legacy aliases, no ramps
+//   color.disabled-colour      disabled is colour (disabled-* slots), never opacity
+//   color.emphasis-steady      hover / pressed / selected stay inside the rest emphasis, and the tone stays
+//   color.selection-not-focus  selected is never drawn with the focus ring tokens
+//   color.invalid-with-focus   invalid draws the danger border-strong edge, and focus does not erase it (nor it focus)
+//   color.literal-color        no literal colours outside the colour-math and content-fixture allowlists
+//   color.slot-contrast        slot pairs meet their contrast floors (foundation, from dist/caustic.css)
+// color rules run inside G2 per component; color.slot-contrast runs inside G0. Severity comes from src/color-language.json:
+// color.slot-only for ids in slotOnlyBlocking, the other color rules for ids in migrated, color.slot-contrast when contrastBlocking; otherwise warnings.
 // The rule functions are pure (sources in, hits out) so the self-test can feed them synthetic snippets.
 import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -17,15 +17,22 @@ import { LITERAL_COLOR_RE, isDisabledOpacityClass } from '@caustic-ui/catalog';
 import type { Collector, Gate } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 
-export type RuleId = 'CL1' | 'CL2' | 'CL3' | 'CL4' | 'CL5' | 'CL6' | 'CL7';
+export type RuleId =
+  | 'color.slot-only'
+  | 'color.disabled-colour'
+  | 'color.emphasis-steady'
+  | 'color.selection-not-focus'
+  | 'color.invalid-with-focus'
+  | 'color.literal-color'
+  | 'color.slot-contrast';
 export const RULES: Record<RuleId, string> = {
-  CL1: 'CL1 slot-only',
-  CL2: 'CL2 disabled-colour',
-  CL3: 'CL3 emphasis-steady',
-  CL4: 'CL4 selection-not-focus',
-  CL5: 'CL5 invalid-with-focus',
-  CL6: 'CL6 literal-color',
-  CL7: 'CL7 slot-contrast',
+  'color.slot-only': 'color.slot-only',
+  'color.disabled-colour': 'color.disabled-colour',
+  'color.emphasis-steady': 'color.emphasis-steady',
+  'color.selection-not-focus': 'color.selection-not-focus',
+  'color.invalid-with-focus': 'color.invalid-with-focus',
+  'color.literal-color': 'color.literal-color',
+  'color.slot-contrast': 'color.slot-contrast',
 };
 
 export interface ColorConfig {
@@ -85,8 +92,8 @@ export function loadColorConfig(path: string = configPath): ColorConfig {
 const listed = (list: string[], id: string) => list.includes('*') || list.includes(id);
 export function isBlocking(cfg: ColorConfig, rule: RuleId, id: string): boolean {
   if (cfg.designAllow[rule]?.[id]) return false;
-  if (rule === 'CL1') return listed(cfg.slotOnlyBlocking, id);
-  if (rule === 'CL7') return cfg.contrastBlocking;
+  if (rule === 'color.slot-only') return listed(cfg.slotOnlyBlocking, id);
+  if (rule === 'color.slot-contrast') return cfg.contrastBlocking;
   return listed(cfg.migrated, id);
 }
 
@@ -349,7 +356,7 @@ function occurrences(src: Source): Occ[] {
   return out;
 }
 
-// ── Emphasis model for CL3 ─────────────────────────────────────────────────────────────────
+// ── Emphasis model for color.emphasis-steady ─────────────────────────────────────────────────────────────────
 type Emph = 'none' | 'tint' | 'soft' | 'solid' | 'interaction' | 'surface';
 const LEGACY_EMPH: Record<string, [Emph, string]> = {
   'accent-fill': ['solid', 'accent'],
@@ -393,7 +400,7 @@ const bgName = (util: string, known: Set<string>) => {
   return r ? r.name : util === 'bg-transparent' ? 'transparent' : null;
 };
 
-// ── Helpers for CL4 / CL5 ──────────────────────────────────────────────────────────────────
+// ── Helpers for color.selection-not-focus / color.invalid-with-focus ──────────────────────────────────────────────────────────────────
 const hasFocusToken = (util: string) =>
   /(^|[^a-z])focus/.test(util.replace(/^-/, '')) || /--cs-(color-)?focus/.test(util);
 function edgeProp(util: string, known: Set<string>): string | null {
@@ -404,7 +411,7 @@ function edgeProp(util: string, known: Set<string>): string | null {
   return null;
 }
 
-// ── CL1–CL6 for one component ──────────────────────────────────────────────────────────────
+// ── color rules for one component ──────────────────────────────────────────────────────────────
 export function checkComponent(
   id: string,
   sources: Source[],
@@ -414,7 +421,7 @@ export function checkComponent(
   const hits: RuleHit[] = [];
   const seen = new Set<string>();
   const hit = (h: RuleHit) => {
-    const k = `${h.rule}|${h.where}|${h.actual ?? ''}|${h.rule === 'CL3' ? '' : h.message}`;
+    const k = `${h.rule}|${h.where}|${h.actual ?? ''}|${h.rule === 'color.emphasis-steady' ? '' : h.message}`;
     if (!seen.has(k)) {
       seen.add(k);
       hits.push(h);
@@ -424,11 +431,11 @@ export function checkComponent(
   const occs = impl.flatMap(occurrences);
 
   for (const o of occs) {
-    // CL1 · slot tokens only
+    // color.slot-only · slot tokens only
     for (const r of colorRefs(o.util, known)) {
       if (r.name in LEGACY)
         hit({
-          rule: 'CL1',
+          rule: 'color.slot-only',
           where: o.where,
           actual: o.cls,
           message: `"${r.name}" is a legacy colour name.`,
@@ -436,26 +443,26 @@ export function checkComponent(
         });
       else if (RAMP_RE.test(r.name))
         hit({
-          rule: 'CL1',
+          rule: 'color.slot-only',
           where: o.where,
           actual: o.cls,
           message: `"${r.name}" reads a colour ramp step directly.`,
           fix: 'Components read slots (--cs-{tone}-{slot}), neutral interaction, axis or family tokens; ramps stay inside the token build.',
         });
     }
-    // CL2 · disabled is colour, not opacity
+    // color.disabled-colour · disabled is colour, not opacity
     if (isDisabledOpacityClass(o.util, o.kinds.has('disabled') ? ['disabled'] : o.variants))
       hit({
-        rule: 'CL2',
+        rule: 'color.disabled-colour',
         where: o.where,
         actual: o.cls,
         message: 'Disabled state uses opacity; the tone only fades instead of dropping out.',
         fix: 'Use the disabled axis: bg-surface-muted, text-text-disabled, and border-border-subtle.',
       });
-    // CL4 · selection never borrows the focus ring
+    // color.selection-not-focus · selection never borrows the focus ring
     if (o.kinds.has('selected') && !o.kinds.has('focus') && hasFocusToken(o.util))
       hit({
-        rule: 'CL4',
+        rule: 'color.selection-not-focus',
         where: o.where,
         actual: o.cls,
         message:
@@ -474,7 +481,7 @@ export function checkComponent(
     }
   for (const list of units.values()) {
     list.sort((a, b) => a.order - b.order);
-    // CL3 · state stays inside its emphasis and tone
+    // color.emphasis-steady · state stays inside its emphasis and tone
     const isRest = (o: Occ) => o.variants.length === 0 && o.kinds.size === 0;
     const isState = (o: Occ) =>
       !o.kinds.has('other') &&
@@ -518,7 +525,7 @@ export function checkComponent(
       const checkJump = !pureSelected || ['soft', 'tint', 'interaction', 'solid'].includes(from.e);
       if (checkJump && !ALLOWED[from.e].includes(to.e))
         hit({
-          rule: 'CL3',
+          rule: 'color.emphasis-steady',
           where: o.where,
           actual: o.cls,
           expected: `${from.e} emphasis (${ALLOWED[from.e].join(' / ')})`,
@@ -534,7 +541,7 @@ export function checkComponent(
         from.tone !== to.tone
       )
         hit({
-          rule: 'CL3',
+          rule: 'color.emphasis-steady',
           where: o.where,
           actual: o.cls,
           expected: `tone ${from.tone}`,
@@ -542,7 +549,7 @@ export function checkComponent(
           fix: "The tone never changes with state; use the same tone's soft-pressed / solid-hover slot.",
         });
     }
-    // CL5 · invalid edge is danger border-strong and coexists with focus
+    // color.invalid-with-focus · invalid edge is danger border-strong and coexists with focus
     // inset-ring-0 only clears the subtle edge so the invalid edge can show; it draws nothing and erases no focus ring.
     const inv = list.filter(
       (o) =>
@@ -564,7 +571,7 @@ export function checkComponent(
     for (const o of both) {
       if (!hasFocusToken(o.util))
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           message: 'Invalid + focus draws only the invalid edge: the focus ring disappears.',
@@ -572,7 +579,7 @@ export function checkComponent(
         });
       if (!colorRefs(o.util, known).some((r) => r.name.startsWith('danger-')))
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           message: 'Invalid + focus draws only the focus ring: the invalid edge disappears.',
@@ -586,7 +593,7 @@ export function checkComponent(
         !both.some((b) => edgeProp(b.util, known) === p)
       )
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           message: `Invalid and focus both set ${p} with no combined invalid + focus rule; one erases the other.`,
@@ -600,7 +607,7 @@ export function checkComponent(
         !refs.some((r) => r.name === 'danger-edge' || r.name === 'danger-border-strong')
       )
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           expected: 'danger-edge',
@@ -610,7 +617,7 @@ export function checkComponent(
     }
   }
 
-  // CL6 · literal colours (string literals in component code are already blocked by G2 literal-color;
+  // color.literal-color · literal colours (string literals in component code are already blocked by G2 literal-color;
   // this adds template literals in code and every fixture string, minus the allowlists).
   for (const s of sources) {
     const allowed = s.fixture
@@ -631,7 +638,7 @@ export function checkComponent(
       else if (s.fixture && (isStr(n) || ts.isJsxText(n))) text = n.text;
       if (text !== null && LITERAL_COLOR.test(text) && !ts.isImportDeclaration(n.parent))
         hit({
-          rule: 'CL6',
+          rule: 'color.literal-color',
           where: `${s.rel}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`,
           actual: text.slice(0, 120),
           message: `Literal colour in ${s.fixture ? 'a fixture' : 'component code'}.`,
@@ -678,7 +685,7 @@ function emit(c: Collector, gate: Gate, hits: RuleHit[], blocking: (r: RuleId) =
   }
 }
 
-/** G2 entry: CL1–CL6 for one component. */
+/** G2 entry: color rules for one component. */
 export function colorLanguage(
   c: Collector,
   id: string,
@@ -687,7 +694,7 @@ export function colorLanguage(
   emit(c, 'G2', checkComponent(id, componentSources(id), cfg), (r) => isBlocking(cfg, r, id));
 }
 
-// ── CL7 · slot contrast pairs ──────────────────────────────────────────────────────────────
+// ── color.slot-contrast · slot contrast pairs ──────────────────────────────────────────────────────────────
 type RGBA = [number, number, number, number]; // gamma sRGB 0–1 + alpha
 function block(css: string, selector: string): string | null {
   const i = css.indexOf(selector + ' {');
@@ -773,7 +780,7 @@ const contrast = (a: RGBA, b: RGBA): number => {
 };
 
 const CONTRAST_TONES = ['accent', 'neutral', 'success', 'warning', 'danger', 'info', 'agent'];
-/** CL7 over a token stylesheet (dist/caustic.css): light = :root, dark = :root[data-theme="dark"] over light. */
+/** color.slot-contrast over a token stylesheet (dist/caustic.css): light = :root, dark = :root[data-theme="dark"] over light. */
 export function slotContrast(css: string): { hits: RuleHit[]; checked: number } {
   const light = decls(block(css, ':root'));
   const dark = new Map([...light, ...decls(block(css, ':root[data-theme="dark"]'))]);
@@ -818,7 +825,7 @@ export function slotContrast(css: string): { hits: RuleHit[]; checked: number } 
         checked++;
         if (ratio + 1e-9 < min)
           hits.push({
-            rule: 'CL7',
+            rule: 'color.slot-contrast',
             where: `${theme} · ${fgN} on ${bgN}`,
             expected: `≥ ${min}`,
             actual: ratio.toFixed(2),
@@ -830,7 +837,7 @@ export function slotContrast(css: string): { hits: RuleHit[]; checked: number } 
   }
   if (!newSlots)
     hits.push({
-      rule: 'CL7',
+      rule: 'color.slot-contrast',
       where: 'packages/tokens/dist/caustic.css',
       message: `Slot tokens (--cs-{tone}-graphic / -soft-hover) are not in the token build yet; only ${checked} legacy pairs were checked.`,
       fix: 'Rebuild tokens after the slot ramps land (pnpm tokens).',
@@ -838,7 +845,7 @@ export function slotContrast(css: string): { hits: RuleHit[]; checked: number } 
   return { hits, checked };
 }
 
-/** G0 entry: CL7 once per gate run. */
+/** G0 entry: color.slot-contrast once per gate run. */
 export function colorContrast(c: Collector, cfg: ColorConfig = loadColorConfig()): void {
   const f = join(tokensDist, 'caustic.css');
   if (!existsSync(f)) return;

@@ -1,11 +1,11 @@
 // Spatial language rules (FOUNDATION.md, spatial language).
-//   SL1 sibling-margin         components space siblings with parent gap, not positive flow margins (m-0, *-auto, negative bleeds allowed)
-//   SL2 legacy-space           no legacy doubled-prefix or inset-alias spacing utilities (gap-gap-*, p-pad-*, inset-compact/regular)
-//   SL3 polar-space-ladder     public components stay on the 10-step Polar canonical ladder (no gap/p/px/py 6, 10, 14, 20)
-//   SL4 proximity-containment  card/panel cva variants do not set gap-N > p-M in the same container
-//   SL5 hairline-rule          advisory warning when border-t appears without top/vertical/all padding
-// SL1–SL5 run inside G2 per component. Severity comes from src/spatial-language.json:
-// SL1–SL4 block for ids in migrated (unless listed in designAllow); SL5 is always advisory (warning).
+//   space.sibling-margin         components space siblings with parent gap, not positive flow margins (m-0, *-auto, negative bleeds allowed)
+//   space.legacy-space           no legacy doubled-prefix or inset-alias spacing utilities (gap-gap-*, p-pad-*, inset-compact/regular)
+//   space.polar-ladder     public components stay on the 10-step Polar canonical ladder (no gap/p/px/py 6, 10, 14, 20)
+//   space.proximity  card/panel cva variants do not set gap-N > p-M in the same container
+//   space.hairline-rule          advisory warning when border-t appears without top/vertical/all padding
+// space rules run inside G2 per component. Severity comes from src/spatial-language.json:
+// space rules block for ids in migrated (unless listed in designAllow); space.hairline-rule is always advisory (warning).
 // The rule functions are pure (id, sources, cfg) => RuleHit[] so selftest.ts can feed them synthetic snippets.
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
@@ -15,20 +15,25 @@ import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
 import { gapPx, hasTopPadding, OFF_POLAR_SPACING_RE, uniformPadPx } from '@caustic-ui/catalog';
 
-export type RuleId = 'SL1' | 'SL2' | 'SL3' | 'SL4' | 'SL5';
+export type RuleId =
+  | 'space.sibling-margin'
+  | 'space.legacy-space'
+  | 'space.polar-ladder'
+  | 'space.proximity'
+  | 'space.hairline-rule';
 export const RULES: Record<RuleId, string> = {
-  SL1: 'SL1 sibling-margin',
-  SL2: 'SL2 legacy-space',
-  SL3: 'SL3 polar-space-ladder',
-  SL4: 'SL4 proximity-containment',
-  SL5: 'SL5 hairline-rule',
+  'space.sibling-margin': 'space.sibling-margin',
+  'space.legacy-space': 'space.legacy-space',
+  'space.polar-ladder': 'space.polar-ladder',
+  'space.proximity': 'space.proximity',
+  'space.hairline-rule': 'space.hairline-rule',
 };
 
 export type DesignAllowEntry = string | { tokens?: string[]; reason: string };
 
 export interface SpatialConfig {
   migrated: string[];
-  /** Component id -> allowed optical/axis margin tokens (suppressed cleanly under SL1). */
+  /** Component id -> allowed optical/axis margin tokens (suppressed cleanly under space.sibling-margin). */
   opticalBleedAllow: Record<string, string[]>;
   /** Owner-approved design exceptions: rule -> component id -> reason (hits stay as warnings). */
   designAllow: Partial<Record<RuleId, Record<string, DesignAllowEntry>>>;
@@ -52,7 +57,13 @@ const isStrings = (v: unknown): v is string[] =>
 function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, DesignAllowEntry>>> {
   const out: Partial<Record<RuleId, Record<string, DesignAllowEntry>>> = {};
   if (!isRecord(raw)) return out;
-  const ruleIds: readonly RuleId[] = ['SL1', 'SL2', 'SL3', 'SL4', 'SL5'];
+  const ruleIds: readonly RuleId[] = [
+    'space.sibling-margin',
+    'space.legacy-space',
+    'space.polar-ladder',
+    'space.proximity',
+    'space.hairline-rule',
+  ];
   for (const r of ruleIds) {
     const entry = raw[r];
     if (!isRecord(entry)) continue;
@@ -124,7 +135,7 @@ export function loadSpatialConfig(path: string = configPath): SpatialConfig {
 const listed = (list: string[], id: string) => list.includes('*') || list.includes(id);
 
 export function isBlocking(cfg: SpatialConfig, rule: RuleId, id: string): boolean {
-  if (rule === 'SL5') return false;
+  if (rule === 'space.hairline-rule') return false;
   if (cfg.designAllow[rule]?.[id]) return false;
   return listed(cfg.migrated, id);
 }
@@ -322,7 +333,7 @@ const LEGACY_SPACE_RE =
   /^(?:gap(?:-[xy])?-gap-|p[xytrblse]?-pad-|(?:p[xytrblse]?-|cs-)?inset-(?:compact|regular)\b)/;
 const PSEUDO_VARIANT_RE = /^(?:before|after)$/;
 
-// ── SL1–SL5 for one component ──────────────────────────────────────────────────────────────
+// ── space rules for one component ──────────────────────────────────────────────────────────────
 
 export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig): RuleHit[] {
   const hits: RuleHit[] = [];
@@ -358,7 +369,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
   }
 
   const opticalAllowed = cfg.opticalBleedAllow[id] ?? [];
-  const sl3Entry = cfg.designAllow.SL3?.[id];
+  const sl3Entry = cfg.designAllow['space.polar-ladder']?.[id];
   const sl3Tokens =
     sl3Entry !== undefined && typeof sl3Entry !== 'string' ? (sl3Entry.tokens ?? []) : [];
 
@@ -371,7 +382,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
     );
 
     for (const o of list) {
-      // SL1 · sibling-margin: positive flow margins or space-x/y utilities
+      // space.sibling-margin · sibling-margin: positive flow margins or space-x/y utilities
       const marginMatch = o.util.match(POSITIVE_MARGIN_RE);
       const spaceMatch = o.util.match(SPACE_BETWEEN_RE);
       const positiveStep = marginMatch
@@ -392,7 +403,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           );
         if (!isPseudo && !isOverlayPositioned && !isOptical && !isDividerBand) {
           hit({
-            rule: 'SL1',
+            rule: 'space.sibling-margin',
             where: o.where,
             actual: o.cls,
             message: `"${o.cls}" uses a positive sibling spacing margin instead of parent gap.`,
@@ -401,10 +412,10 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         }
       }
 
-      // SL2 · legacy-space: doubled-prefix or inset-alias spacing tokens
+      // space.legacy-space · legacy-space: doubled-prefix or inset-alias spacing tokens
       if (LEGACY_SPACE_RE.test(o.util)) {
         hit({
-          rule: 'SL2',
+          rule: 'space.legacy-space',
           where: o.where,
           actual: o.cls,
           message: `"${o.cls}" uses a legacy spacing alias.`,
@@ -412,14 +423,14 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         });
       }
 
-      // SL3 · polar-space-ladder: off-Polar intermediate steps 6, 10, 14, 20 on gap/p/px/py
+      // space.polar-ladder · polar-space-ladder: off-Polar intermediate steps 6, 10, 14, 20 on gap/p/px/py
       if (
         OFF_POLAR_SPACING_RE.test(o.util) &&
         !sl3Tokens.includes(o.cls) &&
         !sl3Tokens.includes(o.util)
       ) {
         hit({
-          rule: 'SL3',
+          rule: 'space.polar-ladder',
           where: o.where,
           actual: o.cls,
           message: `"${o.cls}" uses an off-Polar intermediate spacing step (6, 10, 14, 20).`,
@@ -428,7 +439,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
       }
     }
 
-    // SL4 · proximity-containment: inside a cva container unit, gap-N must not exceed p-M (M > 0)
+    // space.proximity · proximity-containment: inside a cva container unit, gap-N must not exceed p-M (M > 0)
     if (unitKey.includes('#cva')) {
       const rest = list.filter((o) => o.variants.length === 0);
       let maxGap: { px: number; o: Occ } | null = null;
@@ -449,7 +460,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         !negBleeds.has(minPad.px)
       ) {
         hit({
-          rule: 'SL4',
+          rule: 'space.proximity',
           where: maxGap.o.where,
           actual: `${maxGap.o.cls} with ${minPad.o.cls}`,
           expected: `gap <= ${minPad.px}px`,
@@ -459,7 +470,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
       }
     }
 
-    // SL5 · hairline-rule (advisory): bare border-t without top/vertical/all padding
+    // space.hairline-rule · hairline-rule (advisory): bare border-t without top/vertical/all padding
     if (id !== 'separator') {
       const bareBorderT = list.find(
         (o) => o.util === 'border-t' && o.variants.length === 0 && !o.isFlushVariant,
@@ -474,7 +485,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           list.some((o) => hasTopPadding(o.util)) || groupOccs.some((o) => hasTopPadding(o.util));
         if (!isHairlinePrimitive && !hasPad) {
           hit({
-            rule: 'SL5',
+            rule: 'space.hairline-rule',
             where: bareBorderT.where,
             actual: bareBorderT.cls,
             message:
@@ -506,7 +517,7 @@ function emit(c: Collector, hits: RuleHit[], blocking: (r: RuleId) => boolean) {
   }
 }
 
-/** G2 entry: SL1–SL5 for one component. */
+/** G2 entry: space rules for one component. */
 export function spatialLanguage(
   c: Collector,
   id: string,

@@ -1,5 +1,5 @@
 {
-  "$comment": "Colour language gate rules CL1-CL7 (FOUNDATION.md, colour language). A component id in 'migrated' makes CL2-CL6 blocking for it; an id in 'slotOnlyBlocking' makes CL1 blocking for it. '*' means every component. CL7 (slot contrast pairs) is foundation-wide and blocks only when 'contrastBlocking' is true. CL1-CL6 block everywhere ('*').",
+  "$comment": "Colour language gate rules (color.*, FOUNDATION.md, colour language). A component id in 'migrated' makes the color rules except color.slot-only and color.slot-contrast blocking for it; an id in 'slotOnlyBlocking' makes color.slot-only blocking for it. '*' means every component. color.slot-contrast (slot contrast pairs) is foundation-wide and blocks only when 'contrastBlocking' is true. These rules block everywhere ('*').",
   "migrated": ["*"],
   "slotOnlyBlocking": ["*"],
   "contrastBlocking": false,
@@ -24,7 +24,7 @@
   },
   "designAllow": {
     "$comment": "Owner-approved design exceptions to a CL rule (owner, 2026-10-25: follow the design and update or ignore the gate; never bend the design to the gate). rule -> component id -> reason. Hits stay visible as warnings.",
-    "CL3": {
+    "color.emphasis-steady": {
       "resize-handle": "The 2px hover line appears from nothing (transparent -> accent solid). It is an affordance mark, not a fill changing emphasis.",
       "position-size": "Hover and pressed take the opaque interaction fills over the tint field (owner 2026-10-26: no translucent backgrounds, the old wash becomes neutral-hover / neutral-pressed). Same steady emphasis, now opaque."
     }
