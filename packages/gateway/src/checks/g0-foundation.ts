@@ -116,8 +116,15 @@ export interface ToneStateHit {
   actual: string;
 }
 
-/** G0-C1 over the toneStates list of contrast.json: one hit per state that loses its face's hue, chroma or visibility. */
-export function toneStateHits(report: unknown): ToneStateHit[] {
+/** The faces that must carry hover and pressed states: every status solid and wash, and every category face. */
+const TONED_FACE_RE = /^((success|warning|danger|info)-(solid|wash)|category-[a-z]+-face)$/;
+
+/** G0-C1 over the toneStates list of contrast.json: one hit per state that loses its face's hue, chroma or visibility,
+ *  and one per toned face of the theme (`themeTokens`, the semantic names) that a measured theme does not list. */
+export function toneStateHits(
+  report: unknown,
+  themeTokens: readonly string[] = [],
+): ToneStateHit[] {
   const list = getProp(report, 'toneStates');
   if (!Array.isArray(list) || list.length === 0)
     return [
@@ -129,6 +136,19 @@ export function toneStateHits(report: unknown): ToneStateHit[] {
       },
     ];
   const hits: ToneStateHit[] = [];
+  const measured = new Set(
+    list.map((e) => `${String(getProp(e, 'theme'))} · ${String(getProp(e, 'face'))}`),
+  );
+  const themes = [...new Set(list.map((e) => String(getProp(e, 'theme'))))];
+  for (const theme of themes)
+    for (const face of themeTokens.filter((n) => TONED_FACE_RE.test(n)))
+      if (!measured.has(`${theme} · ${face}`))
+        hits.push({
+          where: `${theme} · ${face}`,
+          message: `${face} (${theme}) has no hover and pressed state faces; it would take a neutral overlay.`,
+          expected: `${face}-hover and ${face}-pressed in toneStates`,
+          actual: 'missing',
+        });
   for (const entry of list) {
     const theme = String(getProp(entry, 'theme'));
     const face = String(getProp(entry, 'face'));
@@ -517,7 +537,7 @@ export async function g0(c: Collector): Promise<void> {
   const report: unknown = existsSync(contrastPath)
     ? JSON.parse(readFileSync(contrastPath, 'utf8'))
     : null;
-  for (const h of toneStateHits(report))
+  for (const h of toneStateHits(report, Object.keys(t.raw.themes.light ?? {})))
     c.fail({
       gate: 'G0',
       check: 'G0-C1 tone-state',
