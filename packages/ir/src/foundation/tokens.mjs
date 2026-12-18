@@ -492,11 +492,11 @@ export const spaceRoles = {
   fieldsets: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
   // Inside a surface.
   head: { kind: 'gap', compact: 8, default: 12, spacious: 16 },
-  block: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
+  blocks: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
   part: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
   // Layout.
   tile: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
-  grid: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
+  cards: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
   lead: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
   stack: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
   band: { kind: 'gap', compact: 32, default: 48, spacious: 96 },

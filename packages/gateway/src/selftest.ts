@@ -7,7 +7,8 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { CHECK_RULE_IDS, CLAUSE_CHECKS } from '@caustic-ui/catalog';
+import { CHECK_RULE_IDS, CLAUSE_CHECKS, SPACE_ROLES } from '@caustic-ui/catalog';
+import { twCompiler } from './tw.ts';
 import {
   checkComponent,
   RULES as COLOR_RULES,
@@ -34,7 +35,7 @@ import {
   type GeometryConfig,
   type RuleId as GeometryRuleId,
 } from './checks/geometry-language.ts';
-import { toneStateHits } from './checks/g0-foundation.ts';
+import { spaceRoleUtilityClashes, toneStateHits } from './checks/g0-foundation.ts';
 import {
   fontMonoHits,
   literalColorHits,
@@ -1231,13 +1232,28 @@ console.log(
   `${unknownGates.length === 0 ? 'PASS ' : 'MISS '} G-1 clause gates name real gateway rules`,
 );
 
+// ── G0-S2: a space role named like a utility suffix (grid -> inline-grid) is caught; today's roles are clean ──
+const tw = await twCompiler();
+const twBuild = (cand: string) => tw.build([cand]);
+const clashCaught = spaceRoleUtilityClashes(['grid', 'block'], twBuild).length >= 2;
+const clashClean = spaceRoleUtilityClashes(SPACE_ROLES, twBuild);
+for (const cl of clashClean) console.log(`MISS G0-S2 ${cl}`);
+console.log(
+  `${clashCaught ? 'CATCH' : 'MISS '} G0-S2 role grid/block clashes with inline-grid/inline-block`,
+);
+console.log(
+  `${clashClean.length === 0 ? 'PASS ' : 'MISS '} G0-S2 ${SPACE_ROLES.length} space roles clash with no utility`,
+);
+const roleClashFailed = !clashCaught || clashClean.length > 0;
+
 process.exit(
   ruleFailed ||
     langFailed ||
     snippetFailed ||
     toneStateFailed ||
     nameProblems.length ||
-    unknownGates.length
+    unknownGates.length ||
+    roleClashFailed
     ? 1
     : 0,
 );

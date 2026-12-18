@@ -3101,7 +3101,7 @@ export default {
       "default": 12,
       "spacious": 16
     },
-    "block": {
+    "blocks": {
       "kind": "gap",
       "compact": 12,
       "default": 16,
@@ -3119,7 +3119,7 @@ export default {
       "default": 4,
       "spacious": 4
     },
-    "grid": {
+    "cards": {
       "kind": "gap",
       "compact": 12,
       "default": 16,

@@ -236,10 +236,10 @@
   --spacing-fields: var(--cs-space-fields);
   --spacing-fieldsets: var(--cs-space-fieldsets);
   --spacing-head: var(--cs-space-head);
-  --spacing-block: var(--cs-space-block);
+  --spacing-blocks: var(--cs-space-blocks);
   --spacing-part: var(--cs-space-part);
   --spacing-tile: var(--cs-space-tile);
-  --spacing-grid: var(--cs-space-grid);
+  --spacing-cards: var(--cs-space-cards);
   --spacing-lead: var(--cs-space-lead);
   --spacing-stack: var(--cs-space-stack);
   --spacing-band: var(--cs-space-band);

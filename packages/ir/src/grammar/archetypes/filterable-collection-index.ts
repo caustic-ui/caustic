@@ -15,7 +15,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   scrollModel: 'document',
   rhythm: {
     sectionGap: 'stack',
-    blockGap: 'block',
+    blockGap: 'blocks',
     lockupGap: 'lockup',
     containerPad: 'none',
     dividerRule: 'none',
@@ -24,7 +24,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'header-canvas-footer',
     tracks: 'minmax(0, 1fr)',
-    gap: 'block',
+    gap: 'blocks',
     align: 'items-stretch',
   },
   zones: [
@@ -62,7 +62,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.',
   spatialSignature:
-    'page-xl, M1 header-toolbar + gap-block + M2 collection-grid + footer-bar, TL3-2/TL3-4',
+    'page-xl, M1 header-toolbar + gap-blocks + M2 collection-grid + footer-bar, TL3-2/TL3-4',
   bestFor:
     'Order tables, member directories, project lists, asset inventories, and filterable management screens.',
   keywords: [

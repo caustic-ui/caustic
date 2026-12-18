@@ -16,7 +16,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   scrollModel: 'independent-panes',
   rhythm: {
     sectionGap: 'part',
-    blockGap: 'block',
+    blockGap: 'blocks',
     lockupGap: 'lockup',
     containerPad: 'card',
     dividerRule: 'gap-stack + border-t border-border-subtle pt-stack',
@@ -95,7 +95,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'index-rail',
       relation: 'companion-pane',
       boundary: 'space-only',
-      gap: 'block',
+      gap: 'blocks',
       note: 'Pair compact filter controls with the index-rail without card wrappers.',
     },
     {

@@ -1411,7 +1411,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "block",
+          "gap": "blocks",
           "slot": "credential-intake",
           "source": "curated",
           "note": "Separate credential fields from secondary provider options with a clean single hairline."
@@ -1440,7 +1440,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "block",
+          "gap": "blocks",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
@@ -1498,7 +1498,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "block",
+          "gap": "blocks",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
@@ -1761,7 +1761,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "block",
+          "gap": "blocks",
           "slot": "credential-intake",
           "source": "curated",
           "note": "Separate credential fields from secondary provider options with a clean single hairline."
@@ -1967,7 +1967,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "block",
+          "gap": "blocks",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
@@ -2014,7 +2014,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "block",
+          "gap": "blocks",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."

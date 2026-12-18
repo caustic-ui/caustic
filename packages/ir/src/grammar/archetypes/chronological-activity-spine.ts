@@ -15,7 +15,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   scrollModel: 'document',
   rhythm: {
     sectionGap: 'stack',
-    blockGap: 'block',
+    blockGap: 'blocks',
     lockupGap: 'lockup',
     containerPad: 'none',
     dividerRule: 'gap-stack + border-t border-border-subtle pt-stack',
@@ -53,7 +53,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with hairlines and tabular timestamps.',
   spatialSignature:
-    'page-md, M1 unframed vertical spine, measure-body, gap-stack bands, gap-block entries, tabular-nums, TL3-2/TL3-4',
+    'page-md, M1 unframed vertical spine, measure-body, gap-stack bands, gap-blocks entries, tabular-nums, TL3-2/TL3-4',
   bestFor:
     'Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.',
   keywords: [

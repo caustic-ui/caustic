@@ -393,10 +393,10 @@ function transitionBetween(
       to: to.id,
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: compact ? 'block' : 'band',
+      gap: compact ? 'blocks' : 'band',
       source: 'grammar-derived',
       note: compact
-        ? 'Separate recessed M3 surfaces inside compact panes using tight gap-block separation.'
+        ? 'Separate recessed M3 surfaces inside compact panes using tight gap-blocks separation.'
         : 'Separate recessed M3 surfaces from neighboring M1/M2 bands via gap-band surface contrast without adding redundant borders.',
     };
   }
@@ -406,7 +406,7 @@ function transitionBetween(
       to: to.id,
       relation: 'stack-band',
       boundary: 'symmetric-hairline',
-      gap: compact ? 'block' : 'stack',
+      gap: compact ? 'blocks' : 'stack',
       source: 'grammar-derived',
       note: 'Separate sibling unframed M1 bands with symmetric hairlines (gap-stack + border-t border-border-subtle pt-stack).',
     };
@@ -416,10 +416,10 @@ function transitionBetween(
     to: to.id,
     relation: 'stack-band',
     boundary: 'space-only',
-    gap: compact ? 'block' : 'band',
+    gap: compact ? 'blocks' : 'band',
     source: 'grammar-derived',
     note: compact
-      ? 'Separate stacked compact inspector or rail panels with gap-block spacing.'
+      ? 'Separate stacked compact inspector or rail panels with gap-blocks spacing.'
       : 'Separate adjacent M1/M2 sections with generous gap-band breathing room.',
   };
 }

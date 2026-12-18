@@ -699,7 +699,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             name: 'Standalone Matte',
             surfaces: 'bg-surface on bg-bg',
             outerBezel: null,
-            gap: { grid: 'grid', editorial: 'part' },
+            gap: { grid: 'cards', editorial: 'part' },
             innerPad: 'card',
             concentricRule: 'radius-md',
             guidance:
@@ -779,7 +779,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         title: 'Minimum Jump Ratio',
         minTierJumpRatio: 2,
         lockupToControlJumpRatio: 4,
-        lockupToControlExample: 'gap-lockup (label + description) -> gap-block (stacked control)',
+        lockupToControlExample: 'gap-lockup (label + description) -> gap-blocks (stacked control)',
         rule: 'Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density.',
       },
       SL3: {
@@ -820,7 +820,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             id: 'label-to-control',
             relationship: 'Lockup to stacked control; card body stack',
             tier: 'T3',
-            role: 'block',
+            role: 'blocks',
           },
           {
             id: 'section-header-to-content',
@@ -850,7 +850,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             id: 'card-grid',
             relationship: 'Card grid (bento tiles: tile)',
             tier: 'T4',
-            role: 'grid',
+            role: 'cards',
           },
           {
             id: 'column-sections',
@@ -1094,7 +1094,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             name: 'Label + Description Lockup',
             primarySlot: 'text-body font-medium text-text',
             secondarySlot: 'text-small font-normal text-text-secondary text-pretty',
-            gapRule: 'gap-lockup between label and description; gap-block before stacked controls',
+            gapRule: 'gap-lockup between label and description; gap-blocks before stacked controls',
             notes:
               'Pair inline form or preference rows with compact controls under data-density="compact" so label and control align cleanly.',
           },
@@ -1106,7 +1106,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             secondarySlot: 'Eyebrow: text-small font-medium text-text-secondary',
             tertiarySlot:
               'Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs"',
-            gapRule: 'gap-lockup eyebrow-to-stat or gap-block card internal stack inside p-card',
+            gapRule: 'gap-lockup eyebrow-to-stat or gap-blocks card internal stack inside p-card',
             notes:
               'Keep stat numerals light (400) and tabular so columns of KPIs align without visual shout.',
           },
@@ -1258,7 +1258,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           symptom:
             'Inner group gaps equal or exceed outer container gaps, blurring which label owns which control.',
           remedy:
-            'Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-block) from lockup to stacked control.',
+            'Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-blocks) from lockup to stacked control.',
         },
         {
           id: 'margin-drift',

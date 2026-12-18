@@ -96,7 +96,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'credential-intake',
       relation: 'contains',
       boundary: 'symmetric-hairline',
-      gap: 'block',
+      gap: 'blocks',
       note: 'Separate credential fields from secondary provider options with a clean single hairline.',
     },
   ],

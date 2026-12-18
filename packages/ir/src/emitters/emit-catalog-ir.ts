@@ -107,10 +107,10 @@ const SPACE_ROLE_ORDER: readonly {
 }[] = [
   { a: 'label', b: 'lockup', factor: 1, strict: true },
   { a: 'inline', b: 'label', factor: 1, strict: false },
-  { a: 'part', b: 'block', factor: 1, strict: true },
+  { a: 'part', b: 'blocks', factor: 1, strict: true },
   { a: 'fields', b: 'label', factor: 2, strict: false },
   { a: 'fieldsets', b: 'fields', factor: 2, strict: false },
-  { a: 'stack', b: 'block', factor: 2, strict: false },
+  { a: 'stack', b: 'blocks', factor: 2, strict: false },
   { a: 'band', b: 'stack', factor: 1, strict: false },
   { a: 'turn', b: 'beat', factor: 2, strict: false },
 ];

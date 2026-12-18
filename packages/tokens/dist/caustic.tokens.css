@@ -187,10 +187,10 @@
   --cs-space-fields: var(--cs-gap-lg);
   --cs-space-fieldsets: var(--cs-gap-2xl);
   --cs-space-head: var(--cs-gap-md);
-  --cs-space-block: var(--cs-gap-lg);
+  --cs-space-blocks: var(--cs-gap-lg);
   --cs-space-part: var(--cs-gap-xl);
   --cs-space-tile: var(--cs-gap-xs);
-  --cs-space-grid: var(--cs-gap-lg);
+  --cs-space-cards: var(--cs-gap-lg);
   --cs-space-lead: var(--cs-gap-lg);
   --cs-space-stack: var(--cs-gap-2xl);
   --cs-space-band: var(--cs-gap-3xl);

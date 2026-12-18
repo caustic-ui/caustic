@@ -790,7 +790,7 @@
       "scrollModel": "document",
       "rhythm": {
         "sectionGap": "stack",
-        "blockGap": "block",
+        "blockGap": "blocks",
         "lockupGap": "lockup",
         "containerPad": "card",
         "dividerRule": "none"
@@ -1030,7 +1030,7 @@
       "scrollModel": "independent-panes",
       "rhythm": {
         "sectionGap": "part",
-        "blockGap": "block",
+        "blockGap": "blocks",
         "lockupGap": "lockup",
         "containerPad": "card",
         "dividerRule": "gap-stack + border-t border-border-subtle pt-stack"
@@ -1117,7 +1117,7 @@
           "slot": "index-rail",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "block",
+          "gap": "blocks",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
         },
         {
@@ -1163,7 +1163,7 @@
       "scrollModel": "document",
       "rhythm": {
         "sectionGap": "stack",
-        "blockGap": "block",
+        "blockGap": "blocks",
         "lockupGap": "lockup",
         "containerPad": "none",
         "dividerRule": "none"
@@ -1175,7 +1175,7 @@
       "topology": {
         "kind": "header-canvas-footer",
         "tracks": "minmax(0, 1fr)",
-        "gap": "block",
+        "gap": "blocks",
         "align": "items-stretch"
       },
       "zones": [
@@ -1218,7 +1218,7 @@
         }
       ],
       "summary": "Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.",
-      "spatialSignature": "page-xl, M1 header-toolbar + gap-block + M2 collection-grid + footer-bar, TL3-2/TL3-4",
+      "spatialSignature": "page-xl, M1 header-toolbar + gap-blocks + M2 collection-grid + footer-bar, TL3-2/TL3-4",
       "bestFor": "Order tables, member directories, project lists, asset inventories, and filterable management screens.",
       "keywords": [
         "directory",
@@ -1293,7 +1293,7 @@
       "scrollModel": "document",
       "rhythm": {
         "sectionGap": "stack",
-        "blockGap": "block",
+        "blockGap": "blocks",
         "lockupGap": "lockup",
         "containerPad": "none",
         "dividerRule": "gap-stack + border-t border-border-subtle pt-stack"
@@ -1332,7 +1332,7 @@
         }
       ],
       "summary": "Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with hairlines and tabular timestamps.",
-      "spatialSignature": "page-md, M1 unframed vertical spine, measure-body, gap-stack bands, gap-block entries, tabular-nums, TL3-2/TL3-4",
+      "spatialSignature": "page-md, M1 unframed vertical spine, measure-body, gap-stack bands, gap-blocks entries, tabular-nums, TL3-2/TL3-4",
       "bestFor": "Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.",
       "keywords": [
         "timeline",
@@ -1633,7 +1633,7 @@
           "slot": "credential-intake",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "block",
+          "gap": "blocks",
           "note": "Separate credential fields from secondary provider options with a clean single hairline."
         }
       ],
@@ -23414,10 +23414,10 @@
       "fields",
       "fieldsets",
       "head",
-      "block",
+      "blocks",
       "part",
       "tile",
-      "grid",
+      "cards",
       "lead",
       "stack",
       "band",

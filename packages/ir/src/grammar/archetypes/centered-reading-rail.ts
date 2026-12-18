@@ -15,7 +15,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   scrollModel: 'document',
   rhythm: {
     sectionGap: 'stack',
-    blockGap: 'block',
+    blockGap: 'blocks',
     lockupGap: 'lockup',
     containerPad: 'card',
     dividerRule: 'none',

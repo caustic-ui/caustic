@@ -28,7 +28,7 @@ Higher framing tightness inverts external gaps: unframed content breathes with w
 | Mode | Surfaces | Outer Bezel | Gap | Inner Pad | Concentric |
 |---|---|---|---|---|---|
 | **M1 Unframed** | bg-bg | none | `stack` (32px by default) block, `band` (48px by default) section | none | n/a |
-| **M2 Standalone Matte** | bg-surface on bg-bg | none | `grid` (16px by default) grid, `part` (24px by default) editorial | `card` (24px by default) | radius-md |
+| **M2 Standalone Matte** | bg-surface on bg-bg | none | `cards` (16px by default) grid, `part` (24px by default) editorial | `card` (24px by default) | radius-md |
 | **M3 Framed Bento Shell** | bg-bg-sunken + hairline border-subtle tray wrapping bg-surface sheets | `bezel` (4px by default) | `tile` (4px by default) tile | `card` (24px by default) | outer - bezel = inner (radius-lg -> radius-md, radius-xl -> radius-lg) |
 
 ### BL3: Hairline Governance
@@ -59,7 +59,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 > Checks: `layout-proximity` warning.
 
 - **Minimum tier jump:** >= 2x across adjacent hierarchy tiers.
-- **Lockup-to-control jump:** 4x (gap-lockup (label + description) -> gap-block (stacked control)).
+- **Lockup-to-control jump:** 4x (gap-lockup (label + description) -> gap-blocks (stacked control)).
 - **Rule:** Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density.
 
 ### SL3: Relationship-to-Role Decision Table
@@ -75,12 +75,12 @@ Pick the role by relationship; the theme and density set its size.
 | Field label to input (input to help text: help) | `T1` | `label` (8px by default) |
 | Icon to label | `T1` | `glyph` (8px by default) |
 | Chips and meta items on a line (buttons: actions) | `T2` | `inline` (8px by default) |
-| Lockup to stacked control; card body stack | `T3` | `block` (16px by default) |
+| Lockup to stacked control; card body stack | `T3` | `blocks` (16px by default) |
 | Section header to content | `T3` | `lead` (16px by default) |
 | Field to field (fieldset to fieldset: fieldsets) | `T3` | `fields` (16px by default) |
 | Surface header, body and footer | `T3` | `part` (24px by default) |
 | Card padding (dialogs and sheets: dialog) | `T3` | `card` (24px by default) |
-| Card grid (bento tiles: tile) | `T4` | `grid` (16px by default) |
+| Card grid (bento tiles: tile) | `T4` | `cards` (16px by default) |
 | Sections inside one column | `T4` | `stack` (32px by default) |
 | Top-level page bands | `T5` | `band` (48px by default) |
 | Conversation turns (lines in a turn: beat) | `T4` | `turn` (24px by default) |
@@ -92,7 +92,7 @@ Pick the role by relationship; the theme and density set its size.
 Name layout spacing by role. A theme rescales the size steps roles point at; raw pixel steps are only for audited micro-geometry inside primitives.
 
 - **Inset roles (`p-*`, `px-*`, `py-*`):** `chip`, `item`, `cell`, `cell-y`, `notice`, `bubble`, `bubble-y`, `tip`, `popover`, `card-sm`, `card`, `dialog`, `panel`, `bezel`, `section`, `page`
-- **Gap roles (`gap-*`):** `lockup`, `label`, `help`, `glyph`, `inline`, `actions`, `tools`, `rows`, `nav`, `group`, `fields`, `fieldsets`, `head`, `block`, `part`, `tile`, `grid`, `lead`, `stack`, `band`, `turn`, `beat`, `trace`
+- **Gap roles (`gap-*`):** `lockup`, `label`, `help`, `glyph`, `inline`, `actions`, `tools`, `rows`, `nav`, `group`, `fields`, `fieldsets`, `head`, `blocks`, `part`, `tile`, `cards`, `lead`, `stack`, `band`, `turn`, `beat`, `trace`
 - **Size steps:** `gap-xs` to `gap-5xl` (4px to 96px by default)
 
 ## Domain C: Sizing & Density Law (SZ1-SZ2)
@@ -162,8 +162,8 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 | Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule |
 |---|---|---|---|---|
 | `TL3-1` | **Editorial 2-Tone** | text-display / text-title-lg / text-title font-normal text-text text-balance | Same or one-step smaller role, font-normal text-text-secondary text-pretty | none (zero gap; line-height provides the cadence) |
-| `TL3-2` | **Label + Description Lockup** | text-body font-medium text-text | text-small font-normal text-text-secondary text-pretty | gap-lockup between label and description; gap-block before stacked controls |
-| `TL3-3` | **KPI / Metric Card** | text-stat font-normal tabular-nums text-text | Eyebrow: text-small font-medium text-text-secondary; Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs" | gap-lockup eyebrow-to-stat or gap-block card internal stack inside p-card |
+| `TL3-2` | **Label + Description Lockup** | text-body font-medium text-text | text-small font-normal text-text-secondary text-pretty | gap-lockup between label and description; gap-blocks before stacked controls |
+| `TL3-3` | **KPI / Metric Card** | text-stat font-normal tabular-nums text-text | Eyebrow: text-small font-medium text-text-secondary; Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs" | gap-lockup eyebrow-to-stat or gap-blocks card internal stack inside p-card |
 | `TL3-4` | **Data Table** | Cells: text-body font-normal text-text (numeric cells add tabular-nums) | Headers: text-caption font-medium text-text-secondary on light surface; Sub-labels: text-small font-normal text-text-tertiary | Row height row-md (compact density steps it down); hairline border-border-subtle row dividers |
 
 ### TL4: Wrapping, Ligatures, Measure, Tracking & Hangul
@@ -249,7 +249,7 @@ This catalog defines **14** Composition Archetypes across 4 tiers and 14 familie
 |---|---|---|---|---|
 | **Card Soup** (`card-soup`) | `BL1` | Wrapping every group in a bordered card or nesting cards inside cards. | Escalate boundaries strictly as Space -> Surface -> Hairline; reserve cards for distinct peers. | Checks: `layout-card-soup` warning, `layout-card-in-card` error. |
 | **Double Depth** (`double-depth`) | `GL3` | Combining shadow-edge or a hairline border with shadow-sm/md/lg on the same resting or floating element. | Use shadow-edge only for resting elements and a single elevation shadow only for floating elements. | Checks: `geometry-depth-double` error. |
-| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-block) from lockup to stacked control. | Checks: `layout-proximity` warning. |
+| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-blocks) from lockup to stacked control. | Checks: `layout-proximity` warning. |
 | **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. | Checks: `layout-sibling-margin` warning. |
 | **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. | Checks: component source only. |
 | **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Review: Whether text can wrap depends on the content; reviewed by eye. |

@@ -2,11 +2,17 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RADIUS_TOKENS, SIZE_SCALE_ORDER, SPACE_CANONICAL_PX } from '@caustic-ui/catalog';
+import {
+  RADIUS_TOKENS,
+  SIZE_SCALE_ORDER,
+  SPACE_CANONICAL_PX,
+  SPACE_ROLES,
+} from '@caustic-ui/catalog';
 import type { Collector } from '../report.ts';
 import { root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
 import { colorContrast } from './color-language.ts';
+import { twCompiler } from '../tw.ts';
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -180,6 +186,85 @@ function failureOutput(e: unknown): string {
   return String(stdout || message).slice(0, 2000);
 }
 
+/** Tailwind utilities that take a spacing value: `<prefix>-<role>` exists for every space role. */
+const SPACING_PREFIXES = [
+  'p',
+  'px',
+  'py',
+  'pt',
+  'pr',
+  'pb',
+  'pl',
+  'ps',
+  'pe',
+  'm',
+  'mx',
+  'my',
+  'mt',
+  'mr',
+  'mb',
+  'ml',
+  'ms',
+  'me',
+  'gap',
+  'gap-x',
+  'gap-y',
+  'space-x',
+  'space-y',
+  'w',
+  'h',
+  'size',
+  'min-w',
+  'max-w',
+  'min-h',
+  'max-h',
+  'inline',
+  'block',
+  'min-inline',
+  'max-inline',
+  'min-block',
+  'max-block',
+  'inset',
+  'inset-x',
+  'inset-y',
+  'top',
+  'right',
+  'bottom',
+  'left',
+  'start',
+  'end',
+  'basis',
+  'indent',
+  'scroll-m',
+  'scroll-p',
+  'translate-x',
+  'translate-y',
+  'border-spacing',
+] as const;
+
+/**
+ * A space role named like an existing utility suffix silently rewrites that utility: role `grid` made
+ * `inline-grid` also set `inline-size: var(--spacing-grid)`. For every `<prefix>-<role>`, the compiled CSS
+ * may only contain rules that read the role's spacing variable.
+ */
+export function spaceRoleUtilityClashes(
+  roles: readonly string[],
+  build: (candidate: string) => string,
+): string[] {
+  const clashes: string[] = [];
+  for (const role of roles) {
+    for (const prefix of SPACING_PREFIXES) {
+      const candidate = `${prefix}-${role}`;
+      const rules = build(candidate).match(/[^{}]+\{[^{}]*\}/g) ?? [];
+      const foreign = rules.filter(
+        (rule) => rule.includes(`.${candidate}`) && !rule.includes(`--spacing-${role}`),
+      );
+      if (foreign.length > 0) clashes.push(`${candidate} already means: ${foreign[0]?.trim()}`);
+    }
+  }
+  return clashes;
+}
+
 export async function g0(c: Collector): Promise<void> {
   // 1. Contrast gate and build integrity: read-only --check must succeed (never mutate dist/ during static checks).
   try {
@@ -199,6 +284,19 @@ export async function g0(c: Collector): Promise<void> {
       fix: 'Fix packages/ir/src/foundation/tokens.mjs and run pnpm ir; components cannot be gated on a broken or stale foundation.',
     });
     return;
+  }
+
+  // G0-S2 · Space role names never collide with an existing Tailwind utility (`inline-grid`, `inline-block` …).
+  {
+    const tw = await twCompiler();
+    for (const clash of spaceRoleUtilityClashes(SPACE_ROLES, (cand) => tw.build([cand]))) {
+      c.fail({
+        gate: 'G0',
+        check: 'G0-S2 space-role-clash',
+        message: `Space role name collides with a Tailwind utility: ${clash}`,
+        fix: 'Rename the space role in packages/ir/src/foundation/tokens.mjs (spaceRoles) and run pnpm ir.',
+      });
+    }
   }
 
   const t = await tokenIndex();
