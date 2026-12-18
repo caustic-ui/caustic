@@ -73,6 +73,10 @@ const known = new Set([
   'surface-inverse',
   'surface-muted',
   'danger-wash',
+  'danger-wash-hover',
+  'danger-wash-pressed',
+  'danger-solid-hover',
+  'danger-solid-pressed',
   'danger-edge',
   'text-primary',
   'text-disabled',
@@ -172,6 +176,30 @@ const ruleCases: RuleCase[] = [
     name: 'pressed chip turns ink',
     src: v(
       "export const x = cva('aria-pressed:bg-surface-inverse', { variants: { tone: { danger: 'bg-danger-wash text-danger-text' } } });",
+    ),
+  },
+  {
+    rule: 'color.emphasis-steady',
+    hit: true,
+    name: 'toned compound takes the neutral overlay through a constant (#152)',
+    src: v(
+      "const OVERLAY = 'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]';\nexport const x = cva('', { variants: { tone: { neutral: '', danger: '' }, variant: { soft: '' } }, compoundVariants: [{ variant: 'soft', tone: 'danger', className: `bg-danger-wash text-danger-text ${OVERLAY}` }] });",
+    ),
+  },
+  {
+    rule: 'color.emphasis-steady',
+    hit: true,
+    name: 'toned ghost takes the neutral hover plate (#152)',
+    src: v(
+      "export const x = cva('', { variants: { tone: { neutral: '', danger: '' }, variant: { ghost: '' } }, compoundVariants: [{ variant: 'ghost', tone: 'danger', className: 'bg-transparent text-danger-text hover:bg-fill-hover active:bg-fill-pressed' }] });",
+    ),
+  },
+  {
+    rule: 'color.emphasis-steady',
+    hit: false,
+    name: 'toned faces take their own state faces, neutral keeps the neutral fills (#152)',
+    src: v(
+      "const OVERLAY = 'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]';\nexport const x = cva('aria-pressed:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]', { variants: { tone: { neutral: '', danger: '' }, variant: { solid: '', soft: '', outline: '', ghost: '' } }, compoundVariants: [{ variant: 'soft', tone: 'neutral', className: `bg-surface-muted ${OVERLAY}` }, { variant: 'solid', tone: 'danger', className: 'bg-danger-solid hover:bg-danger-solid-hover active:bg-danger-solid-pressed' }, { variant: 'soft', tone: 'danger', className: 'bg-danger-wash hover:bg-danger-wash-hover active:bg-danger-wash-pressed' }, { variant: 'outline', tone: 'danger', className: 'bg-surface-muted hover:bg-danger-wash-hover active:bg-danger-wash-pressed' }, { variant: 'ghost', tone: 'danger', className: 'bg-transparent hover:bg-danger-wash-hover active:bg-danger-wash-pressed' }] });",
     ),
   },
   {

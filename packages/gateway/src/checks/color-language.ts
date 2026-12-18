@@ -102,7 +102,7 @@ export function isBlocking(cfg: ColorConfig, rule: RuleId, id: string): boolean 
 // work before and after the token build emits the new slots.
 const TONES = 'accent|neutral|success|warning|danger|info|agent|ink';
 const SLOT_RE = new RegExp(
-  `^(${TONES})-(tint|soft|soft-hover|soft-pressed|wash|edge|border|border-strong|graphic|solid|solid-hover|text|on|on-muted)$`,
+  `^(${TONES})-(tint|soft|soft-hover|soft-pressed|wash|wash-hover|wash-pressed|edge|border|border-strong|graphic|solid|solid-hover|solid-pressed|text|on|on-muted)$`,
 );
 const NEUTRAL_RE = /^neutral-(hover|pressed|selected|selected-hover|track|well)$/;
 const RAMP_RE =
@@ -213,6 +213,8 @@ interface Occ {
   where: string;
   units: string[];
   order: number;
+  /** Read from a template literal with its constants filled in. Only the toned-face check reads these. */
+  template: boolean;
 }
 
 const COMPARISON = new Set([
@@ -235,8 +237,35 @@ const skip = (m: ts.Node, inCn: boolean) =>
   ts.isExportDeclaration(m.parent) ||
   ts.isElementAccessExpression(m.parent);
 
+/** The text of a template literal, with each `${NAME}` that names a string constant of the same file filled in
+ *  (`bg-danger-wash ${OVERLAY}`), so a class list assembled from constants is checked like a plain string. */
+function templateText(
+  n: ts.TemplateExpression,
+  consts: Map<string, ts.Expression>,
+  depth = 0,
+): string {
+  return (
+    n.head.text +
+    n.templateSpans
+      .map((sp) => {
+        const e = sp.expression;
+        const init = ts.isIdentifier(e) ? consts.get(e.text) : undefined;
+        const text =
+          init === undefined || depth > 4
+            ? ''
+            : isStr(init)
+              ? init.text
+              : ts.isTemplateExpression(init)
+                ? templateText(init, consts, depth + 1)
+                : '';
+        return ` ${text} ${sp.literal.text}`;
+      })
+      .join('')
+  );
+}
+
 /** Every class-like string in a source with its states and the class groups (units) it belongs to. */
-function occurrences(src: Source): Occ[] {
+function occurrences(src: Source, unitConds: Map<string, string[]> = new Map()): Occ[] {
   const sf = ts.createSourceFile(
     src.rel,
     src.text,
@@ -244,6 +273,11 @@ function occurrences(src: Source): Occ[] {
     true,
     src.rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
+  const consts = new Map<string, ts.Expression>();
+  for (const st of sf.statements)
+    if (ts.isVariableStatement(st) && st.declarationList.flags & ts.NodeFlags.Const)
+      for (const d of st.declarationList.declarations)
+        if (ts.isIdentifier(d.name) && d.initializer) consts.set(d.name.text, d.initializer);
   const out: Occ[] = [];
   const done = new Set<ts.Node>();
   let order = 0,
@@ -276,11 +310,15 @@ function occurrences(src: Source): Occ[] {
   };
   const collect = (n: ts.Node, units: string[], extra: string[] = [], inCn = false) => {
     const visit = (m: ts.Node) => {
-      if (isStr(m) && !done.has(m)) {
+      // A template literal inside a cva unit (a compound's className): its constants are part of the unit.
+      const template =
+        ts.isTemplateExpression(m) && units.some((u) => u.includes('#cva')) && !done.has(m);
+      if ((isStr(m) || template) && !done.has(m)) {
         done.add(m);
-        if (skip(m, inCn)) return;
+        if (isStr(m) && skip(m, inCn)) return;
         const ctx = [...extra, ...conditions(m)].flatMap(contextKinds);
-        for (const cls of m.text.split(/\s+/).filter(Boolean)) {
+        const text = ts.isTemplateExpression(m) ? templateText(m, consts) : isStr(m) ? m.text : '';
+        for (const cls of text.split(/\s+/).filter(Boolean)) {
           const { variants, util } = splitClass(cls);
           const kinds = new Set<Kind>([...variants.flatMap(variantKinds), ...ctx]);
           out.push({
@@ -291,6 +329,7 @@ function occurrences(src: Source): Occ[] {
             where: `${src.rel}:${lineOf(m)}`,
             units,
             order: order++,
+            template: ts.isTemplateExpression(m),
           });
         }
       }
@@ -316,7 +355,11 @@ function occurrences(src: Source): Occ[] {
                 for (const v of ax.initializer.properties)
                   if (ts.isPropertyAssignment(v)) {
                     const kv = `${keyText(ax.name)}=${keyText(v.name)}`;
-                    valueUnits.push({ key: `cva${k}:${kv}`, node: v.initializer, ctx: [kv] });
+                    valueUnits.push({
+                      key: `${src.rel}#cva${k}:${kv}`,
+                      node: v.initializer,
+                      ctx: [kv],
+                    });
                   }
           }
           if (key === 'compoundVariants' && ts.isArrayLiteralExpression(p.initializer))
@@ -328,12 +371,19 @@ function occurrences(src: Source): Occ[] {
                 .map((q) => `${keyText(q.name)}=${q.initializer.getText(sf).replace(/['"]/g, '')}`);
               for (const q of el.properties)
                 if (ts.isPropertyAssignment(q) && ['className', 'class'].includes(keyText(q.name)))
-                  valueUnits.push({ key: `cva${k}:compound${i}`, node: q.initializer, ctx: conds });
+                  valueUnits.push({
+                    key: `${src.rel}#cva${k}:compound${i}`,
+                    node: q.initializer,
+                    ctx: conds,
+                  });
             });
         }
       if (n.arguments[0])
-        collect(n.arguments[0], [`cva${k}:base`, ...valueUnits.map((v) => v.key)]);
-      for (const v of valueUnits) collect(v.node, [v.key], v.ctx);
+        collect(n.arguments[0], [`${src.rel}#cva${k}:base`, ...valueUnits.map((v) => v.key)]);
+      for (const v of valueUnits) {
+        unitConds.set(v.key, v.ctx);
+        collect(v.node, [v.key], v.ctx);
+      }
       if (cfg)
         cfg.forEachChild(function mark(m) {
           if (isStr(m)) done.add(m);
@@ -380,7 +430,7 @@ function emphasis(name: string): { e: Emph; tone: string } | null {
     const tone = group(m, 1),
       slot = group(m, 2);
     if (slot === 'tint') return { e: 'tint', tone };
-    if (slot.startsWith('soft') || slot === 'wash') return { e: 'soft', tone };
+    if (slot.startsWith('soft') || slot.startsWith('wash')) return { e: 'soft', tone };
     if (slot.startsWith('solid')) return { e: 'solid', tone };
   }
   return null;
@@ -394,6 +444,19 @@ const ALLOWED: Record<Emph, Emph[]> = {
   interaction: ['interaction', 'surface'],
   surface: ['surface', 'interaction'],
 };
+const NEUTRAL_FILL_RE = /^(fill-hover|fill-pressed|neutral-hover|neutral-pressed)$/;
+const STATUS_TONE_RE = /^(accent|success|warning|danger|info|agent)$/;
+/** The status tone of a cva unit when every tone it applies to is one (`tone=danger`, `tone=[success, info]`), else null. */
+function tonedUnit(conds: string[] | undefined): string | null {
+  const c = conds?.find((x) => x.startsWith('tone='));
+  if (!c) return null;
+  const tones = c
+    .slice(5)
+    .replace(/[[\]\s]/g, '')
+    .split(',')
+    .filter(Boolean);
+  return tones.length && tones.every((t) => STATUS_TONE_RE.test(t)) ? (tones[0] ?? null) : null;
+}
 const bgName = (util: string, known: Set<string>) => {
   if (!util.startsWith('bg-')) return null;
   const r = colorRefs(util, known)[0];
@@ -428,7 +491,9 @@ export function checkComponent(
     }
   };
   const impl = sources.filter((s) => !s.fixture);
-  const occs = impl.flatMap(occurrences);
+  const unitConds = new Map<string, string[]>();
+  const all = impl.flatMap((s) => occurrences(s, unitConds));
+  const occs = all.filter((o) => !o.template);
 
   for (const o of occs) {
     // color.slot-only · slot tokens only
@@ -473,14 +538,34 @@ export function checkComponent(
 
   // Units: cva base ∪ each variant value, one cn() call, or one standalone string.
   const units = new Map<string, Occ[]>();
-  for (const o of occs)
+  for (const o of all)
     for (const u of o.units) {
       const l = units.get(u) ?? [];
       l.push(o);
       units.set(u, l);
     }
-  for (const list of units.values()) {
-    list.sort((a, b) => a.order - b.order);
+  for (const [unit, every] of units) {
+    every.sort((a, b) => a.order - b.order);
+    const list = every.filter((o) => !o.template);
+    // A toned face (a cva value or compound whose tone is a status tone) never takes the neutral fill-hover or
+    // fill-pressed: they are opaque neutral colours, so they cover the tint and the control turns gray.
+    const tone = tonedUnit(unitConds.get(unit));
+    if (tone)
+      for (const o of every) {
+        // The shared base applies to every tone (an on toggle inverts to ink there), so only the toned unit's own classes count.
+        if (o.units.some((u) => u.endsWith(':base'))) continue;
+        if (!o.kinds.has('hover') && !o.kinds.has('pressed')) continue;
+        const neutral = colorRefs(o.util, known).find((r) => NEUTRAL_FILL_RE.test(r.name));
+        if (neutral)
+          hit({
+            rule: 'color.emphasis-steady',
+            where: o.where,
+            actual: o.cls,
+            expected: `the ${tone} state faces`,
+            message: `${[...o.kinds].join('+')} on a ${tone} face takes the neutral ${neutral.name}, which covers the tint (the control turns gray).`,
+            fix: `Use the tone's own state face: bg-${tone}-solid-hover / -pressed on a solid face, bg-${tone}-wash-hover / -pressed on a wash, outline or ghost face.`,
+          });
+      }
     // color.emphasis-steady · state stays inside its emphasis and tone
     const isRest = (o: Occ) => o.variants.length === 0 && o.kinds.size === 0;
     const isState = (o: Occ) =>
@@ -523,7 +608,9 @@ export function checkComponent(
       const pureSelected =
         o.kinds.has('selected') && !o.kinds.has('hover') && !o.kinds.has('pressed');
       const checkJump = !pureSelected || ['soft', 'tint', 'interaction', 'solid'].includes(from.e);
-      if (checkJump && !ALLOWED[from.e].includes(to.e))
+      // An outlined face on the surface shows its tone's wash state as a plate, as a ghost does (tone-wash-hover).
+      const plate = from.e === 'surface' && /-wash-(hover|pressed)$/.test(n);
+      if (checkJump && !plate && !ALLOWED[from.e].includes(to.e))
         hit({
           rule: 'color.emphasis-steady',
           where: o.where,
