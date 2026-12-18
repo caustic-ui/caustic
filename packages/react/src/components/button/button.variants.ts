@@ -49,9 +49,9 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
       fieldHeight: { true: '', false: '' },
       size: {
         xs: 'h-control-md gap-4 px-12 text-small [:where(&)_svg]:size-icon-sm',
-        sm: 'h-field-sm gap-8 px-16 text-body [:where(&)_svg]:size-icon-md',
-        md: 'h-field-md gap-8 px-16 text-body [:where(&)_svg]:size-icon-md',
-        lg: 'h-field-lg gap-8 px-24 text-prose [:where(&)_svg]:size-icon-lg',
+        sm: 'h-field-sm gap-glyph px-16 text-body [:where(&)_svg]:size-icon-md',
+        md: 'h-field-md gap-glyph px-16 text-body [:where(&)_svg]:size-icon-md',
+        lg: 'h-field-lg gap-glyph px-24 text-prose [:where(&)_svg]:size-icon-lg',
       },
     },
     compoundVariants: [

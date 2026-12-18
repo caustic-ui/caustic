@@ -10,7 +10,7 @@ type FieldVariantAxes = { size?: FieldSize };
 // Gap per size: sm 4, md 8, lg 12. The control inside keeps its own size.
 export const fieldVariants: VariantFn<FieldVariantAxes> = cva('grid min-w-0', {
   variants: {
-    size: { sm: 'gap-4', md: 'gap-8', lg: 'gap-12' },
+    size: { sm: 'gap-4', md: 'gap-label', lg: 'gap-12' },
   },
   defaultVariants: { size: 'md' },
 });

@@ -26,7 +26,7 @@ type InputVariantAxes = {
 // soft is a borderless recessed matte fill lifting to surface on focus; ghost is a bare inline field with no face until hover.
 export const inputVariants: VariantFn<InputVariantAxes> = cva(
   [
-    'flex min-w-0 cursor-text items-center gap-8 text-text-tertiary transition-control',
+    'flex min-w-0 cursor-text items-center gap-glyph text-text-tertiary transition-control',
     fieldInvalidClass,
     fieldDisabledClass,
   ],

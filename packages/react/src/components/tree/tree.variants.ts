@@ -16,7 +16,7 @@ export const treeVariants: VariantFn<TreeVariantAxes> = cva(
   'grid min-w-0 grid-cols-[minmax(0,1fr)] outline-none',
   {
     variants: { gap: gapClass },
-    compoundVariants: [{ gap: 'auto', className: 'gap-0' }],
+    compoundVariants: [{ gap: 'auto', className: 'gap-rows' }],
     defaultVariants: { gap: 'auto' },
   },
 );
@@ -98,7 +98,7 @@ type TreeEndVariantAxes = { size?: TreeSize };
 
 /** The end slot: tabular, quiet, never shrinks; its items sit 8 apart. One type step under the row (small on md, caption on sm). */
 export const treeEnd: VariantFn<TreeEndVariantAxes> = cva(
-  'inline-flex flex-none items-center gap-8 tabular-nums text-text-tertiary group-aria-selected/tree-row:text-text-secondary',
+  'inline-flex flex-none items-center gap-inline tabular-nums text-text-tertiary group-aria-selected/tree-row:text-text-secondary',
   {
     variants: {
       size: {

@@ -196,7 +196,7 @@ export function RadioGroupItem({
       className={radioLabelVariants({ size: ctx?.size, multiline: true })}
     >
       {wrappedRadio}
-      <span data-slot="radio-group-text" className="grid min-w-0 gap-4">
+      <span data-slot="radio-group-text" className="grid min-w-0 gap-lockup">
         <span data-slot="radio-group-name" className={radioNameVariants({ checked })}>
           {children}
         </span>

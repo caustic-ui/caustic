@@ -14,7 +14,7 @@ const EDGE_RING =
  * Applied after the menu item classes so it wins over them.
  */
 export const selectOptionVariants: StaticVariantFn = cva([
-  'px-12 py-4',
+  'px-item py-4',
   'data-[selected]:not-data-[disabled]:bg-fill-selected',
   'data-[selected]:not-data-[disabled]:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
   'data-[selected]:not-data-[disabled]:data-[highlighted]:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
@@ -48,7 +48,7 @@ type SelectTriggerVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | '
  */
 export const selectTriggerVariants: VariantFn<SelectTriggerVariantAxes> = cva(
   [
-    'group flex w-full min-w-0 cursor-pointer items-center gap-8 rounded-md text-left text-text outline-none transition-control',
+    'group flex w-full min-w-0 cursor-pointer items-center gap-glyph rounded-md text-left text-text outline-none transition-control',
     'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)] data-[invalid]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
   ],

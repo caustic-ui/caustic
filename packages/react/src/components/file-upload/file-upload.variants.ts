@@ -8,7 +8,7 @@ type FileUploadVariantAxes = { gap?: Gap };
 // prop (FileUploadItem.status). gap spaces the dropzone from the list.
 export const fileUploadVariants: VariantFn<FileUploadVariantAxes> = cva('grid min-w-0', {
   variants: { gap: gapClass },
-  compoundVariants: [{ gap: 'auto', className: 'gap-16' }],
+  compoundVariants: [{ gap: 'auto', className: 'gap-blocks' }],
   defaultVariants: { gap: 'auto' },
 });
 

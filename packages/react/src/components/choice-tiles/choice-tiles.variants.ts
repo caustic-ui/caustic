@@ -69,9 +69,9 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
     variants: {
       glyph: {
         // Title over description: calm medium title, regular secondary description (T0 4px lockup).
-        false: 'gap-4 [&_[data-slot=choice-tiles-title]]:font-medium',
+        false: 'gap-lockup [&_[data-slot=choice-tiles-title]]:font-medium',
         // A glyph above the title, 8px apart; the title is medium, in text.
-        true: 'gap-8 [&_[data-slot=choice-tiles-title]]:font-medium',
+        true: 'gap-glyph [&_[data-slot=choice-tiles-title]]:font-medium',
       },
       variant: { surface: '', outline: '' },
       radius: radiusClass,
@@ -90,25 +90,25 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
         glyph: false,
         size: 'xs',
         className:
-          'min-h-48 gap-4 px-12 py-8 [&_[data-slot=choice-tiles-title]]:text-small [&_[data-slot=choice-tiles-description]]:text-caption',
+          'min-h-48 gap-lockup px-12 py-8 [&_[data-slot=choice-tiles-title]]:text-small [&_[data-slot=choice-tiles-description]]:text-caption',
       },
       {
         glyph: false,
         size: 'sm',
         className:
-          'min-h-option-tile-h gap-4 px-12 py-12 [&_[data-slot=choice-tiles-title]]:text-body [&_[data-slot=choice-tiles-description]]:text-caption',
+          'min-h-option-tile-h gap-lockup px-12 py-12 [&_[data-slot=choice-tiles-title]]:text-body [&_[data-slot=choice-tiles-description]]:text-caption',
       },
       {
         glyph: false,
         size: 'md',
         className:
-          'min-h-64 gap-4 px-16 py-12 [&_[data-slot=choice-tiles-title]]:text-title-sm [&_[data-slot=choice-tiles-description]]:text-small',
+          'min-h-64 gap-lockup px-16 py-12 [&_[data-slot=choice-tiles-title]]:text-title-sm [&_[data-slot=choice-tiles-description]]:text-small',
       },
       {
         glyph: false,
         size: 'lg',
         className:
-          'min-h-tile-h-lg gap-4 px-24 py-16 [&_[data-slot=choice-tiles-title]]:text-title [&_[data-slot=choice-tiles-description]]:text-body',
+          'min-h-tile-h-lg gap-lockup px-24 py-16 [&_[data-slot=choice-tiles-title]]:text-title [&_[data-slot=choice-tiles-description]]:text-body',
       },
       // Glyph tiles take the same title steps: xs 12, sm 13, md 15, lg 17.
       {
@@ -120,18 +120,18 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
         glyph: true,
         size: 'sm',
         className:
-          'min-h-tile-glyph-sm gap-8 px-12 py-12 [&_[data-slot=choice-tiles-title]]:text-body',
+          'min-h-tile-glyph-sm gap-glyph px-12 py-12 [&_[data-slot=choice-tiles-title]]:text-body',
       },
       {
         glyph: true,
         size: 'md',
         className:
-          'min-h-tile-glyph-md gap-8 px-16 py-16 [&_[data-slot=choice-tiles-title]]:text-title-sm',
+          'min-h-tile-glyph-md gap-glyph px-16 py-16 [&_[data-slot=choice-tiles-title]]:text-title-sm',
       },
       {
         glyph: true,
         size: 'lg',
-        className: 'min-h-80 gap-8 px-24 py-16 [&_[data-slot=choice-tiles-title]]:text-title',
+        className: 'min-h-80 gap-glyph px-24 py-16 [&_[data-slot=choice-tiles-title]]:text-title',
       },
       { variant: 'surface', className: 'bg-surface' },
       { variant: 'outline', className: 'inset-ring inset-ring-border-subtle' },

@@ -38,8 +38,8 @@ export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
       lead: { false: '', true: 'gap-4 ps-4 pe-8' },
     },
     compoundVariants: [
-      { lead: false, size: 'xs', className: 'px-8' },
-      { lead: false, size: 'sm', className: 'px-8' },
+      { lead: false, size: 'xs', className: 'px-chip' },
+      { lead: false, size: 'sm', className: 'px-chip' },
       { lead: false, size: 'md', className: 'px-12' },
       { lead: false, size: 'lg', className: 'px-16' },
       { tone: 'neutral', variant: 'soft', className: 'bg-surface-muted text-text-secondary' },

@@ -154,7 +154,7 @@ export function FileUpload({
         <span data-slot="file-upload-dropzone-icon" aria-hidden className={dropzoneIconVariants()}>
           <Upload />
         </span>
-        <div className="grid justify-items-center gap-4">
+        <div className="grid justify-items-center gap-lockup">
           <b
             data-slot="file-upload-dropzone-label"
             className="text-body font-medium text-balance text-text"
@@ -210,7 +210,7 @@ export function FileUpload({
               >
                 {rowIcon(f)}
               </span>
-              <div data-slot="file-upload-item-text" className="grid min-w-0 gap-4">
+              <div data-slot="file-upload-item-text" className="grid min-w-0 gap-lockup">
                 <b data-slot="file-upload-item-name" className="truncate text-body font-medium">
                   {f.name}
                 </b>

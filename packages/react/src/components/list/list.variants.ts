@@ -238,7 +238,7 @@ export const listDurationVariants: StaticVariantFn = cva(
   'absolute bottom-4 right-4 inline-flex h-16 items-center rounded-xs bg-media-scrim px-4 tabular-nums text-code-sm font-medium text-media-on',
 );
 
-export const listTextVariants: StaticVariantFn = cva('grid min-w-0 flex-1 gap-4');
+export const listTextVariants: StaticVariantFn = cva('grid min-w-0 flex-1 gap-lockup');
 
 type ListTitleVariantAxes = { off?: boolean };
 
@@ -268,7 +268,7 @@ export const listValueVariants: StaticVariantFn = cva(
 
 /** Trailing cluster; relative so it paints above the stretched trigger. */
 export const listEndVariants: StaticVariantFn = cva(
-  'relative flex flex-none items-center gap-8 whitespace-nowrap text-small font-medium text-text-tertiary',
+  'relative flex flex-none items-center gap-inline whitespace-nowrap text-small font-medium text-text-tertiary',
 );
 
 export const listChevronVariants: StaticVariantFn = cva(
@@ -343,7 +343,7 @@ export const listActionLabelVariants: StaticVariantFn = cva('');
 /** Hover tools (rowActions hover): faded in on row hover or focus within; always visible without hover (touch). Above the
  *  stretched trigger. */
 export const listToolsVariants: StaticVariantFn = cva(
-  'relative flex flex-none items-center gap-4 opacity-0 transition-control group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100',
+  'relative flex flex-none items-center gap-tools opacity-0 transition-control group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100',
 );
 
 type ListAddVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
@@ -354,7 +354,7 @@ type ListAddVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
  */
 export const listAddVariants: VariantFn<ListAddVariantAxes> = cva(
   [
-    'flex w-full cursor-pointer items-center gap-8 border-0 border-t border-dashed border-border-subtle bg-transparent px-16 text-start font-ui text-body font-medium text-text outline-none',
+    'flex w-full cursor-pointer items-center gap-glyph border-0 border-t border-dashed border-border-subtle bg-transparent px-16 text-start font-ui text-body font-medium text-text outline-none',
     'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
     '[&_svg]:size-icon-sm [&_svg]:flex-none',
   ],

@@ -45,7 +45,7 @@ export const tagInputVariants: VariantFn<TagInputVariantAxes> = cva(
       },
       radius: radiusClass,
       // Space between the tags. auto is the relaxed Polar tag gap of 8.
-      gap: { ...gapClass, auto: 'gap-8' },
+      gap: { ...gapClass, auto: 'gap-inline' },
     },
     defaultVariants: { variant: 'outline', size: 'md', radius: 'md', gap: 'auto' },
   },

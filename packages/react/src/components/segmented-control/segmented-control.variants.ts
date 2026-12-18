@@ -48,7 +48,7 @@ type SegmentedItemVariantAxes = {
 export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
   [
     // relative: the sliding thumb sits under the segments (it comes first in the track).
-    'relative inline-flex shrink-0 items-center gap-8 whitespace-nowrap font-ui font-normal text-text-secondary',
+    'relative inline-flex shrink-0 items-center gap-glyph whitespace-nowrap font-ui font-normal text-text-secondary',
     'transition-control press outline-none',
     'hover:text-text focus-visible:shadow-focus',
     'data-[state=checked]:text-text data-[state=checked]:focus-visible:shadow-focus',
