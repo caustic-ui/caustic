@@ -1,10 +1,5 @@
 import { cva } from 'class-variance-authority';
-import {
-  categoryFaceClass,
-  categoryInkClass,
-  categorySolidClass,
-  categoryOnSolidClass,
-} from '../../lib/category.ts';
+import { categoryFaceClass, categoryInkClass } from '../../lib/category.ts';
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
@@ -12,10 +7,13 @@ import type { VariantFn } from '../../lib/cva-types.ts';
 export type IconButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
 
 // The variant is the emphasis and the tone its status colour (lib/common-props). ghost neutral is the quiet
-// default; solid neutral is the ink action (surface-inverse, text-inverse). Hover and pressed are the fill-hover and
-// fill-pressed overlays: a filled face takes them as a background image over its colour, a transparent
-// face as its colour. A toggle that is on inverts (selected utility: ink fill, paper icon, no edge); disabled drops the
-// inversion and the tone (disabled is a colour, not opacity).
+// default; solid neutral is the ink action (surface-inverse, text-inverse). Neutral hover and pressed use fill-hover and
+// fill-pressed: opaque colours mixed over the neutral surface below, not see-through layers. A filled face takes them as
+// a background image over its colour, a transparent face as its colour. A toned icon button never takes them (they would
+// hide the tint): it uses its tone's state faces, tone-solid-hover / -pressed on solid and tone-wash-hover / -pressed on
+// soft, outline and ghost (toneStates in the token source). So the state classes sit on the neutral compounds, not on the
+// variant. A toggle that is on inverts (selected utility: ink fill, paper icon, no edge); disabled drops the inversion and
+// the tone (disabled is a colour, not opacity).
 const OVERLAY =
   'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]';
 const QUIET = 'hover:bg-fill-hover active:bg-fill-pressed';
@@ -39,10 +37,11 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       variant: {
         solid:
-          'bg-surface-inverse text-text-inverse hover:opacity-85 active:opacity-80 disabled:bg-surface-muted disabled:bg-none disabled:opacity-100',
-        soft: `bg-surface-muted text-text ${OVERLAY} disabled:bg-surface-muted disabled:bg-none`,
-        outline: `bg-surface text-text inset-ring inset-ring-border ${OVERLAY} disabled:bg-surface-muted disabled:bg-none`,
-        ghost: `bg-transparent text-text-secondary ${QUIET} hover:text-text`,
+          'bg-surface-inverse text-text-inverse disabled:bg-surface-muted disabled:bg-none disabled:opacity-100',
+        soft: 'bg-surface-muted text-text disabled:bg-surface-muted disabled:bg-none',
+        outline:
+          'bg-surface text-text inset-ring inset-ring-border disabled:bg-surface-muted disabled:bg-none',
+        ghost: 'bg-transparent text-text-secondary hover:text-text',
       },
       size: {
         // Matches the Button control/field height scale (xs 28, sm 32, md 36, lg 40).
@@ -53,29 +52,37 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
       },
     },
     compoundVariants: [
-      // The solid and soft faces take the category colour feel: the category face with its ink, the
-      // category fill with its on colour. Status tones map onto hues: success green, warning yellow, danger coral, info blue.
-      // Neutral soft uses the block face (surface-muted, text-secondary); neutral solid stays the ink action above.
-      // ghost sits on the plain surface, so it keeps the status text colour (the 900 ink would not read on dark).
+      // Neutral states: the ink action settles by opacity, the other faces take the neutral fills.
+      { variant: 'solid', tone: 'neutral', className: 'hover:opacity-85 active:opacity-80' },
+      { variant: ['soft', 'outline'], tone: 'neutral', className: OVERLAY },
+      { variant: 'ghost', tone: 'neutral', className: QUIET },
+      // Status tones take the same faces as Button: tone-solid with tone-on (solid), tone-wash with tone-text (soft),
+      // so each face has its own hover and pressed state. Neutral soft uses the block face (surface-muted,
+      // text-secondary); neutral solid stays the ink action above. ghost sits on the plain surface, so it keeps the status
+      // text colour and shows the wash states as its plate.
       {
         variant: 'solid',
         tone: 'success',
-        className: `${categorySolidClass.green} ${categoryOnSolidClass.green}`,
+        className:
+          'bg-success-solid text-success-on hover:bg-success-solid-hover active:bg-success-solid-pressed',
       },
       {
         variant: 'solid',
         tone: 'warning',
-        className: `${categorySolidClass.yellow} ${categoryOnSolidClass.yellow}`,
+        className:
+          'bg-warning-solid text-warning-on hover:bg-warning-solid-hover active:bg-warning-solid-pressed',
       },
       {
         variant: 'solid',
         tone: 'danger',
-        className: `${categorySolidClass.coral} ${categoryOnSolidClass.coral}`,
+        className:
+          'bg-danger-solid text-danger-on hover:bg-danger-solid-hover active:bg-danger-solid-pressed',
       },
       {
         variant: 'solid',
         tone: 'info',
-        className: `${categorySolidClass.blue} ${categoryOnSolidClass.blue}`,
+        className:
+          'bg-info-solid text-info-on hover:bg-info-solid-hover active:bg-info-solid-pressed',
       },
       {
         variant: 'soft',
@@ -85,41 +92,77 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
       {
         variant: 'soft',
         tone: 'success',
-        className: `${categoryFaceClass.green} ${categoryInkClass.green}`,
+        className:
+          'bg-success-wash text-success-text hover:bg-success-wash-hover active:bg-success-wash-pressed',
       },
       {
         variant: 'soft',
         tone: 'warning',
-        className: `${categoryFaceClass.yellow} ${categoryInkClass.yellow}`,
+        className:
+          'bg-warning-wash text-warning-text hover:bg-warning-wash-hover active:bg-warning-wash-pressed',
       },
       {
         variant: 'soft',
         tone: 'danger',
-        className: `${categoryFaceClass.coral} ${categoryInkClass.coral}`,
+        className:
+          'bg-danger-wash text-danger-text hover:bg-danger-wash-hover active:bg-danger-wash-pressed',
       },
       {
         variant: 'soft',
         tone: 'info',
-        className: `${categoryFaceClass.blue} ${categoryInkClass.blue}`,
+        className:
+          'bg-info-wash text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed',
       },
       // outline × tone
       {
         variant: 'outline',
         tone: 'success',
-        className: 'text-success-text inset-ring-success-edge',
+        className:
+          'text-success-text inset-ring-success-edge hover:bg-success-wash-hover active:bg-success-wash-pressed',
       },
       {
         variant: 'outline',
         tone: 'warning',
-        className: 'text-warning-text inset-ring-warning-edge',
+        className:
+          'text-warning-text inset-ring-warning-edge hover:bg-warning-wash-hover active:bg-warning-wash-pressed',
       },
-      { variant: 'outline', tone: 'danger', className: 'text-danger-text inset-ring-danger-edge' },
-      { variant: 'outline', tone: 'info', className: 'text-info-text inset-ring-info-edge' },
+      {
+        variant: 'outline',
+        tone: 'danger',
+        className:
+          'text-danger-text inset-ring-danger-edge hover:bg-danger-wash-hover active:bg-danger-wash-pressed',
+      },
+      {
+        variant: 'outline',
+        tone: 'info',
+        className:
+          'text-info-text inset-ring-info-edge hover:bg-info-wash-hover active:bg-info-wash-pressed',
+      },
       // ghost × tone
-      { variant: 'ghost', tone: 'success', className: 'text-success-text hover:text-success-text' },
-      { variant: 'ghost', tone: 'warning', className: 'text-warning-text hover:text-warning-text' },
-      { variant: 'ghost', tone: 'danger', className: 'text-danger-text hover:text-danger-text' },
-      { variant: 'ghost', tone: 'info', className: 'text-info-text hover:text-info-text' },
+      {
+        variant: 'ghost',
+        tone: 'success',
+        className:
+          'text-success-text hover:text-success-text hover:bg-success-wash-hover active:bg-success-wash-pressed',
+      },
+      {
+        variant: 'ghost',
+        tone: 'warning',
+        className:
+          'text-warning-text hover:text-warning-text hover:bg-warning-wash-hover active:bg-warning-wash-pressed',
+      },
+      {
+        variant: 'ghost',
+        tone: 'danger',
+        className:
+          'text-danger-text hover:text-danger-text hover:bg-danger-wash-hover active:bg-danger-wash-pressed',
+      },
+      {
+        variant: 'ghost',
+        tone: 'info',
+        className:
+          'text-info-text hover:text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed',
+      },
     ],
     defaultVariants: { tone: 'neutral', variant: 'ghost', size: 'md' },
   },
@@ -144,7 +187,7 @@ type IconButtonToggleVariantAxes = { variant?: IconButtonVariant };
 
 /** A toggle (pressed or defaultPressed set) in the ghost variant rests on a faint sunken well, so the off state reads as
  *  a two-state control and not as a plain action. Hover still takes
- *  fill-hover (or the tone text), on still inverts (selected), disabled drops the well. */
+ *  fill-hover (a toned one its wash-hover), on still inverts (selected), disabled drops the well. */
 export const iconButtonToggleVariants: VariantFn<IconButtonToggleVariantAxes> = cva('', {
   variants: {
     variant: {

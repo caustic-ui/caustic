@@ -11,8 +11,10 @@ type RadioGroupVariantAxes = {
 // The checked circle fills with ink: neutral is surface-inverse with text-inverse as the dot; status tones take their solid fill and on-colour dot.
 // The circle stays round.
 // size steps the circle, the dot, the label type and the gaps (md = size-check 18 / dot 8 / text body).
-// Hover: an enabled unchecked circle takes a fill-hover overlay on its face under the pointer, on the circle or its label.
-// The overlay is a background image on top of the surface, as on Button, so the surface colour stays. focus-visible keeps its ring.
+// Hover: an enabled unchecked circle changes its face under the pointer, on the circle or its label. Neutral takes
+// fill-hover as a background image on top of the surface, as on Button; fill-hover is an opaque colour mixed over the
+// surface, not a see-through layer. A status tone takes its wash-hover face instead, so the circle previews its tone and
+// never turns gray (toneStates in the token source). focus-visible keeps its ring.
 export const radioGroupVariants: VariantFn<RadioGroupVariantAxes> = cva('flex', {
   variants: {
     orientation: { horizontal: 'flex-row flex-wrap items-center', vertical: 'flex-col' },
@@ -40,19 +42,37 @@ export const radioItemVariants: VariantFn<RadioItemVariantAxes> = cva(
     'inline-grid shrink-0 place-items-center rounded-full bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)] transition-control press',
     'data-[state=checked]:shadow-none',
     'outline-none focus-visible:shadow-focus data-[state=checked]:focus-visible:shadow-focus',
-    'data-[state=unchecked]:not-disabled:not-focus-visible:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
-    'in-[label:hover]:data-[state=unchecked]:not-disabled:not-focus-visible:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
     // Disabled is a colour, not opacity: the tone drops out and the dot takes text-disabled.
     'disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] disabled:data-[state=checked]:bg-surface-muted',
   ],
   {
     variants: {
       tone: {
-        neutral: 'text-text-inverse data-[state=checked]:bg-surface-inverse',
-        success: 'text-success-on data-[state=checked]:bg-success-solid',
-        warning: 'text-warning-on data-[state=checked]:bg-warning-solid',
-        danger: 'text-danger-on data-[state=checked]:bg-danger-solid',
-        info: 'text-info-on data-[state=checked]:bg-info-solid',
+        neutral: [
+          'text-text-inverse data-[state=checked]:bg-surface-inverse',
+          'data-[state=unchecked]:not-disabled:not-focus-visible:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
+          'in-[label:hover]:data-[state=unchecked]:not-disabled:not-focus-visible:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
+        ],
+        success: [
+          'text-success-on data-[state=checked]:bg-success-solid',
+          'data-[state=unchecked]:not-disabled:not-focus-visible:hover:bg-success-wash-hover',
+          'in-[label:hover]:data-[state=unchecked]:not-disabled:not-focus-visible:bg-success-wash-hover',
+        ],
+        warning: [
+          'text-warning-on data-[state=checked]:bg-warning-solid',
+          'data-[state=unchecked]:not-disabled:not-focus-visible:hover:bg-warning-wash-hover',
+          'in-[label:hover]:data-[state=unchecked]:not-disabled:not-focus-visible:bg-warning-wash-hover',
+        ],
+        danger: [
+          'text-danger-on data-[state=checked]:bg-danger-solid',
+          'data-[state=unchecked]:not-disabled:not-focus-visible:hover:bg-danger-wash-hover',
+          'in-[label:hover]:data-[state=unchecked]:not-disabled:not-focus-visible:bg-danger-wash-hover',
+        ],
+        info: [
+          'text-info-on data-[state=checked]:bg-info-solid',
+          'data-[state=unchecked]:not-disabled:not-focus-visible:hover:bg-info-wash-hover',
+          'in-[label:hover]:data-[state=unchecked]:not-disabled:not-focus-visible:bg-info-wash-hover',
+        ],
       },
       size: { xs: 'size-14', sm: 'size-16', md: 'size-check', lg: 'size-20' },
     },
