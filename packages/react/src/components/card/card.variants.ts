@@ -88,7 +88,7 @@ type CardFooterVariantAxes = { footer?: 'start' | 'end' | 'divided' | 'block' };
  * never crosses it, with 1:1 vertical symmetry across the hairline (xs 8, sm 12, md 16, lg 24).
  */
 export const cardFooterVariants: VariantFn<CardFooterVariantAxes> = cva(
-  'flex flex-wrap items-center gap-8',
+  'flex flex-wrap items-center gap-actions',
   {
     variants: {
       footer: {

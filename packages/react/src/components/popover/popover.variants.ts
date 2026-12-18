@@ -19,7 +19,7 @@ const popoverCva = cva(
     variants: {
       size: {
         xs: 'w-popover-sm gap-8 p-12 text-small',
-        sm: 'w-popover-sm gap-12 p-16 text-body',
+        sm: 'w-popover-sm gap-12 p-popover text-body',
         md: 'w-popover-md gap-12 p-24 text-body',
         lg: 'w-dialog-sm gap-16 p-24 text-body',
       },

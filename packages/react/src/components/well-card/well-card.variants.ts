@@ -21,7 +21,7 @@ type WellCardVariantAxes = {
 };
 
 /**
- * The Polar double-bezel nested shell: a recessed outer shell (p-4 at md, rounded-lg) with a whisper-quiet hairline
+ * The Polar double-bezel nested shell: a recessed outer shell (p-bezel at sm and md, rounded-lg) with a whisper-quiet hairline
  * framing a borderless matte bg-surface inner panel. The shell sets --well-r (its radius) and --well-b (its bezel);
  * the panel takes their difference so the squircle curves stay mathematically concentric at every size.
  * - surface (default): recessed bg-bg-sunken shell + border-border-subtle, framing a matte bg-surface inner panel.
@@ -33,8 +33,8 @@ export const wellCardVariants: VariantFn<WellCardVariantAxes> = cva(
     variants: {
       size: {
         xs: 'p-2 [--well-b:2px]',
-        sm: 'p-4 [--well-b:4px]',
-        md: 'p-4 [--well-b:4px]',
+        sm: 'p-bezel [--well-b:var(--spacing-bezel)]',
+        md: 'p-bezel [--well-b:var(--spacing-bezel)]',
         lg: 'p-8 [--well-b:8px]',
       },
       variant: {
@@ -60,7 +60,7 @@ export const wellCardVariants: VariantFn<WellCardVariantAxes> = cva(
  * Title is text-small text-text-secondary at md (stepping cleanly across sizes).
  */
 export const wellCardHeaderVariants: StaticVariantFn = cva([
-  'flex items-center gap-12 px-16 py-8 [&_[data-slot=card-title]]:min-w-0 [&_[data-slot=card-title]]:flex-1 [&_[data-slot=card-title]]:text-small [&_[data-slot=card-title]]:font-medium [&_[data-slot=card-title]]:text-balance [&_[data-slot=card-title]]:text-text-secondary',
+  'flex items-center gap-head px-16 py-8 [&_[data-slot=card-title]]:min-w-0 [&_[data-slot=card-title]]:flex-1 [&_[data-slot=card-title]]:text-small [&_[data-slot=card-title]]:font-medium [&_[data-slot=card-title]]:text-balance [&_[data-slot=card-title]]:text-text-secondary',
   'group-data-[size=xs]/well:gap-8 group-data-[size=xs]/well:px-8 group-data-[size=xs]/well:py-4 group-data-[size=xs]/well:[&_[data-slot=card-title]]:text-caption',
   'group-data-[size=sm]/well:gap-8 group-data-[size=sm]/well:px-12 group-data-[size=sm]/well:py-8 group-data-[size=sm]/well:[&_[data-slot=card-title]]:text-small',
   'group-data-[size=lg]/well:px-16 group-data-[size=lg]/well:py-12 group-data-[size=lg]/well:[&_[data-slot=card-title]]:text-body',
@@ -83,7 +83,7 @@ export const wellCardPanelVariants: VariantFn<WellCardPanelVariantAxes> = cva(
       flush: {
         true: 'gap-0 overflow-hidden p-px',
         false:
-          'gap-16 p-card group-data-[size=xs]/well:gap-8 group-data-[size=xs]/well:p-12 group-data-[size=sm]/well:gap-12 group-data-[size=sm]/well:p-card-sm group-data-[size=lg]/well:gap-24 group-data-[size=lg]/well:p-32',
+          'gap-blocks p-card group-data-[size=xs]/well:gap-8 group-data-[size=xs]/well:p-12 group-data-[size=sm]/well:gap-12 group-data-[size=sm]/well:p-card-sm group-data-[size=lg]/well:gap-24 group-data-[size=lg]/well:p-32',
       },
     },
     defaultVariants: { flush: false },
@@ -94,7 +94,7 @@ export const wellCardPanelVariants: VariantFn<WellCardPanelVariantAxes> = cva(
  * Shell footer: a quiet wrapping row on the recessed shell under the inner panel, aligned 1:1 with the header strip.
  */
 export const wellCardFooterVariants: StaticVariantFn = cva([
-  'flex flex-wrap items-center gap-8 px-16 py-8',
+  'flex flex-wrap items-center gap-inline px-16 py-8',
   'group-data-[size=xs]/well:px-8 group-data-[size=xs]/well:py-4 group-data-[size=xs]/well:[&_[data-slot=card-meta]]:text-caption',
   'group-data-[size=sm]/well:px-12 group-data-[size=sm]/well:py-8',
   'group-data-[size=lg]/well:px-16 group-data-[size=lg]/well:py-12 group-data-[size=lg]/well:[&_[data-slot=card-meta]]:text-body',

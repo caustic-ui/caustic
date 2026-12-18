@@ -115,7 +115,7 @@ export function Popover({
   const withContent = (close: ReactNode) => (
     <TitleContext.Provider value={ctx}>
       {((title !== null && title !== undefined) || (close !== null && close !== undefined)) && (
-        <div data-slot="popover-header" className="flex items-center gap-12">
+        <div data-slot="popover-header" className="flex items-center gap-head">
           {title !== null && title !== undefined ? (
             <PopoverTitle className="min-w-0 flex-1">{title}</PopoverTitle>
           ) : (

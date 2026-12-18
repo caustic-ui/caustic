@@ -120,7 +120,7 @@ export function CardHeading({ className, ...props }: ComponentProps<'div'>): JSX
   return (
     <div
       data-slot="card-heading"
-      className={cn('grid min-w-0 flex-1 gap-4', className)}
+      className={cn('grid min-w-0 flex-1 gap-lockup', className)}
       {...props}
     />
   );
@@ -177,7 +177,7 @@ export function CardBody({ className, ...props }: ComponentProps<'div'>): JSX.El
     <div
       data-slot="card-body"
       className={cn(
-        'grid min-w-0 gap-16 font-ui text-body text-pretty text-text-secondary [&_p]:m-0',
+        'grid min-w-0 gap-blocks font-ui text-body text-pretty text-text-secondary [&_p]:m-0',
         className,
       )}
       {...props}

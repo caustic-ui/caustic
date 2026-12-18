@@ -224,8 +224,13 @@ export const agentRequestHeaderVariants: VariantFn<AgentRequestHeaderVariantAxes
       { kind: 'question', record: false, hasSubtitle: false, className: 'items-center' },
       { kind: 'proposal', record: false, hasSubtitle: false, className: 'items-center' },
       { kind: 'proposal', record: false, size: 'xs', className: 'gap-8 px-12 py-8 text-caption' },
-      { kind: 'proposal', record: false, size: 'sm', className: 'gap-8 px-16 py-12 text-small' },
-      { kind: 'proposal', record: false, size: 'md', className: 'gap-8 px-24 py-16 text-body' },
+      {
+        kind: 'proposal',
+        record: false,
+        size: 'sm',
+        className: 'gap-8 px-card-sm py-12 text-small',
+      },
+      { kind: 'proposal', record: false, size: 'md', className: 'gap-8 px-card py-16 text-body' },
       { kind: 'proposal', record: false, size: 'lg', className: 'gap-8 px-24 py-16 text-body' },
     ],
     defaultVariants: { kind: 'proposal', record: false, hasSubtitle: true, size: 'md' },
@@ -272,7 +277,7 @@ export const agentRequestHeadingVariants: VariantFn<AgentRequestHeadingVariantAx
   {
     variants: {
       record: {
-        false: 'grid gap-4',
+        false: 'grid gap-lockup',
         true: 'flex flex-1 items-baseline gap-8 whitespace-nowrap',
       },
     },
@@ -361,8 +366,8 @@ export const agentRequestBodyVariants: VariantFn<AgentRequestBodyVariantAxes> = 
     },
     compoundVariants: [
       { kind: 'proposal', size: 'xs', className: 'gap-8 px-12 pt-0 pb-12' },
-      { kind: 'proposal', size: 'sm', className: 'gap-12 px-16 pt-0 pb-12' },
-      { kind: 'proposal', size: 'md', className: 'gap-12 px-24 pt-0 pb-16' },
+      { kind: 'proposal', size: 'sm', className: 'gap-12 px-card-sm pt-0 pb-12' },
+      { kind: 'proposal', size: 'md', className: 'gap-12 px-card pt-0 pb-16' },
       { kind: 'proposal', size: 'lg', className: 'gap-16 px-24 pt-4 pb-24' },
       { kind: 'review', size: 'xs', className: 'gap-8' },
       { kind: 'review', size: 'sm', className: 'gap-12' },
@@ -386,7 +391,7 @@ export const agentRequestProseVariants: StaticVariantFn = cva(
   'm-0 max-w-measure-prose font-voice text-prose text-pretty text-text',
 );
 /** AgentRequestSummary: the chip row (footprint or toned summary), wrapping, 8px gap. */
-export const agentRequestSummaryVariants: StaticVariantFn = cva('flex flex-wrap gap-8');
+export const agentRequestSummaryVariants: StaticVariantFn = cva('flex flex-wrap gap-inline');
 /** AgentRequestCount: tabular figures, a 2-digit minimum width, left-aligned, so 9 → 10 does not move the words. */
 export const agentRequestCountVariants: StaticVariantFn = cva(
   'inline-block min-w-[2ch] text-left tabular-nums',
@@ -406,17 +411,17 @@ export const agentRequestFooterVariants: VariantFn<AgentRequestFooterVariantAxes
   {
     variants: {
       kind: {
-        proposal: 'gap-8 border-t border-border-subtle bg-surface-raised',
-        review: 'justify-end gap-8',
-        permission: 'gap-8',
-        question: 'gap-8',
+        proposal: 'gap-actions border-t border-border-subtle bg-surface-raised',
+        review: 'justify-end gap-actions',
+        permission: 'gap-actions',
+        question: 'gap-actions',
       },
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
       { kind: 'proposal', size: 'xs', className: 'px-12 py-8' },
-      { kind: 'proposal', size: 'sm', className: 'px-16 py-12' },
-      { kind: 'proposal', size: 'md', className: 'px-24 py-16' },
+      { kind: 'proposal', size: 'sm', className: 'px-card-sm py-12' },
+      { kind: 'proposal', size: 'md', className: 'px-card py-16' },
       { kind: 'proposal', size: 'lg', className: 'px-24 py-16' },
     ],
     defaultVariants: { kind: 'proposal', size: 'md' },

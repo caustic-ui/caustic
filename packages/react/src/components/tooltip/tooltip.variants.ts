@@ -9,12 +9,12 @@ type TooltipVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const tooltipVariants: VariantFn<TooltipVariantAxes> = cva(
   // The tooltip state is delayed-open (a first open after the hover delay), instant-open (moving between tooltips, not animated)
   // or closed. Only the delayed open enters; the exit runs on closed.
-  'group z-90 inline-flex max-w-measure-narrow items-center gap-8 rounded-sm bg-surface-inverse font-ui text-pretty text-text-inverse shadow-md select-none data-[state=delayed-open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side origin-(--radix-tooltip-content-transform-origin)',
+  'group z-90 inline-flex max-w-measure-narrow items-center gap-inline rounded-sm bg-surface-inverse font-ui text-pretty text-text-inverse shadow-md select-none data-[state=delayed-open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side origin-(--radix-tooltip-content-transform-origin)',
   {
     variants: {
       size: {
-        xs: 'min-h-control-sm gap-8 px-8 py-4 text-caption',
-        sm: 'min-h-control-sm px-8 py-4 text-small',
+        xs: 'min-h-control-sm gap-inline px-tip py-4 text-caption',
+        sm: 'min-h-control-sm px-tip py-4 text-small',
         md: 'min-h-control-md px-12 py-8 text-small',
         lg: 'min-h-control-lg px-12 py-8 text-body',
       },

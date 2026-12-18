@@ -75,4 +75,4 @@ export const floatingPanelBody: string =
   'grid min-h-0 flex-1 gap-12 overflow-y-auto px-16 py-12 text-body';
 
 export const floatingPanelFooter: string =
-  'flex shrink-0 items-center justify-end gap-8 border-t border-border-subtle px-16 py-12';
+  'flex shrink-0 items-center justify-end gap-actions border-t border-border-subtle px-16 py-12';

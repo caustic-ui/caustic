@@ -37,7 +37,7 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
           'z-60 inset-x-8 bottom-8 max-h-[70dvh] rounded-t-xl rounded-b-lg pt-8 data-[state=open]:animate-enter-panel data-[state=closed]:animate-exit-panel enter-from-bottom',
       },
       frame: {
-        compact: 'grid gap-16 p-24',
+        compact: 'grid gap-16 p-dialog',
         sectioned: 'flex flex-col overflow-hidden',
       },
       // Compact frame inset set by the padding prop (unset keeps the generous Polar inset). Declared after frame and the xs compound so it wins.
@@ -75,7 +75,7 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
 /** Edge padding level in px: the size default (xs 10, sm 12, md 14, lg 16) or the Sheet padding prop (sm 12, md 16, lg 20). */
 export type EdgePad = '10' | '12' | '14' | '16' | '20';
 const edge: ('right' | 'left' | 'bottom')[] = ['right', 'left', 'bottom'];
-const edgeHeader = 'items-center gap-12 border-b has-data-[slot=dialog-description]:items-start';
+const edgeHeader = 'items-center gap-head border-b has-data-[slot=dialog-description]:items-start';
 type DialogHeaderVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';
   dividers?: boolean;
@@ -86,7 +86,8 @@ type DialogHeaderVariantAxes = {
 export const dialogHeaderVariants: VariantFn<DialogHeaderVariantAxes> = cva('flex shrink-0', {
   variants: {
     placement: {
-      center: 'items-center gap-16 px-24 pt-24 has-data-[slot=dialog-description]:items-start',
+      center:
+        'items-center gap-16 px-dialog pt-dialog has-data-[slot=dialog-description]:items-start',
       right: edgeHeader,
       left: edgeHeader,
       bottom: edgeHeader,
@@ -198,7 +199,7 @@ export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
     },
     compoundVariants: [
-      { placement: 'center', frame: 'sectioned', className: 'gap-16 px-24 pb-24' },
+      { placement: 'center', frame: 'sectioned', className: 'gap-blocks px-dialog pb-dialog' },
       { placement: 'center', frame: 'sectioned', pad: '12', className: 'px-16 pb-16' },
       { placement: 'center', frame: 'sectioned', pad: '16', className: 'px-24 pb-24' },
       { placement: 'center', frame: 'sectioned', pad: '20', className: 'px-32 pb-24' },
@@ -243,7 +244,7 @@ type DialogFooterVariantAxes = {
  * Edge: the former Sheet band with a transparent hairline that shows with dividers.
  */
 export const dialogFooterVariants: VariantFn<DialogFooterVariantAxes> = cva(
-  'flex items-center justify-end gap-8 [&>[data-slot=button]]:h-control-md',
+  'flex items-center justify-end gap-actions [&>[data-slot=button]]:h-control-md',
   {
     variants: {
       placement: {
@@ -258,7 +259,7 @@ export const dialogFooterVariants: VariantFn<DialogFooterVariantAxes> = cva(
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
     },
     compoundVariants: [
-      { placement: 'center', frame: 'sectioned', className: 'shrink-0 px-24 pb-24' },
+      { placement: 'center', frame: 'sectioned', className: 'shrink-0 px-dialog pb-dialog' },
       { placement: 'center', frame: 'sectioned', pad: '12', className: 'px-16 pb-16' },
       { placement: 'center', frame: 'sectioned', pad: '16', className: 'px-24 pb-24' },
       { placement: 'center', frame: 'sectioned', pad: '20', className: 'px-32 pb-32' },

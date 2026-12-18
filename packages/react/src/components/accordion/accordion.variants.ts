@@ -144,7 +144,7 @@ export const accordionContentVariants: VariantFn<AccordionContentVariantAxes> = 
     variants: {
       variant: {
         flush: 'px-4 pb-16',
-        separated: 'px-card pb-24',
+        separated: 'px-card pb-card',
       },
     },
     defaultVariants: { variant: 'flush' },
