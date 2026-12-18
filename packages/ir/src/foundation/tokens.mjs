@@ -256,6 +256,28 @@ export const themes = { light: themeOf(0), dark: themeOf(1) };
    [foreground, background, minimum, note, level?]. Only the core text and the labels on fills fail the build; every
    other pair is reported ('warn'). text-disabled is not measured. A background may be "<token>@<token>". */
 const tone4 = ['success', 'warning', 'danger', 'info'];
+/* Tone state faces (#152). Hover and pressed on a toned face are that face moved toward its own ink, never a neutral
+   layer: the solid face moves toward its on colour, the wash toward its text. The mix is in OKLab, so the hue of the face
+   stays and only lightness (and a little chroma) moves. The steps are the neutral ones (fill-hover 5%, fill-pressed 8%).
+   Each entry is name → [face, ink, step]; the token engine emits them per theme as references to the face and ink, so
+   the increased-contrast branch and an overridden primitive follow. */
+export const toneStateSteps = { hover: 0.05, pressed: 0.08 };
+/* danger-solid carries a white label and its ink is white, so every step lightens the face and lowers the label's
+   contrast: at 8% white on coral-400 is 4.27:1, under the 4.5 floor. Its steps are the largest that keep 4.5 (pressed 5%)
+   with hover one step lighter than the face can still be seen (4%, lightness +0.018). */
+const toneStateStepOverride = { 'danger-solid': { hover: 0.04, pressed: 0.05 } };
+export const toneStates = Object.fromEntries(
+  tone4.flatMap((t) =>
+    [
+      ['solid', `${t}-solid`, `${t}-on`],
+      ['wash', `${t}-wash`, `${t}-text`],
+    ].flatMap(([face, faceToken, ink]) =>
+      Object.entries({ ...toneStateSteps, ...toneStateStepOverride[faceToken] }).map(
+        ([state, step]) => [`${t}-${face}-${state}`, [faceToken, ink, step]],
+      ),
+    ),
+  ),
+);
 /**
  * The increased-contrast branch (`prefers-contrast: more`, or `data-contrast="more"` as a manual override): the tokens
  * that carry hairlines and quiet text (secondary, tertiary and placeholder) are raised, everything else keeps its theme value. Borders reach 3:1 against the
@@ -306,6 +328,14 @@ export const contrastRules = [
   ]),
   ['text-inverse', 'surface-inverse', 4.5, 'label on the ink fill (primary button)'],
   ...tone4.map((t) => [`${t}-on`, `${t}-solid`, 4.5, 'label on a status fill']),
+  ...tone4.flatMap((t) =>
+    ['hover', 'pressed'].map((s) => [
+      `${t}-on`,
+      `${t}-solid-${s}`,
+      4.5,
+      `label on a ${s} status fill`,
+    ]),
+  ),
 
   // Pairs the axe sweep measures are hard rules. Tertiary text reads on every surface, the muted fill and the
   // pressed and selected layers; the selected layer over the raised surface is the one place it is too faint (dark), so
@@ -345,6 +375,8 @@ export const contrastRules = [
     [`${t}-text`, 'bg', 4.5, 'status text on bg', 'warn'],
     [`${t}-text`, 'surface', 4.5, 'status text on surface', 'warn'],
     [`${t}-text`, `${t}-wash`, 4.5, 'status text on its wash', 'warn'],
+    [`${t}-text`, `${t}-wash-hover`, 4.5, 'status text on its hovered wash', 'warn'],
+    [`${t}-text`, `${t}-wash-pressed`, 4.5, 'status text on its pressed wash', 'warn'],
     [t, 'surface', 3, 'status mark on surface', 'warn'],
   ]),
   ...categoryHues.flatMap((h) => [

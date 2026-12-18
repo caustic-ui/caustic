@@ -147,6 +147,22 @@
   --color-canvas-handle: var(--cs-color-canvas-handle);
   --color-tint-hover: var(--cs-color-tint-hover);
   --color-tint-pressed: var(--cs-color-tint-pressed);
+  --color-success-solid-hover: var(--cs-color-success-solid-hover);
+  --color-success-solid-pressed: var(--cs-color-success-solid-pressed);
+  --color-success-wash-hover: var(--cs-color-success-wash-hover);
+  --color-success-wash-pressed: var(--cs-color-success-wash-pressed);
+  --color-warning-solid-hover: var(--cs-color-warning-solid-hover);
+  --color-warning-solid-pressed: var(--cs-color-warning-solid-pressed);
+  --color-warning-wash-hover: var(--cs-color-warning-wash-hover);
+  --color-warning-wash-pressed: var(--cs-color-warning-wash-pressed);
+  --color-danger-solid-hover: var(--cs-color-danger-solid-hover);
+  --color-danger-solid-pressed: var(--cs-color-danger-solid-pressed);
+  --color-danger-wash-hover: var(--cs-color-danger-wash-hover);
+  --color-danger-wash-pressed: var(--cs-color-danger-wash-pressed);
+  --color-info-solid-hover: var(--cs-color-info-solid-hover);
+  --color-info-solid-pressed: var(--cs-color-info-solid-pressed);
+  --color-info-wash-hover: var(--cs-color-info-wash-hover);
+  --color-info-wash-pressed: var(--cs-color-info-wash-pressed);
 
   /* radius */
   --radius-none: var(--cs-radius-none);

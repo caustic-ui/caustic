@@ -15,7 +15,7 @@
       0.12,
       0.16
     ],
-    "pairs": 280,
+    "pairs": 312,
     "below": [
       {
         "theme": "light-more",
@@ -1240,6 +1240,102 @@
     },
     {
       "theme": "light",
+      "fg": "success-on",
+      "bg": "success-solid-hover",
+      "min": 4.5,
+      "ratio": 6.72,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "success-on",
+      "bg": "success-solid-pressed",
+      "min": 4.5,
+      "ratio": 6.36,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "warning-on",
+      "bg": "warning-solid-hover",
+      "min": 4.5,
+      "ratio": 6.96,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "warning-on",
+      "bg": "warning-solid-pressed",
+      "min": 4.5,
+      "ratio": 6.57,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "danger-on",
+      "bg": "danger-solid-hover",
+      "min": 4.5,
+      "ratio": 4.61,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "danger-on",
+      "bg": "danger-solid-pressed",
+      "min": 4.5,
+      "ratio": 4.52,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "info-on",
+      "bg": "info-solid-hover",
+      "min": 4.5,
+      "ratio": 6.57,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "info-on",
+      "bg": "info-solid-pressed",
+      "min": 4.5,
+      "ratio": 6.21,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
       "fg": "text-tertiary",
       "bg": "bg",
       "min": 4.5,
@@ -1684,6 +1780,30 @@
     },
     {
       "theme": "light",
+      "fg": "success-text",
+      "bg": "success-wash-hover",
+      "min": 4.5,
+      "ratio": 4.85,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "success-text",
+      "bg": "success-wash-pressed",
+      "min": 4.5,
+      "ratio": 4.65,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its pressed wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
       "fg": "success",
       "bg": "surface",
       "min": 3,
@@ -1733,6 +1853,30 @@
       "pass": true,
       "warn": true,
       "note": "status text on its wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "warning-text",
+      "bg": "warning-wash-hover",
+      "min": 4.5,
+      "ratio": 4.67,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "warning-text",
+      "bg": "warning-wash-pressed",
+      "min": 4.5,
+      "ratio": 4.49,
+      "pass": false,
+      "warn": true,
+      "note": "status text on its pressed wash",
       "sweep": true,
       "worstHue": null
     },
@@ -1792,6 +1936,30 @@
     },
     {
       "theme": "light",
+      "fg": "danger-text",
+      "bg": "danger-wash-hover",
+      "min": 4.5,
+      "ratio": 4.72,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "danger-text",
+      "bg": "danger-wash-pressed",
+      "min": 4.5,
+      "ratio": 4.53,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its pressed wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
       "fg": "danger",
       "bg": "surface",
       "min": 3,
@@ -1841,6 +2009,30 @@
       "pass": true,
       "warn": true,
       "note": "status text on its wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "info-text",
+      "bg": "info-wash-hover",
+      "min": 4.5,
+      "ratio": 4.78,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light",
+      "fg": "info-text",
+      "bg": "info-wash-pressed",
+      "min": 4.5,
+      "ratio": 4.59,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its pressed wash",
       "sweep": true,
       "worstHue": null
     },
@@ -2824,6 +3016,102 @@
     },
     {
       "theme": "dark",
+      "fg": "success-on",
+      "bg": "success-solid-hover",
+      "min": 4.5,
+      "ratio": 6.72,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "success-on",
+      "bg": "success-solid-pressed",
+      "min": 4.5,
+      "ratio": 6.36,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "warning-on",
+      "bg": "warning-solid-hover",
+      "min": 4.5,
+      "ratio": 6.96,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "warning-on",
+      "bg": "warning-solid-pressed",
+      "min": 4.5,
+      "ratio": 6.57,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "danger-on",
+      "bg": "danger-solid-hover",
+      "min": 4.5,
+      "ratio": 4.61,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "danger-on",
+      "bg": "danger-solid-pressed",
+      "min": 4.5,
+      "ratio": 4.52,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "info-on",
+      "bg": "info-solid-hover",
+      "min": 4.5,
+      "ratio": 6.57,
+      "pass": true,
+      "warn": false,
+      "note": "label on a hover status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "info-on",
+      "bg": "info-solid-pressed",
+      "min": 4.5,
+      "ratio": 6.21,
+      "pass": true,
+      "warn": false,
+      "note": "label on a pressed status fill",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
       "fg": "text-tertiary",
       "bg": "bg",
       "min": 4.5,
@@ -3286,6 +3574,30 @@
     },
     {
       "theme": "dark",
+      "fg": "success-text",
+      "bg": "success-wash-hover",
+      "min": 4.5,
+      "ratio": 8.15,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "success-text",
+      "bg": "success-wash-pressed",
+      "min": 4.5,
+      "ratio": 7.69,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its pressed wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
       "fg": "success",
       "bg": "surface",
       "min": 3,
@@ -3347,6 +3659,30 @@
       "pass": true,
       "warn": true,
       "note": "status text on its wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "warning-text",
+      "bg": "warning-wash-hover",
+      "min": 4.5,
+      "ratio": 8.65,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "warning-text",
+      "bg": "warning-wash-pressed",
+      "min": 4.5,
+      "ratio": 8.16,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its pressed wash",
       "sweep": true,
       "worstHue": null
     },
@@ -3418,6 +3754,30 @@
     },
     {
       "theme": "dark",
+      "fg": "danger-text",
+      "bg": "danger-wash-hover",
+      "min": 4.5,
+      "ratio": 5.8,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "danger-text",
+      "bg": "danger-wash-pressed",
+      "min": 4.5,
+      "ratio": 5.55,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its pressed wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
       "fg": "danger",
       "bg": "surface",
       "min": 3,
@@ -3479,6 +3839,30 @@
       "pass": true,
       "warn": true,
       "note": "status text on its wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "info-text",
+      "bg": "info-wash-hover",
+      "min": 4.5,
+      "ratio": 7.47,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its hovered wash",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "dark",
+      "fg": "info-text",
+      "bg": "info-wash-pressed",
+      "min": 4.5,
+      "ratio": 7.08,
+      "pass": true,
+      "warn": true,
+      "note": "status text on its pressed wash",
       "sweep": true,
       "worstHue": null
     },
@@ -4554,6 +4938,680 @@
         "paperChroma": 0.03,
         "inkHue": 345,
         "inkChroma": 0.16
+      }
+    }
+  ],
+  "toneStates": [
+    {
+      "theme": "light",
+      "face": "success-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.135,
+          150
+        ],
+        "hover": [
+          0.715,
+          0.1317,
+          150
+        ],
+        "pressed": [
+          0.7,
+          0.1296,
+          150
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "face": "success-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.025,
+          149.9999
+        ],
+        "hover": [
+          0.927,
+          0.0293,
+          149.9999
+        ],
+        "pressed": [
+          0.9132,
+          0.0318,
+          149.9999
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "face": "warning-solid",
+      "oklch": {
+        "face": [
+          0.76,
+          0.12,
+          88
+        ],
+        "hover": [
+          0.734,
+          0.1168,
+          88
+        ],
+        "pressed": [
+          0.7184,
+          0.1148,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "face": "warning-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.03,
+          88
+        ],
+        "hover": [
+          0.928,
+          0.033,
+          88
+        ],
+        "pressed": [
+          0.9148,
+          0.0348,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "face": "danger-solid",
+      "oklch": {
+        "face": [
+          0.56,
+          0.145,
+          33
+        ],
+        "hover": [
+          0.5776,
+          0.1392,
+          33
+        ],
+        "pressed": [
+          0.582,
+          0.1378,
+          33
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "face": "danger-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.02,
+          33.0001
+        ],
+        "hover": [
+          0.9285,
+          0.0258,
+          33.0001
+        ],
+        "pressed": [
+          0.9156,
+          0.0292,
+          33.0001
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "face": "info-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.12,
+          235
+        ],
+        "hover": [
+          0.715,
+          0.1169,
+          235
+        ],
+        "pressed": [
+          0.7,
+          0.115,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "light",
+      "face": "info-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.02,
+          234.9999
+        ],
+        "hover": [
+          0.9275,
+          0.0237,
+          235
+        ],
+        "pressed": [
+          0.914,
+          0.026,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "success-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.135,
+          150
+        ],
+        "hover": [
+          0.715,
+          0.1317,
+          150
+        ],
+        "pressed": [
+          0.7,
+          0.1296,
+          150
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "success-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.042,
+          150
+        ],
+        "hover": [
+          0.2775,
+          0.0467,
+          150
+        ],
+        "pressed": [
+          0.294,
+          0.0494,
+          150
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "warning-solid",
+      "oklch": {
+        "face": [
+          0.76,
+          0.12,
+          88
+        ],
+        "hover": [
+          0.734,
+          0.1168,
+          88
+        ],
+        "pressed": [
+          0.7184,
+          0.1148,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "warning-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.036,
+          88
+        ],
+        "hover": [
+          0.279,
+          0.0405,
+          88
+        ],
+        "pressed": [
+          0.2964,
+          0.0431,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "danger-solid",
+      "oklch": {
+        "face": [
+          0.56,
+          0.145,
+          33
+        ],
+        "hover": [
+          0.5776,
+          0.1392,
+          33
+        ],
+        "pressed": [
+          0.582,
+          0.1378,
+          33
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "danger-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.05,
+          33
+        ],
+        "hover": [
+          0.2735,
+          0.0543,
+          33
+        ],
+        "pressed": [
+          0.2876,
+          0.0568,
+          33
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "info-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.12,
+          235
+        ],
+        "hover": [
+          0.715,
+          0.1169,
+          235
+        ],
+        "pressed": [
+          0.7,
+          0.115,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "dark",
+      "face": "info-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.036,
+          235
+        ],
+        "hover": [
+          0.2765,
+          0.0397,
+          235
+        ],
+        "pressed": [
+          0.2924,
+          0.0419,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "success-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.135,
+          150
+        ],
+        "hover": [
+          0.715,
+          0.1317,
+          150
+        ],
+        "pressed": [
+          0.7,
+          0.1296,
+          150
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "success-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.025,
+          149.9999
+        ],
+        "hover": [
+          0.927,
+          0.0293,
+          149.9999
+        ],
+        "pressed": [
+          0.9132,
+          0.0318,
+          149.9999
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "warning-solid",
+      "oklch": {
+        "face": [
+          0.76,
+          0.12,
+          88
+        ],
+        "hover": [
+          0.734,
+          0.1168,
+          88
+        ],
+        "pressed": [
+          0.7184,
+          0.1148,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "warning-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.03,
+          88
+        ],
+        "hover": [
+          0.928,
+          0.033,
+          88
+        ],
+        "pressed": [
+          0.9148,
+          0.0348,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "danger-solid",
+      "oklch": {
+        "face": [
+          0.56,
+          0.145,
+          33
+        ],
+        "hover": [
+          0.5776,
+          0.1392,
+          33
+        ],
+        "pressed": [
+          0.582,
+          0.1378,
+          33
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "danger-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.02,
+          33.0001
+        ],
+        "hover": [
+          0.9285,
+          0.0258,
+          33.0001
+        ],
+        "pressed": [
+          0.9156,
+          0.0292,
+          33.0001
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "info-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.12,
+          235
+        ],
+        "hover": [
+          0.715,
+          0.1169,
+          235
+        ],
+        "pressed": [
+          0.7,
+          0.115,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "light-more",
+      "face": "info-wash",
+      "oklch": {
+        "face": [
+          0.95,
+          0.02,
+          234.9999
+        ],
+        "hover": [
+          0.9275,
+          0.0237,
+          235
+        ],
+        "pressed": [
+          0.914,
+          0.026,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "success-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.135,
+          150
+        ],
+        "hover": [
+          0.715,
+          0.1317,
+          150
+        ],
+        "pressed": [
+          0.7,
+          0.1296,
+          150
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "success-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.042,
+          150
+        ],
+        "hover": [
+          0.2775,
+          0.0467,
+          150
+        ],
+        "pressed": [
+          0.294,
+          0.0494,
+          150
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "warning-solid",
+      "oklch": {
+        "face": [
+          0.76,
+          0.12,
+          88
+        ],
+        "hover": [
+          0.734,
+          0.1168,
+          88
+        ],
+        "pressed": [
+          0.7184,
+          0.1148,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "warning-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.036,
+          88
+        ],
+        "hover": [
+          0.279,
+          0.0405,
+          88
+        ],
+        "pressed": [
+          0.2964,
+          0.0431,
+          88
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "danger-solid",
+      "oklch": {
+        "face": [
+          0.56,
+          0.145,
+          33
+        ],
+        "hover": [
+          0.5776,
+          0.1392,
+          33
+        ],
+        "pressed": [
+          0.582,
+          0.1378,
+          33
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "danger-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.05,
+          33
+        ],
+        "hover": [
+          0.2735,
+          0.0543,
+          33
+        ],
+        "pressed": [
+          0.2876,
+          0.0568,
+          33
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "info-solid",
+      "oklch": {
+        "face": [
+          0.74,
+          0.12,
+          235
+        ],
+        "hover": [
+          0.715,
+          0.1169,
+          235
+        ],
+        "pressed": [
+          0.7,
+          0.115,
+          235
+        ]
+      }
+    },
+    {
+      "theme": "dark-more",
+      "face": "info-wash",
+      "oklch": {
+        "face": [
+          0.25,
+          0.036,
+          235
+        ],
+        "hover": [
+          0.2765,
+          0.0397,
+          235
+        ],
+        "pressed": [
+          0.2924,
+          0.0419,
+          235
+        ]
       }
     }
   ]

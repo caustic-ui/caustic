@@ -158,8 +158,57 @@ rampOrder('gray-light', T.grayLight, 'desc');
 rampOrder('gray-dark', T.grayDark, 'asc');
 // Validated inside runTokenBuild() below.
 
+/* ── Tone state faces (tokens.mjs toneStates) ── A state is its face mixed toward its ink in OKLab, as the emitted
+   color-mix(in oklab, ink step, face) does. The face and ink are read through the theme, so the increased-contrast
+   branch and the tint sweep see the same value the browser draws. */
+const toLab = ([L, C, h]) => [
+  L,
+  C * Math.cos((h * Math.PI) / 180),
+  C * Math.sin((h * Math.PI) / 180),
+];
+const toLch = ([L, a, b]) => {
+  const h = (Math.atan2(b, a) * 180) / Math.PI;
+  return [L, Math.hypot(a, b), h < 0 ? h + 360 : h];
+};
+function toneStateOklch(theme, name) {
+  const [face, ink, step] = T.toneStates[name];
+  const f = toLab(primitive(specOf(theme, face)));
+  const k = toLab(primitive(specOf(theme, ink)));
+  return toLch(f.map((x, i) => x * (1 - step) + k[i] * step));
+}
+/** Gamma-encoded sRGB back to OKLCH: what a drawn colour measures after gamut mapping. */
+function srgbToOklch(srgb) {
+  const [r, g, b] = srgb.map(dec);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return toLch([
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ]);
+}
+/** Face, hover and pressed of every toned face in every theme, measured as drawn (gamut-mapped sRGB back to OKLCH).
+    G0 reads this from contrast.json and checks that a state keeps the hue and chroma of its face. */
+function toneStateReport() {
+  const faces = [...new Set(Object.values(T.toneStates).map(([face]) => face))];
+  const measure = (theme, name) => srgbToOklch(resolveRgb(theme, name).rgb).map(r4);
+  return [...MODES, ...Object.keys(MORE)].flatMap((theme) =>
+    faces.map((face) => ({
+      theme,
+      face,
+      oklch: {
+        face: measure(theme, face),
+        hover: measure(theme, `${face}-hover`),
+        pressed: measure(theme, `${face}-pressed`),
+      },
+    })),
+  );
+}
+
 /* ── Contrast validation ── */
 function resolveRgb(theme, name) {
+  if (name in T.toneStates) return { rgb: toSrgb(...toneStateOklch(theme, name)), alpha: 1 };
   const spec = name in themeMap(theme) ? specOf(theme, name) : name;
   const { alpha } = parse(spec);
   return { rgb: toSrgb(...primitive(spec)), alpha };
@@ -515,6 +564,14 @@ const themeBlock = (theme) => {
     v('color-tint-hover', 'color-mix(in oklab, currentColor 12%, transparent)'),
     v('color-tint-pressed', 'color-mix(in oklab, currentColor 20%, transparent)'),
   );
+  // Hover and pressed of a toned face: the face moved toward its own ink, so the hue stays (tokens.mjs toneStates).
+  for (const [name, [face, ink, step]] of Object.entries(T.toneStates))
+    out.push(
+      v(
+        `color-${name}`,
+        `color-mix(in oklab, var(--${P}-color-${ink}) ${pct(step)}, var(--${P}-color-${face}))`,
+      ),
+    );
   out.push('  /* opaque interaction fills over each surface (see FILLS) */');
   for (const f of FILLS)
     for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
@@ -575,6 +632,7 @@ const scopedTailwindThemeDecls = [
   ),
   `  --color-tint-hover: var(--${P}-color-tint-hover);`,
   `  --color-tint-pressed: var(--${P}-color-tint-pressed);`,
+  ...Object.keys(T.toneStates).map((name) => `  --color-${name}: var(--${P}-color-${name});`),
   ...Object.keys(T.elevation.light).map((k) => `  --shadow-${k}: var(--${P}-elevation-${k});`),
   `  --shadow-focus: var(--${P}-focus);`,
   `  --shadow-focus-field: var(--${P}-focus-field);`,
@@ -959,7 +1017,7 @@ export function runTokenBuild(options = {}) {
     emit('tokens.core.json', JSON.stringify(core, null, 2));
     emit('tokens.light.json', JSON.stringify(semantic('light'), null, 2));
     emit('tokens.dark.json', JSON.stringify(semantic('dark'), null, 2));
-    const report = { version: T.meta.version, hueSweep, results };
+    const report = { version: T.meta.version, hueSweep, results, toneStates: toneStateReport() };
     emit('contrast.json', JSON.stringify(report, null, 2));
     emit('contrast.js', `window.CS_CONTRAST = ${JSON.stringify(report)};\n`);
     const {
@@ -998,6 +1056,8 @@ export function runTokenBuild(options = {}) {
       typeCompact,
       tintInputs,
       depthShadows,
+      toneStates,
+      toneStateSteps,
     } = T;
     const resolved = {};
     for (const theme of MODES) {
@@ -1073,6 +1133,8 @@ export function runTokenBuild(options = {}) {
       typeCompact,
       tintInputs,
       depthShadows,
+      toneStates,
+      toneStateSteps,
     };
     emit('tokens.js', `window.CS_TOKENS = ${JSON.stringify(source)};\n`);
     emit(
@@ -1142,6 +1204,7 @@ function tailwindTheme() {
     add(`color-${kebab(name)}`, `var(--${P}-color-${kebab(name)})`);
   add('color-tint-hover', `var(--${P}-color-tint-hover)`);
   add('color-tint-pressed', `var(--${P}-color-tint-pressed)`);
+  for (const name of Object.keys(T.toneStates)) add(`color-${name}`, `var(--${P}-color-${name})`);
   L.push('', '  /* radius */');
   for (const k of Object.keys(T.radius)) add(`radius-${k}`, `var(--${P}-radius-${k})`);
   add('radius-window', `var(--${P}-studio-window-radius)`);
@@ -1426,7 +1489,12 @@ function allowlist() {
     opacity: [0, 100, ...Object.values(T.opacity).map((o) => Math.round(o * 100))],
     fontWeights: ['normal', 'medium'],
     arbitraryPx: ['0.5px', '1px', '1.5px', '2px'],
-    semanticColors: [...Object.keys(T.themes.light).map(kebab), 'tint-hover', 'tint-pressed'],
+    semanticColors: [
+      ...Object.keys(T.themes.light).map(kebab),
+      'tint-hover',
+      'tint-pressed',
+      ...Object.keys(T.toneStates),
+    ],
     textRoles: Object.keys(T.type),
     radii: [...Object.keys(T.radius), 'window', 'panel', 'toolbar', 'toolbar-item', 'toast'],
   };
