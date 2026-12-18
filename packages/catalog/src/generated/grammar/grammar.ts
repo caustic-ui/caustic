@@ -23,11 +23,13 @@ import {
   type CompositionArchetypeGrammar,
 } from './archetypes/index.ts';
 import {
+  ClauseExpression,
   GapRoleRef,
   InsetRoleRef,
   Invariant,
   SpaceRoleRef,
   ThemeTokenRef,
+  type ClauseExpressionGrammar,
   type InvariantGrammar,
   type SpaceRoleOrNone,
 } from './grammar-values.ts';
@@ -54,6 +56,16 @@ function uniqueBy<T>(itemSchema: z.ZodType<T>, keyOf: (item: T) => string, label
     });
 }
 
+/** Every clause (BL1, SL3, a mood invariant, a page policy …) may say how it shows in light and dark. */
+function clause<T extends z.ZodRawShape>(shape: T) {
+  return z.object({ ...shape, expression: ClauseExpression.optional() });
+}
+
+/** Fields every clause carries. */
+export interface ClauseGrammar {
+  expression?: ClauseExpressionGrammar | undefined;
+}
+
 // ---- Domain A: Boundary & Surface Law (BL1-BL3) ----
 
 const SurfaceMode = z.object({
@@ -71,19 +83,19 @@ const SurfaceMode = z.object({
 const BoundaryDomain = z.object({
   id: z.literal('boundary'),
   title: z.string(),
-  BL1: z.object({
+  BL1: clause({
     title: z.string(),
     escalationOrder: z.tuple([z.literal('space'), z.literal('surface'), z.literal('hairline')]),
     hairline: Invariant,
     rule: z.string(),
     neverDuplicate: z.array(z.string()),
   }),
-  BL2: z.object({
+  BL2: clause({
     title: z.string(),
     rule: z.string(),
     modes: uniqueBy(SurfaceMode, (m) => m.id, 'surface mode'),
   }),
-  BL3: z.object({
+  BL3: clause({
     title: z.string(),
     symmetricBandRule: z.object({
       role: GapRoleRef,
@@ -113,25 +125,25 @@ const SpatialDecisionRow = z.object({
 const SpatialDomain = z.object({
   id: z.literal('spatial'),
   title: z.string(),
-  SL1: z.object({
+  SL1: clause({
     title: z.string(),
     rule: z.string(),
     forbiddenSiblingUtilities: z.array(z.string()),
     legalMarginExemptions: uniqueBy(MarginExemption, (m) => m.id, 'margin exemption'),
   }),
-  SL2: z.object({
+  SL2: clause({
     title: z.string(),
     minTierJumpRatio: z.number(),
     lockupToControlJumpRatio: z.number(),
     lockupToControlExample: z.string(),
     rule: z.string(),
   }),
-  SL3: z.object({
+  SL3: clause({
     title: z.string(),
     rule: z.string(),
     matrix: uniqueBy(SpatialDecisionRow, (r) => r.id, 'spatial decision row'),
   }),
-  SL4: z.object({
+  SL4: clause({
     title: z.string(),
     insetRoles: z.array(InsetRoleRef).min(1),
     gapRoles: z.array(GapRoleRef).min(1),
@@ -154,12 +166,12 @@ const SizingFamily = z.object({
 const SizingDomain = z.object({
   id: z.literal('sizing'),
   title: z.string(),
-  SZ1: z.object({
+  SZ1: clause({
     title: z.string(),
     rule: z.string(),
     families: uniqueBy(SizingFamily, (f) => f.id, 'sizing family'),
   }),
-  SZ2: z.object({
+  SZ2: clause({
     title: z.string(),
     iconScale: z.record(z.string(), ThemeTokenRef),
     iconBoxRule: z.string(),
@@ -194,7 +206,7 @@ const TypographicPairing = z.object({
 const TypographyDomain = z.object({
   id: z.literal('typography'),
   title: z.string(),
-  TL1: z.object({
+  TL1: clause({
     title: z.string(),
     minFloor: Invariant,
     responsiveBreakpoint: Invariant,
@@ -202,7 +214,7 @@ const TypographyDomain = z.object({
     uiScale: uniqueBy(TypeRoleStep, (s) => s.role, 'UI type role'),
     codeScale: uniqueBy(TypeRoleStep, (s) => s.role, 'code type role'),
   }),
-  TL2: z.object({
+  TL2: clause({
     title: z.string(),
     weights: z.object({
       regular: z.object({
@@ -226,12 +238,12 @@ const TypographyDomain = z.object({
     ),
     slotSpecificityRule: z.string(),
   }),
-  TL3: z.object({
+  TL3: clause({
     title: z.string(),
     rule: z.string(),
     pairings: uniqueBy(TypographicPairing, (p) => p.code, 'typographic pairing'),
   }),
-  TL4: z.object({
+  TL4: clause({
     title: z.string(),
     headingWrap: z.string(),
     ligatureSuppression: z.object({
@@ -273,20 +285,20 @@ const TypographyDomain = z.object({
 const GeometryDomain = z.object({
   id: z.literal('geometry'),
   title: z.string(),
-  GL1: z.object({
+  GL1: clause({
     title: z.string(),
     squircleMultiplier: z.number(),
     fallbackScale: z.number(),
     radii: z.array(ThemeTokenRef).min(1),
     fullRadiusRule: z.string(),
   }),
-  GL2: z.object({
+  GL2: clause({
     title: z.string(),
     formula: z.string(),
     concentricInnerRadius: z.record(z.enum(RADIUS_TOKENS), z.enum(RADIUS_TOKENS)),
     nestingRule: z.string(),
   }),
-  GL3: z.object({
+  GL3: clause({
     title: z.string(),
     rule: z.string(),
     restingCue: z.string(),
@@ -296,13 +308,13 @@ const GeometryDomain = z.object({
 
 // ---- Domain F: Creative Composition Grammar (CG) ----
 
-const MoodInvariant = z.object({
+const MoodInvariant = clause({
   id: z.string(),
   title: z.string(),
   rule: z.string(),
 });
 
-const AntiPattern = z.object({
+const AntiPattern = clause({
   id: z.string(),
   name: z.string(),
   violates: z.string(),
@@ -331,7 +343,7 @@ const ShellDimension = z.object({
   role: z.string(),
 });
 
-const PageLayoutPolicy = z.object({
+const PageLayoutPolicy = clause({
   id: z.string().regex(/^PL\d+$/),
   title: z.string(),
   rule: z.string(),
@@ -363,19 +375,19 @@ export interface SurfaceModeGrammar {
 export interface BoundaryDomainGrammar {
   id: 'boundary';
   title: string;
-  BL1: {
+  BL1: ClauseGrammar & {
     title: string;
     escalationOrder: ['space', 'surface', 'hairline'];
     hairline: InvariantGrammar;
     rule: string;
     neverDuplicate: string[];
   };
-  BL2: {
+  BL2: ClauseGrammar & {
     title: string;
     rule: string;
     modes: SurfaceModeGrammar[];
   };
-  BL3: {
+  BL3: ClauseGrammar & {
     title: string;
     symmetricBandRule: {
       role: SpaceRoleOrNone;
@@ -390,7 +402,7 @@ export interface BoundaryDomainGrammar {
 export interface SpatialDomainGrammar {
   id: 'spatial';
   title: string;
-  SL1: {
+  SL1: ClauseGrammar & {
     title: string;
     rule: string;
     forbiddenSiblingUtilities: string[];
@@ -400,14 +412,14 @@ export interface SpatialDomainGrammar {
       purpose: string;
     }[];
   };
-  SL2: {
+  SL2: ClauseGrammar & {
     title: string;
     minTierJumpRatio: number;
     lockupToControlJumpRatio: number;
     lockupToControlExample: string;
     rule: string;
   };
-  SL3: {
+  SL3: ClauseGrammar & {
     title: string;
     rule: string;
     matrix: {
@@ -417,7 +429,7 @@ export interface SpatialDomainGrammar {
       role: SpaceRoleOrNone;
     }[];
   };
-  SL4: {
+  SL4: ClauseGrammar & {
     title: string;
     insetRoles: SpaceRoleOrNone[];
     gapRoles: SpaceRoleOrNone[];
@@ -429,7 +441,7 @@ export interface SpatialDomainGrammar {
 export interface SizingDomainGrammar {
   id: 'sizing';
   title: string;
-  SZ1: {
+  SZ1: ClauseGrammar & {
     title: string;
     rule: string;
     families: {
@@ -443,7 +455,7 @@ export interface SizingDomainGrammar {
       notes: string;
     }[];
   };
-  SZ2: {
+  SZ2: ClauseGrammar & {
     title: string;
     iconScale: Record<string, ThemeToken>;
     iconBoxRule: string;
@@ -466,7 +478,7 @@ export interface TypeRoleStepGrammar {
 export interface TypographyDomainGrammar {
   id: 'typography';
   title: string;
-  TL1: {
+  TL1: ClauseGrammar & {
     title: string;
     minFloor: InvariantGrammar;
     responsiveBreakpoint: InvariantGrammar;
@@ -474,7 +486,7 @@ export interface TypographyDomainGrammar {
     uiScale: TypeRoleStepGrammar[];
     codeScale: TypeRoleStepGrammar[];
   };
-  TL2: {
+  TL2: ClauseGrammar & {
     title: string;
     weights: {
       regular: { value: 400; utility: 'font-normal'; uses: string };
@@ -484,7 +496,7 @@ export interface TypographyDomainGrammar {
     inkHierarchy: { tier: number; token: string; role: string }[];
     slotSpecificityRule: string;
   };
-  TL3: {
+  TL3: ClauseGrammar & {
     title: string;
     rule: string;
     pairings: {
@@ -498,7 +510,7 @@ export interface TypographyDomainGrammar {
       notes: string;
     }[];
   };
-  TL4: {
+  TL4: ClauseGrammar & {
     title: string;
     headingWrap: string;
     ligatureSuppression: {
@@ -538,20 +550,20 @@ export interface TypographyDomainGrammar {
 export interface GeometryDomainGrammar {
   id: 'geometry';
   title: string;
-  GL1: {
+  GL1: ClauseGrammar & {
     title: string;
     squircleMultiplier: number;
     fallbackScale: number;
     radii: ThemeToken[];
     fullRadiusRule: string;
   };
-  GL2: {
+  GL2: ClauseGrammar & {
     title: string;
     formula: string;
     concentricInnerRadius: Record<RadiusTokenId, RadiusTokenId>;
     nestingRule: string;
   };
-  GL3: {
+  GL3: ClauseGrammar & {
     title: string;
     rule: string;
     restingCue: string;
@@ -562,15 +574,15 @@ export interface GeometryDomainGrammar {
 export interface CompositionDomainGrammar {
   id: 'composition';
   title: string;
-  moodInvariants: { id: string; title: string; rule: string }[];
+  moodInvariants: (ClauseGrammar & { id: string; title: string; rule: string })[];
   archetypes: CompositionArchetypeGrammar[];
-  antiPatterns: {
+  antiPatterns: (ClauseGrammar & {
     id: string;
     name: string;
     violates: string;
     symptom: string;
     remedy: string;
-  }[];
+  })[];
 }
 
 export interface PageWidthTierGrammar {
@@ -584,7 +596,7 @@ export interface ShellDimensionGrammar {
   role: string;
 }
 
-export interface PageLayoutPolicyGrammar {
+export interface PageLayoutPolicyGrammar extends ClauseGrammar {
   id: string;
   title: string;
   rule: string;

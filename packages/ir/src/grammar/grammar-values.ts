@@ -40,6 +40,16 @@ export const Invariant: z.ZodType<InvariantGrammar> = z.object({
   reason: z.string().min(1),
 });
 
+/** How a clause shows in each colour mode. Optional; no clause carries one yet. */
+export interface ClauseExpressionGrammar {
+  light: string;
+  dark: string;
+}
+export const ClauseExpression: z.ZodType<ClauseExpressionGrammar> = z.object({
+  light: z.string().min(1),
+  dark: z.string().min(1),
+});
+
 /** Keys whose number is a relation or an order, not a size a theme picks. */
 const NUMBER_KEY = /(?:Ratio|Em)$|^(?:squircleMultiplier|fallbackScale|tier|weight)$/;
 /** A pixel size written as text. */
