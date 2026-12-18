@@ -20,6 +20,18 @@ export declare const contrastRules: readonly (readonly [string, string, number, 
 export declare const spaceCanonical: readonly number[];
 export declare const space: Readonly<Record<string, number>>;
 export declare const spaceSemantic: Readonly<Record<string, number>>;
+export declare const spaceRoles: Readonly<
+  Record<
+    string,
+    {
+      readonly kind: 'inset' | 'gap';
+      readonly compact: number;
+      readonly default: number;
+      readonly spacious: number;
+      readonly pad?: string;
+    }
+  >
+>;
 export declare const stroke: Readonly<Record<string, number>>;
 export declare const inset: Readonly<Record<string, readonly [number, number]>>;
 export declare const radius: Readonly<Record<string, number>>;

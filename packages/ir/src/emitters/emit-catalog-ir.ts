@@ -92,6 +92,71 @@ export function themeTokenEntries(): [string, string][] {
   ];
 }
 
+const SPACE_DENSITIES = ['compact', 'default', 'spacious'] as const;
+
+/**
+ * Ordering rules between space roles, checked in every density so a theme can never make a label sit closer to its
+ * input than a lockup, or a section closer than the blocks inside it. Each entry reads `a >= factor * b` (or `>` when
+ * strict).
+ */
+const SPACE_ROLE_ORDER: readonly {
+  readonly a: string;
+  readonly b: string;
+  readonly factor: number;
+  readonly strict: boolean;
+}[] = [
+  { a: 'label', b: 'lockup', factor: 1, strict: true },
+  { a: 'inline', b: 'label', factor: 1, strict: false },
+  { a: 'part', b: 'block', factor: 1, strict: true },
+  { a: 'fields', b: 'label', factor: 2, strict: false },
+  { a: 'fieldsets', b: 'fields', factor: 2, strict: false },
+  { a: 'stack', b: 'block', factor: 2, strict: false },
+  { a: 'band', b: 'stack', factor: 1, strict: false },
+  { a: 'turn', b: 'beat', factor: 2, strict: false },
+];
+
+/**
+ * G-7 and G-8: space role names collide with no other spacing name and with no other role, every role is emitted
+ * where gap-<role> and p-<role> can reach it, and the ordering rules hold in all three densities. `rootCss` is the
+ * built caustic.css and `themeCss` the built theme.css.
+ */
+export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
+  const problems: string[] = [];
+  const roles = Object.entries(T.spaceRoles);
+  const count = (css: string, name: string) => css.split(`${name}:`).length - 1;
+  const seen = new Set<string>();
+  for (const [role, spec] of roles) {
+    if (seen.has(role)) problems.push(`space role ${role}: listed twice`);
+    seen.add(role);
+    if (count(rootCss, `--cs-space-${role}`) !== 1)
+      problems.push(`space role ${role}: --cs-space-${role} must be defined exactly once`);
+    const spacing = `--spacing-${role}`;
+    const target = spec.pad ? `var(--cs-${spec.pad})` : `var(--cs-space-${role})`;
+    if (count(themeCss, spacing) !== 1)
+      problems.push(`space role ${role}: ${spacing} collides with another spacing name`);
+    else if (!themeCss.includes(`${spacing}: ${target};`))
+      problems.push(`space role ${role}: ${spacing} must point at ${target}`);
+    if (spec.pad && T.spaceSemantic[spec.pad] !== spec.default)
+      problems.push(`space role ${role}: default must keep the ${spec.pad} value`);
+  }
+  for (const density of SPACE_DENSITIES) {
+    for (const { a, b, factor, strict } of SPACE_ROLE_ORDER) {
+      const left = T.spaceRoles[a]?.[density];
+      const right = T.spaceRoles[b]?.[density];
+      if (left === undefined || right === undefined) {
+        problems.push(`space role order: ${a} or ${b} is not a role`);
+        continue;
+      }
+      const ok = strict ? left > factor * right : left >= factor * right;
+      if (!ok)
+        problems.push(
+          `space role order (${density}): ${a} ${left} must be ${strict ? '>' : '>='} ${factor === 1 ? '' : `${factor} x `}${b} ${right}`,
+        );
+    }
+  }
+  return problems;
+}
+
 function buildTokenScalesData(): {
   tsText: string;
   json: TokenScalesBundleJson;
@@ -313,6 +378,35 @@ function buildTokenScalesData(): {
     '/** Values in the default theme, only for showing "gap-xl (24px by default)". Never compute layout from these. */',
     'export const THEME_TOKEN_DEFAULT: Readonly<Record<ThemeToken, string>> = {',
     fmtStringRecord(themeTokens),
+    '};',
+    '',
+    '/** Space roles: what a gap or an inset is for (gap-part, p-dialog). The CSS variable is `--cs-space-<role>`. */',
+    'export const SPACE_ROLES = [',
+    fmtStringTuple(Object.keys(T.spaceRoles)),
+    '] as const;',
+    'export type SpaceRole = (typeof SPACE_ROLES)[number];',
+    '',
+    'export const SPACE_DENSITIES = [' +
+      SPACE_DENSITIES.map((d) => `'${d}'`).join(', ') +
+      '] as const;',
+    'export type SpaceDensity = (typeof SPACE_DENSITIES)[number];',
+    '',
+    'export interface SpaceRoleScale {',
+    '  /** `inset` goes with p-*, px-*, py-*; `gap` goes with gap-*. */',
+    "  readonly kind: 'inset' | 'gap';",
+    '  readonly compact: number;',
+    '  readonly default: number;',
+    '  readonly spacious: number;',
+    '}',
+    '',
+    '/** Pixels per density. Only `default` is emitted as CSS today; checkers and docs read the rest from here. */',
+    'export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {',
+    Object.entries(T.spaceRoles)
+      .map(
+        ([role, r]) =>
+          `  ${fmtKey(role)}: { kind: '${r.kind}', compact: ${r.compact}, default: ${r.default}, spacious: ${r.spacious} },`,
+      )
+      .join('\n'),
     '};',
     '',
   ].join('\n');
