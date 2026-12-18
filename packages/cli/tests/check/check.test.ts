@@ -112,6 +112,19 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('token-literal: a literal z-index is an error; 0, 1, -1 and the layer tokens pass', async () => {
+    const fs = await findings('token-literal-z-index.tsx');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        'token-literal:6:error:z-[999]',
+        'token-literal:6:error:zIndex: 50',
+        'token-literal:7:error:-z-[5]',
+        "token-literal:7:error:zIndex: '200'",
+      ],
+    );
+  });
+
   void it('token-literal: exempts CSS grid track templates while still flagging padding, gaps and non-grid widths', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'caustic-check-grid-'));
     try {

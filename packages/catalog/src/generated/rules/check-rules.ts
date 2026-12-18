@@ -89,18 +89,19 @@ export const CHECK_RULES: CheckRule[] = [
     severityNote:
       '`error` for colours and for lengths where a token exists; `warning` for other lengths.',
     catches:
-      "a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`).",
+      "a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`). A literal stacking order is an error: `z-[999]`, `style={{ zIndex: 50 }}`; `0`, `1` and `-1` pass, and so do the layer tokens (`z-(--cs-z-popover)`, `zIndex: 'var(--cs-z-dialog)'`).",
     extra: [
       '| Literal | Severity | Examples |',
       '|---|---|---|',
       "| Colour (hex, `rgb()`, `hsl()`, `oklch()`, named colours) | `error` | `bg-[#0a84ff]`, `style={{ color: 'red' }}` |",
       '| Length on type, radius or shadow | `error` | `text-[16px]`, `leading-[20px]`, `rounded-[28px]`, `shadow-[0_4px_12px_…]`, `style={{ fontSize: 13 }}` |',
       '| Other length (layout widths, heights, grid tracks, offsets) | `warning` | `max-w-[42rem]`, `grid-cols-[1fr_340px]`, `top-[42px]` |',
+      '| Stacking order other than 0, 1 or -1 | `error` | `z-[999]`, `style={{ zIndex: 50 }}` |',
       '',
       "Layout lengths are warnings because a screen's own widths and tracks are legitimate; still prefer a size token (`w-(--cs-size-…)`, `max-w-…`) when one fits.",
     ].join('\n'),
     why: 'Literals do not follow the theme or density, and they skip the contrast guarantees the tokens carry.',
-    fix: "Replace the literal with a utility, or reference a token in the arbitrary value: `w-(--cs-size-color-picker-w)`, `shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]`. For runtime data (a colour the user picked), set a custom property in `style` and read it with a utility: `style={{ '--swatch': color }}` and `bg-(--swatch)`.",
+    fix: "Replace the literal with a utility, or reference a token in the arbitrary value: `w-(--cs-size-color-picker-w)`, `shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]`. For a stacking order, use the layer token: `z-(--cs-z-sticky)`, `z-(--cs-z-popover)`, `z-(--cs-z-dialog)`, `z-(--cs-z-toast)`. For runtime data (a colour the user picked), set a custom property in `style` and read it with a utility: `style={{ '--swatch': color }}` and `bg-(--swatch)`.",
   },
   {
     id: 'token-dark-variant',

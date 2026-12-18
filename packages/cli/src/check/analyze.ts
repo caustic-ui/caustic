@@ -162,6 +162,18 @@ const SEMANTIC_SPACE_VALUE = /^(?:px|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl)$/;
 const PRIMARY_SCOPE_INTRINSIC = new Set(['section', 'header', 'footer']);
 const MAX_CLASS_BRANCHES = 32;
 
+// token-literal: a stacking order other than these is a literal where a layer token (--cs-z-*) exists.
+const PLAIN_Z_INDEX = new Set([0, 1, -1]);
+const Z_INDEX_FIX =
+  'Use the layer token for the job: z-(--cs-z-sticky), z-(--cs-z-chrome), z-(--cs-z-popover), z-(--cs-z-dialog), z-(--cs-z-toast), or zIndex: "var(--cs-z-popover)" in style. Only 0, 1 and -1 may be literal.';
+/** The integer in `z-[60]`, `-z-[5]`, or `z-[ -2 ]`; undefined for any other utility (tokens, var() references). */
+function zIndexLiteral(utility: string): number | undefined {
+  const m = utility.match(/^(-?)z-\[\s*(-?\d+)\s*\]$/);
+  if (!m) return undefined;
+  const n = Number(m[2]);
+  return m[1] ? -n : n;
+}
+
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
 
 function isPositiveSpaceValue(value: string, allowSurface: boolean): boolean {
@@ -1073,6 +1085,9 @@ export function analyzeFile(
       }
     }
     checkMotionClass(cls, utility, arb, at);
+    const z = zIndexLiteral(utility);
+    if (z !== undefined && !PLAIN_Z_INDEX.has(z))
+      report('token-literal', at, cls, `"${cls}" hard-codes the stacking order ${z}.`, Z_INDEX_FIX);
     if (BANNED_WEIGHT_UTILS.has(utility)) {
       report(
         'typo-semibold-banned',
@@ -1757,6 +1772,27 @@ export function analyzeFile(
       const key = ts.isIdentifier(p.name) || ts.isStringLiteral(p.name) ? p.name.text : undefined;
       if (!key || key.startsWith('--')) continue; // custom properties carry runtime data: allowed
       const v = unwrapExpr(p.initializer);
+      if (key === 'zIndex' || key === 'z-index') {
+        const z = ts.isNumericLiteral(v)
+          ? Number(v.text)
+          : ts.isPrefixUnaryExpression(v) &&
+              v.operator === ts.SyntaxKind.MinusToken &&
+              ts.isNumericLiteral(v.operand)
+            ? -Number(v.operand.text)
+            : (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) &&
+                /^\s*-?\d+\s*$/.test(v.text)
+              ? Number(v.text)
+              : undefined;
+        if (z !== undefined && !PLAIN_Z_INDEX.has(z))
+          report(
+            'token-literal',
+            p.getStart(),
+            p.getText(sf),
+            `Inline style zIndex hard-codes the stacking order ${z}.`,
+            Z_INDEX_FIX,
+          );
+        continue;
+      }
       if (MOTION_STYLE_TIME.test(key) || MOTION_STYLE_CURVE.test(key)) {
         if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))
           reportMotion(p.getStart(), p.getText(sf), `Inline style ${key}`, v.text);
@@ -3029,6 +3065,8 @@ export function analyzeFile(
       'Wrap preview images in <AspectFrame ratio="16/9"> (or 4/3) or constrain with aspect-*/h-*/max-h-*.',
     );
   };
+
+
 
   // ---- walk ----
   const visit = (n: ts.Node) => {
