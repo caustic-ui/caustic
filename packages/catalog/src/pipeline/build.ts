@@ -25,6 +25,11 @@ import {
 } from '../generated/grammar/archetypes/_schema.ts';
 import { isExcludedFromCatalog } from '../specs/catalog-scope.ts';
 import { DesignGrammar, designGrammar } from '../generated/grammar/grammar.ts';
+import {
+  clauseCheckProblems,
+  clauseCoverageLine,
+  resolvedClauseChecks,
+} from '../generated/grammar/clause-checks.ts';
 import { catalogGuide } from '../specs/guide.ts';
 import { markdownFiles } from './emitters/catalog-to-context.emitter.ts';
 import { buildArchetypeGraph } from '../generated/rules/archetype-graph-builder.ts';
@@ -223,6 +228,10 @@ async function build() {
     );
   }
   const grammar = parsedGrammar.success ? parsedGrammar.data : designGrammar;
+  // G-1: every grammar clause names the check that enforces it, or why it is reviewed by eye.
+  for (const problem of clauseCheckProblems(grammar))
+    problems.invalid.push(`clause checks: ${problem}`);
+  process.stderr.write(`grammar ${clauseCoverageLine(grammar)}\n`);
   const grammarArchetypeIds = new Set(grammar.domains.composition.archetypes.map((a) => a.id));
   for (const id of authoredArchetypes.keys()) {
     if (!grammarArchetypeIds.has(id)) {
@@ -437,7 +446,10 @@ async function build() {
     ['archetype-graph.json', `${JSON.stringify(archetypeGraph, null, 2)}\n`],
     ['catalog.json', `${JSON.stringify(catalog, null, 2)}\n`],
     ['docs-catalog.json', `${JSON.stringify(docsCatalog, null, 2)}\n`],
-    ['grammar.json', `${JSON.stringify(grammar, null, 2)}\n`],
+    [
+      'grammar.json',
+      `${JSON.stringify({ ...grammar, clauseChecks: resolvedClauseChecks() }, null, 2)}\n`,
+    ],
     ['icons.json', `${JSON.stringify(iconsBundle, null, 2)}\n`],
   ]);
 

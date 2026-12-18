@@ -1,5 +1,6 @@
 // Renders generated/contexts/grammar.md from the typed DesignGrammar single source of truth (specs/grammar.ts).
 // Pure function so build.ts, CLI tools, and docs produce identical Markdown.
+import { clauseChecksText, type ClauseId } from '../../generated/grammar/clause-checks.ts';
 import type { DesignGrammar } from '../../generated/grammar/grammar.ts';
 
 const code = (s: string) => `\`${s}\``;
@@ -196,7 +197,9 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `### Mood Invariants (${composition.moodInvariants.length})`,
     '',
-    ...composition.moodInvariants.map((m, i) => `${i + 1}. **${m.title}.** ${m.rule}`),
+    ...composition.moodInvariants.map(
+      (m, i) => `${i + 1}. **${m.title}.** ${m.rule} ${clauseChecksText(`mood:${m.id}`)}`,
+    ),
     '',
     `### Generative Composition Archetypes (${composition.archetypes.length})`,
     '',
@@ -220,11 +223,11 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `### Creative Anti-Patterns (${composition.antiPatterns.length})`,
     '',
-    '| Anti-Pattern | Violates | Symptom | Remedy |',
-    '|---|---|---|---|',
+    '| Anti-Pattern | Violates | Symptom | Remedy | Checks |',
+    '|---|---|---|---|---|',
     ...composition.antiPatterns.map(
       (ap) =>
-        `| **${esc(ap.name)}** (${code(ap.id)}) | ${code(ap.violates)} | ${esc(ap.symptom)} | ${esc(ap.remedy)} |`,
+        `| **${esc(ap.name)}** (${code(ap.id)}) | ${code(ap.violates)} | ${esc(ap.symptom)} | ${esc(ap.remedy)} | ${esc(clauseChecksText(`anti:${ap.id}`))} |`,
     ),
     '',
 
@@ -235,7 +238,9 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     '### Page Layout & Shell Policies (PL1-PL6)',
     '',
-    ...pagePolicies.policies.map((p) => `- **${p.id} ${p.title}:** ${p.rule}`),
+    ...pagePolicies.policies.map(
+      (p) => `- **${p.id} ${p.title}:** ${p.rule} ${clauseChecksText(asClauseId(p.id))}`,
+    ),
     '',
     '### Page Width Tokens',
     '',
@@ -255,5 +260,45 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
   ];
 
-  return `${L.join('\n').trimEnd()}\n`;
+  return `${withClauseChecks(L).join('\n').trimEnd()}\n`;
+}
+
+const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL)\d+): /;
+
+/** The ClauseId of a page policy id such as "PL4". */
+function asClauseId(id: string): ClauseId {
+  const n = /^PL(\d+)$/.exec(id)?.[1];
+  if (n === undefined) throw new Error(`"${id}" is not a page policy id`);
+  return `PL${Number(n)}`;
+}
+
+/** Puts a "Checked by …" line under every `### BL1: …` style clause heading. */
+function withClauseChecks(lines: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    out.push(line);
+    const m = CLAUSE_HEADING.exec(line);
+    const clause = m?.[1];
+    if (clause === undefined) continue;
+    const text = clauseChecksText(clauseHeadingId(clause));
+    if (text !== '') out.push('', `> ${text}`);
+  }
+  return out;
+}
+
+function clauseHeadingId(clause: string): ClauseId {
+  const m = /^(BL|SL|SZ|TL|GL)(\d+)$/.exec(clause);
+  const n = Number(m?.[2]);
+  switch (m?.[1]) {
+    case 'BL':
+      return `BL${n}`;
+    case 'SL':
+      return `SL${n}`;
+    case 'SZ':
+      return `SZ${n}`;
+    case 'TL':
+      return `TL${n}`;
+    default:
+      return `GL${n}`;
+  }
 }

@@ -8,6 +8,8 @@ This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.js
 
 ### BL1: Boundary Escalation
 
+> Checks: `geometry-boundary-double` advisory, `layout-card-in-card` error.
+
 - **Escalation order:** `space` -> `surface` -> `hairline`
 - **Rule:** Separate content using the weakest sufficient boundary signal in order: Space -> Surface -> 1px Hairline. Never combine redundant boundaries for the same grouping.
 - Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.
@@ -17,6 +19,8 @@ This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.js
 - Never highlight selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised; always use the muted bg-fill-selected state layer across light and dark themes.
 
 ### BL2: 3-Mode Surface-Gap Inversion Matrix
+
+> Checks: `layout-section-gap` warning.
 
 Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse bezel and tile gaps to 4px while keeping generous 24px internal sheet padding.
 
@@ -28,6 +32,8 @@ Higher framing tightness inverts external gaps: unframed content breathes with w
 
 ### BL3: Hairline Governance
 
+> Checks: `layout-hairline-padding` advisory.
+
 - **Symmetric band divider:** Separate equal vertical bands with 1:1 optical symmetry: 24px gap before the rule and 24px top padding after the rule. (`gap-24 + border-t border-border-subtle pt-24`).
 - **Resting card borders:** Resting bg-surface cards on bg-bg carry no default outline border; apply shadow-edge only when a resting sheet sits on a same-luminance surface.
 - **Table headers:** Do not paint table headers with a heavy bg-bg-sunken fill; keep the header light and separate it from rows with a single 1px border-border-subtle bottom rule.
@@ -35,6 +41,8 @@ Higher framing tightness inverts external gaps: unframed content breathes with w
 ## Domain B: Spatial Decision Matrix & Jump Ratio (SL1-SL4)
 
 ### SL1: Role Separation & Legal Margin Exemptions
+
+> Checks: `layout-sibling-margin` warning.
 
 Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*). Padding belongs to containers; margin is reserved strictly for the four legal exemptions.
 
@@ -47,11 +55,15 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 
 ### SL2: Minimum Jump Ratio
 
+> Checks: `layout-proximity` warning.
+
 - **Minimum tier jump:** >= 2x across adjacent hierarchy tiers.
 - **Lockup-to-control jump:** 4x (gap-4 (label + description) -> gap-16 (stacked input or content block)).
 - **Rule:** Every step up in structural hierarchy increases separation by at least 2x so grouping reads instantaneously; a text lockup stepping to a stacked input or content block jumps 4x (4px -> 16px).
 
 ### SL3: Canonical Relationship-to-Token Decision Table
+
+> Review: Picking the row is a layout judgement; its values are checked by SL4.
 
 Choose spacing by structural relationship and density profile rather than guessing raw pixel numbers.
 
@@ -69,6 +81,8 @@ Choose spacing by structural relationship and density profile rather than guessi
 
 ### SL4: Polar 10-Step Canonical Ladder & Unified Surface Paddings
 
+> Checks: `layout-polar-ladder` warning, `token-literal` error.
+
 Use only the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96) for layout gaps and paddings; intermediate steps exist only for audited micro-geometry inside primitives.
 
 - **Canonical 10-step ladder (px):** `0`, `4`, `8`, `12`, `16`, `24`, `32`, `48`, `64`, `96`
@@ -78,6 +92,8 @@ Use only the 10-step canonical ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96) for 
 ## Domain C: Sizing & Density Law (SZ1-SZ2)
 
 ### SZ1: 4-Family Screen Sizing & Density Scale
+
+> Checks: component source only.
 
 Each component family scales height, horizontal padding, text role, and icon size together so sizes stay visually proportional.
 
@@ -90,6 +106,8 @@ Each component family scales height, horizontal padding, text role, and icon siz
 
 ### SZ2: Icon Box Alignment, Stroke Scaling, Hit Target Floor & Box-Sizing
 
+> Review: Measured in a browser by the geometry suite of this repository.
+
 - **Icon scale:** `xs` 12px, `sm` 14px, `md` 16px, `lg` 20px, `xl` 24px
 - **Icon box:** Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height. Scale 24x24 icon strokes proportionally (1.5 for default and muted = 1.0px at 16px; 1.85 or Optical Solid for selected; never non-scaling-stroke) so dense glyphs stay crisp without merging at 12-16px.
 - **Multi-line alignment:** Use items-start whenever accompanying text can wrap to multiple lines; reserve items-center strictly for single-line controls.
@@ -99,6 +117,8 @@ Each component family scales height, horizontal padding, text role, and icon siz
 ## Domain D: Typography & Pairing Grammar (TL1-TL4)
 
 ### TL1: 12px-Floor 10-Step UI Scale & Responsive Step-Down
+
+> Checks: `token-unknown-class` error, `token-literal` error.
 
 Minimum size floor: 12px. Below 720px (breakpoint.compact), the top four roles (display-lg, display, stat, title-lg) automatically step down one tier via CSS custom properties.
 
@@ -119,6 +139,8 @@ Minimum size floor: 12px. Below 720px (breakpoint.compact), the top four roles (
 
 ### TL2: Weight Governance & 5-Tier Ink Hierarchy
 
+> Checks: `typo-semibold-banned` warning, `typo-placeholder-token` warning, `geometry-slot-override` warning.
+
 - **Regular (400, `font-normal`):** Display roles, section headings, body copy, prose, stat values, and table data cells.
 - **Medium (500, `font-medium`):** Control labels, title-sm subheadings, KPI eyebrows, table headers, and interactive row labels.
 - **Banned weights:** `font-semibold`, `font-bold`, `font-extrabold`, `font-black`
@@ -126,6 +148,8 @@ Minimum size floor: 12px. Below 720px (breakpoint.compact), the top four roles (
 - **Slot color ownership:** Never override child slot ink from an ancestor via invasive selectors such as [&_[data-slot=...]]:text-text; every slot owns its own semantic text token.
 
 ### TL3: 4 Canonical Typographic Pairing Formulas
+
+> Review: A composition choice; its sizes and inks are checked by TL1 and TL2.
 
 Pair hierarchy through size and ink contrast rather than heavy weights.
 
@@ -137,6 +161,8 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 | `TL3-4` | **Data Table** | Cells: text-body font-normal text-text (numeric cells add tabular-nums) | Headers: text-caption font-medium text-text-secondary on light surface; Sub-labels: text-small font-normal text-text-tertiary | Row height row-md (36px), compact 32px; 1px border-border-subtle row dividers |
 
 ### TL4: Wrapping, Ligatures, Measure, Tracking & Hangul
+
+> Checks: `typo-heading-balance` advisory, `typo-kicker-tracking` warning, `typo-stat-tabular` warning, `typo-raw-measure` warning.
 
 - **Headings:** Apply text-balance to multi-word headings and titles (title-sm through display-lg).
 - **Ligature suppression (>= 24px):** `title-lg`, `stat`, `display`, `display-lg` apply `font-variant-ligatures: none; font-feature-settings: "liga" 0, "ss01";`
@@ -156,17 +182,23 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 
 ### GL1: Squircle Radius Scale
 
+> Checks: `geometry-container-full-radius` warning, `token-literal` error, `token-unknown-class` error.
+
 - **Squircle scaling:** 1.65x under `corner-shape: squircle`, 0.941x circular fallback.
 - **Base radii:** `none` 0px, `xs` 6px, `sm` 10px, `md` 14px, `lg` 18px, `xl` 24px, `full` full pill
 - **Full pill rule:** General interactive controls (Button, IconButton, Pagination, Tabs soft, Breadcrumb soft) default to radius="md" (squircle; Breadcrumb ghost defaults to radius="sm"); rounded-full is opt-in on single-piece controls and stays the default on pill/circular items (Badge, Chip, Avatar, Switch, Radio). Multi-child containers cap at block radii (none through xl).
 
 ### GL2: Concentric Inner Radius & Nesting
 
+> Review: Measured in a browser by the geometry suite of this repository.
+
 - **Formula:** innerRadius = outerRadius - bezel (step down one radius token per padded nesting layer)
 - **Concentric inner radius map:** `none` -> `none`, `xs` -> `xs`, `sm` -> `xs`, `md` -> `sm`, `lg` -> `md`, `xl` -> `lg`, `full` -> `full`
 - **Nesting rule:** Nested surfaces and inner tracks step down one radius token per padded layer (outer - bezel = inner) and inherit corner-shape.
 
 ### GL3: Single Depth Cue & Overlay-Only Default Shadow
+
+> Checks: `geometry-depth-double` error.
 
 - **Rule:** An element carries at most one depth cue in a given state: resting shadow-edge (or inset-ring) XOR floating shadow-sm / shadow-md / shadow-lg. Only overlay/floating components (Toast, Popover, Menu, Dialog, Sheet, Tooltip, FloatingBar, Select popup, Combobox popup, CommandPalette popup, DatePicker popup, ColorPicker popup, AgentRequest review) default to shadow >= sm (Tooltip applies shadow-sm internally without a shadow prop); inline shadow-surface components with a shadow prop (Card, WellCard, SidePanel, standalone Calendar, ThemeGallery, Accordion, ChoiceTiles, PropertyStack, StackRow) default to shadow="none", while Composer and ScrollRail carry no resting drop shadow and expose no shadow prop (color/canvas drag thumbs keep --cs-elevation-thumb for contrast over arbitrary gradients).
 - **Resting cue:** shadow-edge (1px inset border-subtle hairline)
@@ -176,11 +208,11 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 
 ### Mood Invariants (5)
 
-1. **Monochrome ink first.** Chrome is neutral gray and emphasis is inverse ink (surface-inverse + text-inverse). Chromatic hues appear only for status or category meaning.
-2. **Emphasis budget.** At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle 1px hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control.
-3. **Opaque 4-step matte surfaces.** Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise. Selected or active sidebar and navigation list rows use the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes.
-4. **1px hairline diagram grammar.** Structural diagrams use 1px vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface.
-5. **Calm 400/500 typography.** Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold.
+1. **Monochrome ink first.** Chrome is neutral gray and emphasis is inverse ink (surface-inverse + text-inverse). Chromatic hues appear only for status or category meaning. Checks: `compose-decorative-button-tone` warning, `token-unknown-class` error.
+2. **Emphasis budget.** At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle 1px hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control. Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory.
+3. **Opaque 4-step matte surfaces.** Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise. Selected or active sidebar and navigation list rows use the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes. Checks: `token-unknown-class` error.
+4. **1px hairline diagram grammar.** Structural diagrams use 1px vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface. Review: Diagram strokes are drawn by hand in SVG; reviewed by eye.
+5. **Calm 400/500 typography.** Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold. Checks: `typo-semibold-banned` warning.
 
 ### Generative Composition Archetypes (14)
 
@@ -207,17 +239,17 @@ This catalog defines **14** Composition Archetypes across 4 tiers and 14 familie
 
 ### Creative Anti-Patterns (9)
 
-| Anti-Pattern | Violates | Symptom | Remedy |
-|---|---|---|---|
-| **Card Soup** (`card-soup`) | `BL1` | Wrapping every group in a bordered card or nesting cards inside cards. | Escalate boundaries strictly as Space -> Surface -> Hairline; reserve cards for distinct peers. |
-| **Double Depth** (`double-depth`) | `GL3` | Combining shadow-edge or a 1px border with shadow-sm/md/lg on the same resting or floating element. | Use shadow-edge only for resting elements and a single elevation shadow only for floating elements. |
-| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (4px -> 16px) from lockup to stacked control. |
-| **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. |
-| **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. |
-| **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. |
-| **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost. |
-| **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. |
-| **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). |
+| Anti-Pattern | Violates | Symptom | Remedy | Checks |
+|---|---|---|---|---|
+| **Card Soup** (`card-soup`) | `BL1` | Wrapping every group in a bordered card or nesting cards inside cards. | Escalate boundaries strictly as Space -> Surface -> Hairline; reserve cards for distinct peers. | Checks: `layout-card-soup` warning, `layout-card-in-card` error. |
+| **Double Depth** (`double-depth`) | `GL3` | Combining shadow-edge or a 1px border with shadow-sm/md/lg on the same resting or floating element. | Use shadow-edge only for resting elements and a single elevation shadow only for floating elements. | Checks: `geometry-depth-double` error. |
+| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (4px -> 16px) from lockup to stacked control. | Checks: `layout-proximity` warning. |
+| **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. | Checks: `layout-sibling-margin` warning. |
+| **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. | Checks: component source only. |
+| **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Review: Whether text can wrap depends on the content; reviewed by eye. |
+| **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost. | Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory. |
+| **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. | Review: Selected rows are set by state at runtime; reviewed by eye. |
+| **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). | Checks: `compose-decorative-button-tone` warning. |
 
 ## Domain G: Page Layout & Shell Policies (PL1-PL6)
 
@@ -225,12 +257,12 @@ App shells, purpose-built page layouts, and core structural primitives share fou
 
 ### Page Layout & Shell Policies (PL1-PL6)
 
-- **PL1 Page Width 4-Tier Tokens:** Constrain centered page content with PageContainer or the four semantic max-w-page-* tokens (max-w-page-narrow 52rem, max-w-page-md 64rem, max-w-page-lg 72rem, max-w-page-xl 80rem) or full for full-bleed workspaces; never write ad-hoc max-w-[Nrem] page wrappers.
-- **PL2 Shell Chrome Proportions:** Size persistent shell chrome from the --cs-shell-* tokens (48px sticky header, 60px optional AppShellRail, 220px/248px navigation sidebar, 320px/360px list/grid tracks, 320px inspector, 200px outline rail) so landmarks remain stable across routes.
-- **PL3 Responsive Collapse & Gutters:** Collapse layout chrome progressively across four breakpoints: below 720px display typography steps down one tier, below 900px AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below 1024px inspector splits stack when stackBelow="lg", and below 1280px AppShellAside rails hide. Scale horizontal gutters from 16px to 32px in product views and from 24px to 48px in editorial views.
-- **PL4 Single Scroll Owner & Sticky Offset Contract:** Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h, 48px).
-- **PL5 Core Structure vs. Product Composition:** Core @caustic-ui/react ships domain-agnostic Layout Primitives (11) and the unified AppShell. Compose domain-specific workspace shells and page templates in product code from these primitives rather than adding custom shell wrappers.
-- **PL6 Grid-Track vs Token Policy:** Custom CSS Grid track templates (grid-cols-[...] and grid-rows-[...]) are legitimate for proportional pane splits and asymmetric columns, while container max-widths, paddings, and gaps must use PageContainer and semantic tokens (max-w-page-*, p-*, gap-*).
+- **PL1 Page Width 4-Tier Tokens:** Constrain centered page content with PageContainer or the four semantic max-w-page-* tokens (max-w-page-narrow 52rem, max-w-page-md 64rem, max-w-page-lg 72rem, max-w-page-xl 80rem) or full for full-bleed workspaces; never write ad-hoc max-w-[Nrem] page wrappers. Checks: `token-literal` error, `typo-raw-measure` warning.
+- **PL2 Shell Chrome Proportions:** Size persistent shell chrome from the --cs-shell-* tokens (48px sticky header, 60px optional AppShellRail, 220px/248px navigation sidebar, 320px/360px list/grid tracks, 320px inspector, 200px outline rail) so landmarks remain stable across routes. Review: Shell chrome sizes come from the shell tokens; reviewed by eye.
+- **PL3 Responsive Collapse & Gutters:** Collapse layout chrome progressively across four breakpoints: below 720px display typography steps down one tier, below 900px AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below 1024px inspector splits stack when stackBelow="lg", and below 1280px AppShellAside rails hide. Scale horizontal gutters from 16px to 32px in product views and from 24px to 48px in editorial views. Checks: `css-custom-layout` warning.
+- **PL4 Single Scroll Owner & Sticky Offset Contract:** Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h, 48px). Review: Nested scroll owners show only in the rendered layout.
+- **PL5 Core Structure vs. Product Composition:** Core @caustic-ui/react ships domain-agnostic Layout Primitives (11) and the unified AppShell. Compose domain-specific workspace shells and page templates in product code from these primitives rather than adding custom shell wrappers. Checks: `compose-reinvented` warning.
+- **PL6 Grid-Track vs Token Policy:** Custom CSS Grid track templates (grid-cols-[...] and grid-rows-[...]) are legitimate for proportional pane splits and asymmetric columns, while container max-widths, paddings, and gaps must use PageContainer and semantic tokens (max-w-page-*, p-*, gap-*). Checks: `css-custom-layout` warning, `token-literal` error.
 
 ### Page Width Tokens
 

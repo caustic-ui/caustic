@@ -2584,5 +2584,380 @@
         "rule": "Custom CSS Grid track templates (grid-cols-[...] and grid-rows-[...]) are legitimate for proportional pane splits and asymmetric columns, while container max-widths, paddings, and gaps must use PageContainer and semantic tokens (max-w-page-*, p-*, gap-*)."
       }
     ]
+  },
+  "clauseChecks": {
+    "BL1": {
+      "rules": [
+        {
+          "id": "geometry-boundary-double",
+          "severity": "advisory"
+        },
+        {
+          "id": "layout-card-in-card",
+          "severity": "error"
+        }
+      ],
+      "gates": [],
+      "gap": "Choosing space before surface before hairline for a new grouping."
+    },
+    "BL2": {
+      "rules": [
+        {
+          "id": "layout-section-gap",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "Which surface mode a group takes and its gap tier; the rule only finds sibling surfaces with no gap."
+    },
+    "BL3": {
+      "rules": [
+        {
+          "id": "layout-hairline-padding",
+          "severity": "advisory"
+        }
+      ],
+      "gates": [
+        "space.hairline-rule"
+      ],
+      "gap": "Equal space on both sides of the rule."
+    },
+    "SL1": {
+      "rules": [
+        {
+          "id": "layout-sibling-margin",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "space.sibling-margin"
+      ]
+    },
+    "SL2": {
+      "rules": [
+        {
+          "id": "layout-proximity",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "space.proximity"
+      ],
+      "gap": "The 2x jump between nested tiers outside archetype rhythm."
+    },
+    "SL3": {
+      "review": "Picking the row is a layout judgement; its values are checked by SL4."
+    },
+    "SL4": {
+      "rules": [
+        {
+          "id": "layout-polar-ladder",
+          "severity": "warning"
+        },
+        {
+          "id": "token-literal",
+          "severity": "error"
+        }
+      ],
+      "gates": [
+        "space.polar-ladder",
+        "space.legacy-space"
+      ]
+    },
+    "SZ1": {
+      "rules": [],
+      "gates": [
+        "geometry.size-family-coupling"
+      ],
+      "gap": "Mixed control sizes on one line in app code."
+    },
+    "SZ2": {
+      "review": "Measured in a browser by the geometry suite of this repository."
+    },
+    "TL1": {
+      "rules": [
+        {
+          "id": "token-unknown-class",
+          "severity": "error"
+        },
+        {
+          "id": "token-literal",
+          "severity": "error"
+        }
+      ],
+      "gates": [
+        "type.no-semibold-arbitrary"
+      ]
+    },
+    "TL2": {
+      "rules": [
+        {
+          "id": "typo-semibold-banned",
+          "severity": "warning"
+        },
+        {
+          "id": "typo-placeholder-token",
+          "severity": "warning"
+        },
+        {
+          "id": "geometry-slot-override",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "type.no-semibold-arbitrary",
+        "type.placeholder-token",
+        "geometry.no-box-content-specificity"
+      ],
+      "gap": "Picking the right ink tier for a role."
+    },
+    "TL3": {
+      "review": "A composition choice; its sizes and inks are checked by TL1 and TL2."
+    },
+    "TL4": {
+      "rules": [
+        {
+          "id": "typo-heading-balance",
+          "severity": "advisory"
+        },
+        {
+          "id": "typo-kicker-tracking",
+          "severity": "warning"
+        },
+        {
+          "id": "typo-stat-tabular",
+          "severity": "warning"
+        },
+        {
+          "id": "typo-raw-measure",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "type.heading-balance",
+        "type.kicker-tracking",
+        "type.stat-tabular-nums",
+        "type.semantic-measure"
+      ]
+    },
+    "GL1": {
+      "rules": [
+        {
+          "id": "geometry-container-full-radius",
+          "severity": "warning"
+        },
+        {
+          "id": "token-literal",
+          "severity": "error"
+        },
+        {
+          "id": "token-unknown-class",
+          "severity": "error"
+        }
+      ],
+      "gates": [
+        "geometry.container-no-full-radius"
+      ]
+    },
+    "GL2": {
+      "review": "Measured in a browser by the geometry suite of this repository."
+    },
+    "GL3": {
+      "rules": [
+        {
+          "id": "geometry-depth-double",
+          "severity": "error"
+        }
+      ],
+      "gates": [
+        "geometry.single-depth-cue"
+      ]
+    },
+    "PL1": {
+      "rules": [
+        {
+          "id": "token-literal",
+          "severity": "error"
+        },
+        {
+          "id": "typo-raw-measure",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "Picking the width tier for the page."
+    },
+    "PL2": {
+      "review": "Shell chrome sizes come from the shell tokens; reviewed by eye."
+    },
+    "PL3": {
+      "rules": [
+        {
+          "id": "css-custom-layout",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "Collapse order of shell regions at each breakpoint."
+    },
+    "PL4": {
+      "review": "Nested scroll owners show only in the rendered layout."
+    },
+    "PL5": {
+      "rules": [
+        {
+          "id": "compose-reinvented",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "Whether a product shell belongs in the core library."
+    },
+    "PL6": {
+      "rules": [
+        {
+          "id": "css-custom-layout",
+          "severity": "warning"
+        },
+        {
+          "id": "token-literal",
+          "severity": "error"
+        }
+      ],
+      "gates": []
+    },
+    "mood:monochrome-ink-first": {
+      "rules": [
+        {
+          "id": "compose-decorative-button-tone",
+          "severity": "warning"
+        },
+        {
+          "id": "token-unknown-class",
+          "severity": "error"
+        }
+      ],
+      "gates": [
+        "color.slot-only",
+        "color.literal-color"
+      ]
+    },
+    "mood:emphasis-budget": {
+      "rules": [
+        {
+          "id": "compose-multi-primary",
+          "severity": "warning"
+        },
+        {
+          "id": "multi-primary-competition",
+          "severity": "advisory"
+        }
+      ],
+      "gates": []
+    },
+    "mood:opaque-matte-surfaces": {
+      "rules": [
+        {
+          "id": "token-unknown-class",
+          "severity": "error"
+        }
+      ],
+      "gates": [],
+      "gap": "Translucent fills built from allowed tokens."
+    },
+    "mood:hairline-diagram-language": {
+      "review": "Diagram strokes are drawn by hand in SVG; reviewed by eye."
+    },
+    "mood:calm-typography": {
+      "rules": [
+        {
+          "id": "typo-semibold-banned",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "type.no-semibold-arbitrary"
+      ]
+    },
+    "anti:card-soup": {
+      "rules": [
+        {
+          "id": "layout-card-soup",
+          "severity": "warning"
+        },
+        {
+          "id": "layout-card-in-card",
+          "severity": "error"
+        }
+      ],
+      "gates": []
+    },
+    "anti:double-depth": {
+      "rules": [
+        {
+          "id": "geometry-depth-double",
+          "severity": "error"
+        }
+      ],
+      "gates": [
+        "geometry.single-depth-cue"
+      ]
+    },
+    "anti:proximity-inversion": {
+      "rules": [
+        {
+          "id": "layout-proximity",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "space.proximity"
+      ]
+    },
+    "anti:margin-drift": {
+      "rules": [
+        {
+          "id": "layout-sibling-margin",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "space.sibling-margin"
+      ]
+    },
+    "anti:flat-size-scaling": {
+      "rules": [],
+      "gates": [
+        "geometry.size-family-coupling"
+      ]
+    },
+    "anti:multi-line-centering": {
+      "review": "Whether text can wrap depends on the content; reviewed by eye."
+    },
+    "anti:multi-primary-competition": {
+      "rules": [
+        {
+          "id": "compose-multi-primary",
+          "severity": "warning"
+        },
+        {
+          "id": "multi-primary-competition",
+          "severity": "advisory"
+        }
+      ],
+      "gates": []
+    },
+    "anti:raised-active-nav-row": {
+      "review": "Selected rows are set by state at runtime; reviewed by eye."
+    },
+    "anti:decorative-chromaticity": {
+      "rules": [
+        {
+          "id": "compose-decorative-button-tone",
+          "severity": "warning"
+        }
+      ],
+      "gates": []
+    }
   }
 }

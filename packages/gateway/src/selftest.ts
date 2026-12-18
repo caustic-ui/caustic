@@ -7,7 +7,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { CHECK_RULE_IDS } from '@caustic-ui/catalog';
+import { CHECK_RULE_IDS, CLAUSE_CHECKS } from '@caustic-ui/catalog';
 import {
   checkComponent,
   RULES as COLOR_RULES,
@@ -1124,4 +1124,18 @@ console.log(
   `${nameProblems.length === 0 ? 'PASS ' : 'MISS '} G-4 ${gatewayNames.length} gateway rule names are unique`,
 );
 
-process.exit(ruleFailed || langFailed || snippetFailed || nameProblems.length ? 1 : 0);
+// ── G-1 (gateway half): every gate a grammar clause names is a real gateway rule ──
+const gatewaySet = new Set(gatewayNames);
+const unknownGates = Object.entries(CLAUSE_CHECKS).flatMap(([clause, check]) =>
+  'gates' in check
+    ? (check.gates ?? []).filter((g) => !gatewaySet.has(g)).map((g) => `${clause}: ${g}`)
+    : [],
+);
+for (const u of unknownGates) console.log(`MISS G-1 unknown gateway rule ${u}`);
+console.log(
+  `${unknownGates.length === 0 ? 'PASS ' : 'MISS '} G-1 clause gates name real gateway rules`,
+);
+
+process.exit(
+  ruleFailed || langFailed || snippetFailed || nameProblems.length || unknownGates.length ? 1 : 0,
+);

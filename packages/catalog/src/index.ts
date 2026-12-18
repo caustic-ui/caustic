@@ -98,6 +98,14 @@ export {
   type DesignGrammar as DesignGrammarData,
 } from './generated/grammar/grammar.ts';
 export {
+  CLAUSE_CHECKS,
+  clauseCheckProblems,
+  clauseChecksText,
+  grammarClauseIds,
+  type ClauseCheck,
+  type ClauseId,
+} from './generated/grammar/clause-checks.ts';
+export {
   CANONICAL_ELEVATION_KEYS,
   CANONICAL_GAP_TOKENS,
   CONTAINER_PAD_PX,
