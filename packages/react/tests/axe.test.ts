@@ -378,6 +378,12 @@ const HUE_CASES: HueCase[] = [
     props: { danger: true, variant },
     clear: variant === 'ghost',
   })),
+  // A mixed binding selector: its warning wash moves to the warning wash states.
+  {
+    id: 'inspector-bindings',
+    selector: '[data-binding="mixed"] [data-slot="inspector-bindings-selector"]',
+    props: { binding: 'mixed' },
+  },
 ];
 
 type Lch = readonly [l: number, c: number, h: number];
