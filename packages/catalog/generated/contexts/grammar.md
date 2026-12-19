@@ -89,7 +89,7 @@ Pick the role by relationship; the theme and density set its size.
 
 > Checks: `layout-polar-ladder` warning, `token-literal` error.
 
-Name layout spacing by role. Each role points at a step on the canonical ladder, and a theme rescales the size steps; raw pixel steps off the ladder are only for audited micro-geometry inside primitives.
+Name layout spacing by role. A theme rescales the size steps roles point at; off-ladder raw steps are only for audited micro-geometry inside primitives.
 
 - **Inset roles (`p-*`, `px-*`, `py-*`):** `chip`, `item`, `cell`, `cell-y`, `notice`, `bubble`, `bubble-y`, `tip`, `popover`, `card-sm`, `card`, `dialog`, `panel`, `bezel`, `section`, `page`
 - **Gap roles (`gap-*`):** `lockup`, `label`, `help`, `glyph`, `inline`, `actions`, `tools`, `rows`, `nav`, `group`, `fields`, `fieldsets`, `head`, `blocks`, `part`, `tile`, `cards`, `lead`, `stack`, `band`, `turn`, `beat`, `trace`
