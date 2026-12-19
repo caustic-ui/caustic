@@ -3734,7 +3734,7 @@ export default {
     "warning-wash-pressed": [
       "warning-wash",
       "warning-text",
-      0.08
+      0.07
     ],
     "danger-solid-hover": [
       "danger-solid",

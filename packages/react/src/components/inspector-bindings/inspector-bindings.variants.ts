@@ -78,7 +78,8 @@ type InspectorBindingsSelectorVariantAxes = {
  * The bound token as a button across the full row. The variant is its emphasis (lib/common-props): soft (default) is the
  * muted surface with the text in the inherited font; subtle adds a 1px edge; outline is a border edge
  * with no fill; ghost has no fill or edge. Mixed overrides the variant: warning soft with a warning edge (its compound
- * runs last).
+ * runs last). Its warning wash keeps its hue under the pointer: hover and press move to warning-wash-hover and
+ * warning-wash-pressed (#152), never a neutral layer, and a disabled or read-only selector stays still.
  */
 export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelectorVariantAxes> =
   cva(
@@ -108,7 +109,7 @@ export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelec
         {
           binding: 'mixed',
           className:
-            'bg-warning-wash text-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge),var(--cs-focus)]',
+            'bg-warning-wash text-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge),var(--cs-focus)] not-disabled:not-aria-disabled:hover:bg-warning-wash-hover not-disabled:not-aria-disabled:active:bg-warning-wash-pressed',
         },
       ],
       defaultVariants: { variant: 'soft', binding: 'bound', size: 'md' },
