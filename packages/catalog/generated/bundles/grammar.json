@@ -277,7 +277,7 @@
           "gap-4xl",
           "gap-5xl"
         ],
-        "rule": "Name layout spacing by role. A theme rescales the size steps roles point at; raw pixel steps are only for audited micro-geometry inside primitives."
+        "rule": "Name layout spacing by role. A theme rescales the size steps roles point at; off-ladder raw steps are only for audited micro-geometry inside primitives."
       }
     },
     "sizing": {

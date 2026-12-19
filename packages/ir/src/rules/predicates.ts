@@ -257,8 +257,7 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
     grammarId: 'SL4',
     gatewayRule: 'space.polar-ladder',
     cliRule: 'layout-polar-ladder',
-    summary:
-      'Stay on the 10-step Polar canonical spacing ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96)',
+    summary: `Stay on the Polar canonical spacing ladder (${SPACE_CANONICAL_PX.join(', ')})`,
   },
   {
     grammarId: 'SL2',

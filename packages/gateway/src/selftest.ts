@@ -822,8 +822,14 @@ const spatialCases: SpatialCase[] = [
   {
     rule: 'space.polar-ladder',
     hit: false,
-    name: 'Polar 10-step canonical spacing',
+    name: 'Polar canonical spacing',
     src: v("export const x = cva('gap-12 p-16 px-24 py-8');"),
+  },
+  {
+    rule: 'space.polar-ladder',
+    hit: false,
+    name: '20 and 28 are canonical steps',
+    src: v("export const x = cva('gap-20 p-28 px-20 py-28');"),
   },
   {
     rule: 'space.polar-ladder',

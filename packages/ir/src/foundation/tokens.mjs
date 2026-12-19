@@ -442,18 +442,20 @@ export const contrastRules = [
 ];
 
 /* ── Dimension & effect scales ───────────────────────────────────── */
-// Space (FOUNDATION.md): names are pixels (p-12 is 12px). Polar-aligned 10-step canonical ladder
-// (0, 4, 8, 12, 16, 24, 32, 48, 64, 96) is primary; intermediate steps remain in the raw scale for component
-// micro-geometry. Tailwind's --spacing is 1px, and the gateway allows only these steps for padding, margin and gap.
-export const spaceCanonical = [0, 4, 8, 12, 16, 24, 32, 48, 64, 96];
+// Space (FOUNDATION.md): names are pixels (p-12 is 12px). The canonical ladder below is primary: 4px apart up to 32,
+// then 48, 64 and 96. 20 and 28 sit on it so role proportions such as a 20 head gap inside a 24 inset can be named;
+// 6, 10 and 14 stay in the raw scale for component micro-geometry only. Tailwind's --spacing is 1px, and the gateway
+// allows only canonical steps for padding, margin and gap.
+export const spaceCanonical = [0, 4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 96];
 export const space = Object.fromEntries(
   [0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 80, 96].map((n) => [
     n,
     n,
   ]),
 );
-// Semantic space: 9 non-zero canonical steps matching Polar Orbit (0 is none) plus unified surface paddings
-// synced 1:1 with inset (pad-card-sm = inset.compact 16, pad-card = inset.regular 24).
+// Semantic space: size steps (gap-xs … gap-5xl) for the Polar Orbit steps 4 to 96 plus unified surface paddings
+// synced 1:1 with inset (pad-card-sm = inset.compact 16, pad-card = inset.regular 24). 20 and 28 get no size step:
+// a role that needs them points at the raw step (--cs-space-20, --cs-space-28).
 // Tailwind exposes clean short aliases (gap-xs…gap-5xl, p-card-sm, p-card, p-panel, py-section, py-section-lg, px-page);
 // legacy gap-gap-* / p-pad-* / p-inset-* names remain as shims pointing to the same CSS variables.
 export const spaceSemantic = {
@@ -482,20 +484,22 @@ export const spaceSemantic = {
 // reuses that value and their Tailwind name is the existing alias. glyph is 8 by default because the default-size
 // Button and the menu, select and nav rows put 8px between icon and label; small badges and chips keep 4 inside.
 // Ordering rules between roles (lockup < label <= inline …) are checked by `pnpm ir` in every density.
+// Spacious widens only the space between surfaces; insides keep default proportions. So every inset and every gap
+// used inside a surface has spacious = default, and only cards, stack, band, turn, section and page grow.
 export const spaceRoles = {
   // Insets: p-*, px-*, py-*.
   chip: { kind: 'inset', compact: 4, default: 8, spacious: 8 },
-  item: { kind: 'inset', compact: 8, default: 12, spacious: 16 },
+  item: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
   cell: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
-  'cell-y': { kind: 'inset', compact: 4, default: 8, spacious: 12 },
-  notice: { kind: 'inset', compact: 8, default: 12, spacious: 16 },
-  bubble: { kind: 'inset', compact: 8, default: 12, spacious: 16 },
-  'bubble-y': { kind: 'inset', compact: 4, default: 8, spacious: 12 },
-  tip: { kind: 'inset', compact: 8, default: 8, spacious: 12 },
-  popover: { kind: 'inset', compact: 12, default: 16, spacious: 24 },
-  'card-sm': { kind: 'inset', compact: 12, default: 16, spacious: 24, pad: 'pad-card-sm' },
-  card: { kind: 'inset', compact: 16, default: 24, spacious: 32, pad: 'pad-card' },
-  dialog: { kind: 'inset', compact: 16, default: 24, spacious: 32 },
+  'cell-y': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
+  notice: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
+  bubble: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
+  'bubble-y': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
+  tip: { kind: 'inset', compact: 8, default: 8, spacious: 8 },
+  popover: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
+  'card-sm': { kind: 'inset', compact: 12, default: 16, spacious: 16, pad: 'pad-card-sm' },
+  card: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-card' },
+  dialog: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
   panel: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-panel' },
   bezel: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64, pad: 'pad-section' },
@@ -503,33 +507,33 @@ export const spaceRoles = {
   // Gaps: gap-*. Text.
   lockup: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
   label: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  help: { kind: 'gap', compact: 4, default: 4, spacious: 8 },
+  help: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
   // One line.
   glyph: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  inline: { kind: 'gap', compact: 4, default: 8, spacious: 12 },
-  actions: { kind: 'gap', compact: 8, default: 8, spacious: 12 },
-  tools: { kind: 'gap', compact: 2, default: 4, spacious: 8 },
+  inline: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  actions: { kind: 'gap', compact: 8, default: 8, spacious: 8 },
+  tools: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
   // Lists.
-  rows: { kind: 'gap', compact: 0, default: 0, spacious: 2 },
-  nav: { kind: 'gap', compact: 0, default: 2, spacious: 4 },
-  group: { kind: 'gap', compact: 4, default: 8, spacious: 12 },
+  rows: { kind: 'gap', compact: 0, default: 0, spacious: 0 },
+  nav: { kind: 'gap', compact: 0, default: 2, spacious: 2 },
+  group: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   // Forms.
-  fields: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
-  fieldsets: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
+  fields: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  fieldsets: { kind: 'gap', compact: 24, default: 32, spacious: 32 },
   // Inside a surface.
-  head: { kind: 'gap', compact: 8, default: 12, spacious: 16 },
-  blocks: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
-  part: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
+  head: { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  blocks: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  part: { kind: 'gap', compact: 16, default: 24, spacious: 24 },
   // Layout.
   tile: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
-  cards: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
-  lead: { kind: 'gap', compact: 12, default: 16, spacious: 24 },
+  cards: { kind: 'gap', compact: 12, default: 16, spacious: 32 },
+  lead: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
   stack: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
   band: { kind: 'gap', compact: 32, default: 48, spacious: 96 },
   // Conversation.
   turn: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
-  beat: { kind: 'gap', compact: 4, default: 8, spacious: 12 },
-  trace: { kind: 'gap', compact: 0, default: 0, spacious: 2 },
+  beat: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  trace: { kind: 'gap', compact: 0, default: 0, spacious: 0 },
 };
 // Line widths only, never spacing.
 export const stroke = { hair: 0.5, 1: 1, '1_5': 1.5, 2: 2 };

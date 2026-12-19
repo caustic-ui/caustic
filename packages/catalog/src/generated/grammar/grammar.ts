@@ -878,7 +878,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         insetRoles: rolesOfKind('inset'),
         gapRoles: rolesOfKind('gap'),
         steps: THEME_TOKENS.filter((t) => t.startsWith('gap-')),
-        rule: 'Name layout spacing by role. A theme rescales the size steps roles point at; raw pixel steps are only for audited micro-geometry inside primitives.',
+        rule: 'Name layout spacing by role. A theme rescales the size steps roles point at; off-ladder raw steps are only for audited micro-geometry inside primitives.',
       },
     },
 

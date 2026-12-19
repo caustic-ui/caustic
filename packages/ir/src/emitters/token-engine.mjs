@@ -472,7 +472,7 @@ root.push(
 );
 
 // A space role points at the surface padding it reuses, else at the size step (gap-xs … gap-5xl) with its value,
-// else at the raw step (0 and 2 have no size step).
+// else at the raw step (0, 2, 20 and 28 have no size step).
 function spaceRoleValue(spec) {
   if (spec.pad) return `var(--${P}-${spec.pad})`;
   const step = Object.entries(T.spaceSemantic).find(

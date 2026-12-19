@@ -102,7 +102,7 @@ Static rules (G2) read the allowlists in `packages/gateway/src/principles.json` 
 | P4 voices | `text-code` and `text-code-sm` come with `font-mono`; human-readable copy uses sans `font-ui`. |
 | P8 motion | Infinite animations only for ids in `motionLoop` or `agent`. |
 | CL1–CL6 | The colour language: slot tokens only, disabled is colour, selection is not focus, no literal colours. |
-| SL1–SL5 | The spatial language: parent `gap` over sibling margin, no legacy spacing aliases, Polar 10-step ladder, `gap <= padding`, hairline padding. |
+| SL1–SL5 | The spatial language: parent `gap` over sibling margin, no legacy spacing aliases, Polar 12-step ladder, `gap <= padding`, hairline padding. |
 | TL1–TL6 | The typography language: no `font-semibold` or arbitrary type sizes, balanced headings, semantic measures, kicker tracking, `tabular-nums`, placeholder tokens. |
 | GL1–GL4 | The geometry language: single depth cue, container no `rounded-full`, no `box-content` or slot overrides, coupled size ladders. |
 
