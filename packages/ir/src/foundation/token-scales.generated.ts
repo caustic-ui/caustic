@@ -1,6 +1,6 @@
 // Generated from @caustic-ui/ir foundation tokens. Do not edit by hand.
 
-export const SPACE_CANONICAL_PX: readonly number[] = [0, 4, 8, 12, 16, 24, 32, 48, 64, 96];
+export const SPACE_CANONICAL_PX: readonly number[] = [0, 4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 96];
 
 export const SPACE_PX: Readonly<Record<string, number>> = {
   '0': 0,
@@ -26,7 +26,7 @@ export const SPACE_PX: Readonly<Record<string, number>> = {
   '96': 96,
 };
 
-export const OFF_POLAR_STEPS_PX: readonly number[] = [6, 10, 14, 20];
+export const OFF_POLAR_STEPS_PX: readonly number[] = [6, 10, 14];
 
 export const SEMANTIC_GAP_PX: Readonly<Record<string, number>> = {
   'gap-xs': 4,
@@ -141,7 +141,9 @@ export const CANONICAL_GAP_TOKENS = [
   'gap-8',
   'gap-12',
   'gap-16',
+  'gap-20',
   'gap-24',
+  'gap-28',
   'gap-32',
   'gap-48',
   'gap-64',
@@ -155,7 +157,9 @@ export const CONTAINER_PAD_TOKENS = [
   'p-8',
   'p-12',
   'p-16',
+  'p-20',
   'p-24',
+  'p-28',
   'p-32',
   'p-card-sm',
   'p-card',
@@ -172,7 +176,9 @@ export const CONTAINER_PAD_PX: Readonly<Record<ContainerPadToken, number>> = {
   'p-8': 8,
   'p-12': 12,
   'p-16': 16,
+  'p-20': 20,
   'p-24': 24,
+  'p-28': 28,
   'p-32': 32,
   'p-card-sm': 16,
   'p-card': 24,

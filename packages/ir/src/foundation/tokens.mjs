@@ -442,18 +442,20 @@ export const contrastRules = [
 ];
 
 /* ── Dimension & effect scales ───────────────────────────────────── */
-// Space (FOUNDATION.md): names are pixels (p-12 is 12px). Polar-aligned 10-step canonical ladder
-// (0, 4, 8, 12, 16, 24, 32, 48, 64, 96) is primary; intermediate steps remain in the raw scale for component
-// micro-geometry. Tailwind's --spacing is 1px, and the gateway allows only these steps for padding, margin and gap.
-export const spaceCanonical = [0, 4, 8, 12, 16, 24, 32, 48, 64, 96];
+// Space (FOUNDATION.md): names are pixels (p-12 is 12px). The canonical ladder below is primary: 4px apart up to 32,
+// then 48, 64 and 96. 20 and 28 sit on it so role proportions such as a 20 head gap inside a 24 inset can be named;
+// 6, 10 and 14 stay in the raw scale for component micro-geometry only. Tailwind's --spacing is 1px, and the gateway
+// allows only canonical steps for padding, margin and gap.
+export const spaceCanonical = [0, 4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 96];
 export const space = Object.fromEntries(
   [0, 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 80, 96].map((n) => [
     n,
     n,
   ]),
 );
-// Semantic space: 9 non-zero canonical steps matching Polar Orbit (0 is none) plus unified surface paddings
-// synced 1:1 with inset (pad-card-sm = inset.compact 16, pad-card = inset.regular 24).
+// Semantic space: size steps (gap-xs … gap-5xl) for the Polar Orbit steps 4 to 96 plus unified surface paddings
+// synced 1:1 with inset (pad-card-sm = inset.compact 16, pad-card = inset.regular 24). 20 and 28 get no size step:
+// a role that needs them points at the raw step (--cs-space-20, --cs-space-28).
 // Tailwind exposes clean short aliases (gap-xs…gap-5xl, p-card-sm, p-card, p-panel, py-section, py-section-lg, px-page);
 // legacy gap-gap-* / p-pad-* / p-inset-* names remain as shims pointing to the same CSS variables.
 export const spaceSemantic = {

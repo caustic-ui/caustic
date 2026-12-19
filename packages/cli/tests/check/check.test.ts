@@ -73,7 +73,7 @@ void describe('caustic check', () => {
     assert.deepEqual(pick(fs, 'prop-unknown'), []);
   });
 
-  void it('layout-polar-ladder: single-side padding and every margin side are checked, and the fix states the rounding', async () => {
+  void it('layout-polar-ladder: single-side padding and every margin side are checked, 20 and 28 pass, and the fix states the rounding', async () => {
     const fs = await findings('layout-polar-ladder-sides.tsx');
     assert.deepEqual(pick(fs, 'layout-polar-ladder'), [
       '4:pt-6',
@@ -82,7 +82,6 @@ void describe('caustic check', () => {
       '4:pe-6',
       '5:mt-6',
       '5:-ms-10',
-      '5:mx-20',
       '6:px-6',
     ]);
     const up = fs.find((f) => f.snippet === 'pb-10');

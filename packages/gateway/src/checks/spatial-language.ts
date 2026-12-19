@@ -1,7 +1,7 @@
 // Spatial language rules (FOUNDATION.md, spatial language).
 //   space.sibling-margin         components space siblings with parent gap, not positive flow margins (m-0, *-auto, negative bleeds allowed)
 //   space.legacy-space           no legacy doubled-prefix or inset-alias spacing utilities (gap-gap-*, p-pad-*, inset-compact/regular)
-//   space.polar-ladder     public components stay on the 10-step Polar canonical ladder (no gap/p/px/py 6, 10, 14, 20)
+//   space.polar-ladder     public components stay on the Polar canonical ladder (no off-ladder gap/p/px/py steps such as 6, 10, 14)
 //   space.proximity  card/panel cva variants do not set gap-N > p-M in the same container
 //   space.hairline-rule          advisory warning when border-t appears without top/vertical/all padding
 // space rules run inside G2 per component. Severity comes from src/spatial-language.json:
@@ -13,7 +13,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
-import { gapPx, hasTopPadding, OFF_POLAR_SPACING_RE, uniformPadPx } from '@caustic-ui/catalog';
+import {
+  gapPx,
+  hasTopPadding,
+  OFF_POLAR_SPACING_RE,
+  OFF_POLAR_STEPS_PX,
+  SPACE_CANONICAL_PX,
+  uniformPadPx,
+} from '@caustic-ui/catalog';
 
 export type RuleId =
   | 'space.sibling-margin'
@@ -423,7 +430,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         });
       }
 
-      // space.polar-ladder · polar-space-ladder: off-Polar intermediate steps 6, 10, 14, 20 on gap/p/px/py
+      // space.polar-ladder · polar-space-ladder: off-Polar intermediate steps (OFF_POLAR_STEPS_PX) on gap/p/px/py
       if (
         OFF_POLAR_SPACING_RE.test(o.util) &&
         !sl3Tokens.includes(o.cls) &&
@@ -433,8 +440,8 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           rule: 'space.polar-ladder',
           where: o.where,
           actual: o.cls,
-          message: `"${o.cls}" uses an off-Polar intermediate spacing step (6, 10, 14, 20).`,
-          fix: 'Snap to the 10-step Polar canonical ladder: 0, 4, 8, 12, 16, 24, 32, 48, 64, 96.',
+          message: `"${o.cls}" uses an off-Polar intermediate spacing step (${OFF_POLAR_STEPS_PX.join(', ')}).`,
+          fix: `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}.`,
         });
       }
     }
