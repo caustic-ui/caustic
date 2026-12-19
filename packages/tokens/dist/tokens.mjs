@@ -2934,7 +2934,7 @@ export default {
       "kind": "inset",
       "compact": 8,
       "default": 12,
-      "spacious": 16
+      "spacious": 12
     },
     "cell": {
       "kind": "inset",
@@ -2946,57 +2946,57 @@ export default {
       "kind": "inset",
       "compact": 4,
       "default": 8,
-      "spacious": 12
+      "spacious": 8
     },
     "notice": {
       "kind": "inset",
       "compact": 8,
       "default": 12,
-      "spacious": 16
+      "spacious": 12
     },
     "bubble": {
       "kind": "inset",
       "compact": 8,
       "default": 12,
-      "spacious": 16
+      "spacious": 12
     },
     "bubble-y": {
       "kind": "inset",
       "compact": 4,
       "default": 8,
-      "spacious": 12
+      "spacious": 8
     },
     "tip": {
       "kind": "inset",
       "compact": 8,
       "default": 8,
-      "spacious": 12
+      "spacious": 8
     },
     "popover": {
       "kind": "inset",
       "compact": 12,
       "default": 16,
-      "spacious": 24
+      "spacious": 16
     },
     "card-sm": {
       "kind": "inset",
       "compact": 12,
       "default": 16,
-      "spacious": 24,
+      "spacious": 16,
       "pad": "pad-card-sm"
     },
     "card": {
       "kind": "inset",
       "compact": 16,
       "default": 24,
-      "spacious": 32,
+      "spacious": 24,
       "pad": "pad-card"
     },
     "dialog": {
       "kind": "inset",
       "compact": 16,
       "default": 24,
-      "spacious": 32
+      "spacious": 24
     },
     "panel": {
       "kind": "inset",
@@ -3041,7 +3041,7 @@ export default {
       "kind": "gap",
       "compact": 4,
       "default": 4,
-      "spacious": 8
+      "spacious": 4
     },
     "glyph": {
       "kind": "gap",
@@ -3053,67 +3053,67 @@ export default {
       "kind": "gap",
       "compact": 4,
       "default": 8,
-      "spacious": 12
+      "spacious": 8
     },
     "actions": {
       "kind": "gap",
       "compact": 8,
       "default": 8,
-      "spacious": 12
+      "spacious": 8
     },
     "tools": {
       "kind": "gap",
       "compact": 2,
       "default": 4,
-      "spacious": 8
+      "spacious": 4
     },
     "rows": {
       "kind": "gap",
       "compact": 0,
       "default": 0,
-      "spacious": 2
+      "spacious": 0
     },
     "nav": {
       "kind": "gap",
       "compact": 0,
       "default": 2,
-      "spacious": 4
+      "spacious": 2
     },
     "group": {
       "kind": "gap",
       "compact": 4,
       "default": 8,
-      "spacious": 12
+      "spacious": 8
     },
     "fields": {
       "kind": "gap",
       "compact": 12,
       "default": 16,
-      "spacious": 24
+      "spacious": 16
     },
     "fieldsets": {
       "kind": "gap",
       "compact": 24,
       "default": 32,
-      "spacious": 48
+      "spacious": 32
     },
     "head": {
       "kind": "gap",
       "compact": 8,
       "default": 12,
-      "spacious": 16
+      "spacious": 12
     },
     "blocks": {
       "kind": "gap",
       "compact": 12,
       "default": 16,
-      "spacious": 24
+      "spacious": 16
     },
     "part": {
       "kind": "gap",
       "compact": 16,
       "default": 24,
-      "spacious": 32
+      "spacious": 24
     },
     "tile": {
       "kind": "gap",
@@ -3125,13 +3125,13 @@ export default {
       "kind": "gap",
       "compact": 12,
       "default": 16,
-      "spacious": 24
+      "spacious": 32
     },
     "lead": {
       "kind": "gap",
       "compact": 12,
       "default": 16,
-      "spacious": 24
+      "spacious": 16
     },
     "stack": {
       "kind": "gap",
@@ -3155,13 +3155,13 @@ export default {
       "kind": "gap",
       "compact": 4,
       "default": 8,
-      "spacious": 12
+      "spacious": 8
     },
     "trace": {
       "kind": "gap",
       "compact": 0,
       "default": 0,
-      "spacious": 2
+      "spacious": 0
     }
   },
   "stroke": {
