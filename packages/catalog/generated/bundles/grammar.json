@@ -129,6 +129,8 @@
         "minTierJumpRatio": 2,
         "lockupToControlJumpRatio": 4,
         "lockupToControlExample": "gap-lockup (label + description) -> gap-blocks (stacked control)",
+        "lockupRole": "lockup",
+        "controlRole": "blocks",
         "rule": "Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density."
       },
       "SL3": {
@@ -219,7 +221,8 @@
             "tier": "T4",
             "role": "turn"
           }
-        ]
+        ],
+        "densityNote": "The CSS ships the default column today. Compact and spacious are the sizes each role takes in those densities and are not emitted as CSS yet, so data-density=\"compact\" changes control and row heights but not space roles."
       },
       "SL4": {
         "title": "Space Roles, Size Steps & Raw Steps",
@@ -277,7 +280,40 @@
           "gap-4xl",
           "gap-5xl"
         ],
-        "rule": "Name layout spacing by role. A theme rescales the size steps roles point at; off-ladder raw steps are only for audited micro-geometry inside primitives."
+        "padSteps": [
+          "pad-control-x",
+          "pad-control-y",
+          "pad-card-sm",
+          "pad-card",
+          "pad-panel",
+          "pad-section",
+          "pad-section-lg",
+          "pad-page"
+        ],
+        "ladder": {
+          "steps": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20,
+            24,
+            28,
+            32,
+            48,
+            64,
+            96
+          ],
+          "offLadder": [
+            6,
+            10,
+            14
+          ],
+          "unit": "px",
+          "reason": "A raw step is named by its size (gap-24 is 24px), so it is the same in every theme and density."
+        },
+        "rule": "Name layout spacing by role. Each role points at a step on the 12-step canonical ladder (the role sizes off the ladder are listed below), and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them."
       }
     },
     "sizing": {
@@ -407,7 +443,7 @@
         "responsiveBreakpoint": {
           "value": 720,
           "unit": "px",
-          "reason": "breakpoint.compact; a theme changes sizes, not this switch point."
+          "reason": "The compact breakpoint (breakpoint.compact in the tokens); a theme changes sizes, not this switch point."
         },
         "responsiveRule": "Below the responsive breakpoint, the top four roles (display-lg, display, stat, title-lg) step down one tier.",
         "uiScale": [
@@ -459,7 +495,7 @@
             "token": "text-title-lg",
             "weight": 400,
             "trackingEm": -0.015,
-            "stepsDownBelowBreakpoint": true
+            "stepsDownTo": "text-title"
           },
           {
             "role": "stat",
@@ -467,7 +503,7 @@
             "token": "text-stat",
             "weight": 400,
             "trackingEm": -0.02,
-            "stepsDownBelowBreakpoint": true
+            "stepsDownTo": "text-title-lg"
           },
           {
             "role": "display",
@@ -475,7 +511,7 @@
             "token": "text-display",
             "weight": 400,
             "trackingEm": -0.02,
-            "stepsDownBelowBreakpoint": true
+            "stepsDownTo": "text-stat"
           },
           {
             "role": "display-lg",
@@ -483,7 +519,7 @@
             "token": "text-display-lg",
             "weight": 400,
             "trackingEm": -0.025,
-            "stepsDownBelowBreakpoint": true
+            "stepsDownTo": "text-display"
           }
         ],
         "codeScale": [
@@ -2637,6 +2673,16 @@
             "unit": "px",
             "reason": "Viewport widths where the layout components switch; a theme changes sizes, not these switch points."
           }
+        },
+        "gutters": {
+          "product": [
+            "gap-lg",
+            "gap-2xl"
+          ],
+          "editorial": [
+            "gap-xl",
+            "gap-3xl"
+          ]
         }
       },
       {
@@ -2717,7 +2763,7 @@
       "gap": "The 2x jump between nested tiers outside archetype rhythm."
     },
     "SL3": {
-      "review": "Picking the row is a layout judgement; its values are checked by SL4."
+      "review": "Choosing the relationship row is a layout judgement no static rule can make, so it is reviewed by eye. The role the row names is checked by the SL4 rules."
     },
     "SL4": {
       "rules": [
@@ -2743,7 +2789,7 @@
       "gap": "Mixed control sizes on one line in app code."
     },
     "SZ2": {
-      "review": "Measured in a browser by the geometry suite of this repository."
+      "review": "Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing."
     },
     "TL1": {
       "rules": [
@@ -2783,7 +2829,7 @@
       "gap": "Picking the right ink tier for a role."
     },
     "TL3": {
-      "review": "A composition choice; its sizes and inks are checked by TL1 and TL2."
+      "review": "Which pairing a block uses is a composition choice no static rule can judge, so it is reviewed by eye. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules."
     },
     "TL4": {
       "rules": [
@@ -2831,7 +2877,7 @@
       ]
     },
     "GL2": {
-      "review": "Measured in a browser by the geometry suite of this repository."
+      "review": "Inner radii resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures that a nested radius never exceeds its parent radius."
     },
     "GL3": {
       "rules": [
@@ -2859,7 +2905,7 @@
       "gap": "Picking the width tier for the page."
     },
     "PL2": {
-      "review": "Shell chrome sizes come from the shell tokens; reviewed by eye."
+      "review": "AppShell, AppShellAside and SplitLayout take their chrome sizes from the shell tokens. No static rule checks custom shell chrome in app code, so it is reviewed by eye."
     },
     "PL3": {
       "rules": [
@@ -2872,7 +2918,7 @@
       "gap": "Collapse order of shell regions at each breakpoint."
     },
     "PL4": {
-      "review": "Nested scroll owners show only in the rendered layout."
+      "review": "Nested scroll owners and sticky offsets show only in the rendered layout, so no static rule checks them; they are reviewed by eye."
     },
     "PL5": {
       "rules": [
@@ -2937,7 +2983,7 @@
       "gap": "Translucent fills built from allowed tokens."
     },
     "mood:hairline-diagram-language": {
-      "review": "Diagram strokes are drawn by hand in SVG; reviewed by eye."
+      "review": "Diagram strokes, dotted guides and junction nodes are drawn by hand in SVG, so no static rule checks them; they are reviewed by eye."
     },
     "mood:calm-typography": {
       "rules": [
@@ -3003,7 +3049,7 @@
       ]
     },
     "anti:multi-line-centering": {
-      "review": "Whether text can wrap depends on the content; reviewed by eye."
+      "review": "Whether text can wrap depends on the content and the container width, so no static rule can tell; it is reviewed by eye."
     },
     "anti:multi-primary-competition": {
       "rules": [
@@ -3019,7 +3065,7 @@
       "gates": []
     },
     "anti:raised-active-nav-row": {
-      "review": "Selected rows are set by state at runtime; reviewed by eye."
+      "review": "Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye."
     },
     "anti:decorative-chromaticity": {
       "rules": [

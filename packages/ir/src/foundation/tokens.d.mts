@@ -64,6 +64,8 @@ export declare const hangulUnicodeRange: string;
 export declare const type: Readonly<
   Record<string, readonly [string, number, number, number, number]>
 >;
+/** Type role → the role whose size it takes at or under the compact breakpoint. */
+export declare const typeCompact: Readonly<Record<string, string>>;
 export declare const tracking: Readonly<Record<string, number>>;
 export declare const measure: Readonly<Record<string, string>>;
 export declare const pageWidth: Readonly<Record<string, string>>;

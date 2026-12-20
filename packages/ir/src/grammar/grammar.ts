@@ -8,9 +8,12 @@ import { CONCENTRIC_INNER_RADIUS } from '../foundation/style-vocab.ts';
 import {
   PAGE_WIDTH_TOKENS,
   RADIUS_TOKENS,
+  OFF_POLAR_STEPS_PX,
+  SPACE_CANONICAL_PX,
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
   THEME_TOKENS,
+  TYPE_STEP_DOWN,
   type PageWidthToken,
   type RadiusTokenId,
   type SpaceRole,
@@ -121,6 +124,14 @@ const SpatialDecisionRow = z.object({
   role: SpaceRoleRef,
 });
 
+/** The raw spacing steps: their name is their size (gap-24 is 24px), so they are invariants, not theme values. */
+const RawLadder = z.object({
+  steps: z.array(z.number()).min(1),
+  offLadder: z.array(z.number()),
+  unit: z.literal('px'),
+  reason: z.string().min(1),
+});
+
 const SpatialDomain = z.object({
   id: z.literal('spatial'),
   title: z.string(),
@@ -135,18 +146,23 @@ const SpatialDomain = z.object({
     minTierJumpRatio: z.number(),
     lockupToControlJumpRatio: z.number(),
     lockupToControlExample: z.string(),
+    lockupRole: GapRoleRef,
+    controlRole: GapRoleRef,
     rule: z.string(),
   }),
   SL3: clause({
     title: z.string(),
     rule: z.string(),
     matrix: uniqueBy(SpatialDecisionRow, (r) => r.id, 'spatial decision row'),
+    densityNote: z.string(),
   }),
   SL4: clause({
     title: z.string(),
     insetRoles: z.array(InsetRoleRef).min(1),
     gapRoles: z.array(GapRoleRef).min(1),
     steps: z.array(ThemeTokenRef).min(1),
+    padSteps: z.array(ThemeTokenRef).min(1),
+    ladder: RawLadder,
     rule: z.string(),
   }),
 });
@@ -188,7 +204,7 @@ const TypeRoleStep = z.object({
   token: ThemeTokenRef,
   weight: z.number(),
   trackingEm: z.number(),
-  stepsDownBelowBreakpoint: z.boolean().optional(),
+  stepsDownTo: ThemeTokenRef.optional(),
 });
 
 const TypographicPairing = z.object({
@@ -347,6 +363,7 @@ const PageLayoutPolicy = clause({
   title: z.string(),
   rule: z.string(),
   breakpoints: z.record(z.string(), Invariant).optional(),
+  gutters: z.record(z.string(), z.tuple([ThemeTokenRef, ThemeTokenRef])).optional(),
 });
 
 const PagePolicies = z.object({
@@ -416,6 +433,9 @@ export interface SpatialDomainGrammar {
     minTierJumpRatio: number;
     lockupToControlJumpRatio: number;
     lockupToControlExample: string;
+    /** The roles of the lockup-to-control example, so the output can show their sizes. */
+    lockupRole: SpaceRoleOrNone;
+    controlRole: SpaceRoleOrNone;
     rule: string;
   };
   SL3: ClauseGrammar & {
@@ -427,14 +447,27 @@ export interface SpatialDomainGrammar {
       tier: string;
       role: SpaceRoleOrNone;
     }[];
+    /** Which density values the CSS ships today. */
+    densityNote: string;
   };
   SL4: ClauseGrammar & {
     title: string;
     insetRoles: SpaceRoleOrNone[];
     gapRoles: SpaceRoleOrNone[];
     steps: ThemeToken[];
+    /** Surface and control padding steps (pad-*). */
+    padSteps: ThemeToken[];
+    ladder: RawLadderGrammar;
     rule: string;
   };
+}
+
+/** The raw spacing ladder: canonical steps and the off-ladder steps kept for audited micro-geometry. */
+export interface RawLadderGrammar {
+  steps: number[];
+  offLadder: number[];
+  unit: 'px';
+  reason: string;
 }
 
 export interface SizingDomainGrammar {
@@ -470,8 +503,8 @@ export interface TypeRoleStepGrammar {
   token: ThemeToken;
   weight: number;
   trackingEm: number;
-  /** Steps down one tier below the responsive breakpoint. */
-  stepsDownBelowBreakpoint?: boolean | undefined;
+  /** The role whose size this role takes below the responsive breakpoint (one tier down). */
+  stepsDownTo?: ThemeToken | undefined;
 }
 
 export interface TypographyDomainGrammar {
@@ -601,6 +634,8 @@ export interface PageLayoutPolicyGrammar extends ClauseGrammar {
   rule: string;
   /** Viewport widths the policy switches at; a theme does not move them. */
   breakpoints?: Record<string, InvariantGrammar> | undefined;
+  /** Horizontal gutter range per view kind, as the first and last size step. */
+  gutters?: Record<string, [ThemeToken, ThemeToken]> | undefined;
 }
 
 export interface PagePoliciesGrammar {
@@ -780,11 +815,15 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         minTierJumpRatio: 2,
         lockupToControlJumpRatio: 4,
         lockupToControlExample: 'gap-lockup (label + description) -> gap-blocks (stacked control)',
+        lockupRole: 'lockup',
+        controlRole: 'blocks',
         rule: 'Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density.',
       },
       SL3: {
         title: 'Relationship-to-Role Decision Table',
         rule: 'Pick the role by relationship; the theme and density set its size.',
+        densityNote:
+          'The CSS ships the default column today. Compact and spacious are the sizes each role takes in those densities and are not emitted as CSS yet, so data-density="compact" changes control and row heights but not space roles.',
         matrix: [
           {
             id: 'editorial-2-tone',
@@ -877,7 +916,15 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         insetRoles: rolesOfKind('inset'),
         gapRoles: rolesOfKind('gap'),
         steps: THEME_TOKENS.filter((t) => t.startsWith('gap-')),
-        rule: 'Name layout spacing by role. A theme rescales the size steps roles point at; off-ladder raw steps are only for audited micro-geometry inside primitives.',
+        padSteps: THEME_TOKENS.filter((t) => t.startsWith('pad-')),
+        ladder: {
+          steps: [...SPACE_CANONICAL_PX],
+          offLadder: [...OFF_POLAR_STEPS_PX],
+          unit: 'px',
+          reason:
+            'A raw step is named by its size (gap-24 is 24px), so it is the same in every theme and density.',
+        },
+        rule: 'Name layout spacing by role. Each role points at a step on the 12-step canonical ladder (the role sizes off the ladder are listed below), and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.',
       },
     },
 
@@ -972,7 +1019,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         responsiveBreakpoint: {
           value: 720,
           unit: 'px',
-          reason: 'breakpoint.compact; a theme changes sizes, not this switch point.',
+          reason:
+            'The compact breakpoint (breakpoint.compact in the tokens); a theme changes sizes, not this switch point.',
         },
         responsiveRule:
           'Below the responsive breakpoint, the top four roles (display-lg, display, stat, title-lg) step down one tier.',
@@ -995,7 +1043,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             token: 'text-title-lg',
             weight: 400,
             trackingEm: -0.015,
-            stepsDownBelowBreakpoint: true,
+            stepsDownTo: TYPE_STEP_DOWN['text-title-lg'],
           },
           {
             role: 'stat',
@@ -1003,7 +1051,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             token: 'text-stat',
             weight: 400,
             trackingEm: -0.02,
-            stepsDownBelowBreakpoint: true,
+            stepsDownTo: TYPE_STEP_DOWN['text-stat'],
           },
           {
             role: 'display',
@@ -1011,7 +1059,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             token: 'text-display',
             weight: 400,
             trackingEm: -0.02,
-            stepsDownBelowBreakpoint: true,
+            stepsDownTo: TYPE_STEP_DOWN['text-display'],
           },
           {
             role: 'display-lg',
@@ -1019,7 +1067,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             token: 'text-display-lg',
             weight: 400,
             trackingEm: -0.025,
-            stepsDownBelowBreakpoint: true,
+            stepsDownTo: TYPE_STEP_DOWN['text-display-lg'],
           },
         ],
         codeScale: [
@@ -1407,6 +1455,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           split: { value: 1024, unit: 'px', reason: BREAKPOINT_REASON },
           aside: { value: 1280, unit: 'px', reason: BREAKPOINT_REASON },
         },
+        gutters: { product: ['gap-lg', 'gap-2xl'], editorial: ['gap-xl', 'gap-3xl'] },
       },
       {
         id: 'PL4',

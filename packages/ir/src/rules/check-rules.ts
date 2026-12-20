@@ -269,9 +269,9 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'design-system',
     description:
-      'An off-ladder intermediate spacing step (6, 10, 14, 20, as in gap-6) on gap, padding (all sides) or margin (all sides); name layout spacing by its space role (gap-part, p-card) instead.',
+      'An off-ladder intermediate spacing step (6, 10, 14, as in gap-6) on gap, padding (all sides) or margin (all sides); name layout spacing by its space role (gap-part, p-card) instead.',
     catches:
-      'off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).',
+      'off-Polar intermediate spacing steps (`6`, `10`, `14`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).',
     why: 'Layout spacing is named by role (`gap-part`, `p-card`), and the theme and density size each role, so hierarchy jumps stay consistent. An in-between raw step sits off the canonical Polar ladder and does not follow density.',
     fix: 'Use the space role for the job: `gap-inline` or `gap-actions` on one line, `gap-fields` in a form, `gap-blocks` or `gap-part` inside a surface, `gap-cards`, `gap-stack` or `gap-band` across a page, and `p-item`, `p-card` or `p-panel` for insets (`npx @caustic-ui/cli grammar` lists every role). Where a primitive keeps an audited raw step, round the midpoint up to the next canonical step, or down when the box has a fixed height or must not grow.',
   },

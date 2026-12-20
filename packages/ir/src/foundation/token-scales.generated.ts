@@ -420,6 +420,34 @@ export const THEME_TOKEN_DEFAULT: Readonly<Record<ThemeToken, string>> = {
   'shell-toc': '200px',
 };
 
+/** Values under data-density="compact" in the default theme, for the tokens that density changes. Display only. */
+export const THEME_TOKEN_COMPACT: Readonly<Partial<Record<ThemeToken, string>>> = {
+  'control-xs': '18px',
+  'control-sm': '22px',
+  'control-md': '24px',
+  'control-lg': '28px',
+  'control-xl': '36px',
+  'control-2xl': '44px',
+  'field-xs': '24px',
+  'field-sm': '28px',
+  'field-md': '32px',
+  'field-lg': '36px',
+  'row-xs': '24px',
+  'row-sm': '28px',
+  'row-md': '32px',
+  'row-lg': '36px',
+  'row-xl': '40px',
+  'row-2xl': '44px',
+};
+
+/** Below the responsive type breakpoint each of these type roles takes the size of the role it names. */
+export const TYPE_STEP_DOWN: Readonly<Partial<Record<ThemeToken, ThemeToken>>> = {
+  'text-title-lg': 'text-title',
+  'text-stat': 'text-title-lg',
+  'text-display': 'text-stat',
+  'text-display-lg': 'text-display',
+};
+
 /** Space roles: what a gap or an inset is for (gap-part, p-dialog). The CSS variable is `--cs-space-<role>`. */
 export const SPACE_ROLES = [
   'chip',

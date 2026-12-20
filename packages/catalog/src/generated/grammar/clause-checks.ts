@@ -44,7 +44,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'The 2x jump between nested tiers outside archetype rhythm.',
   },
   SL3: {
-    review: 'Picking the row is a layout judgement; its values are checked by SL4.',
+    review:
+      'Choosing the relationship row is a layout judgement no static rule can make, so it is reviewed by eye. The role the row names is checked by the SL4 rules.',
   },
   SL4: {
     rules: ['layout-polar-ladder', 'token-literal'],
@@ -56,7 +57,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Mixed control sizes on one line in app code.',
   },
   SZ2: {
-    review: 'Measured in a browser by the geometry suite of this repository.',
+    review:
+      'Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing.',
   },
   TL1: {
     rules: ['token-unknown-class', 'token-literal'],
@@ -72,7 +74,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Picking the right ink tier for a role.',
   },
   TL3: {
-    review: 'A composition choice; its sizes and inks are checked by TL1 and TL2.',
+    review:
+      'Which pairing a block uses is a composition choice no static rule can judge, so it is reviewed by eye. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules.',
   },
   TL4: {
     rules: [
@@ -93,19 +96,26 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gates: ['geometry.container-no-full-radius'],
   },
   GL2: {
-    review: 'Measured in a browser by the geometry suite of this repository.',
+    review:
+      'Inner radii resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures that a nested radius never exceeds its parent radius.',
   },
   GL3: { rules: ['geometry-depth-double'], gates: ['geometry.single-depth-cue'] },
   PL1: {
     rules: ['token-literal', 'typo-raw-measure'],
     gap: 'Picking the width tier for the page.',
   },
-  PL2: { review: 'Shell chrome sizes come from the shell tokens; reviewed by eye.' },
+  PL2: {
+    review:
+      'AppShell, AppShellAside and SplitLayout take their chrome sizes from the shell tokens. No static rule checks custom shell chrome in app code, so it is reviewed by eye.',
+  },
   PL3: {
     rules: ['css-custom-layout'],
     gap: 'Collapse order of shell regions at each breakpoint.',
   },
-  PL4: { review: 'Nested scroll owners show only in the rendered layout.' },
+  PL4: {
+    review:
+      'Nested scroll owners and sticky offsets show only in the rendered layout, so no static rule checks them; they are reviewed by eye.',
+  },
   PL5: {
     rules: ['compose-reinvented'],
     gap: 'Whether a product shell belongs in the core library.',
@@ -121,7 +131,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Translucent fills built from allowed tokens.',
   },
   'mood:hairline-diagram-language': {
-    review: 'Diagram strokes are drawn by hand in SVG; reviewed by eye.',
+    review:
+      'Diagram strokes, dotted guides and junction nodes are drawn by hand in SVG, so no static rule checks them; they are reviewed by eye.',
   },
   'mood:calm-typography': {
     rules: ['typo-semibold-banned'],
@@ -133,13 +144,15 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   'anti:margin-drift': { rules: ['layout-sibling-margin'], gates: ['space.sibling-margin'] },
   'anti:flat-size-scaling': { rules: [], gates: ['geometry.size-family-coupling'] },
   'anti:multi-line-centering': {
-    review: 'Whether text can wrap depends on the content; reviewed by eye.',
+    review:
+      'Whether text can wrap depends on the content and the container width, so no static rule can tell; it is reviewed by eye.',
   },
   'anti:multi-primary-competition': {
     rules: ['compose-multi-primary', 'multi-primary-competition'],
   },
   'anti:raised-active-nav-row': {
-    review: 'Selected rows are set by state at runtime; reviewed by eye.',
+    review:
+      'Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye.',
   },
   'anti:decorative-chromaticity': { rules: ['compose-decorative-button-tone'] },
 };
@@ -211,15 +224,22 @@ export function clauseCoverageLine(g: DesignGrammar): string {
   return `clauses ${ids.length}: checked ${checked}, reviewed ${reviewed} (${Math.round((checked / ids.length) * 100)}%)`;
 }
 
-/** One short line naming the `caustic check` rules for a clause (live severity), for the grammar Markdown. Gateway
- *  rules and the `gap` note only matter to maintainers, so they stay in grammar.json. */
+/** The whole check entry of a clause for the grammar Markdown: the `caustic check` rules with their live severity, the
+ *  gateway rules that hold Caustic component source to the clause, and what no rule catches; or the review reason. */
 export function clauseChecksText(id: ClauseId): string {
   const check = CLAUSE_CHECKS[id];
   if (check === undefined) return '';
   if ('review' in check) return `Review: ${check.review}`;
   const severity = new Map<string, string>(CHECK_RULES.map((r) => [r.id, r.severity]));
   const rules = check.rules.map((r) => `\`${r}\` ${severity.get(r) ?? 'unknown'}`).join(', ');
-  return rules === '' ? 'Checks: component source only.' : `Checks: ${rules}.`;
+  const gates = (check.gates ?? []).map((g) => `\`${g}\``).join(', ');
+  return [
+    rules === '' ? 'Checks: no app-code rule in `npx @caustic-ui/cli check`.' : `Checks: ${rules}.`,
+    gates === '' ? '' : `Component gates (Caustic source): ${gates}.`,
+    check.gap === undefined ? '' : `Not caught, review by eye: ${check.gap}`,
+  ]
+    .filter((part) => part !== '')
+    .join(' ');
 }
 
 /** CLAUSE_CHECKS with each rule's live severity, written into grammar.json as `clauseChecks`. */
