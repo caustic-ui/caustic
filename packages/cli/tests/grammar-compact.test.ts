@@ -1,19 +1,39 @@
 // Compact grammar contract: ensures `grammar.md`, CLI `grammar`, and MCP `grammar`
 // omit inline archetype specs while preserving Domains A-G, Mood Invariants, and Anti-Patterns.
+// grammar.md is complete rather than small: every fact in the grammar data must reach it. The only size bound is a guard
+// against accidental duplication, computed from the data.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import {
+  PAGE_WIDTH_PX,
+  SPACE_ROLE_SCALE,
+  SPACE_ROLES,
+  THEME_TOKEN_COMPACT,
+  THEME_TOKEN_DEFAULT,
+  THEME_TOKENS,
+  designGrammar,
+  grammarClauseIds,
+  type ThemeToken,
+} from '@caustic-ui/catalog';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { compactGrammar, grammarDomainNames, readGrammarJson } from '../src/info.ts';
+import {
+  compactGrammar,
+  grammarDomainMarkdown,
+  grammarDomainNames,
+  readGrammarJson,
+  resolveGrammarDomain,
+} from '../src/info.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '../../..');
 const bin = join(repo, 'packages/cli/src/bin.ts');
 const grammarMdPath = join(repo, 'packages/catalog/generated/contexts/grammar.md');
+const grammarJsonPath = join(repo, 'packages/catalog/generated/bundles/grammar.json');
 
 type JsonRecord = Record<string, unknown>;
 const isRecord = (v: unknown): v is JsonRecord =>
@@ -27,6 +47,50 @@ function asRecord(v: unknown, label: string): JsonRecord {
 function asArray(v: unknown, label: string): unknown[] {
   if (!Array.isArray(v)) throw new Error(`${label}: expected array, got ${typeof v}`);
   return v;
+}
+
+/** Internal row keys the Markdown does not print: archetypes name pairings by code (TL3-1), never by these ids. */
+const UNPRINTED_KEYS = [
+  /^domains\.spatial\.SL3\.matrix\[\d+\]\.id$/,
+  /^domains\.typography\.TL3\.pairings\[\d+\]\.id$/,
+  /^domains\.sizing\.SZ1\.families\[\d+\]\.id$/,
+];
+
+/** Every string and number leaf of a value, with its path. */
+function* leaves(value: unknown, path: string): Generator<[string, string | number]> {
+  if (typeof value === 'string' || typeof value === 'number') yield [path, value];
+  else if (Array.isArray(value))
+    for (const [i, v] of value.entries()) yield* leaves(v, `${path}[${i}]`);
+  else if (isRecord(value))
+    for (const [k, v] of Object.entries(value)) yield* leaves(v, path === '' ? k : `${path}.${k}`);
+}
+
+/** Every object in a value that carries a string `reason`: an invariant or the raw spacing ladder. */
+function* invariants(value: unknown): Generator<JsonRecord> {
+  if (Array.isArray(value)) for (const v of value) yield* invariants(v);
+  else if (isRecord(value)) {
+    if (typeof value.reason === 'string') yield value;
+    else for (const v of Object.values(value)) yield* invariants(v);
+  }
+}
+
+const isThemeToken = (s: string): s is ThemeToken => THEME_TOKENS.some((t) => t === s);
+
+/** The line that carries a clause's check text: the line under its heading, its policy bullet, or its row. */
+function clauseCheckLine(lines: readonly string[], id: string): string {
+  const heading = lines.findIndex((l) => l.startsWith(`### ${id}: `));
+  if (heading >= 0) return lines[heading + 2] ?? '';
+  const mood = /^mood:(.+)$/.exec(id)?.[1];
+  const anti = /^anti:(.+)$/.exec(id)?.[1];
+  const line = lines.find((l) =>
+    mood !== undefined
+      ? /^\d+\. /.test(l) && l.includes(`(\`${mood}\`). `)
+      : anti !== undefined
+        ? l.startsWith('| **') && l.includes(`(\`${anti}\`)`)
+        : l.startsWith(`- **${id} `),
+  );
+  assert.ok(line, `grammar.md has no line for clause ${id}`);
+  return line;
 }
 
 function runCli(...args: string[]): string {
@@ -86,16 +150,34 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     return JSON.parse(body);
   }
 
-  void it('keeps grammar.md compact (~24-26 KB) with Domains A-G, Mood Invariants (5), 3-Hop pointers, and Creative Anti-Patterns (9)', () => {
+  void it('keeps grammar.md complete with Domains A-G, Mood Invariants (5), 3-Hop pointers, and Creative Anti-Patterns (9)', () => {
     const md = readFileSync(grammarMdPath, 'utf8');
     const bytes = Buffer.byteLength(md, 'utf8');
+    const data = asRecord(JSON.parse(readFileSync(grammarJsonPath, 'utf8')), 'grammar.json');
+    const domainsRec = asRecord(data.domains, 'grammar.json domains');
+    const comp = asRecord(domainsRec.composition, 'grammar.json composition');
+    const archetypes = asArray(comp.archetypes, 'composition.archetypes');
+    // The grammar data without the archetype roster, which grammar.md only points to.
+    const facts = {
+      ...data,
+      domains: { ...domainsRec, composition: { ...comp, archetypes: [] } },
+    };
+    // Duplication guard only: the Markdown prints each fact once, so it stays near the size of the minified data it
+    // renders. Twice that size means something is printed twice. The lower bound catches a truncated file.
+    const dataBytes = Buffer.byteLength(JSON.stringify(facts), 'utf8');
+    assert.ok(bytes >= 20_000, `grammar.md looks truncated: ${bytes} bytes`);
     assert.ok(
-      bytes >= 20_000 && bytes <= 28_000,
-      `expected compact grammar.md (20-28 KB), got ${bytes} bytes`,
+      bytes <= 2 * dataBytes,
+      `grammar.md is ${bytes} bytes, more than twice the ${dataBytes} bytes of grammar data it renders; look for a section printed twice`,
     );
+    const seen = new Set<string>();
+    for (const line of md.split('\n')) {
+      if (line.trim() === '' || /^\|[-:|]+\|$/.test(line)) continue;
+      assert.ok(!seen.has(line), `grammar.md repeats a line: ${line.slice(0, 120)}`);
+      seen.add(line);
+    }
 
-    const rawComp = asRecord(readGrammarJson().domains.composition, 'domains.composition');
-    const archetypeCount = asArray(rawComp.archetypes, 'rawComp.archetypes').length;
+    const archetypeCount = archetypes.length;
     for (const heading of [
       '## Domain A: Boundary & Surface Law (BL1-BL3)',
       '## Domain B: Spatial Decision Matrix & Jump Ratio (SL1-SL4)',
@@ -114,8 +196,8 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.match(md, /Hop 0 \(Super-Graph\)/);
     assert.match(md, /Hop 1 \(Filter & Graph Walk\)/);
     assert.match(md, /Hop 2 \(Compose & Slot Tree\)/);
-    assert.match(md, /\| Family \| Count \| Primary Tiers \| Archetype IDs \(sample\) \|/);
-    assert.match(md, /\*\*Monochrome ink first\.\*\*/);
+    assert.match(md, /\| Family \| Count \| Primary Tiers \| Archetype IDs \|/);
+    assert.match(md, /\*\*Monochrome ink first\*\* \(`monochrome-ink-first`\)\./);
     assert.match(md, /\*\*Decorative Chromaticity\*\* \(`decorative-chromaticity`\)/);
 
     assert.doesNotMatch(
@@ -130,6 +212,122 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.doesNotMatch(md, /- \*\*Spatial signature:\*\*/);
     assert.doesNotMatch(md, /- \*\*Zones:\*\*/);
     assert.doesNotMatch(md, /- \*\*Mixes:\*\*/);
+
+    // Completeness. Table cells escape `|`, so compare against the unescaped text.
+    const text = md.replaceAll('\\|', '|');
+    const lines = text.split('\n');
+    const missing: string[] = [];
+    const need = (needle: string, what: string) => {
+      if (!text.includes(needle)) missing.push(`${what}: ${needle}`);
+    };
+
+    // Every string and number in the grammar data, verbatim.
+    for (const [path, leaf] of leaves(facts, '')) {
+      if (path.startsWith('clauseChecks.') || UNPRINTED_KEYS.some((k) => k.test(path))) continue;
+      need(String(leaf), path);
+    }
+    // Every archetype and its family (the roster itself stays behind the 3-hop lookup).
+    for (const item of archetypes) {
+      const a = asRecord(item, 'archetype');
+      need(`\`${String(a.id)}\``, 'archetype id');
+      need(`\`${String(a.family)}\``, 'archetype family');
+    }
+    // Every theme token the data names, with its default value (and its compact value where density changes it).
+    for (const [path, leaf] of leaves(facts, '')) {
+      if (typeof leaf !== 'string' || !isThemeToken(leaf)) continue;
+      const compact = THEME_TOKEN_COMPACT[leaf];
+      need(
+        `\`${leaf}\` (${THEME_TOKEN_DEFAULT[leaf]}${compact === undefined ? '' : ` by default, ${compact} compact`}`,
+        `theme token at ${path}`,
+      );
+    }
+    // Every space role with its size in all three densities.
+    for (const r of SPACE_ROLES) {
+      const s = SPACE_ROLE_SCALE[r];
+      need(
+        `| \`${r}\` | ${s.kind} | ${s.compact}px | ${s.default}px | ${s.spacious}px |`,
+        'space role',
+      );
+    }
+    // Every invariant with its value and reason, and every raw ladder step.
+    for (const inv of invariants(facts)) {
+      need(String(inv.reason), 'invariant reason');
+      if (typeof inv.value === 'number')
+        need(
+          inv.unit === 'px' ? `${inv.value}px` : `${inv.value} ${String(inv.unit)}`,
+          'invariant',
+        );
+      for (const key of ['steps', 'offLadder'])
+        if (Array.isArray(inv[key]))
+          for (const n of inv[key]) need(`\`${String(n)}\``, `ladder ${key}`);
+    }
+    // Rows keep their cells together: a value printed somewhere else does not count.
+    const row = (start: string, cells: readonly string[], what: string) => {
+      const found = lines.find((l) => l.startsWith(start));
+      if (found === undefined) missing.push(`${what}: no row ${start}`);
+      else for (const c of cells) if (!found.includes(c)) missing.push(`${what} ${start}: ${c}`);
+    };
+    const { spatial, typography } = designGrammar.domains;
+    for (const m of spatial.SL3.matrix) {
+      const s = m.role === 'none' ? undefined : SPACE_ROLE_SCALE[m.role];
+      row(
+        `| ${m.relationship} | \`${m.tier}\` |`,
+        [s ? `| ${s.compact}px | ${s.default}px | ${s.spacious}px |` : '| 0px | 0px | 0px |'],
+        'SL3',
+      );
+    }
+    for (const step of [...typography.TL1.uiScale, ...typography.TL1.codeScale])
+      row(
+        `| \`${step.token}\` (`,
+        [
+          `| \`${step.family}\` | ${step.weight} | ${step.trackingEm}em |`,
+          step.stepsDownTo === undefined
+            ? '| same |'
+            : `steps down to \`${step.stepsDownTo}\` (${THEME_TOKEN_DEFAULT[step.stepsDownTo]}`,
+        ],
+        'TL1',
+      );
+    for (const w of designGrammar.pagePolicies.pageWidths)
+      if (w.token !== 'full')
+        row(
+          `| \`${w.token}\` (`,
+          [`${THEME_TOKEN_DEFAULT[w.token]} = ${PAGE_WIDTH_PX[w.token]}px`, w.useCase],
+          'page width',
+        );
+    for (const d of designGrammar.pagePolicies.shellDimensions)
+      row(
+        `| \`${d.token}\` (`,
+        [`${THEME_TOKEN_DEFAULT[d.token]} by default`, `\`${d.cssVar}\``, d.role],
+        'shell',
+      );
+    // Every clause, and on its own line every check rule (live severity), component gate, gap note and review reason.
+    const checks = asRecord(data.clauseChecks, 'grammar.json clauseChecks');
+    for (const id of grammarClauseIds(designGrammar)) {
+      const line = clauseCheckLine(lines, id);
+      const check = asRecord(checks[id], `clauseChecks.${id}`);
+      const parts: string[] = [];
+      if (typeof check.review === 'string') parts.push(`Review: ${check.review}`);
+      for (const rule of Array.isArray(check.rules) ? check.rules : []) {
+        const r = asRecord(rule, `${id} rule`);
+        parts.push(`\`${String(r.id)}\` ${String(r.severity)}`);
+      }
+      for (const gate of Array.isArray(check.gates) ? check.gates : [])
+        parts.push(`\`${String(gate)}\``);
+      if (typeof check.gap === 'string') parts.push(`Not caught, review by eye: ${check.gap}`);
+      for (const part of parts) if (!line.includes(part)) missing.push(`${id} checks: ${part}`);
+    }
+    assert.deepEqual(missing, [], 'grammar.md must print every fact of the grammar data');
+
+    // `caustic grammar <domain>` slices: together they are the whole file after the preamble, so nothing is cut off.
+    const raw = readGrammarJson();
+    const slices = grammarDomainNames(raw).map((domain) => {
+      const resolved = resolveGrammarDomain(raw, domain);
+      assert.ok(resolved, `domain ${domain}`);
+      const title = resolved.section.title;
+      assert.equal(typeof title, 'string', `${domain} title`);
+      return grammarDomainMarkdown(md, String(title));
+    });
+    assert.equal(slices.join('\n'), md.slice(md.indexOf('\n## ') + 1));
   });
 
   void it('compacts composition archetypes in CLI --json while preserving moodInvariants and antiPatterns', () => {
