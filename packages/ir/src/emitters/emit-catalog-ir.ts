@@ -256,6 +256,15 @@ function buildTokenScalesData(): {
   };
 
   const themeTokens = themeTokenEntries();
+  const compactTokens: [string, string][] = [
+    ...group('control', T.size['control-compact']),
+    ...group('field', T.size['field-compact']),
+    ...group('row', T.size['row-compact']),
+  ];
+  const typeStepDown: [string, string][] = Object.entries(T.typeCompact).map(([from, to]) => [
+    `text-${from}`,
+    `text-${to}`,
+  ]);
   const tsText = [
     '// Generated from @caustic-ui/ir foundation tokens. Do not edit by hand.',
     '',
@@ -380,6 +389,16 @@ function buildTokenScalesData(): {
     '/** Values in the default theme, only for showing "gap-xl (24px by default)". Never compute layout from these. */',
     'export const THEME_TOKEN_DEFAULT: Readonly<Record<ThemeToken, string>> = {',
     fmtStringRecord(themeTokens),
+    '};',
+    '',
+    '/** Values under data-density="compact" in the default theme, for the tokens that density changes. Display only. */',
+    'export const THEME_TOKEN_COMPACT: Readonly<Partial<Record<ThemeToken, string>>> = {',
+    fmtStringRecord(compactTokens),
+    '};',
+    '',
+    '/** Below the responsive type breakpoint each of these type roles takes the size of the role it names. */',
+    'export const TYPE_STEP_DOWN: Readonly<Partial<Record<ThemeToken, ThemeToken>>> = {',
+    fmtStringRecord(typeStepDown),
     '};',
     '',
     '/** Space roles: what a gap or an inset is for (gap-part, p-dialog). The CSS variable is `--cs-space-<role>`. */',

@@ -2,13 +2,20 @@
 // Pure function so build.ts, CLI tools, and docs produce identical Markdown.
 // Values are names (theme tokens, space roles); the default-theme value follows in brackets only so a reader can picture
 // it: `part` (24px by default). Invariants print their value, since no theme changes it.
+// Completeness over size: every value the grammar data names is printed (grammar-compact.test.ts checks it).
 import {
+  PAGE_WIDTH_PX,
+  SPACE_DENSITIES,
   SPACE_ROLE_SCALE,
+  SPACE_ROLES,
+  THEME_TOKEN_COMPACT,
   THEME_TOKEN_DEFAULT,
+  type SpaceRole,
   type ThemeToken,
 } from '../../generated/foundation/token-scales.generated.ts';
+import { ARCHETYPE_FAMILIES, ARCHETYPE_TIERS } from '../../generated/grammar/archetypes/_schema.ts';
 import { clauseChecksText, type ClauseId } from '../../generated/grammar/clause-checks.ts';
-import type { DesignGrammar } from '../../generated/grammar/grammar.ts';
+import { GRAMMAR_DOMAIN_IDS, type DesignGrammar } from '../../generated/grammar/grammar.ts';
 import type { InvariantGrammar, SpaceRoleOrNone } from '../../generated/grammar/grammar-values.ts';
 
 const code = (s: string) => `\`${s}\``;
@@ -16,23 +23,36 @@ const esc = (s: string) => s.replace(/\|/g, '\\|');
 /** `part` (24px by default), or `none`. */
 const role = (r: SpaceRoleOrNone | null): string =>
   r === null || r === 'none' ? 'none' : `${code(r)} (${SPACE_ROLE_SCALE[r].default}px by default)`;
-/** `field-md` (36px by default). */
-const token = (t: ThemeToken): string => `${code(t)} (${THEME_TOKEN_DEFAULT[t]} by default)`;
-/** `icon-xs` to `icon-xl` (12px to 24px by default). */
-const tokenRange = (tokens: readonly ThemeToken[]): string => {
-  const first = tokens[0];
-  const last = tokens.at(-1);
-  if (first === undefined || last === undefined) return 'none';
-  return `${code(first)} to ${code(last)} (${THEME_TOKEN_DEFAULT[first]} to ${THEME_TOKEN_DEFAULT[last]} by default)`;
+/** `field-md` (36px by default), or `field-md` (36px by default, 32px compact) for a token compact density changes. */
+const token = (t: ThemeToken): string => {
+  const compact = THEME_TOKEN_COMPACT[t];
+  return `${code(t)} (${THEME_TOKEN_DEFAULT[t]} by default${compact === undefined ? '' : `, ${compact} compact`})`;
 };
+/** `icon-xs` (12px by default), `icon-sm` (14px by default), … */
+const tokenList = (tokens: readonly ThemeToken[]): string =>
+  tokens.length === 0 ? 'none' : tokens.map(token).join(', ');
+/** A role's size in each density as table cells: `2px | 4px | 4px`; `none` is no space at all. */
+const densityCells = (r: SpaceRoleOrNone): string =>
+  SPACE_DENSITIES.map((d) => (r === 'none' ? '0px' : `${SPACE_ROLE_SCALE[r][d]}px`)).join(' | ');
 /** 24px, 5 count. */
 const invariant = (i: InvariantGrammar): string =>
   i.unit === 'px' ? `${i.value}px` : `${i.value} ${i.unit}`;
-/** Family heights: a token range, or fixed invariants with their reason. */
+/** Role sizes that fall off the canonical ladder: `nav` 2px default, 2px spacious. */
+const offLadderRoles = (ladder: readonly number[]): string => {
+  const onLadder = new Set(ladder);
+  const items = SPACE_ROLES.flatMap((r: SpaceRole) => {
+    const off = SPACE_DENSITIES.filter((d) => !onLadder.has(SPACE_ROLE_SCALE[r][d]));
+    return off.length === 0
+      ? []
+      : [`${code(r)} ${off.map((d) => `${SPACE_ROLE_SCALE[r][d]}px ${d}`).join(', ')}`];
+  });
+  return items.length === 0 ? 'none' : items.join('; ');
+};
+/** Family heights: every token with its values, or fixed invariants with their reason. */
 const formatHeights = (heights: Record<string, ThemeToken | InvariantGrammar>): string => {
   const values = Object.values(heights);
   const tokens = values.filter((v): v is ThemeToken => typeof v === 'string');
-  if (tokens.length === values.length) return tokenRange(tokens);
+  if (tokens.length === values.length) return tokenList(tokens);
   const fixed = Object.entries(heights).map(([k, v]) =>
     typeof v === 'string' ? `${code(k)} ${code(v)}` : `${code(k)} ${invariant(v)}`,
   );
@@ -50,6 +70,8 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `> ${g.summary}`,
     '',
     'This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.json`). Run `npx @caustic-ui/cli tokens --values` for semantic color, elevation, and motion values.',
+    '',
+    `One domain at a time: \`npx @caustic-ui/cli grammar <domain>\` or MCP \`grammar\` with \`domain\`, where the domain is ${GRAMMAR_DOMAIN_IDS.map(code).join(', ')}.`,
     '',
     // ---- Domain A ----
     `## Domain A: ${boundary.title}`,
@@ -76,6 +98,8 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
           .join(', ')} | ${role(m.innerPad)} | ${esc(m.concentricRule)} |`,
     ),
     '',
+    ...boundary.BL2.modes.map((m) => `- **${m.code} ${m.name}** (${code(m.id)}): ${m.guidance}`),
+    '',
     `### BL3: ${boundary.BL3.title}`,
     '',
     `- **Symmetric band divider:** ${boundary.BL3.symmetricBandRule.rule} Role ${role(boundary.BL3.symmetricBandRule.role)}: ${code(boundary.BL3.symmetricBandRule.classes)}.`,
@@ -99,26 +123,40 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `### SL2: ${spatial.SL2.title}`,
     '',
     `- **Minimum tier jump:** >= ${spatial.SL2.minTierJumpRatio}x across adjacent hierarchy tiers.`,
-    `- **Lockup-to-control jump:** ${spatial.SL2.lockupToControlJumpRatio}x (${spatial.SL2.lockupToControlExample}).`,
+    `- **Lockup-to-control jump:** ${spatial.SL2.lockupToControlJumpRatio}x (${spatial.SL2.lockupToControlExample}; ${role(spatial.SL2.lockupRole)} -> ${role(spatial.SL2.controlRole)}).`,
     `- **Rule:** ${spatial.SL2.rule}`,
     '',
     `### SL3: ${spatial.SL3.title}`,
     '',
     spatial.SL3.rule,
     '',
-    '| Relationship | Tier | Role |',
-    '|---|---|---|',
+    '| Relationship | Tier | Role | Compact | Default | Spacious |',
+    '|---|---|---|---|---|---|',
     ...spatial.SL3.matrix.map(
-      (row) => `| ${esc(row.relationship)} | ${code(row.tier)} | ${role(row.role)} |`,
+      (row) =>
+        `| ${esc(row.relationship)} | ${code(row.tier)} | ${row.role === 'none' ? 'none' : code(row.role)} | ${densityCells(row.role)} |`,
     ),
+    '',
+    spatial.SL3.densityNote,
     '',
     `### SL4: ${spatial.SL4.title}`,
     '',
     spatial.SL4.rule,
     '',
-    `- **Inset roles (${code('p-*')}, ${code('px-*')}, ${code('py-*')}):** ${spatial.SL4.insetRoles.map(code).join(', ')}`,
-    `- **Gap roles (${code('gap-*')}):** ${spatial.SL4.gapRoles.map(code).join(', ')}`,
-    `- **Size steps:** ${tokenRange(spatial.SL4.steps)}`,
+    `- **Canonical ${spatial.SL4.ladder.steps.length}-step ladder (raw steps, ${spatial.SL4.ladder.unit}):** ${spatial.SL4.ladder.steps.map((n) => code(String(n))).join(', ')}. ${spatial.SL4.ladder.reason}`,
+    `- **Off-ladder raw steps (${spatial.SL4.ladder.unit}, audited micro-geometry inside primitives only):** ${spatial.SL4.ladder.offLadder.map((n) => code(String(n))).join(', ')}`,
+    `- **Role sizes off the canonical ladder:** ${offLadderRoles(spatial.SL4.ladder.steps)}`,
+    `- **Size steps (${code('gap-*')}):** ${tokenList(spatial.SL4.steps)}`,
+    `- **Padding steps (${code('pad-*')}):** ${tokenList(spatial.SL4.padSteps)}`,
+    '',
+    `Inset roles go with ${code('p-*')}, ${code('px-*')}, ${code('py-*')}; gap roles go with ${code('gap-*')}. Density columns as in SL3.`,
+    '',
+    '| Role | Kind | Compact | Default | Spacious |',
+    '|---|---|---|---|---|',
+    ...[...spatial.SL4.insetRoles, ...spatial.SL4.gapRoles].map(
+      (r) =>
+        `| ${code(r)} | ${r === 'none' ? 'none' : SPACE_ROLE_SCALE[r].kind} | ${densityCells(r)} |`,
+    ),
     '',
 
     // ---- Domain C ----
@@ -137,7 +175,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `### SZ2: ${sizing.SZ2.title}`,
     '',
-    `- **Icon scale:** ${tokenRange(Object.values(sizing.SZ2.iconScale))}`,
+    `- **Icon scale:** ${tokenList(Object.values(sizing.SZ2.iconScale))}`,
     `- **Icon box:** ${sizing.SZ2.iconBoxRule}`,
     `- **Multi-line alignment:** ${sizing.SZ2.multiLineAlignment}`,
     `- **Hit target floor:** >= ${invariant(sizing.SZ2.hitTargetFloor)}. ${sizing.SZ2.hitTargetFloor.reason}`,
@@ -149,12 +187,13 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `### TL1: ${typography.TL1.title}`,
     '',
-    `Minimum size floor: ${invariant(typography.TL1.minFloor)}. ${typography.TL1.minFloor.reason} ${typography.TL1.responsiveRule} Responsive breakpoint: ${invariant(typography.TL1.responsiveBreakpoint)}.`,
+    `Minimum size floor: ${invariant(typography.TL1.minFloor)}. ${typography.TL1.minFloor.reason} ${typography.TL1.responsiveRule} Responsive breakpoint: ${invariant(typography.TL1.responsiveBreakpoint)}. ${typography.TL1.responsiveBreakpoint.reason}`,
     '',
-    '| Role (size/line-height) | Weight | Tracking |',
-    '|---|---|---|',
+    `| Role (size/line-height) | Family | Weight | Tracking | Below ${invariant(typography.TL1.responsiveBreakpoint)} |`,
+    '|---|---|---|---|---|',
     ...[...typography.TL1.uiScale, ...typography.TL1.codeScale].map(
-      (step) => `| ${token(step.token)} | ${step.weight} | ${step.trackingEm}em |`,
+      (step) =>
+        `| ${token(step.token)} | ${code(step.family)} | ${step.weight} | ${step.trackingEm}em | ${step.stepsDownTo === undefined ? 'same' : `steps down to ${token(step.stepsDownTo)}`} |`,
     ),
     '',
     `### TL2: ${typography.TL2.title}`,
@@ -169,11 +208,11 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     typography.TL3.rule,
     '',
-    '| Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule |',
-    '|---|---|---|---|---|',
+    '| Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule | Notes |',
+    '|---|---|---|---|---|---|',
     ...typography.TL3.pairings.map(
       (p) =>
-        `| ${code(p.code)} | **${esc(p.name)}** | ${esc(p.primarySlot)} | ${esc(p.tertiarySlot ? `${p.secondarySlot}; ${p.tertiarySlot}` : p.secondarySlot)} | ${esc(p.gapRule)} |`,
+        `| ${code(p.code)} | **${esc(p.name)}** | ${esc(p.primarySlot)} | ${esc(p.tertiarySlot ? `${p.secondarySlot}; ${p.tertiarySlot}` : p.secondarySlot)} | ${esc(p.gapRule)} | ${esc(p.notes)} |`,
     ),
     '',
     `### TL4: ${typography.TL4.title}`,
@@ -193,6 +232,8 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `  - ${code('next')}: ${typography.TL4.fontSetup.modes.next}`,
     `  - ${code('local')}: ${typography.TL4.fontSetup.modes.local}`,
     `  - ${code('system')}: ${typography.TL4.fontSetup.modes.system}`,
+    `  - URLs: Geist and Geist Mono ${code(typography.TL4.fontSetup.urls.geist)}; SUIT Variable stylesheet ${code(typography.TL4.fontSetup.urls.suit)}; SUIT Variable font file ${code(typography.TL4.fontSetup.urls.suitWoff2)}`,
+    `  - Hangul unicode-range: ${code(typography.TL4.fontSetup.hangulUnicodeRange)}`,
     '',
 
     // ---- Domain E ----
@@ -201,7 +242,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `### GL1: ${geometry.GL1.title}`,
     '',
     `- **Squircle scaling:** ${geometry.GL1.squircleMultiplier}x under ${code('corner-shape: squircle')}, ${geometry.GL1.fallbackScale}x circular fallback.`,
-    `- **Base radii:** ${geometry.GL1.radii.map(code).join(', ')} (${geometry.GL1.radii.map((t) => THEME_TOKEN_DEFAULT[t]).join(', ')} by default)`,
+    `- **Base radii:** ${tokenList(geometry.GL1.radii)}`,
     `- **Full pill rule:** ${geometry.GL1.fullRadiusRule}`,
     '',
     `### GL2: ${geometry.GL2.title}`,
@@ -225,27 +266,24 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `### Mood Invariants (${composition.moodInvariants.length})`,
     '',
     ...composition.moodInvariants.map(
-      (m, i) => `${i + 1}. **${m.title}.** ${m.rule} ${clauseChecksText(`mood:${m.id}`)}`,
+      (m, i) =>
+        `${i + 1}. **${m.title}** (${code(m.id)}). ${m.rule} ${clauseChecksText(`mood:${m.id}`)}`,
     ),
     '',
     `### Generative Composition Archetypes (${composition.archetypes.length})`,
     '',
-    `This catalog defines **${composition.archetypes.length}** Composition Archetypes across 4 tiers and 14 families. Navigate progressively via the 3-Hop Archetype Knowledge Graph instead of loading the full roster inline:`,
+    `This catalog defines **${composition.archetypes.length}** Composition Archetypes in ${new Set(composition.archetypes.map((a) => a.family)).size} of the ${ARCHETYPE_FAMILIES.length} families and ${new Set(composition.archetypes.map((a) => a.tier)).size} of the ${ARCHETYPE_TIERS.length} tiers (${ARCHETYPE_TIERS.map(code).join(', ')}). Navigate progressively via the 3-Hop Archetype Knowledge Graph instead of loading the full roster inline:`,
     '',
     `- **Hop 0 (Super-Graph):** ${code('npx @caustic-ui/cli discover')} / MCP ${code('discover_components')}`,
     `- **Hop 1 (Filter & Graph Walk):** ${code('npx @caustic-ui/cli archetypes --family <f> [--tier t] [--inside id --slot s] [--q terms]')} / MCP ${code('list_archetypes')}`,
     `- **Hop 2 (Compose & Slot Tree):** ${code('npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id]')} / MCP ${code('compose_archetypes')}`,
     '',
-    '| Family | Count | Primary Tiers | Archetype IDs (sample) |',
+    '| Family | Count | Primary Tiers | Archetype IDs |',
     '|---|---:|---|---|',
     ...[...new Set(composition.archetypes.map((a) => a.family))].toSorted().map((fam) => {
       const items = composition.archetypes.filter((a) => a.family === fam);
       const tiers = [...new Set(items.map((a) => a.tier))].join(', ');
-      const sample = items
-        .slice(0, 4)
-        .map((a) => code(a.id))
-        .join(', ');
-      return `| ${code(fam)} | ${items.length} | ${tiers} | ${sample}${items.length > 4 ? `, +${items.length - 4}` : ''} |`;
+      return `| ${code(fam)} | ${items.length} | ${tiers} | ${items.map((a) => code(a.id)).join(', ')} |`;
     }),
     '',
     `### Creative Anti-Patterns (${composition.antiPatterns.length})`,
@@ -271,6 +309,14 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
           p.breakpoints
             ? ` Breakpoints: ${Object.entries(p.breakpoints)
                 .map(([k, b]) => `${code(k)} ${invariant(b)}`)
+                .join(
+                  ', ',
+                )}. ${[...new Set(Object.values(p.breakpoints).map((b) => b.reason))].join(' ')}`
+            : ''
+        }${
+          p.gutters
+            ? ` Gutters: ${Object.entries(p.gutters)
+                .map(([view, [from, to]]) => `${view} ${gutter(from)} to ${gutter(to)}`)
                 .join(', ')}.`
             : ''
         } ${clauseChecksText(asClauseId(p.id))}`,
@@ -282,19 +328,25 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '|---|---|',
     ...pagePolicies.pageWidths.map(
       (w) =>
-        `| ${w.token === 'full' ? `${code('full')} (100%)` : token(w.token)} | ${esc(w.useCase)} |`,
+        `| ${w.token === 'full' ? `${code('full')} (100%)` : `${code(w.token)} (${THEME_TOKEN_DEFAULT[w.token]} = ${PAGE_WIDTH_PX[w.token]}px by default)`} | ${esc(w.useCase)} |`,
     ),
     '',
     '### Shell Chrome Dimensions',
     '',
-    '| Token (`--cs-<token>`) | Role |',
-    '|---|---|',
-    ...pagePolicies.shellDimensions.map((d) => `| ${token(d.token)} | ${esc(d.role)} |`),
+    '| Token | CSS Variable | Role |',
+    '|---|---|---|',
+    ...pagePolicies.shellDimensions.map(
+      (d) => `| ${token(d.token)} | ${code(d.cssVar)} | ${esc(d.role)} |`,
+    ),
     '',
   ];
 
   return `${withClauseChecks(L).join('\n').trimEnd()}\n`;
 }
+
+/** A gutter step as its padding utility: `gap-lg` is `px-lg` (16px by default). */
+const gutter = (t: ThemeToken): string =>
+  `${code(t.replace(/^gap-/, 'px-'))} (${THEME_TOKEN_DEFAULT[t]} by default)`;
 
 const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL)\d+): /;
 
