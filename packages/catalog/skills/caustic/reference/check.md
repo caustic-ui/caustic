@@ -268,7 +268,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** off-Polar intermediate spacing steps (`6`, `10`, `14`, `20`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).
+**Catches** off-Polar intermediate spacing steps (`6`, `10`, `14`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).
 
 **Why.** Layout spacing is named by role (`gap-part`, `p-card`), and the theme and density size each role, so hierarchy jumps stay consistent. An in-between raw step sits off the canonical Polar ladder and does not follow density.
 
