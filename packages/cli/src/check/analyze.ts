@@ -26,6 +26,7 @@ import {
   isPlaceholderNonTokenClass,
   isSlotOverrideClass,
   isSurfaceOrWashBgClass,
+  surfaceInsetPx,
   uniformPadPx,
   type Catalog,
   type CatalogComponent,
@@ -1709,10 +1710,11 @@ export function analyzeFile(
         let maxGap: { px: number; t: ClassToken } | null = null;
         let minPad: { px: number; t: ClassToken } | null = null;
         const negBleeds = new Set<number>();
+        const surfaceInset = surfaceInsetPx(rest.map((t) => t.utility));
         for (const t of rest) {
           const bleed = t.utility.match(/^-m-(\d+)$/);
           if (bleed) negBleeds.add(Number(bleed[1]));
-          const g = gapPx(t.utility);
+          const g = gapPx(t.utility, surfaceInset);
           if (g !== null && (maxGap === null || g > maxGap.px)) maxGap = { px: g, t };
           const p = uniformPadPx(t.utility);
           if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, t };

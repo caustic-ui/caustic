@@ -2,6 +2,7 @@
 '@caustic-ui/react': minor
 '@caustic-ui/tokens': minor
 '@caustic-ui/catalog': minor
+'@caustic-ui/cli': patch
 ---
 
 Component spacing now follows the space roles. This changes what is on screen; colours do not change.
@@ -18,5 +19,7 @@ Component spacing now follows the space roles. This changes what is on screen; c
 - **`Chip`** that is a button is never lower than 24px. An xs chip was 22px in compact density.
 
 New: the space role `bar` (`px-bar`, 16) for the sides of a top bar, and the utilities `surface-inset-8`, `-12`, `-16`, `-24` and `-32`. Put one next to the padding of your own surface and `gap-header-body`, `gap-blocks` and `gap-body-footer` inside it follow that inset.
+
+`caustic check` reads `surface-inset-<px>`: `layout-proximity` compares `gap-blocks`, `gap-header-body` and `gap-body-footer` at the size they have in that surface, not at their default.
 
 If you corrected any of these gaps with your own classes, remove the correction.
