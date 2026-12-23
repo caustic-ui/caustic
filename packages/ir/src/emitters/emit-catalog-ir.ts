@@ -148,29 +148,122 @@ function spaceRoleWiring(
 /** The line of the utility that states a surface inset. */
 const SURFACE_INSET_UTILITY = /^@utility surface-inset-(\d+) \{(.*)\}$/gm;
 
-/** G-11 in CSS: each surface-inset-<px> utility sets every ratio role to the ratio of that inset. */
-function surfaceInsetProblems(themeCss: string): string[] {
+/** The root rules density selects, by the density they set. The default has none: it is `:root` itself. */
+const DENSITY_RULE = {
+  compact: ':root[data-density="compact"]',
+  spacious: ':root[data-density="spacious"]',
+};
+
+/** The custom properties a rule declares, by name; the first rule of that selector. */
+function ruleVars(css: string, selector: string): Map<string, string> {
+  const start = css.indexOf(`\n${selector} {`);
+  const body = start < 0 ? '' : css.slice(start, css.indexOf('\n}', start));
+  return new Map(
+    [...body.matchAll(/^\s*(--[a-z0-9-]+): ([^;]+);/gm)].map((m) => [m[1] ?? '', m[2] ?? '']),
+  );
+}
+
+/** Reads a custom property in one density, following var() to its px; undefined when it does not end in px. */
+function densityReader(
+  rootCss: string,
+  density: (typeof SPACE_DENSITIES)[number],
+): (name: string) => number | undefined {
+  const base = ruleVars(rootCss, ':root');
+  const own =
+    density === 'default' ? new Map<string, string>() : ruleVars(rootCss, DENSITY_RULE[density]);
+  const read = (name: string, depth = 0): number | undefined => {
+    const value = own.get(name) ?? base.get(name);
+    if (value === undefined || depth > 8) return undefined;
+    const literal = /^(\d+(?:\.\d+)?)px$/.exec(value)?.[1];
+    if (literal !== undefined) return Number(literal);
+    const ref = /^var\((--[a-z0-9-]+)\)$/.exec(value)?.[1];
+    return ref === undefined ? undefined : read(ref, depth + 1);
+  };
+  return (name) => read(name);
+}
+
+/**
+ * G-11 in CSS: in every density each surface-inset-<px> utility sets p-surface to the inset of that density and every
+ * ratio role to the ratio of that same inset.
+ */
+function surfaceInsetProblems(rootCss: string, themeCss: string): string[] {
   const problems: string[] = [];
   const bodies = new Map([...themeCss.matchAll(SURFACE_INSET_UTILITY)].map((m) => [m[1], m[2]]));
-  const steps: Readonly<Record<string, number>> = T.spaceSemantic;
-  for (const inset of T.surfaceInsets) {
-    for (const role of Object.keys(T.surfaceRatios)) {
-      const want = T.surfaceRatioSpace(role, inset);
-      const step = new RegExp(`--spacing-${role}: var\\(--cs-([a-z0-9-]+)\\);`).exec(
-        bodies.get(String(inset)) ?? '',
-      )?.[1];
-      const got = step === undefined ? undefined : (steps[step] ?? Number(step.slice(6)));
-      if (got !== want)
-        problems.push(`G-11 surface-inset-${inset}: ${role} is ${got ?? 'not set'}, not ${want}`);
+  for (const density of SPACE_DENSITIES) {
+    const read = densityReader(rootCss, density);
+    for (const [name, values] of Object.entries(T.surfaceInsetScale)) {
+      const inset = values[density];
+      const wanted: [string, number][] = [
+        ['surface', inset],
+        ...Object.keys(T.surfaceRatios).map((role): [string, number] => [
+          role,
+          T.surfaceRatioSpace(role, inset),
+        ]),
+      ];
+      for (const [role, want] of wanted) {
+        const target = new RegExp(`--spacing-${role}: var\\((--[a-z0-9-]+)\\);`).exec(
+          bodies.get(name) ?? '',
+        )?.[1];
+        const got = target === undefined ? undefined : read(target);
+        if (got !== want)
+          problems.push(
+            `G-11 surface-inset-${name} (${density}): ${role} is ${got ?? 'not set'}, not ${want}`,
+          );
+      }
     }
   }
   return problems;
 }
 
 /**
- * G-7 to G-11: space role names collide with no other spacing name and with no other role, every role is emitted
+ * G-13: every density reaches the CSS. The variable of each role reads its px of that density under the root rule that
+ * selects it, so gap-<role> and p-<role> follow data-density; and the space of a density never rides on desktop, which is
+ * about field heights.
+ */
+function densityCssProblems(rootCss: string): string[] {
+  const problems: string[] = [];
+  for (const density of SPACE_DENSITIES) {
+    const read = densityReader(rootCss, density);
+    const check = (name: string, want: number) => {
+      const got = read(`--cs-${name}`);
+      if (got !== want)
+        problems.push(`G-13 ${name} (${density}): ${got ?? 'not set'} in the CSS, not ${want}`);
+    };
+    for (const [role, r] of Object.entries(T.spaceRoleScale)) {
+      if (r.y === undefined) check(`space-${role}`, r[density]);
+      else {
+        check(`space-${role}-x`, r[density]);
+        check(`space-${role}-y`, r.y[density]);
+      }
+    }
+    for (const [name, values] of Object.entries(T.spaceFollowers)) check(name, values[density]);
+  }
+  for (const name of ruleVars(rootCss, ':root[data-density="desktop"]').keys())
+    if (/^--cs-(?:space|pad|gap|surface-inset|inset)-/.test(name))
+      problems.push(`G-13 desktop density sets ${name}; it keeps the default spacing`);
+  return problems;
+}
+
+/** The role order (G-8) at the levels between the three densities, which only the theme editor uses. */
+function levelOrderProblems(): string[] {
+  return T.densityLevels.flatMap((level) => {
+    const at = Object.fromEntries(
+      Object.entries(T.spaceRolesAt(level)).map(([role, { px }]) => [
+        role,
+        { compact: px, default: px, spacious: px },
+      ]),
+    );
+    return [...new Set(spaceRoleOrderProblems(at, T.surfaceRatioSpace))].map(
+      (p) => `density level ${level}: ${p}`,
+    );
+  });
+}
+
+/**
+ * G-7 to G-11 and G-13: space role names collide with no other spacing name and with no other role, every role is emitted
  * where gap-<role> and p-<role> can reach it, the names follow the word grammar (G-9), aliases carry no value (G-10),
- * ratio roles follow the surface ratio table (G-11) and the ordering rules hold in all three densities (G-8).
+ * ratio roles follow the surface ratio table (G-11), the ordering rules hold in all three densities and at the five
+ * levels of the theme editor (G-8), and every density reaches the CSS (G-13).
  * `rootCss` is the built caustic.css and `themeCss` the built theme.css.
  */
 export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
@@ -178,10 +271,12 @@ export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
   const seen = new Set<string>();
   // A surface sets the ratio roles again for its own inset; the roles themselves are declared once, in @theme.
   const themeRoles = themeCss.replace(SURFACE_INSET_UTILITY, '');
+  // The density rules set the role variables again; the default is declared once, in :root.
+  const rootRoles = rootCss.replace(/^:root\[data-density="[a-z]+"\] \{[\s\S]*?^\}/gm, '');
   for (const [role, spec] of Object.entries(T.spaceRoles)) {
     if (seen.has(role)) problems.push(`space role ${role}: listed twice`);
     seen.add(role);
-    problems.push(...spaceRoleWiring(role, spec, rootCss, themeRoles));
+    problems.push(...spaceRoleWiring(role, spec, rootRoles, themeRoles));
   }
   problems.push(
     ...spaceRoleNameProblems(T.spaceRoles, T.spaceRoleScale),
@@ -193,7 +288,9 @@ export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
       T.surfaceRatioInset,
     ),
     ...spaceRoleOrderProblems(T.spaceRoleScale, T.surfaceRatioSpace),
-    ...surfaceInsetProblems(themeCss),
+    ...levelOrderProblems(),
+    ...surfaceInsetProblems(rootCss, themeCss),
+    ...densityCssProblems(rootCss),
   );
   return problems;
 }
@@ -468,7 +565,7 @@ function buildTokenScalesData(): {
     '  readonly y?: SpaceDensityValues;',
     '}',
     '',
-    '/** Pixels per density. Only `default` is emitted as CSS today; checkers and docs read the rest from here. */',
+    '/** Pixels per density: `default` is `:root`, the others `data-density="compact"` and `data-density="spacious"` on it. */',
     'export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {',
     Object.entries(T.spaceRoleScale)
       .map(([role, r]) => {
@@ -493,6 +590,16 @@ function buildTokenScalesData(): {
     'export const SURFACE_RATIOS: Readonly<Record<SurfaceRatioRole, number>> = {',
     Object.entries(T.surfaceRatios)
       .map(([role, ratio]) => `  ${fmtKey(role)}: ${ratio},`)
+      .join('\n'),
+    '};',
+    '',
+    '/** Insets a surface states with `surface-inset-<px>`, by their default px. Padding beside it must have the same sizes. */',
+    'export const SURFACE_INSET_SCALE: Readonly<Record<string, SpaceDensityValues>> = {',
+    Object.entries(T.surfaceInsetScale)
+      .map(
+        ([k, d]) =>
+          `  ${fmtKey(k)}: { compact: ${d.compact}, default: ${d.default}, spacious: ${d.spacious} },`,
+      )
       .join('\n'),
     '};',
     '',

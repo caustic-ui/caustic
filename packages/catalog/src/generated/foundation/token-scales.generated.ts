@@ -520,7 +520,7 @@ export interface SpaceRoleScale extends SpaceDensityValues {
   readonly y?: SpaceDensityValues;
 }
 
-/** Pixels per density. Only `default` is emitted as CSS today; checkers and docs read the rest from here. */
+/** Pixels per density: `default` is `:root`, the others `data-density="compact"` and `data-density="spacious"` on it. */
 export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {
   chip: { kind: 'inset', compact: 4, default: 8, spacious: 8 },
   option: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
@@ -579,6 +579,15 @@ export const SURFACE_RATIOS: Readonly<Record<SurfaceRatioRole, number>> = {
   'header-body': 0.8333333333333334,
   blocks: 0.7,
   'body-footer': 0.5,
+};
+
+/** Insets a surface states with `surface-inset-<px>`, by their default px. Padding beside it must have the same sizes. */
+export const SURFACE_INSET_SCALE: Readonly<Record<string, SpaceDensityValues>> = {
+  '8': { compact: 4, default: 8, spacious: 8 },
+  '12': { compact: 8, default: 12, spacious: 12 },
+  '16': { compact: 12, default: 16, spacious: 16 },
+  '24': { compact: 16, default: 24, spacious: 24 },
+  '32': { compact: 24, default: 32, spacious: 32 },
 };
 
 /** The inset whose per-density value sizes the ratio roles in SPACE_ROLE_SCALE. */

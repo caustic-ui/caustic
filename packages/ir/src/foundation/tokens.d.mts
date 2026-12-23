@@ -57,7 +57,18 @@ export declare const spaceRoleScale: Readonly<
 >;
 export declare const surfaceRatioInset: string;
 export declare const surfaceRatios: Readonly<Record<string, number>>;
+/** Insets a surface can state, by default px: their px per density. */
+export declare const surfaceInsetScale: Readonly<Record<string, SpaceDensityValues>>;
 export declare const surfaceInsets: readonly number[];
+/** Paddings that are no role but keep their distance from one: px per density. */
+export declare const spaceFollowers: Readonly<Record<string, SpaceDensityValues>>;
+/** The density levels of the theme editor: -2 compact, 0 default, 2 spacious. */
+export declare const densityLevels: readonly number[];
+export declare function spaceRolesAt(
+  level: number,
+): Readonly<Record<string, { readonly px: number; readonly y?: number }>>;
+/** CSS variable (without the prefix) → px at a density level. */
+export declare function densitySpaceVars(level: number): Readonly<Record<string, number>>;
 export declare function surfaceRatioSpace(role: string, insetPx: number): number;
 export declare const stroke: Readonly<Record<string, number>>;
 export declare const inset: Readonly<Record<string, readonly [number, number]>>;
