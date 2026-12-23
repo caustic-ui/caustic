@@ -432,9 +432,9 @@ root.push('', '  /* primitives: gray, hues and alpha (theme-free) */');
    contrast the ladders were built for holds. The neutral ladders are split by role, the way a photo is split-toned:
    paper is the background end (steps 50-400 of either ladder) and ink is the text and emphasis end (steps 500-950).
    Emphasis stays ink: tinting the ink is how a brand colour reaches the solid button (surface-inverse) and the selection
-   in both themes, and the light focus ring. A step at near-white lightness (L >= neutralMaxL) cannot carry chroma in
-   sRGB and stays neutral: light gray-light-50 (surfaces) and dark gray-dark-950, so dark text and the dark focus ring
-   stay white whatever the ink tint. Each hue ramp turns on its own angle. The defaults reproduce the neutral, untinted
+   in both themes. A step at near-white lightness (L >= neutralMaxL) cannot carry chroma in
+   sRGB and stays neutral: light gray-light-50 (surfaces) and dark gray-dark-950, so dark text
+   stays white whatever the ink tint. Each hue ramp turns on its own angle. The defaults reproduce the neutral, untinted
    values exactly. */
 for (const role of ['paper', 'ink']) root.push(v(`${role}-hue`, 0), v(`${role}-chroma`, 0));
 root.push(v('shadow-strength', T.tintInputs.shadowStrength));
@@ -636,7 +636,7 @@ const themeBlock = (theme) => {
     for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
   for (const [k, s] of Object.entries(T.elevation[theme]))
     out.push(v(`elevation-${k}`, shadowRef(k, s)));
-  // A focused text field uses a calm mid-neutral edge plus a soft halo instead of the heavy keyboard focus ring.
+  // A focused text field keeps a quiet edge and adds a soft halo outside it; it never takes the focus band.
   out.push(v('focus-field-halo', `0 0 0 3px var(--${P}-color-focus-field-halo)`));
   out.push(
     v(
@@ -645,7 +645,12 @@ const themeBlock = (theme) => {
     ),
   );
   out.push(
-    v('focus', `0 0 0 1px var(--${P}-color-surface), 0 0 0 3px var(--${P}-color-focus-ring)`),
+    // The focus band as a shadow, for an element that cannot take the focus-ring utility: 1px on the edge of the element (it
+    // covers a 1px inset edge listed after it) and 1px outside, the same place as the outline of focus-ring.
+    v(
+      'focus',
+      `inset 0 0 0 1px var(--${P}-color-focus-ring), 0 0 0 1px var(--${P}-color-focus-ring)`,
+    ),
   );
   return out.join('\n');
 };
@@ -1462,7 +1467,7 @@ function tailwindTheme() {
   position: relative;
   background: var(--${P}-material, var(--${P}-color-surface-raised));
   box-shadow: var(--${P}-shadow, var(--${P}-elevation-md));
-  /* Focus gaps and avatar rings inside take the material, not the page surface. */
+  /* The ring of an avatar presence dot inside takes the material, not the page surface. */
   --${P}-focus-offset: var(--${P}-material, var(--${P}-color-surface-raised));
 }
 @utility glass-ultrathin { --${P}-material: var(--${P}-color-surface); }
@@ -1565,7 +1570,9 @@ ${fillDecls('surface-inverse').join('\n')}
 }
 @utility spectrum-fill { background: var(--${P}-spectrum-conic); }
 @utility spectrum-line { background: var(--${P}-spectrum-linear); background-size: 200% 100%; }
-@utility focus-ring { outline: none; box-shadow: 0 0 0 1px var(--${P}-focus-offset, var(--${P}-color-surface)), 0 0 0 3px var(--${P}-color-focus-ring); }
+/* The focus band of a control: one 2px line on the edge of the element, half inside and half outside. An outline paints over
+   a border and an inset edge, so the two never show as two lines, and it survives forced colours. */
+@utility focus-ring { outline: 2px solid var(--${P}-color-focus-ring); outline-offset: -1px; }
 @utility focus-field { box-shadow: var(--${P}-focus-field); }
 @utility checker {
   background-color: var(--${P}-color-surface);
