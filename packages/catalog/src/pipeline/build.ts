@@ -294,6 +294,7 @@ async function build() {
     for (const slErr of validateSl2Rhythm(a)) {
       problems.invalid.push(slErr);
     }
+    // G-6: every spacing field takes the role of its relationship (SL3).
     problems.invalid.push(...validateArchetypeSpaceRoles(a));
     problems.invalid.push(...validateArchetypeRungs(a, { required: true }));
   }

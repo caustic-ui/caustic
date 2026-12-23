@@ -597,7 +597,9 @@ function parsePackArchetype(
     const roles = allowed.get(field);
     const bare = value.replace(side === 'gap' ? /^gap-/ : /^p-/, '');
     const fix = roles
-      ? orList(roles)
+      ? roles.includes(bare)
+        ? bare
+        : orList(roles)
       : bare !== value && isRoleFor(bare, side)
         ? bare
         : side === 'gap'

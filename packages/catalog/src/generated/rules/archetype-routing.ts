@@ -215,7 +215,7 @@ export function validateSl2Rhythm(arch: Sl2RhythmInput): string[] {
 
 export type ArchetypeSpaceInput = Pick<
   CompositionArchetypeGrammar,
-  'id' | 'surfaceMode' | 'rhythm' | 'topology' | 'mixes'
+  'id' | 'surfaceMode' | 'rhythm' | 'topology' | 'mixes' | 'zones'
 >;
 
 /** Topology kinds whose tracks sit side by side, in a grid, or stacked in one column. */
@@ -232,8 +232,20 @@ const GRID_TOPOLOGIES: ReadonlySet<string> = new Set([
   'horizontal-strip',
 ]);
 
+/** Insets of a box or a region of a page. The inset of a control or a mark (`chip`, `tooltip`, `option`) fits no region. */
+const REGION_INSETS = ['none', 'card', 'card-sm', 'dialog', 'panel', 'section', 'page'];
+
+/** The insets a zone may take: `tray` hugs what an edge encloses, `bar` and `cell` belong to a ruled band. */
+function zoneInsets(border: ArchetypeZone['border']): readonly string[] {
+  if (border === 'concentric-tray') return ['tray'];
+  if (border === 'hairline') return [...REGION_INSETS, 'tray'];
+  if (border === 'divider-top' || border === 'divider-bottom')
+    return [...REGION_INSETS, 'bar', 'cell'];
+  return REGION_INSETS;
+}
+
 /**
- * SL3 for archetypes: every spacing field names a relationship, and the role follows from the relationship, never from
+ * SL3 for archetypes (G-6): every spacing field names a relationship, and the role follows from the relationship, never from
  * an equal pixel value. Returns the role each field may take; `none` is listed where a pane hairline replaces space.
  */
 export function archetypeSpaceRoleRules(arch: ArchetypeSpaceInput): {
@@ -268,6 +280,12 @@ export function archetypeSpaceRoleRules(arch: ArchetypeSpaceInput): {
       allowed: ['none', 'title-desc', 'turn-items'],
     },
     { field: 'topology.gap', role: topology.gap, allowed: topologyRoles },
+    { field: 'rhythm.containerPad', role: rhythm.containerPad, allowed: REGION_INSETS },
+    ...arch.zones.map((zone, i) => ({
+      field: `zones[${i}].pad`,
+      role: zone.pad,
+      allowed: zoneInsets(zone.border),
+    })),
   ];
   for (const [i, mix] of arch.mixes.entries()) {
     if (mix.gap === undefined) continue;
