@@ -731,6 +731,102 @@ Severity: `warning`.
 
 **Fix.** Give the title one pairing and the content one pairing (`npx @caustic-ui/cli grammar typography`), and set the remaining text in one of those roles with a quieter ink (`text-text-secondary`, `text-text-tertiary`). If the region really holds two topics, split it into two sections.
 
+<a id="raised-active-row"></a>
+## raised-active-row
+<!-- rule:raised-active-row -->
+
+Severity: `warning`.
+
+**Catches** a row inside `<nav>`, `<aside>`, a list, a tree, a menu or a `NavList` that takes `bg-surface` or `bg-surface-raised` when it is selected: through a state variant (`aria-[current=page]:bg-surface`, `data-selected:bg-surface`), a fixed `aria-current`, `aria-selected`, `data-active` or `data-selected`, or a class that depends on the same condition as that attribute. Tabs, radios and toolbars pass, because a raised thumb on a sunken track is their design.
+
+**Why.** A raised surface says "a sheet lies here". In a list of rows it lifts one row out of the list, turns white in light and grey in dark, and competes with the content beside it.
+
+**Fix.** Use `bg-fill-selected`, the state layer for selected rows in both themes, or `NavList` with `<NavListItem current>`.
+
+<a id="hairline-asymmetry"></a>
+## hairline-asymmetry
+<!-- rule:hairline-asymmetry -->
+
+Severity: `warning`.
+
+**Catches** an element with `border-t` and `pt-*` or `py-*` inside a flex column or a one-column grid whose `gap-*` has another size. Both sizes are read in the default density. The first child, an element with its own block margin, and a ratio role (`gap-header-body`, `gap-blocks`, `gap-body-footer`) in a surface whose inset the file does not state pass.
+
+**Why.** A line has no inside, so it belongs to both groups. With more space on one side it sticks to the other group and reads as its border.
+
+**Fix.** Use the divider role on both sides: `gap-divider` on the parent and `border-t border-border-subtle pt-divider` on the element.
+
+<a id="layout-tier-jump"></a>
+## layout-tier-jump
+<!-- rule:layout-tier-jump -->
+
+Severity: `warning`.
+
+**Catches** a flex column or one-column grid with a raw `gap-<n>` whose direct child is another one with a raw `gap-<n>` more than half as large (`gap-16` around `gap-12`). Space roles pass, because the theme keeps them in order. The same gap on both passes, because such a wrapper adds no level. Rows, grids with columns at any width, groups with fewer than two children, and a group with a fill, a border or padding of its own pass.
+
+**Why.** Space alone shows which lines belong together. When the outer step is close to the inner one, the group dissolves into the stack around it.
+
+**Fix.** Name both gaps by relationship (`gap-sections` around `gap-blocks`, `gap-blocks` around `gap-title-desc`), or make the outer step at least twice the inner one.
+
+<a id="control-size-mixed"></a>
+## control-size-mixed
+<!-- rule:control-size-mixed -->
+
+Severity: `warning`.
+
+**Catches** a `Button` or `IconButton` and a field (`Input`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `DatePicker`, `PickerTrigger`, `SegmentedControl`) that are direct children of the same flex row and have different sizes. An unset `size` counts as the default of the component. A size the code decides, a spread, a toggle and controls that never render together pass.
+
+**Why.** Controls of one size share their height, text role and icon size. Two sizes on one line give two heights, so the row has no common edge.
+
+**Fix.** Set the same `size` on both, or on neither.
+
+<a id="typo-multiline-centered"></a>
+## typo-multiline-centered
+<!-- rule:typo-multiline-centered -->
+
+Severity: `advisory` (shown with `--advisory`).
+
+**Catches** a flex row with `items-center` that holds an icon and a text whose own classes say it may take several lines (`text-pretty`, `line-clamp-2` and more, `max-w-measure-*`). Text with `truncate`, `whitespace-nowrap` or `line-clamp-1`, an icon on a tile, and a text without such a class pass, because the code does not say how long it gets.
+
+**Why.** When the text wraps, the icon moves down between the lines and no longer marks the start of the text.
+
+**Fix.** Use `items-start` and put the icon in a box one line high (`inline-flex h-lh items-center`), so it stays on the first line. For a text of one line use `truncate`.
+
+<a id="typo-mono-prose"></a>
+## typo-mono-prose
+<!-- rule:typo-mono-prose -->
+
+Severity: `advisory` (shown with `--advisory`).
+
+**Catches** `font-mono` on an element whose whole text is written out as words in sentence case ("Total revenue"), and on `text-stat`. `<code>`, `<pre>`, `<kbd>`, `<samp>`, commands, paths, identifiers, single words and text from data pass.
+
+**Why.** The code font tells the reader "this is literal": a command to copy, a path, a token. On a label or a number it makes that promise and breaks it.
+
+**Fix.** Remove `font-mono`. For numbers that line up in columns use `tabular-nums`.
+
+<a id="geometry-nested-radius"></a>
+## geometry-nested-radius
+<!-- rule:geometry-nested-radius -->
+
+Severity: `warning`.
+
+**Catches** a plain element with a fill or a border and `rounded-<size>` directly inside a plain element with padding and the same or a smaller `rounded-<size>`. Controls, icon tiles, `rounded-full`, a parent without padding and components pass.
+
+**Why.** Two corners look nested only when they share a centre. With the same radius the space between them is wider at the corner than at the sides.
+
+**Fix.** Step the inner radius down once for each padded layer: `rounded-lg` holds `rounded-md`, and `rounded-md` holds `rounded-sm`.
+
+<a id="layout-nested-scroll"></a>
+## layout-nested-scroll
+<!-- rule:layout-nested-scroll -->
+
+Severity: `warning`.
+
+**Catches** an element with `overflow-auto` or `overflow-y-auto`, or a `ScrollArea`, that fills (`h-full`, `flex-1`, `size-full`, `max-h-full`) an element that scrolls vertically too. A region with a height of its own (`max-h-64`), horizontal scrolling, floating and absolutely placed layers, and regions with a component between them pass.
+
+**Why.** Two scroll owners for one region give two bars side by side, and the wheel moves the outer one when the inner one ends.
+
+**Fix.** Keep one scroll owner per region: put `min-h-0 flex-1 overflow-y-auto` on the content and remove the overflow class around it, or use `AppShell` with `contained`.
+
 ---
 
 <a id="audit"></a>

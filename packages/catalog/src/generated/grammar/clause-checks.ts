@@ -28,7 +28,13 @@ export type ClauseCheck =
 
 export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   BL1: {
-    rules: ['geometry-boundary-double', 'layout-card-in-card', 'enclosure-depth', 'nested-outline'],
+    rules: [
+      'geometry-boundary-double',
+      'layout-card-in-card',
+      'enclosure-depth',
+      'nested-outline',
+      'raised-active-row',
+    ],
     gap: 'Choosing space before surface before hairline for a new grouping.',
   },
   BL2: {
@@ -36,9 +42,9 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Which surface mode a group takes and its gap tier; the rule only finds sibling surfaces with no gap.',
   },
   BL3: {
-    rules: ['layout-hairline-padding'],
+    rules: ['layout-hairline-padding', 'hairline-asymmetry'],
     gates: ['space.hairline-rule'],
-    gap: 'Equal space on both sides of the rule.',
+    gap: 'A rule whose parent gap or surface inset is set in another file, card borders and table headers.',
   },
   SL1: {
     rules: ['layout-sibling-margin', 'ghost-negative-margin'],
@@ -46,9 +52,9 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'A negative margin on another element that differs from the padding of that element.',
   },
   SL2: {
-    rules: ['layout-proximity'],
+    rules: ['layout-proximity', 'layout-tier-jump'],
     gates: ['space.proximity'],
-    gap: 'The 2x jump between nested tiers outside archetype rhythm.',
+    gap: 'The jump between two space roles, and between tiers that sit in different files.',
   },
   SL3: {
     rules: ['space-raw-step', 'space-surface-inset'],
@@ -60,13 +66,13 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gates: ['space.polar-ladder', 'space.legacy-space'],
   },
   SZ1: {
-    rules: [],
+    rules: ['control-size-mixed'],
     gates: ['geometry.size-family-coupling'],
-    gap: 'Mixed control sizes on one line in app code.',
+    gap: 'Controls on one line that sit in different wrappers or take their size at run time, and two buttons of different sizes.',
   },
   SZ2: {
-    review:
-      'Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing.',
+    rules: ['typo-multiline-centered'],
+    gap: 'Icon boxes, stroke scaling, the hit target floor and box sizing, and a text that wraps without a class that says so. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing.',
   },
   SZ3: {
     rules: ['icon-role-mismatch'],
@@ -95,6 +101,7 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
       'typo-kicker-tracking',
       'typo-stat-tabular',
       'typo-raw-measure',
+      'typo-mono-prose',
     ],
     gates: [
       'type.heading-balance',
@@ -113,8 +120,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gates: ['geometry.container-no-full-radius'],
   },
   GL2: {
-    review:
-      'Inner radii resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures that a nested radius never exceeds its parent radius.',
+    rules: ['geometry-nested-radius'],
+    gap: 'A radius set by a component or in another file, and layers more than one step apart. In Caustic components the browser geometry suite of the Caustic repository measures that a nested radius never exceeds its parent radius.',
   },
   GL3: { rules: ['geometry-depth-double'], gates: ['geometry.single-depth-cue'] },
   PL1: {
@@ -131,8 +138,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Collapse order of shell regions at each breakpoint.',
   },
   PL4: {
-    review:
-      'Nested scroll owners and sticky offsets show only in the rendered layout, so no static rule checks them; they are reviewed by eye.',
+    rules: ['layout-nested-scroll'],
+    gap: 'Scroll owners in different files, and the offset of sticky headers and rails.',
   },
   PL5: {
     rules: ['compose-reinvented'],
@@ -189,15 +196,15 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   'anti:margin-drift': { rules: ['layout-sibling-margin'], gates: ['space.sibling-margin'] },
   'anti:flat-size-scaling': { rules: [], gates: ['geometry.size-family-coupling'] },
   'anti:multi-line-centering': {
-    review:
-      'Whether text can wrap depends on the content and the container width, so no static rule can tell; it is reviewed by eye.',
+    rules: ['typo-multiline-centered'],
+    gap: 'A text that wraps without a class that says so.',
   },
   'anti:multi-primary-competition': {
     rules: ['compose-multi-primary', 'multi-primary-competition'],
   },
   'anti:raised-active-nav-row': {
-    review:
-      'Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye.',
+    rules: ['raised-active-row'],
+    gap: 'A row whose selected class is built in another file.',
   },
   'anti:stroke-escalation': { rules: ['variant-role-mismatch', 'geometry-boundary-double'] },
   'anti:nested-outline': { rules: ['nested-outline'], audits: ['audit-nested-outline'] },

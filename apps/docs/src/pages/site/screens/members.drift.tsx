@@ -191,7 +191,7 @@ export function MembersDriftScreen(): JSX.Element {
           />
         </div>
 
-        <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-24">
+        <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-32">
           <span data-v="dark-variant" className="text-caption text-text-tertiary dark:text-text">
             7 of 12 members shown, 2 invites pending
           </span>

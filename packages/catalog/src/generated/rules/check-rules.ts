@@ -60,7 +60,15 @@ export type CheckRuleId =
   | 'ghost-negative-margin'
   | 'fold-threshold'
   | 'signal-budget'
-  | 'type-role-count';
+  | 'type-role-count'
+  | 'raised-active-row'
+  | 'hairline-asymmetry'
+  | 'layout-tier-jump'
+  | 'control-size-mixed'
+  | 'typo-multiline-centered'
+  | 'typo-mono-prose'
+  | 'geometry-nested-radius'
+  | 'layout-nested-scroll';
 
 export const CHECK_RULE_SCOPES = [
   'design-system',
@@ -694,6 +702,89 @@ export const CHECK_RULES: CheckRule[] = [
       'a region (`<section>`, `<article>`, `<aside>`, `<header>`, `<footer>`, `<form>`, `<nav>`, a `Card`, a dialog or another floating layer) whose elements state five or more different text roles (`text-title`, `text-body`, `text-small` …) that can show at the same time. A nested region counts on its own. Code roles, a role for one state or width (`compact:text-title`), a class list the code builds at runtime, roles inside components, and the sides of a condition that exclude each other do not count.',
     why: 'Each size claims a level. A title pairing and a content pairing together need four at most; with a fifth the reader can no longer tell which level a line belongs to.',
     fix: 'Give the title one pairing and the content one pairing (`npx @caustic-ui/cli grammar typography`), and set the remaining text in one of those roles with a quieter ink (`text-text-secondary`, `text-text-tertiary`). If the region really holds two topics, split it into two sections.',
+  },
+  {
+    id: 'raised-active-row',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'A selected navigation or list row on bg-surface or bg-surface-raised.',
+    catches:
+      'a row inside `<nav>`, `<aside>`, a list, a tree, a menu or a `NavList` that takes `bg-surface` or `bg-surface-raised` when it is selected: through a state variant (`aria-[current=page]:bg-surface`, `data-selected:bg-surface`), a fixed `aria-current`, `aria-selected`, `data-active` or `data-selected`, or a class that depends on the same condition as that attribute. Tabs, radios and toolbars pass, because a raised thumb on a sunken track is their design.',
+    why: 'A raised surface says "a sheet lies here". In a list of rows it lifts one row out of the list, turns white in light and grey in dark, and competes with the content beside it.',
+    fix: 'Use `bg-fill-selected`, the state layer for selected rows in both themes, or `NavList` with `<NavListItem current>`.',
+  },
+  {
+    id: 'hairline-asymmetry',
+    severity: 'warning',
+    scope: 'design-system',
+    description:
+      'A border-t divider with another space above it (the parent gap) than below it (its padding).',
+    catches:
+      'an element with `border-t` and `pt-*` or `py-*` inside a flex column or a one-column grid whose `gap-*` has another size. Both sizes are read in the default density. The first child, an element with its own block margin, and a ratio role (`gap-header-body`, `gap-blocks`, `gap-body-footer`) in a surface whose inset the file does not state pass.',
+    why: 'A line has no inside, so it belongs to both groups. With more space on one side it sticks to the other group and reads as its border.',
+    fix: 'Use the divider role on both sides: `gap-divider` on the parent and `border-t border-border-subtle pt-divider` on the element.',
+  },
+  {
+    id: 'layout-tier-jump',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'A raw gap less than twice the raw gap of the group directly inside it.',
+    catches:
+      'a flex column or one-column grid with a raw `gap-<n>` whose direct child is another one with a raw `gap-<n>` more than half as large (`gap-16` around `gap-12`). Space roles pass, because the theme keeps them in order. The same gap on both passes, because such a wrapper adds no level. Rows, grids with columns at any width, groups with fewer than two children, and a group with a fill, a border or padding of its own pass.',
+    why: 'Space alone shows which lines belong together. When the outer step is close to the inner one, the group dissolves into the stack around it.',
+    fix: 'Name both gaps by relationship (`gap-sections` around `gap-blocks`, `gap-blocks` around `gap-title-desc`), or make the outer step at least twice the inner one.',
+  },
+  {
+    id: 'control-size-mixed',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'A button beside a field of another size in the same row.',
+    catches:
+      'a `Button` or `IconButton` and a field (`Input`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `DatePicker`, `PickerTrigger`, `SegmentedControl`) that are direct children of the same flex row and have different sizes. An unset `size` counts as the default of the component. A size the code decides, a spread, a toggle and controls that never render together pass.',
+    why: 'Controls of one size share their height, text role and icon size. Two sizes on one line give two heights, so the row has no common edge.',
+    fix: 'Set the same `size` on both, or on neither.',
+  },
+  {
+    id: 'typo-multiline-centered',
+    severity: 'advisory',
+    scope: 'design-system',
+    description: 'items-center on a row with an icon and a text that may wrap.',
+    severityNote: '`advisory` (shown with `--advisory`).',
+    catches:
+      'a flex row with `items-center` that holds an icon and a text whose own classes say it may take several lines (`text-pretty`, `line-clamp-2` and more, `max-w-measure-*`). Text with `truncate`, `whitespace-nowrap` or `line-clamp-1`, an icon on a tile, and a text without such a class pass, because the code does not say how long it gets.',
+    why: 'When the text wraps, the icon moves down between the lines and no longer marks the start of the text.',
+    fix: 'Use `items-start` and put the icon in a box one line high (`inline-flex h-lh items-center`), so it stays on the first line. For a text of one line use `truncate`.',
+  },
+  {
+    id: 'typo-mono-prose',
+    severity: 'advisory',
+    scope: 'design-system',
+    description: 'font-mono on plain words or on a stat.',
+    severityNote: '`advisory` (shown with `--advisory`).',
+    catches:
+      '`font-mono` on an element whose whole text is written out as words in sentence case ("Total revenue"), and on `text-stat`. `<code>`, `<pre>`, `<kbd>`, `<samp>`, commands, paths, identifiers, single words and text from data pass.',
+    why: 'The code font tells the reader "this is literal": a command to copy, a path, a token. On a label or a number it makes that promise and breaks it.',
+    fix: 'Remove `font-mono`. For numbers that line up in columns use `tabular-nums`.',
+  },
+  {
+    id: 'geometry-nested-radius',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'A box with the same or a larger radius than the padded box directly around it.',
+    catches:
+      'a plain element with a fill or a border and `rounded-<size>` directly inside a plain element with padding and the same or a smaller `rounded-<size>`. Controls, icon tiles, `rounded-full`, a parent without padding and components pass.',
+    why: 'Two corners look nested only when they share a centre. With the same radius the space between them is wider at the corner than at the sides.',
+    fix: 'Step the inner radius down once for each padded layer: `rounded-lg` holds `rounded-md`, and `rounded-md` holds `rounded-sm`.',
+  },
+  {
+    id: 'layout-nested-scroll',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'A vertical scroll region that fills another vertical scroll region.',
+    catches:
+      'an element with `overflow-auto` or `overflow-y-auto`, or a `ScrollArea`, that fills (`h-full`, `flex-1`, `size-full`, `max-h-full`) an element that scrolls vertically too. A region with a height of its own (`max-h-64`), horizontal scrolling, floating and absolutely placed layers, and regions with a component between them pass.',
+    why: 'Two scroll owners for one region give two bars side by side, and the wheel moves the outer one when the inner one ends.',
+    fix: 'Keep one scroll owner per region: put `min-h-0 flex-1 overflow-y-auto` on the content and remove the overflow class around it, or use `AppShell` with `contained`.',
   },
 ];
 

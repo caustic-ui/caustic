@@ -715,6 +715,27 @@ void describe('caustic check', () => {
     assert.match(fs[0]?.message ?? '', /<section> shows 5 text roles/);
   });
 
+  void it('rules about an element and the one around it: each reports its fault and passes the intended case beside it', async () => {
+    const cases: Readonly<Record<string, readonly string[]>> = {
+      'raised-active-row': ['7:warning', '8:warning', '9:warning'],
+      'hairline-asymmetry': ['24:warning', '28:warning'],
+      'layout-tier-jump': ['42:warning'],
+      'control-size-mixed': ['70:warning'],
+      'typo-multiline-centered': ['82:advisory'],
+      'typo-mono-prose': ['94:advisory', '95:advisory'],
+      'geometry-nested-radius': ['106:warning'],
+      'layout-nested-scroll': ['118:warning', '119:warning'],
+    };
+    const fs = await findings('layout-around.tsx', { rules: Object.keys(cases) });
+    const got = Object.fromEntries(
+      Object.keys(cases).map((rule) => [
+        rule,
+        fs.filter((f) => f.rule === rule).map((f) => `${f.line}:${f.severity}`),
+      ]),
+    );
+    assert.deepEqual(got, cases);
+  });
+
   void it('every rule has a case in this file (G-3)', () => {
     const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
     // A rule may wait for a case only with a reason. Remove the entry when the case lands.
