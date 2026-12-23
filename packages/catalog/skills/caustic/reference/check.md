@@ -304,7 +304,7 @@ Severity: `advisory` (shown with `--advisory`).
 
 Severity: `warning`.
 
-**Catches** `surface-inset-<px>` on an element whose uniform `p-*` has another size in compact, default or spacious density: a different step (`surface-inset-24 p-16`), or a raw step of the same number (`surface-inset-24 p-24`), which stays behind when compact density narrows the stated inset. `p-0`, `p-px` and no padding pass, because the parts pad themselves.
+**Catches** `surface-inset-<px>` on an element whose uniform `p-*` has another size in compact, default or spacious density: a role of another size (`surface-inset-24 p-card-sm`), or a raw step of the same number, which stays behind when compact density narrows the stated inset. A surface with zero, hairline or no padding passes, because its parts pad themselves.
 
 **Why.** `gap-header-body`, `gap-blocks` and `gap-body-footer` are a share of the stated inset. When the padding is something else, the space inside the surface is in proportion to an inset it does not have.
 

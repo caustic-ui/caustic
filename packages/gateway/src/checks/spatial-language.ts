@@ -665,7 +665,9 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
   // space.size-ladder: sizes that differ by default differ in every density, in the same order, and equal ones never
   // swap. Two roles of the table
   // side by side are as the table decides.
-  for (const steps of impl.flatMap((src) => [...sizeLadders(src).values()])) {
+  const ladders: Map<string, LadderStep>[] = [];
+  for (const src of impl) ladders.push(...sizeLadders(src).values());
+  for (const steps of ladders) {
     const sizes = SIZE_ORDER.flatMap((size) => {
       const step = steps.get(size);
       return step === undefined ? [] : [{ size, step }];

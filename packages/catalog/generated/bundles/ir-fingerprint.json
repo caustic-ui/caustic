@@ -1,12 +1,12 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "938b7c6bb49e",
+  "dsFingerprint": "3452e8e464bb",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
     "packages/ir/src/emitters/build-ir.ts": "524c157bb645390e82867e3bd396ed3dcb1f19808ac6ab90a7ed3f05047a438a",
-    "packages/ir/src/emitters/emit-catalog-ir.ts": "c374e5730dfc44100396dd2981a38ab3194588319136a9a171cb6ed1c277ac16",
+    "packages/ir/src/emitters/emit-catalog-ir.ts": "68debb515ccf1ab128104463a14f4c5a11e4d5a50e3a2fa8878a4f2d1a71f494",
     "packages/ir/src/emitters/emit-react-contracts.ts": "b6c9da7ef91046caeb56e3bc13b82befac9cf40b68423b9fa098e2df209410b6",
     "packages/ir/src/emitters/fingerprint.ts": "661b94bc239c447c10fefa481491d50b8ab70f08a28b39d758a27957d7743f68",
     "packages/ir/src/emitters/token-engine.mjs": "7329567c38c563ac3926ed365a52fa80fe53094ed83026d04a6a689dd6fd508f",
@@ -39,8 +39,8 @@
     "packages/ir/src/rules/archetype-graph-builder.ts": "460acfe7567371b24a4b5d8d76aa8a6a3e017c96d7773c2150aed9107ef072bc",
     "packages/ir/src/rules/archetype-graph.ts": "773e7bb758493e43c6de2209526a3533994c71c1463ba3a88788c520140a9501",
     "packages/ir/src/rules/archetype-routing.ts": "ea3aef872ea436506e6f0e2b3f26ce9ba50803066b8afaa15f852dbb15d24835",
-    "packages/ir/src/rules/check-rules.ts": "d9ddeb16d5a9ddae8df9248de5a5499a822418ede1a327892c92d16297541f32",
-    "packages/ir/src/rules/predicates.ts": "e9ae6545adaf6abf38b1a8842eeacd847f7f496c3d7d31d8667e12d3e0693e38",
+    "packages/ir/src/rules/check-rules.ts": "a242fe6ba5661469c88c7fa7ce5a18ef2174c2c33ebca56def3a3c4518eba240",
+    "packages/ir/src/rules/predicates.ts": "30618154ab8e042174e2ef138679ad0beac5e8d9efe70c59924b245e575b3f7b",
     "packages/ir/src/rules/wording-linter.ts": "e7c8c766d31e8c9e8361e1c142a56ccf05e5e5fa3551a33b5cd2189fe68e0acb",
     "packages/react/package.json": "c5df597702dbf3bac73e45e20dbb23ff9386ca1216a864d361a477ae79da9073",
     "packages/tokens/package.json": "96d10b5c34b34e9f6c1fefaaeaddc7cf64dbae773d1346c20078990a32b7a498"

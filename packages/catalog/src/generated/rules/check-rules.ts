@@ -309,7 +309,7 @@ export const CHECK_RULES: CheckRule[] = [
     description:
       'A surface whose padding is not the inset it states: surface-inset-<px> beside a p-* of another size in some density.',
     catches:
-      '`surface-inset-<px>` on an element whose uniform `p-*` has another size in compact, default or spacious density: a different step (`surface-inset-24 p-16`), or a raw step of the same number (`surface-inset-24 p-24`), which stays behind when compact density narrows the stated inset. `p-0`, `p-px` and no padding pass, because the parts pad themselves.',
+      '`surface-inset-<px>` on an element whose uniform `p-*` has another size in compact, default or spacious density: a role of another size (`surface-inset-24 p-card-sm`), or a raw step of the same number, which stays behind when compact density narrows the stated inset. A surface with zero, hairline or no padding passes, because its parts pad themselves.',
     why: '`gap-header-body`, `gap-blocks` and `gap-body-footer` are a share of the stated inset. When the padding is something else, the space inside the surface is in proportion to an inset it does not have.',
     fix: 'Pad the surface with `p-surface`, which is always the stated inset, or with the inset role of the same size in every density (`surface-inset-24 p-card`, `surface-inset-16 p-popover`). Pad the header, body and footer bands of a surface with `px-surface` and `py-surface`.',
   },

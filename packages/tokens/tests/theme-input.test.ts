@@ -45,6 +45,9 @@ const state = sanitizeTheme({
   appearance: 'both',
 });
 
+/** The density level a share query reads as. */
+const linkDensity = (query: string): number => decodeTheme(new URLSearchParams(query)).density;
+
 void describe('theme input', () => {
   void it('reads the medium radius and type floor from the tokens', () => {
     assert.equal(CORNER_DEFAULT, 14);
@@ -214,10 +217,9 @@ void describe('theme input', () => {
   });
 
   void it('density: links and stored themes from before spacing followed it still read, at the same level', () => {
-    const level = (query: string) => decodeTheme(new URLSearchParams(query)).density;
-    assert.deepEqual(['t=m0', 't=m1', 't=m3', 't=m4'].map(level), [-2, -1, 1, 2]);
+    assert.deepEqual(['t=m0', 't=m1', 't=m3', 't=m4'].map(linkDensity), [-2, -1, 1, 2]);
     // The first version had compact only, the second seven steps.
-    assert.deepEqual(['t=dc', 't=n0', 't=n3', 't=n6'].map(level), [-2, -2, 0, 2]);
+    assert.deepEqual(['t=dc', 't=n0', 't=n3', 't=n6'].map(linkDensity), [-2, -2, 0, 2]);
     const stored = sanitizeTheme(JSON.parse(JSON.stringify({ ...DEFAULT_THEME, density: 2 })));
     assert.equal(stored.density, 2);
     const css = exportCss(stored);

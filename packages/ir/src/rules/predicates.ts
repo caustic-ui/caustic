@@ -144,7 +144,7 @@ export interface SurfacePadMismatch {
  */
 export function surfacePadMismatch(utils: readonly string[]): SurfacePadMismatch | undefined {
   const inset = surfaceInsetPx(utils);
-  const pad = utils.findLast((u) => /^p-/.test(u));
+  const pad = utils.findLast((u) => u.startsWith('p-'));
   const wanted = SURFACE_INSET_SCALE[String(inset)];
   if (inset === undefined || pad === undefined || wanted === undefined) return undefined;
   const got = spacePxByDensity(pad, inset);

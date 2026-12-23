@@ -249,13 +249,13 @@ function densityCssProblems(rootCss: string): string[] {
 /** The role order (G-8) at the levels between the three densities, which only the theme editor uses. */
 function levelOrderProblems(): string[] {
   return T.densityLevels.flatMap((level) => {
-    const at = Object.fromEntries(
-      Object.entries(T.spaceRolesAt(level)).map(([role, { px }]) => [
+    const scale = Object.fromEntries(
+      Object.entries(T.spaceRolesAt(level)).map(([role, at]) => [
         role,
-        { compact: px, default: px, spacious: px },
+        { compact: at.px, default: at.px, spacious: at.px },
       ]),
     );
-    return [...new Set(spaceRoleOrderProblems(at, T.surfaceRatioSpace))].map(
+    return [...new Set(spaceRoleOrderProblems(scale, T.surfaceRatioSpace))].map(
       (p) => `density level ${level}: ${p}`,
     );
   });

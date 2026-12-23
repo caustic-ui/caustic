@@ -347,26 +347,28 @@ void describe('catalog size text has no number the component cannot produce', ()
   }
 });
 
+/** The gap, block padding and gutter steps of PageContainer classes, narrow page first. */
+const rhythmSteps = (classes: string): string[] =>
+  ['gap', 'py', 'px', 'min-\\[900px\\]:px'].map(
+    (prefix) => new RegExp(`(?:^|\\s)${prefix}-([a-z0-9-]+)(?=\\s|$)`).exec(classes)?.[1] ?? '',
+  );
+
 // PageContainer: compact and editorial are the compact and spacious values of the roles product uses (SPACE-ROLES R10), so
 // the default rhythm in a density and the fixed rhythm of that density are the same page.
 void describe('page-container rhythms are the densities of the default rhythm', () => {
-  const steps = (classes: string): string[] =>
-    ['gap', 'py', 'px', 'min-\\[900px\\]:px'].map(
-      (prefix) => new RegExp(`(?:^|\\s)${prefix}-([a-z0-9-]+)(?=\\s|$)`).exec(classes)?.[1] ?? '',
-    );
-  const product = steps(pageContainerVariants({ density: 'product', gutters: 'product' }));
+  const product = rhythmSteps(pageContainerVariants({ density: 'product', gutters: 'product' }));
   /** product at a density level: the variable each step reads. */
   const at = (level: number): (number | undefined)[] =>
     product.map((step) => densitySpace(level)[step] ?? densitySpace(level)[`space-${step}`]);
   void it('compact density gives the compact rhythm, spacious density the editorial one', () => {
-    const [gap, y] = steps(pageContainerVariants({ density: 'compact' })).map(Number);
+    const [gap, y] = rhythmSteps(pageContainerVariants({ density: 'compact' })).map(Number);
     assert.deepEqual(at(-2).slice(0, 2), [gap, y]);
     const editorial = pageContainerVariants({ density: 'editorial', gutters: 'editorial' });
-    assert.deepEqual(at(2), steps(editorial).map(Number));
+    assert.deepEqual(at(2), rhythmSteps(editorial).map(Number));
   });
   void it('a fixed rhythm is raw steps, so the density of the page does not change it again', () => {
     for (const density of ['compact', 'editorial', 'spacious'] as const)
-      for (const step of steps(pageContainerVariants({ density })).slice(0, 2))
+      for (const step of rhythmSteps(pageContainerVariants({ density })).slice(0, 2))
         assert.match(step, /^\d+$/);
   });
 });
