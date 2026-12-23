@@ -16,7 +16,7 @@ export const checkboxVariants: VariantFn<CheckboxVariantAxes> = cva(
     'shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)] outline-none focus-visible:focus-ring',
     // Invalid: scoped to enabled boxes because disabled wins (the tone drops out). The extra :enabled also lifts it
     // above data-[state=checked|indeterminate]:shadow-none, so checked and mixed boxes keep it.
-    'enabled:aria-invalid:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] enabled:aria-invalid:focus-visible:outline-danger',
+    'enabled:aria-invalid:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] enabled:aria-invalid:[--cs-color-focus-ring:var(--cs-color-danger)] enabled:aria-invalid:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus)]',
     'data-[state=checked]:shadow-none data-[state=indeterminate]:shadow-none',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'disabled:data-[state=checked]:bg-surface-muted disabled:data-[state=indeterminate]:bg-surface-muted',

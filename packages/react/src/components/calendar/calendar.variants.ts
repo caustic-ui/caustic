@@ -56,8 +56,7 @@ type CalendarDayVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
  * the days between) is one continuous box per week: cells touch (no column gap) and the corners round only at a
  * segment's start and end (week, month or range edge). Today is a grey fill (neutral.track, hover neutral.selected)
  * while it is not selected or in range; the dot is gone.
- * Focus is the focus-ring utility, raised above the neighbours, so its gap follows the panel or, on an in-range day, the
- * ink fill (--cs-focus-offset).
+ * Focus is the focus-ring utility, raised above the neighbours so the band is whole on an in-range day too.
  */
 export const calendarDayVariants: VariantFn<CalendarDayVariantAxes> = cva(
   [

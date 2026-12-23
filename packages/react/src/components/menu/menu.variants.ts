@@ -3,7 +3,7 @@ import type { BlockRadius, OptionRowSize, Shadow } from '../../lib/common-props.
 import { blockRadiusClass, optionRowSize, shadowClass } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-// The raised fill and its focus gap: a focus ring inside the panel gets the panel colour, not the page colour.
+// The raised fill, and the same colour for the ring of an avatar presence dot inside the panel.
 const raised = 'bg-surface-raised [--cs-focus-offset:var(--color-surface-raised)]';
 
 /**

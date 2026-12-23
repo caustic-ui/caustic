@@ -23,8 +23,8 @@ type SidePanelVariantAxes = {
  *   frame           true: the panel is part of an inset shell's frame: bg-sunken like the frame, flush with the wall, no radius, no
  *                   shadow and no hairline on the stage edge. The focus offset follows the sunken fill.
  *   shadow          none (default), sm, md or lg; an explicit value wins over the flat edge.
- * An explicit radius overrides the default: tailwind-merge in cn keeps the later class. Focus rings inside take the panel
- * fill (--cs-focus-offset).
+ * An explicit radius overrides the default: tailwind-merge in cn keeps the later class. The ring of an avatar presence
+ * dot inside takes the panel fill (--cs-focus-offset).
  */
 export const sidePanelVariants: VariantFn<SidePanelVariantAxes> = cva(
   [

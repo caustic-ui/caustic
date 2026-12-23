@@ -6,7 +6,7 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 /** Panel width and inset: xs 240 with 12px padding and small type, sm 240 with 16px padding, md 280 with 16px padding, lg 320 (dialog-sm) with 24px padding. The space between blocks follows the inset: 12, 12, 12, 16. */
 export type PopoverSize = 'xs' | 'sm' | 'md' | 'lg';
 
-// The raised fill and its focus gap: a focus ring inside the panel gets the panel colour (see menu.variants.ts).
+// The raised fill, and the same colour for the ring of an avatar presence dot inside the panel (see menu.variants.ts).
 const raised = 'bg-surface-raised [--cs-focus-offset:var(--color-surface-raised)]';
 
 /**

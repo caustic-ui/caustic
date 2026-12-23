@@ -416,7 +416,6 @@ function measureFocusLines(needsMark: boolean): string[] {
     colours.set(css, value);
     return value;
   };
-  const px = (value: string) => Number.parseFloat(value) || 0;
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'] as const;
   type Side = (typeof SIDES)[number];
 
@@ -446,21 +445,22 @@ function measureFocusLines(needsMark: boolean): string[] {
     const rect = el.getBoundingClientRect();
     const inset = pseudo ? { t: style.top, r: style.right, b: style.bottom, l: style.left } : null;
     const box = {
-      Top: rect.top + px(inset?.t ?? '0'),
-      Right: rect.right - px(inset?.r ?? '0'),
-      Bottom: rect.bottom - px(inset?.b ?? '0'),
-      Left: rect.left + px(inset?.l ?? '0'),
+      Top: rect.top + (Number.parseFloat(inset?.t ?? '0') || 0),
+      Right: rect.right - (Number.parseFloat(inset?.r ?? '0') || 0),
+      Bottom: rect.bottom - (Number.parseFloat(inset?.b ?? '0') || 0),
+      Left: rect.left + (Number.parseFloat(inset?.l ?? '0') || 0),
     };
     if (box.Right - box.Left < 2 || box.Bottom - box.Top < 2) return null;
-    const shadows = style.boxShadow.split(/,(?![^(]*\))/).reverse();
-    const offset = px(style.outlineOffset);
+    const shadows = style.boxShadow.split(/,(?![^(]*\))/).toReversed();
+    const offset = Number.parseFloat(style.outlineOffset) || 0;
     const outline = {
       from: offset,
-      to: offset + px(style.outlineWidth),
+      to: offset + (Number.parseFloat(style.outlineWidth) || 0),
       colour: colour(style.outlineColor),
     };
     const linesOf = (side: Side): Line[] => {
-      const border = px(style.getPropertyValue(`border-${side.toLowerCase()}-width`));
+      const border =
+        Number.parseFloat(style.getPropertyValue(`border-${side.toLowerCase()}-width`)) || 0;
       const lines = shadows.map((layer): Line => {
         // Only a layer without an offset or a blur draws a line; the rest is elevation.
         const [x = 0, y = 0, blur = 0, spread = 0] = [
@@ -517,16 +517,16 @@ function measureFocusLines(needsMark: boolean): string[] {
     };
     const [start, end] = side === 'Top' || side === 'Bottom' ? ACROSS : DOWN;
     // Only a box that shares this edge can put a line beside the mark; the edge of a wider parent is its own.
-    const near = all.filter((other) => {
+    const sharing = all.filter((other) => {
       const shared =
         Math.min(other.box[end], host.box[end]) - Math.max(other.box[start], host.box[start]);
       const length = host.box[end] - host.box[start];
       return Math.abs(outward(side, other, host)) <= 0.75 && shared >= length * 0.6;
     });
-    const over = near.filter(
+    const over = sharing.filter(
       (other) => other.lifted && other.el !== host.el && host.el.contains(other.el),
     );
-    for (const other of near.filter((one) => !over.includes(one)))
+    for (const other of sharing.filter((one) => !over.includes(one)))
       for (const line of other.lines[side]) paint(line, outward(side, other, host));
     if (host.outline) paint(host.outline, 0);
     for (const other of over) {
@@ -572,7 +572,7 @@ function measureFocusLines(needsMark: boolean): string[] {
     if (document.activeElement !== el) continue;
     const now = readAll();
     const name = `${el.tagName.toLowerCase()}[data-slot="${el.dataset.slot ?? ''}"]`;
-    const before = (one: Drawn) => rest.find((r) => r.el === one.el && r.pseudo === one.pseudo);
+    const atRest = (one: Drawn) => rest.find((r) => r.el === one.el && r.pseudo === one.pseudo);
     // A mark is a line that was not there at rest; an edge that only steps back is not one.
     const linesIn = (one: Drawn | undefined) =>
       one
@@ -581,10 +581,10 @@ function measureFocusLines(needsMark: boolean): string[] {
           )
         : [];
     const marked = now.filter((one) => {
-      const old = linesIn(before(one));
+      const old = linesIn(atRest(one));
       return linesIn(one).some((line) => !old.includes(line));
     });
-    if (needsMark && marked.length === 0 && now.every((one) => before(one)?.look === one.look))
+    if (needsMark && marked.length === 0 && now.every((one) => atRest(one)?.look === one.look))
       problems.add(`${name}: no mark`);
 
     const isHalo = (one: Drawn) => one.lines.Left.some((l) => l.colour === halo && l.to > 0);
@@ -593,12 +593,12 @@ function measureFocusLines(needsMark: boolean): string[] {
 
     for (const host of marks)
       for (const side of SIDES) {
-        const was = before(host);
+        const was = atRest(host);
         const old = was ? runsAt(side, was, rest) : [];
         const runs = runsAt(side, host, now);
-        const mark = runs
-          .filter((run) => !old.some((o) => JSON.stringify(o) === JSON.stringify(run)))
-          .at(-1);
+        const mark = runs.findLast(
+          (run) => !old.some((o) => JSON.stringify(o) === JSON.stringify(run)),
+        );
         if (!mark) continue;
         const beside = runs.filter(
           (run) => run !== mark && run.from < mark.to + 2 && run.to > mark.from - 3,
@@ -614,12 +614,15 @@ function measureFocusLines(needsMark: boolean): string[] {
         for (let up = host.el.parentElement; up && up !== root; up = up.parentElement) {
           const style = getComputedStyle(up);
           const across = side === 'Top' || side === 'Bottom' ? style.overflowY : style.overflowX;
-          const margin = across === 'clip' ? px(style.getPropertyValue('overflow-clip-margin')) : 0;
+          const margin =
+            across === 'clip'
+              ? Number.parseFloat(style.getPropertyValue('overflow-clip-margin')) || 0
+              : 0;
           const clip = read(up, '');
           if (across === 'visible' || !clip) continue;
           const room =
             outward(side, clip, host) -
-            px(style.getPropertyValue(`border-${side.toLowerCase()}-width`));
+            (Number.parseFloat(style.getPropertyValue(`border-${side.toLowerCase()}-width`)) || 0);
           // Less than no room: the element itself is scrolled out of view.
           if (room > -0.3 && room + margin < mark.to - 0.3)
             problems.add(`${name}: cut by a parent`);

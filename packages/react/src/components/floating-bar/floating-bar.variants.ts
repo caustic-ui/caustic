@@ -9,7 +9,7 @@ import {
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // The toolbar is one opaque raised matte capsule (FOUNDATION elevation: no glass, no translucent fill), with height shadow md.
-// The capsule face also sets --cs-color-surface so the item focus ring offset matches the raised fill.
+// The capsule face also sets --cs-color-surface, so parts inside read the raised fill as their surface.
 
 /** The bar sizes: 2.0 sizes without xl. */
 export type FloatingBarSize = Exclude<Size, 'xl'>;

@@ -4,7 +4,8 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // The trigger wears the Input's faces, state for state (input.variants.ts), so a Select beside an Input in a Field reads as
-// one family: quiet border-subtle resting edge crispening to border on hover/focus/open, focus adds the focus ring.
+// one family: quiet border-subtle resting edge crispening to border on hover; keyboard focus draws the focus band, because a trigger has no caret,
+// and open shows the quiet edge and halo of a focused field.
 const EDGE_RING =
   'shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border)] data-[state=open]:not-focus-visible:shadow-[var(--cs-focus-field)]';
 
@@ -50,7 +51,7 @@ type SelectTriggerVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | '
 export const selectTriggerVariants: VariantFn<SelectTriggerVariantAxes> = cva(
   [
     'group flex w-full min-w-0 cursor-pointer items-center gap-icon-text rounded-md text-left text-text outline-none focus-visible:focus-ring transition-control',
-    'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:not-disabled:focus-visible:outline-danger data-[invalid]:data-[state=open]:not-focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
+    'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:not-disabled:[--cs-color-focus-ring:var(--cs-color-danger)] data-[invalid]:not-disabled:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus)] data-[invalid]:data-[state=open]:not-focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]',
   ],
   {

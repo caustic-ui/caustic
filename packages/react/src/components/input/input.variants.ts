@@ -19,8 +19,8 @@ type InputVariantAxes = {
   addons?: boolean;
 };
 
-// One focus ring (P9): the container shows the ring; the inner input draws nothing. No black edge.
-// Invalid is the danger edge; invalid + focus keeps it and adds the focus ring (both visible).
+// One focus mark (IL1): the container keeps its quiet edge and adds the halo; the inner input draws nothing.
+// Invalid is the danger edge; invalid + focus keeps it and adds the halo.
 // Disabled is a colour (disabled fill, text and edge), not opacity. The invalid and readonly looks apply only while the
 // field is enabled, so a disabled field drops them.
 // The variant is the field emphasis: soft is the default field (recessed matte fill lifting to surface on focus,
@@ -36,14 +36,14 @@ export const inputVariants: VariantFn<InputVariantAxes> = cva(
       variant: {
         outline: [
           fieldFaceClass.outline,
-          // A read-only field keeps its inset face and edge and adds the ring on focus; the text stays secondary.
+          // A read-only field keeps its inset face and edge and adds the halo on focus; the text stays secondary.
           'data-[readonly]:not-data-[disabled]:bg-bg-sunken data-[readonly]:not-data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] data-[readonly]:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus-field-halo)]',
         ],
         soft: [
           fieldFaceClass.soft,
           'data-[readonly]:not-data-[disabled]:bg-bg-sunken data-[readonly]:not-data-[disabled]:hover:bg-none data-[readonly]:focus-within:bg-bg-sunken data-[readonly]:hover:focus-within:bg-bg-sunken data-[readonly]:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus-field-halo)]',
         ],
-        // ghost: no face and no edge until hover; focus adds the ring.
+        // ghost: no face and no edge until hover; focus adds the quiet edge and the halo.
         ghost: `${fieldFaceClass.ghost} hover:bg-fill-hover`,
       },
       size: {
