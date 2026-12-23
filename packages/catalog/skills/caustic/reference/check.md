@@ -685,9 +685,9 @@ Severity: `warning`.
 
 Severity: `error`.
 
-**Measures** the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own, or a ring that covers more than a quarter of the screen and does not belong to a control.
+**Measures** the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own and covers more than a twentieth of the screen, or a ring that covers more than a quarter of the screen and does not belong to a control.
 
-**Stays silent on** rings on real controls of any size (buttons, links, fields, editors, sliders, composite widgets), and scroll areas with nothing to operate inside, which need focus to scroll by keyboard.
+**Stays silent on** rings on real controls of any size (buttons, links, fields, editors, sliders, composite widgets), focusable rows and small cards, which may act on Enter themselves, and scroll areas with nothing to operate inside, which need focus to scroll by keyboard.
 
 **Why.** Keyboard focus says "this is what your next key acts on". A ring around a whole region points at nothing that can be operated.
 

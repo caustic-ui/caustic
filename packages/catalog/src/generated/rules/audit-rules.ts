@@ -54,9 +54,9 @@ export const AUDIT_RULES: readonly AuditRule[] = [
     severity: 'error',
     description: 'A keyboard focus ring around a region instead of a control.',
     measures:
-      'the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own, or a ring that covers more than a quarter of the screen and does not belong to a control.',
+      'the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own and covers more than a twentieth of the screen, or a ring that covers more than a quarter of the screen and does not belong to a control.',
     silent:
-      'rings on real controls of any size (buttons, links, fields, editors, sliders, composite widgets), and scroll areas with nothing to operate inside, which need focus to scroll by keyboard.',
+      'rings on real controls of any size (buttons, links, fields, editors, sliders, composite widgets), focusable rows and small cards, which may act on Enter themselves, and scroll areas with nothing to operate inside, which need focus to scroll by keyboard.',
     why: 'Keyboard focus says "this is what your next key acts on". A ring around a whole region points at nothing that can be operated.',
     fix: 'Remove `tabIndex={0}` from the container so focus goes to the controls inside. When a field sits in a larger box, draw the ring on the field box only.',
   },

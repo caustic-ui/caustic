@@ -8,6 +8,8 @@ import { inPage } from './page.ts';
 /** Enough to pass the header, the sidebar and the main content; a longer page repeats the same kinds of control. */
 const MAX_TABS = 120;
 const MAX_SHARE = 0.25;
+/** A smaller container is a row or a card, which may act on Enter itself; nothing on the page says whether it does. */
+const MIN_REGION = 0.05;
 
 /** The lines around one element that can be a focus ring. */
 type Look = { readonly index: number; readonly line: string; readonly drawn: boolean };
@@ -89,6 +91,7 @@ function judge(model: PageModel, focused: Entry, ring: Entry): RawAuditFinding |
       return undefined;
     // A scroll area with nothing to operate needs focus to be scrolled by keyboard.
     if (inside === 0 && (ring.scrolls || covers <= MAX_SHARE)) return undefined;
+    if (covers < MIN_REGION) return undefined;
     return {
       rule: 'audit-region-focus',
       node: ring.index,
