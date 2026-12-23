@@ -71,6 +71,7 @@ void describe('caustic mcp', () => {
   void it('lists the progressive-disclosure tools without recipes or roles', async () => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name).toSorted(), [
+      'audit',
       'check',
       'component_info',
       'compose_archetypes',

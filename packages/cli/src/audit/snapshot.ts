@@ -152,9 +152,13 @@ export function collectSnapshot(): Snapshot {
     const by = el.getAttribute('aria-labelledby');
     const named = by ? (document.getElementById(by.split(/\s+/)[0] ?? '')?.textContent ?? '') : '';
     const placeholder = el.getAttribute('placeholder') ?? el.getAttribute('title') ?? '';
-    const text = (aria || named || (el.textContent ?? '').slice(0, 400) || placeholder)
-      .replace(/\s+/g, ' ')
-      .trim();
+    // The words of the element, with a space between its parts.
+    let words = '';
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (!aria && !named && words.length < 60 && walker.nextNode())
+      if (!SKIP.has(walker.currentNode.parentElement?.tagName ?? ''))
+        words += ` ${walker.currentNode.nodeValue ?? ''}`;
+    const text = (aria || named || words.trim() || placeholder).replace(/\s+/g, ' ').trim();
     return text.length > 48 ? `${text.slice(0, 47)}…` : text;
   };
 

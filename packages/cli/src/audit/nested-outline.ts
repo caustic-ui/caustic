@@ -68,19 +68,31 @@ export function nestedOutline(model: PageModel): RawAuditFinding[] {
     if (n.position === 'absolute' && n.shadow) continue;
     byParent.set(outer.index, [...(byParent.get(outer.index) ?? []), n]);
   }
-  return [...byParent].flatMap(([index, boxes]): RawAuditFinding[] => {
+  // The same pair of boxes repeated down a page is one fault in one component, so it is one finding.
+  const kinds = new Map<string, { outer: Entry; first: Entry; boxes: number; places: number }>();
+  for (const [index, boxes] of byParent) {
     const outer = model.at(index);
     const first = boxes[0];
-    if (!outer || !first) return [];
-    const gap = Math.round(first.box.x - outer.box.x);
-    return [
-      {
-        rule: 'audit-nested-outline',
-        node: first.index,
-        message: `${boxes.length === 1 ? 'This box has' : `${boxes.length} boxes like this one have`} a line on all four sides, ${gap}px inside ${model.describe(outer)}, which has one too (${model.selector(outer)}).`,
-        fix: 'Keep the outer line and separate the inner box with space or a fill, or drop the outer line.',
-        measured: { boxes: boxes.length, inset: gap, outer: model.selector(outer) },
-      },
-    ];
+    if (!outer || !first) continue;
+    const kind = [outer, first].map((n) => `${n.tag}|${n.slot}|${n.cls}`).join('\n');
+    const hit = kinds.get(kind);
+    if (hit) {
+      hit.boxes += boxes.length;
+      hit.places += 1;
+    } else kinds.set(kind, { outer, first, boxes: boxes.length, places: 1 });
+  }
+  return [...kinds.values()].map(({ outer, first, boxes, places }): RawAuditFinding => {
+    const inset = Math.round(first.box.x - outer.box.x);
+    const more =
+      boxes > 1
+        ? ` The page has ${boxes} boxes like this${places > 1 ? ` in ${places} outer boxes` : ''}.`
+        : '';
+    return {
+      rule: 'audit-nested-outline',
+      node: first.index,
+      message: `This box has a line on all four sides, ${inset}px inside ${model.describe(outer)}, which has one too (${model.selector(outer)}).${more}`,
+      fix: 'Keep the outer line and separate the inner box with space or a fill, or drop the outer line.',
+      measured: { boxes, inset, outer: model.selector(outer) },
+    };
   });
 }

@@ -16,6 +16,8 @@ import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
   ARCHETYPE_TIERS,
+  AUDIT_RULE_IDS,
+  AUDIT_RULES,
   CANONICAL_ELEVATION_KEYS,
   CHECK_RULE_IDS,
   FONT_SETUP,
@@ -27,6 +29,7 @@ import {
   hasTopPadding,
   uniformPadPx,
 } from '@caustic-ui/catalog';
+import { AUDIT_THEMES } from '../src/audit/index.ts';
 import { analyzeCssFile } from '../src/check/css.ts';
 import { run as runCheck } from '../src/check/index.ts';
 import { loadTheme } from '../src/check/theme.ts';
@@ -112,6 +115,12 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
       grammarDomainNames(readGrammarJson()),
     );
     assert.deepEqual(propEnum(byName.get('check'), 'rules'), [...CHECK_RULE_IDS]);
+    assert.deepEqual(propEnum(byName.get('audit'), 'rules'), [...AUDIT_RULE_IDS]);
+    assert.deepEqual(propEnum(byName.get('audit'), 'theme'), [...AUDIT_THEMES]);
+    assert.deepEqual(
+      AUDIT_RULES.map((r) => r.id),
+      [...AUDIT_RULE_IDS],
+    );
     assert.deepEqual(propEnum(byName.get('fonts'), 'mode'), [...FONT_MODES]);
     assert.deepEqual(propEnum(byName.get('tokens'), 'theme'), ['light', 'dark']);
     const iconFacets = iconsBundleFacetEnums();
@@ -184,6 +193,42 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
       '@caustic-ui/cli',
     ]) {
       assert.ok(pkg in manifestRaw.packages, `exports-manifest.json must include ${pkg}`);
+    }
+  });
+
+  void it('answers `audit` the same way in the CLI and over MCP, and documents every audit rule', async () => {
+    const doc = readFileSync(
+      join(repo, 'packages/catalog/skills/caustic/reference/check.md'),
+      'utf8',
+    );
+    for (const id of AUDIT_RULE_IDS)
+      assert.ok(doc.includes(`<a id="${id}"></a>`), `check.md has no section for ${id}`);
+
+    const mcpText = async (args: Record<string, unknown>): Promise<string> => {
+      const res = await client.callTool({ name: 'audit', arguments: args });
+      const first: unknown = Array.isArray(res.content) ? res.content[0] : undefined;
+      return isRecord(first) && typeof first.text === 'string' ? first.text : '';
+    };
+    const listed: unknown = JSON.parse(await mcpText({ listRules: true }));
+    assert.ok(isRecord(listed) && listed.count === AUDIT_RULE_IDS.length);
+
+    // Problems found before a browser starts have the same text on both sides, and exit code 2 in the CLI.
+    for (const { cli, mcp } of [
+      { cli: ['ftp://localhost'], mcp: { url: 'ftp://localhost' } },
+      {
+        cli: ['http://localhost:1', '--rules', 'audit-nope'],
+        mcp: { url: 'http://localhost:1', rules: ['audit-nope'] },
+      },
+      {
+        cli: ['http://localhost:1', '--route', 'https://example.com/x'],
+        mcp: { url: 'http://localhost:1', routes: ['https://example.com/x'] },
+      },
+    ]) {
+      const res = runCli('audit', ...cli, '--json');
+      assert.equal(res.status, 2, res.stderr);
+      const out: unknown = JSON.parse(res.stdout);
+      assert.ok(isRecord(out) && typeof out.error === 'string');
+      assert.equal(await mcpText(mcp), out.error);
     }
   });
 

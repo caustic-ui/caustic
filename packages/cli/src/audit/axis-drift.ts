@@ -141,6 +141,8 @@ function heightFindings(model: PageModel, rows: Entry[]): RawAuditFinding[] {
   const m = majority(rows.map((row) => ({ row, value: row.box.h })));
   const model0 = m?.agree[0];
   if (!m || !model0 || m.odd.length === 0) return [];
+  // Rows without text are bars, swatches or controls shown in several sizes, not rows of a list.
+  if (![model0, ...model.descendants(model0)].some((d) => d.lines > 0)) return [];
   const like = shape(model, model0);
   if ([model0, ...model.descendants(model0)].some((d) => d.lines > 1 || HOLDS_MEDIA.test(d.tag)))
     return [];

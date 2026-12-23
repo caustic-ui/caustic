@@ -17,6 +17,8 @@ import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
   ARCHETYPE_TIERS,
+  AUDIT_RULES,
+  AUDIT_RULE_IDS,
   CHECK_RULES,
   CHECK_RULE_IDS,
   CORE_DESIGN_CONSTITUTION,
@@ -36,6 +38,7 @@ import {
   runCompose,
   sanitizeNodeForMcp,
 } from './archetypes.ts';
+import { AUDIT_THEMES, AuditError, runAudit } from './audit/index.ts';
 import { component, DEPTHS, showData, type Depth } from './show.ts';
 import { InputError, run as runCheck } from './check/index.ts';
 import { discover, SCOPES, type ScopeFilter } from './discover.ts';
@@ -311,6 +314,32 @@ export const TOOLS: Tool[] = [
         listRules: {
           type: 'boolean',
           description: 'Return the full list of check rules instead of checking files.',
+        },
+      },
+    },
+  },
+  {
+    name: 'audit',
+    description:
+      'Open a running app in a browser and measure what code does not show: list rows off their shared start or height, resize handles beside their line, focus rings around regions, outlines inside outlines, navigation hidden on desktop, and colour area. Only reads: it clicks and types nothing and moves focus with Tab. Needs playwright in the project. Pass listRules=true to see the rules.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: {
+          type: 'string',
+          description: 'Address of the running app, for example http://localhost:5173.',
+        },
+        routes: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Paths on that address to audit instead of the address itself.',
+        },
+        theme: { type: 'string', enum: [...AUDIT_THEMES], description: 'Default both.' },
+        rules: { type: 'array', items: { type: 'string', enum: [...AUDIT_RULE_IDS] } },
+        advisory: { type: 'boolean', description: 'Include advisory findings (default false).' },
+        listRules: {
+          type: 'boolean',
+          description: 'Return the audit rules instead of opening a page.',
         },
       },
     },
@@ -840,6 +869,40 @@ export async function callTool(
       );
       return { summary, findings };
     }
+    case 'audit': {
+      if (optBool(a, 'listRules') === true) {
+        return {
+          count: AUDIT_RULES.length,
+          rules: AUDIT_RULES.map((r) => ({
+            id: r.id,
+            severity: r.severity,
+            description: r.description,
+            docs: checkRuleDocsFor(r.id),
+          })),
+        };
+      }
+      for (const key of ['routes', 'rules'])
+        if (
+          a[key] !== undefined &&
+          (!Array.isArray(a[key]) || !a[key].every((x) => typeof x === 'string'))
+        )
+          throw new UsageError(`${key} must be an array of strings`);
+      const themeArg = optStr(a, 'theme');
+      const theme = AUDIT_THEMES.find((t) => t === themeArg);
+      if (themeArg !== undefined && !theme)
+        throw new UsageError(
+          `theme must be light, dark or both, got "${themeArg}"`,
+          closest(themeArg, AUDIT_THEMES),
+        );
+      const { findings, summary } = await runAudit(need(a, 'url'), {
+        cwd,
+        ...(theme ? { theme } : {}),
+        routes: strings(a.routes),
+        rules: strings(a.rules),
+        advisory: optBool(a, 'advisory') === true,
+      });
+      return { summary, findings };
+    }
     case 'plan': {
       return planFor(catalog, need(a, 'requirement'), {
         mode: 'mcp',
@@ -912,7 +975,7 @@ export async function callTool(
 const MCP_INSTRUCTIONS = [
   ...CORE_DESIGN_CONSTITUTION.map((line) =>
     line.startsWith('Workflow (Progressive Disclosure):')
-      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) & search 330 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify (`check`).'
+      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) & search 330 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify the code (`check`) and the running screen (`audit`).'
       : line,
   ),
   'Icons (@caustic-ui/react/icons): 330 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
@@ -1029,7 +1092,7 @@ export function createServer(catalog: Catalog, cwd: string): Server {
       const data = await callTool(catalog, req.params.name, req.params.arguments ?? {}, cwd);
       return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
     } catch (e) {
-      if (e instanceof UsageError || e instanceof InputError) {
+      if (e instanceof UsageError || e instanceof InputError || e instanceof AuditError) {
         const hint =
           e instanceof UsageError && e.suggestions.length
             ? ` Closest: ${e.suggestions.join(', ')}.`

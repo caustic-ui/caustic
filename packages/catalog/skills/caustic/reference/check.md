@@ -1,7 +1,8 @@
 # `caustic check`: rules and fixes
 
 Load this in step 5 (Check), or when a finding links here. Each rule has a section below with what it catches, why,
-and how to fix it. `npx @caustic-ui/cli check --list-rules` prints the live list.
+and how to fix it. `npx @caustic-ui/cli check --list-rules` prints the live list. The rules of `npx @caustic-ui/cli audit`,
+which measures the running app, are [at the end](#audit).
 
 ## Running it
 
@@ -621,3 +622,115 @@ Severity: `error`.
 **Why.** Keyboard focus lands on an element that assistive technology skips, so the user is in a place no one announces.
 
 **Fix.** Remove aria-hidden, or take the element out of the tab order as well (`tabIndex={-1}` and `disabled`, or render it only while it is visible).
+
+---
+
+<a id="audit"></a>
+# `caustic audit`: the running app
+
+`check` reads code. `audit` opens the running app in a browser and measures what only the rendered page shows. Run it
+after `check` is clean, on the address of the dev server (for an Electron app, the dev server of its renderer).
+
+```sh
+npx @caustic-ui/cli audit http://localhost:5173
+npx @caustic-ui/cli audit http://localhost:5173 --route /inbox --route /settings --theme dark
+npx @caustic-ui/cli audit http://localhost:5173 --rules audit-axis-drift,audit-region-focus --json
+```
+
+**It only reads.** It opens the pages you name, measures them and presses Tab to follow the focus. It never clicks,
+types, submits or deletes, and it does not open menus or dialogs, so it sees each page as it first loads. The page still
+runs its own code and requests, as it does in any browser.
+
+**Setup.** It needs Playwright, which is not installed with the CLI: `npm i -D playwright && npx playwright install chromium`.
+
+**Options.** `--route` (repeatable) names paths to measure instead of the address itself. `--theme light|dark|both` sets
+the theme, both by default. `--rules` limits the rules. `--advisory` shows advisory findings. Severities and exit codes
+are those of `check`; 2 also means that Playwright is missing or the page did not open.
+
+**Findings.** Each one names the element, a selector for the dev tools, the measured values and the fix. `--json` prints
+`{ findings: [{ rule, severity, url, themes, selector, element, measured, message, fix, docs }], summary }`.
+A rule that cannot tell a fault from an intended difference says nothing, so a clean run is not a full review.
+
+<a id="audit-axis-drift"></a>
+## audit-axis-drift
+<!-- audit-rule:audit-axis-drift -->
+
+Severity: `warning`.
+
+**Measures** stacked siblings of the same kind (same element, role, `data-slot` and mostly the same classes). At least three rows, and three quarters of the list, agree on the start of their content or on their height, and a row differs by more than a pixel. Heights are compared only between rows with the same parts and one line of text.
+
+**Stays silent on** trees and rows with a level or an inline indent, an offset as large as an indent, centred or end-aligned rows, tables, grids, virtualised lists, open rows, rows that wrap or hold media, and lists where no clear majority agrees.
+
+**Why.** The eye follows the shared start edge and the even rhythm of a list. One row with its own padding reads as a different level or as a mistake.
+
+**Fix.** Give every row of the list the same inline and block padding, group headers included. Set the padding once, on the shared row class or component.
+
+<a id="audit-handle-offset"></a>
+## audit-handle-offset
+<!-- audit-rule:audit-handle-offset -->
+
+Severity: `warning`.
+
+**Measures** the centre of each resize handle (a focusable `role="separator"`, or a long thin element with a resize cursor) against the line drawn inside its box, or else the edge its two panes share. More than a pixel apart is a finding.
+
+**Stays silent on** column handles inside tables, drag-to-change number labels, and handles with no visible line or shared edge to measure against.
+
+**Why.** People aim at the line. A handle beside it reacts next to the place they point at.
+
+**Fix.** Centre the hit area on the line: position the handle on the edge and move it back by half of its own thickness, or use `ResizableSplit`, which does this.
+
+<a id="audit-region-focus"></a>
+## audit-region-focus
+<!-- audit-rule:audit-region-focus -->
+
+Severity: `error`.
+
+**Measures** the element that shows a focus ring at each press of Tab. A finding is a ring on a container that holds controls of its own, or a ring that covers more than a quarter of the screen and does not belong to a control.
+
+**Stays silent on** rings on real controls of any size (buttons, links, fields, editors, sliders, composite widgets), and scroll areas with nothing to operate inside, which need focus to scroll by keyboard.
+
+**Why.** Keyboard focus says "this is what your next key acts on". A ring around a whole region points at nothing that can be operated.
+
+**Fix.** Remove `tabIndex={0}` from the container so focus goes to the controls inside. When a field sits in a larger box, draw the ring on the field box only.
+
+<a id="audit-nested-outline"></a>
+## audit-nested-outline
+<!-- audit-rule:audit-nested-outline -->
+
+Severity: `warning`.
+
+**Measures** a visible line on all four sides (border or ring shadow) of a container and of the nearest box around it.
+
+**Stays silent on** controls, fields, badges, media and table cells, floating layers, a line that cannot be told from its background, and boxes with a filled surface between them.
+
+**Why.** Two outlines, one inside the other, draw the same boundary twice. The second one adds noise and no grouping.
+
+**Fix.** Keep one line per chain of boxes: keep the outer edge and separate the inner box with space or a fill (`bg-bg-sunken`, `bg-surface-muted`), or drop the outer edge.
+
+<a id="audit-hidden-nav"></a>
+## audit-hidden-nav
+<!-- audit-rule:audit-hidden-nav -->
+
+Severity: `warning`.
+
+**Measures** a visible menu or navigation button while no navigation is visible, or a search that exists only in the closed menu that button opens. The page is measured at a desktop width.
+
+**Stays silent on** pages with any visible navigation, sidebar, icon rail or tab row, pages without a menu button, and menus for one item or for the account. The button is never pressed, so a menu that is not in the page yet is judged by its button alone.
+
+**Why.** A desktop screen has room for the main destinations. Behind a button they take an extra step and nobody sees where they can go.
+
+**Fix.** Show the navigation at desktop widths (`AppShell` with `NavList`, or links in the header) and collapse it only on narrow screens. Keep search visible, at least as a button of its own.
+
+<a id="audit-chroma-area"></a>
+## audit-chroma-area
+<!-- audit-rule:audit-chroma-area -->
+
+Severity: `advisory`.
+
+**Measures** the share of the first screen whose painted background has a high chroma, on a grid of sample points.
+
+**Stays silent on** images, video, canvas, icons, gradients and pale tints.
+
+**Why.** Caustic is ink first: strong colour marks a state or a category. Over a large area it stops marking anything.
+
+**Fix.** Use a neutral surface for the area and keep the colour for the small element that carries the meaning (a badge, a dot, a line of text).

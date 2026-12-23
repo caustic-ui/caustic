@@ -48,7 +48,8 @@ function lines(model: PageModel, handle: Entry, o: Orientation): number[] {
   }
   const [before, after] = o === 'vertical' ? [3, 1] : [0, 2];
   for (const n of model.nodes) {
-    if (!n.visible) continue;
+    // The border or focus ring of the handle itself is not the line it moves.
+    if (!n.visible || n.index === handle.index) continue;
     const a = axis(n.box, o);
     if (a.to < h.from - 3 || a.from > h.to + 3) {
       continue;
