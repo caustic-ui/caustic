@@ -28,3 +28,22 @@ export function Single() {
     </div>
   );
 }
+
+export function Steps({ step, ready }: { step: 'a' | 'b'; ready: boolean }) {
+  return (
+    <div className="flex gap-8">
+      {step === 'a' && <Button>Next</Button>}
+      {step !== 'a' && <Button>Confirm</Button>}
+      {ready ? null : <Button variant="soft">Wait</Button>}
+    </div>
+  );
+}
+
+export function NotExclusive({ step }: { step: 'a' | 'b' | 'c' }) {
+  return (
+    <div className="flex gap-8">
+      {step !== 'a' && <Button>Not a</Button>}
+      {step !== 'b' && <Button>Not b</Button>}
+    </div>
+  );
+}

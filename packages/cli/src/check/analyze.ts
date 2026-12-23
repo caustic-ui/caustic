@@ -44,6 +44,7 @@ import { htmlAttributes, isPassThrough } from './html.ts';
 import type { RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
+import { guardOf, heaviestCompatible } from './exclusive.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
 
@@ -556,25 +557,6 @@ const OVERLAY_MODAL_TAGS = new Set([
 ]);
 const OVERLAY_PART_SUFFIX_RE = /^(?:Content|Body|Footer|Header|Portal|Overlay|Root|Panel|Dialog)$/;
 
-const literalKeyOf = (expr: ts.Expression): string | undefined => {
-  const e = unwrapExpr(expr);
-  if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return `s:${e.text}`;
-  if (ts.isNumericLiteral(e)) return `n:${e.text}`;
-  if (e.kind === ts.SyntaxKind.TrueKeyword) return 'b:true';
-  if (e.kind === ts.SyntaxKind.FalseKeyword) return 'b:false';
-  if (e.kind === ts.SyntaxKind.NullKeyword) return 'null';
-  return undefined;
-};
-
-const isNullishOrFalseExpr = (expr: ts.Expression): boolean => {
-  const e = unwrapExpr(expr);
-  return (
-    e.kind === ts.SyntaxKind.NullKeyword ||
-    e.kind === ts.SyntaxKind.FalseKeyword ||
-    (ts.isIdentifier(e) && e.text === 'undefined')
-  );
-};
-
 const isComponentHoc = (call: ts.CallExpression): boolean => {
   const callee = unwrapExpr(call.expression);
   const hocName = ts.isIdentifier(callee)
@@ -602,6 +584,25 @@ type PrimaryCount = { maxCount: number; buttons: Opening[] };
 const EMPTY_PRIMARY: PrimaryCount = { maxCount: 0, buttons: [] };
 const pickMaxPrimary = (a: PrimaryCount, b: PrimaryCount): PrimaryCount =>
   a.maxCount >= b.maxCount ? a : b;
+/** Primary buttons a set of siblings can show at the same time (see `heaviestCompatible`). */
+const concurrentPrimary = (
+  children: readonly ts.Node[],
+  count: (child: ts.Node) => PrimaryCount,
+): PrimaryCount => {
+  const items = children.map((child) => ({ guard: guardOf(child).guard, count: count(child) }));
+  const chosen = heaviestCompatible(
+    items.map((item) => ({ guard: item.guard, weight: item.count.maxCount })),
+  );
+  let maxCount = 0;
+  const buttons: Opening[] = [];
+  for (const i of chosen) {
+    const item = items[i];
+    if (!item) continue;
+    maxCount += item.count.maxCount;
+    buttons.push(...item.count.buttons);
+  }
+  return { maxCount, buttons };
+};
 
 type FnLike =
   | ts.FunctionDeclaration
@@ -2315,90 +2316,10 @@ export function analyzeFile(
     }
     ts.forEachChild(node, (ch) => collectReturnExprs(ch, out));
   };
-  // Sibling conditionals that compare one value with different literals (`{step === 'a' ? … : null}{step === 'b' && …}`)
-  // can never render together, so such a group counts once, by its largest branch.
-  const unwrapParens = (e: ts.Expression): ts.Expression =>
-    ts.isParenthesizedExpression(e) ? unwrapParens(e.expression) : e;
-  const isEmptyBranch = (e: ts.Expression): boolean => {
-    const x = unwrapParens(e);
-    return (
-      x.kind === ts.SyntaxKind.NullKeyword ||
-      x.kind === ts.SyntaxKind.FalseKeyword ||
-      (ts.isIdentifier(x) && x.text === 'undefined')
-    );
-  };
-  const literalText = (e: ts.Expression): string | undefined => {
-    const x = unwrapParens(e);
-    if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return `s:${x.text}`;
-    if (ts.isNumericLiteral(x)) return `n:${x.text}`;
-    if (x.kind === ts.SyntaxKind.TrueKeyword || x.kind === ts.SyntaxKind.FalseKeyword)
-      return `b:${x.getText(sf)}`;
-    return undefined;
-  };
-  const discriminantOf = (child: ts.Node): { key: string; literal: string } | undefined => {
-    if (!ts.isJsxExpression(child) || !child.expression) return undefined;
-    const e = unwrapParens(child.expression);
-    let cond: ts.Expression | undefined;
-    if (ts.isConditionalExpression(e) && isEmptyBranch(e.whenFalse)) cond = e.condition;
-    else if (
-      ts.isBinaryExpression(e) &&
-      e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-    )
-      cond = e.left;
-    if (!cond) return undefined;
-    let c = unwrapParens(cond);
-    while (
-      ts.isBinaryExpression(c) &&
-      c.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-    )
-      c = unwrapParens(c.left);
-    if (!ts.isBinaryExpression(c)) return undefined;
-    const op = c.operatorToken.kind;
-    if (op !== ts.SyntaxKind.EqualsEqualsEqualsToken && op !== ts.SyntaxKind.EqualsEqualsToken)
-      return undefined;
-    const right = literalText(c.right);
-    if (right !== undefined && literalText(c.left) === undefined)
-      return { key: c.left.getText(sf), literal: right };
-    const left = literalText(c.left);
-    if (left !== undefined && right === undefined)
-      return { key: c.right.getText(sf), literal: left };
-    return undefined;
-  };
-  const countSiblings = (children: readonly ts.Node[], scopeRoot: ts.Node): PrimaryCount => {
-    const parts: PrimaryCount[] = [];
-    const groups = new Map<
-      string,
-      { literals: Set<string>; repeated: boolean; items: PrimaryCount[] }
-    >();
-    for (const child of children) {
-      const counted = countPrimaryButtons(child, scopeRoot);
-      const d = discriminantOf(child);
-      if (!d) {
-        parts.push(counted);
-        continue;
-      }
-      const group = groups.get(d.key) ?? {
-        literals: new Set<string>(),
-        repeated: false,
-        items: [],
-      };
-      if (group.literals.has(d.literal)) group.repeated = true;
-      group.literals.add(d.literal);
-      group.items.push(counted);
-      groups.set(d.key, group);
-    }
-    for (const group of groups.values()) {
-      if (group.repeated) parts.push(...group.items);
-      else
-        parts.push(
-          group.items.reduce(
-            (best, item) => (item.maxCount > best.maxCount ? item : best),
-            EMPTY_PRIMARY,
-          ),
-        );
-    }
-    return combinePrimary(parts);
-  };
+  // Siblings whose conditions exclude each other (`{step === 'a' && …}{step !== 'a' && …}`, `{ready && …}{!ready && …}`)
+  // never render together, so a set of siblings counts by the largest group that can render at the same time.
+  const countSiblings = (children: readonly ts.Node[], scopeRoot: ts.Node): PrimaryCount =>
+    concurrentPrimary(children, (child) => countPrimaryButtons(child, scopeRoot));
   const countPrimaryButtons = (node: ts.Node, scopeRoot: ts.Node): PrimaryCount => {
     if (ts.isJsxElement(node)) {
       if (node !== scopeRoot && primaryScopeName(node.openingElement)) return EMPTY_PRIMARY;
@@ -2556,69 +2477,6 @@ export function analyzeFile(
     seenVars: Set<string>;
     seenFns: Set<string>;
   };
-  type ExclusivityKey =
-    | { kind: 'bool'; key: string; want: boolean }
-    | { kind: 'eq'; key: string; value: string };
-
-  const normExprText = (expr: ts.Expression): string => expr.getText(sf).replace(/\s+/g, '');
-  const extractExclusivityKey = (
-    expr: ts.Expression,
-    negate = false,
-  ): ExclusivityKey | undefined => {
-    const e = unwrapExpr(expr);
-    if (ts.isPrefixUnaryExpression(e) && e.operator === ts.SyntaxKind.ExclamationToken) {
-      return extractExclusivityKey(e.operand, !negate);
-    }
-    if (ts.isBinaryExpression(e)) {
-      const op = e.operatorToken.kind;
-      if (
-        !negate &&
-        (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.EqualsEqualsToken)
-      ) {
-        const rightLit = literalKeyOf(e.right);
-        if (rightLit !== undefined)
-          return { kind: 'eq', key: normExprText(unwrapExpr(e.left)), value: rightLit };
-        const leftLit = literalKeyOf(e.left);
-        if (leftLit !== undefined)
-          return { kind: 'eq', key: normExprText(unwrapExpr(e.right)), value: leftLit };
-      }
-      return undefined;
-    }
-    if (ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)) {
-      return { kind: 'bool', key: normExprText(e), want: !negate };
-    }
-    return undefined;
-  };
-  const unwrapConditionalNode = (
-    node: ts.Node,
-  ): { key?: ExclusivityKey; target: ts.Node } | undefined => {
-    let cur = node;
-    if (ts.isJsxExpression(cur)) {
-      if (!cur.expression) return undefined;
-      cur = cur.expression;
-    }
-    if (ts.isExpression(cur)) {
-      const unwrapped = unwrapExpr(cur);
-      if (
-        ts.isBinaryExpression(unwrapped) &&
-        unwrapped.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-      ) {
-        const key = extractExclusivityKey(unwrapped.left);
-        return key ? { key, target: unwrapped.right } : { target: unwrapped.right };
-      }
-      if (ts.isConditionalExpression(unwrapped)) {
-        if (isNullishOrFalseExpr(unwrapped.whenFalse)) {
-          const key = extractExclusivityKey(unwrapped.condition);
-          return key ? { key, target: unwrapped.whenTrue } : { target: unwrapped.whenTrue };
-        }
-        if (isNullishOrFalseExpr(unwrapped.whenTrue)) {
-          const key = extractExclusivityKey(unwrapped.condition, true);
-          return key ? { key, target: unwrapped.whenFalse } : { target: unwrapped.whenFalse };
-        }
-      }
-    }
-    return { target: cur };
-  };
 
   const lookupVarExprs = (name: string, bindings: ScopeBindings): ts.Expression[] | undefined => {
     for (let cur: ScopeBindings | undefined = bindings; cur; cur = cur.parent) {
@@ -2648,43 +2506,8 @@ export function analyzeFile(
     state: PrimaryState,
     bindings: ScopeBindings,
   ): PrimaryCount => {
-    const evalSiblings = (children: readonly ts.Node[], childState: PrimaryState): PrimaryCount => {
-      const unconditional: PrimaryCount[] = [];
-      const boolGroups = new Map<string, { t: PrimaryCount[]; f: PrimaryCount[] }>();
-      const eqGroups = new Map<string, Map<string, PrimaryCount[]>>();
-      for (const ch of children) {
-        const unwrapped = unwrapConditionalNode(ch);
-        if (!unwrapped) continue;
-        const res = evalCompExpr(unwrapped.target, childState, bindings);
-        if (res.maxCount === 0) continue;
-        const key = unwrapped.key;
-        if (!key) {
-          unconditional.push(res);
-        } else if (key.kind === 'bool') {
-          const grp = boolGroups.get(key.key) ?? { t: [], f: [] };
-          (key.want ? grp.t : grp.f).push(res);
-          boolGroups.set(key.key, grp);
-        } else {
-          const valMap = eqGroups.get(key.key) ?? new Map<string, PrimaryCount[]>();
-          const list = valMap.get(key.value) ?? [];
-          list.push(res);
-          valMap.set(key.value, list);
-          eqGroups.set(key.key, valMap);
-        }
-      }
-      const parts = [...unconditional];
-      for (const grp of boolGroups.values()) {
-        parts.push(pickMaxPrimary(combinePrimary(grp.t), combinePrimary(grp.f)));
-      }
-      for (const valMap of eqGroups.values()) {
-        let best = EMPTY_PRIMARY;
-        for (const list of valMap.values()) {
-          best = pickMaxPrimary(best, combinePrimary(list));
-        }
-        if (best.maxCount > 0) parts.push(best);
-      }
-      return combinePrimary(parts);
-    };
+    const evalSiblings = (children: readonly ts.Node[], childState: PrimaryState): PrimaryCount =>
+      concurrentPrimary(children, (child) => evalCompExpr(child, childState, bindings));
 
     if (ts.isJsxElement(node)) {
       const open = node.openingElement;

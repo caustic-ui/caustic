@@ -473,8 +473,18 @@ void describe('caustic check', () => {
         // pass. The same literal twice and two different values still compete.
         '76:warning:<Button>',
         '80:warning:<Button>',
+        // Branches that can never render together pass (lines 89-108): `===` with `!==` on the same literal,
+        // `ready` with `!ready`, ternaries that return null on either side, and `a && x === 'a'` with `x === 'b'`.
+        // Still competing: the same condition twice, `!== 'a'` with `!== 'b'`, `!== 'a'` with `=== 'b'`,
+        // `a, b, a` (two can render) and conditions that call a function.
+        '111:warning:<Button>',
+        '115:warning:<Button>',
+        '119:warning:<Button>',
+        '124:warning:<Button>',
+        '128:warning:<Button>',
       ],
     );
+    assert.match(fs.find((f) => f.line === 124)?.message ?? '', /actions \(2\)/);
   });
 
   void it('multi-primary-competition: advisory on 2+ simultaneous solid CTAs in one render scope; overlays, exclusive branches and lower rungs pass; destructive solid still competes', async () => {
@@ -487,6 +497,8 @@ void describe('caustic check', () => {
         '9:advisory:<IconButton variant="solid" aria-label="Add">',
         '13:advisory:<Button>',
         '15:advisory:<Button tone="danger">',
+        // `Steps` passes: `step === 'a'` and `step !== 'a'` never render together. `NotExclusive` can show both.
+        '46:advisory:<Button>',
       ],
     );
   });

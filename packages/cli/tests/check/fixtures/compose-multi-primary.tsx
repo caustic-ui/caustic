@@ -82,3 +82,51 @@ export function Wizard({ step, phase }: { step: 'a' | 'b' | 'c'; phase: { kind: 
     </Dialog>
   );
 }
+
+export function Branches({ step, ready, next }: { step: 'a' | 'b' | 'c'; ready: boolean; next: () => boolean }) {
+  return (
+    <Dialog open>
+      <section>
+        {step === 'a' && <Button>A</Button>}
+        {step !== 'a' && <Button>B</Button>}
+      </section>
+      <section>
+        {ready && <Button>Next</Button>}
+        {!ready && <Button>Back</Button>}
+      </section>
+      <section>
+        {ready ? <Button>Next</Button> : null}
+        {ready ? null : <Button>Back</Button>}
+      </section>
+      <section>
+        {!(step === 'a') ? null : <Button>Again</Button>}
+        {step !== 'a' ? <Button>Other</Button> : null}
+      </section>
+      <section>
+        {ready && step === 'a' && <Button>Go</Button>}
+        {step === 'b' && <Button>Stop</Button>}
+      </section>
+      <section>
+        {ready && <Button>One</Button>}
+        {ready && <Button>Two</Button>}
+      </section>
+      <section>
+        {step !== 'a' && <Button>Not a</Button>}
+        {step !== 'b' && <Button>Not b</Button>}
+      </section>
+      <section>
+        {step !== 'a' && <Button>Not a</Button>}
+        {step === 'b' && <Button>Is b</Button>}
+      </section>
+      <section>
+        {step === 'a' && <Button>First</Button>}
+        {step === 'b' && <Button>Second</Button>}
+        {step === 'a' && <Button>Third</Button>}
+      </section>
+      <section>
+        {next() && <Button>Call</Button>}
+        {!next() && <Button>Other</Button>}
+      </section>
+    </Dialog>
+  );
+}
