@@ -230,7 +230,7 @@ export const stepperLabel: VariantFn<StepperLabelVariantAxes> = cva(
 );
 
 /** Text beside the mark: title over description, cleanly indented under the title with a 4px lockup gap. */
-export const stepperTextClass = 'grid min-w-0 flex-1 gap-lockup';
+export const stepperTextClass = 'grid min-w-0 flex-1 gap-title-desc';
 export const stepperCompactHideClass = 'sr-only';
 
 type StepperDescriptionVariantAxes = {

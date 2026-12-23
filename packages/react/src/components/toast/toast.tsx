@@ -229,7 +229,7 @@ export function Toast({
         )}
       </div>
       {(hasAction || (dismissLabel !== null && dismissLabel !== undefined)) && (
-        <div className="flex flex-none items-center gap-actions">
+        <div className="flex flex-none items-center gap-buttons">
           {action !== null && action !== undefined && (
             <div data-slot="toast-action" className="flex flex-none items-center">
               {action}

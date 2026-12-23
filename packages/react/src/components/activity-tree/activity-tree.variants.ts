@@ -44,9 +44,9 @@ export const activityListVariants: VariantFn<ActivityListVariantAxes> = cva(
 
 /** Row type, height and gutter by size. md and lg step in type (body against prose), height (32 against 36) and gap (8 against 12). */
 const ROW_SIZE = {
-  xs: 'min-h-24 gap-glyph text-caption',
-  sm: 'min-h-24 gap-glyph text-small font-medium',
-  md: 'min-h-32 gap-glyph text-body',
+  xs: 'min-h-24 gap-icon-text text-caption',
+  sm: 'min-h-24 gap-icon-text text-small font-medium',
+  md: 'min-h-32 gap-icon-text text-body',
   lg: 'min-h-36 gap-12 text-prose',
 } as const;
 

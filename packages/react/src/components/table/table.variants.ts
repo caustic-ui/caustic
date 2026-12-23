@@ -52,9 +52,9 @@ export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
       },
       size: {
         sm: 'h-32 px-12 py-4',
-        md: 'h-36 px-cell py-cell-y',
-        lg: 'h-36 px-cell py-cell-y',
-        xl: 'h-40 px-cell py-cell-y',
+        md: 'h-36 px-cell py-cell',
+        lg: 'h-36 px-cell py-cell',
+        xl: 'h-40 px-cell py-cell',
       },
       dividers: { true: '', false: '' },
     },
@@ -115,8 +115,8 @@ export const tableCellVariants: VariantFn<TableCellVariantAxes> = cva(
     variants: {
       size: {
         sm: 'h-36 px-12 py-8 text-small',
-        md: 'h-44 px-cell py-cell-y text-body',
-        lg: 'h-48 px-cell py-cell-y text-body',
+        md: 'h-44 px-cell py-cell text-body',
+        lg: 'h-48 px-cell py-cell text-body',
         xl: 'h-56 px-cell py-12 text-body',
       },
     },

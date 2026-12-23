@@ -277,7 +277,7 @@ export const agentRequestHeadingVariants: VariantFn<AgentRequestHeadingVariantAx
   {
     variants: {
       record: {
-        false: 'grid gap-lockup',
+        false: 'grid gap-title-desc',
         true: 'flex flex-1 items-baseline gap-8 whitespace-nowrap',
       },
     },
@@ -391,7 +391,7 @@ export const agentRequestProseVariants: StaticVariantFn = cva(
   'm-0 max-w-measure-prose font-voice text-prose text-pretty text-text',
 );
 /** AgentRequestSummary: the chip row (footprint or toned summary), wrapping, 8px gap. */
-export const agentRequestSummaryVariants: StaticVariantFn = cva('flex flex-wrap gap-inline');
+export const agentRequestSummaryVariants: StaticVariantFn = cva('flex flex-wrap gap-chips');
 /** AgentRequestCount: tabular figures, a 2-digit minimum width, left-aligned, so 9 → 10 does not move the words. */
 export const agentRequestCountVariants: StaticVariantFn = cva(
   'inline-block min-w-[2ch] text-left tabular-nums',
@@ -411,10 +411,10 @@ export const agentRequestFooterVariants: VariantFn<AgentRequestFooterVariantAxes
   {
     variants: {
       kind: {
-        proposal: 'gap-actions border-t border-border-subtle bg-surface-raised',
-        review: 'justify-end gap-actions',
-        permission: 'gap-actions',
-        question: 'gap-actions',
+        proposal: 'gap-buttons border-t border-border-subtle bg-surface-raised',
+        review: 'justify-end gap-buttons',
+        permission: 'gap-buttons',
+        question: 'gap-buttons',
       },
       size: { xs: '', sm: '', md: '', lg: '' },
     },

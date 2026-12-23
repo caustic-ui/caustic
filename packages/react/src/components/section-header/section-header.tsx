@@ -66,11 +66,11 @@ export function SectionHeader({
         )}
         <div
           data-slot="section-header-row"
-          className="flex flex-wrap items-center gap-x-head gap-y-4"
+          className="flex flex-wrap items-center gap-x-header-items gap-y-4"
         >
           <div
             data-slot="section-header-heading"
-            className="flex min-w-section-text-min flex-1 items-baseline gap-x-inline"
+            className="flex min-w-section-text-min flex-1 items-baseline gap-x-chips"
           >
             <Heading
               data-slot="section-header-title"

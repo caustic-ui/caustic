@@ -216,7 +216,7 @@ type AppShellHeaderVariantAxes = {
 
 /** Sticky 48px header band spanning the workspace stage or the full desktop window width. */
 export const appShellHeaderVariants: VariantFn<AppShellHeaderVariantAxes> = cva(
-  'col-start-1 row-start-1 sticky top-0 z-30 flex min-h-shell-header-h min-w-0 items-center justify-between gap-head px-16 py-8',
+  'col-start-1 row-start-1 sticky top-0 z-30 flex min-h-shell-header-h min-w-0 items-center justify-between gap-header-items px-16 py-8',
   {
     variants: {
       variant: {

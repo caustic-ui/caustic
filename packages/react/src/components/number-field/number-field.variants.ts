@@ -38,7 +38,7 @@ type NumberFieldVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg
 /** The field box (the root) of the scrub field. */
 export const numberFieldVariants: VariantFn<NumberFieldVariantAxes> = cva(
   [
-    'relative flex min-w-0 items-center gap-glyph rounded-md transition-control',
+    'relative flex min-w-0 items-center gap-icon-text rounded-md transition-control',
     hoverOverlay,
     fieldInvalidClass,
     'data-[locked]:pointer-events-none data-[locked]:bg-bg-sunken data-[scrubbing]:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',

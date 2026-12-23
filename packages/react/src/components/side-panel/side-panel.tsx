@@ -241,7 +241,10 @@ export function SidePanel({
         )}
         {!hasHeader && <span aria-hidden className="flex-1" />}
         {actions !== null && actions !== undefined && (
-          <div data-slot="side-panel-actions" className="flex flex-none items-center gap-tools">
+          <div
+            data-slot="side-panel-actions"
+            className="flex flex-none items-center gap-icon-buttons"
+          >
             {actions}
           </div>
         )}

@@ -220,7 +220,7 @@ export function Table({
       {toolbar !== null && toolbar !== undefined && (
         <div
           data-slot="table-toolbar"
-          className="flex flex-wrap items-center gap-actions border-b border-border-subtle px-16 py-12"
+          className="flex flex-wrap items-center gap-buttons border-b border-border-subtle px-16 py-12"
         >
           {toolbar}
         </div>

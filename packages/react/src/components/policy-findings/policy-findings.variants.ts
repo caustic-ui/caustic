@@ -11,7 +11,7 @@ export const policyFindingsVariants: StaticVariantFn = cva(
 
 /** Counts: a wrapping row of three Chip sm. */
 export const policyFindingsSummaryVariants: StaticVariantFn = cva(
-  'flex flex-wrap items-center gap-inline',
+  'flex flex-wrap items-center gap-chips',
 );
 
 /** The ul: list style removed. */

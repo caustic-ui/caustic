@@ -48,7 +48,7 @@ type TabsTriggerVariantAxes = {
 
 export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
   [
-    'group relative inline-flex items-center gap-glyph whitespace-nowrap font-ui text-text-secondary [:where(&)_svg]:shrink-0',
+    'group relative inline-flex items-center gap-icon-text whitespace-nowrap font-ui text-text-secondary [:where(&)_svg]:shrink-0',
     'transition-control outline-none hover:text-text focus-visible:shadow-focus',
     // Disabled is colour and the ink drops: the stacked disabled + active rule (0,3,0) beats the active text, and the bar greys out.
     'data-[state=active]:text-text disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=active]:text-text-disabled',

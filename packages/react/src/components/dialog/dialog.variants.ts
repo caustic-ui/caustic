@@ -75,7 +75,8 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
 /** Edge padding level in px: the size default (xs 10, sm 12, md 14, lg 16) or the Sheet padding prop (sm 12, md 16, lg 20). */
 export type EdgePad = '10' | '12' | '14' | '16' | '20';
 const edge: ('right' | 'left' | 'bottom')[] = ['right', 'left', 'bottom'];
-const edgeHeader = 'items-center gap-head border-b has-data-[slot=dialog-description]:items-start';
+const edgeHeader =
+  'items-center gap-header-items border-b has-data-[slot=dialog-description]:items-start';
 type DialogHeaderVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';
   dividers?: boolean;
@@ -244,7 +245,7 @@ type DialogFooterVariantAxes = {
  * Edge: the former Sheet band with a transparent hairline that shows with dividers.
  */
 export const dialogFooterVariants: VariantFn<DialogFooterVariantAxes> = cva(
-  'flex items-center justify-end gap-actions [&>[data-slot=button]]:h-control-md',
+  'flex items-center justify-end gap-buttons [&>[data-slot=button]]:h-control-md',
   {
     variants: {
       placement: {

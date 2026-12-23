@@ -357,7 +357,7 @@ export function FloatingPanel({
               {icon}
             </span>
           )}
-          <div className="grid min-w-0 flex-1 gap-lockup">
+          <div className="grid min-w-0 flex-1 gap-title-desc">
             <h2
               id={titleId}
               data-slot="floating-panel-title"
@@ -375,7 +375,10 @@ export function FloatingPanel({
               </p>
             )}
           </div>
-          <div data-slot="floating-panel-actions" className="flex shrink-0 items-center gap-tools">
+          <div
+            data-slot="floating-panel-actions"
+            className="flex shrink-0 items-center gap-icon-buttons"
+          >
             {actions}
             {showCollapse && (
               <IconButton

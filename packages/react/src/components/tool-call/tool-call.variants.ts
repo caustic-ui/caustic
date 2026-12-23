@@ -9,7 +9,7 @@ export const toolCallVariants: StaticVariantFn = cva('grid min-w-0 grid-cols-[mi
 type ToolCallRowVariantAxes = { toggle?: boolean; compact?: boolean; layered?: boolean };
 
 export const toolCallRowVariants: VariantFn<ToolCallRowVariantAxes> = cva(
-  'group/row -mx-8 flex w-[calc(100%+var(--spacing)*16)] min-w-0 items-center gap-glyph rounded-sm px-8 text-left text-body text-text-secondary outline-none transition-control',
+  'group/row -mx-8 flex w-[calc(100%+var(--spacing)*16)] min-w-0 items-center gap-icon-text rounded-sm px-8 text-left text-body text-text-secondary outline-none transition-control',
   {
     variants: {
       toggle: { true: 'cursor-pointer hover:bg-fill-hover', false: '' },
@@ -56,7 +56,7 @@ export const toolCallBelowVariants: StaticVariantFn = cva(
   'min-w-0 ps-24 pb-4 text-small text-text-tertiary [overflow-wrap:anywhere]',
 );
 export const toolCallTargetVariants: StaticVariantFn = cva(
-  'flex min-w-0 flex-1 items-center gap-inline overflow-hidden',
+  'flex min-w-0 flex-1 items-center gap-chips overflow-hidden',
 );
 export const toolCallTextVariants: StaticVariantFn = cva('min-w-0 truncate text-text-tertiary');
 /** A path: a 20px chip with 8px sides, set in the code size step. */
@@ -72,7 +72,7 @@ export const toolCallMetaVariants: StaticVariantFn = cva(
 
 /** The end of the row: status, then the 14px chevron cell (hidden until hover, focus or open; the cell stays so rows end on one line). */
 export const toolCallEndVariants: StaticVariantFn = cva(
-  'ms-auto flex shrink-0 items-center gap-inline',
+  'ms-auto flex shrink-0 items-center gap-chips',
 );
 export const toolCallChevronVariants: StaticVariantFn = cva(
   'size-icon-sm shrink-0 text-text-tertiary opacity-0 transition-[opacity,rotate] duration-quick ease-out group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-aria-expanded/row:opacity-100 group-aria-expanded/row:rotate-90 group-data-[open]/row:opacity-100 group-data-[open]/row:rotate-90 group-has-[[data-slot=tool-call-toggle]:focus-visible]/row:opacity-100',
