@@ -19,7 +19,7 @@ type PaginationButtonVariantAxes = {
  */
 export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
   [
-    'inline-flex items-center justify-center gap-4 px-8',
+    'inline-flex items-center justify-center gap-icon-text-sm px-8',
     'font-ui tabular-nums text-text-secondary outline-none select-none',
     'transition-control press',
     'hover:text-text focus-visible:shadow-focus',

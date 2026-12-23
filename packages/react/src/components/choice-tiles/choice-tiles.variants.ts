@@ -36,7 +36,7 @@ export const choiceTilesVariants: VariantFn<ChoiceTilesVariantAxes> = cva('grid 
     },
     gap: gapClass,
   },
-  compoundVariants: [{ gap: 'auto', className: 'gap-12' }],
+  compoundVariants: [{ gap: 'auto', className: 'gap-tiles' }],
   defaultVariants: { columns: '4', gap: 'auto' },
 });
 

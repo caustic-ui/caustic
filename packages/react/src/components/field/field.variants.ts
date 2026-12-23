@@ -31,7 +31,7 @@ export const fieldLabelVariants: VariantFn<FieldLabelVariantAxes> = cva(
 /** Shared by the hint and the three messages: an inline row, 4px gap, caption type (12/16). A message can wrap, so the
  *  row is items-start and the icon box is one caption line high (16): the icon sits on the first line. */
 export const fieldMessageVariants: StaticVariantFn = cva(
-  'inline-flex items-start gap-4 text-caption text-pretty animate-rise',
+  'inline-flex items-start gap-icon-text-sm text-caption text-pretty animate-rise',
 );
 
 /** The 14px glyph that leads a message, centred in a box one caption line high (16 × 14). */
@@ -42,5 +42,5 @@ export const fieldIconVariants: StaticVariantFn = cva(
 // The hint is always a plain tertiary line: error, warning and success replace it with their own colour. The Field's variant
 // is the face of the control inside it, not of the hint, so the hint does not change with it.
 export const fieldHintVariants: StaticVariantFn = cva(
-  'inline-flex items-start gap-4 text-caption text-pretty text-text-tertiary animate-rise',
+  'inline-flex items-start gap-icon-text-sm text-caption text-pretty text-text-tertiary animate-rise',
 );

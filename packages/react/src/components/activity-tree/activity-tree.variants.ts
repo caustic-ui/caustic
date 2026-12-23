@@ -149,7 +149,7 @@ export const activityStepGlyphVariants: VariantFn<ActivityStepGlyphVariantAxes> 
 export const activityOrbVariants: StaticVariantFn = cva('grid h-lh w-icon-md place-items-center');
 /** A collapsible step's label: a bare button in the label column with a trailing chevron that turns when the step is open. */
 export const activityToggleVariants: StaticVariantFn = cva(
-  'inline-flex min-w-0 cursor-pointer items-start gap-4 justify-self-start rounded-sm text-start outline-none focus-visible:shadow-focus',
+  'inline-flex min-w-0 cursor-pointer items-start gap-icon-text-sm justify-self-start rounded-sm text-start outline-none focus-visible:shadow-focus',
 );
 type ActivityChevronVariantAxes = { open?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 

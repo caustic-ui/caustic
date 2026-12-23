@@ -298,7 +298,7 @@ export function Select({
                       listboxClassName,
                     )}
                   >
-                    <RS.Viewport className="flex flex-col gap-4">{children}</RS.Viewport>
+                    <RS.Viewport className="flex flex-col gap-options">{children}</RS.Viewport>
                   </motion.div>
                 </RS.Content>
               )}
@@ -349,7 +349,7 @@ export function Select({
             aria-label={typeof props['aria-label'] === 'string' ? props['aria-label'] : undefined}
             className={cn(
               surface,
-              'flex flex-col gap-4 p-tray data-[state=closed]:pointer-events-none',
+              'flex flex-col gap-options p-tray data-[state=closed]:pointer-events-none',
               listboxClassName,
             )}
             onKeyDown={onKeyDown}

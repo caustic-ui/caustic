@@ -89,7 +89,7 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
 }
 
 const pageButton =
-  'inline-flex h-control-md min-w-control-md items-center justify-center gap-4 rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-sm';
+  'inline-flex h-control-md min-w-control-md items-center justify-center gap-icon-text-sm rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-sm';
 /** The current page is a calm matte raised thumb with a subtle edge; focus keeps the edge. */
 const pageCurrent =
   'bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus)]';
@@ -287,7 +287,7 @@ export function Table({
                       <button
                         type="button"
                         data-slot="table-sort"
-                        className="inline-flex items-center gap-4 rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-sm [&_svg]:shrink-0"
+                        className="inline-flex items-center gap-icon-text-sm rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-sm [&_svg]:shrink-0"
                         onClick={() =>
                           onSortChange?.({
                             key: col.key,
