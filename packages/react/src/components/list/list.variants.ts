@@ -310,13 +310,27 @@ export const listTickVariants: StaticVariantFn = cva(
   'relative size-check flex-none text-text opacity-0 transition-control data-[state=checked]:opacity-100 data-[state=checked]:animate-pop data-[disabled]:text-text-disabled',
 );
 
+/** Glyph size of the drag handles: md 16, lg 20. */
+export type ListHandleSize = 'md' | 'lg';
+
+type ListHandleVariantAxes = { size?: ListHandleSize };
+
 /**
- * The grip button (ListRowHandle): 16px glyph, 24px hit area through a pseudo-element so the layout stays as in the specimen.
- * At rest one step lighter than a graphic (border-strong) so it recedes behind the titles; row
- * hover darkens it to text.secondary; on the held row it takes the text colour (--li-grip).
+ * The grip button (ListRowHandle): a 16 or 20px glyph, with 4px more on every side as hit area (24 or 28) through a
+ * pseudo-element so the row keeps its layout. At rest it is text-tertiary, which reads as a graphic on every surface; row
+ * hover darkens it to text-secondary and its own hover to text; on the held row it takes the text colour (--li-grip).
  */
-export const listHandleVariants: StaticVariantFn = cva(
-  'relative flex size-icon-md flex-none cursor-grab touch-none items-center justify-center rounded-xs text-border-strong outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary focus-visible:shadow-focus data-[dragging]:text-[var(--li-grip,var(--cs-color-text))] [&_svg]:size-icon-md',
+export const listHandleVariants: VariantFn<ListHandleVariantAxes> = cva(
+  'relative flex flex-none cursor-grab touch-none items-center justify-center rounded-xs text-text-tertiary outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary hover:text-text focus-visible:shadow-focus disabled:cursor-default disabled:text-text-disabled data-[dragging]:text-[var(--li-grip,var(--cs-color-text))]',
+  {
+    variants: {
+      size: {
+        md: 'size-icon-md [&_svg]:size-icon-md',
+        lg: 'size-icon-lg [&_svg]:size-icon-lg',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );
 
 /** Position badge: 22px square, 11px, tabular digits. */

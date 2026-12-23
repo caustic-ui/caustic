@@ -67,6 +67,7 @@ import {
   listValueVariants,
   listVariants,
   type ListTint,
+  type ListHandleSize,
 } from './list.variants.ts';
 import {
   useListReorder,
@@ -96,6 +97,7 @@ export type ListVariant = 'grouped' | 'ghost';
 interface ListCtx {
   rowSize: ListSize;
   rowActions: ListRowActionsMode;
+  handleSize: ListHandleSize;
   disabled: boolean;
   /** The first enabled choice: the tab stop of a single selection with nothing chosen. */
   firstValue: string | undefined;
@@ -103,6 +105,7 @@ interface ListCtx {
 const ListContext = createContext<ListCtx>({
   rowSize: 'md',
   rowActions: 'none',
+  handleSize: 'md',
   disabled: false,
   firstValue: undefined,
 });
@@ -203,6 +206,8 @@ interface ListBaseProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'on
   onReorder?: (event: ListReorderEvent) => void;
   /** Show the position badge on reorderable rows. */
   numbered?: boolean;
+  /** Glyph size of the drag handles: md 16 (default), lg 20 for lists where moving rows is the main task. */
+  handleSize?: ListHandleSize;
   /** A reorder from useListReorder (its rootProps), instead of the reorder props. */
   reorder?: ListReorder;
 }
@@ -260,6 +265,7 @@ export function List(props: ListProps): JSX.Element {
     defaultOrder,
     onReorder,
     numbered = false,
+    handleSize = 'md',
     reorder: reorderProp,
     rowActions = 'none',
     handleLabel,
@@ -382,8 +388,8 @@ export function List(props: ListProps): JSX.Element {
   };
   const surfaceVariant: ListVariant = variant ?? 'grouped';
   const listCtx = useMemo<ListCtx>(
-    () => ({ rowSize, rowActions: actionsMode, disabled, firstValue }),
-    [rowSize, actionsMode, disabled, firstValue],
+    () => ({ rowSize, rowActions: actionsMode, handleSize, disabled, firstValue }),
+    [rowSize, actionsMode, handleSize, disabled, firstValue],
   );
 
   return (
@@ -899,6 +905,8 @@ export function ListRowIndicator({
 export interface ListRowHandleProps extends Omit<ComponentProps<'button'>, 'children'> {
   /** The row this grip moves; defaults to the enclosing ListRow's itemValue. */
   itemValue?: string;
+  /** Glyph size; defaults to the handleSize of the List. */
+  size?: ListHandleSize;
 }
 
 /**
@@ -907,12 +915,14 @@ export interface ListRowHandleProps extends Omit<ComponentProps<'button'>, 'chil
  */
 export function ListRowHandle({
   itemValue,
+  size,
   className,
   onKeyDown,
   onClick,
   onBlur,
   ...props
 }: ListRowHandleProps): JSX.Element | null {
+  const list = useContext(ListContext);
   const row = useContext(RowContext);
   const reorder = useContext(ReorderContext);
   const id = itemValue ?? row?.itemValue;
@@ -928,7 +938,7 @@ export function ListRowHandle({
       aria-label={reorder.handleLabel(id)}
       aria-pressed={picked}
       aria-describedby={reorder.instructionId}
-      className={cn(listHandleVariants(), className)}
+      className={cn(listHandleVariants({ size: size ?? list.handleSize }), className)}
       {...props}
       onKeyDown={(e) => {
         onKeyDown?.(e);

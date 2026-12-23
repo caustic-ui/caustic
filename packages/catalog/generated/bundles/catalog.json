@@ -12583,6 +12583,16 @@
             "required": false,
             "description": "List prop, required when reorderable. Builds the aria-label of each drag handle from the row title (the itemValue when the title is not a string), e.g. t => `Reorder ${t}`. No built-in default."
           },
+          "handleSize": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "List prop. Glyph size of the drag handles: md 16 (default) or lg 20, for a list where moving rows is the main task. ListRowHandle takes the same steps as size in a custom row. The handle is text-tertiary at rest, so it reads without hovering first.",
+            "values": [
+              "md",
+              "lg"
+            ]
+          },
           "heading": {
             "type": "ReactNode",
             "required": false,
@@ -12891,6 +12901,16 @@
             "type": "string",
             "required": false,
             "description": "The row this grip moves; defaults to the enclosing ListRow's itemValue."
+          },
+          "size": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "Glyph size; defaults to the handleSize of the List.",
+            "values": [
+              "md",
+              "lg"
+            ]
           }
         },
         "ListRowTray": {
