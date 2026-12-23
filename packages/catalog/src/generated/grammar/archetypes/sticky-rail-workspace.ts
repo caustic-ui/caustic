@@ -29,7 +29,8 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     collapseBelow: {
       value: 1024,
       unit: 'px',
-      reason: 'Inspector splits stack below this viewport width (stackBelow="lg").',
+      reason:
+        'Below this viewport width the primary flow and the sticky rail no longer fit side by side.',
     },
     stickyOffset: 'var(--cs-shell-header-h)',
   },

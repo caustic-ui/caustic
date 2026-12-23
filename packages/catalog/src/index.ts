@@ -14,13 +14,14 @@ export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
 export * from './generated/rules/predicates.ts';
 export * from './generated/rules/check-rules.ts';
-export { wordingProblems } from './generated/rules/wording-linter.ts';
+export { componentNameProblems, wordingProblems } from './generated/rules/wording-linter.ts';
 export {
   ROUTING_STOP_WORDS,
   canonicalSignature,
   scoreArchetypes,
   stemWord,
   tokenizeWords,
+  archetypeSpaceRoleRules,
   validateArchetypeSpaceRoles,
   validateSl2Rhythm,
   type ArchetypeRoutingInput,

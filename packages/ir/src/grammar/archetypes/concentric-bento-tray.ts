@@ -29,7 +29,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     collapseBelow: {
       value: 900,
       unit: 'px',
-      reason: 'AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width.',
+      reason: 'Below this viewport width three tiles in a row become too narrow to read.',
     },
   },
   zones: [

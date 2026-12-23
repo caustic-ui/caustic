@@ -21,6 +21,7 @@ import {
   spaceRoleRatioProblems,
   surfaceRatioSpace,
   type SpaceRoleSpecLike,
+  componentNameProblems,
 } from '@caustic-ui/catalog';
 import { twCompiler } from './tw.ts';
 import {
@@ -1298,6 +1299,7 @@ console.log(
 const roleClashFailed = !clashCaught || clashClean.length > 0;
 
 // ── G-8 to G-11: the space role gates of `pnpm ir`, each caught on a bad table and clean on today's roles ──
+// G-12, the last cases, is the archetype text gate of `pnpm catalog`.
 // Today's roles as a source table, read back from the generated scale: an alias or a ratio carries nothing else.
 const isRatioRole = (r: string): r is keyof typeof SURFACE_RATIOS =>
   Object.hasOwn(SURFACE_RATIOS, r);
@@ -1435,6 +1437,24 @@ const gateCases: { gate: string; name: string; problems: string[]; expect: 'catc
       role === 'header-body' ? ratioSpace('body-footer', inset) : ratioSpace(role, inset),
     ),
     expect: 'catch',
+  },
+  {
+    gate: 'G-12',
+    name: 'an archetype text that names a component',
+    problems: componentNameProblems(
+      'archetype x',
+      { reason: 'AppShell sidebars stack below this viewport width.' },
+      ['AppShell'],
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-12',
+    name: 'the same word as plain language (a card, cards)',
+    problems: componentNameProblems('archetype x', { reason: 'A card beside two cards.' }, [
+      'Card',
+    ]),
+    expect: 'pass',
   },
 ];
 let gateFailed = false;

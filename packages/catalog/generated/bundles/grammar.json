@@ -865,7 +865,7 @@
             "collapseBelow": {
               "value": 900,
               "unit": "px",
-              "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+              "reason": "Below this viewport width the copy rail and the visual stage no longer fit side by side."
             }
           },
           "zones": [
@@ -981,7 +981,7 @@
             "collapseBelow": {
               "value": 900,
               "unit": "px",
-              "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+              "reason": "Below this viewport width three tiles in a row become too narrow to read."
             }
           },
           "zones": [
@@ -1485,7 +1485,7 @@
             "collapseBelow": {
               "value": 900,
               "unit": "px",
-              "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+              "reason": "Below this viewport width the side panes leave the work stage too narrow to read."
             }
           },
           "zones": [
@@ -1515,7 +1515,7 @@
                   "collection"
                 ]
               },
-              "role": "Tree or workspace hierarchy rail with independent vertical scroll."
+              "role": "Navigation rail for the workspace hierarchy, with independent vertical scroll."
             },
             {
               "slot": "work-stage",
@@ -1878,7 +1878,7 @@
             "collapseBelow": {
               "value": 900,
               "unit": "px",
-              "reason": "AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width."
+              "reason": "Below this viewport width the index rail and the detail canvas no longer fit side by side."
             }
           },
           "zones": [
@@ -2254,7 +2254,7 @@
             "collapseBelow": {
               "value": 1024,
               "unit": "px",
-              "reason": "Inspector splits stack below this viewport width (stackBelow=\"lg\")."
+              "reason": "Below this viewport width the primary flow and the sticky rail no longer fit side by side."
             },
             "stickyOffset": "var(--cs-shell-header-h)"
           },

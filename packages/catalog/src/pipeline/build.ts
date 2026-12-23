@@ -9,7 +9,11 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { CHECK_RULES } from '../generated/rules/check-rules.ts';
-import { wordingProblems, wordingSelfCheck } from '../generated/rules/wording-linter.ts';
+import {
+  componentNameProblems,
+  wordingProblems,
+  wordingSelfCheck,
+} from '../generated/rules/wording-linter.ts';
 import {
   CatalogEntry,
   type AgentIndex,
@@ -330,6 +334,10 @@ async function build() {
       }),
     );
   }
+  // G-12: archetype text describes regions of a layout, never a component.
+  const componentNames = [...apis.values()].flatMap((exported) => Array.from(exported.keys()));
+  for (const a of grammar.domains.composition.archetypes)
+    problems.invalid.push(...componentNameProblems(`archetype ${a.id}`, a, componentNames));
   for (const c of Object.values(docsComponents))
     for (const dep of c.uses) docsComponents[dep]?.usedBy.push(c.id);
   for (const c of Object.values(docsComponents)) c.usedBy = c.usedBy.toSorted();
