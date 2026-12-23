@@ -593,7 +593,7 @@ export const CHECK_RULES: CheckRule[] = [
     scope: 'design-system',
     description: 'A ghost <Button> or <IconButton> moved sideways with a raw negative margin.',
     catches:
-      'a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[-12px]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.',
+      'a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.',
     why: 'A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.',
     fix: 'Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.',
   },

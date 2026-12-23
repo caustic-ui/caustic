@@ -1,5 +1,5 @@
 // Compact grammar contract: ensures `grammar.md`, CLI `grammar`, and MCP `grammar`
-// omit inline archetype specs while preserving Domains A-G, Mood Invariants, and Anti-Patterns.
+// omit inline archetype specs while preserving Domains A-I, Mood Invariants, and Anti-Patterns.
 // grammar.md is complete rather than small: every fact in the grammar data must reach it. The only size bound is a guard
 // against accidental duplication, computed from the data.
 import assert from 'node:assert/strict';
@@ -150,7 +150,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     return JSON.parse(body);
   }
 
-  void it('keeps grammar.md complete with Domains A-G, Mood Invariants (5), 3-Hop pointers, and Creative Anti-Patterns (9)', () => {
+  void it('keeps grammar.md complete with Domains A-I, Mood Invariants (5), 3-Hop pointers, and Creative Anti-Patterns (12)', () => {
     const md = readFileSync(grammarMdPath, 'utf8');
     const bytes = Buffer.byteLength(md, 'utf8');
     const data = asRecord(JSON.parse(readFileSync(grammarJsonPath, 'utf8')), 'grammar.json');
@@ -186,9 +186,11 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
       '## Domain E: Geometry & Concentricity Law (GL1-GL3)',
       '## Domain F: Creative Composition Grammar (CG)',
       '## Domain G: Page Layout & Shell Policies (PL1-PL6)',
+      '## Domain H: Alignment Law (AL1-AL3)',
+      '## Domain I: Focus Law (IL1)',
       '### Mood Invariants (5)',
       `### Generative Composition Archetypes (${archetypeCount})`,
-      '### Creative Anti-Patterns (9)',
+      '### Creative Anti-Patterns (12)',
     ]) {
       assert.ok(md.includes(heading), `grammar.md missing heading: ${heading}`);
     }
@@ -360,7 +362,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.deepEqual(fullComp.moodInvariants, rawComp.moodInvariants);
     assert.deepEqual(fullComp.antiPatterns, rawComp.antiPatterns);
     assert.equal(asArray(fullComp.moodInvariants, 'moodInvariants').length, 5);
-    assert.equal(asArray(fullComp.antiPatterns, 'antiPatterns').length, 9);
+    assert.equal(asArray(fullComp.antiPatterns, 'antiPatterns').length, 12);
 
     const compOnly: unknown = JSON.parse(runCli('grammar', 'composition', '--json'));
     assert.deepEqual(compOnly, fullComp);
@@ -432,7 +434,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
         );
         assert.equal(mcpComp.archetypeLookup, 'list_archetypes / compose_archetypes');
         assert.equal(asArray(mcpComp.moodInvariants, 'moodInvariants').length, 5);
-        assert.equal(asArray(mcpComp.antiPatterns, 'antiPatterns').length, 9);
+        assert.equal(asArray(mcpComp.antiPatterns, 'antiPatterns').length, 12);
       }
       assert.deepEqual(
         normalizeLookup(cliDomainJson),

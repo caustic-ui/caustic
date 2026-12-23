@@ -115,7 +115,7 @@
           {
             "id": "negative-bleed",
             "pattern": "-mx-*, -mb-*, -mt-*, -mr-*, -ms-*, -me-*",
-            "purpose": "Optical bleed for divided footers, hairline alignment, and full-bleed dividers."
+            "purpose": "Only by the padding the element has on that side (AL1), so its content stays on the edge while its face reaches outward: a ghost control through inset, a hover row, a divided footer or full-bleed divider that pads its content back in. Any other distance is an offset picked by eye."
           },
           {
             "id": "design-allow",
@@ -2655,8 +2655,64 @@
           "violates": "CG",
           "symptom": "Applying status or category hues to decorative banners, brand tints, or neutral chrome.",
           "remedy": "Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category)."
+        },
+        {
+          "id": "ghost-offset",
+          "name": "Ghost Offset",
+          "violates": "AL1",
+          "symptom": "A control without a face sits on the edge with its box, so its label or glyph floats inward by its own side padding.",
+          "remedy": "Put the label or glyph on the edge with inset and let the hover plate reach outward; never hide the offset with a margin picked by eye."
+        },
+        {
+          "id": "axis-drift",
+          "name": "Axis Drift",
+          "violates": "AL3",
+          "symptom": "Stacked regions with different widths or centre lines, or rows of one list with different heights or side padding.",
+          "remedy": "Give stacked siblings one width and one centre line, and set row height and side padding once on the list."
+        },
+        {
+          "id": "region-focus",
+          "name": "Region Focus",
+          "violates": "IL1",
+          "symptom": "A focus ring around a whole pane or scroll region that holds controls of its own.",
+          "remedy": "Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable."
         }
       ]
+    },
+    "alignment": {
+      "id": "alignment",
+      "title": "Alignment Law (AL1-AL3)",
+      "AL1": {
+        "title": "Optical Start Edge",
+        "rule": "A region has one start edge. Every child lines up on it by the ink the eye sees, not by its box; the end edge follows the same rule.",
+        "facelessRule": "A control with no face at rest (ghost) puts its label or glyph on the edge, and its hover plate reaches outward. A control with a visible face puts that face on the edge.",
+        "formula": "outward distance = side padding of the control at its size and density",
+        "applyRule": "Set inset=\"start\", \"end\" or \"both\" on a ghost Button or IconButton. On an element of your own, bleed by the same inset role it pads with (-mx-<role> with px-<role>).",
+        "clipRule": "A container that clips or scrolls keeps side padding for the outward distance and the focus ring; without it the plate and the ring are cut."
+      },
+      "AL2": {
+        "title": "Leading-Slot Column",
+        "rule": "When a group opens with a leading icon or media slot, everything below the title (body, fields, button row) starts on the text column of the title, not under the slot.",
+        "formula": "indent = leading slot size + space between the slot and the title",
+        "sourceRule": "Take both parts from the tokens the title row uses, so the column holds in every density, or place the content in the same grid column as the title."
+      },
+      "AL3": {
+        "title": "Shared Axis",
+        "stackRule": "Sibling regions stacked in one flow share one width and one centre line.",
+        "rowRule": "Rows of one list share one height and one side padding; the heading row of a group is no exception.",
+        "controlRule": "Controls from different owners on one line, such as window controls beside application controls, share the centre line of the first row. Move the control to that line; never shrink it to fit.",
+        "handleRule": "A point that moves something, such as a resize handle, sits exactly on the centre of the line it moves."
+      }
+    },
+    "focus": {
+      "id": "focus",
+      "title": "Focus Law (IL1)",
+      "IL1": {
+        "title": "Focus Lands on Operables",
+        "rule": "Keyboard focus goes only to what can be operated.",
+        "containerRule": "A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.",
+        "ringRule": "A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge."
+      }
     }
   },
   "pagePolicies": {
@@ -2833,11 +2889,16 @@
         {
           "id": "layout-sibling-margin",
           "severity": "warning"
+        },
+        {
+          "id": "ghost-negative-margin",
+          "severity": "warning"
         }
       ],
       "gates": [
         "space.sibling-margin"
-      ]
+      ],
+      "gap": "A negative margin on another element that differs from the padding of that element."
     },
     "SL2": {
       "rules": [
@@ -3186,6 +3247,41 @@
         }
       ],
       "gates": []
+    },
+    "AL1": {
+      "rules": [
+        {
+          "id": "ghost-negative-margin",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "A ghost control left on the edge with its box, and text or icons that start beside the edge. In Caustic components the browser geometry suite of the Caustic repository measures that the label or glyph of an inset control sits on the edge."
+    },
+    "AL2": {
+      "review": "Where the title text starts depends on the rendered slot and gap, so no static rule checks the column below it; it is reviewed by eye."
+    },
+    "AL3": {
+      "review": "Widths, row heights and centre lines resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the row height and side padding of a list and that a resize handle is centred on its line."
+    },
+    "IL1": {
+      "review": "Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring."
+    },
+    "anti:ghost-offset": {
+      "rules": [
+        {
+          "id": "ghost-negative-margin",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "A ghost control on the edge with neither a margin nor inset."
+    },
+    "anti:axis-drift": {
+      "review": "Different widths, centre lines and row heights show only in the rendered layout, so no static rule sees them; they are reviewed by eye."
+    },
+    "anti:region-focus": {
+      "review": "A ring around a region shows only with the keyboard on the rendered screen, so no static rule sees it; it is reviewed by eye."
     }
   }
 }
