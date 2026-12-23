@@ -1,10 +1,12 @@
 'use client';
 import { ChevronRight, Clock, LoaderCircle } from '../../icons/index.ts';
 import { DrawnCheck } from '../../icons/drawn-check.tsx';
-import { useId, type ComponentProps, type ReactNode, type JSX } from 'react';
+import { useId, useRef, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { ShimmerText } from '../../effects/shimmer-text.tsx';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { Collapse, useChangedSinceMount } from '../../lib/motion-presets.tsx';
 import {
   toolCallBadgeVariants,
@@ -295,12 +297,17 @@ export interface ToolCallOutputProps extends ComponentProps<'pre'> {
 export function ToolCallOutput({
   failed = false,
   className,
+  ref,
   ...props
 }: ToolCallOutputProps): JSX.Element {
+  const output = useRef<HTMLPreElement>(null);
+  const attach = useMergedRefs(output, ref);
+  const tabIndex = useScrollFocus(output);
   return (
     <pre
+      ref={attach}
       data-slot="tool-call-output"
-      tabIndex={0}
+      tabIndex={tabIndex}
       className={cn(toolCallOutputVariants({ failed }), className)}
       {...props}
     />

@@ -13207,10 +13207,17 @@
           "optional": true
         },
         {
+          "slot": "body-frame",
+          "dataSlot": "code-diff-body-frame",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
           "slot": "body",
           "dataSlot": "code-diff-body",
           "el": "pre",
-          "parent": "root",
+          "parent": "body-frame",
           "optional": false
         },
         {
@@ -13331,7 +13338,7 @@
         }
       },
       "keyboard": {
-        "Tab": "moves to Reject, then Accept; the body scrolls with the arrow keys when it has focus (tabindex 0 when it overflows)",
+        "Tab": "moves to Reject, then Accept; the body scrolls with the arrow keys when it has focus (tabindex 0 while it overflows and holds no comment button)",
         "Enter / Space": "activates the focused button"
       },
       "pointer": [
@@ -13343,7 +13350,7 @@
           "Added and removed lines are told apart by the sign column text (+ / −), not by the wash alone; added and removed lines carry a visually hidden \"added\" / \"removed\" prefix (overridable via CodeDiff labels or CodeDiffLine signLabel) for screen readers.",
           "Line numbers and the sign are not selectable (user-select none) so copied code is clean.",
           "Text on the added and removed washes passes 7:1. Syntax colours (syntax-*) and the sign colours (success-text, danger-text, semibold) pass 4.5:1 on both washes.",
-          "The body is a pre; when it scrolls horizontally it is focusable (tabindex 0) with role=\"region\" and the figure label."
+          "The body is a pre; when it scrolls horizontally it has role=\"region\" and the figure label, and it is a tab stop only while no comment button inside can take focus."
         ]
       },
       "flags": {
@@ -17907,7 +17914,7 @@
         }
       },
       "keyboard": {
-        "Tab": "moves to the copy button; a scrollable text or code area is also a tab stop, so its content can be scrolled with the arrow keys",
+        "Tab": "moves to the copy button; a text or code area that overflows and holds no control is also a tab stop, so its content can be scrolled with the arrow keys",
         "Enter / Space": "activates the focused copy button and reports onCopy"
       },
       "pointer": [
@@ -17918,7 +17925,7 @@
         "notes": [
           "The copy button is an IconButton with aria-label copyLabel; after a copy it reads copiedLabel. Its icon is aria-hidden.",
           "The status span is a role status live region. It holds copiedLabel while the copied state lasts, so a screen reader announces the copy once.",
-          "A scrollable text or code area takes focus (tabIndex 0). CodeBlock names its scroll region with aria-label (default Code), because role region needs a name.",
+          "A text or code area takes focus (tabIndex 0) only while it overflows and holds nothing operable. CodeBlock names its scroll region with aria-label (default Code), because role region needs a name.",
           "The copy button is 28px (IconButton xs) in CodeBlock, and in CopyLine steps from 24px at xs to 28px at sm and md and 32px at lg, always meeting minHit. The well is at least 28px high."
         ]
       },
@@ -36129,7 +36136,7 @@
         }
       },
       "keyboard": {
-        "ArrowDown": "scroll down by the native line step (focused viewport, vertical axis)",
+        "ArrowDown": "scroll down by the native line step (focused viewport, or a focused control inside that does not use the key itself)",
         "ArrowUp": "scroll up",
         "PageDown": "scroll down by one viewport",
         "PageUp": "scroll up by one viewport",
@@ -36146,8 +36153,9 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "A scrollable region must be reachable by keyboard (axe scrollable-region-focusable): the viewport takes tabIndex 0 only while content overflows, and drops it when everything fits so it does not add an empty tab stop.",
-          "role=\"region\" needs an accessible name; it is applied only when label is given. Areas that already sit inside a labelled landmark (a SidePanel body) and are not the main reading surface can omit label, in which case the viewport keeps tabIndex 0 but no region role.",
+          "A scrollable region must be reachable by keyboard (axe scrollable-region-focusable): the viewport takes tabIndex 0 only while its content overflows and holds nothing operable. With a control inside, Tab goes straight to that control and the browser scrolls the area from there. It follows content that changes at run time, and keeps focus it already has until it blurs.",
+          "The focus ring of the viewport is drawn inside its own edge, so a parent that clips never cuts it.",
+          "role=\"region\" needs an accessible name; it is applied only when label is given. Areas that already sit inside a labelled landmark (a SidePanel body) and are not the main reading surface can omit label, in which case the viewport has no region role.",
           "Native scrollbars keep platform behaviour for drag, click-to-page and assistive input; the component paints only colour and width through tokens.",
           "The edge fade is decorative and must not hide the last item: the faded band is 24px and the content keeps its own end padding."
         ]
@@ -36166,6 +36174,11 @@
           "id": "vertical",
           "title": "Vertical",
           "code": "const rows = Array.from({ length: 20 }, (_, i) => `Layer ${i + 1}`);\n\nconst tokens = Array.from({ length: 30 }, (_, i) => `color.text.${(i + 1) * 10}`);\n\nfunction Frame(props: ScrollAreaProps) {\n  const horizontal = props.orientation === 'horizontal';\n  return (\n    <div className=\"h-160 w-240 rounded-md bg-surface\">\n      <ScrollArea {...props}>\n        {horizontal ? (\n          <div className=\"flex items-center gap-8 whitespace-nowrap px-12 py-12 font-ui text-body font-medium text-text\">\n            {tokens.map((t) => (\n              <span key={t} className=\"flex-none rounded-sm bg-surface-muted px-8 py-4\">\n                {t}\n              </span>\n            ))}\n          </div>\n        ) : (\n          <div className=\"grid\">\n            {rows.map((r) => (\n              <div key={r} className=\"px-12 py-6 font-ui text-body font-medium text-text\">\n                {r}\n              </div>\n            ))}\n          </div>\n        )}\n      </ScrollArea>\n    </div>\n  );\n}\n\n<Frame scrollbar=\"always\" fade label=\"Layers\" />"
+        },
+        {
+          "id": "controls",
+          "title": "Controls",
+          "code": "const rows = Array.from({ length: 20 }, (_, i) => `Layer ${i + 1}`);\n\nfunction EditableFrame(props: ScrollAreaProps) {\n  const [editing, setEditing] = useState(false);\n  return (\n    <div className=\"grid w-240 justify-items-start gap-blocks\">\n      <Button\n        data-slot=\"scroll-area-demo-edit\"\n        size=\"xs\"\n        variant=\"soft\"\n        onClick={() => setEditing(!editing)}\n      >\n        {editing ? 'Done' : 'Edit layers'}\n      </Button>\n      <div className=\"h-160 w-full rounded-md bg-surface\">\n        <ScrollArea {...props}>\n          <div className=\"grid\">\n            {rows.map((r) => (\n              <div\n                key={r}\n                className=\"flex h-row-sm items-center justify-between px-16 font-ui text-body text-text\"\n              >\n                {r}\n                {editing ? (\n                  <Button\n                    data-slot=\"scroll-area-demo-rename\"\n                    aria-label={`Rename ${r}`}\n                    size=\"xs\"\n                    variant=\"ghost\"\n                    inset=\"end\"\n                  >\n                    Rename\n                  </Button>\n                ) : null}\n              </div>\n            ))}\n          </div>\n        </ScrollArea>\n      </div>\n    </div>\n  );\n}\n\n<EditableFrame scrollbar=\"always\" label=\"Layers\" />"
         }
       ]
     },
@@ -48722,7 +48735,8 @@
         "labelRequired": false,
         "notes": [
           "The row label is \"verb, target, status text\"; the status icon and the glyph are aria-hidden.",
-          "A row with a result is a disclosure button with aria-expanded."
+          "A row with a result is a disclosure button with aria-expanded.",
+          "ToolCallOutput is a tab stop only while its text overflows, so a keyboard can scroll it."
         ]
       },
       "flags": {

@@ -70,7 +70,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   docs: {
     keyboard: {
-      Tab: 'moves to Reject, then Accept; the body scrolls with the arrow keys when it has focus (tabindex 0 when it overflows)',
+      Tab: 'moves to Reject, then Accept; the body scrolls with the arrow keys when it has focus (tabindex 0 while it overflows and holds no comment button)',
       'Enter / Space': 'activates the focused button',
     },
     pointer: [
@@ -80,7 +80,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Added and removed lines are told apart by the sign column text (+ / −), not by the wash alone; added and removed lines carry a visually hidden "added" / "removed" prefix (overridable via CodeDiff labels or CodeDiffLine signLabel) for screen readers.',
       'Line numbers and the sign are not selectable (user-select none) so copied code is clean.',
       'Text on the added and removed washes passes 7:1. Syntax colours (syntax-*) and the sign colours (success-text, danger-text, semibold) pass 4.5:1 on both washes.',
-      'The body is a pre; when it scrolls horizontally it is focusable (tabindex 0) with role="region" and the figure label.',
+      'The body is a pre; when it scrolls horizontally it has role="region" and the figure label, and it is a tab stop only while no comment button inside can take focus.',
     ],
   },
 });

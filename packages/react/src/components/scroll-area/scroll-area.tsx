@@ -12,6 +12,7 @@ import {
   type JSX,
 } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
 import {
   scrollAreaContentVariants,
@@ -75,7 +76,7 @@ const same = (a: Overflow, b: Overflow) =>
   a.xEnd === b.xEnd &&
   a.scrollable === b.scrollable;
 
-/** A native scroller with a token-styled thin scrollbar, optional edge fade and overflow state attributes. */
+/** A native scroller with a token-styled thin scrollbar, optional edge fade and overflow state attributes. It is a tab stop only while its content overflows and holds nothing operable (useScrollFocus). */
 export function ScrollArea({
   orientation = 'vertical',
   scrollbar,
@@ -101,6 +102,7 @@ export function ScrollArea({
   }, [orientation]);
 
   const attach = useMergedRefs(viewport, viewportRef);
+  const tabIndex = useScrollFocus(viewport);
 
   useEffect(() => {
     update();
@@ -175,7 +177,7 @@ export function ScrollArea({
         data-overflow-x-end={showX ? String(overflow.xEnd) : undefined}
         role={overflow.scrollable && label ? 'region' : undefined}
         aria-label={overflow.scrollable && label ? label : undefined}
-        tabIndex={overflow.scrollable ? 0 : undefined}
+        tabIndex={tabIndex}
         className={scrollAreaViewportVariants({ scrollbar, orientation, fade })}
         onScroll={handleScroll}
         onKeyDown={handleKeyDown}

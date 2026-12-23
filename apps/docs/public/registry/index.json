@@ -597,10 +597,12 @@
       },
       "registryDependencies": [
         "button",
+        "hook-use-scroll-focus",
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-region-focus"
       ]
     },
     {
@@ -805,12 +807,14 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-scroll-focus",
         "icon-button",
         "icons",
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-region-focus"
       ]
     },
     {
@@ -1243,6 +1247,16 @@
       "registryDependencies": []
     },
     {
+      "id": "hook-use-scroll-focus",
+      "kind": "lib",
+      "title": "hooks/use-scroll-focus.ts",
+      "files": [
+        "hooks/use-scroll-focus.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "hook-use-scrub",
       "kind": "lib",
       "title": "hooks/use-scrub.ts",
@@ -1642,6 +1656,16 @@
       "title": "lib/react-svg-compat.ts",
       "files": [
         "lib/react-svg-compat.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
+      "id": "lib-region-focus",
+      "kind": "lib",
+      "title": "lib/region-focus.ts",
+      "files": [
+        "lib/region-focus.ts"
       ],
       "dependencies": {},
       "registryDependencies": []
@@ -2244,9 +2268,11 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-scroll-focus",
         "lib-cn",
         "lib-cva-types",
-        "lib-merge-refs"
+        "lib-merge-refs",
+        "lib-region-focus"
       ]
     },
     {
@@ -2959,10 +2985,13 @@
       "registryDependencies": [
         "effect-shimmer-text",
         "hook-use-controllable-state",
+        "hook-use-scroll-focus",
         "icons",
         "lib-cn",
         "lib-cva-types",
-        "lib-motion-presets"
+        "lib-merge-refs",
+        "lib-motion-presets",
+        "lib-region-focus"
       ]
     },
     {

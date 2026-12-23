@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { Button } from '../button/button.tsx';
 import { ScrollArea, type ScrollAreaProps } from './scroll-area.tsx';
 
 const rows = Array.from({ length: 20 }, (_, i) => `Layer ${i + 1}`);
@@ -32,10 +34,54 @@ function Frame(props: ScrollAreaProps) {
   );
 }
 
+// Rows that gain a control each at run time: the area is a tab stop only while the rows are plain text.
+function EditableFrame(props: ScrollAreaProps) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className="grid w-240 justify-items-start gap-blocks">
+      <Button
+        data-slot="scroll-area-demo-edit"
+        size="xs"
+        variant="soft"
+        onClick={() => setEditing(!editing)}
+      >
+        {editing ? 'Done' : 'Edit layers'}
+      </Button>
+      <div className="h-160 w-full rounded-md bg-surface">
+        <ScrollArea {...props}>
+          <div className="grid">
+            {rows.map((r) => (
+              <div
+                key={r}
+                className="flex h-row-sm items-center justify-between px-16 font-ui text-body text-text"
+              >
+                {r}
+                {editing ? (
+                  <Button
+                    data-slot="scroll-area-demo-rename"
+                    aria-label={`Rename ${r}`}
+                    size="xs"
+                    variant="ghost"
+                    inset="end"
+                  >
+                    Rename
+                  </Button>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
+    </div>
+  );
+}
+
 export const fixture: Fixture = defineFixture({
   id: 'scroll-area',
-  render: (props) => <Frame {...props} />,
+  render: ({ editable, ...props }) =>
+    editable === true ? <EditableFrame {...props} /> : <Frame {...props} />,
   examples: {
     vertical: () => <Frame scrollbar="always" fade label="Layers" />,
+    controls: () => <EditableFrame scrollbar="always" label="Layers" />,
   },
 });
