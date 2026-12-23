@@ -43,4 +43,29 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'a panel of text alone is a tab stop',
+    props: {
+      defaultValue: 'tokens',
+    },
+    steps: [
+      {
+        do: 'focus',
+        slot: 'trigger',
+      },
+      {
+        do: 'press',
+        key: 'Tab',
+      },
+    ],
+    expect: [
+      {
+        slot: 'panel',
+        attr: {
+          tabindex: '0',
+        },
+        focused: 'panel',
+      },
+    ],
+  },
 ] satisfies Scenario[];

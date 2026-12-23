@@ -16,6 +16,7 @@ import { cn } from '../../lib/cn.ts';
 import type { Radius, Gap } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { useIndicator } from '../../hooks/use-indicator.ts';
+import { usePanelFocus } from '../../hooks/use-scroll-focus.ts';
 import {
   tabsCountVariants,
   tabsIndicatorVariants,
@@ -233,13 +234,20 @@ export function TabsTrigger({
   );
 }
 
+/** The panel of one tab. It is a tab stop only while it holds nothing operable, so Tab goes from the tabs to its first control. */
 export function TabsContent({
+  ref,
   className,
   ...props
 }: ComponentProps<typeof T.Content>): JSX.Element {
+  const panel = useRef<HTMLDivElement | null>(null);
+  const attach = useMergedRefs(panel, ref);
+  const tabIndex = usePanelFocus(panel);
   return (
     <T.Content
+      ref={attach}
       data-slot="tabs-panel"
+      tabIndex={tabIndex}
       className={cn('animate-rise outline-none focus-visible:shadow-focus', className)}
       {...props}
     />

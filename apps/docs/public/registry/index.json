@@ -2781,6 +2781,7 @@
       "registryDependencies": [
         "hook-use-controllable-state",
         "hook-use-indicator",
+        "hook-use-scroll-focus",
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",

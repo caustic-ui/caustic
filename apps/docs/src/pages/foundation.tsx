@@ -1630,7 +1630,7 @@ function SpacePage() {
             ) : null}
           </div>
           <div className="overflow-hidden rounded-lg bg-bg p-16">
-            <div className="rounded-md bg-bg-sunken p-12 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+            <div className="rounded-md bg-bg-sunken p-12">
               {/* caustic-disable-next-line enclosure-depth: a drawing of a page width, not a box around content */}
               <div
                 className="mx-auto grid gap-4 rounded-sm bg-surface px-16 py-16 text-center shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-[width] duration-quick"

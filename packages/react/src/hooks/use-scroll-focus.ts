@@ -24,6 +24,13 @@ function isOperable(el: HTMLElement): boolean {
 
 const scrolls = (overflow: string) => overflow === 'auto' || overflow === 'scroll';
 
+const holdsOperable = (el: HTMLElement, counts: (child: HTMLElement) => boolean): boolean =>
+  [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].some(counts);
+
+/** A scroll region inside a panel is a tab stop of its own, so for a panel it counts. */
+const isTabStop = (el: HTMLElement): boolean =>
+  regions.has(el) ? el.tabIndex >= 0 : isOperable(el);
+
 function overflows(el: HTMLElement): boolean {
   const style = getComputedStyle(el);
   return (
@@ -40,16 +47,33 @@ function overflows(el: HTMLElement): boolean {
  * drops the reader's place.
  */
 export function useScrollFocus(ref: RefObject<HTMLElement | null>): 0 | undefined {
-  const [focusable, setFocusable] = useState(false);
+  return useContainerFocus(ref, 'scroll');
+}
+
+/**
+ * The tabIndex of a panel that a control shows (a tab panel): 0 while it holds no tab stop, else undefined. Text alone
+ * must stay reachable from the control; with a control inside, Tab goes straight to it and no ring surrounds the panel.
+ */
+export function usePanelFocus(ref: RefObject<HTMLElement | null>): 0 | undefined {
+  return useContainerFocus(ref, 'panel');
+}
+
+function useContainerFocus(
+  ref: RefObject<HTMLElement | null>,
+  kind: 'scroll' | 'panel',
+): 0 | undefined {
+  const [focusable, setFocusable] = useState(kind === 'panel');
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    regions.add(el);
+    if (kind === 'scroll') regions.add(el);
 
     const update = () => {
       const needed =
-        overflows(el) && ![...el.querySelectorAll<HTMLElement>(FOCUSABLE)].some(isOperable);
+        kind === 'panel'
+          ? !holdsOperable(el, isTabStop)
+          : overflows(el) && !holdsOperable(el, isOperable);
       setFocusable(needed || el.matches(':focus'));
     };
     update();
@@ -94,7 +118,7 @@ export function useScrollFocus(ref: RefObject<HTMLElement | null>): 0 | undefine
       el.removeEventListener('blur', schedule);
       regions.delete(el);
     };
-  }, [ref]);
+  }, [ref, kind]);
 
   return focusable ? 0 : undefined;
 }
