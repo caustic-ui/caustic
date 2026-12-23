@@ -31,7 +31,7 @@ import {
 export type ToolCallStatus = 'running' | 'waiting' | 'done' | 'failed' | 'blocked';
 
 export interface ToolCallProps extends Omit<ComponentProps<'div'>, 'children' | 'title'> {
-  /** The tool's glyph, one 14px icon. */
+  /** The tool's glyph, sized by the body text beside it. */
   icon?: ReactNode;
   /** What the tool does, one word: "Read", "Edit", "Run". */
   verb: string;
@@ -93,7 +93,7 @@ function StatusIcon({ status, draw }: { status: ToolCallStatus; draw: boolean })
     case 'waiting':
       return <Clock data-slot="tool-call-mark" />;
     case 'done':
-      return <DrawnCheck draw={draw} className="size-icon-sm" />;
+      return <DrawnCheck draw={draw} className="size-icon-small" />;
     case 'failed':
       return <StopMark blocked={false} />;
     case 'blocked':
@@ -197,7 +197,7 @@ export function ToolCall({
           data-status={status}
           aria-hidden
           className={cn(
-            toolCallStatusVariants({ status, compact }),
+            toolCallStatusVariants({ status }),
             changed && (status === 'failed' || status === 'blocked') && 'animate-pop',
           )}
         >
@@ -217,7 +217,11 @@ export function ToolCall({
             className={toolCallChevronVariants()}
           />
         ) : compact ? (
-          <span aria-hidden data-slot="tool-call-chevron-cell" className="size-icon-sm shrink-0" />
+          <span
+            aria-hidden
+            data-slot="tool-call-chevron-cell"
+            className="size-icon-body shrink-0"
+          />
         ) : null}
       </span>
     </>

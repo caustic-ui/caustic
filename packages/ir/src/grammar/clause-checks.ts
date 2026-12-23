@@ -5,7 +5,7 @@
 import { CHECK_RULES, CHECK_RULE_IDS, type CheckRuleId } from '../rules/check-rules.ts';
 import type { DesignGrammar } from './grammar.ts';
 
-type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'AL' | 'IL';
+type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'EL' | 'AL' | 'IL';
 export type ClauseId = `${ClauseCode}${number}` | `mood:${string}` | `anti:${string}`;
 
 export type ClauseCheck =
@@ -24,7 +24,7 @@ export type ClauseCheck =
 
 export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   BL1: {
-    rules: ['geometry-boundary-double', 'layout-card-in-card'],
+    rules: ['geometry-boundary-double', 'layout-card-in-card', 'enclosure-depth', 'nested-outline'],
     gap: 'Choosing space before surface before hairline for a new grouping.',
   },
   BL2: {
@@ -64,6 +64,10 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     review:
       'Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing.',
   },
+  SZ3: {
+    rules: ['icon-role-mismatch'],
+    gap: 'Icons whose size or text role is set in another file, icon-only buttons drawn by hand, tiles behind glyphs, and one icon per kind of object.',
+  },
   TL1: {
     rules: ['token-unknown-class', 'token-literal'],
     gates: ['type.no-semibold-arbitrary'],
@@ -95,6 +99,11 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
       'type.semantic-measure',
     ],
   },
+  TL5: {
+    rules: ['typo-semibold-banned', 'layout-sibling-margin'],
+    gates: ['type.emphasis-heading'],
+    gap: 'The size of the paragraph gap, primary ink on emphasised words, one signal per kind of content, and indent before a vertical rule.',
+  },
   GL1: {
     rules: ['geometry-container-full-radius', 'token-literal', 'token-unknown-class'],
     gates: ['geometry.container-no-full-radius'],
@@ -125,6 +134,19 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Whether a product shell belongs in the core library.',
   },
   PL6: { rules: ['css-custom-layout', 'token-literal'] },
+  EL1: {
+    rules: ['variant-role-mismatch', 'nested-outline', 'geometry-boundary-double'],
+    gap: 'Whether an outline sits on a surface of the same lightness.',
+  },
+  EL2: {
+    rules: ['variant-role-mismatch'],
+    gates: ['emphasis.role-default'],
+    gap: 'Which role an action plays; the rule accepts every rung a Button has a role for.',
+  },
+  EL3: {
+    rules: ['variant-drift'],
+    gap: 'The same role drawn differently on two screens; the rule compares variants inside one band.',
+  },
   'mood:monochrome-ink-first': {
     rules: ['compose-decorative-button-tone', 'token-unknown-class'],
     gates: ['color.slot-only', 'color.literal-color'],
@@ -158,6 +180,12 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     review:
       'Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye.',
   },
+  'anti:stroke-escalation': { rules: ['variant-role-mismatch', 'geometry-boundary-double'] },
+  'anti:nested-outline': { rules: ['nested-outline'] },
+  'anti:variant-drift': {
+    rules: ['variant-drift'],
+    gap: 'The same role drawn differently on two screens.',
+  },
   'anti:decorative-chromaticity': { rules: ['compose-decorative-button-tone'] },
   AL1: {
     rules: ['ghost-negative-margin'],
@@ -187,9 +215,21 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     review:
       'A ring around a region shows only with the keyboard on the rendered screen, so no static rule sees it; it is reviewed by eye.',
   },
+  'anti:weight-only-emphasis': {
+    review:
+      'Whether the text around a phrase is secondary ink depends on what it inherits when rendered, so no static rule can tell; it is reviewed by eye. Weights outside the scale are caught by the TL2 rules.',
+  },
+  'anti:tiled-glyph': {
+    review:
+      'A tile is right when the icon is the face of an object and wrong when it decorates a label, and only the meaning of the row tells them apart, so it is reviewed by eye.',
+  },
+  'anti:railed-nesting': {
+    review:
+      'A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye.',
+  },
 };
 
-const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL|AL|IL)\d+$/;
+const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL|EL|AL|IL)\d+$/;
 
 /** Every clause id the grammar defines, in output order. */
 export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
@@ -204,7 +244,7 @@ export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
 }
 
 function clauseId(key: string): ClauseId {
-  const m = /^(BL|SL|SZ|TL|GL|PL|AL|IL)(\d+)$/.exec(key);
+  const m = /^(BL|SL|SZ|TL|GL|PL|EL|AL|IL)(\d+)$/.exec(key);
   if (!m) throw new Error(`"${key}" is not a grammar clause id`);
   const [, code, n] = m;
   switch (code) {
@@ -218,6 +258,8 @@ function clauseId(key: string): ClauseId {
       return `TL${Number(n)}`;
     case 'GL':
       return `GL${Number(n)}`;
+    case 'EL':
+      return `EL${Number(n)}`;
     case 'AL':
       return `AL${Number(n)}`;
     case 'IL':

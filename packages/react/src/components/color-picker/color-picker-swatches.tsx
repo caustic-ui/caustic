@@ -28,7 +28,7 @@ export interface ColorPickerSwatchesProps extends Omit<
   /** Swatch items rendered in the radio group. */
   items: SwatchItem[];
   /** Swatch frame: outline (default, a hairline on each swatch), solid (bare colour), soft (hairline on a tray) or ghost (hairline under the pointer). */
-  variant?: Exclude<Variant, 'subtle'>;
+  variant?: Variant;
   /** Swatch corner radius, by radius token (default sm). */
   radius?: Radius;
   /** Gap between swatches: xs, sm, md (default) or lg. */

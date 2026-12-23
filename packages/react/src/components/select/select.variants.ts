@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { fieldHeightClass, type FieldVariant } from '../../lib/field-face.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // The trigger wears the Input's faces, state for state (input.variants.ts), so a Select beside an Input in a Field reads as
 // one family: quiet border-subtle resting edge crispening to border on hover/focus/open, focus adds the focus ring.
@@ -29,9 +30,9 @@ export const selectCheckVariants: VariantFn<SelectCheckVariantAxes> = cva(
   {
     variants: {
       size: {
-        sm: '[&_svg]:size-icon-sm',
-        md: '[&_svg]:size-icon-md',
-        lg: '[&_svg]:size-icon-md',
+        sm: '[&_svg]:size-icon-body',
+        md: '[&_svg]:size-icon-body',
+        lg: '[&_svg]:size-icon-body',
       },
     },
     defaultVariants: { size: 'md' },
@@ -41,31 +42,31 @@ export const selectCheckVariants: VariantFn<SelectCheckVariantAxes> = cva(
 type SelectTriggerVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg' };
 
 /**
- * The select trigger is the field family, as Input. variant outline (default) is a matte field with a subtle resting edge
- * crispening on hover/focus; soft is a borderless recessed matte fill lifting to surface on focus/open; ghost is a bare inline trigger with fill-hover.
- * Invalid is the danger edge. Disabled is a colour (surface-muted fill, disabled text, subtle edge), not opacity.
+ * The select trigger is the field family, as Input. variant soft (default) is a recessed matte fill; outline is a matte field with a subtle resting edge
+ * crispening on hover/focus; soft lifts to surface on focus/open; ghost is a bare inline trigger with fill-hover.
+ * Invalid is the danger edge. Disabled is a colour (surface-muted fill, disabled text), not opacity.
  * size keeps the field heights: sm 32, md 36 (default), lg 40.
  */
 export const selectTriggerVariants: VariantFn<SelectTriggerVariantAxes> = cva(
   [
     'group flex w-full min-w-0 cursor-pointer items-center gap-icon-text rounded-md text-left text-text outline-none transition-control',
     'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)] data-[invalid]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
-    'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
+    'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]',
   ],
   {
     variants: {
       variant: {
         outline: `bg-surface ${EDGE_RING}`,
-        soft: 'bg-bg-sunken hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-visible:bg-surface focus-visible:shadow-[var(--cs-focus-field)] hover:focus-visible:bg-surface data-[state=open]:bg-surface data-[state=open]:shadow-[var(--cs-focus-field)] hover:data-[state=open]:bg-surface',
+        soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)] hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-visible:bg-surface focus-visible:shadow-[var(--cs-focus-field)] hover:focus-visible:bg-surface data-[state=open]:bg-surface data-[state=open]:shadow-[var(--cs-focus-field)] hover:data-[state=open]:bg-surface',
         ghost:
           'bg-transparent hover:bg-fill-hover focus-visible:shadow-[var(--cs-focus-field)] data-[state=open]:shadow-[var(--cs-focus-field)]',
       },
       size: {
         sm: `${fieldHeightClass.sm} px-12 text-body`,
         md: `${fieldHeightClass.md} px-12 text-body`,
-        lg: `${fieldHeightClass.lg} px-16 text-body font-medium`,
+        lg: `${fieldHeightClass.lg} px-16 text-body font-medium [--picker-icon:var(--cs-icon-body)]`,
       },
     },
-    defaultVariants: { variant: 'outline', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.Select, size: 'md' },
   },
 );

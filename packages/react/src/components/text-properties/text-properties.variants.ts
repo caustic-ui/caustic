@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type TextPropertiesVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -24,7 +25,7 @@ export const textPropertiesVariants: VariantFn<TextPropertiesVariantAxes> = cva(
       // The section has no corner of its own, so the default none (square) renders as before.
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'ghost', size: 'md', radius: 'none' },
+    defaultVariants: { variant: emphasisDefault.TextProperties, size: 'md', radius: 'none' },
   },
 );
 
@@ -47,7 +48,7 @@ export const textPropertiesNoticeVariants: VariantFn<TextPropertiesNoticeVariant
 type TextPropertiesNoticeIconVariantAxes = { status?: 'warning' | 'neutral' };
 
 export const textPropertiesNoticeIconVariants: VariantFn<TextPropertiesNoticeIconVariantAxes> = cva(
-  'inline-flex h-lh items-center [&_svg]:size-icon-sm',
+  'inline-flex h-lh items-center [&_svg]:size-icon-caption',
   {
     variants: { status: { warning: 'text-warning-text', neutral: 'text-text' } },
     defaultVariants: { status: 'warning' },

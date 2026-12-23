@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type StrokeEditorVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -26,7 +27,7 @@ export const strokeEditorVariants: VariantFn<StrokeEditorVariantAxes> = cva(
       size: { xs: 'gap-8', sm: 'gap-10', md: '', lg: 'gap-16' },
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'ghost', size: 'md', radius: 'none' },
+    defaultVariants: { variant: emphasisDefault.StrokeEditor, size: 'md', radius: 'none' },
   },
 );
 

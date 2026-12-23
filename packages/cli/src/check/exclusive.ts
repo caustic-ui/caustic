@@ -194,6 +194,47 @@ const atomsExclude = (a: Atom, b: Atom): boolean => {
 const guardsExclude = (a: Guard, b: Guard): boolean =>
   a.some((x) => b.some((y) => atomsExclude(x, y)));
 
+/** Whether two guards can hold at the same time. */
+export const guardsCompatible = (a: Guard, b: Guard): boolean => !guardsExclude(a, b);
+
+/**
+ * Every condition on the way from `node` up to `stop` (not included). A branch of a ternary also gets a condition of its
+ * own, so its two sides exclude each other even when the test is not understood; the returns of one callback do too.
+ */
+export const pathGuard = (node: ts.Node, stop?: ts.Node): Guard => {
+  const atoms: Atom[] = [];
+  let prev = node;
+  for (let n: ts.Node | undefined = node.parent; n && n !== stop; prev = n, n = n.parent) {
+    if (
+      ts.isBinaryExpression(n) &&
+      n.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
+      n.right === prev &&
+      !hasSideEffects(n.left)
+    )
+      atoms.push(...conjunctionOf(n.left));
+    if (ts.isConditionalExpression(n) && n.condition !== prev) {
+      const taken = n.whenTrue === prev;
+      atoms.push({
+        kind: 'eq',
+        key: `?${n.pos}`,
+        value: taken ? 'b:true' : 'b:false',
+        strict: true,
+      });
+      if (!hasSideEffects(n.condition)) {
+        const single = atomOf(n.condition);
+        if (taken) atoms.push(...conjunctionOf(n.condition));
+        else if (single) atoms.push(negateAtom(single));
+      }
+    }
+    if (ts.isReturnStatement(n)) {
+      let fn: ts.Node = n.parent;
+      while (!ts.isFunctionLike(fn) && !ts.isSourceFile(fn)) fn = fn.parent;
+      atoms.push({ kind: 'eq', key: `return ${fn.pos}`, value: `n:${n.pos}`, strict: true });
+    }
+  }
+  return atoms;
+};
+
 /** Above this many conditional siblings the search is skipped and every sibling counts (the safe direction). */
 const EXACT_LIMIT = 20;
 

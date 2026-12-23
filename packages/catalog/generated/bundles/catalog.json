@@ -42,6 +42,7 @@
           "slot": "copy-rail",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-narrow",
           "typography": "TL3-1",
@@ -52,6 +53,7 @@
           "slot": "visual-stage",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card",
           "radius": "md",
           "border": "none",
@@ -158,6 +160,7 @@
           "slot": "outer-tray",
           "surface": "bg-bg-sunken",
           "emphasis": "chrome",
+          "rung": "soft",
           "pad": "tray",
           "radius": "lg",
           "border": "concentric-tray",
@@ -167,6 +170,7 @@
           "slot": "focal-tile",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-body",
           "radius": "md",
@@ -188,6 +192,7 @@
           "slot": "supporting-tiles",
           "surface": "bg-surface",
           "emphasis": "supporting",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
@@ -289,6 +294,7 @@
           "slot": "section-band",
           "surface": "bg-bg",
           "emphasis": "primary",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-2",
@@ -299,6 +305,7 @@
           "slot": "inline-row",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-2",
@@ -404,6 +411,7 @@
           "slot": "kpi-tray",
           "surface": "bg-bg-sunken",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "tray",
           "radius": "lg",
           "typography": "TL3-3",
@@ -423,6 +431,7 @@
           "slot": "chart-sheet",
           "surface": "bg-surface",
           "emphasis": "primary",
+          "rung": "soft",
           "pad": "card",
           "radius": "md",
           "border": "none",
@@ -433,6 +442,7 @@
           "slot": "data-grid",
           "surface": "bg-surface",
           "emphasis": "supporting",
+          "rung": "soft",
           "pad": "card",
           "radius": "md",
           "typography": "TL3-4",
@@ -548,6 +558,7 @@
           "slot": "peer-sheet",
           "surface": "bg-surface",
           "emphasis": "primary",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
@@ -560,6 +571,7 @@
           "slot": "pinned-footer",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "ghost",
           "pad": "card",
           "radius": "md",
           "typography": "TL3-3",
@@ -662,6 +674,7 @@
           "slot": "top-chrome",
           "surface": "bg-bg",
           "emphasis": "chrome",
+          "rung": "ghost",
           "pad": "bar",
           "border": "divider-bottom",
           "span": "h-48 sticky shell chrome bar",
@@ -671,6 +684,7 @@
           "slot": "navigation-pane",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "tray",
           "typography": "TL3-2",
           "border": "hairline",
@@ -690,6 +704,7 @@
           "slot": "work-stage",
           "surface": "bg-bg",
           "emphasis": "focal",
+          "rung": "ghost",
           "pad": "card-sm",
           "border": "none",
           "span": "minmax(0, 1fr) flex-1 central viewport stage",
@@ -705,9 +720,10 @@
           "slot": "inspector-pane",
           "surface": "bg-surface",
           "emphasis": "supporting",
+          "rung": "soft",
           "pad": "card-sm",
           "typography": "TL3-4",
-          "border": "hairline",
+          "border": "none",
           "span": "w-shell-inspector trailing contextual inspector",
           "accepts": {
             "tiers": [
@@ -810,6 +826,7 @@
           "slot": "reading-column",
           "surface": "bg-bg",
           "emphasis": "primary",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-prose",
           "typography": "TL3-1",
@@ -820,6 +837,7 @@
           "slot": "inline-artifact",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-prose",
           "radius": "md",
@@ -933,6 +951,7 @@
           "slot": "stage-backdrop",
           "surface": "bg-bg",
           "emphasis": "chrome",
+          "rung": "ghost",
           "pad": "panel",
           "border": "none",
           "span": "full-viewport optical vertical center (slightly above geometric middle)",
@@ -942,6 +961,7 @@
           "slot": "focus-sheet",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
@@ -1055,6 +1075,7 @@
           "slot": "index-rail",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "tray",
           "typography": "TL3-2",
           "border": "hairline",
@@ -1065,6 +1086,7 @@
           "slot": "detail-canvas",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-body",
           "typography": "TL3-2",
@@ -1183,6 +1205,7 @@
           "slot": "header-toolbar",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "typography": "TL3-2",
           "border": "none",
@@ -1193,6 +1216,7 @@
           "slot": "collection-grid",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "none",
           "radius": "md",
           "typography": "TL3-4",
@@ -1211,6 +1235,7 @@
           "slot": "footer-bar",
           "surface": "bg-bg",
           "emphasis": "chrome",
+          "rung": "ghost",
           "pad": "none",
           "typography": "TL3-2",
           "border": "none",
@@ -1313,6 +1338,7 @@
           "slot": "date-band",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-2",
@@ -1323,6 +1349,7 @@
           "slot": "event-spine",
           "surface": "bg-bg",
           "emphasis": "focal",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-4",
@@ -1432,6 +1459,7 @@
           "slot": "primary-flow",
           "surface": "bg-bg",
           "emphasis": "primary",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-1",
@@ -1449,6 +1477,7 @@
           "slot": "sticky-rail",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
@@ -1572,6 +1601,7 @@
           "slot": "identity-brand-head",
           "surface": "bg-surface",
           "emphasis": "supporting",
+          "rung": "soft",
           "pad": "card-sm",
           "measure": "measure-narrow",
           "radius": "md",
@@ -1583,6 +1613,7 @@
           "slot": "credential-intake",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
@@ -1594,6 +1625,7 @@
           "slot": "federated-alternatives",
           "surface": "bg-surface",
           "emphasis": "primary",
+          "rung": "soft",
           "pad": "card-sm",
           "measure": "measure-narrow",
           "radius": "md",
@@ -1605,6 +1637,7 @@
           "slot": "entry-colophon",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-narrow",
           "typography": "TL3-2",
@@ -1686,6 +1719,7 @@
           "slot": "session-bar",
           "surface": "bg-bg",
           "emphasis": "chrome",
+          "rung": "ghost",
           "pad": "bar",
           "measure": "none",
           "typography": "TL3-2",
@@ -1696,6 +1730,7 @@
           "slot": "exchange-spine",
           "surface": "bg-bg",
           "emphasis": "primary",
+          "rung": "ghost",
           "pad": "card-sm",
           "measure": "measure-prose",
           "typography": "TL3-1",
@@ -1706,16 +1741,17 @@
           "slot": "docked-prompt-box",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "card-sm",
           "measure": "measure-prose",
           "radius": "lg",
           "typography": "TL3-2",
-          "border": "hairline",
+          "border": "none",
           "role": "Elevated bottom prompt container housing attached context chips, multi-line text entry, attachment trigger, and single primary send action."
         }
       ],
       "summary": "Prose-measure M1/M2 conversational stream framing an unframed exchange and tool-trace spine between a slim session bar and an elevated docked prompt surface.",
-      "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg hairline docked-prompt-box",
+      "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg docked-prompt-box",
       "bestFor": "AI assistant threads, investigative copilot sessions, cited research dialogues, and interactive troubleshooting consoles.",
       "keywords": [
         "chat",
@@ -1937,7 +1973,7 @@
             "type": "'flush' | 'separated'",
             "default": "flush",
             "required": false,
-            "description": "Visual form: flush hairline rows (default) or separated matte surface cards.",
+            "description": "Visual form: flush hairline rows (default) or separated matte surface cards. Role: nested-container = flush, section-container = separated.",
             "values": [
               "flush",
               "separated"
@@ -2212,13 +2248,19 @@
             "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Box emphasis; ghost (default) is the bare tree.",
+            "description": "Box emphasis; ghost (default) is the bare tree. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "subtle",
               "soft",
               "outline",
               "ghost"
-            ]
+            ],
+            "deprecatedValues": [
+              "subtle"
+            ],
+            "replacements": {
+              "subtle": "variant=\"soft\""
+            }
           },
           "worker": {
             "type": "{ name: ReactNode; meta?: ReactNode }",
@@ -2444,7 +2486,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation).",
+            "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation). Role: notice = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -2544,7 +2586,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+            "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
             "values": [
               "xs",
               "sm",
@@ -2567,9 +2609,9 @@
           },
           "variant": {
             "type": "'soft' | 'outline'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "outline (default) = matte surface with a 1px status edge; soft = tinted status wash fill with no edge.",
+            "description": "soft (default) = tinted status wash fill with no edge; outline = matte surface with a 1px status edge. Role: notice = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline"
@@ -2804,7 +2846,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis.",
+            "description": "Well emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -2935,7 +2977,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Face emphasis.",
+            "description": "Face emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -3279,7 +3321,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -3358,7 +3400,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -3461,7 +3503,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -4220,7 +4262,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "xs",
             "required": false,
-            "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the label. Default xs (beside text).",
+            "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the label. Default xs (beside text).",
             "values": [
               "xs",
               "sm",
@@ -4848,7 +4890,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Row face (ghost = none).",
+            "description": "Row face (ghost = none). Role: nested-container = ghost, section-container = soft.",
             "values": [
               "ghost",
               "soft"
@@ -4905,7 +4947,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -5074,7 +5116,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "solid",
             "required": false,
-            "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action).",
+            "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action). Role: primary-action = solid, secondary-action = soft, tertiary-action = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -5190,7 +5232,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track emphasis.",
+            "description": "Track emphasis. Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -5665,13 +5707,14 @@
             ]
           },
           "variant": {
-            "type": "'surface' | 'outline'",
+            "type": "'surface' | 'outline' | 'ghost'",
             "default": "surface",
             "required": false,
-            "description": "The emphasis. See the variant axis.",
+            "description": "The emphasis: surface on the page, ghost inside another surface unless set. See the variant axis. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
-              "outline"
+              "outline",
+              "ghost"
             ]
           }
         },
@@ -6014,7 +6057,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Space switch variant.",
+            "description": "Space switch variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -6266,7 +6309,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "sm",
             "required": false,
-            "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the text line.",
+            "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the text line.",
             "values": [
               "xs",
               "sm",
@@ -6495,7 +6538,7 @@
             "type": "'surface' | 'outline'",
             "default": "surface",
             "required": false,
-            "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline).",
+            "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
               "outline"
@@ -6731,7 +6774,7 @@
             "type": "'surface' | 'outline'",
             "default": "surface",
             "required": false,
-            "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile).",
+            "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
               "outline"
@@ -6923,11 +6966,12 @@
             ]
           },
           "variant": {
-            "type": "'outline' | 'ghost'",
-            "default": "outline",
+            "type": "'surface' | 'outline' | 'ghost'",
+            "default": "surface",
             "required": false,
-            "description": "Card emphasis: outline (default) or ghost.",
+            "description": "Card emphasis: surface (default), ghost (default inside another surface) or outline. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
+              "surface",
               "outline",
               "ghost"
             ]
@@ -8214,9 +8258,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Face of the field (outline, soft, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup).",
+            "description": "Face of the field (soft by default, outline, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -8806,7 +8850,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.",
+            "description": "The box emphasis. soft (default) = sunken bg-bg-sunken, with one faint edge in dark; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -8976,11 +9020,10 @@
             "description": "Left summary text."
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "The round columns. subtle = the track with a 1px border edge; soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.",
+            "description": "The round columns. soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -9157,7 +9200,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis: soft (default) or ghost.",
+            "description": "Well emphasis: soft (default) or ghost. Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -9245,7 +9288,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline).",
+            "description": "Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline). Role: section-container = soft, nested-container = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -9754,7 +9797,7 @@
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Common prop. Forwarded to the PickerTrigger: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline trigger).",
+            "description": "Common prop. Forwarded to the PickerTrigger: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline trigger). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -10493,7 +10536,7 @@
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Face of the control inside the field: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline.",
+            "description": "Face of the control inside the field: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -11403,9 +11446,9 @@
           },
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input.",
+            "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -11470,11 +11513,10 @@
             "description": "Color stops: position 0-100 (whole percent) and a CSS color."
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Emphasis of the bar edge: outline (default), subtle, soft or ghost.",
+            "description": "Emphasis of the bar edge: outline (default), soft or ghost. subtle is deprecated and renders like soft.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -11730,7 +11772,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).",
+            "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 16, 20, 20, 24, one step more than in a Button of the same size, because it carries the weight of the label too. Unset is md, or sm for a toggle (pressed or defaultPressed set).",
             "values": [
               "xs",
               "sm",
@@ -11755,7 +11797,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).",
+            "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -12058,9 +12100,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte field with quiet border-subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -12172,12 +12214,11 @@
             ]
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Emphasis of the bound selectors.",
+            "description": "Emphasis of the bound selectors. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -12369,7 +12410,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "xs",
             "required": false,
-            "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons scale cleanly on even sizes (12, 12, 14, 16px) optically centered in the cap.",
+            "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons take the size of the key text (14, 14, 14, 20px), optically centered in the cap.",
             "values": [
               "xs",
               "sm",
@@ -12730,7 +12771,7 @@
             "type": "'grouped' | 'ghost'",
             "default": "grouped",
             "required": false,
-            "description": "List surface; see the variant axis.",
+            "description": "List surface; see the variant axis. Role: section-container = grouped, nested-container = ghost.",
             "values": [
               "grouped",
               "ghost"
@@ -13055,7 +13096,7 @@
             "type": "'surface' | 'ghost'",
             "default": "surface",
             "required": false,
-            "description": "Surface emphasis.",
+            "description": "Surface emphasis. Role: section-container = surface, nested-container = ghost.",
             "values": [
               "surface",
               "ghost"
@@ -13254,7 +13295,7 @@
             "type": "'soft' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Face emphasis: soft or ghost. Default ghost.",
+            "description": "Face emphasis: soft or ghost. Default ghost. Role: inline-control = ghost, secondary-action = soft.",
             "values": [
               "soft",
               "ghost"
@@ -13812,13 +13853,19 @@
             "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
+            "description": "Look of the message: soft (default), ghost (no face, edge or inset) or outline. subtle is deprecated and renders like soft. Role: section-container = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "subtle",
               "outline",
               "ghost"
-            ]
+            ],
+            "deprecatedValues": [
+              "subtle"
+            ],
+            "replacements": {
+              "subtle": "variant=\"soft\""
+            }
           }
         },
         "MessageCode": {}
@@ -13985,7 +14032,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.",
+            "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 16 by the text. Nested links keep 24, 28, 30, 32.",
             "values": [
               "xs",
               "sm",
@@ -13997,7 +14044,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Container style: ghost (default) or soft.",
+            "description": "Container style: ghost (default) or soft. Role: nested-container = ghost, section-container = soft.",
             "values": [
               "ghost",
               "soft"
@@ -14371,9 +14418,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte surface with subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field).",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -14541,9 +14588,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field).",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -14693,9 +14740,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Cell face. outline (default) = matte surface squircle with quiet 1px border; soft = borderless recessed bg-bg-sunken cells. Invalid swaps the edge to danger.",
+            "description": "Cell face. soft (default) = recessed bg-bg-sunken cells; outline = matte surface squircle with a quiet 1px border. Invalid swaps the edge to danger. Role: field = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft"
@@ -15136,7 +15183,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised.",
+            "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised. Role: tertiary-action = ghost, secondary-action = soft.",
             "values": [
               "ghost",
               "soft"
@@ -15365,7 +15412,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.",
+            "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -15418,7 +15465,7 @@
       ],
       "guidance": [
         "It has no popup logic: pass aria-haspopup, aria-expanded and the open handler, or use asChild under a trigger.",
-        "Use outline (default) for form fields, soft for recessed borderless triggers, and ghost for inline triggers; bare is for Select/Combobox wrappers."
+        "Use soft (default) for form fields and ghost for inline triggers; bare is for Select/Combobox wrappers."
       ],
       "labelRequired": true,
       "flags": {
@@ -15512,9 +15559,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "outline (default) = matte surface with quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.",
+            "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -16515,7 +16562,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow.",
+            "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -16790,7 +16837,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.",
+            "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -17691,7 +17738,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment.",
+            "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -17922,9 +17969,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis, as Input (inside a Field the Field variant is the default): outline (default) = matte surface with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.",
+            "description": "Field emphasis, as Input (inside a Field the Field variant is the default): soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -18218,7 +18265,7 @@
             "type": "'surface' | 'ghost' | 'bare'",
             "default": "surface",
             "required": false,
-            "description": "SettingsList: surface emphasis, surface by default.",
+            "description": "SettingsList: surface emphasis, surface by default. Role: section-container = surface, nested-container = ghost.",
             "values": [
               "surface",
               "ghost",
@@ -19373,7 +19420,7 @@
           "control": {
             "type": "ReactNode",
             "required": false,
-            "description": "Compact field in the third column: an Input or NumberField with variant outline, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
+            "description": "Compact field in the third column: an Input or NumberField, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
           },
           "disabled": {
             "type": "boolean",
@@ -19519,7 +19566,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.",
+            "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -19882,7 +19929,7 @@
             "type": "'ghost' | 'soft' | 'outline'",
             "default": "ghost",
             "required": false,
-            "description": "Section container (see variants).",
+            "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "ghost",
               "soft",
@@ -20498,11 +20545,12 @@
             "description": "Content of the toolbar row (search field, filter and primary buttons; use a flexible spacer to push actions to the end)."
           },
           "variant": {
-            "type": "'outline' | 'ghost'",
-            "default": "outline",
+            "type": "'surface' | 'outline' | 'ghost'",
+            "default": "surface",
             "required": false,
-            "description": "Container look (see variants).",
+            "description": "Container look (see variants). Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
+              "surface",
               "outline",
               "ghost"
             ]
@@ -20888,9 +20936,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field face (see variants).",
+            "description": "Field face (see variants). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -21038,7 +21086,7 @@
             "type": "'framed' | 'bare'",
             "default": "framed",
             "required": false,
-            "description": "Frame emphasis: framed (surface + edge + radius, default) or bare (viewport only).",
+            "description": "Frame emphasis: framed (surface + radius, default) or bare (viewport only). Role: section-container = framed, nested-container = bare.",
             "values": [
               "framed",
               "bare"
@@ -21378,7 +21426,7 @@
             "type": "'ghost' | 'soft' | 'outline'",
             "default": "ghost",
             "required": false,
-            "description": "Section container (see variants).",
+            "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "ghost",
               "soft",
@@ -21506,9 +21554,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
+            "description": "Rest look of the field (see variants): soft (default, recessed fill), outline (matte field with a quiet edge), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -22126,7 +22174,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+            "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
             "values": [
               "xs",
               "sm",
@@ -22383,7 +22431,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 14 / 16 / 16 / 20px.",
+            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 16 / 20 / 20 / 24px.",
             "values": [
               "xs",
               "sm",
@@ -22410,7 +22458,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track look: soft (default recessed track) or ghost (bare trackless row).",
+            "description": "Track look: soft (default recessed track) or ghost (bare trackless row). Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -22623,7 +22671,7 @@
           "icon": {
             "type": "ReactNode",
             "required": false,
-            "description": "The tool glyph, 14px."
+            "description": "The tool glyph, sized by the body text beside it."
           },
           "meta": {
             "type": "ReactNode",
@@ -23338,6 +23386,7 @@
       "border-subtle",
       "border",
       "border-strong",
+      "field-edge",
       "fill-hover",
       "fill-pressed",
       "fill-selected",
@@ -23605,6 +23654,25 @@
       "icon-md",
       "icon-lg",
       "icon-xl",
+      "icon-caption",
+      "icon-small",
+      "icon-body",
+      "icon-prose",
+      "icon-title-sm",
+      "icon-title",
+      "icon-title-lg",
+      "icon-stat",
+      "icon-display",
+      "icon-display-lg",
+      "icon-code-sm",
+      "icon-code",
+      "icon-only-caption",
+      "icon-only-small",
+      "icon-only-body",
+      "icon-only-prose",
+      "icon-only-title-sm",
+      "icon-only-code-sm",
+      "icon-only-code",
       "check",
       "radio-dot",
       "progress-h",
@@ -23841,8 +23909,10 @@
       "ui",
       "mono",
       "terminal",
+      "weight-emphasis",
       "normal",
-      "medium"
+      "medium",
+      "emphasis"
     ],
     "motion": [
       "duration-instant",
@@ -24268,6 +24338,20 @@
           "hex": "#ffffff",
           "alpha": 0.11,
           "css": "#ffffff1c"
+        }
+      },
+      "field-edge": {
+        "group": "fixed",
+        "use": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.",
+        "light": {
+          "hex": "#121212",
+          "alpha": 0,
+          "css": "#12121200"
+        },
+        "dark": {
+          "hex": "#ffffff",
+          "alpha": 0.06,
+          "css": "#ffffff0f"
         }
       },
       "fill-hover": {

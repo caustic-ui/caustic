@@ -66,7 +66,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay). bare: only the header is drawn and the children render untouched (no face, inset, divider or clip), for a Table or a card grid that draws its own surface.',
+      'Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay), the default inside another surface. bare: only the header is drawn and the children render untouched (no face, inset, divider or clip), for a Table or a card grid that draws its own surface.',
     radius:
       'Corner radius of the surface (a container takes no full corner). Unset keeps md, the List corner.',
     gap: 'Space between the rows. auto keeps them flush with a 1px border-subtle divider between them. A token adds that space and drops the dividers: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',

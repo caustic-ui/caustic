@@ -105,7 +105,7 @@ export interface TextPropertiesProps extends Omit<
   'defaultValue' | 'onChange'
 > {
   /** Section emphasis: ghost (default, no fill), soft (sunken) or outline (hairline). */
-  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner of the section: none (default), xs, sm, md, lg or xl. */
   radius?: BlockRadius | undefined;
   /** Row gap of the section: xs, sm, md (default) or lg. */

@@ -32,6 +32,8 @@ import {
   type SettingsNoteStatus,
   type SettingsSize,
 } from './settings-list.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { SurfaceScopeContext, useContainerVariant } from '../../lib/surface-scope.ts';
 
 export type {
   SettingsListVariant,
@@ -93,6 +95,8 @@ export function SettingsList({
   const hasHeader = hasTitle || hasEnd || hasDescription;
   const Heading = headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2';
   const rowSize = size ?? 'md';
+  const look = useContainerVariant('SettingsList', variant, emphasisDefault.SettingsList);
+  const inSurface = useContext(SurfaceScopeContext);
   return (
     <section
       {...props}
@@ -134,13 +138,15 @@ export function SettingsList({
       <div
         data-slot="settings-list-surface"
         className={settingsListSurfaceVariants({
-          variant,
-          radius: variant === 'bare' ? undefined : radius,
+          variant: look,
+          radius: look === 'bare' ? undefined : radius,
           gap,
           size: rowSize,
         })}
       >
-        <SettingsSizeContext.Provider value={rowSize}>{children}</SettingsSizeContext.Provider>
+        <SurfaceScopeContext value={inSurface || look === 'surface'}>
+          <SettingsSizeContext.Provider value={rowSize}>{children}</SettingsSizeContext.Provider>
+        </SurfaceScopeContext>
       </div>
     </section>
   );

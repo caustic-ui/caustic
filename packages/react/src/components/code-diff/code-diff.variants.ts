@@ -2,14 +2,15 @@ import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import { regionFocusFrameClass } from '../../lib/region-focus.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type CodeDiffVariantAxes = {
-  variant?: 'outline' | 'ghost';
+  variant?: 'surface' | 'outline' | 'ghost';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   radius?: BlockRadius;
 };
 
-// The card: clipped, code voice. variant is the card emphasis and has two values: outline (the default) is the surface with
+// The card: clipped, code voice. variant is the card emphasis: surface (the default) is the matte fill; outline adds
 // a 1px inset border-subtle edge; ghost has neither fill nor edge. The card takes no status colour of its own. radius is the
 // card corner (BlockRadius, md by default). size steps the line height and the code type. The diff tints are status washes:
 // success for added, danger for removed, the sign in the matching text colour. Radius is a variant too.
@@ -18,6 +19,7 @@ export const codeDiffVariants: VariantFn<CodeDiffVariantAxes> = cva(
   {
     variants: {
       variant: {
+        surface: 'bg-surface [--code-diff-edge:transparent]',
         outline:
           'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] [--code-diff-edge:var(--cs-color-border-subtle)]',
         ghost: 'bg-transparent [--code-diff-edge:transparent]',
@@ -30,7 +32,7 @@ export const codeDiffVariants: VariantFn<CodeDiffVariantAxes> = cva(
       },
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'outline', size: 'md', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.CodeDiff, size: 'md', radius: 'md' },
   },
 );
 
@@ -45,7 +47,7 @@ export const codeDiffHeader: StaticVariantFn = cva([
 ]);
 
 export const codeDiffIcon: StaticVariantFn = cva(
-  'inline-flex size-icon-sm shrink-0 text-text-secondary [&_svg]:size-full',
+  'inline-flex size-icon-small shrink-0 text-text-secondary [&_svg]:size-full',
 );
 
 export const codeDiffFilename: StaticVariantFn = cva(
@@ -118,7 +120,7 @@ export const codeDiffCommentAuthor: StaticVariantFn = cva('shrink-0 font-medium 
 
 /** The add-comment button over the line number: hidden until the line is hovered or the button has focus (always shown without hover). */
 export const codeDiffCommentAdd: StaticVariantFn = cva(
-  'absolute start-4 top-1/2 group-data-[wrap]/diff:top-[0.5lh] inline-flex size-16 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs bg-surface-inverse text-text-inverse opacity-0 outline-none transition-control focus-visible:opacity-100 focus-visible:shadow-focus group-hover/line:opacity-100 [@media(hover:none)]:opacity-100 [&_svg]:size-icon-sm',
+  'absolute start-4 top-1/2 group-data-[wrap]/diff:top-[0.5lh] inline-flex size-16 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs bg-surface-inverse text-text-inverse opacity-0 outline-none transition-control focus-visible:opacity-100 focus-visible:shadow-focus group-hover/line:opacity-100 [@media(hover:none)]:opacity-100 [&_svg]:size-icon-only-code-sm',
 );
 
 export const codeDiffNumber: StaticVariantFn = cva(

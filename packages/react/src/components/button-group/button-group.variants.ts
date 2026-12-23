@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export type ButtonGroupVariant = 'soft' | 'ghost';
 
@@ -35,7 +36,7 @@ export const buttonGroupVariants: VariantFn<ButtonGroupVariantAxes> = cva(
         lg: '[&_[data-slot=button]]:h-segment-lg [&_[data-slot=icon-button]]:size-segment-lg',
       },
     },
-    defaultVariants: { variant: 'soft', radius: 'md', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.ButtonGroup, radius: 'md', size: 'md' },
   },
 );
 

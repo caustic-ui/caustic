@@ -5,6 +5,8 @@ import {
   BANNED_WEIGHT_UTILS,
   CONTAINER_FULL_RADIUS_TAGS,
   DECORATIVE_BUTTON_TONES,
+  EMPHASIS_HEADING_TAGS,
+  EMPHASIS_WEIGHT_UTIL,
   FLOATING_SHADOW_RE,
   HAIRLINE_LENGTHS,
   HEADING_BALANCE_UTILS,
@@ -48,7 +50,9 @@ import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
 import { guardOf, heaviestCompatible } from './exclusive.ts';
 import { insetFor, negativeMarginSide, negativeMarginStyleSide } from './ghost.ts';
+import { iconRoleMismatch } from './icon-role.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
+import { checkEmphasis } from './emphasis.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
 
@@ -1171,7 +1175,7 @@ export function analyzeFile(
         at,
         cls,
         `"${cls}" uses ${utility}, which is disallowed in Caustic typography.`,
-        'Use font-medium (500) for labels and emphasis, or font-normal (400) for headings, body copy, and stats.',
+        'Use font-medium (500) for labels, font-normal (400) for headings, body copy, and stats, or font-emphasis for emphasised words inside body text.',
       );
     }
     if (RAW_MEASURE_RE.test(utility)) {
@@ -1592,6 +1596,7 @@ export function analyzeFile(
     const needHeadingBal = enabled.has('typo-heading-balance');
     const needKicker = enabled.has('typo-kicker-tracking');
     const needStat = enabled.has('typo-stat-tabular');
+    const needEmphasis = usesCaustic && enabled.has('typo-semibold-banned');
     if (
       !needMargin &&
       !needDepth &&
@@ -1602,7 +1607,8 @@ export function analyzeFile(
       !needFullRadius &&
       !needHeadingBal &&
       !needKicker &&
-      !needStat
+      !needStat &&
+      !needEmphasis
     )
       return;
     const branches = collectClassBranches(init, false);
@@ -1830,6 +1836,26 @@ export function analyzeFile(
           );
           break;
         }
+      }
+    }
+
+    if (needEmphasis) {
+      for (const branch of branches) {
+        const strong = branch.find((t) => t.utility === EMPHASIS_WEIGHT_UTIL);
+        if (!strong) continue;
+        const heading = branch.find((t) => HEADING_ROLE_RE.test(t.utility));
+        const control =
+          (owner.tag !== undefined && EMPHASIS_HEADING_TAGS.has(owner.tag)) ||
+          owner.exp === 'Button';
+        if (!heading && !control) continue;
+        report(
+          'typo-semibold-banned',
+          strong.at,
+          strong.cls,
+          `"${strong.cls}" sits on ${heading ? `a heading ("${heading.cls}")` : `<${owner.exp ?? owner.tag}>`}; the emphasis weight is for words inside body text.`,
+          'Use font-normal (400) or font-medium (500). If a heading cannot show the difference with those, keep it and add "caustic-disable-next-line typo-semibold-banned: <reason>".',
+        );
+        break;
       }
     }
 
@@ -2095,15 +2121,23 @@ export function analyzeFile(
               node.getStart(),
               firstLine(o.getText(sf)),
               `<${exp} tone="${value}"> uses a status color for an interactive button.`,
-              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "outline", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
+              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
             );
           }
         }
       }
     }
 
-    // layout-card-in-card
-    if (idx.cardExports.has(exp) && enabled.has('layout-card-in-card')) {
+    // layout-card-in-card. A Card without a variant inside a surface is ghost (EL2): no fill, no line, no padding, so it groups
+    // content without a second box.
+    const variantAttr = attrNamed(o, 'variant');
+    const ghostCard =
+      exp === 'Card' &&
+      (variantAttr
+        ? stringValues(variantAttr).length > 0 &&
+          stringValues(variantAttr).every((v) => v.value === 'ghost')
+        : !o.attributes.properties.some(ts.isJsxSpreadAttribute));
+    if (idx.cardExports.has(exp) && !ghostCard && enabled.has('layout-card-in-card')) {
       let enclosingCard: string | undefined;
       const cardAncestorTest = (ancestor: Opening): Step => {
         const aExp = resolveTag(ancestor.tagName);
@@ -2118,8 +2152,8 @@ export function analyzeFile(
           'layout-card-in-card',
           o.getStart(),
           firstLine(o.getText(sf)),
-          `<${exp}> is nested inside <${enclosingCard ?? 'Card'}>.`,
-          'Do not nest cards inside cards. Separate inner groups with spacing (gap-16 / gap-24), a 1px hairline divider (border-t border-border-subtle pt-24), or a recessed tray (bg-bg-sunken p-4 gap-4) wrapping sibling cards.',
+          `<${exp}> is nested inside <${enclosingCard ?? 'Card'}> and draws a second box.`,
+          'Leave variant unset on the inner Card (it is ghost there) and keep gap-sections above it, or separate the groups with a hairline divider (gap-divider border-t border-border-subtle pt-divider) or a recessed tray of sibling cards (bg-bg-sunken p-tray gap-bento-tiles).',
         );
       }
     }
@@ -2486,7 +2520,7 @@ export function analyzeFile(
         extra.getStart(),
         firstLine(extra.getText(sf)),
         `Multiple primary solid <Button> actions (${maxCount}) inside the same <${scopeName}> scope.`,
-        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="outline", variant="soft", or variant="ghost".',
+        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="soft" or variant="ghost".',
       );
     }
   };
@@ -2800,8 +2834,8 @@ export function analyzeFile(
           'multi-primary-competition',
           extra.getStart(),
           firstLine(extra.getText(sf)),
-          `CG Emphasis Budget: ${scopeDesc} renders ${maxCount} simultaneous solid CTA buttons (<Button variant="solid"> / <IconButton variant="solid">); step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".`,
-          'Keep at most one solid primary CTA per render scope and step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".',
+          `CG Emphasis Budget: ${scopeDesc} renders ${maxCount} simultaneous solid CTA buttons (<Button variant="solid"> / <IconButton variant="solid">); step secondary or destructive triggers down to variant="soft" or variant="ghost".`,
+          'Keep at most one solid primary CTA per render scope and step secondary or destructive triggers down to variant="soft" or variant="ghost".',
         );
       }
     }
@@ -3085,6 +3119,22 @@ export function analyzeFile(
     );
   };
 
+  // ---- icon-role-mismatch ----
+  const isIconElement = (o: Opening) =>
+    ts.isIdentifier(o.tagName) && iconLocals.has(o.tagName.text);
+  const checkIconRole = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('icon-role-mismatch') || !isIconElement(o)) return;
+    const hit = iconRoleMismatch(o, isIconElement);
+    if (!hit) return;
+    report(
+      'icon-role-mismatch',
+      hit.at,
+      hit.snippet,
+      `"${hit.snippet}" sizes an icon beside text-${hit.role}, which takes ${hit.expected}.`,
+      `Use size-${hit.expected}, so the icon follows the text role when the type scale changes. If the icon is the face of an object, give it a tile.`,
+    );
+  };
+
   // ---- walk ----
   const visit = (n: ts.Node) => {
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
@@ -3095,6 +3145,7 @@ export function analyzeFile(
         firstCardNode ??= n;
       }
       if (exp && idx.nonCardStructureExports.has(exp)) hasNonCardStructure = true;
+      checkIconRole(n);
       if (
         (exp === 'CardTitle' || (tagName && /^h[1-4]$/.test(tagName))) &&
         ts.isJsxOpeningElement(n)
@@ -3178,6 +3229,20 @@ export function analyzeFile(
   visit(sf);
   checkCardSoup();
   checkComponentPrimaryCompetition();
+  if (usesCaustic)
+    checkEmphasis({
+      sf,
+      resolveTag,
+      classBranches: (init) =>
+        collectClassBranches(init, false).map((branch) =>
+          branch.filter((t) => t.variants.length === 0).map((t) => t.utility),
+        ),
+      usagesOf: (name) => usagesOf.get(name) ?? [],
+      componentName: definedName,
+      isBand: (exp) => idx.primaryScopeExports.has(exp),
+      isFloating: (exp) => idx.floatingScopeExports.has(exp),
+      report,
+    });
   return findings;
 }
 

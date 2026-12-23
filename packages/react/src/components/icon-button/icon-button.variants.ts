@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { categoryFaceClass, categoryInkClass } from '../../lib/category.ts';
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** IconButton emphasis tiers: solid (primary fill), soft (secondary matte fill), outline (bordered surface), ghost (default quiet action). */
 export type IconButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
@@ -164,7 +165,7 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
           'text-info-text hover:text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed',
       },
     ],
-    defaultVariants: { tone: 'neutral', variant: 'ghost', size: 'md' },
+    defaultVariants: { tone: 'neutral', variant: emphasisDefault.IconButton, size: 'md' },
   },
 );
 
@@ -174,12 +175,16 @@ export const iconButtonIconVariants: VariantFn<IconButtonIconVariantAxes> = cva(
   'inline-grid place-items-center [&_svg]:size-full',
   {
     variants: {
-      size: { xs: 'size-icon-sm', sm: 'size-icon-md', md: 'size-icon-md', lg: 'size-icon-lg' },
+      // One step more than the Button of the same size: the icon carries the weight of the label too.
+      size: {
+        xs: 'size-icon-only-small',
+        sm: 'size-icon-only-body',
+        md: 'size-icon-only-body',
+        lg: 'size-icon-only-prose',
+      },
       variant: { solid: '', soft: '', outline: '', ghost: '' },
     },
-    // The send arrow: solid at sm (the composer and textarea send button).
-    compoundVariants: [{ variant: 'solid', size: 'sm', className: 'size-icon-send' }],
-    defaultVariants: { size: 'md', variant: 'ghost' },
+    defaultVariants: { size: 'md', variant: emphasisDefault.IconButton },
   },
 );
 
@@ -197,7 +202,7 @@ export const iconButtonToggleVariants: VariantFn<IconButtonToggleVariantAxes> = 
       ghost: 'bg-bg-sunken disabled:bg-transparent',
     },
   },
-  defaultVariants: { variant: 'ghost' },
+  defaultVariants: { variant: emphasisDefault.IconButton },
 });
 
 type IconButtonFrameVariantAxes = { radius?: Radius };
@@ -230,22 +235,26 @@ export const iconButtonInsetVariants: VariantFn<IconButtonInsetVariantAxes> = cv
     {
       inset: ['start', 'end', 'both'],
       size: 'xs',
-      className: '[--icon-button-pad:calc((var(--spacing-control-md)-var(--spacing-icon-sm))/2)]',
+      className:
+        '[--icon-button-pad:calc((var(--spacing-control-md)-var(--spacing-icon-only-small))/2)]',
     },
     {
       inset: ['start', 'end', 'both'],
       size: 'sm',
-      className: '[--icon-button-pad:calc((var(--spacing-field-sm)-var(--spacing-icon-md))/2)]',
+      className:
+        '[--icon-button-pad:calc((var(--spacing-field-sm)-var(--spacing-icon-only-body))/2)]',
     },
     {
       inset: ['start', 'end', 'both'],
       size: 'md',
-      className: '[--icon-button-pad:calc((var(--spacing-field-md)-var(--spacing-icon-md))/2)]',
+      className:
+        '[--icon-button-pad:calc((var(--spacing-field-md)-var(--spacing-icon-only-body))/2)]',
     },
     {
       inset: ['start', 'end', 'both'],
       size: 'lg',
-      className: '[--icon-button-pad:calc((var(--spacing-field-lg)-var(--spacing-icon-lg))/2)]',
+      className:
+        '[--icon-button-pad:calc((var(--spacing-field-lg)-var(--spacing-icon-only-prose))/2)]',
     },
   ],
   defaultVariants: { inset: 'none', size: 'md' },

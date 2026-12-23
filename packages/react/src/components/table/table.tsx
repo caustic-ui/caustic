@@ -27,6 +27,8 @@ import {
   type TableVariant,
 } from './table.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { useContainerVariant } from '../../lib/surface-scope.ts';
 
 export interface TableColumn {
   key: string;
@@ -89,7 +91,7 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
 }
 
 const pageButton =
-  'inline-flex h-control-md min-w-control-md items-center justify-center gap-icon-text-sm rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-sm';
+  'inline-flex h-control-md min-w-control-md items-center justify-center gap-icon-text-sm rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-only-small';
 /** The current page is a calm matte raised thumb with a subtle edge; focus keeps the edge. */
 const pageCurrent =
   'bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus)]';
@@ -205,16 +207,17 @@ export function Table({
       : null);
   const hasFooter = (footerSummary !== null && footerSummary !== undefined) || pager;
   const sizeOf = size ?? 'md';
+  const look = useContainerVariant('Table', variant, emphasisDefault.Table);
   // Only a capped scroll area scrolls rows under the header.
   const capped = maxHeight !== null && maxHeight !== undefined;
-  const heading = tableHeadingVariants({ variant, size: sizeOf, dividers });
+  const heading = tableHeadingVariants({ variant: look, size: sizeOf, dividers });
   const cell = tableCellVariants({ size: sizeOf });
 
   return (
     <div
       data-slot="table"
       data-size={sizeOf}
-      className={cn(tableVariants({ variant, radius }), className)}
+      className={cn(tableVariants({ variant: look, radius }), className)}
       {...props}
     >
       {toolbar !== null && toolbar !== undefined && (
@@ -287,7 +290,7 @@ export function Table({
                       <button
                         type="button"
                         data-slot="table-sort"
-                        className="inline-flex items-center gap-icon-text-sm rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-sm [&_svg]:shrink-0"
+                        className="inline-flex items-center gap-icon-text-sm rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-caption [&_svg]:shrink-0"
                         onClick={() =>
                           onSortChange?.({
                             key: col.key,

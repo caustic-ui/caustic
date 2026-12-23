@@ -31,6 +31,7 @@ import {
   popoverVariants,
   type PopoverSize,
 } from './popover.variants.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 type Align = 'start' | 'center' | 'end';
@@ -187,7 +188,9 @@ export function Popover({
             }}
             onKeyDown={keys}
           >
-            {withContent(canClose ? closeButton(() => setShown(false)) : null)}
+            <SurfaceScopeContext value={true}>
+              {withContent(canClose ? closeButton(() => setShown(false)) : null)}
+            </SurfaceScopeContext>
           </div>
         )}
       </>
@@ -207,7 +210,9 @@ export function Popover({
           {...common}
         >
           <ToneScopeContext value={null}>
-            {withContent(canClose ? <P.Close asChild>{closeButton()}</P.Close> : null)}
+            <SurfaceScopeContext value={true}>
+              {withContent(canClose ? <P.Close asChild>{closeButton()}</P.Close> : null)}
+            </SurfaceScopeContext>
           </ToneScopeContext>
         </P.Content>
       </P.Portal>
@@ -239,7 +244,7 @@ export function PopoverDescription({ className, ...props }: ComponentProps<'p'>)
     <p
       data-slot="popover-description"
       className={cn(
-        'm-0 max-w-measure-narrow text-body text-pretty text-text-secondary',
+        'm-0 max-w-measure-narrow text-body text-pretty text-text-secondary [&_:is(b,strong)]:text-text',
         className,
       )}
       {...props}

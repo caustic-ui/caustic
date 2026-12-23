@@ -1,14 +1,15 @@
 import { cva } from 'class-variance-authority';
 import type { Tone } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
-/** Alert emphasis tiers: outline (default, matte surface + status edge) or soft (tinted status wash). */
+/** Alert emphasis: soft (default, tinted status wash) or outline (matte surface + status edge, for a surface of the same lightness). */
 export type AlertVariant = 'soft' | 'outline';
 
 // Foundation 2.0 (D6): Alert is the only inline notice. Axes: tone (status), variant, size. One layout: the card / form notice
 // (rounded box, grid of icon, body, action and dismiss columns).
-//   variant  outline (default) = the surface with the status -edge border, text ink and the status icon;
-//            soft = the -wash fill with -text ink (neutral: surface-muted and text), no edge; buttons inside are soft buttons.
+//   variant  outline = the surface with the status -edge border, text ink and the status icon;
+//            soft (default) = the -wash fill with -text ink (neutral: surface-muted and text), no edge; buttons inside are soft buttons.
 //   size     steps height, padding, type and icon: xs 32, sm 36, md 40, lg 48.
 // The classes are literal names so Tailwind sees them.
 const TONES = ['neutral', 'success', 'warning', 'danger', 'info'] as const;
@@ -72,7 +73,13 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       },
       { size: 'lg', trailing: true, className: 'pr-12' },
     ],
-    defaultVariants: { variant: 'outline', tone: 'info', trailing: false, both: false, size: 'md' },
+    defaultVariants: {
+      variant: emphasisDefault.Alert,
+      tone: 'info',
+      trailing: false,
+      both: false,
+      size: 'md',
+    },
   },
 );
 
@@ -92,10 +99,10 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       // The box is one text line high (h-lh) so its zero-width text and the glyph share the first line's centre.
       size: {
-        xs: 'h-lh w-icon-md [&_svg]:size-icon-md',
-        sm: 'h-lh w-icon-md [&_svg]:size-icon-md',
-        md: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
-        lg: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
+        xs: 'h-lh w-icon-small [&_svg]:size-icon-small',
+        sm: 'h-lh w-icon-small [&_svg]:size-icon-small',
+        md: 'h-lh w-icon-body [&_svg]:size-icon-body',
+        lg: 'h-lh w-icon-body [&_svg]:size-icon-body',
       },
     },
     compoundVariants: [
@@ -105,12 +112,26 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
       { variant: 'outline', tone: 'danger', className: 'text-danger' },
       { variant: 'outline', tone: 'info', className: 'text-info' },
     ],
-    defaultVariants: { variant: 'outline', tone: 'info', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.Alert, tone: 'info', size: 'md' },
   },
 );
 
-/** The message: a <b> lead-in is medium (balanced if block); body copy wraps cleanly at body measure. */
-export const alertBody = 'max-w-measure-body text-pretty [&_b]:font-medium [&_b]:text-balance';
+/** The message: a <b> or <strong> is emphasis inside the message (TL5): the emphasis weight in the ink of the message, which a soft
+ *  alert tints. A <b> lead-in is balanced if block; body copy wraps cleanly at body measure. */
+export const alertBody =
+  'max-w-measure-body text-pretty [&_b]:font-emphasis [&_b]:text-balance [&_strong]:font-emphasis';
+
+/**
+ * A quiet action on a soft alert. The soft face of a button is the face of the alert, so it would read as plain text; it
+ * rests on the hover step of that face and goes one step deeper under the pointer.
+ */
+export const alertSoftAction: Readonly<Record<Tone, string>> = {
+  neutral: 'bg-fill-hover hover:bg-fill-pressed',
+  success: 'bg-success-wash-hover hover:bg-success-wash-pressed',
+  warning: 'bg-warning-wash-hover hover:bg-warning-wash-pressed',
+  danger: 'bg-danger-wash-hover hover:bg-danger-wash-pressed',
+  info: 'bg-info-wash-hover hover:bg-info-wash-pressed',
+};
 
 /**
  * The dismiss slot: centred on the whole alert (align-self center), not on the first text line. With one line of text the

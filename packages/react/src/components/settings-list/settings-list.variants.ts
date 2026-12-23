@@ -8,6 +8,7 @@ import {
   type Size,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Settings list. A section is a header over a surface; the surface holds rows (label on the left, control on the right)
 // and notes. Axes on the list:
@@ -116,7 +117,12 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
           '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-step-16',
       },
     ],
-    defaultVariants: { variant: 'surface', radius: 'md', gap: 'auto', size: 'md' },
+    defaultVariants: {
+      variant: emphasisDefault.SettingsList,
+      radius: 'md',
+      gap: 'auto',
+      size: 'md',
+    },
   },
 );
 
@@ -278,7 +284,7 @@ type SettingsNoteIconVariantAxes = {
 };
 
 export const settingsNoteIconVariants: VariantFn<SettingsNoteIconVariantAxes> = cva(
-  'inline-flex h-lh w-icon-md flex-none items-center justify-center [&_svg]:size-icon-sm',
+  'inline-flex h-lh w-icon-body flex-none items-center justify-center [&_svg]:size-icon-body',
   {
     variants: {
       status: {

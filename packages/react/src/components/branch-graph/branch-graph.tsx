@@ -851,7 +851,8 @@ export function BranchGraph({
             <ChevronRight
               aria-hidden="true"
               className={cn(
-                'size-icon-xs shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                'shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                size === 'sm' ? 'size-icon-caption' : 'size-icon-small',
                 expandedSet.has(trunk.id) && 'rotate-90',
               )}
             />
@@ -890,7 +891,7 @@ export function BranchGraph({
                     {f.loading && (
                       <LoaderCircle
                         aria-hidden="true"
-                        className="size-icon-xs shrink-0 animate-spinner motion-reduce:animate-none"
+                        className="size-icon-caption shrink-0 animate-spinner motion-reduce:animate-none"
                       />
                     )}
                     <span className="min-w-0 truncate">
@@ -1022,7 +1023,8 @@ export function BranchGraph({
               <ChevronRight
                 aria-hidden="true"
                 className={cn(
-                  'size-icon-xs shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                  'shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                  size === 'sm' ? 'size-icon-caption' : 'size-icon-small',
                   isOpen && 'rotate-90',
                 )}
               />
@@ -1084,7 +1086,7 @@ export function BranchGraph({
                       {f.loading && (
                         <LoaderCircle
                           aria-hidden="true"
-                          className="size-icon-xs shrink-0 animate-spinner motion-reduce:animate-none"
+                          className="size-icon-caption shrink-0 animate-spinner motion-reduce:animate-none"
                         />
                       )}
                       <span className="min-w-0 truncate">

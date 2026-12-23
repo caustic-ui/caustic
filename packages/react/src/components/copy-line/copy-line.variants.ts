@@ -7,6 +7,7 @@ import {
 } from '../../lib/common-props.ts';
 import { regionFocusClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // The copy well holds mono text and a concentric copy IconButton at the end. CopyLine is one line (field family
 // heights 28, 32, 36 and 40); CodeBlock is several lines in the same well (padding 8, 12, 16 and 24).
@@ -43,7 +44,7 @@ export const copyLineVariants: VariantFn<CopyLineVariantAxes> = cva(
       variant: wellFace,
       radius: radiusClass,
     },
-    defaultVariants: { size: 'md', variant: 'soft', radius: 'md' },
+    defaultVariants: { size: 'md', variant: emphasisDefault.CopyLine, radius: 'md' },
   },
 );
 
@@ -75,7 +76,7 @@ export const codeBlockFrameVariants: VariantFn<CodeBlockFrameVariantAxes> = cva(
       variant: wellFace,
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'soft', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.CodeBlock, radius: 'md' },
   },
 );
 

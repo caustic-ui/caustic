@@ -111,7 +111,6 @@ const fontTrigger = (o: ComboboxOptionData | undefined, { mixed }: { mixed: bool
 };
 const fontPicker = {
   mode: 'popup',
-  variant: 'outline',
   radius: 'md',
   'aria-label': 'Font',
   triggerLabel: (f: string | undefined) => (f ? `Font: ${f}` : 'Font'),

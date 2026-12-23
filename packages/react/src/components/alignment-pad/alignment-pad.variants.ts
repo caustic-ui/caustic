@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type AlignmentPadVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -19,7 +20,7 @@ export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'inset-ring inset-ring-border-subtle',
+        soft: 'inset-ring inset-ring-field-edge',
         outline: 'bg-transparent inset-ring inset-ring-border',
         ghost: 'bg-transparent',
       },
@@ -31,7 +32,7 @@ export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
         lg: 'size-pad-box gap-2 p-6',
       },
     },
-    defaultVariants: { variant: 'soft', radius: 'md', size: 'lg' },
+    defaultVariants: { variant: emphasisDefault.AlignmentPad, radius: 'md', size: 'lg' },
   },
 );
 

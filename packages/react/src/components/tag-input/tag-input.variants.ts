@@ -7,6 +7,7 @@ import {
   type FieldVariant,
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type TagInputVariantAxes = {
   variant?: FieldVariant;
@@ -16,7 +17,7 @@ type TagInputVariantAxes = {
 };
 
 // The field family: the look of Input, with the tags in a wrapping row.
-// variant is the field face: outline (default matte field with quiet border-subtle edge), soft (borderless recessed matte fill), or ghost (bare inline field).
+// variant is the field face: soft (default, recessed matte fill), outline (matte field with a quiet edge), or ghost (bare inline field).
 // Focus keeps the edge (or lifts soft to surface) and adds the focus ring. Invalid is the danger edge, kept under focus with the focus ring added.
 // Disabled is a colour, not opacity: the face, text and edge take the disabled colours, and the invalid edge is dropped.
 // The tags are Chips (tag scale, sm) with their remove button.
@@ -25,7 +26,7 @@ export const tagInputVariants: VariantFn<TagInputVariantAxes> = cva(
     'flex min-w-0 cursor-text flex-wrap items-center px-12 text-body text-text transition-control',
     '[--field-edge:var(--cs-color-border-subtle)]',
     fieldInvalidClass,
-    'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:text-text-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
+    'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:text-text-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]',
     // Tags in a disabled field drop their colour with it (the chips are inert, not disabled), the remove glyph included.
     'data-[disabled]:[&_[data-slot=chip]]:text-text-disabled data-[disabled]:[&_[data-slot=chip]]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'data-[disabled]:[&_[data-slot=chip-remove]]:text-text-disabled',
@@ -34,7 +35,9 @@ export const tagInputVariants: VariantFn<TagInputVariantAxes> = cva(
     variants: {
       variant: {
         outline: fieldFaceVarClass.outline,
-        soft: fieldFaceVarClass.soft,
+        // The tags sit on the sunken fill, where surface-muted is only a step away in light, so they take the thumb face of
+        // a sunken track, and their own face again once the field lifts to surface.
+        soft: `${fieldFaceVarClass.soft} [&_[data-slot=chip]]:bg-track-thumb focus-within:[&_[data-slot=chip]]:bg-surface-muted`,
         ghost: `${fieldFaceVarClass.ghost} hover:bg-fill-hover`,
       },
       // Vertical padding + inner Chip/input height (24/24/28) match the 32 / 36 / 40 field height with zero jump.
@@ -47,11 +50,11 @@ export const tagInputVariants: VariantFn<TagInputVariantAxes> = cva(
       // Space between the tags. auto is the relaxed Polar tag gap of 8.
       gap: { ...gapClass, auto: 'gap-chips' },
     },
-    defaultVariants: { variant: 'outline', size: 'md', radius: 'md', gap: 'auto' },
+    defaultVariants: { variant: emphasisDefault.TagInput, size: 'md', radius: 'md', gap: 'auto' },
   },
 );
 
-/** The field faces of the field family: outline (default), soft, or ghost. */
+/** The field faces of the field family: soft (default), outline, or ghost. */
 export type TagInputVariant = FieldVariant;
 
 type TagInputControlVariantAxes = { size?: 'sm' | 'md' | 'lg' };

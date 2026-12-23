@@ -32,6 +32,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'session-bar',
       surface: 'bg-bg',
       emphasis: 'chrome',
+      rung: 'ghost',
       pad: 'bar',
       measure: 'none',
       typography: 'TL3-2',
@@ -42,6 +43,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'exchange-spine',
       surface: 'bg-bg',
       emphasis: 'primary',
+      rung: 'ghost',
       pad: 'card-sm',
       measure: 'measure-prose',
       typography: 'TL3-1',
@@ -52,18 +54,19 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'docked-prompt-box',
       surface: 'bg-surface',
       emphasis: 'focal',
+      rung: 'soft',
       pad: 'card-sm',
       measure: 'measure-prose',
       radius: 'lg',
       typography: 'TL3-2',
-      border: 'hairline',
+      border: 'none',
       role: 'Elevated bottom prompt container housing attached context chips, multi-line text entry, attachment trigger, and single primary send action.',
     },
   ],
   summary:
     'Prose-measure M1/M2 conversational stream framing an unframed exchange and tool-trace spine between a slim session bar and an elevated docked prompt surface.',
   spatialSignature:
-    'page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg hairline docked-prompt-box',
+    'page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg docked-prompt-box',
   bestFor:
     'AI assistant threads, investigative copilot sessions, cited research dialogues, and interactive troubleshooting consoles.',
   keywords: [

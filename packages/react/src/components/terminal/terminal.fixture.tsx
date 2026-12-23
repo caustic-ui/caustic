@@ -56,7 +56,7 @@ export const fixture: Fixture = defineFixture({
         </TerminalViewport>
         <TerminalStatus
           end={
-            <Button size="xs" variant="outline">
+            <Button size="xs" variant="soft">
               Reconnect
             </Button>
           }

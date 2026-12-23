@@ -33,7 +33,6 @@ export const fixture: Fixture = defineFixture({
           <NumberField
             aria-label="Opacity"
             suffix="%"
-            variant="outline"
             size={fieldSizeOf(props.size)}
             defaultValue={100}
             containerClassName={fieldWidth[fieldSizeOf(props.size)]}

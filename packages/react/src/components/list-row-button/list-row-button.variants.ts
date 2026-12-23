@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { optionRowSize, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 28, sm 32,
 // md 36, lg 40) and stays one line: the title truncates and the row never wraps.
@@ -70,7 +71,12 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
         className: `bg-danger-wash hover:bg-danger-wash-hover active:bg-danger-wash-pressed ${SELECTED_IMAGE}`,
       },
     ],
-    defaultVariants: { danger: false, variant: 'ghost', size: 'md', radius: 'sm' },
+    defaultVariants: {
+      danger: false,
+      variant: emphasisDefault.ListRowButton,
+      size: 'md',
+      radius: 'sm',
+    },
   },
 );
 
@@ -78,7 +84,7 @@ type ListRowIconVariantAxes = { danger?: boolean };
 
 /** Leading icon box: 16px and centred. Tertiary; a danger row takes danger-text. Disabled drops to text-disabled. */
 export const listRowIconVariants: VariantFn<ListRowIconVariantAxes> = cva(
-  'inline-flex size-icon-md shrink-0 items-center justify-center group-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+  'inline-flex size-icon-body shrink-0 items-center justify-center group-data-[disabled]:text-text-disabled [&_svg]:size-icon-body',
   {
     variants: {
       danger: { true: 'text-danger-text', false: 'text-text-tertiary' },
@@ -95,5 +101,5 @@ export const listRowPartVariants = {
   meta: 'min-w-0 flex-1 truncate text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
   value: 'shrink-0 text-body text-text-tertiary group-data-[disabled]:text-text-disabled',
   chevron:
-    'inline-flex size-icon-md shrink-0 items-center justify-center text-text-tertiary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+    'inline-flex size-icon-body shrink-0 items-center justify-center text-text-tertiary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-body',
 } as const;

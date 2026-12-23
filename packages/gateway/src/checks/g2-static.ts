@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { LITERAL_COLOR_RE, isBannedWeightClass, splitClassVariants } from '@caustic-ui/catalog';
+import { emphasisRoleDefaults } from './emphasis-language.ts';
 import type { Collector } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
@@ -977,6 +978,7 @@ export function g2Principles(c: Collector): void {
     c,
     staleIdHits(loadPrinciples(), (id) => existsSync(join(componentsDir, id))),
   );
+  emphasisRoleDefaults(c);
 }
 
 export async function g2(c: Collector, id: string): Promise<void> {
@@ -1141,7 +1143,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
         gate: 'G2',
         check: 'font-weight',
         where,
-        message: `"${u.cls}": weights come from type roles (400/500).`,
+        message: `"${u.cls}": weights come from type roles (400/500), or font-emphasis for emphasis inside body text.`,
       });
     if (
       /^(bg|text|border|ring|outline|fill|stroke|shadow|from|to|via|decoration|accent|caret|divide)-[a-z0-9-]+\/\d+$/.test(

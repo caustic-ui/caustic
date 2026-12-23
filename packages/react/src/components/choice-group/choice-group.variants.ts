@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { gapClass, radiusClass, type Gap, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Choice group. A bare grid: the items are the visible boxes. layout (answer, card) sets the item skin, the gap and the
 // default columns. Every item reads the common props:
@@ -115,7 +116,12 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
           'data-[state=unchecked]:not-disabled:hover:bg-none data-[state=unchecked]:not-disabled:hover:inset-ring-border-strong',
       },
     ],
-    defaultVariants: { variant: 'surface', size: 'md', radius: 'md', selection: 'invert' },
+    defaultVariants: {
+      variant: emphasisDefault.ChoiceGroup,
+      size: 'md',
+      radius: 'md',
+      selection: 'invert',
+    },
   },
 );
 
@@ -294,7 +300,12 @@ export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> 
           'data-[state=unchecked]:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
       },
     ],
-    defaultVariants: { variant: 'surface', size: 'md', radius: 'md', selection: 'invert' },
+    defaultVariants: {
+      variant: emphasisDefault.ChoiceGroup,
+      size: 'md',
+      radius: 'md',
+      selection: 'invert',
+    },
   },
 );
 

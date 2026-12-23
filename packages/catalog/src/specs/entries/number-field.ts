@@ -23,7 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Field emphasis: outline (default matte surface with subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field).',
+      'Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field).',
     size: 'Field height: sm 32, md 36 (default), lg 40 (compact 28, 32, 36). Same sizes as Input. Text: sm and md are body (14/20), lg is prose; prefix and suffix icons scale with the field and center optically on the text line.',
     parse:
       'Replaces the format parser (text to value; null = syntax error). Blank text is handled before it (empty).',
@@ -62,7 +62,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Field emphasis, the same family as Input. outline (default): matte surface background with a quiet border-subtle resting edge crispening on hover/focus; soft: recessed borderless fill; ghost: bare inline field with fill-hover.',
+      'Field emphasis, the same family as Input. soft (default): recessed fill, with one faint edge in dark; outline: matte surface background with a quiet border-subtle resting edge; ghost: bare inline field with fill-hover.',
   },
   docs: {
     keyboard: {

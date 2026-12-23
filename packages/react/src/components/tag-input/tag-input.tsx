@@ -42,7 +42,7 @@ export interface TagInputProps extends Omit<
   onValueChange?: (value: string[]) => void;
   /** Class names for the outer container. */
   containerClassName?: string;
-  /** Field face: outline (default), soft, or ghost. */
+  /** Field face: soft (default), ghost, or outline. */
   variant?: TagInputVariant;
   /** Field corner by radius token. */
   radius?: Radius;

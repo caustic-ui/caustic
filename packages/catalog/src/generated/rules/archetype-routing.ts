@@ -2,7 +2,11 @@
 // Shared canonical routing, structural signature, and SL2 rhythm validation functions
 // used across @caustic-ui/catalog, @caustic-ui/cli, and downstream catalog consumers.
 import { SPACE_DENSITIES, SPACE_ROLE_SCALE } from '../foundation/token-scales.generated.ts';
-import type { CompositionArchetypeGrammar } from '../grammar/archetypes/_schema.ts';
+import type {
+  ArchetypeZone,
+  CompositionArchetypeGrammar,
+  ZoneRung,
+} from '../grammar/archetypes/_schema.ts';
 
 export const ROUTING_STOP_WORDS: ReadonlySet<string> = new Set([
   'a',
@@ -290,4 +294,34 @@ export function validateArchetypeSpaceRoles(arch: ArchetypeSpaceInput): string[]
       (r) =>
         `archetype ${arch.id}: ${r.field} is ${r.role}, but its relationship takes ${r.allowed.join(' or ')} (SL3: choose the role by relationship)`,
     );
+}
+
+/** The rung of a zone: the one it states, else ghost on the page background and soft on any other surface. */
+export function zoneRung(zone: Pick<ArchetypeZone, 'rung' | 'surface'>): ZoneRung {
+  return zone.rung ?? (zone.surface === 'bg-bg' ? 'ghost' : 'soft');
+}
+
+/**
+ * EL1 and EL2 for archetypes: a zone on the page background is ghost, and a soft zone draws no hairline around its fill
+ * (the concentric tray of surface mode M3 keeps the one BL2 gives it). Core archetypes state the rung of every zone. A
+ * pack zone without one takes the default of zoneRung and is not checked, so a pack written before the field still loads.
+ */
+export function validateArchetypeRungs(
+  arch: Pick<CompositionArchetypeGrammar, 'id' | 'zones'>,
+  { required }: { required: boolean },
+): string[] {
+  return arch.zones.flatMap((zone) => {
+    const at = `archetype ${arch.id}: zone "${zone.slot}"`;
+    if (zone.rung === undefined)
+      return required
+        ? [`${at} has no rung; write rung: '${zoneRung(zone)}' or the rung of its role (EL2)`]
+        : [];
+    if (zone.rung === 'soft' && zone.surface === 'bg-bg')
+      return [
+        `${at} is soft on bg-bg, which has no fill of its own; write rung: 'ghost' or pick a surface (EL1)`,
+      ];
+    if (zone.rung === 'soft' && zone.border === 'hairline')
+      return [`${at} has a fill and a hairline; drop the border, the fill is the boundary (EL1)`];
+    return [];
+  });
 }

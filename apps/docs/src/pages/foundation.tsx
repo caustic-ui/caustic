@@ -276,7 +276,7 @@ const PAGE_WIDTH_BAR_PCT: Record<string, number> = {
 
 const grid =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*200)),1fr))] gap-12';
-const card = 'rounded-md bg-surface p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
+const card = 'rounded-md bg-surface p-16';
 
 /** A color from resolved token data, drawn over a checker so alpha stays visible. */
 const rgba = (c: { hex: string; alpha: number }) =>
@@ -556,17 +556,17 @@ function ContrastPage() {
       case 'result':
         return r.pass ? (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-success-text">
-            <Check className="size-icon-xs" />
+            <Check className="size-icon-small" />
             <span>Pass</span>
           </span>
         ) : r.warn ? (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-warning-text">
-            <TriangleAlert className="size-icon-xs" />
+            <TriangleAlert className="size-icon-small" />
             <span>Warn</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-danger-text">
-            <X className="size-icon-xs" />
+            <X className="size-icon-small" />
             <span>Fail</span>
           </span>
         );
@@ -797,7 +797,7 @@ function readCompactStep(role: string): { sizePx: number; lineHeightPx: number }
 }
 
 function TypographyPage() {
-  const { TL1, TL2, TL3, TL4 } = G.typography;
+  const { TL1, TL2, TL3, TL4, TL5 } = G.typography;
   const ligatureRoles = new Set<string>(TL4.ligatureSuppression.roles);
   const scaleGroups = [
     {
@@ -912,7 +912,7 @@ function TypographyPage() {
       <Section
         id="ink-weights"
         title="Weights & ink tiers"
-        description="Regular (400) and Medium (500) weights paired with five semantic ink tiers."
+        description="Regular (400) and Medium (500) weights, one emphasis weight for words inside body text, and five semantic ink tiers."
       >
         <div className="grid gap-16">
           <div className="grid gap-12 min-[760px]:grid-cols-2">
@@ -937,6 +937,17 @@ function TypographyPage() {
               <span className="font-ui text-title font-medium text-text">
                 Controls, titles, and compact labels
               </span>
+            </div>
+            <div className={`${card} grid content-start gap-8 min-[760px]:col-span-2`}>
+              <div className="flex items-center justify-between gap-8">
+                <span className="font-ui text-body font-medium text-text">Emphasis</span>
+                <Mono>{TL2.weights.emphasis.utility}</Mono>
+              </div>
+              <p className="m-0 max-w-measure-prose font-ui text-prose text-pretty text-text-secondary">
+                A word inside body text takes{' '}
+                <strong className="font-emphasis text-text">more weight and primary ink</strong>, so
+                it reads as emphasis in Latin and in Hangul.
+              </p>
             </div>
           </div>
 
@@ -1002,6 +1013,7 @@ function TypographyPage() {
                   <span className="font-ui text-small text-text-tertiary">{spec.use}</span>
                 </div>
                 <div className="rounded-md bg-bg-sunken p-8">
+                  {/* caustic-disable-next-line enclosure-depth: a drawing of a line length, not a box around content */}
                   <div
                     className={`${spec.maxClass} w-full rounded-sm border border-dashed border-border-strong bg-bg px-16 py-12`}
                   >
@@ -1094,7 +1106,7 @@ function TypographyPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="TL1–TL4" summary="Typographic governance and pairing spec">
+      <GovernanceSpec badge="TL1–TL5" summary="Typographic governance and pairing spec">
         <div className="grid gap-8">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">
             TL1 Scale &amp; Ligature Rules
@@ -1123,7 +1135,7 @@ function TypographyPage() {
           </div>
           <Bullets
             items={[
-              `Only two weights are legal: ${TL2.weights.regular.value} (${TL2.weights.regular.utility}) and ${TL2.weights.medium.value} (${TL2.weights.medium.utility}).`,
+              `Headings, labels and buttons use ${TL2.weights.regular.value} (${TL2.weights.regular.utility}) and ${TL2.weights.medium.value} (${TL2.weights.medium.utility}). ${TL2.weights.emphasis.utility}: ${TL2.weights.emphasis.uses}`,
             ]}
           />
         </div>
@@ -1180,6 +1192,19 @@ function TypographyPage() {
           </h3>
           <Bullets
             items={[TL4.headingWrap, TL4.descriptionWrap, TL4.tabularNumeralsRule, TL4.hangulRule]}
+          />
+        </div>
+
+        <div className="grid gap-8 border-t border-border-subtle pt-16">
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">TL5 {TL5.title}</h3>
+          <Bullets
+            items={[
+              `${TL5.paragraphRule} The gap is at least ${TL5.paragraphGapRatio} times the line height minus the font size.`,
+              TL5.emphasisRule,
+              TL5.headingRule,
+              TL5.voiceRule,
+              TL5.nestingRule,
+            ]}
           />
         </div>
       </GovernanceSpec>
@@ -1510,10 +1535,12 @@ function SpacePage() {
             </div>
             <div className="rounded-lg border border-border-subtle bg-bg-sunken p-4">
               <div className="grid grid-cols-2 gap-4">
+                {/* caustic-disable-next-line enclosure-depth: a drawing of the framed tray, not a box around content */}
                 <div className="grid h-64 content-between rounded-md bg-surface p-12">
                   <div className="h-8 w-1/2 rounded-xs bg-surface-muted" />
                   <div className="h-16 w-3/4 rounded-xs bg-fill-selected" />
                 </div>
+                {/* caustic-disable-next-line enclosure-depth: a drawing of the framed tray, not a box around content */}
                 <div className="grid h-64 content-between rounded-md bg-surface p-12">
                   <div className="h-8 w-2/3 rounded-xs bg-surface-muted" />
                   <div className="h-16 w-1/2 rounded-xs bg-fill-selected" />
@@ -1565,6 +1592,7 @@ function SpacePage() {
                 className="rounded-md border border-dashed border-border-strong bg-bg-sunken"
                 style={{ padding: `${y}px ${x}px` }}
               >
+                {/* caustic-disable-next-line enclosure-depth: a drawing of an inset, not a box around content */}
                 <div className="flex h-36 items-center justify-center rounded-sm bg-surface px-12 font-ui text-small text-text-secondary shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
                   Inner content ({x}px padding)
                 </div>
@@ -1603,6 +1631,7 @@ function SpacePage() {
           </div>
           <div className="overflow-hidden rounded-lg bg-bg p-16">
             <div className="rounded-md bg-bg-sunken p-12 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+              {/* caustic-disable-next-line enclosure-depth: a drawing of a page width, not a box around content */}
               <div
                 className="mx-auto grid gap-4 rounded-sm bg-surface px-16 py-16 text-center shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-[width] duration-quick"
                 style={{ width: `${PAGE_WIDTH_BAR_PCT[selectedWidth] ?? 100}%` }}
@@ -1931,6 +1960,7 @@ function SpacePage() {
                           </span>
                           <Chip>{z.surface}</Chip>
                           <Chip>{z.emphasis}</Chip>
+                          <Chip>rung: {z.rung}</Chip>
                           <Chip>pad: {z.pad}</Chip>
                         </div>
                       ))}
@@ -2202,7 +2232,7 @@ const ICON_GLYPHS = {
 
 function SizesPage() {
   const { compact } = useSettings();
-  const { SZ1, SZ2 } = G.sizing;
+  const { SZ1, SZ2, SZ3 } = G.sizing;
   const sz = (name: string) => T.size[name] ?? {};
   const groups = (['field', 'control'] as const).map((g) => ({ g, keys: Object.keys(sz(g)) }));
   const comp = Object.entries(T.size.component ?? {});
@@ -2361,7 +2391,7 @@ function SizesPage() {
                   md → 32px
                 </Badge>
               </div>
-              <SettingsList label="Contextual inline scaling demo">
+              <SettingsList variant="ghost" label="Contextual inline scaling demo">
                 <SettingsRow layout="inline" label="Workspace">
                   <Input
                     size="md"
@@ -2452,7 +2482,7 @@ function SizesPage() {
               </span>
               <div className="flex items-start gap-8 rounded-sm bg-bg p-12">
                 <span className="inline-flex h-[1lh] shrink-0 items-center justify-center text-text-secondary">
-                  <Info size={16} aria-hidden />
+                  <Info className="size-icon-small" aria-hidden />
                 </span>
                 <p className="m-0 font-ui text-small text-text-secondary text-pretty">
                   Icons stay anchored to the first line via items-start + h-[1lh].
@@ -2495,7 +2525,7 @@ function SizesPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="SZ1–SZ2 · PL2" summary="Coupled sizing families and shell chrome spec">
+      <GovernanceSpec badge="SZ1–SZ3 · PL2" summary="Coupled sizing families and shell chrome spec">
         <div className="grid gap-12">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ1 {SZ1.title}</h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SZ1.rule}</p>
@@ -2518,6 +2548,20 @@ function SizesPage() {
               SZ2.iconBoxRule,
               SZ2.multiLineAlignment,
               `Every interactive target meets the ${SZ2.hitTargetFloor.value}px floor (min-h-hit / min-w-hit), and global ${SZ2.boxSizingInvariant} ensures 1px borders never inflate coupled heights.`,
+            ]}
+          />
+        </div>
+
+        <div className="grid gap-12 border-t border-border-subtle pt-16">
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ3 {SZ3.title}</h3>
+          <Bullets
+            items={[
+              `${SZ3.rule} Ratio: ${SZ3.iconTextRatio}.`,
+              SZ3.labelRule,
+              SZ3.iconOnlyRule,
+              SZ3.bareRule,
+              SZ3.emphasisRule,
+              SZ3.ownBoxRule,
             ]}
           />
         </div>

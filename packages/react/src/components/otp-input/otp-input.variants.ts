@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export type OtpInputVariant = 'outline' | 'soft';
 
@@ -14,8 +15,8 @@ type OtpCellVariantAxes = {
  * Each cell is its own field box: the native input draws the fill, edge and focus ring. OtpInput draws no shadow of its own.
  * Every state is one box-shadow built from two slots, so the variants compose with focus and invalid:
  * --otp-edge is the edge the variant rests on, --otp-ring the focus ring (none at rest).
- *   variant outline (default): matte surface fill, a quiet 1px border edge.
- *   variant soft: borderless recessed bg-bg-sunken cells.
+ *   variant soft (default): recessed bg-bg-sunken cells; a faint edge in dark, none in light.
+ *   variant outline: matte surface fill, a quiet 1px border edge.
  * Invalid keeps the face of the variant and swaps only the edge to the danger one; focus on top adds the ring.
  * A filled cell inverts (ink fill, paper text); invalid keeps the ink and draws a 1.5px danger edge over it.
  * Disabled is a colour: the disabled fill, text and edge.
@@ -30,14 +31,14 @@ export const otpCellVariants: VariantFn<OtpCellVariantAxes> = cva(
     // A filled cell: ink inversion with no edge; the ring still shows on focus.
     'data-[inverted]:selected data-[inverted]:[--otp-edge:0_0_0_0_transparent]',
     // Disabled drops the inversion and the invalid edge.
-    'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:[--otp-edge:inset_0_0_0_1px_var(--cs-color-border-subtle)] disabled:[--otp-ring:0_0_0_0_transparent]',
+    'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:[--otp-edge:inset_0_0_0_1px_var(--cs-color-field-edge)] disabled:[--otp-ring:0_0_0_0_transparent]',
   ],
   {
     variants: {
       variant: {
         outline:
           '[--otp-edge:inset_0_0_0_1px_var(--cs-color-border-subtle)] hover:[--otp-edge:inset_0_0_0_1px_var(--cs-color-border)] data-[invalid]:[--otp-edge:inset_0_0_0_1px_var(--cs-color-danger-edge)]',
-        soft: 'bg-bg-sunken [--otp-edge:0_0_0_0_transparent] data-[invalid]:[--otp-edge:inset_0_0_0_1px_var(--cs-color-danger-edge)]',
+        soft: 'bg-bg-sunken [--otp-edge:inset_0_0_0_1px_var(--cs-color-field-edge)] data-[invalid]:[--otp-edge:inset_0_0_0_1px_var(--cs-color-danger-edge)]',
       },
       radius: radiusClass,
       size: {
@@ -55,7 +56,7 @@ export const otpCellVariants: VariantFn<OtpCellVariantAxes> = cva(
           'data-[inverted]:data-[invalid]:[--otp-edge:inset_0_0_0_1.5px_var(--cs-color-danger-solid)]',
       },
     ],
-    defaultVariants: { variant: 'outline', radius: 'md', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.OtpInput, radius: 'md', size: 'md' },
   },
 );
 

@@ -220,8 +220,8 @@ function isWarnRule(level: string | undefined, mode: Mode): boolean {
 }
 
 const NEUTRAL_STATE: ThemeState = {
-  light: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100 },
-  dark: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100 },
+  light: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100, fieldEdge: 0 },
+  dark: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100, fieldEdge: 6 },
   hues: {
     green: 150,
     yellow: 88,
@@ -253,7 +253,8 @@ const NEUTRAL_STATE: ThemeState = {
   },
 };
 
-const RULES = tokenContrastRules();
+/** Text and marks only. A rule under 3:1 tunes how faint a line is (field-edge); it is no legibility floor to report. */
+const RULES = tokenContrastRules().filter(([, , min]) => min >= 3);
 
 let cachedBaseline: ReadonlyMap<string, number> | null = null;
 function baselineMap(): ReadonlyMap<string, number> {

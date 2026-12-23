@@ -436,7 +436,7 @@ function MonthYearPicker({
           </b>
           <ChevronDown
             aria-hidden
-            className="size-icon-sm text-text-tertiary transition-[rotate] duration-snappy ease-snappy group-data-[state=open]:rotate-180"
+            className="size-icon-body text-text-tertiary transition-[rotate] duration-snappy ease-snappy group-data-[state=open]:rotate-180"
           />
         </button>
       }

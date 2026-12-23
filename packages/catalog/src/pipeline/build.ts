@@ -40,6 +40,7 @@ import { catalogGuide } from '../specs/guide.ts';
 import { markdownFiles } from './emitters/catalog-to-context.emitter.ts';
 import { buildArchetypeGraph } from '../generated/rules/archetype-graph-builder.ts';
 import {
+  validateArchetypeRungs,
   validateArchetypeSpaceRoles,
   validateSl2Rhythm,
 } from '../generated/rules/archetype-routing.ts';
@@ -293,6 +294,7 @@ async function build() {
       problems.invalid.push(slErr);
     }
     problems.invalid.push(...validateArchetypeSpaceRoles(a));
+    problems.invalid.push(...validateArchetypeRungs(a, { required: true }));
   }
 
   const principles = PrinciplesFile.parse(readJsonFile(principlesFile));

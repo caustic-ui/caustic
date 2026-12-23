@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Common props (lib/common-props.ts); each axis' default is the trail's own look:
 //   variant  the face of the whole row (the nav): ghost = bare trail (default); soft = subtle soft trail.
@@ -42,7 +43,7 @@ export const breadcrumbVariants: VariantFn<BreadcrumbVariantAxes> = cva(
       },
       radius: rowCorner,
     },
-    defaultVariants: { variant: 'ghost', size: 'md', radius: 'sm' },
+    defaultVariants: { variant: emphasisDefault.Breadcrumb, size: 'md', radius: 'sm' },
   },
 );
 
@@ -64,10 +65,10 @@ export const breadcrumbItem: VariantFn<BreadcrumbItemVariantAxes> = cva(
 type BreadcrumbIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 const iconSize = {
-  xs: 'size-icon-sm',
-  sm: 'size-icon-sm',
-  md: 'size-icon-md',
-  lg: 'size-icon-md',
+  xs: 'size-icon-caption',
+  sm: 'size-icon-small',
+  md: 'size-icon-body',
+  lg: 'size-icon-body',
 } as const;
 
 export const breadcrumbIcon: VariantFn<BreadcrumbIconVariantAxes> = cva(
@@ -93,10 +94,10 @@ export const breadcrumbCurrent: VariantFn<BreadcrumbCurrentVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'px-4 py-4 [:where(&)_svg]:size-icon-sm',
-        sm: 'px-8 py-4 [:where(&)_svg]:size-icon-sm',
-        md: 'px-8 py-4 [:where(&)_svg]:size-icon-md',
-        lg: 'px-12 py-4 [:where(&)_svg]:size-icon-md',
+        xs: 'px-4 py-4 [:where(&)_svg]:size-icon-caption',
+        sm: 'px-8 py-4 [:where(&)_svg]:size-icon-small',
+        md: 'px-8 py-4 [:where(&)_svg]:size-icon-body',
+        lg: 'px-12 py-4 [:where(&)_svg]:size-icon-body',
       },
       radius: radiusClass,
     },

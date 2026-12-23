@@ -163,10 +163,10 @@ export const fixture: Fixture = defineFixture({
     'inspector-fields': () => (
       <>
         <div className="grid grid-cols-2 gap-6">
-          <Input variant="outline" size="sm" prefix="X" defaultValue="360" aria-label="X" />
-          <Input variant="outline" size="sm" prefix="Y" defaultValue="96" aria-label="Y" />
-          <Input variant="outline" size="sm" prefix="W" defaultValue="640" aria-label="W" />
-          <Input variant="outline" size="sm" prefix="H" defaultValue="Hug" aria-label="H" />
+          <Input size="sm" prefix="X" defaultValue="360" aria-label="X" />
+          <Input size="sm" prefix="Y" defaultValue="96" aria-label="Y" />
+          <Input size="sm" prefix="W" defaultValue="640" aria-label="W" />
+          <Input size="sm" prefix="H" defaultValue="Hug" aria-label="H" />
         </div>
         <Field label="Description">
           <Textarea size="sm" rows={3} defaultValue="Primary call to action. Use once per view." />
@@ -191,7 +191,7 @@ export const fixture: Fixture = defineFixture({
             suffix={
               <button
                 type="button"
-                className="inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-sm"
+                className="inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-body"
               >
                 <Copy />
                 Copy

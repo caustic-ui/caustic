@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import type { IndicatorShape } from '../../hooks/use-indicator.ts';
 import { concentricInnerRadiusClass, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Track treatment: soft (default, recessed bg-bg-sunken track) or ghost (bare trackless). */
 export type ToggleGroupVariant = 'soft' | 'ghost';
@@ -25,7 +26,11 @@ export const toggleGroupVariants: VariantFn<ToggleGroupVariantAxes> = cva(
       orientation: { horizontal: 'flex-row', vertical: 'flex-col' },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'soft', orientation: 'horizontal', radius: 'md' },
+    defaultVariants: {
+      variant: emphasisDefault.ToggleGroup,
+      orientation: 'horizontal',
+      radius: 'md',
+    },
   },
 );
 
@@ -47,12 +52,12 @@ export const toggleGroupItem: VariantFn<ToggleGroupItemVariantAxes> = cva(
   ],
   {
     variants: {
-      // Icon targets at 28px and under press with press-sm, larger ones with press (both 0.98).
+      // Icon-only items: one step more than an icon beside a label. Icon targets at 28px and under press with press-sm, larger ones with press (both 0.98).
       size: {
-        xs: 'size-control-sm press-sm [&_svg]:size-icon-sm',
-        sm: 'size-control-md press-sm [&_svg]:size-icon-md',
-        md: 'size-control-lg press [&_svg]:size-icon-md',
-        lg: 'size-segment-lg press [&_svg]:size-icon-lg',
+        xs: 'size-control-sm press-sm [&_svg]:size-icon-only-small',
+        sm: 'size-control-md press-sm [&_svg]:size-icon-only-body',
+        md: 'size-control-lg press [&_svg]:size-icon-only-body',
+        lg: 'size-segment-lg press [&_svg]:size-icon-only-prose',
       },
       // Concentric inner radius derived from the track's radius (outer minus 2px inset).
       radius: concentricInnerRadiusClass,

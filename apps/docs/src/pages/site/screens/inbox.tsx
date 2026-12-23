@@ -808,7 +808,7 @@ export function InboxScreen(): JSX.Element {
                 </MenuGroup>
               </Menu>
               <Button
-                variant="outline"
+                variant="soft"
                 size="sm"
                 iconStart={<Check />}
                 onClick={() => setState(current.id, status === 'closed' ? 'open' : 'closed')}

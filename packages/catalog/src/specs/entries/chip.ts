@@ -31,7 +31,7 @@ export const entry: CatalogEntryInput = defineEntry({
     category:
       'Hue of tone category: 1 green, 2 yellow, 3 coral, 4 blue, 5 purple, 6 cobalt, 7 teal, 8 orange, 9 pink, or a kind: inject cobalt, hook yellow, drive purple, tool green, block neutral. Unset is blue. Ignored unless tone is category.',
     radius: 'Corner radius (common axis); full is the pill, any smaller value is the token form.',
-    size: 'Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the text line.',
+    size: 'Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the text line.',
     icon: 'Leading icon.',
     dot: 'Leading status dot. With live it is the live orb of a running item.',
     live: 'A running item: the label shimmers, the root is aria-busy with data-live, and a dot becomes the live orb (DotOrb working). Reduced motion keeps the still gradient.',

@@ -111,7 +111,7 @@ type MenuIconVariantAxes = { danger?: boolean };
  * rules (0,2,0) beat the danger class, and the stacked disabled + selected rule (0,3,0) beats the selected one whatever their CSS order.
  */
 export const menuIconVariants: VariantFn<MenuIconVariantAxes> = cva(
-  'inline-flex shrink-0 items-center [&_svg]:size-icon-md group-data-[selected]:text-text group-data-[disabled]:text-text-disabled group-data-[disabled]:group-data-[selected]:text-text-disabled',
+  'inline-flex shrink-0 items-center [&_svg]:size-icon-body group-data-[selected]:text-text group-data-[disabled]:text-text-disabled group-data-[disabled]:group-data-[selected]:text-text-disabled',
   {
     variants: {
       danger: { true: 'text-danger-text', false: 'text-text-tertiary' },
@@ -136,7 +136,7 @@ type MenuCheckVariantAxes = { end?: boolean };
 
 /** The selection mark of a radio or checkbox item: a 16px box after the label (and after any end content) that holds the check when chosen and stays empty when not, so the end content lines up across the items. Secondary, as the chosen option check of Combobox and Select; disabled colour. */
 export const menuCheckVariants: VariantFn<MenuCheckVariantAxes> = cva(
-  'flex size-icon-md shrink-0 items-center justify-center text-text-secondary group-data-[disabled]:text-text-disabled [&_svg]:size-full',
+  'flex size-icon-body shrink-0 items-center justify-center text-text-secondary group-data-[disabled]:text-text-disabled [&_svg]:size-full',
   {
     variants: { end: { true: '', false: 'ms-auto' } },
     defaultVariants: { end: false },

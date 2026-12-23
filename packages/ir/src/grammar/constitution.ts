@@ -72,7 +72,13 @@ function emphasisRule(g: DesignGrammar): string {
     /rows use the muted (bg-[\w-]+)/,
     'opaque-matte-surfaces',
   );
-  return `Ink-first hierarchy: Primary actions use neutral solid ${code('<Button>')} (at most one per ${perBand}); secondary actions use ${code('variant="soft"')} or ${code('variant="outline"')}, quiet actions use ${code('variant="ghost"')}. Reserve ${code('variant="solid"')} for ${solidOwners}; active sidebar/nav rows use ${code(selected)} (never ${code('bg-surface')}/${code('bg-surface-raised')}); field controls support ${code('sm | md | lg')} (no ${code('xs')}). Never use ${code('tone="info|success|warning"')} on general CTA buttons; reserve ${code('tone="danger"')} for destructive actions.`;
+  const { EL2 } = g.domains.emphasis;
+  const rung = (r: string) =>
+    EL2.roles
+      .filter((role) => role.rung === r)
+      .map((role) => role.id)
+      .join(', ');
+  return `Ink-first hierarchy: Pick ${code('variant')} by role from the role table (${code('caustic grammar emphasis')}, EL2), the same in light and dark: ${code('solid')} for ${rung('solid')} (neutral ${code('<Button>')}, at most one per ${perBand} and one more in each open floating layer), ${code('soft')} for ${rung('soft')}, ${code('ghost')} for ${rung('ghost')}. The defaults follow the table, so leave ${code('variant')} unset unless the role differs; ${code('outline')} is not a step but the exception for a boundary on a surface of the same lightness, and two containers one level apart never both have a line. Reserve ${code('variant="solid"')} for ${solidOwners}; active sidebar/nav rows use ${code(selected)} (never ${code('bg-surface')}/${code('bg-surface-raised')}); field controls support ${code('sm | md | lg')} (no ${code('xs')}). Never use ${code('tone="info|success|warning"')} on general CTA buttons; reserve ${code('tone="danger"')} for destructive actions.`;
 }
 
 function spacingRule(g: DesignGrammar): string {
@@ -110,12 +116,12 @@ function spacingRule(g: DesignGrammar): string {
 }
 
 function typographyRule(g: DesignGrammar): string {
-  const { regular, medium, banned } = g.domains.typography.TL2.weights;
+  const { regular, medium, emphasis, banned } = g.domains.typography.TL2.weights;
   const { GL1, GL3 } = g.domains.geometry;
   const radius = pick(GL1.fullRadiusRule, /default to (radius="\w+")/, 'GL1.fullRadiusRule');
   const resting = pick(GL3.restingCue, /^([\w-]+)/, 'GL3.restingCue');
   const floor = (GL3.floatingCues[0] ?? 'shadow-sm').replace(/^shadow-/, '');
-  return `Typography & single depth cue: Use ${code(regular.utility)} (${regular.value}) and ${code(medium.utility)} (${medium.value}) only — never ${banned.map(code).join('/')}. Interactive controls default to ${code(radius)}; resting surfaces carry no drop shadow (${code(resting)} or borderless), and default ${code(`shadow >= ${floor}`)} is reserved for overlay/floating layers — never combine resting edge and floating shadow.`;
+  return `Typography & single depth cue: Use ${code(regular.utility)} (${regular.value}) and ${code(medium.utility)} (${medium.value}) for headings, labels and buttons, and ${code(emphasis.utility)} with ${code('text-text')} only for emphasised words inside body text — never ${banned.map(code).join('/')}. Interactive controls default to ${code(radius)}; resting surfaces carry no drop shadow (${code(resting)} or borderless), and default ${code(`shadow >= ${floor}`)} is reserved for overlay/floating layers — never combine resting edge and floating shadow.`;
 }
 
 /** The six constitution rules, read from the grammar so they never drift from it. */

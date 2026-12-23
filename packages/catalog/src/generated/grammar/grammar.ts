@@ -5,8 +5,18 @@
 // tokens (field-md, text-body), space roles (gap-header-body, p-card), or invariants a theme must not change ({ value, unit,
 // reason }). `pnpm catalog:check` fails on any other number (grammar-values.ts).
 import { z } from 'zod';
-import { CONCENTRIC_INNER_RADIUS } from '../foundation/style-vocab.ts';
 import {
+  COMPONENT_EMPHASIS,
+  CONCENTRIC_INNER_RADIUS,
+  EMPHASIS_ROLE_IDS,
+  EMPHASIS_ROLES,
+  EMPHASIS_RUNGS,
+  SURFACE_SCOPES,
+  type EmphasisRole,
+  type EmphasisRung,
+} from '../foundation/style-vocab.ts';
+import {
+  ICON_TEXT_RATIO,
   PAGE_WIDTH_TOKENS,
   RADIUS_TOKENS,
   OFF_POLAR_STEPS_PX,
@@ -14,6 +24,7 @@ import {
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
   SURFACE_RATIOS,
+  TEXT_ICON_PAIR,
   THEME_TOKENS,
   TYPE_STEP_DOWN,
   type PageWidthToken,
@@ -174,7 +185,7 @@ const SpatialDomain = z.object({
   }),
 });
 
-// ---- Domain C: Sizing & Density Law (SZ1-SZ2) ----
+// ---- Domain C: Sizing & Density Law (SZ1-SZ3) ----
 
 const SizingFamily = z.object({
   id: z.string(),
@@ -201,9 +212,26 @@ const SizingDomain = z.object({
     hitTargetFloor: Invariant,
     boxSizingInvariant: z.literal('border-box'),
   }),
+  SZ3: clause({
+    title: z.string(),
+    rule: z.string(),
+    iconTextRatio: z.number(),
+    pairs: z.array(
+      z.object({
+        text: ThemeTokenRef,
+        icon: ThemeTokenRef,
+        iconOnly: ThemeTokenRef.optional(),
+      }),
+    ),
+    labelRule: z.string(),
+    iconOnlyRule: z.string(),
+    bareRule: z.string(),
+    emphasisRule: z.string(),
+    ownBoxRule: z.string(),
+  }),
 });
 
-// ---- Domain D: Typography & Pairing Grammar (TL1-TL4) ----
+// ---- Domain D: Typography & Pairing Grammar (TL1-TL5) ----
 
 const TypeRoleStep = z.object({
   role: z.string(),
@@ -247,6 +275,11 @@ const TypographyDomain = z.object({
       medium: z.object({
         value: z.literal(500),
         utility: z.literal('font-medium'),
+        uses: z.string(),
+      }),
+      emphasis: z.object({
+        token: ThemeTokenRef,
+        utility: z.literal('font-emphasis'),
         uses: z.string(),
       }),
       banned: z.array(z.string()),
@@ -300,6 +333,15 @@ const TypographyDomain = z.object({
       }),
     }),
   }),
+  TL5: clause({
+    title: z.string(),
+    paragraphRule: z.string(),
+    paragraphGapRatio: z.number(),
+    emphasisRule: z.string(),
+    headingRule: z.string(),
+    voiceRule: z.string(),
+    nestingRule: z.string(),
+  }),
 });
 
 // ---- Domain E: Geometry & Concentricity Law (GL1-GL3) ----
@@ -325,6 +367,39 @@ const GeometryDomain = z.object({
     rule: z.string(),
     restingCue: z.string(),
     floatingCues: z.array(z.string()),
+  }),
+});
+
+// ---- Domain G: Emphasis Law (EL1-EL3) ----
+
+const EmphasisRoleRow = z.object({
+  id: z.enum(EMPHASIS_ROLE_IDS),
+  rung: z.enum(EMPHASIS_RUNGS),
+  use: z.string(),
+  /** Components that play the role when no variant is set. */
+  components: z.array(z.string()),
+});
+
+const EmphasisDomain = z.object({
+  id: z.literal('emphasis'),
+  title: z.string(),
+  EL1: clause({
+    title: z.string(),
+    ladder: z.tuple([z.literal('ghost'), z.literal('soft'), z.literal('solid')]),
+    rule: z.string(),
+    outlineRule: z.string(),
+    neverDuplicate: z.array(z.string()),
+  }),
+  EL2: clause({
+    title: z.string(),
+    rule: z.string(),
+    roles: uniqueBy(EmphasisRoleRow, (r) => r.id, 'emphasis role'),
+    nestingRule: z.string(),
+  }),
+  EL3: clause({
+    title: z.string(),
+    rule: z.string(),
+    maxVariantsPerBand: Invariant,
   }),
 });
 
@@ -393,7 +468,7 @@ const FocusDomain = z.object({
   }),
 });
 
-// ---- Domain G: Page Layout & Shell Policies (PL1-PL6) ----
+// ---- Domain J: Page Layout & Shell Policies (PL1-PL6) ----
 
 const PageWidthTier = z.object({
   token: z.enum(PAGE_WIDTH_TOKENS),
@@ -548,6 +623,19 @@ export interface SizingDomainGrammar {
     hitTargetFloor: InvariantGrammar;
     boxSizingInvariant: 'border-box';
   };
+  SZ3: ClauseGrammar & {
+    title: string;
+    rule: string;
+    /** Icon size over font size, before snapping to the icon scale. */
+    iconTextRatio: number;
+    /** The icon token of each type role, and the one of an icon-only button whose label would have that role. */
+    pairs: { text: ThemeToken; icon: ThemeToken; iconOnly?: ThemeToken | undefined }[];
+    labelRule: string;
+    iconOnlyRule: string;
+    bareRule: string;
+    emphasisRule: string;
+    ownBoxRule: string;
+  };
 }
 
 export interface TypeRoleStepGrammar {
@@ -576,6 +664,8 @@ export interface TypographyDomainGrammar {
     weights: {
       regular: { value: 400; utility: 'font-normal'; uses: string };
       medium: { value: 500; utility: 'font-medium'; uses: string };
+      /** The one heavier weight. A theme sets it, so the grammar names the token and not a number. */
+      emphasis: { token: ThemeToken; utility: 'font-emphasis'; uses: string };
       banned: string[];
     };
     inkHierarchy: { tier: number; token: string; role: string }[];
@@ -630,6 +720,16 @@ export interface TypographyDomainGrammar {
       };
     };
   };
+  TL5: ClauseGrammar & {
+    title: string;
+    paragraphRule: string;
+    /** Paragraph gap over the leading (line height minus font size). */
+    paragraphGapRatio: number;
+    emphasisRule: string;
+    headingRule: string;
+    voiceRule: string;
+    nestingRule: string;
+  };
 }
 
 export interface GeometryDomainGrammar {
@@ -653,6 +753,31 @@ export interface GeometryDomainGrammar {
     rule: string;
     restingCue: string;
     floatingCues: string[];
+  };
+}
+
+export interface EmphasisDomainGrammar {
+  id: 'emphasis';
+  title: string;
+  EL1: ClauseGrammar & {
+    title: string;
+    ladder: ['ghost', 'soft', 'solid'];
+    rule: string;
+    /** When the edge variant fits; it is an exception, not a rung. */
+    outlineRule: string;
+    neverDuplicate: string[];
+  };
+  EL2: ClauseGrammar & {
+    title: string;
+    rule: string;
+    roles: { id: EmphasisRole; rung: EmphasisRung; use: string; components: string[] }[];
+    /** What a container inside another surface takes. */
+    nestingRule: string;
+  };
+  EL3: ClauseGrammar & {
+    title: string;
+    rule: string;
+    maxVariantsPerBand: InvariantGrammar;
   };
 }
 
@@ -748,6 +873,7 @@ export interface DesignGrammar {
     typography: TypographyDomainGrammar;
     geometry: GeometryDomainGrammar;
     composition: CompositionDomainGrammar;
+    emphasis: EmphasisDomainGrammar;
     alignment: AlignmentDomainGrammar;
     focus: FocusDomainGrammar;
   };
@@ -765,6 +891,7 @@ export const DesignGrammar: z.ZodType<DesignGrammar> = z.object({
     typography: TypographyDomain,
     geometry: GeometryDomain,
     composition: CompositionDomain,
+    emphasis: EmphasisDomain,
     alignment: AlignmentDomain,
     focus: FocusDomain,
   }),
@@ -775,6 +902,18 @@ const rolesOfKind = (kind: 'gap' | 'inset'): SpaceRole[] =>
   SPACE_ROLES.filter(
     (r) => SPACE_ROLE_SCALE[r].kind === kind || SPACE_ROLE_SCALE[r].kind === 'both',
   );
+
+const themeToken = (name: string): ThemeToken | undefined => THEME_TOKENS.find((t) => t === name);
+
+/** Every type role with the icon token named after it. The tokens hold the result of SZ3, so no size is written here. */
+const TEXT_ICON_PAIRS: { text: ThemeToken; icon: ThemeToken; iconOnly?: ThemeToken }[] =
+  Object.keys(TEXT_ICON_PAIR).flatMap((role) => {
+    const text = themeToken(`text-${role}`);
+    const icon = themeToken(`icon-${role}`);
+    const iconOnly = themeToken(`icon-only-${role}`);
+    if (text === undefined || icon === undefined) return [];
+    return [{ text, icon, ...(iconOnly === undefined ? {} : { iconOnly }) }];
+  });
 
 const BREAKPOINT_REASON =
   'Viewport widths where the layout components switch; a theme changes sizes, not these switch points.';
@@ -801,6 +940,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         neverDuplicate: [
           'Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.',
           'Do not nest a bordered card inside another card.',
+          'Never put a third enclosure inside two others: count every surface, tray and bordered box around the content, and separate the innermost group with space instead.',
           'Do not combine a resting hairline edge with a floating drop shadow on the same element.',
           'Do not stack border and recessed fill emphasis on the same control: SegmentedControl soft uses a borderless recessed track with a flat thumb (zero thumb shadow or ring), outline uses a bordered transparent track, and ghost is bare trackless; Button and IconButton keep soft, outline, and ghost visually distinct.',
           'Never highlight selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised; always use the muted bg-fill-selected state layer across light and dark themes.',
@@ -1130,7 +1270,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
 
     sizing: {
       id: 'sizing',
-      title: 'Sizing & Density Law (SZ1-SZ2)',
+      title: 'Sizing & Density Law (SZ1-SZ3)',
       SZ1: {
         title: '4-Family Screen Sizing & Density Scale',
         rule: 'Each component family scales height, horizontal padding, text role, and icon size together so sizes stay visually proportional.',
@@ -1142,7 +1282,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             defaultSize: 'md',
             compact: 'One notch down (field-compact).',
             notes:
-              'Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg).',
+              'Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-prose).',
           },
           {
             id: 'static-badge',
@@ -1196,11 +1336,27 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         },
         boxSizingInvariant: 'border-box',
       },
+      SZ3: {
+        title: 'Icon Size by Text Role',
+        rule: 'An icon takes its size from the text beside it: the font size times the ratio, snapped to the nearest step of the icon scale. Name it by the role (size-icon-body with text-body), and a theme that changes the type scale moves the icon with the text.',
+        iconTextRatio: ICON_TEXT_RATIO,
+        pairs: TEXT_ICON_PAIRS,
+        labelRule:
+          'In a row with more than one text, the label decides, not the meta or the shortcut after it.',
+        iconOnlyRule:
+          'A button without a label takes one step more than the same button with one (size-icon-only-body), because the icon carries the weight of the label too. IconButton does this for you.',
+        bareRule:
+          'Icons have no background. A tile behind an icon is for the face of an object, the way an avatar is for a person, and one kind of object keeps one icon everywhere.',
+        emphasisRule:
+          'Emphasise an icon with size or with the selected stroke (SZ2), never with a background colour.',
+        ownBoxRule:
+          'A mark inside its own control (the check of a checkbox, the circle of a step), a drag handle and a picture above centred text follow their box and not the text.',
+      },
     },
 
     typography: {
       id: 'typography',
-      title: 'Typography & Pairing Grammar (TL1-TL4)',
+      title: 'Typography & Pairing Grammar (TL1-TL5)',
       TL1: {
         title: 'Type Floor, 10-Step UI Scale & Responsive Step-Down',
         minFloor: {
@@ -1279,6 +1435,11 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             value: 500,
             utility: 'font-medium',
             uses: 'Control labels, title-sm subheadings, KPI eyebrows, table headers, and interactive row labels.',
+          },
+          emphasis: {
+            token: 'weight-emphasis',
+            utility: 'font-emphasis',
+            uses: 'Emphasised words inside body text, with primary ink (TL5). Not for headings, labels or buttons.',
           },
           banned: ['font-semibold', 'font-bold', 'font-extrabold', 'font-black'],
         },
@@ -1415,6 +1576,20 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           },
         },
       },
+      TL5: {
+        title: 'Long-Form Reading Rhythm',
+        paragraphRule:
+          'Separate paragraphs with space, never with a looser line height. The space comes from the type, so density does not narrow it.',
+        paragraphGapRatio: 2,
+        emphasisRule:
+          'Emphasised words inside body text take the emphasis weight and primary ink together (font-emphasis text-text). On a surface whose text has its own ink, such as a soft status notice or an inverse surface, they keep that ink.',
+        headingRule:
+          'Headings, labels and buttons stay on font-normal and font-medium. A heading takes font-emphasis only when those two cannot show the difference, and the reason is recorded next to it.',
+        voiceRule:
+          'When one flow mixes kinds of content (a reply, a thought, a tool result), tell each kind apart with one signal: material, size or ink. Do not add a rule or a border on top of it.',
+        nestingRule:
+          'Show nesting with an indent before a vertical rule: space first, then surface, then a line (BL1).',
+      },
     },
 
     geometry: {
@@ -1456,7 +1631,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         {
           id: 'emphasis-budget',
           title: 'Emphasis budget',
-          rule: 'At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control.',
+          rule: 'At most one Button solid ink action per viewport band, and one more in each open floating layer (dialog, sheet, popover, side panel), because a layer is a band of its own. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. The role of an action picks its rung (EL2): solid for the primary action, soft for a secondary one, ghost for a quiet one; never combine border and fill emphasis on one control.',
         },
         {
           id: 'opaque-matte-surfaces',
@@ -1470,8 +1645,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         },
         {
           id: 'calm-typography',
-          title: 'Calm 400/500 typography',
-          rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold.',
+          title: 'Calm typography',
+          rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold.',
         },
       ],
       archetypes: compositionArchetypes,
@@ -1520,6 +1695,15 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Couple height, padding, text role, and icon size across every step of the sizing family.',
         },
         {
+          id: 'tiled-glyph',
+          name: 'Tiled Glyph',
+          violates: 'SZ3',
+          symptom:
+            'Putting every icon of a list, a menu or a feature row on its own coloured tile, so the tiles are seen before the words.',
+          remedy:
+            'Set the icon bare beside its label at the size of the text role; keep a tile only for the face of an object.',
+        },
+        {
           id: 'multi-line-centering',
           name: 'Multi-Line Centering',
           violates: 'SZ2',
@@ -1535,7 +1719,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           symptom:
             'Rendering two or more Button variant="solid" ink actions inside the same viewport band.',
           remedy:
-            'Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost.',
+            'Keep one solid primary action per band and per open floating layer, and step the others down to soft or ghost.',
         },
         {
           id: 'raised-active-nav-row',
@@ -1545,6 +1729,33 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer.',
           remedy:
             'Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes.',
+        },
+        {
+          id: 'stroke-escalation',
+          name: 'Stroke Escalation',
+          violates: 'EL1',
+          symptom:
+            'Adding a border to a control or a container to make it stand out, or picking outline as a step between soft and solid.',
+          remedy:
+            'Raise emphasis by fill: move one rung up (ghost, soft, solid), and keep outline for a boundary on a surface of the same lightness.',
+        },
+        {
+          id: 'nested-outline',
+          name: 'Nested Outline',
+          violates: 'EL1',
+          symptom:
+            'Two containers one level apart that both draw a line, which reads as a wireframe.',
+          remedy:
+            'Keep one line per nesting chain: when the parent has a line, separate the child by fill or space.',
+        },
+        {
+          id: 'variant-drift',
+          name: 'Variant Drift',
+          violates: 'EL3',
+          symptom:
+            'The same notice or the same field shown in a different variant from screen to screen or band to band.',
+          remedy:
+            'Pick the variant by role (EL2) and leave it unset where the default fits, so equal roles look equal.',
         },
         {
           id: 'decorative-chromaticity',
@@ -1582,7 +1793,73 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           remedy:
             'Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable.',
         },
+        {
+          id: 'weight-only-emphasis',
+          name: 'Weight-only Emphasis',
+          violates: 'TL5',
+          symptom:
+            'Marking a phrase in secondary body text with a heavier weight alone, or with font-medium, so it hardly stands out, least of all in Hangul.',
+          remedy:
+            'Give the phrase the emphasis weight and primary ink together: font-emphasis text-text.',
+        },
+        {
+          id: 'railed-nesting',
+          name: 'Railed Nesting',
+          violates: 'TL5',
+          symptom:
+            'Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above.',
+          remedy: 'Indent the nested block and leave out the line.',
+        },
       ],
+    },
+
+    emphasis: {
+      id: 'emphasis',
+      title: 'Emphasis Law (EL1-EL3)',
+      EL1: {
+        title: 'Emphasis Ladder',
+        ladder: ['ghost', 'soft', 'solid'],
+        rule: 'Emphasis rises by fill: ghost has none, soft lays a quiet fill, solid inverts to ink. A theme changes how a rung is drawn, never which rung a role takes.',
+        outlineRule:
+          'outline is not a rung. It is the hairline of BL1 on a control or a container, the exception for a boundary on a surface of the same lightness, where a fill alone would not show.',
+        neverDuplicate: [
+          'Never give one element the same emphasis twice, by a fill and by a border.',
+          'Never draw a line on two containers one level apart: when the parent has a line, the child separates by fill or space.',
+          'Never add a border to raise emphasis; move one rung up instead.',
+        ],
+        expression: {
+          light: 'soft is a fill with no line, on fields, notices and containers alike.',
+          dark: 'Containers and notices are a fill with no line; only a soft field draws one faint line (field-edge), because its fill sits close to the page.',
+        },
+      },
+      EL2: {
+        title: 'Role-to-Rung Matrix',
+        rule: 'Pick the variant by the role the element plays, not by the component or the look. The default variant of every component is the rung of its role, so leave variant unset unless the element plays another role.',
+        roles: EMPHASIS_ROLE_IDS.map((id) => ({
+          id,
+          rung: EMPHASIS_ROLES[id].rung,
+          use: EMPHASIS_ROLES[id].use,
+          components: Object.entries(COMPONENT_EMPHASIS)
+            .filter(([, spec]) => spec.roles[0] === id)
+            .map(([name]) => name),
+        })),
+        nestingRule: `${Object.entries(COMPONENT_EMPHASIS)
+          .filter(([, spec]) => spec.nests)
+          .map(([name]) => name)
+          .join(
+            ', ',
+          )} take the nested-container rung on their own inside another surface (${SURFACE_SCOPES.join(', ')}). Separate the nested group with its own heading and space.`,
+      },
+      EL3: {
+        title: 'Rung Uniformity',
+        rule: 'Inside one band the same role takes the same rung, and one component shows at most two variants. A third one means a role was picked by look.',
+        maxVariantsPerBand: {
+          value: 2,
+          unit: 'count',
+          reason:
+            'With three looks of one component side by side no look carries a meaning; no theme changes that.',
+        },
+      },
     },
 
     alignment: {
@@ -1632,7 +1909,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
     },
   },
   pagePolicies: {
-    title: 'Domain G: Page Layout & Shell Policies (PL1-PL6)',
+    title: 'Domain J: Page Layout & Shell Policies (PL1-PL6)',
     summary:
       'App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
     pageWidths: [

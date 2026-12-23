@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Container style: ghost (default) or soft.',
     radius: 'Landmark radius; unset = none.',
     gap: 'Space between the items of a run: auto or a gap token.',
-    size: 'Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.',
+    size: 'Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 16 by the text. Nested links keep 24, 28, 30, 32.',
     heading: 'NavListGroup prop. Section heading text.',
     headingAction: 'NavListGroup prop. One IconButton xs at the end of the heading.',
     addLabel:

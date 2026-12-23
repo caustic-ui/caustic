@@ -45,12 +45,14 @@ Read a reference only when the step below sends you to it.
    Narrow with `--scope core|studio|all`, `--category`. → [reference/routing.md](reference/routing.md)
 3. **Expand.** Run `npx @caustic-ui/cli show <id…> --depth api` for all chosen components to get full Root **and Compound Sub-part** props, defaults, `labelRequired`, guidance, and `consider` alternatives before writing JSX.
    → [reference/composition.md](reference/composition.md)
-4. **Build.** Compose parts inside their parents, pass labels, style with token utilities only (spacing by relationship role: `gap-blocks`, `gap-sections`, `p-card`), prefer Caustic layout primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `PageContainer`) and `@container` queries over custom CSS grids or `md:` breakpoints (reserve hand-written grids for fixed-track UI or PL6 bespoke compositions), keep primary CTA neutral ink (`variant="solid"`), give secondary actions `variant="soft"` or `variant="outline"` and quiet actions `variant="ghost"` (never decorative `tone="info|success|warning"`), and never nest `<Card>` inside `<Card>` or wrap plain sections in Card Soup.
+4. **Build.** Compose parts inside their parents, pass labels, style with token utilities only (spacing by relationship role: `gap-blocks`, `gap-sections`, `p-card`), prefer Caustic layout primitives (`AutoGrid`, `BentoGrid`, `SplitLayout`, `PageContainer`) and `@container` queries over custom CSS grids or `md:` breakpoints (reserve hand-written grids for fixed-track UI or PL6 bespoke compositions), pick `variant` by role (emphasis law below; never decorative `tone="info|success|warning"`), and never nest `<Card>` inside `<Card>` or wrap plain sections in Card Soup.
    → [reference/tokens.md](reference/tokens.md)
 5. **Check.** `npx @caustic-ui/cli check <files…>`. Fix every error; read each warning and fix it or say why it stays. Each
    finding names its rule and a fix. → [reference/check.md](reference/check.md)
 6. **Critique.** One short pass against the Caustic Design Grammar: hierarchy, density, ink first, depth, agent screens,
    focus. Fix what it finds, then run `npx @caustic-ui/cli check` again. → [reference/critique.md](reference/critique.md)
+
+**Emphasis law.** Emphasis rises by fill: `ghost`, then `soft`, then `solid`. The role decides the rung (`npx @caustic-ui/cli grammar emphasis`), the same in light and dark, and the defaults already follow it, so leave `variant` unset unless the element plays another role. `outline` is not a rung: it is the exception for a boundary on a surface of the same lightness. Two containers one level apart never both draw a line. At most one `solid` action per band, and one more in each open floating layer (dialog, sheet, popover, side panel). A container inside another surface (`Card` in a `Dialog`, `SettingsList` in a `Card`) turns `ghost` on its own: give it a heading and space instead of a fill or a border, and never build a third enclosure.
 
 Keep the loop small: route and expand only what the current region needs, and check before you critique.
 

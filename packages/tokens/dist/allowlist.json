@@ -69,7 +69,8 @@
   ],
   "fontWeights": [
     "normal",
-    "medium"
+    "medium",
+    "emphasis"
   ],
   "arbitraryPx": [
     "0.5px",
@@ -99,6 +100,7 @@
     "border-subtle",
     "border",
     "border-strong",
+    "field-edge",
     "fill-hover",
     "fill-pressed",
     "fill-selected",

@@ -8,6 +8,7 @@ import {
   type Shadow,
 } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Foundation 2.0 (D8). Axes: variant (flush hairline rows or separated matte surface cards),
 // radius (BlockRadius: items are containers, no full), shadow (floating only, a card may lift), size
@@ -37,7 +38,7 @@ export const accordionVariants: VariantFn<AccordionVariantAxes> = cva('grid w-fu
       className: 'gap-sm',
     },
   ],
-  defaultVariants: { variant: 'flush', gap: 'auto' },
+  defaultVariants: { variant: emphasisDefault.Accordion, gap: 'auto' },
 });
 
 type AccordionItemVariantAxes = {
@@ -61,7 +62,7 @@ export const accordionItemVariants: VariantFn<AccordionItemVariantAxes> = cva(
       radius: blockRadiusClass,
       shadow: shadowFlatClass,
     },
-    defaultVariants: { variant: 'flush', shadow: 'none' },
+    defaultVariants: { variant: emphasisDefault.Accordion, shadow: 'none' },
   },
 );
 
@@ -91,7 +92,7 @@ export const accordionTriggerVariants: VariantFn<AccordionTriggerVariantAxes> = 
         separated: `${CARD_HEAD} hover:bg-fill-hover`,
       },
     },
-    defaultVariants: { size: 'md', variant: 'flush' },
+    defaultVariants: { size: 'md', variant: emphasisDefault.Accordion },
   },
 );
 
@@ -100,16 +101,16 @@ export const accordionGlyphClass = 'shrink-0 text-text-tertiary group-disabled:t
 
 type AccordionIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
-/** Leading icon wrapper: one line tall so the glyph centres on line 1 and scales with the trigger size. */
+/** Leading icon and chevron box: one line tall so the glyph centres on line 1, sized by the trigger's text. */
 export const accordionIconVariants: VariantFn<AccordionIconVariantAxes> = cva(
   'inline-flex h-lh shrink-0 items-center',
   {
     variants: {
       size: {
-        xs: '[&_svg]:size-icon-sm',
-        sm: '[&_svg]:size-icon-md',
-        md: '[&_svg]:size-icon-md',
-        lg: '[&_svg]:size-icon-lg',
+        xs: '[&_svg]:size-icon-small',
+        sm: '[&_svg]:size-icon-body',
+        md: '[&_svg]:size-icon-body',
+        lg: '[&_svg]:size-icon-prose',
       },
     },
     defaultVariants: { size: 'md' },
@@ -129,7 +130,7 @@ export const accordionHeaderVariants: VariantFn<AccordionHeaderVariantAxes> = cv
       separated: 'rounded-[inherit] data-[state=open]:rounded-b-none',
     },
   },
-  defaultVariants: { variant: 'flush' },
+  defaultVariants: { variant: emphasisDefault.Accordion },
 });
 
 type AccordionContentVariantAxes = {
@@ -139,7 +140,7 @@ type AccordionContentVariantAxes = {
 /** The body. Its height animates in the motion Collapse (accordion.tsx), so the padding sits here, inside the animated
  *  box, and the card inset lives here too (moved off the item with the trigger's). */
 export const accordionContentVariants: VariantFn<AccordionContentVariantAxes> = cva(
-  'max-w-measure-body text-body text-pretty text-text-secondary',
+  'max-w-measure-body text-body text-pretty text-text-secondary [&>:is(b,strong)]:text-text [&>p_:is(b,strong)]:text-text',
   {
     variants: {
       variant: {
@@ -147,6 +148,6 @@ export const accordionContentVariants: VariantFn<AccordionContentVariantAxes> = 
         separated: 'px-card pb-card',
       },
     },
-    defaultVariants: { variant: 'flush' },
+    defaultVariants: { variant: emphasisDefault.Accordion },
   },
 );

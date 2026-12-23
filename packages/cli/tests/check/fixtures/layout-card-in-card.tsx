@@ -1,7 +1,7 @@
 import { Card, CardBody, WellCard } from '@caustic-ui/react';
 
 function InnerPanel() {
-  return <Card>nested through local helper</Card>;
+  return <Card variant="surface">nested through local helper</Card>;
 }
 
 export function NestedCards() {
@@ -9,19 +9,23 @@ export function NestedCards() {
     <div className="grid gap-16">
       <Card>
         <CardBody>
-          <Card>card in card</Card>
+          <Card variant="surface">card in card</Card>
           <WellCard>well in card</WellCard>
           <InnerPanel />
         </CardBody>
       </Card>
       <WellCard>
-        <Card>card in well</Card>
+        <Card variant="outline">card in well</Card>
         <WellCard>well in well</WellCard>
       </WellCard>
       <div className="grid gap-4 rounded-lg bg-bg-sunken p-4">
         <Card>sibling one</Card>
         <WellCard>sibling two</WellCard>
       </div>
+      <Card>
+        <Card>ghost inside a surface</Card>
+        <Card variant="ghost">ghost by name</Card>
+      </Card>
     </div>
   );
 }

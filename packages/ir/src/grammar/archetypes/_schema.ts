@@ -92,6 +92,10 @@ export type ZoneSurface = (typeof ZONE_SURFACES)[number];
 export const ZONE_EMPHASES = ['focal', 'primary', 'supporting', 'chrome'] as const;
 export type ZoneEmphasis = (typeof ZONE_EMPHASES)[number];
 
+/** A zone rests on ghost (no fill of its own) or soft (a quiet fill). solid belongs to an action, never to a region. */
+export const ZONE_RUNGS = ['ghost', 'soft'] as const;
+export type ZoneRung = (typeof ZONE_RUNGS)[number];
+
 export const ZONE_BORDERS = [
   'none',
   'hairline',
@@ -147,6 +151,8 @@ export interface ArchetypeZone {
   slot: string;
   surface: ZoneSurface;
   emphasis: ZoneEmphasis;
+  /** The rung of the emphasis ladder (EL1) the region takes. Unset, it follows from the surface (zoneRung). */
+  rung?: ZoneRung | undefined;
   pad: SpaceRoleOrNone;
   measure?: MeasureToken | undefined;
   radius?: RadiusTokenId | undefined;
@@ -223,6 +229,7 @@ const ArchetypeZoneSchema: z.ZodType<ArchetypeZone> = z.object({
   slot: kebabId,
   surface: z.enum(ZONE_SURFACES),
   emphasis: z.enum(ZONE_EMPHASES),
+  rung: z.enum(ZONE_RUNGS).optional(),
   pad: InsetRoleRef,
   measure: z.enum(MEASURE_TOKENS).optional(),
   radius: z.enum(RADIUS_TOKENS).optional(),

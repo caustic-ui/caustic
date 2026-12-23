@@ -62,9 +62,9 @@ export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
         soft: 'px-16 hover:bg-fill-hover data-[state=active]:bg-(--tab-soft) data-[state=active]:text-(--tab-text) disabled:data-[state=active]:bg-surface-muted group-data-[moving]/tabs-list:transition-none group-data-[moving]/tabs-list:data-[state=active]:not-disabled:bg-transparent',
       },
       size: {
-        sm: 'h-control-md text-small font-medium [:where(&)_svg]:size-icon-sm',
-        md: 'h-tab-h text-body font-medium [:where(&)_svg]:size-icon-md',
-        lg: 'h-control-xl text-body font-medium [:where(&)_svg]:size-icon-md',
+        sm: 'h-control-md text-small font-medium [:where(&)_svg]:size-icon-small',
+        md: 'h-tab-h text-body font-medium [:where(&)_svg]:size-icon-body',
+        lg: 'h-control-xl text-body font-medium [:where(&)_svg]:size-icon-body',
       },
       // The soft tab corner. Underline tabs draw none: the list passes 'none' for them.
       radius: radiusClass,

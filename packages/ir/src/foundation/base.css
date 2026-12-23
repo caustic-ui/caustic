@@ -35,6 +35,9 @@ body {
   ::before, ::after { corner-shape: inherit; }
   [class*="before:rounded-full"]::before, [class*="after:rounded-full"]::after { corner-shape: round; }
 }
+/* Emphasis inside body text takes the emphasis token, not the browser's bold (TL5). A part that is a title or a label sets
+   its own weight with a utility, which wins over this rule. */
+b, strong { font-weight: var(--cs-weight-emphasis); }
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 :where(button, [role="button"], a, input, textarea, select, [tabindex]):focus-visible { outline: none; box-shadow: 0 0 0 1px var(--cs-focus-offset, var(--cs-color-surface)), 0 0 0 3px var(--cs-color-focus-ring); }

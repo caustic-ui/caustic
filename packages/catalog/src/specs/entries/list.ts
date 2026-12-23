@@ -108,7 +108,7 @@ export const entry: CatalogEntryInput = defineEntry({
     rowSize:
       'Row size: minimum height 40, 48, 52, 64. With dividers false the gap between the rows steps with it: 2, 4, 4, 8 (there is no separate row gap prop).',
     variant:
-      'List surface. grouped (default) = borderless matte bg-surface container with quiet border-subtle row dividers; ghost = bare transparent rows. The list has no tone.',
+      'List surface. grouped (default) = borderless matte bg-surface container with quiet border-subtle row dividers; ghost = bare transparent rows, the default inside another surface. The list has no tone.',
     radius: 'Corner radius of the surface by radius token. Default md (14).',
   },
   docs: {

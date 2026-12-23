@@ -300,7 +300,7 @@ export function ShowcasePage(): JSX.Element {
               <LumenMark />
             </span>
             <span className="truncate text-small text-text-tertiary">{activeWorkspace.name}</span>
-            <ChevronRight className="size-icon-xs shrink-0 text-text-tertiary" />
+            <ChevronRight className="size-icon-small shrink-0 text-text-tertiary" />
             <span className="truncate text-small font-medium text-text">{activeScreenLabel}</span>
           </div>
 
@@ -333,7 +333,7 @@ export function ShowcasePage(): JSX.Element {
                   />
                 </div>
                 <Button
-                  variant="outline"
+                  variant="soft"
                   size="xs"
                   iconStart={<Minimize2 />}
                   onClick={() => setFullscreen(false)}
@@ -409,7 +409,7 @@ export function ShowcasePage(): JSX.Element {
           </div>
 
           <Button
-            variant="outline"
+            variant="soft"
             size="xs"
             iconStart={<Maximize2 />}
             onClick={() => setFullscreen(true)}

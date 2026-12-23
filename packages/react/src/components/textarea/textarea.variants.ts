@@ -6,13 +6,14 @@ import {
   type FieldVariant,
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Textarea emphasis: the field family faces, plus bare (no face, edge, halo or padding) for a box that owns focus. */
 export type TextareaVariant = FieldVariant | 'bare';
 
 type TextareaVariantAxes = { variant?: TextareaVariant; size?: 'sm' | 'md' | 'lg' };
 
-// The field family faces of the Input (input.variants.ts): outline is the default field, soft the borderless recessed field, ghost the bare inline field.
+// The field family faces of the Input (input.variants.ts): soft is the default field, ghost the bare inline field, outline the exception on a surface of the same lightness.
 // Focus keeps the edge (or lifts soft to surface) and adds the focus ring (--cs-focus) around it.
 // Invalid, readonly and disabled apply only where the field is enabled, so a disabled field drops them.
 // The state faces (invalid edge, disabled fill and edge, forced-colours border and outline) belong to the three faced
@@ -52,7 +53,7 @@ export const textareaVariants: VariantFn<TextareaVariantAxes> = cva(
       },
       { size: 'sm', variant: ['outline', 'soft', 'ghost'], className: 'p-2' },
     ],
-    defaultVariants: { variant: 'outline', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.Textarea, size: 'md' },
   },
 );
 

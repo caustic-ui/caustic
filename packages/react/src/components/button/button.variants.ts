@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Button emphasis tiers: solid (primary fill), soft (secondary matte fill), outline (bordered surface), ghost (quiet action). */
 export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
@@ -48,10 +49,10 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
       // Kept for compatibility; default heights match the control/field scale (xs 28, sm 32, md 36, lg 40).
       fieldHeight: { true: '', false: '' },
       size: {
-        xs: 'h-control-md gap-icon-text-sm px-12 text-small [:where(&)_svg]:size-icon-sm',
-        sm: 'h-field-sm gap-icon-text px-16 text-body [:where(&)_svg]:size-icon-md',
-        md: 'h-field-md gap-icon-text px-16 text-body [:where(&)_svg]:size-icon-md',
-        lg: 'h-field-lg gap-icon-text px-24 text-prose [:where(&)_svg]:size-icon-lg',
+        xs: 'h-control-md gap-icon-text-sm px-12 text-small [:where(&)_svg]:size-icon-small',
+        sm: 'h-field-sm gap-icon-text px-16 text-body [:where(&)_svg]:size-icon-body',
+        md: 'h-field-md gap-icon-text px-16 text-body [:where(&)_svg]:size-icon-body',
+        lg: 'h-field-lg gap-icon-text px-24 text-prose [:where(&)_svg]:size-icon-prose',
       },
     },
     compoundVariants: [
@@ -168,7 +169,12 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
         className: `bg-transparent text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed ${CLEAR}`,
       },
     ],
-    defaultVariants: { tone: 'neutral', variant: 'solid', size: 'md', fieldHeight: false },
+    defaultVariants: {
+      tone: 'neutral',
+      variant: emphasisDefault.Button,
+      size: 'md',
+      fieldHeight: false,
+    },
   },
 );
 

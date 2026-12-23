@@ -22,8 +22,10 @@ import {
   surfaceRatioSpace,
   type SpaceRoleSpecLike,
   componentNameProblems,
+  emphasisTableProblems,
 } from '@caustic-ui/catalog';
 import { twCompiler } from './tw.ts';
+import { RULES as EMPHASIS_RULES } from './checks/emphasis-language.ts';
 import {
   checkComponent,
   RULES as COLOR_RULES,
@@ -1018,6 +1020,24 @@ const typographyCases: TypographyCase[] = [
   },
   {
     rule: 'type.no-semibold-arbitrary',
+    hit: false,
+    name: 'font-emphasis on words inside body text',
+    src: v("export const x = cva('font-emphasis text-text');"),
+  },
+  {
+    rule: 'type.emphasis-heading',
+    hit: false,
+    name: 'font-emphasis beside a body role',
+    src: v("export const x = cva('text-body font-emphasis text-text');"),
+  },
+  {
+    rule: 'type.emphasis-heading',
+    hit: true,
+    name: 'font-emphasis on a heading role',
+    src: v("export const x = cva('text-title-sm text-balance font-emphasis');"),
+  },
+  {
+    rule: 'type.no-semibold-arbitrary',
     hit: true,
     name: 'arbitrary text-[15px] disallowed',
     src: v("export const x = cva('text-[15px]');"),
@@ -1345,9 +1365,13 @@ console.log(
 );
 
 // ── G-4: gateway rule names never collide with each other, with grammar clause numbers, or with `caustic check` rules ──
-const gatewayNames = [COLOR_RULES, SPATIAL_RULES, TYPOGRAPHY_RULES, GEOMETRY_RULES].flatMap((r) =>
-  Object.values(r),
-);
+const gatewayNames = [
+  COLOR_RULES,
+  SPATIAL_RULES,
+  TYPOGRAPHY_RULES,
+  GEOMETRY_RULES,
+  EMPHASIS_RULES,
+].flatMap((r) => Object.values(r));
 const clauseLike = /^(?:BL|SL|SZ|TL|GL|PL|EL|AL|DL|IL)\d+$/;
 const checkRuleIds = new Set<string>(CHECK_RULE_IDS);
 const nameProblems = [
@@ -1402,7 +1426,7 @@ const cssVarFailed = cssVarCase.join() !== 'x.ts: --spacing-bezel';
 console.log(`${cssVarFailed ? 'MISS ' : 'CATCH'} G0-S3 only the undeclared --spacing-bezel`);
 
 // ── G-8 to G-11: the space role gates of `pnpm ir`, each caught on a bad table and clean on today's roles ──
-// G-12, the last cases, is the archetype text gate of `pnpm catalog`.
+// G-12 is the archetype text gate of `pnpm catalog`; G-5, the last cases, compares the role table with the component defaults.
 // Today's roles as a source table, read back from the generated scale: an alias or a ratio carries nothing else.
 const isRatioRole = (r: string): r is keyof typeof SURFACE_RATIOS =>
   Object.hasOwn(SURFACE_RATIOS, r);
@@ -1557,6 +1581,39 @@ const gateCases: { gate: string; name: string; problems: string[]; expect: 'catc
     problems: componentNameProblems('archetype x', { reason: 'A card beside two cards.' }, [
       'Card',
     ]),
+    expect: 'pass',
+  },
+  {
+    gate: 'G-5',
+    name: 'a default that is not the rung of its role',
+    problems: emphasisTableProblems(
+      { Input: { values: ['soft', 'outline'], default: 'outline' } },
+      { Input: { roles: ['field'] } },
+      {},
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-5',
+    name: 'a variant prop with no role and no reason',
+    problems: emphasisTableProblems({ Panel: { values: ['soft'], default: 'soft' } }, {}, {}),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-5',
+    name: 'defaults on the rung of their role, a named value and an exempt export',
+    problems: emphasisTableProblems(
+      {
+        Input: { values: ['soft', 'outline'], default: 'soft' },
+        Card: { values: ['surface', 'ghost'], default: 'surface' },
+        Tabs: { values: ['underline'], default: 'underline' },
+      },
+      {
+        Input: { roles: ['field'] },
+        Card: { roles: ['section-container'], values: { soft: 'surface' }, nests: true },
+      },
+      { Tabs: 'The underline marks the current tab.' },
+    ),
     expect: 'pass',
   },
 ];

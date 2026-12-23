@@ -6,6 +6,7 @@ import {
   type Shadow,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type StackRowVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -39,7 +40,12 @@ export const stackRowVariants: VariantFn<StackRowVariantAxes> = cva(
       // A row that acts as one target (it has an onClick, and is not disabled or readOnly) presses like a control.
       pressable: { true: 'press', false: '' },
     },
-    defaultVariants: { variant: 'ghost', radius: 'sm', shadow: 'none', size: 'md' },
+    defaultVariants: {
+      variant: emphasisDefault.StackRow,
+      radius: 'sm',
+      shadow: 'none',
+      size: 'md',
+    },
   },
 );
 

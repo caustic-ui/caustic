@@ -55,23 +55,10 @@ const effectLabels: PropertyStackLabels = {
 // The editor of the shadow row: a plain grid of NumberFields.
 const shadowEditor = (
   <div className="grid grid-cols-2 gap-8">
-    <NumberField variant="outline" aria-label="Shadow X" label="X" defaultValue={0} suffix="px" />
-    <NumberField variant="outline" aria-label="Shadow Y" label="Y" defaultValue={8} suffix="px" />
-    <NumberField
-      variant="outline"
-      aria-label="Shadow blur"
-      label="Blur"
-      defaultValue={24}
-      min={0}
-      suffix="px"
-    />
-    <NumberField
-      variant="outline"
-      aria-label="Shadow spread"
-      label="Spread"
-      defaultValue={0}
-      suffix="px"
-    />
+    <NumberField aria-label="Shadow X" label="X" defaultValue={0} suffix="px" />
+    <NumberField aria-label="Shadow Y" label="Y" defaultValue={8} suffix="px" />
+    <NumberField aria-label="Shadow blur" label="Blur" defaultValue={24} min={0} suffix="px" />
+    <NumberField aria-label="Shadow spread" label="Spread" defaultValue={0} suffix="px" />
   </div>
 );
 

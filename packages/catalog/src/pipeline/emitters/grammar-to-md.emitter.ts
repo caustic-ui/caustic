@@ -86,7 +86,7 @@ const formatHeights = (heights: Record<string, ThemeToken | InvariantGrammar>): 
 
 export function renderGrammarMarkdown(g: DesignGrammar): string {
   const { boundary, spatial, sizing, typography, geometry, composition } = g.domains;
-  const { alignment, focus } = g.domains;
+  const { emphasis, alignment, focus } = g.domains;
   const { pagePolicies } = g;
 
   const L: string[] = [
@@ -218,6 +218,23 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `- **Hit target floor:** >= ${invariant(sizing.SZ2.hitTargetFloor)}. ${sizing.SZ2.hitTargetFloor.reason}`,
     `- **Box sizing:** ${code(`box-sizing: ${sizing.SZ2.boxSizingInvariant}`)}`,
     '',
+    `### SZ3: ${sizing.SZ3.title}`,
+    '',
+    `${sizing.SZ3.rule} Ratio: ${sizing.SZ3.iconTextRatio}.`,
+    '',
+    '| Icon | Beside text | Icon-only button |',
+    '|---|---|---|',
+    ...sizing.SZ3.pairs.map(
+      (p) =>
+        `| ${token(p.icon)} | ${token(p.text)} | ${p.iconOnly === undefined ? 'same (the scale ends here)' : token(p.iconOnly)} |`,
+    ),
+    '',
+    `- **Label:** ${sizing.SZ3.labelRule}`,
+    `- **No label:** ${sizing.SZ3.iconOnlyRule}`,
+    `- **No background:** ${sizing.SZ3.bareRule}`,
+    `- **Emphasis:** ${sizing.SZ3.emphasisRule}`,
+    `- **Own box:** ${sizing.SZ3.ownBoxRule}`,
+    '',
 
     // ---- Domain D ----
     `## Domain D: ${typography.title}`,
@@ -237,6 +254,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `- **Regular (${typography.TL2.weights.regular.value}, ${code(typography.TL2.weights.regular.utility)}):** ${typography.TL2.weights.regular.uses}`,
     `- **Medium (${typography.TL2.weights.medium.value}, ${code(typography.TL2.weights.medium.utility)}):** ${typography.TL2.weights.medium.uses}`,
+    `- **Emphasis (${token(typography.TL2.weights.emphasis.token)}, ${code(typography.TL2.weights.emphasis.utility)}):** ${typography.TL2.weights.emphasis.uses}`,
     `- **Banned weights:** ${typography.TL2.weights.banned.map(code).join(', ')}`,
     `- **Ink hierarchy:** ${typography.TL2.inkHierarchy.map((i) => `${code(i.token)} (${i.role})`).join(' -> ')}`,
     `- **Slot color ownership:** ${typography.TL2.slotSpecificityRule}`,
@@ -271,6 +289,14 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `  - ${code('system')}: ${typography.TL4.fontSetup.modes.system}`,
     `  - URLs: Geist and Geist Mono ${code(typography.TL4.fontSetup.urls.geist)}; SUIT Variable stylesheet ${code(typography.TL4.fontSetup.urls.suit)}; SUIT Variable font file ${code(typography.TL4.fontSetup.urls.suitWoff2)}`,
     `  - Hangul unicode-range: ${code(typography.TL4.fontSetup.hangulUnicodeRange)}`,
+    '',
+    `### TL5: ${typography.TL5.title}`,
+    '',
+    `- **Paragraphs:** ${typography.TL5.paragraphRule} Gap between paragraphs >= ${typography.TL5.paragraphGapRatio} x (line height - font size).`,
+    `- **Emphasis:** ${typography.TL5.emphasisRule}`,
+    `- **Headings:** ${typography.TL5.headingRule}`,
+    `- **One signal per kind of content:** ${typography.TL5.voiceRule}`,
+    `- **Nesting:** ${typography.TL5.nestingRule}`,
     '',
 
     // ---- Domain E ----
@@ -333,6 +359,41 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     ),
     '',
 
+    // ---- Domain G ----
+    `## Domain G: ${emphasis.title}`,
+    '',
+    `### EL1: ${emphasis.EL1.title}`,
+    '',
+    `- **Ladder:** ${emphasis.EL1.ladder.map(code).join(' -> ')}`,
+    `- **Rule:** ${emphasis.EL1.rule}`,
+    `- **outline:** ${emphasis.EL1.outlineRule}`,
+    ...emphasis.EL1.neverDuplicate.map((line) => `- ${line}`),
+    ...(emphasis.EL1.expression
+      ? [
+          `- **Light:** ${emphasis.EL1.expression.light}`,
+          `- **Dark:** ${emphasis.EL1.expression.dark}`,
+        ]
+      : []),
+    '',
+    `### EL2: ${emphasis.EL2.title}`,
+    '',
+    emphasis.EL2.rule,
+    '',
+    '| Role | Rung | Use | Default of |',
+    '|---|---|---|---|',
+    ...emphasis.EL2.roles.map(
+      (r) =>
+        `| ${code(r.id)} | ${code(r.rung)} | ${esc(r.use)} | ${r.components.join(', ') || 'none'} |`,
+    ),
+    '',
+    `**Nesting:** ${emphasis.EL2.nestingRule}`,
+    '',
+    `### EL3: ${emphasis.EL3.title}`,
+    '',
+    `- **Rule:** ${emphasis.EL3.rule}`,
+    `- **Most variants of one component in a band:** ${invariant(emphasis.EL3.maxVariantsPerBand)}. ${emphasis.EL3.maxVariantsPerBand.reason}`,
+    '',
+
     // ---- Domain H ----
     `## Domain H: ${alignment.title}`,
     '',
@@ -368,7 +429,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `- **Focus ring:** ${focus.IL1.ringRule}`,
     '',
 
-    // ---- Domain G ----
+    // ---- Domain J ----
     `## ${pagePolicies.title}`,
     '',
     pagePolicies.summary,
@@ -420,7 +481,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
 const gutter = (t: ThemeToken): string =>
   `${code(t.replace(/^gap-/, 'px-'))} (${THEME_TOKEN_DEFAULT[t]} by default)`;
 
-const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL|AL|IL)\d+): /;
+const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL|EL|AL|IL)\d+): /;
 
 /** The ClauseId of a page policy id such as "PL4". */
 function asClauseId(id: string): ClauseId {
@@ -444,7 +505,7 @@ function withClauseChecks(lines: readonly string[]): string[] {
 }
 
 function clauseHeadingId(clause: string): ClauseId {
-  const m = /^(BL|SL|SZ|TL|GL|AL|IL)(\d+)$/.exec(clause);
+  const m = /^(BL|SL|SZ|TL|GL|EL|AL|IL)(\d+)$/.exec(clause);
   const n = Number(m?.[2]);
   switch (m?.[1]) {
     case 'BL':
@@ -455,6 +516,8 @@ function clauseHeadingId(clause: string): ClauseId {
       return `SZ${n}`;
     case 'TL':
       return `TL${n}`;
+    case 'EL':
+      return `EL${n}`;
     case 'AL':
       return `AL${n}`;
     case 'IL':

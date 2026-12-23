@@ -109,10 +109,10 @@ export const toastMark: VariantFn<ToastMarkVariantAxes> = cva('grid flex-none pl
     // start: the box matches the title's 1lh height so the glyph centres on the first text line. center: the box spans the whole text block (title and detail) and the glyph centres on it.
     align: { start: 'h-lh', center: 'row-span-2 self-center' },
     size: {
-      xs: '[&_svg]:size-icon-md',
-      sm: '[&_svg]:size-icon-md',
-      md: '[&_svg]:size-icon-lg',
-      lg: '[&_svg]:size-icon-lg',
+      xs: '[&_svg]:size-icon-small',
+      sm: '[&_svg]:size-icon-body',
+      md: '[&_svg]:size-icon-body',
+      lg: '[&_svg]:size-icon-body',
     },
   },
   defaultVariants: { tone: 'success', align: 'start', size: 'md' },

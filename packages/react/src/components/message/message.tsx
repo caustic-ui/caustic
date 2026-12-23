@@ -11,15 +11,16 @@ import {
   messageOrbVariants,
   messageVariants,
 } from './message.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Message steps sm, md (default) and lg. */
 type MessageSize = Extract<Size, 'sm' | 'md' | 'lg'>;
 
 /** The looks of a message: three bubbles and ghost (plain prose, no face, edge or inset). */
-type MessageVariant = Extract<Variant, 'subtle' | 'soft' | 'outline' | 'ghost'>;
+type MessageVariant = Extract<Variant, 'soft' | 'outline' | 'ghost'> | 'subtle';
 
 export interface MessageProps extends Omit<ComponentProps<'div'>, 'children'> {
-  /** Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset: prose on the page, such as an agent reply). */
+  /** Look of the message: soft (default), ghost (no face, edge or inset: prose on the page, such as an agent reply) or outline. subtle is deprecated and renders like soft. */
   variant?: MessageVariant;
   /** Corner radius of the bubble. Default md. */
   radius?: BlockRadius;
@@ -71,7 +72,7 @@ export function Message({
   return (
     <div
       data-slot="message"
-      data-variant={variant ?? 'soft'}
+      data-variant={variant ?? emphasisDefault.Message}
       aria-busy={busy}
       className={cn('group/message', messageVariants({ variant, radius, size }), className)}
       {...props}
@@ -79,7 +80,7 @@ export function Message({
       <div
         data-slot="message-body"
         data-streaming={streaming || undefined}
-        className={messageBodyVariants({ streaming })}
+        className={messageBodyVariants({ streaming, size })}
       >
         {children}
       </div>

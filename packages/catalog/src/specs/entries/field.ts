@@ -26,7 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
     optionalPlacement:
       'Where the optional mark sits. label (default): inside the label element, read as part of the label. row: a sibling after the label in the label row, outside the label element, so the control name stays the label alone.',
     variant:
-      'Face of the control inside the field: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline.',
+      'Face of the control inside the field: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline.',
     size: 'Size of the whole field across sm, md (default), and lg: steps the field gap, label type (caption for sm, body for md and lg), and control height (32, 36, 40; compact 28, 32, 36). A control that sets its own size keeps it. Unset = each control keeps its default size.',
     label: 'Visible label.',
     hint: 'Help text.',

@@ -22,6 +22,7 @@
         "neverDuplicate": [
           "Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.",
           "Do not nest a bordered card inside another card.",
+          "Never put a third enclosure inside two others: count every surface, tray and bordered box around the content, and separate the innermost group with space instead.",
           "Do not combine a resting hairline edge with a floating drop shadow on the same element.",
           "Do not stack border and recessed fill emphasis on the same control: SegmentedControl soft uses a borderless recessed track with a flat thumb (zero thumb shadow or ring), outline uses a bordered transparent track, and ghost is bare trackless; Button and IconButton keep soft, outline, and ghost visually distinct.",
           "Never highlight selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised; always use the muted bg-fill-selected state layer across light and dark themes."
@@ -439,7 +440,7 @@
     },
     "sizing": {
       "id": "sizing",
-      "title": "Sizing & Density Law (SZ1-SZ2)",
+      "title": "Sizing & Density Law (SZ1-SZ3)",
       "SZ1": {
         "title": "4-Family Screen Sizing & Density Scale",
         "rule": "Each component family scales height, horizontal padding, text role, and icon size together so sizes stay visually proportional.",
@@ -455,7 +456,7 @@
             },
             "defaultSize": "md",
             "compact": "One notch down (field-compact).",
-            "notes": "Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg)."
+            "notes": "Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-prose)."
           },
           {
             "id": "static-badge",
@@ -517,11 +518,78 @@
           "reason": "WCAG 2.2 target size; no theme or density shrinks it."
         },
         "boxSizingInvariant": "border-box"
+      },
+      "SZ3": {
+        "title": "Icon Size by Text Role",
+        "rule": "An icon takes its size from the text beside it: the font size times the ratio, snapped to the nearest step of the icon scale. Name it by the role (size-icon-body with text-body), and a theme that changes the type scale moves the icon with the text.",
+        "iconTextRatio": 1.15,
+        "pairs": [
+          {
+            "text": "text-caption",
+            "icon": "icon-caption",
+            "iconOnly": "icon-only-caption"
+          },
+          {
+            "text": "text-small",
+            "icon": "icon-small",
+            "iconOnly": "icon-only-small"
+          },
+          {
+            "text": "text-body",
+            "icon": "icon-body",
+            "iconOnly": "icon-only-body"
+          },
+          {
+            "text": "text-prose",
+            "icon": "icon-prose",
+            "iconOnly": "icon-only-prose"
+          },
+          {
+            "text": "text-title-sm",
+            "icon": "icon-title-sm",
+            "iconOnly": "icon-only-title-sm"
+          },
+          {
+            "text": "text-title",
+            "icon": "icon-title"
+          },
+          {
+            "text": "text-title-lg",
+            "icon": "icon-title-lg"
+          },
+          {
+            "text": "text-stat",
+            "icon": "icon-stat"
+          },
+          {
+            "text": "text-display",
+            "icon": "icon-display"
+          },
+          {
+            "text": "text-display-lg",
+            "icon": "icon-display-lg"
+          },
+          {
+            "text": "text-code-sm",
+            "icon": "icon-code-sm",
+            "iconOnly": "icon-only-code-sm"
+          },
+          {
+            "text": "text-code",
+            "icon": "icon-code",
+            "iconOnly": "icon-only-code"
+          }
+        ],
+        "labelRule": "In a row with more than one text, the label decides, not the meta or the shortcut after it.",
+        "iconOnlyRule": "A button without a label takes one step more than the same button with one (size-icon-only-body), because the icon carries the weight of the label too. IconButton does this for you.",
+        "bareRule": "Icons have no background. A tile behind an icon is for the face of an object, the way an avatar is for a person, and one kind of object keeps one icon everywhere.",
+        "emphasisRule": "Emphasise an icon with size or with the selected stroke (SZ2), never with a background colour.",
+        "ownBoxRule": "A mark inside its own control (the check of a checkbox, the circle of a step), a drag handle and a picture above centred text follow their box and not the text."
       }
     },
     "typography": {
       "id": "typography",
-      "title": "Typography & Pairing Grammar (TL1-TL4)",
+      "title": "Typography & Pairing Grammar (TL1-TL5)",
       "TL1": {
         "title": "Type Floor, 10-Step UI Scale & Responsive Step-Down",
         "minFloor": {
@@ -640,6 +708,11 @@
             "value": 500,
             "utility": "font-medium",
             "uses": "Control labels, title-sm subheadings, KPI eyebrows, table headers, and interactive row labels."
+          },
+          "emphasis": {
+            "token": "weight-emphasis",
+            "utility": "font-emphasis",
+            "uses": "Emphasised words inside body text, with primary ink (TL5). Not for headings, labels or buttons."
           },
           "banned": [
             "font-semibold",
@@ -764,6 +837,15 @@
             "system": "Zero external font requests: rely on OS native fallbacks (Apple SD Gothic Neo, Malgun Gothic, system-ui, ui-monospace) with Hangul tracking intact."
           }
         }
+      },
+      "TL5": {
+        "title": "Long-Form Reading Rhythm",
+        "paragraphRule": "Separate paragraphs with space, never with a looser line height. The space comes from the type, so density does not narrow it.",
+        "paragraphGapRatio": 2,
+        "emphasisRule": "Emphasised words inside body text take the emphasis weight and primary ink together (font-emphasis text-text). On a surface whose text has its own ink, such as a soft status notice or an inverse surface, they keep that ink.",
+        "headingRule": "Headings, labels and buttons stay on font-normal and font-medium. A heading takes font-emphasis only when those two cannot show the difference, and the reason is recorded next to it.",
+        "voiceRule": "When one flow mixes kinds of content (a reply, a thought, a tool result), tell each kind apart with one signal: material, size or ink. Do not add a rule or a border on top of it.",
+        "nestingRule": "Show nesting with an indent before a vertical rule: space first, then surface, then a line (BL1)."
       }
     },
     "geometry": {
@@ -821,7 +903,7 @@
         {
           "id": "emphasis-budget",
           "title": "Emphasis budget",
-          "rule": "At most one Button solid ink action per viewport band. Reserve variant=\"solid\" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control."
+          "rule": "At most one Button solid ink action per viewport band, and one more in each open floating layer (dialog, sheet, popover, side panel), because a layer is a band of its own. Reserve variant=\"solid\" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. The role of an action picks its rung (EL2): solid for the primary action, soft for a secondary one, ghost for a quiet one; never combine border and fill emphasis on one control."
         },
         {
           "id": "opaque-matte-surfaces",
@@ -835,8 +917,8 @@
         },
         {
           "id": "calm-typography",
-          "title": "Calm 400/500 typography",
-          "rule": "Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold."
+          "title": "Calm typography",
+          "rule": "Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold."
         }
       ],
       "archetypes": [
@@ -880,6 +962,7 @@
               "slot": "copy-rail",
               "surface": "bg-bg",
               "emphasis": "supporting",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-narrow",
               "typography": "TL3-1",
@@ -890,6 +973,7 @@
               "slot": "visual-stage",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card",
               "radius": "md",
               "border": "none",
@@ -996,6 +1080,7 @@
               "slot": "outer-tray",
               "surface": "bg-bg-sunken",
               "emphasis": "chrome",
+              "rung": "soft",
               "pad": "tray",
               "radius": "lg",
               "border": "concentric-tray",
@@ -1005,6 +1090,7 @@
               "slot": "focal-tile",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-body",
               "radius": "md",
@@ -1026,6 +1112,7 @@
               "slot": "supporting-tiles",
               "surface": "bg-surface",
               "emphasis": "supporting",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-narrow",
               "radius": "md",
@@ -1127,6 +1214,7 @@
               "slot": "section-band",
               "surface": "bg-bg",
               "emphasis": "primary",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-body",
               "typography": "TL3-2",
@@ -1137,6 +1225,7 @@
               "slot": "inline-row",
               "surface": "bg-bg",
               "emphasis": "supporting",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-body",
               "typography": "TL3-2",
@@ -1242,6 +1331,7 @@
               "slot": "kpi-tray",
               "surface": "bg-bg-sunken",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "tray",
               "radius": "lg",
               "typography": "TL3-3",
@@ -1261,6 +1351,7 @@
               "slot": "chart-sheet",
               "surface": "bg-surface",
               "emphasis": "primary",
+              "rung": "soft",
               "pad": "card",
               "radius": "md",
               "border": "none",
@@ -1271,6 +1362,7 @@
               "slot": "data-grid",
               "surface": "bg-surface",
               "emphasis": "supporting",
+              "rung": "soft",
               "pad": "card",
               "radius": "md",
               "typography": "TL3-4",
@@ -1386,6 +1478,7 @@
               "slot": "peer-sheet",
               "surface": "bg-surface",
               "emphasis": "primary",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-narrow",
               "radius": "md",
@@ -1398,6 +1491,7 @@
               "slot": "pinned-footer",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "ghost",
               "pad": "card",
               "radius": "md",
               "typography": "TL3-3",
@@ -1500,6 +1594,7 @@
               "slot": "top-chrome",
               "surface": "bg-bg",
               "emphasis": "chrome",
+              "rung": "ghost",
               "pad": "bar",
               "border": "divider-bottom",
               "span": "h-48 sticky shell chrome bar",
@@ -1509,6 +1604,7 @@
               "slot": "navigation-pane",
               "surface": "bg-bg",
               "emphasis": "supporting",
+              "rung": "ghost",
               "pad": "tray",
               "typography": "TL3-2",
               "border": "hairline",
@@ -1528,6 +1624,7 @@
               "slot": "work-stage",
               "surface": "bg-bg",
               "emphasis": "focal",
+              "rung": "ghost",
               "pad": "card-sm",
               "border": "none",
               "span": "minmax(0, 1fr) flex-1 central viewport stage",
@@ -1543,9 +1640,10 @@
               "slot": "inspector-pane",
               "surface": "bg-surface",
               "emphasis": "supporting",
+              "rung": "soft",
               "pad": "card-sm",
               "typography": "TL3-4",
-              "border": "hairline",
+              "border": "none",
               "span": "w-shell-inspector trailing contextual inspector",
               "accepts": {
                 "tiers": [
@@ -1648,6 +1746,7 @@
               "slot": "reading-column",
               "surface": "bg-bg",
               "emphasis": "primary",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-prose",
               "typography": "TL3-1",
@@ -1658,6 +1757,7 @@
               "slot": "inline-artifact",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-prose",
               "radius": "md",
@@ -1771,6 +1871,7 @@
               "slot": "stage-backdrop",
               "surface": "bg-bg",
               "emphasis": "chrome",
+              "rung": "ghost",
               "pad": "panel",
               "border": "none",
               "span": "full-viewport optical vertical center (slightly above geometric middle)",
@@ -1780,6 +1881,7 @@
               "slot": "focus-sheet",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-narrow",
               "radius": "md",
@@ -1893,6 +1995,7 @@
               "slot": "index-rail",
               "surface": "bg-bg",
               "emphasis": "supporting",
+              "rung": "ghost",
               "pad": "tray",
               "typography": "TL3-2",
               "border": "hairline",
@@ -1903,6 +2006,7 @@
               "slot": "detail-canvas",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-body",
               "typography": "TL3-2",
@@ -2021,6 +2125,7 @@
               "slot": "header-toolbar",
               "surface": "bg-bg",
               "emphasis": "supporting",
+              "rung": "ghost",
               "pad": "none",
               "typography": "TL3-2",
               "border": "none",
@@ -2031,6 +2136,7 @@
               "slot": "collection-grid",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "none",
               "radius": "md",
               "typography": "TL3-4",
@@ -2049,6 +2155,7 @@
               "slot": "footer-bar",
               "surface": "bg-bg",
               "emphasis": "chrome",
+              "rung": "ghost",
               "pad": "none",
               "typography": "TL3-2",
               "border": "none",
@@ -2151,6 +2258,7 @@
               "slot": "date-band",
               "surface": "bg-bg",
               "emphasis": "supporting",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-body",
               "typography": "TL3-2",
@@ -2161,6 +2269,7 @@
               "slot": "event-spine",
               "surface": "bg-bg",
               "emphasis": "focal",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-body",
               "typography": "TL3-4",
@@ -2270,6 +2379,7 @@
               "slot": "primary-flow",
               "surface": "bg-bg",
               "emphasis": "primary",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-body",
               "typography": "TL3-1",
@@ -2287,6 +2397,7 @@
               "slot": "sticky-rail",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-narrow",
               "radius": "md",
@@ -2410,6 +2521,7 @@
               "slot": "identity-brand-head",
               "surface": "bg-surface",
               "emphasis": "supporting",
+              "rung": "soft",
               "pad": "card-sm",
               "measure": "measure-narrow",
               "radius": "md",
@@ -2421,6 +2533,7 @@
               "slot": "credential-intake",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card",
               "measure": "measure-narrow",
               "radius": "md",
@@ -2432,6 +2545,7 @@
               "slot": "federated-alternatives",
               "surface": "bg-surface",
               "emphasis": "primary",
+              "rung": "soft",
               "pad": "card-sm",
               "measure": "measure-narrow",
               "radius": "md",
@@ -2443,6 +2557,7 @@
               "slot": "entry-colophon",
               "surface": "bg-bg",
               "emphasis": "supporting",
+              "rung": "ghost",
               "pad": "none",
               "measure": "measure-narrow",
               "typography": "TL3-2",
@@ -2524,6 +2639,7 @@
               "slot": "session-bar",
               "surface": "bg-bg",
               "emphasis": "chrome",
+              "rung": "ghost",
               "pad": "bar",
               "measure": "none",
               "typography": "TL3-2",
@@ -2534,6 +2650,7 @@
               "slot": "exchange-spine",
               "surface": "bg-bg",
               "emphasis": "primary",
+              "rung": "ghost",
               "pad": "card-sm",
               "measure": "measure-prose",
               "typography": "TL3-1",
@@ -2544,16 +2661,17 @@
               "slot": "docked-prompt-box",
               "surface": "bg-surface",
               "emphasis": "focal",
+              "rung": "soft",
               "pad": "card-sm",
               "measure": "measure-prose",
               "radius": "lg",
               "typography": "TL3-2",
-              "border": "hairline",
+              "border": "none",
               "role": "Elevated bottom prompt container housing attached context chips, multi-line text entry, attachment trigger, and single primary send action."
             }
           ],
           "summary": "Prose-measure M1/M2 conversational stream framing an unframed exchange and tool-trace spine between a slim session bar and an elevated docked prompt surface.",
-          "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg hairline docked-prompt-box",
+          "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg docked-prompt-box",
           "bestFor": "AI assistant threads, investigative copilot sessions, cited research dialogues, and interactive troubleshooting consoles.",
           "keywords": [
             "chat",
@@ -2629,6 +2747,13 @@
           "remedy": "Couple height, padding, text role, and icon size across every step of the sizing family."
         },
         {
+          "id": "tiled-glyph",
+          "name": "Tiled Glyph",
+          "violates": "SZ3",
+          "symptom": "Putting every icon of a list, a menu or a feature row on its own coloured tile, so the tiles are seen before the words.",
+          "remedy": "Set the icon bare beside its label at the size of the text role; keep a tile only for the face of an object."
+        },
+        {
           "id": "multi-line-centering",
           "name": "Multi-Line Centering",
           "violates": "SZ2",
@@ -2640,7 +2765,7 @@
           "name": "Multi-Primary Competition",
           "violates": "CG",
           "symptom": "Rendering two or more Button variant=\"solid\" ink actions inside the same viewport band.",
-          "remedy": "Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost."
+          "remedy": "Keep one solid primary action per band and per open floating layer, and step the others down to soft or ghost."
         },
         {
           "id": "raised-active-nav-row",
@@ -2648,6 +2773,27 @@
           "violates": "BL1",
           "symptom": "Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer.",
           "remedy": "Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes."
+        },
+        {
+          "id": "stroke-escalation",
+          "name": "Stroke Escalation",
+          "violates": "EL1",
+          "symptom": "Adding a border to a control or a container to make it stand out, or picking outline as a step between soft and solid.",
+          "remedy": "Raise emphasis by fill: move one rung up (ghost, soft, solid), and keep outline for a boundary on a surface of the same lightness."
+        },
+        {
+          "id": "nested-outline",
+          "name": "Nested Outline",
+          "violates": "EL1",
+          "symptom": "Two containers one level apart that both draw a line, which reads as a wireframe.",
+          "remedy": "Keep one line per nesting chain: when the parent has a line, separate the child by fill or space."
+        },
+        {
+          "id": "variant-drift",
+          "name": "Variant Drift",
+          "violates": "EL3",
+          "symptom": "The same notice or the same field shown in a different variant from screen to screen or band to band.",
+          "remedy": "Pick the variant by role (EL2) and leave it unset where the default fits, so equal roles look equal."
         },
         {
           "id": "decorative-chromaticity",
@@ -2676,8 +2822,168 @@
           "violates": "IL1",
           "symptom": "A focus ring around a whole pane or scroll region that holds controls of its own.",
           "remedy": "Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable."
+        },
+        {
+          "id": "weight-only-emphasis",
+          "name": "Weight-only Emphasis",
+          "violates": "TL5",
+          "symptom": "Marking a phrase in secondary body text with a heavier weight alone, or with font-medium, so it hardly stands out, least of all in Hangul.",
+          "remedy": "Give the phrase the emphasis weight and primary ink together: font-emphasis text-text."
+        },
+        {
+          "id": "railed-nesting",
+          "name": "Railed Nesting",
+          "violates": "TL5",
+          "symptom": "Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above.",
+          "remedy": "Indent the nested block and leave out the line."
         }
       ]
+    },
+    "emphasis": {
+      "id": "emphasis",
+      "title": "Emphasis Law (EL1-EL3)",
+      "EL1": {
+        "title": "Emphasis Ladder",
+        "ladder": [
+          "ghost",
+          "soft",
+          "solid"
+        ],
+        "rule": "Emphasis rises by fill: ghost has none, soft lays a quiet fill, solid inverts to ink. A theme changes how a rung is drawn, never which rung a role takes.",
+        "outlineRule": "outline is not a rung. It is the hairline of BL1 on a control or a container, the exception for a boundary on a surface of the same lightness, where a fill alone would not show.",
+        "neverDuplicate": [
+          "Never give one element the same emphasis twice, by a fill and by a border.",
+          "Never draw a line on two containers one level apart: when the parent has a line, the child separates by fill or space.",
+          "Never add a border to raise emphasis; move one rung up instead."
+        ],
+        "expression": {
+          "light": "soft is a fill with no line, on fields, notices and containers alike.",
+          "dark": "Containers and notices are a fill with no line; only a soft field draws one faint line (field-edge), because its fill sits close to the page."
+        }
+      },
+      "EL2": {
+        "title": "Role-to-Rung Matrix",
+        "rule": "Pick the variant by the role the element plays, not by the component or the look. The default variant of every component is the rung of its role, so leave variant unset unless the element plays another role.",
+        "roles": [
+          {
+            "id": "primary-action",
+            "rung": "solid",
+            "use": "The one action that commits or moves a band forward.",
+            "components": [
+              "Button"
+            ]
+          },
+          {
+            "id": "secondary-action",
+            "rung": "soft",
+            "use": "An action beside the primary one.",
+            "components": []
+          },
+          {
+            "id": "tertiary-action",
+            "rung": "ghost",
+            "use": "A quiet action: cancel, dismiss, toolbar icons.",
+            "components": [
+              "IconButton",
+              "AppShellAsideTrigger",
+              "AppShellMobileTrigger",
+              "AppShellSidebarTrigger",
+              "BreadcrumbEllipsis",
+              "Pagination"
+            ]
+          },
+          {
+            "id": "field",
+            "rung": "soft",
+            "use": "A control that holds a value: inputs, selects, tracks, option cards.",
+            "components": [
+              "Input",
+              "Textarea",
+              "Select",
+              "Combobox",
+              "NumberField",
+              "NumberStepper",
+              "TagInput",
+              "OtpInput",
+              "PickerTrigger",
+              "DatePicker",
+              "Field",
+              "GradientEditor",
+              "SegmentedControl",
+              "ToggleGroup",
+              "ButtonGroup",
+              "ChannelSlider",
+              "AngleDial",
+              "AlignmentPad",
+              "ConstraintsControl",
+              "InspectorBindings",
+              "CopyLine",
+              "ChoiceGroup",
+              "ChoiceTiles"
+            ]
+          },
+          {
+            "id": "notice",
+            "rung": "soft",
+            "use": "An inline message with a status.",
+            "components": [
+              "Alert",
+              "AgentRequest"
+            ]
+          },
+          {
+            "id": "section-container",
+            "rung": "soft",
+            "use": "A surface that groups content on the page.",
+            "components": [
+              "Card",
+              "SettingsList",
+              "List",
+              "ListDescription",
+              "Table",
+              "CodeDiff",
+              "Terminal",
+              "CodeBlock",
+              "Message"
+            ]
+          },
+          {
+            "id": "nested-container",
+            "rung": "ghost",
+            "use": "A group inside another surface.",
+            "components": [
+              "Accordion",
+              "NavList",
+              "Breadcrumb",
+              "ActivityTree",
+              "PropertyStack",
+              "StackRow",
+              "ReadingOrder",
+              "PaintWell",
+              "StrokeEditor",
+              "TextProperties"
+            ]
+          },
+          {
+            "id": "inline-control",
+            "rung": "ghost",
+            "use": "A control inside a row, a cell or a line of text.",
+            "components": [
+              "ListRowButton"
+            ]
+          }
+        ],
+        "nestingRule": "Card, SettingsList, List, ListDescription, Table, CodeDiff take the nested-container rung on their own inside another surface (Card, WellCardPanel, SettingsList, Dialog, AlertDialog, Sheet, Popover, SidePanel, FloatingPanel). Separate the nested group with its own heading and space."
+      },
+      "EL3": {
+        "title": "Rung Uniformity",
+        "rule": "Inside one band the same role takes the same rung, and one component shows at most two variants. A third one means a role was picked by look.",
+        "maxVariantsPerBand": {
+          "value": 2,
+          "unit": "count",
+          "reason": "With three looks of one component side by side no look carries a meaning; no theme changes that."
+        }
+      }
     },
     "alignment": {
       "id": "alignment",
@@ -2716,7 +3022,7 @@
     }
   },
   "pagePolicies": {
-    "title": "Domain G: Page Layout & Shell Policies (PL1-PL6)",
+    "title": "Domain J: Page Layout & Shell Policies (PL1-PL6)",
     "summary": "App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.",
     "pageWidths": [
       {
@@ -2857,6 +3163,14 @@
         {
           "id": "layout-card-in-card",
           "severity": "error"
+        },
+        {
+          "id": "enclosure-depth",
+          "severity": "error"
+        },
+        {
+          "id": "nested-outline",
+          "severity": "warning"
         }
       ],
       "gates": [],
@@ -2963,6 +3277,16 @@
     "SZ2": {
       "review": "Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing."
     },
+    "SZ3": {
+      "rules": [
+        {
+          "id": "icon-role-mismatch",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "Icons whose size or text role is set in another file, icon-only buttons drawn by hand, tiles behind glyphs, and one icon per kind of object."
+    },
     "TL1": {
       "rules": [
         {
@@ -3028,6 +3352,22 @@
         "type.stat-tabular-nums",
         "type.semantic-measure"
       ]
+    },
+    "TL5": {
+      "rules": [
+        {
+          "id": "typo-semibold-banned",
+          "severity": "warning"
+        },
+        {
+          "id": "layout-sibling-margin",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "type.emphasis-heading"
+      ],
+      "gap": "The size of the paragraph gap, primary ink on emphasised words, one signal per kind of content, and indent before a vertical rule."
     },
     "GL1": {
       "rules": [
@@ -3114,6 +3454,46 @@
         }
       ],
       "gates": []
+    },
+    "EL1": {
+      "rules": [
+        {
+          "id": "variant-role-mismatch",
+          "severity": "warning"
+        },
+        {
+          "id": "nested-outline",
+          "severity": "warning"
+        },
+        {
+          "id": "geometry-boundary-double",
+          "severity": "advisory"
+        }
+      ],
+      "gates": [],
+      "gap": "Whether an outline sits on a surface of the same lightness."
+    },
+    "EL2": {
+      "rules": [
+        {
+          "id": "variant-role-mismatch",
+          "severity": "warning"
+        }
+      ],
+      "gates": [
+        "emphasis.role-default"
+      ],
+      "gap": "Which role an action plays; the rule accepts every rung a Button has a role for."
+    },
+    "EL3": {
+      "rules": [
+        {
+          "id": "variant-drift",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "The same role drawn differently on two screens; the rule compares variants inside one band."
     },
     "mood:monochrome-ink-first": {
       "rules": [
@@ -3239,6 +3619,38 @@
     "anti:raised-active-nav-row": {
       "review": "Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye."
     },
+    "anti:stroke-escalation": {
+      "rules": [
+        {
+          "id": "variant-role-mismatch",
+          "severity": "warning"
+        },
+        {
+          "id": "geometry-boundary-double",
+          "severity": "advisory"
+        }
+      ],
+      "gates": []
+    },
+    "anti:nested-outline": {
+      "rules": [
+        {
+          "id": "nested-outline",
+          "severity": "warning"
+        }
+      ],
+      "gates": []
+    },
+    "anti:variant-drift": {
+      "rules": [
+        {
+          "id": "variant-drift",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "The same role drawn differently on two screens."
+    },
     "anti:decorative-chromaticity": {
       "rules": [
         {
@@ -3282,6 +3694,15 @@
     },
     "anti:region-focus": {
       "review": "A ring around a region shows only with the keyboard on the rendered screen, so no static rule sees it; it is reviewed by eye."
+    },
+    "anti:weight-only-emphasis": {
+      "review": "Whether the text around a phrase is secondary ink depends on what it inherits when rendered, so no static rule can tell; it is reviewed by eye. Weights outside the scale are caught by the TL2 rules."
+    },
+    "anti:tiled-glyph": {
+      "review": "A tile is right when the icon is the face of an object and wrong when it decorates a label, and only the meaning of the row tells them apart, so it is reviewed by eye."
+    },
+    "anti:railed-nesting": {
+      "review": "A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye."
     }
   }
 }

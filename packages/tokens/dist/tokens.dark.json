@@ -208,6 +208,21 @@
       "$description": "Emphasized line: a focused edge, a selected outline or a divider that must stay visible."
     }
   },
+  "field": {
+    "edge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "alpha": 0.06
+      },
+      "$description": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it."
+    }
+  },
   "focus": {
     "ring": {
       "$type": "color",

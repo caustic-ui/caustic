@@ -81,6 +81,21 @@ export function tokenTypeRoles(): readonly (readonly [role: string, spec: TypeRo
   return out;
 }
 
+/** `iconTextRatio` and the icon scale: what sizes an icon from the text beside it. */
+export function tokenIconSizing(): {
+  readonly ratio: number;
+  readonly steps: readonly (readonly [step: string, px: number])[];
+  /** Roles that have an icon-only size: one step more than the icon beside their text. */
+  readonly onlyRoles: readonly string[];
+} {
+  const ratio = isRecord(values) ? values['iconTextRatio'] : undefined;
+  return {
+    ratio: required(typeof ratio === 'number' ? ratio : undefined, 'iconTextRatio'),
+    steps: Object.entries(required(tokenSizes('icon'), 'size.icon')),
+    onlyRoles: Object.keys(group('iconOnlyPair')),
+  };
+}
+
 /** `corner`: the --cs-corner-scale for squircle corners and for the best-fit circular arc. */
 export function tokenCorner(): { readonly squircle: number; readonly round: number } {
   const corner = numberRecord(group('corner'));
@@ -136,6 +151,12 @@ export function tokenThemeSpec(mode: 'light' | 'dark', name: string): string | u
   const theme = group('themes')[mode];
   const spec = isRecord(theme) ? theme[name] : undefined;
   return typeof spec === 'string' ? spec : undefined;
+}
+
+/** The alpha of the `field-edge` token in percent: the edge of a soft field, 0 where the theme draws none. */
+export function tokenFieldEdge(mode: 'light' | 'dark'): number {
+  const spec = required(tokenThemeSpec(mode, 'field-edge'), `themes.${mode}.field-edge`);
+  return Math.round(Number(spec.split('/')[1] ?? 1) * 100);
 }
 
 /** `toneStates.<name>`: a tone state face as [face token, ink token, mix step toward the ink in OKLab]. */

@@ -1,11 +1,12 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
-// Axes (FOUNDATION D8). Shadow is not an axis: a table rests on its edge, and only floating things take a height shadow.
+// Axes (FOUNDATION D8). Shadow is not an axis: a table rests on its fill, and only floating things take a height shadow.
 // Sleek Polar/Linear row rhythm: sm 36, md 44 (default), lg 48, xl 56.
 
-const TABLE_VARIANTS = ['outline', 'ghost'] as const;
+const TABLE_VARIANTS = ['surface', 'outline', 'ghost'] as const;
 export type TableVariant = (typeof TABLE_VARIANTS)[number];
 const TABLE_SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 export type TableSize = (typeof TABLE_SIZES)[number];
@@ -13,20 +14,22 @@ export type TableSize = (typeof TABLE_SIZES)[number];
 type TableVariantAxes = { variant?: TableVariant; radius?: Radius };
 
 // The container. variant picks the face:
-//   outline  matte bg-surface fill + 1px inset edge (border-subtle)
-//   ghost    no fill, no edge: the grid sits on the page
+//   surface  matte bg-surface fill, no edge (default on the page)
+//   outline  the same fill + 1px inset edge (border-subtle), for a surface of the same lightness
+//   ghost    no fill, no edge: the grid sits on what is under it (default inside another surface)
 // A table is a layout component: it has no tone. Selected rows take a soft fill-hover tint matching the hover overlay.
 export const tableVariants: VariantFn<TableVariantAxes> = cva(
   'w-full overflow-hidden font-ui text-text',
   {
     variants: {
       variant: {
+        surface: 'bg-surface',
         outline: 'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
         ghost: 'bg-transparent',
       },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'outline', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.Table, radius: 'md' },
   },
 );
 
@@ -37,7 +40,7 @@ type TableHeadingVariantAxes = {
 };
 
 /** Column header cell. Sticky at the top of the scroll area, separated only by a crisp 1px border-subtle bottom hairline
- *  via inset shadow so it travels with the sticky cell. outline fills it bg-surface, the face of its container. ghost has
+ *  via inset shadow so it travels with the sticky cell. surface and outline fill it bg-surface, the face of its container. ghost has
  *  no face, so its header is transparent and shows whatever the table sits on (a page, a popover, a card); only when the
  *  body scrolls under it (maxHeight, marked by data-sticky-header on the scroll area) does it take the opaque page fill
  *  bg-bg, because rows would otherwise show through. */
@@ -47,6 +50,7 @@ export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
     variants: {
       // Same clean matte face as the body: no heavy contrasting top band.
       variant: {
+        surface: 'bg-surface',
         outline: 'bg-surface',
         ghost: 'bg-transparent in-data-[sticky-header]:bg-bg',
       },
@@ -60,12 +64,12 @@ export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
     },
     compoundVariants: [
       {
-        variant: ['outline', 'ghost'],
+        variant: ['surface', 'outline', 'ghost'],
         dividers: true,
         className: 'shadow-[inset_0_-1px_0_var(--cs-color-border-subtle)]',
       },
     ],
-    defaultVariants: { variant: 'outline', size: 'md', dividers: true },
+    defaultVariants: { variant: emphasisDefault.Table, size: 'md', dividers: true },
   },
 );
 

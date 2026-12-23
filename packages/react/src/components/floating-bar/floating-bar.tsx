@@ -35,7 +35,7 @@ const FOCUSABLE = 'button:not(:disabled)';
 export interface FloatingBarProps extends Omit<ComponentProps<'div'>, 'aria-label'> {
   /** Accessible name of the toolbar. */
   label: string;
-  /** Item size 34, 30, 28, 24 (lg, md, sm, xs); capsule padding 4 (2 at xs); icon 16, 14, 14, 12. */
+  /** Item size 34, 30, 28, 24 (lg, md, sm, xs); capsule padding 4 (2 at xs); icon 20, 16, 16, 16. */
   size?: FloatingBarSize | undefined;
   /** Corner radius of the capsule; the items keep their own corner. Default md, the 14px toolbar corner. */
   radius?: BlockRadius | undefined;

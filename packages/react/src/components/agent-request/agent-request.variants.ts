@@ -9,6 +9,7 @@ import {
   type SurfaceVariant,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Emphasis of the request surface: soft (default), outline or ghost. */
 export type AgentRequestVariant = SurfaceVariant;
@@ -88,7 +89,7 @@ export const agentRequestProposalVariants: VariantFn<AgentRequestProposalVariant
     ],
     defaultVariants: {
       tone: 'neutral',
-      variant: 'soft',
+      variant: emphasisDefault.AgentRequest,
       radius: 'md',
       shadow: 'none',
       size: 'md',
@@ -140,7 +141,13 @@ export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes
       { variant: 'outline', tone: 'danger', className: OUTLINE.danger },
       { variant: 'outline', tone: 'info', className: OUTLINE.info },
     ],
-    defaultVariants: { tone: 'neutral', variant: 'soft', radius: 'lg', shadow: 'lg', size: 'md' },
+    defaultVariants: {
+      tone: 'neutral',
+      variant: emphasisDefault.AgentRequest,
+      radius: 'lg',
+      shadow: 'lg',
+      size: 'md',
+    },
   },
 );
 
@@ -198,7 +205,7 @@ export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = 
     defaultVariants: {
       status: 'pending',
       tone: 'warning',
-      variant: 'soft',
+      variant: emphasisDefault.AgentRequest,
       radius: 'md',
       shadow: 'none',
       size: 'md',

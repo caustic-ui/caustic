@@ -61,7 +61,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border and a transparent header, so it sits on the page or inside a Popover or Card without a band; with maxHeight its sticky header takes the page fill (bg). A table is a layout component and has no tone.',
+      'Container face and matching header. surface (default) = matte bg-surface container with quiet border-subtle row dividers and no outer edge. outline = the same with a 1px border-subtle edge. ghost = bare table with no fill or outer edge and a transparent header, the default inside another surface such as a Popover or Card; with maxHeight its sticky header takes the page fill (bg). A table is a layout component and has no tone.',
     radius: 'Container corner by radius token. md is the card corner.',
   },
   docs: {

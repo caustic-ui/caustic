@@ -9,7 +9,8 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 1. Hierarchy
 
 - Can you name the one thing each region is for, and is it the most visible thing there?
-- Type does the ranking: one title per region (`text-title-sm`, `text-title`, `text-title-lg`), body in `text-body` (`14/20`), and five-tier ink (`text-text`, `text-text-secondary`, `text-text-tertiary`, `text-text-placeholder`, `text-text-disabled`). Use `font-normal` (400) and `font-medium` (500) only — never `font-semibold`, `font-bold`, `font-extrabold`, or `font-black`. Emphasis comes from scale and ink contrast, not colour.
+- Type does the ranking: one title per region (`text-title-sm`, `text-title`, `text-title-lg`), body in `text-body` (`14/20`), and five-tier ink (`text-text`, `text-text-secondary`, `text-text-tertiary`, `text-text-placeholder`, `text-text-disabled`). Use `font-normal` (400) and `font-medium` (500) for headings, labels and buttons, and `font-emphasis` with `text-text` for emphasised words inside body text — never `font-semibold`, `font-bold`, `font-extrabold`, or `font-black`. Emphasis comes from scale and ink contrast, not colour.
+- Icons fit their words: each one has the size of the text role beside it (`size-icon-body` with `text-body`), and stands bare. A coloured tile behind every icon is a default to drop.
 - Headers carry their own weight. A small label above every heading, or numbered sections, is a default to drop
   unless the sequence matters.
 
@@ -23,7 +24,17 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 3. Ink first, one primary action
 
 - Count solid fills per region. More than one confirming action is a finding.
-- Primary actions are ink (`solid`); reserve `variant="solid"` for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface, while non-CTA display/inspector primitives and `AgentRequest` (`soft | outline | ghost`) use `soft`, `outline`, or `ghost`. Secondary actions balance `soft` (matte recessed fill) and `outline` (matte surface + subtle 1px hairline border), and quiet inline actions use `ghost` — keep them distinct in light mode without double border+fill emphasis.
+- Is every `variant` the rung of its role? Primary action `solid`, secondary `soft`, quiet `ghost`; fields, notices and page
+  surfaces `soft`; a group inside another surface and a control inside a row `ghost`. Each open floating layer may have one
+  primary action of its own. Reserve `variant="solid"` for primary CTAs (`Button`, `IconButton`), `Toast` surface, and
+  `ColorPicker` popup surface.
+- Is any border there to add emphasis (Stroke Escalation)? Move the element one rung up instead. Keep `outline` only for a
+  boundary on a surface of the same lightness.
+- Do two boxes one level apart both draw a line (Nested Outline), or is there a third box around the same content? Keep one
+  line and at most two enclosures.
+- Does the same field or notice look different in two places (Variant Drift)? Give both the default. One component shows at
+  most two variants in a band.
+- Look in light and in dark: the rungs are the same, only a soft field adds one faint line in dark.
 - Emphasis is ink, not a hue. If a colour fill is decoration, remove it.
 - Status colours (success, warning, danger, info) appear only where they mean status, and `tone` is used only on the
   components that have it (see [composition.md](composition.md#the-style-props)).
@@ -34,7 +45,7 @@ For each question, note one line: pass, or what you changed. Do not score.
 - Overlay-only default shadow: only floating overlays (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker` popup, `ColorPicker` popup, `AgentRequest` review) default to `shadow >= sm` (color/canvas drag thumbs keep `--cs-elevation-thumb` for contrast over gradients).
 - No surface has both an edge line and a shadow. No translucency, no `backdrop-blur`, no glow.
 - Selected or active sidebar and navigation list rows (`NavList`) use the muted `bg-fill-selected` state layer across light and dark themes — never pure white `bg-surface` or `bg-surface-raised`. Single-design components (`FloatingBar`, `Calendar`, `SidePanel`, `Timeline` with its single canonical `solid` selection look, `Progress`, `Separator`, and solid-track `Slider`) expose no `variant` prop.
-- `SegmentedControl` uses `soft` (default borderless recessed track + flat thumb with zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless) — never double border and fill emphasis. `ToggleGroup` defaults to `soft` (`soft | ghost`) and `ButtonGroup` shares the `p-segment-pad` track with `field-compact` items.
+- `SegmentedControl` uses `soft` (default borderless recessed track + flat thumb with zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless). `ToggleGroup` defaults to `soft` (`soft | ghost`) and `ButtonGroup` shares the `p-segment-pad` track with `field-compact` items.
 - A `shadow` prop is set only on components that have one; a control or an editor never floats.
 - Corners are concentric: general controls (`Button`, `IconButton`, `Pagination`, `Tabs` soft, `Breadcrumb` soft; `Breadcrumb` ghost defaults to `radius="sm"`) default to `radius="md"` (squircle; `full` is opt-in, while `Badge`/`Chip`/`Avatar`/`Switch`/`Radio` stay pill/circular), and an inner radius is never larger than its container's.
 

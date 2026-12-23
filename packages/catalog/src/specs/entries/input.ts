@@ -32,7 +32,7 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     size: 'Field height: sm 32, md 36 (default), lg 40 (field-sm, field-md, field-lg; under compact density: 28, 32, 36). Under data-density="desktop" heights step to sm 28, md 32, lg 40.',
     variant:
-      'Field emphasis: outline (default matte field with quiet border-subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.',
+      'Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Unset inside a Field = the Field variant.',
     prefix: 'Leading content.',
     suffix: 'Trailing content.',
     addons:
@@ -49,7 +49,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Emphasis (default = outline). outline = matte surface fill with a quiet 1px border-subtle resting edge that crisps to border on hover/focus; soft = recessed borderless fill with no hairline edge; ghost = bare inline field with fill-hover.',
+      'Emphasis (default = soft). soft = recessed fill, with no edge in light and one faint edge in dark; outline = matte surface fill with a quiet 1px border-subtle resting edge that crisps to border on hover/focus; ghost = bare inline field with fill-hover.',
   },
   docs: {
     pointer: ['pressing anywhere in the container focuses the control'],

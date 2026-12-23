@@ -99,7 +99,7 @@ export interface PropertyStackProps extends Omit<
   'title' | 'children' | 'onSelect'
 > {
   /** Emphasis of the section, or of every row when untitled: ghost (default), soft or outline. */
-  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner of the section, or of the bare list. A container takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Elevation of the section, or of the bare list: none (default), sm, md or lg. */

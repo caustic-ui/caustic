@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { sizeNoneClass, type Size } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import type { SegmentedControlVariant } from '../segmented-control/segmented-control.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type ChannelSliderVariantAxes = { variant?: SegmentedControlVariant; size?: Size };
 
@@ -11,7 +12,7 @@ export const channelSliderVariants: VariantFn<ChannelSliderVariantAxes> = cva('g
     variant: { soft: '', outline: '', ghost: '' },
     size: sizeNoneClass,
   },
-  defaultVariants: { variant: 'soft', size: 'md' },
+  defaultVariants: { variant: emphasisDefault.ChannelSlider, size: 'md' },
 });
 
 type ChannelSliderWellVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };

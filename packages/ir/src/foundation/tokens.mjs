@@ -187,6 +187,9 @@ export const semantic = {
   'border-subtle': ['gray-light-950/0.05', 'white/0.04'],
   border: ['gray-light-950/0.08', 'white/0.07'],
   'border-strong': ['gray-light-950/0.13', 'white/0.11'],
+  // The edge of a soft field (EL1, dark variant A): light fields are a fill with no line; in dark the fill sits so close to
+  // the page that the field takes one faint line. Between border-subtle and border, settled by the field-edge rules below.
+  'field-edge': ['gray-light-950/0', 'white/0.06'],
   'fill-hover': ['gray-light-950/0.05', 'white/0.05'],
   'fill-pressed': ['gray-light-950/0.08', 'white/0.08'],
   'fill-selected': ['gray-light-950/0.09', 'white/0.1'],
@@ -301,6 +304,7 @@ export const contrastMore = {
     'border-subtle': 'gray-light-950/0.5',
     border: 'gray-light-950/0.6',
     'border-strong': 'gray-light-950/0.7',
+    'field-edge': 'gray-light-950/0.5',
     'text-secondary': 'gray-light-900',
     'text-tertiary': 'gray-light-800',
     'text-placeholder': 'gray-light-700',
@@ -309,6 +313,7 @@ export const contrastMore = {
     'border-subtle': 'white/0.5',
     border: 'white/0.6',
     'border-strong': 'white/0.7',
+    'field-edge': 'white/0.5',
     'text-secondary': 'gray-dark-900',
     'text-tertiary': 'gray-dark-800',
     'text-placeholder': 'gray-dark-700',
@@ -316,7 +321,7 @@ export const contrastMore = {
 };
 /** Rules for the increased-contrast branch: [foreground, background, minimum ratio, note]. A failure fails the token build. */
 export const contrastMoreRules = [
-  ...['border-subtle', 'border', 'border-strong'].flatMap((b) =>
+  ...['border-subtle', 'border', 'border-strong', 'field-edge'].flatMap((b) =>
     ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [b, s, 3, `${b} against ${s}`]),
   ),
   ...['text-secondary', 'text-tertiary'].flatMap((t) =>
@@ -436,6 +441,12 @@ export const contrastRules = [
   ].map((c) => [`terminal-${c}`, 'surface', 4.5, 'terminal ANSI color on surface']),
   ['text', 'terminal-selection', 7, 'terminal text on selection fill'],
   ['focus-ring', 'surface', 3, 'focus indicator', 'warn'],
+  // The dark field edge has to read as a line from both of its sides: against the field fill, and against the page, where
+  // the fill alone is 1.03:1. On surface and surface-raised the fill step (1.08 and 1.15) carries the field. Light has no edge.
+  ['field-edge', 'bg-sunken', 1.1, 'field edge on the field fill', 'warn:light'],
+  ['bg', 'field-edge@bg-sunken', 1.06, 'field edge against the page', 'warn:light'],
+  ['bg-sunken', 'surface', 1.08, 'field fill on a surface'],
+  ['bg-sunken', 'surface-raised', 1.08, 'field fill on a raised surface'],
   ['text', 'track-surface', 4.5, 'text on control track'],
   ['text-secondary', 'track-surface', 4.5, 'secondary text on control track'],
   ['text', 'track-thumb', 4.5, 'active label on control thumb'],
@@ -963,6 +974,39 @@ export const typeCompact = {
   display: 'stat',
   'display-lg': 'display',
 };
+
+// Icon size by text role (SZ3). An icon beside text is the font size times this ratio, snapped to the nearest step of the
+// icon scale (size.icon), ties up. The pairs are computed, never written by hand, and each one is a variable
+// (--cs-icon-<role>, Tailwind size-icon-<role>) that points at a step, so a theme that changes the type scale moves the
+// icons (@caustic-ui/tokens/theme-input). The scale ends at xl, so every role from title up takes xl.
+export const iconTextRatio = 1.15;
+/** The icon step (xs … xl) for text of `sizePx`. */
+export function textIconStep(sizePx) {
+  const want = sizePx * iconTextRatio;
+  return Object.entries(size.icon).reduce((best, step) =>
+    Math.abs(step[1] - want) <= Math.abs(best[1] - want) ? step : best,
+  )[0];
+}
+/** Type role → icon step beside its text. */
+export const textIconPair = Object.fromEntries(
+  Object.entries(type).map(([role, [, sizePx]]) => [role, textIconStep(sizePx)]),
+);
+const ICON_STEPS = Object.keys(size.icon);
+/**
+ * Type role → icon step of an icon-only button whose label would have that role: one step more, because the icon carries
+ * the weight of the label too (--cs-icon-only-<role>). Roles already at the last step have no larger one and are left out.
+ */
+export const iconOnlyPair = Object.fromEntries(
+  Object.entries(textIconPair).flatMap(([role, step]) => {
+    const next = ICON_STEPS[ICON_STEPS.indexOf(step) + 1];
+    return next === undefined ? [] : [[role, next]];
+  }),
+);
+
+// Emphasis inside body text (TL5). Type roles carry 400 and 500; this is the one heavier weight, because 400 against 500
+// does not read as emphasis inside a paragraph, least of all in Hangul. Tailwind: font-emphasis. A theme may set
+// --cs-weight-emphasis between 500 and 600.
+export const weight = { emphasis: 600 };
 
 // Uppercase eyebrow/kicker letter-spacing (0em under Korean). Tailwind: tracking-kicker.
 export const tracking = { kicker: 0.05 };

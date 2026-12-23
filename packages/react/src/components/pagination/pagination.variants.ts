@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export type PaginationVariant = 'ghost' | 'soft';
 
@@ -41,7 +42,7 @@ export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
         lg: 'h-control-xl min-h-control-xl min-w-control-xl text-body',
       },
     },
-    defaultVariants: { variant: 'ghost', radius: 'md', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.Pagination, radius: 'md', size: 'md' },
   },
 );
 

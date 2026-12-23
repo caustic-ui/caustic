@@ -23,6 +23,8 @@ import {
   accordionVariants,
   type AccordionVariant,
 } from './accordion.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 /** Header row sizes: xs 28, sm 32, md 44, lg 48 with larger type. */
 type AccordionSize = Exclude<Size, 'xl'>;
@@ -89,7 +91,7 @@ export function Accordion({
   children,
   ...props
 }: AccordionProps): JSX.Element {
-  const v = variant ?? 'flush';
+  const v = variant ?? emphasisDefault.Accordion;
   const [open, setOpen] = useControllableState<string[]>({
     value: value === undefined ? undefined : toOpenList(value),
     defaultValue: toOpenList(defaultValue),
@@ -189,12 +191,12 @@ export function AccordionTrigger({
         {...props}
       >
         {chevron === 'start' ? (
-          <span className="inline-flex h-lh shrink-0 items-center">
+          <span className={accordionIconVariants({ size })}>
             <ChevronRight
               data-slot="accordion-chevron"
               aria-hidden
               className={cn(
-                'size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-90',
+                'transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-90',
                 accordionGlyphClass,
               )}
             />
@@ -225,12 +227,12 @@ export function AccordionTrigger({
           </span>
         ) : null}
         {chevron === 'end' ? (
-          <span className="ms-auto inline-flex h-lh shrink-0 items-center">
+          <span className={cn('ms-auto', accordionIconVariants({ size }))}>
             <ChevronDown
               data-slot="accordion-chevron"
               aria-hidden
               className={cn(
-                'size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-180',
+                'transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-180',
                 accordionGlyphClass,
               )}
             />
@@ -253,6 +255,7 @@ export function AccordionContent({
 }: AccordionContentProps): JSX.Element {
   const { variant } = useContext(LookCtx);
   const { open } = useContext(ItemCtx);
+  const inSurface = useContext(SurfaceScopeContext);
   return (
     <A.Content forceMount {...props}>
       <Collapse open={open}>
@@ -260,7 +263,9 @@ export function AccordionContent({
           data-slot="accordion-content"
           className={cn(accordionContentVariants({ variant }), className)}
         >
-          {children}
+          <SurfaceScopeContext value={inSurface || variant === 'separated'}>
+            {children}
+          </SurfaceScopeContext>
         </div>
       </Collapse>
     </A.Content>

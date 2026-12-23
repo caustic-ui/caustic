@@ -17,8 +17,8 @@
     },
     {
       "path": "components/system-row/system-row.variants.ts",
-      "content": "import { cva } from 'class-variance-authority';\nimport type { StaticVariantFn } from '../../lib/cva-types.ts';\n\n// SystemRow (C-25): a muted icon, one secondary line, at most one action.\nexport const systemRowVariants: StaticVariantFn = cva(\n  'flex min-w-0 items-center gap-8 font-ui text-small font-medium',\n);\nexport const systemRowIconVariants: StaticVariantFn = cva(\n  'inline-flex shrink-0 items-center text-text-tertiary [&_svg]:size-icon-sm',\n);\nexport const systemRowTextVariants: StaticVariantFn = cva(\n  'min-w-0 flex-1 truncate text-pretty text-text-secondary',\n);\n",
-      "sha256": "967dfb7e92aee221ae389a989f610dfbf45571d8693381e8429b969df7c04e3e"
+      "content": "import { cva } from 'class-variance-authority';\nimport type { StaticVariantFn } from '../../lib/cva-types.ts';\n\n// SystemRow (C-25): a muted icon, one secondary line, at most one action.\nexport const systemRowVariants: StaticVariantFn = cva(\n  'flex min-w-0 items-center gap-8 font-ui text-small font-medium',\n);\nexport const systemRowIconVariants: StaticVariantFn = cva(\n  'inline-flex shrink-0 items-center text-text-tertiary [&_svg]:size-icon-small',\n);\nexport const systemRowTextVariants: StaticVariantFn = cva(\n  'min-w-0 flex-1 truncate text-pretty text-text-secondary',\n);\n",
+      "sha256": "37a54fd6555f1b0c0325ff5de5e44b75bb345e4399beb36d84476b3a6d92731a"
     }
   ],
   "dependencies": {

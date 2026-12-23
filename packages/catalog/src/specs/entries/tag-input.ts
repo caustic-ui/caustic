@@ -41,7 +41,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'The field face. outline (default) = matte surface face with a quiet border-subtle resting edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover.',
+      'The field face. soft (default) = recessed fill, with one faint edge in dark; outline = matte surface face with a quiet border-subtle resting edge; ghost = bare inline field with fill-hover.',
     radius:
       'Field corner by radius token. The field is one input, so full is a pill; the tags sit one step under it.',
     gap: 'Space between the tags. auto is 4 (gap-xs); a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',

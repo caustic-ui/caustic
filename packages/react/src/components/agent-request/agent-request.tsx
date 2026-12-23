@@ -27,6 +27,7 @@ import {
   type AgentRequestStatus,
   type AgentRequestVariant,
 } from './agent-request.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export type { AgentRequestKind, AgentRequestStatus, AgentRequestVariant };
 
@@ -150,7 +151,7 @@ export function AgentRequest({
   const prefix = record ? '' : (lead ?? (kind === 'proposal' ? 'Proposal' : ''));
   // question wears the permission card (tile, md radius, compact inset) with an info tile; a record is the permission card too.
   const k: AgentRequestKind = record ? 'permission' : kind;
-  const v: AgentRequestVariant = variant ?? 'soft';
+  const v: AgentRequestVariant = variant ?? emphasisDefault.AgentRequest;
   const tone: Tone =
     toneProp ??
     (record

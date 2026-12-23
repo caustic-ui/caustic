@@ -26,7 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Cell face. outline (default) = matte surface squircle with quiet 1px border; soft = borderless recessed bg-bg-sunken cells. Invalid swaps the edge to danger.',
+      'Cell face. soft (default) = recessed bg-bg-sunken cells; outline = matte surface squircle with a quiet 1px border. Invalid swaps the edge to danger.',
     radius: 'Corner radius of every cell by radius token. Default md. The root is a bare row.',
     size: 'Cell box and type: xs 32 × 40 (mono), sm 40 × 48 (mono-md), md 44 × 52 (mono-lg), lg 48 × 64 (mono-lg).',
     cellLabel:
@@ -48,7 +48,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Cell face (OtpInput passes it to every cell). outline (default) = matte surface fill with quiet 1px border edge, inverting to ink on fill; soft = borderless recessed bg-bg-sunken cells. Invalid adds a danger edge; focus adds the ring on top.',
+      'Cell face (OtpInput passes it to every cell). soft (default) = recessed bg-bg-sunken cells, with one faint edge in dark; outline = matte surface fill with a quiet 1px border edge. A filled cell inverts to ink. Invalid adds a danger edge; focus adds the ring on top.',
     radius: 'Corner radius of every cell by radius token. Default md. The root is a bare row.',
   },
   docs: {

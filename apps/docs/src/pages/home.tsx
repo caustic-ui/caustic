@@ -82,7 +82,7 @@ export function Home(): JSX.Element {
           </Button>
           <Button
             size="lg"
-            variant="outline"
+            variant="soft"
             className="h-40 px-18 text-body font-medium"
             onClick={() => navigate(hrefFor.install)}
           >
@@ -191,7 +191,7 @@ export function Home(): JSX.Element {
               </div>
               <span className="inline-flex items-center gap-8 font-ui text-small text-text-tertiary group-hover:text-text">
                 <span>Read</span>
-                <ArrowRight className="size-icon-xs" />
+                <ArrowRight className="size-icon-small" />
               </span>
             </a>
           ))}

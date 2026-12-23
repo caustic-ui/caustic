@@ -36,7 +36,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   props: {
     variant:
-      'Field emphasis, as Input (inside a Field the Field variant is the default): outline (default) = matte surface with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.',
+      'Field emphasis, as Input (inside a Field the Field variant is the default): soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.',
     size: 'Steps the trigger (sm 32, md 36 default, lg 40; compact 28, 32, 36) and the option rows so trigger and rows stay proportional. Under data-density="desktop" heights step to sm 28, md 32, lg 40.',
     value: 'Controlled value.',
     defaultValue: 'Uncontrolled initial value.',
@@ -56,7 +56,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Field emphasis, as Input (inside a Field the Field variant is the default): outline (default) = matte surface with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.',
+      'Field emphasis, as Input (inside a Field the Field variant is the default): soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.',
   },
   docs: {
     keyboard: {
