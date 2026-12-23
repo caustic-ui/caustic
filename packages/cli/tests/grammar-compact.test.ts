@@ -241,13 +241,23 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
         `theme token at ${path}`,
       );
     }
-    // Every space role with its size in all three densities.
+    // Every space role with its kind, its size in all three densities, and what makes it an alias, a ratio of the
+    // surface inset or a two-axis role.
     for (const r of SPACE_ROLES) {
       const s = SPACE_ROLE_SCALE[r];
-      need(
-        `| \`${r}\` | ${s.kind} | ${s.compact}px | ${s.default}px | ${s.spacious}px |`,
-        'space role',
-      );
+      const row = lines.find((l) => l.startsWith(`| \`${r}\` | ${s.kind}`));
+      const sizes = `| ${s.compact}px | ${s.default}px | ${s.spacious}px |`;
+      if (row === undefined || !row.endsWith(sizes))
+        missing.push(`space role: ${r} ${s.kind} ${sizes}`);
+      if (s.alias !== undefined)
+        need(`| \`${r}\` | ${s.kind}, alias of \`${s.alias}\``, 'space role alias');
+      if (s.ratio !== undefined && row?.includes('inset') !== true)
+        missing.push(`space role ratio: ${r}`);
+      if (s.y !== undefined)
+        need(
+          `\`py-${r}\` is ${s.y.compact}px / ${s.y.default}px / ${s.y.spacious}px`,
+          'space role y axis',
+        );
     }
     // Every invariant with its value and reason, and every raw ladder step.
     for (const inv of invariants(facts)) {

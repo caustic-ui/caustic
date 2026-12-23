@@ -114,9 +114,9 @@ The CSS ships the default column today. Compact and spacious are the sizes each 
 
 | Role | Share of the inset | Inset 12px | Inset 16px | Inset 24px | Inset 32px |
 |---|---|---|---|---|---|
-| `header-body` | 0.833 | 12px | 12px | 20px | 28px |
-| `blocks` | 0.7 | 8px | 12px | 16px | 24px |
-| `body-footer` | 0.5 | 8px | 8px | 12px | 16px |
+| `header-body` | 5/6 (0.8333333333333334) | 12px | 12px | 20px | 28px |
+| `blocks` | 7/10 (0.7) | 8px | 12px | 16px | 24px |
+| `body-footer` | 1/2 (0.5) | 8px | 8px | 12px | 16px |
 
 ### SL4: Space Roles, Size Steps & Raw Steps
 
@@ -167,9 +167,9 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `fields` | gap | 12px | 16px | 16px |
 | `fieldsets` | gap | 24px | 32px | 32px |
 | `header-items` | gap | 8px | 12px | 12px |
-| `header-body` | gap, 0.833 of the `card` inset | 12px | 20px | 20px |
-| `blocks` | gap, 0.7 of the `card` inset | 12px | 16px | 16px |
-| `body-footer` | gap, 0.5 of the `card` inset | 8px | 12px | 12px |
+| `header-body` | gap, 5/6 of the `card` inset | 12px | 20px | 20px |
+| `blocks` | gap, 7/10 of the `card` inset | 12px | 16px | 16px |
+| `body-footer` | gap, 1/2 of the `card` inset | 8px | 12px | 12px |
 | `bento-tiles` | gap | 4px | 4px | 4px |
 | `tiles` | gap | 8px | 12px | 12px |
 | `cards` | gap | 12px | 16px | 32px |

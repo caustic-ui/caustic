@@ -38,13 +38,19 @@ const tokenList = (tokens: readonly ThemeToken[]): string =>
 /** A role's size in each density as table cells: `2px | 4px | 4px`; `none` is no space at all. */
 const densityCells = (r: SpaceRoleOrNone): string =>
   SPACE_DENSITIES.map((d) => (r === 'none' ? '0px' : `${SPACE_ROLE_SCALE[r][d]}px`)).join(' | ');
+/** A ratio as the smallest fraction that gives it (5/6), or the number itself. */
+const fraction = (r: number): string => {
+  for (let d = 1; d <= 12; d += 1)
+    if (Math.abs(r * d - Math.round(r * d)) < 1e-9) return `${Math.round(r * d)}/${d}`;
+  return String(r);
+};
 /** What a role is beyond its kind: an alias, a share of the surface inset, or a second (block) axis. */
 const roleShape = (r: SpaceRoleOrNone): string => {
   if (r === 'none') return 'none';
   const s = SPACE_ROLE_SCALE[r];
   if (s.alias !== undefined) return `${s.kind}, alias of ${code(s.alias)}`;
   if (s.ratio !== undefined)
-    return `${s.kind}, ${String(Math.round(s.ratio * 1000) / 1000)} of the ${code(SURFACE_RATIO_INSET)} inset`;
+    return `${s.kind}, ${fraction(s.ratio)} of the ${code(SURFACE_RATIO_INSET)} inset`;
   if (s.y !== undefined)
     return `${s.kind}, two-axis: the columns are ${code(`px-${r}`)}, ${code(`py-${r}`)} is ${SPACE_DENSITIES.map((d) => `${s.y?.[d] ?? 0}px`).join(' / ')}; ${code(`p-${r}`)} sets both`;
   return s.kind;
@@ -167,7 +173,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
       const cells = RATIO_INSETS.map((i) =>
         isRatioRole(r) ? `${surfaceRatioSpace(r, i)}px` : 'none',
       );
-      return `| ${code(r)} | ${String(Math.round(insetRatio * 1000) / 1000)} | ${cells.join(' | ')} |`;
+      return `| ${code(r)} | ${fraction(insetRatio)} (${String(insetRatio)}) | ${cells.join(' | ')} |`;
     }),
     '',
     `### SL4: ${spatial.SL4.title}`,
