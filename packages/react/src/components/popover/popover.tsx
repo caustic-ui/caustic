@@ -39,7 +39,7 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'children' | '
   radius?: BlockRadius;
   /** Elevation of the panel. Default md. */
   shadow?: Shadow;
-  /** Panel width and inset. Default md. */
+  /** Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md. */
   size?: PopoverSize;
   open?: boolean;
   defaultOpen?: boolean;

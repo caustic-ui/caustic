@@ -2912,7 +2912,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.",
+          "description": "The inset, the type and the action buttons. Inset: proposal xs 12, sm 16, md and lg 24; review xs 12, sm 16, md 24, lg 32; permission and question xs 8, sm 12, md 16, lg 24. The space between the parts follows the inset (header to body / between blocks / body to footer): 8 gives 8 / 4 / 4, 12 gives 12 / 8 / 8, 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12, 32 gives 28 / 24 / 16. The line above a proposal footer has equal space on both sides: xs 12, sm 16, md and lg 24.",
           "values": [
             "xs",
             "sm",
@@ -3057,7 +3057,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.",
+            "description": "The inset, the type and the action buttons. Inset: proposal xs 12, sm 16, md and lg 24; review xs 12, sm 16, md 24, lg 32; permission and question xs 8, sm 12, md 16, lg 24. The space between the parts follows the inset (header to body / between blocks / body to footer): 8 gives 8 / 4 / 4, 12 gives 12 / 8 / 8, 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12, 32 gives 28 / 24 / 16. The line above a proposal footer has equal space on both sides: xs 12, sm 16, md and lg 24.",
             "values": [
               "xs",
               "sm",
@@ -9776,7 +9776,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).",
+          "description": "Inset / header to body / between blocks / body to footer: xs 12 / 12 / 8 / 8, sm 16 / 12 / 12 / 8, md 24 / 20 / 16 / 12, lg 32 / 28 / 24 / 16. A divided footer has equal space above and below its line: 12, 16, 24, 24.",
           "values": [
             "xs",
             "sm",
@@ -9850,7 +9850,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).",
+            "description": "Inset / header to body / between blocks / body to footer: xs 12 / 12 / 8 / 8, sm 16 / 12 / 12 / 8, md 24 / 20 / 16 / 12, lg 32 / 28 / 24 / 16. A divided footer has equal space above and below its line: 12, 16, 24, 24.",
             "values": [
               "xs",
               "sm",
@@ -11529,7 +11529,7 @@
         "notes": [
           "The × is a real button named \"Remove <label>\"; its icon is aria-hidden.",
           "Toggle chips expose aria-pressed; the on state is carried by aria-pressed and the leading check, not by fill alone.",
-          "Targets are 24px (xs) to 36px (lg) high, meeting the 24px hit floor; the xs × remove button is 16px, below the 24px default."
+          "Targets are 24px (xs) to 36px (lg) high; in compact density the heights shrink but a chip that is a button never goes below the 24px hit floor; the xs × remove button is 16px, below the 24px default."
         ]
       },
       "flags": {
@@ -19023,7 +19023,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "description": "Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame."
+          "description": "Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the space above and below each line is 24px (16px in a 16px inset). No effect on the compact frame."
         },
         "footer": {
           "type": "ReactNode",
@@ -19060,7 +19060,7 @@
         "padding": {
           "type": "'sm' | 'md' | 'lg'",
           "required": false,
-          "description": "Inset of the surface (compact frame: sm 10, md 12, lg 16) or of its header, body and footer bands (sectioned frame: sm 12, md 16, lg 20).",
+          "description": "Inset of the surface: sm 16, md 24, lg 32. The space between the parts follows it: header to body 12, 20, 28 and body to footer 8, 12, 16. Unset = md; a compact xs dialog takes sm.",
           "values": [
             "sm",
             "md",
@@ -19102,7 +19102,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "The width step. Compact xs 280 (popover-md) with the compact inset and an 8px gap, sm 320 (xs pads 10px); sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.",
+          "description": "The width step. Compact xs 280 (popover-md) with a 16px inset, sm 320; sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.",
           "values": [
             "xs",
             "sm",
@@ -19162,7 +19162,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame."
+            "description": "Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the space above and below each line is 24px (16px in a 16px inset). No effect on the compact frame."
           },
           "footer": {
             "type": "ReactNode",
@@ -19234,7 +19234,7 @@
           "padding": {
             "type": "'sm' | 'md' | 'lg'",
             "required": false,
-            "description": "Inset of the surface (compact frame: sm 10, md 12, lg 16) or of its header, body and footer bands (sectioned frame: sm 12, md 16, lg 20).",
+            "description": "Inset of the surface: sm 16, md 24, lg 32. The space between the parts follows it: header to body 12, 20, 28 and body to footer 8, 12, 16. Unset = md; a compact xs dialog takes sm.",
             "values": [
               "sm",
               "md",
@@ -19276,7 +19276,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "The width step. Compact xs 280 (popover-md) with the compact inset and an 8px gap, sm 320 (xs pads 10px); sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.",
+            "description": "The width step. Compact xs 280 (popover-md) with a 16px inset, sm 320; sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.",
             "values": [
               "xs",
               "sm",
@@ -23924,7 +23924,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Panel width and inset. Default md.",
+          "description": "Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md.",
           "values": [
             "xs",
             "sm",
@@ -24040,7 +24040,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Panel width and inset. Default md.",
+            "description": "Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md.",
             "values": [
               "xs",
               "sm",
@@ -28613,7 +28613,7 @@
             "sessions"
           ],
           "default": "navigation",
-          "description": "What the column holds; sets the corner, the colour and the count rule. navigation = sidebar items in text-secondary (default). pages (was page-list) = md-small radius page rows in text, a small title row with the add button, the count on hover only. sessions (was session-list) = md radius session rows in text, 1px apart, with the status column.",
+          "description": "What the column holds; sets the corner, the colour and the count rule. navigation = sidebar items in text-secondary (default). pages (was page-list) = md-small radius page rows in text, a small title row with the add button, the count on hover only. sessions (was session-list) = md radius session rows in text, 4px apart, with the status column.",
           "owner": "root"
         },
         "variant": {
@@ -28649,7 +28649,7 @@
             "auto"
           ],
           "default": "auto",
-          "description": "Space between the items of a run. auto keeps the default spacing (2px; 1px on sessions); a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.",
+          "description": "Space between the items of a run. auto is 4px for every kind; a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.",
           "owner": "root"
         },
         "status": {
@@ -30358,7 +30358,7 @@
           "type": "'compact' | 'product' | 'editorial' | 'spacious'",
           "default": "product",
           "required": false,
-          "description": "Vertical stack gap and block padding rhythm: compact (24 / 16), product (32 / 24), editorial (48 / 48) or spacious (64 / 64).",
+          "description": "Vertical stack gap and block padding rhythm: compact (24 / 16), product (28 / 24), editorial (48 / 48) or spacious (64 / 64).",
           "values": [
             "compact",
             "product",
@@ -30418,7 +30418,7 @@
             "type": "'compact' | 'product' | 'editorial' | 'spacious'",
             "default": "product",
             "required": false,
-            "description": "Vertical stack gap and block padding rhythm: compact (24 / 16), product (32 / 24), editorial (48 / 48) or spacious (64 / 64).",
+            "description": "Vertical stack gap and block padding rhythm: compact (24 / 16), product (28 / 24), editorial (48 / 48) or spacious (64 / 64).",
             "values": [
               "compact",
               "product",
@@ -32434,7 +32434,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 24px padding. lg: 320 wide, 24px padding. Maximum width is 100% of the container.",
+          "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 16px padding. lg: 320 wide, 24px padding. The blocks inside are 8, 12, 12 and 16 apart. Maximum width is 100% of the container.",
           "values": [
             "xs",
             "sm",
@@ -32553,7 +32553,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 24px padding. lg: 320 wide, 24px padding. Maximum width is 100% of the container.",
+            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 16px padding. lg: 320 wide, 24px padding. The blocks inside are 8, 12, 12 and 16 apart. Maximum width is 100% of the container.",
             "values": [
               "xs",
               "sm",
@@ -36364,7 +36364,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "description": "Bottom divider (shadow-divider) with 12px padding below."
+          "description": "Bottom divider (shadow-divider), 24px under the text."
         },
         "eyebrow": {
           "type": "ReactNode",
@@ -36420,7 +36420,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Bottom divider (shadow-divider) with 12px padding below."
+            "description": "Bottom divider (shadow-divider), 24px under the text."
           },
           "eyebrow": {
             "type": "ReactNode",
@@ -38420,7 +38420,7 @@
         "padding": {
           "type": "'sm' | 'md' | 'lg'",
           "required": false,
-          "description": "Inset of the header, body and footer: sm 12, md 16, lg 20. Unset follows size (xs 10, sm 12, md 14, lg 16). Without dividers the content starts 4px under the title (6 at lg).",
+          "description": "Inset of the header, body and footer: sm 16, md 24, lg 32. Unset follows size (xs and sm 16, md and lg 24). Without dividers the body starts 12, 20 or 28 under the header and the footer sits 8, 12 or 16 under the body.",
           "values": [
             "sm",
             "md",
@@ -38473,7 +38473,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), band padding, body gap and title.",
+          "description": "Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), the inset and the title.",
           "values": [
             "xs",
             "sm",
@@ -38595,7 +38595,7 @@
           "padding": {
             "type": "'sm' | 'md' | 'lg'",
             "required": false,
-            "description": "Inset of the header, body and footer: sm 12, md 16, lg 20. Unset follows size (xs 10, sm 12, md 14, lg 16). Without dividers the content starts 4px under the title (6 at lg).",
+            "description": "Inset of the header, body and footer: sm 16, md 24, lg 32. Unset follows size (xs and sm 16, md and lg 24). Without dividers the body starts 12, 20 or 28 under the header and the footer sits 8, 12 or 16 under the body.",
             "values": [
               "sm",
               "md",
@@ -38648,7 +38648,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), band padding, body gap and title.",
+            "description": "Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), the inset and the title.",
             "values": [
               "xs",
               "sm",

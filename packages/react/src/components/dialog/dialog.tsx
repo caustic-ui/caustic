@@ -69,13 +69,13 @@ const DialogContext = createContext<DialogContextValue>({
 
 export interface DialogProps extends Omit<ComponentProps<typeof D.Content>, 'children' | 'title'> {
   /**
-   * The width step (compact xs 280 with the compact inset, sm 320; sectioned xs 320, sm 380; md 480, lg 640).
-   * On a Sheet it steps the band padding, the body gap and the title.
+   * The width step (compact xs 280 with a 16px inset, sm 320; sectioned xs 320, sm 380; md 480, lg 640).
+   * On a Sheet it also steps the inset and the title.
    */
   size?: DialogSize | undefined;
   /**
-   * Inset of the surface (compact frame: sm 10, md 12, lg 16) or of its header, body and footer bands (sectioned frame:
-   * sm 12, md 16, lg 20). Unset = md.
+   * Inset of the surface: sm 16, md 24, lg 32. The space between the parts follows it: header to body 12, 20, 28 and body
+   * to footer 8, 12, 16. Unset = md; a compact xs dialog takes sm.
    */
   padding?: DialogPadding | undefined;
   /** Corner radius of every corner; unset keeps lg (a bottom Sheet xl on top and lg below). */

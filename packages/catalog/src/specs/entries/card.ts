@@ -29,7 +29,7 @@ export const entry: CatalogEntryInput = defineEntry({
     radius: 'Root corner radius (radius token).',
     shadow:
       'Root elevation (elevation token). An elevation replaces the resting line (one depth cue).',
-    size: 'Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).',
+    size: 'Inset / header to body / between blocks / body to footer: xs 12 / 12 / 8 / 8, sm 16 / 12 / 12 / 8, md 24 / 20 / 16 / 12, lg 32 / 28 / 24 / 16. A divided footer has equal space above and below its line: 12, 16, 24, 24.',
     headerAlign: 'CardHeader alignment.',
     footer: 'CardFooter layout.',
     children: 'Parts: header, body, footer, or any other section.',

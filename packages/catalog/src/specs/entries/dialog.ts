@@ -25,12 +25,12 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   props: {
     padding:
-      'Inset of the surface (compact frame: sm 10, md 12, lg 16) or of its header, body and footer bands (sectioned frame: sm 12, md 16, lg 20).',
+      'Inset of the surface: sm 16, md 24, lg 32. The space between the parts follows it: header to body 12, 20, 28 and body to footer 8, 12, 16. Unset = md; a compact xs dialog takes sm.',
     radius: 'Corner radius. Unset = lg.',
     shadow: 'Height shadow of the surface.',
-    size: 'The width step. Compact xs 280 (popover-md) with the compact inset and an 8px gap, sm 320 (xs pads 10px); sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.',
+    size: 'The width step. Compact xs 280 (popover-md) with a 16px inset, sm 320; sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.',
     dividers:
-      'Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame.',
+      'Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the space above and below each line is 24px (16px in a 16px inset). No effect on the compact frame.',
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial state. Inline defaults to open.',
     modal: 'Trap focus and hide the page from assistive tech.',

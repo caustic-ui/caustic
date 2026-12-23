@@ -23,7 +23,7 @@ export interface CardProps extends ComponentProps<'div'> {
   radius?: BlockRadius;
   /** Elevation: none (default), sm, md or lg. */
   shadow?: Shadow;
-  /** Inset and gap: xs, sm, md (default) or lg. Parts (divided footer) read it from data-size. */
+  /** Inset, and the space between the parts as a share of it: xs, sm, md (default, 24 with 20 under the header and 12 above the footer) or lg. */
   size?: CardSize;
   /** No inset and no gap: rows or media run to the card edge and the card clips them inside the 1px line (a list card). */
   flush?: boolean;

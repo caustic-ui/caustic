@@ -196,7 +196,7 @@ export const fixture: Fixture = defineFixture({
         }
       />
     ),
-    // padding steps the inset: compact 10 / 12 / 16, sectioned 12 / 16 / 20.
+    // padding steps the inset: 16 / 24 / 32 in both frames.
     padding: () => (
       <div className="grid gap-12 rounded-md bg-bg-sunken p-16">
         {(['sm', 'md', 'lg'] as const).map((padding) => (

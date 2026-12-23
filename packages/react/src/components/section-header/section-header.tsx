@@ -27,7 +27,7 @@ export interface SectionHeaderProps extends Omit<ComponentProps<'div'>, 'title'>
   info?: ReactNode;
   /** One action on the right of the title, on its baseline: a Button, a SegmentedControl, a Badge or a SectionHeaderLink. */
   action?: ReactNode;
-  /** Bottom hairline (shadow-divider) with 16px padding below. */
+  /** Bottom hairline (shadow-divider), 24px under the text. */
   divided?: boolean;
   /** Title, count and description steps: lg for a page, md for a section, sm (default) for a list group or dense panel. */
   size?: SectionHeaderSize;

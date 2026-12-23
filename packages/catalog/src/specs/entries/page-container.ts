@@ -22,7 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     width:
       'Page maximum width: narrow (52rem), md (64rem), lg (72rem, default), xl (80rem) or full.',
     density:
-      'Vertical stack gap and block padding rhythm: compact (24 / 16), product (32 / 24), editorial (48 / 48) or spacious (64 / 64).',
+      'Vertical stack gap and block padding rhythm: compact (24 / 16), product (28 / 24), editorial (48 / 48) or spacious (64 / 64).',
     gutters: 'Responsive horizontal inset: none, product (16 / 32) or editorial (24 / 48).',
     as: 'Root HTML element: div (default), article or main.',
     children: 'Top-level page sections such as screen headers, grids, and split views.',
