@@ -13,6 +13,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { ChevronLeft, ChevronRight } from '../../icons/index.ts';
+import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { isMotionReduced } from '../../lib/motion-presets.tsx';
 import { IconButton } from '../icon-button/index.ts';
@@ -112,6 +113,8 @@ export function ScrollRail({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [overflow, setOverflow] = useState<OverflowState>({ start: false, end: false });
+  // A tab stop only while the items overflow and hold nothing operable: with cards that are links, Tab goes to the links.
+  const tabIndex = useScrollFocus(trackRef);
 
   const updateOverflow = useCallback(() => {
     const el = trackRef.current;
@@ -164,7 +167,7 @@ export function ScrollRail({
           data-can-scroll-end={endAttr}
           role={scrollable && label ? 'region' : undefined}
           aria-label={scrollable && label ? label : undefined}
-          tabIndex={scrollable ? 0 : undefined}
+          tabIndex={tabIndex}
           className={scrollRailTrackVariants({ snap: sn, fadeEdges })}
           onScroll={updateOverflow}
           onKeyDown={handleTrackKeyDown}

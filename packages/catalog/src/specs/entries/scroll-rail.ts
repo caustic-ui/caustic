@@ -45,7 +45,8 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   docs: {
     keyboard: {
-      'ArrowLeft / ArrowRight': 'scroll horizontally along the track when the track is focused',
+      'ArrowLeft / ArrowRight':
+        'scroll horizontally along the track. The track is a tab stop only while its items hold nothing operable; otherwise Tab goes to the items',
       Home: 'jump to the start of the rail',
       End: 'jump to the end of the rail',
       'Enter / Space': 'activate the focused Previous or Next control button',
