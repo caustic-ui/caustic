@@ -92,8 +92,8 @@ type DialogHeaderVariantAxes = {
 // The bands of the sectioned frame (centre and edge alike). Each band takes the inset of the surface at its sides, and at the
 // top or bottom edge it touches: steps 10 and 12 are 16px, 14 and 16 are 24px, 20 is 32px.
 // Without dividers the bands are separated by space only: the body starts header-body under the header and the footer sits
-// body-footer under the body. 4px of that last space is the body's own padding, so a focus ring at the end of the scrolling
-// body is not clipped; the rest belongs to the footer, so scrolled content never reaches the buttons.
+// body-footer under the body. 4px of each of the two is the body's own padding, so a focus ring at an end of the scrolling
+// body is not clipped; the rest belongs to the header and the footer, so scrolled content never reaches them.
 // With dividers the space on both sides of a hairline is the divider role (24), never more than the inset (16).
 /**
  * Header band: icon tile, heading and close. Items start when there is a description. A dialog with no body and no footer
@@ -107,7 +107,10 @@ export const dialogHeaderVariants: VariantFn<DialogHeaderVariantAxes> = cva('fle
       left: edgeHeader,
       bottom: edgeHeader,
     },
-    dividers: { true: 'border-b border-border-subtle pb-divider', false: '' },
+    dividers: {
+      true: 'border-b border-border-subtle pb-divider',
+      false: 'pb-[calc(var(--spacing-header-body)-var(--spacing)*4)]',
+    },
     size: { xs: '', sm: '', md: '', lg: '' },
     pad: {
       '10': 'px-16 pt-16 last:pb-16',
@@ -209,7 +212,7 @@ export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
       { frame: 'sectioned', pad: ['10', '12'], className: 'px-16 last:pb-16' },
       { frame: 'sectioned', pad: ['14', '16'], className: 'px-dialog last:pb-dialog' },
       { frame: 'sectioned', pad: '20', className: 'px-32 last:pb-32' },
-      { frame: 'sectioned', dividers: false, className: 'pt-header-body pb-4' },
+      { frame: 'sectioned', dividers: false, className: 'py-4' },
       { frame: 'sectioned', dividers: true, className: 'pt-divider pb-divider' },
       { frame: 'sectioned', dividers: true, pad: ['10', '12'], className: 'pt-16 pb-16' },
     ],
@@ -253,7 +256,7 @@ export const dialogFooterVariants: VariantFn<DialogFooterVariantAxes> = cva(
         frame: 'sectioned',
         dividers: false,
         className:
-          'pt-[calc(var(--spacing-body-footer)-var(--spacing)*4)] [[data-slot=dialog-header]+&]:pt-header-body',
+          'pt-[calc(var(--spacing-body-footer)-var(--spacing)*4)] [[data-slot=dialog-header]+&]:pt-4',
       },
       {
         frame: 'sectioned',

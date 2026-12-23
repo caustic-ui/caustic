@@ -11,10 +11,11 @@ const raised = 'bg-surface-raised [--cs-focus-offset:var(--color-surface-raised)
 
 /**
  * The anchored panel: a single crisp Polar matte bg-surface-raised floating panel with quiet border-subtle hairline
- * and elevation shadow. The arrow takes the panel background.
+ * and elevation shadow. The arrow takes the panel background. The header keeps its height and the body takes the rest, so
+ * only the body scrolls when the panel reaches the height it has.
  */
 const popoverCva = cva(
-  `group relative z-40 grid grid-rows-[minmax(0,1fr)] max-w-full text-text outline-none ${raised} border border-border-subtle data-[state=open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side`,
+  `group relative z-40 grid grid-rows-[minmax(0,1fr)] has-[>[data-slot=popover-header]]:grid-rows-[auto_minmax(0,1fr)] max-w-full text-text outline-none ${raised} border border-border-subtle data-[state=open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side`,
   {
     variants: {
       size: {
