@@ -41,6 +41,7 @@
   --color-border: var(--cs-color-border);
   --color-border-strong: var(--cs-color-border-strong);
   --color-field-edge: var(--cs-color-field-edge);
+  --color-tray-edge: var(--cs-color-tray-edge);
   --color-fill-hover: var(--cs-color-fill-hover);
   --color-fill-pressed: var(--cs-color-fill-pressed);
   --color-fill-selected: var(--cs-color-fill-selected);
@@ -241,6 +242,8 @@
   --spacing-tray: var(--cs-space-tray);
   --spacing-divider: var(--cs-space-divider);
   --spacing-title-desc: var(--cs-space-title-desc);
+  --spacing-display-desc: var(--cs-space-display-desc);
+  --spacing-display-desc-sm: var(--cs-space-display-desc-sm);
   --spacing-label-field: var(--cs-space-label-field);
   --spacing-label-field-side: var(--cs-space-label-field-side);
   --spacing-field-help: var(--cs-space-field-help);
@@ -274,6 +277,7 @@
   --spacing-container-y: var(--cs-container-y);
   --spacing-container-x: var(--cs-container-x);
   --spacing-container-x-sm: var(--cs-container-x-sm);
+  --spacing-layout-gap-xl: var(--cs-layout-gap-xl);
   --spacing-step-4: var(--cs-step-4);
   --spacing-step-8: var(--cs-step-8);
   --spacing-step-12: var(--cs-step-12);
@@ -393,6 +397,7 @@
   --spacing-card-tile: var(--cs-size-card-tile);
   --spacing-card-glyph: var(--cs-size-card-glyph);
   --spacing-list-row: var(--cs-size-list-row);
+  --spacing-list-row-described: var(--cs-size-list-row-described);
   --spacing-list-tile: var(--cs-size-list-tile);
   --spacing-list-term: var(--cs-size-list-term);
   --spacing-section-text-min: var(--cs-size-section-text-min);

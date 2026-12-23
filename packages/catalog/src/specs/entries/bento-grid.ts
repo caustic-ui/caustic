@@ -26,7 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'Layout shell mode: tray (default, nested sunken bezel with locked 4px gap) or standalone (direct spaced grid).',
     columns: 'Maximum desktop column count: 1, 2, 3 (default) or 4.',
-    gap: 'Gap between tiles in standalone mode: sm (8), md (12), lg (16, default) or xl (24). Locked to 4px in tray mode.',
+    gap: 'Gap between tiles in standalone mode: sm (8), md (12), lg (16, default) or xl (24), narrower and wider with density. Locked to 4px in tray mode.',
     colSpan: 'BentoItem: columns spanned on wider viewports (1 to 4).',
     rowSpan: 'BentoItem: rows spanned on wider viewports (1 or 2).',
     children: 'BentoItem wrappers or direct tile elements such as Card.',

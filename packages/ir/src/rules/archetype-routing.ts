@@ -264,7 +264,7 @@ export function archetypeSpaceRoleRules(arch: ArchetypeSpaceInput): {
     {
       field: 'rhythm.lockupGap',
       role: rhythm.lockupGap,
-      allowed: ['none', 'title-desc', 'turn-items'],
+      allowed: ['none', 'title-desc', 'display-desc', 'display-desc-sm', 'turn-items'],
     },
     { field: 'topology.gap', role: topology.gap, allowed: topologyRoles },
   ];

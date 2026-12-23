@@ -177,6 +177,8 @@
   --cs-space-page: var(--cs-pad-page);
   --cs-space-divider: var(--cs-gap-xl);
   --cs-space-title-desc: var(--cs-gap-xs);
+  --cs-space-display-desc: var(--cs-gap-lg);
+  --cs-space-display-desc-sm: var(--cs-gap-sm);
   --cs-space-label-field: var(--cs-gap-sm);
   --cs-space-label-field-side: var(--cs-gap-lg);
   --cs-space-field-help: var(--cs-gap-xs);
@@ -212,6 +214,7 @@
   --cs-container-y: var(--cs-gap-xl);
   --cs-container-x: var(--cs-gap-2xl);
   --cs-container-x-sm: var(--cs-gap-lg);
+  --cs-layout-gap-xl: var(--cs-gap-xl);
   --cs-step-4: var(--cs-gap-xs);
   --cs-step-8: var(--cs-gap-sm);
   --cs-step-12: var(--cs-gap-md);
@@ -333,6 +336,7 @@
   --cs-size-card-tile: 36px;
   --cs-size-card-glyph: 18px;
   --cs-size-list-row: 52px;
+  --cs-size-list-row-described: 60px;
   --cs-size-list-tile: 30px;
   --cs-size-list-term: 140px;
   --cs-size-section-text-min: 160px;
@@ -607,6 +611,7 @@
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 8%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 13%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) var(--cs-field-edge-strength, 0%), transparent);
+  --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 3%, transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -846,6 +851,7 @@
     --cs-color-border: color-mix(in oklab, oklch(1 0 0) 7%, transparent);
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 11%, transparent);
     --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) var(--cs-field-edge-strength, 6%), transparent);
+    --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 4%, transparent);
     --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
     --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
     --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -1051,6 +1057,7 @@
   --cs-color-border: color-mix(in oklab, oklch(1 0 0) 7%, transparent);
   --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 11%, transparent);
   --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) var(--cs-field-edge-strength, 6%), transparent);
+  --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 4%, transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -1258,6 +1265,7 @@
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 8%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 13%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) var(--cs-field-edge-strength, 0%), transparent);
+  --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 3%, transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -1462,6 +1470,7 @@
   --cs-color-border: color-mix(in oklab, oklch(1 0 0) 7%, transparent);
   --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 11%, transparent);
   --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) var(--cs-field-edge-strength, 6%), transparent);
+  --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 4%, transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -1745,6 +1754,7 @@
   --color-border: var(--cs-color-border);
   --color-border-strong: var(--cs-color-border-strong);
   --color-field-edge: var(--cs-color-field-edge);
+  --color-tray-edge: var(--cs-color-tray-edge);
   --color-fill-hover: var(--cs-color-fill-hover);
   --color-fill-pressed: var(--cs-color-fill-pressed);
   --color-fill-selected: var(--cs-color-fill-selected);
@@ -1908,6 +1918,7 @@
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 60%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -1917,6 +1928,7 @@
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 60%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -1928,6 +1940,7 @@
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 60%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -1939,6 +1952,7 @@
     --cs-color-border: color-mix(in oklab, oklch(1 0 0) 60%, transparent);
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
     --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
     --cs-color-text-secondary: var(--cs-gray-dark-900);
     --cs-color-text-tertiary: var(--cs-gray-dark-800);
     --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -1951,6 +1965,7 @@
     --cs-color-border: color-mix(in oklab, oklch(1 0 0) 60%, transparent);
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
     --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
     --cs-color-text-secondary: var(--cs-gray-dark-900);
     --cs-color-text-tertiary: var(--cs-gray-dark-800);
     --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -1964,6 +1979,7 @@
     --cs-color-border: color-mix(in oklab, oklch(1 0 0) 60%, transparent);
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
     --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
     --cs-color-text-secondary: var(--cs-gray-dark-900);
     --cs-color-text-tertiary: var(--cs-gray-dark-800);
     --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -1976,6 +1992,7 @@
   --cs-color-border: color-mix(in oklab, oklch(1 0 0) 60%, transparent);
   --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+  --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
   --cs-color-text-secondary: var(--cs-gray-dark-900);
   --cs-color-text-tertiary: var(--cs-gray-dark-800);
   --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -1987,6 +2004,7 @@
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 60%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -2027,6 +2045,8 @@
   --cs-pad-page: var(--cs-gap-xl);
   --cs-space-divider: var(--cs-gap-lg);
   --cs-space-title-desc: var(--cs-space-2);
+  --cs-space-display-desc: var(--cs-gap-md);
+  --cs-space-display-desc-sm: var(--cs-gap-xs);
   --cs-space-label-field: var(--cs-gap-xs);
   --cs-space-label-field-side: var(--cs-gap-md);
   --cs-space-icon-text: var(--cs-gap-xs);
@@ -2054,6 +2074,7 @@
   --cs-container-y: var(--cs-gap-lg);
   --cs-container-x: var(--cs-gap-xl);
   --cs-container-x-sm: var(--cs-gap-md);
+  --cs-layout-gap-xl: var(--cs-gap-lg);
   --cs-inset-compact-y: var(--cs-gap-md);
   --cs-inset-compact-x: var(--cs-gap-md);
   --cs-inset-regular-y: var(--cs-gap-lg);
@@ -2097,6 +2118,7 @@
   --cs-container-y: var(--cs-gap-3xl);
   --cs-container-x: var(--cs-gap-3xl);
   --cs-container-x-sm: var(--cs-gap-xl);
+  --cs-layout-gap-xl: var(--cs-gap-3xl);
 }
 
 /* Desktop density: fields take the control scale (tokens.mjs densityDesktop). Spacing keeps its default. */

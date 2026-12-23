@@ -1075,6 +1075,19 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             role: 'title-desc',
           },
           {
+            id: 'display-lockup',
+            relationship:
+              'Largest display title (text-display-lg) with its eyebrow and description',
+            tier: 'T2',
+            role: 'display-desc',
+          },
+          {
+            id: 'display-lockup-sm',
+            relationship: 'Display title (text-display) with its eyebrow and description',
+            tier: 'T1',
+            role: 'display-desc-sm',
+          },
+          {
             id: 'field-label',
             relationship: 'Label above its field',
             tier: 'T1',

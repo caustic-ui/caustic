@@ -24,7 +24,7 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'structure',
   props: {
     snap: 'CSS scroll-snap alignment for items: start (default), center or none.',
-    gap: 'Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px).',
+    gap: 'Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.',
     fadeEdges:
       'Apply automatic edge fade masks whenever more items continue off the start or end edge. Default true.',
     controls:

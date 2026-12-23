@@ -71,10 +71,11 @@ export const scrollRailContentVariants: VariantFn<ScrollRailContentVariantAxes> 
   {
     variants: {
       gap: {
-        sm: 'gap-8',
-        md: 'gap-12',
-        lg: 'gap-16',
-        xl: 'gap-24',
+        // lg is the cards role; the sizes beside it follow density with it.
+        sm: 'gap-step-8',
+        md: 'gap-step-12',
+        lg: 'gap-cards',
+        xl: 'gap-layout-gap-xl',
       },
     },
     defaultVariants: {

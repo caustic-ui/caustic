@@ -290,18 +290,18 @@ export const navListChevron: VariantFn<NavListChevronVariantAxes> = cva(
 type NavListSubVariantAxes = { depth?: 2 | 3 };
 
 /**
- * A nested list. Up to three levels: depth 2 under a top-level item, depth 3 under a sub-item. Each draws
- * a 1px guide down its whole height in text-secondary. Depth 2 starts one tree indent before the parent label (the row's
- * padding + gap + icon, less the tree indent), so its rows' text lands under the parent label; its guide sits under the
- * centre of the parent icon. Depth 3 rows start one tree indent further, and its guide 4px before them.
+ * A nested list. Up to three levels: depth 2 under a top-level item, depth 3 under a sub-item. The indent alone shows the
+ * level, with no line beside it (Railed Nesting). Depth 2 starts one tree indent before the parent label (the row's
+ * padding + gap + icon, less the tree indent), so its rows' text lands under the parent label. Depth 3 rows start one tree
+ * indent further.
  */
 export const navListSub: VariantFn<NavListSubVariantAxes> = cva(
-  'relative m-0 grid list-none gap-options pb-0 pe-0 pt-options before:pointer-events-none before:absolute before:bottom-0 before:top-4 before:w-px before:bg-border-subtle',
+  'relative m-0 grid list-none gap-options pb-0 pe-0 pt-options',
   {
     variants: {
       depth: {
-        2: 'ps-[calc(var(--nav-pad)+var(--nav-gap)+var(--nav-icon,var(--cs-icon-body))-var(--cs-size-tree-indent))] before:start-[calc(var(--nav-pad)+var(--nav-icon,var(--cs-icon-body))/2-0.5px)]',
-        3: 'ps-tree-indent before:start-[calc(var(--cs-size-tree-indent)-var(--spacing)-0.5px)]',
+        2: 'ps-[calc(var(--nav-pad)+var(--nav-gap)+var(--nav-icon,var(--cs-icon-body))-var(--cs-size-tree-indent))]',
+        3: 'ps-tree-indent',
       },
     },
     defaultVariants: { depth: 2 },

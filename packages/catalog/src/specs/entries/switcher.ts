@@ -25,7 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     threshold:
       'Container inline-size breakpoint where items switch to a row: xs (384px), sm (480px), md (640px, default) or lg (768px).',
-    gap: 'Spacing between items: sm (8px), md (12px), lg (16px, default) or xl (24px).',
+    gap: 'Spacing between items: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.',
     align:
       'Cross-axis alignment of children inside the flex track: stretch (default), start or center.',
     equalWidth:

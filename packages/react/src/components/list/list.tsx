@@ -801,6 +801,7 @@ export function ListRow({
       )}
     </>
   );
+  const described = description !== null && description !== undefined;
   const drag =
     moving !== null && rowId !== null
       ? {
@@ -827,7 +828,7 @@ export function ListRow({
         onKeyDown={keyDown}
         className={cn(
           listRowVariants({ rowSize, reorder: !!moving, actions: actionsMode, enter }),
-          !swipe && listRowBoxVariants({ rowSize }),
+          !swipe && listRowBoxVariants({ rowSize, described }),
           listLeadVariants({ lead: kind }),
           className,
         )}
@@ -840,7 +841,7 @@ export function ListRow({
             <div
               data-slot="list-body"
               {...ra.bodyProps}
-              className={cn(listRowBoxVariants({ rowSize }), listBodyVariants())}
+              className={cn(listRowBoxVariants({ rowSize, described }), listBodyVariants())}
             >
               {content}
             </div>

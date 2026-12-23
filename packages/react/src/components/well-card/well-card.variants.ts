@@ -24,11 +24,11 @@ type WellCardVariantAxes = {
  * The Polar double-bezel nested shell: a recessed outer shell (p-tray at sm and md, rounded-lg) with a whisper-quiet hairline
  * framing a borderless matte bg-surface inner panel. The shell sets --well-r (its radius) and --well-b (its bezel);
  * the panel takes their difference so the squircle curves stay mathematically concentric at every size.
- * - surface (default): recessed bg-bg-sunken shell + border-border-subtle, framing a matte bg-surface inner panel.
- * - outline: transparent shell + border-border-subtle, framing a matte bg-surface inner panel.
+ * - surface (default): recessed bg-bg-sunken shell + border-tray-edge, framing a matte bg-surface inner panel.
+ * - outline: transparent shell + border-tray-edge, framing a matte bg-surface inner panel.
  */
 export const wellCardVariants: VariantFn<WellCardVariantAxes> = cva(
-  'group/well relative flex min-w-0 flex-col border border-border-subtle font-ui text-text',
+  'group/well relative flex min-w-0 flex-col border border-tray-edge font-ui text-text',
   {
     variants: {
       size: {

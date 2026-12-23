@@ -24,10 +24,10 @@ export const masonryGridVariants: VariantFn<MasonryGridVariantAxes> = cva('w-ful
       4: 'columns-1 min-[640px]:columns-2 min-[1024px]:columns-4',
     },
     gap: {
-      sm: 'gap-x-8 -mb-8 [&>*]:pb-8',
-      md: 'gap-x-12 -mb-12 [&>*]:pb-12',
-      lg: 'gap-x-16 -mb-16 [&>*]:pb-16',
-      xl: 'gap-x-24 -mb-24 [&>*]:pb-24',
+      sm: 'gap-x-step-8 -mb-step-8 [&>*]:pb-step-8',
+      md: 'gap-x-step-12 -mb-step-12 [&>*]:pb-step-12',
+      lg: 'gap-x-cards -mb-cards [&>*]:pb-cards',
+      xl: 'gap-x-layout-gap-xl -mb-layout-gap-xl [&>*]:pb-layout-gap-xl',
     },
   },
   defaultVariants: {

@@ -19,6 +19,7 @@ export interface SpaceWord {
 export const SPACE_WORDS: readonly SpaceWord[] = [
   { word: 'media', order: 10, meaning: 'Large leading icon, avatar or thumbnail.' },
   { word: 'icon', order: 11, meaning: 'Small icon next to text.' },
+  { word: 'display', order: 19, meaning: 'Display title, including a small title above it.' },
   { word: 'title', order: 20, meaning: 'Title text, including a small title above it.' },
   { word: 'desc', order: 21, meaning: 'Description under a title.' },
   { word: 'label', order: 22, meaning: 'Field label.' },
@@ -276,6 +277,8 @@ export const SPACE_ROLE_ORDER: readonly {
   readonly strict: boolean;
 }[] = [
   { a: 'label-field', b: 'title-desc', factor: 1, strict: true },
+  { a: 'display-desc-sm', b: 'title-desc', factor: 2, strict: false },
+  { a: 'display-desc', b: 'display-desc-sm', factor: 2, strict: false },
   { a: 'chips', b: 'label-field', factor: 1, strict: false },
   { a: 'header-body', b: 'blocks', factor: 1, strict: false },
   { a: 'fields', b: 'label-field', factor: 2, strict: false },

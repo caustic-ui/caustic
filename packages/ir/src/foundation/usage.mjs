@@ -44,6 +44,8 @@ const fixed = {
     'Emphasized line: a focused edge, a selected outline or a divider that must stay visible.',
   'field-edge':
     'Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.',
+  'tray-edge':
+    'Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark.',
   'fill-hover':
     'Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.',
   'fill-pressed': 'Surface-composited opaque pressed fill adapted to the parent surface.',

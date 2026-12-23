@@ -3807,7 +3807,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Gap between cells on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Gap between cells on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -4384,7 +4384,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Gap between tiles in standalone mode: sm (8), md (12), lg (16, default) or xl (24). Locked to 4px in tray mode.",
+            "description": "Gap between tiles in standalone mode: sm (8), md (12), lg (16, default) or xl (24), narrower and wider with density. Locked to 4px in tray mode.",
             "values": [
               "sm",
               "md",
@@ -12733,7 +12733,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "List and ListRow prop. Row minimum height 40, 48, 52, 64. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.",
+            "description": "List and ListRow prop. Row minimum height 40, 48, 52, 64; an md row with a description is 60. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.",
             "values": [
               "xs",
               "sm",
@@ -13474,7 +13474,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Horizontal and vertical gutter between tiles: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Horizontal and vertical gutter between tiles: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -17415,7 +17415,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -20253,7 +20253,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Spacing between items: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Spacing between items: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -23387,6 +23387,7 @@
       "border",
       "border-strong",
       "field-edge",
+      "tray-edge",
       "fill-hover",
       "fill-pressed",
       "fill-selected",
@@ -23572,6 +23573,8 @@
       "tray",
       "divider",
       "title-desc",
+      "display-desc",
+      "display-desc-sm",
       "label-field",
       "label-field-side",
       "field-help",
@@ -23605,6 +23608,7 @@
       "container-y",
       "container-x",
       "container-x-sm",
+      "layout-gap-xl",
       "step-4",
       "step-8",
       "step-12",
@@ -23724,6 +23728,7 @@
       "card-tile",
       "card-glyph",
       "list-row",
+      "list-row-described",
       "list-tile",
       "list-term",
       "section-text-min",
@@ -24352,6 +24357,20 @@
           "hex": "#ffffff",
           "alpha": 0.06,
           "css": "#ffffff0f"
+        }
+      },
+      "tray-edge": {
+        "group": "fixed",
+        "use": "Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark.",
+        "light": {
+          "hex": "#121212",
+          "alpha": 0.03,
+          "css": "#12121208"
+        },
+        "dark": {
+          "hex": "#ffffff",
+          "alpha": 0.04,
+          "css": "#ffffff0a"
         }
       },
       "fill-hover": {

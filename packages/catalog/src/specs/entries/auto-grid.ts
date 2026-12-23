@@ -26,7 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
     minItemWidth:
       'Minimum column width token before wrapping: xs (200px), sm (248px), md (320px, default) or lg (360px).',
     mode: 'CSS repeat mode: fill (default, preserves empty trailing tracks) or fit (expands sparse items across the row).',
-    gap: 'Gap between cells on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px).',
+    gap: 'Gap between cells on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.',
     align: 'Vertical alignment of items within each row: stretch (default) or start.',
     children: 'Grid items such as Card, WellCard or tile blocks.',
   },

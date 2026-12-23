@@ -39,10 +39,11 @@ export const autoGridVariants: VariantFn<AutoGridVariantAxes> = cva(
         fit: 'grid-cols-[repeat(auto-fit,minmax(min(var(--auto-grid-min),100%),1fr))]',
       },
       gap: {
-        sm: 'gap-8',
-        md: 'gap-12',
-        lg: 'gap-16',
-        xl: 'gap-24',
+        // lg is the cards role; the sizes beside it follow density with it.
+        sm: 'gap-step-8',
+        md: 'gap-step-12',
+        lg: 'gap-cards',
+        xl: 'gap-layout-gap-xl',
       },
       align: {
         stretch: 'items-stretch',

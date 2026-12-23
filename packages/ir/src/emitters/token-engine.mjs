@@ -520,7 +520,8 @@ root.push(
   '  /* page container insets, density steps, surface insets and their ratio roles (surface-inset-<px>) */',
 );
 for (const [name, px] of Object.entries(T.densitySpaceVars(0)))
-  if (/^(?:container|step|surface-inset)-/.test(name)) root.push(v(name, spaceStepValue(px)));
+  if (/^(?:container|layout|step|surface-inset)-/.test(name))
+    root.push(v(name, spaceStepValue(px)));
 for (const [k, px] of Object.entries(T.stroke)) root.push(v(`stroke-${k}`, `${px}px`));
 root.push('', '  /* inset (container padding) */');
 for (const [k, [y, x]] of Object.entries(T.inset)) {
@@ -1316,9 +1317,10 @@ function tailwindTheme() {
   // two-axis roles (cell, bubble) are the static utilities below: a --spacing-cell would add a second padding rule.
   for (const [role, spec] of Object.entries(T.spaceRoles))
     if (!('pad' in spec) && !('x' in spec)) add(`spacing-${role}`, `var(--${P}-space-${role})`);
-  // PageContainer insets.
+  // PageContainer insets and the widest gap of the card layouts.
   for (const k of Object.keys(T.spaceFollowers))
-    if (k.startsWith('container-')) add(`spacing-${k}`, `var(--${P}-${k})`);
+    if (k.startsWith('container-') || k.startsWith('layout-'))
+      add(`spacing-${k}`, `var(--${P}-${k})`);
   // Density steps: px-step-12 is 12 and narrows in compact density.
   for (const k of Object.keys(T.densitySteps)) add(`spacing-step-${k}`, `var(--${P}-step-${k})`);
   // p-surface: the inset the surface states (surface-inset-<px> sets it), the card inset outside one.

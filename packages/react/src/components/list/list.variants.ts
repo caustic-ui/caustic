@@ -160,11 +160,11 @@ export const listRowVariants: VariantFn<ListRowVariantAxes> = cva(
   },
 );
 
-type ListRowBoxVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
+type ListRowBoxVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg'; described?: boolean };
 
-/** The row box: flex, 12 gap (media to text), 16 at the sides (cell) and 12 above and below (a density step, so it narrows with the sides in compact density), minimum height by size. On the li, or on the sliding body of a swipe row. */
+/** The row box: flex, 12 gap (media to text), 16 at the sides (cell) and 12 above and below, 8 when a description makes the row two lines (density steps, so they narrow with the sides in compact density), minimum height by size (md 52, 60 with a description). On the li, or on the sliding body of a swipe row. */
 export const listRowBoxVariants: VariantFn<ListRowBoxVariantAxes> = cva(
-  'flex items-center gap-media-text px-cell py-step-12',
+  'flex items-center gap-media-text px-cell',
   {
     variants: {
       rowSize: {
@@ -173,8 +173,10 @@ export const listRowBoxVariants: VariantFn<ListRowBoxVariantAxes> = cva(
         md: 'min-h-list-row',
         lg: 'min-h-64',
       },
+      described: { true: 'py-step-8', false: 'py-step-12' },
     },
-    defaultVariants: { rowSize: 'md' },
+    compoundVariants: [{ rowSize: 'md', described: true, className: 'min-h-list-row-described' }],
+    defaultVariants: { rowSize: 'md', described: false },
   },
 );
 

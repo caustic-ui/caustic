@@ -190,6 +190,9 @@ export const semantic = {
   // The edge of a soft field (EL1, dark variant A): light fields are a fill with no line; in dark the fill sits so close to
   // the page that the field takes one faint line. Between border-subtle and border, settled by the field-edge rules below.
   'field-edge': ['gray-light-950/0', 'white/0.06'],
+  // The line of a framed tray (BentoGrid, WellCard). Its fill is already darker than the page in light, so the line only
+  // closes the shape and is lighter than border-subtle; in dark the fill sits close to the page and the line stays.
+  'tray-edge': ['gray-light-950/0.03', 'white/0.04'],
   'fill-hover': ['gray-light-950/0.05', 'white/0.05'],
   'fill-pressed': ['gray-light-950/0.08', 'white/0.08'],
   'fill-selected': ['gray-light-950/0.09', 'white/0.1'],
@@ -305,6 +308,7 @@ export const contrastMore = {
     border: 'gray-light-950/0.6',
     'border-strong': 'gray-light-950/0.7',
     'field-edge': 'gray-light-950/0.5',
+    'tray-edge': 'gray-light-950/0.5',
     'text-secondary': 'gray-light-900',
     'text-tertiary': 'gray-light-800',
     'text-placeholder': 'gray-light-700',
@@ -314,6 +318,7 @@ export const contrastMore = {
     border: 'white/0.6',
     'border-strong': 'white/0.7',
     'field-edge': 'white/0.5',
+    'tray-edge': 'white/0.5',
     'text-secondary': 'gray-dark-900',
     'text-tertiary': 'gray-dark-800',
     'text-placeholder': 'gray-dark-700',
@@ -541,6 +546,9 @@ export const spaceRoles = {
   divider: { kind: 'both', compact: 16, default: 24, spacious: 24 },
   // Gaps: gap-*. Text.
   'title-desc': { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  // Around a display title the same relationship needs more air: text-display-lg takes the first, text-display the second.
+  'display-desc': { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  'display-desc-sm': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   'label-field': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   'label-field-side': { kind: 'gap', compact: 12, default: 16, spacious: 16 },
   'field-help': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
@@ -628,6 +636,9 @@ export const spaceFollowers = {
   'container-y': { compact: 16, default: 24, spacious: 48 },
   'container-x': { compact: 24, default: 32, spacious: 48 },
   'container-x-sm': { compact: 12, default: 16, spacious: 24 },
+  // The step above `cards` in the gap prop of the card layouts (AutoGrid, BentoGrid, MasonryGrid, ScrollRail, Switcher). It
+  // grows with cards, so xl stays wider than lg in spacious.
+  'layout-gap-xl': { compact: 16, default: 24, spacious: 48 },
 };
 const insetFollowers = { compact: 'card-sm', regular: 'card' };
 const SPACE_DENSITY_KEYS = ['compact', 'default', 'spacious'];
@@ -794,6 +805,8 @@ export const size = {
     'card-tile': 36,
     'card-glyph': 18,
     'list-row': 52,
+    // A row with a description under its title: 8 more than a row without one.
+    'list-row-described': 60,
     'list-tile': 30,
     'list-term': 140,
     // Layout widths: form columns, header text minimum, stepper and tag-input bounds, toast height.

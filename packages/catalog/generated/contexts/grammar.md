@@ -81,6 +81,8 @@ Pick the role by relationship; the theme and density set its size.
 |---|---|---|---|---|---|
 | Editorial 2-Tone title + subtitle | `T0` | none | 0px | 0px | 0px |
 | Title + description lockup | `T0` | `title-desc` | 2px | 4px | 4px |
+| Largest display title (text-display-lg) with its eyebrow and description | `T2` | `display-desc` | 12px | 16px | 16px |
+| Display title (text-display) with its eyebrow and description | `T1` | `display-desc-sm` | 4px | 8px | 8px |
 | Label above its field | `T1` | `label-field` | 4px | 8px | 8px |
 | Label beside its control | `T2` | `label-field-side` | 12px | 16px | 16px |
 | Field to its help or error text | `T0` | `field-help` | 4px | 4px | 4px |
@@ -153,6 +155,8 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `page` | inset | 24px | 48px | 64px |
 | `divider` | both | 16px | 24px | 24px |
 | `title-desc` | gap | 2px | 4px | 4px |
+| `display-desc` | gap | 12px | 16px | 16px |
+| `display-desc-sm` | gap | 4px | 8px | 8px |
 | `label-field` | gap | 4px | 8px | 8px |
 | `label-field-side` | gap | 12px | 16px | 16px |
 | `field-help` | gap | 4px | 4px | 4px |

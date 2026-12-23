@@ -101,6 +101,7 @@
     "border",
     "border-strong",
     "field-edge",
+    "tray-edge",
     "fill-hover",
     "fill-pressed",
     "fill-selected",

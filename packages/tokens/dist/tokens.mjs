@@ -22,6 +22,7 @@ export default {
     "border": "Default line: field outlines, table rules and separators.",
     "border-strong": "Emphasized line: a focused edge, a selected outline or a divider that must stay visible.",
     "field-edge": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.",
+    "tray-edge": "Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark.",
     "fill-hover": "Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.",
     "fill-pressed": "Surface-composited opaque pressed fill adapted to the parent surface.",
     "fill-selected": "Surface-composited opaque selection fill for a selected row, item or tab adapted to the parent surface.",
@@ -161,6 +162,7 @@ export default {
     "border": "line",
     "border-strong": "line",
     "field-edge": "fixed",
+    "tray-edge": "fixed",
     "fill-hover": "line",
     "fill-pressed": "line",
     "fill-selected": "line",
@@ -1180,6 +1182,10 @@ export default {
       "gray-light-950/0",
       "white/0.06"
     ],
+    "tray-edge": [
+      "gray-light-950/0.03",
+      "white/0.04"
+    ],
     "fill-hover": [
       "gray-light-950/0.05",
       "white/0.05"
@@ -1625,6 +1631,7 @@ export default {
       "border": "gray-light-950/0.08",
       "border-strong": "gray-light-950/0.13",
       "field-edge": "gray-light-950/0",
+      "tray-edge": "gray-light-950/0.03",
       "fill-hover": "gray-light-950/0.05",
       "fill-pressed": "gray-light-950/0.08",
       "fill-selected": "gray-light-950/0.09",
@@ -1754,6 +1761,7 @@ export default {
       "border": "white/0.07",
       "border-strong": "white/0.11",
       "field-edge": "white/0.06",
+      "tray-edge": "white/0.04",
       "fill-hover": "white/0.05",
       "fill-pressed": "white/0.08",
       "fill-selected": "white/0.1",
@@ -1950,6 +1958,10 @@ export default {
       "field-edge": {
         "hex": "#121212",
         "alpha": 0
+      },
+      "tray-edge": {
+        "hex": "#121212",
+        "alpha": 0.03
       },
       "fill-hover": {
         "hex": "#121212",
@@ -2460,6 +2472,10 @@ export default {
       "field-edge": {
         "hex": "#ffffff",
         "alpha": 0.06
+      },
+      "tray-edge": {
+        "hex": "#ffffff",
+        "alpha": 0.04
       },
       "fill-hover": {
         "hex": "#ffffff",
@@ -3061,6 +3077,18 @@ export default {
       "default": 4,
       "spacious": 4
     },
+    "display-desc": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "display-desc-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
     "label-field": {
       "kind": "gap",
       "compact": 4,
@@ -3350,6 +3378,18 @@ export default {
       "default": 4,
       "spacious": 4
     },
+    "display-desc": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "display-desc-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
     "label-field": {
       "kind": "gap",
       "compact": 4,
@@ -3627,6 +3667,8 @@ export default {
       "pad-page": 48,
       "space-divider": 24,
       "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
       "space-field-help": 4,
@@ -3659,6 +3701,7 @@ export default {
       "container-y": 24,
       "container-x": 32,
       "container-x-sm": 16,
+      "layout-gap-xl": 24,
       "inset-compact-y": 16,
       "inset-compact-x": 16,
       "inset-regular-y": 24,
@@ -3711,6 +3754,8 @@ export default {
       "pad-page": 48,
       "space-divider": 24,
       "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
       "space-field-help": 4,
@@ -3743,6 +3788,7 @@ export default {
       "container-y": 32,
       "container-x": 32,
       "container-x-sm": 20,
+      "layout-gap-xl": 32,
       "inset-compact-y": 16,
       "inset-compact-x": 16,
       "inset-regular-y": 24,
@@ -3795,6 +3841,8 @@ export default {
       "pad-page": 64,
       "space-divider": 24,
       "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
       "space-field-help": 4,
@@ -3827,6 +3875,7 @@ export default {
       "container-y": 48,
       "container-x": 48,
       "container-x-sm": 24,
+      "layout-gap-xl": 48,
       "inset-compact-y": 16,
       "inset-compact-x": 16,
       "inset-regular-y": 24,
@@ -3879,6 +3928,8 @@ export default {
       "pad-page": 24,
       "space-divider": 16,
       "space-title-desc": 2,
+      "space-display-desc": 12,
+      "space-display-desc-sm": 4,
       "space-label-field": 4,
       "space-label-field-side": 12,
       "space-field-help": 4,
@@ -3911,6 +3962,7 @@ export default {
       "container-y": 16,
       "container-x": 24,
       "container-x-sm": 12,
+      "layout-gap-xl": 16,
       "inset-compact-y": 12,
       "inset-compact-x": 12,
       "inset-regular-y": 16,
@@ -3963,6 +4015,8 @@ export default {
       "pad-page": 32,
       "space-divider": 20,
       "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
       "space-field-help": 4,
@@ -3995,6 +4049,7 @@ export default {
       "container-y": 20,
       "container-x": 28,
       "container-x-sm": 16,
+      "layout-gap-xl": 20,
       "inset-compact-y": 16,
       "inset-compact-x": 16,
       "inset-regular-y": 20,
@@ -4141,6 +4196,7 @@ export default {
       "card-tile": 36,
       "card-glyph": 18,
       "list-row": 52,
+      "list-row-described": 60,
       "list-tile": 30,
       "list-term": 140,
       "section-text-min": 160,

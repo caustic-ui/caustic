@@ -20,7 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'structure',
   props: {
     columns: 'Maximum desktop column count: 2, 3 (default) or 4.',
-    gap: 'Horizontal and vertical gutter between tiles: sm (8px), md (12px), lg (16px, default) or xl (24px).',
+    gap: 'Horizontal and vertical gutter between tiles: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.',
     children: 'MasonryItem wrappers around variable-height cards or media frames.',
   },
   variants: {

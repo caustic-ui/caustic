@@ -223,6 +223,21 @@
       "$description": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it."
     }
   },
+  "tray": {
+    "edge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "alpha": 0.04
+      },
+      "$description": "Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark."
+    }
+  },
   "focus": {
     "ring": {
       "$type": "color",

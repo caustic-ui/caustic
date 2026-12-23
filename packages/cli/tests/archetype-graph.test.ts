@@ -556,7 +556,7 @@ void describe('archetype pack overlay', () => {
       for (const line of [
         'archetype "pack-metric-well": rhythm.sectionGap is "gap-32"; write sections, divider or turns',
         'rhythm.blockGap is "gap-24"; write blocks',
-        'rhythm.lockupGap is "lockup"; write none, title-desc or turn-items',
+        'rhythm.lockupGap is "lockup"; write none, title-desc, display-desc, display-desc-sm or turn-items',
         'rhythm.containerPad is "p-card"; write card',
         'topology.gap is "gap-24"; write sections, divider, cards or turns',
         'mixes[0].gap is "gap-48"; write page-sections',
