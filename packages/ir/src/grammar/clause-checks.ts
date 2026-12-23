@@ -1,8 +1,9 @@
-// Which check enforces each grammar clause. One entry per clause: `caustic check` rules (consumer apps), gateway rules
-// (this repository's components), or a reason the clause is reviewed by eye. The grammar output prints this next to every
+// Which check enforces each grammar clause. One entry per clause: `caustic check` rules (consumer code), `caustic audit`
+// rules (a running consumer app), gateway rules (this repository's components), or a reason the clause is reviewed by eye. The grammar output prints this next to every
 // clause with the live rule severity, and `pnpm ir:check` fails when a clause has no entry or an entry names a rule that
 // does not exist (clauseCheckProblems).
 import { CHECK_RULES, CHECK_RULE_IDS, type CheckRuleId } from '../rules/check-rules.ts';
+import { AUDIT_RULES, AUDIT_RULE_IDS, type AuditRuleId } from '../rules/audit-rules.ts';
 import type { DesignGrammar } from './grammar.ts';
 
 type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'EL' | 'AL' | 'IL';
@@ -12,13 +13,15 @@ export type ClauseCheck =
   | {
       /** `caustic check` rules that catch a breach in app code. */
       readonly rules: readonly CheckRuleId[];
+      /** `caustic audit` rules that measure a breach on the running app. */
+      readonly audits?: readonly AuditRuleId[];
       /** Gateway rules (`pnpm check:static`) that catch a breach in Caustic component source. */
       readonly gates?: readonly string[];
       /** What the rules above do not catch, reviewed by eye. */
       readonly gap?: string;
     }
   | {
-      /** Why no static rule checks this clause, and how it is reviewed instead. */
+      /** Why no rule checks this clause, in code or on the running app, and how it is reviewed instead. */
       readonly review: string;
     };
 
@@ -123,6 +126,7 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   },
   PL3: {
     rules: ['css-custom-layout'],
+    audits: ['audit-hidden-nav'],
     gap: 'Collapse order of shell regions at each breakpoint.',
   },
   PL4: {
@@ -134,8 +138,21 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Whether a product shell belongs in the core library.',
   },
   PL6: { rules: ['css-custom-layout', 'token-literal'] },
+  PL7: {
+    review:
+      'A gap between two columns is right for page content and wrong between panes, and nothing in the code says which of the two a column is, so it is reviewed by eye.',
+  },
+  PL8: {
+    review:
+      'The height of a pane header is set by its content and by the pane component, often in another file, so no static rule compares it with the application header; it is reviewed by eye. AppShellHeader and AppShellSidebarHeader take their height from the shell token.',
+  },
+  PL9: {
+    review:
+      'What a button opens is decided in its handler, so no rule can count the entries of a pane; it is reviewed by eye.',
+  },
   EL1: {
     rules: ['variant-role-mismatch', 'nested-outline', 'geometry-boundary-double'],
+    audits: ['audit-nested-outline'],
     gap: 'Whether an outline sits on a surface of the same lightness.',
   },
   EL2: {
@@ -149,6 +166,7 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   },
   'mood:monochrome-ink-first': {
     rules: ['compose-decorative-button-tone', 'token-unknown-class'],
+    audits: ['audit-chroma-area'],
     gates: ['color.slot-only', 'color.literal-color'],
   },
   'mood:emphasis-budget': { rules: ['compose-multi-primary', 'multi-primary-competition'] },
@@ -181,12 +199,16 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
       'Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye.',
   },
   'anti:stroke-escalation': { rules: ['variant-role-mismatch', 'geometry-boundary-double'] },
-  'anti:nested-outline': { rules: ['nested-outline'] },
+  'anti:nested-outline': { rules: ['nested-outline'], audits: ['audit-nested-outline'] },
   'anti:variant-drift': {
     rules: ['variant-drift'],
     gap: 'The same role drawn differently on two screens.',
   },
-  'anti:decorative-chromaticity': { rules: ['compose-decorative-button-tone'] },
+  'anti:decorative-chromaticity': {
+    rules: ['compose-decorative-button-tone'],
+    audits: ['audit-chroma-area'],
+    gap: 'A small decorative area of colour; the audit measures only the share of the first screen.',
+  },
   AL1: {
     rules: ['ghost-negative-margin'],
     gap: 'A ghost control left on the edge with its box, and text or icons that start beside the edge. In Caustic components the browser geometry suite of the Caustic repository measures that the label or glyph of an inset control sits on the edge.',
@@ -196,24 +218,27 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
       'Where the title text starts depends on the rendered slot and gap, so no static rule checks the column below it; it is reviewed by eye.',
   },
   AL3: {
-    review:
-      'Widths, row heights and centre lines resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the row height and side padding of a list and that a resize handle is centred on its line.',
+    rules: [],
+    audits: ['audit-axis-drift', 'audit-handle-offset'],
+    gap: 'The width and centre line of stacked regions, a list with fewer than four rows, and controls from different owners on one line. In Caustic components the browser geometry suite of the Caustic repository measures the row height and side padding of a list and that a resize handle is centred on its line.',
   },
   IL1: {
-    review:
-      'Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.',
+    rules: [],
+    audits: ['audit-region-focus'],
+    gap: 'A small container that takes focus, and whether the ring shares the corner centre of its control. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.',
   },
   'anti:ghost-offset': {
     rules: ['ghost-negative-margin'],
     gap: 'A ghost control on the edge with neither a margin nor inset.',
   },
   'anti:axis-drift': {
-    review:
-      'Different widths, centre lines and row heights show only in the rendered layout, so no static rule sees them; they are reviewed by eye.',
+    rules: [],
+    audits: ['audit-axis-drift'],
+    gap: 'Stacked regions with different widths or centre lines.',
   },
   'anti:region-focus': {
-    review:
-      'A ring around a region shows only with the keyboard on the rendered screen, so no static rule sees it; it is reviewed by eye.',
+    rules: [],
+    audits: ['audit-region-focus'],
   },
   'anti:weight-only-emphasis': {
     review:
@@ -226,6 +251,15 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   'anti:railed-nesting': {
     review:
       'A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye.',
+  },
+  'anti:hidden-navigation': { rules: [], audits: ['audit-hidden-nav'] },
+  'anti:floating-columns': {
+    review:
+      'A gap between two columns is right for page content and wrong between panes, and nothing in the code says which of the two a column is, so it is reviewed by eye.',
+  },
+  'anti:duplicate-entry': {
+    review:
+      'What a button opens is decided in its handler, so no rule can count the entries of a pane; it is reviewed by eye.',
   },
 };
 
@@ -275,6 +309,8 @@ export function clauseCheckProblems(g: DesignGrammar): string[] {
   const ids = grammarClauseIds(g);
   const known = new Set<string>(ids);
   const ruleIds = new Set<string>(CHECK_RULE_IDS);
+  const auditIds = new Set<string>(AUDIT_RULE_IDS);
+  const linkedAudits = new Set<string>();
   for (const id of ids)
     if (!(id in CLAUSE_CHECKS)) problems.push(`${id}: no entry in CLAUSE_CHECKS`);
   for (const [id, check] of Object.entries(CLAUSE_CHECKS)) {
@@ -283,11 +319,18 @@ export function clauseCheckProblems(g: DesignGrammar): string[] {
       if (check.review.trim() === '') problems.push(`${id}: empty review reason`);
       continue;
     }
-    if (check.rules.length === 0 && (check.gates ?? []).length === 0)
-      problems.push(`${id}: names no rule and no gate; use review instead`);
+    const audits = check.audits ?? [];
+    if (check.rules.length === 0 && audits.length === 0 && (check.gates ?? []).length === 0)
+      problems.push(`${id}: names no rule, no audit and no gate; use review instead`);
     for (const r of check.rules)
       if (!ruleIds.has(r)) problems.push(`${id}: unknown check rule "${r}"`);
+    for (const a of audits) {
+      if (!auditIds.has(a)) problems.push(`${id}: unknown audit rule "${a}"`);
+      linkedAudits.add(a);
+    }
   }
+  for (const a of AUDIT_RULE_IDS)
+    if (!linkedAudits.has(a)) problems.push(`${a}: no clause names this audit rule`);
   return problems;
 }
 
@@ -302,17 +345,22 @@ export function clauseCoverageLine(g: DesignGrammar): string {
   return `clauses ${ids.length}: checked ${checked}, reviewed ${reviewed} (${Math.round((checked / ids.length) * 100)}%)`;
 }
 
-/** The whole check entry of a clause for the grammar Markdown: the `caustic check` rules with their live severity, the
- *  gateway rules that hold Caustic component source to the clause, and what no rule catches; or the review reason. */
+/** The whole check entry of a clause for the grammar Markdown: the `caustic check` and `caustic audit` rules with their
+ *  live severity, the gateway rules that hold Caustic component source to the clause, and what no rule catches; or the review reason. */
 export function clauseChecksText(id: ClauseId): string {
   const check = CLAUSE_CHECKS[id];
   if (check === undefined) return '';
   if ('review' in check) return `Review: ${check.review}`;
   const severity = new Map<string, string>(CHECK_RULES.map((r) => [r.id, r.severity]));
   const rules = check.rules.map((r) => `\`${r}\` ${severity.get(r) ?? 'unknown'}`).join(', ');
+  const auditSeverity = new Map<string, string>(AUDIT_RULES.map((r) => [r.id, r.severity]));
+  const audits = (check.audits ?? [])
+    .map((a) => `\`${a}\` ${auditSeverity.get(a) ?? 'unknown'}`)
+    .join(', ');
   const gates = (check.gates ?? []).map((g) => `\`${g}\``).join(', ');
   return [
     rules === '' ? 'Checks: no app-code rule in `npx @caustic-ui/cli check`.' : `Checks: ${rules}.`,
+    audits === '' ? '' : `On the running app (\`npx @caustic-ui/cli audit <url>\`): ${audits}.`,
     gates === '' ? '' : `Component gates (Caustic source): ${gates}.`,
     check.gap === undefined ? '' : `Not caught, review by eye: ${check.gap}`,
   ]
@@ -320,25 +368,27 @@ export function clauseChecksText(id: ClauseId): string {
     .join(' ');
 }
 
+type ResolvedRule = { id: string; severity: string };
+type ResolvedClauseCheck =
+  | { rules: ResolvedRule[]; audits: ResolvedRule[]; gates: readonly string[]; gap?: string }
+  | { review: string };
+
 /** CLAUSE_CHECKS with each rule's live severity, written into grammar.json as `clauseChecks`. */
-export function resolvedClauseChecks(): Record<
-  string,
-  | { rules: { id: string; severity: string }[]; gates: readonly string[]; gap?: string }
-  | { review: string }
-> {
-  const severity = new Map<string, string>(CHECK_RULES.map((r) => [r.id, r.severity]));
-  const out: Record<
-    string,
-    | { rules: { id: string; severity: string }[]; gates: readonly string[]; gap?: string }
-    | { review: string }
-  > = {};
+export function resolvedClauseChecks(): Record<string, ResolvedClauseCheck> {
+  const severity = new Map<string, string>(
+    [...CHECK_RULES, ...AUDIT_RULES].map((r) => [r.id, r.severity]),
+  );
+  const resolve = (ids: readonly string[]): ResolvedRule[] =>
+    ids.map((id) => ({ id, severity: severity.get(id) ?? 'unknown' }));
+  const out: Record<string, ResolvedClauseCheck> = {};
   for (const [id, check] of Object.entries(CLAUSE_CHECKS)) {
     if ('review' in check) {
       out[id] = { review: check.review };
       continue;
     }
     out[id] = {
-      rules: check.rules.map((r) => ({ id: r, severity: severity.get(r) ?? 'unknown' })),
+      rules: resolve(check.rules),
+      audits: resolve(check.audits ?? []),
       gates: check.gates ?? [],
       ...(check.gap ? { gap: check.gap } : {}),
     };

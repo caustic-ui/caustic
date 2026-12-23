@@ -467,7 +467,7 @@ const FocusDomain = z.object({
   }),
 });
 
-// ---- Domain J: Page Layout & Shell Policies (PL1-PL6) ----
+// ---- Domain J: Page Layout & Shell Policies (PL1-PL9) ----
 
 const PageWidthTier = z.object({
   token: z.enum(PAGE_WIDTH_TOKENS),
@@ -1809,6 +1809,31 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above.',
           remedy: 'Indent the nested block and leave out the line.',
         },
+        {
+          id: 'hidden-navigation',
+          name: 'Hidden Navigation',
+          violates: 'PL3',
+          symptom:
+            'A desktop screen that shows a menu button where its main navigation or its search should be.',
+          remedy:
+            'Show the main destinations and the search from the split breakpoint up, and collapse them into a sheet only below the shell breakpoint.',
+        },
+        {
+          id: 'floating-columns',
+          name: 'Floating Columns',
+          violates: 'PL7',
+          symptom:
+            'Panes of one workspace set apart by a gap, each with its own frame or corners, so they float like separate cards.',
+          remedy: 'Let the panes touch and draw one hairline on the edge they share.',
+        },
+        {
+          id: 'duplicate-entry',
+          name: 'Duplicate Entry',
+          violates: 'PL9',
+          symptom:
+            'Two or more buttons on one screen that open the same pane, such as one in the header and one in the sidebar.',
+          remedy: 'Keep the entry closest to where the pane opens and remove the others.',
+        },
       ],
     },
 
@@ -1908,7 +1933,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
     },
   },
   pagePolicies: {
-    title: 'Domain J: Page Layout & Shell Policies (PL1-PL6)',
+    title: 'Domain J: Page Layout & Shell Policies (PL1-PL9)',
     summary:
       'App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
     pageWidths: [
@@ -1991,7 +2016,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       {
         id: 'PL3',
         title: 'Responsive Collapse & Gutters',
-        rule: 'Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views.',
+        rule: 'Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views. Collapsing is for narrow screens: from the split breakpoint up, the main navigation and the search stay on the screen and are never only behind a button.',
         breakpoints: {
           type: { value: 720, unit: 'px', reason: BREAKPOINT_REASON },
           shell: { value: 900, unit: 'px', reason: BREAKPOINT_REASON },
@@ -2014,6 +2039,21 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         id: 'PL6',
         title: 'Grid-Track vs Token Policy',
         rule: 'Custom CSS Grid track templates (grid-cols-[...] and grid-rows-[...]) are legitimate for proportional pane splits and asymmetric columns, while container max-widths, paddings, and gaps must use PageContainer and semantic tokens (max-w-page-*, p-*, gap-*).',
+      },
+      {
+        id: 'PL7',
+        title: 'Adjacent Panes',
+        rule: 'The panes of a workspace are the tightest framing there is, so BL2 taken to its end leaves no space between them: neighbouring panes touch, and one hairline on the shared edge, drawn by one of the two, is all that separates them.',
+      },
+      {
+        id: 'PL8',
+        title: 'Chrome Baseline Continuity',
+        rule: 'A pane may have a header and a footer of its own. Its header takes the height of the application header (shell-header-h) and the same text baseline, so the bars of all panes read as one line. A pane adds a frame and not a mood: the tone of its surface stays that of the region around it.',
+      },
+      {
+        id: 'PL9',
+        title: 'Pane Tiers',
+        rule: 'A pane is one of three kinds: always present, called up and docked, or a floating window, which follows the shadow rule of GL3. One entry opens a pane, never two. The minimum width of a pane is a shell token, and the main pane takes the space that is left.',
       },
     ],
   },

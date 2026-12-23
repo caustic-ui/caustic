@@ -434,7 +434,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     pagePolicies.summary,
     '',
-    '### Page Layout & Shell Policies (PL1-PL6)',
+    '### Page Layout & Shell Policies (PL1-PL9)',
     '',
     ...pagePolicies.policies.map(
       (p) =>
