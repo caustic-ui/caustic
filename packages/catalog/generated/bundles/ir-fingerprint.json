@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "2b2c01f7e8f5",
+  "dsFingerprint": "fd1b7bc611c5",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
@@ -40,7 +40,7 @@
     "packages/ir/src/rules/archetype-graph.ts": "773e7bb758493e43c6de2209526a3533994c71c1463ba3a88788c520140a9501",
     "packages/ir/src/rules/archetype-routing.ts": "16001cf4bda273da3c1f096f279371c73291600be8c839d994f942a8b705977f",
     "packages/ir/src/rules/audit-rules.ts": "b761141b7aed02cd4541ff0d8ef1815d99de280bbde26f7ef76cdeb1ce634f08",
-    "packages/ir/src/rules/check-rules.ts": "aa204644c9e2e95195480868bacfd901640ecf489f35513fad5feb17897c47af",
+    "packages/ir/src/rules/check-rules.ts": "c9ed0cca2825e5d66c1ea1922c498acff215606ad3cdce2abb71eef6f9cea9bf",
     "packages/ir/src/rules/predicates.ts": "3f16a70490efbebb960bf0f6fa03595e26670303c68839a90715ca4c7e7a122d",
     "packages/ir/src/rules/wording-linter.ts": "e7c8c766d31e8c9e8361e1c142a56ccf05e5e5fa3551a33b5cd2189fe68e0acb",
     "packages/react/package.json": "c5df597702dbf3bac73e45e20dbb23ff9386ca1216a864d361a477ae79da9073",

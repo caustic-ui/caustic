@@ -58,6 +58,10 @@ Read a reference only when the step below sends you to it.
 
 **Emphasis law.** Emphasis rises by fill: `ghost`, then `soft`, then `solid`. The role decides the rung (`npx @caustic-ui/cli grammar emphasis`), the same in light and dark, and the defaults already follow it, so leave `variant` unset unless the element plays another role. `outline` is not a rung: it is the exception for a boundary on a surface of the same lightness. Two containers one level apart never both draw a line. At most one `solid` action per band, and one more in each open floating layer (dialog, sheet, popover, side panel). A container inside another surface (`Card` in a `Dialog`, `SettingsList` in a `Card`) turns `ghost` on its own: give it a heading and space instead of a fill or a border, and never build a third enclosure.
 
+**Disclosure law.** Fold only what saves reading time: five items or fewer, or a line or two of text, stay open. A change of status never opens or closes anything. The system may open a fold, with `revealOn="attention"` (an approval, a failure) or `revealOn="navigate"` (a link leads inside); only the person closes it. Never derive `open` from a status. One group carries one badge, chip or dot, and headers and sidebars speak in numbers and icons (`npx @caustic-ui/cli grammar disclosure`).
+
+**Panes.** Panes of a workspace touch and share one hairline, their headers have the height of the application header, and each pane has one entry. At desktop widths the main navigation and the search stay visible (`npx @caustic-ui/cli grammar page-layout`).
+
 Keep the loop small: route and expand only what the current region needs, and check before you critique.
 
 ## Commands

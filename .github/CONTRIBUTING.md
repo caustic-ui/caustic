@@ -143,7 +143,7 @@ A failing G2 finding prints the rule, `file:line`, and a fix hint. Fix the code;
 
 **Testing policy (strict):** Do **not** add standalone unit tests, SSR `renderToStaticMarkup` tests, or one-off single-component PR regression test files. Verification belongs strictly in:
 1. **Static, structural, dependency, and parity gates** (`typecheck`, `lint:strict`, `knip`, `depcruise`, `ir/tokens/icons/catalog/registry:check`, `check:static`, `docs-drift`, `ir-cli-mcp-parity`).
-2. **System-wide E2E sweeps** (`axe.test.ts`, `geometry.test.ts`, `reduced-motion.test.ts`, `portal-container.test.ts`, `test:install`) and declarative browser behavior scenarios (`packages/react/tests/scenarios/<id>.scenarios.ts` exporting an array of `Scenario` from `tests/scenario-types.ts`, with slots named like the catalog's slot names such as `root`, `close`).
+2. **System-wide E2E sweeps** (`axe.test.ts`, `geometry.test.ts`, `reduced-motion.test.ts`, `portal-container.test.ts`, `test:install`) and declarative browser behavior scenarios (`packages/react/tests/scenarios/<id>.scenarios.ts` exporting an array of `Scenario` from `tests/scenario-types.ts`, with slots named like the catalog's slot names such as `root`, `close`). A step `update` passes other props to the mounted component, and the expectation `steady` checks that a slot kept its place and height. A component that folds and has a status needs a scenario from running to done (`DL2`).
 
 `pnpm docs:dev` serves the docs app (`apps/docs`); `pnpm docs:build` builds it.
 

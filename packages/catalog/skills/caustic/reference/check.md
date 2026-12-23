@@ -761,7 +761,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** a flex column or one-column grid with a raw `gap-<n>` whose direct child is another one with a raw `gap-<n>` more than half as large (`gap-16` around `gap-12`). Space roles pass, because the theme keeps them in order. The same gap on both passes, because such a wrapper adds no level. Rows, grids with columns at any width, groups with fewer than two children, and a group with a fill, a border or padding of its own pass.
+**Catches** a flex column or one-column grid with a raw `gap-<n>` whose direct child is another one with a raw `gap-<n>` more than half as large. Space roles pass, because the theme keeps them in order. The same gap on both passes, because such a wrapper adds no level. Rows, grids with columns at any width, groups with fewer than two children, and a group with a fill, a border or padding of its own pass.
 
 **Why.** Space alone shows which lines belong together. When the outer step is close to the inner one, the group dissolves into the stack around it.
 

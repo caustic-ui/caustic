@@ -730,7 +730,7 @@ export const CHECK_RULES: CheckRule[] = [
     scope: 'design-system',
     description: 'A raw gap less than twice the raw gap of the group directly inside it.',
     catches:
-      'a flex column or one-column grid with a raw `gap-<n>` whose direct child is another one with a raw `gap-<n>` more than half as large (`gap-16` around `gap-12`). Space roles pass, because the theme keeps them in order. The same gap on both passes, because such a wrapper adds no level. Rows, grids with columns at any width, groups with fewer than two children, and a group with a fill, a border or padding of its own pass.',
+      'a flex column or one-column grid with a raw `gap-<n>` whose direct child is another one with a raw `gap-<n>` more than half as large. Space roles pass, because the theme keeps them in order. The same gap on both passes, because such a wrapper adds no level. Rows, grids with columns at any width, groups with fewer than two children, and a group with a fill, a border or padding of its own pass.',
     why: 'Space alone shows which lines belong together. When the outer step is close to the inner one, the group dissolves into the stack around it.',
     fix: 'Name both gaps by relationship (`gap-sections` around `gap-blocks`, `gap-blocks` around `gap-title-desc`), or make the outer step at least twice the inner one.',
   },
