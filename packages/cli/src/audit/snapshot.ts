@@ -1,6 +1,8 @@
 // What `caustic audit` reads from a page: one record per element with its box, its painted lines and fills and the
 // attributes the rules need. `collectSnapshot` runs inside the page and only reads; every rule works on the result.
 
+import type { PageHelpers } from './page.ts';
+
 export type Box = {
   readonly x: number;
   readonly y: number;
@@ -76,7 +78,46 @@ export type Snapshot = {
   readonly viewport: { readonly w: number; readonly h: number };
 };
 
-/** Runs in the page. It must not use anything from outside its own body. */
+const px = (v: string): number => Number.parseFloat(v) || 0;
+const round = (n: number): number => Math.round(n * 100) / 100;
+
+/** Splits a box-shadow at its top-level commas. */
+const shadowsOf = (value: string): string[] => {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of value) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) {
+      parts.push(current.trim());
+      current = '';
+    } else current += ch;
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+};
+
+/** Lines of the text nodes directly inside an element. */
+const linesOf = (el: Element): number => {
+  const tops: number[] = [];
+  for (const child of el.childNodes) {
+    if (child.nodeType !== 3 || !(child.nodeValue ?? '').trim()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(child);
+    for (const r of range.getClientRects()) {
+      if (r.width <= 0) continue;
+      const mid = r.top + r.height / 2;
+      if (!tops.some((t) => Math.abs(t - mid) < r.height / 2)) tops.push(mid);
+    }
+  }
+  return tops.length;
+};
+
+/** What `collectSnapshot` calls; sent to the page with it. */
+export const SNAPSHOT_HELPERS: PageHelpers = { px, round, shadowsOf, linesOf };
+
+/** Runs in the page. From outside its own body it uses only SNAPSHOT_HELPERS. */
 export function collectSnapshot(): Snapshot {
   const SKIP = new Set([
     'SCRIPT',
@@ -108,27 +149,8 @@ export function collectSnapshot(): Snapshot {
     colours.set(css, out);
     return out;
   };
-  const px = (v: string): number => Number.parseFloat(v) || 0;
-  const round = (n: number): number => Math.round(n * 100) / 100;
   const sx = window.scrollX;
   const sy = window.scrollY;
-
-  /** Splits a box-shadow at its top-level commas. */
-  const shadowsOf = (value: string): string[] => {
-    const parts: string[] = [];
-    let depth = 0;
-    let current = '';
-    for (const ch of value) {
-      if (ch === '(') depth++;
-      else if (ch === ')') depth--;
-      if (ch === ',' && depth === 0) {
-        parts.push(current.trim());
-        current = '';
-      } else current += ch;
-    }
-    if (current.trim()) parts.push(current.trim());
-    return parts;
-  };
 
   const ringOf = (value: string): { ring: SnapNode['ring']; shadow: boolean } => {
     let ring: SnapNode['ring'] = null;
@@ -156,28 +178,14 @@ export function collectSnapshot(): Snapshot {
     const placeholder = el.getAttribute('placeholder') ?? el.getAttribute('title') ?? '';
     // The words of the element, with a space between its parts.
     let words = '';
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    while (!aria && !named && words.length < 60 && walker.nextNode())
-      if (!SKIP.has(walker.currentNode.parentElement?.tagName ?? ''))
-        words += ` ${walker.currentNode.nodeValue ?? ''}`;
+    if (!aria && !named) {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (words.length < 60 && walker.nextNode())
+        if (!SKIP.has(walker.currentNode.parentElement?.tagName ?? ''))
+          words += ` ${walker.currentNode.nodeValue ?? ''}`;
+    }
     const text = (aria || named || words.trim() || placeholder).replace(/\s+/g, ' ').trim();
     return text.length > 48 ? `${text.slice(0, 47)}…` : text;
-  };
-
-  /** Lines of the text nodes directly inside an element. */
-  const linesOf = (el: Element): number => {
-    const tops: number[] = [];
-    for (const child of el.childNodes) {
-      if (child.nodeType !== 3 || !(child.nodeValue ?? '').trim()) continue;
-      const range = document.createRange();
-      range.selectNodeContents(child);
-      for (const r of range.getClientRects()) {
-        if (r.width <= 0) continue;
-        const mid = r.top + r.height / 2;
-        if (!tops.some((t) => Math.abs(t - mid) < r.height / 2)) tops.push(mid);
-      }
-    }
-    return tops.length;
   };
 
   const pseudoLinesOf = (el: Element, box: Box): PseudoLine[] => {

@@ -42,21 +42,21 @@ const RATIO_ROLES = Object.keys(SURFACE_RATIOS).filter((r): r is SurfaceRatioRol
   Object.hasOwn(SURFACE_RATIOS, r),
 );
 
+const share = (role: SurfaceRatioRole, px: SpaceDensityValues): Record<Density, number> => ({
+  compact: surfaceRatioSpace(role, px.compact),
+  default: surfaceRatioSpace(role, px.default),
+  spacious: surfaceRatioSpace(role, px.spacious),
+});
+
 export const SURFACE_SIZES: readonly DensitySize[] = Object.entries(SURFACE_INSET_SCALE).flatMap(
   ([step, px]): DensitySize[] => {
     const name = `surface-inset-${step}`;
-    return [
-      { name, variable: name, px: pick(px) },
-      ...RATIO_ROLES.map((role): DensitySize => ({
-        name: `${name} ${role}`,
-        variable: `${name}-${role}`,
-        px: {
-          compact: surfaceRatioSpace(role, px.compact),
-          default: surfaceRatioSpace(role, px.default),
-          spacious: surfaceRatioSpace(role, px.spacious),
-        },
-      })),
-    ];
+    const shares = RATIO_ROLES.map((role): DensitySize => ({
+      name: `${name} ${role}`,
+      variable: `${name}-${role}`,
+      px: share(role, px),
+    }));
+    return [{ name, variable: name, px: pick(px) }].concat(shares);
   },
 );
 
@@ -82,19 +82,16 @@ export function changedSpace(theme: AppTheme): AppValue[] {
 
 /** Every other token the grammar names (steps, heights, radii, type, widths) that the app changes. */
 export function changedTokens(theme: AppTheme): AppValue[] {
-  return THEME_TOKENS.flatMap((name): AppValue[] => {
+  const out: AppValue[] = [];
+  for (const name of THEME_TOKENS) {
     const base = THEME_TOKEN_DEFAULT[name];
     const app = theme.changed(name, base);
+    if (app !== undefined) out.push({ name, app, default: base });
     const compactBase = THEME_TOKEN_COMPACT[name];
-    const compact =
-      compactBase === undefined
-        ? undefined
-        : theme.changed(name, compactBase, { density: 'compact' });
-    return [
-      ...(app === undefined ? [] : [{ name, app, default: base }]),
-      ...(compact === undefined || compactBase === undefined
-        ? []
-        : [{ name, density: 'compact' as const, app: compact, default: compactBase }]),
-    ];
-  });
+    if (compactBase === undefined) continue;
+    const compact = theme.changed(name, compactBase, { density: 'compact' });
+    if (compact !== undefined)
+      out.push({ name, density: 'compact', app: compact, default: compactBase });
+  }
+  return out;
 }

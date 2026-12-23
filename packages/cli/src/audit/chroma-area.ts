@@ -12,7 +12,21 @@ type ChromaSample = {
   readonly top: { readonly index: number; readonly points: number; readonly chroma: number } | null;
 };
 
-/** Runs in the page. It must not use anything from outside its own body. */
+const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+
+/** OKLCH chroma of an sRGB colour with channels up to 255. */
+const chromaOf = (r: number, g: number, b: number): number => {
+  const [R, G, B] = [linear(r / 255), linear(g / 255), linear(b / 255)];
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  return Math.hypot(
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  );
+};
+
+/** Runs in the page. From outside its own body it uses only the two functions above, which are sent with it. */
 function sampleChroma(): ChromaSample {
   /** OKLCH chroma from here on reads as a colour, not as a tint. */
   const STRONG = 0.08;
@@ -26,17 +40,6 @@ function sampleChroma(): ChromaSample {
   canvas.width = 1;
   canvas.height = 1;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const chromaOf = (r: number, g: number, b: number): number => {
-    const [R, G, B] = [linear(r / 255), linear(g / 255), linear(b / 255)];
-    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-    return Math.hypot(
-      1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-      0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-    );
-  };
   /** The colour a stack of backgrounds paints, bottom first, over white. */
   const cache = new Map<string, number>();
   const paint = (fills: string[]): number => {
@@ -92,7 +95,7 @@ function sampleChroma(): ChromaSample {
 }
 
 export async function chromaArea(page: Page, model: PageModel): Promise<RawAuditFinding[]> {
-  const s = await inPage(page, sampleChroma);
+  const s = await inPage(page, sampleChroma, { linear, chromaOf });
   const largest = s.top ? model.at(s.top.index) : undefined;
   if (!s.top || !largest || s.strong / s.points <= MAX_SHARE) return [];
   const percent = Math.round((s.strong / s.points) * 100);

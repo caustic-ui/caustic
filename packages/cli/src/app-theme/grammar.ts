@@ -62,19 +62,13 @@ function blockAxis(line: string, theme: AppTheme): string {
 function insetRows(values: readonly AppValue[]): string[] {
   const insets = values.filter((v) => v.name.startsWith('surface-inset-'));
   if (!insets.length) return [];
-  const names = [...new Set(insets.map((v) => v.name))];
-  return [
-    '**Surface insets in this app:**',
-    '',
-    ...names.map(
-      (name) =>
-        `- \`${name}\`: ${insets
-          .filter((v) => v.name === name)
-          .map((v) => `${v.density ?? 'default'} ${bothValues(v.app, v.default)}`)
-          .join(', ')}`,
-    ),
-    '',
-  ];
+  const byName = new Map<string, string[]>();
+  for (const v of insets) {
+    const said = `${v.density ?? 'default'} ${bothValues(v.app, v.default)}`;
+    byName.set(v.name, (byName.get(v.name) ?? []).concat(said));
+  }
+  const rows = Array.from(byName, ([name, said]) => `- \`${name}\`: ${said.join(', ')}`);
+  return ['**Surface insets in this app:**', '', rows.join('\n'), ''];
 }
 
 export const grammarChanges = (theme: AppTheme): AppValue[] => [
@@ -86,10 +80,11 @@ export function grammarForApp(md: string, theme: AppTheme): string {
   const values = grammarChanges(theme);
   if (!values.length) return md;
   const of = lookup(values);
-  const lines = md.split('\n').flatMap((line) => {
-    const next = blockAxis(densityRow(named(line, of), of), theme);
-    return line.startsWith('### SL4: ') ? [...insetRows(values), next] : [next];
-  });
+  const lines: string[] = [];
+  for (const line of md.split('\n')) {
+    if (line.startsWith('### SL4: ')) lines.push(...insetRows(values));
+    lines.push(blockAxis(densityRow(named(line, of), of), theme));
+  }
   // The note goes under the first heading of the text, a whole grammar or one domain.
   const heading = lines.findIndex((l) => l.startsWith('#'));
   lines.splice(

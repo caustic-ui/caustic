@@ -16,11 +16,19 @@ function toLinear([l, a, b]: Lab): readonly [number, number, number] {
   ];
 }
 
+const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const encode = (v: number): string => {
+  const c = Math.min(1, Math.max(0, v));
+  const s = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+  return Math.round(s * 255)
+    .toString(16)
+    .padStart(2, '0');
+};
+
 function fromHex(hex: string): Lab | undefined {
-  const full = hex.length <= 4 ? [...hex].map((c) => c + c).join('') : hex;
+  const full = hex.length <= 4 ? hex.replace(/./g, '$&$&') : hex;
   if (full.length !== 6 && full.length !== 8) return undefined;
   const channel = (i: number): number => Number.parseInt(full.slice(i, i + 2), 16) / 255;
-  const linear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const [r, g, b] = [linear(channel(0)), linear(channel(2)), linear(channel(4))];
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -76,13 +84,6 @@ export function cssToHex(css: string): string | undefined {
       else high = mid;
     }
   else low = 1;
-  const encode = (v: number): string => {
-    const c = Math.min(1, Math.max(0, v));
-    const s = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
-    return Math.round(s * 255)
-      .toString(16)
-      .padStart(2, '0');
-  };
   const rgb = toLinear([lab[0], lab[1] * low, lab[2] * low, 1])
     .map(encode)
     .join('');

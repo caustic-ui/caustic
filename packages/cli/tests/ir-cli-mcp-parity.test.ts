@@ -213,7 +213,7 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
     assert.ok(isRecord(listed) && listed.count === AUDIT_RULE_IDS.length);
 
     // Problems found before a browser starts have the same text on both sides, and exit code 2 in the CLI.
-    for (const { cli, mcp } of [
+    const cases = [
       { cli: ['ftp://localhost'], mcp: { url: 'ftp://localhost' } },
       {
         cli: ['http://localhost:1', '--rules', 'audit-nope'],
@@ -223,12 +223,14 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
         cli: ['http://localhost:1', '--route', 'https://example.com/x'],
         mcp: { url: 'http://localhost:1', routes: ['https://example.com/x'] },
       },
-    ]) {
+    ];
+    const answers = await Promise.all(cases.map(({ mcp }) => mcpText(mcp)));
+    for (const [i, { cli }] of cases.entries()) {
       const res = runCli('audit', ...cli, '--json');
       assert.equal(res.status, 2, res.stderr);
       const out: unknown = JSON.parse(res.stdout);
       assert.ok(isRecord(out) && typeof out.error === 'string');
-      assert.equal(await mcpText(mcp), out.error);
+      assert.equal(answers[i], out.error);
     }
   });
 

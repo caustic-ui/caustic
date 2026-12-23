@@ -18,7 +18,7 @@ import { hiddenNav } from './hidden-nav.ts';
 import { PageModel } from './model.ts';
 import { nestedOutline } from './nested-outline.ts';
 import { inPage } from './page.ts';
-import { collectSnapshot } from './snapshot.ts';
+import { collectSnapshot, SNAPSHOT_HELPERS } from './snapshot.ts';
 import {
   AuditError,
   type AuditFinding,
@@ -151,7 +151,7 @@ async function measurePage(
     // Caustic follows data-theme on the root element before the system setting.
     await page.evaluate<void>(`document.documentElement.setAttribute('data-theme', '${theme}')`);
     await settle(page);
-    const model = new PageModel(await inPage(page, collectSnapshot));
+    const model = new PageModel(await inPage(page, collectSnapshot, SNAPSHOT_HELPERS));
     const raw: RawAuditFinding[] = [
       ...(rules.has('audit-axis-drift') ? axisDrift(model) : []),
       ...(rules.has('audit-handle-offset') ? handleOffset(model) : []),
