@@ -17,10 +17,12 @@ export const ThemeTokenRef: z.ZodType<ThemeToken> = z.enum(THEME_TOKENS);
 /** A space role, or `none` for no space at all. */
 export type SpaceRoleOrNone = SpaceRole | 'none';
 const SpaceRoleOrNoneRef = z.enum(['none', ...SPACE_ROLES]);
+// divider (kind `both`) is valid on either side: a line has no inside, so the same space sits above and below it.
 const roleOfKind = (kind: 'gap' | 'inset'): z.ZodType<SpaceRoleOrNone> =>
-  SpaceRoleOrNoneRef.refine((r) => r === 'none' || SPACE_ROLE_SCALE[r].kind === kind, {
-    message: `expected a ${kind} space role or none`,
-  });
+  SpaceRoleOrNoneRef.refine(
+    (r) => r === 'none' || SPACE_ROLE_SCALE[r].kind === kind || SPACE_ROLE_SCALE[r].kind === 'both',
+    { message: `expected a ${kind} space role or none` },
+  );
 /** Any space role or none. */
 export const SpaceRoleRef: z.ZodType<SpaceRoleOrNone> = SpaceRoleOrNoneRef;
 /** A role for gap-* (between siblings). */
@@ -61,15 +63,6 @@ const RAW_SPACING =
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Roles of the same kind whose default step equals `px`, to suggest a name in the error. */
-function rolesAt(prefix: string, px: number): string {
-  const kind = prefix.startsWith('p') ? 'inset' : 'gap';
-  const names = SPACE_ROLES.filter(
-    (r) => SPACE_ROLE_SCALE[r].kind === kind && SPACE_ROLE_SCALE[r].default === px,
-  );
-  return names.length > 0 ? `a space role (${names.slice(0, 4).join(', ')})` : 'a space role';
-}
-
 /** Every number or pixel string in the grammar that no theme could change, with its path. */
 export function grammarNumberProblems(grammar: unknown): string[] {
   const problems: string[] = [];
@@ -84,7 +77,9 @@ export function grammarNumberProblems(grammar: unknown): string[] {
         problems.push(`${path}: "${m[0]}" -> use a theme token or a space role`);
       for (const m of value.matchAll(RAW_SPACING))
         if (m[2] !== '0')
-          problems.push(`${path}: "${m[0]}" -> use ${rolesAt(m[1] ?? '', Number(m[2]))}`);
+          problems.push(
+            `${path}: "${m[0]}" -> use the space role for the relationship (SL3), not one with the same size`,
+          );
       return;
     }
     if (Array.isArray(value)) {

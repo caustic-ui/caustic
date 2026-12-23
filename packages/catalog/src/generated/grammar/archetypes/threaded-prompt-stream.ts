@@ -15,9 +15,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-prose',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'stack',
-    blockGap: 'part',
-    lockupGap: 'beat',
+    sectionGap: 'turns',
+    blockGap: 'blocks',
+    lockupGap: 'turn-items',
     containerPad: 'card-sm',
     dividerRule: 'none',
   },
@@ -25,7 +25,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'header-canvas-footer',
     tracks: 'minmax(0, 1fr)',
-    gap: 'part',
+    gap: 'blocks',
     align: 'items-stretch',
   },
   zones: [
@@ -33,7 +33,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'session-bar',
       surface: 'bg-bg',
       emphasis: 'chrome',
-      pad: 'item',
+      pad: 'card-sm',
       measure: 'none',
       typography: 'TL3-2',
       border: 'divider-bottom',

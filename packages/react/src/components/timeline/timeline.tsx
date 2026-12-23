@@ -403,7 +403,7 @@ function RowItem({
           />
         </span>
       </span>
-      <div data-slot="timeline-body" className="grid min-w-0 gap-lockup">
+      <div data-slot="timeline-body" className="grid min-w-0 gap-title-desc">
         {title !== null && title !== undefined && (
           <b data-slot="timeline-title" className={cn(timelineRowTitleVariants({ size }))}>
             {title}

@@ -2,7 +2,7 @@
 // Caustic Design Grammar v2 — single source of truth (pure TypeScript + Zod).
 // Encodes the generative design domains (GRAMMAR_DOMAIN_IDS lists them)
 // so agents, docs, and static checkers read one typed definition. Values are named, never written as pixels: theme
-// tokens (field-md, text-body), space roles (gap-part, p-card), or invariants a theme must not change ({ value, unit,
+// tokens (field-md, text-body), space roles (gap-header-body, p-card), or invariants a theme must not change ({ value, unit,
 // reason }). `pnpm catalog:check` fails on any other number (grammar-values.ts).
 import { z } from 'zod';
 import { CONCENTRIC_INNER_RADIUS } from '../foundation/style-vocab.ts';
@@ -13,6 +13,7 @@ import {
   SPACE_CANONICAL_PX,
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
+  SURFACE_RATIOS,
   THEME_TOKENS,
   TYPE_STEP_DOWN,
   type PageWidthToken,
@@ -154,7 +155,12 @@ const SpatialDomain = z.object({
   SL3: clause({
     title: z.string(),
     rule: z.string(),
+    namingRule: z.string(),
     matrix: uniqueBy(SpatialDecisionRow, (r) => r.id, 'spatial decision row'),
+    surfaceRatios: z
+      .array(z.object({ role: GapRoleRef, insetRatio: z.number().positive() }))
+      .min(1),
+    ratioRule: z.string(),
     densityNote: z.string(),
   }),
   SL4: clause({
@@ -442,12 +448,17 @@ export interface SpatialDomainGrammar {
   SL3: ClauseGrammar & {
     title: string;
     rule: string;
+    /** How a role name reads: singular inside, plural between equals, A-B between two parts, <part>-items. */
+    namingRule: string;
     matrix: {
       id: string;
       relationship: string;
       tier: string;
       role: SpaceRoleOrNone;
     }[];
+    /** Roles sized as a share of the surface inset (header-body, blocks, body-footer). */
+    surfaceRatios: { role: SpaceRoleOrNone; insetRatio: number }[];
+    ratioRule: string;
     /** Which density values the CSS ships today. */
     densityNote: string;
   };
@@ -678,10 +689,9 @@ export const DesignGrammar: z.ZodType<DesignGrammar> = z.object({
 });
 
 const rolesOfKind = (kind: 'gap' | 'inset'): SpaceRole[] =>
-  SPACE_ROLES.filter((r) => SPACE_ROLE_SCALE[r].kind === kind);
-
-const BADGE_REASON = 'Same height in every density.';
-const CHIP_REASON = 'Same height in every density.';
+  SPACE_ROLES.filter(
+    (r) => SPACE_ROLE_SCALE[r].kind === kind || SPACE_ROLE_SCALE[r].kind === 'both',
+  );
 
 const BREAKPOINT_REASON =
   'Viewport widths where the layout components switch; a theme changes sizes, not these switch points.';
@@ -715,7 +725,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       },
       BL2: {
         title: '3-Mode Surface-Gap Inversion Matrix',
-        rule: 'Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse to p-bezel and gap-tile while sheets keep full p-card padding.',
+        rule: 'Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse to p-tray and gap-bento-tiles while sheets keep full p-card padding.',
         modes: [
           {
             code: 'M1',
@@ -723,7 +733,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             name: 'Unframed',
             surfaces: 'bg-bg',
             outerBezel: null,
-            gap: { block: 'stack', section: 'band' },
+            gap: { block: 'sections', section: 'page-sections' },
             innerPad: null,
             concentricRule: 'n/a',
             guidance:
@@ -735,7 +745,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             name: 'Standalone Matte',
             surfaces: 'bg-surface on bg-bg',
             outerBezel: null,
-            gap: { grid: 'cards', editorial: 'part' },
+            gap: { grid: 'cards', editorial: 'sections' },
             innerPad: 'card',
             concentricRule: 'radius-md',
             guidance:
@@ -746,22 +756,22 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             id: 'framed-bento-shell',
             name: 'Framed Bento Shell',
             surfaces: 'bg-bg-sunken + hairline border-subtle tray wrapping bg-surface sheets',
-            outerBezel: 'bezel',
-            gap: { tile: 'tile' },
+            outerBezel: 'tray',
+            gap: { tile: 'bento-tiles' },
             innerPad: 'card',
             concentricRule:
-              'outer - bezel = inner (radius-lg -> radius-md, radius-xl -> radius-lg)',
+              'outer - tray inset = inner (radius-lg -> radius-md, radius-xl -> radius-lg)',
             guidance:
-              'Recessed tray tightly hugs bright matte sheets with a p-bezel outer bezel and gap-tile between tiles while inner sheet content keeps full p-card padding.',
+              'Recessed tray tightly hugs bright matte sheets with a p-tray outer bezel and gap-bento-tiles between tiles while inner sheet content keeps full p-card padding.',
           },
         ],
       },
       BL3: {
         title: 'Hairline Governance',
         symmetricBandRule: {
-          role: 'stack',
-          classes: 'gap-stack + border-t border-border-subtle pt-stack',
-          rule: 'Separate equal vertical bands with the same role above the rule (gap) and below it (top padding).',
+          role: 'divider',
+          classes: 'gap-divider + border-t border-border-subtle pt-divider',
+          rule: 'Separate equal vertical bands with the divider role above the rule (gap) and below it (top padding): a line has no inside, so the space is the same on both of its sides.',
         },
         cardBorderRule:
           'Resting bg-surface cards on bg-bg carry no default outline border; apply shadow-edge only when a resting sheet sits on a same-luminance surface.',
@@ -815,14 +825,17 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         title: 'Minimum Jump Ratio',
         minTierJumpRatio: 2,
         lockupToControlJumpRatio: 4,
-        lockupToControlExample: 'gap-lockup (label + description) -> gap-blocks (stacked control)',
-        lockupRole: 'lockup',
+        lockupToControlExample:
+          'gap-title-desc (title + description) -> gap-blocks (stacked control)',
+        lockupRole: 'title-desc',
         controlRole: 'blocks',
         rule: 'Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density.',
       },
       SL3: {
         title: 'Relationship-to-Role Decision Table',
         rule: 'Pick the role by relationship; the theme and density set its size.',
+        namingRule:
+          'A role name says which relationship it spaces. A singular word is the inside of that thing (p-card). A plural is the space between equals (gap-cards). A-B is the space between two different parts, in reading order (gap-icon-text). <part>-items is the space between the mixed items inside one part (gap-header-items). The only modifiers are -sm and -side (side by side instead of stacked). Choose the role whose relationship matches, never one that happens to have the same size; when its size looks wrong, report the mismatch instead of borrowing another role. Layout primitives (AutoGrid, Switcher, ScrollRail, Separator) have no role of their own: they take a gap option and the caller picks the role.',
         densityNote:
           'The CSS ships the default column today. Compact and spacious are the sizes each role takes in those densities and are not emitted as CSS yet, so data-density="compact" changes control and row heights but not space roles.',
         matrix: [
@@ -834,39 +847,106 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           },
           {
             id: 'control-lockup',
-            relationship: 'Label + description lockup',
+            relationship: 'Title + description lockup',
             tier: 'T0',
-            role: 'lockup',
+            role: 'title-desc',
           },
           {
             id: 'field-label',
-            relationship: 'Field label to input (input to help text: help)',
+            relationship: 'Label above its field',
             tier: 'T1',
-            role: 'label',
+            role: 'label-field',
+          },
+          {
+            id: 'field-label-side',
+            relationship: 'Label beside its control',
+            tier: 'T2',
+            role: 'label-field-side',
+          },
+          {
+            id: 'field-help',
+            relationship: 'Field to its help or error text',
+            tier: 'T0',
+            role: 'field-help',
           },
           {
             id: 'icon-label',
-            relationship: 'Icon to label',
+            relationship: 'Icon to text',
             tier: 'T1',
-            role: 'glyph',
+            role: 'icon-text',
+          },
+          {
+            id: 'small-icon-label',
+            relationship: 'Small icon to text (badges, breadcrumbs, help text)',
+            tier: 'T0',
+            role: 'icon-text-sm',
+          },
+          {
+            id: 'media-label',
+            relationship: 'Avatar, thumbnail or large icon to text',
+            tier: 'T2',
+            role: 'media-text',
           },
           {
             id: 'inline-group',
-            relationship: 'Chips and meta items on a line (buttons: actions)',
+            relationship: 'Chips, badges and meta items on a line',
+            tier: 'T1',
+            role: 'chips',
+          },
+          {
+            id: 'button-row',
+            relationship:
+              'Buttons in a row, the same as the gap between icon and label inside them (small buttons: buttons-sm)',
+            tier: 'T1',
+            role: 'buttons',
+          },
+          {
+            id: 'button-groups',
+            relationship: 'Button group to button group',
             tier: 'T2',
-            role: 'inline',
+            role: 'button-groups',
+          },
+          {
+            id: 'icon-button-row',
+            relationship: 'Icon buttons in a toolbar',
+            tier: 'T0',
+            role: 'icon-buttons',
+          },
+          {
+            id: 'list-rows',
+            relationship: 'List and table rows',
+            tier: 'T0',
+            role: 'rows',
+          },
+          {
+            id: 'option-rows',
+            relationship: 'Options in a menu, select or navigation list',
+            tier: 'T0',
+            role: 'options',
+          },
+          {
+            id: 'row-groups',
+            relationship: 'Groups of list rows',
+            tier: 'T1',
+            role: 'row-groups',
+          },
+          {
+            id: 'header-items',
+            relationship: 'Items inside one header row',
+            tier: 'T2',
+            role: 'header-items',
           },
           {
             id: 'label-to-control',
-            relationship: 'Lockup to stacked control; card body stack',
+            relationship: 'Content blocks in a body; lockup to stacked control',
             tier: 'T3',
             role: 'blocks',
           },
           {
             id: 'section-header-to-content',
-            relationship: 'Section header to content',
+            relationship: 'Heading of an unframed section to its content',
             tier: 'T3',
-            role: 'lead',
+            role: 'heading-content',
           },
           {
             id: 'form-field-stack',
@@ -875,10 +955,22 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             role: 'fields',
           },
           {
-            id: 'surface-parts',
-            relationship: 'Surface header, body and footer',
+            id: 'surface-header-body',
+            relationship: 'Surface header to body',
             tier: 'T3',
-            role: 'part',
+            role: 'header-body',
+          },
+          {
+            id: 'surface-body-footer',
+            relationship: 'Surface body to footer',
+            tier: 'T3',
+            role: 'body-footer',
+          },
+          {
+            id: 'divider',
+            relationship: 'Above and below a horizontal rule (gap above, padding below)',
+            tier: 'T3',
+            role: 'divider',
           },
           {
             id: 'surface-internal-padding',
@@ -887,30 +979,48 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             role: 'card',
           },
           {
+            id: 'choice-tiles',
+            relationship: 'Choice tiles in a grid',
+            tier: 'T3',
+            role: 'tiles',
+          },
+          {
             id: 'card-grid',
-            relationship: 'Card grid (bento tiles: tile)',
+            relationship: 'Card grid (bento tiles: bento-tiles)',
             tier: 'T4',
             role: 'cards',
+          },
+          {
+            id: 'columns',
+            relationship: 'Large columns side by side',
+            tier: 'T4',
+            role: 'columns',
           },
           {
             id: 'column-sections',
             relationship: 'Sections inside one column',
             tier: 'T4',
-            role: 'stack',
+            role: 'sections',
           },
           {
             id: 'page-section-separation',
-            relationship: 'Top-level page bands',
+            relationship: 'Top-level page sections',
             tier: 'T5',
-            role: 'band',
+            role: 'page-sections',
           },
           {
             id: 'conversation-turns',
-            relationship: 'Conversation turns (lines in a turn: beat)',
+            relationship: 'Conversation turns (lines in a turn: turn-items; tool rows: tool-rows)',
             tier: 'T4',
-            role: 'turn',
+            role: 'turns',
           },
         ],
+        surfaceRatios: Object.entries(SURFACE_RATIOS).map(([role, insetRatio]) => ({
+          role,
+          insetRatio,
+        })),
+        ratioRule:
+          'header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts.',
       },
       SL4: {
         title: 'Space Roles, Size Steps & Raw Steps',
@@ -925,7 +1035,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           reason:
             'A raw step is named by its size (gap-24 is 24px), so it is the same in every theme and density.',
         },
-        rule: 'Name layout spacing by role. Each role points at a step on the 12-step canonical ladder (the role sizes off the ladder are listed below), and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.',
+        rule: 'Name layout spacing by role. Each role points at a step on the canonical ladder, and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.',
       },
     },
 
@@ -948,30 +1058,22 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           {
             id: 'static-badge',
             name: 'Static Badge',
-            heights: {
-              xs: { value: 20, unit: 'px', reason: BADGE_REASON },
-              sm: { value: 24, unit: 'px', reason: BADGE_REASON },
-              md: { value: 28, unit: 'px', reason: BADGE_REASON },
-              lg: { value: 32, unit: 'px', reason: BADGE_REASON },
-            },
+            heights: { xs: 'control-xs', sm: 'control-sm', md: 'control-md', lg: 'control-lg' },
             defaultSize: 'xs',
-            compact: null,
+            compact:
+              'Follows the control tokens, so badges keep their proportion to neighbouring controls.',
             notes:
               'Non-interactive status, count, and category pills; never used as clickable filters.',
           },
           {
             id: 'interactive-chip',
             name: 'Interactive Chip',
-            heights: {
-              xs: { value: 24, unit: 'px', reason: CHIP_REASON },
-              sm: { value: 28, unit: 'px', reason: CHIP_REASON },
-              md: { value: 32, unit: 'px', reason: CHIP_REASON },
-              lg: { value: 36, unit: 'px', reason: CHIP_REASON },
-            },
+            heights: { xs: 'control-sm', sm: 'control-md', md: 'control-lg', lg: 'field-md' },
             defaultSize: 'sm',
-            compact: null,
+            compact:
+              'Follows the control tokens like the controls beside it; an interactive chip never goes under the hit-target floor (SZ2).',
             notes:
-              'Interactive filter, toggle, and removable chips; xs starts at the interactive hit-target floor.',
+              'Interactive filter, toggle, and removable chips; xs starts at the interactive hit-target floor in the default density.',
           },
           {
             id: 'row',
@@ -1143,7 +1245,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             name: 'Label + Description Lockup',
             primarySlot: 'text-body font-medium text-text',
             secondarySlot: 'text-small font-normal text-text-secondary text-pretty',
-            gapRule: 'gap-lockup between label and description; gap-blocks before stacked controls',
+            gapRule:
+              'gap-title-desc between label and description; gap-blocks before stacked controls',
             notes:
               'Pair inline form or preference rows with compact controls under data-density="compact" so label and control align cleanly.',
           },
@@ -1155,7 +1258,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             secondarySlot: 'Eyebrow: text-small font-medium text-text-secondary',
             tertiarySlot:
               'Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs"',
-            gapRule: 'gap-lockup eyebrow-to-stat or gap-blocks card internal stack inside p-card',
+            gapRule:
+              'gap-title-desc eyebrow-to-stat or gap-blocks card internal stack inside p-card',
             notes:
               'Keep stat numerals light (400) and tabular so columns of KPIs align without visual shout.',
           },
@@ -1307,7 +1411,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           symptom:
             'Inner group gaps equal or exceed outer container gaps, blurring which label owns which control.',
           remedy:
-            'Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-blocks) from lockup to stacked control.',
+            'Maintain at least a 2x jump ratio across tiers and 4x (gap-title-desc -> gap-blocks) from lockup to stacked control.',
         },
         {
           id: 'margin-drift',

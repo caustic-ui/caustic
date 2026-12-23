@@ -27,11 +27,26 @@ declare module '@caustic-ui/tokens/tokens' {
     space: Record<string, number>;
     /** Semantic gaps and paddings: name → px. */
     spaceSemantic: Record<string, number>;
-    /** Space roles (gap-part, p-dialog): kind and px per density. Only `default` is emitted as CSS today. */
-    spaceRoles: Record<
+    /** Space roles as written in the source (gap-header-body, p-dialog): px per density, two axes, an alias or a ratio. */
+    spaceRoles: Record<string, { kind: 'inset' | 'gap' | 'both' } & Record<string, unknown>>;
+    /** Every space role resolved to px per density (x for two-axis roles, `y` beside). Only `default` is emitted as CSS. */
+    spaceRoleScale: Record<
       string,
-      { kind: 'inset' | 'gap'; compact: number; default: number; spacious: number; pad?: string }
+      {
+        kind: 'inset' | 'gap' | 'both';
+        compact: number;
+        default: number;
+        spacious: number;
+        pad?: string;
+        alias?: string;
+        ratio?: number;
+        y?: { compact: number; default: number; spacious: number };
+      }
     >;
+    /** Share of the surface inset per ratio role (header-body, blocks, body-footer). */
+    surfaceRatios: Record<string, number>;
+    /** The inset whose value sizes the ratio roles per density. */
+    surfaceRatioInset: string;
     /** Large type roles and the role they step down to below breakpoint.compact. */
     typeCompact: Record<string, string>;
     /** Line widths in px (never spacing). */

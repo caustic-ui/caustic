@@ -20,6 +20,11 @@ const twMerge = extendTailwindMerge({
     },
     classGroups: {
       duration: [{ duration: scales.duration }],
+      // Two-axis space roles (p-cell, px-cell, py-cell) are padding utilities with no spacing value: p-cell then px-16
+      // keeps both (px wins), px-16 then p-cell keeps only p-cell.
+      p: [{ p: scales.twoAxisInsets }],
+      px: [{ px: scales.twoAxisInsets }],
+      py: [{ py: scales.twoAxisInsets }],
     },
   },
 });

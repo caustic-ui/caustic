@@ -26,7 +26,7 @@ export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full g
     kind: { navigation: '', pages: '', sessions: '' },
     variant: {
       ghost: '',
-      soft: 'bg-surface p-bezel',
+      soft: 'bg-surface p-tray',
     },
     size: {
       xs: '[--nav-icon:var(--cs-icon-sm)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
@@ -79,9 +79,7 @@ type NavListHeadingActionVariantAxes = { kind?: 'navigation' | 'pages' | 'sessio
  * pages keeps page-list's header: the button box ends on the column edge.
  */
 /** The end of the heading row: the count and the action, pushed to the end with no class from the consumer. */
-export const navListHeadingEnd: StaticVariantFn = cva(
-  'ms-auto inline-flex items-center gap-inline',
-);
+export const navListHeadingEnd: StaticVariantFn = cva('ms-auto inline-flex items-center gap-chips');
 
 /** The count in the heading row: quiet, tabular. */
 export const navListHeadingCount: StaticVariantFn = cva('tabular-nums');

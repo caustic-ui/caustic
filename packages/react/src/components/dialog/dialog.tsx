@@ -469,7 +469,7 @@ export function DialogHeader({
   const ctx = use(DialogContext);
   if (ctx.frame === 'compact')
     return (
-      <div data-slot="dialog-header" className={cn('grid gap-lockup', className)} {...props}>
+      <div data-slot="dialog-header" className={cn('grid gap-title-desc', className)} {...props}>
         {children}
       </div>
     );
@@ -498,7 +498,7 @@ export function DialogHeader({
           {ctx.icon}
         </span>
       )}
-      <div data-slot="dialog-heading" className="grid min-w-0 flex-1 gap-lockup">
+      <div data-slot="dialog-heading" className="grid min-w-0 flex-1 gap-title-desc">
         {children}
       </div>
       {ctx.showClose && (

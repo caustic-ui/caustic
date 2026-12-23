@@ -287,7 +287,7 @@ export function ChoiceGroupItem({
           data-slot="choice-group-title"
           className={cn(
             choiceGroupCardTitleVariants({ size: ctx.size, selection: ctx.selection }),
-            icon !== null && icon !== undefined && 'flex items-center gap-glyph',
+            icon !== null && icon !== undefined && 'flex items-center gap-icon-text',
           )}
         >
           {icon !== null && icon !== undefined && (

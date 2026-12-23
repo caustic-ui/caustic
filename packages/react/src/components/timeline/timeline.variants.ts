@@ -277,7 +277,7 @@ export const timelineDotVariants: StaticVariantFn = cva('inline-grid place-items
 
 /** The node body: the item gap (--timeline-gap) is its bottom padding, so the spine runs through it. */
 export const timelineBodyVariants: StaticVariantFn = cva(
-  'grid min-w-0 gap-lockup pb-(--timeline-gap)',
+  'grid min-w-0 gap-title-desc pb-(--timeline-gap)',
 );
 
 type TimelineTitleVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };

@@ -35,7 +35,10 @@ import { grammarNumberProblems } from '../generated/grammar/grammar-values.ts';
 import { catalogGuide } from '../specs/guide.ts';
 import { markdownFiles } from './emitters/catalog-to-context.emitter.ts';
 import { buildArchetypeGraph } from '../generated/rules/archetype-graph-builder.ts';
-import { validateSl2Rhythm } from '../generated/rules/archetype-routing.ts';
+import {
+  validateArchetypeSpaceRoles,
+  validateSl2Rhythm,
+} from '../generated/rules/archetype-routing.ts';
 import { renderGrammarMarkdown } from './emitters/grammar-to-md.emitter.ts';
 import { renderCheckMarkdown } from './emitters/rules-to-check-md.emitter.ts';
 import {
@@ -285,6 +288,7 @@ async function build() {
     for (const slErr of validateSl2Rhythm(a)) {
       problems.invalid.push(slErr);
     }
+    problems.invalid.push(...validateArchetypeSpaceRoles(a));
   }
 
   const principles = PrinciplesFile.parse(readJsonFile(principlesFile));

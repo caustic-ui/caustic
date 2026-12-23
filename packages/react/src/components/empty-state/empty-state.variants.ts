@@ -89,7 +89,9 @@ type EmptyStateTextVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const emptyStateText: VariantFn<EmptyStateTextVariantAxes> = cva(
   'grid justify-items-center',
   {
-    variants: { size: { xs: 'gap-lockup', sm: 'gap-lockup', md: 'gap-lockup', lg: 'gap-8' } },
+    variants: {
+      size: { xs: 'gap-title-desc', sm: 'gap-title-desc', md: 'gap-title-desc', lg: 'gap-8' },
+    },
     defaultVariants: { size: 'md' },
   },
 );
@@ -114,5 +116,5 @@ export const emptyStateMedia: VariantFn<EmptyStateMediaVariantAxes> = cva(
 
 /** One to three buttons, centred, wrapping, 8px gap. */
 export const emptyStateActions: StaticVariantFn = cva(
-  'flex flex-wrap items-center justify-center gap-actions',
+  'flex flex-wrap items-center justify-center gap-buttons',
 );

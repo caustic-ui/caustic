@@ -53,7 +53,7 @@ const SEMANTIC_STEP_PATTERN = [...Object.keys(SEMANTIC_SPACE_STEP_PX), ...SPACE_
   .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   .join('|');
 
-/** Default-density pixels of a space role name (`part`, `card`), or null when the name is not a role. */
+/** Default-density pixels of a space role name (`header-body`, `card`), or null when the name is not a role. */
 function spaceRolePx(name: string): number | null {
   for (const role of SPACE_ROLES) if (role === name) return SPACE_ROLE_SCALE[role].default;
   return null;
@@ -80,7 +80,9 @@ export function uniformPadPx(util: string): number | null {
   if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
     return SEMANTIC_SPACE_STEP_PX[sem[1]] ?? null;
   }
-  const role = sem?.[1] === undefined ? null : spaceRolePx(sem[1]);
+  // A two-axis role (p-cell) has different block and inline padding, so it is not uniform.
+  const twoAxis = SPACE_ROLES.some((r) => r === sem?.[1] && SPACE_ROLE_SCALE[r].y !== undefined);
+  const role = sem?.[1] === undefined || twoAxis ? null : spaceRolePx(sem[1]);
   if (role !== null) return role;
   const m = util.match(/^p-(\d+)$/);
   return m ? Number(m[1]) : null;

@@ -13,9 +13,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'none',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'band',
-    blockGap: 'part',
-    lockupGap: 'lockup',
+    sectionGap: 'sections',
+    blockGap: 'blocks',
+    lockupGap: 'title-desc',
     containerPad: 'card',
     dividerRule: 'none',
   },
@@ -23,7 +23,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'vertical-stack',
     tracks: 'minmax(0, 1fr)',
-    gap: 'band',
+    gap: 'cards',
     align: 'items-stretch',
   },
   zones: [
@@ -31,11 +31,11 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'kpi-tray',
       surface: 'bg-bg-sunken',
       emphasis: 'focal',
-      pad: 'bezel',
+      pad: 'tray',
       radius: 'lg',
       typography: 'TL3-3',
       border: 'concentric-tray',
-      span: '3 to 4 equal matte stat sheets spaced by gap-tile',
+      span: '3 to 4 equal matte stat sheets spaced by gap-bento-tiles',
       accepts: { tiers: ['panel'], families: ['analytics'] },
       role: 'M3 recessed horizontal metric bezel holding light-weight tabular KPI figures and deltas.',
     },
@@ -46,7 +46,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       pad: 'card',
       radius: 'md',
       border: 'none',
-      span: 'full width or 2-column chart split spaced by gap-part',
+      span: 'full width or 2-column chart split spaced by gap-cards',
       role: 'Standalone matte visualization canvas using semantic category colors strictly for data series.',
     },
     {
@@ -64,7 +64,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Wide analytics stage pairing an M3 KPI tray (tabular-nums) with standalone M2 chart sheets and a light-header data grid.',
   spatialSignature:
-    'page-xl, M3 p-bezel/gap-tile kpi-tray + M2 gap-part chart/data sheets, TL3-3 stat + TL3-4 grid',
+    'page-xl, M3 p-tray/gap-bento-tiles kpi-tray + M2 gap-cards chart/data sheets, TL3-3 stat + TL3-4 grid',
   bestFor: 'Analytics dashboards, billing overviews, usage telemetry, and financial summaries.',
   keywords: [
     'analytics',
@@ -85,14 +85,14 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'filterable-collection-index',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band.',
     },
     {
       with: 'chronological-activity-spine',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Append an unframed M1 event spine beneath telemetry summaries.',
     },
     {
@@ -100,14 +100,14 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'kpi-tray',
       relation: 'contains',
       boundary: 'surface-shift',
-      gap: 'tile',
+      gap: 'bento-tiles',
       note: 'Compose asymmetric KPI + chart sub-tiles inside the top recessed tray.',
     },
     {
       with: 'borderless-ruled-flow',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Pair quota telemetry above unframed billing or threshold rules.',
     },
     {

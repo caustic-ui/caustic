@@ -16,7 +16,7 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 2. Density
 
 - Caustic targets calm, high-density product UI: controls default to compact product heights (`md` (`field-md`) by default; `Input` and field family use `sm | md | lg` (`field-sm` to `field-lg`), while `Button` and `IconButton` also offer `xs` in dense toolbars and inspectors, and static `Badge` defaults to `xs`), not marketing-scale chrome.
-- Space is named by role, and the theme sets each size: tight inside a group (`gap-lockup`, `gap-label`, `gap-inline`), at least `2x` wider between groups (`gap-blocks`, `gap-part`, `gap-stack`, `gap-band`). Cards, dialogs and panels use inset roles (`p-card`, `p-card-sm`, `p-dialog`, `p-panel`).
+- Space is named by role, and the theme sets each size: tight inside a group (`gap-title-desc`, `gap-label-field`, `gap-chips`), at least `2x` wider between groups (`gap-blocks`, `gap-header-body`, `gap-sections`, `gap-page-sections`). Pick the role by relationship, never by an equal size. Cards, dialogs and panels use inset roles (`p-card`, `p-card-sm`, `p-dialog`, `p-panel`).
 - No container without a reason. A section with a `SectionHeader` and plain content often reads better than the same
   content wrapped in a card. Never a card inside a card.
 

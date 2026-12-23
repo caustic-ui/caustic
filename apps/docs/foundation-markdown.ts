@@ -90,6 +90,17 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
       bullets.push(`- **Resting card borders:** ${getString(ruleObj, 'cardBorderRule')}`);
     if (ruleObj.tableHeaderRule)
       bullets.push(`- **Table headers:** ${getString(ruleObj, 'tableHeaderRule')}`);
+  } else if (id === 'SL3') {
+    const naming = getString(ruleObj, 'namingRule');
+    if (naming) bullets.push(`- **Naming:** ${naming}`);
+    const ratioRule = getString(ruleObj, 'ratioRule');
+    const ratios = getArray(ruleObj, 'surfaceRatios')
+      .map(
+        (r) =>
+          `\`${getString(r, 'role')}\` ${String(Math.round(getNumber(r, 'insetRatio') * 1000) / 1000)}`,
+      )
+      .join(', ');
+    if (ratioRule) bullets.push(`- **Surface ratios (${ratios}):** ${ratioRule}`);
   } else if (id === 'GL1') {
     const mult = getNumber(ruleObj, 'squircleMultiplier');
     if (mult) bullets.push(`- **Squircle corner multiplier:** ${mult}× continuous curvature.`);
@@ -302,7 +313,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
     const space = getRecord(tokens, 'space');
     const spaceSemantic = getRecord(tokens, 'spaceSemantic');
     const stroke = getRecord(tokens, 'stroke');
-    const spaceRoles = getRecord(tokens, 'spaceRoles');
+    const spaceRoles = getRecord(tokens, 'spaceRoleScale');
     const pageWidth = getRecord(tokens, 'pageWidth');
     // The grammar names space roles; their px per density come from the token build.
     const rolePx = (role: string, density: string): string =>

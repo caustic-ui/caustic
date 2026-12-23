@@ -15,9 +15,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-body',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'stack',
-    blockGap: 'tile',
-    lockupGap: 'lockup',
+    sectionGap: 'sections',
+    blockGap: 'bento-tiles',
+    lockupGap: 'title-desc',
     containerPad: 'card',
     dividerRule: 'none',
   },
@@ -25,7 +25,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'bento-grid',
     tracks: 'repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)',
-    gap: 'tile',
+    gap: 'bento-tiles',
     align: 'items-stretch',
     collapseBelow: {
       value: 900,
@@ -38,10 +38,10 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'outer-tray',
       surface: 'bg-bg-sunken',
       emphasis: 'chrome',
-      pad: 'bezel',
+      pad: 'tray',
       radius: 'lg',
       border: 'concentric-tray',
-      role: 'Recessed outer bezel (bg-bg-sunken + hairline subtle border + p-bezel) tightly framing inner matte tiles.',
+      role: 'Recessed outer bezel (bg-bg-sunken + hairline subtle border + p-tray) tightly framing inner matte tiles.',
     },
     {
       slot: 'focal-tile',
@@ -70,9 +70,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     },
   ],
   summary:
-    'Recessed M3 bezel tray (bg-bg-sunken + p-bezel + rounded-lg) hugging asymmetric bg-surface sheets (gap-tile, rounded-md, p-card).',
+    'Recessed M3 bezel tray (bg-bg-sunken + p-tray + rounded-lg) hugging asymmetric bg-surface sheets (gap-bento-tiles, rounded-md, p-card).',
   spatialSignature:
-    'page-lg, M3 3-col bento grid, p-bezel outer bezel + gap-tile tiles, p-card inner sheets, TL3-1/TL3-3',
+    'page-lg, M3 3-col bento grid, p-tray outer bezel + gap-bento-tiles tiles, p-card inner sheets, TL3-1/TL3-3',
   bestFor:
     'Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.',
   keywords: [
@@ -92,34 +92,34 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'asymmetric-narrative-chapter',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
-      note: 'Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-band.',
+      gap: 'page-sections',
+      note: 'Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-page-sections.',
     },
     {
       with: 'recessed-metric-well',
       slot: 'kpi-tray',
       relation: 'nest-inside',
       boundary: 'surface-shift',
-      gap: 'tile',
+      gap: 'bento-tiles',
       note: 'Serve as the top KPI bezel inside a full analytics dashboard stage.',
     },
     {
       with: 'borderless-ruled-flow',
       relation: 'stack-band',
       boundary: 'symmetric-hairline',
-      gap: 'band',
+      gap: 'divider',
       note: 'Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider.',
     },
     {
       with: 'pinned-footer-comparison-grid',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Pair visual bento capabilities above standalone plan comparison columns.',
     },
   ],
   avoid: [
-    'Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or a bezel other than p-bezel',
+    'Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or a bezel other than p-tray',
     'Uniform 3x3 equal grid squares that lose asymmetric focal hierarchy or card clutter outside the tray',
   ],
   sampleQueries: ['concentric bento tray showcase cards overview'],

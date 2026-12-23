@@ -86,7 +86,7 @@ export function Message({
       {hasMeta && (
         <div
           data-slot="message-meta"
-          className="flex items-start gap-inline text-caption tabular-nums tracking-[var(--cs-text-prose-tracking)] text-text-tertiary"
+          className="flex items-start gap-chips text-caption tabular-nums tracking-[var(--cs-text-prose-tracking)] text-text-tertiary"
         >
           {/* The identity mark is the ink DotOrb: it moves while the turn streams and stays still when done. */}
           <span data-slot="message-orb" aria-hidden className={messageOrbVariants()}>

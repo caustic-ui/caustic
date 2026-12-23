@@ -208,3 +208,86 @@ export function validateSl2Rhythm(arch: Sl2RhythmInput): string[] {
   }
   return errors;
 }
+
+export type ArchetypeSpaceInput = Pick<
+  CompositionArchetypeGrammar,
+  'id' | 'surfaceMode' | 'rhythm' | 'topology' | 'mixes'
+>;
+
+/** Topology kinds whose tracks sit side by side, in a grid, or stacked in one column. */
+const SIDE_BY_SIDE_TOPOLOGIES: ReadonlySet<string> = new Set([
+  'horizontal-columns',
+  'dual-even',
+  'dual-weighted',
+  'sticky-sidebar',
+  'tri-pane',
+]);
+const GRID_TOPOLOGIES: ReadonlySet<string> = new Set([
+  'uniform-grid',
+  'masonry',
+  'horizontal-strip',
+]);
+
+/**
+ * SL3 for archetypes: every spacing field names a relationship, and the role follows from the relationship, never from
+ * an equal pixel value. Returns the role each field may take; `none` is listed where a pane hairline replaces space.
+ */
+export function archetypeSpaceRoleRules(arch: ArchetypeSpaceInput): {
+  readonly field: string;
+  readonly role: string;
+  readonly allowed: readonly string[];
+}[] {
+  const { rhythm, topology } = arch;
+  const topologyRoles = SIDE_BY_SIDE_TOPOLOGIES.has(topology.kind)
+    ? ['columns', 'none']
+    : GRID_TOPOLOGIES.has(topology.kind)
+      ? ['cards']
+      : topology.kind === 'bento-grid'
+        ? ['bento-tiles']
+        : topology.kind === 'header-canvas-footer' || topology.kind === 'centered-focus'
+          ? ['blocks', 'cards']
+          : ['sections', 'divider', 'cards', 'turns'];
+  const rules = [
+    {
+      field: 'rhythm.sectionGap',
+      role: rhythm.sectionGap,
+      allowed: ['sections', 'divider', 'turns'],
+    },
+    {
+      field: 'rhythm.blockGap',
+      role: rhythm.blockGap,
+      allowed: arch.surfaceMode === 'M3' ? ['bento-tiles'] : ['blocks'],
+    },
+    {
+      field: 'rhythm.lockupGap',
+      role: rhythm.lockupGap,
+      allowed: ['none', 'title-desc', 'turn-items'],
+    },
+    { field: 'topology.gap', role: topology.gap, allowed: topologyRoles },
+  ];
+  for (const [i, mix] of arch.mixes.entries()) {
+    if (mix.gap === undefined) continue;
+    const allowed =
+      mix.boundary === 'pane-hairline'
+        ? ['none']
+        : mix.boundary === 'symmetric-hairline'
+          ? ['divider']
+          : mix.relation === 'stack-band'
+            ? ['page-sections']
+            : mix.relation === 'companion-pane'
+              ? ['columns']
+              : ['sections', 'bento-tiles'];
+    rules.push({ field: `mixes[${i}].gap`, role: mix.gap, allowed });
+  }
+  return rules;
+}
+
+/** Fields whose role does not match their relationship (archetypeSpaceRoleRules). */
+export function validateArchetypeSpaceRoles(arch: ArchetypeSpaceInput): string[] {
+  return archetypeSpaceRoleRules(arch)
+    .filter((r) => !r.allowed.includes(r.role))
+    .map(
+      (r) =>
+        `archetype ${arch.id}: ${r.field} is ${r.role}, but its relationship takes ${r.allowed.join(' or ')} (SL3: choose the role by relationship)`,
+    );
+}

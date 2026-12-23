@@ -1,6 +1,7 @@
 // Generated from @caustic-ui/ir — do not edit by hand.
-// Vendorless Level 2 Zone Blueprint schema for Design Grammar v2. Spacing is named by space role (gap-part, p-card),
-// never by pixel step, so a theme can resize every archetype without editing it.
+// Vendorless Level 2 Zone Blueprint schema for Design Grammar v2. Spacing is named by space role (gap-sections, p-card),
+// never by pixel step, so a theme can resize every archetype without editing it. Each field names a relationship, and the
+// role follows from it (validateArchetypeSpaceRoles in rules/archetype-routing.ts), never from an equal pixel value.
 import { z } from 'zod';
 import {
   MEASURE_TOKENS,
@@ -73,7 +74,7 @@ export const ARCHETYPE_DENSITIES = ['default', 'spacious', 'compact'] as const;
 export type ArchetypeDensity = (typeof ARCHETYPE_DENSITIES)[number];
 
 export const ARCHETYPE_DIVIDER_RULES = [
-  'gap-stack + border-t border-border-subtle pt-stack',
+  'gap-divider + border-t border-border-subtle pt-divider',
   'none',
 ] as const;
 export type ArchetypeDividerRule = (typeof ARCHETYPE_DIVIDER_RULES)[number];
@@ -116,16 +117,22 @@ export const MIX_BOUNDARIES = [
 export type MixBoundary = (typeof MIX_BOUNDARIES)[number];
 
 export interface ArchetypeRhythm {
+  /** Between sections stacked in one column: sections, divider when every section is ruled, turns in a conversation. */
   sectionGap: SpaceRoleOrNone;
+  /** Between content blocks inside a section or a surface body: blocks, bento-tiles in an M3 tray. */
   blockGap: SpaceRoleOrNone;
+  /** Inside a title lockup (title-desc), or between the lines of one conversation turn (turn-items). */
   lockupGap: SpaceRoleOrNone;
+  /** Inset of the archetype's containers. */
   containerPad: SpaceRoleOrNone;
+  /** How a horizontal rule between sections is drawn: the divider role above and below it. */
   dividerRule: ArchetypeDividerRule;
 }
 
 export interface ArchetypeTopology {
   kind: TopologyKind;
   tracks: string;
+  /** Between the tracks: columns side by side, cards or bento-tiles in a grid, sections or divider stacked. */
   gap: SpaceRoleOrNone;
   align: ZoneAlign;
   collapseBelow?: InvariantGrammar | undefined;
@@ -157,6 +164,7 @@ export interface ArchetypeMixRule {
   slot?: string | undefined;
   relation: MixRelation;
   boundary: MixBoundary;
+  /** divider across a rule, page-sections between page bands, columns side by side, sections when nested. */
   gap?: SpaceRoleOrNone | undefined;
   note: string;
 }

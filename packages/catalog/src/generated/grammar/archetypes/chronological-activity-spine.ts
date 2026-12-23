@@ -15,17 +15,17 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-body',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'stack',
+    sectionGap: 'sections',
     blockGap: 'blocks',
-    lockupGap: 'lockup',
+    lockupGap: 'title-desc',
     containerPad: 'none',
-    dividerRule: 'gap-stack + border-t border-border-subtle pt-stack',
+    dividerRule: 'gap-divider + border-t border-border-subtle pt-divider',
   },
   typographyPairings: ['TL3-2', 'TL3-4'],
   topology: {
     kind: 'gutter-track',
     tracks: 'minmax(0, 1fr)',
-    gap: 'stack',
+    gap: 'sections',
     align: 'items-stretch',
   },
   zones: [
@@ -54,7 +54,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with hairlines and tabular timestamps.',
   spatialSignature:
-    'page-md, M1 unframed vertical spine, measure-body, gap-stack bands, gap-blocks entries, tabular-nums, TL3-2/TL3-4',
+    'page-md, M1 unframed vertical spine, measure-body, gap-sections bands, gap-blocks entries, tabular-nums, TL3-2/TL3-4',
   bestFor:
     'Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.',
   keywords: [
@@ -76,7 +76,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'recessed-metric-well',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Follow uptime or deploy frequency summary metrics with the unframed chronological spine.',
     },
     {
@@ -84,14 +84,14 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'detail-canvas',
       relation: 'nest-inside',
       boundary: 'symmetric-hairline',
-      gap: 'part',
+      gap: 'divider',
       note: 'Show chronological step traces inside a selected triage detail canvas.',
     },
     {
       with: 'sticky-rail-workspace',
       relation: 'companion-pane',
       boundary: 'space-only',
-      gap: 'stack',
+      gap: 'columns',
       note: 'Pair release timeline primary stream with a sticky environment or filter summary rail.',
     },
     {
@@ -99,7 +99,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'inline-artifact',
       relation: 'nest-inside',
       boundary: 'space-only',
-      gap: 'part',
+      gap: 'sections',
       note: 'Embed compact step trace spines inline within long-form postmortems.',
     },
   ],

@@ -244,7 +244,7 @@ export function ToolCall({
             className="absolute inset-0 cursor-pointer rounded-sm outline-none"
             onClick={() => setOpen(!isOpen)}
           />
-          <div className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-glyph">
+          <div className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-icon-text">
             {row}
           </div>
         </div>

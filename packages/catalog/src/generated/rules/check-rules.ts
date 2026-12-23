@@ -83,7 +83,7 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-card` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries).',
     why: "The Caustic theme replaces Tailwind's palette and scales. An unknown utility either compiles to nothing or bypasses the tokens, so the screen drifts from the system and breaks in the other theme.",
-    fix: 'Use the token utility for the same job: `bg-danger-solid`, a space role such as `p-card` or `gap-part`, `text-text-secondary`, `text-small`, `shadow-md`. `npx @caustic-ui/cli tokens <group>` lists what exists. If no token fits, use the nearest one rather than a literal.',
+    fix: 'Use the token utility for the same job: `bg-danger-solid`, a space role such as `p-card` or `gap-header-body`, `text-text-secondary`, `text-small`, `shadow-md`. `npx @caustic-ui/cli tokens <group>` lists what exists. If no token fits, use the nearest one rather than a literal.',
   },
   {
     id: 'token-literal',
@@ -233,7 +233,7 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'positive sibling margin utilities (`mt-*`, `mb-*`, `ml-*`, `mr-*`, `ms-*`, `me-*`, `m-*`, `mx-*`, `my-*`, `space-x-*`, `space-y-*`) on JSX elements in files that use Caustic. Zero resets (`m-0`, `mx-0`, `my-0`), auto alignment (`mt-auto`, `ms-auto`, `mx-auto`), negative optical or divider bleeds (`-mx-*`, `-mb-*`, `-mt-*`, `-mr-*`, `-ms-*`), and symmetric divider bands (`border-t` paired with matching `pt-X` and `mt-X` on the same element) pass.',
     why: "Sibling spacing belongs to the parent container's flex or grid `gap-*` so every child stays reusable across layouts and hierarchy steps stay consistent.",
-    fix: 'Remove the margin or `space-*` class and set `gap-*` on the enclosing flex or grid container named by its space role (for example `flex flex-col gap-blocks` or `grid gap-part`).',
+    fix: 'Remove the margin or `space-*` class and set `gap-*` on the enclosing flex or grid container named by its space role (for example `flex flex-col gap-blocks` or `grid gap-cards`).',
   },
   {
     id: 'layout-card-in-card',
@@ -243,7 +243,7 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX.',
     why: 'Stacking framed surfaces inside framed surfaces creates visual clutter ("card soup"), shrinks usable content width, and breaks the boundary escalation order (Space, then Surface, then 1px Hairline).',
-    fix: 'Separate groups inside a card with a space role (`gap-blocks` or `gap-part`) or a symmetric 1px hairline divider (`border-t border-border-subtle pt-part`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-bezel gap-tile`) instead of nesting one card inside another.',
+    fix: 'Separate groups inside a card with a space role (`gap-blocks`, or `gap-header-body` and `gap-body-footer` around the body) or a symmetric 1px hairline divider (`gap-divider border-t border-border-subtle pt-divider`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-tray gap-bento-tiles`) instead of nesting one card inside another.',
   },
   {
     id: 'layout-section-gap',
@@ -254,7 +254,7 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'a plain JSX element (`div`, `section`, ...) with a static class list whose direct children include two or more `SettingsList`, `Card` or `WellCard`, and whose classes have none of `gap-*`, `gap-x-*`, `gap-y-*`, `space-y-*`. A dynamic `className` (a variable, `cn()`, a template with holes) or a props spread is skipped, because the gap may come from elsewhere. A section with its own outer `mt-*` is reported by `layout-sibling-margin`.',
     why: 'Sections do not carry their own outer margin; the page sets the spacing between them with the parent `gap`. Without it the sections touch with no space between them and nothing else reports it.',
-    fix: 'Put a space role gap on the container: `gap-part` between parts of one surface, `gap-stack` between sections (for example `grid gap-stack` or `flex flex-col gap-part`).',
+    fix: 'Put a space role gap on the container: `gap-header-body` and `gap-body-footer` between the parts of one surface, `gap-sections` between sections in one column (for example `grid gap-sections` or `flex flex-col gap-blocks`).',
   },
   {
     id: 'layout-card-soup',
@@ -265,18 +265,18 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'screens or components with four or more `<Card>` / `<WellCard>` wrappers lacking `Table`/`List`/`SettingsList` variety, or three or more numbered card section headings.',
     why: "Defaulting every block to a framed card creates Card Soup and breaks Caustic's M1 Unframed hierarchy.",
-    fix: 'Use M1 Unframed (`bg-bg` + `<SectionHeader>` + `gap-part`/`gap-band`) or `<Table>`/`<List>`/`<SettingsList>` where appropriate.',
+    fix: 'Use M1 Unframed (`bg-bg` + `<SectionHeader>` + `gap-sections`/`gap-page-sections`) or `<Table>`/`<List>`/`<SettingsList>` where appropriate.',
   },
   {
     id: 'layout-polar-ladder',
     severity: 'warning',
     scope: 'design-system',
     description:
-      'An off-ladder intermediate spacing step (6, 10, 14, as in gap-6) on gap, padding (all sides) or margin (all sides); name layout spacing by its space role (gap-part, p-card) instead.',
+      'An off-ladder intermediate spacing step (6, 10, 14, as in gap-6) on gap, padding (all sides) or margin (all sides); name layout spacing by its space role (gap-blocks, p-card) instead.',
     catches:
       'off-Polar intermediate spacing steps (`6`, `10`, `14`) on `gap-*`, any padding (`p-*`, `px-*`, `py-*`, `pt-*`, `pb-*`, `ps-*`, `pe-*`, `pl-*`, `pr-*`) or any margin (`m-*`, `mx-*`, `my-*`, `mt-*`, `mb-*`, `ms-*`, `me-*`, `ml-*`, `mr-*`).',
-    why: 'Layout spacing is named by role (`gap-part`, `p-card`), and the theme and density size each role, so hierarchy jumps stay consistent. An in-between raw step sits off the canonical Polar ladder and does not follow density.',
-    fix: 'Use the space role for the job: `gap-inline` or `gap-actions` on one line, `gap-fields` in a form, `gap-blocks` or `gap-part` inside a surface, `gap-cards`, `gap-stack` or `gap-band` across a page, and `p-item`, `p-card` or `p-panel` for insets (`npx @caustic-ui/cli grammar` lists every role). Where a primitive keeps an audited raw step, round the midpoint up to the next canonical step, or down when the box has a fixed height or must not grow.',
+    why: 'Layout spacing is named by role (`gap-blocks`, `p-card`), and the theme and density size each role, so hierarchy jumps stay consistent. An in-between raw step sits off the canonical Polar ladder and does not follow density.',
+    fix: 'Use the space role for the relationship: `gap-icon-text`, `gap-chips` or `gap-buttons` on one line, `gap-fields` in a form, `gap-blocks`, `gap-header-body` or `gap-body-footer` inside a surface, `gap-cards`, `gap-columns`, `gap-sections` or `gap-page-sections` across a page, and `p-option`, `p-card` or `p-panel` for insets (`npx @caustic-ui/cli grammar` lists every role). Where a primitive keeps an audited raw step, round the midpoint up to the next canonical step, or down when the box has a fixed height or must not grow.',
   },
   {
     id: 'space-role-misuse',

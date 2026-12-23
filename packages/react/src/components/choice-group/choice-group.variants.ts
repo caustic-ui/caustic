@@ -87,9 +87,9 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',
       },
       size: {
-        xs: 'gap-lockup p-8',
-        sm: 'gap-lockup p-12',
-        md: 'gap-lockup p-16',
+        xs: 'gap-title-desc p-8',
+        sm: 'gap-title-desc p-12',
+        md: 'gap-title-desc p-16',
         lg: 'gap-8 p-24',
       },
       radius: radiusClass,

@@ -13,9 +13,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-narrow',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'band',
-    blockGap: 'part',
-    lockupGap: 'lead',
+    sectionGap: 'sections',
+    blockGap: 'blocks',
+    lockupGap: 'title-desc',
     containerPad: 'card',
     dividerRule: 'none',
   },
@@ -23,7 +23,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'uniform-grid',
     tracks: 'repeat(auto-fit, minmax(17.5rem, 1fr))',
-    gap: 'part',
+    gap: 'cards',
     align: 'items-stretch',
   },
   zones: [
@@ -54,7 +54,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Equal-height M2 matte columns in an auto-fit grid with top-ruled action footers horizontally aligned along the bottom edge.',
   spatialSignature:
-    'page-lg, auto-fit 17.5rem+ M2 grid, gap-part, p-card, bottom-pinned divided footers, TL3-1/TL3-3',
+    'page-lg, auto-fit 17.5rem+ M2 grid, gap-cards, p-card, bottom-pinned divided footers, TL3-1/TL3-3',
   bestFor: 'Plan tiers, model comparisons, review options, template pickers, and tier matrices.',
   keywords: [
     'pricing',
@@ -73,28 +73,28 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'asymmetric-narrative-chapter',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
-      note: 'Place comparison columns beneath a narrative framing band separated by gap-band.',
+      gap: 'page-sections',
+      note: 'Place comparison columns beneath a narrative framing band separated by gap-page-sections.',
     },
     {
       with: 'concentric-bento-tray',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Follow tier sheets with a recessed M3 feature matrix tray.',
     },
     {
       with: 'sticky-rail-workspace',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Transition from tier comparison selection straight into a sticky checkout flow.',
     },
     {
       with: 'recessed-metric-well',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Pair usage summary tiers with comparison upgrade cards.',
     },
   ],

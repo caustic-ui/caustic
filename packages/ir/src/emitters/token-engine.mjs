@@ -472,22 +472,33 @@ root.push(
 );
 
 // A space role points at the surface padding it reuses, else at the size step (gap-xs … gap-5xl) with its value,
-// else at the raw step (0, 2, 20 and 28 have no size step).
-function spaceRoleValue(spec) {
-  if (spec.pad) return `var(--${P}-${spec.pad})`;
-  const step = Object.entries(T.spaceSemantic).find(
-    ([k, px]) => k.startsWith('gap-') && px === spec.default,
-  );
+// else at the raw step (0, 2, 20 and 28 have no size step). An alias points at its target role; a two-axis role
+// (cell, bubble) gets one variable per axis, read by its p-/px-/py- utilities; a ratio role takes its default value.
+function spaceStepValue(px) {
+  const step = Object.entries(T.spaceSemantic).find(([k, n]) => k.startsWith('gap-') && n === px);
   if (step) return `var(--${P}-${step[0]})`;
-  if (String(spec.default) in T.space) return `var(--${P}-space-${spec.default})`;
-  throw new Error(`space role default ${spec.default}px is not on the space scale`);
+  if (String(px) in T.space) return `var(--${P}-space-${px})`;
+  throw new Error(`space role default ${px}px is not on the space scale`);
 }
+function spaceRoleVariables(role, spec) {
+  if ('alias' in spec) return [[`space-${role}`, `var(--${P}-space-${spec.alias})`]];
+  if ('x' in spec)
+    return [
+      [`space-${role}-x`, spaceStepValue(spec.x.default)],
+      [`space-${role}-y`, spaceStepValue(spec.y.default)],
+    ];
+  if (spec.pad) return [[`space-${role}`, `var(--${P}-${spec.pad})`]];
+  return [[`space-${role}`, spaceStepValue(T.spaceRoleScale[role].default)]];
+}
+const twoAxisRoles = Object.entries(T.spaceRoles).flatMap(([role, spec]) =>
+  'x' in spec ? [role] : [],
+);
 root.push('', '  /* space */');
 for (const [k, px] of Object.entries(T.space)) root.push(v(`space-${k}`, `${px}px`));
 for (const [k, px] of Object.entries(T.spaceSemantic)) root.push(v(k, `${px}px`));
 root.push('', '  /* space roles (default density) */');
 for (const [role, spec] of Object.entries(T.spaceRoles))
-  root.push(v(`space-${role}`, spaceRoleValue(spec)));
+  for (const [name, value] of spaceRoleVariables(role, spec)) root.push(v(name, value));
 for (const [k, px] of Object.entries(T.stroke)) root.push(v(`stroke-${k}`, `${px}px`));
 root.push('', '  /* inset (container padding) */');
 for (const [k, [y, x]] of Object.entries(T.inset)) {
@@ -1047,6 +1058,9 @@ export function runTokenBuild(options = {}) {
       spaceCanonical,
       spaceSemantic,
       spaceRoles,
+      spaceRoleScale,
+      surfaceRatios,
+      surfaceRatioInset,
       stroke,
       inset,
       radius,
@@ -1106,6 +1120,9 @@ export function runTokenBuild(options = {}) {
       spaceCanonical,
       spaceSemantic,
       spaceRoles,
+      spaceRoleScale,
+      surfaceRatios,
+      surfaceRatioInset,
       stroke,
       inset,
       radius,
@@ -1238,9 +1255,10 @@ function tailwindTheme() {
     else if (k.startsWith('pad-') && !k.startsWith('pad-control-'))
       add(`spacing-${k.slice(4)}`, `var(--${P}-${k})`);
   }
-  // Space roles: gap-part, p-dialog. Roles that reuse a surface padding already have their alias above.
+  // Space roles: gap-header-body, p-dialog. Roles that reuse a surface padding already have their alias above, and
+  // two-axis roles (cell, bubble) are the static utilities below: a --spacing-cell would add a second padding rule.
   for (const [role, spec] of Object.entries(T.spaceRoles))
-    if (!spec.pad) add(`spacing-${role}`, `var(--${P}-space-${role})`);
+    if (!('pad' in spec) && !('x' in spec)) add(`spacing-${role}`, `var(--${P}-space-${role})`);
   for (const k of Object.keys(T.size.row)) add(`spacing-row-${k}`, `var(--${P}-row-${k})`);
   for (const k of Object.keys(T.size['row-compact']))
     add(`spacing-row-compact-${k}`, `var(--${P}-row-compact-${k})`);
@@ -1348,6 +1366,18 @@ function tailwindTheme() {
     '  @keyframes cs-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1); } }',
   );
   L.push('}', '');
+  // Two-axis space roles: one name, the utility picks the axis (p-cell is y then x, px-cell and py-cell one axis).
+  L.push('/* Two-axis space roles: p-, px- and py- utilities over --cs-space-<role>-x and -y */');
+  for (const role of twoAxisRoles) {
+    const x = `var(--${P}-space-${role}-x)`;
+    const y = `var(--${P}-space-${role}-y)`;
+    L.push(
+      `@utility p-${role} { padding: ${y} ${x}; }`,
+      `@utility px-${role} { padding-inline: ${x}; }`,
+      `@utility py-${role} { padding-block: ${y}; }`,
+    );
+  }
+  L.push('');
   L.push(`/* Caustic utilities: materials, agent signature, focus policy */
 @utility glass {
   /* Solid floating surface (the name is historical): flat fill + one elevation shadow. No blur, no hairline, no specular. */
@@ -1496,6 +1526,8 @@ function twMergeScales() {
     duration: names('transition-duration'),
     ease: names('ease'),
     animate: names('animate'),
+    // p-cell, px-cell, py-cell: padding utilities with no spacing value, merged as p, px and py.
+    twoAxisInsets: twoAxisRoles,
   };
 }
 

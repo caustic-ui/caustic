@@ -14,9 +14,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-narrow',
   scrollModel: 'viewport-stage',
   rhythm: {
-    sectionGap: 'stack',
-    blockGap: 'part',
-    lockupGap: 'lockup',
+    sectionGap: 'sections',
+    blockGap: 'blocks',
+    lockupGap: 'title-desc',
     containerPad: 'card',
     dividerRule: 'none',
   },
@@ -24,7 +24,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'centered-focus',
     tracks: 'minmax(0, 45ch)',
-    gap: 'part',
+    gap: 'blocks',
     align: 'items-center',
   },
   zones: [
@@ -54,7 +54,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Optically centered viewport stage isolating one verification, sign-in, or multi-step wizard sheet inside measure-narrow (45ch).',
   spatialSignature:
-    'viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-part, TL3-1/TL3-2',
+    'viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-blocks, TL3-1/TL3-2',
   bestFor:
     'Authentication, OTP verification, multi-step onboarding wizards, invite acceptance, and empty-workspace activation.',
   keywords: [
@@ -78,21 +78,21 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'focus-sheet',
       relation: 'contains',
       boundary: 'symmetric-hairline',
-      gap: 'part',
+      gap: 'divider',
       note: 'Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider.',
     },
     {
       with: 'asymmetric-narrative-chapter',
       relation: 'stack-band',
       boundary: 'space-only',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Anchor an unframed narrative chapter above an interactive activation stage.',
     },
     {
       with: 'sticky-rail-workspace',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Hand off completed workspace creation cleanly to plan/checkout confirmation.',
     },
   ],

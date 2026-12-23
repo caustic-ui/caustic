@@ -58,7 +58,7 @@ export const menuHeadingVariants: VariantFn<MenuHeadingVariantAxes> = cva(
         true: 'text-caption font-medium uppercase tracking-kicker',
       },
       // The heading starts where the item label starts (the item's inline padding, optionRowSize).
-      size: { xs: 'px-item', sm: 'px-item', md: 'px-item', lg: 'px-16' },
+      size: { xs: 'px-option', sm: 'px-option', md: 'px-option', lg: 'px-16' },
     },
     defaultVariants: { caps: false, size: 'md' },
   },
@@ -129,7 +129,7 @@ export const menuDescriptionVariants: StaticVariantFn = cva(
 
 /** Trailing meta text, shortcut chord or check, pushed to the end. Tertiary (the selected item keeps it); disabled colour. */
 export const menuEndVariants: StaticVariantFn = cva(
-  'ms-auto flex shrink-0 items-center gap-inline ps-12 text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
+  'ms-auto flex shrink-0 items-center gap-chips ps-12 text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
 );
 
 type MenuCheckVariantAxes = { end?: boolean };
