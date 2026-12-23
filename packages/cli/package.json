@@ -41,17 +41,22 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/node": "26.6.3"
+    "@types/node": "26.6.3",
+    "playwright": "1.63.0"
   },
   "peerDependencies": {
     "@caustic-ui/react": "workspace:^",
-    "@modelcontextprotocol/sdk": "^1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright": "^1.45.0"
   },
   "peerDependenciesMeta": {
     "@caustic-ui/react": {
       "optional": true
     },
     "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "playwright": {
       "optional": true
     }
   },

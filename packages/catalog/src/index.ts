@@ -14,6 +14,7 @@ export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
 export * from './generated/rules/predicates.ts';
 export * from './generated/rules/check-rules.ts';
+export * from './generated/rules/audit-rules.ts';
 export { componentNameProblems, wordingProblems } from './generated/rules/wording-linter.ts';
 export {
   ROUTING_STOP_WORDS,

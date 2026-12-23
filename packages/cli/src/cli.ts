@@ -80,6 +80,7 @@ const NEXT: readonly (readonly [string, string])[] = [
   [run('prompt <id>'), 'a ready prompt that installs and fits a component'],
   [run('info'), 'installed versions, catalog digest, tokens and skill'],
   [run('check <files…>'), 'check code against the tokens and the component API'],
+  [run('audit <url>'), 'measure the running app in a browser: alignment, focus, outlines'],
 ];
 
 /** Usage lines of the help text: the command to run (after the package prefix) and, when it needs one, a description. */
@@ -125,7 +126,7 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ],
   [
     'mcp',
-    'run the local MCP server on stdio (discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, docs, prompt, tokens, fonts, grammar, check, plan, info)',
+    'run the local MCP server on stdio (discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, docs, prompt, tokens, fonts, grammar, check, audit, plan, info)',
   ],
   [
     'fonts [cdn|local|next|system] [--dir path] [--force]',
@@ -134,6 +135,10 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ['info', 'installed versions, catalog digest, tokens and skill'],
   ['docs <guide>', 'the bundled guide as plain text (the same text the Caustic block points to)'],
   ['check <files…> [--rules a,b] [--github] [--advisory] [--list-rules]'],
+  [
+    'audit <url> [--theme light|dark|both] [--route path]… [--rules a,b] [--advisory]',
+    'open a running app and measure row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area; needs playwright; only reads and presses Tab',
+  ],
   [
     'init [--dir path] [--force] [--no-skill] [--no-client] [--target dir] [--alias a] [--css file] [--registry url] [--fonts cdn|local|next|system]',
     'install the caustic skill (default .claude/skills/caustic), write caustic.json, and update any detected agent client config (CLAUDE.md, AGENTS.md, .cursor, .vscode)',
@@ -536,6 +541,32 @@ async function checkCmd(catalog: Catalog, p: Parsed, asJson: boolean): Promise<n
   );
 }
 
+async function auditCmd(p: Parsed, asJson: boolean): Promise<number> {
+  const [url, extra] = p.positionals;
+  if (url === undefined)
+    throw new UsageError(
+      `audit needs the address of a running app: ${run('audit http://localhost:5173')}`,
+    );
+  if (extra !== undefined)
+    throw new UsageError(`unexpected "${extra}"; name more pages with --route`);
+  const { audit, AUDIT_THEMES } = await import('./audit/index.ts');
+  const themeArg = str(p.flags.theme);
+  const theme = AUDIT_THEMES.find((t) => t === themeArg);
+  if (themeArg !== undefined && !theme)
+    throw new UsageError(
+      `--theme must be light, dark or both, got "${themeArg}"`,
+      closest(themeArg, AUDIT_THEMES),
+    );
+  return audit(url, {
+    cwd: process.cwd(),
+    ...(theme ? { theme } : {}),
+    routes: p.multiFlags?.route ?? [],
+    rules: p.multiFlags?.rules ?? [],
+    advisory: Boolean(p.flags.advisory),
+    json: asJson,
+  });
+}
+
 // ---- dispatch ----
 
 // ---- init: copy the skill into the consumer project ----
@@ -729,6 +760,7 @@ const COMMANDS: Record<string, { bools: string[]; values: string[] }> = {
   docs: { bools: [], values: [] },
   info: { bools: [], values: [] },
   check: { bools: ['github', 'advisory', 'list-rules'], values: ['rules'] },
+  audit: { bools: ['advisory'], values: ['theme', 'route', 'rules'] },
   init: {
     bools: ['force', 'dry-run', 'no-client', ...INIT_FLAGS.bools],
     values: ['dir', 'client', 'fonts', ...INIT_FLAGS.values],
@@ -790,6 +822,7 @@ export async function main(argv: string[]): Promise<number> {
       grammarCmd(p, asJson);
       return 0;
     }
+    if (name === 'audit') return await auditCmd(p, asJson);
     if (name === 'icons') {
       iconsCmd(p, asJson);
       return 0;
