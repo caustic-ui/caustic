@@ -35,7 +35,9 @@ export const tagInputVariants: VariantFn<TagInputVariantAxes> = cva(
     variants: {
       variant: {
         outline: fieldFaceVarClass.outline,
-        soft: fieldFaceVarClass.soft,
+        // The tags sit on the sunken fill, where surface-muted is only a step away in light, so they take the thumb face of
+        // a sunken track, and their own face again once the field lifts to surface.
+        soft: `${fieldFaceVarClass.soft} [&_[data-slot=chip]]:bg-track-thumb focus-within:[&_[data-slot=chip]]:bg-surface-muted`,
         ghost: `${fieldFaceVarClass.ghost} hover:bg-fill-hover`,
       },
       // Vertical padding + inner Chip/input height (24/24/28) match the 32 / 36 / 40 field height with zero jump.

@@ -10,6 +10,7 @@ import {
   alertBody,
   alertDismiss,
   alertIcon,
+  alertSoftAction,
   alertVariants,
   type AlertVariant,
 } from './alert.variants.ts';
@@ -141,14 +142,15 @@ export function Alert({
             {actionKeys(actions).map(({ key, action: a }) => {
               // Tone-matched: primary = tone solid, the rest tone soft.
               const tv = { tone: t, variant: a.primary ? ('solid' as const) : ('soft' as const) };
+              const face = v === 'soft' && !a.primary ? alertSoftAction[t] : undefined;
               return a.href !== null && a.href !== undefined ? (
-                <Button key={key} asChild size="xs" {...tv}>
+                <Button key={key} asChild size="xs" className={face} {...tv}>
                   <a href={a.href} onClick={a.onClick}>
                     {a.label}
                   </a>
                 </Button>
               ) : (
-                <Button key={key} size="xs" {...tv} onClick={a.onClick}>
+                <Button key={key} size="xs" className={face} {...tv} onClick={a.onClick}>
                   {a.label}
                 </Button>
               );
