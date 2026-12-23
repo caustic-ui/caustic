@@ -352,7 +352,7 @@
           "dividerRule": {
             "type": "string",
             "enum": [
-              "gap-stack + border-t border-border-subtle pt-stack",
+              "gap-divider + border-t border-border-subtle pt-divider",
               "none"
             ]
           }
@@ -1203,7 +1203,7 @@
             "dividerRule": {
               "type": "string",
               "enum": [
-                "gap-stack + border-t border-border-subtle pt-stack",
+                "gap-divider + border-t border-border-subtle pt-divider",
                 "none"
               ]
             }

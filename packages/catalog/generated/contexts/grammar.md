@@ -25,23 +25,23 @@ One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` wi
 
 > Checks: `layout-section-gap` warning. Not caught, review by eye: Which surface mode a group takes and its gap tier; the rule only finds sibling surfaces with no gap.
 
-Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse to p-bezel and gap-tile while sheets keep full p-card padding.
+Higher framing tightness inverts external gaps: unframed content breathes with wide gaps, standalone matte cards use medium gaps, and framed bento trays collapse to p-tray and gap-bento-tiles while sheets keep full p-card padding.
 
 | Mode | Surfaces | Outer Bezel | Gap | Inner Pad | Concentric |
 |---|---|---|---|---|---|
-| **M1 Unframed** | bg-bg | none | `stack` (32px by default) block, `band` (48px by default) section | none | n/a |
-| **M2 Standalone Matte** | bg-surface on bg-bg | none | `cards` (16px by default) grid, `part` (24px by default) editorial | `card` (24px by default) | radius-md |
-| **M3 Framed Bento Shell** | bg-bg-sunken + hairline border-subtle tray wrapping bg-surface sheets | `bezel` (4px by default) | `tile` (4px by default) tile | `card` (24px by default) | outer - bezel = inner (radius-lg -> radius-md, radius-xl -> radius-lg) |
+| **M1 Unframed** | bg-bg | none | `sections` (28px by default) block, `page-sections` (48px by default) section | none | n/a |
+| **M2 Standalone Matte** | bg-surface on bg-bg | none | `cards` (16px by default) grid, `sections` (28px by default) editorial | `card` (24px by default) | radius-md |
+| **M3 Framed Bento Shell** | bg-bg-sunken + hairline border-subtle tray wrapping bg-surface sheets | `tray` (4px by default) | `bento-tiles` (4px by default) tile | `card` (24px by default) | outer - tray inset = inner (radius-lg -> radius-md, radius-xl -> radius-lg) |
 
 - **M1 Unframed** (`unframed`): Content sits directly on bg-bg separated by rhythm and optional symmetric hairlines.
 - **M2 Standalone Matte** (`standalone-matte`): Independent resting matte sheets on bg-bg with no outer tray and no default outline border.
-- **M3 Framed Bento Shell** (`framed-bento-shell`): Recessed tray tightly hugs bright matte sheets with a p-bezel outer bezel and gap-tile between tiles while inner sheet content keeps full p-card padding.
+- **M3 Framed Bento Shell** (`framed-bento-shell`): Recessed tray tightly hugs bright matte sheets with a p-tray outer bezel and gap-bento-tiles between tiles while inner sheet content keeps full p-card padding.
 
 ### BL3: Hairline Governance
 
 > Checks: `layout-hairline-padding` advisory. Component gates (Caustic source): `space.hairline-rule`. Not caught, review by eye: Equal space on both sides of the rule.
 
-- **Symmetric band divider:** Separate equal vertical bands with the same role above the rule (gap) and below it (top padding). Role `stack` (32px by default): `gap-stack + border-t border-border-subtle pt-stack`.
+- **Symmetric band divider:** Separate equal vertical bands with the divider role above the rule (gap) and below it (top padding): a line has no inside, so the space is the same on both of its sides. Role `divider` (24px by default): `gap-divider + border-t border-border-subtle pt-divider`.
 - **Resting card borders:** Resting bg-surface cards on bg-bg carry no default outline border; apply shadow-edge only when a resting sheet sits on a same-luminance surface.
 - **Table headers:** Do not paint table headers with a heavy bg-bg-sunken fill; keep the header light and separate it from rows with a single hairline border-border-subtle bottom rule.
 
@@ -65,7 +65,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 > Checks: `layout-proximity` warning. Component gates (Caustic source): `space.proximity`. Not caught, review by eye: The 2x jump between nested tiers outside archetype rhythm.
 
 - **Minimum tier jump:** >= 2x across adjacent hierarchy tiers.
-- **Lockup-to-control jump:** 4x (gap-lockup (label + description) -> gap-blocks (stacked control); `lockup` (4px by default) -> `blocks` (16px by default)).
+- **Lockup-to-control jump:** 4x (gap-title-desc (title + description) -> gap-blocks (stacked control); `title-desc` (4px by default) -> `blocks` (16px by default)).
 - **Rule:** Every step up in structural hierarchy at least doubles the separation so grouping reads instantly; roles keep this order in every density.
 
 ### SL3: Relationship-to-Role Decision Table
@@ -77,19 +77,34 @@ Pick the role by relationship; the theme and density set its size.
 | Relationship | Tier | Role | Compact | Default | Spacious |
 |---|---|---|---|---|---|
 | Editorial 2-Tone title + subtitle | `T0` | none | 0px | 0px | 0px |
-| Label + description lockup | `T0` | `lockup` | 2px | 4px | 4px |
-| Field label to input (input to help text: help) | `T1` | `label` | 4px | 8px | 8px |
-| Icon to label | `T1` | `glyph` | 4px | 8px | 8px |
-| Chips and meta items on a line (buttons: actions) | `T2` | `inline` | 4px | 8px | 8px |
-| Lockup to stacked control; card body stack | `T3` | `blocks` | 12px | 16px | 16px |
-| Section header to content | `T3` | `lead` | 12px | 16px | 16px |
+| Title + description lockup | `T0` | `title-desc` | 2px | 4px | 4px |
+| Label above its field | `T1` | `label-field` | 4px | 8px | 8px |
+| Label beside its control | `T2` | `label-field-side` | 12px | 16px | 16px |
+| Field to its help or error text | `T0` | `field-help` | 4px | 4px | 4px |
+| Icon to text | `T1` | `icon-text` | 4px | 8px | 8px |
+| Small icon to text (badges, breadcrumbs, help text) | `T0` | `icon-text-sm` | 4px | 4px | 4px |
+| Avatar, thumbnail or large icon to text | `T2` | `media-text` | 8px | 12px | 12px |
+| Chips, badges and meta items on a line | `T1` | `chips` | 4px | 8px | 8px |
+| Buttons in a row, the same as the gap between icon and label inside them (small buttons: buttons-sm) | `T1` | `buttons` | 4px | 8px | 8px |
+| Button group to button group | `T2` | `button-groups` | 8px | 12px | 12px |
+| Icon buttons in a toolbar | `T0` | `icon-buttons` | 2px | 4px | 4px |
+| List and table rows | `T0` | `rows` | 0px | 0px | 0px |
+| Options in a menu, select or navigation list | `T0` | `options` | 2px | 4px | 4px |
+| Groups of list rows | `T1` | `row-groups` | 4px | 8px | 8px |
+| Items inside one header row | `T2` | `header-items` | 8px | 12px | 12px |
+| Content blocks in a body; lockup to stacked control | `T3` | `blocks` | 12px | 16px | 16px |
+| Heading of an unframed section to its content | `T3` | `heading-content` | 12px | 16px | 16px |
 | Field to field (fieldset to fieldset: fieldsets) | `T3` | `fields` | 12px | 16px | 16px |
-| Surface header, body and footer | `T3` | `part` | 16px | 24px | 24px |
+| Surface header to body | `T3` | `header-body` | 12px | 20px | 20px |
+| Surface body to footer | `T3` | `body-footer` | 8px | 12px | 12px |
+| Above and below a horizontal rule (gap above, padding below) | `T3` | `divider` | 16px | 24px | 24px |
 | Card padding (dialogs and sheets: dialog) | `T3` | `card` | 16px | 24px | 24px |
-| Card grid (bento tiles: tile) | `T4` | `cards` | 12px | 16px | 32px |
-| Sections inside one column | `T4` | `stack` | 24px | 32px | 48px |
-| Top-level page bands | `T5` | `band` | 32px | 48px | 96px |
-| Conversation turns (lines in a turn: beat) | `T4` | `turn` | 16px | 24px | 32px |
+| Choice tiles in a grid | `T3` | `tiles` | 8px | 12px | 12px |
+| Card grid (bento tiles: bento-tiles) | `T4` | `cards` | 12px | 16px | 32px |
+| Large columns side by side | `T4` | `columns` | 24px | 32px | 48px |
+| Sections inside one column | `T4` | `sections` | 24px | 28px | 48px |
+| Top-level page sections | `T5` | `page-sections` | 32px | 48px | 96px |
+| Conversation turns (lines in a turn: turn-items; tool rows: tool-rows) | `T4` | `turns` | 16px | 24px | 32px |
 
 The CSS ships the default column today. Compact and spacious are the sizes each role takes in those densities and are not emitted as CSS yet, so data-density="compact" changes control and row heights but not space roles.
 
@@ -97,11 +112,11 @@ The CSS ships the default column today. Compact and spacious are the sizes each 
 
 > Checks: `layout-polar-ladder` warning, `token-literal` error. Component gates (Caustic source): `space.polar-ladder`, `space.legacy-space`.
 
-Name layout spacing by role. Each role points at a step on the 12-step canonical ladder (the role sizes off the ladder are listed below), and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.
+Name layout spacing by role. Each role points at a step on the canonical ladder, and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.
 
 - **Canonical 12-step ladder (raw steps, px):** `0`, `4`, `8`, `12`, `16`, `20`, `24`, `28`, `32`, `48`, `64`, `96`. A raw step is named by its size (gap-24 is 24px), so it is the same in every theme and density.
 - **Off-ladder raw steps (px, audited micro-geometry inside primitives only):** `6`, `10`, `14`
-- **Role sizes off the canonical ladder:** `lockup` 2px compact; `tools` 2px compact; `nav` 2px default, 2px spacious
+- **Role sizes off the canonical ladder:** `title-desc` 2px compact; `icon-buttons` 2px compact; `options` 2px compact
 - **Size steps (`gap-*`):** `gap-xs` (4px by default), `gap-sm` (8px by default), `gap-md` (12px by default), `gap-lg` (16px by default), `gap-xl` (24px by default), `gap-2xl` (32px by default), `gap-3xl` (48px by default), `gap-4xl` (64px by default), `gap-5xl` (96px by default)
 - **Padding steps (`pad-*`):** `pad-control-x` (12px by default), `pad-control-y` (6px by default), `pad-card-sm` (16px by default), `pad-card` (24px by default), `pad-panel` (24px by default), `pad-section` (48px by default), `pad-section-lg` (64px by default), `pad-page` (48px by default)
 
@@ -110,44 +125,52 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`. Density co
 | Role | Kind | Compact | Default | Spacious |
 |---|---|---|---|---|
 | `chip` | inset | 4px | 8px | 8px |
-| `item` | inset | 8px | 12px | 12px |
+| `option` | inset | 8px | 12px | 12px |
 | `cell` | inset | 12px | 16px | 16px |
-| `cell-y` | inset | 4px | 8px | 8px |
-| `notice` | inset | 8px | 12px | 12px |
-| `bubble` | inset | 8px | 12px | 12px |
-| `bubble-y` | inset | 4px | 8px | 8px |
-| `tip` | inset | 8px | 8px | 8px |
+| `bubble` | inset | 12px | 16px | 16px |
+| `tooltip` | inset | 8px | 12px | 12px |
+| `alert` | inset | 8px | 12px | 12px |
 | `popover` | inset | 12px | 16px | 16px |
 | `card-sm` | inset | 12px | 16px | 16px |
 | `card` | inset | 16px | 24px | 24px |
 | `dialog` | inset | 16px | 24px | 24px |
 | `panel` | inset | 16px | 24px | 24px |
-| `bezel` | inset | 4px | 4px | 4px |
+| `tray` | inset | 4px | 4px | 4px |
 | `section` | inset | 32px | 48px | 64px |
 | `page` | inset | 24px | 48px | 64px |
-| `lockup` | gap | 2px | 4px | 4px |
-| `label` | gap | 4px | 8px | 8px |
-| `help` | gap | 4px | 4px | 4px |
-| `glyph` | gap | 4px | 8px | 8px |
-| `inline` | gap | 4px | 8px | 8px |
-| `actions` | gap | 8px | 8px | 8px |
-| `tools` | gap | 2px | 4px | 4px |
+| `divider` | both | 16px | 24px | 24px |
+| `divider` | both | 16px | 24px | 24px |
+| `title-desc` | gap | 2px | 4px | 4px |
+| `label-field` | gap | 4px | 8px | 8px |
+| `label-field-side` | gap | 12px | 16px | 16px |
+| `field-help` | gap | 4px | 4px | 4px |
+| `icon-text` | gap | 4px | 8px | 8px |
+| `icon-text-sm` | gap | 4px | 4px | 4px |
+| `media-text` | gap | 8px | 12px | 12px |
+| `chips` | gap | 4px | 8px | 8px |
+| `buttons` | gap | 4px | 8px | 8px |
+| `buttons-sm` | gap | 4px | 4px | 4px |
+| `button-groups` | gap | 8px | 12px | 12px |
+| `icon-buttons` | gap | 2px | 4px | 4px |
 | `rows` | gap | 0px | 0px | 0px |
-| `nav` | gap | 0px | 2px | 2px |
-| `group` | gap | 4px | 8px | 8px |
+| `options` | gap | 2px | 4px | 4px |
+| `row-groups` | gap | 4px | 8px | 8px |
 | `fields` | gap | 12px | 16px | 16px |
 | `fieldsets` | gap | 24px | 32px | 32px |
-| `head` | gap | 8px | 12px | 12px |
+| `header-items` | gap | 8px | 12px | 12px |
+| `header-body` | gap | 12px | 20px | 20px |
 | `blocks` | gap | 12px | 16px | 16px |
-| `part` | gap | 16px | 24px | 24px |
-| `tile` | gap | 4px | 4px | 4px |
+| `body-footer` | gap | 8px | 12px | 12px |
+| `bento-tiles` | gap | 4px | 4px | 4px |
+| `tiles` | gap | 8px | 12px | 12px |
 | `cards` | gap | 12px | 16px | 32px |
-| `lead` | gap | 12px | 16px | 16px |
-| `stack` | gap | 24px | 32px | 48px |
-| `band` | gap | 32px | 48px | 96px |
-| `turn` | gap | 16px | 24px | 32px |
-| `beat` | gap | 4px | 8px | 8px |
-| `trace` | gap | 0px | 0px | 0px |
+| `columns` | gap | 24px | 32px | 48px |
+| `heading-content` | gap | 12px | 16px | 16px |
+| `sections` | gap | 24px | 28px | 48px |
+| `page-sections` | gap | 32px | 48px | 96px |
+| `turns` | gap | 16px | 24px | 32px |
+| `turn-items` | gap | 4px | 8px | 8px |
+| `tool-rows` | gap | 0px | 0px | 0px |
 
 ## Domain C: Sizing & Density Law (SZ1-SZ2)
 
@@ -160,8 +183,8 @@ Each component family scales height, horizontal padding, text role, and icon siz
 | Family | Scale | Default | Compact | Notes |
 |---|---|---|---|---|
 | **Field & Button** | `field-xs` (28px by default, 24px compact), `field-sm` (32px by default, 28px compact), `field-md` (36px by default, 32px compact), `field-lg` (40px by default, 36px compact) | `md` | One notch down (field-compact). | Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg). |
-| **Static Badge** | `xs` 20px, `sm` 24px, `md` 28px, `lg` 32px, fixed: Same height in every density. | `xs` | n/a | Non-interactive status, count, and category pills; never used as clickable filters. |
-| **Interactive Chip** | `xs` 24px, `sm` 28px, `md` 32px, `lg` 36px, fixed: Same height in every density. | `sm` | n/a | Interactive filter, toggle, and removable chips; xs starts at the interactive hit-target floor. |
+| **Static Badge** | `control-xs` (20px by default, 18px compact), `control-sm` (24px by default, 22px compact), `control-md` (28px by default, 24px compact), `control-lg` (32px by default, 28px compact) | `xs` | Follows the control tokens, so badges keep their proportion to neighbouring controls. | Non-interactive status, count, and category pills; never used as clickable filters. |
+| **Interactive Chip** | `control-sm` (24px by default, 22px compact), `control-md` (28px by default, 24px compact), `control-lg` (32px by default, 28px compact), `field-md` (36px by default, 32px compact) | `sm` | Follows the control tokens like the controls beside it; an interactive chip never goes under the hit-target floor (SZ2). | Interactive filter, toggle, and removable chips; xs starts at the interactive hit-target floor in the default density. |
 | **Row (List & Table)** | `row-xs` (28px by default, 24px compact), `row-sm` (32px by default, 28px compact), `row-md` (36px by default, 32px compact), `row-lg` (40px by default, 36px compact), `row-xl` (44px by default, 40px compact), `row-2xl` (48px by default, 44px compact) | `md` | One notch down (row-compact). | Table, list, and option rows default to row-md, matching text-body and the field-md trigger height. Menu, NavList, and ListRowButton option rows step row-xs to row-lg (while field-backed Select and Combobox follow the field ladder); Timeline selectable rows use a single canonical solid inverted look (no variant prop). |
 
 ### SZ2: Icon Box Alignment, Stroke Scaling, Hit Target Floor & Box-Sizing

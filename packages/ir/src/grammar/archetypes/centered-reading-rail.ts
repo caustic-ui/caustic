@@ -14,9 +14,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-prose',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'stack',
+    sectionGap: 'sections',
     blockGap: 'blocks',
-    lockupGap: 'lockup',
+    lockupGap: 'title-desc',
     containerPad: 'card',
     dividerRule: 'none',
   },
@@ -24,7 +24,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'vertical-stack',
     tracks: 'minmax(0, 68ch)',
-    gap: 'stack',
+    gap: 'sections',
     align: 'items-stretch',
   },
   zones: [
@@ -58,7 +58,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Single centered 68ch reading column aligning prose, agent transcripts, inline tool blocks, and diffs to one optical scan line.',
   spatialSignature:
-    'page-narrow, measure-prose (68ch), gap-stack turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2',
+    'page-narrow, measure-prose (68ch), gap-sections turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2',
   bestFor: 'Agent sessions, technical articles, changelogs, and long-form reviews.',
   keywords: [
     'chat',
@@ -85,21 +85,21 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'inline-artifact',
       relation: 'contains',
       boundary: 'space-only',
-      gap: 'part',
+      gap: 'sections',
       note: 'Embed structured execution steps inline between conversational prose turns.',
     },
     {
       with: 'sticky-rail-workspace',
       relation: 'companion-pane',
       boundary: 'space-only',
-      gap: 'stack',
+      gap: 'columns',
       note: 'Add a sticky outline rail alongside long technical articles.',
     },
     {
       with: 'borderless-ruled-flow',
       relation: 'stack-band',
       boundary: 'symmetric-hairline',
-      gap: 'stack',
+      gap: 'divider',
       note: 'Follow a long-form brief with unframed configuration rows.',
     },
   ],

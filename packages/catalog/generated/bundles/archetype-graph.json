@@ -83,7 +83,7 @@
         "rules",
         "workflow"
       ],
-      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-stack + border-t + pt-stack) instead of bordered containers.",
+      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-divider + border-t + pt-divider) instead of bordered containers.",
       "bestFor": "Workspace settings, account preferences, multi-section forms, and configuration pages.",
       "signature": "section|configuration|vertical-stack|M1|document|inline-row,section-band"
     },
@@ -263,7 +263,7 @@
         "cluster",
         "matrix"
       ],
-      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-bezel + rounded-lg) hugging asymmetric bg-surface sheets (gap-tile, rounded-md, p-card).",
+      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-tray + rounded-lg) hugging asymmetric bg-surface sheets (gap-bento-tiles, rounded-md, p-card).",
       "bestFor": "Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.",
       "signature": "section|showcase|bento-grid|M3|document|focal-tile,outer-tray,supporting-tiles"
     },
@@ -1161,7 +1161,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider."
         },
@@ -1170,7 +1170,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Conclude product narrative with a single centered conversion gate."
         },
@@ -1179,16 +1179,16 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
-          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-band without a horizontal hairline."
+          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-page-sections without a horizontal hairline."
         },
         {
           "target": "pinned-footer-comparison-grid",
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair narrative problem statement above equal-height comparison columns."
         }
@@ -1199,7 +1199,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Introduce an unframed settings or documentation flow after an editorial header band."
         },
@@ -1208,7 +1208,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair multi-step setup inside a focused stage before expanding into full ruled preferences."
         },
@@ -1217,7 +1217,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Place quota/usage M3 metrics above unframed billing or configuration rules."
         },
@@ -1226,7 +1226,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
         }
@@ -1237,7 +1237,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Anchor an unframed narrative chapter above an interactive activation stage."
         },
@@ -1246,7 +1246,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "part",
+          "gap": "divider",
           "slot": "focus-sheet",
           "source": "curated",
           "note": "Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider."
@@ -1256,7 +1256,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Hand off completed workspace creation cleanly to plan/checkout confirmation."
         }
@@ -1267,7 +1267,7 @@
           "kind": "contains",
           "relation": "nest-inside",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "sections",
           "slot": "inline-artifact",
           "source": "curated",
           "note": "Embed ruled configuration controls inline along a centered reading column."
@@ -1277,7 +1277,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "stack",
+          "gap": "divider",
           "source": "curated",
           "note": "Follow a long-form brief with unframed configuration rows."
         },
@@ -1286,7 +1286,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "sections",
           "slot": "inline-artifact",
           "source": "curated",
           "note": "Embed structured execution steps inline between conversational prose turns."
@@ -1304,7 +1304,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Add a sticky outline rail alongside long technical articles."
         }
@@ -1315,7 +1315,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Follow uptime or deploy frequency summary metrics with the unframed chronological spine."
         },
@@ -1324,7 +1324,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
         }
@@ -1335,16 +1335,16 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
-          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-band."
+          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-page-sections."
         },
         {
           "target": "borderless-ruled-flow",
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
         },
@@ -1353,7 +1353,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair visual bento capabilities above standalone plan comparison columns."
         }
@@ -1390,7 +1390,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "sections",
           "slot": "work-stage",
           "source": "curated",
           "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
@@ -1411,7 +1411,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "blocks",
+          "gap": "divider",
           "slot": "credential-intake",
           "source": "curated",
           "note": "Separate credential fields from secondary provider options with a clean single hairline."
@@ -1423,7 +1423,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Place directory retention settings beneath a horizontal 1:1 divider."
         },
@@ -1440,7 +1440,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "blocks",
+          "gap": "columns",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
@@ -1450,7 +1450,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested."
         },
@@ -1459,7 +1459,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
         }
@@ -1470,7 +1470,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "sections",
           "slot": "detail-canvas",
           "source": "curated",
           "note": "Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure."
@@ -1480,7 +1480,7 @@
           "kind": "contains",
           "relation": "nest-inside",
           "boundary": "symmetric-hairline",
-          "gap": "part",
+          "gap": "divider",
           "slot": "detail-canvas",
           "source": "curated",
           "note": "Show chronological step traces inside a selected triage detail canvas."
@@ -1498,7 +1498,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "blocks",
+          "gap": "columns",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
@@ -1519,16 +1519,16 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
-          "note": "Place comparison columns beneath a narrative framing band separated by gap-band."
+          "note": "Place comparison columns beneath a narrative framing band separated by gap-page-sections."
         },
         {
           "target": "concentric-bento-tray",
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Follow tier sheets with a recessed M3 feature matrix tray."
         },
@@ -1537,7 +1537,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair usage summary tiers with comparison upgrade cards."
         },
@@ -1546,7 +1546,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Transition from tier comparison selection straight into a sticky checkout flow."
         }
@@ -1557,7 +1557,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair quota telemetry above unframed billing or threshold rules."
         },
@@ -1566,7 +1566,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Append an unframed M1 event spine beneath telemetry summaries."
         },
@@ -1575,7 +1575,7 @@
           "kind": "contains",
           "relation": "nest-inside",
           "boundary": "surface-shift",
-          "gap": "tile",
+          "gap": "bento-tiles",
           "slot": "kpi-tray",
           "source": "curated",
           "note": "Serve as the top KPI bezel inside a full analytics dashboard stage."
@@ -1585,7 +1585,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band."
         }
@@ -1596,7 +1596,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
         },
@@ -1605,7 +1605,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "slot": "primary-flow",
           "source": "curated",
           "note": "Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail."
@@ -1615,7 +1615,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Add a sticky outline rail alongside long technical articles."
         },
@@ -1624,7 +1624,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
         },
@@ -1633,7 +1633,7 @@
           "kind": "contains",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "stack",
+          "gap": "divider",
           "slot": "primary-flow",
           "source": "curated",
           "note": "Display invoice or resource change history inside the primary-flow beside sticky metadata."
@@ -1643,7 +1643,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
         },
@@ -1652,7 +1652,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Transition from tier selection columns straight into sticky checkout summary."
         }
@@ -1676,7 +1676,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Introduce an unframed settings or documentation flow after an editorial header band."
         },
@@ -1685,7 +1685,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Anchor an unframed narrative chapter above an interactive activation stage."
         },
@@ -1694,18 +1694,18 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
-          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-band."
+          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-page-sections."
         },
         {
           "target": "pinned-footer-comparison-grid",
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
-          "note": "Place comparison columns beneath a narrative framing band separated by gap-band."
+          "note": "Place comparison columns beneath a narrative framing band separated by gap-page-sections."
         }
       ],
       "borderless-ruled-flow": [
@@ -1714,7 +1714,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider."
         },
@@ -1723,7 +1723,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "part",
+          "gap": "divider",
           "slot": "focus-sheet",
           "source": "curated",
           "note": "Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider."
@@ -1733,7 +1733,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "stack",
+          "gap": "divider",
           "source": "curated",
           "note": "Follow a long-form brief with unframed configuration rows."
         },
@@ -1742,7 +1742,7 @@
           "kind": "nested-in",
           "relation": "nest-inside",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "sections",
           "slot": "inline-artifact",
           "source": "curated",
           "note": "Embed ruled configuration controls inline along a centered reading column."
@@ -1752,7 +1752,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
         },
@@ -1761,7 +1761,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "blocks",
+          "gap": "divider",
           "slot": "credential-intake",
           "source": "curated",
           "note": "Separate credential fields from secondary provider options with a clean single hairline."
@@ -1771,7 +1771,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "source": "curated",
           "note": "Place directory retention settings beneath a horizontal 1:1 divider."
         },
@@ -1780,7 +1780,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair quota telemetry above unframed billing or threshold rules."
         },
@@ -1789,7 +1789,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
         },
@@ -1798,7 +1798,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "band",
+          "gap": "divider",
           "slot": "primary-flow",
           "source": "curated",
           "note": "Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail."
@@ -1810,7 +1810,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Conclude product narrative with a single centered conversion gate."
         },
@@ -1819,7 +1819,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair multi-step setup inside a focused stage before expanding into full ruled preferences."
         }
@@ -1847,7 +1847,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "sections",
           "slot": "detail-canvas",
           "source": "curated",
           "note": "Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure."
@@ -1857,7 +1857,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Add a sticky outline rail alongside long technical articles."
         }
@@ -1868,7 +1868,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "sections",
           "slot": "inline-artifact",
           "source": "curated",
           "note": "Embed structured execution steps inline between conversational prose turns."
@@ -1878,7 +1878,7 @@
           "kind": "nested-in",
           "relation": "nest-inside",
           "boundary": "symmetric-hairline",
-          "gap": "part",
+          "gap": "divider",
           "slot": "detail-canvas",
           "source": "curated",
           "note": "Show chronological step traces inside a selected triage detail canvas."
@@ -1888,7 +1888,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Append an unframed M1 event spine beneath telemetry summaries."
         },
@@ -1897,7 +1897,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
         },
@@ -1906,7 +1906,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "stack",
+          "gap": "divider",
           "slot": "primary-flow",
           "source": "curated",
           "note": "Display invoice or resource change history inside the primary-flow beside sticky metadata."
@@ -1918,16 +1918,16 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
-          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-band without a horizontal hairline."
+          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-page-sections without a horizontal hairline."
         },
         {
           "target": "pinned-footer-comparison-grid",
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Follow tier sheets with a recessed M3 feature matrix tray."
         },
@@ -1936,7 +1936,7 @@
           "kind": "nested-in",
           "relation": "nest-inside",
           "boundary": "surface-shift",
-          "gap": "tile",
+          "gap": "bento-tiles",
           "slot": "kpi-tray",
           "source": "curated",
           "note": "Serve as the top KPI bezel inside a full analytics dashboard stage."
@@ -1967,7 +1967,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "blocks",
+          "gap": "columns",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
@@ -1977,7 +1977,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band."
         },
@@ -1986,7 +1986,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
         }
@@ -2014,7 +2014,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "blocks",
+          "gap": "columns",
           "slot": "index-rail",
           "source": "curated",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
@@ -2035,7 +2035,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair narrative problem statement above equal-height comparison columns."
         },
@@ -2044,7 +2044,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair visual bento capabilities above standalone plan comparison columns."
         },
@@ -2053,7 +2053,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Transition from tier selection columns straight into sticky checkout summary."
         }
@@ -2064,7 +2064,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Place quota/usage M3 metrics above unframed billing or configuration rules."
         },
@@ -2073,7 +2073,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Follow uptime or deploy frequency summary metrics with the unframed chronological spine."
         },
@@ -2082,7 +2082,7 @@
           "kind": "nested-in",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "sections",
           "slot": "work-stage",
           "source": "curated",
           "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
@@ -2092,7 +2092,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested."
         },
@@ -2101,7 +2101,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Pair usage summary tiers with comparison upgrade cards."
         }
@@ -2112,7 +2112,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
         },
@@ -2121,7 +2121,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Hand off completed workspace creation cleanly to plan/checkout confirmation."
         },
@@ -2130,7 +2130,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Add a sticky outline rail alongside long technical articles."
         },
@@ -2139,7 +2139,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "stack",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
         },
@@ -2148,7 +2148,7 @@
           "kind": "companion",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "part",
+          "gap": "columns",
           "source": "curated",
           "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
         },
@@ -2157,7 +2157,7 @@
           "kind": "follows",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "band",
+          "gap": "page-sections",
           "source": "curated",
           "note": "Transition from tier comparison selection straight into a sticky checkout flow."
         }

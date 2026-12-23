@@ -15,8 +15,9 @@ const capitalize = (s: string): string => `${s.charAt(0).toUpperCase()}${s.slice
 const unique = <T>(items: readonly T[]): T[] => [...new Set(items)];
 const asRole = (name: SpaceRoleOrNone | null | undefined): SpaceRole | undefined =>
   SPACE_ROLES.find((r) => r === name);
-const roleUtility = (role: SpaceRole): string =>
-  `${SPACE_ROLE_SCALE[role].kind === 'gap' ? 'gap' : 'p'}-${role}`;
+// divider (kind `both`) spaces both sides of a rule; it is listed with the gaps.
+const isGapRole = (role: SpaceRole): boolean => SPACE_ROLE_SCALE[role].kind !== 'inset';
+const roleUtility = (role: SpaceRole): string => `${isGapRole(role) ? 'gap' : 'p'}-${role}`;
 
 /** The first match of `pattern` in `text`, or a thrown error naming the grammar field that lost the wording. */
 function pick(text: string, pattern: RegExp, field: string): string {
@@ -80,16 +81,16 @@ function spacingRule(g: DesignGrammar): string {
   // Roles grouped by the tier SL3 gives their relationship, with the roles named in its parentheses.
   const tiers = new Map<string, SpaceRole[]>();
   for (const row of SL3.matrix) {
-    const named = [row.role, ...[...row.relationship.matchAll(/: ([a-z-]+)\)/g)].map((m) => m[1])];
+    const named = [
+      row.role,
+      ...[...row.relationship.matchAll(/: ([a-z-]+)[;)]/g)].map((m) => m[1]),
+    ];
     const roles = named.map((n) => SPACE_ROLES.find((r) => r === n)).filter((r) => r !== undefined);
     tiers.set(row.tier, unique([...(tiers.get(row.tier) ?? []), ...roles]));
   }
   const ordered = [...tiers].toSorted(([a], [b]) => a.localeCompare(b));
   const gapTiers = ordered
-    .map(([tier, roles]): [string, SpaceRole[]] => [
-      tier,
-      roles.filter((r) => SPACE_ROLE_SCALE[r].kind === 'gap'),
-    ])
+    .map(([tier, roles]): [string, SpaceRole[]] => [tier, roles.filter(isGapRole)])
     .filter(([, roles]) => roles.length > 0)
     .map(([tier, roles]) => `${tier} ${roles.map((r) => code(roleUtility(r))).join(', ')}`);
   const surfaceInsets = g.domains.boundary.BL2.modes.flatMap((m) => [
@@ -101,7 +102,12 @@ function spacingRule(g: DesignGrammar): string {
     .filter((r) => SPACE_ROLE_SCALE[r].kind === 'inset')
     .map((r) => code(roleUtility(r)));
   const forbidden = SL1.forbiddenSiblingUtilities.map(code).join('/');
-  return `Spacing by role (SL1/SL4): ${SL4.rule} Gaps by relationship tier (SL3): ${gapTiers.join('; ')}. Insets: ${insets.join(', ')}. ${code('caustic grammar')} lists all ${SL4.gapRoles.length} gap and ${SL4.insetRoles.length} inset roles. Space siblings with parent flex/grid ${code('gap-*')}, never ${forbidden}.`;
+  const byRelationship = pick(
+    SL3.namingRule,
+    /(Choose the role whose relationship matches[^.]*\.)/,
+    'SL3.namingRule',
+  );
+  return `Spacing by role (SL1/SL4): ${SL4.rule} ${byRelationship} Gaps by relationship tier (SL3): ${gapTiers.join('; ')}. Insets: ${insets.join(', ')}. ${code('caustic grammar')} lists all ${SL4.gapRoles.length} gap and ${SL4.insetRoles.length} inset roles. Space siblings with parent flex/grid ${code('gap-*')}, never ${forbidden}.`;
 }
 
 function typographyRule(g: DesignGrammar): string {

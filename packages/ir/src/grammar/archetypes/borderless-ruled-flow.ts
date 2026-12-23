@@ -14,17 +14,17 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-body',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'band',
-    blockGap: 'part',
-    lockupGap: 'lockup',
+    sectionGap: 'divider',
+    blockGap: 'blocks',
+    lockupGap: 'title-desc',
     containerPad: 'none',
-    dividerRule: 'gap-stack + border-t border-border-subtle pt-stack',
+    dividerRule: 'gap-divider + border-t border-border-subtle pt-divider',
   },
   typographyPairings: ['TL3-2'],
   topology: {
     kind: 'vertical-stack',
     tracks: 'minmax(0, 1fr)',
-    gap: 'band',
+    gap: 'divider',
     align: 'items-stretch',
   },
   zones: [
@@ -51,9 +51,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     },
   ],
   summary:
-    'Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-stack + border-t + pt-stack) instead of bordered containers.',
+    'Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-divider + border-t + pt-divider) instead of bordered containers.',
   spatialSignature:
-    'page-narrow, M1 single column, gap-band sections, 1:1 ruled bands, measure-body, TL3-2',
+    'page-narrow, M1 single column, gap-divider sections, 1:1 ruled bands, measure-body, TL3-2',
   bestFor: 'Workspace settings, account preferences, multi-section forms, and configuration pages.',
   keywords: [
     'settings',
@@ -72,7 +72,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'asymmetric-narrative-chapter',
       relation: 'stack-band',
       boundary: 'symmetric-hairline',
-      gap: 'band',
+      gap: 'divider',
       note: 'Introduce an unframed settings or documentation flow after an editorial header band.',
     },
     {
@@ -80,34 +80,34 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'inline-artifact',
       relation: 'nest-inside',
       boundary: 'space-only',
-      gap: 'stack',
+      gap: 'sections',
       note: 'Embed ruled configuration controls inline along a centered reading column.',
     },
     {
       with: 'recessed-metric-well',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Place quota/usage M3 metrics above unframed billing or configuration rules.',
     },
     {
       with: 'sticky-rail-workspace',
       relation: 'companion-pane',
       boundary: 'space-only',
-      gap: 'stack',
+      gap: 'columns',
       note: 'Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet.',
     },
     {
       with: 'centered-focus-stage',
       relation: 'stack-band',
       boundary: 'space-only',
-      gap: 'band',
+      gap: 'page-sections',
       note: 'Pair multi-step setup inside a focused stage before expanding into full ruled preferences.',
     },
   ],
   avoid: [
     'Boxing every settings section or form group in bordered surface containers when hairlines suffice',
-    'Adding a top hairline without symmetric gap-stack above and pt-stack below (violates BL3)',
+    'Adding a top hairline without symmetric gap-divider above and pt-divider below (violates BL3)',
   ],
   sampleQueries: ['workspace account settings and preferences'],
 });
