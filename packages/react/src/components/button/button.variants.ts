@@ -181,3 +181,27 @@ export const buttonFrameVariants: VariantFn<ButtonFrameVariantAxes> = cva('', {
   },
   defaultVariants: { radius: 'md' },
 });
+
+/** Which edge of the parent the label of a ghost button sits on. */
+export type ButtonInset = 'none' | 'start' | 'end' | 'both';
+
+type ButtonInsetVariantAxes = { inset?: ButtonInset; size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+// Optical start edge (AL1): a ghost button has no face at rest, so its label is what the eye lines up. The box moves outward by
+// its own side padding: each step below is the px-* step of the same size in buttonVariants, and the two change together. A
+// button stretched by its parent keeps the label on the edge it is inset to.
+export const buttonInsetVariants: VariantFn<ButtonInsetVariantAxes> = cva('', {
+  variants: {
+    inset: { none: '', start: 'justify-start', end: 'justify-end', both: '' },
+    size: { xs: '', sm: '', md: '', lg: '' },
+  },
+  compoundVariants: [
+    { inset: ['start', 'both'], size: 'xs', className: '-ms-12' },
+    { inset: ['start', 'both'], size: ['sm', 'md'], className: '-ms-16' },
+    { inset: ['start', 'both'], size: 'lg', className: '-ms-24' },
+    { inset: ['end', 'both'], size: 'xs', className: '-me-12' },
+    { inset: ['end', 'both'], size: ['sm', 'md'], className: '-me-16' },
+    { inset: ['end', 'both'], size: 'lg', className: '-me-24' },
+  ],
+  defaultVariants: { inset: 'none', size: 'md' },
+});

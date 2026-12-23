@@ -4841,6 +4841,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": false,
@@ -4906,6 +4918,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -4998,6 +5022,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -5103,6 +5139,16 @@
             "full"
           ],
           "default": "md",
+          "owner": "AppShellAsideTrigger"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
           "owner": "AppShellAsideTrigger"
         }
       },
@@ -8215,6 +8261,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": true,
@@ -8273,6 +8331,16 @@
           "default": "sm",
           "description": "Item and current-page corner radius; default sm on ghost, md (squircle) on soft (full is opt-in).",
           "owner": "root"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
+          "owner": "BreadcrumbEllipsis"
         }
       },
       "sizes": {
@@ -8473,6 +8541,18 @@
           "required": false,
           "description": "Leading icon rendered before the label."
         },
+        "inset": {
+          "type": "'none' | 'start' | 'end' | 'both'",
+          "default": "none",
+          "required": false,
+          "description": "Ghost only. start, end or both puts the label on that edge of the parent, and the hover plate reaches outward by the side padding of the size. Use it for a ghost button under or beside text instead of a negative margin. none (default) keeps the box on the edge. No effect on solid, soft and outline: their face is visible, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as the side padding of the button plus its focus ring, or it cuts the plate and the ring.",
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ]
+        },
         "loading": {
           "type": "boolean",
           "default": false,
@@ -8566,6 +8646,18 @@
             "type": "ReactNode",
             "required": false,
             "description": "Leading icon rendered before the label."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the label on that edge of the parent, and the hover plate reaches outward by the side padding of the size. Use it for a ghost button under or beside text instead of a negative margin. none (default) keeps the box on the edge. No effect on solid, soft and outline: their face is visible, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as the side padding of the button plus its focus ring, or it cuts the plate and the ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "loading": {
             "type": "boolean",
@@ -8677,6 +8769,16 @@
           "default": "md",
           "description": "Corner radius token. Defaults to md (squircle); pass full for a pill override.",
           "owner": "root"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
+          "owner": "root"
         }
       },
       "sizes": {
@@ -8764,6 +8866,11 @@
           "id": "sizes",
           "title": "Sizes",
           "code": "<>\n  <div className=\"flex flex-wrap items-center gap-8\">\n    <Button size=\"xs\">Run</Button>\n    <Button size=\"sm\">Run</Button>\n    <Button>Run</Button>\n    <Button size=\"lg\">Run agent</Button>\n  </div>\n  <div className=\"flex flex-wrap items-center gap-8\">\n    <Button loading>Exporting</Button>\n    <Button variant=\"soft\" disabled>\n      Disabled\n    </Button>\n    <Button iconStart={<Share />}>Share</Button>\n    <Button variant=\"soft\" radius=\"md\" iconEnd={<ChevronDown />}>\n      Squircle soft\n    </Button>\n  </div>\n</>"
+        },
+        {
+          "id": "inset",
+          "title": "Inset",
+          "code": "<div className=\"grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text\">\n  <p className=\"text-pretty\">Three people can edit this file.</p>\n  <Button variant=\"ghost\" inset=\"start\" className=\"justify-self-start\">\n    Manage access\n  </Button>\n  <div className=\"flex items-center justify-between\">\n    <span>Version history</span>\n    <Button variant=\"ghost\" size=\"sm\" inset=\"end\">\n      Show all\n    </Button>\n  </div>\n</div>"
         }
       ]
     },
@@ -16290,6 +16397,18 @@
             "required": false,
             "description": "Leading icon rendered before the label."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only: the label sits on this edge of the parent and the hover plate reaches outward by the side padding. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "loading": {
             "type": "boolean",
             "default": false,
@@ -16348,6 +16467,16 @@
             "full"
           ],
           "default": "md",
+          "owner": "ComposerChip"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
           "owner": "ComposerChip"
         }
       },
@@ -23457,7 +23586,8 @@
       ],
       "guidance": [
         "Always give it a label, and wrap it in a Tooltip so the name and any shortcut can be found.",
-        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer."
+        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer.",
+        "A ghost icon button at the edge of a panel or header takes inset, so its glyph lines up with the content; never correct the offset with a negative margin."
       ],
       "labelRequired": true,
       "import": "import { IconButton } from '@caustic-ui/react';",
@@ -23483,6 +23613,18 @@
           "default": false,
           "required": false,
           "description": "Native disabled."
+        },
+        "inset": {
+          "type": "'none' | 'start' | 'end' | 'both'",
+          "default": "none",
+          "required": false,
+          "description": "Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.",
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ]
         },
         "label": {
           "type": "string",
@@ -23565,6 +23707,18 @@
             "default": false,
             "required": false,
             "description": "Native disabled."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -23676,6 +23830,16 @@
           ],
           "default": "md",
           "description": "Corner radius token. Defaults to md (squircle); pass full for a circle or sm for a tighter squircle.",
+          "owner": "root"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
           "owner": "root"
         }
       },
@@ -23790,6 +23954,11 @@
           "id": "kind-glyph-buttons",
           "title": "Kind glyph buttons",
           "code": "<div className=\"grid gap-12\">\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"soft\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"outline\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"solid\" tone=\"info\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n</div>"
+        },
+        {
+          "id": "inset",
+          "title": "Inset",
+          "code": "<div className=\"grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text\">\n  <div className=\"flex items-center gap-header-items\">\n    <IconButton label=\"Undo\" inset=\"start\">\n      <Undo2 />\n    </IconButton>\n    <span className=\"flex-1 font-medium\">History</span>\n    <IconButton label=\"More\" inset=\"end\">\n      <Ellipsis />\n    </IconButton>\n  </div>\n  <p className=\"text-pretty\">Every change to this file, newest first.</p>\n</div>"
         }
       ]
     },
