@@ -80,6 +80,8 @@
   --cs-space-header-body: 16px;
   --cs-space-columns: 28px;
   --cs-space-turns: 20px;
+  --cs-container-y: 20px;
+  --cs-container-x: 28px;
   --cs-inset-regular-y: 20px;
   --cs-inset-regular-x: 20px;
   --cs-step-24: 20px;

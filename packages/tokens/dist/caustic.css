@@ -208,13 +208,17 @@
   --cs-space-turn-items: var(--cs-gap-sm);
   --cs-space-tool-rows: var(--cs-space-0);
 
-  /* density steps, then surface insets and their ratio roles (surface-inset-<px>) */
+  /* page container insets, density steps, surface insets and their ratio roles (surface-inset-<px>) */
+  --cs-container-y: var(--cs-gap-xl);
+  --cs-container-x: var(--cs-gap-2xl);
+  --cs-container-x-sm: var(--cs-gap-lg);
   --cs-step-4: var(--cs-gap-xs);
   --cs-step-8: var(--cs-gap-sm);
   --cs-step-12: var(--cs-gap-md);
   --cs-step-16: var(--cs-gap-lg);
   --cs-step-24: var(--cs-gap-xl);
   --cs-step-32: var(--cs-gap-2xl);
+  --cs-step-48: var(--cs-gap-3xl);
   --cs-surface-inset-8: var(--cs-gap-sm);
   --cs-surface-inset-8-header-body: var(--cs-gap-sm);
   --cs-surface-inset-8-blocks: var(--cs-gap-xs);
@@ -2013,6 +2017,9 @@
   --cs-space-turns: var(--cs-gap-lg);
   --cs-space-turn-items: var(--cs-gap-xs);
   --cs-pad-section-lg: var(--cs-gap-3xl);
+  --cs-container-y: var(--cs-gap-lg);
+  --cs-container-x: var(--cs-gap-xl);
+  --cs-container-x-sm: var(--cs-gap-md);
   --cs-inset-compact-y: var(--cs-gap-md);
   --cs-inset-compact-x: var(--cs-gap-md);
   --cs-inset-regular-y: var(--cs-gap-lg);
@@ -2023,6 +2030,7 @@
   --cs-step-16: var(--cs-gap-md);
   --cs-step-24: var(--cs-gap-lg);
   --cs-step-32: var(--cs-gap-xl);
+  --cs-step-48: var(--cs-gap-2xl);
   --cs-surface-inset-8: var(--cs-gap-xs);
   --cs-surface-inset-8-header-body: var(--cs-gap-xs);
   --cs-surface-inset-12: var(--cs-gap-sm);
@@ -2052,6 +2060,9 @@
   --cs-space-page-sections: var(--cs-gap-5xl);
   --cs-space-turns: var(--cs-gap-2xl);
   --cs-pad-section-lg: var(--cs-gap-5xl);
+  --cs-container-y: var(--cs-gap-3xl);
+  --cs-container-x: var(--cs-gap-3xl);
+  --cs-container-x-sm: var(--cs-gap-xl);
 }
 
 /* Desktop density: fields take the control scale (tokens.mjs densityDesktop). Spacing keeps its default. */

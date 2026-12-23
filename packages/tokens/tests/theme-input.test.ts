@@ -173,6 +173,8 @@ void describe('theme input', () => {
       'space-sections': 32,
       'space-page-sections': 64,
       'space-turns': 28,
+      'container-y': 32,
+      'container-x-sm': 20,
     });
     assert.deepEqual(grown(comfortable.space), {
       'pad-section': 64,
@@ -183,6 +185,9 @@ void describe('theme input', () => {
       'space-page-sections': 96,
       'space-turns': 32,
       'pad-section-lg': 96,
+      'container-y': 48,
+      'container-x': 48,
+      'container-x-sm': 24,
     });
     // No value shrinks from one level to the next, and each level changes something.
     levels.slice(1).forEach((level, index) => {
@@ -198,7 +203,9 @@ void describe('theme input', () => {
       ['spacious', 2],
     ] as const) {
       const rule = css.split(`:root[data-density="${name}"] {`)[1]?.split('\n}')[0] ?? '';
-      const set = [...rule.matchAll(/--cs-((?:space|pad|step|inset|surface-inset)-[a-z0-9-]+):/g)];
+      const set = [
+        ...rule.matchAll(/--cs-((?:space|pad|step|container|inset|surface-inset)-[a-z0-9-]+):/g),
+      ];
       assert.deepEqual(
         set.map((m) => m[1]),
         Object.keys(grown(densitySpace(level))),

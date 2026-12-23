@@ -60,10 +60,10 @@ export const wellCardVariants: VariantFn<WellCardVariantAxes> = cva(
  * Title is text-small text-text-secondary at md (stepping cleanly across sizes).
  */
 export const wellCardHeaderVariants: StaticVariantFn = cva([
-  'flex items-center gap-header-items px-16 py-8 [&_[data-slot=card-title]]:min-w-0 [&_[data-slot=card-title]]:flex-1 [&_[data-slot=card-title]]:text-small [&_[data-slot=card-title]]:font-medium [&_[data-slot=card-title]]:text-balance [&_[data-slot=card-title]]:text-text-secondary',
-  'group-data-[size=xs]/well:gap-step-8 group-data-[size=xs]/well:px-8 group-data-[size=xs]/well:py-4 group-data-[size=xs]/well:[&_[data-slot=card-title]]:text-caption',
-  'group-data-[size=sm]/well:gap-step-8 group-data-[size=sm]/well:px-12 group-data-[size=sm]/well:py-8 group-data-[size=sm]/well:[&_[data-slot=card-title]]:text-small',
-  'group-data-[size=lg]/well:px-16 group-data-[size=lg]/well:py-12 group-data-[size=lg]/well:[&_[data-slot=card-title]]:text-body',
+  'flex items-center gap-header-items px-step-16 py-step-8 [&_[data-slot=card-title]]:min-w-0 [&_[data-slot=card-title]]:flex-1 [&_[data-slot=card-title]]:text-small [&_[data-slot=card-title]]:font-medium [&_[data-slot=card-title]]:text-balance [&_[data-slot=card-title]]:text-text-secondary',
+  'group-data-[size=xs]/well:gap-step-8 group-data-[size=xs]/well:px-step-8 group-data-[size=xs]/well:py-step-4 group-data-[size=xs]/well:[&_[data-slot=card-title]]:text-caption',
+  'group-data-[size=sm]/well:gap-step-8 group-data-[size=sm]/well:px-step-12 group-data-[size=sm]/well:py-step-8 group-data-[size=sm]/well:[&_[data-slot=card-title]]:text-small',
+  'group-data-[size=lg]/well:px-step-16 group-data-[size=lg]/well:py-step-12 group-data-[size=lg]/well:[&_[data-slot=card-title]]:text-body',
 ]);
 
 type WellCardPanelVariantAxes = { flush?: boolean };
@@ -95,8 +95,8 @@ export const wellCardPanelVariants: VariantFn<WellCardPanelVariantAxes> = cva(
  * Shell footer: a quiet wrapping row on the recessed shell under the inner panel, aligned 1:1 with the header strip.
  */
 export const wellCardFooterVariants: StaticVariantFn = cva([
-  'flex flex-wrap items-center gap-chips px-16 py-8',
-  'group-data-[size=xs]/well:px-8 group-data-[size=xs]/well:py-4 group-data-[size=xs]/well:[&_[data-slot=card-meta]]:text-caption',
-  'group-data-[size=sm]/well:px-12 group-data-[size=sm]/well:py-8',
-  'group-data-[size=lg]/well:px-16 group-data-[size=lg]/well:py-12 group-data-[size=lg]/well:[&_[data-slot=card-meta]]:text-body',
+  'flex flex-wrap items-center gap-chips px-step-16 py-step-8',
+  'group-data-[size=xs]/well:px-step-8 group-data-[size=xs]/well:py-step-4 group-data-[size=xs]/well:[&_[data-slot=card-meta]]:text-caption',
+  'group-data-[size=sm]/well:px-step-12 group-data-[size=sm]/well:py-step-8',
+  'group-data-[size=lg]/well:px-step-16 group-data-[size=lg]/well:py-step-12 group-data-[size=lg]/well:[&_[data-slot=card-meta]]:text-body',
 ]);

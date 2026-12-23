@@ -95,25 +95,25 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
         size: 'xs',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-step-12 [&>:not([data-slot=settings-list-row])]:py-8',
+          '[&>:not([data-slot=settings-list-row])]:px-step-12 [&>:not([data-slot=settings-list-row])]:py-step-8',
       },
       {
         size: 'sm',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-card-sm [&>:not([data-slot=settings-list-row])]:py-12',
+          '[&>:not([data-slot=settings-list-row])]:px-card-sm [&>:not([data-slot=settings-list-row])]:py-step-12',
       },
       {
         size: 'md',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-16',
+          '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-step-16',
       },
       {
         size: 'lg',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-16',
+          '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-step-16',
       },
     ],
     defaultVariants: { variant: 'surface', radius: 'md', gap: 'auto', size: 'md' },
@@ -130,6 +130,7 @@ type SettingsRowVariantAxes = {
  * One row. Relaxed Polar row heights (32, 40, 48, 56); inline inset 12, 16, 24, 24 and vertical inset
  * 8, 12, 16, 16 (or 12, 16, 16, 24 when stacked). Inline rows keep gap-8 for optional notes; stacked rows
  * step the gap by size (8, 12, 16, 16) to preserve proximity-containment hierarchy over the 4px label/description gap.
+ * The vertical steps are density steps: they narrow with the sides in compact density.
  * The hover and focus-within overlay is off on a disabled row (interactive false).
  */
 export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
@@ -142,18 +143,18 @@ export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
         md: 'min-h-48 px-card',
         lg: 'min-h-56 px-card',
       },
-      layout: { inline: 'gap-8', stacked: '' },
+      layout: { inline: 'gap-step-8', stacked: '' },
       interactive: { true: `${OVERLAY_HOVER} ${OVERLAY_FOCUS}`, false: '' },
     },
     compoundVariants: [
-      { layout: 'inline', size: 'xs', className: 'py-8' },
-      { layout: 'inline', size: 'sm', className: 'py-12' },
-      { layout: 'inline', size: 'md', className: 'py-16' },
-      { layout: 'inline', size: 'lg', className: 'py-16' },
-      { layout: 'stacked', size: 'xs', className: 'gap-8 py-12' },
-      { layout: 'stacked', size: 'sm', className: 'gap-12 py-16' },
-      { layout: 'stacked', size: 'md', className: 'gap-16 py-16' },
-      { layout: 'stacked', size: 'lg', className: 'gap-16 py-24' },
+      { layout: 'inline', size: 'xs', className: 'py-step-8' },
+      { layout: 'inline', size: 'sm', className: 'py-step-12' },
+      { layout: 'inline', size: 'md', className: 'py-step-16' },
+      { layout: 'inline', size: 'lg', className: 'py-step-16' },
+      { layout: 'stacked', size: 'xs', className: 'gap-step-8 py-step-12' },
+      { layout: 'stacked', size: 'sm', className: 'gap-step-12 py-step-16' },
+      { layout: 'stacked', size: 'md', className: 'gap-step-16 py-step-16' },
+      { layout: 'stacked', size: 'lg', className: 'gap-step-16 py-step-24' },
     ],
     defaultVariants: { size: 'md', layout: 'inline', interactive: true },
   },

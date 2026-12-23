@@ -26,11 +26,12 @@ export const emptyStateVariants: VariantFn<EmptyStateVariantAxes> = cva(
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      // md is the blocks role (16); the gaps beside it are density steps: 12, 12, 16, 24, and 8, 8, 12, 16 in compact density.
-      { size: 'xs', className: 'gap-step-12 p-16' },
-      { size: 'sm', className: 'gap-step-12 p-24' },
-      { size: 'md', className: 'gap-blocks p-32' },
-      { size: 'lg', className: 'gap-step-24 px-32 py-48' },
+      // md is the blocks role (16); the gaps beside it (12, 12, 16, 24) and the paddings are density steps, so the region keeps
+      // its proportions in compact density.
+      { size: 'xs', className: 'gap-step-12 p-step-16' },
+      { size: 'sm', className: 'gap-step-12 p-step-24' },
+      { size: 'md', className: 'gap-blocks p-step-32' },
+      { size: 'lg', className: 'gap-step-24 px-step-32 py-step-48' },
     ],
     defaultVariants: { variant: 'plain', radius: 'md', size: 'md' },
   },

@@ -241,7 +241,7 @@ function densityCssProblems(rootCss: string): string[] {
       check(`step-${name}`, values[density]);
   }
   for (const name of ruleVars(rootCss, ':root[data-density="desktop"]').keys())
-    if (/^--cs-(?:space|pad|gap|step|surface-inset|inset)-/.test(name))
+    if (/^--cs-(?:space|pad|gap|step|container|surface-inset|inset)-/.test(name))
       problems.push(`G-13 desktop density sets ${name}; it keeps the default spacing`);
   return problems;
 }

@@ -589,6 +589,7 @@ export const DENSITY_STEP_SCALE: Readonly<Record<string, SpaceDensityValues>> = 
   '16': { compact: 12, default: 16, spacious: 16 },
   '24': { compact: 16, default: 24, spacious: 24 },
   '32': { compact: 24, default: 32, spacious: 32 },
+  '48': { compact: 32, default: 48, spacious: 48 },
 };
 
 /** Insets a surface states with `surface-inset-<px>`, by their default px. Padding beside it must have the same sizes. */

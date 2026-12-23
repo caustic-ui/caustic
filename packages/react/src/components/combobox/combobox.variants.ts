@@ -54,7 +54,7 @@ export const comboboxGroupVariants: StaticVariantFn = cva('grid gap-options');
 export const comboboxOptionVariants: StaticVariantFn = cva([
   // Height, padding and gap come from the option row scale (menuItemVariants size = optionRowSize); the row grows from its
   // min-height with two-line content. Selected is the same fill-selected as Menu and Select.
-  'px-option py-4',
+  'px-option py-step-4',
   'data-[selected]:not-data-[disabled]:bg-fill-selected',
   'data-[selected]:not-data-[disabled]:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] data-[selected]:not-data-[disabled]:data-[highlighted]:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
   'data-[disabled]:data-[selected]:bg-surface-muted',
