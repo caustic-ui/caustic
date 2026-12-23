@@ -101,6 +101,7 @@ Pick the role by relationship; the theme and density set its size.
 | Surface body to footer | `T3` | `body-footer` | 8px | 12px | 12px |
 | Above and below a horizontal rule (gap above, padding below) | `T3` | `divider` | 16px | 24px | 24px |
 | Card padding (dialogs and sheets: dialog) | `T3` | `card` | 16px | 24px | 24px |
+| Side padding of a top bar (app header, sidebar header, session bar) | `T3` | `bar` | 12px | 16px | 16px |
 | Choice tiles in a grid | `T3` | `tiles` | 8px | 12px | 12px |
 | Card grid (bento tiles: bento-tiles) | `T4` | `cards` | 12px | 16px | 32px |
 | Large columns side by side | `T4` | `columns` | 24px | 32px | 48px |
@@ -145,6 +146,7 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `card` | inset | 16px | 24px | 24px |
 | `dialog` | inset | 16px | 24px | 24px |
 | `panel` | inset | 16px | 24px | 24px |
+| `bar` | inset | 12px | 16px | 16px |
 | `tray` | inset | 4px | 4px | 4px |
 | `section` | inset | 32px | 48px | 64px |
 | `page` | inset | 24px | 48px | 64px |

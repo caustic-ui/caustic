@@ -32,7 +32,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'session-bar',
       surface: 'bg-bg',
       emphasis: 'chrome',
-      pad: 'card-sm',
+      pad: 'bar',
       measure: 'none',
       typography: 'TL3-2',
       border: 'divider-bottom',

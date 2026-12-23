@@ -3007,6 +3007,12 @@ export default {
       "spacious": 24,
       "pad": "pad-panel"
     },
+    "bar": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
     "tray": {
       "kind": "inset",
       "compact": 4,
@@ -3289,6 +3295,12 @@ export default {
       "default": 24,
       "spacious": 24,
       "pad": "pad-panel"
+    },
+    "bar": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
     },
     "tray": {
       "kind": "inset",

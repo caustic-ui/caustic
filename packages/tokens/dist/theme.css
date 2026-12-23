@@ -236,6 +236,7 @@
   --spacing-alert: var(--cs-space-alert);
   --spacing-popover: var(--cs-space-popover);
   --spacing-dialog: var(--cs-space-dialog);
+  --spacing-bar: var(--cs-space-bar);
   --spacing-tray: var(--cs-space-tray);
   --spacing-divider: var(--cs-space-divider);
   --spacing-title-desc: var(--cs-space-title-desc);

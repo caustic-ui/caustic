@@ -520,6 +520,8 @@ export const spaceRoles = {
   card: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-card' },
   dialog: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
   panel: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-panel' },
+  // Sides of a top bar (app header, sidebar header, session bar). Its height is a shell size, so use px-bar.
+  bar: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
   tray: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64, pad: 'pad-section' },
   page: { kind: 'inset', compact: 24, default: 48, spacious: 64, pad: 'pad-page' },

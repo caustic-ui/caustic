@@ -37,7 +37,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'top-chrome',
       surface: 'bg-bg',
       emphasis: 'chrome',
-      pad: 'card-sm',
+      pad: 'bar',
       border: 'divider-bottom',
       span: 'h-48 sticky shell chrome bar',
       role: 'Compact top workspace bar hosting context switcher, global search trigger, and primary publish action.',

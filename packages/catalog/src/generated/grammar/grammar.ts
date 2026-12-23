@@ -979,6 +979,12 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             role: 'card',
           },
           {
+            id: 'top-bar-sides',
+            relationship: 'Side padding of a top bar (app header, sidebar header, session bar)',
+            tier: 'T3',
+            role: 'bar',
+          },
+          {
             id: 'choice-tiles',
             relationship: 'Choice tiles in a grid',
             tier: 'T3',
