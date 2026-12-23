@@ -82,10 +82,10 @@ export const fixture: Fixture = defineFixture({
         >
           Your trial ends in 3 days. Projects stay read-only after that.
         </Alert>
-        <Alert tone="success" variant="soft" size="sm" dismissible dismissLabel="Dismiss">
+        <Alert tone="success" size="sm" dismissible dismissLabel="Dismiss">
           Published v2.4 to orbit-pay.caustic.app.
         </Alert>
-        <Alert tone="danger" variant="outline" size="xs" dismissible dismissLabel="Dismiss">
+        <Alert tone="danger" size="xs" dismissible dismissLabel="Dismiss">
           Anthropic is not responding.
         </Alert>
         <Alert tone="info" dismissible dismissLabel="Dismiss">

@@ -421,7 +421,7 @@ export function OnboardingScreen({ loading = false }: { loading?: boolean }): JS
           className="flex flex-wrap items-center justify-between gap-12 py-12"
         >
           <Button
-            variant="outline"
+            variant="soft"
             size="sm"
             iconStart={<ArrowLeft />}
             disabled={step <= 1}

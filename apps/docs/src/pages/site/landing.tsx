@@ -84,7 +84,7 @@ export function Landing(): JSX.Element {
                   Start Free
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="soft"
                   size="lg"
                   radius="full"
                   onClick={() => scrollToId('waitlist')}

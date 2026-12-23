@@ -120,6 +120,8 @@ interface Box {
   encloses: boolean;
   /** It draws a line on its four sides. */
   lined: boolean;
+  /** A band with a surface fill of its own that is not a box: it separates the lines around it. */
+  band?: boolean;
   /** Containers inside it count as nested in a surface. */
   surface: boolean;
   floating: boolean;
@@ -139,7 +141,7 @@ export function checkEmphasis(host: EmphasisHost): void {
     return hasSpread(o) || unset === undefined ? undefined : [unset];
   };
 
-  const plainBox = (o: Opening): Pick<Box, 'encloses' | 'lined'> => {
+  const plainBox = (o: Opening): Pick<Box, 'encloses' | 'lined' | 'band'> => {
     const none = { encloses: false, lined: false };
     if (!ts.isIdentifier(o.tagName) || !BOX_TAGS.has(o.tagName.text)) return none;
     if (!ts.isJsxOpeningElement(o)) return none;
@@ -159,7 +161,8 @@ export function checkEmphasis(host: EmphasisHost): void {
     const filled = branches.every(
       (b) => b.some((c) => SURFACE_FILL.test(c)) && b.some((c) => ROUNDED.test(c)),
     );
-    return { encloses: lined || filled, lined };
+    const band = branches.every((b) => b.some((c) => SURFACE_FILL.test(c)));
+    return { encloses: lined || filled, lined, band };
   };
 
   const boxOf = (o: Opening, inSurface: boolean): Box => {
@@ -281,7 +284,7 @@ export function checkEmphasis(host: EmphasisHost): void {
         around.some((b) => b.surface),
       );
       if (self.floating) return;
-      const parent = around.find((b) => b.encloses);
+      const parent = around.find((b) => b.encloses || b.band === true);
       if (self.lined && parent?.lined) {
         const name = parent.o.tagName.getText(sf);
         report(

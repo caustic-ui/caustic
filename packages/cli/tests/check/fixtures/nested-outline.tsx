@@ -49,6 +49,14 @@ export function Good({ look, open }: { look: 'outline' | 'soft'; open: boolean }
         <p>Text</p>
         <div className="border-t pt-divider">a rule, not a box</div>
       </div>
+      <figure className="rounded-lg border">
+        <div className="flex justify-center bg-bg-sunken p-card">
+          <div className="rounded-md border p-card">
+            <p>A filled stage</p>
+            <p>separates the two lines</p>
+          </div>
+        </div>
+      </figure>
     </div>
   );
 }

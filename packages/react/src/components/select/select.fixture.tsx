@@ -60,12 +60,12 @@ export const fixture: Fixture = defineFixture({
     // A chosen value in each variant, so the value text shows in the trigger.
     'chosen-value': () => (
       <div className="grid w-400 grid-cols-2 gap-12">
-        {(['outline', 'soft', 'ghost'] as const).map((v) => (
+        {(['soft', 'ghost', 'outline'] as const).map((v) => (
           <Select key={v} variant={v} aria-label={v} defaultValue="editor">
             {options(false)}
           </Select>
         ))}
-        <Field label="Role" variant="outline">
+        <Field label="Role">
           <Select defaultValue="admin">{options(false)}</Select>
         </Field>
         <Field label="Role" variant="ghost" size="sm">

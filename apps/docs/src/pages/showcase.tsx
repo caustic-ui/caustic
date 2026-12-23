@@ -333,7 +333,7 @@ export function ShowcasePage(): JSX.Element {
                   />
                 </div>
                 <Button
-                  variant="outline"
+                  variant="soft"
                   size="xs"
                   iconStart={<Minimize2 />}
                   onClick={() => setFullscreen(false)}
@@ -409,7 +409,7 @@ export function ShowcasePage(): JSX.Element {
           </div>
 
           <Button
-            variant="outline"
+            variant="soft"
             size="xs"
             iconStart={<Maximize2 />}
             onClick={() => setFullscreen(true)}

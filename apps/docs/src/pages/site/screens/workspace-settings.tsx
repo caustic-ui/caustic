@@ -186,7 +186,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
             <div className="flex min-w-0 flex-col gap-4">
               <div className="flex items-center gap-8">
                 <Button
-                  variant="outline"
+                  variant="soft"
                   size="sm"
                   iconStart={<Upload />}
                   onClick={() => {
@@ -270,7 +270,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
             headingLevel={3}
             action={
               <Button
-                variant="outline"
+                variant="soft"
                 size="sm"
                 iconStart={<Plus />}
                 aria-haspopup="dialog"
@@ -311,7 +311,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
           </div>
           <Button
             className="shrink-0"
-            variant="outline"
+            variant="soft"
             tone="danger"
             size="sm"
             aria-haspopup="dialog"
@@ -437,7 +437,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
               title={label}
               description="This workspace has nothing to set here yet."
               actions={
-                <Button variant="outline" size="sm" onClick={() => setSection('general')}>
+                <Button variant="soft" size="sm" onClick={() => setSection('general')}>
                   Back to General
                 </Button>
               }

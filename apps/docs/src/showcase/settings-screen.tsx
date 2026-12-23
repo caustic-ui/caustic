@@ -362,7 +362,7 @@ export function SettingsScreen({ loading = false }: { loading?: boolean }): JSX.
                         description="Require a 6-digit TOTP challenge before rotating live signing secrets."
                       >
                         <Button
-                          variant="outline"
+                          variant="soft"
                           size="sm"
                           iconStart={<KeyRound />}
                           onClick={() => setOtpOpen(true)}
@@ -635,7 +635,6 @@ export function SettingsScreen({ loading = false }: { loading?: boolean }): JSX.
         <DialogBody className="grid justify-items-center gap-12 py-8">
           <OtpInput
             aria-label="Backup verification code"
-            variant="outline"
             length={6}
             separatorAfter={3}
             value={otpCode}

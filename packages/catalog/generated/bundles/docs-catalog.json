@@ -3729,7 +3729,7 @@
         {
           "id": "alert-dismissible",
           "title": "Alert dismissible",
-          "code": "<>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\" actions={[{ label: 'Learn more' }]}>\n    <b>New:</b> themes can now inherit from another theme.\n  </Alert>\n  <Alert\n    tone=\"warning\"\n    variant=\"soft\"\n    dismissible\n    dismissLabel=\"Dismiss\"\n    actions={[{ label: 'Compare plans' }, { label: 'Upgrade', primary: true }]}\n  >\n    Your trial ends in 3 days. Projects stay read-only after that.\n  </Alert>\n  <Alert tone=\"success\" variant=\"soft\" size=\"sm\" dismissible dismissLabel=\"Dismiss\">\n    Published v2.4 to orbit-pay.caustic.app.\n  </Alert>\n  <Alert tone=\"danger\" variant=\"outline\" size=\"xs\" dismissible dismissLabel=\"Dismiss\">\n    Anthropic is not responding.\n  </Alert>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\">\n    <b>Themes can inherit.</b> A child theme overrides only the tokens it sets; everything\n    else follows its parent, so a change to the parent reaches every child at once.\n  </Alert>\n</>"
+          "code": "<>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\" actions={[{ label: 'Learn more' }]}>\n    <b>New:</b> themes can now inherit from another theme.\n  </Alert>\n  <Alert\n    tone=\"warning\"\n    variant=\"soft\"\n    dismissible\n    dismissLabel=\"Dismiss\"\n    actions={[{ label: 'Compare plans' }, { label: 'Upgrade', primary: true }]}\n  >\n    Your trial ends in 3 days. Projects stay read-only after that.\n  </Alert>\n  <Alert tone=\"success\" size=\"sm\" dismissible dismissLabel=\"Dismiss\">\n    Published v2.4 to orbit-pay.caustic.app.\n  </Alert>\n  <Alert tone=\"danger\" size=\"xs\" dismissible dismissLabel=\"Dismiss\">\n    Anthropic is not responding.\n  </Alert>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\">\n    <b>Themes can inherit.</b> A child theme overrides only the tokens it sets; everything\n    else follows its parent, so a change to the parent reaches every child at once.\n  </Alert>\n</>"
         },
         {
           "id": "feedback",
@@ -20736,7 +20736,7 @@
         {
           "id": "variants",
           "title": "Variants",
-          "code": "const col = 'grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] gap-16';\n\n<div className={col}>\n  {(['outline', 'soft', 'ghost'] as const).map((v) => (\n    <Field key={v} variant={v} label={v} hint=\"The hint stays the same in every variant.\">\n      <Input defaultValue=\"Quarterly plan\" />\n    </Field>\n  ))}\n  <Field variant=\"outline\" label=\"Description\" hint=\"Textarea takes the Field variant too.\">\n    <Textarea defaultValue=\"A payments dashboard.\" rows={2} />\n  </Field>\n  <Field variant=\"outline\" label=\"Plan\" hint=\"So does Select.\">\n    <Select defaultValue=\"team\">\n      <SelectOption value=\"team\">Team</SelectOption>\n      <SelectOption value=\"free\">Free</SelectOption>\n    </Select>\n  </Field>\n</div>"
+          "code": "const col = 'grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] gap-16';\n\n<div className={col}>\n  {(['soft', 'ghost', 'outline'] as const).map((v) => (\n    <Field key={v} variant={v} label={v} hint=\"The hint stays the same in every variant.\">\n      <Input defaultValue=\"Quarterly plan\" />\n    </Field>\n  ))}\n  <Field variant=\"ghost\" label=\"Description\" hint=\"Textarea takes the Field variant too.\">\n    <Textarea defaultValue=\"A payments dashboard.\" rows={2} />\n  </Field>\n  <Field variant=\"ghost\" label=\"Plan\" hint=\"So does Select.\">\n    <Select defaultValue=\"team\">\n      <SelectOption value=\"team\">Team</SelectOption>\n      <SelectOption value=\"free\">Free</SelectOption>\n    </Select>\n  </Field>\n</div>"
         },
         {
           "id": "sizes",
@@ -24483,7 +24483,7 @@
         {
           "id": "inspector-fields",
           "title": "Inspector fields",
-          "code": "<>\n  <div className=\"grid grid-cols-2 gap-6\">\n    <Input variant=\"outline\" size=\"sm\" prefix=\"X\" defaultValue=\"360\" aria-label=\"X\" />\n    <Input variant=\"outline\" size=\"sm\" prefix=\"Y\" defaultValue=\"96\" aria-label=\"Y\" />\n    <Input variant=\"outline\" size=\"sm\" prefix=\"W\" defaultValue=\"640\" aria-label=\"W\" />\n    <Input variant=\"outline\" size=\"sm\" prefix=\"H\" defaultValue=\"Hug\" aria-label=\"H\" />\n  </div>\n  <Field label=\"Description\">\n    <Textarea size=\"sm\" rows={3} defaultValue=\"Primary call to action. Use once per view.\" />\n  </Field>\n</>"
+          "code": "<>\n  <div className=\"grid grid-cols-2 gap-6\">\n    <Input size=\"sm\" prefix=\"X\" defaultValue=\"360\" aria-label=\"X\" />\n    <Input size=\"sm\" prefix=\"Y\" defaultValue=\"96\" aria-label=\"Y\" />\n    <Input size=\"sm\" prefix=\"W\" defaultValue=\"640\" aria-label=\"W\" />\n    <Input size=\"sm\" prefix=\"H\" defaultValue=\"Hug\" aria-label=\"H\" />\n  </div>\n  <Field label=\"Description\">\n    <Textarea size=\"sm\" rows={3} defaultValue=\"Primary call to action. Use once per view.\" />\n  </Field>\n</>"
         },
         {
           "id": "input-group-addons",
@@ -29449,7 +29449,7 @@
         {
           "id": "prefix-and-suffix",
           "title": "Prefix and suffix",
-          "code": "<div className=\"grid w-240 gap-6\">\n  <NumberField variant=\"outline\" aria-label=\"Width\" defaultValue={320} suffix=\"px\" />\n  <NumberField\n    variant=\"outline\"\n    aria-label=\"Opacity\"\n    defaultValue={64}\n    min={0}\n    max={100}\n    suffix=\"%\"\n  />\n  <NumberField variant=\"outline\" aria-label=\"Price\" defaultValue={12} prefix=\"$\" />\n  <NumberField\n    variant=\"outline\"\n    aria-label=\"Fill\"\n    defaultValue={80}\n    prefix={<Droplet />}\n    suffix=\"%\"\n  />\n  <NumberField\n    variant=\"outline\"\n    aria-label=\"Rotation\"\n    label={<RotateCw />}\n    defaultValue={0}\n    suffix=\"°\"\n  />\n  <NumberField\n    variant=\"outline\"\n    aria-label=\"Gap\"\n    label={<SquareDashed />}\n    defaultValue={12}\n    suffix=\"px\"\n  />\n</div>"
+          "code": "<div className=\"grid w-240 gap-6\">\n  <NumberField aria-label=\"Width\" defaultValue={320} suffix=\"px\" />\n  <NumberField aria-label=\"Opacity\" defaultValue={64} min={0} max={100} suffix=\"%\" />\n  <NumberField aria-label=\"Price\" defaultValue={12} prefix=\"$\" />\n  <NumberField aria-label=\"Fill\" defaultValue={80} prefix={<Droplet />} suffix=\"%\" />\n  <NumberField aria-label=\"Rotation\" label={<RotateCw />} defaultValue={0} suffix=\"°\" />\n  <NumberField aria-label=\"Gap\" label={<SquareDashed />} defaultValue={12} suffix=\"px\" />\n</div>"
         },
         {
           "id": "states",
@@ -29830,7 +29830,7 @@
         {
           "id": "percent",
           "title": "Percent",
-          "code": "<div className=\"flex flex-wrap items-center gap-16\">\n  <NumberStepper\n    size=\"sm\"\n    variant=\"outline\"\n    defaultValue={100}\n    min={10}\n    max={800}\n    step={10}\n    parse={parsePercent}\n    formatValue={formatPercent}\n    aria-label=\"Zoom\"\n    decrementLabel=\"Zoom out\"\n    incrementLabel=\"Zoom in\"\n  />\n  <FloatingBar label=\"Canvas options\" size=\"md\">\n    <FloatingBarItem aria-label=\"Show grid\" icon={<Grid3x3 />} pressed />\n    <FloatingBarItem aria-label=\"Snap to grid\" icon={<Magnet />} pressed={false} />\n    <FloatingBarSeparator />\n    <NumberStepper\n      size=\"sm\"\n      variant=\"ghost\"\n      defaultValue={64}\n      min={10}\n      max={800}\n      step={10}\n      parse={parsePercent}\n      formatValue={formatPercent}\n      aria-label=\"Zoom\"\n      decrementLabel=\"Zoom out\"\n      incrementLabel=\"Zoom in\"\n    />\n  </FloatingBar>\n</div>"
+          "code": "<div className=\"flex flex-wrap items-center gap-16\">\n  <NumberStepper\n    size=\"sm\"\n    defaultValue={100}\n    min={10}\n    max={800}\n    step={10}\n    parse={parsePercent}\n    formatValue={formatPercent}\n    aria-label=\"Zoom\"\n    decrementLabel=\"Zoom out\"\n    incrementLabel=\"Zoom in\"\n  />\n  <FloatingBar label=\"Canvas options\" size=\"md\">\n    <FloatingBarItem aria-label=\"Show grid\" icon={<Grid3x3 />} pressed />\n    <FloatingBarItem aria-label=\"Snap to grid\" icon={<Magnet />} pressed={false} />\n    <FloatingBarSeparator />\n    <NumberStepper\n      size=\"sm\"\n      variant=\"ghost\"\n      defaultValue={64}\n      min={10}\n      max={800}\n      step={10}\n      parse={parsePercent}\n      formatValue={formatPercent}\n      aria-label=\"Zoom\"\n      decrementLabel=\"Zoom out\"\n      incrementLabel=\"Zoom in\"\n    />\n  </FloatingBar>\n</div>"
         }
       ]
     },
@@ -37517,7 +37517,7 @@
         {
           "id": "chosen-value",
           "title": "Chosen value",
-          "code": "const options = (selected: boolean) => (\n  <>\n    <SelectGroup>\n      <SelectHeading>Roles</SelectHeading>\n      <SelectOption value=\"editor\" selected={selected}>\n        Editor\n      </SelectOption>\n      <SelectOption value=\"viewer\">Viewer</SelectOption>\n    </SelectGroup>\n    <SelectSeparator />\n    <SelectOption value=\"admin\">Admin</SelectOption>\n  </>\n);\n\n<div className=\"grid w-400 grid-cols-2 gap-12\">\n  {(['outline', 'soft', 'ghost'] as const).map((v) => (\n    <Select key={v} variant={v} aria-label={v} defaultValue=\"editor\">\n      {options(false)}\n    </Select>\n  ))}\n  <Field label=\"Role\" variant=\"outline\">\n    <Select defaultValue=\"admin\">{options(false)}</Select>\n  </Field>\n  <Field label=\"Role\" variant=\"ghost\" size=\"sm\">\n    <Select defaultValue=\"admin\">{options(false)}</Select>\n  </Field>\n</div>"
+          "code": "const options = (selected: boolean) => (\n  <>\n    <SelectGroup>\n      <SelectHeading>Roles</SelectHeading>\n      <SelectOption value=\"editor\" selected={selected}>\n        Editor\n      </SelectOption>\n      <SelectOption value=\"viewer\">Viewer</SelectOption>\n    </SelectGroup>\n    <SelectSeparator />\n    <SelectOption value=\"admin\">Admin</SelectOption>\n  </>\n);\n\n<div className=\"grid w-400 grid-cols-2 gap-12\">\n  {(['soft', 'ghost', 'outline'] as const).map((v) => (\n    <Select key={v} variant={v} aria-label={v} defaultValue=\"editor\">\n      {options(false)}\n    </Select>\n  ))}\n  <Field label=\"Role\">\n    <Select defaultValue=\"admin\">{options(false)}</Select>\n  </Field>\n  <Field label=\"Role\" variant=\"ghost\" size=\"sm\">\n    <Select defaultValue=\"admin\">{options(false)}</Select>\n  </Field>\n</div>"
         }
       ]
     },
@@ -44815,7 +44815,7 @@
         {
           "id": "terminal-disconnected",
           "title": "Terminal disconnected",
-          "code": "<Terminal aria-label=\"Disconnected terminal\" state=\"disconnected\">\n  <TerminalViewport fill={false} rows={4}>\n    <div>Connection closed by remote host.</div>\n  </TerminalViewport>\n  <TerminalStatus\n    end={\n      <Button size=\"xs\" variant=\"outline\">\n        Reconnect\n      </Button>\n    }\n  >\n    Disconnected\n  </TerminalStatus>\n</Terminal>"
+          "code": "<Terminal aria-label=\"Disconnected terminal\" state=\"disconnected\">\n  <TerminalViewport fill={false} rows={4}>\n    <div>Connection closed by remote host.</div>\n  </TerminalViewport>\n  <TerminalStatus\n    end={\n      <Button size=\"xs\" variant=\"soft\">\n        Reconnect\n      </Button>\n    }\n  >\n    Disconnected\n  </TerminalStatus>\n</Terminal>"
         },
         {
           "id": "terminal-connecting",

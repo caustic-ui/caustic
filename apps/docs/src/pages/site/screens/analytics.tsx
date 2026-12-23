@@ -415,7 +415,7 @@ export function AnalyticsScreen(): JSX.Element {
             <Tooltip content="Export as CSV">
               <IconButton
                 label="Export as CSV"
-                variant="outline"
+                variant="soft"
                 size="sm"
                 onClick={() =>
                   notify('Export started', 'revenue-overview.csv will be in your downloads.')

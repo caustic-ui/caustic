@@ -58,7 +58,6 @@ export const fixture: Fixture = defineFixture({
       <div className="flex flex-wrap items-center gap-16">
         <NumberStepper
           size="sm"
-          variant="outline"
           defaultValue={100}
           min={10}
           max={800}

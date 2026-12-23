@@ -276,7 +276,7 @@ const PAGE_WIDTH_BAR_PCT: Record<string, number> = {
 
 const grid =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*200)),1fr))] gap-12';
-const card = 'rounded-md bg-surface p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
+const card = 'rounded-md bg-surface p-16';
 
 /** A color from resolved token data, drawn over a checker so alpha stays visible. */
 const rgba = (c: { hex: string; alpha: number }) =>
@@ -1002,6 +1002,7 @@ function TypographyPage() {
                   <span className="font-ui text-small text-text-tertiary">{spec.use}</span>
                 </div>
                 <div className="rounded-md bg-bg-sunken p-8">
+                  {/* caustic-disable-next-line enclosure-depth: a drawing of a line length, not a box around content */}
                   <div
                     className={`${spec.maxClass} w-full rounded-sm border border-dashed border-border-strong bg-bg px-16 py-12`}
                   >
@@ -1510,10 +1511,12 @@ function SpacePage() {
             </div>
             <div className="rounded-lg border border-border-subtle bg-bg-sunken p-4">
               <div className="grid grid-cols-2 gap-4">
+                {/* caustic-disable-next-line enclosure-depth: a drawing of the framed tray, not a box around content */}
                 <div className="grid h-64 content-between rounded-md bg-surface p-12">
                   <div className="h-8 w-1/2 rounded-xs bg-surface-muted" />
                   <div className="h-16 w-3/4 rounded-xs bg-fill-selected" />
                 </div>
+                {/* caustic-disable-next-line enclosure-depth: a drawing of the framed tray, not a box around content */}
                 <div className="grid h-64 content-between rounded-md bg-surface p-12">
                   <div className="h-8 w-2/3 rounded-xs bg-surface-muted" />
                   <div className="h-16 w-1/2 rounded-xs bg-fill-selected" />
@@ -1565,6 +1568,7 @@ function SpacePage() {
                 className="rounded-md border border-dashed border-border-strong bg-bg-sunken"
                 style={{ padding: `${y}px ${x}px` }}
               >
+                {/* caustic-disable-next-line enclosure-depth: a drawing of an inset, not a box around content */}
                 <div className="flex h-36 items-center justify-center rounded-sm bg-surface px-12 font-ui text-small text-text-secondary shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
                   Inner content ({x}px padding)
                 </div>
@@ -1603,6 +1607,7 @@ function SpacePage() {
           </div>
           <div className="overflow-hidden rounded-lg bg-bg p-16">
             <div className="rounded-md bg-bg-sunken p-12 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+              {/* caustic-disable-next-line enclosure-depth: a drawing of a page width, not a box around content */}
               <div
                 className="mx-auto grid gap-4 rounded-sm bg-surface px-16 py-16 text-center shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-[width] duration-quick"
                 style={{ width: `${PAGE_WIDTH_BAR_PCT[selectedWidth] ?? 100}%` }}
@@ -2362,7 +2367,7 @@ function SizesPage() {
                   md → 32px
                 </Badge>
               </div>
-              <SettingsList label="Contextual inline scaling demo">
+              <SettingsList variant="ghost" label="Contextual inline scaling demo">
                 <SettingsRow layout="inline" label="Workspace">
                   <Input
                     size="md"

@@ -522,13 +522,13 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
             </h2>
             <div className="flex shrink-0 items-center gap-8">
               <Button
-                variant="ghost"
+                variant="soft"
                 iconStart={<Download />}
                 onClick={() => notify('Export started', 'run-412.csv will be in your downloads.')}
               >
                 Export
               </Button>
-              <Button variant="outline" aria-haspopup="dialog" onClick={() => setComparing(true)}>
+              <Button variant="soft" aria-haspopup="dialog" onClick={() => setComparing(true)}>
                 Compare runs
               </Button>
               <Button onClick={() => setTab('failures')}>Review 67 failures</Button>
