@@ -28,6 +28,8 @@ export interface ModeInputs {
   readonly inkChroma: number;
   /** Shadow strength in percent, 0 (flat) to 200. */
   readonly depth: number;
+  /** Strength of the edge of a soft field in percent of ink, 0 (no line) to 16. */
+  readonly fieldEdge: number;
 }
 
 export type LockId = 'paper' | 'ink' | 'hues' | 'corner' | 'depth' | 'font' | 'scale' | 'density';

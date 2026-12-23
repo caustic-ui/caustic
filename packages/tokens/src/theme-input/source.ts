@@ -138,6 +138,12 @@ export function tokenThemeSpec(mode: 'light' | 'dark', name: string): string | u
   return typeof spec === 'string' ? spec : undefined;
 }
 
+/** The alpha of the `field-edge` token in percent: the edge of a soft field, 0 where the theme draws none. */
+export function tokenFieldEdge(mode: 'light' | 'dark'): number {
+  const spec = required(tokenThemeSpec(mode, 'field-edge'), `themes.${mode}.field-edge`);
+  return Math.round(Number(spec.split('/')[1] ?? 1) * 100);
+}
+
 /** `toneStates.<name>`: a tone state face as [face token, ink token, mix step toward the ink in OKLab]. */
 export function tokenToneState(
   name: string,

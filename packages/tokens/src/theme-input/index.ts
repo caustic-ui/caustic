@@ -16,6 +16,7 @@ import {
   tokenBreakpoint,
   tokenCorner,
   tokenDensitySpace,
+  tokenFieldEdge,
   tokenHueAngles,
   tokenRadius,
   tokenSizes,
@@ -55,11 +56,12 @@ export type {
  * it without a document: validation, the exported stylesheet, the share-link
  * codec and the custom properties that theme a scoped preview.
  *
- * Colour and shadow are kept per appearance: a paper tint, an ink tint and a
- * shadow strength for light, and the same three for dark. The status and
+ * Colour and shadow are kept per appearance: a paper tint, an ink tint, a
+ * shadow strength and a field edge for light, and the same four for dark. The status and
  * category hues, the corner, the type and the density are shared. Lightness
  * never moves, so the token file resolves every colour from these inputs at
- * runtime (--cs-paper-*, --cs-ink-*, --cs-hue-*, --cs-shadow-strength).
+ * runtime (--cs-paper-*, --cs-ink-*, --cs-hue-*, --cs-shadow-strength,
+ * --cs-field-edge-strength).
  *
  * Every stored number is an integer, so states compare exactly: chroma in
  * thousandths, shadow strength in percent, the corner as the px radius of a
@@ -127,12 +129,12 @@ if (RADIUS_MD === undefined)
 /** The radius of a medium control in the tokens (radius.md), before the browser's corner scale. */
 export const CORNER_DEFAULT: number = RADIUS_MD;
 
-export const DEFAULT_MODE: ModeInputs = {
-  paperHue: 0,
-  paperChroma: 0,
-  inkHue: 0,
-  inkChroma: 0,
-  depth: 100,
+const DEFAULT_TINT = { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100 } as const;
+
+/** The inputs of each appearance in the tokens. Only the field edge differs: light draws none, dark one faint line. */
+export const DEFAULT_MODES: Readonly<Record<Mode, ModeInputs>> = {
+  light: { ...DEFAULT_TINT, fieldEdge: tokenFieldEdge('light') },
+  dark: { ...DEFAULT_TINT, fieldEdge: tokenFieldEdge('dark') },
 };
 
 export const NO_LOCKS: Locks = {
@@ -147,8 +149,8 @@ export const NO_LOCKS: Locks = {
 };
 
 export const DEFAULT_THEME: ThemeState = {
-  light: DEFAULT_MODE,
-  dark: DEFAULT_MODE,
+  light: DEFAULT_MODES.light,
+  dark: DEFAULT_MODES.dark,
   hues: DEFAULT_HUES,
   corner: CORNER_DEFAULT,
   uiFont: DEFAULT_FONT,
@@ -165,6 +167,7 @@ export const RANGE = {
   paperChroma: { min: 0, max: 30 },
   inkChroma: { min: 0, max: 160 },
   depth: { min: 0, max: 200, step: 5 },
+  fieldEdge: { min: 0, max: 16, step: 1 },
   corner: { min: 0, max: 24, step: 1 },
   scale: { min: 90, max: 112, step: 1 },
   density: { min: -2, max: 2, step: 1 },
@@ -227,12 +230,12 @@ function huesOf(data: unknown): HueAngles {
   };
 }
 
-function modeOf(data: unknown): ModeInputs {
+function modeOf(data: unknown, mode: Mode): ModeInputs {
   const depth = clampInt(
     field(data, 'depth'),
     RANGE.depth.min,
     RANGE.depth.max,
-    DEFAULT_MODE.depth,
+    DEFAULT_MODES[mode].depth,
   );
   return {
     paperHue: hueOf(field(data, 'paperHue'), 0),
@@ -245,6 +248,13 @@ function modeOf(data: unknown): ModeInputs {
     inkHue: hueOf(field(data, 'inkHue'), 0),
     inkChroma: clampInt(field(data, 'inkChroma'), RANGE.inkChroma.min, RANGE.inkChroma.max, 0),
     depth: Math.round(depth / RANGE.depth.step) * RANGE.depth.step,
+    // A theme saved, or a link made, before this input has none and takes the token value.
+    fieldEdge: clampInt(
+      field(data, 'fieldEdge'),
+      RANGE.fieldEdge.min,
+      RANGE.fieldEdge.max,
+      DEFAULT_MODES[mode].fieldEdge,
+    ),
   };
 }
 
@@ -266,8 +276,8 @@ export function sanitizeTheme(data: unknown): ThemeState {
   const appearance = appearanceOf(field(data, 'appearance')) ?? DEFAULT_THEME.appearance;
   const focus = field(data, 'focus') === 'dark' ? 'dark' : 'light';
   return {
-    light: modeOf(field(data, 'light')),
-    dark: modeOf(field(data, 'dark')),
+    light: modeOf(field(data, 'light'), 'light'),
+    dark: modeOf(field(data, 'dark'), 'dark'),
     hues: huesOf(field(data, 'hues')),
     corner: clampInt(field(data, 'corner'), RANGE.corner.min, RANGE.corner.max, CORNER_DEFAULT),
     uiFont: sanitizeFont(field(data, 'uiFont'), 'ui'),
@@ -298,7 +308,8 @@ export function sameMode(a: ModeInputs, b: ModeInputs): boolean {
     a.paperChroma === b.paperChroma &&
     a.inkHue === b.inkHue &&
     a.inkChroma === b.inkChroma &&
-    a.depth === b.depth
+    a.depth === b.depth &&
+    a.fieldEdge === b.fieldEdge
   );
 }
 
@@ -575,6 +586,7 @@ export function colourVars(state: ThemeState, mode: Mode): ThemeVars {
     '--cs-ink-hue': inputs.inkHue,
     '--cs-ink-chroma': chroma(inputs.inkChroma),
     '--cs-shadow-strength': strength(inputs.depth),
+    '--cs-field-edge-strength': `${inputs.fieldEdge}%`,
   };
   for (const name of HUE_NAMES) vars[`--cs-hue-${name}`] = state.hues[name];
   return vars;
@@ -644,6 +656,13 @@ export function changesOf(state: ThemeState): readonly Change[] {
         name: `--cs-shadow-strength, ${mode}`,
         from: strength(base.depth),
         to: strength(now.depth),
+      });
+    }
+    if (now.fieldEdge !== base.fieldEdge) {
+      out.push({
+        name: `--cs-field-edge-strength, ${mode}`,
+        from: `${base.fieldEdge}%`,
+        to: `${now.fieldEdge}%`,
       });
     }
   }
@@ -862,11 +881,18 @@ export function exportCss(state: ThemeState): string {
     );
   }
 
-  const light = modeLines(state.light, d.light);
+  // The field edge has a default of its own in each appearance, and a value on :root would carry into dark. So dark is
+  // written when it differs from its default or when light is written, and a light subtree then takes its value back.
+  const edge = (mode: Mode): Line => ['--cs-field-edge-strength', `${state[mode].fieldEdge}%`];
+  const lightEdge = state.light.fieldEdge === d.light.fieldEdge ? [] : [edge('light')];
+  const darkEdge =
+    lightEdge.length === 0 && state.dark.fieldEdge === d.dark.fieldEdge ? [] : [edge('dark')];
+
+  const light = [...modeLines(state.light, d.light), ...lightEdge];
   if (light.length > 0) out.push(`/* Light: paper, ink, shadow. */\n${block(':root', light)}`);
 
   // Written against the light block, which :root carries into dark. A nested [data-theme="dark"] subtree takes it too.
-  const dark = modeLines(state.dark, state.light);
+  const dark = [...modeLines(state.dark, state.light), ...darkEdge];
   if (dark.length > 0) {
     out.push(
       [
@@ -881,7 +907,10 @@ export function exportCss(state: ThemeState): string {
     out.push(
       [
         '/* A light subtree inside a dark page: the light inputs again. */',
-        block('[data-theme="light"]', modeLines(state.light, state.dark)),
+        block('[data-theme="light"]', [
+          ...modeLines(state.light, state.dark),
+          ...(darkEdge.length > 0 ? [edge('light')] : []),
+        ]),
       ].join('\n'),
     );
   }
@@ -910,6 +939,8 @@ export function exportCss(state: ThemeState): string {
  * Links of the first version (p<hue>-<chroma>, i<hue>-<chroma>, c<percent>,
  * dc) are still read: their tints apply to both appearances. So is the density
  * of the second version (n<0..6>, seven steps), brought onto the five levels.
+ *
+ * Links from before the field edge (le<percent>, de<percent>) have none and take the token value.
  *
  * Example: ?t=lp85-10_li262-40_dp262-6_di262-40_c8_z104_ab&uf=g:Inter
  */
@@ -947,6 +978,7 @@ export function encodeTheme(state: ThemeState): string {
     if (now.paperChroma !== 0) parts.push(`${code}p${now.paperHue}-${now.paperChroma}`);
     if (now.inkChroma !== 0) parts.push(`${code}i${now.inkHue}-${now.inkChroma}`);
     if (now.depth !== d[mode].depth) parts.push(`${code}s${now.depth}`);
+    if (now.fieldEdge !== d[mode].fieldEdge) parts.push(`${code}e${now.fieldEdge}`);
   }
   if (state.corner !== d.corner) parts.push(`c${state.corner}`);
   if (state.scale !== d.scale) parts.push(`z${state.scale}`);
@@ -985,6 +1017,7 @@ interface TintDraft {
   inkHue?: number | undefined;
   inkChroma?: number | undefined;
   depth?: number | undefined;
+  fieldEdge?: number | undefined;
 }
 
 /** Whether a query carries a theme. */
@@ -1008,6 +1041,10 @@ export function decodeTheme(query: URLSearchParams): ThemeState {
       draft.depth = intOf(rest);
       return;
     }
+    if (kind === 'e') {
+      draft.fieldEdge = intOf(rest);
+      return;
+    }
     const [hue, amount] = rest.split('-');
     if (kind === 'p') {
       draft.paperHue = intOf(hue);
@@ -1025,8 +1062,8 @@ export function decodeTheme(query: URLSearchParams): ThemeState {
     if (part === 'ad') appearance = 'dark';
     else if (part === 'ab') appearance = 'both';
     else if (part === 'dc') density = RANGE.density.min;
-    else if (head === 'l' && 'pis'.includes(kind) && kind !== '') tint(light, kind, rest.slice(1));
-    else if (head === 'd' && 'pis'.includes(kind) && kind !== '') tint(dark, kind, rest.slice(1));
+    else if (head === 'l' && 'pise'.includes(kind) && kind !== '') tint(light, kind, rest.slice(1));
+    else if (head === 'd' && 'pise'.includes(kind) && kind !== '') tint(dark, kind, rest.slice(1));
     else if (head === 'p' || head === 'i') {
       // First-version links: one tint for both appearances.
       tint(light, head, rest);

@@ -128,6 +128,13 @@ const refSpec = (spec) => {
     : primitiveRef(name);
 };
 
+/** field-edge in the two base themes: its alpha is an input (--cs-field-edge-strength), with the token value as the fallback
+    of each theme. The increased-contrast branch keeps its fixed 3:1 edge. */
+const fieldEdgeRef = (spec) => {
+  const { name, alpha } = parse(spec);
+  return `color-mix(in oklab, ${primitiveRef(name)} var(--${P}-field-edge-strength, ${pct(alpha)}), transparent)`;
+};
+
 // Every spec must resolve in both themes before anything is emitted.
 for (const theme of MODES)
   for (const name of Object.keys(T.themes[theme])) primitive(specOf(theme, name));
@@ -597,7 +604,11 @@ const themeBlock = (theme) => {
     out.push(
       v(
         `color-${kebab(name)}`,
-        FILLS.includes(name) ? `var(--${onVar(name, 'bg')})` : refSpec(spec),
+        FILLS.includes(name)
+          ? `var(--${onVar(name, 'bg')})`
+          : name === 'field-edge'
+            ? fieldEdgeRef(spec)
+            : refSpec(spec),
       ),
     );
   // A tint of the current text colour, for a control that sits on any face (a chip's remove button): alpha lives here.

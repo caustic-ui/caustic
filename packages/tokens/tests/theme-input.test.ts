@@ -130,6 +130,25 @@ void describe('theme input', () => {
     assert.equal(legacy.corner, Math.round((CORNER_DEFAULT * 80) / 100));
   });
 
+  void it('field edge: per appearance, exported and shared, and older links and saved themes take the default', () => {
+    assert.equal(DEFAULT_THEME.light.fieldEdge, 0);
+    assert.equal(DEFAULT_THEME.dark.fieldEdge, 6);
+    const old = decodeTheme(new URLSearchParams('t=dp262-6_ds140'));
+    assert.deepEqual([old.light.fieldEdge, old.dark.fieldEdge], [0, 6]);
+    assert.ok(isDefaultTheme(sanitizeTheme({ light: { depth: 100 }, dark: { depth: 100 } })));
+
+    const darker = sanitizeTheme({ dark: { fieldEdge: 10 } });
+    assert.equal(encodeTheme(darker), 't=de10');
+    assert.ok(sameInputs(decodeTheme(new URLSearchParams(encodeTheme(darker))), darker));
+    assert.match(exportCss(darker), /\[data-theme="dark"\] \{\n {2}--cs-field-edge-strength: 10%;/);
+    assert.match(exportCss(darker), /\[data-theme="light"\] \{\n {2}--cs-field-edge-strength: 0%;/);
+    // A light edge on :root would carry into dark, so dark states its own.
+    const both = exportCss(sanitizeTheme({ light: { fieldEdge: 4 } }));
+    assert.match(both, /:root \{\n {2}--cs-field-edge-strength: 4%;/);
+    assert.match(both, /\[data-theme="dark"\] \{\n {2}--cs-field-edge-strength: 6%;/);
+    assert.equal(sanitizeTheme({ dark: { fieldEdge: 99 } }).dark.fieldEdge, RANGE.fieldEdge.max);
+  });
+
   void it('derives the custom properties of a themed scope', () => {
     assert.deepEqual(colourVars(state, 'dark'), {
       '--cs-paper-hue': 262,
@@ -137,6 +156,7 @@ void describe('theme input', () => {
       '--cs-ink-hue': 262,
       '--cs-ink-chroma': '0.04',
       '--cs-shadow-strength': '1.4',
+      '--cs-field-edge-strength': '6%',
       '--cs-hue-green': 150,
       '--cs-hue-yellow': 88,
       '--cs-hue-coral': 20,
@@ -233,8 +253,22 @@ void describe('theme input', () => {
     assert.ok(darkTextOnBg > 15, `expected high dark contrast, got ${darkTextOnBg}`);
     // Extreme ink tint at yellow hue lowers contrast on light text-tertiary / surface-inverse
     const extreme = sanitizeTheme({
-      light: { paperHue: 90, paperChroma: 30, inkHue: 90, inkChroma: 160, depth: 100 },
-      dark: { paperHue: 260, paperChroma: 30, inkHue: 260, inkChroma: 160, depth: 100 },
+      light: {
+        paperHue: 90,
+        paperChroma: 30,
+        inkHue: 90,
+        inkChroma: 160,
+        depth: 100,
+        fieldEdge: 0,
+      },
+      dark: {
+        paperHue: 260,
+        paperChroma: 30,
+        inkHue: 260,
+        inkChroma: 160,
+        depth: 100,
+        fieldEdge: 6,
+      },
     });
     const fails = evaluateThemeContrast(extreme);
     assert.ok(fails.length > 0, 'expected extreme chroma to produce contrast failures');

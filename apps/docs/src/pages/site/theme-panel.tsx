@@ -43,7 +43,7 @@ import {
   DEFAULT_FAMILY,
   DEFAULT_FONT,
   DEFAULT_HUES,
-  DEFAULT_MODE,
+  DEFAULT_MODES,
   DEFAULT_THEME,
   DENSITY_LABELS,
   FILE_WEIGHTS,
@@ -1065,9 +1065,9 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
           <>
             <ResetButton
               label={`Reset depth, ${mode}`}
-              dirty={state[mode].depth !== DEFAULT_MODE.depth}
+              dirty={state[mode].depth !== DEFAULT_MODES[mode].depth}
               onReset={() =>
-                patch((now) => withMode(now, now.focus, { depth: DEFAULT_MODE.depth }))
+                patch((now) => withMode(now, now.focus, { depth: DEFAULT_MODES[now.focus].depth }))
               }
             />
             <LockToggle id="depth" what="depth" state={state} />
@@ -1094,6 +1094,46 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
           scale={100}
           onChange={(value) =>
             patch((now) => withMode(now, now.focus, { depth: value }), `depth-${mode}`)
+          }
+        />
+      </Section>
+
+      <Section
+        title="Field edge"
+        scope={mode}
+        hint="The line around a field at rest. Light needs none; dark takes one faint line."
+        actions={
+          <ResetButton
+            label={`Reset field edge, ${mode}`}
+            dirty={state[mode].fieldEdge !== DEFAULT_MODES[mode].fieldEdge}
+            onReset={() =>
+              patch((now) =>
+                withMode(now, now.focus, { fieldEdge: DEFAULT_MODES[now.focus].fieldEdge }),
+              )
+            }
+          />
+        }
+      >
+        <div
+          aria-hidden="true"
+          data-theme={mode}
+          style={cssVars(colourVars(state, mode))}
+          className="flex rounded-md bg-bg p-16"
+        >
+          <span className="min-w-0 flex-1 truncate rounded-md bg-bg-sunken p-12 text-caption text-text-secondary shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]">
+            Field
+          </span>
+        </div>
+        <ParamRow
+          label="Edge"
+          name={`Field edge strength, ${mode}`}
+          value={state[mode].fieldEdge}
+          min={RANGE.fieldEdge.min}
+          max={RANGE.fieldEdge.max}
+          step={RANGE.fieldEdge.step}
+          unit="%"
+          onChange={(value) =>
+            patch((now) => withMode(now, now.focus, { fieldEdge: value }), `field-edge-${mode}`)
           }
         />
       </Section>

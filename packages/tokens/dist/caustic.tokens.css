@@ -586,7 +586,7 @@
   --cs-color-border-subtle: color-mix(in oklab, var(--cs-gray-light-950) 5%, transparent);
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 8%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 13%, transparent);
-  --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 0%, transparent);
+  --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) var(--cs-field-edge-strength, 0%), transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -825,7 +825,7 @@
     --cs-color-border-subtle: color-mix(in oklab, oklch(1 0 0) 4%, transparent);
     --cs-color-border: color-mix(in oklab, oklch(1 0 0) 7%, transparent);
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 11%, transparent);
-    --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 6%, transparent);
+    --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) var(--cs-field-edge-strength, 6%), transparent);
     --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
     --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
     --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -1030,7 +1030,7 @@
   --cs-color-border-subtle: color-mix(in oklab, oklch(1 0 0) 4%, transparent);
   --cs-color-border: color-mix(in oklab, oklch(1 0 0) 7%, transparent);
   --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 11%, transparent);
-  --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 6%, transparent);
+  --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) var(--cs-field-edge-strength, 6%), transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -1237,7 +1237,7 @@
   --cs-color-border-subtle: color-mix(in oklab, var(--cs-gray-light-950) 5%, transparent);
   --cs-color-border: color-mix(in oklab, var(--cs-gray-light-950) 8%, transparent);
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 13%, transparent);
-  --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 0%, transparent);
+  --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) var(--cs-field-edge-strength, 0%), transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
@@ -1441,7 +1441,7 @@
   --cs-color-border-subtle: color-mix(in oklab, oklch(1 0 0) 4%, transparent);
   --cs-color-border: color-mix(in oklab, oklch(1 0 0) 7%, transparent);
   --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 11%, transparent);
-  --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 6%, transparent);
+  --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) var(--cs-field-edge-strength, 6%), transparent);
   --cs-color-fill-hover: var(--cs-color-fill-hover--on-bg);
   --cs-color-fill-pressed: var(--cs-color-fill-pressed--on-bg);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-bg);
