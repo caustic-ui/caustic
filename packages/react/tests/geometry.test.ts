@@ -6,7 +6,7 @@
 //   4. box-sizing-border-box: every rendered element computes box-sizing: border-box.
 // A second block checks the alignment and focus laws (AL1, AL3, IL1): the label or glyph of an inset ghost control sits on the
 // parent's edge, rows of a list share a height, side padding and separator column, resize handles are centred on the line
-// they move, and a focus ring hugs one control and never a region that holds controls.
+// they move, a focus ring hugs one control and never a region that holds controls, and focus is one line (measureFocusLines).
 // Documented non-fixable micro-widget exceptions live in geometry-known.json (with rule + reason).
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { renderFixture, startHarness, type Harness } from './support/browser.ts';
+import { exampleKeys, renderFixture, startHarness, type Harness } from './support/browser.ts';
 import { fixtureIds } from './support/ids.ts';
 import { geometryKnownPath, repoRoot, testsDir } from './support/paths.ts';
 import { errorLine, isRecord, mapInSequence } from './support/values.ts';
@@ -279,7 +279,7 @@ function measureGeometry(): Finding[] {
 
 /** Half a pixel: a 2px handle line over a 1px border cannot share its centre on whole pixels. */
 const ALIGN_TOLERANCE_PX = 0.5;
-/** The focus ring token: 1px of surface and 2px of ring outside the control. */
+/** The furthest a focus mark reaches: the 3px halo of a field, or the wide band of a selected swatch. A plain band reaches 1. */
 const RING_REACH_PX = 3;
 
 function near(actual: number, expected: number, what: string, tolerance = ALIGN_TOLERANCE_PX) {
@@ -385,6 +385,248 @@ function measureFocus(reach: number): string[] {
     }
   }
   return problems;
+}
+
+/**
+ * Runs in the page: focuses every tab stop as the keyboard would and reads the lines around it, side by side with the same
+ * element at rest. Focus is one line, so a report means one of these:
+ *   gap          the mark does not touch the element it belongs to
+ *   second line  another line in another colour sits next to the mark. The one pair allowed is the halo of a text field
+ *                with the quiet edge the field keeps inside it
+ *   two marks    two boxes both draw a mark, other than the halo of a field around the control that has focus inside it
+ *   cut          a parent that clips cuts the mark
+ *   thin         something laid over the element covers half of the mark
+ *   no mark      nothing at all changes (only with `needsMark`)
+ */
+function measureFocusLines(needsMark: boolean): string[] {
+  const root = document.getElementById('root');
+  if (!root) return ['#root is missing'];
+  const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  if (!context) return ['no canvas to read colours with'];
+  const colours = new Map<string, string>();
+  /** A colour as its four channels, or '' when it paints nothing. */
+  const colour = (css: string): string => {
+    const known = colours.get(css);
+    if (known !== undefined) return known;
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = css;
+    context.fillRect(0, 0, 1, 1);
+    const channels = [...context.getImageData(0, 0, 1, 1).data];
+    const value = (channels[3] ?? 0) < 5 ? '' : channels.join(',');
+    colours.set(css, value);
+    return value;
+  };
+  const px = (value: string) => Number.parseFloat(value) || 0;
+  const SIDES = ['Top', 'Right', 'Bottom', 'Left'] as const;
+  type Side = (typeof SIDES)[number];
+
+  /** A hard line along an edge, in pixels outward from that edge (negative is inside). */
+  interface Line {
+    from: number;
+    to: number;
+    colour: string;
+  }
+  interface Drawn {
+    el: Element;
+    pseudo: string;
+    box: { Top: number; Right: number; Bottom: number; Left: number };
+    /** Lower lines first: shadows, then the border. */
+    lines: Record<Side, Line[]>;
+    outline: Line | null;
+    /** Paints in a layer of its own, so over the outline of an element that contains it. */
+    lifted: boolean;
+    filled: boolean;
+    /** Every other way a component may show focus. */
+    look: string;
+  }
+
+  const read = (el: Element, pseudo: string): Drawn | null => {
+    const style = getComputedStyle(el, pseudo || null);
+    if (pseudo && (style.content === 'none' || style.position !== 'absolute')) return null;
+    const rect = el.getBoundingClientRect();
+    const inset = pseudo ? { t: style.top, r: style.right, b: style.bottom, l: style.left } : null;
+    const box = {
+      Top: rect.top + px(inset?.t ?? '0'),
+      Right: rect.right - px(inset?.r ?? '0'),
+      Bottom: rect.bottom - px(inset?.b ?? '0'),
+      Left: rect.left + px(inset?.l ?? '0'),
+    };
+    if (box.Right - box.Left < 2 || box.Bottom - box.Top < 2) return null;
+    const shadows = style.boxShadow.split(/,(?![^(]*\))/).reverse();
+    const offset = px(style.outlineOffset);
+    const outline = {
+      from: offset,
+      to: offset + px(style.outlineWidth),
+      colour: colour(style.outlineColor),
+    };
+    const linesOf = (side: Side): Line[] => {
+      const border = px(style.getPropertyValue(`border-${side.toLowerCase()}-width`));
+      const lines = shadows.map((layer): Line => {
+        // Only a layer without an offset or a blur draws a line; the rest is elevation.
+        const [x = 0, y = 0, blur = 0, spread = 0] = [
+          ...layer.replace(/\w+\([^)]*\)/g, '').matchAll(/-?[\d.]+(?=px)/g),
+        ].map((m) => Number(m[0]));
+        const hard = x === 0 && y === 0 && blur === 0;
+        const paint = colour(/\w+\([^)]*\)/.exec(layer)?.[0] ?? 'transparent');
+        return layer.includes('inset')
+          ? { from: -border - (hard ? spread : 0), to: -border, colour: paint }
+          : { from: 0, to: hard ? spread : 0, colour: paint };
+      });
+      const edge = colour(style.getPropertyValue(`border-${side.toLowerCase()}-color`));
+      lines.push({ from: -border, to: 0, colour: edge });
+      return lines.filter((line) => line.to > line.from && line.colour !== '');
+    };
+    return {
+      el,
+      pseudo,
+      box,
+      lines: {
+        Top: linesOf('Top'),
+        Right: linesOf('Right'),
+        Bottom: linesOf('Bottom'),
+        Left: linesOf('Left'),
+      },
+      outline: style.outlineStyle === 'none' || outline.colour === '' ? null : outline,
+      lifted: style.position !== 'static',
+      filled: colour(style.backgroundColor) !== '' || style.backgroundImage !== 'none',
+      look: [
+        style.background,
+        style.opacity,
+        style.scale,
+        style.stroke,
+        style.strokeWidth,
+        style.color,
+      ].join(),
+    };
+  };
+
+  const outward = (side: Side, at: Drawn, from: Drawn) =>
+    side === 'Top' || side === 'Left'
+      ? from.box[side] - at.box[side]
+      : at.box[side] - from.box[side];
+
+  const STEP = 0.5;
+  const ACROSS = ['Left', 'Right'] as const;
+  const DOWN = ['Top', 'Bottom'] as const;
+  /** The topmost line at each half pixel from 5 inside to 8 outside one side of `host`, as runs of one colour. */
+  const runsAt = (side: Side, host: Drawn, all: Drawn[]): Line[] => {
+    const strip = Array.from({ length: 26 }, (_, k) => ({ at: -5 + (k + 0.5) * STEP, colour: '' }));
+    const paint = (line: Line, shift: number) => {
+      for (const cell of strip)
+        if (cell.at > line.from + shift && cell.at < line.to + shift) cell.colour = line.colour;
+    };
+    const [start, end] = side === 'Top' || side === 'Bottom' ? ACROSS : DOWN;
+    // Only a box that shares this edge can put a line beside the mark; the edge of a wider parent is its own.
+    const near = all.filter((other) => {
+      const shared =
+        Math.min(other.box[end], host.box[end]) - Math.max(other.box[start], host.box[start]);
+      const length = host.box[end] - host.box[start];
+      return Math.abs(outward(side, other, host)) <= 0.75 && shared >= length * 0.6;
+    });
+    const over = near.filter(
+      (other) => other.lifted && other.el !== host.el && host.el.contains(other.el),
+    );
+    for (const other of near.filter((one) => !over.includes(one)))
+      for (const line of other.lines[side]) paint(line, outward(side, other, host));
+    if (host.outline) paint(host.outline, 0);
+    for (const other of over) {
+      const shift = outward(side, other, host);
+      if (other.filled) paint({ from: -5, to: 0, colour: '' }, shift);
+      for (const line of other.lines[side]) paint(line, shift);
+    }
+    const runs: Line[] = [];
+    for (const cell of strip) {
+      const last = runs.at(-1);
+      if (last?.colour === cell.colour) last.to = cell.at + STEP / 2;
+      else runs.push({ from: cell.at - STEP / 2, to: cell.at + STEP / 2, colour: cell.colour });
+    }
+    return runs.filter((run) => run.colour !== '');
+  };
+
+  const probe = document.createElement('i');
+  probe.style.color = 'var(--cs-color-focus-field-halo)';
+  root.append(probe);
+  const halo = colour(getComputedStyle(probe).color);
+  probe.remove();
+
+  const problems = new Set<string>();
+  const stops = [
+    ...root.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, summary, [tabindex]',
+    ),
+  ].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility());
+  const asKeyboard = { preventScroll: true, focusVisible: true };
+  for (const el of stops) {
+    // A visually hidden stop has no box to draw a mark on.
+    if (el.getBoundingClientRect().width < 2) continue;
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    const around: Element[] = [];
+    for (let up = el.parentElement; up && up !== root; up = up.parentElement) around.unshift(up);
+    const elements = [...around, el, ...el.querySelectorAll('*:not(svg *)')];
+    const readAll = () =>
+      elements.flatMap((one) =>
+        ['', '::before', '::after'].flatMap((pseudo) => read(one, pseudo) ?? []),
+      );
+    const rest = readAll();
+    el.focus(asKeyboard);
+    if (document.activeElement !== el) continue;
+    const now = readAll();
+    const name = `${el.tagName.toLowerCase()}[data-slot="${el.dataset.slot ?? ''}"]`;
+    const before = (one: Drawn) => rest.find((r) => r.el === one.el && r.pseudo === one.pseudo);
+    // A mark is a line that was not there at rest; an edge that only steps back is not one.
+    const linesIn = (one: Drawn | undefined) =>
+      one
+        ? [...SIDES.flatMap((side) => one.lines[side]), one.outline].flatMap((line) =>
+            line ? JSON.stringify(line) : [],
+          )
+        : [];
+    const marked = now.filter((one) => {
+      const old = linesIn(before(one));
+      return linesIn(one).some((line) => !old.includes(line));
+    });
+    if (needsMark && marked.length === 0 && now.every((one) => before(one)?.look === one.look))
+      problems.add(`${name}: no mark`);
+
+    const isHalo = (one: Drawn) => one.lines.Left.some((l) => l.colour === halo && l.to > 0);
+    const marks = marked.filter((one) => !isHalo(one) || one.el === el || marked.length === 1);
+    if (marks.length > 1) problems.add(`${name}: two marks`);
+
+    for (const host of marks)
+      for (const side of SIDES) {
+        const was = before(host);
+        const old = was ? runsAt(side, was, rest) : [];
+        const runs = runsAt(side, host, now);
+        const mark = runs
+          .filter((run) => !old.some((o) => JSON.stringify(o) === JSON.stringify(run)))
+          .at(-1);
+        if (!mark) continue;
+        const beside = runs.filter(
+          (run) => run !== mark && run.from < mark.to + 2 && run.to > mark.from - 3,
+        );
+        if (beside.length > (mark.colour === halo ? 1 : 0))
+          problems.add(
+            `${name}: second line, ${runs.map((run) => `${run.from}..${run.to} ${run.colour}`).join(' | ')}`,
+          );
+        if (mark.to - mark.from < 2) problems.add(`${name}: thin, ${mark.to - mark.from}px`);
+        const joined = beside.some((run) => run.to === mark.from && run.from < 0);
+        if (mark.from > 0 && !joined) problems.add(`${name}: gap of ${mark.from}px`);
+
+        for (let up = host.el.parentElement; up && up !== root; up = up.parentElement) {
+          const style = getComputedStyle(up);
+          const across = side === 'Top' || side === 'Bottom' ? style.overflowY : style.overflowX;
+          const margin = across === 'clip' ? px(style.getPropertyValue('overflow-clip-margin')) : 0;
+          const clip = read(up, '');
+          if (across === 'visible' || !clip) continue;
+          const room =
+            outward(side, clip, host) -
+            px(style.getPropertyValue(`border-${side.toLowerCase()}-width`));
+          // Less than no room: the element itself is scrolled out of view.
+          if (room > -0.3 && room + margin < mark.to - 0.3)
+            problems.add(`${name}: cut by a parent`);
+        }
+      }
+  }
+  return [...problems];
 }
 
 function errorRow(id: string, error: unknown): Row {
@@ -691,6 +933,57 @@ void describe('geometry', () => {
       await page.locator('#root [data-slot="scroll-area-demo-rename"]').first().waitFor();
       await page.waitForTimeout(50);
       assert.deepEqual(await page.evaluate(measureFocus, RING_REACH_PX), []);
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    void test(`focus ring: focus is one line on every component [${theme}]`, async () => {
+      if (!harness) throw new Error('harness is not started');
+      const page = await harness.newPage({ theme, reducedMotion: true });
+      try {
+        const found = await mapInSequence(fixtureIds(), async (id) => {
+          // Examples hold the variants and states; the lines are the same tokens in dark, so there the default case is enough.
+          const examples = theme === 'light' ? await exampleKeys(page, id) : [];
+          return mapInSequence([undefined, ...examples], async (ex) => {
+            await renderFixture(page, id, ex === undefined ? {} : { ex });
+            const problems = await page.evaluate(measureFocusLines, ex === undefined);
+            return problems.map((problem) => `${id} (${ex ?? 'default'}): ${problem}`);
+          });
+        });
+        assert.deepEqual(found.flat(2), []);
+      } finally {
+        await page.close();
+      }
+    });
+  }
+
+  void test('focus ring: forced colours keep an outline on every tab stop', async () => {
+    await onPage('default', async (page) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      const found = await mapInSequence(fixtureIds(), async (id) => {
+        await renderFixture(page, id);
+        const bare = await page.evaluate(() => {
+          const root = document.getElementById('root');
+          const stops = [
+            ...document.querySelectorAll<HTMLElement>(
+              '#root :is(a[href], button, input, select, textarea, summary, [tabindex])',
+            ),
+          ].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility());
+          const asKeyboard = { preventScroll: true, focusVisible: true };
+          return stops
+            .filter((el) => {
+              el.focus(asKeyboard);
+              if (document.activeElement !== el) return false;
+              const drawn: Element[] = [el, ...el.querySelectorAll('*')];
+              for (let up = el.parentElement; up && up !== root; up = up.parentElement)
+                drawn.push(up);
+              return drawn.every((one) => getComputedStyle(one).outlineStyle === 'none');
+            })
+            .map((el) => `${el.tagName.toLowerCase()}[data-slot="${el.dataset.slot ?? ''}"]`);
+        });
+        return bare.map((name) => `${id}: ${name}`);
+      });
+      assert.deepEqual(found.flat(), []);
     });
   });
 
