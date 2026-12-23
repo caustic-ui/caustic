@@ -112,7 +112,7 @@ const commandRows: TableRow[] = [
     id: 'mcp',
     command: 'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
     gives:
-      'A local MCP server on stdio with 15 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, prompt, tokens, grammar, check, docs, info, plan and fonts.',
+      'A local MCP server on stdio with 16 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, prompt, tokens, grammar, check, audit, docs, info, plan and fonts.',
   },
   {
     id: 'client',
@@ -131,6 +131,12 @@ const commandRows: TableRow[] = [
     command: 'npx @caustic-ui/cli check <files>',
     gives:
       'Static check against the tokens and the component APIs. Exit 0 clean, 1 errors to fix, 2 could not read the input.',
+  },
+  {
+    id: 'audit',
+    command: 'npx @caustic-ui/cli audit <url>',
+    gives:
+      'Opens the running app in a browser and measures row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area. It only reads and presses Tab, and needs Playwright.',
   },
 ];
 
@@ -154,6 +160,7 @@ next:
   npx @caustic-ui/cli prompt <id>              a ready prompt that installs and fits a component
   npx @caustic-ui/cli info                     installed versions, catalog digest, tokens and skill
   npx @caustic-ui/cli check <files…>           check code against the tokens and the component API
+  npx @caustic-ui/cli audit <url>              measure the running app in a browser: alignment, focus, outlines
 
 $ npx @caustic-ui/cli plan "a workspace settings page with billing quota and danger zone"
 archetypes:
@@ -210,7 +217,8 @@ const workflow: { name: string; text: ReactNode }[] = [
     name: 'Check',
     text: (
       <>
-        <Mono>npx @caustic-ui/cli check</Mono> and fix every error.
+        <Mono>npx @caustic-ui/cli check</Mono> and fix every error, then{' '}
+        <Mono>npx @caustic-ui/cli audit &lt;url&gt;</Mono> on the running app.
       </>
     ),
   },

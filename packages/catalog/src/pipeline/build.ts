@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
+import { AUDIT_RULES } from '../generated/rules/audit-rules.ts';
 import { CHECK_RULES } from '../generated/rules/check-rules.ts';
 import {
   componentNameProblems,
@@ -408,10 +409,11 @@ async function build() {
 
   const contextFiles = markdownFiles(catalog);
   contextFiles.set('grammar.md', renderGrammarMarkdown(grammar));
-  const checkMdText = renderCheckMarkdown(CHECK_RULES);
+  const checkMdText = renderCheckMarkdown(CHECK_RULES, AUDIT_RULES);
 
   problems.invalid.push(
     ...wordingProblems('grammar', grammar),
+    ...wordingProblems('audit rules', AUDIT_RULES),
     ...wordingProblems('constitution', CORE_DESIGN_CONSTITUTION),
     ...wordingProblems('markdown', Object.fromEntries(contextFiles)),
   );

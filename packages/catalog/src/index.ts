@@ -14,6 +14,7 @@ export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
 export * from './generated/rules/predicates.ts';
 export * from './generated/rules/check-rules.ts';
+export * from './generated/rules/audit-rules.ts';
 export { componentNameProblems, wordingProblems } from './generated/rules/wording-linter.ts';
 export {
   ROUTING_STOP_WORDS,
@@ -132,6 +133,7 @@ export {
   SPACE_DENSITIES,
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
+  SURFACE_INSET_SCALE,
   SURFACE_PADDINGS_PX,
   SURFACE_RATIO_INSET,
   SURFACE_RATIOS,
@@ -145,6 +147,7 @@ export {
   TYPE_ROLE_PX,
   type RadiusTokenId,
   type ThemeToken,
+  type SpaceDensityValues,
   type SpaceRole,
   type SizeScaleStep,
   type GapToken,

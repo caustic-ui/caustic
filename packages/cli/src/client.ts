@@ -118,7 +118,7 @@ export function causticBlock(links: BlockLinks = 'files', hasMcp = false): strin
         '',
         '### MCP server (preferred when connected)',
         '',
-        'When the `caustic` MCP server is connected, prefer calling MCP tools (`info`, `discover_components`, `list_archetypes`, `compose_archetypes`, `find_components`, `find_icons`, `component_info`, `tokens`, `grammar`, `fonts`, `plan`, `prompt`, `check`, `docs`) and reading `caustic://*` resources directly over shelling out to the CLI.',
+        'When the `caustic` MCP server is connected, prefer calling MCP tools (`info`, `discover_components`, `list_archetypes`, `compose_archetypes`, `find_components`, `find_icons`, `component_info`, `tokens`, `grammar`, `fonts`, `plan`, `prompt`, `check`, `audit`, `docs`) and reading `caustic://*` resources directly over shelling out to the CLI.',
       ]
     : [];
   return [
@@ -148,6 +148,7 @@ export function causticBlock(links: BlockLinks = 'files', hasMcp = false): strin
     `- \`${run('add <id…> --install')}\` / \`${run('diff')}\` / \`${run('update')}\`: copy and maintain editable registry source files.`,
     `- \`${MCP_RUN}\`: the same lookups as a local MCP server on stdio.`,
     `- \`${run('check <files>')}\`: check code against tokens, component APIs, layout/typography/geometry rules, and CSS.`,
+    `- \`${run('audit <url> [--route path]')}\`: open the running app in a browser and measure row alignment, handles, focus rings, nested outlines and hidden navigation. Only reads and presses Tab; needs Playwright.`,
     `- \`${run('docs guide')}\`: the bundled guide as plain text.`,
     '',
     links === 'files'

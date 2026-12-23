@@ -8,14 +8,17 @@
 // parent's edge, rows of a list share a height, side padding and separator column, resize handles are centred on the line
 // they move, and a focus ring hugs one control and never a region that holds controls.
 // Documented non-fixable micro-widget exceptions live in geometry-known.json (with rule + reason).
+import { execFile } from 'node:child_process';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { renderFixture, startHarness, type Harness } from './support/browser.ts';
 import { fixtureIds } from './support/ids.ts';
-import { geometryKnownPath, repoRoot } from './support/paths.ts';
+import { geometryKnownPath, repoRoot, testsDir } from './support/paths.ts';
 import { errorLine, isRecord, mapInSequence } from './support/values.ts';
 
 type GeometryRule =
@@ -706,6 +709,87 @@ void describe('geometry', () => {
       assert.equal(ring.focused, 'scroll-area-viewport');
       assert.match(ring.frame, /0px 0px 0px 2px inset/);
       assert.doesNotMatch(ring.own, /[1-9]\d*px(?! inset)/);
+    });
+  });
+});
+
+/** `caustic audit` on two pages of tests/support/audit: one breaks every rule once, one differs only on purpose. */
+void describe('caustic audit', () => {
+  let server: Server | undefined;
+  let origin = '';
+
+  before(async () => {
+    server = createServer((request, response) => {
+      const name = /^\/(broken|intended)$/.exec(request.url ?? '')?.[1];
+      response.statusCode = name ? 200 : 404;
+      response.setHeader('content-type', 'text/html');
+      response.end(name ? readFileSync(join(testsDir, `support/audit/${name}.html`)) : '');
+    });
+    const listening = once(server, 'listening');
+    server.listen(0, '127.0.0.1');
+    await listening;
+    const address = server.address();
+    if (typeof address !== 'object' || address === null)
+      throw new Error('the test server has no port');
+    origin = `http://127.0.0.1:${address.port}`;
+  });
+
+  after(() => {
+    server?.close();
+  });
+
+  /** Runs the CLI as a process of its own, so the server above can answer it. */
+  async function audit(...args: string[]): Promise<{ status: number; findings: string[] }> {
+    const bin = join(repoRoot, 'packages/cli/src/bin.ts');
+    const { status, stdout } = await new Promise<{ status: number; stdout: string }>((resolve) => {
+      const child = execFile(
+        process.execPath,
+        [
+          '--no-deprecation',
+          '--import',
+          'tsx',
+          bin,
+          'audit',
+          origin,
+          '--advisory',
+          '--json',
+          ...args,
+        ],
+        { cwd: repoRoot },
+        (_error, text) => resolve({ status: child.exitCode ?? -1, stdout: text }),
+      );
+    });
+    const out: unknown = JSON.parse(stdout);
+    const findings = isRecord(out) && Array.isArray(out.findings) ? out.findings : [out];
+    return {
+      status,
+      findings: findings.map((f: unknown) =>
+        isRecord(f) && Array.isArray(f.themes)
+          ? `${String(f.rule)} ${String(f.selector)} ${f.themes.join('+')}`
+          : JSON.stringify(f),
+      ),
+    };
+  }
+
+  void test('finds each fault on the broken page, once for both themes', async () => {
+    assert.deepEqual(await audit('--route', '/broken'), {
+      status: 1,
+      findings: [
+        'audit-axis-drift #drifted light+dark',
+        'audit-axis-drift #tall light+dark',
+        'audit-handle-offset #handle light+dark',
+        'audit-nested-outline #inner light+dark',
+        'audit-hidden-nav header > button:nth-child(1) light+dark',
+        'audit-chroma-area #hero light+dark',
+        'audit-region-focus #region light+dark',
+      ],
+    });
+  });
+
+  void test('stays silent on trees, indents, wrapped rows, centred text, grids, tables, virtual lists and real controls', async () => {
+    assert.deepEqual(await audit('--route', '/intended', '--theme', 'light'), {
+      status: 0,
+      findings: [],
     });
   });
 });

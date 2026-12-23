@@ -4,8 +4,7 @@ import { type __unstable__loadDesignSystem, loadModule } from '@tailwindcss/node
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readConfig } from '../registry/config.ts';
+import { pathToFileURL } from 'node:url';
 import { closest, defined, distance } from './text.ts';
 import { PALETTE, splitVariants, utilityRoot } from './classes.ts';
 
@@ -58,27 +57,6 @@ export type Theme = {
   vocabulary: Map<string, Set<string>>;
   suggest(cls: string): string[];
 };
-
-/** styles.css of @caustic-ui/react, resolved from the consumer first, then from this workspace. */
-export function findStyles(cwd: string): string | undefined {
-  try {
-    const req = createRequire(join(cwd, 'package.json'));
-    const p = req.resolve('@caustic-ui/react/styles.css');
-    if (existsSync(p)) return p;
-  } catch {
-    /* not installed in the consumer */
-  }
-  // Components copied by `caustic add`: the stylesheet entry sits in the Caustic folder named by caustic.json.
-  try {
-    const copied = join(cwd, readConfig(cwd).dir, 'styles.css');
-    if (existsSync(copied)) return copied;
-  } catch {
-    /* no caustic.json */
-  }
-  const here = dirname(fileURLToPath(import.meta.url));
-  const local = join(here, '../../../react/src/styles.css');
-  return existsSync(local) ? local : undefined;
-}
 
 const cache = new Map<string, Promise<Theme>>();
 

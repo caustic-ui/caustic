@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "3af6746949c4",
+  "dsFingerprint": "b891b89ed544",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
@@ -33,12 +33,13 @@
     "packages/ir/src/grammar/archetypes/sticky-rail-workspace.ts": "e4898b76d61129635cc22c7fc6cefb05a7f308ce9ff8797332e2ba720745a8cf",
     "packages/ir/src/grammar/archetypes/threaded-prompt-stream.ts": "bebcc486080d7ca9d725405880fae05229ac2c1bfb3c498a05a2d2be4a56c736",
     "packages/ir/src/grammar/clause-checks.ts": "9db799fcb885dcc8ba9115f7cc87af8b3bfa962af22ef296ac408d1d229cad86",
-    "packages/ir/src/grammar/constitution.ts": "42a25b27c83e186f955b3ea170d8b934fa49d3a9ba8eb287dc3235354adc213a",
+    "packages/ir/src/grammar/constitution.ts": "0ed5d46e1599f04b2d0e4969fdad08d23a856d0ad8ac47587c4c1902aef4dbf6",
     "packages/ir/src/grammar/grammar-values.ts": "d57c92f52c3088218fd837b537bcca5505e5890bc78895af1a99d4ef987532be",
     "packages/ir/src/grammar/grammar.ts": "96bff4b191299e66198b4e2148116f7bb543f27c61625d2c447427cdb19a5462",
     "packages/ir/src/rules/archetype-graph-builder.ts": "460acfe7567371b24a4b5d8d76aa8a6a3e017c96d7773c2150aed9107ef072bc",
     "packages/ir/src/rules/archetype-graph.ts": "773e7bb758493e43c6de2209526a3533994c71c1463ba3a88788c520140a9501",
     "packages/ir/src/rules/archetype-routing.ts": "677f9ff605413ef129dc13724b1880070fa5087526659f7ac8b4b07a248f4245",
+    "packages/ir/src/rules/audit-rules.ts": "a01ffc2c4996b962f81e53c2b52b3c11ecc474bc15dd4020ce8b75e40463008b",
     "packages/ir/src/rules/check-rules.ts": "5efe997ef7dea73d9abb2cde94883debc4e06c22fd5695722ed07366f4a2caed",
     "packages/ir/src/rules/predicates.ts": "3f16a70490efbebb960bf0f6fa03595e26670303c68839a90715ca4c7e7a122d",
     "packages/ir/src/rules/wording-linter.ts": "e7c8c766d31e8c9e8361e1c142a56ccf05e5e5fa3551a33b5cd2189fe68e0acb",

@@ -10,6 +10,7 @@ export * from './grammar/grammar-values.ts';
 export * from './grammar/archetypes/index.ts';
 export * from './rules/predicates.ts';
 export * from './rules/check-rules.ts';
+export * from './rules/audit-rules.ts';
 export * from './rules/wording-linter.ts';
 export * from './rules/archetype-routing.ts';
 export * from './rules/archetype-graph-builder.ts';

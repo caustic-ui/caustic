@@ -17,10 +17,11 @@ import {
 import { analyzeCssFile } from './css.ts';
 import { docsFor, isRuleId, ruleIds, rules, type RuleId, type Severity } from './rules.ts';
 import { readConfig as readCausticJson } from '../registry/config.ts';
-import { findStyles, loadTheme, type Theme } from './theme.ts';
+import { loadTheme, type Theme } from './theme.ts';
 import { defined } from './text.ts';
 import { catalogFile, collectInfo } from '../info.ts';
 import { run as npx } from '../run.ts';
+import { findStyles } from '../styles.ts';
 
 export type CheckOptions = {
   rules?: string[];

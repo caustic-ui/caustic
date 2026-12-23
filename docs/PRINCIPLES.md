@@ -13,7 +13,7 @@ Design rationale (why monochrome ink-first, why opaque matte, why Polar rhythm) 
 | Choose the component that fits what you need | `npx @caustic-ui/cli find "<need>"`, section 2 and section 3 |
 | Learn the props, style axes, and examples of a component | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `npx @caustic-ui/cli prompt <id>`, section 4 |
 | Configure fonts, copy editable source, or run the local MCP server | `npx @caustic-ui/cli fonts`, `npx @caustic-ui/cli add <id…> --install`, `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` |
-| Check your screen visually and statically | section 5, `npx @caustic-ui/cli check <files…>` |
+| Check your screen visually and statically | section 5, `npx @caustic-ui/cli check <files…>`, `npx @caustic-ui/cli audit <url>` |
 | Assemble or adapt components (or decide when none fits) | section 6 |
 | Create or modify a Caustic component | [CONTRIBUTING.md](../.github/CONTRIBUTING.md) |
 
@@ -158,7 +158,7 @@ Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have
 
 ### 5.2 Visual & UX review checklist
 
-After building a screen, check these principles visually:
+After building a screen, run `npx @caustic-ui/cli audit <url>` on it (section 5.4), then check these principles visually:
 
 - **Monochrome ink first & emphasis budget:** Neutral gray chrome, inverse ink for primary emphasis, at most one `Button variant="solid"` per viewport band, one more per open floating layer, every other element on the rung of its role (`EL2`), and chromatic color strictly for status or category meaning.
 - **Boundary escalation (`BL1`–`BL3`) & overlay-only default shadow:** Escalate strictly `Space -> Surface -> 1px Hairline` without redundant borders (no outline border on a resting `bg-surface` sheet over `bg-bg`, no card inside a card, no resting `shadow-edge` combined with floating `shadow-sm/md/lg`, zero shadow or ring on `SegmentedControl` thumbs, and muted `bg-fill-selected` on active sidebar/nav rows rather than `bg-surface` or `bg-surface-raised`). Only overlay/floating components (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker`/`ColorPicker` popups, `AgentRequest` review) default to `shadow >= sm`; inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `shadow="none"`, while `Composer` and `ScrollRail` carry no resting drop shadow and expose no `shadow` prop (color/canvas drag thumbs keep `--cs-elevation-thumb`).
@@ -178,6 +178,10 @@ Run `npx @caustic-ui/cli check <files…>` after writing UI code and fix every e
 - **Motion, Accessibility & Ops:** literal/overshooting motion (`motion-literal`, `motion-overshoot`), static-element clicks/tabIndex/alt/aria-hidden (`a11y-click-on-static`, `a11y-tabindex-positive`, `a11y-img-alt`, `a11y-aria-hidden-focusable`), and CLI/package version drift (`cli-version-mismatch`). Run `npx @caustic-ui/cli check --list-rules` for all rules.
 
 Exit code `0` passes, `1` indicates findings to fix, and `2` indicates an environment/catalog read error.
+
+### 5.4 Checking the running app (`caustic audit`)
+
+Run `npx @caustic-ui/cli audit <url>` on the running app. It measures what code does not show: list rows off their shared start or height (`audit-axis-drift`), resize handles beside their line (`audit-handle-offset`), focus rings around regions (`audit-region-focus`), an outline directly inside an outline (`audit-nested-outline`), navigation or search hidden behind a menu button at desktop widths (`audit-hidden-nav`), and the share of strong colour (`audit-chroma-area`, advisory). It only reads the page and presses Tab. It needs Playwright, and its exit codes are those of `check`.
 
 ## 6. Composition and variants
 
