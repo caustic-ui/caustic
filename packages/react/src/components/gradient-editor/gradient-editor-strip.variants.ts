@@ -1,5 +1,5 @@
 import { cva } from 'class-variance-authority';
-import { blockRadiusClass, subtleEdgeClass, type BlockRadius } from '../../lib/common-props.ts';
+import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // GradientEditor.Strip. The part's common props map onto axes with their own names (barSize, stripRadius, barVariant)
@@ -32,7 +32,7 @@ type GradientStripBarVariantAxes = {
 
 /**
  * The ramp over a checkerboard. The variant is the emphasis of its edge: outline is the 1px swatch.edge hairline (today);
- * soft = a 2px soft 3 ring outside; subtle = that ring plus a 1px border edge inside; ghost = no edge. Disabled takes the disabled.border edge.
+ * soft = a 2px soft 3 ring outside; subtle is deprecated and renders like soft; ghost = no edge. Disabled takes the disabled.border edge.
  */
 export const gradientStripBarVariants: VariantFn<GradientStripBarVariantAxes> = cva(
   [
@@ -43,7 +43,7 @@ export const gradientStripBarVariants: VariantFn<GradientStripBarVariantAxes> = 
   {
     variants: {
       barVariant: {
-        subtle: `shadow-[0_0_0_2px_var(--cs-color-surface-muted)] ${subtleEdgeClass.neutral}`,
+        subtle: 'shadow-[0_0_0_2px_var(--cs-color-surface-muted)]',
         soft: 'shadow-[0_0_0_2px_var(--cs-color-surface-muted)]',
         outline: 'shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]',
         ghost: 'shadow-none',

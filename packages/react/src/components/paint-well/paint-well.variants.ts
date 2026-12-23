@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type PaintWellVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -23,7 +24,7 @@ export const paintWellVariants: VariantFn<PaintWellVariantAxes> = cva(
       },
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'ghost', radius: 'none' },
+    defaultVariants: { variant: emphasisDefault.PaintWell, radius: 'none' },
   },
 );
 

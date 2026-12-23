@@ -1893,7 +1893,7 @@
           "type": "'flush' | 'separated'",
           "default": "flush",
           "required": false,
-          "description": "Visual form: flush hairline rows (default) or separated matte surface cards.",
+          "description": "Visual form: flush hairline rows (default) or separated matte surface cards. Role: nested-container = flush, section-container = separated.",
           "values": [
             "flush",
             "separated"
@@ -2005,7 +2005,7 @@
             "type": "'flush' | 'separated'",
             "default": "flush",
             "required": false,
-            "description": "Visual form: flush hairline rows (default) or separated matte surface cards.",
+            "description": "Visual form: flush hairline rows (default) or separated matte surface cards. Role: nested-container = flush, section-container = separated.",
             "values": [
               "flush",
               "separated"
@@ -2466,13 +2466,19 @@
           "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
           "default": "ghost",
           "required": false,
-          "description": "Box emphasis; ghost (default) is the bare tree.",
+          "description": "Box emphasis; ghost (default) is the bare tree. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "subtle",
             "soft",
             "outline",
             "ghost"
-          ]
+          ],
+          "deprecatedValues": [
+            "subtle"
+          ],
+          "replacements": {
+            "subtle": "variant=\"soft\""
+          }
         },
         "worker": {
           "type": "{ name: ReactNode; meta?: ReactNode }",
@@ -2562,13 +2568,19 @@
             "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Box emphasis; ghost (default) is the bare tree.",
+            "description": "Box emphasis; ghost (default) is the bare tree. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "subtle",
               "soft",
               "outline",
               "ghost"
-            ]
+            ],
+            "deprecatedValues": [
+              "subtle"
+            ],
+            "replacements": {
+              "subtle": "variant=\"soft\""
+            }
           },
           "worker": {
             "type": "{ name: ReactNode; meta?: ReactNode }",
@@ -2586,7 +2598,7 @@
             "ghost"
           ],
           "default": "ghost",
-          "description": "ghost (default) = the bare tree, no box. soft = the bg-surface fill, 12px padding. subtle = the soft face plus a 1px inside border; use it when the box needs its edge. outline = no fill, a 1px border edge. The rows keep their own text colours. The tree has no tone. solid is not offered: a tree box is a tint or an edge, never a solid face.",
+          "description": "ghost (default) = the bare tree, no box. soft = the bg-surface fill, 12px padding. subtle is deprecated and renders like soft. outline = no fill, a 1px border edge. The rows keep their own text colours. The tree has no tone. solid is not offered: a tree box is a tint or an edge, never a solid face.",
           "owner": "root"
         },
         "radius": {
@@ -2959,7 +2971,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation).",
+          "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation). Role: notice = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -3104,7 +3116,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation).",
+            "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation). Role: notice = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -3470,9 +3482,9 @@
         },
         "variant": {
           "type": "'soft' | 'outline'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "outline (default) = matte surface with a 1px status edge; soft = tinted status wash fill with no edge.",
+          "description": "soft (default) = tinted status wash fill with no edge; outline = matte surface with a 1px status edge. Role: notice = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline"
@@ -3544,9 +3556,9 @@
           },
           "variant": {
             "type": "'soft' | 'outline'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "outline (default) = matte surface with a 1px status edge; soft = tinted status wash fill with no edge.",
+            "description": "soft (default) = tinted status wash fill with no edge; outline = matte surface with a 1px status edge. Role: notice = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline"
@@ -3560,8 +3572,8 @@
             "soft",
             "outline"
           ],
-          "default": "outline",
-          "description": "outline (default) = matte surface with a 1px status -edge border, text ink and status icon; soft = status -wash fill with -text ink and no edge, with soft buttons inside.",
+          "default": "soft",
+          "description": "soft (default) = status -wash fill with -text ink and no edge, with soft buttons inside; outline = matte surface with a 1px status -edge border, text ink and status icon.",
           "owner": "root"
         },
         "tone": {
@@ -3649,7 +3661,7 @@
         "notes": [
           "Info, success and warning render role=\"status\" (polite); danger renders role=\"alert\" (assertive).",
           "The tone is carried by the message text, not by color alone; the icon is aria-hidden.",
-          "The message uses the text ink on the surface (outline, default) or the status -text on its -wash (soft); the status icon is the 3 : 1 mark. Actions from the actions prop are Buttons in the alert tone (solid / soft keep their own text contrast); controls without a tone in the free action content and the dismiss button take the alert tone through the tone scope."
+          "The message uses the status -text on its -wash (soft, default) or the text ink on the surface (outline); the status icon is the 3 : 1 mark. Actions from the actions prop are Buttons in the alert tone (solid / soft keep their own text contrast); controls without a tone in the free action content and the dismiss button take the alert tone through the tone scope."
         ]
       },
       "flags": {
@@ -4004,7 +4016,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Well emphasis.",
+          "description": "Well emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -4108,7 +4120,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis.",
+            "description": "Well emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -4125,7 +4137,7 @@
             "ghost"
           ],
           "default": "soft",
-          "description": "The well: soft = bg-bg-sunken with the border-subtle hairline (default); outline = a 1px tone border, no fill; ghost = no well.",
+          "description": "The well: soft = bg-bg-sunken, with one faint edge in dark (default); outline = a 1px tone border, no fill; ghost = no well.",
           "owner": "root"
         },
         "radius": {
@@ -4329,7 +4341,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Face emphasis.",
+          "description": "Face emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -4413,7 +4425,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Face emphasis.",
+            "description": "Face emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -4430,7 +4442,7 @@
             "ghost"
           ],
           "default": "soft",
-          "description": "The face: soft = bg-bg-sunken with the 1px border ring (default); outline = a 1px tone border, no fill; ghost = no face, the needle alone.",
+          "description": "The face: soft = bg-bg-sunken, with one faint edge in dark (default); outline = a 1px tone border, no fill; ghost = no face, the needle alone.",
           "owner": "root"
         },
         "radius": {
@@ -4877,7 +4889,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -4944,7 +4956,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -5035,7 +5047,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -8144,7 +8156,7 @@
           "type": "'ghost' | 'soft'",
           "default": "ghost",
           "required": false,
-          "description": "Row face (ghost = none).",
+          "description": "Row face (ghost = none). Role: nested-container = ghost, section-container = soft.",
           "values": [
             "ghost",
             "soft"
@@ -8194,7 +8206,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Row face (ghost = none).",
+            "description": "Row face (ghost = none). Role: nested-container = ghost, section-container = soft.",
             "values": [
               "ghost",
               "soft"
@@ -8239,7 +8251,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -8523,7 +8535,7 @@
           "type": "'solid' | 'soft' | 'outline' | 'ghost'",
           "default": "solid",
           "required": false,
-          "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action).",
+          "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action). Role: primary-action = solid, secondary-action = soft, tertiary-action = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "solid",
             "soft",
@@ -8622,7 +8634,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "solid",
             "required": false,
-            "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action).",
+            "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action). Role: primary-action = solid, secondary-action = soft, tertiary-action = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -8851,7 +8863,7 @@
           "type": "'soft' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Track emphasis.",
+          "description": "Track emphasis. Role: field = soft, inline-control = ghost.",
           "values": [
             "soft",
             "ghost"
@@ -8906,7 +8918,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track emphasis.",
+            "description": "Track emphasis. Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -9785,13 +9797,14 @@
           ]
         },
         "variant": {
-          "type": "'surface' | 'outline'",
+          "type": "'surface' | 'outline' | 'ghost'",
           "default": "surface",
           "required": false,
-          "description": "The emphasis. See the variant axis.",
+          "description": "The emphasis: surface on the page, ghost inside another surface unless set. See the variant axis. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "surface",
-            "outline"
+            "outline",
+            "ghost"
           ]
         }
       },
@@ -9859,13 +9872,14 @@
             ]
           },
           "variant": {
-            "type": "'surface' | 'outline'",
+            "type": "'surface' | 'outline' | 'ghost'",
             "default": "surface",
             "required": false,
-            "description": "The emphasis. See the variant axis.",
+            "description": "The emphasis: surface on the page, ghost inside another surface unless set. See the variant axis. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
-              "outline"
+              "outline",
+              "ghost"
             ]
           }
         },
@@ -9934,10 +9948,11 @@
         "variant": {
           "values": [
             "surface",
-            "outline"
+            "outline",
+            "ghost"
           ],
           "default": "surface",
-          "description": "Emphasis: surface (default) is a borderless matte bg-surface container separated by luminance; outline is a transparent schematic container with a crisp 1px border (hover:border-strong).",
+          "description": "Emphasis: surface (default on the page) is a borderless matte bg-surface container separated by luminance; ghost (default inside a Dialog, Sheet, Popover, SidePanel, FloatingPanel, SettingsList or WellCard panel) has no fill, edge or inset, so its content lines up with the surface around it; outline is a transparent schematic container with a crisp 1px border (hover:border-strong).",
           "owner": "root"
         },
         "radius": {
@@ -10654,7 +10669,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Space switch variant.",
+          "description": "Space switch variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -10753,7 +10768,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Space switch variant.",
+            "description": "Space switch variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -11725,7 +11740,7 @@
           "type": "'surface' | 'outline'",
           "default": "surface",
           "required": false,
-          "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline).",
+          "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "surface",
             "outline"
@@ -11859,7 +11874,7 @@
             "type": "'surface' | 'outline'",
             "default": "surface",
             "required": false,
-            "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline).",
+            "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
               "outline"
@@ -12284,7 +12299,7 @@
           "type": "'surface' | 'outline'",
           "default": "surface",
           "required": false,
-          "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile).",
+          "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "surface",
             "outline"
@@ -12420,7 +12435,7 @@
             "type": "'surface' | 'outline'",
             "default": "surface",
             "required": false,
-            "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile).",
+            "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
               "outline"
@@ -12732,11 +12747,12 @@
           ]
         },
         "variant": {
-          "type": "'outline' | 'ghost'",
-          "default": "outline",
+          "type": "'surface' | 'outline' | 'ghost'",
+          "default": "surface",
           "required": false,
-          "description": "Card emphasis: outline (default) or ghost.",
+          "description": "Card emphasis: surface (default), ghost (default inside another surface) or outline. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
+            "surface",
             "outline",
             "ghost"
           ]
@@ -12823,11 +12839,12 @@
             ]
           },
           "variant": {
-            "type": "'outline' | 'ghost'",
-            "default": "outline",
+            "type": "'surface' | 'outline' | 'ghost'",
+            "default": "surface",
             "required": false,
-            "description": "Card emphasis: outline (default) or ghost.",
+            "description": "Card emphasis: surface (default), ghost (default inside another surface) or outline. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
+              "surface",
               "outline",
               "ghost"
             ]
@@ -12952,11 +12969,12 @@
       "variants": {
         "variant": {
           "values": [
+            "surface",
             "outline",
             "ghost"
           ],
-          "default": "outline",
-          "description": "Card emphasis. outline (default) = bg-surface with the 1px inset edge (border-subtle); ghost = no fill and no edge. The card has no tone.",
+          "default": "surface",
+          "description": "Card emphasis. surface (default) = bg-surface, no edge; outline = bg-surface with the 1px inset edge (border-subtle); ghost = no fill and no edge, the default inside another surface. The card has no tone.",
           "owner": "root"
         },
         "radius": {
@@ -15141,9 +15159,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Face of the field (outline, soft, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup).",
+          "description": "Face of the field (soft by default, outline, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -15371,9 +15389,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Face of the field (outline, soft, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup).",
+            "description": "Face of the field (soft by default, outline, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -15458,7 +15476,7 @@
             "soft",
             "ghost"
           ],
-          "default": "outline",
+          "default": "soft",
           "owner": "root"
         },
         "addons": {
@@ -16679,7 +16697,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.",
+          "description": "The box emphasis. soft (default) = sunken bg-bg-sunken, with one faint edge in dark; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -16764,7 +16782,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.",
+            "description": "The box emphasis. soft (default) = sunken bg-bg-sunken, with one faint edge in dark; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -16781,7 +16799,7 @@
             "ghost"
           ],
           "default": "soft",
-          "description": "The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.",
+          "description": "The box emphasis. soft (default) = sunken bg-bg-sunken, with one faint edge in dark; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.",
           "owner": "root"
         },
         "radius": {
@@ -17060,11 +17078,10 @@
           "description": "Left summary text."
         },
         "variant": {
-          "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+          "type": "'soft' | 'outline' | 'ghost'",
           "required": false,
-          "description": "The round columns. subtle = the track with a 1px border edge; soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.",
+          "description": "The round columns. soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.",
           "values": [
-            "subtle",
             "soft",
             "outline",
             "ghost"
@@ -17169,11 +17186,10 @@
             "description": "Left summary text."
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "The round columns. subtle = the track with a 1px border edge; soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.",
+            "description": "The round columns. soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -17496,7 +17512,7 @@
           "type": "'soft' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Well emphasis: soft (default) or ghost.",
+          "description": "Well emphasis: soft (default) or ghost. Role: field = soft, inline-control = ghost.",
           "values": [
             "soft",
             "ghost"
@@ -17563,7 +17579,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis: soft (default) or ghost.",
+            "description": "Well emphasis: soft (default) or ghost. Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -17651,7 +17667,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline).",
+            "description": "Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline). Role: section-container = soft, nested-container = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -18705,7 +18721,7 @@
         "variant": {
           "type": "'soft' | 'outline' | 'ghost'",
           "required": false,
-          "description": "Common prop. Forwarded to the PickerTrigger: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline trigger).",
+          "description": "Common prop. Forwarded to the PickerTrigger: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline trigger). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -18838,7 +18854,7 @@
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Common prop. Forwarded to the PickerTrigger: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline trigger).",
+            "description": "Common prop. Forwarded to the PickerTrigger: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline trigger). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -20440,7 +20456,7 @@
         "variant": {
           "type": "'soft' | 'outline' | 'ghost'",
           "required": false,
-          "description": "Face of the control inside the field: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline.",
+          "description": "Face of the control inside the field: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -20551,7 +20567,7 @@
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Face of the control inside the field: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline.",
+            "description": "Face of the control inside the field: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -22482,9 +22498,9 @@
         },
         "variant": {
           "type": "'soft' | 'outline' | 'ghost'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input.",
+          "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -22653,9 +22669,9 @@
           },
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input.",
+            "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -22720,11 +22736,10 @@
             "description": "Color stops: position 0-100 (whole percent) and a CSS color."
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Emphasis of the bar edge: outline (default), subtle, soft or ghost.",
+            "description": "Emphasis of the bar edge: outline (default), soft or ghost. subtle is deprecated and renders like soft.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -23538,7 +23553,7 @@
           "type": "'solid' | 'soft' | 'outline' | 'ghost'",
           "default": "ghost",
           "required": false,
-          "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).",
+          "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "solid",
             "soft",
@@ -23630,7 +23645,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).",
+            "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -24229,9 +24244,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Field emphasis: outline (default matte field with quiet border-subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+          "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -24308,9 +24323,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte field with quiet border-subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -24326,8 +24341,8 @@
             "soft",
             "ghost"
           ],
-          "default": "outline",
-          "description": "Emphasis (default = outline). outline = matte surface fill with a quiet 1px border-subtle resting edge that crisps to border on hover/focus; soft = recessed borderless fill with no hairline edge; ghost = bare inline field with fill-hover.",
+          "default": "soft",
+          "description": "Emphasis (default = soft). soft = recessed fill, with no edge in light and one faint edge in dark; outline = matte surface fill with a quiet 1px border-subtle resting edge that crisps to border on hover/focus; ghost = bare inline field with fill-hover.",
           "owner": "root"
         },
         "addons": {
@@ -24523,12 +24538,11 @@
           ]
         },
         "variant": {
-          "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+          "type": "'soft' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Emphasis of the bound selectors.",
+          "description": "Emphasis of the bound selectors. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
-            "subtle",
             "soft",
             "outline",
             "ghost"
@@ -24585,12 +24599,11 @@
             ]
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Emphasis of the bound selectors.",
+            "description": "Emphasis of the bound selectors. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -24730,7 +24743,6 @@
         },
         "variant": {
           "values": [
-            "subtle",
             "soft",
             "outline",
             "ghost"
@@ -25375,7 +25387,7 @@
           "type": "'grouped' | 'ghost'",
           "default": "grouped",
           "required": false,
-          "description": "List surface; see the variant axis.",
+          "description": "List surface; see the variant axis. Role: section-container = grouped, nested-container = ghost.",
           "values": [
             "grouped",
             "ghost"
@@ -25558,7 +25570,7 @@
             "type": "'grouped' | 'ghost'",
             "default": "grouped",
             "required": false,
-            "description": "List surface; see the variant axis.",
+            "description": "List surface; see the variant axis. Role: section-container = grouped, nested-container = ghost.",
             "values": [
               "grouped",
               "ghost"
@@ -25752,7 +25764,7 @@
             "ghost"
           ],
           "default": "grouped",
-          "description": "List surface. grouped (default) = borderless matte bg-surface container with quiet border-subtle row dividers; ghost = bare transparent rows. The list has no tone.",
+          "description": "List surface. grouped (default) = borderless matte bg-surface container with quiet border-subtle row dividers; ghost = bare transparent rows, the default inside another surface. The list has no tone.",
           "owner": "root"
         },
         "radius": {
@@ -26320,7 +26332,7 @@
           "type": "'surface' | 'ghost'",
           "default": "surface",
           "required": false,
-          "description": "Surface emphasis.",
+          "description": "Surface emphasis. Role: section-container = surface, nested-container = ghost.",
           "values": [
             "surface",
             "ghost"
@@ -26399,7 +26411,7 @@
             "type": "'surface' | 'ghost'",
             "default": "surface",
             "required": false,
-            "description": "Surface emphasis.",
+            "description": "Surface emphasis. Role: section-container = surface, nested-container = ghost.",
             "values": [
               "surface",
               "ghost"
@@ -26453,7 +26465,7 @@
             "ghost"
           ],
           "default": "surface",
-          "description": "Surface emphasis. surface (default) = borderless matte bg-surface container; ghost = bare transparent key-value rows (row dividers stay). The component has no tone.",
+          "description": "Surface emphasis. surface (default) = borderless matte bg-surface container; ghost = bare transparent key-value rows (row dividers stay), the default inside another surface. The component has no tone.",
           "owner": "root"
         },
         "termWidth": {
@@ -26744,7 +26756,7 @@
           "type": "'soft' | 'ghost'",
           "default": "ghost",
           "required": false,
-          "description": "Face emphasis: soft or ghost. Default ghost.",
+          "description": "Face emphasis: soft or ghost. Default ghost. Role: inline-control = ghost, secondary-action = soft.",
           "values": [
             "soft",
             "ghost"
@@ -26843,7 +26855,7 @@
             "type": "'soft' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Face emphasis: soft or ghost. Default ghost.",
+            "description": "Face emphasis: soft or ghost. Default ghost. Role: inline-control = ghost, secondary-action = soft.",
             "values": [
               "soft",
               "ghost"
@@ -27961,13 +27973,19 @@
           "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
+          "description": "Look of the message: soft (default), ghost (no face, edge or inset) or outline. subtle is deprecated and renders like soft. Role: section-container = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "subtle",
             "outline",
             "ghost"
-          ]
+          ],
+          "deprecatedValues": [
+            "subtle"
+          ],
+          "replacements": {
+            "subtle": "variant=\"soft\""
+          }
         }
       },
       "exportProps": {
@@ -28039,13 +28057,19 @@
             "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
+            "description": "Look of the message: soft (default), ghost (no face, edge or inset) or outline. subtle is deprecated and renders like soft. Role: section-container = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "subtle",
               "outline",
               "ghost"
-            ]
+            ],
+            "deprecatedValues": [
+              "subtle"
+            ],
+            "replacements": {
+              "subtle": "variant=\"soft\""
+            }
           }
         },
         "MessageCode": {}
@@ -28059,7 +28083,7 @@
             "ghost"
           ],
           "default": "soft",
-          "description": "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge; ghost = no face, no edge and no inset, so the text reads as prose on the page (an agent reply). solid is not offered. Who is speaking is the parent's business: align, name or mark the turn outside the message.",
+          "description": "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle is deprecated and renders like soft; outline = no face and a 1px border-strong edge; ghost = no face, no edge and no inset, so the text reads as prose on the page (an agent reply). solid is not offered. Who is speaking is the parent's business: align, name or mark the turn outside the message.",
           "owner": "root"
         },
         "radius": {
@@ -28342,7 +28366,7 @@
           "type": "'ghost' | 'soft'",
           "default": "ghost",
           "required": false,
-          "description": "Container style: ghost (default) or soft.",
+          "description": "Container style: ghost (default) or soft. Role: nested-container = ghost, section-container = soft.",
           "values": [
             "ghost",
             "soft"
@@ -28432,7 +28456,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Container style: ghost (default) or soft.",
+            "description": "Container style: ghost (default) or soft. Role: nested-container = ghost, section-container = soft.",
             "values": [
               "ghost",
               "soft"
@@ -29099,9 +29123,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Field emphasis: outline (default matte surface with subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field).",
+          "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -29245,9 +29269,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte surface with subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field).",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -29263,8 +29287,8 @@
             "soft",
             "ghost"
           ],
-          "default": "outline",
-          "description": "Field emphasis, the same family as Input. outline (default): matte surface background with a quiet border-subtle resting edge crispening on hover/focus; soft: recessed borderless fill; ghost: bare inline field with fill-hover.",
+          "default": "soft",
+          "description": "Field emphasis, the same family as Input. soft (default): recessed fill, with one faint edge in dark; outline: matte surface background with a quiet border-subtle resting edge; ghost: bare inline field with fill-hover.",
           "owner": "root"
         }
       },
@@ -29539,9 +29563,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Field emphasis: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field).",
+          "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -29655,9 +29679,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field).",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -29673,8 +29697,8 @@
             "soft",
             "ghost"
           ],
-          "default": "outline",
-          "description": "Field emphasis. outline (default) = matte surface face with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline field without border, for use inside a FloatingBar.",
+          "default": "soft",
+          "description": "Field emphasis. soft (default) = recessed fill, with one faint edge in dark; outline = matte surface face with a quiet border-subtle edge; ghost = bare inline field without border, for use inside a FloatingBar.",
           "owner": "root"
         }
       },
@@ -29897,9 +29921,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Cell face. outline (default) = matte surface squircle with quiet 1px border; soft = borderless recessed bg-bg-sunken cells. Invalid swaps the edge to danger.",
+          "description": "Cell face. soft (default) = recessed bg-bg-sunken cells; outline = matte surface squircle with a quiet 1px border. Invalid swaps the edge to danger. Role: field = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft"
@@ -30002,9 +30026,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Cell face. outline (default) = matte surface squircle with quiet 1px border; soft = borderless recessed bg-bg-sunken cells. Invalid swaps the edge to danger.",
+            "description": "Cell face. soft (default) = recessed bg-bg-sunken cells; outline = matte surface squircle with a quiet 1px border. Invalid swaps the edge to danger. Role: field = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft"
@@ -30018,8 +30042,8 @@
             "outline",
             "soft"
           ],
-          "default": "outline",
-          "description": "Cell face (OtpInput passes it to every cell). outline (default) = matte surface fill with quiet 1px border edge, inverting to ink on fill; soft = borderless recessed bg-bg-sunken cells. Invalid adds a danger edge; focus adds the ring on top.",
+          "default": "soft",
+          "description": "Cell face (OtpInput passes it to every cell). soft (default) = recessed bg-bg-sunken cells, with one faint edge in dark; outline = matte surface fill with a quiet 1px border edge. A filled cell inverts to ink. Invalid adds a danger edge; focus adds the ring on top.",
           "owner": "root"
         },
         "radius": {
@@ -30933,7 +30957,7 @@
           "type": "'ghost' | 'soft'",
           "default": "ghost",
           "required": false,
-          "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised.",
+          "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised. Role: tertiary-action = ghost, secondary-action = soft.",
           "values": [
             "ghost",
             "soft"
@@ -31011,7 +31035,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised.",
+            "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised. Role: tertiary-action = ghost, secondary-action = soft.",
             "values": [
               "ghost",
               "soft"
@@ -31316,7 +31340,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "ghost",
           "required": false,
-          "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.",
+          "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -31499,7 +31523,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.",
+            "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -31716,7 +31740,7 @@
       ],
       "guidance": [
         "It has no popup logic: pass aria-haspopup, aria-expanded and the open handler, or use asChild under a trigger.",
-        "Use outline (default) for form fields, soft for recessed borderless triggers, and ghost for inline triggers; bare is for Select/Combobox wrappers."
+        "Use soft (default) for form fields and ghost for inline triggers; bare is for Select/Combobox wrappers."
       ],
       "labelRequired": true,
       "import": "import { PickerTrigger, PickerTriggerChevron } from '@caustic-ui/react';",
@@ -31796,9 +31820,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "outline (default) = matte surface with quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.",
+          "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -31883,9 +31907,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "outline (default) = matte surface with quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.",
+            "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -31915,8 +31939,8 @@
             "ghost",
             "bare"
           ],
-          "default": "outline",
-          "description": "outline (default) = matte surface fill with a quiet border-subtle resting edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook for Select and Combobox.",
+          "default": "soft",
+          "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface fill with a quiet border-subtle resting edge; ghost = bare inline trigger with fill-hover; bare = unstyled hook for Select and Combobox.",
           "owner": "root"
         },
         "radius": {
@@ -33799,7 +33823,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "ghost",
           "required": false,
-          "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow.",
+          "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -34031,7 +34055,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow.",
+            "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -34744,7 +34768,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "ghost",
           "required": false,
-          "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.",
+          "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -34809,7 +34833,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.",
+            "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -36742,7 +36766,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment.",
+          "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -36845,7 +36869,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment.",
+            "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -37159,9 +37183,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Field emphasis, as Input (inside a Field the Field variant is the default): outline (default) = matte surface with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.",
+          "description": "Field emphasis, as Input (inside a Field the Field variant is the default): soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -37259,9 +37283,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis, as Input (inside a Field the Field variant is the default): outline (default) = matte surface with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.",
+            "description": "Field emphasis, as Input (inside a Field the Field variant is the default): soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -37303,8 +37327,8 @@
             "soft",
             "ghost"
           ],
-          "default": "outline",
-          "description": "Field emphasis, as Input (inside a Field the Field variant is the default): outline (default) = matte surface with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.",
+          "default": "soft",
+          "description": "Field emphasis, as Input (inside a Field the Field variant is the default): soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.",
           "owner": "root"
         }
       },
@@ -37846,7 +37870,7 @@
           "type": "'surface' | 'ghost' | 'bare'",
           "default": "surface",
           "required": false,
-          "description": "SettingsList: surface emphasis, surface by default.",
+          "description": "SettingsList: surface emphasis, surface by default. Role: section-container = surface, nested-container = ghost.",
           "values": [
             "surface",
             "ghost",
@@ -37932,7 +37956,7 @@
             "type": "'surface' | 'ghost' | 'bare'",
             "default": "surface",
             "required": false,
-            "description": "SettingsList: surface emphasis, surface by default.",
+            "description": "SettingsList: surface emphasis, surface by default. Role: section-container = surface, nested-container = ghost.",
             "values": [
               "surface",
               "ghost",
@@ -38060,7 +38084,7 @@
             "bare"
           ],
           "default": "surface",
-          "description": "Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay). bare: only the header is drawn and the children render untouched (no face, inset, divider or clip), for a Table or a card grid that draws its own surface.",
+          "description": "Surface emphasis. surface (default): borderless matte bg-surface card with quiet border-subtle row dividers. ghost: bare transparent rows (row dividers stay), the default inside another surface. bare: only the header is drawn and the children render untouched (no face, inset, divider or clip), for a Table or a card grid that draws its own surface.",
           "owner": "root"
         },
         "radius": {
@@ -40588,7 +40612,7 @@
         "control": {
           "type": "ReactNode",
           "required": false,
-          "description": "Compact field in the third column: an Input or NumberField with variant outline, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
+          "description": "Compact field in the third column: an Input or NumberField, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
         },
         "disabled": {
           "type": "boolean",
@@ -40714,7 +40738,7 @@
           "type": "'soft' | 'outline' | 'ghost'",
           "default": "ghost",
           "required": false,
-          "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.",
+          "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "soft",
             "outline",
@@ -40742,7 +40766,7 @@
           "control": {
             "type": "ReactNode",
             "required": false,
-            "description": "Compact field in the third column: an Input or NumberField with variant outline, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
+            "description": "Compact field in the third column: an Input or NumberField, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
           },
           "disabled": {
             "type": "boolean",
@@ -40888,7 +40912,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.",
+            "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -41658,7 +41682,7 @@
           "type": "'ghost' | 'soft' | 'outline'",
           "default": "ghost",
           "required": false,
-          "description": "Section container (see variants).",
+          "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "ghost",
             "soft",
@@ -41812,7 +41836,7 @@
             "type": "'ghost' | 'soft' | 'outline'",
             "default": "ghost",
             "required": false,
-            "description": "Section container (see variants).",
+            "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "ghost",
               "soft",
@@ -43165,11 +43189,12 @@
           "description": "Content of the toolbar row (search field, filter and primary buttons; use a flexible spacer to push actions to the end)."
         },
         "variant": {
-          "type": "'outline' | 'ghost'",
-          "default": "outline",
+          "type": "'surface' | 'outline' | 'ghost'",
+          "default": "surface",
           "required": false,
-          "description": "Container look (see variants).",
+          "description": "Container look (see variants). Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
+            "surface",
             "outline",
             "ghost"
           ]
@@ -43328,11 +43353,12 @@
             "description": "Content of the toolbar row (search field, filter and primary buttons; use a flexible spacer to push actions to the end)."
           },
           "variant": {
-            "type": "'outline' | 'ghost'",
-            "default": "outline",
+            "type": "'surface' | 'outline' | 'ghost'",
+            "default": "surface",
             "required": false,
-            "description": "Container look (see variants).",
+            "description": "Container look (see variants). Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
+              "surface",
               "outline",
               "ghost"
             ]
@@ -43342,11 +43368,12 @@
       "variants": {
         "variant": {
           "values": [
+            "surface",
             "outline",
             "ghost"
           ],
-          "default": "outline",
-          "description": "Container face and matching header. outline (default) = matte bg-surface container + bg-bg-sunken header + quiet border-subtle hairlines. ghost = bare hairline table with no fill or outer border and a transparent header, so it sits on the page or inside a Popover or Card without a band; with maxHeight its sticky header takes the page fill (bg). A table is a layout component and has no tone.",
+          "default": "surface",
+          "description": "Container face and matching header. surface (default) = matte bg-surface container with quiet border-subtle row dividers and no outer edge. outline = the same with a 1px border-subtle edge. ghost = bare table with no fill or outer edge and a transparent header, the default inside another surface such as a Popover or Card; with maxHeight its sticky header takes the page fill (bg). A table is a layout component and has no tone.",
           "owner": "root"
         },
         "radius": {
@@ -44162,9 +44189,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Field face (see variants).",
+          "description": "Field face (see variants). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -44270,9 +44297,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field face (see variants).",
+            "description": "Field face (see variants). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -44288,8 +44315,8 @@
             "soft",
             "ghost"
           ],
-          "default": "outline",
-          "description": "The field face. outline (default) = matte surface face with a quiet border-subtle resting edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover.",
+          "default": "soft",
+          "description": "The field face. soft (default) = recessed fill, with one faint edge in dark; outline = matte surface face with a quiet border-subtle resting edge; ghost = bare inline field with fill-hover.",
           "owner": "root"
         },
         "radius": {
@@ -44494,7 +44521,7 @@
           "type": "'framed' | 'bare'",
           "default": "framed",
           "required": false,
-          "description": "Frame emphasis: framed (surface + edge + radius, default) or bare (viewport only).",
+          "description": "Frame emphasis: framed (surface + radius, default) or bare (viewport only). Role: section-container = framed, nested-container = bare.",
           "values": [
             "framed",
             "bare"
@@ -44554,7 +44581,7 @@
             "type": "'framed' | 'bare'",
             "default": "framed",
             "required": false,
-            "description": "Frame emphasis: framed (surface + edge + radius, default) or bare (viewport only).",
+            "description": "Frame emphasis: framed (surface + radius, default) or bare (viewport only). Role: section-container = framed, nested-container = bare.",
             "values": [
               "framed",
               "bare"
@@ -45078,7 +45105,7 @@
           "type": "'ghost' | 'soft' | 'outline'",
           "default": "ghost",
           "required": false,
-          "description": "Section container (see variants).",
+          "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "ghost",
             "soft",
@@ -45266,7 +45293,7 @@
             "type": "'ghost' | 'soft' | 'outline'",
             "default": "ghost",
             "required": false,
-            "description": "Section container (see variants).",
+            "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "ghost",
               "soft",
@@ -45639,9 +45666,9 @@
         },
         "variant": {
           "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-          "default": "outline",
+          "default": "soft",
           "required": false,
-          "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
+          "description": "Rest look of the field (see variants): soft (default, recessed fill), outline (matte field with a quiet edge), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
           "values": [
             "outline",
             "soft",
@@ -45718,9 +45745,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
+            "description": "Rest look of the field (see variants): soft (default, recessed fill), outline (matte field with a quiet edge), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -45738,8 +45765,8 @@
             "ghost",
             "bare"
           ],
-          "default": "outline",
-          "description": "outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring. bare = nothing of its own in any state: the surrounding box draws the face, the focus treatment and the disabled, invalid and forced-colors looks, so two boxes or rings never stack.",
+          "default": "soft",
+          "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface fill with a quiet 1px border-subtle edge; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring. bare = nothing of its own in any state: the surrounding box draws the face, the focus treatment and the disabled, invalid and forced-colors looks, so two boxes or rings never stack.",
           "owner": "root"
         }
       },
@@ -47614,7 +47641,7 @@
           "type": "'soft' | 'ghost'",
           "default": "soft",
           "required": false,
-          "description": "Track look: soft (default recessed track) or ghost (bare trackless row).",
+          "description": "Track look: soft (default recessed track) or ghost (bare trackless row). Role: field = soft, inline-control = ghost.",
           "values": [
             "soft",
             "ghost"
@@ -47699,7 +47726,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track look: soft (default recessed track) or ghost (bare trackless row).",
+            "description": "Track look: soft (default recessed track) or ghost (bare trackless row). Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -49830,6 +49857,7 @@
       "border-subtle",
       "border",
       "border-strong",
+      "field-edge",
       "fill-hover",
       "fill-pressed",
       "fill-selected",
@@ -50760,6 +50788,20 @@
           "hex": "#ffffff",
           "alpha": 0.11,
           "css": "#ffffff1c"
+        }
+      },
+      "field-edge": {
+        "group": "fixed",
+        "use": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.",
+        "light": {
+          "hex": "#121212",
+          "alpha": 0,
+          "css": "#12121200"
+        },
+        "dark": {
+          "hex": "#ffffff",
+          "alpha": 0.06,
+          "css": "#ffffff0f"
         }
       },
       "fill-hover": {

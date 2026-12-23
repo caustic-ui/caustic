@@ -13,8 +13,9 @@ import {
 import { IconEmphasisProvider } from '../../icons/index.ts';
 
 import type { FieldVariant } from '../../lib/field-face.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
-/** Field emphasis: outline (default matte surface with subtle edge), soft (borderless recessed matte fill), or ghost (bare inline field). Inside a Field the Field's variant is the default. */
+/** Field emphasis: soft (default, recessed matte fill), ghost (bare inline field), or outline (matte surface with a subtle edge, for a surface of the same lightness). Inside a Field the Field's variant is the default. */
 type InputVariant = FieldVariant;
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'prefix' | 'value'> {
@@ -22,7 +23,7 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size' | 'pref
   value?: string | number | readonly string[] | null | undefined;
   /** Field height 32, 36, 40 (sm, md, lg). */
   size?: FieldSize;
-  /** Field emphasis: outline (default), soft, or ghost. Unset inside a Field = the Field's variant. */
+  /** Field emphasis: soft (default), ghost, or outline. Unset inside a Field = the Field's variant. */
   variant?: InputVariant;
   /** Leading content: an icon or a short text such as "$". */
   prefix?: ReactNode;
@@ -67,7 +68,7 @@ export function Input({
     <div
       data-slot="input"
       data-size={size ?? 'md'}
-      data-variant={variant ?? 'outline'}
+      data-variant={variant ?? emphasisDefault.Input}
       data-invalid={isInvalid || undefined}
       data-disabled={isDisabled || undefined}
       data-readonly={readOnly || undefined}

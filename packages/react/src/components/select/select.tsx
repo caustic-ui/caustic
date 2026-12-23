@@ -42,6 +42,7 @@ import {
   selectOptionVariants,
   selectTriggerVariants,
 } from './select.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** The field-family sizes: trigger heights sm 32, md 36, lg 40. */
 type SelectSize = Extract<Size, 'sm' | 'md' | 'lg'>;
@@ -82,7 +83,7 @@ export interface SelectProps extends Omit<
   ComponentProps<'button'>,
   'value' | 'defaultValue' | 'onChange' | 'placeholder' | 'name' | 'children'
 > {
-  /** Field face, as in Input: outline (default), soft, or ghost. Unset inside a Field = the Field's variant. */
+  /** Field face, as in Input: soft (default), ghost, or outline. Unset inside a Field = the Field's variant. */
   variant?: SelectVariant | undefined;
   /** Trigger height: sm 32, md 36 (default), lg 40. */
   size?: SelectSize | undefined;
@@ -221,7 +222,10 @@ export function Select({
   const isInvalid = invalid ?? field?.invalid ?? false;
   const isDisabled = disabled ?? field?.disabled ?? false;
   const mergedTriggerRef = useMergedRefs(triggerRef, ref);
-  const trigger = selectTriggerVariants({ variant: variant ?? field?.variant ?? 'outline', size });
+  const trigger = selectTriggerVariants({
+    variant: variant ?? field?.variant ?? emphasisDefault.Select,
+    size,
+  });
   const onKeyDown = useRovingItems({
     selector: OPTIONS,
     onEscape: () => {

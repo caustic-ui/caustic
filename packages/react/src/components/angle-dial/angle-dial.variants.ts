@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type AngleDialVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -23,7 +24,7 @@ export const angleDialVariants: VariantFn<AngleDialVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'inset-ring inset-ring-border',
+        soft: 'inset-ring inset-ring-field-edge',
         outline: 'bg-transparent inset-ring inset-ring-border',
         ghost: 'bg-transparent',
       },
@@ -35,7 +36,7 @@ export const angleDialVariants: VariantFn<AngleDialVariantAxes> = cva(
         lg: 'size-control-xl',
       },
     },
-    defaultVariants: { variant: 'soft', radius: 'full', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.AngleDial, radius: 'full', size: 'md' },
   },
 );
 

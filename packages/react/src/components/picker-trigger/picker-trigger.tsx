@@ -11,7 +11,7 @@ import {
 } from './picker-trigger.variants.ts';
 
 export interface PickerTriggerProps extends Omit<ComponentProps<'button'>, 'placeholder'> {
-  /** outline (default): matte field face with subtle edge; soft: borderless recessed matte fill; ghost: bare inline trigger; bare: no face or edge (Select brings the field look). */
+  /** soft (default): recessed matte fill; outline: matte field face with a subtle edge, for a surface of the same lightness; ghost: bare inline trigger; bare: no face or edge (Select brings the field look). */
   variant?: PickerTriggerVariant;
   /** Corner radius. Unset keeps the field corner (md). */
   radius?: Radius;

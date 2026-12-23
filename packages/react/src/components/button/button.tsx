@@ -7,6 +7,7 @@ import type { Radius, Size, Tone } from '../../lib/common-props.ts';
 import { TONES } from '../../lib/common-props.ts';
 import { scopedTone, useToneScope } from '../../lib/tone-scope.ts';
 import { buttonFrameVariants, buttonVariants, type ButtonVariant } from './button.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Narrows a scope tone (1.0 union) to a 2.0 tone; accent and agent read as neutral. */
 const tone2 = (t: Tone | undefined): Tone | undefined =>
@@ -61,7 +62,7 @@ export function Button({
   // Inside a coloured container (Alert) a button without its own tone takes the container's tone (lib/tone-scope.ts).
   const scoped = scopedTone<ButtonVariant>(useToneScope(), toneProp, variantProp, 'soft');
   const tone: Tone = tone2(scoped.tone) ?? 'neutral';
-  const variant: ButtonVariant = scoped.variant ?? 'solid';
+  const variant: ButtonVariant = scoped.variant ?? emphasisDefault.Button;
   const Comp = asChild ? Slot : 'button';
   const inert = disabled || loading;
   const blockKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {

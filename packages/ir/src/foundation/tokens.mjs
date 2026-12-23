@@ -187,6 +187,9 @@ export const semantic = {
   'border-subtle': ['gray-light-950/0.05', 'white/0.04'],
   border: ['gray-light-950/0.08', 'white/0.07'],
   'border-strong': ['gray-light-950/0.13', 'white/0.11'],
+  // The edge of a soft field (EL1, dark variant A): light fields are a fill with no line; in dark the fill sits so close to
+  // the page that the field takes one faint line. Between border-subtle and border, settled by the field-edge rules below.
+  'field-edge': ['gray-light-950/0', 'white/0.06'],
   'fill-hover': ['gray-light-950/0.05', 'white/0.05'],
   'fill-pressed': ['gray-light-950/0.08', 'white/0.08'],
   'fill-selected': ['gray-light-950/0.09', 'white/0.1'],
@@ -301,6 +304,7 @@ export const contrastMore = {
     'border-subtle': 'gray-light-950/0.5',
     border: 'gray-light-950/0.6',
     'border-strong': 'gray-light-950/0.7',
+    'field-edge': 'gray-light-950/0.5',
     'text-secondary': 'gray-light-900',
     'text-tertiary': 'gray-light-800',
     'text-placeholder': 'gray-light-700',
@@ -309,6 +313,7 @@ export const contrastMore = {
     'border-subtle': 'white/0.5',
     border: 'white/0.6',
     'border-strong': 'white/0.7',
+    'field-edge': 'white/0.5',
     'text-secondary': 'gray-dark-900',
     'text-tertiary': 'gray-dark-800',
     'text-placeholder': 'gray-dark-700',
@@ -316,7 +321,7 @@ export const contrastMore = {
 };
 /** Rules for the increased-contrast branch: [foreground, background, minimum ratio, note]. A failure fails the token build. */
 export const contrastMoreRules = [
-  ...['border-subtle', 'border', 'border-strong'].flatMap((b) =>
+  ...['border-subtle', 'border', 'border-strong', 'field-edge'].flatMap((b) =>
     ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [b, s, 3, `${b} against ${s}`]),
   ),
   ...['text-secondary', 'text-tertiary'].flatMap((t) =>
@@ -436,6 +441,12 @@ export const contrastRules = [
   ].map((c) => [`terminal-${c}`, 'surface', 4.5, 'terminal ANSI color on surface']),
   ['text', 'terminal-selection', 7, 'terminal text on selection fill'],
   ['focus-ring', 'surface', 3, 'focus indicator', 'warn'],
+  // The dark field edge has to read as a line from both of its sides: against the field fill, and against the page, where
+  // the fill alone is 1.03:1. On surface and surface-raised the fill step (1.08 and 1.15) carries the field. Light has no edge.
+  ['field-edge', 'bg-sunken', 1.1, 'field edge on the field fill', 'warn:light'],
+  ['bg', 'field-edge@bg-sunken', 1.06, 'field edge against the page', 'warn:light'],
+  ['bg-sunken', 'surface', 1.08, 'field fill on a surface'],
+  ['bg-sunken', 'surface-raised', 1.08, 'field fill on a raised surface'],
   ['text', 'track-surface', 4.5, 'text on control track'],
   ['text-secondary', 'track-surface', 4.5, 'secondary text on control track'],
   ['text', 'track-thumb', 4.5, 'active label on control thumb'],

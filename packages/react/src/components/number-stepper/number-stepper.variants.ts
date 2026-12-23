@@ -7,13 +7,14 @@ import {
   type FieldVariant,
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type NumberStepperVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg' };
 
 // The form quantity field (− value +).
 // The field family (stepper, tag-input, textarea): variant picks the face, and --field-edge holds its resting edge.
-//   outline (default)  matte surface face + 1px border-subtle edge crispening on hover/focus
-//   soft               borderless recessed matte fill lifting to surface on focus
+//   soft (default)     recessed matte fill lifting to surface on focus, with a faint edge in dark
+//   outline            matte surface face + 1px border-subtle edge crispening on hover/focus
 //   ghost              no face, no edge until focus
 // Focus, invalid and disabled are drawn on top of every variant and never change with it.
 export const numberStepperVariants: VariantFn<NumberStepperVariantAxes> = cva(
@@ -33,7 +34,7 @@ export const numberStepperVariants: VariantFn<NumberStepperVariantAxes> = cva(
       },
       size: fieldHeightClass,
     },
-    defaultVariants: { variant: 'outline', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.NumberStepper, size: 'md' },
   },
 );
 

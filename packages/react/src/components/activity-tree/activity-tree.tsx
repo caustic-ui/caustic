@@ -73,7 +73,7 @@ export interface ActivityTreeProps extends Omit<ComponentProps<'div'>, 'children
   'aria-label'?: string;
   /** Space between the rows: auto (the default) keeps them flush; a token sets none 0, xs 4, sm 8, md 12, lg 16, xl 24. */
   gap?: Gap;
-  /** Box emphasis: ghost (default) is the bare tree; soft, subtle and outline draw the box. */
+  /** Box emphasis: ghost (default) is the bare tree; soft and outline draw the box. subtle is deprecated and renders like soft. */
   variant?: ActivityVariant;
   /** Corner radius of the box (md by default). */
   radius?: BlockRadius;

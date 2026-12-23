@@ -38,7 +38,7 @@ import {
 import { cssVars } from '../../lib/css-vars.ts';
 
 /** The card emphasis: outline (the hairline, default), soft or ghost. */
-type CardVariant = Exclude<Variant, 'subtle' | 'solid'>;
+type CardVariant = Exclude<Variant, 'solid'>;
 
 interface Ctx {
   value: string;

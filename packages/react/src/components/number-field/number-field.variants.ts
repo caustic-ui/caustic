@@ -6,14 +6,15 @@ import {
   type FieldVariant,
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /**
  * The field family: the box is 32, 36, 40 (sm, md, lg), md by default. The field
  * takes that height, and the corner is md (the field corner, as Input). The stepper (NumberStepper) is its own component on the same family.
  *
  * Emphasis (variant), as Input:
- *   outline (default) the matte surface face and a quiet 1px border-subtle edge crispening on hover/focus
- *   soft              borderless recessed matte fill lifting to surface on focus
+ *   soft (default)    recessed matte fill lifting to surface on focus, with a faint edge in dark
+ *   outline           the matte surface face and a quiet 1px border-subtle edge crispening on hover/focus
  *   ghost             no face or edge until hover
  * Hover and pressed are an overlay of fill-hover / fill-pressed on the face, so the face colour stays.
  * Focus keeps the edge (or lifts soft to surface) and adds the focus ring (--cs-focus).
@@ -58,7 +59,7 @@ export const numberFieldVariants: VariantFn<NumberFieldVariantAxes> = cva(
         lg: `${fieldHeightClass.lg} px-16`,
       },
     },
-    defaultVariants: { variant: 'outline', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.NumberField, size: 'md' },
   },
 );
 

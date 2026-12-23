@@ -27,12 +27,12 @@ import { cssVars } from '../../lib/css-vars.ts';
 
 /** variant / size of the list, read by every item. */
 const ChangeDetailContext = createContext<{
-  variant?: Exclude<Variant, 'subtle' | 'solid'>;
+  variant?: Exclude<Variant, 'solid'>;
   size?: Exclude<Size, 'xl'>;
 }>({});
 
 export interface ChangeDetailProps extends ComponentProps<'ul'> {
-  variant?: Exclude<Variant, 'subtle' | 'solid'>;
+  variant?: Exclude<Variant, 'solid'>;
   radius?: BlockRadius;
   size?: Exclude<Size, 'xl'>;
   /** Accessible name of the list. */

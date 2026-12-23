@@ -8,6 +8,7 @@ import {
   type FieldVariant,
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Field sizes (height 32, 36, 40). The field family has sm, md, lg only. */
 export type FieldSize = Extract<Size, 'sm' | 'md' | 'lg'>;
@@ -22,8 +23,8 @@ type InputVariantAxes = {
 // Invalid is the danger edge; invalid + focus keeps it and adds the focus ring (both visible).
 // Disabled is a colour (disabled fill, text and edge), not opacity. The invalid and readonly looks apply only while the
 // field is enabled, so a disabled field drops them.
-// The variant is the field emphasis: outline is the default field (matte surface with a subtle border edge crispening on hover/focus);
-// soft is a borderless recessed matte fill lifting to surface on focus; ghost is a bare inline field with no face until hover.
+// The variant is the field emphasis: soft is the default field (recessed matte fill lifting to surface on focus,
+// with a faint edge in dark); outline is a matte surface with a subtle edge, for a surface of the same lightness; ghost is a bare inline field with no face until hover.
 export const inputVariants: VariantFn<InputVariantAxes> = cva(
   [
     'flex min-w-0 cursor-text items-center gap-icon-text text-text-tertiary transition-control',
@@ -58,7 +59,7 @@ export const inputVariants: VariantFn<InputVariantAxes> = cva(
       // addons (last, so it wins over the size padding)
       { addons: true, className: 'items-stretch gap-0 overflow-hidden px-0' },
     ],
-    defaultVariants: { variant: 'outline', size: 'md', addons: false },
+    defaultVariants: { variant: emphasisDefault.Input, size: 'md', addons: false },
   },
 );
 
@@ -72,7 +73,7 @@ export const inputPrefixVariants: VariantFn<InputPrefixVariantAxes> = cva(
       variant: { outline: '', soft: '', ghost: '' },
       size: { sm: '', md: '', lg: '[:where(&)_svg]:size-icon-lg' },
     },
-    defaultVariants: { variant: 'outline', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.Input, size: 'md' },
   },
 );
 // An IconButton in the suffix sits 4px closer to the edge so its hit area balances the padding.

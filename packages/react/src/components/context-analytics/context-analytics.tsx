@@ -163,7 +163,7 @@ export interface ContextAnalyticsProps extends Omit<ComponentProps<'figure'>, 'c
   summary?: ReactNode;
   /** Right summary text. */
   share?: ReactNode;
-  /** The round columns: subtle (track with an edge), soft (track, default), outline (hairline), ghost (no column). */
+  /** The round columns: soft (track, default), outline (hairline), ghost (no column). */
   variant?: Exclude<Variant, 'solid'>;
   /** Corner radius of the round columns (default sm). */
   radius?: BlockRadius;

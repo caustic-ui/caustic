@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import * as T from '../foundation/tokens.mjs';
 import {
   CATEGORY_KINDS,
+  COMPONENT_EMPHASIS,
   CONCENTRIC_INNER_RADIUS,
   CONTROL_SIZES,
   FIELD_SIZES,
@@ -17,6 +18,8 @@ import {
   SURFACE_VARIANTS,
   TONES,
   VARIANTS,
+  defaultVariantOf,
+  nestedVariantOf,
 } from '../foundation/style-vocab.ts';
 
 export interface ReactContractsEmitResult {
@@ -279,6 +282,29 @@ function renderMotionGenerated(): string {
   ].join('\n');
 }
 
+function renderEmphasisGenerated(): string {
+  const entries = Object.entries(COMPONENT_EMPHASIS);
+  return [
+    GENERATED_HEADER.trimEnd(),
+    '',
+    '/** The variant each component takes when none is set: the rung of its role (style-vocab.ts, COMPONENT_EMPHASIS). */',
+    'export const emphasisDefault = {',
+    ...entries
+      .filter(([, spec]) => !spec.forwards)
+      .map(([name, spec]) => `  ${name}: ${quote(defaultVariantOf(spec))},`),
+    '} as const;',
+    '',
+    '/** The variant a container takes inside another surface when none is set: the nested-container rung. */',
+    'export const nestedEmphasis = {',
+    ...entries.flatMap(([name, spec]) => {
+      const nested = nestedVariantOf(spec);
+      return nested === undefined ? [] : [`  ${name}: ${quote(nested)},`];
+    }),
+    '} as const;',
+    '',
+  ].join('\n');
+}
+
 export function emitReactContracts(options: {
   reactLibDir: string;
   checkOnly: boolean;
@@ -286,6 +312,7 @@ export function emitReactContracts(options: {
   const outputs: ReadonlyArray<readonly [string, string]> = [
     ['common-props.generated.ts', renderCommonPropsGenerated()],
     ['category.generated.ts', renderCategoryGenerated()],
+    ['emphasis.generated.ts', renderEmphasisGenerated()],
     ['motion.generated.ts', renderMotionGenerated()],
   ];
 

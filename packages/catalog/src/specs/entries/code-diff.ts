@@ -23,7 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'agent',
   labelRequired: true,
   props: {
-    variant: 'Card emphasis: outline (default) or ghost.',
+    variant: 'Card emphasis: surface (default), ghost (default inside another surface) or outline.',
     radius: 'Card corner radius.',
     size: 'Line height and code type, read by every CodeDiffLine: xs 16px / mono-sm, sm 18px / mono-md, md 20px / mono-relaxed, lg 24px / mono. The header does not change.',
     wrap: 'Wrap long lines anywhere instead of scrolling the diff sideways; the line number and sign stay on the first line. Default false.',
@@ -63,7 +63,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Card emphasis. outline (default) = bg-surface with the 1px inset edge (border-subtle); ghost = no fill and no edge. The card has no tone.',
+      'Card emphasis. surface (default) = bg-surface, no edge; outline = bg-surface with the 1px inset edge (border-subtle); ghost = no fill and no edge, the default inside another surface. The card has no tone.',
     radius: 'Card corner radius (BlockRadius: a container takes no full). Default md.',
     kind: 'CodeDiffLine kind. add = success wash with a + sign; remove = danger wash with a − sign.',
     syntax: 'CodeDiffToken kind.',

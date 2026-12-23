@@ -11,6 +11,7 @@ import {
   iconButtonVariants,
   type IconButtonVariant,
 } from './icon-button.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export interface IconButtonProps extends Omit<ComponentProps<'button'>, 'children'> {
   /** Accessible name; rendered as aria-label. */
@@ -73,7 +74,7 @@ export function IconButton({
       type="button"
       data-slot="icon-button"
       data-tone={tone ?? 'neutral'}
-      data-variant={variant ?? 'ghost'}
+      data-variant={variant ?? emphasisDefault.IconButton}
       data-size={sized ?? 'md'}
       data-state={toggle ? (on ? 'on' : 'off') : undefined}
       aria-label={label}

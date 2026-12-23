@@ -7,12 +7,13 @@ import {
   type Shadow,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Card size: the common scale (xs, sm, md, lg). */
 export type CardSize = Exclude<Size, 'xl'>;
 
-/** The emphasis of the card root: borderless matte surface (default) or crisp schematic outline. */
-export type CardVariant = 'surface' | 'outline';
+/** The emphasis of the card root: borderless matte surface (default), crisp schematic outline, or ghost (default inside another surface). */
+export type CardVariant = 'surface' | 'outline' | 'ghost';
 
 type CardVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -47,6 +48,8 @@ const dividedSpace = {
  * lg 32 / 28 / 24 / 16. In compact density each inset is one step narrower and the shares follow. Also its radius, its elevation and its emphasis (variant).
  * - surface (default): pure borderless matte surface fill (bg-surface); luminance separates it from the page canvas.
  * - outline: transparent schematic container with a crisp 1px border (inset-ring-border; hover:inset-ring-border-strong).
+ * - ghost: no fill, no edge and no inset, so the content lines up with the surface around it and space sets it apart. The
+ *   default inside another surface (EL2, nested-container).
  */
 export const cardVariants: VariantFn<CardVariantAxes> = cva(
   ['group/card relative flex min-w-0 flex-col overflow-x-clip font-ui text-text'],
@@ -62,6 +65,7 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
         surface: 'bg-surface',
         outline:
           'bg-transparent transition-[box-shadow] duration-quick ease-out inset-ring inset-ring-border hover:inset-ring-border-strong',
+        ghost: 'bg-transparent',
       },
       radius: blockRadiusClass,
       shadow: shadowFlatClass,
@@ -72,10 +76,11 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
     compoundVariants: [
       { flush: false, size: ['xs', 'sm'], className: dividedSpace.inset },
       { flush: false, size: 'md', className: dividedSpace.md },
+      { variant: 'ghost', className: 'p-0' },
     ],
     defaultVariants: {
       size: 'md',
-      variant: 'surface',
+      variant: emphasisDefault.Card,
       radius: 'md',
       shadow: 'none',
       flush: false,
@@ -122,6 +127,8 @@ export const cardFooterVariants: VariantFn<CardFooterVariantAxes> = cva(
           'group-data-[size=xs]/card:-mx-[calc(var(--spacing-surface)-1px)] group-data-[size=xs]/card:-mb-[calc(var(--spacing-surface)-1px)] group-data-[size=xs]/card:px-surface group-data-[size=xs]/card:py-surface',
           'group-data-[size=sm]/card:-mx-[calc(var(--spacing-card-sm)-1px)] group-data-[size=sm]/card:-mb-[calc(var(--spacing-card-sm)-1px)] group-data-[size=sm]/card:px-card-sm group-data-[size=sm]/card:py-surface',
           'group-data-[size=lg]/card:-mx-[calc(var(--spacing-surface)-1px)] group-data-[size=lg]/card:-mb-[calc(var(--spacing-surface)-1px)] group-data-[size=lg]/card:px-surface',
+          // A ghost card has no inset to bleed over: the hairline runs the width of the content.
+          'group-data-[variant=ghost]/card:mx-0 group-data-[variant=ghost]/card:mb-0 group-data-[variant=ghost]/card:px-0 group-data-[variant=ghost]/card:pb-0',
         ],
         block: '[&>*]:flex-1',
       },

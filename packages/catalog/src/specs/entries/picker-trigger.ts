@@ -20,13 +20,13 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'It has no popup logic: pass aria-haspopup, aria-expanded and the open handler, or use asChild under a trigger.',
-    'Use outline (default) for form fields, soft for recessed borderless triggers, and ghost for inline triggers; bare is for Select/Combobox wrappers.',
+    'Use soft (default) for form fields and ghost for inline triggers; bare is for Select/Combobox wrappers.',
   ],
   category: 'form',
   labelRequired: true,
   props: {
     variant:
-      'outline (default) = matte surface with quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.',
+      'soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.',
     radius: 'Corner radius of the field by radius token. Defaults to md.',
     size: 'Field height, inline padding and type: sm 32, md 36 (default), lg 40 (compact 28, 32, 36).',
     leading:
@@ -46,7 +46,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'outline (default) = matte surface fill with a quiet border-subtle resting edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook for Select and Combobox.',
+      'soft (default) = recessed fill, with one faint edge in dark; outline = matte surface fill with a quiet border-subtle resting edge; ghost = bare inline trigger with fill-hover; bare = unstyled hook for Select and Combobox.',
     radius: 'Corner radius of the field by radius token. Defaults to md.',
   },
   docs: {

@@ -18,7 +18,7 @@ import { cssVars } from '../../lib/css-vars.ts';
  * sets its own corner). The paint never changes.
  */
 export interface ColorWellProps extends Omit<ComponentProps<'span'>, 'color'> {
-  variant?: Exclude<Variant, 'subtle' | 'solid'>;
+  variant?: Exclude<Variant, 'solid'>;
   radius?: Radius;
   size?: Exclude<Size, 'xl'>;
   /** CSS color or gradient to paint, drawn over a checkerboard so a translucent paint reads. Runtime data, set as a custom property.

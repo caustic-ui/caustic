@@ -15,9 +15,11 @@ import {
   type CardSize,
   type CardVariant,
 } from './card.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { SurfaceScopeContext, useContainerVariant } from '../../lib/surface-scope.ts';
 
 export interface CardProps extends ComponentProps<'div'> {
-  /** Emphasis: surface (default, borderless matte fill) or outline (transparent schematic container with 1px edge). */
+  /** Emphasis: surface (default on the page, borderless matte fill), ghost (default inside another surface: no fill, edge or inset) or outline (transparent container with a 1px edge, for a boundary on a surface of the same lightness). */
   variant?: CardVariant;
   /** Corner radius: none, xs, sm, md (default), lg or xl. */
   radius?: BlockRadius;
@@ -48,7 +50,7 @@ export function Card({
   className,
   ...props
 }: CardProps): JSX.Element {
-  const v = variant ?? 'surface';
+  const v = useContainerVariant('Card', variant, emphasisDefault.Card);
   const s = size ?? 'md';
   const cls = cardVariants({
     variant: v,
@@ -60,13 +62,15 @@ export function Card({
   });
   const Root = asChild ? Slot : 'div';
   return (
-    <Root
-      data-slot="card"
-      data-variant={v}
-      data-size={s}
-      className={cn(cls, className)}
-      {...props}
-    />
+    <SurfaceScopeContext value={true}>
+      <Root
+        data-slot="card"
+        data-variant={v}
+        data-size={s}
+        className={cn(cls, className)}
+        {...props}
+      />
+    </SurfaceScopeContext>
   );
 }
 

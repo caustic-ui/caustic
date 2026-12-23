@@ -27,6 +27,7 @@ import {
   type TerminalState,
   type TerminalVariant,
 } from './terminal.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Theme palette shape compatible with xterm.js ITheme and canvas/WebGL terminal renderers. */
 export interface TerminalTheme {
@@ -197,7 +198,7 @@ export function Terminal({
   size = 'md',
   state = 'live',
   readOnly = false,
-  variant = 'framed',
+  variant = emphasisDefault.Terminal,
   radius = 'md',
   className,
   children,

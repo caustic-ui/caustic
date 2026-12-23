@@ -153,6 +153,8 @@ export type CatalogProp = {
   values?: string[];
   deprecated?: boolean;
   deprecatedValues?: string[];
+  /** Deprecated value -> the current form, as `prop-deprecated` prints it. */
+  replacements?: Record<string, string>;
 };
 /** `el`: the slot's element ('any' when the part renders what it is given; '' for an export that matches no slot). */
 export type CatalogPart = {

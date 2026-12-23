@@ -10,6 +10,7 @@ import {
   type Shadow,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Choice tiles. A bare grid of equal tiles that invert when chosen.
 //   surface  borderless matte bg-surface tile (default)
@@ -158,7 +159,7 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
     ],
     defaultVariants: {
       glyph: false,
-      variant: 'surface',
+      variant: emphasisDefault.ChoiceTiles,
       radius: 'md',
       shadow: 'none',
       size: 'md',

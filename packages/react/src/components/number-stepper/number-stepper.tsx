@@ -12,12 +12,13 @@ import {
   numberStepperControlVariants,
   numberStepperVariants,
 } from './number-stepper.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export interface NumberStepperProps extends Omit<
   ComponentProps<'input'>,
   'value' | 'defaultValue' | 'onChange' | 'prefix' | 'size' | 'disabled' | 'min' | 'max' | 'step'
 > {
-  /** Field emphasis: outline (default, matte form field), soft (borderless recessed matte fill), or ghost (bare inline field). */
+  /** Field emphasis: soft (default, recessed matte fill), ghost (bare inline field), or outline (matte surface with a subtle edge, for a surface of the same lightness). */
   variant?: FieldVariant | undefined;
   /** Field height 32, 36, 40 (sm, md, lg), the field family. Default md. */
   size?: FieldSize | undefined;
@@ -113,7 +114,10 @@ export function NumberStepper({
       data-disabled={isDisabled || undefined}
       data-dirty={cv.dirty || undefined}
       className={cn(
-        numberStepperVariants({ variant: variant ?? field?.variant ?? 'outline', size }),
+        numberStepperVariants({
+          variant: variant ?? field?.variant ?? emphasisDefault.NumberStepper,
+          size,
+        }),
         containerClassName,
       )}
       {...containerProps}

@@ -6,6 +6,7 @@ import {
   type Size,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Disabled is a colour, not opacity: the selects and pins draw their own disabled colours, the box takes the disabled fill
 // and the drawn child frame's edge takes disabled-border.
@@ -28,14 +29,14 @@ export const constraintsBoxVariants: VariantFn<ConstraintsBoxVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
+        soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]',
         outline: 'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
         ghost: 'bg-transparent',
       },
       size: sizeNoneClass,
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'soft', size: 'md', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.ConstraintsControl, size: 'md', radius: 'md' },
   },
 );
 

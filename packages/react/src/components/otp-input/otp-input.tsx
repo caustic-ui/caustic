@@ -20,7 +20,7 @@ import {
 } from './otp-input.variants.ts';
 
 export interface OtpInputProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
-  /** Face of every cell: outline (default, matte squircle with quiet border) or soft (borderless recessed cells). */
+  /** Face of every cell: soft (default, recessed cells) or outline (matte squircle with a quiet border). */
   variant?: OtpInputVariant;
   /** Corner radius of every cell (default md). */
   radius?: Radius;

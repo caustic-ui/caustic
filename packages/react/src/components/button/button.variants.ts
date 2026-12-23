@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Button emphasis tiers: solid (primary fill), soft (secondary matte fill), outline (bordered surface), ghost (quiet action). */
 export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
@@ -168,7 +169,12 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
         className: `bg-transparent text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed ${CLEAR}`,
       },
     ],
-    defaultVariants: { tone: 'neutral', variant: 'solid', size: 'md', fieldHeight: false },
+    defaultVariants: {
+      tone: 'neutral',
+      variant: emphasisDefault.Button,
+      size: 'md',
+      fieldHeight: false,
+    },
   },
 );
 

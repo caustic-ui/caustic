@@ -58,6 +58,7 @@ import {
   gradientSummaryVariants,
 } from './gradient-editor.variants.ts';
 import { GradientEditorStrip } from './gradient-editor-strip.tsx';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export {
   GradientEditorStrip,
@@ -248,7 +249,7 @@ export interface GradientEditorProps extends Omit<
     | undefined;
   /** One field commits; return false to reject the change. */
   onFieldCommit?: ((change: GradientChange) => boolean | void) | undefined;
-  /** Face of every field inside the editor (the angle, the stop positions and colors, the start and end): outline (default), soft, or ghost, the Input faces. */
+  /** Face of every field inside the editor (the angle, the stop positions and colors, the start and end): soft (default), ghost, or outline, the Input faces. */
   variant?: FieldVariant | undefined;
   /** Gap between the canvas and the stop list: xs 8, sm 12, md 16, lg 20; the controls keep their size. */
   size?: Exclude<Size, 'xl'> | undefined;
@@ -463,7 +464,7 @@ export function GradientEditor({
   onFieldFocus,
   onFieldBlur,
   onFieldCommit,
-  variant = 'outline',
+  variant = emphasisDefault.GradientEditor,
   size,
   className,
   children,

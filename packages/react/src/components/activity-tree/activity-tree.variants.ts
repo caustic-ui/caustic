@@ -2,12 +2,12 @@ import { cva } from 'class-variance-authority';
 import {
   gapClass,
   radiusClass,
-  subtleEdgeClass,
   type Variant,
   type Radius,
   type Gap,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type ActivityTreeVariantAxes = {
   variant?: 'subtle' | 'soft' | 'outline' | 'ghost';
@@ -15,20 +15,20 @@ type ActivityTreeVariantAxes = {
 };
 
 // Foundation 2.0 (D8). The box is a list container: variant boxes the tree (ghost = bare, the default; soft = the soft fill;
-// subtle = the soft fill plus a 1px edge; outline = a 1px edge). solid is not offered: the rows keep their own text colours,
+// subtle is deprecated and renders like soft; outline = a 1px edge). solid is not offered: the rows keep their own text colours,
 // and a tree box is a tint or an edge, never a solid face. radius is the box corner (BlockRadius, md
 // by default). The status marks are DotOrb (D6), not colour.
 export const activityTreeVariants: VariantFn<ActivityTreeVariantAxes> = cva('grid gap-16', {
   variants: {
     variant: {
-      subtle: `p-card-sm bg-surface-muted ${subtleEdgeClass.neutral}`,
+      subtle: 'p-card-sm bg-surface-muted',
       soft: 'p-card-sm bg-surface-muted',
       outline: 'p-card-sm bg-transparent shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
       ghost: '',
     },
     radius: radiusClass,
   },
-  defaultVariants: { variant: 'ghost', radius: 'md' },
+  defaultVariants: { variant: emphasisDefault.ActivityTree, radius: 'md' },
 });
 
 type ActivityListVariantAxes = { gap?: Gap };
@@ -187,5 +187,5 @@ export const activityCallGlyphVariants: VariantFn<ActivityCallGlyphVariantAxes> 
   },
 );
 
-/** The emphasis values this tree offers: the 2.0 set without solid. */
-export type ActivityVariant = Exclude<Variant, 'solid'>;
+/** The emphasis values this tree offers: the shared set without solid, and the deprecated subtle. */
+export type ActivityVariant = Exclude<Variant, 'solid'> | 'subtle';

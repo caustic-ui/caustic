@@ -27,6 +27,8 @@ import {
   type TableVariant,
 } from './table.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { useContainerVariant } from '../../lib/surface-scope.ts';
 
 export interface TableColumn {
   key: string;
@@ -205,16 +207,17 @@ export function Table({
       : null);
   const hasFooter = (footerSummary !== null && footerSummary !== undefined) || pager;
   const sizeOf = size ?? 'md';
+  const look = useContainerVariant('Table', variant, emphasisDefault.Table);
   // Only a capped scroll area scrolls rows under the header.
   const capped = maxHeight !== null && maxHeight !== undefined;
-  const heading = tableHeadingVariants({ variant, size: sizeOf, dividers });
+  const heading = tableHeadingVariants({ variant: look, size: sizeOf, dividers });
   const cell = tableCellVariants({ size: sizeOf });
 
   return (
     <div
       data-slot="table"
       data-size={sizeOf}
-      className={cn(tableVariants({ variant, radius }), className)}
+      className={cn(tableVariants({ variant: look, radius }), className)}
       {...props}
     >
       {toolbar !== null && toolbar !== undefined && (

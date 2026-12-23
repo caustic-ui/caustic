@@ -13,6 +13,7 @@ import type {
   CatalogSlot,
   DocsCatalogComponent,
 } from '../../schema/catalog.schema.ts';
+import { DEPRECATED_VARIANTS, emphasisGuidance } from '../../generated/foundation/style-vocab.ts';
 
 const EXAMPLE_MAX_LINES = 60;
 
@@ -268,6 +269,12 @@ function literalOf(e: ts.Expression, tc: ts.TypeChecker, depth = 0): Literal | u
       out[key] = value;
     }
     return out;
+  }
+  // A member of a const object, such as emphasisDefault.Input.
+  if (ts.isPropertyAccessExpression(e)) {
+    const member = objectLiteralOf(e.expression, tc, depth + 1);
+    const value = member ? propertyOf(member, e.name.text) : undefined;
+    return value ? literalOf(value, tc, depth + 1) : undefined;
   }
   if (ts.isIdentifier(e)) {
     let sym = tc.getSymbolAtLocation(e);
@@ -1166,10 +1173,18 @@ function propEntry(
   p: RawProp,
   note: string | undefined,
   axisDefault: (name: string) => Literal | undefined,
+  exportName?: string,
 ): [string, CatalogProp] {
   const def = p.defaultValue !== undefined ? p.defaultValue : axisDefault(p.name);
   const deprecated = p.deprecated || /^deprecated/i.test(note ?? '');
-  const description = (note || p.doc || FALLBACK_PROP_DESCRIPTIONS[p.name]) ?? '';
+  const oldValues = (p.values ?? []).filter((v) => DEPRECATED_VARIANTS[v] !== undefined);
+  const written = (note || p.doc || FALLBACK_PROP_DESCRIPTIONS[p.name]) ?? '';
+  // The role table writes the emphasis guidance, so it never drifts from the defaults and the check.
+  const role =
+    p.name === 'variant' && exportName !== undefined
+      ? emphasisGuidance(exportName, p.values ?? [])
+      : undefined;
+  const description = role === undefined ? written : `${written} ${role}`.trim();
   return [
     p.name,
     {
@@ -1179,6 +1194,17 @@ function propEntry(
       description,
       ...(p.values ? { values: p.values } : {}),
       ...(deprecated ? { deprecated: true } : {}),
+      ...(oldValues.length > 0
+        ? {
+            deprecatedValues: oldValues,
+            replacements: recordOf(
+              oldValues.map((v): [string, string] => [
+                v,
+                `${p.name}="${DEPRECATED_VARIANTS[v] ?? ''}"`,
+              ]),
+            ),
+          }
+        : {}),
     },
   ];
 }
@@ -1350,7 +1376,7 @@ export function deriveComponent(
   const props = recordOf(
     main
       .filter((p) => !isEvent(p) && (!p.html || noteOf(entry.props, p.name) !== undefined))
-      .map((p) => propEntry(p, noteOf(entry.props, p.name), rootDefault)),
+      .map((p) => propEntry(p, noteOf(entry.props, p.name), rootDefault, name)),
   );
   const axisDefaultFor = (exp: string, a: ExportApi, axis: string): Literal | undefined =>
     exp === name ? rootDefault(axis) : a.axes.get(axis)?.default;
@@ -1378,7 +1404,7 @@ export function deriveComponent(
                 : p.doc || (mainPropNames.has(p.name) && p.name !== 'disabled')
                   ? undefined
                   : rawNote;
-              return propEntry(p, note, (axis) => axisDefaultFor(exp, a, axis));
+              return propEntry(p, note, (axis) => axisDefaultFor(exp, a, axis), exp);
             }),
         ),
       ];

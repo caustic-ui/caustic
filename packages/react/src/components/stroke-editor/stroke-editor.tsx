@@ -168,7 +168,7 @@ export interface StrokeEditorProps extends Omit<
   'defaultValue' | 'onChange'
 > {
   /** Emphasis of the section container: ghost (default, none), soft or outline. */
-  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner of the section container. A composite takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Gap between the three sections: xs, sm, md (default) or lg. */

@@ -8,6 +8,7 @@ import {
   type Shadow,
 } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Foundation 2.0 (D8). Axes: variant (flush hairline rows or separated matte surface cards),
 // radius (BlockRadius: items are containers, no full), shadow (floating only, a card may lift), size
@@ -37,7 +38,7 @@ export const accordionVariants: VariantFn<AccordionVariantAxes> = cva('grid w-fu
       className: 'gap-sm',
     },
   ],
-  defaultVariants: { variant: 'flush', gap: 'auto' },
+  defaultVariants: { variant: emphasisDefault.Accordion, gap: 'auto' },
 });
 
 type AccordionItemVariantAxes = {
@@ -61,7 +62,7 @@ export const accordionItemVariants: VariantFn<AccordionItemVariantAxes> = cva(
       radius: blockRadiusClass,
       shadow: shadowFlatClass,
     },
-    defaultVariants: { variant: 'flush', shadow: 'none' },
+    defaultVariants: { variant: emphasisDefault.Accordion, shadow: 'none' },
   },
 );
 
@@ -91,7 +92,7 @@ export const accordionTriggerVariants: VariantFn<AccordionTriggerVariantAxes> = 
         separated: `${CARD_HEAD} hover:bg-fill-hover`,
       },
     },
-    defaultVariants: { size: 'md', variant: 'flush' },
+    defaultVariants: { size: 'md', variant: emphasisDefault.Accordion },
   },
 );
 
@@ -129,7 +130,7 @@ export const accordionHeaderVariants: VariantFn<AccordionHeaderVariantAxes> = cv
       separated: 'rounded-[inherit] data-[state=open]:rounded-b-none',
     },
   },
-  defaultVariants: { variant: 'flush' },
+  defaultVariants: { variant: emphasisDefault.Accordion },
 });
 
 type AccordionContentVariantAxes = {
@@ -147,6 +148,6 @@ export const accordionContentVariants: VariantFn<AccordionContentVariantAxes> = 
         separated: 'px-card pb-card',
       },
     },
-    defaultVariants: { variant: 'flush' },
+    defaultVariants: { variant: emphasisDefault.Accordion },
   },
 );

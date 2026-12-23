@@ -40,6 +40,7 @@
   --color-border-subtle: var(--cs-color-border-subtle);
   --color-border: var(--cs-color-border);
   --color-border-strong: var(--cs-color-border-strong);
+  --color-field-edge: var(--cs-color-field-edge);
   --color-fill-hover: var(--cs-color-fill-hover);
   --color-fill-pressed: var(--cs-color-fill-pressed);
   --color-fill-selected: var(--cs-color-fill-selected);

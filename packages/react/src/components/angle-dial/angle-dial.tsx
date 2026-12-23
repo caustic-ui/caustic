@@ -23,7 +23,7 @@ export interface AngleDialProps extends Omit<
   ComponentProps<'span'>,
   'defaultValue' | 'onChange' | 'children' | 'aria-label'
 > {
-  variant?: Exclude<Variant, 'subtle' | 'solid'>;
+  variant?: Exclude<Variant, 'solid'>;
   radius?: Radius;
   size?: Exclude<Size, 'xl'>;
   /** aria-label of the slider ("Angle"). Required; no built-in default. */

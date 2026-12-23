@@ -15,7 +15,7 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     tone: 'Status; also selects the default icon (info for neutral) and the live-region role.',
     variant:
-      'outline (default) = matte surface with a 1px status edge; soft = tinted status wash fill with no edge.',
+      'soft (default) = tinted status wash fill with no edge; outline = matte surface with a 1px status edge.',
     size: 'Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.',
     icon: 'Replaces the default tone icon.',
     children: 'The message.',
@@ -34,7 +34,7 @@ export const entry: CatalogEntryInput = defineEntry({
   variants: {
     tone: 'Status. Sets the edge (-edge), the icon colour, and on soft the wash fill and -text ink. neutral uses border-strong, text-tertiary and surface-muted.',
     variant:
-      'outline (default) = matte surface with a 1px status -edge border, text ink and status icon; soft = status -wash fill with -text ink and no edge, with soft buttons inside.',
+      'soft (default) = status -wash fill with -text ink and no edge, with soft buttons inside; outline = matte surface with a 1px status -edge border, text ink and status icon.',
   },
   docs: {
     keyboard: {
@@ -45,7 +45,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Info, success and warning render role="status" (polite); danger renders role="alert" (assertive).',
       'The tone is carried by the message text, not by color alone; the icon is aria-hidden.',
-      'The message uses the text ink on the surface (outline, default) or the status -text on its -wash (soft); the status icon is the 3 : 1 mark. Actions from the actions prop are Buttons in the alert tone (solid / soft keep their own text contrast); controls without a tone in the free action content and the dismiss button take the alert tone through the tone scope.',
+      'The message uses the status -text on its -wash (soft, default) or the text ink on the surface (outline); the status icon is the 3 : 1 mark. Actions from the actions prop are Buttons in the alert tone (solid / soft keep their own text contrast); controls without a tone in the free action content and the dismiss button take the alert tone through the tone scope.',
     ],
   },
 });

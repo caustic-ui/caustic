@@ -42,6 +42,8 @@ const fixed = {
   border: 'Default line: field outlines, table rules and separators.',
   'border-strong':
     'Emphasized line: a focused edge, a selected outline or a divider that must stay visible.',
+  'field-edge':
+    'Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.',
   'fill-hover':
     'Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.',
   'fill-pressed': 'Surface-composited opaque pressed fill adapted to the parent surface.',

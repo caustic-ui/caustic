@@ -31,7 +31,7 @@ export interface ColorPickerPlaneProps extends Omit<
   'defaultValue' | 'onChange'
 > {
   /** Frame around the paint: outline (default, a 1px inset edge), solid (2px edge), soft (3px mat) or ghost (none). */
-  variant?: Exclude<Variant, 'subtle'>;
+  variant?: Variant;
   /** Corner radius, by radius token (default md). */
   radius?: BlockRadius;
   /** Thumb size: xs, sm, md (default) or lg. */

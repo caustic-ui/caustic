@@ -8,6 +8,7 @@ import {
   type Size,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type PropertyStackVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -35,7 +36,12 @@ export const propertyStackVariants: VariantFn<PropertyStackVariantAxes> = cva(
       shadow: shadowFlatClass,
       size: { xs: 'gap-6 p-8', sm: 'gap-8 p-10', md: '', lg: 'gap-12 p-16' },
     },
-    defaultVariants: { variant: 'ghost', radius: 'none', shadow: 'none', size: 'md' },
+    defaultVariants: {
+      variant: emphasisDefault.PropertyStack,
+      radius: 'none',
+      shadow: 'none',
+      size: 'md',
+    },
   },
 );
 

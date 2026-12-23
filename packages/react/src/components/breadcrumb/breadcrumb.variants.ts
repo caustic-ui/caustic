@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Common props (lib/common-props.ts); each axis' default is the trail's own look:
 //   variant  the face of the whole row (the nav): ghost = bare trail (default); soft = subtle soft trail.
@@ -42,7 +43,7 @@ export const breadcrumbVariants: VariantFn<BreadcrumbVariantAxes> = cva(
       },
       radius: rowCorner,
     },
-    defaultVariants: { variant: 'ghost', size: 'md', radius: 'sm' },
+    defaultVariants: { variant: emphasisDefault.Breadcrumb, size: 'md', radius: 'sm' },
   },
 );
 

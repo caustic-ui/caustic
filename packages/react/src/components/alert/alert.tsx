@@ -13,6 +13,7 @@ import {
   alertVariants,
   type AlertVariant,
 } from './alert.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** One tone-matched action button rendered by the alert. */
 export interface AlertAction {
@@ -28,8 +29,8 @@ export interface AlertProps extends ComponentProps<'div'> {
   /** Status; also selects the default icon and the live-region role (danger = alert). */
   tone?: Tone | undefined;
   /**
-   * outline (default) = matte surface with the status edge, text ink and the status icon;
-   * soft = status wash fill with status text, no edge; buttons inside take soft emphasis.
+   * soft (default) = status wash fill with status text, no edge; buttons inside take soft emphasis;
+   * outline = matte surface with the status edge, for a boundary on a surface of the same lightness.
    */
   variant?: AlertVariant | undefined;
   /** Height, padding, type and icon: xs 32, sm 36, md 40 (default), lg 48. */
@@ -99,7 +100,7 @@ export function Alert({
   ...props
 }: AlertProps): JSX.Element {
   const t: Tone = tone ?? 'info';
-  const v = variant ?? 'outline';
+  const v = variant ?? emphasisDefault.Alert;
   const hasActions = (actions?.length ?? 0) > 0;
   const hasAction = (action !== null && action !== undefined) || hasActions;
   return (

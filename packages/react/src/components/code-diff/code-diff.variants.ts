@@ -1,14 +1,15 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type CodeDiffVariantAxes = {
-  variant?: 'outline' | 'ghost';
+  variant?: 'surface' | 'outline' | 'ghost';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   radius?: BlockRadius;
 };
 
-// The card: clipped, code voice. variant is the card emphasis and has two values: outline (the default) is the surface with
+// The card: clipped, code voice. variant is the card emphasis: surface (the default) is the matte fill; outline adds
 // a 1px inset border-subtle edge; ghost has neither fill nor edge. The card takes no status colour of its own. radius is the
 // card corner (BlockRadius, md by default). size steps the line height and the code type. The diff tints are status washes:
 // success for added, danger for removed, the sign in the matching text colour. Radius is a variant too.
@@ -17,6 +18,7 @@ export const codeDiffVariants: VariantFn<CodeDiffVariantAxes> = cva(
   {
     variants: {
       variant: {
+        surface: 'bg-surface [--code-diff-edge:transparent]',
         outline:
           'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] [--code-diff-edge:var(--cs-color-border-subtle)]',
         ghost: 'bg-transparent [--code-diff-edge:transparent]',
@@ -29,7 +31,7 @@ export const codeDiffVariants: VariantFn<CodeDiffVariantAxes> = cva(
       },
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'outline', size: 'md', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.CodeDiff, size: 'md', radius: 'md' },
   },
 );
 

@@ -20,7 +20,7 @@ import {
   numberFieldVariants,
 } from './number-field.variants.ts';
 
-/** Field emphasis: outline (default matte field), soft (borderless recessed matte fill), or ghost (bare inline field). */
+/** Field emphasis: soft (default, recessed matte fill), ghost (bare inline field), or outline (matte surface with a subtle edge, for a surface of the same lightness). */
 export type NumberFieldVariant = FieldVariant;
 
 /** What the owner is told about the text of the field. error range is release mode only. */
@@ -35,7 +35,7 @@ export interface NumberFieldProps extends Omit<
   ComponentProps<'input'>,
   'value' | 'defaultValue' | 'onChange' | 'prefix' | 'size' | 'disabled'
 > {
-  /** Field emphasis: outline (default), soft, or ghost. */
+  /** Field emphasis: soft (default), ghost, or outline. */
   variant?: NumberFieldVariant | undefined;
   /** Field height 32, 36, 40 (sm, md, lg), the field family. Default md. */
   size?: FieldSize | undefined;

@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { categoryFaceClass, categoryInkClass } from '../../lib/category.ts';
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** IconButton emphasis tiers: solid (primary fill), soft (secondary matte fill), outline (bordered surface), ghost (default quiet action). */
 export type IconButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
@@ -164,7 +165,7 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
           'text-info-text hover:text-info-text hover:bg-info-wash-hover active:bg-info-wash-pressed',
       },
     ],
-    defaultVariants: { tone: 'neutral', variant: 'ghost', size: 'md' },
+    defaultVariants: { tone: 'neutral', variant: emphasisDefault.IconButton, size: 'md' },
   },
 );
 
@@ -179,7 +180,7 @@ export const iconButtonIconVariants: VariantFn<IconButtonIconVariantAxes> = cva(
     },
     // The send arrow: solid at sm (the composer and textarea send button).
     compoundVariants: [{ variant: 'solid', size: 'sm', className: 'size-icon-send' }],
-    defaultVariants: { size: 'md', variant: 'ghost' },
+    defaultVariants: { size: 'md', variant: emphasisDefault.IconButton },
   },
 );
 
@@ -197,7 +198,7 @@ export const iconButtonToggleVariants: VariantFn<IconButtonToggleVariantAxes> = 
       ghost: 'bg-bg-sunken disabled:bg-transparent',
     },
   },
-  defaultVariants: { variant: 'ghost' },
+  defaultVariants: { variant: emphasisDefault.IconButton },
 });
 
 type IconButtonFrameVariantAxes = { radius?: Radius };

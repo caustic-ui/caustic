@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Outer wrapper: stacks an outside heading, lists and a footer note. */
 export const listGroupVariants: StaticVariantFn = cva('grid w-full gap-8');
@@ -45,7 +46,7 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
       },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'grouped', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.List, radius: 'md' },
   },
 );
 

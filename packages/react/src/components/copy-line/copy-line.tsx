@@ -14,6 +14,7 @@ import {
   type CopyLineVariant,
 } from './copy-line.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export type { CopyLineVariant } from './copy-line.variants.ts';
 
@@ -74,7 +75,7 @@ export function CopyLine({
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
   size = 'md',
-  variant = 'soft',
+  variant = emphasisDefault.CopyLine,
   radius = 'md',
   className,
   ...props
@@ -148,7 +149,7 @@ export function CodeBlock({
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
   size = 'md',
-  variant = 'soft',
+  variant = emphasisDefault.CodeBlock,
   radius = 'md',
   wrap = false,
   maxHeight = 240,

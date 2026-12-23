@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { gapClass, radiusClass, type Radius, type Gap } from '../../lib/common-props.ts';
 import { optionRowSize } from '../menu/menu.variants.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Rows take the option row scale (optionRowSize, shared with Menu and Select): xs 28, sm 32, md 36,
 // lg 40. The landmark publishes the row's inline padding, gap and icon width per size (--nav-pad, --nav-gap, --nav-icon), so
@@ -35,7 +36,7 @@ export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full g
       lg: '[--nav-icon:var(--cs-icon-lg)] [--nav-pad:calc(var(--spacing)*16)] [--nav-gap:calc(var(--spacing)*12)]',
     },
   },
-  defaultVariants: { kind: 'navigation', variant: 'ghost', size: 'md' },
+  defaultVariants: { kind: 'navigation', variant: emphasisDefault.NavList, size: 'md' },
 });
 
 type NavListFrameVariantAxes = { radius?: Radius };
@@ -155,7 +156,7 @@ export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
       { kind: 'sessions', size: 'md', className: 'text-body' },
       { kind: 'sessions', size: 'lg', className: 'text-body' },
     ],
-    defaultVariants: { kind: 'navigation', variant: 'ghost', size: 'md' },
+    defaultVariants: { kind: 'navigation', variant: emphasisDefault.NavList, size: 'md' },
   },
 );
 
@@ -338,6 +339,6 @@ export const navListSubLink: VariantFn<NavListSubLinkVariantAxes> = cva(
       // parent label on level 2 and one tree indent further on level 3.
       depth: { 2: 'ps-tree-indent', 3: 'ps-tree-indent' },
     },
-    defaultVariants: { size: 'md', depth: 2, variant: 'ghost' },
+    defaultVariants: { size: 'md', depth: 2, variant: emphasisDefault.NavList },
   },
 );

@@ -99,7 +99,7 @@ export interface ConstraintsControlProps extends Omit<
   'defaultValue' | 'onChange' | 'children'
 > {
   /** Box emphasis: soft (default, the sunken well with a hairline), outline or ghost. */
-  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Box corner radius, by radius token (default md). */
   radius?: BlockRadius | undefined;
   /** Edge pin stroke: xs, sm, md (default) or lg. */

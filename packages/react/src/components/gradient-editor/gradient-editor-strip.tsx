@@ -31,7 +31,7 @@ export interface GradientEditorStripProps extends Omit<
   ComponentProps<'div'>,
   'onChange' | 'children'
 > {
-  /** Emphasis of the bar edge: outline (default), subtle, soft or ghost. */
+  /** Emphasis of the bar edge: outline (default), soft or ghost. subtle is deprecated and renders like soft. */
   variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner radius of the strip; the bar follows it. Unset keeps sm. */
   radius?: BlockRadius | undefined;

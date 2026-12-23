@@ -21,6 +21,7 @@ export default {
     "border-subtle": "Faintest line: dividers inside a surface and quiet control hairlines.",
     "border": "Default line: field outlines, table rules and separators.",
     "border-strong": "Emphasized line: a focused edge, a selected outline or a divider that must stay visible.",
+    "field-edge": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.",
     "fill-hover": "Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.",
     "fill-pressed": "Surface-composited opaque pressed fill adapted to the parent surface.",
     "fill-selected": "Surface-composited opaque selection fill for a selected row, item or tab adapted to the parent surface.",
@@ -159,6 +160,7 @@ export default {
     "border-subtle": "line",
     "border": "line",
     "border-strong": "line",
+    "field-edge": "fixed",
     "fill-hover": "line",
     "fill-pressed": "line",
     "fill-selected": "line",
@@ -1174,6 +1176,10 @@ export default {
       "gray-light-950/0.13",
       "white/0.11"
     ],
+    "field-edge": [
+      "gray-light-950/0",
+      "white/0.06"
+    ],
     "fill-hover": [
       "gray-light-950/0.05",
       "white/0.05"
@@ -1618,6 +1624,7 @@ export default {
       "border-subtle": "gray-light-950/0.05",
       "border": "gray-light-950/0.08",
       "border-strong": "gray-light-950/0.13",
+      "field-edge": "gray-light-950/0",
       "fill-hover": "gray-light-950/0.05",
       "fill-pressed": "gray-light-950/0.08",
       "fill-selected": "gray-light-950/0.09",
@@ -1746,6 +1753,7 @@ export default {
       "border-subtle": "white/0.04",
       "border": "white/0.07",
       "border-strong": "white/0.11",
+      "field-edge": "white/0.06",
       "fill-hover": "white/0.05",
       "fill-pressed": "white/0.08",
       "fill-selected": "white/0.1",
@@ -1938,6 +1946,10 @@ export default {
       "border-strong": {
         "hex": "#121212",
         "alpha": 0.13
+      },
+      "field-edge": {
+        "hex": "#121212",
+        "alpha": 0
       },
       "fill-hover": {
         "hex": "#121212",
@@ -2444,6 +2456,10 @@ export default {
       "border-strong": {
         "hex": "#ffffff",
         "alpha": 0.11
+      },
+      "field-edge": {
+        "hex": "#ffffff",
+        "alpha": 0.06
       },
       "fill-hover": {
         "hex": "#ffffff",
@@ -5686,6 +5702,32 @@ export default {
       3,
       "focus indicator",
       "warn"
+    ],
+    [
+      "field-edge",
+      "bg-sunken",
+      1.1,
+      "field edge on the field fill",
+      "warn:light"
+    ],
+    [
+      "bg",
+      "field-edge@bg-sunken",
+      1.06,
+      "field edge against the page",
+      "warn:light"
+    ],
+    [
+      "bg-sunken",
+      "surface",
+      1.08,
+      "field fill on a surface"
+    ],
+    [
+      "bg-sunken",
+      "surface-raised",
+      1.08,
+      "field fill on a raised surface"
     ],
     [
       "text",

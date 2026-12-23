@@ -25,6 +25,7 @@ import {
   type SegmentedControlVariant,
 } from './segmented-control.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type Orientation = 'horizontal' | 'vertical';
 /** The segment has no xl step. */
@@ -81,7 +82,7 @@ export function SegmentedControl({
   onValueChange,
   onKeyDown,
   size = 'md',
-  variant = 'soft',
+  variant = emphasisDefault.SegmentedControl,
   radius = 'md',
   orientation = 'horizontal',
   disabled = false,

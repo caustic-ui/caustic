@@ -11,6 +11,7 @@ import {
   type WellCardSize,
   type WellCardVariant,
 } from './well-card.variants.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 export interface WellCardProps extends ComponentProps<'div'> {
   /** Shell appearance: surface (default, recessed bg-bg-sunken shell with hairline) or outline (transparent shell with hairline), both framing a matte bg-surface panel. */
@@ -71,11 +72,13 @@ export interface WellCardPanelProps extends ComponentProps<'div'> {
 /** The inner panel holding the content (a body grid). Its padding steps with the size and is the same on every side. */
 export function WellCardPanel({ flush, className, ...props }: WellCardPanelProps): JSX.Element {
   return (
-    <div
-      data-slot="well-card-panel"
-      className={cn(wellCardPanelVariants({ flush: flush ?? false }), className)}
-      {...props}
-    />
+    <SurfaceScopeContext value={true}>
+      <div
+        data-slot="well-card-panel"
+        className={cn(wellCardPanelVariants({ flush: flush ?? false }), className)}
+        {...props}
+      />
+    </SurfaceScopeContext>
   );
 }
 

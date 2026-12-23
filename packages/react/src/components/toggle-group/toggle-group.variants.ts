@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import type { IndicatorShape } from '../../hooks/use-indicator.ts';
 import { concentricInnerRadiusClass, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Track treatment: soft (default, recessed bg-bg-sunken track) or ghost (bare trackless). */
 export type ToggleGroupVariant = 'soft' | 'ghost';
@@ -25,7 +26,11 @@ export const toggleGroupVariants: VariantFn<ToggleGroupVariantAxes> = cva(
       orientation: { horizontal: 'flex-row', vertical: 'flex-col' },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'soft', orientation: 'horizontal', radius: 'md' },
+    defaultVariants: {
+      variant: emphasisDefault.ToggleGroup,
+      orientation: 'horizontal',
+      radius: 'md',
+    },
   },
 );
 

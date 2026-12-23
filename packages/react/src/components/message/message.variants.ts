@@ -1,16 +1,18 @@
 import { cva } from 'class-variance-authority';
-import { radiusClass, subtleEdgeClass, type Radius } from '../../lib/common-props.ts';
+import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type MessageVariantAxes = {
+  /** subtle is deprecated and renders like soft. */
   variant?: 'subtle' | 'soft' | 'outline' | 'ghost';
   radius?: Radius;
   size?: 'sm' | 'md' | 'lg';
 };
 
 // One turn: a single bubble. There is no author or colour style: who is speaking is the parent's business (alignment, a name row),
-// not a style of the bubble. variant is the look: soft (default) = fill-pressed face, no edge; subtle = soft plus
-// a 1px inside border edge; outline = the surface with a strong 1px edge;
+// not a style of the bubble. variant is the look: soft (default) = fill-pressed face, no edge; subtle is
+// deprecated and renders like soft; outline = the surface with a strong 1px edge;
 // ghost = no face, no edge and no inset: the text sits on the page as prose (an agent reply). size steps
 // the inset and the type (ghost keeps only the type); radius is a block radius (no full). Motion: animate-rise on mount.
 export const messageVariants: VariantFn<MessageVariantAxes> = cva(
@@ -19,7 +21,7 @@ export const messageVariants: VariantFn<MessageVariantAxes> = cva(
     variants: {
       variant: {
         soft: 'bg-fill-pressed text-text',
-        subtle: `bg-fill-pressed text-text ${subtleEdgeClass.neutral}`,
+        subtle: 'bg-fill-pressed text-text',
         outline: 'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
         ghost: 'bg-transparent text-text',
       },
@@ -44,7 +46,7 @@ export const messageVariants: VariantFn<MessageVariantAxes> = cva(
         className: 'px-step-24 py-step-16',
       },
     ],
-    defaultVariants: { variant: 'soft', radius: 'md', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.Message, radius: 'md', size: 'md' },
   },
 );
 

@@ -149,7 +149,7 @@ export interface ColorPickerProps extends Omit<
   'defaultValue' | 'onChange' | 'children'
 > {
   /** Emphasis of the surface: solid (default, the thick glass material), soft, outline or ghost (the embedded default). */
-  variant?: Exclude<Variant, 'subtle'> | undefined;
+  variant?: Variant | undefined;
   /** Corner radius, by radius token (default md). */
   radius?: BlockRadius | undefined;
   /** Elevation, by shadow token (default lg). */

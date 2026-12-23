@@ -28,6 +28,7 @@ import {
   dialogVariants,
   type EdgePad,
 } from './dialog.variants.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 type DialogPlacement = 'center' | 'right' | 'left' | 'bottom';
 /** Inset step. Dialog compact frame: sm 10, md 12 (default), lg 16. Dialog sectioned frame: sm 12, md 16 (default), lg 20. Sheet: sm 12, md 16, lg 20 (unset follows size). */
@@ -410,7 +411,9 @@ export function DialogSurface({
       })}
       {...surface}
     >
-      <ToneScopeContext value={null}>{content}</ToneScopeContext>
+      <ToneScopeContext value={null}>
+        <SurfaceScopeContext value={true}>{content}</SurfaceScopeContext>
+      </ToneScopeContext>
     </D.Content>
   );
   return (

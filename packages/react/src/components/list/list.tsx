@@ -87,6 +87,8 @@ import {
   type RowActions,
 } from './use-row-actions.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { useContainerVariant } from '../../lib/surface-scope.ts';
 
 /** Row sizes: xs, sm, md, lg (the list has no xl). */
 type ListSize = Exclude<Size, 'xl'>;
@@ -380,7 +382,7 @@ export function List(props: ListProps): JSX.Element {
       />
     );
   };
-  const surfaceVariant: ListVariant = variant ?? 'grouped';
+  const surfaceVariant: ListVariant = useContainerVariant('List', variant, emphasisDefault.List);
   const listCtx = useMemo<ListCtx>(
     () => ({ rowSize, rowActions: actionsMode, disabled, firstValue }),
     [rowSize, actionsMode, disabled, firstValue],

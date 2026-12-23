@@ -77,7 +77,7 @@ export interface ReadingOrderItemProps extends Omit<ComponentProps<'li'>, 'child
 /** variant, radius and size apply to every row: see readingOrderRowVariants. A warning is a row prop, not a list prop. */
 export interface ReadingOrderProps extends Omit<ComponentProps<'ol'>, 'defaultValue'> {
   /** Emphasis of every row: ghost (default), soft or outline. */
-  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner of every row. A row takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Height and type of every row: xs, sm, md (default) or lg. */

@@ -1,11 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import {
-  blockRadiusClass,
-  subtleEdgeClass,
-  type BlockRadius,
-  type Variant,
-} from '../../lib/common-props.ts';
+import { blockRadiusClass, type BlockRadius, type Variant } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** The stack of binding rows and the add row. */
 export const inspectorBindingsVariants: StaticVariantFn = cva('grid gap-8 font-ui');
@@ -69,14 +65,14 @@ export const inspectorBindingsActionVariants: VariantFn<InspectorBindingsActionV
 );
 
 type InspectorBindingsSelectorVariantAxes = {
-  variant?: Exclude<Variant, 'solid'>;
+  variant?: Exclude<Variant, 'solid'> | 'subtle';
   binding?: 'bound' | 'mixed';
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /**
  * The bound token as a button across the full row. The variant is its emphasis (lib/common-props): soft (default) is the
- * muted surface with the text in the inherited font; subtle adds a 1px edge; outline is a border edge
+ * muted surface with the text in the inherited font; subtle is deprecated and renders like soft; outline is a border edge
  * with no fill; ghost has no fill or edge. Mixed overrides the variant: warning soft with a warning edge (its compound
  * runs last). Its warning wash keeps its hue under the pointer: hover and press move to warning-wash-hover and
  * warning-wash-pressed (#152), never a neutral layer, and a disabled or read-only selector stays still.
@@ -90,7 +86,7 @@ export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelec
     {
       variants: {
         variant: {
-          subtle: `bg-surface-muted ${subtleEdgeClass.neutral}`,
+          subtle: 'bg-surface-muted',
           soft: 'bg-surface-muted',
           outline: 'bg-transparent shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
           ghost: 'bg-transparent',
@@ -105,14 +101,13 @@ export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelec
       },
       compoundVariants: [
         // mixed (last, so it wins over the variant cells)
-        { variant: 'subtle', binding: 'mixed', className: 'inset-ring-0' },
         {
           binding: 'mixed',
           className:
             'bg-warning-wash text-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge),var(--cs-focus)] not-disabled:not-aria-disabled:hover:bg-warning-wash-hover not-disabled:not-aria-disabled:active:bg-warning-wash-pressed',
         },
       ],
-      defaultVariants: { variant: 'soft', binding: 'bound', size: 'md' },
+      defaultVariants: { variant: emphasisDefault.InspectorBindings, binding: 'bound', size: 'md' },
     },
   );
 export type InspectorBindingsVariantProps = Pick<
@@ -121,7 +116,7 @@ export type InspectorBindingsVariantProps = Pick<
 >;
 
 type InspectorBindingsGlyphVariantAxes = {
-  variant?: Exclude<Variant, 'solid'>;
+  variant?: Exclude<Variant, 'solid'> | 'subtle';
   binding?: 'bound' | 'mixed';
 };
 
@@ -139,7 +134,7 @@ export const inspectorBindingsGlyphVariants: VariantFn<InspectorBindingsGlyphVar
       binding: { bound: '', mixed: '' },
     },
     compoundVariants: [{ binding: 'mixed', className: 'text-warning-text' }],
-    defaultVariants: { variant: 'soft', binding: 'bound' },
+    defaultVariants: { variant: emphasisDefault.InspectorBindings, binding: 'bound' },
   },
 );
 

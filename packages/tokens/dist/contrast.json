@@ -15,7 +15,7 @@
       0.12,
       0.16
     ],
-    "pairs": 348,
+    "pairs": 364,
     "below": [
       {
         "theme": "light-more",
@@ -153,6 +153,36 @@
         }
       },
       {
+        "theme": "light",
+        "fg": "field-edge",
+        "bg": "bg-sunken",
+        "min": 1.1,
+        "warn": true,
+        "ratio": 1,
+        "worst": {
+          "ratio": 1,
+          "paperHue": 0,
+          "paperChroma": 0,
+          "inkHue": 0,
+          "inkChroma": 0
+        }
+      },
+      {
+        "theme": "light",
+        "fg": "bg",
+        "bg": "field-edge@bg-sunken",
+        "min": 1.06,
+        "warn": true,
+        "ratio": 1.06,
+        "worst": {
+          "ratio": 1.04,
+          "paperHue": 60,
+          "paperChroma": 0.03,
+          "inkHue": 0,
+          "inkChroma": 0
+        }
+      },
+      {
         "theme": "dark",
         "fg": "text-tertiary",
         "bg": "fill-pressed@surface",
@@ -195,6 +225,21 @@
           "paperChroma": 0,
           "inkHue": 345,
           "inkChroma": 0.16
+        }
+      },
+      {
+        "theme": "dark",
+        "fg": "bg-sunken",
+        "bg": "surface",
+        "min": 1.08,
+        "warn": false,
+        "ratio": 1.08,
+        "worst": {
+          "ratio": 1.07,
+          "paperHue": 0,
+          "paperChroma": 0.03,
+          "inkHue": 0,
+          "inkChroma": 0
         }
       }
     ]
@@ -410,6 +455,78 @@
       "sweep": true,
       "worstHue": {
         "ratio": 6.41,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "field-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 3.48,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.27,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "field-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 3.43,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.23,
+        "paperHue": 255,
+        "paperChroma": 0.03,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "field-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 3.53,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.34,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "field-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 3.53,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.34,
         "paperHue": 0,
         "paperChroma": 0,
         "inkHue": 180,
@@ -842,6 +959,78 @@
       "sweep": true,
       "worstHue": {
         "ratio": 9.04,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "field-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.32,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.3,
+        "paperHue": 30,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "field-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.3,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.29,
+        "paperHue": 285,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "field-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.33,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.29,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "field-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.25,
+      "pass": true,
+      "warn": false,
+      "note": "field-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.19,
         "paperHue": 195,
         "paperChroma": 0.03,
         "inkHue": 0,
@@ -2982,6 +3171,78 @@
         "paperChroma": 0,
         "inkHue": 180,
         "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "field-edge",
+      "bg": "bg-sunken",
+      "min": 1.1,
+      "ratio": 1,
+      "pass": false,
+      "warn": true,
+      "note": "field edge on the field fill",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "bg",
+      "bg": "field-edge@bg-sunken",
+      "min": 1.06,
+      "ratio": 1.06,
+      "pass": true,
+      "warn": true,
+      "note": "field edge against the page",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1.04,
+        "paperHue": 60,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "bg-sunken",
+      "bg": "surface",
+      "min": 1.08,
+      "ratio": 1.14,
+      "pass": true,
+      "warn": false,
+      "note": "field fill on a surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1.12,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "bg-sunken",
+      "bg": "surface-raised",
+      "min": 1.08,
+      "ratio": 1.14,
+      "pass": true,
+      "warn": false,
+      "note": "field fill on a raised surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1.12,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
       }
     },
     {
@@ -5295,6 +5556,78 @@
       "worstHue": {
         "ratio": 18.63,
         "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "field-edge",
+      "bg": "bg-sunken",
+      "min": 1.1,
+      "ratio": 1.1,
+      "pass": true,
+      "warn": false,
+      "note": "field edge on the field fill",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1.1,
+        "paperHue": 315,
+        "paperChroma": 0.01,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "bg",
+      "bg": "field-edge@bg-sunken",
+      "min": 1.06,
+      "ratio": 1.07,
+      "pass": true,
+      "warn": false,
+      "note": "field edge against the page",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1.06,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "bg-sunken",
+      "bg": "surface",
+      "min": 1.08,
+      "ratio": 1.08,
+      "pass": true,
+      "warn": false,
+      "note": "field fill on a surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1.07,
+        "paperHue": 0,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "bg-sunken",
+      "bg": "surface-raised",
+      "min": 1.08,
+      "ratio": 1.15,
+      "pass": true,
+      "warn": false,
+      "note": "field fill on a raised surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 1.14,
+        "paperHue": 0,
         "paperChroma": 0.03,
         "inkHue": 0,
         "inkChroma": 0

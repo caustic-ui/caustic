@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { optionRowSize, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 28, sm 32,
 // md 36, lg 40) and stays one line: the title truncates and the row never wraps.
@@ -70,7 +71,12 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
         className: `bg-danger-wash hover:bg-danger-wash-hover active:bg-danger-wash-pressed ${SELECTED_IMAGE}`,
       },
     ],
-    defaultVariants: { danger: false, variant: 'ghost', size: 'md', radius: 'sm' },
+    defaultVariants: {
+      danger: false,
+      variant: emphasisDefault.ListRowButton,
+      size: 'md',
+      radius: 'sm',
+    },
   },
 );
 
