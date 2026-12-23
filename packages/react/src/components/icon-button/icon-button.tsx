@@ -7,8 +7,10 @@ import { scopedTone, useToneScope } from '../../lib/tone-scope.ts';
 import {
   iconButtonFrameVariants,
   iconButtonIconVariants,
+  iconButtonInsetVariants,
   iconButtonToggleVariants,
   iconButtonVariants,
+  type IconButtonInset,
   type IconButtonVariant,
 } from './icon-button.variants.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
@@ -24,6 +26,8 @@ export interface IconButtonProps extends Omit<ComponentProps<'button'>, 'childre
   radius?: Radius;
   /** Hit target 28, 32, 36 or 40. */
   size?: Exclude<Size, 'xl'>;
+  /** Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none. */
+  inset?: IconButtonInset;
   /** Controlled on state. Makes the button a toggle (aria-pressed, data-state). */
   pressed?: boolean;
   /** Uncontrolled initial on state. Also makes the button a toggle. */
@@ -46,6 +50,7 @@ export function IconButton({
   variant: variantProp,
   radius,
   size,
+  inset: insetProp = 'none',
   pressed,
   defaultPressed,
   onPressedChange,
@@ -69,6 +74,8 @@ export function IconButton({
   const tone = scoped.tone;
   const variant = scoped.variant;
   const sized = size ?? (toggle ? 'sm' : undefined);
+  // A visible face belongs on the edge itself: only a ghost button moves outward, and a toggle rests on a well.
+  const inset: IconButtonInset = (variant ?? 'ghost') === 'ghost' && !toggle ? insetProp : 'none';
   return (
     <button
       type="button"
@@ -76,6 +83,7 @@ export function IconButton({
       data-tone={tone ?? 'neutral'}
       data-variant={variant ?? emphasisDefault.IconButton}
       data-size={sized ?? 'md'}
+      data-inset={inset === 'none' ? undefined : inset}
       data-state={toggle ? (on ? 'on' : 'off') : undefined}
       aria-label={label}
       aria-pressed={toggle ? on : undefined}
@@ -84,6 +92,7 @@ export function IconButton({
         iconButtonVariants({ tone, variant, size: sized }),
         toggle && iconButtonToggleVariants({ variant }),
         iconButtonFrameVariants({ radius }),
+        iconButtonInsetVariants({ inset, size: sized }),
         className,
       )}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {

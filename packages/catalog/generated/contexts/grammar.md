@@ -4,7 +4,7 @@
 
 This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.json`). Run `npx @caustic-ui/cli tokens --values` for semantic color, elevation, and motion values.
 
-One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `emphasis`, `page-layout`.
+One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `emphasis`, `alignment`, `focus`, `page-layout`.
 
 ## Domain A: Boundary & Surface Law (BL1-BL3)
 
@@ -50,7 +50,7 @@ Higher framing tightness inverts external gaps: unframed content breathes with w
 
 ### SL1: Role Separation & Legal Margin Exemptions
 
-> Checks: `layout-sibling-margin` warning. Component gates (Caustic source): `space.sibling-margin`.
+> Checks: `layout-sibling-margin` warning, `ghost-negative-margin` warning. Component gates (Caustic source): `space.sibling-margin`. Not caught, review by eye: A negative margin on another element that differs from the padding of that element.
 
 Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*). Padding belongs to containers; margin is reserved strictly for the four legal exemptions.
 
@@ -58,7 +58,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 - **Four legal margin exemptions:**
   - **reset** (`m-0, mx-0, my-0`): Explicitly zero inherited browser or prose element margins.
   - **auto** (`mx-auto, ml-auto, ms-auto, mr-auto, me-auto, mt-auto`): Horizontal centering or pushing trailing controls to the opposite rail edge.
-  - **negative-bleed** (`-mx-*, -mb-*, -mt-*, -mr-*, -ms-*, -me-*`): Optical bleed for divided footers, hairline alignment, and full-bleed dividers.
+  - **negative-bleed** (`-mx-*, -mb-*, -mt-*, -mr-*, -ms-*, -me-*`): Only by the padding the element has on that side (AL1), so its content stays on the edge while its face reaches outward: a ghost control through inset, a hover row, a divided footer or full-bleed divider that pads its content back in. Any other distance is an offset picked by eye.
   - **design-allow** (`Documented geometry exceptions in designAllow`): Audited internal component geometry offsets that cannot be expressed as flex/grid gaps.
 
 ### SL2: Minimum Jump Ratio
@@ -334,7 +334,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | `review-triage` | 1 | app-frame | `master-detail-split` |
 | `showcase` | 1 | section | `concentric-bento-tray` |
 
-### Creative Anti-Patterns (12)
+### Creative Anti-Patterns (15)
 
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
 |---|---|---|---|---|
@@ -350,6 +350,9 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | **Nested Outline** (`nested-outline`) | `EL1` | Two containers one level apart that both draw a line, which reads as a wireframe. | Keep one line per nesting chain: when the parent has a line, separate the child by fill or space. | Checks: `nested-outline` warning. |
 | **Variant Drift** (`variant-drift`) | `EL3` | The same notice or the same field shown in a different variant from screen to screen or band to band. | Pick the variant by role (EL2) and leave it unset where the default fits, so equal roles look equal. | Checks: `variant-drift` warning. Not caught, review by eye: The same role drawn differently on two screens. |
 | **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). | Checks: `compose-decorative-button-tone` warning. |
+| **Ghost Offset** (`ghost-offset`) | `AL1` | A control without a face sits on the edge with its box, so its label or glyph floats inward by its own side padding. | Put the label or glyph on the edge with inset and let the hover plate reach outward; never hide the offset with a margin picked by eye. | Checks: `ghost-negative-margin` warning. Not caught, review by eye: A ghost control on the edge with neither a margin nor inset. |
+| **Axis Drift** (`axis-drift`) | `AL3` | Stacked regions with different widths or centre lines, or rows of one list with different heights or side padding. | Give stacked siblings one width and one centre line, and set row height and side padding once on the list. | Review: Different widths, centre lines and row heights show only in the rendered layout, so no static rule sees them; they are reviewed by eye. |
+| **Region Focus** (`region-focus`) | `IL1` | A focus ring around a whole pane or scroll region that holds controls of its own. | Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable. | Review: A ring around a region shows only with the keyboard on the rendered screen, so no static rule sees it; it is reviewed by eye. |
 
 ## Domain G: Emphasis Law (EL1-EL3)
 
@@ -392,7 +395,46 @@ Pick the variant by the role the element plays, not by the component or the look
 - **Rule:** Inside one band the same role takes the same rung, and one component shows at most two variants. A third one means a role was picked by look.
 - **Most variants of one component in a band:** 2 count. With three looks of one component side by side no look carries a meaning; no theme changes that.
 
-## Domain H: Page Layout & Shell Policies (PL1-PL6)
+## Domain H: Alignment Law (AL1-AL3)
+
+### AL1: Optical Start Edge
+
+> Checks: `ghost-negative-margin` warning. Not caught, review by eye: A ghost control left on the edge with its box, and text or icons that start beside the edge. In Caustic components the browser geometry suite of the Caustic repository measures that the label or glyph of an inset control sits on the edge.
+
+- **Rule:** A region has one start edge. Every child lines up on it by the ink the eye sees, not by its box; the end edge follows the same rule.
+- **Controls without a face:** A control with no face at rest (ghost) puts its label or glyph on the edge, and its hover plate reaches outward. A control with a visible face puts that face on the edge.
+- **Outward distance:** outward distance = side padding of the control at its size and density
+- **How:** Set inset="start", "end" or "both" on a ghost Button or IconButton. On an element of your own, bleed by the same inset role it pads with (-mx-<role> with px-<role>).
+- **Clipping parents:** A container that clips or scrolls keeps side padding for the outward distance and the focus ring; without it the plate and the ring are cut.
+
+### AL2: Leading-Slot Column
+
+> Review: Where the title text starts depends on the rendered slot and gap, so no static rule checks the column below it; it is reviewed by eye.
+
+- **Rule:** When a group opens with a leading icon or media slot, everything below the title (body, fields, button row) starts on the text column of the title, not under the slot.
+- **Column:** indent = leading slot size + space between the slot and the title
+- **Source:** Take both parts from the tokens the title row uses, so the column holds in every density, or place the content in the same grid column as the title.
+
+### AL3: Shared Axis
+
+> Review: Widths, row heights and centre lines resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the row height and side padding of a list and that a resize handle is centred on its line.
+
+- **Stacked regions:** Sibling regions stacked in one flow share one width and one centre line.
+- **List rows:** Rows of one list share one height and one side padding; the heading row of a group is no exception.
+- **Controls from different owners:** Controls from different owners on one line, such as window controls beside application controls, share the centre line of the first row. Move the control to that line; never shrink it to fit.
+- **Handles:** A point that moves something, such as a resize handle, sits exactly on the centre of the line it moves.
+
+## Domain I: Focus Law (IL1)
+
+### IL1: Focus Lands on Operables
+
+> Review: Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.
+
+- **Rule:** Keyboard focus goes only to what can be operated.
+- **Containers:** A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.
+- **Focus ring:** A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.
+
+## Domain J: Page Layout & Shell Policies (PL1-PL6)
 
 App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.
 

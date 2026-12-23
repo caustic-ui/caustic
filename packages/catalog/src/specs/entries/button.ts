@@ -25,6 +25,8 @@ export const entry: CatalogEntryInput = defineEntry({
     radius:
       'Corner radius. Defaults to md (squircle); pass full for a pill or another token to override.',
     size: 'Control height: xs 28, sm 32, md 36, lg 40 (under compact density: 24, 28, 32, 36).',
+    inset:
+      'Ghost only. start, end or both puts the label on that edge of the parent, and the hover plate reaches outward by the side padding of the size. Use it for a ghost button under or beside text instead of a negative margin. none (default) keeps the box on the edge. No effect on solid, soft and outline: their face is visible, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as the side padding of the button plus its focus ring, or it cuts the plate and the ring.',
     fieldHeight:
       'Retained for compatibility; default heights (28, 32, 36, 40; compact 24, 28, 32, 36) already match the Input field scale.',
     loading: 'Shows a spinner, sets aria-busy and blocks activation.',

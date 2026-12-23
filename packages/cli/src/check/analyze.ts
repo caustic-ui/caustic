@@ -47,6 +47,7 @@ import type { RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
 import { guardOf, heaviestCompatible } from './exclusive.ts';
+import { insetFor, negativeMarginSide, negativeMarginStyleSide } from './ghost.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
 import { checkEmphasis } from './emphasis.ts';
 import type { Theme } from './theme.ts';
@@ -2102,8 +2103,16 @@ export function analyzeFile(
       }
     }
 
-    // layout-card-in-card
-    if (idx.cardExports.has(exp) && enabled.has('layout-card-in-card')) {
+    // layout-card-in-card. A Card without a variant inside a surface is ghost (EL2): no fill, no line, no padding, so it groups
+    // content without a second box.
+    const variantAttr = attrNamed(o, 'variant');
+    const ghostCard =
+      exp === 'Card' &&
+      (variantAttr
+        ? stringValues(variantAttr).length > 0 &&
+          stringValues(variantAttr).every((v) => v.value === 'ghost')
+        : !o.attributes.properties.some(ts.isJsxSpreadAttribute));
+    if (idx.cardExports.has(exp) && !ghostCard && enabled.has('layout-card-in-card')) {
       let enclosingCard: string | undefined;
       const cardAncestorTest = (ancestor: Opening): Step => {
         const aExp = resolveTag(ancestor.tagName);
@@ -2118,8 +2127,8 @@ export function analyzeFile(
           'layout-card-in-card',
           o.getStart(),
           firstLine(o.getText(sf)),
-          `<${exp}> is nested inside <${enclosingCard ?? 'Card'}>.`,
-          'Do not nest cards inside cards. Separate inner groups with spacing (gap-16 / gap-24), a 1px hairline divider (border-t border-border-subtle pt-24), or a recessed tray (bg-bg-sunken p-4 gap-4) wrapping sibling cards.',
+          `<${exp}> is nested inside <${enclosingCard ?? 'Card'}> and draws a second box.`,
+          'Leave variant unset on the inner Card (it is ghost there) and keep gap-sections above it, or separate the groups with a hairline divider (gap-divider border-t border-border-subtle pt-divider) or a recessed tray of sibling cards (bg-bg-sunken p-tray gap-bento-tiles).',
         );
       }
     }
@@ -3018,6 +3027,58 @@ export function analyzeFile(
     );
   };
 
+  // ---- ghost-negative-margin ----
+  /** Button with a literal ghost variant, or IconButton with ghost or no variant. A toggle rests on a visible well. */
+  const isGhostControl = (o: Opening): boolean => {
+    const tag = resolveTag(o.tagName);
+    if (tag !== 'Button' && tag !== 'IconButton') return false;
+    if (attrNamed(o, 'pressed') || attrNamed(o, 'defaultPressed')) return false;
+    const variantAttr = attrNamed(o, 'variant');
+    if (variantAttr) {
+      const vals = stringValues(variantAttr);
+      return vals.length > 0 && vals.every((v) => v.value === 'ghost');
+    }
+    return tag === 'IconButton' && !attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a));
+  };
+  const checkGhostMargin = (o: Opening) => {
+    if (!enabled.has('ghost-negative-margin') || !isGhostControl(o)) return;
+    const moved = new Map<number, { text: string; side: 'start' | 'end' | 'both' }>();
+    const clsAttr = attrNamed(o, 'className');
+    if (clsAttr)
+      for (const branch of collectClassBranches(clsAttr.initializer, false))
+        for (const t of branch) {
+          if (t.variants.some((v) => v === 'before' || v === 'after')) continue;
+          const side = negativeMarginSide(t.utility);
+          if (side) moved.set(t.at, { text: t.cls, side });
+        }
+    const styleInit = attrNamed(o, 'style')?.initializer;
+    if (styleInit && ts.isJsxExpression(styleInit) && styleInit.expression) {
+      const expr = unwrapExpr(styleInit.expression);
+      const obj = ts.isIdentifier(expr) ? constExprs.get(expr.text) : expr;
+      if (obj && ts.isObjectLiteralExpression(obj))
+        for (const p of obj.properties) {
+          if (!ts.isPropertyAssignment(p) || !ts.isIdentifier(p.name)) continue;
+          const v = unwrapExpr(p.initializer);
+          const styleValue =
+            ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v) ? v.text : v.getText(sf);
+          const side = negativeMarginStyleSide(p.name.text, styleValue);
+          if (side) moved.set(p.getStart(), { text: oneLine(p.getText(sf)), side });
+        }
+    }
+    const items = [...moved].toSorted(([a], [b]) => a - b);
+    const first = items[0];
+    if (!first) return;
+    const classes = items.map(([, m]) => m.text).join(' ');
+    const inset = insetFor(items.map(([, m]) => m.side));
+    report(
+      'ghost-negative-margin',
+      first[0],
+      classes,
+      `<${tagText(o.tagName)}> is a ghost control moved by hand with a negative margin (${classes}).`,
+      `Remove the margin and set inset="${inset}": the label or glyph takes the edge of the parent, and the distance is the padding of the control at its size and density.`,
+    );
+  };
+
   // ---- inline-svg ----
   const checkInlineSvg = (o: Opening) => {
     if (!usesCaustic || !enabled.has('inline-svg')) return;
@@ -3091,6 +3152,7 @@ export function analyzeFile(
       checkA11y(n);
       checkUnconstrainedImg(n);
       checkInlineSvg(n);
+      checkGhostMargin(n);
       if (isIntrinsic(n.tagName)) checkRaw(n);
       else if (exp) {
         const comp = idx.byExport.get(exp);

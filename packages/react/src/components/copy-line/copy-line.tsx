@@ -1,6 +1,7 @@
 'use client';
-import { useEffect, useState, type ComponentProps, type JSX, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type JSX, type ReactNode } from 'react';
 import { Check, Copy } from '../../icons/index.ts';
+import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Radius } from '../../lib/common-props.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
@@ -81,6 +82,8 @@ export function CopyLine({
   ...props
 }: CopyLineProps): JSX.Element {
   const { copied, copy } = useCopied(text, onCopy);
+  const line = useRef<HTMLElement>(null);
+  const tabIndex = useScrollFocus(line);
   return (
     <div
       data-slot="copy-line"
@@ -89,7 +92,12 @@ export function CopyLine({
       className={cn(copyLineVariants({ size, variant, radius }), className)}
       {...props}
     >
-      <code data-slot="copy-line-text" tabIndex={0} className={copyLineText({ size })}>
+      <code
+        ref={line}
+        data-slot="copy-line-text"
+        tabIndex={tabIndex}
+        className={copyLineText({ size })}
+      >
         {text}
       </code>
       <IconButton
@@ -158,6 +166,8 @@ export function CodeBlock({
   ...props
 }: CodeBlockProps): JSX.Element {
   const { copied, copy } = useCopied(text, onCopy);
+  const area = useRef<HTMLPreElement>(null);
+  const tabIndex = useScrollFocus(area);
   const headed = language !== undefined && language !== '';
   const copyButton = (
     <IconButton
@@ -188,11 +198,12 @@ export function CodeBlock({
         </div>
       ) : null}
       <pre
+        ref={area}
         data-slot="copy-line-code-block-text"
         role="region"
         aria-label={ariaLabel}
         aria-busy={streaming || undefined}
-        tabIndex={0}
+        tabIndex={tabIndex}
         style={cssVars({ '--copy-line-max-h': `${maxHeight}px` })}
         className={codeBlockTextVariants({ size, wrap, headed })}
       >

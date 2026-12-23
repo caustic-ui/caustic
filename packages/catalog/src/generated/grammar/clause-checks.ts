@@ -6,7 +6,7 @@
 import { CHECK_RULES, CHECK_RULE_IDS, type CheckRuleId } from '../rules/check-rules.ts';
 import type { DesignGrammar } from './grammar.ts';
 
-type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'EL';
+type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'EL' | 'AL' | 'IL';
 export type ClauseId = `${ClauseCode}${number}` | `mood:${string}` | `anti:${string}`;
 
 export type ClauseCheck =
@@ -37,7 +37,11 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gates: ['space.hairline-rule'],
     gap: 'Equal space on both sides of the rule.',
   },
-  SL1: { rules: ['layout-sibling-margin'], gates: ['space.sibling-margin'] },
+  SL1: {
+    rules: ['layout-sibling-margin', 'ghost-negative-margin'],
+    gates: ['space.sibling-margin'],
+    gap: 'A negative margin on another element that differs from the padding of that element.',
+  },
   SL2: {
     rules: ['layout-proximity'],
     gates: ['space.proximity'],
@@ -175,9 +179,37 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'The same role drawn differently on two screens.',
   },
   'anti:decorative-chromaticity': { rules: ['compose-decorative-button-tone'] },
+  AL1: {
+    rules: ['ghost-negative-margin'],
+    gap: 'A ghost control left on the edge with its box, and text or icons that start beside the edge. In Caustic components the browser geometry suite of the Caustic repository measures that the label or glyph of an inset control sits on the edge.',
+  },
+  AL2: {
+    review:
+      'Where the title text starts depends on the rendered slot and gap, so no static rule checks the column below it; it is reviewed by eye.',
+  },
+  AL3: {
+    review:
+      'Widths, row heights and centre lines resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the row height and side padding of a list and that a resize handle is centred on its line.',
+  },
+  IL1: {
+    review:
+      'Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.',
+  },
+  'anti:ghost-offset': {
+    rules: ['ghost-negative-margin'],
+    gap: 'A ghost control on the edge with neither a margin nor inset.',
+  },
+  'anti:axis-drift': {
+    review:
+      'Different widths, centre lines and row heights show only in the rendered layout, so no static rule sees them; they are reviewed by eye.',
+  },
+  'anti:region-focus': {
+    review:
+      'A ring around a region shows only with the keyboard on the rendered screen, so no static rule sees it; it is reviewed by eye.',
+  },
 };
 
-const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL|EL)\d+$/;
+const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL|EL|AL|IL)\d+$/;
 
 /** Every clause id the grammar defines, in output order. */
 export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
@@ -192,7 +224,7 @@ export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
 }
 
 function clauseId(key: string): ClauseId {
-  const m = /^(BL|SL|SZ|TL|GL|PL|EL)(\d+)$/.exec(key);
+  const m = /^(BL|SL|SZ|TL|GL|PL|EL|AL|IL)(\d+)$/.exec(key);
   if (!m) throw new Error(`"${key}" is not a grammar clause id`);
   const [, code, n] = m;
   switch (code) {
@@ -208,6 +240,10 @@ function clauseId(key: string): ClauseId {
       return `GL${Number(n)}`;
     case 'EL':
       return `EL${Number(n)}`;
+    case 'AL':
+      return `AL${Number(n)}`;
+    case 'IL':
+      return `IL${Number(n)}`;
     default:
       return `PL${Number(n)}`;
   }

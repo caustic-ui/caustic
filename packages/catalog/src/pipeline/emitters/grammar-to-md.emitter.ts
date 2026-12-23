@@ -85,7 +85,8 @@ const formatHeights = (heights: Record<string, ThemeToken | InvariantGrammar>): 
 };
 
 export function renderGrammarMarkdown(g: DesignGrammar): string {
-  const { boundary, spatial, sizing, typography, geometry, composition, emphasis } = g.domains;
+  const { boundary, spatial, sizing, typography, geometry, composition } = g.domains;
+  const { emphasis, alignment, focus } = g.domains;
   const { pagePolicies } = g;
 
   const L: string[] = [
@@ -368,6 +369,41 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
 
     // ---- Domain H ----
+    `## Domain H: ${alignment.title}`,
+    '',
+    `### AL1: ${alignment.AL1.title}`,
+    '',
+    `- **Rule:** ${alignment.AL1.rule}`,
+    `- **Controls without a face:** ${alignment.AL1.facelessRule}`,
+    `- **Outward distance:** ${alignment.AL1.formula}`,
+    `- **How:** ${alignment.AL1.applyRule}`,
+    `- **Clipping parents:** ${alignment.AL1.clipRule}`,
+    '',
+    `### AL2: ${alignment.AL2.title}`,
+    '',
+    `- **Rule:** ${alignment.AL2.rule}`,
+    `- **Column:** ${alignment.AL2.formula}`,
+    `- **Source:** ${alignment.AL2.sourceRule}`,
+    '',
+    `### AL3: ${alignment.AL3.title}`,
+    '',
+    `- **Stacked regions:** ${alignment.AL3.stackRule}`,
+    `- **List rows:** ${alignment.AL3.rowRule}`,
+    `- **Controls from different owners:** ${alignment.AL3.controlRule}`,
+    `- **Handles:** ${alignment.AL3.handleRule}`,
+    '',
+
+    // ---- Domain I ----
+    `## Domain I: ${focus.title}`,
+    '',
+    `### IL1: ${focus.IL1.title}`,
+    '',
+    `- **Rule:** ${focus.IL1.rule}`,
+    `- **Containers:** ${focus.IL1.containerRule}`,
+    `- **Focus ring:** ${focus.IL1.ringRule}`,
+    '',
+
+    // ---- Domain J ----
     `## ${pagePolicies.title}`,
     '',
     pagePolicies.summary,
@@ -419,7 +455,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
 const gutter = (t: ThemeToken): string =>
   `${code(t.replace(/^gap-/, 'px-'))} (${THEME_TOKEN_DEFAULT[t]} by default)`;
 
-const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL|EL)\d+): /;
+const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL|EL|AL|IL)\d+): /;
 
 /** The ClauseId of a page policy id such as "PL4". */
 function asClauseId(id: string): ClauseId {
@@ -443,7 +479,7 @@ function withClauseChecks(lines: readonly string[]): string[] {
 }
 
 function clauseHeadingId(clause: string): ClauseId {
-  const m = /^(BL|SL|SZ|TL|GL|EL)(\d+)$/.exec(clause);
+  const m = /^(BL|SL|SZ|TL|GL|EL|AL|IL)(\d+)$/.exec(clause);
   const n = Number(m?.[2]);
   switch (m?.[1]) {
     case 'BL':
@@ -456,6 +492,10 @@ function clauseHeadingId(clause: string): ClauseId {
       return `TL${n}`;
     case 'EL':
       return `EL${n}`;
+    case 'AL':
+      return `AL${n}`;
+    case 'IL':
+      return `IL${n}`;
     default:
       return `GL${n}`;
   }

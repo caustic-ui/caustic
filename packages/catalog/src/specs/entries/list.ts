@@ -56,6 +56,8 @@ export const entry: CatalogEntryInput = defineEntry({
     order: 'List prop. Controlled order: the row itemValues from first to last.',
     defaultOrder: 'List prop. Uncontrolled initial order. Defaults to the order of the children.',
     numbered: 'List prop. Show the position badge on reorderable rows.',
+    handleSize:
+      'List prop. Glyph size of the drag handles: md 16 (default) or lg 20, for a list where moving rows is the main task. ListRowHandle takes the same steps as size in a custom row. The handle is text-tertiary at rest, so it reads without hovering first.',
     handleLabel:
       'List prop, required when reorderable. Builds the aria-label of each drag handle from the row title (the itemValue when the title is not a string), e.g. t => `Reorder ${t}`. No built-in default.',
     instructions:

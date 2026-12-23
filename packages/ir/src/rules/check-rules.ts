@@ -54,7 +54,8 @@ export type CheckRuleId =
   | 'a11y-click-on-static'
   | 'a11y-tabindex-positive'
   | 'a11y-img-alt'
-  | 'a11y-aria-hidden-focusable';
+  | 'a11y-aria-hidden-focusable'
+  | 'ghost-negative-margin';
 
 export const CHECK_RULE_SCOPES = [
   'design-system',
@@ -243,11 +244,12 @@ export const CHECK_RULES: CheckRule[] = [
     id: 'layout-card-in-card',
     severity: 'error',
     scope: 'design-system',
-    description: '<Card> or <WellCard> nested inside another <Card> or <WellCard>.',
+    description:
+      '<Card> or <WellCard> with a face of its own nested inside another <Card> or <WellCard>.',
     catches:
-      'a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX.',
+      'a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX. An inner `Card` without a `variant`, or with `variant="ghost"`, has no box and passes.',
     why: 'Stacking framed surfaces inside framed surfaces creates visual clutter ("card soup"), shrinks usable content width, and breaks the boundary escalation order (Space, then Surface, then 1px Hairline).',
-    fix: 'Separate groups inside a card with a space role (`gap-blocks`, or `gap-header-body` and `gap-body-footer` around the body) or a symmetric 1px hairline divider (`gap-divider border-t border-border-subtle pt-divider`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-tray gap-bento-tiles`) instead of nesting one card inside another.',
+    fix: 'Leave `variant` unset on the inner `Card` with `gap-sections` above it, or separate groups inside a card with a space role (`gap-blocks`, or `gap-header-body` and `gap-body-footer` around the body) or a symmetric 1px hairline divider (`gap-divider border-t border-border-subtle pt-divider`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-tray gap-bento-tiles`) instead of nesting one card inside another.',
   },
   {
     id: 'enclosure-depth',
@@ -631,6 +633,16 @@ export const CHECK_RULES: CheckRule[] = [
       '`aria-hidden` (bare, `"true"` or `{true}`) on an element that can take focus: a `button`, `a[href]`, `input` (except `type="hidden"`), `select`, `textarea`, an element with `tabIndex` 0 or more, or a Caustic component that renders one of these. `tabIndex={-1}` and `disabled` pass.',
     why: 'Keyboard focus lands on an element that assistive technology skips, so the user is in a place no one announces.',
     fix: 'Remove aria-hidden, or take the element out of the tab order as well (`tabIndex={-1}` and `disabled`, or render it only while it is visible).',
+  },
+  {
+    id: 'ghost-negative-margin',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'A ghost <Button> or <IconButton> moved sideways with a raw negative margin.',
+    catches:
+      'a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.',
+    why: 'A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.',
+    fix: 'Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.',
   },
 ];
 

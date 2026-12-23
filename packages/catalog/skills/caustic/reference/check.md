@@ -232,11 +232,11 @@ Severity: `warning`.
 
 Severity: `error`.
 
-**Catches** a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX.
+**Catches** a `<Card>` or `<WellCard>` nested anywhere inside another `<Card>` or `<WellCard>` ancestor in JSX. An inner `Card` without a `variant`, or with `variant="ghost"`, has no box and passes.
 
 **Why.** Stacking framed surfaces inside framed surfaces creates visual clutter ("card soup"), shrinks usable content width, and breaks the boundary escalation order (Space, then Surface, then 1px Hairline).
 
-**Fix.** Separate groups inside a card with a space role (`gap-blocks`, or `gap-header-body` and `gap-body-footer` around the body) or a symmetric 1px hairline divider (`gap-divider border-t border-border-subtle pt-divider`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-tray gap-bento-tiles`) instead of nesting one card inside another.
+**Fix.** Leave `variant` unset on the inner `Card` with `gap-sections` above it, or separate groups inside a card with a space role (`gap-blocks`, or `gap-header-body` and `gap-body-footer` around the body) or a symmetric 1px hairline divider (`gap-divider border-t border-border-subtle pt-divider`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-tray gap-bento-tiles`) instead of nesting one card inside another.
 
 <a id="enclosure-depth"></a>
 ## enclosure-depth
@@ -669,3 +669,15 @@ Severity: `error`.
 **Why.** Keyboard focus lands on an element that assistive technology skips, so the user is in a place no one announces.
 
 **Fix.** Remove aria-hidden, or take the element out of the tab order as well (`tabIndex={-1}` and `disabled`, or render it only while it is visible).
+
+<a id="ghost-negative-margin"></a>
+## ghost-negative-margin
+<!-- rule:ghost-negative-margin -->
+
+Severity: `warning`.
+
+**Catches** a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.
+
+**Why.** A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.
+
+**Fix.** Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.

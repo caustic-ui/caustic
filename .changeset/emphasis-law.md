@@ -28,5 +28,6 @@ One emphasis law for every component: emphasis rises by fill (`ghost`, then `sof
 - `variant-role-mismatch` (warning): a container that keeps its fill inside another surface. `outline` on a component with a role is an advisory.
 - `variant-drift` (warning): three variants of one component in the same band.
 - `prop-deprecated` now reports `subtle`.
+- `layout-card-in-card` accepts an inner `Card` that is `ghost`, by name or because its `variant` is unset.
 
 **Grammar.** `caustic grammar emphasis` prints the law and the table of roles. A dialog, sheet, popover or side panel may have one primary action of its own. Archetype zones have an optional `rung` (`ghost` or `soft`). A pack without it still loads: the zone takes `ghost` on `bg-bg` and `soft` on any other surface.

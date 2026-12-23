@@ -34,8 +34,9 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
     // draws one clean column of hairlines. Each leading kind present publishes its width; the rows take the max.
     'has-[[data-lead=tile]]:[--li-max-tile:var(--cs-size-list-tile)] has-[[data-lead=avatar]]:[--li-max-avatar:var(--cs-size-avatar-lg)]',
     'has-[[data-lead=thumb]]:[--li-max-thumb:calc(var(--spacing)*64)] has-[[data-lead=check]]:[--li-max-check:var(--cs-size-check)]',
-    // Reorder rows: the grip (16), or the grip, a 12 gap and the 22px position badge (50) when numbered.
-    'has-[[data-lead=grip]]:[--li-max-grip:var(--cs-icon-md)] has-[[data-lead=grip-index]]:[--li-max-grip:calc(var(--spacing)*50)]',
+    // Reorder rows: the grip, or the grip, the media-text gap and the position badge when numbered. --li-grip-w is the
+    // width of the grip (handleSize, listGripWidthVariants).
+    'has-[[data-lead=grip]]:[--li-max-grip:var(--li-grip-w,var(--cs-icon-md))] has-[[data-lead=grip-index]]:[--li-max-grip:calc(var(--li-grip-w,var(--cs-icon-md))+var(--spacing-media-text)+var(--spacing-index-badge))]',
     'has-[[data-lead=tile],[data-lead=avatar],[data-lead=thumb],[data-lead=check],[data-lead=grip],[data-lead=grip-index]]:[--li-sep-gap:var(--spacing-media-text)]',
   ],
   {
@@ -198,8 +199,9 @@ export const listLeadVariants: VariantFn<ListLeadVariantAxes> = cva('', {
       avatar: '[--li-lead:var(--cs-size-avatar-lg)] [--li-sep-gap:var(--spacing-media-text)]',
       thumb: '[--li-lead:calc(var(--spacing)*64)] [--li-sep-gap:var(--spacing-media-text)]',
       check: '[--li-lead:var(--cs-size-check)] [--li-sep-gap:var(--spacing-media-text)]',
-      grip: '[--li-lead:var(--cs-icon-md)] [--li-sep-gap:var(--spacing-media-text)]',
-      'grip-index': '[--li-lead:calc(var(--spacing)*50)] [--li-sep-gap:var(--spacing-media-text)]',
+      grip: '[--li-lead:var(--li-grip-w,var(--cs-icon-md))] [--li-sep-gap:var(--spacing-media-text)]',
+      'grip-index':
+        '[--li-lead:calc(var(--li-grip-w,var(--cs-icon-md))+var(--spacing-media-text)+var(--spacing-index-badge))] [--li-sep-gap:var(--spacing-media-text)]',
     },
   },
   defaultVariants: { lead: 'none' },
@@ -311,13 +313,33 @@ export const listTickVariants: StaticVariantFn = cva(
   'relative size-check flex-none text-text opacity-0 transition-control data-[state=checked]:opacity-100 data-[state=checked]:animate-pop data-[disabled]:text-text-disabled',
 );
 
+/** Glyph size of the drag handles: md 16, lg 20. */
+export type ListHandleSize = 'md' | 'lg';
+
+type ListHandleVariantAxes = { size?: ListHandleSize };
+
+/** The grip width the separators start after, set on the list. */
+export const listGripWidthVariants: VariantFn<ListHandleVariantAxes> = cva('', {
+  variants: { size: { md: '', lg: '[--li-grip-w:var(--cs-icon-lg)]' } },
+  defaultVariants: { size: 'md' },
+});
+
 /**
- * The grip button (ListRowHandle): 16px glyph, 24px hit area through a pseudo-element so the layout stays as in the specimen.
- * At rest one step lighter than a graphic (border-strong) so it recedes behind the titles; row
- * hover darkens it to text.secondary; on the held row it takes the text colour (--li-grip).
+ * The grip button (ListRowHandle): a 16 or 20px glyph, with 4px more on every side as hit area (24 or 28) through a
+ * pseudo-element so the row keeps its layout. At rest it is text-tertiary, which reads as a graphic on every surface; row
+ * hover darkens it to text-secondary and its own hover to text; on the held row it takes the text colour (--li-grip).
  */
-export const listHandleVariants: StaticVariantFn = cva(
-  'relative flex size-icon-md flex-none cursor-grab touch-none items-center justify-center rounded-xs text-border-strong outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary focus-visible:shadow-focus data-[dragging]:text-[var(--li-grip,var(--cs-color-text))] [&_svg]:size-icon-md',
+export const listHandleVariants: VariantFn<ListHandleVariantAxes> = cva(
+  'relative flex flex-none cursor-grab touch-none items-center justify-center rounded-xs text-text-tertiary outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary hover:text-text focus-visible:shadow-focus disabled:cursor-default disabled:text-text-disabled data-[dragging]:text-[var(--li-grip,var(--cs-color-text))]',
+  {
+    variants: {
+      size: {
+        md: 'size-icon-md [&_svg]:size-icon-md',
+        lg: 'size-icon-lg [&_svg]:size-icon-lg',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );
 
 /** Position badge: 22px square, 11px, tabular digits. */

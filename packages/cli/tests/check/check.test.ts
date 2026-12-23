@@ -153,6 +153,24 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('ghost-negative-margin: a ghost control pulled sideways by class or style; inset, vertical, faced and toggle controls pass', async () => {
+    const fs = await findings('ghost-negative-margin.tsx', { rules: ['ghost-negative-margin'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '3:warning:marginInlineStart: -12',
+        '8:warning:-ms-16',
+        '9:warning:-mr-12',
+        '10:warning:-ml-10 compact:-ml-8',
+        '11:warning:-ms-4 -me-4',
+        '12:warning:ms-[-12px]',
+        "13:warning:marginLeft: '-1rem'",
+      ],
+    );
+    const insets = fs.map((f) => /inset="(\w+)"/.exec(f.fix)?.[1]);
+    assert.deepEqual(insets, ['start', 'start', 'end', 'start', 'both', 'start', 'start']);
+  });
+
   void it('inline-svg: a hand-written svg in a Caustic file, once per outer svg; suppressed illustrations and plain files pass', async () => {
     const rule = 'inline-svg';
     const r = await run(
@@ -420,15 +438,15 @@ void describe('caustic check', () => {
     );
   });
 
-  void it('layout-card-in-card: error when Card or WellCard nests inside Card or WellCard', async () => {
+  void it('layout-card-in-card: error when a Card or WellCard with a face nests inside another; a ghost Card passes', async () => {
     const fs = await findings('layout-card-in-card.tsx', { rules: ['layout-card-in-card'] });
     assert.deepEqual(
       fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
       [
-        '4:error:<Card>',
-        '12:error:<Card>',
+        '4:error:<Card variant="surface">',
+        '12:error:<Card variant="surface">',
         '13:error:<WellCard>',
-        '18:error:<Card>',
+        '18:error:<Card variant="outline">',
         '19:error:<WellCard>',
       ],
     );

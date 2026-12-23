@@ -53,6 +53,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'The row label is "verb, target, status text"; the status icon and the glyph are aria-hidden.',
       'A row with a result is a disclosure button with aria-expanded.',
+      'ToolCallOutput is a tab stop only while its text overflows, so a keyboard can scroll it.',
     ],
   },
 });

@@ -4889,6 +4889,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": false,
@@ -4954,6 +4966,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -5046,6 +5070,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -5151,6 +5187,16 @@
             "full"
           ],
           "default": "md",
+          "owner": "AppShellAsideTrigger"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
           "owner": "AppShellAsideTrigger"
         }
       },
@@ -8263,6 +8309,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": true,
@@ -8321,6 +8379,16 @@
           "default": "sm",
           "description": "Item and current-page corner radius; default sm on ghost, md (squircle) on soft (full is opt-in).",
           "owner": "root"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
+          "owner": "BreadcrumbEllipsis"
         }
       },
       "sizes": {
@@ -8521,6 +8589,18 @@
           "required": false,
           "description": "Leading icon rendered before the label."
         },
+        "inset": {
+          "type": "'none' | 'start' | 'end' | 'both'",
+          "default": "none",
+          "required": false,
+          "description": "Ghost only. start, end or both puts the label on that edge of the parent, and the hover plate reaches outward by the side padding of the size. Use it for a ghost button under or beside text instead of a negative margin. none (default) keeps the box on the edge. No effect on solid, soft and outline: their face is visible, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as the side padding of the button plus its focus ring, or it cuts the plate and the ring.",
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ]
+        },
         "loading": {
           "type": "boolean",
           "default": false,
@@ -8614,6 +8694,18 @@
             "type": "ReactNode",
             "required": false,
             "description": "Leading icon rendered before the label."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the label on that edge of the parent, and the hover plate reaches outward by the side padding of the size. Use it for a ghost button under or beside text instead of a negative margin. none (default) keeps the box on the edge. No effect on solid, soft and outline: their face is visible, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as the side padding of the button plus its focus ring, or it cuts the plate and the ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "loading": {
             "type": "boolean",
@@ -8725,6 +8817,16 @@
           "default": "md",
           "description": "Corner radius token. Defaults to md (squircle); pass full for a pill override.",
           "owner": "root"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
+          "owner": "root"
         }
       },
       "sizes": {
@@ -8812,6 +8914,11 @@
           "id": "sizes",
           "title": "Sizes",
           "code": "<>\n  <div className=\"flex flex-wrap items-center gap-8\">\n    <Button size=\"xs\">Run</Button>\n    <Button size=\"sm\">Run</Button>\n    <Button>Run</Button>\n    <Button size=\"lg\">Run agent</Button>\n  </div>\n  <div className=\"flex flex-wrap items-center gap-8\">\n    <Button loading>Exporting</Button>\n    <Button variant=\"soft\" disabled>\n      Disabled\n    </Button>\n    <Button iconStart={<Share />}>Share</Button>\n    <Button variant=\"soft\" radius=\"md\" iconEnd={<ChevronDown />}>\n      Squircle soft\n    </Button>\n  </div>\n</>"
+        },
+        {
+          "id": "inset",
+          "title": "Inset",
+          "code": "<div className=\"grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text\">\n  <p className=\"text-pretty\">Three people can edit this file.</p>\n  <Button variant=\"ghost\" inset=\"start\" className=\"justify-self-start\">\n    Manage access\n  </Button>\n  <div className=\"flex items-center justify-between\">\n    <span>Version history</span>\n    <Button variant=\"ghost\" size=\"sm\" inset=\"end\">\n      Show all\n    </Button>\n  </div>\n</div>"
         }
       ]
     },
@@ -13154,10 +13261,17 @@
           "optional": true
         },
         {
+          "slot": "body-frame",
+          "dataSlot": "code-diff-body-frame",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
           "slot": "body",
           "dataSlot": "code-diff-body",
           "el": "pre",
-          "parent": "root",
+          "parent": "body-frame",
           "optional": false
         },
         {
@@ -13278,7 +13392,7 @@
         }
       },
       "keyboard": {
-        "Tab": "moves to Reject, then Accept; the body scrolls with the arrow keys when it has focus (tabindex 0 when it overflows)",
+        "Tab": "moves to Reject, then Accept; the body scrolls with the arrow keys when it has focus (tabindex 0 while it overflows and holds no comment button)",
         "Enter / Space": "activates the focused button"
       },
       "pointer": [
@@ -13290,7 +13404,7 @@
           "Added and removed lines are told apart by the sign column text (+ / −), not by the wash alone; added and removed lines carry a visually hidden \"added\" / \"removed\" prefix (overridable via CodeDiff labels or CodeDiffLine signLabel) for screen readers.",
           "Line numbers and the sign are not selectable (user-select none) so copied code is clean.",
           "Text on the added and removed washes passes 7:1. Syntax colours (syntax-*) and the sign colours (success-text, danger-text, semibold) pass 4.5:1 on both washes.",
-          "The body is a pre; when it scrolls horizontally it is focusable (tabindex 0) with role=\"region\" and the figure label."
+          "The body is a pre; when it scrolls horizontally it has role=\"region\" and the figure label, and it is a tab stop only while no comment button inside can take focus."
         ]
       },
       "flags": {
@@ -16344,6 +16458,18 @@
             "required": false,
             "description": "Leading icon rendered before the label."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only: the label sits on this edge of the parent and the hover plate reaches outward by the side padding. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "loading": {
             "type": "boolean",
             "default": false,
@@ -16402,6 +16528,16 @@
             "full"
           ],
           "default": "md",
+          "owner": "ComposerChip"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
           "owner": "ComposerChip"
         }
       },
@@ -17830,7 +17966,7 @@
         }
       },
       "keyboard": {
-        "Tab": "moves to the copy button; a scrollable text or code area is also a tab stop, so its content can be scrolled with the arrow keys",
+        "Tab": "moves to the copy button; a text or code area that overflows and holds no control is also a tab stop, so its content can be scrolled with the arrow keys",
         "Enter / Space": "activates the focused copy button and reports onCopy"
       },
       "pointer": [
@@ -17841,7 +17977,7 @@
         "notes": [
           "The copy button is an IconButton with aria-label copyLabel; after a copy it reads copiedLabel. Its icon is aria-hidden.",
           "The status span is a role status live region. It holds copiedLabel while the copied state lasts, so a screen reader announces the copy once.",
-          "A scrollable text or code area takes focus (tabIndex 0). CodeBlock names its scroll region with aria-label (default Code), because role region needs a name.",
+          "A text or code area takes focus (tabIndex 0) only while it overflows and holds nothing operable. CodeBlock names its scroll region with aria-label (default Code), because role region needs a name.",
           "The copy button is 28px (IconButton xs) in CodeBlock, and in CopyLine steps from 24px at xs to 28px at sm and md and 32px at lg, always meeting minHit. The well is at least 28px high."
         ]
       },
@@ -23508,7 +23644,8 @@
       ],
       "guidance": [
         "Always give it a label, and wrap it in a Tooltip so the name and any shortcut can be found.",
-        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer."
+        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer.",
+        "A ghost icon button at the edge of a panel or header takes inset, so its glyph lines up with the content; never correct the offset with a negative margin."
       ],
       "labelRequired": true,
       "import": "import { IconButton } from '@caustic-ui/react';",
@@ -23534,6 +23671,18 @@
           "default": false,
           "required": false,
           "description": "Native disabled."
+        },
+        "inset": {
+          "type": "'none' | 'start' | 'end' | 'both'",
+          "default": "none",
+          "required": false,
+          "description": "Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.",
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ]
         },
         "label": {
           "type": "string",
@@ -23616,6 +23765,18 @@
             "default": false,
             "required": false,
             "description": "Native disabled."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -23727,6 +23888,16 @@
           ],
           "default": "md",
           "description": "Corner radius token. Defaults to md (squircle); pass full for a circle or sm for a tighter squircle.",
+          "owner": "root"
+        },
+        "inset": {
+          "values": [
+            "none",
+            "start",
+            "end",
+            "both"
+          ],
+          "default": "none",
           "owner": "root"
         }
       },
@@ -23841,6 +24012,11 @@
           "id": "kind-glyph-buttons",
           "title": "Kind glyph buttons",
           "code": "<div className=\"grid gap-12\">\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"soft\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"outline\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n  <div className=\"flex items-center gap-8\">\n    {CATEGORY_KINDS.map((kind) => (\n      <IconButton key={kind} label={kind} variant=\"solid\" tone=\"info\" size=\"sm\">\n        <KindGlyph kind={kind} size=\"md\" colored={false} />\n      </IconButton>\n    ))}\n  </div>\n</div>"
+        },
+        {
+          "id": "inset",
+          "title": "Inset",
+          "code": "<div className=\"grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text\">\n  <div className=\"flex items-center gap-header-items\">\n    <IconButton label=\"Undo\" inset=\"start\">\n      <Undo2 />\n    </IconButton>\n    <span className=\"flex-1 font-medium\">History</span>\n    <IconButton label=\"More\" inset=\"end\">\n      <Ellipsis />\n    </IconButton>\n  </div>\n  <p className=\"text-pretty\">Every change to this file, newest first.</p>\n</div>"
         }
       ]
     },
@@ -25301,6 +25477,16 @@
           "required": false,
           "description": "List prop, required when reorderable. Builds the aria-label of each drag handle from the row title (the itemValue when the title is not a string), e.g. t => `Reorder ${t}`. No built-in default."
         },
+        "handleSize": {
+          "type": "'md' | 'lg'",
+          "default": "md",
+          "required": false,
+          "description": "List prop. Glyph size of the drag handles: md 16 (default) or lg 20, for a list where moving rows is the main task. ListRowHandle takes the same steps as size in a custom row. The handle is text-tertiary at rest, so it reads without hovering first.",
+          "values": [
+            "md",
+            "lg"
+          ]
+        },
         "heading": {
           "type": "ReactNode",
           "required": false,
@@ -25468,6 +25654,16 @@
             "type": "((title: string) => string) | ((title: string) => string)",
             "required": false,
             "description": "List prop, required when reorderable. Builds the aria-label of each drag handle from the row title (the itemValue when the title is not a string), e.g. t => `Reorder ${t}`. No built-in default."
+          },
+          "handleSize": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "List prop. Glyph size of the drag handles: md 16 (default) or lg 20, for a list where moving rows is the main task. ListRowHandle takes the same steps as size in a custom row. The handle is text-tertiary at rest, so it reads without hovering first.",
+            "values": [
+              "md",
+              "lg"
+            ]
           },
           "heading": {
             "type": "ReactNode",
@@ -25777,6 +25973,16 @@
             "type": "string",
             "required": false,
             "description": "The row this grip moves; defaults to the enclosing ListRow's itemValue."
+          },
+          "size": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "Glyph size; defaults to the handleSize of the List.",
+            "values": [
+              "md",
+              "lg"
+            ]
           }
         },
         "ListRowTray": {
@@ -36020,7 +36226,7 @@
         }
       },
       "keyboard": {
-        "ArrowDown": "scroll down by the native line step (focused viewport, vertical axis)",
+        "ArrowDown": "scroll down by the native line step (focused viewport, or a focused control inside that does not use the key itself)",
         "ArrowUp": "scroll up",
         "PageDown": "scroll down by one viewport",
         "PageUp": "scroll up by one viewport",
@@ -36037,8 +36243,9 @@
       "a11y": {
         "labelRequired": false,
         "notes": [
-          "A scrollable region must be reachable by keyboard (axe scrollable-region-focusable): the viewport takes tabIndex 0 only while content overflows, and drops it when everything fits so it does not add an empty tab stop.",
-          "role=\"region\" needs an accessible name; it is applied only when label is given. Areas that already sit inside a labelled landmark (a SidePanel body) and are not the main reading surface can omit label, in which case the viewport keeps tabIndex 0 but no region role.",
+          "A scrollable region must be reachable by keyboard (axe scrollable-region-focusable): the viewport takes tabIndex 0 only while its content overflows and holds nothing operable. With a control inside, Tab goes straight to that control and the browser scrolls the area from there. It follows content that changes at run time, and keeps focus it already has until it blurs.",
+          "The focus ring of the viewport is drawn inside its own edge, so a parent that clips never cuts it.",
+          "role=\"region\" needs an accessible name; it is applied only when label is given. Areas that already sit inside a labelled landmark (a SidePanel body) and are not the main reading surface can omit label, in which case the viewport has no region role.",
           "Native scrollbars keep platform behaviour for drag, click-to-page and assistive input; the component paints only colour and width through tokens.",
           "The edge fade is decorative and must not hide the last item: the faded band is 24px and the content keeps its own end padding."
         ]
@@ -36057,6 +36264,11 @@
           "id": "vertical",
           "title": "Vertical",
           "code": "const rows = Array.from({ length: 20 }, (_, i) => `Layer ${i + 1}`);\n\nconst tokens = Array.from({ length: 30 }, (_, i) => `color.text.${(i + 1) * 10}`);\n\nfunction Frame(props: ScrollAreaProps) {\n  const horizontal = props.orientation === 'horizontal';\n  return (\n    <div className=\"h-160 w-240 rounded-md bg-surface\">\n      <ScrollArea {...props}>\n        {horizontal ? (\n          <div className=\"flex items-center gap-8 whitespace-nowrap px-12 py-12 font-ui text-body font-medium text-text\">\n            {tokens.map((t) => (\n              <span key={t} className=\"flex-none rounded-sm bg-surface-muted px-8 py-4\">\n                {t}\n              </span>\n            ))}\n          </div>\n        ) : (\n          <div className=\"grid\">\n            {rows.map((r) => (\n              <div key={r} className=\"px-12 py-6 font-ui text-body font-medium text-text\">\n                {r}\n              </div>\n            ))}\n          </div>\n        )}\n      </ScrollArea>\n    </div>\n  );\n}\n\n<Frame scrollbar=\"always\" fade label=\"Layers\" />"
+        },
+        {
+          "id": "controls",
+          "title": "Controls",
+          "code": "const rows = Array.from({ length: 20 }, (_, i) => `Layer ${i + 1}`);\n\nfunction EditableFrame(props: ScrollAreaProps) {\n  const [editing, setEditing] = useState(false);\n  return (\n    <div className=\"grid w-240 justify-items-start gap-blocks\">\n      <Button\n        data-slot=\"scroll-area-demo-edit\"\n        size=\"xs\"\n        variant=\"soft\"\n        onClick={() => setEditing(!editing)}\n      >\n        {editing ? 'Done' : 'Edit layers'}\n      </Button>\n      <div className=\"h-160 w-full rounded-md bg-surface\">\n        <ScrollArea {...props}>\n          <div className=\"grid\">\n            {rows.map((r) => (\n              <div\n                key={r}\n                className=\"flex h-row-sm items-center justify-between px-16 font-ui text-body text-text\"\n              >\n                {r}\n                {editing ? (\n                  <Button\n                    data-slot=\"scroll-area-demo-rename\"\n                    aria-label={`Rename ${r}`}\n                    size=\"xs\"\n                    variant=\"ghost\"\n                    inset=\"end\"\n                  >\n                    Rename\n                  </Button>\n                ) : null}\n              </div>\n            ))}\n          </div>\n        </ScrollArea>\n      </div>\n    </div>\n  );\n}\n\n<EditableFrame scrollbar=\"always\" label=\"Layers\" />"
         }
       ]
     },
@@ -36338,7 +36550,7 @@
       ],
       "events": {},
       "keyboard": {
-        "ArrowLeft / ArrowRight": "scroll horizontally along the track when the track is focused",
+        "ArrowLeft / ArrowRight": "scroll horizontally along the track. The track is a tab stop only while its items hold nothing operable; otherwise Tab goes to the items",
         "Home": "jump to the start of the rail",
         "End": "jump to the end of the rail",
         "Enter / Space": "activate the focused Previous or Next control button"
@@ -48616,7 +48828,8 @@
         "labelRequired": false,
         "notes": [
           "The row label is \"verb, target, status text\"; the status icon and the glyph are aria-hidden.",
-          "A row with a result is a disclosure button with aria-expanded."
+          "A row with a result is a disclosure button with aria-expanded.",
+          "ToolCallOutput is a tab stop only while its text overflows, so a keyboard can scroll it."
         ]
       },
       "flags": {

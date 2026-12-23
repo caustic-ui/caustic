@@ -1,12 +1,17 @@
 import { cva } from 'class-variance-authority';
+import { regionFocusFrameClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 type ScrollAreaVariantAxes = { scrollbar?: 'hover' | 'always' };
 
 // Layout primitive: structure only. The root fills the space the parent gives it and clips to the parent's corner;
 // it carries no surface, tone or radius of its own. The thumb is always border-strong. The edge-fade band is 24px.
+// The ring of a focused viewport is drawn here, inside the edge: the root clips a ring outside it, and the fade masks one on the viewport.
 export const scrollAreaVariants: VariantFn<ScrollAreaVariantAxes> = cva(
-  'relative grid size-full min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[inherit] [--scroll-area-fade:var(--cs-space-24)] [--scroll-area-thumb:var(--cs-color-border-strong)]',
+  [
+    regionFocusFrameClass,
+    'grid size-full min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[inherit] [--scroll-area-fade:var(--cs-space-24)] [--scroll-area-thumb:var(--cs-color-border-strong)]',
+  ],
   {
     variants: {
       scrollbar: { hover: '', always: '' },
@@ -29,7 +34,7 @@ type ScrollAreaViewportVariantAxes = {
 
 export const scrollAreaViewportVariants: VariantFn<ScrollAreaViewportVariantAxes> = cva(
   [
-    'min-h-0 min-w-0 overscroll-contain scroll-auto rounded-[inherit] outline-none transition-[scrollbar-color] duration-quick ease-standard focus-visible:shadow-[var(--cs-focus-field),var(--cs-focus)]',
+    'min-h-0 min-w-0 overscroll-contain scroll-auto rounded-[inherit] outline-none focus-visible:shadow-none transition-[scrollbar-color] duration-quick ease-standard',
     WIDEN,
   ],
   {

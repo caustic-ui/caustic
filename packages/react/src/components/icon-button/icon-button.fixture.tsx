@@ -111,5 +111,20 @@ export const fixture: Fixture = defineFixture({
         </div>
       </div>
     ),
+    // The glyph of a ghost icon button takes the edge of the panel: start before the title, end after it.
+    inset: () => (
+      <div className="grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text">
+        <div className="flex items-center gap-header-items">
+          <IconButton label="Undo" inset="start">
+            <Undo2 />
+          </IconButton>
+          <span className="flex-1 font-medium">History</span>
+          <IconButton label="More" inset="end">
+            <Ellipsis />
+          </IconButton>
+        </div>
+        <p className="text-pretty">Every change to this file, newest first.</p>
+      </div>
+    ),
   },
 });

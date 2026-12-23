@@ -1,5 +1,6 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
+import { regionFocusFrameClass } from '../../lib/region-focus.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
@@ -66,8 +67,14 @@ export const codeDiffActions: StaticVariantFn = cva(
   'ms-auto flex shrink-0 items-center gap-buttons-sm ps-4',
 );
 
+/** The box around the scrolling body: it draws the focus ring, which the filled lines would cover on the body itself. */
+export const codeDiffBodyFrame: StaticVariantFn = cva([
+  'min-w-0 rounded-b-[inherit]',
+  regionFocusFrameClass,
+]);
+
 export const codeDiffBody: StaticVariantFn = cva(
-  'm-0 overflow-x-auto py-8 outline-none focus-visible:shadow-focus',
+  'm-0 overflow-x-auto rounded-b-[inherit] py-8 outline-none focus-visible:shadow-none',
 );
 
 type CodeDiffLineVariantAxes = {

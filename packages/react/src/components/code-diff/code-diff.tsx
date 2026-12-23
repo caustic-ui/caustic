@@ -15,12 +15,14 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { type BlockRadius, type Size } from '../../lib/common-props.ts';
 import { Button } from '../button/button.tsx';
 import {
   codeDiffActions,
   codeDiffBody,
+  codeDiffBodyFrame,
   codeDiffContent,
   codeDiffFilename,
   codeDiffHeader,
@@ -174,6 +176,7 @@ export function CodeDiff({
   ...props
 }: CodeDiffProps): JSX.Element {
   const body = useRef<HTMLPreElement>(null);
+  const tabIndex = useScrollFocus(body);
   const [overflows, setOverflows] = useState(false);
   // No dependency list: the lines can widen the content without resizing the <pre>, so the overflow is measured after each
   // commit (a change of children always comes with one). The observer covers resizes of the <pre> in between.
@@ -243,16 +246,19 @@ export function CodeDiff({
           </span>
         )}
       </div>
-      <pre
-        ref={body}
-        data-slot="code-diff-body"
-        className={codeDiffBody()}
-        {...(overflows ? { tabIndex: 0, role: 'region', 'aria-label': ariaLabel } : {})}
-      >
-        <LabelsCtx.Provider value={resolvedLabels}>
-          <SizeCtx.Provider value={size}>{children}</SizeCtx.Provider>
-        </LabelsCtx.Provider>
-      </pre>
+      <div data-slot="code-diff-body-frame" className={codeDiffBodyFrame()}>
+        <pre
+          ref={body}
+          data-slot="code-diff-body"
+          className={codeDiffBody()}
+          tabIndex={tabIndex}
+          {...(overflows ? { role: 'region', 'aria-label': ariaLabel } : {})}
+        >
+          <LabelsCtx.Provider value={resolvedLabels}>
+            <SizeCtx.Provider value={size}>{children}</SizeCtx.Provider>
+          </LabelsCtx.Provider>
+        </pre>
+      </div>
     </figure>
   );
 }

@@ -341,6 +341,13 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
     summary: 'Space siblings with parent gap-*, never positive flow margins or space-x/y',
   },
   {
+    grammarId: 'AL1',
+    gatewayRule: '-',
+    cliRule: 'ghost-negative-margin',
+    summary:
+      'A ghost control reaches past the edge by its own padding (inset), never by a raw margin',
+  },
+  {
     grammarId: 'SL4',
     gatewayRule: 'space.polar-ladder',
     cliRule: 'layout-polar-ladder',

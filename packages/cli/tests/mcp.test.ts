@@ -222,7 +222,7 @@ void describe('caustic mcp', () => {
     assert.match(text(field(md.data, 'text')), /^## Domain E: Geometry/);
 
     const pageLayout = await call('grammar', { domain: 'page-layout', format: 'markdown' });
-    assert.match(text(field(pageLayout.data, 'text')), /^## Domain H: Page Layout/);
+    assert.match(text(field(pageLayout.data, 'text')), /^## Domain J: Page Layout/);
 
     const bad = await call('grammar', { domain: 'nope' });
     assert.equal(bad.isError, true);

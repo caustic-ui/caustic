@@ -58,7 +58,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   docs: {
     keyboard: {
-      Tab: 'moves to the copy button; a scrollable text or code area is also a tab stop, so its content can be scrolled with the arrow keys',
+      Tab: 'moves to the copy button; a text or code area that overflows and holds no control is also a tab stop, so its content can be scrolled with the arrow keys',
       'Enter / Space': 'activates the focused copy button and reports onCopy',
     },
     pointer: [
@@ -67,7 +67,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'The copy button is an IconButton with aria-label copyLabel; after a copy it reads copiedLabel. Its icon is aria-hidden.',
       'The status span is a role status live region. It holds copiedLabel while the copied state lasts, so a screen reader announces the copy once.',
-      'A scrollable text or code area takes focus (tabIndex 0). CodeBlock names its scroll region with aria-label (default Code), because role region needs a name.',
+      'A text or code area takes focus (tabIndex 0) only while it overflows and holds nothing operable. CodeBlock names its scroll region with aria-label (default Code), because role region needs a name.',
       'The copy button is 28px (IconButton xs) in CodeBlock, and in CopyLine steps from 24px at xs to 28px at sm and md and 32px at lg, always meeting minHit. The well is at least 28px high.',
     ],
   },
