@@ -6,7 +6,7 @@ import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 // The trigger wears the Input's faces, state for state (input.variants.ts), so a Select beside an Input in a Field reads as
 // one family: quiet border-subtle resting edge crispening to border on hover/focus/open, focus adds the focus ring.
 const EDGE_RING =
-  'shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border)] focus-visible:shadow-[var(--cs-focus-field)] data-[state=open]:shadow-[var(--cs-focus-field)]';
+  'shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border)] data-[state=open]:not-focus-visible:shadow-[var(--cs-focus-field)]';
 
 /**
  * Option state on top of the menu item anatomy. The chosen option (data-selected; Radix also sets data-state="checked")
@@ -49,17 +49,17 @@ type SelectTriggerVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | '
  */
 export const selectTriggerVariants: VariantFn<SelectTriggerVariantAxes> = cva(
   [
-    'group flex w-full min-w-0 cursor-pointer items-center gap-icon-text rounded-md text-left text-text outline-none transition-control',
-    'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)] data-[invalid]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
+    'group flex w-full min-w-0 cursor-pointer items-center gap-icon-text rounded-md text-left text-text outline-none focus-visible:focus-ring transition-control',
+    'data-[invalid]:not-disabled:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] data-[invalid]:not-disabled:focus-visible:outline-danger data-[invalid]:data-[state=open]:not-focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus-field-halo)]',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]',
   ],
   {
     variants: {
       variant: {
         outline: `bg-surface ${EDGE_RING}`,
-        soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)] hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-visible:bg-surface focus-visible:shadow-[var(--cs-focus-field)] hover:focus-visible:bg-surface data-[state=open]:bg-surface data-[state=open]:shadow-[var(--cs-focus-field)] hover:data-[state=open]:bg-surface',
+        soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)] hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-visible:bg-surface hover:focus-visible:bg-surface data-[state=open]:bg-surface data-[state=open]:not-focus-visible:shadow-[var(--cs-focus-field)] hover:data-[state=open]:bg-surface',
         ghost:
-          'bg-transparent hover:bg-fill-hover focus-visible:shadow-[var(--cs-focus-field)] data-[state=open]:shadow-[var(--cs-focus-field)]',
+          'bg-transparent hover:bg-fill-hover data-[state=open]:not-focus-visible:shadow-[var(--cs-focus-field)]',
       },
       size: {
         sm: `${fieldHeightClass.sm} px-12 text-body`,

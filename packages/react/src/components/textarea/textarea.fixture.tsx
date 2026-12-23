@@ -9,7 +9,7 @@ export const fixture: Fixture = defineFixture({
   ),
   examples: {
     bare: () => (
-      <div className="w-full max-w-320 rounded-md bg-surface p-12 focus-within:shadow-focus">
+      <div className="w-full max-w-320 rounded-md bg-surface p-12 shadow-edge focus-within:focus-field">
         <Textarea variant="bare" aria-label="Note" rows={2} placeholder="Add a note" />
       </div>
     ),

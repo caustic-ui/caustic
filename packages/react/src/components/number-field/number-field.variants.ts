@@ -17,7 +17,7 @@ import { emphasisDefault } from '../../lib/emphasis.generated.ts';
  *   outline           the matte surface face and a quiet 1px border-subtle edge crispening on hover/focus
  *   ghost             no face or edge until hover
  * Hover and pressed are an overlay of fill-hover / fill-pressed on the face, so the face colour stays.
- * Focus keeps the edge (or lifts soft to surface) and adds the focus ring (--cs-focus).
+ * Focus keeps a quiet edge (and lifts soft to surface) and adds the soft halo (--cs-focus-field).
  * Invalid is the danger edge (kept with focus); disabled is a colour (surface-muted, text-disabled).
  * The state rules (data-*) are (0,2,0) and win over the variant faces and edges (0,1,0).
  */
