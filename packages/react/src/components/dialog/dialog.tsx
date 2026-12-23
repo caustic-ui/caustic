@@ -311,7 +311,7 @@ export function DialogSurface({
         size,
         radius,
         shadow,
-        pad: frame === 'compact' ? pad : undefined,
+        pad,
       }),
       placement === 'center' &&
         (inline

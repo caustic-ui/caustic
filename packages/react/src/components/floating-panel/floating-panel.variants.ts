@@ -18,7 +18,7 @@ export const floatingPanelVariants: VariantFn<{
   dock?: FloatingPanelDock;
   positioning?: 'fixed' | 'absolute' | 'relative';
 }> = cva(
-  'z-40 flex max-w-[calc(100%-var(--cs-space-32))] flex-col overflow-hidden border border-border-subtle bg-surface-raised text-text outline-none',
+  'surface-inset-16 z-40 flex max-w-[calc(100%-var(--cs-space-32))] flex-col overflow-hidden border border-border-subtle bg-surface-raised text-text outline-none',
   {
     variants: {
       size: {
@@ -51,10 +51,12 @@ export const floatingPanelVariants: VariantFn<{
   },
 );
 
+// The three bands sit in one 16px inset. A hairline divides them, and the space on both sides of a hairline is the divider
+// role (24) but never more than the inset, so every side of every band is 16.
 export const floatingPanelHeaderVariants: VariantFn<{
   draggable?: boolean;
   collapsed?: boolean;
-}> = cva('flex shrink-0 items-center gap-8 px-16 py-12', {
+}> = cva('flex shrink-0 items-center gap-header-items p-16', {
   variants: {
     draggable: {
       true: 'cursor-grab select-none touch-none active:cursor-grabbing',
@@ -72,7 +74,7 @@ export const floatingPanelHeaderVariants: VariantFn<{
 });
 
 export const floatingPanelBody: string =
-  'grid min-h-0 flex-1 gap-12 overflow-y-auto px-16 py-12 text-body';
+  'grid min-h-0 flex-1 gap-blocks overflow-y-auto p-16 text-body';
 
 export const floatingPanelFooter: string =
-  'flex shrink-0 items-center justify-end gap-buttons border-t border-border-subtle px-16 py-12';
+  'flex shrink-0 items-center justify-end gap-buttons border-t border-border-subtle p-16';

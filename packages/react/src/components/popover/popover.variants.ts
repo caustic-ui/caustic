@@ -3,7 +3,7 @@ import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { blockRadiusClass, shadowClass } from '../../lib/common-props.ts';
 import type { StaticVariantFn } from '../../lib/cva-types.ts';
 
-/** Panel width and inset: xs 240 with 12px padding and small type, sm 240 with 16px padding, md 280 with 24px padding, lg 320 (dialog-sm) with 24px padding. */
+/** Panel width and inset: xs 240 with 12px padding and small type, sm 240 with 16px padding, md 280 with 16px padding, lg 320 (dialog-sm) with 24px padding. The space between blocks follows the inset: 8, 12, 12, 16. */
 export type PopoverSize = 'xs' | 'sm' | 'md' | 'lg';
 
 // The raised fill and its focus gap: a focus ring inside the panel gets the panel colour (see menu.variants.ts).
@@ -18,10 +18,10 @@ const popoverCva = cva(
   {
     variants: {
       size: {
-        xs: 'w-popover-sm gap-8 p-12 text-small',
-        sm: 'w-popover-sm gap-12 p-popover text-body',
-        md: 'w-popover-md gap-12 p-24 text-body',
-        lg: 'w-dialog-sm gap-16 p-24 text-body',
+        xs: 'w-popover-sm surface-inset-12 gap-header-body p-12 text-small',
+        sm: 'w-popover-sm surface-inset-16 gap-header-body p-popover text-body',
+        md: 'w-popover-md surface-inset-16 gap-header-body p-popover text-body',
+        lg: 'w-dialog-sm surface-inset-24 gap-header-body p-24 text-body',
       },
       radius: blockRadiusClass,
       shadow: shadowClass,

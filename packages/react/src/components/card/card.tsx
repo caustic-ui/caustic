@@ -207,7 +207,7 @@ export interface CardMetaProps extends ComponentProps<'span'> {
 /** Tertiary 12px line with an optional 14px icon. Valid in a footer or a header. */
 export function CardMeta({ href, className, ...props }: CardMetaProps): JSX.Element {
   const cls = cn(
-    'inline-flex items-center gap-4 font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-sm',
+    'inline-flex items-center gap-icon-text-sm font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-sm',
     className,
   );
   if (href !== null && href !== undefined)
