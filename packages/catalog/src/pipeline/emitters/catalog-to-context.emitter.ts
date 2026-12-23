@@ -23,7 +23,7 @@ export const AGENT_HEADER: string[] = [
   `3. **Describe the need as a task, not as a widget name**, then compare candidates using "When not to use" (${code('consider')}). See ${link('Choosing', 'guide.md#choosing')}.`,
   `4. **Follow the Design Constitution & token utilities only** (never literal colors/lengths or ${code('dark:')} variants; token values are via ${code('npx @caustic-ui/cli tokens --values')} and ${link('grammar.md', 'grammar.md')}):`,
   ...CORE_DESIGN_CONSTITUTION.map((rule) => `   - ${rule}`),
-  `5. **Check your work.** Run ${code('npx @caustic-ui/cli check <files>')} and fix every error (and review warnings — keep bespoke token-styled elements when they fit the screen better than forcing an ill-fitting widget). Then check alignment, spacing, states and both themes by eye against ${link('Checking', 'guide.md#checking')}.`,
+  `5. **Check your work.** Run ${code('npx @caustic-ui/cli check <files>')} and fix every error (and review warnings — keep bespoke token-styled elements when they fit the screen better than forcing an ill-fitting widget). Then run ${code('npx @caustic-ui/cli audit <url>')} on the running app: it measures row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area in both themes. Look yourself only at what it does not measure: spacing by meaning, wrapped text, hover, empty and error states (${link('Checking', 'guide.md#checking')}).`,
 ];
 
 export function guideMd(catalog: Catalog): string {

@@ -104,7 +104,28 @@ async function settle(page: Page): Promise<void> {
   })()`);
 }
 
+const RELOADED = /context was destroyed|because of a navigation|frame was detached/i;
+
+/** Measures a page, once more when a dev server reloads it in between. */
 async function auditPage(
+  browser: Browser,
+  url: string,
+  theme: AuditTheme,
+  rules: ReadonlySet<AuditRuleId>,
+  retries = 2,
+): Promise<AuditFinding[]> {
+  try {
+    return await measurePage(browser, url, theme, rules);
+  } catch (e) {
+    if (e instanceof AuditError || !RELOADED.test(firstLine(e))) throw e;
+    if (retries > 0) return auditPage(browser, url, theme, rules, retries - 1);
+    throw new AuditError(
+      `${url} keeps reloading or moving to another page while it is measured. Wait until the dev server is idle, or give the address it ends on.`,
+    );
+  }
+}
+
+async function measurePage(
   browser: Browser,
   url: string,
   theme: AuditTheme,

@@ -1,8 +1,9 @@
 # Critique: a review pass after the build
 
-Load this in step 6, after `npx @caustic-ui/cli check` is clean. This is a short pass against Caustic's own principles, not a
-general taste review. Look at the rendered screen if you can; otherwise read the JSX region by region. Fix what you
-find, then run `npx @caustic-ui/cli check` again.
+Load this in step 6, after `npx @caustic-ui/cli check` and `npx @caustic-ui/cli audit <url>` are clean. This is a short pass against Caustic's own principles, not a
+general taste review. `audit` has already measured alignment, handles, focus rings, nested outlines and hidden
+navigation on the running app; judge here what it cannot. When the app cannot run, read the JSX region by region. Fix
+what you find, then run both again.
 
 For each question, note one line: pass, or what you changed. Do not score.
 
@@ -46,7 +47,8 @@ For each question, note one line: pass, or what you changed. Do not score.
 
 ## 6. Focus and access
 
-- Tab through the screen in your head: every control is reachable, in reading order, and shows focus. Components
+- `audit` follows Tab and reports a ring around a region. Still check that every control is reachable, in reading order,
+  and shows focus. Components
   draw their own focus; custom focusable elements use `focus-ring` or, for a text field box, `focus-field`.
 - Every icon-only control and every unnamed list, tree or slider has a label.
 - Text is never below 12px (`text-caption` floor); pointer targets are at least 24 × 24.

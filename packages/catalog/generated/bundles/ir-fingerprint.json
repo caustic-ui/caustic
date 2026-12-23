@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "1cdfedab4a79",
+  "dsFingerprint": "575afaa3a144",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
@@ -33,7 +33,7 @@
     "packages/ir/src/grammar/archetypes/sticky-rail-workspace.ts": "06343a6f0fcf8a5bb4d7028d0aa95c94edf687381b40cde235c78251ee725413",
     "packages/ir/src/grammar/archetypes/threaded-prompt-stream.ts": "9b1160d7c1199248f1c3b78ca73419c91e3e921cb14874c1529100915d2a8b7b",
     "packages/ir/src/grammar/clause-checks.ts": "3f551d28f37fa5054b9cb74f8410abfa4ae5ff920bf846c0746a9316a77f2a92",
-    "packages/ir/src/grammar/constitution.ts": "04ee87407138b3d46033a10d37547bb61371e199f4400de66d9d98cd1cb2f1df",
+    "packages/ir/src/grammar/constitution.ts": "bb281d9fde9ace7e88b59c592461ab42a5acf0b8c9098f9f2d7ca72f80e18a86",
     "packages/ir/src/grammar/grammar-values.ts": "d57c92f52c3088218fd837b537bcca5505e5890bc78895af1a99d4ef987532be",
     "packages/ir/src/grammar/grammar.ts": "6b05afaba0f9a045cdef738899ea2a98ec6eacc8e5edb919c26c2df10b0c2923",
     "packages/ir/src/rules/archetype-graph-builder.ts": "460acfe7567371b24a4b5d8d76aa8a6a3e017c96d7773c2150aed9107ef072bc",

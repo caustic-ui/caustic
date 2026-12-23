@@ -1,7 +1,7 @@
 ---
 name: caustic
 version: 2.0.0-alpha.2
-description: "Use when building or editing UI with the Caustic design system (@caustic-ui/react): product apps, workspaces, agent sessions, dashboards, settings, forms, or editorial pages. Finds the right Caustic components and Composition Archetypes with the `caustic` CLI, expands their API only as needed, styles with Caustic tokens, and checks the result with `npx @caustic-ui/cli check`. Not for UI that does not use Caustic."
+description: "Use when building or editing UI with the Caustic design system (@caustic-ui/react): product apps, workspaces, agent sessions, dashboards, settings, forms, or editorial pages. Finds the right Caustic components and Composition Archetypes with the `caustic` CLI, expands their API only as needed, styles with Caustic tokens, and checks the result with `npx @caustic-ui/cli check` and `audit`. Not for UI that does not use Caustic."
 ---
 
 Caustic is a React component library and compiled design language for high-craft product UI and agent workflows: monochrome ink first, opaque matte surfaces, and disciplined spatial rhythm. This skill gets you from a brief to a screen built from the right Caustic components, without reading the whole library.
@@ -49,8 +49,12 @@ Read a reference only when the step below sends you to it.
    → [reference/tokens.md](reference/tokens.md)
 5. **Check.** `npx @caustic-ui/cli check <files…>`. Fix every error; read each warning and fix it or say why it stays. Each
    finding names its rule and a fix. → [reference/check.md](reference/check.md)
+   Then measure the running app: `npx @caustic-ui/cli audit <url> [--route /path]` for the screens you changed. It finds
+   rows off their shared edge, handles beside their line, focus rings around regions, nested outlines and hidden navigation,
+   in both themes. It needs Playwright; when it exits with 2, tell the user the install command it prints.
+   → [reference/check.md](reference/check.md#audit)
 6. **Critique.** One short pass against the Caustic Design Grammar: hierarchy, density, ink first, depth, agent screens,
-   focus. Fix what it finds, then run `npx @caustic-ui/cli check` again. → [reference/critique.md](reference/critique.md)
+   focus. Fix what it finds, then run `check` and `audit` again. → [reference/critique.md](reference/critique.md)
 
 Keep the loop small: route and expand only what the current region needs, and check before you critique.
 
@@ -69,13 +73,14 @@ Keep the loop small: route and expand only what the current region needs, and ch
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli grammar [domain]` | design grammar by domain (run it without a domain for the list) | this file |
 | `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |
-| `npx @caustic-ui/cli tokens --values [group\|scales]` | Semantic colors (light/dark), elevation/shadow, motion (UI durations + springs), and IR numeric scales | [tokens](reference/tokens.md) |
+| `npx @caustic-ui/cli tokens --values [group\|scales]` | Semantic colors (light/dark), elevation/shadow, motion (UI durations + springs), and IR numeric scales with every space role in compact, default and spacious density. Sizes and colours your app's theme changes show both values, as `grammar` does | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path]` | Configure Geist, Geist Mono, and SUIT Variable (auto-detects Electron, Next.js, or web) | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli prompt <id>` | A ready prompt: install paths, fit rules, what not to change, checks and the source | this file |
-| `npx @caustic-ui/cli mcp` | The same lookups as a local MCP server on stdio (15 tools: `discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `find_icons`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, `info` + 10 `caustic://*` resources). Run as `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | this file |
+| `npx @caustic-ui/cli mcp` | The same lookups as a local MCP server on stdio (16 tools: `discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `find_icons`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `audit`, `plan`, `info` + 10 `caustic://*` resources). Run as `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` | this file |
 | `npx @caustic-ui/cli add <id…> [--install]`, `npx @caustic-ui/cli diff`, `npx @caustic-ui/cli update` | Copy components from the registry into the app, compare copies, bring them up to date. Needs `caustic.json` from `npx @caustic-ui/cli init` | this file |
 | `npx @caustic-ui/cli init --client claude\|agents\|cursor\|vscode [--dry-run]` | Writes the Caustic Constitution block into CLAUDE.md, AGENTS.md or `.cursor/rules/caustic.mdc`, and sets `mcp` config | this file |
 | `npx @caustic-ui/cli check <files…> [--json] [--rules a,b] [--advisory] [--github] [--list-rules]` | Static check of code against tokens, component APIs, layout/typography/geometry rules, and CSS | [check](reference/check.md) |
+| `npx @caustic-ui/cli audit <url> [--route path] [--theme light\|dark\|both] [--rules a,b] [--advisory] [--json]` | Opens the running app in a browser and measures what code does not show. Only reads and presses Tab. Needs Playwright | [check](reference/check.md#audit) |
 
 Every command takes `--json` when you want to parse the output. The bundled context and IR data live in
 `@caustic-ui/catalog/{grammar.md,guide.md,catalog.json,agent-index.json,archetype-graph.json,icons.json,ir-fingerprint.json,token-scales.json,exports-manifest.json,archetype.schema.json}`.
@@ -111,4 +116,4 @@ If the brief asks for one of these, build it and keep it. If it does not, pick d
 ## Output
 
 When you finish, say which Composition Archetypes you used, any component you adapted beyond its usual intent and why, and the
-last `npx @caustic-ui/cli check` summary.
+last `npx @caustic-ui/cli check` and `npx @caustic-ui/cli audit` summaries (or say that the app was not running).
