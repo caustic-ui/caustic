@@ -128,7 +128,7 @@ Severity: `error`.
 
 **Why.** The component has no style for it and falls back silently.
 
-**Fix.** Use one of the values the finding lists. Common mappings: primary → the default Button (ink, solid); secondary → `variant="soft"` or `variant="outline"`; subtle → `variant="ghost"`; destructive → `tone="danger"`.
+**Fix.** Use one of the values the finding lists. Common mappings: primary → the default Button (ink, solid); secondary → `variant="soft"`; quiet → `variant="ghost"`; destructive → `tone="danger"`.
 
 <a id="prop-deprecated"></a>
 ## prop-deprecated
@@ -188,7 +188,7 @@ Severity: `warning`.
 
 **Why.** Every viewport band needs one clear primary action. Multiple solid ink buttons compete for attention and flatten the hierarchy of the screen.
 
-**Fix.** Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"`, `variant="outline"`, or `variant="ghost"`.
+**Fix.** Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"` and quiet ones to `variant="ghost"`. A floating layer (dialog, sheet, popover, side panel) is a band of its own and may have one more.
 
 <a id="multi-primary-competition"></a>
 ## multi-primary-competition
@@ -200,7 +200,7 @@ Severity: `advisory` (shown with `--advisory`).
 
 **Why.** CG Emphasis Budget reserves solid emphasis for a single primary CTA per resting render scope so primary actions do not compete with secondary or destructive triggers.
 
-**Fix.** Keep at most one simultaneous solid primary CTA per component render scope and step secondary or destructive triggers down to `variant="outline"`, `variant="soft"`, or `variant="ghost"`.
+**Fix.** Keep at most one simultaneous solid primary CTA per component render scope and step secondary or destructive triggers down to `variant="soft"` or `variant="ghost"`.
 
 <a id="compose-decorative-button-tone"></a>
 ## compose-decorative-button-tone
@@ -212,7 +212,7 @@ Severity: `warning`.
 
 **Why.** Caustic follows an ink-first hierarchy: interactive buttons stay neutral ink (`surface-inverse`) or `tone="danger"` for destructive actions; status colors belong on `Badge` or `Alert`, not general CTA buttons.
 
-**Fix.** Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, `"outline"`, or `"ghost"`.
+**Fix.** Remove the status `tone` (or set `tone="neutral"`) and use `variant="solid"`, `"soft"`, or `"ghost"`.
 
 <a id="layout-sibling-margin"></a>
 ## layout-sibling-margin
@@ -237,6 +237,54 @@ Severity: `error`.
 **Why.** Stacking framed surfaces inside framed surfaces creates visual clutter ("card soup"), shrinks usable content width, and breaks the boundary escalation order (Space, then Surface, then 1px Hairline).
 
 **Fix.** Separate groups inside a card with a space role (`gap-blocks`, or `gap-header-body` and `gap-body-footer` around the body) or a symmetric 1px hairline divider (`gap-divider border-t border-border-subtle pt-divider`), or place sibling cards side by side inside a recessed tray (`bg-bg-sunken border border-border-subtle p-tray gap-bento-tiles`) instead of nesting one card inside another.
+
+<a id="enclosure-depth"></a>
+## enclosure-depth
+<!-- rule:enclosure-depth -->
+
+Severity: `error`.
+
+**Catches** a surface inside two others, counted along the JSX tree: containers with a fill or an edge (`Card`, `SettingsList`, `List`, `Table`, `CodeDiff` … unless `ghost`), the trays (`BentoGrid`, and `WellCard` with its panel, which count as two), and plain elements with a rounded surface fill or a line on four sides. A dialog, sheet, popover or side panel starts the count again as the first enclosure. A container without a `variant` inside another surface is ghost and does not count. Fields, notices, buttons, icon tiles, a variant the code decides at runtime and a wrapper from another file pass.
+
+**Why.** Each enclosure adds an inset and an edge. From the third one the content is narrow, the corners no longer nest, and nothing says which box is the group that matters.
+
+**Fix.** Remove one enclosure: leave `variant` unset (or set `variant="ghost"`) on the inner container, or replace the box with a heading and a space role (`gap-blocks`, `gap-sections`).
+
+<a id="nested-outline"></a>
+## nested-outline
+<!-- rule:nested-outline -->
+
+Severity: `warning`.
+
+**Catches** an element that draws a line (`variant="outline"`, `WellCard`, a `BentoGrid` tray, or a plain element with a four-side `border`, `inset-ring` or `shadow-edge`) whose nearest enclosing surface draws a line too. A filled surface in between ends the chain, and so does a floating layer. A variant or class list the code decides at runtime passes unless every branch draws the line.
+
+**Why.** Two parallel lines around the same content read as a wireframe and cancel each other; one line, or a fill inside a line, already shows the group.
+
+**Fix.** Keep the line on one of the two: leave the inner `variant` unset, use `variant="soft"` or `variant="ghost"`, or drop the `border` and separate the group with space.
+
+<a id="variant-role-mismatch"></a>
+## variant-role-mismatch
+<!-- rule:variant-role-mismatch -->
+
+Severity: `warning` for a rung the role table does not give; `advisory` for `outline`, which fits only on a surface of the same lightness (shown with `--advisory`).
+
+**Catches** a literal `variant` outside the role table (`npx @caustic-ui/cli grammar emphasis`): a container that keeps its fill inside another surface (`<Card variant="surface">` in a `Dialog` or a `SettingsList`), and `variant="outline"` on any component with a role, as an advisory to confirm. Both sides of a conditional value are read. A variable, a prop and a spread pass, and so do components whose variant is not an emphasis (`Tabs`, `Toast`, `Badge`).
+
+**Why.** The role decides the rung, the same in light and dark. A fill on a fill of the same lightness is invisible in light and a stray box in dark, and an outline used for emphasis competes with the fills that carry it.
+
+**Fix.** Leave `variant` unset, because the default is the rung of the role, or pick the rung the finding names. Keep `outline` only when the element sits on a surface of the same lightness and a fill would not show; then suppress the line with that reason.
+
+<a id="variant-drift"></a>
+## variant-drift
+<!-- rule:variant-drift -->
+
+Severity: `warning`.
+
+**Catches** three different variants of one component with a role in the same band (`<section>`, `<header>`, `<footer>`, `<form>`, a header or footer part, `Card`, or a floating layer), counting an unset variant as its default. Only elements that can render at the same time count: the sides of a ternary and conditions that exclude each other (`ready && …` beside `!ready && …`) do not add up. Nested bands count on their own, and a variant from a variable, a prop or a spread is left out.
+
+**Why.** Inside one band the same role takes the same rung. With three looks of one component no look carries a meaning, and the next screen picks a fourth.
+
+**Fix.** Decide the role of each element and use its rung: one `solid` action, the others `soft` or `ghost`, and every field and notice on its default.
 
 <a id="layout-section-gap"></a>
 ## layout-section-gap
