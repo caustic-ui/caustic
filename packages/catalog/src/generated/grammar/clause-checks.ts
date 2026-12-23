@@ -6,7 +6,7 @@
 import { CHECK_RULES, CHECK_RULE_IDS, type CheckRuleId } from '../rules/check-rules.ts';
 import type { DesignGrammar } from './grammar.ts';
 
-type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL';
+type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'EL';
 export type ClauseId = `${ClauseCode}${number}` | `mood:${string}` | `anti:${string}`;
 
 export type ClauseCheck =
@@ -25,7 +25,7 @@ export type ClauseCheck =
 
 export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   BL1: {
-    rules: ['geometry-boundary-double', 'layout-card-in-card'],
+    rules: ['geometry-boundary-double', 'layout-card-in-card', 'enclosure-depth', 'nested-outline'],
     gap: 'Choosing space before surface before hairline for a new grouping.',
   },
   BL2: {
@@ -122,6 +122,19 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Whether a product shell belongs in the core library.',
   },
   PL6: { rules: ['css-custom-layout', 'token-literal'] },
+  EL1: {
+    rules: ['variant-role-mismatch', 'nested-outline', 'geometry-boundary-double'],
+    gap: 'Whether an outline sits on a surface of the same lightness.',
+  },
+  EL2: {
+    rules: ['variant-role-mismatch'],
+    gates: ['emphasis.role-default'],
+    gap: 'Which role an action plays; the rule accepts every rung a Button has a role for.',
+  },
+  EL3: {
+    rules: ['variant-drift'],
+    gap: 'The same role drawn differently on two screens; the rule compares variants inside one band.',
+  },
   'mood:monochrome-ink-first': {
     rules: ['compose-decorative-button-tone', 'token-unknown-class'],
     gates: ['color.slot-only', 'color.literal-color'],
@@ -155,10 +168,16 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     review:
       'Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye.',
   },
+  'anti:stroke-escalation': { rules: ['variant-role-mismatch', 'geometry-boundary-double'] },
+  'anti:nested-outline': { rules: ['nested-outline'] },
+  'anti:variant-drift': {
+    rules: ['variant-drift'],
+    gap: 'The same role drawn differently on two screens.',
+  },
   'anti:decorative-chromaticity': { rules: ['compose-decorative-button-tone'] },
 };
 
-const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL)\d+$/;
+const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL|EL)\d+$/;
 
 /** Every clause id the grammar defines, in output order. */
 export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
@@ -173,7 +192,7 @@ export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
 }
 
 function clauseId(key: string): ClauseId {
-  const m = /^(BL|SL|SZ|TL|GL|PL)(\d+)$/.exec(key);
+  const m = /^(BL|SL|SZ|TL|GL|PL|EL)(\d+)$/.exec(key);
   if (!m) throw new Error(`"${key}" is not a grammar clause id`);
   const [, code, n] = m;
   switch (code) {
@@ -187,6 +206,8 @@ function clauseId(key: string): ClauseId {
       return `TL${Number(n)}`;
     case 'GL':
       return `GL${Number(n)}`;
+    case 'EL':
+      return `EL${Number(n)}`;
     default:
       return `PL${Number(n)}`;
   }

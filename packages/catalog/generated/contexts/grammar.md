@@ -4,19 +4,20 @@
 
 This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.json`). Run `npx @caustic-ui/cli tokens --values` for semantic color, elevation, and motion values.
 
-One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `page-layout`.
+One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `emphasis`, `page-layout`.
 
 ## Domain A: Boundary & Surface Law (BL1-BL3)
 
 ### BL1: Boundary Escalation
 
-> Checks: `geometry-boundary-double` advisory, `layout-card-in-card` error. Not caught, review by eye: Choosing space before surface before hairline for a new grouping.
+> Checks: `geometry-boundary-double` advisory, `layout-card-in-card` error, `enclosure-depth` error, `nested-outline` warning. Not caught, review by eye: Choosing space before surface before hairline for a new grouping.
 
 - **Escalation order:** `space` -> `surface` -> `hairline`
 - **Hairline:** 1px. Same in every theme and density (border, divide-y); thicker lines read as frames.
 - **Rule:** Separate content using the weakest sufficient boundary signal in order: Space -> Surface -> Hairline. Never combine redundant boundaries for the same grouping.
 - Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.
 - Do not nest a bordered card inside another card.
+- Never put a third enclosure inside two others: count every surface, tray and bordered box around the content, and separate the innermost group with space instead.
 - Do not combine a resting hairline edge with a floating drop shadow on the same element.
 - Do not stack border and recessed fill emphasis on the same control: SegmentedControl soft uses a borderless recessed track with a flat thumb (zero thumb shadow or ring), outline uses a bordered transparent track, and ghost is bare trackless; Button and IconButton keep soft, outline, and ghost visually distinct.
 - Never highlight selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised; always use the muted bg-fill-selected state layer across light and dark themes.
@@ -305,7 +306,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 ### Mood Invariants (5)
 
 1. **Monochrome ink first** (`monochrome-ink-first`). Chrome is neutral gray and emphasis is inverse ink (surface-inverse + text-inverse). Chromatic hues appear only for status or category meaning. Checks: `compose-decorative-button-tone` warning, `token-unknown-class` error. Component gates (Caustic source): `color.slot-only`, `color.literal-color`.
-2. **Emphasis budget** (`emphasis-budget`). At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control. Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory.
+2. **Emphasis budget** (`emphasis-budget`). At most one Button solid ink action per viewport band, and one more in each open floating layer (dialog, sheet, popover, side panel), because a layer is a band of its own. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. The role of an action picks its rung (EL2): solid for the primary action, soft for a secondary one, ghost for a quiet one; never combine border and fill emphasis on one control. Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory.
 3. **Opaque 4-step matte surfaces** (`opaque-matte-surfaces`). Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise. Selected or active sidebar and navigation list rows use the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes. Checks: `token-unknown-class` error. Not caught, review by eye: Translucent fills built from allowed tokens.
 4. **Hairline diagram grammar** (`hairline-diagram-language`). Structural diagrams use hairline strokes with vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface. Review: Diagram strokes, dotted guides and junction nodes are drawn by hand in SVG, so no static rule checks them; they are reviewed by eye.
 5. **Calm 400/500 typography** (`calm-typography`). Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold. Checks: `typo-semibold-banned` warning. Component gates (Caustic source): `type.no-semibold-arbitrary`.
@@ -333,7 +334,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | `review-triage` | 1 | app-frame | `master-detail-split` |
 | `showcase` | 1 | section | `concentric-bento-tray` |
 
-### Creative Anti-Patterns (9)
+### Creative Anti-Patterns (12)
 
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
 |---|---|---|---|---|
@@ -343,11 +344,55 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. | Checks: `layout-sibling-margin` warning. Component gates (Caustic source): `space.sibling-margin`. |
 | **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. | Checks: no app-code rule in `npx @caustic-ui/cli check`. Component gates (Caustic source): `geometry.size-family-coupling`. |
 | **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Review: Whether text can wrap depends on the content and the container width, so no static rule can tell; it is reviewed by eye. |
-| **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost. | Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory. |
+| **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and per open floating layer, and step the others down to soft or ghost. | Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory. |
 | **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. | Review: Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye. |
+| **Stroke Escalation** (`stroke-escalation`) | `EL1` | Adding a border to a control or a container to make it stand out, or picking outline as a step between soft and solid. | Raise emphasis by fill: move one rung up (ghost, soft, solid), and keep outline for a boundary on a surface of the same lightness. | Checks: `variant-role-mismatch` warning, `geometry-boundary-double` advisory. |
+| **Nested Outline** (`nested-outline`) | `EL1` | Two containers one level apart that both draw a line, which reads as a wireframe. | Keep one line per nesting chain: when the parent has a line, separate the child by fill or space. | Checks: `nested-outline` warning. |
+| **Variant Drift** (`variant-drift`) | `EL3` | The same notice or the same field shown in a different variant from screen to screen or band to band. | Pick the variant by role (EL2) and leave it unset where the default fits, so equal roles look equal. | Checks: `variant-drift` warning. Not caught, review by eye: The same role drawn differently on two screens. |
 | **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). | Checks: `compose-decorative-button-tone` warning. |
 
-## Domain G: Page Layout & Shell Policies (PL1-PL6)
+## Domain G: Emphasis Law (EL1-EL3)
+
+### EL1: Emphasis Ladder
+
+> Checks: `variant-role-mismatch` warning, `nested-outline` warning, `geometry-boundary-double` advisory. Not caught, review by eye: Whether an outline sits on a surface of the same lightness.
+
+- **Ladder:** `ghost` -> `soft` -> `solid`
+- **Rule:** Emphasis rises by fill: ghost has none, soft lays a quiet fill, solid inverts to ink. A theme changes how a rung is drawn, never which rung a role takes.
+- **outline:** outline is not a rung. It is the hairline of BL1 on a control or a container, the exception for a boundary on a surface of the same lightness, where a fill alone would not show.
+- Never give one element the same emphasis twice, by a fill and by a border.
+- Never draw a line on two containers one level apart: when the parent has a line, the child separates by fill or space.
+- Never add a border to raise emphasis; move one rung up instead.
+- **Light:** soft is a fill with no line, on fields, notices and containers alike.
+- **Dark:** Containers and notices are a fill with no line; only a soft field draws one faint line (field-edge), because its fill sits close to the page.
+
+### EL2: Role-to-Rung Matrix
+
+> Checks: `variant-role-mismatch` warning. Component gates (Caustic source): `emphasis.role-default`. Not caught, review by eye: Which role an action plays; the rule accepts every rung a Button has a role for.
+
+Pick the variant by the role the element plays, not by the component or the look. The default variant of every component is the rung of its role, so leave variant unset unless the element plays another role.
+
+| Role | Rung | Use | Default of |
+|---|---|---|---|
+| `primary-action` | `solid` | The one action that commits or moves a band forward. | Button |
+| `secondary-action` | `soft` | An action beside the primary one. | none |
+| `tertiary-action` | `ghost` | A quiet action: cancel, dismiss, toolbar icons. | IconButton, AppShellAsideTrigger, AppShellMobileTrigger, AppShellSidebarTrigger, BreadcrumbEllipsis, Pagination |
+| `field` | `soft` | A control that holds a value: inputs, selects, tracks, option cards. | Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, OtpInput, PickerTrigger, DatePicker, Field, GradientEditor, SegmentedControl, ToggleGroup, ButtonGroup, ChannelSlider, AngleDial, AlignmentPad, ConstraintsControl, InspectorBindings, CopyLine, ChoiceGroup, ChoiceTiles |
+| `notice` | `soft` | An inline message with a status. | Alert, AgentRequest |
+| `section-container` | `soft` | A surface that groups content on the page. | Card, SettingsList, List, ListDescription, Table, CodeDiff, Terminal, CodeBlock, Message |
+| `nested-container` | `ghost` | A group inside another surface. | Accordion, NavList, Breadcrumb, ActivityTree, PropertyStack, StackRow, ReadingOrder, PaintWell, StrokeEditor, TextProperties |
+| `inline-control` | `ghost` | A control inside a row, a cell or a line of text. | ListRowButton |
+
+**Nesting:** Card, SettingsList, List, ListDescription, Table, CodeDiff take the nested-container rung on their own inside another surface (Card, WellCardPanel, SettingsList, Dialog, AlertDialog, Sheet, Popover, SidePanel, FloatingPanel). Separate the nested group with its own heading and space.
+
+### EL3: Rung Uniformity
+
+> Checks: `variant-drift` warning. Not caught, review by eye: The same role drawn differently on two screens; the rule compares variants inside one band.
+
+- **Rule:** Inside one band the same role takes the same rung, and one component shows at most two variants. A third one means a role was picked by look.
+- **Most variants of one component in a band:** 2 count. With three looks of one component side by side no look carries a meaning; no theme changes that.
+
+## Domain H: Page Layout & Shell Policies (PL1-PL6)
 
 App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.
 

@@ -531,6 +531,13 @@
                 "chrome"
               ]
             },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
             "pad": {
               "type": "string",
               "enum": [
@@ -1387,6 +1394,13 @@
                   "primary",
                   "supporting",
                   "chrome"
+                ]
+              },
+              "rung": {
+                "type": "string",
+                "enum": [
+                  "ghost",
+                  "soft"
                 ]
               },
               "pad": {

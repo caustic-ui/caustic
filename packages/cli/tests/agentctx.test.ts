@@ -171,7 +171,7 @@ void describe('caustic grammar', () => {
 
     const pageLayout = run('grammar', 'page-layout');
     assert.equal(pageLayout.status, 0, pageLayout.stderr);
-    assert.match(pageLayout.stdout, /^## Domain G: Page Layout/);
+    assert.match(pageLayout.stdout, /^## Domain H: Page Layout/);
     const pageLayoutJson = run('grammar', 'page-layout', '--json');
     assert.equal(pageLayoutJson.status, 0, pageLayoutJson.stderr);
     assert.ok(Array.isArray(JSON.parse(pageLayoutJson.stdout).policies));

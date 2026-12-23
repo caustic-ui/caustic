@@ -17,7 +17,9 @@ import {
   composeArchetypes,
   getMacroMap,
   queryArchetypes,
+  validateArchetypeRungs,
   validateArchetypeSpaceRoles,
+  zoneRung,
   type ArchetypeDensity,
   type ArchetypeFamily,
   type ArchetypeGraph,
@@ -351,7 +353,7 @@ function formatArchetypeBlock(a: ComposeResult['sequence'][number]): string[] {
     `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
     `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow.value}px)` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
     `      typography: ${a.typographyPairings.join(', ')}`,
-    `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, pad=${z.pad}${z.accepts ? `, accepts=${[...(z.accepts.tiers ?? []), ...(z.accepts.families ?? [])].join('/')}` : ''})`).join(' | ')}`,
+    `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, rung=${zoneRung(z)}, pad=${z.pad}${z.accepts ? `, accepts=${[...(z.accepts.tiers ?? []), ...(z.accepts.families ?? [])].join('/')}` : ''})`).join(' | ')}`,
   ];
 }
 
@@ -436,6 +438,7 @@ export const CORE_ARCHETYPE_ORIGIN = 'core';
  * - an archetype id appears once across core and all packs;
  * - every spacing field of a pack archetype takes a role its relationship allows, the check
  *   that `pnpm catalog:check` runs on the core archetypes;
+ * - a pack zone that states a rung keeps the emphasis law; one without it takes the default of its surface;
  * - a core archetype must not name a pack archetype in `mixes[].with`, because core
  *   archetypes ship on their own and cannot depend on an id that only a pack provides.
  *   Family rules (`mixes[].withFamily`) may still reach pack archetypes in the merged graph.
@@ -465,7 +468,12 @@ export function overlayArchetypePacks(
         );
         continue;
       }
-      problems.push(...validateArchetypeSpaceRoles(a).map((p) => `pack "${pack.name}": ${p}`));
+      problems.push(
+        ...[
+          ...validateArchetypeSpaceRoles(a),
+          ...validateArchetypeRungs(a, { required: false }),
+        ].map((p) => `pack "${pack.name}": ${p}`),
+      );
       origin[a.id] = pack.name;
       merged.push(a);
     }

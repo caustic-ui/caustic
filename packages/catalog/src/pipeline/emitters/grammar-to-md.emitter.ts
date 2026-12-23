@@ -85,7 +85,7 @@ const formatHeights = (heights: Record<string, ThemeToken | InvariantGrammar>): 
 };
 
 export function renderGrammarMarkdown(g: DesignGrammar): string {
-  const { boundary, spatial, sizing, typography, geometry, composition } = g.domains;
+  const { boundary, spatial, sizing, typography, geometry, composition, emphasis } = g.domains;
   const { pagePolicies } = g;
 
   const L: string[] = [
@@ -333,6 +333,41 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
 
     // ---- Domain G ----
+    `## Domain G: ${emphasis.title}`,
+    '',
+    `### EL1: ${emphasis.EL1.title}`,
+    '',
+    `- **Ladder:** ${emphasis.EL1.ladder.map(code).join(' -> ')}`,
+    `- **Rule:** ${emphasis.EL1.rule}`,
+    `- **outline:** ${emphasis.EL1.outlineRule}`,
+    ...emphasis.EL1.neverDuplicate.map((line) => `- ${line}`),
+    ...(emphasis.EL1.expression
+      ? [
+          `- **Light:** ${emphasis.EL1.expression.light}`,
+          `- **Dark:** ${emphasis.EL1.expression.dark}`,
+        ]
+      : []),
+    '',
+    `### EL2: ${emphasis.EL2.title}`,
+    '',
+    emphasis.EL2.rule,
+    '',
+    '| Role | Rung | Use | Default of |',
+    '|---|---|---|---|',
+    ...emphasis.EL2.roles.map(
+      (r) =>
+        `| ${code(r.id)} | ${code(r.rung)} | ${esc(r.use)} | ${r.components.join(', ') || 'none'} |`,
+    ),
+    '',
+    `**Nesting:** ${emphasis.EL2.nestingRule}`,
+    '',
+    `### EL3: ${emphasis.EL3.title}`,
+    '',
+    `- **Rule:** ${emphasis.EL3.rule}`,
+    `- **Most variants of one component in a band:** ${invariant(emphasis.EL3.maxVariantsPerBand)}. ${emphasis.EL3.maxVariantsPerBand.reason}`,
+    '',
+
+    // ---- Domain H ----
     `## ${pagePolicies.title}`,
     '',
     pagePolicies.summary,
@@ -384,7 +419,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
 const gutter = (t: ThemeToken): string =>
   `${code(t.replace(/^gap-/, 'px-'))} (${THEME_TOKEN_DEFAULT[t]} by default)`;
 
-const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL)\d+): /;
+const CLAUSE_HEADING = /^### ((?:BL|SL|SZ|TL|GL|EL)\d+): /;
 
 /** The ClauseId of a page policy id such as "PL4". */
 function asClauseId(id: string): ClauseId {
@@ -408,7 +443,7 @@ function withClauseChecks(lines: readonly string[]): string[] {
 }
 
 function clauseHeadingId(clause: string): ClauseId {
-  const m = /^(BL|SL|SZ|TL|GL)(\d+)$/.exec(clause);
+  const m = /^(BL|SL|SZ|TL|GL|EL)(\d+)$/.exec(clause);
   const n = Number(m?.[2]);
   switch (m?.[1]) {
     case 'BL':
@@ -419,6 +454,8 @@ function clauseHeadingId(clause: string): ClauseId {
       return `SZ${n}`;
     case 'TL':
       return `TL${n}`;
+    case 'EL':
+      return `EL${n}`;
     default:
       return `GL${n}`;
   }

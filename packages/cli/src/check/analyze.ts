@@ -48,6 +48,7 @@ import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
 import { guardOf, heaviestCompatible } from './exclusive.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
+import { checkEmphasis } from './emphasis.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
 
@@ -2094,7 +2095,7 @@ export function analyzeFile(
               node.getStart(),
               firstLine(o.getText(sf)),
               `<${exp} tone="${value}"> uses a status color for an interactive button.`,
-              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "outline", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
+              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
             );
           }
         }
@@ -2485,7 +2486,7 @@ export function analyzeFile(
         extra.getStart(),
         firstLine(extra.getText(sf)),
         `Multiple primary solid <Button> actions (${maxCount}) inside the same <${scopeName}> scope.`,
-        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="outline", variant="soft", or variant="ghost".',
+        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="soft" or variant="ghost".',
       );
     }
   };
@@ -2799,8 +2800,8 @@ export function analyzeFile(
           'multi-primary-competition',
           extra.getStart(),
           firstLine(extra.getText(sf)),
-          `CG Emphasis Budget: ${scopeDesc} renders ${maxCount} simultaneous solid CTA buttons (<Button variant="solid"> / <IconButton variant="solid">); step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".`,
-          'Keep at most one solid primary CTA per render scope and step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".',
+          `CG Emphasis Budget: ${scopeDesc} renders ${maxCount} simultaneous solid CTA buttons (<Button variant="solid"> / <IconButton variant="solid">); step secondary or destructive triggers down to variant="soft" or variant="ghost".`,
+          'Keep at most one solid primary CTA per render scope and step secondary or destructive triggers down to variant="soft" or variant="ghost".',
         );
       }
     }
@@ -3124,6 +3125,20 @@ export function analyzeFile(
   visit(sf);
   checkCardSoup();
   checkComponentPrimaryCompetition();
+  if (usesCaustic)
+    checkEmphasis({
+      sf,
+      resolveTag,
+      classBranches: (init) =>
+        collectClassBranches(init, false).map((branch) =>
+          branch.filter((t) => t.variants.length === 0).map((t) => t.utility),
+        ),
+      usagesOf: (name) => usagesOf.get(name) ?? [],
+      componentName: definedName,
+      isBand: (exp) => idx.primaryScopeExports.has(exp),
+      isFloating: (exp) => idx.floatingScopeExports.has(exp),
+      report,
+    });
   return findings;
 }
 

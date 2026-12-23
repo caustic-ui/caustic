@@ -162,6 +162,27 @@ export const EMPHASIS_EXEMPT: Readonly<Record<string, string>> = {
   ContextAnalytics: 'The variant styles the columns of a chart, which are data.',
 };
 
+/** Exports that are a surface: an unset container inside one takes the nested-container rung. */
+export const SURFACE_SCOPES: readonly string[] = [
+  'Card',
+  'WellCardPanel',
+  'SettingsList',
+  'Dialog',
+  'AlertDialog',
+  'Sheet',
+  'Popover',
+  'SidePanel',
+  'FloatingPanel',
+];
+
+/** Framed trays (surface mode M3) outside the role table: they enclose their content, and the listed variants draw a line. */
+export const FRAMED_TRAYS: Readonly<
+  Record<string, { readonly default: string; readonly lined: readonly string[] }>
+> = {
+  BentoGrid: { default: 'tray', lined: ['tray'] },
+  WellCard: { default: 'surface', lined: ['surface', 'outline'] },
+};
+
 /** The variant value a component uses for a rung. */
 export function rungValue(spec: ComponentEmphasis, rung: EmphasisRung): string {
   return spec.values?.[rung] ?? rung;

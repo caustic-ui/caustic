@@ -73,7 +73,13 @@ function emphasisRule(g: DesignGrammar): string {
     /rows use the muted (bg-[\w-]+)/,
     'opaque-matte-surfaces',
   );
-  return `Ink-first hierarchy: Primary actions use neutral solid ${code('<Button>')} (at most one per ${perBand}); secondary actions use ${code('variant="soft"')} or ${code('variant="outline"')}, quiet actions use ${code('variant="ghost"')}. Reserve ${code('variant="solid"')} for ${solidOwners}; active sidebar/nav rows use ${code(selected)} (never ${code('bg-surface')}/${code('bg-surface-raised')}); field controls support ${code('sm | md | lg')} (no ${code('xs')}). Never use ${code('tone="info|success|warning"')} on general CTA buttons; reserve ${code('tone="danger"')} for destructive actions.`;
+  const { EL2 } = g.domains.emphasis;
+  const rung = (r: string) =>
+    EL2.roles
+      .filter((role) => role.rung === r)
+      .map((role) => role.id)
+      .join(', ');
+  return `Ink-first hierarchy: Pick ${code('variant')} by role from the role table (${code('caustic grammar emphasis')}, EL2), the same in light and dark: ${code('solid')} for ${rung('solid')} (neutral ${code('<Button>')}, at most one per ${perBand} and one more in each open floating layer), ${code('soft')} for ${rung('soft')}, ${code('ghost')} for ${rung('ghost')}. The defaults follow the table, so leave ${code('variant')} unset unless the role differs; ${code('outline')} is not a step but the exception for a boundary on a surface of the same lightness, and two containers one level apart never both have a line. Reserve ${code('variant="solid"')} for ${solidOwners}; active sidebar/nav rows use ${code(selected)} (never ${code('bg-surface')}/${code('bg-surface-raised')}); field controls support ${code('sm | md | lg')} (no ${code('xs')}). Never use ${code('tone="info|success|warning"')} on general CTA buttons; reserve ${code('tone="danger"')} for destructive actions.`;
 }
 
 function spacingRule(g: DesignGrammar): string {

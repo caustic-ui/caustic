@@ -1931,6 +1931,7 @@ function SpacePage() {
                           </span>
                           <Chip>{z.surface}</Chip>
                           <Chip>{z.emphasis}</Chip>
+                          <Chip>rung: {z.rung}</Chip>
                           <Chip>pad: {z.pad}</Chip>
                         </div>
                       ))}

@@ -5,7 +5,16 @@
 // tokens (field-md, text-body), space roles (gap-header-body, p-card), or invariants a theme must not change ({ value, unit,
 // reason }). `pnpm catalog:check` fails on any other number (grammar-values.ts).
 import { z } from 'zod';
-import { CONCENTRIC_INNER_RADIUS } from '../foundation/style-vocab.ts';
+import {
+  COMPONENT_EMPHASIS,
+  CONCENTRIC_INNER_RADIUS,
+  EMPHASIS_ROLE_IDS,
+  EMPHASIS_ROLES,
+  EMPHASIS_RUNGS,
+  SURFACE_SCOPES,
+  type EmphasisRole,
+  type EmphasisRung,
+} from '../foundation/style-vocab.ts';
 import {
   PAGE_WIDTH_TOKENS,
   RADIUS_TOKENS,
@@ -328,6 +337,39 @@ const GeometryDomain = z.object({
   }),
 });
 
+// ---- Domain G: Emphasis Law (EL1-EL3) ----
+
+const EmphasisRoleRow = z.object({
+  id: z.enum(EMPHASIS_ROLE_IDS),
+  rung: z.enum(EMPHASIS_RUNGS),
+  use: z.string(),
+  /** Components that play the role when no variant is set. */
+  components: z.array(z.string()),
+});
+
+const EmphasisDomain = z.object({
+  id: z.literal('emphasis'),
+  title: z.string(),
+  EL1: clause({
+    title: z.string(),
+    ladder: z.tuple([z.literal('ghost'), z.literal('soft'), z.literal('solid')]),
+    rule: z.string(),
+    outlineRule: z.string(),
+    neverDuplicate: z.array(z.string()),
+  }),
+  EL2: clause({
+    title: z.string(),
+    rule: z.string(),
+    roles: uniqueBy(EmphasisRoleRow, (r) => r.id, 'emphasis role'),
+    nestingRule: z.string(),
+  }),
+  EL3: clause({
+    title: z.string(),
+    rule: z.string(),
+    maxVariantsPerBand: Invariant,
+  }),
+});
+
 // ---- Domain F: Creative Composition Grammar (CG) ----
 
 const MoodInvariant = clause({
@@ -352,7 +394,7 @@ const CompositionDomain = z.object({
   antiPatterns: uniqueBy(AntiPattern, (a) => a.id, 'anti-pattern'),
 });
 
-// ---- Domain G: Page Layout & Shell Policies (PL1-PL6) ----
+// ---- Domain H: Page Layout & Shell Policies (PL1-PL6) ----
 
 const PageWidthTier = z.object({
   token: z.enum(PAGE_WIDTH_TOKENS),
@@ -615,6 +657,31 @@ export interface GeometryDomainGrammar {
   };
 }
 
+export interface EmphasisDomainGrammar {
+  id: 'emphasis';
+  title: string;
+  EL1: ClauseGrammar & {
+    title: string;
+    ladder: ['ghost', 'soft', 'solid'];
+    rule: string;
+    /** When the edge variant fits; it is an exception, not a rung. */
+    outlineRule: string;
+    neverDuplicate: string[];
+  };
+  EL2: ClauseGrammar & {
+    title: string;
+    rule: string;
+    roles: { id: EmphasisRole; rung: EmphasisRung; use: string; components: string[] }[];
+    /** What a container inside another surface takes. */
+    nestingRule: string;
+  };
+  EL3: ClauseGrammar & {
+    title: string;
+    rule: string;
+    maxVariantsPerBand: InvariantGrammar;
+  };
+}
+
 export interface CompositionDomainGrammar {
   id: 'composition';
   title: string;
@@ -669,6 +736,7 @@ export interface DesignGrammar {
     typography: TypographyDomainGrammar;
     geometry: GeometryDomainGrammar;
     composition: CompositionDomainGrammar;
+    emphasis: EmphasisDomainGrammar;
   };
   pagePolicies: PagePoliciesGrammar;
 }
@@ -684,6 +752,7 @@ export const DesignGrammar: z.ZodType<DesignGrammar> = z.object({
     typography: TypographyDomain,
     geometry: GeometryDomain,
     composition: CompositionDomain,
+    emphasis: EmphasisDomain,
   }),
   pagePolicies: PagePolicies,
 });
@@ -718,6 +787,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         neverDuplicate: [
           'Do not add a default outline border to a resting bg-surface sheet sitting on bg-bg; surface contrast already defines the boundary.',
           'Do not nest a bordered card inside another card.',
+          'Never put a third enclosure inside two others: count every surface, tray and bordered box around the content, and separate the innermost group with space instead.',
           'Do not combine a resting hairline edge with a floating drop shadow on the same element.',
           'Do not stack border and recessed fill emphasis on the same control: SegmentedControl soft uses a borderless recessed track with a flat thumb (zero thumb shadow or ring), outline uses a bordered transparent track, and ghost is bare trackless; Button and IconButton keep soft, outline, and ghost visually distinct.',
           'Never highlight selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised; always use the muted bg-fill-selected state layer across light and dark themes.',
@@ -1373,7 +1443,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         {
           id: 'emphasis-budget',
           title: 'Emphasis budget',
-          rule: 'At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control.',
+          rule: 'At most one Button solid ink action per viewport band, and one more in each open floating layer (dialog, sheet, popover, side panel), because a layer is a band of its own. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. The role of an action picks its rung (EL2): solid for the primary action, soft for a secondary one, ghost for a quiet one; never combine border and fill emphasis on one control.',
         },
         {
           id: 'opaque-matte-surfaces',
@@ -1452,7 +1522,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           symptom:
             'Rendering two or more Button variant="solid" ink actions inside the same viewport band.',
           remedy:
-            'Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost.',
+            'Keep one solid primary action per band and per open floating layer, and step the others down to soft or ghost.',
         },
         {
           id: 'raised-active-nav-row',
@@ -1462,6 +1532,33 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer.',
           remedy:
             'Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes.',
+        },
+        {
+          id: 'stroke-escalation',
+          name: 'Stroke Escalation',
+          violates: 'EL1',
+          symptom:
+            'Adding a border to a control or a container to make it stand out, or picking outline as a step between soft and solid.',
+          remedy:
+            'Raise emphasis by fill: move one rung up (ghost, soft, solid), and keep outline for a boundary on a surface of the same lightness.',
+        },
+        {
+          id: 'nested-outline',
+          name: 'Nested Outline',
+          violates: 'EL1',
+          symptom:
+            'Two containers one level apart that both draw a line, which reads as a wireframe.',
+          remedy:
+            'Keep one line per nesting chain: when the parent has a line, separate the child by fill or space.',
+        },
+        {
+          id: 'variant-drift',
+          name: 'Variant Drift',
+          violates: 'EL3',
+          symptom:
+            'The same notice or the same field shown in a different variant from screen to screen or band to band.',
+          remedy:
+            'Pick the variant by role (EL2) and leave it unset where the default fits, so equal roles look equal.',
         },
         {
           id: 'decorative-chromaticity',
@@ -1474,9 +1571,58 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         },
       ],
     },
+
+    emphasis: {
+      id: 'emphasis',
+      title: 'Emphasis Law (EL1-EL3)',
+      EL1: {
+        title: 'Emphasis Ladder',
+        ladder: ['ghost', 'soft', 'solid'],
+        rule: 'Emphasis rises by fill: ghost has none, soft lays a quiet fill, solid inverts to ink. A theme changes how a rung is drawn, never which rung a role takes.',
+        outlineRule:
+          'outline is not a rung. It is the hairline of BL1 on a control or a container, the exception for a boundary on a surface of the same lightness, where a fill alone would not show.',
+        neverDuplicate: [
+          'Never give one element the same emphasis twice, by a fill and by a border.',
+          'Never draw a line on two containers one level apart: when the parent has a line, the child separates by fill or space.',
+          'Never add a border to raise emphasis; move one rung up instead.',
+        ],
+        expression: {
+          light: 'soft is a fill with no line, on fields, notices and containers alike.',
+          dark: 'Containers and notices are a fill with no line; only a soft field draws one faint line (field-edge), because its fill sits close to the page.',
+        },
+      },
+      EL2: {
+        title: 'Role-to-Rung Matrix',
+        rule: 'Pick the variant by the role the element plays, not by the component or the look. The default variant of every component is the rung of its role, so leave variant unset unless the element plays another role.',
+        roles: EMPHASIS_ROLE_IDS.map((id) => ({
+          id,
+          rung: EMPHASIS_ROLES[id].rung,
+          use: EMPHASIS_ROLES[id].use,
+          components: Object.entries(COMPONENT_EMPHASIS)
+            .filter(([, spec]) => spec.roles[0] === id)
+            .map(([name]) => name),
+        })),
+        nestingRule: `${Object.entries(COMPONENT_EMPHASIS)
+          .filter(([, spec]) => spec.nests)
+          .map(([name]) => name)
+          .join(
+            ', ',
+          )} take the nested-container rung on their own inside another surface (${SURFACE_SCOPES.join(', ')}). Separate the nested group with its own heading and space.`,
+      },
+      EL3: {
+        title: 'Rung Uniformity',
+        rule: 'Inside one band the same role takes the same rung, and one component shows at most two variants. A third one means a role was picked by look.',
+        maxVariantsPerBand: {
+          value: 2,
+          unit: 'count',
+          reason:
+            'With three looks of one component side by side no look carries a meaning; no theme changes that.',
+        },
+      },
+    },
   },
   pagePolicies: {
-    title: 'Domain G: Page Layout & Shell Policies (PL1-PL6)',
+    title: 'Domain H: Page Layout & Shell Policies (PL1-PL6)',
     summary:
       'App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
     pageWidths: [

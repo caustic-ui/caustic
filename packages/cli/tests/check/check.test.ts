@@ -280,14 +280,14 @@ void describe('caustic check', () => {
     assert.match(solidd.fix, /variant="solid"/);
   });
 
-  // Phase 5 (2026-11-26) removed every deprecated prop, so the catalog has none and prop-deprecated cannot fire.
-  // A removed 1.0 prop (Input appearance) is now an unknown prop. Restore the advisory test when a prop is deprecated again.
-  void it('prop-deprecated: a removed 1.0 prop is reported as unknown', async () => {
+  void it('prop-deprecated: a deprecated value is advised with its replacement; a removed 1.0 prop is unknown', async () => {
     const fs = await findings('prop-deprecated.tsx');
     assert.deepEqual(
       fs.map((f) => `${f.rule}:${f.severity}:${f.line}`),
-      ['prop-unknown:error:4'],
+      ['prop-unknown:error:4', 'prop-deprecated:advisory:10'],
     );
+    assert.deepEqual(pick(fs, 'prop-deprecated'), ['10:variant="subtle"']);
+    assert.match(fs[1]?.fix ?? '', /Use variant="soft"/);
   });
 
   void it('prop-missing-label: warning, labelled through props, text, <Field> and <label>', async () => {
@@ -435,6 +435,50 @@ void describe('caustic check', () => {
     assert.match(fs[0]?.message ?? '', /<Card> is nested inside <Card>/);
     assert.match(fs[2]?.message ?? '', /<WellCard> is nested inside <Card>/);
     assert.match(fs[3]?.message ?? '', /<Card> is nested inside <WellCard>/);
+  });
+
+  void it('variant-role-mismatch: warns on a filled container inside a surface, advises on outline; unset, runtime and page containers pass', async () => {
+    const fs = await findings('variant-role-mismatch.tsx', { rules: ['variant-role-mismatch'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '6:warning:variant="surface"',
+        '7:warning:variant="surface"',
+        '8:advisory:variant="outline"',
+        '9:advisory:variant="outline"',
+      ],
+    );
+    assert.match(fs[0]?.message ?? '', /nested-container rests on "ghost"/);
+  });
+
+  void it('variant-drift: warns on the third variant of one component in a band; exclusive branches, nested bands and runtime values pass', async () => {
+    const fs = await findings('variant-drift.tsx', { rules: ['variant-drift'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '9:warning:<Button variant="ghost">',
+        '14:warning:<Input variant="ghost" aria-label="Note" />',
+      ],
+    );
+    assert.match(fs[0]?.message ?? '', /"solid", "soft", "ghost" in the same <footer>/);
+  });
+
+  void it('nested-outline: warns on two lines one level apart; a fill between them, another layer and runtime values pass', async () => {
+    const fs = await findings('nested-outline.tsx', { rules: ['nested-outline'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['4:warning', '11:warning', '16:warning', '21:warning'],
+    );
+    assert.match(fs[0]?.message ?? '', /<Table> draws a line directly inside <Card>/);
+  });
+
+  void it('enclosure-depth: error from the third enclosure; ghost by nesting, content, one-sided boxes and a new layer pass', async () => {
+    const fs = await findings('enclosure-depth.tsx', { rules: ['enclosure-depth'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['19:error', '24:error', '30:error'],
+    );
+    assert.match(fs[1]?.message ?? '', /inside <WellCardPanel> inside <WellCard>/);
   });
 
   void it('layout-section-gap: warns on stacked sections with no container gap', async () => {
@@ -606,10 +650,7 @@ void describe('caustic check', () => {
   void it('every rule has a case in this file (G-3)', () => {
     const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
     // A rule may wait for a case only with a reason. Remove the entry when the case lands.
-    const waiting: Readonly<Record<string, string>> = {
-      'prop-deprecated':
-        'no catalog prop is deprecated today; add the case with the next deprecation',
-    };
+    const waiting: Readonly<Record<string, string>> = {};
     const missing = rules
       .map((r) => r.id)
       .filter((id) => !own.includes(`'${id}'`) && !(id in waiting));
