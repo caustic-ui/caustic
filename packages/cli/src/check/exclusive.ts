@@ -94,18 +94,12 @@ const hasSideEffects = (node: ts.Node): boolean => {
   return ts.forEachChild(node, hasSideEffects) ?? false;
 };
 
-const negateAtom = (a: Atom): Atom => {
-  switch (a.kind) {
-    case 'eq':
-      return { ...a, kind: 'neq' };
-    case 'neq':
-      return { ...a, kind: 'eq' };
-    case 'truthy':
-      return { kind: 'falsy', key: a.key };
-    case 'falsy':
-      return { kind: 'truthy', key: a.key };
-  }
-};
+const NEGATED_KIND = { eq: 'neq', neq: 'eq', truthy: 'falsy', falsy: 'truthy' } as const;
+
+const negateAtom = (a: Atom): Atom =>
+  a.kind === 'eq' || a.kind === 'neq'
+    ? { ...a, kind: NEGATED_KIND[a.kind] }
+    : { kind: NEGATED_KIND[a.kind], key: a.key };
 
 /** The single condition `e` states, or undefined when it is not one the analysis understands. */
 const atomOf = (e: ts.Expression): Atom | undefined => {

@@ -28,6 +28,12 @@ async function findings(
 const pick = (fs: Finding[], rule: string) =>
   fs.filter((f) => f.rule === rule).map((f) => `${f.line}:${f.snippet}`);
 
+/** Candidate role utilities a space-raw-step fix lists. */
+const candidates = (f: Finding | undefined): string[] =>
+  /same default size: ([^.]+)\./.exec(f?.fix ?? '')?.[1]?.split(', ') ?? [];
+const prefixOf = (snippet: string): string =>
+  snippet.slice(snippet.lastIndexOf(':') + 1).replace(/-\d+$/, '');
+
 void describe('caustic check', () => {
   void it('reports nothing on a clean file', async () => {
     const fs = await findings('clean.tsx');
@@ -544,10 +550,6 @@ void describe('caustic check', () => {
       ],
     );
     // Candidates come from the role table: every role of the fitting kind whose default equals the step, and no other.
-    const candidates = (f: Finding | undefined): string[] =>
-      /same default size: ([^.]+)\./.exec(f?.fix ?? '')?.[1]?.split(', ') ?? [];
-    const prefixOf = (snippet: string): string =>
-      snippet.slice(snippet.lastIndexOf(':') + 1).replace(/-\d+$/, '');
     for (const f of fs) {
       const px = Number(/-(\d+)$/.exec(f.snippet)?.[1]);
       const prefix = prefixOf(f.snippet);

@@ -1088,7 +1088,8 @@ export function analyzeFile(
     const raw = spaceRawStep(utility);
     if (raw) {
       const prefix = utility.slice(0, utility.lastIndexOf('-'));
-      const kind = raw.family === 'gap' ? 'gap' : raw.family === 'inset' ? 'inset' : 'gap or inset';
+      const roleKind =
+        raw.family === 'gap' ? 'gap' : raw.family === 'inset' ? 'inset' : 'gap or inset';
       const candidates = raw.roles.map((role) => `${prefix}-${role}`).join(', ');
       report(
         'space-raw-step',
@@ -1096,8 +1097,8 @@ export function analyzeFile(
         cls,
         `"${cls}" is a raw spacing step; it keeps its size in every theme and density and does not say what the space is for.`,
         raw.roles.length > 0
-          ? `Name the relationship this space shows and use the role for it. ${kind[0]?.toUpperCase() ?? ''}${kind.slice(1)} roles with the same default size: ${candidates}. Take one only if it names this relationship; the same size is not a reason to pick it. \`npx @caustic-ui/cli grammar\` lists every role.`
-          : `Name the relationship this space shows and use the role for it; no ${kind} role has this default size, so the size changes with the role. \`npx @caustic-ui/cli grammar\` lists every role.`,
+          ? `Name the relationship this space shows and use the role for it. ${roleKind[0]?.toUpperCase() ?? ''}${roleKind.slice(1)} roles with the same default size: ${candidates}. Take one only if it names this relationship; the same size is not a reason to pick it. \`npx @caustic-ui/cli grammar\` lists every role.`
+          : `Name the relationship this space shows and use the role for it; no ${roleKind} role has this default size, so the size changes with the role. \`npx @caustic-ui/cli grammar\` lists every role.`,
       );
     }
   };
