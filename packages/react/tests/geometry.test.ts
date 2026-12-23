@@ -319,18 +319,16 @@ function measureInset(slot: string) {
 function measureLists() {
   return [...document.querySelectorAll<HTMLElement>('#root [data-slot="list"]')].map((list) => {
     const heading = list.querySelector('[data-slot="list-heading"]');
-    const padOf = (el: Element) => {
-      const style = getComputedStyle(el);
-      return [Number.parseFloat(style.paddingLeft), Number.parseFloat(style.paddingRight)];
-    };
+    const headingStyle = heading ? getComputedStyle(heading) : null;
     return {
-      heading: heading ? padOf(heading) : null,
+      heading: headingStyle ? [headingStyle.paddingLeft, headingStyle.paddingRight] : null,
       rows: [...list.querySelectorAll<HTMLElement>('[data-slot="list-row"]')].map((row) => {
         const box = row.getBoundingClientRect();
+        const style = getComputedStyle(row);
         const title = row.querySelector('[data-slot="list-title"]')?.getBoundingClientRect();
         return {
           height: box.height,
-          pad: padOf(row),
+          pad: [style.paddingLeft, style.paddingRight],
           described: row.querySelector('[data-slot="list-row-description"]') !== null,
           title: (title?.left ?? 0) - box.left,
           separator: Number.parseFloat(getComputedStyle(row, '::before').left),
@@ -641,11 +639,11 @@ void describe('geometry', () => {
         await page.setViewportSize({ width: 1440, height: 1000 });
         await renderFixture(page, 'resizable-split', { props: { direction, gap } });
         const at = await centre(line);
-        const before = await edges('#root [data-slot="resizable-split-primary"]');
-        const after = await edges('#root [data-slot="resizable-split-secondary"]');
+        const primary = await edges('#root [data-slot="resizable-split-primary"]');
+        const secondary = await edges('#root [data-slot="resizable-split-secondary"]');
         const what = `resizable-split ${direction} gap ${gap}`;
-        if (direction === 'horizontal') near(at.x, (before.right + after.left) / 2, what);
-        else near(at.y, (before.bottom + after.top) / 2, what);
+        if (direction === 'horizontal') near(at.x, (primary.right + secondary.left) / 2, what);
+        else near(at.y, (primary.bottom + secondary.top) / 2, what);
       });
 
       // An attached panel ends in a 1px border and the handle line is 2px, so their centres are half a pixel apart.

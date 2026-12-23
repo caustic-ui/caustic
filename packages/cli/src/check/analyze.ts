@@ -3050,9 +3050,9 @@ export function analyzeFile(
         for (const p of obj.properties) {
           if (!ts.isPropertyAssignment(p) || !ts.isIdentifier(p.name)) continue;
           const v = unwrapExpr(p.initializer);
-          const text =
+          const styleValue =
             ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v) ? v.text : v.getText(sf);
-          const side = negativeMarginStyleSide(p.name.text, text);
+          const side = negativeMarginStyleSide(p.name.text, styleValue);
           if (side) moved.set(p.getStart(), { text: oneLine(p.getText(sf)), side });
         }
     }
