@@ -33,8 +33,9 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
     // draws one clean column of hairlines. Each leading kind present publishes its width; the rows take the max.
     'has-[[data-lead=tile]]:[--li-max-tile:var(--cs-size-list-tile)] has-[[data-lead=avatar]]:[--li-max-avatar:var(--cs-size-avatar-lg)]',
     'has-[[data-lead=thumb]]:[--li-max-thumb:calc(var(--spacing)*64)] has-[[data-lead=check]]:[--li-max-check:var(--cs-size-check)]',
-    // Reorder rows: the grip (16), or the grip, a 12 gap and the 22px position badge (50) when numbered.
-    'has-[[data-lead=grip]]:[--li-max-grip:var(--cs-icon-md)] has-[[data-lead=grip-index]]:[--li-max-grip:calc(var(--spacing)*50)]',
+    // Reorder rows: the grip, or the grip, the media-text gap and the position badge when numbered. --li-grip-w is the
+    // width of the grip (handleSize, listGripWidthVariants).
+    'has-[[data-lead=grip]]:[--li-max-grip:var(--li-grip-w,var(--cs-icon-md))] has-[[data-lead=grip-index]]:[--li-max-grip:calc(var(--li-grip-w,var(--cs-icon-md))+var(--spacing-media-text)+var(--spacing-index-badge))]',
     'has-[[data-lead=tile],[data-lead=avatar],[data-lead=thumb],[data-lead=check],[data-lead=grip],[data-lead=grip-index]]:[--li-sep-gap:var(--spacing-media-text)]',
   ],
   {
@@ -197,8 +198,9 @@ export const listLeadVariants: VariantFn<ListLeadVariantAxes> = cva('', {
       avatar: '[--li-lead:var(--cs-size-avatar-lg)] [--li-sep-gap:var(--spacing-media-text)]',
       thumb: '[--li-lead:calc(var(--spacing)*64)] [--li-sep-gap:var(--spacing-media-text)]',
       check: '[--li-lead:var(--cs-size-check)] [--li-sep-gap:var(--spacing-media-text)]',
-      grip: '[--li-lead:var(--cs-icon-md)] [--li-sep-gap:var(--spacing-media-text)]',
-      'grip-index': '[--li-lead:calc(var(--spacing)*50)] [--li-sep-gap:var(--spacing-media-text)]',
+      grip: '[--li-lead:var(--li-grip-w,var(--cs-icon-md))] [--li-sep-gap:var(--spacing-media-text)]',
+      'grip-index':
+        '[--li-lead:calc(var(--li-grip-w,var(--cs-icon-md))+var(--spacing-media-text)+var(--spacing-index-badge))] [--li-sep-gap:var(--spacing-media-text)]',
     },
   },
   defaultVariants: { lead: 'none' },
@@ -314,6 +316,12 @@ export const listTickVariants: StaticVariantFn = cva(
 export type ListHandleSize = 'md' | 'lg';
 
 type ListHandleVariantAxes = { size?: ListHandleSize };
+
+/** The grip width the separators start after, set on the list. */
+export const listGripWidthVariants: VariantFn<ListHandleVariantAxes> = cva('', {
+  variants: { size: { md: '', lg: '[--li-grip-w:var(--cs-icon-lg)]' } },
+  defaultVariants: { size: 'md' },
+});
 
 /**
  * The grip button (ListRowHandle): a 16 or 20px glyph, with 4px more on every side as hit area (24 or 28) through a

@@ -45,6 +45,7 @@ import {
   listGroupFooterVariants,
   listGroupHeadingVariants,
   listGroupVariants,
+  listGripWidthVariants,
   listHandleVariants,
   listHeadingEndVariants,
   listHeadingTitleVariants,
@@ -416,6 +417,7 @@ export function List(props: ListProps): JSX.Element {
             className={cn(
               listVariants({ variant: surfaceVariant, radius }),
               listDividersVariants({ dividers }),
+              listGripWidthVariants({ size: handleSize }),
               className,
             )}
             onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
