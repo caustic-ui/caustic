@@ -329,11 +329,7 @@ export const scenarios = [
     },
     steps: [
       {
-        do: 'click',
-        slot: 'root',
-      },
-      {
-        do: 'click',
+        do: 'dblclick',
         slot: 'root',
       },
     ],

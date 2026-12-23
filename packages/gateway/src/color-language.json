@@ -51,10 +51,6 @@
       "slots": ["stack-row-title", "stack-row-label", "stack-row-meta", "stack-row-icon"],
       "reason": "Hidden paint layers are StackRow hidden rows (disabled colour); owner, 2026-10-25: design over gate."
     },
-    "chip": {
-      "slots": ["chip-label"],
-      "reason": "Status chips keep their tone text on their wash-hover and wash-pressed faces (#152); light warning text on warning-wash-pressed measures 4.49:1, which tokens accept as a design-over-contrast warning."
-    },
     "color-tile": {
       "slots": ["color-tile-mark"],
       "reason": "The audit mark keeps success/danger text on bg-fill-track; light text-success measures under 4.5:1 there, a token-level design-over-contrast warning."

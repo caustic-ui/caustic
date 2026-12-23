@@ -43,11 +43,11 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'The 2x jump between nested tiers outside archetype rhythm.',
   },
   SL3: {
-    review:
-      'Choosing the relationship row is a layout judgement no static rule can make, so it is reviewed by eye. The role the row names is checked by the SL4 rules.',
+    rules: ['space-raw-step'],
+    gap: 'Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size.',
   },
   SL4: {
-    rules: ['layout-polar-ladder', 'token-literal'],
+    rules: ['layout-polar-ladder', 'token-literal', 'space-role-misuse', 'space-raw-step'],
     gates: ['space.polar-ladder', 'space.legacy-space'],
   },
   SZ1: {

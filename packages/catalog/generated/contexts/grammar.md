@@ -70,7 +70,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 
 ### SL3: Relationship-to-Role Decision Table
 
-> Review: Choosing the relationship row is a layout judgement no static rule can make, so it is reviewed by eye. The role the row names is checked by the SL4 rules.
+> Checks: `space-raw-step` advisory. Not caught, review by eye: Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size.
 
 Pick the role by relationship; the theme and density set its size.
 
@@ -95,7 +95,7 @@ The CSS ships the default column today. Compact and spacious are the sizes each 
 
 ### SL4: Space Roles, Size Steps & Raw Steps
 
-> Checks: `layout-polar-ladder` warning, `token-literal` error. Component gates (Caustic source): `space.polar-ladder`, `space.legacy-space`.
+> Checks: `layout-polar-ladder` warning, `token-literal` error, `space-role-misuse` warning, `space-raw-step` advisory. Component gates (Caustic source): `space.polar-ladder`, `space.legacy-space`.
 
 Name layout spacing by role. Each role points at a step on the 12-step canonical ladder (the role sizes off the ladder are listed below), and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.
 

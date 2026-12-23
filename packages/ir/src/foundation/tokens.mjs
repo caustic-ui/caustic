@@ -266,7 +266,8 @@ export const toneStateSteps = { hover: 0.05, pressed: 0.08 };
    contrast: at 8% white on coral-400 is 4.27:1, under the 4.5 floor. Its steps are the largest that keep 4.5 (pressed 5%)
    with hover one step lighter than the face can still be seen (4%, lightness +0.018).
    warning-wash in light moves toward amber text that sits close to the 4.5 floor on the bare wash: at 8% the text on
-   the pressed wash is 4.49:1. Its pressed step is 7%, still past the hover (5%) so press reads deeper than hover. */
+   the pressed wash would be 4.49:1. Its pressed step is 7% (4.55:1, which passes), still past the hover (5%) so press
+   reads deeper than hover. */
 const toneStateStepOverride = {
   'danger-solid': { hover: 0.04, pressed: 0.05 },
   'warning-wash': { pressed: 0.07 },
