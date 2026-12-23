@@ -127,6 +127,12 @@ interface Box {
   floating: boolean;
 }
 
+/** Whether the conditions around an element can hold together at all. */
+const canRender = (node: ts.Node): boolean => {
+  const guard = pathGuard(node);
+  return guardsCompatible(guard, guard);
+};
+
 export function checkEmphasis(host: EmphasisHost): void {
   const { sf, resolveTag, report } = host;
   const firstLine = (o: Opening): string => o.getText(sf).split('\n')[0] ?? '';
@@ -152,7 +158,8 @@ export function checkEmphasis(host: EmphasisHost): void {
     const branches = host.classBranches(init);
     // An icon tile, a dot or a swatch: a mark, not a box around content.
     if (only && ts.isJsxSelfClosingElement(only)) return none;
-    if (branches.some((b) => b.some((c) => /^size-/.test(c) || c === 'rounded-full'))) return none;
+    if (branches.some((b) => b.some((c) => c.startsWith('size-') || c === 'rounded-full')))
+      return none;
     const lined = branches.every(
       (b) =>
         b.some((c) => isFourSideBorderClass(c) || LINE_CLASS.test(c)) &&
@@ -219,7 +226,7 @@ export function checkEmphasis(host: EmphasisHost): void {
         const uses = seen.has(name) || depth >= 3 ? [] : host.usagesOf(name);
         if (uses.length === 0) return [chain];
         const next = new Set(seen).add(name);
-        return uses.flatMap((u) => chainsOf(u, depth + 1, next).map((rest) => [...chain, ...rest]));
+        return uses.flatMap((u) => chainsOf(u, depth + 1, next).map((rest) => chain.concat(rest)));
       }
     }
     return [chain];
@@ -236,11 +243,6 @@ export function checkEmphasis(host: EmphasisHost): void {
       inSurface = inSurface || box.surface;
     }
     return out;
-  };
-
-  const canRender = (node: ts.Node): boolean => {
-    const guard = pathGuard(node);
-    return guardsCompatible(guard, guard);
   };
 
   const checkRole = (o: Opening, exp: string, inSurface: boolean): void => {

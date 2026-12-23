@@ -17,9 +17,6 @@ const EDGE_FOCUS =
 /** The edge ring of an outline field: the resting edge, and the calm focus edge + halo while focused. */
 const fieldEdgeClass: string = `${EDGE} ${EDGE_FOCUS}`;
 
-/** The edge of a soft field: transparent in light, one faint line in dark (--cs-color-field-edge). */
-export const softFieldEdgeClass = 'shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]';
-
 /** Faces by emphasis. outline = surface and border-subtle edge crispening on hover/focus, soft = recessed matte fill (a faint edge in dark) lifting to surface on focus, ghost = no face or edge. */
 export const fieldFaceClass: Readonly<Record<FieldVariant, string>> = {
   outline: `bg-surface ${fieldEdgeClass}`,
