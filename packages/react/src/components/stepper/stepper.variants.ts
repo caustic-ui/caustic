@@ -255,6 +255,7 @@ export const stepperHeaderClass =
   'flex items-center justify-between px-4 pb-8 pt-4 text-small font-medium text-text';
 export const stepperCountClass = 'font-normal tabular-nums text-text-tertiary';
 
-/** A pressable step (onStepClick): padded rounded-sm button that reaches 4px past the step on every side, so the content stays where an unpressable step has it and the focus band keeps clear of it. */
+/** A pressable step (onStepClick): padded rounded-sm button offset by 4px so content stays flush with the rail start. In a
+ *  narrow row the mark reaches the end of the button, so the focus band sits just outside it. */
 export const stepperPressClass =
-  'press cursor-pointer -ms-4 -my-4 w-[calc(100%+var(--spacing)*8)] rounded-sm p-4 transition-control hover:bg-fill-hover outline-none focus-visible:focus-ring';
+  'press cursor-pointer -ms-4 -my-4 rounded-sm p-4 transition-control hover:bg-fill-hover outline-none focus-visible:focus-ring focus-visible:outline-offset-0';
