@@ -207,16 +207,48 @@
   --cs-space-turns: var(--cs-gap-xl);
   --cs-space-turn-items: var(--cs-gap-sm);
   --cs-space-tool-rows: var(--cs-space-0);
+
+  /* page container insets, density steps, surface insets and their ratio roles (surface-inset-<px>) */
+  --cs-container-y: var(--cs-gap-xl);
+  --cs-container-x: var(--cs-gap-2xl);
+  --cs-container-x-sm: var(--cs-gap-lg);
+  --cs-step-4: var(--cs-gap-xs);
+  --cs-step-8: var(--cs-gap-sm);
+  --cs-step-12: var(--cs-gap-md);
+  --cs-step-16: var(--cs-gap-lg);
+  --cs-step-24: var(--cs-gap-xl);
+  --cs-step-32: var(--cs-gap-2xl);
+  --cs-step-48: var(--cs-gap-3xl);
+  --cs-surface-inset-8: var(--cs-gap-sm);
+  --cs-surface-inset-8-header-body: var(--cs-gap-sm);
+  --cs-surface-inset-8-blocks: var(--cs-gap-xs);
+  --cs-surface-inset-8-body-footer: var(--cs-gap-xs);
+  --cs-surface-inset-12: var(--cs-gap-md);
+  --cs-surface-inset-12-header-body: var(--cs-gap-md);
+  --cs-surface-inset-12-blocks: var(--cs-gap-sm);
+  --cs-surface-inset-12-body-footer: var(--cs-gap-sm);
+  --cs-surface-inset-16: var(--cs-gap-lg);
+  --cs-surface-inset-16-header-body: var(--cs-gap-md);
+  --cs-surface-inset-16-blocks: var(--cs-gap-md);
+  --cs-surface-inset-16-body-footer: var(--cs-gap-sm);
+  --cs-surface-inset-24: var(--cs-gap-xl);
+  --cs-surface-inset-24-header-body: var(--cs-space-20);
+  --cs-surface-inset-24-blocks: var(--cs-gap-lg);
+  --cs-surface-inset-24-body-footer: var(--cs-gap-md);
+  --cs-surface-inset-32: var(--cs-gap-2xl);
+  --cs-surface-inset-32-header-body: var(--cs-space-28);
+  --cs-surface-inset-32-blocks: var(--cs-gap-xl);
+  --cs-surface-inset-32-body-footer: var(--cs-gap-lg);
   --cs-stroke-1: 1px;
   --cs-stroke-2: 2px;
   --cs-stroke-hair: 0.5px;
   --cs-stroke-1_5: 1.5px;
 
   /* inset (container padding) */
-  --cs-inset-compact: 16px 16px;
+  --cs-inset-compact: var(--cs-inset-compact-y) var(--cs-inset-compact-x);
   --cs-inset-compact-y: 16px;
   --cs-inset-compact-x: 16px;
-  --cs-inset-regular: 24px 24px;
+  --cs-inset-regular: var(--cs-inset-regular-y) var(--cs-inset-regular-x);
   --cs-inset-regular-y: 24px;
   --cs-inset-regular-x: 24px;
 
@@ -1943,9 +1975,97 @@
   --cs-row-lg: 36px;
   --cs-row-xl: 40px;
   --cs-row-2xl: 44px;
+  --cs-space-chip: var(--cs-gap-xs);
+  --cs-space-option: var(--cs-gap-sm);
+  --cs-space-cell-x: var(--cs-gap-md);
+  --cs-space-cell-y: var(--cs-gap-xs);
+  --cs-space-bubble-x: var(--cs-gap-md);
+  --cs-space-bubble-y: var(--cs-gap-sm);
+  --cs-space-tooltip: var(--cs-gap-sm);
+  --cs-space-alert: var(--cs-gap-sm);
+  --cs-space-popover: var(--cs-gap-md);
+  --cs-pad-card-sm: var(--cs-gap-md);
+  --cs-pad-card: var(--cs-gap-lg);
+  --cs-space-dialog: var(--cs-gap-lg);
+  --cs-pad-panel: var(--cs-gap-lg);
+  --cs-space-bar: var(--cs-gap-md);
+  --cs-pad-section: var(--cs-gap-2xl);
+  --cs-pad-page: var(--cs-gap-xl);
+  --cs-space-divider: var(--cs-gap-lg);
+  --cs-space-title-desc: var(--cs-space-2);
+  --cs-space-label-field: var(--cs-gap-xs);
+  --cs-space-label-field-side: var(--cs-gap-md);
+  --cs-space-icon-text: var(--cs-gap-xs);
+  --cs-space-media-text: var(--cs-gap-sm);
+  --cs-space-chips: var(--cs-gap-xs);
+  --cs-space-button-groups: var(--cs-gap-sm);
+  --cs-space-icon-buttons: var(--cs-space-2);
+  --cs-space-options: var(--cs-space-2);
+  --cs-space-row-groups: var(--cs-gap-xs);
+  --cs-space-fields: var(--cs-gap-md);
+  --cs-space-fieldsets: var(--cs-gap-xl);
+  --cs-space-header-items: var(--cs-gap-sm);
+  --cs-space-header-body: var(--cs-gap-md);
+  --cs-space-blocks: var(--cs-gap-md);
+  --cs-space-body-footer: var(--cs-gap-sm);
+  --cs-space-tiles: var(--cs-gap-sm);
+  --cs-space-cards: var(--cs-gap-md);
+  --cs-space-columns: var(--cs-gap-xl);
+  --cs-space-heading-content: var(--cs-gap-md);
+  --cs-space-sections: var(--cs-gap-xl);
+  --cs-space-page-sections: var(--cs-gap-2xl);
+  --cs-space-turns: var(--cs-gap-lg);
+  --cs-space-turn-items: var(--cs-gap-xs);
+  --cs-pad-section-lg: var(--cs-gap-3xl);
+  --cs-container-y: var(--cs-gap-lg);
+  --cs-container-x: var(--cs-gap-xl);
+  --cs-container-x-sm: var(--cs-gap-md);
+  --cs-inset-compact-y: var(--cs-gap-md);
+  --cs-inset-compact-x: var(--cs-gap-md);
+  --cs-inset-regular-y: var(--cs-gap-lg);
+  --cs-inset-regular-x: var(--cs-gap-lg);
+  --cs-step-4: var(--cs-space-2);
+  --cs-step-8: var(--cs-gap-xs);
+  --cs-step-12: var(--cs-gap-sm);
+  --cs-step-16: var(--cs-gap-md);
+  --cs-step-24: var(--cs-gap-lg);
+  --cs-step-32: var(--cs-gap-xl);
+  --cs-step-48: var(--cs-gap-2xl);
+  --cs-surface-inset-8: var(--cs-gap-xs);
+  --cs-surface-inset-8-header-body: var(--cs-gap-xs);
+  --cs-surface-inset-12: var(--cs-gap-sm);
+  --cs-surface-inset-12-header-body: var(--cs-gap-sm);
+  --cs-surface-inset-12-blocks: var(--cs-gap-xs);
+  --cs-surface-inset-12-body-footer: var(--cs-gap-xs);
+  --cs-surface-inset-16: var(--cs-gap-md);
+  --cs-surface-inset-16-blocks: var(--cs-gap-sm);
+  --cs-surface-inset-24: var(--cs-gap-lg);
+  --cs-surface-inset-24-header-body: var(--cs-gap-md);
+  --cs-surface-inset-24-blocks: var(--cs-gap-md);
+  --cs-surface-inset-24-body-footer: var(--cs-gap-sm);
+  --cs-surface-inset-32: var(--cs-gap-xl);
+  --cs-surface-inset-32-header-body: var(--cs-space-20);
+  --cs-surface-inset-32-blocks: var(--cs-gap-lg);
+  --cs-surface-inset-32-body-footer: var(--cs-gap-md);
 }
 
-/* Desktop density: fields take the control scale (tokens.mjs densityDesktop). */
+/* Spacious density: the space between surfaces grows (cards, columns, sections, turns, section and page insets). Heights
+   and the space inside a surface keep their default. */
+:root[data-density="spacious"] {
+  --cs-pad-section: var(--cs-gap-4xl);
+  --cs-pad-page: var(--cs-gap-4xl);
+  --cs-space-cards: var(--cs-gap-2xl);
+  --cs-space-columns: var(--cs-gap-3xl);
+  --cs-space-sections: var(--cs-gap-3xl);
+  --cs-space-page-sections: var(--cs-gap-5xl);
+  --cs-space-turns: var(--cs-gap-2xl);
+  --cs-pad-section-lg: var(--cs-gap-5xl);
+  --cs-container-y: var(--cs-gap-3xl);
+  --cs-container-x: var(--cs-gap-3xl);
+  --cs-container-x-sm: var(--cs-gap-xl);
+}
+
+/* Desktop density: fields take the control scale (tokens.mjs densityDesktop). Spacing keeps its default. */
 :root[data-density="desktop"] {
   --cs-field-xs: 24px;
   --cs-field-sm: 28px;

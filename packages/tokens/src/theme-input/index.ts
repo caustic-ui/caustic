@@ -15,9 +15,11 @@ import {
 import {
   tokenBreakpoint,
   tokenCorner,
+  tokenDensitySpace,
   tokenHueAngles,
   tokenRadius,
   tokenSizes,
+  tokenSpaceAliases,
   tokenTypeCompact,
   tokenTypeRoles,
 } from './source.ts';
@@ -62,7 +64,8 @@ export type {
  * Every stored number is an integer, so states compare exactly: chroma in
  * thousandths, shadow strength in percent, the corner as the px radius of a
  * medium control, the type scale in percent, the density as a level from -2
- * (compact) through 0 (regular) to 2 (comfortable).
+ * (compact) through 0 (regular) to 2 (comfortable). A stored theme or a link
+ * keeps its level; what the levels above 0 widen is the space between surfaces.
  */
 
 /** Custom properties by name. */
@@ -469,9 +472,9 @@ export interface DensitySize {
 
 /*
  * Control, field and row heights at a density level. Level -2 is the compact
- * ladder of the tokens, level 0 the regular one and level -1 halfway between
- * them. Levels 1 and 2 add 4px and 8px to the regular ladder, so each of the
- * five levels gives every height a value of its own.
+ * ladder of the tokens, level -1 halfway to it and level 0 the regular one.
+ * Levels 1 and 2 keep the regular heights: a roomier page has more space
+ * between its surfaces, not taller controls (densitySpace).
  */
 export function densitySizes(density: number): readonly DensitySize[] {
   const out: DensitySize[] = [];
@@ -480,16 +483,77 @@ export function densitySizes(density: number): readonly DensitySize[] {
     const compact = tokenSizes(`${group}-compact`) ?? {};
     for (const [step, value] of Object.entries(regular)) {
       const low = compact[step] ?? value;
-      const px =
-        density >= 0 ? value + density * 4 : density === -1 ? Math.round((value + low) / 2) : low;
+      const px = density >= 0 ? value : density === -1 ? Math.round((value + low) / 2) : low;
       out.push({ group, step, px });
     }
   }
   return out;
 }
 
+/*
+ * The space roles, density steps and surface insets at a density level, by CSS
+ * variable without the prefix ("space-cards", "pad-card"). The values come from
+ * the token source: -2 is data-density="compact", 0 the default and 2
+ * data-density="spacious". The levels between take the ladder step nearest the
+ * middle, and the default when the middle is as far from both:
+ * -1 narrows the large insets (card, dialog, panel 24 to 20) and the space
+ *    between groups, and keeps the small gaps;
+ *  1 widens cards (24), sections (32), page sections (64) and turns (28);
+ *  2 goes on to 32, 48, 96 and 32, and widens columns and the section and page
+ *    insets too, which have no ladder step between their two values.
+ */
+export function densitySpace(density: number): Readonly<Record<string, number>> {
+  return tokenDensitySpace(density);
+}
+
 function densityLines(density: number): Line[] {
-  return densitySizes(density).map((size) => [`--cs-${size.group}-${size.step}`, `${size.px}px`]);
+  return [
+    ...densitySizes(density).map((size): Line => [
+      `--cs-${size.group}-${size.step}`,
+      `${size.px}px`,
+    ]),
+    ...Object.entries(densitySpace(density)).map(([name, px]): Line => [`--cs-${name}`, `${px}px`]),
+  ];
+}
+
+/*
+ * What the token file derives from the space variables on :root only, for a
+ * nested scope: the padding a role shares with a surface (--cs-space-card), the
+ * alias roles (--cs-space-buttons) and the Tailwind --spacing-* names. The
+ * two-axis roles and the surface insets have no such name: their utilities read
+ * the --cs-* variables themselves.
+ */
+function nestedSpaceLines(density: number): Line[] {
+  const px = densitySpace(density);
+  const lines: Line[] = [];
+  for (const [name, value] of Object.entries(px)) {
+    const size = `${value}px`;
+    if (name.startsWith('surface-inset-')) continue;
+    if (name.startsWith('pad-')) {
+      const role = name.slice('pad-'.length);
+      lines.push(
+        [`--cs-space-${role}`, size],
+        [`--spacing-${name}`, size],
+        [`--spacing-${role}`, size],
+      );
+    } else if (name.startsWith('space-')) {
+      if (!/-[xy]$/.test(name)) lines.push([`--spacing-${name.slice('space-'.length)}`, size]);
+    } else lines.push([`--spacing-${name}`, size]);
+  }
+  for (const [alias, role] of tokenSpaceAliases()) {
+    const size = `${px[`space-${role}`] ?? 0}px`;
+    lines.push([`--cs-space-${alias}`, size], [`--spacing-${alias}`, size]);
+  }
+  lines.push(['--spacing-surface', `${px['pad-card'] ?? 0}px`]);
+  return lines;
+}
+
+/** A density level as custom properties for a nested scope: heights, space, and what :root derives from the space. */
+export function densityVars(density: number): ThemeVars {
+  const vars: ThemeVars = {};
+  for (const [name, value] of [...densityLines(density), ...nestedSpaceLines(density)])
+    vars[name] = value;
+  return vars;
 }
 
 function fontLines(state: ThemeState): Line[] {
@@ -518,7 +582,7 @@ export function colourVars(state: ThemeState, mode: Mode): ThemeVars {
 
 /**
  * The shared inputs as custom properties for a nested scope: the fonts, every
- * text step with its Tailwind twins, and the control, field and row heights.
+ * text step with its Tailwind twins, and the heights and spacing of the density.
  * The token file derives these on :root only, so a scope that is not :root
  * (a themed preview) declares them again. Colour comes from colourVars.
  */
@@ -529,8 +593,7 @@ export function sharedVars(state: ThemeState): ThemeVars {
   for (const step of textSteps(state)) {
     for (const [name, value] of textLines(step, true)) vars[name] = value;
   }
-  for (const [name, value] of densityLines(state.density)) vars[name] = value;
-  return vars;
+  return { ...vars, ...densityVars(state.density) };
 }
 
 // ── Changes ──────────────────────────────────────────────────────────────────
@@ -753,14 +816,13 @@ export function exportCss(state: ThemeState): string {
     });
   }
   if (state.density !== d.density) {
-    const regular = densitySizes(d.density);
-    densitySizes(state.density).forEach((size, index) => {
-      if (size.px !== regular[index]?.px)
-        shared.push([`--cs-${size.group}-${size.step}`, `${size.px}px`]);
-    });
+    const regular = new Map(densityLines(d.density));
+    shared.push(...densityLines(state.density).filter(([name, px]) => px !== regular.get(name)));
   }
   if (shared.length > 0)
-    out.push(`/* Shared: hues, fonts, text steps, control heights. */\n${block(':root', shared)}`);
+    out.push(
+      `/* Shared: hues, fonts, text steps, control heights, spacing. */\n${block(':root', shared)}`,
+    );
 
   // A step written above would undo the narrow-screen value of the Caustic styles, so that value is written again.
   const compactRoles = COMPACT_STEPS.filter(([role]) => written.has(role));

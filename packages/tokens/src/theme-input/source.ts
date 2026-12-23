@@ -50,6 +50,18 @@ export function tokenSizes(name: string): Record<string, number> | undefined {
   return isRecord(value) ? numberRecord(value) : undefined;
 }
 
+/** `densitySpace.<level>`: the space variables density sets (name without `--cs-`) in px, at a level from -2 to 2. */
+export function tokenDensitySpace(level: number): Record<string, number> {
+  return numberRecord(required(group('densitySpace')[String(level)], `densitySpace.${level}`));
+}
+
+/** The space roles that read another role's variable: alias → role. */
+export function tokenSpaceAliases(): readonly (readonly [alias: string, role: string])[] {
+  return Object.entries(group('spaceRoleScale')).flatMap(([role, spec]) =>
+    isRecord(spec) && typeof spec['alias'] === 'string' ? [[role, spec['alias']] as const] : [],
+  );
+}
+
 /** Every `type.<role>` in token order. */
 export function tokenTypeRoles(): readonly (readonly [role: string, spec: TypeRole])[] {
   const out: (readonly [string, TypeRole])[] = [];

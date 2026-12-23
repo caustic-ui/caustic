@@ -57,6 +57,7 @@ import {
   colourVars,
   cornerFactor,
   densitySizes,
+  densitySpace,
   familyFromFile,
   fileWeightOf,
   filesOf,
@@ -1102,7 +1103,7 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
 
 // ── Density ──────────────────────────────────────────────────────────────────
 
-const DENSITY_SAMPLES: readonly {
+const DENSITY_HEIGHTS: readonly {
   readonly group: 'control' | 'field' | 'row';
   readonly label: string;
 }[] = [
@@ -1111,12 +1112,22 @@ const DENSITY_SAMPLES: readonly {
   { group: 'row', label: 'Row' },
 ] as const;
 
+/** Space variables the panel shows, by their name in the tokens: one inside a surface, the rest between surfaces. */
+const DENSITY_SPACES: readonly { readonly name: string; readonly label: string }[] = [
+  { name: 'pad-card', label: 'Card padding' },
+  { name: 'space-cards', label: 'Between cards' },
+  { name: 'space-sections', label: 'Between sections' },
+  { name: 'space-page-sections', label: 'Between page sections' },
+  { name: 'pad-page', label: 'Page padding' },
+] as const;
+
 function DensityTab({ state }: { state: ThemeState }): JSX.Element {
   const sizes = densitySizes(state.density);
+  const space = densitySpace(state.density);
   return (
     <Section
       title="Density"
-      hint="Sets control, field and row heights. Spacing and layout stay as they are."
+      hint="Below Regular, controls and spacing get smaller together. Above Regular, only the space between surfaces grows."
       actions={
         <>
           <ResetButton
@@ -1138,12 +1149,17 @@ function DensityTab({ state }: { state: ThemeState }): JSX.Element {
           patch((now) => ({ ...now, density: value + RANGE.density.min }), 'density')
         }
       />
-      <ListDescription aria-label="Medium control heights" size="xs" flush>
-        {DENSITY_SAMPLES.map((sample) => (
+      <ListDescription aria-label="Sizes at this density" size="xs" flush>
+        {DENSITY_HEIGHTS.map((sample) => (
           <ListDescriptionRow key={sample.group} term={`${sample.label}, medium`}>
             <span className="tabular-nums">
               {sizes.find((size) => size.group === sample.group && size.step === 'md')?.px ?? 0}px
             </span>
+          </ListDescriptionRow>
+        ))}
+        {DENSITY_SPACES.map((sample) => (
+          <ListDescriptionRow key={sample.name} term={sample.label}>
+            <span className="tabular-nums">{space[sample.name] ?? 0}px</span>
           </ListDescriptionRow>
         ))}
       </ListDescription>

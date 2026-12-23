@@ -478,7 +478,16 @@ function spaceStepValue(px) {
   const step = Object.entries(T.spaceSemantic).find(([k, n]) => k.startsWith('gap-') && n === px);
   if (step) return `var(--${P}-${step[0]})`;
   if (String(px) in T.space) return `var(--${P}-space-${px})`;
-  throw new Error(`space role default ${px}px is not on the space scale`);
+  throw new Error(`space role value ${px}px is not on the space scale`);
+}
+/* The space of one density: only what differs from the default. `:root` alone carries data-density, so an alias
+   (--cs-space-buttons) and the Tailwind --spacing-<role> names, declared on :root too, follow. */
+function densitySpaceDecls(level) {
+  const base = T.densitySpaceVars(0);
+  return Object.entries(T.densitySpaceVars(level))
+    .filter(([name, px]) => px !== base[name])
+    .map(([name, px]) => v(name, spaceStepValue(px)))
+    .join('\n');
 }
 function spaceRoleVariables(role, spec) {
   if ('alias' in spec) return [[`space-${role}`, `var(--${P}-space-${spec.alias})`]];
@@ -499,10 +508,16 @@ for (const [k, px] of Object.entries(T.spaceSemantic)) root.push(v(k, `${px}px`)
 root.push('', '  /* space roles (default density) */');
 for (const [role, spec] of Object.entries(T.spaceRoles))
   for (const [name, value] of spaceRoleVariables(role, spec)) root.push(v(name, value));
+root.push(
+  '',
+  '  /* page container insets, density steps, surface insets and their ratio roles (surface-inset-<px>) */',
+);
+for (const [name, px] of Object.entries(T.densitySpaceVars(0)))
+  if (/^(?:container|step|surface-inset)-/.test(name)) root.push(v(name, spaceStepValue(px)));
 for (const [k, px] of Object.entries(T.stroke)) root.push(v(`stroke-${k}`, `${px}px`));
 root.push('', '  /* inset (container padding) */');
 for (const [k, [y, x]] of Object.entries(T.inset)) {
-  root.push(v(`inset-${k}`, `${y}px ${x}px`));
+  root.push(v(`inset-${k}`, `var(--${P}-inset-${k}-y) var(--${P}-inset-${k}-x)`));
   root.push(v(`inset-${k}-y`, `${y}px`));
   root.push(v(`inset-${k}-x`, `${x}px`));
 }
@@ -807,9 +822,16 @@ ${Object.entries(T.size['field-compact'])
 ${Object.entries(T.size['row-compact'])
   .map(([k, px]) => v(`row-${k}`, `${px}px`))
   .join('\n')}
+${densitySpaceDecls(-2)}
 }
 
-/* Desktop density: fields take the control scale (tokens.mjs densityDesktop). */
+/* Spacious density: the space between surfaces grows (cards, columns, sections, turns, section and page insets). Heights
+   and the space inside a surface keep their default. */
+:root[data-density="spacious"] {
+${densitySpaceDecls(2)}
+}
+
+/* Desktop density: fields take the control scale (tokens.mjs densityDesktop). Spacing keeps its default. */
 :root[data-density="desktop"] {
 ${Object.entries(T.densityDesktop.field)
   .map(([k, px]) => v(`field-${k}`, `${px}px`))
@@ -1061,6 +1083,8 @@ export function runTokenBuild(options = {}) {
       spaceRoleScale,
       surfaceRatios,
       surfaceRatioInset,
+      densitySteps,
+      surfaceInsetScale,
       stroke,
       inset,
       radius,
@@ -1123,6 +1147,10 @@ export function runTokenBuild(options = {}) {
       spaceRoleScale,
       surfaceRatios,
       surfaceRatioInset,
+      densitySteps,
+      surfaceInsetScale,
+      // Density level → CSS variable (without the prefix) → px (the theme editor's five levels).
+      densitySpace: Object.fromEntries(T.densityLevels.map((l) => [l, T.densitySpaceVars(l)])),
       stroke,
       inset,
       radius,
@@ -1259,6 +1287,13 @@ function tailwindTheme() {
   // two-axis roles (cell, bubble) are the static utilities below: a --spacing-cell would add a second padding rule.
   for (const [role, spec] of Object.entries(T.spaceRoles))
     if (!('pad' in spec) && !('x' in spec)) add(`spacing-${role}`, `var(--${P}-space-${role})`);
+  // PageContainer insets.
+  for (const k of Object.keys(T.spaceFollowers))
+    if (k.startsWith('container-')) add(`spacing-${k}`, `var(--${P}-${k})`);
+  // Density steps: px-step-12 is 12 and narrows in compact density.
+  for (const k of Object.keys(T.densitySteps)) add(`spacing-step-${k}`, `var(--${P}-step-${k})`);
+  // p-surface: the inset the surface states (surface-inset-<px> sets it), the card inset outside one.
+  add('spacing-surface', `var(--${P}-pad-card)`);
   for (const k of Object.keys(T.size.row)) add(`spacing-row-${k}`, `var(--${P}-row-${k})`);
   for (const k of Object.keys(T.size['row-compact']))
     add(`spacing-row-compact-${k}`, `var(--${P}-row-compact-${k})`);
@@ -1379,13 +1414,13 @@ function tailwindTheme() {
   }
   L.push(
     '',
-    '/* Surface insets: the ratio roles of a surface with that inset, for everything inside it */',
+    '/* Surface insets: the padding p-surface and the ratio roles of a surface with that inset, for everything inside it.',
+    '   The number is the default size; the inset and its ratios follow data-density together. */',
   );
   for (const inset of T.surfaceInsets) {
-    const roles = Object.keys(T.surfaceRatios).map(
-      (role) => `--spacing-${role}: ${spaceStepValue(T.surfaceRatioSpace(role, inset))};`,
-    );
-    L.push(`@utility surface-inset-${inset} { ${roles.join(' ')} }`);
+    const own = `var(--${P}-surface-inset-${inset}`;
+    const roles = Object.keys(T.surfaceRatios).map((role) => `--spacing-${role}: ${own}-${role});`);
+    L.push(`@utility surface-inset-${inset} { --spacing-surface: ${own}); ${roles.join(' ')} }`);
   }
   L.push('');
   L.push(`/* Caustic utilities: materials, agent signature, focus policy */

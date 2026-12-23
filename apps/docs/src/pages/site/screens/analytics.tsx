@@ -339,7 +339,7 @@ export function AnalyticsScreen(): JSX.Element {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col gap-24 px-32 py-24">
+      <main className="flex min-w-0 flex-1 flex-col gap-sections px-container-x py-container-y">
         {/* The title keeps its full text: its column never gets narrower than the title, the line under it
             takes the column's width without adding to it, and the controls give way first (they wrap). */}
         <header className="flex items-end justify-between gap-24">
@@ -435,14 +435,14 @@ export function AnalyticsScreen(): JSX.Element {
           </div>
         </header>
 
-        <div className="grid grid-cols-4 gap-4 rounded-lg bg-bg-sunken p-4">
+        <div className="grid grid-cols-4 gap-bento-tiles rounded-lg bg-bg-sunken p-tray">
           {period.tiles.map((tile) => (
             <StatTile key={tile.label} {...tile} />
           ))}
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] items-start gap-24">
-          <div className="flex min-w-0 flex-col gap-24">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] items-start gap-columns">
+          <div className="flex min-w-0 flex-col gap-sections">
             <Card>
               <CardHeader>
                 <CardHeading>
@@ -610,7 +610,7 @@ export function AnalyticsScreen(): JSX.Element {
             </section>
           </div>
 
-          <aside className="flex min-w-0 flex-col gap-24">
+          <aside className="flex min-w-0 flex-col gap-divider">
             <section className="flex flex-col gap-12">
               <div className="flex items-center justify-between gap-8">
                 <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
@@ -649,7 +649,7 @@ export function AnalyticsScreen(): JSX.Element {
               </List>
             </section>
 
-            <section className="flex flex-col gap-16 border-t border-border-subtle pt-24">
+            <section className="flex flex-col gap-heading-content border-t border-border-subtle pt-divider">
               <div className="flex items-baseline justify-between gap-8">
                 <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
                   Revenue by region

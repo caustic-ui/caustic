@@ -77,10 +77,10 @@ export const sidePanelHeaderVariants: VariantFn<SidePanelHeaderVariantAxes> = cv
     variants: {
       dividers: { true: 'border-border-subtle', false: 'border-transparent' },
       size: {
-        xs: 'min-h-control-lg py-8',
-        sm: 'min-h-control-xl py-12',
-        md: 'min-h-control-2xl py-16',
-        lg: 'min-h-56 py-24',
+        xs: 'min-h-control-lg py-step-8',
+        sm: 'min-h-control-xl py-step-12',
+        md: 'min-h-control-2xl py-step-16',
+        lg: 'min-h-56 py-step-24',
       },
     },
     defaultVariants: { dividers: true, size: 'md' },
@@ -111,7 +111,7 @@ export const sidePanelFooterVariants: VariantFn<SidePanelFooterVariantAxes> = cv
   {
     variants: {
       dividers: { true: 'border-border-subtle', false: 'border-transparent' },
-      size: { xs: 'py-8', sm: 'py-12', md: 'py-16', lg: 'py-24' },
+      size: { xs: 'py-step-8', sm: 'py-step-12', md: 'py-step-16', lg: 'py-step-24' },
     },
     defaultVariants: { dividers: true, size: 'md' },
   },

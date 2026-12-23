@@ -3,6 +3,8 @@
 //   space.legacy-space           no legacy doubled-prefix or inset-alias spacing utilities (gap-gap-*, p-pad-*, inset-compact/regular)
 //   space.polar-ladder     public components stay on the Polar canonical ladder (no off-ladder gap/p/px/py steps such as 6, 10, 14)
 //   space.proximity  card/panel cva variants do not set gap-N > p-M in the same container
+//   space.surface-inset  the padding of a surface is the inset it states (surface-inset-<px>) in every density
+//   space.size-ladder    neighbouring sizes of a component keep their order in compact and spacious density
 //   space.hairline-rule          advisory warning when border-t appears without top/vertical/all padding
 // space rules run inside G2 per component. Severity comes from src/spatial-language.json:
 // space rules block for ids in migrated (unless listed in designAllow); space.hairline-rule is always advisory (warning).
@@ -19,7 +21,11 @@ import {
   OFF_POLAR_SPACING_RE,
   OFF_POLAR_STEPS_PX,
   SPACE_CANONICAL_PX,
+  SPACE_DENSITIES,
+  SPACE_ROLES,
+  spacePxByDensity,
   surfaceInsetPx,
+  surfacePadMismatch,
   uniformPadPx,
 } from '@caustic-ui/catalog';
 
@@ -28,12 +34,16 @@ export type RuleId =
   | 'space.legacy-space'
   | 'space.polar-ladder'
   | 'space.proximity'
+  | 'space.surface-inset'
+  | 'space.size-ladder'
   | 'space.hairline-rule';
 export const RULES: Record<RuleId, string> = {
   'space.sibling-margin': 'space.sibling-margin',
   'space.legacy-space': 'space.legacy-space',
   'space.polar-ladder': 'space.polar-ladder',
   'space.proximity': 'space.proximity',
+  'space.surface-inset': 'space.surface-inset',
+  'space.size-ladder': 'space.size-ladder',
   'space.hairline-rule': 'space.hairline-rule',
 };
 
@@ -70,6 +80,8 @@ function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, D
     'space.legacy-space',
     'space.polar-ladder',
     'space.proximity',
+    'space.surface-inset',
+    'space.size-ladder',
     'space.hairline-rule',
   ];
   for (const r of ruleIds) {
@@ -341,11 +353,116 @@ const LEGACY_SPACE_RE =
   /^(?:gap(?:-[xy])?-gap-|p[xytrblse]?-pad-|(?:p[xytrblse]?-|cs-)?inset-(?:compact|regular)\b)/;
 const PSEUDO_VARIANT_RE = /^(?:before|after)$/;
 
+// ── Size ladders ───────────────────────────────────────────────────────────────────────────
+
+const SIZE_ORDER = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'];
+const GROUP_SIZE_RE = /^group-data-\[size=(\w+)\](\/[\w-]+)?$/;
+
+interface LadderStep {
+  util: string;
+  where: string;
+  px: NonNullable<ReturnType<typeof spacePxByDensity>>;
+}
+
+/** A role as it stands in the role table: two of them side by side are as the table and the ratios decide. */
+const isRole = (util: string): boolean => {
+  const name = util.replace(/^(?:gap(?:-[xy])?|p[xytrblse]?)-/, '');
+  return SPACE_ROLES.some((r) => r === name);
+};
+
+/**
+ * The gap and padding steps of every size ladder of a file: a `size` axis of a cva, the compound variants that name a size
+ * (one ladder per set of other conditions), and `group-data-[size=…]` classes, where the plain class beside them is md.
+ */
+function sizeLadders(src: Source): Map<string, Map<string, LadderStep>> {
+  const sf = ts.createSourceFile(src.rel, src.text, ts.ScriptTarget.Latest, true);
+  const ladders = new Map<string, Map<string, LadderStep>>();
+  const nameOf = (p: ts.PropertyAssignment) => p.name.getText(sf).replace(/^['"`]|['"`]$/g, '');
+  const classesIn = (n: ts.Node): { cls: string; where: string }[] => {
+    const out: { cls: string; where: string }[] = [];
+    const visit = (m: ts.Node) => {
+      if (isStr(m)) {
+        const where = `${src.rel}:${sf.getLineAndCharacterOfPosition(m.getStart(sf)).line + 1}`;
+        for (const cls of m.text.split(/\s+/).filter(Boolean)) out.push({ cls, where });
+      }
+      ts.forEachChild(m, visit);
+    };
+    visit(n);
+    return out;
+  };
+  const add = (key: string, size: string, classes: { cls: string; where: string }[]) => {
+    const inset = surfaceInsetPx(classes.map((c) => splitClass(c.cls).util));
+    for (const { cls, where } of classes) {
+      const { variants, util } = splitClass(cls);
+      const px = spacePxByDensity(util, inset);
+      if (px === null) continue;
+      const prefix = /^(?:gap(?:-[xy])?|p[xytrblse]?)/.exec(util)?.[0] ?? '';
+      const row = `${key}|${[...variants, prefix].join(':')}`;
+      const steps = ladders.get(row) ?? new Map<string, LadderStep>();
+      steps.set(size, { util, where, px });
+      ladders.set(row, steps);
+    }
+  };
+  const groupSizes = (key: string, n: ts.Node) => {
+    const bySize = new Map<string, { cls: string; where: string }[]>();
+    for (const c of classesIn(n)) {
+      const { variants, util } = splitClass(c.cls);
+      const at = variants.findIndex((v) => GROUP_SIZE_RE.test(v));
+      const size = at < 0 ? 'md' : (GROUP_SIZE_RE.exec(variants[at] ?? '')?.[1] ?? 'md');
+      const rest = variants.filter((_, i) => i !== at);
+      const list = bySize.get(size) ?? [];
+      list.push({ cls: [...rest, util].join(':'), where: c.where });
+      bySize.set(size, list);
+    }
+    if (bySize.size > 1) for (const [size, classes] of bySize) add(key, size, classes);
+  };
+  let seq = 0;
+  const readCva = (n: ts.CallExpression) => {
+    const key = `cva${seq++}`;
+    const [base, cfg] = n.arguments;
+    if (base) groupSizes(`${key}:base`, base);
+    if (!cfg || !ts.isObjectLiteralExpression(cfg)) return;
+    for (const p of cfg.properties.filter(ts.isPropertyAssignment)) {
+      if (nameOf(p) === 'variants' && ts.isObjectLiteralExpression(p.initializer)) {
+        for (const axis of p.initializer.properties.filter(ts.isPropertyAssignment)) {
+          if (!ts.isObjectLiteralExpression(axis.initializer)) continue;
+          for (const v of axis.initializer.properties.filter(ts.isPropertyAssignment)) {
+            if (nameOf(axis) === 'size') add(`${key}:size`, nameOf(v), classesIn(v.initializer));
+            else groupSizes(`${key}:${nameOf(axis)}=${nameOf(v)}`, v.initializer);
+          }
+        }
+      }
+      if (nameOf(p) !== 'compoundVariants' || !ts.isArrayLiteralExpression(p.initializer)) continue;
+      for (const el of p.initializer.elements.filter(ts.isObjectLiteralExpression)) {
+        const props = el.properties.filter(ts.isPropertyAssignment);
+        const size = props.find((q) => nameOf(q) === 'size');
+        const classes = props.find((q) => ['className', 'class'].includes(nameOf(q)));
+        if (!size || !classes) continue;
+        const others = props
+          .filter((q) => q !== size && q !== classes)
+          .map((q) => q.getText(sf))
+          .toSorted()
+          .join();
+        for (const s of classesIn(size.initializer))
+          add(`${key}:compound ${others}`, s.cls, classesIn(classes.initializer));
+      }
+    }
+  };
+  const walk = (n: ts.Node) => {
+    if (ts.isCallExpression(n) && callName(n) === 'cva') readCva(n);
+    else ts.forEachChild(n, walk);
+  };
+  walk(sf);
+  return ladders;
+}
+
 // ── space rules for one component ──────────────────────────────────────────────────────────────
 
 export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig): RuleHit[] {
   const hits: RuleHit[] = [];
   const seen = new Set<string>();
+  /** Lines whose surface itself is reported: its padding is not reported again as a part. */
+  const misstated = new Set<string>();
   const hit = (h: RuleHit) => {
     const k = `${h.rule}|${h.where}|${h.actual ?? ''}|${h.message}`;
     if (!seen.has(k)) {
@@ -459,7 +576,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         if (bleed) negBleeds.add(Number(bleed[1]));
         const g = gapPx(o.util, surfaceInset);
         if (g !== null && (maxGap === null || g > maxGap.px)) maxGap = { px: g, o };
-        const p = uniformPadPx(o.util);
+        const p = uniformPadPx(o.util, surfaceInset);
         if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, o };
       }
       if (
@@ -477,6 +594,22 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           fix: 'Keep inner gap <= container padding (Law of Proximity / Containment).',
         });
       }
+    }
+
+    // space.surface-inset: the padding beside surface-inset-<px> has the size of that inset in every density.
+    const rested = list.filter((o) => o.variants.length === 0);
+    const mismatch = surfacePadMismatch(rested.map((o) => o.util));
+    const stated = rested.findLast((o) => o.util.startsWith('surface-inset-'));
+    if (mismatch !== undefined && stated !== undefined) {
+      misstated.add(stated.where);
+      hit({
+        rule: 'space.surface-inset',
+        where: stated.where,
+        actual: `${stated.cls} with ${mismatch.pad}`,
+        expected: mismatch.at.map((m) => `${m.insetPx}px in ${m.density}`).join(', '),
+        message: `"${stated.cls}" states another inset than its padding "${mismatch.pad}": ${mismatch.at.map((m) => `${m.padPx}px in ${m.density}`).join(', ')}.`,
+        fix: 'Pad the surface with p-surface, or with an inset role that has the same size in every density (p-card for 24, p-card-sm or p-popover for 16).',
+      });
     }
 
     // space.hairline-rule · hairline-rule (advisory): bare border-t without top/vertical/all padding
@@ -504,6 +637,59 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           });
         }
       }
+    }
+  }
+
+  // space.surface-inset, for the parts: a band of a surface that states its inset pads itself with px-surface, not with
+  // the raw step of the same size, which would stay behind in compact density.
+  const insets = new Set(
+    occs.flatMap((o) => {
+      const inset = o.variants.length === 0 ? surfaceInsetPx([o.util]) : undefined;
+      return inset === undefined ? [] : [String(inset)];
+    }),
+  );
+  for (const o of occs) {
+    const raw = /^(p[xytrblse]?)-(\d+)$/.exec(o.util);
+    if (raw?.[1] === undefined || raw[2] === undefined || !insets.has(raw[2])) continue;
+    if (misstated.has(o.where)) continue;
+    hit({
+      rule: 'space.surface-inset',
+      where: o.where,
+      actual: o.cls,
+      expected: `${raw[1]}-surface`,
+      message: `"${o.cls}" is the raw size of an inset this component states (surface-inset-${raw[2]}); the inset follows density and this step does not.`,
+      fix: 'Use p-surface, px-surface or py-surface in the parts of the surface, or the role that names this space.',
+    });
+  }
+
+  // space.size-ladder: sizes that differ by default differ in every density, in the same order, and equal ones never
+  // swap. Two roles of the table
+  // side by side are as the table decides.
+  const ladders: Map<string, LadderStep>[] = [];
+  for (const src of impl) ladders.push(...sizeLadders(src).values());
+  for (const steps of ladders) {
+    const sizes = SIZE_ORDER.flatMap((size) => {
+      const step = steps.get(size);
+      return step === undefined ? [] : [{ size, step }];
+    });
+    for (const [i, { size, step }] of sizes.entries()) {
+      const before = sizes[i - 1];
+      if (before === undefined) continue;
+      const a = before.step;
+      if (isRole(a.util) && isRole(step.util)) continue;
+      const apart = a.px.default < step.px.default;
+      if (!apart && a.px.default > step.px.default) continue;
+      const bad = SPACE_DENSITIES.filter((d) =>
+        apart ? a.px[d] >= step.px[d] : a.px[d] > step.px[d],
+      );
+      if (bad.length === 0) continue;
+      hit({
+        rule: 'space.size-ladder',
+        where: step.where,
+        actual: `${before.size} ${a.util}, ${size} ${step.util}`,
+        message: `Sizes ${before.size} and ${size} (${a.px.default}px and ${step.px.default}px) become ${bad.map((d) => `${a.px[d]}px and ${step.px[d]}px in ${d}`).join(', ')} density.`,
+        fix: 'Use the density step of that size (px-12 becomes px-step-12), which narrows with the role beside it, or p-surface beside surface-inset-<px>.',
+      });
     }
   }
 

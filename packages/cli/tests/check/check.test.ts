@@ -582,6 +582,17 @@ void describe('caustic check', () => {
     assert.deepEqual(none, []);
   });
 
+  void it('space-surface-inset: warns when the padding is not the stated inset in every density; p-surface, a role of the same sizes and parts that pad themselves pass', async () => {
+    const fs = await findings('space-surface-inset.tsx', { rules: ['space-surface-inset'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      ['9:warning:surface-inset-24 p-24', '10:warning:surface-inset-24 p-card-sm'],
+    );
+    // The raw step has the right size by default and stays behind only in compact density.
+    assert.match(fs[0]?.message ?? '', /\(compact inset 16px, padding 24px\)/);
+    assert.match(fs[1]?.message ?? '', /default inset 24px, padding 16px/);
+  });
+
   void it('geometry-boundary-double: advisory on a surface or wash fill with a 4-side border in the same state', async () => {
     const fs = await findings('geometry-boundary-double.tsx', {
       rules: ['geometry-boundary-double'],

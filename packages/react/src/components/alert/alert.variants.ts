@@ -48,11 +48,12 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       trailing: { true: '', false: '' },
       // With both an action and a dismiss button the grid needs a fourth column (without an action the third holds the dismiss).
       both: { true: 'grid-cols-[auto_minmax(0,1fr)_auto_auto]', false: '' },
+      // md is the alert role (12); the sizes beside it are density steps, so the ladder keeps its order in compact density.
       size: {
-        xs: 'min-h-32 gap-icon-text py-8 pl-alert text-small',
-        sm: 'min-h-36 gap-icon-text py-8 pl-alert text-small',
+        xs: 'min-h-32 gap-icon-text py-step-8 pl-alert text-small',
+        sm: 'min-h-36 gap-icon-text py-step-8 pl-alert text-small',
         md: 'min-h-40 gap-media-text py-alert pl-alert text-body',
-        lg: 'min-h-48 gap-media-text py-16 pl-16 text-body',
+        lg: 'min-h-48 gap-media-text py-step-16 pl-step-16 text-body',
       },
     },
     compoundVariants: [
@@ -64,7 +65,11 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       { size: 'sm', trailing: true, className: 'pr-8' },
       { size: 'md', trailing: false, className: 'pr-alert' },
       { size: 'md', trailing: true, className: 'pr-8' },
-      { size: 'lg', trailing: false, className: 'pr-16' },
+      {
+        size: 'lg',
+        trailing: false,
+        className: 'pr-step-16',
+      },
       { size: 'lg', trailing: true, className: 'pr-12' },
     ],
     defaultVariants: { variant: 'outline', tone: 'info', trailing: false, both: false, size: 'md' },

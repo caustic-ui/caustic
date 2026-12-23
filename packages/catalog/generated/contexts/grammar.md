@@ -70,7 +70,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 
 ### SL3: Relationship-to-Role Decision Table
 
-> Checks: `space-raw-step` advisory. Not caught, review by eye: Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size.
+> Checks: `space-raw-step` advisory, `space-surface-inset` warning. Component gates (Caustic source): `space.surface-inset`, `space.size-ladder`. Not caught, review by eye: Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size.
 
 Pick the role by relationship; the theme and density set its size.
 
@@ -109,9 +109,9 @@ Pick the role by relationship; the theme and density set its size.
 | Top-level page sections | `T5` | `page-sections` | 32px | 48px | 96px |
 | Conversation turns (lines in a turn: turn-items; tool rows: tool-rows) | `T4` | `turns` | 16px | 24px | 32px |
 
-The CSS ships the default column today. Compact and spacious are the sizes each role takes in those densities and are not emitted as CSS yet, so data-density="compact" changes control and row heights but not space roles.
+Set data-density on the root element: "compact" or "spacious"; without it the default column applies. Every role follows, and so do the utilities built on them. Compact is the default page one step closer: control, field and row heights step down, insets and gaps narrow together, and the parts of a surface keep their share of its inset. Spacious gives air between surfaces only: cards, columns, sections, page sections, turns and the section and page insets grow, while heights and everything inside a surface keep the default. data-density="desktop" is about field heights and keeps the default spacing. Density belongs to the root element; a nested element cannot set its own.
 
-**Surface ratios:** header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts. A surface states its inset once with the utility surface-inset-<inset in pixels> next to its padding, and gap-header-body, gap-blocks and gap-body-footer inside it follow. A horizontal rule between two parts of a surface takes divider on both sides, never more than the inset of that surface.
+**Surface ratios:** header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts. A surface states its inset once with the utility surface-inset-<default inset in pixels> and pads itself with p-surface, or with an inset role of the same size (surface-inset-24 with p-card); gap-header-body, gap-blocks and gap-body-footer inside it follow. The stated inset narrows with compact density as the inset roles do, so a raw padding step beside it would fall out of proportion. A horizontal rule between two parts of a surface takes divider on both sides, never more than the inset of that surface.
 
 | Role | Share of the inset | Inset 12px | Inset 16px | Inset 24px | Inset 32px |
 |---|---|---|---|---|---|
@@ -123,7 +123,7 @@ The CSS ships the default column today. Compact and spacious are the sizes each 
 
 > Checks: `layout-polar-ladder` warning, `token-literal` error, `space-role-misuse` warning, `space-raw-step` advisory. Component gates (Caustic source): `space.polar-ladder`, `space.legacy-space`.
 
-Name layout spacing by role. Each role points at a step on the canonical ladder, and a theme rescales the size steps the roles use. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.
+Name layout spacing by role. Each role points at a step on the canonical ladder, and a theme rescales the size steps the roles use. Where one size of a component is a role and the sizes beside it are not, those use density steps (px-step-<default size in pixels>), which narrow in compact density with the role, so the sizes stay apart and in order. Off-ladder raw steps are only for audited micro-geometry inside primitives; layout gaps and paddings never use them.
 
 - **Canonical 12-step ladder (raw steps, px):** `0`, `4`, `8`, `12`, `16`, `20`, `24`, `28`, `32`, `48`, `64`, `96`. A raw step is named by its size (gap-24 is 24px), so it is the same in every theme and density.
 - **Off-ladder raw steps (px, audited micro-geometry inside primitives only):** `6`, `10`, `14`

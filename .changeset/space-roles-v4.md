@@ -3,7 +3,7 @@
 '@caustic-ui/react': patch
 ---
 
-Space role tokens. Layout spacing is named by what it separates, not by its size: `gap-title-desc`, `gap-icon-text`, `gap-blocks`, `gap-header-body`, `gap-sections`, `p-card`, `px-option` and the other roles that `npx @caustic-ui/cli grammar spatial` lists. Each role is a `--cs-space-<role>` variable and a Tailwind spacing name; only the default density is emitted as CSS.
+Space role tokens. Layout spacing is named by what it separates, not by its size: `gap-title-desc`, `gap-icon-text`, `gap-blocks`, `gap-header-body`, `gap-sections`, `p-card`, `px-option` and the other roles that `npx @caustic-ui/cli grammar spatial` lists. Each role is a `--cs-space-<role>` variable and a Tailwind spacing name, and `data-density` on the root element sets its size (see the entry about density).
 
 A singular name is the inside of a thing (`p-card`), a plural is the space between equals (`gap-cards`), `A-B` is the space between two different parts in reading order (`gap-icon-text`) and `<part>-items` the space between the items of one part (`gap-header-items`). `cell` and `bubble` have two axes: `p-cell`, `px-cell` and `py-cell` are utilities over `--cs-space-cell-x` and `--cs-space-cell-y`, with no `--spacing-cell`. `buttons` and `buttons-sm` read the `icon-text` and `icon-text-sm` variables. `header-body`, `blocks` and `body-footer` are a share of the surface inset (5/6, 0.7, 1/2); the default is the share of a 24px inset (20, 16, 12). `divider` spaces both sides of a horizontal rule (`gap-divider border-t pt-divider`).
 

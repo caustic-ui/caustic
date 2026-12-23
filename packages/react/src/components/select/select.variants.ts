@@ -14,7 +14,7 @@ const EDGE_RING =
  * Applied after the menu item classes so it wins over them.
  */
 export const selectOptionVariants: StaticVariantFn = cva([
-  'px-option py-4',
+  'px-option py-step-4',
   'data-[selected]:not-data-[disabled]:bg-fill-selected',
   'data-[selected]:not-data-[disabled]:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
   'data-[selected]:not-data-[disabled]:data-[highlighted]:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',

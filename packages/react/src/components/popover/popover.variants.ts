@@ -19,10 +19,10 @@ const popoverCva = cva(
   {
     variants: {
       size: {
-        xs: 'w-popover-sm surface-inset-12 gap-header-body p-12 text-small',
+        xs: 'w-popover-sm surface-inset-12 gap-header-body p-surface text-small',
         sm: 'w-popover-sm surface-inset-16 gap-header-body p-popover text-body',
         md: 'w-popover-md surface-inset-16 gap-header-body p-popover text-body',
-        lg: 'w-dialog-sm surface-inset-24 gap-header-body p-24 text-body',
+        lg: 'w-dialog-sm surface-inset-24 gap-header-body p-surface text-body',
       },
       radius: blockRadiusClass,
       shadow: shadowClass,

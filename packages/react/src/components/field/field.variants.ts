@@ -7,10 +7,14 @@ export type FieldSize = Extract<Size, 'sm' | 'md' | 'lg'>;
 
 type FieldVariantAxes = { size?: FieldSize };
 
-// Gap per size: sm 4, md 8, lg 12. The control inside keeps its own size.
+// Gap per size: sm 4, md 8, lg 12, and 2, 4, 8 in compact density. The control inside keeps its own size.
 export const fieldVariants: VariantFn<FieldVariantAxes> = cva('grid min-w-0', {
   variants: {
-    size: { sm: 'gap-4', md: 'gap-label-field', lg: 'gap-12' },
+    size: {
+      sm: 'gap-step-4',
+      md: 'gap-label-field',
+      lg: 'gap-step-12',
+    },
   },
   defaultVariants: { size: 'md' },
 });

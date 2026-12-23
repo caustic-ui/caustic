@@ -20,7 +20,8 @@ const compactPartSpace = [
 ];
 
 // The surface states its inset once (surface-inset-<px>), and header to body, blocks and body to footer are a share of it:
-// 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12 and 32 gives 28 / 24 / 16.
+// 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12 and 32 gives 28 / 24 / 16. p-surface is that inset, in the frame and in the bands,
+// so inset and shares follow density together.
 // One surface, shared by Dialog (centre only) and Sheet (right, left, bottom), and two frames. The placement axis is internal:
 // Dialog has no placement prop (round 3), Sheet passes it through DialogSurface.
 // - frame "compact": the parts-only centred dialog (padded stack, 10px gap); width steps 280, 320, 480 or 640.
@@ -62,16 +63,16 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
         placement: 'center',
         frame: 'compact',
         size: 'xs',
-        className: 'max-w-popover-md surface-inset-16 p-16',
+        className: 'max-w-popover-md surface-inset-16 p-surface',
       },
       { placement: 'center', frame: 'compact', size: 'sm', className: 'max-w-dialog-sm' },
       { placement: 'center', frame: 'sectioned', size: 'xs', className: 'max-w-dialog-sm' },
       { placement: 'center', frame: 'sectioned', size: 'sm', className: 'max-w-modal-sm' },
       { placement: 'center', size: 'md', className: 'max-w-dialog-md' },
       { placement: 'center', size: 'lg', className: 'max-w-dialog-lg' },
-      { frame: 'compact', pad: '10', className: 'surface-inset-16 p-16' },
-      { frame: 'compact', pad: '12', className: 'surface-inset-24 p-24' },
-      { frame: 'compact', pad: '16', className: 'surface-inset-32 p-32' },
+      { frame: 'compact', pad: '10', className: 'surface-inset-16 p-surface' },
+      { frame: 'compact', pad: '12', className: 'surface-inset-24 p-surface' },
+      { frame: 'compact', pad: '16', className: 'surface-inset-32 p-surface' },
       { frame: 'sectioned', pad: ['10', '12'], className: 'surface-inset-16' },
       { frame: 'sectioned', pad: '20', className: 'surface-inset-32' },
     ],
@@ -113,15 +114,15 @@ export const dialogHeaderVariants: VariantFn<DialogHeaderVariantAxes> = cva('fle
     },
     size: { xs: '', sm: '', md: '', lg: '' },
     pad: {
-      '10': 'px-16 pt-16 last:pb-16',
-      '12': 'px-16 pt-16 last:pb-16',
+      '10': 'px-surface pt-surface last:pb-surface',
+      '12': 'px-surface pt-surface last:pb-surface',
       '14': 'px-dialog pt-dialog last:pb-dialog',
       '16': 'px-dialog pt-dialog last:pb-dialog',
-      '20': 'px-32 pt-32 last:pb-32',
+      '20': 'px-surface pt-surface last:pb-surface',
     },
   },
   compoundVariants: [
-    { dividers: true, pad: ['10', '12'], className: 'pb-16' },
+    { dividers: true, pad: ['10', '12'], className: 'pb-surface' },
     // Bottom: the grabber already takes the top, so the header starts 8px under it (not the inset) and the title sits
     // close under the grabber.
     { placement: 'bottom', className: 'pt-8' },
@@ -209,12 +210,12 @@ export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
     },
     compoundVariants: [
-      { frame: 'sectioned', pad: ['10', '12'], className: 'px-16 last:pb-16' },
+      { frame: 'sectioned', pad: ['10', '12'], className: 'px-surface last:pb-surface' },
       { frame: 'sectioned', pad: ['14', '16'], className: 'px-dialog last:pb-dialog' },
-      { frame: 'sectioned', pad: '20', className: 'px-32 last:pb-32' },
+      { frame: 'sectioned', pad: '20', className: 'px-surface last:pb-surface' },
       { frame: 'sectioned', dividers: false, className: '-my-4 py-4 last:mb-0' },
       { frame: 'sectioned', dividers: true, className: 'pt-divider pb-divider' },
-      { frame: 'sectioned', dividers: true, pad: ['10', '12'], className: 'pt-16 pb-16' },
+      { frame: 'sectioned', dividers: true, pad: ['10', '12'], className: 'pt-surface pb-surface' },
     ],
     defaultVariants: {
       placement: 'center',
@@ -249,9 +250,9 @@ export const dialogFooterVariants: VariantFn<DialogFooterVariantAxes> = cva(
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
     },
     compoundVariants: [
-      { frame: 'sectioned', pad: ['10', '12'], className: 'px-16 pb-16' },
+      { frame: 'sectioned', pad: ['10', '12'], className: 'px-surface pb-surface' },
       { frame: 'sectioned', pad: ['14', '16'], className: 'px-dialog pb-dialog' },
-      { frame: 'sectioned', pad: '20', className: 'px-32 pb-32' },
+      { frame: 'sectioned', pad: '20', className: 'px-surface pb-surface' },
       {
         frame: 'sectioned',
         dividers: false,
@@ -263,7 +264,7 @@ export const dialogFooterVariants: VariantFn<DialogFooterVariantAxes> = cva(
         className:
           'border-t border-border-subtle pt-divider [[data-slot=dialog-header]+&]:border-t-0',
       },
-      { frame: 'sectioned', dividers: true, pad: ['10', '12'], className: 'pt-16' },
+      { frame: 'sectioned', dividers: true, pad: ['10', '12'], className: 'pt-surface' },
     ],
     defaultVariants: {
       placement: 'center',

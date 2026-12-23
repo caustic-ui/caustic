@@ -479,8 +479,9 @@ export const spaceSemantic = {
   'pad-page': 48,
 };
 // Space roles: what a gap or an inset is for, not how big it is (SPACE-ROLES v4). The grammar, archetypes and app code
-// name roles (gap-header-body, p-dialog); each role points at a size step per density. Only `default` is emitted today
-// (--cs-space-<role>, Tailwind --spacing-<role>); compact and spacious wait for the density switch.
+// name roles (gap-header-body, p-dialog); each role points at a size step per density. :root holds the default
+// (--cs-space-<role>, Tailwind --spacing-<role>); data-density="compact" and data-density="spacious" on the root set the
+// other two. data-density="desktop" is about field heights only (densityDesktop) and keeps the default spacing.
 // Names: a singular word is the inside of that thing (p-card), a plural is the space between equals (gap-cards), A-B is
 // the space between two different parts in reading order (gap-icon-text) and <part>-items the space between the mixed
 // items of one part (gap-header-items). Words, their reading order and the two modifiers (-sm, -side) are checked by
@@ -582,11 +583,42 @@ export function surfaceRatioSpace(role, insetPx) {
   // The epsilon keeps 5/6 x 24 = 19.999… on 20 and an exact half (1/2 x 12 = 6) going up.
   return Math.floor((ratio * insetPx) / 4 + 0.5 + 1e-9) * 4;
 }
-// The insets a surface states with `surface-inset-<px>`. The utility sets the three ratio roles for everything inside
-// that surface, so gap-blocks is 12 in a 16px card and 16 in a 24px one. The values are written at build time because CSS
-// round() is newer than the oldest supported Chrome (113, FOUNDATION.md); a nested surface states its own inset. 8 is the
-// smallest surface (AgentRequest permission xs). The padding class (p-card) stays next to it: the utility sets no padding.
-export const surfaceInsets = [8, 12, 16, 24, 32];
+// Density steps: one step of the ladder that narrows with compact density, named by its default size (step-12 is 12, and 8
+// in compact). They are for the sizes beside a role in one component: when md is px-bubble, sm is px-step-12, so the two do
+// not meet at 12 when the role narrows. A raw step (px-12) has one size in every density and names no relation to one.
+export const densitySteps = {
+  4: { compact: 2, default: 4, spacious: 4 },
+  8: { compact: 4, default: 8, spacious: 8 },
+  12: { compact: 8, default: 12, spacious: 12 },
+  16: { compact: 12, default: 16, spacious: 16 },
+  24: { compact: 16, default: 24, spacious: 24 },
+  32: { compact: 24, default: 32, spacious: 32 },
+  48: { compact: 32, default: 48, spacious: 48 },
+};
+// The insets a surface states with `surface-inset-<px>`: the density steps from 8 to 32, named by their default size. The utility
+// sets the three ratio roles and the padding `p-surface` for everything inside that surface, so gap-blocks is 12 in a 16px
+// card and 16 in a 24px one; a nested surface states its own inset. 8 is the smallest surface (AgentRequest permission xs).
+// The stated inset narrows in compact density as the inset roles do (24 is 16, as `card`), so a surface stays in proportion
+// with its padding when that padding is p-surface or a role of the same sizes (p-card in surface-inset-24). A raw step
+// beside it (p-24) would stay behind; the gateway rule space.surface-inset reports it.
+// The ratio values are written at build time because CSS round() is newer than the oldest supported Chrome (113,
+// FOUNDATION.md).
+export const surfaceInsetScale = Object.fromEntries(
+  Object.entries(densitySteps).filter(([step]) => Number(step) >= 8 && Number(step) <= 32),
+);
+export const surfaceInsets = Object.keys(surfaceInsetScale).map(Number);
+// Paddings that are no role but follow density too. section-lg is the size above section, which reaches 64 in spacious.
+// container-* are the insets of PageContainer: above and below, at the sides, and at the sides on a narrow page. They are
+// no page role (48), and their compact and spacious values are the ones its fixed rhythms already have (compact 16,
+// editorial 48; editorial gutters 24 and 48), so the page inset grows with the space between sections. The insets
+// cs-inset-compact and cs-inset-regular are the card-sm and card paddings.
+export const spaceFollowers = {
+  'pad-section-lg': { compact: 48, default: 64, spacious: 96 },
+  'container-y': { compact: 16, default: 24, spacious: 48 },
+  'container-x': { compact: 24, default: 32, spacious: 48 },
+  'container-x-sm': { compact: 12, default: 16, spacious: 24 },
+};
+const insetFollowers = { compact: 'card-sm', regular: 'card' };
 const SPACE_DENSITY_KEYS = ['compact', 'default', 'spacious'];
 const densityValues = (pick) => Object.fromEntries(SPACE_DENSITY_KEYS.map((d) => [d, pick(d)]));
 /**
@@ -611,6 +643,70 @@ export const spaceRoleScale = Object.fromEntries(
     return [role, { ...spec }];
   }),
 );
+
+/* Density levels. The theme editor has five: -2 compact, -1, 0 default, 1 and 2 spacious. The two in between take the
+   ladder step nearest the middle of their neighbours, and the default when the middle is as far from both. So level -1
+   tightens the insets of the large surfaces and the space between groups first and keeps the small gaps, and level 1
+   widens cards, sections, page sections and turns, while columns and the section and page insets (which have no step
+   between default and spacious) wait for level 2. Heights are not here: levels 1 and 2 keep the default heights. */
+export const densityLevels = [-2, -1, 0, 1, 2];
+// Roles whose middle step would break the role order (G-8): fieldsets at 28 would be under twice the 16px fields.
+const levelKeepsDefault = { '-1': ['fieldsets'] };
+function levelValue(values, level) {
+  if (level === 0) return values.default;
+  const far = level < 0 ? values.compact : values.spacious;
+  if (Math.abs(level) === 2) return far;
+  const middle = (values.default + far) / 2;
+  const between = spaceCanonical.filter(
+    (n) => n >= Math.min(values.default, far) && n <= Math.max(values.default, far),
+  );
+  return [values.default, ...between].reduce((best, n) =>
+    Math.abs(n - middle) < Math.abs(best - middle) ? n : best,
+  );
+}
+/** Every role at a density level in px (`y` beside x for a two-axis role): the numbers G-8 checks at all five levels. */
+export function spaceRolesAt(level) {
+  const kept = levelKeepsDefault[level] ?? [];
+  const at = (values) => levelValue(values, level);
+  const inset = at(spaceRoleScale[surfaceRatioInset]);
+  return Object.fromEntries(
+    Object.entries(spaceRoleScale).map(([role, r]) => {
+      if (r.ratio !== undefined) return [role, { px: surfaceRatioSpace(role, inset) }];
+      const px = kept.includes(r.alias ?? role) ? r.default : at(r);
+      return [role, r.y === undefined ? { px } : { px, y: at(r.y) }];
+    }),
+  );
+}
+/**
+ * The CSS variables density sets, without the prefix, in px at a level: roles (a role that reuses a surface padding sets
+ * that padding; an alias reads its target and is not here), the paddings beside them, the density steps, and the surface
+ * insets with their ratio roles.
+ */
+export function densitySpaceVars(level) {
+  const out = {};
+  const roles = spaceRolesAt(level);
+  for (const [role, { px, y }] of Object.entries(roles)) {
+    const { alias, pad } = spaceRoleScale[role];
+    if (alias !== undefined) continue;
+    if (y !== undefined) {
+      out[`space-${role}-x`] = px;
+      out[`space-${role}-y`] = y;
+    } else out[pad ?? `space-${role}`] = px;
+  }
+  for (const [name, values] of Object.entries(spaceFollowers))
+    out[name] = levelValue(values, level);
+  for (const [name, role] of Object.entries(insetFollowers))
+    for (const axis of ['y', 'x']) out[`inset-${name}-${axis}`] = roles[role].px;
+  for (const [name, values] of Object.entries(densitySteps))
+    out[`step-${name}`] = levelValue(values, level);
+  for (const [name, values] of Object.entries(surfaceInsetScale)) {
+    const inset = levelValue(values, level);
+    out[`surface-inset-${name}`] = inset;
+    for (const role of Object.keys(surfaceRatios))
+      out[`surface-inset-${name}-${role}`] = surfaceRatioSpace(role, inset);
+  }
+  return out;
+}
 // Line widths only, never spacing.
 export const stroke = { hair: 0.5, 1: 1, '1_5': 1.5, 2: 2 };
 

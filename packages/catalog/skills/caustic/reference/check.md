@@ -298,6 +298,18 @@ Severity: `advisory` (shown with `--advisory`).
 
 **Fix.** Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.
 
+<a id="space-surface-inset"></a>
+## space-surface-inset
+<!-- rule:space-surface-inset -->
+
+Severity: `warning`.
+
+**Catches** `surface-inset-<px>` on an element whose uniform `p-*` has another size in compact, default or spacious density: a role of another size (`surface-inset-24 p-card-sm`), or a raw step of the same number, which stays behind when compact density narrows the stated inset. A surface with zero, hairline or no padding passes, because its parts pad themselves.
+
+**Why.** `gap-header-body`, `gap-blocks` and `gap-body-footer` are a share of the stated inset. When the padding is something else, the space inside the surface is in proportion to an inset it does not have.
+
+**Fix.** Pad the surface with `p-surface`, which is always the stated inset, or with the inset role of the same size in every density (`surface-inset-24 p-card`, `surface-inset-16 p-popover`). Pad the header, body and footer bands of a surface with `px-surface` and `py-surface`.
+
 <a id="layout-proximity"></a>
 ## layout-proximity
 <!-- rule:layout-proximity -->

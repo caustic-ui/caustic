@@ -81,10 +81,10 @@ export const accordionTriggerVariants: VariantFn<AccordionTriggerVariantAxes> = 
   {
     variants: {
       size: {
-        xs: 'min-h-control-md py-4 text-small font-medium',
-        sm: 'min-h-control-lg py-8 text-body font-normal',
-        md: 'min-h-48 py-12 text-body font-medium',
-        lg: 'min-h-56 py-16 text-prose font-normal',
+        xs: 'min-h-control-md py-step-4 text-small font-medium',
+        sm: 'min-h-control-lg py-step-8 text-body font-normal',
+        md: 'min-h-48 py-step-12 text-body font-medium',
+        lg: 'min-h-56 py-step-16 text-prose font-normal',
       },
       variant: {
         flush: 'px-4 hover:bg-fill-hover',
@@ -143,7 +143,7 @@ export const accordionContentVariants: VariantFn<AccordionContentVariantAxes> = 
   {
     variants: {
       variant: {
-        flush: 'px-4 pb-16',
+        flush: 'px-4 pb-step-16',
         separated: 'px-card pb-card',
       },
     },

@@ -905,6 +905,68 @@ const spatialCases: SpatialCase[] = [
     ),
   },
   {
+    rule: 'space.surface-inset',
+    hit: false,
+    name: 'p-surface, or a role with the sizes of the stated inset',
+    src: v(
+      "export const x = cva('flex', { variants: { size: { xs: 'surface-inset-12 p-surface', sm: 'surface-inset-16 p-popover', md: 'surface-inset-24 p-card' } } });",
+    ),
+  },
+  {
+    rule: 'space.surface-inset',
+    hit: false,
+    name: 'no padding of its own, p-0 and p-px: the parts pad themselves',
+    src: v(
+      "export const x = cva('flex', { variants: { flush: { a: 'surface-inset-24', b: 'surface-inset-24 p-px', c: 'surface-inset-24 p-0' } } });",
+    ),
+  },
+  {
+    rule: 'space.surface-inset',
+    hit: true,
+    name: 'another inset than the padding (24 beside p-card-sm)',
+    src: v("export const x = cva('surface-inset-24 grid gap-blocks p-card-sm');"),
+  },
+  {
+    rule: 'space.surface-inset',
+    hit: true,
+    name: 'a raw padding of the same size stays behind in compact density (24 beside p-24)',
+    src: v("export const x = cva('surface-inset-24 grid gap-blocks p-24');"),
+  },
+  {
+    rule: 'space.surface-inset',
+    hit: true,
+    name: 'a part padded with the raw size of the stated inset',
+    src: v("export const x = cva('surface-inset-16 flex');\nexport const y = cva('px-16');"),
+  },
+  {
+    rule: 'space.size-ladder',
+    hit: false,
+    name: 'density steps beside a role keep their order',
+    src: v(
+      "export const x = cva('', { variants: { size: { sm: 'px-step-8', md: 'px-tooltip', lg: 'px-16' } } });",
+    ),
+  },
+  {
+    rule: 'space.size-ladder',
+    hit: true,
+    name: 'a raw step meets the narrowed role (sm 8, md 12 become 8 and 8)',
+    src: v("export const x = cva('', { variants: { size: { sm: 'px-8', md: 'px-tooltip' } } });"),
+  },
+  {
+    rule: 'space.size-ladder',
+    hit: true,
+    name: 'the same in compound variants',
+    src: v(
+      "export const x = cva('', { variants: { size: { sm: '', md: '' } }, compoundVariants: [{ open: true, size: 'sm', className: 'px-12' }, { open: true, size: 'md', className: 'px-bubble' }] });",
+    ),
+  },
+  {
+    rule: 'space.size-ladder',
+    hit: true,
+    name: 'the same in group-data size classes, where the plain class is md',
+    src: v("export const x = cva('p-card group-data-[size=sm]/well:p-16');"),
+  },
+  {
     rule: 'space.hairline-rule',
     hit: false,
     name: 'border-t paired with pt-12',

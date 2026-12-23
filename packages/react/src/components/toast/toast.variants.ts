@@ -36,11 +36,12 @@ export const toastVariants: VariantFn<ToastVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       // A trailing xs button (action or close) ends the row: the end padding tightens so the button sits concentric with the corner.
       action: { true: '', false: '' },
+      // md is the alert role (12); the sizes beside it are density steps, so the ladder keeps its order in compact density.
       size: {
-        xs: 'min-h-32 gap-icon-text py-8 ps-alert text-small',
-        sm: 'min-h-36 gap-icon-text py-8 ps-alert text-body',
+        xs: 'min-h-32 gap-icon-text py-step-8 ps-alert text-small',
+        sm: 'min-h-36 gap-icon-text py-step-8 ps-alert text-body',
         md: 'min-h-40 gap-icon-text py-alert ps-alert text-body',
-        lg: 'min-h-48 gap-media-text py-12 ps-16 text-body',
+        lg: 'min-h-48 gap-media-text py-alert ps-step-16 text-body',
       },
       radius: radiusClass,
       shadow: shadowClass,
@@ -57,7 +58,7 @@ export const toastVariants: VariantFn<ToastVariantAxes> = cva(
       { size: 'sm', action: true, className: 'pe-8' },
       { size: 'md', action: false, className: 'pe-alert' },
       { size: 'md', action: true, className: 'pe-8' },
-      { size: 'lg', action: false, className: 'pe-16' },
+      { size: 'lg', action: false, className: 'pe-step-16' },
       { size: 'lg', action: true, className: 'pe-12' },
     ],
     defaultVariants: {

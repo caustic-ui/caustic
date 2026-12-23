@@ -1395,6 +1395,12 @@ const SURFACE_PADDINGS: [string, number][] = Object.entries(T.spaceSemantic)
     (a, b) => Number(a[0].startsWith('pad-control-')) - Number(b[0].startsWith('pad-control-')),
   );
 
+/** "16 / 24 / 24px" (compact, default, spacious) for a padding that is a role, its one size otherwise. */
+function surfacePadLabel(name: string, px: number): string {
+  const role = T.spaceRoleScale[name];
+  return role ? `${role.compact} / ${role.default} / ${role.spacious}px` : `${px}px`;
+}
+
 function SpacePage() {
   const { BL1, BL2, BL3 } = G.boundary;
   const { SL1, SL2, SL3, SL4 } = G.spatial;
@@ -1454,7 +1460,7 @@ function SpacePage() {
       <Section
         id="surface-padding"
         title="Surface & inset padding"
-        description="Separate groups with open space first, then opaque surface sheets or 1px hairlines."
+        description="Separate groups with open space first, then opaque surface sheets or 1px hairlines. Three sizes are compact, default and spacious density."
       >
         <div className="grid gap-16 min-[900px]:grid-cols-3">
           <div className={`${card} grid content-between gap-12`}>
@@ -1525,12 +1531,14 @@ function SpacePage() {
             {SURFACE_PADDINGS.map(([name, px]) => (
               <div
                 key={name}
-                className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_4rem_8rem_minmax(0,1fr)]"
+                className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_7rem_8rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   {SURFACE_PAD_UTILITY[name] ?? name}
                 </span>
-                <span className="font-ui text-caption text-text-tertiary tabular-nums">{px}px</span>
+                <span className="whitespace-nowrap font-ui text-caption text-text-tertiary tabular-nums">
+                  {surfacePadLabel(name, px)}
+                </span>
                 <span
                   aria-hidden
                   className="block h-8 rounded-full bg-border-strong"
@@ -1735,6 +1743,9 @@ function SpacePage() {
             rows={SL3_MATRIX_ROWS}
             renderCell={renderSl3MatrixCell}
           />
+          <p className="m-0 font-ui text-small text-text-secondary text-pretty">
+            {SL3.densityNote}
+          </p>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">
             {SL3.ratioRule}{' '}
             {SL3.surfaceRatios

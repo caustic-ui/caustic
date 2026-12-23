@@ -12,7 +12,7 @@ export const listGroupHeadingVariants: StaticVariantFn = cva(
 
 /** Note below a list, outside the surface. */
 export const listGroupFooterVariants: StaticVariantFn = cva(
-  'px-cell pb-4 font-ui text-small text-pretty text-text-tertiary',
+  'px-cell pb-step-4 font-ui text-small text-pretty text-text-tertiary',
 );
 
 type ListVariantAxes = {
@@ -72,7 +72,7 @@ type ListHeadingVariantAxes = {
  *  default off): the heading sits on a bg-bg-sunken strip so it reads apart from the first row. */
 export const listHeadingVariants: VariantFn<ListHeadingVariantAxes> = cva(
   [
-    'sticky top-0 z-10 flex items-center justify-between rounded-t-[inherit] bg-inherit px-cell pb-8 pt-12',
+    'sticky top-0 z-10 flex items-center justify-between rounded-t-[inherit] bg-inherit px-cell pb-step-8 pt-step-12',
     'font-ui text-caption font-medium uppercase tracking-kicker text-text-tertiary border-b border-border-subtle',
   ],
   {
@@ -160,9 +160,9 @@ export const listRowVariants: VariantFn<ListRowVariantAxes> = cva(
 
 type ListRowBoxVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
 
-/** The row box: flex, 12 gap (media to text), 16 at the sides (cell) and 12 above and below, minimum height by size. On the li, or on the sliding body of a swipe row. */
+/** The row box: flex, 12 gap (media to text), 16 at the sides (cell) and 12 above and below (a density step, so it narrows with the sides in compact density), minimum height by size. On the li, or on the sliding body of a swipe row. */
 export const listRowBoxVariants: VariantFn<ListRowBoxVariantAxes> = cva(
-  'flex items-center gap-media-text px-cell py-12',
+  'flex items-center gap-media-text px-cell py-step-12',
   {
     variants: {
       rowSize: {
