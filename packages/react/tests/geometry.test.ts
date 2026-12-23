@@ -396,6 +396,7 @@ function measureFocus(reach: number): string[] {
  *   two marks    two boxes both draw a mark, other than the halo of a field around the control that has focus inside it
  *   cut          a parent that clips cuts the mark
  *   thin         something laid over the element covers half of the mark
+ *   stacked      an outline and a shadow of one element both draw the mark and do not coincide, so it is too thick
  *   no mark      nothing at all changes (only with `needsMark`)
  */
 function measureFocusLines(needsMark: boolean): string[] {
@@ -607,6 +608,12 @@ function measureFocusLines(needsMark: boolean): string[] {
           problems.add(
             `${name}: second line, ${runs.map((run) => `${run.from}..${run.to} ${run.colour}`).join(' | ')}`,
           );
+        const outline = host.outline;
+        const added = host.lines[side].filter(
+          (line) => !was?.lines[side].some((o) => JSON.stringify(o) === JSON.stringify(line)),
+        );
+        if (outline && added.some((line) => line.from < outline.from || line.to > outline.to))
+          problems.add(`${name}: stacked`);
         if (mark.to - mark.from < 2) problems.add(`${name}: thin, ${mark.to - mark.from}px`);
         const joined = beside.some((run) => run.to === mark.from && run.from < 0);
         if (mark.from > 0 && !joined) problems.add(`${name}: gap of ${mark.from}px`);

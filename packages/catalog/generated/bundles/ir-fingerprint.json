@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "0e034324734e",
+  "dsFingerprint": "e798f1fd1001",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
@@ -10,7 +10,7 @@
     "packages/ir/src/emitters/emit-react-contracts.ts": "e8f63d3beeef1cf91f55e1bc1d9426da7e55d168b6ecb3b813ce786a738819b5",
     "packages/ir/src/emitters/fingerprint.ts": "661b94bc239c447c10fefa481491d50b8ab70f08a28b39d758a27957d7743f68",
     "packages/ir/src/emitters/token-engine.mjs": "e4b05609f8e96c01bcf9b307677856a5f6d9db8ebfed0bfa8882229c948686f6",
-    "packages/ir/src/foundation/base.css": "07fbec7da385dbd49d74eaede3e6ce5f846d1a4dce6ded9ca7be20d098614c68",
+    "packages/ir/src/foundation/base.css": "9f49b0737fa8708680c9c79854df897b8d89f59f234a62f8e8def3ce16c7f103",
     "packages/ir/src/foundation/principles.json": "c63db1452602cdcf8474aee44caabea1805dcd797114cf16bfe91c3688641807",
     "packages/ir/src/foundation/space-role-grammar.ts": "ad8a0d6482cde894ed50a72006e3facae56d25cd1f089bef9ceb21398e16419c",
     "packages/ir/src/foundation/style-vocab.ts": "c4323c4887456871167f1d8d0868a1ae457a8719e3cd3da7c3d658c4fcf527af",

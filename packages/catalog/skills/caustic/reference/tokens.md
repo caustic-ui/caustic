@@ -61,7 +61,7 @@ in the sans family.
 - **Status colours mean status.** Success, warning, danger and info are for state, never to colour-code categories
   for looks. For categories, use the `category-*` colours.
 - **Focus is built in.** Components draw their own focus. For a custom focusable element use `focus-visible:focus-ring` (buttons
-  and controls: a 2px band over the edge of the element, so do not add a gap or restate the edge) or
+  and controls: one band over the edge of the element, so do not add a gap or restate the edge) or
   `focus-within:focus-field` (a text field box: a quiet 1px edge plus a soft halo), never both. `focus-ring` is an outline:
   inside a parent that clips add `focus-visible:-outline-offset-2`, and on bare text `focus-visible:outline-offset-0`.
 
