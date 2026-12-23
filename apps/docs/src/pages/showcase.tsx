@@ -300,7 +300,7 @@ export function ShowcasePage(): JSX.Element {
               <LumenMark />
             </span>
             <span className="truncate text-small text-text-tertiary">{activeWorkspace.name}</span>
-            <ChevronRight className="size-icon-xs shrink-0 text-text-tertiary" />
+            <ChevronRight className="size-icon-small shrink-0 text-text-tertiary" />
             <span className="truncate text-small font-medium text-text">{activeScreenLabel}</span>
           </div>
 

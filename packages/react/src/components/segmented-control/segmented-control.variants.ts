@@ -77,10 +77,10 @@ export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
         ghost: 'data-[state=checked]:bg-fill-selected',
       },
       size: {
-        xs: 'h-segment-xs px-8 text-small [&_svg]:size-icon-sm',
-        sm: 'h-segment-sm px-8 text-body [&_svg]:size-icon-md',
-        md: 'h-segment-md px-12 text-body [&_svg]:size-icon-md',
-        lg: 'h-segment-lg px-16 text-body [&_svg]:size-icon-md',
+        xs: 'h-segment-xs px-8 text-small [&_svg]:size-icon-small',
+        sm: 'h-segment-sm px-8 text-body [&_svg]:size-icon-body',
+        md: 'h-segment-md px-12 text-body [&_svg]:size-icon-body',
+        lg: 'h-segment-lg px-16 text-body [&_svg]:size-icon-body',
       },
       orientation: {
         horizontal: 'justify-center',

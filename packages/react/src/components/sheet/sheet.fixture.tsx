@@ -180,7 +180,7 @@ export const fixture: Fixture = defineFixture({
             suffix={
               <button
                 type="button"
-                className="inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-sm"
+                className="inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-body"
               >
                 <Copy />
                 Copy

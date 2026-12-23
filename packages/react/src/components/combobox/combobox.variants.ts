@@ -60,9 +60,9 @@ export const comboboxOptionVariants: StaticVariantFn = cva([
   'data-[disabled]:data-[selected]:bg-surface-muted',
 ]);
 
-/** Leading swatch, icon or tile: 16px icons. Tertiary; secondary on the chosen option; disabled on a disabled option, which never takes the chosen colour. Direct icons only, so a tile keeps its own glyph size. */
+/** Leading swatch, icon or tile: icons take the size of the option's text. Tertiary; secondary on the chosen option; disabled on a disabled option, which never takes the chosen colour. Direct icons only, so a tile keeps its own glyph size. */
 export const comboboxLeadingVariants: StaticVariantFn = cva(
-  'inline-flex shrink-0 items-center justify-center text-text-tertiary group-data-[selected]:not-group-data-[disabled]:text-text-secondary group-data-[disabled]:text-text-disabled [&>svg]:size-icon-md',
+  'inline-flex shrink-0 items-center justify-center text-text-tertiary group-data-[selected]:not-group-data-[disabled]:text-text-secondary group-data-[disabled]:text-text-disabled [&>svg]:size-icon-body',
 );
 
 /** Label and description on one baseline (owner 2026-10-28, model menu): the label keeps its width, the description truncates first. */
@@ -86,9 +86,9 @@ export const comboboxCheckVariants: VariantFn<ComboboxCheckVariantAxes> = cva(
     variants: {
       end: { true: 'ms-auto', false: '' },
       size: {
-        sm: '[&_svg]:size-icon-sm',
-        md: '[&_svg]:size-icon-md',
-        lg: '[&_svg]:size-icon-md',
+        sm: '[&_svg]:size-icon-body',
+        md: '[&_svg]:size-icon-body',
+        lg: '[&_svg]:size-icon-body',
       },
     },
     defaultVariants: { end: true, size: 'md' },

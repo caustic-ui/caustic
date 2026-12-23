@@ -32,7 +32,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).',
     radius: 'Corner radius token; defaults to md (squircle). Pass full for a circular button.',
-    size: 'Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).',
+    size: 'Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 16, 20, 20, 24, one step more than in a Button of the same size, because it carries the weight of the label too. Unset is md, or sm for a toggle (pressed or defaultPressed set).',
     inset:
       'Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.',
     pressed:

@@ -1157,7 +1157,7 @@ export function GradientEditor({
             <ChevronRight
               data-slot="gradient-editor-summary-chevron"
               aria-hidden
-              className="size-icon-sm shrink-0 stroke-[1.75] transition-[rotate] duration-base ease-out group-open:rotate-90"
+              className="size-icon-caption shrink-0 stroke-[1.75] transition-[rotate] duration-base ease-out group-open:rotate-90"
             />
             {labels.details}
           </summary>

@@ -84,7 +84,7 @@ type ListRowIconVariantAxes = { danger?: boolean };
 
 /** Leading icon box: 16px and centred. Tertiary; a danger row takes danger-text. Disabled drops to text-disabled. */
 export const listRowIconVariants: VariantFn<ListRowIconVariantAxes> = cva(
-  'inline-flex size-icon-md shrink-0 items-center justify-center group-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+  'inline-flex size-icon-body shrink-0 items-center justify-center group-data-[disabled]:text-text-disabled [&_svg]:size-icon-body',
   {
     variants: {
       danger: { true: 'text-danger-text', false: 'text-text-tertiary' },
@@ -101,5 +101,5 @@ export const listRowPartVariants = {
   meta: 'min-w-0 flex-1 truncate text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
   value: 'shrink-0 text-body text-text-tertiary group-data-[disabled]:text-text-disabled',
   chevron:
-    'inline-flex size-icon-md shrink-0 items-center justify-center text-text-tertiary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+    'inline-flex size-icon-body shrink-0 items-center justify-center text-text-tertiary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-body',
 } as const;

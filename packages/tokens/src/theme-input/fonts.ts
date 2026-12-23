@@ -17,41 +17,44 @@ export interface FontOption {
   readonly weights: string;
 }
 
-// Caustic uses 400 and 500 only (FOUNDATION.md); every library font supports both weights natively.
+// Type roles use 400 and 500, emphasis inside body text 600 (--cs-weight-emphasis). A variable family serves all three
+// from one file; only Poppins, IBM Plex Serif and IBM Plex Mono add a file for 600, and Open Sans answers with a larger one. A family that has no 600 asks for the
+// two it has, and its emphasis falls back to the browser's own bold.
+const W456 = '400;500;600';
 const W45 = '400;500';
 
 export const FONT_LIBRARY: readonly FontOption[] = [
-  { family: 'Inter', kind: 'sans', weights: W45 },
-  { family: 'Roboto', kind: 'sans', weights: W45 },
-  { family: 'Open Sans', kind: 'sans', weights: W45 },
-  { family: 'Noto Sans', kind: 'sans', weights: W45 },
-  { family: 'Source Sans 3', kind: 'sans', weights: W45 },
-  { family: 'IBM Plex Sans', kind: 'sans', weights: W45 },
-  { family: 'DM Sans', kind: 'sans', weights: W45 },
-  { family: 'Manrope', kind: 'sans', weights: W45 },
-  { family: 'Plus Jakarta Sans', kind: 'sans', weights: W45 },
-  { family: 'Figtree', kind: 'sans', weights: W45 },
-  { family: 'Public Sans', kind: 'sans', weights: W45 },
-  { family: 'Work Sans', kind: 'sans', weights: W45 },
-  { family: 'Outfit', kind: 'sans', weights: W45 },
-  { family: 'Space Grotesk', kind: 'sans', weights: W45 },
-  { family: 'Lexend', kind: 'sans', weights: W45 },
-  { family: 'Montserrat', kind: 'sans', weights: W45 },
-  { family: 'Poppins', kind: 'sans', weights: W45 },
-  { family: 'Nunito Sans', kind: 'sans', weights: W45 },
-  { family: 'Rubik', kind: 'sans', weights: W45 },
-  { family: 'Mulish', kind: 'sans', weights: W45 },
-  { family: 'Newsreader', kind: 'serif', weights: W45 },
-  { family: 'Source Serif 4', kind: 'serif', weights: W45 },
-  { family: 'Lora', kind: 'serif', weights: W45 },
-  { family: 'IBM Plex Serif', kind: 'serif', weights: W45 },
-  { family: 'JetBrains Mono', kind: 'mono', weights: W45 },
-  { family: 'IBM Plex Mono', kind: 'mono', weights: W45 },
-  { family: 'Fira Code', kind: 'mono', weights: W45 },
-  { family: 'Source Code Pro', kind: 'mono', weights: W45 },
-  { family: 'Roboto Mono', kind: 'mono', weights: W45 },
+  { family: 'Inter', kind: 'sans', weights: W456 },
+  { family: 'Roboto', kind: 'sans', weights: W456 },
+  { family: 'Open Sans', kind: 'sans', weights: W456 },
+  { family: 'Noto Sans', kind: 'sans', weights: W456 },
+  { family: 'Source Sans 3', kind: 'sans', weights: W456 },
+  { family: 'IBM Plex Sans', kind: 'sans', weights: W456 },
+  { family: 'DM Sans', kind: 'sans', weights: W456 },
+  { family: 'Manrope', kind: 'sans', weights: W456 },
+  { family: 'Plus Jakarta Sans', kind: 'sans', weights: W456 },
+  { family: 'Figtree', kind: 'sans', weights: W456 },
+  { family: 'Public Sans', kind: 'sans', weights: W456 },
+  { family: 'Work Sans', kind: 'sans', weights: W456 },
+  { family: 'Outfit', kind: 'sans', weights: W456 },
+  { family: 'Space Grotesk', kind: 'sans', weights: W456 },
+  { family: 'Lexend', kind: 'sans', weights: W456 },
+  { family: 'Montserrat', kind: 'sans', weights: W456 },
+  { family: 'Poppins', kind: 'sans', weights: W456 },
+  { family: 'Nunito Sans', kind: 'sans', weights: W456 },
+  { family: 'Rubik', kind: 'sans', weights: W456 },
+  { family: 'Mulish', kind: 'sans', weights: W456 },
+  { family: 'Newsreader', kind: 'serif', weights: W456 },
+  { family: 'Source Serif 4', kind: 'serif', weights: W456 },
+  { family: 'Lora', kind: 'serif', weights: W456 },
+  { family: 'IBM Plex Serif', kind: 'serif', weights: W456 },
+  { family: 'JetBrains Mono', kind: 'mono', weights: W456 },
+  { family: 'IBM Plex Mono', kind: 'mono', weights: W456 },
+  { family: 'Fira Code', kind: 'mono', weights: W456 },
+  { family: 'Source Code Pro', kind: 'mono', weights: W456 },
+  { family: 'Roboto Mono', kind: 'mono', weights: W456 },
   { family: 'DM Mono', kind: 'mono', weights: W45 },
-  { family: 'Inconsolata', kind: 'mono', weights: W45 },
+  { family: 'Inconsolata', kind: 'mono', weights: W456 },
 ] as const;
 
 export type FontSource = 'default' | 'library' | 'custom' | 'upload';

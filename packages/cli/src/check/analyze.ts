@@ -5,6 +5,8 @@ import {
   BANNED_WEIGHT_UTILS,
   CONTAINER_FULL_RADIUS_TAGS,
   DECORATIVE_BUTTON_TONES,
+  EMPHASIS_HEADING_TAGS,
+  EMPHASIS_WEIGHT_UTIL,
   FLOATING_SHADOW_RE,
   HAIRLINE_LENGTHS,
   HEADING_BALANCE_UTILS,
@@ -48,6 +50,7 @@ import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
 import { guardOf, heaviestCompatible } from './exclusive.ts';
 import { insetFor, negativeMarginSide, negativeMarginStyleSide } from './ghost.ts';
+import { iconRoleMismatch } from './icon-role.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
 import { checkEmphasis } from './emphasis.ts';
 import type { Theme } from './theme.ts';
@@ -1172,7 +1175,7 @@ export function analyzeFile(
         at,
         cls,
         `"${cls}" uses ${utility}, which is disallowed in Caustic typography.`,
-        'Use font-medium (500) for labels and emphasis, or font-normal (400) for headings, body copy, and stats.',
+        'Use font-medium (500) for labels, font-normal (400) for headings, body copy, and stats, or font-emphasis for emphasised words inside body text.',
       );
     }
     if (RAW_MEASURE_RE.test(utility)) {
@@ -1593,6 +1596,7 @@ export function analyzeFile(
     const needHeadingBal = enabled.has('typo-heading-balance');
     const needKicker = enabled.has('typo-kicker-tracking');
     const needStat = enabled.has('typo-stat-tabular');
+    const needEmphasis = usesCaustic && enabled.has('typo-semibold-banned');
     if (
       !needMargin &&
       !needDepth &&
@@ -1603,7 +1607,8 @@ export function analyzeFile(
       !needFullRadius &&
       !needHeadingBal &&
       !needKicker &&
-      !needStat
+      !needStat &&
+      !needEmphasis
     )
       return;
     const branches = collectClassBranches(init, false);
@@ -1831,6 +1836,26 @@ export function analyzeFile(
           );
           break;
         }
+      }
+    }
+
+    if (needEmphasis) {
+      for (const branch of branches) {
+        const strong = branch.find((t) => t.utility === EMPHASIS_WEIGHT_UTIL);
+        if (!strong) continue;
+        const heading = branch.find((t) => HEADING_ROLE_RE.test(t.utility));
+        const control =
+          (owner.tag !== undefined && EMPHASIS_HEADING_TAGS.has(owner.tag)) ||
+          owner.exp === 'Button';
+        if (!heading && !control) continue;
+        report(
+          'typo-semibold-banned',
+          strong.at,
+          strong.cls,
+          `"${strong.cls}" sits on ${heading ? `a heading ("${heading.cls}")` : `<${owner.exp ?? owner.tag}>`}; the emphasis weight is for words inside body text.`,
+          'Use font-normal (400) or font-medium (500). If a heading cannot show the difference with those, keep it and add "caustic-disable-next-line typo-semibold-banned: <reason>".',
+        );
+        break;
       }
     }
 
@@ -3094,6 +3119,22 @@ export function analyzeFile(
     );
   };
 
+  // ---- icon-role-mismatch ----
+  const isIconElement = (o: Opening) =>
+    ts.isIdentifier(o.tagName) && iconLocals.has(o.tagName.text);
+  const checkIconRole = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('icon-role-mismatch') || !isIconElement(o)) return;
+    const hit = iconRoleMismatch(o, isIconElement);
+    if (!hit) return;
+    report(
+      'icon-role-mismatch',
+      hit.at,
+      hit.snippet,
+      `"${hit.snippet}" sizes an icon beside text-${hit.role}, which takes ${hit.expected}.`,
+      `Use size-${hit.expected}, so the icon follows the text role when the type scale changes. If the icon is the face of an object, give it a tile.`,
+    );
+  };
+
   // ---- walk ----
   const visit = (n: ts.Node) => {
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
@@ -3104,6 +3145,7 @@ export function analyzeFile(
         firstCardNode ??= n;
       }
       if (exp && idx.nonCardStructureExports.has(exp)) hasNonCardStructure = true;
+      checkIconRole(n);
       if (
         (exp === 'CardTitle' || (tagName && /^h[1-4]$/.test(tagName))) &&
         ts.isJsxOpeningElement(n)

@@ -36,10 +36,11 @@ export type LockId = 'paper' | 'ink' | 'hues' | 'corner' | 'depth' | 'font' | 's
 export type Locks = Readonly<Record<LockId, boolean>>;
 
 /**
- * 0 keeps the weight each heading step has in the tokens. Caustic sets type in 400 and 500 only (FOUNDATION.md, mood
- * invariant 5; `caustic check` typo-semibold-banned), so a theme can lift headings to 500 and no further.
+ * 0 keeps the weight each heading step has in the tokens. Caustic sets headings in 400 and 500 (FOUNDATION.md, mood
+ * invariant 5; `caustic check` typo-semibold-banned). 600 is the emphasis weight, and a theme whose font does not show
+ * the difference between 400 and 500 may lift its headings to it.
  */
-export type HeadingWeight = 0 | 400 | 500;
+export type HeadingWeight = 0 | 400 | 500 | 600;
 
 export interface ThemeState {
   readonly light: ModeInputs;

@@ -41,7 +41,7 @@ export interface IconButtonProps extends Omit<ComponentProps<'button'>, 'childre
 /**
  * Square, frameless icon action. Pair with Tooltip for the name and shortcut. With pressed / defaultPressed it is a toggle
  * (aria-pressed): a ghost toggle rests on the neutral well and inverts when on. A toggle defaults to
- * sm (32px, 16px icon, md radius); a plain IconButton keeps md. Dense inspector
+ * sm (32px, 20px icon, md radius); a plain IconButton keeps md. Dense inspector
  * rows pass size="xs".
  */
 export function IconButton({

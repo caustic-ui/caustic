@@ -18,6 +18,7 @@ import {
   tokenDensitySpace,
   tokenFieldEdge,
   tokenHueAngles,
+  tokenIconSizing,
   tokenRadius,
   tokenSizes,
   tokenSpaceAliases,
@@ -99,7 +100,7 @@ export const LOCK_IDS: readonly LockId[] = [
   'density',
 ] as const;
 
-export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500] as const;
+export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500, 600] as const;
 
 const HUE_ANGLES = tokenHueAngles();
 function tokenHue(name: HueName): number {
@@ -444,6 +445,43 @@ export function textSteps(state: ThemeState): readonly TextStep[] {
   );
 }
 
+const ICON_SIZING = tokenIconSizing();
+
+/** The index of the icon step for a font size: size x ratio, snapped to the nearest step, ties up (tokens.mjs textIconStep). */
+function iconStepIndex(size: number): number {
+  const want = size * ICON_SIZING.ratio;
+  const distance = (index: number) => Math.abs((ICON_SIZING.steps[index]?.[1] ?? Infinity) - want);
+  return ICON_SIZING.steps.reduce(
+    (best, _, index) => (distance(index) <= distance(best) ? index : best),
+    0,
+  );
+}
+
+/**
+ * The icon size of every text step, by CSS variable without the prefix: `icon-body` beside the text and `icon-only-body`,
+ * one step more, in an icon-only button. The value is the icon step (xs to xl), so the type scale moves the icons.
+ */
+export function iconPairs(steps: readonly TextStep[]): Readonly<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const last = ICON_SIZING.steps.length - 1;
+  const name = (index: number) => ICON_SIZING.steps[Math.min(index, last)]?.[0] ?? '';
+  for (const step of steps) {
+    const index = iconStepIndex(step.size);
+    out[`icon-${step.role}`] = name(index);
+    if (ICON_SIZING.onlyRoles.includes(step.role)) out[`icon-only-${step.role}`] = name(index + 1);
+  }
+  return out;
+}
+
+/** The icon pairs as custom properties; `nested` adds the Tailwind names that :root derives from them. */
+function iconLines(pairs: Readonly<Record<string, string>>, nested: boolean): Line[] {
+  return Object.entries(pairs).flatMap(([name, step]): Line[] => {
+    const value = `var(--cs-icon-${step})`;
+    const own: Line = [`--cs-${name}`, value];
+    return nested ? [own, [`--spacing-${name}`, value]] : [own];
+  });
+}
+
 /*
  * The steps the token file sets again at or under its compact breakpoint
  * (tokens.typeCompact and breakpoint.compact; caustic.tokens.css, "Responsive
@@ -594,7 +632,7 @@ export function colourVars(state: ThemeState, mode: Mode): ThemeVars {
 
 /**
  * The shared inputs as custom properties for a nested scope: the fonts, every
- * text step with its Tailwind twins, and the heights and spacing of the density.
+ * text step with its Tailwind twins and its icon sizes, and the heights and spacing of the density.
  * The token file derives these on :root only, so a scope that is not :root
  * (a themed preview) declares them again. Colour comes from colourVars.
  */
@@ -605,6 +643,7 @@ export function sharedVars(state: ThemeState): ThemeVars {
   for (const step of textSteps(state)) {
     for (const [name, value] of textLines(step, true)) vars[name] = value;
   }
+  for (const [name, value] of iconLines(iconPairs(textSteps(state)), true)) vars[name] = value;
   return { ...vars, ...densityVars(state.density) };
 }
 
@@ -833,6 +872,12 @@ export function exportCss(state: ThemeState): string {
       shared.push(...textLines(step, weighted));
       written.add(step.role);
     });
+    // The icons follow the text they sit beside; only the pairs that moved to another step are written.
+    const beforePairs = iconPairs(base);
+    const moved = Object.entries(iconPairs(steps)).filter(
+      ([name, step]) => step !== beforePairs[name],
+    );
+    shared.push(...iconLines(Object.fromEntries(moved), false));
   }
   if (state.density !== d.density) {
     const regular = new Map(densityLines(d.density));
@@ -855,6 +900,11 @@ export function exportCss(state: ThemeState): string {
         headingWeight: 0,
       });
       compact.push(...textLines({ ...step, weight: from.weight }, false));
+      const wide = iconPairs([from]);
+      const narrow = Object.entries(iconPairs([step])).filter(
+        ([name, icon]) => icon !== wide[name],
+      );
+      compact.push(...iconLines(Object.fromEntries(narrow), false));
     }
     out.push(
       [

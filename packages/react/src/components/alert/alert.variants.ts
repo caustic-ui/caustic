@@ -99,10 +99,10 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       // The box is one text line high (h-lh) so its zero-width text and the glyph share the first line's centre.
       size: {
-        xs: 'h-lh w-icon-md [&_svg]:size-icon-md',
-        sm: 'h-lh w-icon-md [&_svg]:size-icon-md',
-        md: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
-        lg: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
+        xs: 'h-lh w-icon-small [&_svg]:size-icon-small',
+        sm: 'h-lh w-icon-small [&_svg]:size-icon-small',
+        md: 'h-lh w-icon-body [&_svg]:size-icon-body',
+        lg: 'h-lh w-icon-body [&_svg]:size-icon-body',
       },
     },
     compoundVariants: [
@@ -116,8 +116,10 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
   },
 );
 
-/** The message: a <b> lead-in is medium (balanced if block); body copy wraps cleanly at body measure. */
-export const alertBody = 'max-w-measure-body text-pretty [&_b]:font-medium [&_b]:text-balance';
+/** The message: a <b> or <strong> is emphasis inside the message (TL5): the emphasis weight in the ink of the message, which a soft
+ *  alert tints. A <b> lead-in is balanced if block; body copy wraps cleanly at body measure. */
+export const alertBody =
+  'max-w-measure-body text-pretty [&_b]:font-emphasis [&_b]:text-balance [&_strong]:font-emphasis';
 
 /**
  * A quiet action on a soft alert. The soft face of a button is the face of the alert, so it would read as plain text; it

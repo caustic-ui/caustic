@@ -975,6 +975,39 @@ export const typeCompact = {
   'display-lg': 'display',
 };
 
+// Icon size by text role (SZ3). An icon beside text is the font size times this ratio, snapped to the nearest step of the
+// icon scale (size.icon), ties up. The pairs are computed, never written by hand, and each one is a variable
+// (--cs-icon-<role>, Tailwind size-icon-<role>) that points at a step, so a theme that changes the type scale moves the
+// icons (@caustic-ui/tokens/theme-input). The scale ends at xl, so every role from title up takes xl.
+export const iconTextRatio = 1.15;
+/** The icon step (xs … xl) for text of `sizePx`. */
+export function textIconStep(sizePx) {
+  const want = sizePx * iconTextRatio;
+  return Object.entries(size.icon).reduce((best, step) =>
+    Math.abs(step[1] - want) <= Math.abs(best[1] - want) ? step : best,
+  )[0];
+}
+/** Type role → icon step beside its text. */
+export const textIconPair = Object.fromEntries(
+  Object.entries(type).map(([role, [, sizePx]]) => [role, textIconStep(sizePx)]),
+);
+const ICON_STEPS = Object.keys(size.icon);
+/**
+ * Type role → icon step of an icon-only button whose label would have that role: one step more, because the icon carries
+ * the weight of the label too (--cs-icon-only-<role>). Roles already at the last step have no larger one and are left out.
+ */
+export const iconOnlyPair = Object.fromEntries(
+  Object.entries(textIconPair).flatMap(([role, step]) => {
+    const next = ICON_STEPS[ICON_STEPS.indexOf(step) + 1];
+    return next === undefined ? [] : [[role, next]];
+  }),
+);
+
+// Emphasis inside body text (TL5). Type roles carry 400 and 500; this is the one heavier weight, because 400 against 500
+// does not read as emphasis inside a paragraph, least of all in Hangul. Tailwind: font-emphasis. A theme may set
+// --cs-weight-emphasis between 500 and 600.
+export const weight = { emphasis: 600 };
+
 // Uppercase eyebrow/kicker letter-spacing (0em under Korean). Tailwind: tracking-kicker.
 export const tracking = { kicker: 0.05 };
 

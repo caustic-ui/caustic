@@ -353,7 +353,7 @@ export function FloatingPanel({
             <span
               data-slot="floating-panel-icon"
               aria-hidden="true"
-              className="inline-flex shrink-0 items-center text-text-secondary [&_svg]:size-icon-sm"
+              className="inline-flex shrink-0 items-center text-text-secondary [&_svg]:size-icon-small"
             >
               {icon}
             </span>

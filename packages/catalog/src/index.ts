@@ -137,6 +137,7 @@ export {
   SURFACE_RATIOS,
   surfaceRatioSpace,
   type SurfaceRatioRole,
+  TEXT_ICON_PAIR,
   THEME_TOKEN_COMPACT,
   THEME_TOKEN_DEFAULT,
   THEME_TOKENS,

@@ -244,7 +244,7 @@ export function PopoverDescription({ className, ...props }: ComponentProps<'p'>)
     <p
       data-slot="popover-description"
       className={cn(
-        'm-0 max-w-measure-narrow text-body text-pretty text-text-secondary',
+        'm-0 max-w-measure-narrow text-body text-pretty text-text-secondary [&_:is(b,strong)]:text-text',
         className,
       )}
       {...props}

@@ -388,11 +388,11 @@ Severity: `advisory`.
 
 Severity: `warning`.
 
-**Catches** `font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings.
+**Catches** `font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings, and `font-emphasis` on a heading role (`text-title*`, `text-display*`) or on a heading, label, table header or button element. `font-emphasis` on words inside body text passes.
 
-**Why.** Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.
+**Why.** Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls. Inside a paragraph a step from 400 to 500 is hard to see, above all in Hangul, so emphasised words there have their own weight, `--cs-weight-emphasis`.
 
-**Fix.** Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats.
+**Fix.** Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats. For emphasised words inside body text use `<strong className="font-emphasis text-text">`. If a heading really cannot show the difference with 400 and 500, keep `font-emphasis` and record why with `caustic-disable-next-line typo-semibold-banned: <reason>`.
 
 <a id="typo-raw-measure"></a>
 ## typo-raw-measure
@@ -561,6 +561,18 @@ Severity: `warning`.
 **Why.** A hand-drawn icon does not follow the icon grid, stroke weight, optical size and colour tokens of the Caustic icon set, so it looks off next to the icons around it and does not change with the size of the control it sits in.
 
 **Fix.** Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.
+
+<a id="icon-role-mismatch"></a>
+## icon-role-mismatch
+<!-- rule:icon-role-mismatch -->
+
+Severity: `warning`.
+
+**Catches** an icon with a stated size (`size-icon-*`, `size-16`, `size={14}`, or `[&_svg]:size-*` on the element around it) in the same row as text whose role is stated in the file (`text-body` on the text, the row or an element around it), when the size is not the one that role takes. It is silent when either one cannot be read for certain: a conditional or built class list, a size or role per state or breakpoint, text inside a component, or an icon in a component slot. An icon in a box with a background, above its text, or without a label passes.
+
+**Why.** An icon that is too small beside its label reads as a speck, and one that is too large pulls the row apart. The pair comes from the size of the text, so a theme that changes the type scale moves both only when the icon is named by the role.
+
+**Fix.** Name the icon by the role of the text beside it: `size-icon-body` with `text-body`, `size-icon-small` with `text-small`. In a button without a label use `size-icon-only-<role>`, or `IconButton`, which does it for you.
 
 <a id="css-custom-layout"></a>
 ## css-custom-layout

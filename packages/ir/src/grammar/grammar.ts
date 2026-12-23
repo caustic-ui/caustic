@@ -15,6 +15,7 @@ import {
   type EmphasisRung,
 } from '../foundation/style-vocab.ts';
 import {
+  ICON_TEXT_RATIO,
   PAGE_WIDTH_TOKENS,
   RADIUS_TOKENS,
   OFF_POLAR_STEPS_PX,
@@ -22,6 +23,7 @@ import {
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
   SURFACE_RATIOS,
+  TEXT_ICON_PAIR,
   THEME_TOKENS,
   TYPE_STEP_DOWN,
   type PageWidthToken,
@@ -182,7 +184,7 @@ const SpatialDomain = z.object({
   }),
 });
 
-// ---- Domain C: Sizing & Density Law (SZ1-SZ2) ----
+// ---- Domain C: Sizing & Density Law (SZ1-SZ3) ----
 
 const SizingFamily = z.object({
   id: z.string(),
@@ -209,9 +211,26 @@ const SizingDomain = z.object({
     hitTargetFloor: Invariant,
     boxSizingInvariant: z.literal('border-box'),
   }),
+  SZ3: clause({
+    title: z.string(),
+    rule: z.string(),
+    iconTextRatio: z.number(),
+    pairs: z.array(
+      z.object({
+        text: ThemeTokenRef,
+        icon: ThemeTokenRef,
+        iconOnly: ThemeTokenRef.optional(),
+      }),
+    ),
+    labelRule: z.string(),
+    iconOnlyRule: z.string(),
+    bareRule: z.string(),
+    emphasisRule: z.string(),
+    ownBoxRule: z.string(),
+  }),
 });
 
-// ---- Domain D: Typography & Pairing Grammar (TL1-TL4) ----
+// ---- Domain D: Typography & Pairing Grammar (TL1-TL5) ----
 
 const TypeRoleStep = z.object({
   role: z.string(),
@@ -255,6 +274,11 @@ const TypographyDomain = z.object({
       medium: z.object({
         value: z.literal(500),
         utility: z.literal('font-medium'),
+        uses: z.string(),
+      }),
+      emphasis: z.object({
+        token: ThemeTokenRef,
+        utility: z.literal('font-emphasis'),
         uses: z.string(),
       }),
       banned: z.array(z.string()),
@@ -307,6 +331,15 @@ const TypographyDomain = z.object({
         system: z.string(),
       }),
     }),
+  }),
+  TL5: clause({
+    title: z.string(),
+    paragraphRule: z.string(),
+    paragraphGapRatio: z.number(),
+    emphasisRule: z.string(),
+    headingRule: z.string(),
+    voiceRule: z.string(),
+    nestingRule: z.string(),
   }),
 });
 
@@ -589,6 +622,19 @@ export interface SizingDomainGrammar {
     hitTargetFloor: InvariantGrammar;
     boxSizingInvariant: 'border-box';
   };
+  SZ3: ClauseGrammar & {
+    title: string;
+    rule: string;
+    /** Icon size over font size, before snapping to the icon scale. */
+    iconTextRatio: number;
+    /** The icon token of each type role, and the one of an icon-only button whose label would have that role. */
+    pairs: { text: ThemeToken; icon: ThemeToken; iconOnly?: ThemeToken | undefined }[];
+    labelRule: string;
+    iconOnlyRule: string;
+    bareRule: string;
+    emphasisRule: string;
+    ownBoxRule: string;
+  };
 }
 
 export interface TypeRoleStepGrammar {
@@ -617,6 +663,8 @@ export interface TypographyDomainGrammar {
     weights: {
       regular: { value: 400; utility: 'font-normal'; uses: string };
       medium: { value: 500; utility: 'font-medium'; uses: string };
+      /** The one heavier weight. A theme sets it, so the grammar names the token and not a number. */
+      emphasis: { token: ThemeToken; utility: 'font-emphasis'; uses: string };
       banned: string[];
     };
     inkHierarchy: { tier: number; token: string; role: string }[];
@@ -670,6 +718,16 @@ export interface TypographyDomainGrammar {
         system: string;
       };
     };
+  };
+  TL5: ClauseGrammar & {
+    title: string;
+    paragraphRule: string;
+    /** Paragraph gap over the leading (line height minus font size). */
+    paragraphGapRatio: number;
+    emphasisRule: string;
+    headingRule: string;
+    voiceRule: string;
+    nestingRule: string;
   };
 }
 
@@ -843,6 +901,18 @@ const rolesOfKind = (kind: 'gap' | 'inset'): SpaceRole[] =>
   SPACE_ROLES.filter(
     (r) => SPACE_ROLE_SCALE[r].kind === kind || SPACE_ROLE_SCALE[r].kind === 'both',
   );
+
+const themeToken = (name: string): ThemeToken | undefined => THEME_TOKENS.find((t) => t === name);
+
+/** Every type role with the icon token named after it. The tokens hold the result of SZ3, so no size is written here. */
+const TEXT_ICON_PAIRS: { text: ThemeToken; icon: ThemeToken; iconOnly?: ThemeToken }[] =
+  Object.keys(TEXT_ICON_PAIR).flatMap((role) => {
+    const text = themeToken(`text-${role}`);
+    const icon = themeToken(`icon-${role}`);
+    const iconOnly = themeToken(`icon-only-${role}`);
+    if (text === undefined || icon === undefined) return [];
+    return [{ text, icon, ...(iconOnly === undefined ? {} : { iconOnly }) }];
+  });
 
 const BREAKPOINT_REASON =
   'Viewport widths where the layout components switch; a theme changes sizes, not these switch points.';
@@ -1199,7 +1269,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
 
     sizing: {
       id: 'sizing',
-      title: 'Sizing & Density Law (SZ1-SZ2)',
+      title: 'Sizing & Density Law (SZ1-SZ3)',
       SZ1: {
         title: '4-Family Screen Sizing & Density Scale',
         rule: 'Each component family scales height, horizontal padding, text role, and icon size together so sizes stay visually proportional.',
@@ -1211,7 +1281,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             defaultSize: 'md',
             compact: 'One notch down (field-compact).',
             notes:
-              'Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg).',
+              'Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-prose).',
           },
           {
             id: 'static-badge',
@@ -1265,11 +1335,27 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         },
         boxSizingInvariant: 'border-box',
       },
+      SZ3: {
+        title: 'Icon Size by Text Role',
+        rule: 'An icon takes its size from the text beside it: the font size times the ratio, snapped to the nearest step of the icon scale. Name it by the role (size-icon-body with text-body), and a theme that changes the type scale moves the icon with the text.',
+        iconTextRatio: ICON_TEXT_RATIO,
+        pairs: TEXT_ICON_PAIRS,
+        labelRule:
+          'In a row with more than one text, the label decides, not the meta or the shortcut after it.',
+        iconOnlyRule:
+          'A button without a label takes one step more than the same button with one (size-icon-only-body), because the icon carries the weight of the label too. IconButton does this for you.',
+        bareRule:
+          'Icons have no background. A tile behind an icon is for the face of an object, the way an avatar is for a person, and one kind of object keeps one icon everywhere.',
+        emphasisRule:
+          'Emphasise an icon with size or with the selected stroke (SZ2), never with a background colour.',
+        ownBoxRule:
+          'A mark inside its own control (the check of a checkbox, the circle of a step), a drag handle and a picture above centred text follow their box and not the text.',
+      },
     },
 
     typography: {
       id: 'typography',
-      title: 'Typography & Pairing Grammar (TL1-TL4)',
+      title: 'Typography & Pairing Grammar (TL1-TL5)',
       TL1: {
         title: 'Type Floor, 10-Step UI Scale & Responsive Step-Down',
         minFloor: {
@@ -1348,6 +1434,11 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             value: 500,
             utility: 'font-medium',
             uses: 'Control labels, title-sm subheadings, KPI eyebrows, table headers, and interactive row labels.',
+          },
+          emphasis: {
+            token: 'weight-emphasis',
+            utility: 'font-emphasis',
+            uses: 'Emphasised words inside body text, with primary ink (TL5). Not for headings, labels or buttons.',
           },
           banned: ['font-semibold', 'font-bold', 'font-extrabold', 'font-black'],
         },
@@ -1484,6 +1575,20 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           },
         },
       },
+      TL5: {
+        title: 'Long-Form Reading Rhythm',
+        paragraphRule:
+          'Separate paragraphs with space, never with a looser line height. The space comes from the type, so density does not narrow it.',
+        paragraphGapRatio: 2,
+        emphasisRule:
+          'Emphasised words inside body text take the emphasis weight and primary ink together (font-emphasis text-text). On a surface whose text has its own ink, such as a soft status notice or an inverse surface, they keep that ink.',
+        headingRule:
+          'Headings, labels and buttons stay on font-normal and font-medium. A heading takes font-emphasis only when those two cannot show the difference, and the reason is recorded next to it.',
+        voiceRule:
+          'When one flow mixes kinds of content (a reply, a thought, a tool result), tell each kind apart with one signal: material, size or ink. Do not add a rule or a border on top of it.',
+        nestingRule:
+          'Show nesting with an indent before a vertical rule: space first, then surface, then a line (BL1).',
+      },
     },
 
     geometry: {
@@ -1539,8 +1644,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         },
         {
           id: 'calm-typography',
-          title: 'Calm 400/500 typography',
-          rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold.',
+          title: 'Calm typography',
+          rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold.',
         },
       ],
       archetypes: compositionArchetypes,
@@ -1587,6 +1692,15 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Growing control height from sm to lg while leaving font size, icon size, or padding static.',
           remedy:
             'Couple height, padding, text role, and icon size across every step of the sizing family.',
+        },
+        {
+          id: 'tiled-glyph',
+          name: 'Tiled Glyph',
+          violates: 'SZ3',
+          symptom:
+            'Putting every icon of a list, a menu or a feature row on its own coloured tile, so the tiles are seen before the words.',
+          remedy:
+            'Set the icon bare beside its label at the size of the text role; keep a tile only for the face of an object.',
         },
         {
           id: 'multi-line-centering',
@@ -1677,6 +1791,23 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'A focus ring around a whole pane or scroll region that holds controls of its own.',
           remedy:
             'Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable.',
+        },
+        {
+          id: 'weight-only-emphasis',
+          name: 'Weight-only Emphasis',
+          violates: 'TL5',
+          symptom:
+            'Marking a phrase in secondary body text with a heavier weight alone, or with font-medium, so it hardly stands out, least of all in Hangul.',
+          remedy:
+            'Give the phrase the emphasis weight and primary ink together: font-emphasis text-text.',
+        },
+        {
+          id: 'railed-nesting',
+          name: 'Railed Nesting',
+          violates: 'TL5',
+          symptom:
+            'Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above.',
+          remedy: 'Indent the nested block and leave out the line.',
         },
       ],
     },

@@ -65,34 +65,39 @@ export const inputVariants: VariantFn<InputVariantAxes> = cva(
 
 type InputPrefixVariantAxes = { variant?: FieldVariant; size?: FieldSize };
 
-// Icons size to 16 (20 at lg) unless the icon sets its own size (:where keeps this default weaker than any class on the svg).
+// Icons take the size of the value's text role unless the icon sets its own size (:where keeps this default weaker than any
+// class on the svg). Each size names its own, so no two size classes meet on one element.
 export const inputPrefixVariants: VariantFn<InputPrefixVariantAxes> = cva(
-  'inline-flex shrink-0 items-center text-text-tertiary in-data-[disabled]:text-text-disabled [:where(&)_svg]:size-icon-md',
+  'inline-flex shrink-0 items-center text-text-tertiary in-data-[disabled]:text-text-disabled',
   {
     variants: {
       variant: { outline: '', soft: '', ghost: '' },
-      size: { sm: '', md: '', lg: '[:where(&)_svg]:size-icon-lg' },
+      size: {
+        sm: '[:where(&)_svg]:size-icon-body',
+        md: '[:where(&)_svg]:size-icon-body',
+        lg: '[:where(&)_svg]:size-icon-prose',
+      },
     },
     defaultVariants: { variant: emphasisDefault.Input, size: 'md' },
   },
 );
 // An IconButton in the suffix sits 4px closer to the edge so its hit area balances the padding.
 export const inputSuffixClass =
-  'inline-flex shrink-0 items-center gap-8 text-text-tertiary in-data-[disabled]:text-text-disabled [:where(&)_svg]:size-icon-md [&_[data-slot=icon-button]]:-me-4';
+  'inline-flex shrink-0 items-center gap-8 text-text-tertiary in-data-[disabled]:text-text-disabled [:where(&)_svg]:size-icon-body [&_[data-slot=icon-button]]:-me-4';
 
 type InputAddonVariantAxes = { side?: 'start' | 'end'; size?: FieldSize };
 
 // Add-ons (addons) share the field fill (no fill of their own: the scheme is part of the value, not a button), tertiary
 // text, set off by a subtle divider. In a disabled field the text and divider take the disabled axis.
 export const inputAddonVariants: VariantFn<InputAddonVariantAxes> = cva(
-  'flex shrink-0 items-center whitespace-nowrap border-border-subtle bg-transparent px-12 text-text-tertiary in-data-[disabled]:border-border-subtle in-data-[disabled]:text-text-disabled [:where(&)_svg]:size-icon-md',
+  'flex shrink-0 items-center whitespace-nowrap border-border-subtle bg-transparent px-12 text-text-tertiary in-data-[disabled]:border-border-subtle in-data-[disabled]:text-text-disabled',
   {
     variants: {
       side: { start: 'border-e', end: 'border-s' },
       size: {
-        sm: 'text-body',
-        md: 'text-body',
-        lg: 'px-16 text-prose [:where(&)_svg]:size-icon-lg',
+        sm: 'text-body [:where(&)_svg]:size-icon-body',
+        md: 'text-body [:where(&)_svg]:size-icon-body',
+        lg: 'px-16 text-prose [:where(&)_svg]:size-icon-prose',
       },
     },
     defaultVariants: { side: 'start', size: 'md' },

@@ -47,7 +47,7 @@ export const codeDiffHeader: StaticVariantFn = cva([
 ]);
 
 export const codeDiffIcon: StaticVariantFn = cva(
-  'inline-flex size-icon-sm shrink-0 text-text-secondary [&_svg]:size-full',
+  'inline-flex size-icon-small shrink-0 text-text-secondary [&_svg]:size-full',
 );
 
 export const codeDiffFilename: StaticVariantFn = cva(
@@ -120,7 +120,7 @@ export const codeDiffCommentAuthor: StaticVariantFn = cva('shrink-0 font-medium 
 
 /** The add-comment button over the line number: hidden until the line is hovered or the button has focus (always shown without hover). */
 export const codeDiffCommentAdd: StaticVariantFn = cva(
-  'absolute start-4 top-1/2 group-data-[wrap]/diff:top-[0.5lh] inline-flex size-16 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs bg-surface-inverse text-text-inverse opacity-0 outline-none transition-control focus-visible:opacity-100 focus-visible:shadow-focus group-hover/line:opacity-100 [@media(hover:none)]:opacity-100 [&_svg]:size-icon-sm',
+  'absolute start-4 top-1/2 group-data-[wrap]/diff:top-[0.5lh] inline-flex size-16 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xs bg-surface-inverse text-text-inverse opacity-0 outline-none transition-control focus-visible:opacity-100 focus-visible:shadow-focus group-hover/line:opacity-100 [@media(hover:none)]:opacity-100 [&_svg]:size-icon-only-code-sm',
 );
 
 export const codeDiffNumber: StaticVariantFn = cva(

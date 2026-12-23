@@ -16,7 +16,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   category: 'agent',
   props: {
-    icon: 'The tool glyph, 14px.',
+    icon: 'The tool glyph, sized by the body text beside it.',
     verb: 'What the tool does, one word.',
     target: 'A path, a command or a short text.',
     targetKind: 'How the target is drawn.',

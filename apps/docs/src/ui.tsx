@@ -542,7 +542,7 @@ export function SpecActions({
         href={href}
         className="inline-flex h-control-xs items-center gap-8 rounded-full bg-surface px-12 font-ui text-caption text-text-secondary no-underline transition-colors duration-quick hover:bg-surface-raised hover:text-text"
       >
-        <FileText className="size-icon-xs" />
+        <FileText className="size-icon-caption" />
         <span>{viewLabel}</span>
       </a>
     </div>

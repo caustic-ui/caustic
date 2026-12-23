@@ -9,7 +9,8 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 1. Hierarchy
 
 - Can you name the one thing each region is for, and is it the most visible thing there?
-- Type does the ranking: one title per region (`text-title-sm`, `text-title`, `text-title-lg`), body in `text-body` (`14/20`), and five-tier ink (`text-text`, `text-text-secondary`, `text-text-tertiary`, `text-text-placeholder`, `text-text-disabled`). Use `font-normal` (400) and `font-medium` (500) only — never `font-semibold`, `font-bold`, `font-extrabold`, or `font-black`. Emphasis comes from scale and ink contrast, not colour.
+- Type does the ranking: one title per region (`text-title-sm`, `text-title`, `text-title-lg`), body in `text-body` (`14/20`), and five-tier ink (`text-text`, `text-text-secondary`, `text-text-tertiary`, `text-text-placeholder`, `text-text-disabled`). Use `font-normal` (400) and `font-medium` (500) for headings, labels and buttons, and `font-emphasis` with `text-text` for emphasised words inside body text — never `font-semibold`, `font-bold`, `font-extrabold`, or `font-black`. Emphasis comes from scale and ink contrast, not colour.
+- Icons fit their words: each one has the size of the text role beside it (`size-icon-body` with `text-body`), and stands bare. A coloured tile behind every icon is a default to drop.
 - Headers carry their own weight. A small label above every heading, or numbered sections, is a default to drop
   unless the sequence matters.
 

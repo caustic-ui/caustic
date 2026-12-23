@@ -551,6 +551,13 @@ for (const [k, [fam, sz, lh, w, tr]] of Object.entries(T.type)) {
   root.push(v(`text-${k}-tracking`, `${tr}em`));
 }
 for (const [k, tr] of Object.entries(T.tracking)) root.push(v(`tracking-${k}`, `${tr}em`));
+for (const [k, w] of Object.entries(T.weight)) root.push(v(`weight-${k}`, w));
+// Icon size by text role (tokens.mjs textIconPair): beside a label, and in an icon-only button.
+const iconPairs = [
+  ...Object.entries(T.textIconPair).map(([role, step]) => [`icon-${role}`, step]),
+  ...Object.entries(T.iconOnlyPair).map(([role, step]) => [`icon-only-${role}`, step]),
+];
+for (const [name, step] of iconPairs) root.push(v(name, `var(--${P}-icon-${step})`));
 for (const [k, ch] of Object.entries(T.measure)) root.push(v(`measure-${k}`, ch));
 for (const [k, rem] of Object.entries(T.pageWidth)) root.push(v(`page-${k}`, rem));
 root.push('', '  /* blur, motion, opacity, z */');
@@ -711,11 +718,14 @@ const SURFACE_RULE = Object.entries(UNDER)
 const compactTypeDecls = Object.entries(T.typeCompact)
   .flatMap(([role, target]) => {
     const [fam, sz, lh, w] = T.type[target];
-    return [
+    const lines = [
       `    --${P}-text-${role}: ${w} ${sz}px/${lh}px var(--${P}-font-${fam});`,
       `    --text-${role}: ${sz}px;`,
       `    --text-${role}--line-height: ${lh}px;`,
     ];
+    if (T.textIconPair[role] !== T.textIconPair[target])
+      lines.push(`    --${P}-icon-${role}: var(--${P}-icon-${T.textIconPair[target]});`);
+    return lines;
   })
   .join('\n');
 
@@ -1106,6 +1116,10 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      iconTextRatio,
+      textIconPair,
+      iconOnlyPair,
+      weight,
       tracking,
       measure,
       pageWidth,
@@ -1172,6 +1186,10 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      iconTextRatio,
+      textIconPair,
+      iconOnlyPair,
+      weight,
       tracking,
       measure,
       pageWidth,
@@ -1320,6 +1338,8 @@ function tailwindTheme() {
   for (const k of Object.keys(T.size['field-compact']))
     add(`spacing-field-compact-${k}`, `var(--${P}-field-compact-${k})`);
   for (const k of Object.keys(T.size.icon)) add(`spacing-icon-${k}`, `var(--${P}-icon-${k})`);
+  // size-icon-body beside text-body; size-icon-only-body in an icon-only button.
+  for (const [name] of iconPairs) add(`spacing-${name}`, `var(--${P}-${name})`);
   for (const k of Object.keys(T.size.component)) add(`spacing-${k}`, `var(--${P}-size-${k})`);
   add('spacing-hit', `var(--${P}-hit-min)`);
   for (const k of Object.keys(T.shell)) add(`spacing-shell-${k}`, `var(--${P}-shell-${k})`);
@@ -1334,6 +1354,8 @@ function tailwindTheme() {
     add(`text-${k}--font-weight`, `${w}`);
   }
   for (const k of Object.keys(T.tracking)) add(`tracking-${k}`, `var(--${P}-tracking-${k})`);
+  // font-emphasis: the weight of emphasis inside body text.
+  for (const k of Object.keys(T.weight)) add(`font-weight-${k}`, `var(--${P}-weight-${k})`);
   for (const k of Object.keys(T.measure)) add(`container-measure-${k}`, `var(--${P}-measure-${k})`);
   for (const k of Object.keys(T.pageWidth)) add(`container-page-${k}`, `var(--${P}-page-${k})`);
   L.push('', '  /* depth, blur, motion */');
@@ -1582,6 +1604,8 @@ function twMergeScales() {
     duration: names('transition-duration'),
     ease: names('ease'),
     animate: names('animate'),
+    // font-emphasis: without it tailwind-merge reads the name as a font family and drops font-ui beside it.
+    fontWeight: Object.keys(T.weight),
     // p-cell, px-cell, py-cell: padding utilities with no spacing value, merged as p, px and py.
     twoAxisInsets: twoAxisRoles,
     // surface-inset-<px>: one surface states one inset, the last one wins.
@@ -1597,7 +1621,7 @@ function allowlist() {
     durationNames: [...UI_DURATIONS, ...Object.keys(T.motion.spring)],
     zIndex: Object.values(T.z),
     opacity: [0, 100, ...Object.values(T.opacity).map((o) => Math.round(o * 100))],
-    fontWeights: ['normal', 'medium'],
+    fontWeights: ['normal', 'medium', ...Object.keys(T.weight)],
     arbitraryPx: ['0.5px', '1px', '1.5px', '2px'],
     semanticColors: [
       ...Object.keys(T.themes.light).map(kebab),

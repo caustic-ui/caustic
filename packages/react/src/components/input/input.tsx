@@ -128,7 +128,7 @@ export function Input({
           className={
             addons
               ? cn(inputAddonVariants({ side: 'end', size }))
-              : cn(inputSuffixClass, size === 'lg' && '[:where(&)_svg]:size-icon-lg')
+              : cn(inputSuffixClass, size === 'lg' && '[:where(&)_svg]:size-icon-prose')
           }
         >
           {suffix}

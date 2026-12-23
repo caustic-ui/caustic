@@ -40,16 +40,16 @@ export const numberStepperVariants: VariantFn<NumberStepperVariantAxes> = cva(
 
 type NumberStepperButtonVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
-/** − and +: full height, matching the field size step (sm, md, lg). */
+/** − and +: icon-only buttons of full height, matching the field size step (sm, md, lg). */
 export const numberStepperButtonVariants: VariantFn<NumberStepperButtonVariantAxes> = cva(
-  'grid h-full shrink-0 place-items-center text-text-secondary transition-control hover:bg-fill-hover hover:text-text disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-md',
+  'grid h-full shrink-0 place-items-center text-text-secondary transition-control hover:bg-fill-hover hover:text-text disabled:pointer-events-none disabled:text-text-disabled',
   {
     // Press: every size presses to 0.98 (press-sm and press are both 0.98).
     variants: {
       size: {
-        sm: 'w-36 press-sm',
-        md: 'w-40 press-sm',
-        lg: 'w-44 press [&_svg]:size-icon-lg',
+        sm: 'w-36 press-sm [&_svg]:size-icon-only-body',
+        md: 'w-40 press-sm [&_svg]:size-icon-only-body',
+        lg: 'w-44 press [&_svg]:size-icon-only-prose',
       },
     },
     defaultVariants: { size: 'md' },

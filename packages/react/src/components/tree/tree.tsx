@@ -412,7 +412,7 @@ export function TreeItem({
         {...props}
       >
         <TreeIndent count={level - 1} guides={tree.guides} />
-        <span aria-hidden data-slot="tree-toggle" className={treeToggle()}>
+        <span aria-hidden data-slot="tree-toggle" className={treeToggle({ size: tree.size })}>
           {isBranch ? <ChevronRight /> : null}
         </span>
         {glyph ? (
@@ -440,7 +440,7 @@ function TreeNote({ level, busy }: { level: number; busy: boolean }): JSX.Elemen
   return (
     <div aria-hidden data-slot="tree-note" className={treeNote({ size: tree.size })}>
       <TreeIndent count={level - 1} guides={tree.guides} />
-      <span className={treeToggle()} />
+      <span className={treeToggle({ size: tree.size })} />
       <span className={treeIcon({ size: tree.size })}>
         {busy ? <LoadingIndicator layout="ring" size="xs" decorative /> : null}
       </span>

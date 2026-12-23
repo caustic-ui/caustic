@@ -64,7 +64,7 @@ The registries are generated; do not edit them. Run `pnpm registry` after adding
   - Use Tailwind classes in cva only, and merge them with `cn()` from `lib/cn.ts`.
   - Write class strings as static literals. G2 rejects template-built class names.
   - Use token utilities only, for example `bg-surface`, `h-control-lg`, `rounded-md`, `text-body`, `shadow-md`, `duration-quick`. The names come from `packages/ir/src/foundation/tokens.mjs`.
-  - Follow Design Grammar v2 (`BL / SL / SZ / TL / GL / CG`) in `packages/catalog/generated/contexts/grammar.md` (`B18`): escalate boundaries as `Space -> Surface -> 1px Hairline`, separate siblings exclusively with parent `gap-*` (reserving `margin` for `reset`, `auto`, `negative-bleed`, and audited `design-allow`), use the Polar 10-step canonical ladder and `400`/`500` typography (`font-semibold` is banned), and derive concentric inner radii with `concentricInnerRadius`.
+  - Follow Design Grammar v2 (`BL / SL / SZ / TL / GL / CG`) in `packages/catalog/generated/contexts/grammar.md` (`B18`): escalate boundaries as `Space -> Surface -> 1px Hairline`, separate siblings exclusively with parent `gap-*` (reserving `margin` for `reset`, `auto`, `negative-bleed`, and audited `design-allow`), use the Polar 10-step canonical ladder and `400`/`500` typography (`font-semibold` is banned; `font-emphasis` is for words inside body text, and on a heading only with a reason under `designAllow` in `typography-language.json`), and derive concentric inner radii with `concentricInnerRadius`.
   - The theme resets every Tailwind namespace, so `bg-red-500` or `p-7` does not compile. G2 flags them.
   - Arbitrary values may reference `var(--cs-*)`. The only literal lengths allowed are the hairlines `0.5px`, `1px`, `1.5px`, and `2px`. Never use a literal color, `!important`, inline styles, or CSS files.
   - Box dimensions (padding, margin, gap, width, height, min/max) must be a scale step or a named size token. A `calc(var(--spacing)*N)` box dimension is rejected; positions (`top`/`left`/`translate`) may derive from it. If no token fits, report a token request instead of working around it.
@@ -72,7 +72,7 @@ The registries are generated; do not edit them. Run `pnpm registry` after adding
   - Theming is automatic through the semantic tokens. Never use the `dark:` variant.
   - Alpha modifiers (`/50`) are not allowed; use the alpha tokens instead.
   - Use `font-mono` only where the component shows code (`B15`). Everything else (including numeric cells, names, and values) inherits the parent font; align digits with `tabular-nums`.
-  - Text and icons scale together at each size step (`B16`); an icon is never taller than the line height of the adjacent text, and components in the same sizing family (`SZ1`) match height, surface, and typography step (`B22`).
+  - Text and icons scale together at each size step (`B16`): size an icon by the text role beside it (`size-icon-body` with `text-body`), one step more when there is no label (`size-icon-only-body`), and name one size per element, because two size classes on it are settled by the order of the CSS; an icon is never taller than the line height of the adjacent text, and components in the same sizing family (`SZ1`) match height, surface, and typography step (`B22`).
   - Put an icon next to text in a `1lh` box as tall as the text's line height (`B17`, PRINCIPLES section 5.2). Use `items-start` when text can wrap to multiple lines; do not center an icon (`items-center`) on a multi-line block.
   - Never put a middle dot in rendered text as a separator (`B19`). Join pieces with layout (`gap`) or with a slot such as `trailing`.
   - Swatch-like items (`color-well`, `color-tile`, `color-picker` swatches, `theme-gallery` tiles) show selection with a 2px ink outline offset by 2px (`outline-offset` / `ring-offset`), never covering or inverting their fill color (`B27`).
@@ -104,7 +104,7 @@ Static rules (G2) read the allowlists in `packages/gateway/src/principles.json` 
 | P8 motion | Infinite animations only for ids in `motionLoop` or `agent`. |
 | CL1–CL6 | The colour language: slot tokens only, disabled is colour, selection is not focus, no literal colours. |
 | SL1–SL5 | The spatial language: parent `gap` over sibling margin, no legacy spacing aliases, Polar 12-step ladder, `gap <= padding`, hairline padding. |
-| TL1–TL6 | The typography language: no `font-semibold` or arbitrary type sizes, balanced headings, semantic measures, kicker tracking, `tabular-nums`, placeholder tokens. |
+| TL1–TL6 | The typography language: no `font-semibold` or arbitrary type sizes, `font-emphasis` off headings, balanced headings, semantic measures, kicker tracking, `tabular-nums`, placeholder tokens. |
 | emphasis.role-default | G-5: the role table (`COMPONENT_EMPHASIS`) equals the component defaults, and every `variant` prop has a role or a reason. |
 | GL1–GL4 | The geometry language: single depth cue, container no `rounded-full`, no `box-content` or slot overrides, coupled size ladders. |
 

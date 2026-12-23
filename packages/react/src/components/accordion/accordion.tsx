@@ -191,12 +191,12 @@ export function AccordionTrigger({
         {...props}
       >
         {chevron === 'start' ? (
-          <span className="inline-flex h-lh shrink-0 items-center">
+          <span className={accordionIconVariants({ size })}>
             <ChevronRight
               data-slot="accordion-chevron"
               aria-hidden
               className={cn(
-                'size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-90',
+                'transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-90',
                 accordionGlyphClass,
               )}
             />
@@ -227,12 +227,12 @@ export function AccordionTrigger({
           </span>
         ) : null}
         {chevron === 'end' ? (
-          <span className="ms-auto inline-flex h-lh shrink-0 items-center">
+          <span className={cn('ms-auto', accordionIconVariants({ size }))}>
             <ChevronDown
               data-slot="accordion-chevron"
               aria-hidden
               className={cn(
-                'size-icon-md transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-180',
+                'transition-[rotate] duration-base ease-out group-data-[state=open]:rotate-180',
                 accordionGlyphClass,
               )}
             />

@@ -1143,7 +1143,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
         gate: 'G2',
         check: 'font-weight',
         where,
-        message: `"${u.cls}": weights come from type roles (400/500).`,
+        message: `"${u.cls}": weights come from type roles (400/500), or font-emphasis for emphasis inside body text.`,
       });
     if (
       /^(bg|text|border|ring|outline|fill|stroke|shadow|from|to|via|decoration|accent|caret|divide)-[a-z0-9-]+\/\d+$/.test(

@@ -23,8 +23,6 @@ export interface AliasChainProps extends Omit<ComponentProps<'ol'>, 'children'> 
   'aria-label': string;
 }
 
-const ARROW_PX = { xs: 12, sm: 12, md: 14, lg: 16 } as const;
-
 /** Shows how a token resolves: the names it passes through as token chips (the token Badge) joined by an arrow,
  *  ending on the primitive (a stronger edge, medium weight). Read-only. */
 export function AliasChain({
@@ -58,8 +56,12 @@ export function AliasChain({
             className={aliasChainItemVariants({ gap })}
           >
             {i === 0 ? null : (
-              <span data-slot="alias-chain-arrow" aria-hidden className={aliasChainArrowVariants()}>
-                <ArrowRight size={ARROW_PX[size]} />
+              <span
+                data-slot="alias-chain-arrow"
+                aria-hidden
+                className={aliasChainArrowVariants({ size })}
+              >
+                <ArrowRight />
               </span>
             )}
             <Badge

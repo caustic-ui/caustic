@@ -50,20 +50,22 @@ export const messageVariants: VariantFn<MessageVariantAxes> = cva(
   },
 );
 
-type MessageBodyVariantAxes = { streaming?: boolean };
+type MessageBodyVariantAxes = { streaming?: boolean; size?: 'sm' | 'md' | 'lg' };
 
-/** The message body: paragraphs and inline code, 8px apart, capped to reading measure. The writing cursor is a still bar after the last paragraph, in
+/** The message body: paragraphs and inline code, capped to reading measure. Paragraphs are apart by twice the leading of the type
+ *  (TL5): 12 at body, 16 at prose; the space follows the type, so density leaves it alone. Emphasis is the emphasis weight in primary ink. The writing cursor is a still bar after the last paragraph, in
  *  the text colour, never blinking and gone when the turn is done. */
 export const messageBodyVariants: VariantFn<MessageBodyVariantAxes> = cva(
-  'grid min-w-0 max-w-measure-prose grid-cols-[minmax(0,1fr)] gap-8 text-pretty [&>p]:[overflow-wrap:anywhere]',
+  'grid min-w-0 max-w-measure-prose grid-cols-[minmax(0,1fr)] text-pretty [&>p]:[overflow-wrap:anywhere] [&_:is(b,strong)]:font-emphasis [&_:is(b,strong)]:text-text',
   {
     variants: {
+      size: { sm: 'gap-12', md: 'gap-12', lg: 'gap-16' },
       streaming: {
         true: '[&>p:last-of-type]:after:ms-2 [&>p:last-of-type]:after:inline-block [&>p:last-of-type]:after:h-16 [&>p:last-of-type]:after:w-2 [&>p:last-of-type]:after:translate-y-2 [&>p:last-of-type]:after:rounded-full [&>p:last-of-type]:after:bg-current [&>p:last-of-type]:after:content-[""]',
         false: '',
       },
     },
-    defaultVariants: { streaming: false },
+    defaultVariants: { streaming: false, size: 'md' },
   },
 );
 

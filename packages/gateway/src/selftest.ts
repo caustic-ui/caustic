@@ -1020,6 +1020,24 @@ const typographyCases: TypographyCase[] = [
   },
   {
     rule: 'type.no-semibold-arbitrary',
+    hit: false,
+    name: 'font-emphasis on words inside body text',
+    src: v("export const x = cva('font-emphasis text-text');"),
+  },
+  {
+    rule: 'type.emphasis-heading',
+    hit: false,
+    name: 'font-emphasis beside a body role',
+    src: v("export const x = cva('text-body font-emphasis text-text');"),
+  },
+  {
+    rule: 'type.emphasis-heading',
+    hit: true,
+    name: 'font-emphasis on a heading role',
+    src: v("export const x = cva('text-title-sm text-balance font-emphasis');"),
+  },
+  {
+    rule: 'type.no-semibold-arbitrary',
     hit: true,
     name: 'arbitrary text-[15px] disallowed',
     src: v("export const x = cva('text-[15px]');"),

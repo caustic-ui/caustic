@@ -284,7 +284,7 @@ type SettingsNoteIconVariantAxes = {
 };
 
 export const settingsNoteIconVariants: VariantFn<SettingsNoteIconVariantAxes> = cva(
-  'inline-flex h-lh w-icon-md flex-none items-center justify-center [&_svg]:size-icon-sm',
+  'inline-flex h-lh w-icon-body flex-none items-center justify-center [&_svg]:size-icon-body',
   {
     variants: {
       status: {

@@ -45,9 +45,11 @@ export const pickerTriggerVariants: VariantFn<PickerTriggerVariantAxes> = cva(
         bare: '',
       },
       size: {
-        sm: `${fieldHeightClass.sm} px-12 text-body`,
-        md: `${fieldHeightClass.md} px-12 text-body`,
-        lg: `${fieldHeightClass.lg} px-16 text-prose font-medium`,
+        // --picker-icon sizes the leading icon and the chevron by the value's text role; a trigger that sets another role
+        // at a size (Select lg) sets it too.
+        sm: `${fieldHeightClass.sm} px-12 text-body [--picker-icon:var(--cs-icon-body)]`,
+        md: `${fieldHeightClass.md} px-12 text-body [--picker-icon:var(--cs-icon-body)]`,
+        lg: `${fieldHeightClass.lg} px-16 text-prose font-medium [--picker-icon:var(--cs-icon-prose)]`,
       },
       // After size, so an explicit radius wins over the field corner.
       radius: radiusClass,

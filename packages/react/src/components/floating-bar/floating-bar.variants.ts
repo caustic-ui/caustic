@@ -100,11 +100,17 @@ export const floatingBarItemVariants: VariantFn<FloatingBarItemVariantAxes> = cv
 
 type FloatingBarIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
+/** Icon-only tools: one step more than an icon beside a label of the item's height (small up to 30px, body at 34px). */
 export const floatingBarIconVariants: VariantFn<FloatingBarIconVariantAxes> = cva(
   'inline-flex items-center justify-center [&_svg]:size-full',
   {
     variants: {
-      size: { lg: 'size-icon-md', md: 'size-icon-sm', sm: 'size-icon-sm', xs: 'size-icon-xs' },
+      size: {
+        lg: 'size-icon-only-body',
+        md: 'size-icon-only-small',
+        sm: 'size-icon-only-small',
+        xs: 'size-icon-only-caption',
+      },
     },
     defaultVariants: { size: 'lg' },
   },

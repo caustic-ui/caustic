@@ -47,6 +47,7 @@ export type CheckRuleId =
   | 'navlist-mixed-leading'
   | 'media-unconstrained-img'
   | 'inline-svg'
+  | 'icon-role-mismatch'
   | 'css-custom-layout'
   | 'css-component-override'
   | 'cli-version-mismatch'
@@ -386,10 +387,11 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'design-system',
     description:
-      'font-semibold, font-bold, font-extrabold, or font-black in a class string; Caustic typography uses font-normal (400) and font-medium (500) only.',
-    catches: '`font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings.',
-    why: 'Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.',
-    fix: 'Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats.',
+      'font-semibold, font-bold, font-extrabold, or font-black in a class string, or font-emphasis on a heading, a label or a button; type uses font-normal (400) and font-medium (500), and font-emphasis only inside body text.',
+    catches:
+      '`font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings, and `font-emphasis` on a heading role (`text-title*`, `text-display*`) or on a heading, label, table header or button element. `font-emphasis` on words inside body text passes.',
+    why: 'Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls. Inside a paragraph a step from 400 to 500 is hard to see, above all in Hangul, so emphasised words there have their own weight, `--cs-weight-emphasis`.',
+    fix: 'Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats. For emphasised words inside body text use `<strong className="font-emphasis text-text">`. If a heading really cannot show the difference with 400 and 500, keep `font-emphasis` and record why with `caustic-disable-next-line typo-semibold-banned: <reason>`.',
   },
   {
     id: 'typo-raw-measure',
@@ -538,6 +540,17 @@ export const CHECK_RULES: CheckRule[] = [
       'an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass.',
     why: 'A hand-drawn icon does not follow the icon grid, stroke weight, optical size and colour tokens of the Caustic icon set, so it looks off next to the icons around it and does not change with the size of the control it sits in.',
     fix: 'Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.',
+  },
+  {
+    id: 'icon-role-mismatch',
+    severity: 'warning',
+    scope: 'design-system',
+    description:
+      'An icon beside text whose size is not the one of that text role: size-icon-xs next to text-body.',
+    catches:
+      'an icon with a stated size (`size-icon-*`, `size-16`, `size={14}`, or `[&_svg]:size-*` on the element around it) in the same row as text whose role is stated in the file (`text-body` on the text, the row or an element around it), when the size is not the one that role takes. It is silent when either one cannot be read for certain: a conditional or built class list, a size or role per state or breakpoint, text inside a component, or an icon in a component slot. An icon in a box with a background, above its text, or without a label passes.',
+    why: 'An icon that is too small beside its label reads as a speck, and one that is too large pulls the row apart. The pair comes from the size of the text, so a theme that changes the type scale moves both only when the icon is named by the role.',
+    fix: 'Name the icon by the role of the text beside it: `size-icon-body` with `text-body`, `size-icon-small` with `text-small`. In a button without a label use `size-icon-only-<role>`, or `IconButton`, which does it for you.',
   },
   {
     id: 'css-custom-layout',

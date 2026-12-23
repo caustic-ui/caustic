@@ -355,7 +355,7 @@ export function DialogSurface({
           data-slot="dialog-close"
           {...(closeLabel !== undefined ? { 'aria-label': closeLabel } : {})}
           className={cn(
-            'absolute inline-grid size-control-md place-items-center rounded-sm text-text-secondary outline-none transition-control press-sm hover:bg-fill-hover hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-md',
+            'absolute inline-grid size-control-md place-items-center rounded-sm text-text-secondary outline-none transition-control press-sm hover:bg-fill-hover hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-only-small',
             pad === '16'
               ? 'right-32 top-32'
               : pad === '10' || (pad === undefined && size === 'xs')

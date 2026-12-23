@@ -24,6 +24,7 @@ import {
   isDefaultTheme,
   sameInputs,
   sanitizeTheme,
+  iconPairs,
   sharedVars,
   textSteps,
 } from '@caustic-ui/tokens/theme-input';
@@ -48,6 +49,9 @@ const state = sanitizeTheme({
 /** The density level a share query reads as. */
 const linkDensity = (query: string): number => decodeTheme(new URLSearchParams(query)).density;
 
+/** The icon pairs of a theme at a type scale. */
+const pairsAt = (scale: number) => iconPairs(textSteps(sanitizeTheme({ scale })));
+
 void describe('theme input', () => {
   void it('reads the medium radius and type floor from the tokens', () => {
     assert.equal(CORNER_DEFAULT, 14);
@@ -55,13 +59,13 @@ void describe('theme input', () => {
   });
 
   void it('clamps every input into RANGE and rejects banned 600 weight', () => {
-    assert.deepEqual(HEADING_WEIGHTS, [0, 400, 500]);
+    assert.deepEqual(HEADING_WEIGHTS, [0, 400, 500, 600]);
     const clamped = sanitizeTheme({
       light: { paperChroma: 99, inkChroma: -4, depth: 999, paperHue: 725 },
       corner: 99,
       scale: 10,
       density: 9,
-      headingWeight: 600,
+      headingWeight: 700,
     });
     assert.equal(clamped.light.paperChroma, RANGE.paperChroma.max);
     assert.equal(clamped.light.inkChroma, RANGE.inkChroma.min);
@@ -83,11 +87,12 @@ void describe('theme input', () => {
     }
   });
 
-  void it('keeps FONT_LIBRARY on 400/500 weights only and handles Unicode font filenames', () => {
+  void it('asks FONT_LIBRARY for 400, 500 and the emphasis weight, and handles Unicode font filenames', () => {
     for (const font of FONT_LIBRARY) {
       assert.equal(
         font.weights,
-        '400;500',
+        // DM Mono has no 600.
+        font.family === 'DM Mono' ? '400;500' : '400;500;600',
         `${font.family} has unexpected weights ${font.weights}`,
       );
     }
@@ -124,6 +129,11 @@ void describe('theme input', () => {
     // An uploaded font travels as its family name only.
     assert.ok(sameInputs(back, { ...state, monoFont: back.monoFont }));
     assert.deepEqual(back.monoFont, { source: 'custom', family: 'Code', url: '' });
+    // Links from before headings could take the emphasis weight still open, and 600 travels like the others.
+    for (const weight of HEADING_WEIGHTS) {
+      const link = encodeTheme({ ...DEFAULT_THEME, headingWeight: weight });
+      assert.equal(decodeTheme(new URLSearchParams(link)).headingWeight, weight);
+    }
     const legacy = decodeTheme(new URLSearchParams('t=p85-10_i262-40_c80'));
     assert.equal(legacy.light.paperChroma, 10);
     assert.equal(legacy.dark.inkHue, 262);
@@ -178,6 +188,23 @@ void describe('theme input', () => {
     assert.equal(shared['--cs-space-card'], '20px');
     assert.equal(shared['--spacing-buttons'], shared['--cs-space-icon-text']);
     assert.equal(shared['--spacing-surface'], '20px');
+  });
+
+  void it('moves the icon beside a text step with the type scale, and exports only the pairs that moved', () => {
+    // At the default scale the pairs are the ones of the token file.
+    const css = readFileSync(new URL('../dist/caustic.tokens.css', import.meta.url), 'utf8');
+    for (const [name, step] of Object.entries(pairsAt(100)))
+      assert.ok(css.includes(`  --cs-${name}: var(--cs-icon-${step});`), `${name} is not ${step}`);
+    assert.equal(pairsAt(90)['icon-body'], 'sm');
+    assert.equal(pairsAt(90)['icon-only-body'], 'md');
+    assert.equal(pairsAt(112)['icon-body'], 'lg');
+    const large = exportCss(sanitizeTheme({ scale: 112 }));
+    assert.match(large, /--cs-icon-body: var\(--cs-icon-lg\);/);
+    assert.doesNotMatch(large, /--cs-icon-title:/);
+    assert.equal(
+      sharedVars(sanitizeTheme({ scale: 112 }))['--spacing-icon-body'],
+      'var(--cs-icon-lg)',
+    );
   });
 
   void it('density: heights never grow, the levels above regular widen only the space between surfaces, and all five differ', () => {
