@@ -1,9 +1,10 @@
 // Shape of a behaviour scenario (tests/scenarios/<id>.scenarios.ts). The scenario test performs the steps in the browser
 // and then checks the expectations.
 
-/** One user action on a slot (or on the keyboard, for press and type). */
+/** One user action on a slot (or on the keyboard, for press and type). `dblclick` is one real double-click (two clicks
+ *  and a dblclick event); two `click` steps are two separate clicks and do not make one. */
 export interface Step {
-  do: 'click' | 'press' | 'type' | 'focus' | 'hover' | 'drag' | 'blur';
+  do: 'click' | 'dblclick' | 'press' | 'type' | 'focus' | 'hover' | 'drag' | 'blur';
   /** Slot name; 'root' or omitted means the component root. */
   slot?: string;
   /** Which match of the slot, when several render. Default 0. */

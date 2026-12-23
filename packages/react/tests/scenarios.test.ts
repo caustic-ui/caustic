@@ -43,6 +43,9 @@ async function perform(page: Page, id: string, step: Step): Promise<void> {
     case 'click':
       await (await locateSlot(page, id, slot, nth)).click({ force: true, timeout: 2000 });
       return;
+    case 'dblclick':
+      await (await locateSlot(page, id, slot, nth)).dblclick({ force: true, timeout: 2000 });
+      return;
     case 'focus':
       await (await locateSlot(page, id, slot, nth)).focus();
       return;
