@@ -621,3 +621,15 @@ Severity: `error`.
 **Why.** Keyboard focus lands on an element that assistive technology skips, so the user is in a place no one announces.
 
 **Fix.** Remove aria-hidden, or take the element out of the tab order as well (`tabIndex={-1}` and `disabled`, or render it only while it is visible).
+
+<a id="ghost-negative-margin"></a>
+## ghost-negative-margin
+<!-- rule:ghost-negative-margin -->
+
+Severity: `warning`.
+
+**Catches** a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[-12px]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.
+
+**Why.** A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.
+
+**Fix.** Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.
