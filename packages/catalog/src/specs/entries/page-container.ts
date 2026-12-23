@@ -14,7 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Use narrow for settings and prose, md or lg for product dashboards, and xl for wide showcases.',
-    'Let density control vertical gaps between top-level bands instead of adding outer margins on children; set it for a whole app with data-density on the root element, and with this prop only for a page that keeps its own rhythm.',
+    'Let density space the top-level bands, not outer margins on children. For a whole app, set data-density on the root element instead of this prop.',
     'Render as="main" once per document when the container owns the primary page landmark.',
   ],
   category: 'structure',

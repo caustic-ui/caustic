@@ -3882,6 +3882,33 @@
         }
       ]
     },
+    "page-container": {
+      "id": "page-container",
+      "name": "PageContainer",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Center a page layout with semantic max-width bounds, responsive gutters and vertical band spacing.",
+      "keywords": [
+        "container",
+        "wrapper",
+        "max-width",
+        "gutter",
+        "page wrapper",
+        "shell"
+      ],
+      "pairs": [
+        "section-header",
+        "bento-grid",
+        "split-layout",
+        "card"
+      ],
+      "consider": [
+        {
+          "id": "cover",
+          "when": "centering content vertically across a full viewport or dialog height"
+        }
+      ]
+    },
     "page-indicator": {
       "id": "page-indicator",
       "name": "PageIndicator",

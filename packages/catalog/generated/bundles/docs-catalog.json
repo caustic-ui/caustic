@@ -30299,6 +30299,233 @@
         }
       ]
     },
+    "page-container": {
+      "id": "page-container",
+      "name": "PageContainer",
+      "scope": "core",
+      "category": "structure",
+      "intent": "Center a page layout with semantic max-width bounds, responsive gutters and vertical band spacing.",
+      "keywords": [
+        "container",
+        "wrapper",
+        "max-width",
+        "gutter",
+        "page wrapper",
+        "shell"
+      ],
+      "pairs": [
+        "section-header",
+        "bento-grid",
+        "split-layout",
+        "card"
+      ],
+      "consider": [
+        {
+          "id": "cover",
+          "when": "centering content vertically across a full viewport or dialog height"
+        }
+      ],
+      "guidance": [
+        "Use narrow for settings and prose, md or lg for product dashboards, and xl for wide showcases.",
+        "Let density space the top-level bands, not outer margins on children. For a whole app, set data-density on the root element instead of this prop.",
+        "Render as=\"main\" once per document when the container owns the primary page landmark."
+      ],
+      "labelRequired": false,
+      "import": "import { PageContainer } from '@caustic-ui/react';",
+      "exports": [
+        "PageContainer",
+        "pageContainerVariants"
+      ],
+      "el": "any",
+      "props": {
+        "as": {
+          "type": "'div' | 'article' | 'main'",
+          "default": "div",
+          "required": false,
+          "description": "Root HTML element: div (default), article or main.",
+          "values": [
+            "div",
+            "article",
+            "main"
+          ]
+        },
+        "children": {
+          "type": "ReactNode",
+          "required": false,
+          "description": "Top-level page sections such as screen headers, grids, and split views."
+        },
+        "density": {
+          "type": "'compact' | 'product' | 'editorial' | 'spacious'",
+          "default": "product",
+          "required": false,
+          "description": "Vertical stack gap and block padding rhythm. product (28 / 24, default) follows data-density on the root: 24 / 16 in compact and 48 / 48 in spacious. compact (24 / 16), editorial (48 / 48) and spacious (64 / 64) are fixed for this page and never add to the root density.",
+          "values": [
+            "compact",
+            "product",
+            "editorial",
+            "spacious"
+          ]
+        },
+        "gutters": {
+          "type": "'none' | 'product' | 'editorial'",
+          "default": "product",
+          "required": false,
+          "description": "Responsive horizontal inset: none, product (16 / 32; 12 / 24 in compact and 24 / 48 in spacious density) or editorial (24 / 48, fixed).",
+          "values": [
+            "none",
+            "product",
+            "editorial"
+          ]
+        },
+        "ref": {
+          "type": "Ref<HTMLElement>",
+          "required": false,
+          "description": "Ref forwarded to the underlying div, article, or main element."
+        },
+        "width": {
+          "type": "'narrow' | 'md' | 'lg' | 'xl' | 'full'",
+          "default": "lg",
+          "required": false,
+          "description": "Page maximum width: narrow (52rem), md (64rem), lg (72rem, default), xl (80rem) or full.",
+          "values": [
+            "narrow",
+            "md",
+            "lg",
+            "xl",
+            "full"
+          ]
+        }
+      },
+      "exportProps": {
+        "PageContainer": {
+          "as": {
+            "type": "'div' | 'article' | 'main'",
+            "default": "div",
+            "required": false,
+            "description": "Root HTML element: div (default), article or main.",
+            "values": [
+              "div",
+              "article",
+              "main"
+            ]
+          },
+          "children": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Top-level page sections such as screen headers, grids, and split views."
+          },
+          "density": {
+            "type": "'compact' | 'product' | 'editorial' | 'spacious'",
+            "default": "product",
+            "required": false,
+            "description": "Vertical stack gap and block padding rhythm. product (28 / 24, default) follows data-density on the root: 24 / 16 in compact and 48 / 48 in spacious. compact (24 / 16), editorial (48 / 48) and spacious (64 / 64) are fixed for this page and never add to the root density.",
+            "values": [
+              "compact",
+              "product",
+              "editorial",
+              "spacious"
+            ]
+          },
+          "gutters": {
+            "type": "'none' | 'product' | 'editorial'",
+            "default": "product",
+            "required": false,
+            "description": "Responsive horizontal inset: none, product (16 / 32; 12 / 24 in compact and 24 / 48 in spacious density) or editorial (24 / 48, fixed).",
+            "values": [
+              "none",
+              "product",
+              "editorial"
+            ]
+          },
+          "ref": {
+            "type": "Ref<HTMLElement>",
+            "required": false,
+            "description": "Ref forwarded to the underlying div, article, or main element."
+          },
+          "width": {
+            "type": "'narrow' | 'md' | 'lg' | 'xl' | 'full'",
+            "default": "lg",
+            "required": false,
+            "description": "Page maximum width: narrow (52rem), md (64rem), lg (72rem, default), xl (80rem) or full.",
+            "values": [
+              "narrow",
+              "md",
+              "lg",
+              "xl",
+              "full"
+            ]
+          }
+        }
+      },
+      "variants": {
+        "width": {
+          "values": [
+            "narrow",
+            "md",
+            "lg",
+            "xl",
+            "full"
+          ],
+          "default": "lg",
+          "description": "Page width ceiling mapped to the semantic page-width tokens.",
+          "owner": "root"
+        },
+        "density": {
+          "values": [
+            "compact",
+            "product",
+            "editorial",
+            "spacious"
+          ],
+          "default": "product",
+          "description": "Vertical band cadence controlling stack gap and top/bottom padding.",
+          "owner": "root"
+        },
+        "gutters": {
+          "values": [
+            "none",
+            "product",
+            "editorial"
+          ],
+          "default": "product",
+          "description": "Horizontal padding stepping up cleanly at wider viewports.",
+          "owner": "root"
+        }
+      },
+      "parts": [],
+      "slots": [
+        {
+          "slot": "root",
+          "dataSlot": "page-container",
+          "el": "any",
+          "optional": false
+        }
+      ],
+      "events": {},
+      "keyboard": {},
+      "pointer": [],
+      "a11y": {
+        "labelRequired": false,
+        "notes": [
+          "Renders a div by default; pass as=\"main\" only when there is no enclosing main landmark.",
+          "Use as=\"article\" for standalone editorial or documentation entries."
+        ]
+      },
+      "flags": {
+        "agent": false,
+        "floating": false,
+        "field": false
+      },
+      "uses": [],
+      "usedBy": [],
+      "examples": [
+        {
+          "id": "widths",
+          "title": "Widths",
+          "code": "<div className=\"flex w-full flex-col gap-24\">\n  <PageContainer width=\"narrow\" density=\"compact\">\n    <Card>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle>Narrow (52rem)</CardTitle>\n          <CardDescription>\n            Best for focused settings, forms, and long-form reading.\n          </CardDescription>\n        </CardHeading>\n      </CardHeader>\n    </Card>\n  </PageContainer>\n  <PageContainer width=\"lg\" density=\"product\">\n    <Card>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle>Large (72rem)</CardTitle>\n          <CardDescription>\n            Default measure for dashboards and workspace pages.\n          </CardDescription>\n        </CardHeading>\n      </CardHeader>\n    </Card>\n  </PageContainer>\n  <PageContainer width=\"xl\" density=\"editorial\" gutters=\"editorial\">\n    <Card>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle>Extra large (80rem)</CardTitle>\n          <CardDescription>\n            Wide showcase and marketing layouts with generous editorial gutters.\n          </CardDescription>\n        </CardHeading>\n      </CardHeader>\n    </Card>\n  </PageContainer>\n</div>"
+        }
+      ]
+    },
     "page-indicator": {
       "id": "page-indicator",
       "name": "PageIndicator",
