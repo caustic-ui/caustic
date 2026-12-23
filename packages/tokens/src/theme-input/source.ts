@@ -81,6 +81,21 @@ export function tokenTypeRoles(): readonly (readonly [role: string, spec: TypeRo
   return out;
 }
 
+/** `iconTextRatio` and the icon scale: what sizes an icon from the text beside it. */
+export function tokenIconSizing(): {
+  readonly ratio: number;
+  readonly steps: readonly (readonly [step: string, px: number])[];
+  /** Roles that have an icon-only size: one step more than the icon beside their text. */
+  readonly onlyRoles: readonly string[];
+} {
+  const ratio = isRecord(values) ? values['iconTextRatio'] : undefined;
+  return {
+    ratio: required(typeof ratio === 'number' ? ratio : undefined, 'iconTextRatio'),
+    steps: Object.entries(required(tokenSizes('icon'), 'size.icon')),
+    onlyRoles: Object.keys(group('iconOnlyPair')),
+  };
+}
+
 /** `corner`: the --cs-corner-scale for squircle corners and for the best-fit circular arc. */
 export function tokenCorner(): { readonly squircle: number; readonly round: number } {
   const corner = numberRecord(group('corner'));

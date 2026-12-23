@@ -545,6 +545,12 @@ for (const [k, [fam, sz, lh, w, tr]] of Object.entries(T.type)) {
 }
 for (const [k, tr] of Object.entries(T.tracking)) root.push(v(`tracking-${k}`, `${tr}em`));
 for (const [k, w] of Object.entries(T.weight)) root.push(v(`weight-${k}`, w));
+// Icon size by text role (tokens.mjs textIconPair): beside a label, and in an icon-only button.
+const iconPairs = [
+  ...Object.entries(T.textIconPair).map(([role, step]) => [`icon-${role}`, step]),
+  ...Object.entries(T.iconOnlyPair).map(([role, step]) => [`icon-only-${role}`, step]),
+];
+for (const [name, step] of iconPairs) root.push(v(name, `var(--${P}-icon-${step})`));
 for (const [k, ch] of Object.entries(T.measure)) root.push(v(`measure-${k}`, ch));
 for (const [k, rem] of Object.entries(T.pageWidth)) root.push(v(`page-${k}`, rem));
 root.push('', '  /* blur, motion, opacity, z */');
@@ -705,6 +711,9 @@ const compactTypeDecls = Object.entries(T.typeCompact)
       `    --${P}-text-${role}: ${w} ${sz}px/${lh}px var(--${P}-font-${fam});`,
       `    --text-${role}: ${sz}px;`,
       `    --text-${role}--line-height: ${lh}px;`,
+      ...(T.textIconPair[role] === T.textIconPair[target]
+        ? []
+        : [`    --${P}-icon-${role}: var(--${P}-icon-${T.textIconPair[target]});`]),
     ];
   })
   .join('\n');
@@ -1096,6 +1105,9 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      iconTextRatio,
+      textIconPair,
+      iconOnlyPair,
       weight,
       tracking,
       measure,
@@ -1163,6 +1175,9 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      iconTextRatio,
+      textIconPair,
+      iconOnlyPair,
       weight,
       tracking,
       measure,
@@ -1312,6 +1327,8 @@ function tailwindTheme() {
   for (const k of Object.keys(T.size['field-compact']))
     add(`spacing-field-compact-${k}`, `var(--${P}-field-compact-${k})`);
   for (const k of Object.keys(T.size.icon)) add(`spacing-icon-${k}`, `var(--${P}-icon-${k})`);
+  // size-icon-body beside text-body; size-icon-only-body in an icon-only button.
+  for (const [name] of iconPairs) add(`spacing-${name}`, `var(--${P}-${name})`);
   for (const k of Object.keys(T.size.component)) add(`spacing-${k}`, `var(--${P}-size-${k})`);
   add('spacing-hit', `var(--${P}-hit-min)`);
   for (const k of Object.keys(T.shell)) add(`spacing-shell-${k}`, `var(--${P}-shell-${k})`);

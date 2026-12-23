@@ -95,7 +95,23 @@ export function themeTokenEntries(): [string, string][] {
     ...Object.entries(T.pageWidth).map(([k, v]): [string, string] => [`page-${k}`, v]),
     ...Object.entries(T.measure).map(([k, v]): [string, string] => [`measure-${k}`, v]),
     ...group('shell', T.shell),
+    ...iconPairEntries(),
     ...Object.entries(T.weight).map(([k, v]): [string, string] => [`weight-${k}`, String(v)]),
+  ];
+}
+
+/** The icon size tokens named by text role, with their default px: `icon-body` beside text, `icon-only-body` without a label. */
+function iconPairEntries(): [string, string][] {
+  const stepPx = (step: string) => px(T.size.icon[step] ?? 0);
+  return [
+    ...Object.entries(T.textIconPair).map(([k, step]): [string, string] => [
+      `icon-${k}`,
+      stepPx(step),
+    ]),
+    ...Object.entries(T.iconOnlyPair).map(([k, step]): [string, string] => [
+      `icon-only-${k}`,
+      stepPx(step),
+    ]),
   ];
 }
 
@@ -533,6 +549,23 @@ function buildTokenScalesData(): {
     '/** Values under data-density="compact" in the default theme, for the tokens that density changes. Display only. */',
     'export const THEME_TOKEN_COMPACT: Readonly<Partial<Record<ThemeToken, string>>> = {',
     fmtStringRecord(compactTokens),
+    '};',
+    '',
+    '/** Icon size over font size for an icon beside text (SZ3). */',
+    `export const ICON_TEXT_RATIO = ${T.iconTextRatio};`,
+    '',
+    '/** The icon step beside each type role in the default theme: font size x ICON_TEXT_RATIO, snapped to the icon scale. */',
+    'export const TEXT_ICON_PAIR: Readonly<Record<string, ThemeToken>> = {',
+    fmtStringRecord(
+      Object.entries(T.textIconPair).map(([k, step]): [string, string] => [k, `icon-${step}`]),
+    ),
+    '};',
+    '',
+    '/** The icon step of an icon-only button whose label would have the role: one step more. Roles at the last step are left out. */',
+    'export const ICON_ONLY_PAIR: Readonly<Record<string, ThemeToken>> = {',
+    fmtStringRecord(
+      Object.entries(T.iconOnlyPair).map(([k, step]): [string, string] => [k, `icon-${step}`]),
+    ),
     '};',
     '',
     '/** Below the responsive type breakpoint each of these type roles takes the size of the role it names. */',

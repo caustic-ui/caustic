@@ -4339,6 +4339,30 @@ export default {
       0
     ]
   },
+  "iconTextRatio": 1.15,
+  "textIconPair": {
+    "caption": "sm",
+    "small": "sm",
+    "body": "md",
+    "prose": "lg",
+    "title-sm": "lg",
+    "title": "xl",
+    "title-lg": "xl",
+    "stat": "xl",
+    "display": "xl",
+    "display-lg": "xl",
+    "code-sm": "sm",
+    "code": "sm"
+  },
+  "iconOnlyPair": {
+    "caption": "md",
+    "small": "md",
+    "body": "lg",
+    "prose": "xl",
+    "title-sm": "xl",
+    "code-sm": "md",
+    "code": "md"
+  },
   "weight": {
     "emphasis": 600
   },

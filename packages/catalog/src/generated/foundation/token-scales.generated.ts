@@ -341,6 +341,25 @@ export const THEME_TOKENS = [
   'shell-list-lg',
   'shell-inspector',
   'shell-toc',
+  'icon-caption',
+  'icon-small',
+  'icon-body',
+  'icon-prose',
+  'icon-title-sm',
+  'icon-title',
+  'icon-title-lg',
+  'icon-stat',
+  'icon-display',
+  'icon-display-lg',
+  'icon-code-sm',
+  'icon-code',
+  'icon-only-caption',
+  'icon-only-small',
+  'icon-only-body',
+  'icon-only-prose',
+  'icon-only-title-sm',
+  'icon-only-code-sm',
+  'icon-only-code',
   'weight-emphasis',
 ] as const;
 export type ThemeToken = (typeof THEME_TOKENS)[number];
@@ -419,6 +438,25 @@ export const THEME_TOKEN_DEFAULT: Readonly<Record<ThemeToken, string>> = {
   'shell-list-lg': '360px',
   'shell-inspector': '320px',
   'shell-toc': '200px',
+  'icon-caption': '14px',
+  'icon-small': '14px',
+  'icon-body': '16px',
+  'icon-prose': '20px',
+  'icon-title-sm': '20px',
+  'icon-title': '24px',
+  'icon-title-lg': '24px',
+  'icon-stat': '24px',
+  'icon-display': '24px',
+  'icon-display-lg': '24px',
+  'icon-code-sm': '14px',
+  'icon-code': '14px',
+  'icon-only-caption': '16px',
+  'icon-only-small': '16px',
+  'icon-only-body': '20px',
+  'icon-only-prose': '24px',
+  'icon-only-title-sm': '24px',
+  'icon-only-code-sm': '16px',
+  'icon-only-code': '16px',
   'weight-emphasis': '600',
 };
 
@@ -440,6 +478,36 @@ export const THEME_TOKEN_COMPACT: Readonly<Partial<Record<ThemeToken, string>>> 
   'row-lg': '36px',
   'row-xl': '40px',
   'row-2xl': '44px',
+};
+
+/** Icon size over font size for an icon beside text (SZ3). */
+export const ICON_TEXT_RATIO = 1.15;
+
+/** The icon step beside each type role in the default theme: font size x ICON_TEXT_RATIO, snapped to the icon scale. */
+export const TEXT_ICON_PAIR: Readonly<Record<string, ThemeToken>> = {
+  caption: 'icon-sm',
+  small: 'icon-sm',
+  body: 'icon-md',
+  prose: 'icon-lg',
+  'title-sm': 'icon-lg',
+  title: 'icon-xl',
+  'title-lg': 'icon-xl',
+  stat: 'icon-xl',
+  display: 'icon-xl',
+  'display-lg': 'icon-xl',
+  'code-sm': 'icon-sm',
+  code: 'icon-sm',
+};
+
+/** The icon step of an icon-only button whose label would have the role: one step more. Roles at the last step are left out. */
+export const ICON_ONLY_PAIR: Readonly<Record<string, ThemeToken>> = {
+  caption: 'icon-md',
+  small: 'icon-md',
+  body: 'icon-lg',
+  prose: 'icon-xl',
+  'title-sm': 'icon-xl',
+  'code-sm': 'icon-md',
+  code: 'icon-md',
 };
 
 /** Below the responsive type breakpoint each of these type roles takes the size of the role it names. */

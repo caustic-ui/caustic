@@ -103,6 +103,14 @@ export declare const type: Readonly<
 >;
 /** Type role → the role whose size it takes at or under the compact breakpoint. */
 export declare const typeCompact: Readonly<Record<string, string>>;
+/** Icon size over font size for an icon beside text. */
+export declare const iconTextRatio: number;
+/** The icon step for text of a font size in px. */
+export declare function textIconStep(sizePx: number): string;
+/** Type role → icon step beside its text. */
+export declare const textIconPair: Readonly<Record<string, string>>;
+/** Type role → icon step of an icon-only button whose label would have that role. */
+export declare const iconOnlyPair: Readonly<Record<string, string>>;
 /** Weights that are no part of a type role: emphasis inside body text. */
 export declare const weight: Readonly<Record<string, number>>;
 export declare const tracking: Readonly<Record<string, number>>;
