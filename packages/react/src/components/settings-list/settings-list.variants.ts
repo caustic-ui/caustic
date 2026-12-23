@@ -95,7 +95,7 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
         size: 'xs',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-12 [&>:not([data-slot=settings-list-row])]:py-8',
+          '[&>:not([data-slot=settings-list-row])]:px-step-12 [&>:not([data-slot=settings-list-row])]:py-8',
       },
       {
         size: 'sm',
@@ -113,7 +113,7 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
         size: 'lg',
         variant: ['surface', 'ghost'],
         className:
-          '[&>:not([data-slot=settings-list-row])]:px-24 [&>:not([data-slot=settings-list-row])]:py-16',
+          '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-16',
       },
     ],
     defaultVariants: { variant: 'surface', radius: 'md', gap: 'auto', size: 'md' },
@@ -137,10 +137,10 @@ export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'min-h-control-lg px-12',
+        xs: 'min-h-control-lg px-step-12',
         sm: 'min-h-40 px-card-sm',
         md: 'min-h-48 px-card',
-        lg: 'min-h-56 px-24',
+        lg: 'min-h-56 px-card',
       },
       layout: { inline: 'gap-8', stacked: '' },
       interactive: { true: `${OVERLAY_HOVER} ${OVERLAY_FOCUS}`, false: '' },

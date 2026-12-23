@@ -43,7 +43,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'The 2x jump between nested tiers outside archetype rhythm.',
   },
   SL3: {
-    rules: ['space-raw-step'],
+    rules: ['space-raw-step', 'space-surface-inset'],
+    gates: ['space.surface-inset', 'space.size-ladder'],
     gap: 'Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size.',
   },
   SL4: {

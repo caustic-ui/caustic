@@ -2,17 +2,23 @@
 // (`npx @caustic-ui/cli check`) and internal `packages/gateway` checks. Numeric scales derive from @caustic-ui/tokens
 // via ./token-scales.generated.ts so tokens, grammar, and static checks share one SSOT.
 import {
+  DENSITY_STEP_SCALE,
   HAIRLINE_LENGTHS_LIST,
   OFF_POLAR_STEPS_PX,
   SEMANTIC_GAP_PX,
   SEMANTIC_PAD_PX,
   SEMANTIC_SPACE_STEP_PX,
   SPACE_CANONICAL_PX,
+  SPACE_DENSITIES,
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
+  SURFACE_INSET_SCALE,
+  SURFACE_RATIO_INSET,
   SURFACE_RATIOS,
   surfaceRatioSpace,
   TYPE_ROLE_NAMES,
+  type SpaceDensity,
+  type SpaceDensityValues,
 } from '../foundation/token-scales.generated.ts';
 
 export { SEMANTIC_GAP_PX, SEMANTIC_PAD_PX, SEMANTIC_SPACE_STEP_PX };
@@ -60,7 +66,7 @@ function spaceRolePx(name: string): number | null {
   return null;
 }
 const TOP_PADDING_RE = new RegExp(
-  `^(?:pt|py|p)-(?:\\d+|card|card-sm|panel|section|section-lg|page|inset|${SEMANTIC_STEP_PATTERN}|\\[|\\()`,
+  `^(?:pt|py|p)-(?:\\d+|card|card-sm|panel|section|section-lg|page|inset|surface|step-\\d+|${SEMANTIC_STEP_PATTERN}|\\[|\\()`,
 );
 
 const isRatioRole = (role: string): role is keyof typeof SURFACE_RATIOS =>
@@ -91,7 +97,68 @@ export function gapPx(util: string, surfaceInset?: number): number | null {
   return m ? Number(m[1]) : null;
 }
 
-export function uniformPadPx(util: string): number | null {
+const perDensity = (at: (density: SpaceDensity) => number): SpaceDensityValues => ({
+  compact: at('compact'),
+  default: at('default'),
+  spacious: at('spacious'),
+});
+/**
+ * Pixels of a gap or padding utility in each density, or null when it is neither. A raw step is the same in all three, a
+ * role and a density step follow their table, and `p-surface` and the ratio roles follow the inset the surface states.
+ */
+export function spacePxByDensity(util: string, surfaceInset?: number): SpaceDensityValues | null {
+  const m = /^(gap(?:-[xy])?|p[xytrblse]?)-(.+)$/.exec(util);
+  const prefix = m?.[1];
+  const step = m?.[2];
+  if (prefix === undefined || step === undefined) return null;
+  const inset = SURFACE_INSET_SCALE[String(surfaceInset)] ?? SPACE_ROLE_SCALE[SURFACE_RATIO_INSET];
+  const read = (name: string, block: boolean): SpaceDensityValues | null => {
+    if (/^\d+$/.test(name)) return perDensity(() => Number(name));
+    if (name === 'surface') return inset;
+    if (isRatioRole(name)) return perDensity((d) => surfaceRatioSpace(name, inset[d]));
+    const densityStep = DENSITY_STEP_SCALE[/^step-(\d+)$/.exec(name)?.[1] ?? ''];
+    if (densityStep !== undefined) return densityStep;
+    const role = SPACE_ROLES.find((r) => r === name);
+    if (role !== undefined) {
+      const scale = SPACE_ROLE_SCALE[role];
+      return block && scale.y !== undefined ? scale.y : scale;
+    }
+    const size = SEMANTIC_SPACE_STEP_PX[name];
+    return size === undefined ? null : perDensity(() => size);
+  };
+  return read(step, /^p[ytb]$/.test(prefix));
+}
+
+/** A uniform padding that does not have the size of the inset its surface states. */
+export interface SurfacePadMismatch {
+  readonly inset: number;
+  readonly pad: string;
+  /** The densities they disagree in, with both sizes. */
+  readonly at: readonly { density: SpaceDensity; insetPx: number; padPx: number }[];
+}
+
+/**
+ * `surface-inset-<px>` beside a uniform padding of another size in some density: the ratio roles inside would be the share
+ * of an inset the surface does not have. A raw step (`p-24`) differs in compact, because the stated inset follows density.
+ * No padding, `p-0` and `p-px` pass: the parts of that surface pad themselves.
+ */
+export function surfacePadMismatch(utils: readonly string[]): SurfacePadMismatch | undefined {
+  const inset = surfaceInsetPx(utils);
+  const pad = utils.findLast((u) => /^p-/.test(u));
+  const wanted = SURFACE_INSET_SCALE[String(inset)];
+  if (inset === undefined || pad === undefined || wanted === undefined) return undefined;
+  const got = spacePxByDensity(pad, inset);
+  if (got === null || got.default === 0) return undefined;
+  const at = SPACE_DENSITIES.filter((d) => got[d] !== wanted[d]).map((density) => ({
+    density,
+    insetPx: wanted[density],
+    padPx: got[density],
+  }));
+  return at.length === 0 ? undefined : { inset, pad, at };
+}
+
+export function uniformPadPx(util: string, surfaceInset?: number): number | null {
+  if (util === 'p-surface') return spacePxByDensity(util, surfaceInset)?.default ?? null;
   if (util in SEMANTIC_PAD_PX) return SEMANTIC_PAD_PX[util] ?? null;
   const sem = util.match(/^p-(.+)$/);
   if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
@@ -284,6 +351,12 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
     gatewayRule: 'space.proximity',
     cliRule: 'layout-proximity',
     summary: 'Inner container gap must not exceed container padding (Law of Proximity)',
+  },
+  {
+    grammarId: 'SL3',
+    gatewayRule: 'space.surface-inset',
+    cliRule: 'space-surface-inset',
+    summary: 'A stated surface inset must have the size of the padding beside it in every density',
   },
   {
     grammarId: 'BL3',

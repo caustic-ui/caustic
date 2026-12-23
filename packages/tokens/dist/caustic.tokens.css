@@ -208,7 +208,13 @@
   --cs-space-turn-items: var(--cs-gap-sm);
   --cs-space-tool-rows: var(--cs-space-0);
 
-  /* surface insets and their ratio roles (surface-inset-<px>) */
+  /* density steps, then surface insets and their ratio roles (surface-inset-<px>) */
+  --cs-step-4: var(--cs-gap-xs);
+  --cs-step-8: var(--cs-gap-sm);
+  --cs-step-12: var(--cs-gap-md);
+  --cs-step-16: var(--cs-gap-lg);
+  --cs-step-24: var(--cs-gap-xl);
+  --cs-step-32: var(--cs-gap-2xl);
   --cs-surface-inset-8: var(--cs-gap-sm);
   --cs-surface-inset-8-header-body: var(--cs-gap-sm);
   --cs-surface-inset-8-blocks: var(--cs-gap-xs);
@@ -2011,6 +2017,12 @@
   --cs-inset-compact-x: var(--cs-gap-md);
   --cs-inset-regular-y: var(--cs-gap-lg);
   --cs-inset-regular-x: var(--cs-gap-lg);
+  --cs-step-4: var(--cs-space-2);
+  --cs-step-8: var(--cs-gap-xs);
+  --cs-step-12: var(--cs-gap-sm);
+  --cs-step-16: var(--cs-gap-md);
+  --cs-step-24: var(--cs-gap-lg);
+  --cs-step-32: var(--cs-gap-xl);
   --cs-surface-inset-8: var(--cs-gap-xs);
   --cs-surface-inset-8-header-body: var(--cs-gap-xs);
   --cs-surface-inset-12: var(--cs-gap-sm);

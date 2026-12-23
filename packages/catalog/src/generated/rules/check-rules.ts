@@ -23,6 +23,7 @@ export type CheckRuleId =
   | 'layout-card-soup'
   | 'layout-polar-ladder'
   | 'layout-proximity'
+  | 'space-surface-inset'
   | 'layout-hairline-padding'
   | 'space-role-misuse'
   | 'space-raw-step'
@@ -300,6 +301,17 @@ export const CHECK_RULES: CheckRule[] = [
       'a raw numeric step on `gap-*`, `gap-x-*`, `gap-y-*` or any padding (`p-*`, `px-*`, `py-*`, `pt-*` …) in files that use Caustic. Zero, the hairline steps up to two pixels (`gap-px`) and the off-ladder steps that `layout-polar-ladder` reports pass. Margins pass here; `layout-sibling-margin` covers them.',
     why: 'A raw step is named by its size, so it stays the same in every theme and density and says nothing about what the space is for. A role names the relationship (`gap-fields` between fields, `p-dialog` inside a dialog), and the theme sizes it.',
     fix: 'Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.',
+  },
+  {
+    id: 'space-surface-inset',
+    severity: 'warning',
+    scope: 'design-system',
+    description:
+      'A surface whose padding is not the inset it states: surface-inset-<px> beside a p-* of another size in some density.',
+    catches:
+      '`surface-inset-<px>` on an element whose uniform `p-*` has another size in compact, default or spacious density: a different step (`surface-inset-24 p-16`), or a raw step of the same number (`surface-inset-24 p-24`), which stays behind when compact density narrows the stated inset. `p-0`, `p-px` and no padding pass, because the parts pad themselves.',
+    why: '`gap-header-body`, `gap-blocks` and `gap-body-footer` are a share of the stated inset. When the padding is something else, the space inside the surface is in proportion to an inset it does not have.',
+    fix: 'Pad the surface with `p-surface`, which is always the stated inset, or with the inset role of the same size in every density (`surface-inset-24 p-card`, `surface-inset-16 p-popover`). Pad the header, body and footer bands of a surface with `px-surface` and `py-surface`.',
   },
   {
     id: 'layout-proximity',

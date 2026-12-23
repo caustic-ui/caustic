@@ -2856,9 +2856,16 @@
         {
           "id": "space-raw-step",
           "severity": "advisory"
+        },
+        {
+          "id": "space-surface-inset",
+          "severity": "warning"
         }
       ],
-      "gates": [],
+      "gates": [
+        "space.surface-inset",
+        "space.size-ladder"
+      ],
       "gap": "Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size."
     },
     "SL4": {

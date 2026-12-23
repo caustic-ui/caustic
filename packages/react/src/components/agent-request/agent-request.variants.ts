@@ -23,7 +23,8 @@ export type AgentRequestVariant = SurfaceVariant;
 // body-footer apart, and the blocks of the body blocks apart: 12 gives 12 / 8 / 8, 16 gives 12 / 8 / 12, 24 gives
 // 20 / 12 / 16. The root has no gap: the body and the footer carry the space above them, so a request without a body puts the
 // footer header-body under the header. The proposal's footer is a band under a hairline: the space on both sides of the line
-// is the divider role (24), never more than the inset.
+// is the divider role (24), never more than the inset, and its header line sits blocks under the top edge. A padding with
+// no inset role is p-surface, the stated inset, so it follows density with the parts.
 
 /** The soft face per tone (neutral is the grey face, surface-muted). */
 const SOFT: Record<Tone, string> = {
@@ -121,10 +122,10 @@ export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes
       radius: radiusClass,
       shadow: shadowFlatClass,
       size: {
-        xs: 'surface-inset-12 p-12',
+        xs: 'surface-inset-12 p-surface',
         sm: 'surface-inset-16 p-card-sm',
         md: 'surface-inset-24 p-card',
-        lg: 'surface-inset-32 p-32',
+        lg: 'surface-inset-32 p-surface',
       },
     },
     compoundVariants: [
@@ -176,8 +177,8 @@ export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = 
       radius: radiusClass,
       shadow: shadowFlatClass,
       size: {
-        xs: 'surface-inset-8 p-8',
-        sm: 'surface-inset-12 p-12',
+        xs: 'surface-inset-8 p-surface',
+        sm: 'surface-inset-12 p-surface',
         md: 'surface-inset-16 p-card-sm',
         lg: 'surface-inset-24 p-card',
       },
@@ -244,19 +245,19 @@ export const agentRequestHeaderVariants: VariantFn<AgentRequestHeaderVariantAxes
         kind: 'proposal',
         record: false,
         size: 'xs',
-        className: 'px-12 pt-8 pb-12 last:pb-8 text-caption',
+        className: 'px-surface pt-blocks pb-surface last:pb-blocks text-caption',
       },
       {
         kind: 'proposal',
         record: false,
         size: 'sm',
-        className: 'px-card-sm pt-12 pb-16 last:pb-12 text-small',
+        className: 'px-card-sm pt-blocks pb-surface last:pb-blocks text-small',
       },
       {
         kind: 'proposal',
         record: false,
         size: ['md', 'lg'],
-        className: 'px-card pt-16 pb-divider last:pb-16 text-body',
+        className: 'px-card pt-blocks pb-divider last:pb-blocks text-body',
       },
     ],
     defaultVariants: { kind: 'proposal', record: false, hasSubtitle: true, size: 'md' },
@@ -391,8 +392,8 @@ export const agentRequestBodyVariants: VariantFn<AgentRequestBodyVariantAxes> = 
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      { kind: 'proposal', size: 'xs', className: 'px-12 pb-12' },
-      { kind: 'proposal', size: 'sm', className: 'px-card-sm pb-16' },
+      { kind: 'proposal', size: 'xs', className: 'px-surface pb-surface' },
+      { kind: 'proposal', size: 'sm', className: 'px-card-sm pb-surface' },
       { kind: 'proposal', size: ['md', 'lg'], className: 'px-card pb-divider' },
     ],
     defaultVariants: { kind: 'proposal', size: 'md' },
@@ -437,8 +438,8 @@ export const agentRequestFooterVariants: VariantFn<AgentRequestFooterVariantAxes
     compoundVariants: [
       { kind: ['proposal', 'review'], size: ['xs', 'sm'], className: 'gap-buttons-sm' },
       { kind: ['proposal', 'review'], size: ['md', 'lg'], className: 'gap-buttons' },
-      { kind: 'proposal', size: 'xs', className: 'px-12 py-12' },
-      { kind: 'proposal', size: 'sm', className: 'px-card-sm py-16' },
+      { kind: 'proposal', size: 'xs', className: 'px-surface py-surface' },
+      { kind: 'proposal', size: 'sm', className: 'px-card-sm py-surface' },
       { kind: 'proposal', size: ['md', 'lg'], className: 'px-card py-divider' },
     ],
     defaultVariants: { kind: 'proposal', size: 'md' },

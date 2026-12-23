@@ -26,7 +26,8 @@ type CardVariantAxes = {
 // The space around the parts. The root gap is gap-blocks (between any two children); the header and the footer move that
 // gap to their own share of the inset: header to what follows it gap-header-body, body to footer gap-body-footer. A footer
 // right after the header follows the header rule. Before a divided footer the header or the body pads its own end, so the gap and
-// that padding are the space above the hairline (dividedSpace).
+// that padding are the space above the hairline (dividedSpace): the inset at xs and sm, the divider role at md. At lg the gap
+// alone is the divider.
 const partSpace = [
   '[&>[data-slot=card-header]:has(+:not([data-layout=divided]))]:mb-[calc(var(--spacing-header-body)-var(--spacing-blocks))]',
   '[&>:not([data-slot=card-header])+[data-slot=card-footer]:not([data-layout=divided])]:mt-[calc(var(--spacing-body-footer)-var(--spacing-blocks))]',
@@ -35,15 +36,15 @@ const partSpace = [
 const dividedSpace = {
   /** 8 + 4 = 12 at xs, 12 + 4 = 16 at sm. */
   inset:
-    '[&>:is([data-slot=card-header],[data-slot=card-body]):has(+[data-slot=card-footer][data-layout=divided])]:pb-4',
-  /** 16 + 8 = 24. At lg the gap alone is 24. */
-  md: '[&>:is([data-slot=card-header],[data-slot=card-body]):has(+[data-slot=card-footer][data-layout=divided])]:pb-8',
+    '[&>:is([data-slot=card-header],[data-slot=card-body]):has(+[data-slot=card-footer][data-layout=divided])]:pb-[calc(var(--spacing-surface)-var(--spacing-blocks))]',
+  /** 16 + 8 = 24. */
+  md: '[&>:is([data-slot=card-header],[data-slot=card-body]):has(+[data-slot=card-footer][data-layout=divided])]:pb-[calc(var(--spacing-divider)-var(--spacing-blocks))]',
 };
 
 /**
  * The card root: one inset, stepped by size, and the space between the parts as a share of it (surface-inset): inset /
  * header to body / blocks / body to footer is xs 12 / 12 / 8 / 8, sm 16 / 12 / 12 / 8, md 24 / 20 / 16 / 12 and
- * lg 32 / 28 / 24 / 16. Also its radius, its elevation and its emphasis (variant).
+ * lg 32 / 28 / 24 / 16. In compact density each inset is one step narrower and the shares follow. Also its radius, its elevation and its emphasis (variant).
  * - surface (default): pure borderless matte surface fill (bg-surface); luminance separates it from the page canvas.
  * - outline: transparent schematic container with a crisp 1px border (inset-ring-border; hover:inset-ring-border-strong).
  */
@@ -52,10 +53,10 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'surface-inset-12 gap-blocks p-12',
+        xs: 'surface-inset-12 gap-blocks p-surface',
         sm: 'surface-inset-16 gap-blocks p-card-sm',
         md: 'surface-inset-24 gap-blocks p-card',
-        lg: 'surface-inset-32 gap-blocks p-32',
+        lg: 'surface-inset-32 gap-blocks p-surface',
       },
       variant: {
         surface: 'bg-surface',
@@ -118,9 +119,9 @@ export const cardFooterVariants: VariantFn<CardFooterVariantAxes> = cva(
         end: 'justify-end',
         divided: [
           '-mx-[calc(var(--spacing-card)-1px)] -mb-[calc(var(--spacing-card)-1px)] border-t border-border-subtle px-card py-divider',
-          'group-data-[size=xs]/card:-mx-[calc(var(--spacing-gap-md)-1px)] group-data-[size=xs]/card:-mb-[calc(var(--spacing-gap-md)-1px)] group-data-[size=xs]/card:px-12 group-data-[size=xs]/card:py-12',
-          'group-data-[size=sm]/card:-mx-[calc(var(--spacing-card-sm)-1px)] group-data-[size=sm]/card:-mb-[calc(var(--spacing-card-sm)-1px)] group-data-[size=sm]/card:px-card-sm group-data-[size=sm]/card:py-16',
-          'group-data-[size=lg]/card:-mx-[calc(var(--spacing-gap-2xl)-1px)] group-data-[size=lg]/card:-mb-[calc(var(--spacing-gap-2xl)-1px)] group-data-[size=lg]/card:px-32',
+          'group-data-[size=xs]/card:-mx-[calc(var(--spacing-surface)-1px)] group-data-[size=xs]/card:-mb-[calc(var(--spacing-surface)-1px)] group-data-[size=xs]/card:px-surface group-data-[size=xs]/card:py-surface',
+          'group-data-[size=sm]/card:-mx-[calc(var(--spacing-card-sm)-1px)] group-data-[size=sm]/card:-mb-[calc(var(--spacing-card-sm)-1px)] group-data-[size=sm]/card:px-card-sm group-data-[size=sm]/card:py-surface',
+          'group-data-[size=lg]/card:-mx-[calc(var(--spacing-surface)-1px)] group-data-[size=lg]/card:-mb-[calc(var(--spacing-surface)-1px)] group-data-[size=lg]/card:px-surface',
         ],
         block: '[&>*]:flex-1',
       },

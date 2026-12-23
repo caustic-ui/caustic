@@ -57,6 +57,8 @@ export declare const spaceRoleScale: Readonly<
 >;
 export declare const surfaceRatioInset: string;
 export declare const surfaceRatios: Readonly<Record<string, number>>;
+/** Ladder steps that narrow in compact density, by default px. */
+export declare const densitySteps: Readonly<Record<string, SpaceDensityValues>>;
 /** Insets a surface can state, by default px: their px per density. */
 export declare const surfaceInsetScale: Readonly<Record<string, SpaceDensityValues>>;
 export declare const surfaceInsets: readonly number[];

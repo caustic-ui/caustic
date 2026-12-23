@@ -581,6 +581,16 @@ export const SURFACE_RATIOS: Readonly<Record<SurfaceRatioRole, number>> = {
   'body-footer': 0.5,
 };
 
+/** Ladder steps that narrow in compact density (`px-step-12`), by their default px: the sizes beside a role. */
+export const DENSITY_STEP_SCALE: Readonly<Record<string, SpaceDensityValues>> = {
+  '4': { compact: 2, default: 4, spacious: 4 },
+  '8': { compact: 4, default: 8, spacious: 8 },
+  '12': { compact: 8, default: 12, spacious: 12 },
+  '16': { compact: 12, default: 16, spacious: 16 },
+  '24': { compact: 16, default: 24, spacious: 24 },
+  '32': { compact: 24, default: 32, spacious: 32 },
+};
+
 /** Insets a surface states with `surface-inset-<px>`, by their default px. Padding beside it must have the same sizes. */
 export const SURFACE_INSET_SCALE: Readonly<Record<string, SpaceDensityValues>> = {
   '8': { compact: 4, default: 8, spacious: 8 },

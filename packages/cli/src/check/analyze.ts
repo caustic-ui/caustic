@@ -27,6 +27,7 @@ import {
   isSlotOverrideClass,
   isSurfaceOrWashBgClass,
   surfaceInsetPx,
+  surfacePadMismatch,
   uniformPadPx,
   type Catalog,
   type CatalogComponent,
@@ -1584,6 +1585,7 @@ export function analyzeFile(
     const needDepth = enabled.has('geometry-depth-double');
     const needBoundaryDouble = enabled.has('geometry-boundary-double');
     const needProx = enabled.has('layout-proximity');
+    const needSurfaceInset = usesCaustic && enabled.has('space-surface-inset');
     const needHairline = enabled.has('layout-hairline-padding');
     const needFullRadius = enabled.has('geometry-container-full-radius');
     const needHeadingBal = enabled.has('typo-heading-balance');
@@ -1594,6 +1596,7 @@ export function analyzeFile(
       !needDepth &&
       !needBoundaryDouble &&
       !needProx &&
+      !needSurfaceInset &&
       !needHairline &&
       !needFullRadius &&
       !needHeadingBal &&
@@ -1716,7 +1719,7 @@ export function analyzeFile(
           if (bleed) negBleeds.add(Number(bleed[1]));
           const g = gapPx(t.utility, surfaceInset);
           if (g !== null && (maxGap === null || g > maxGap.px)) maxGap = { px: g, t };
-          const p = uniformPadPx(t.utility);
+          const p = uniformPadPx(t.utility, surfaceInset);
           if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, t };
         }
         if (maxGap && minPad && maxGap.px > minPad.px && !negBleeds.has(minPad.px)) {
@@ -1729,6 +1732,26 @@ export function analyzeFile(
           );
           break;
         }
+      }
+    }
+
+    if (needSurfaceInset) {
+      for (const branch of branches) {
+        const rest = branch.filter((t) => t.variants.length === 0);
+        const mismatch = surfacePadMismatch(rest.map((t) => t.utility));
+        const stated = rest.findLast((t) => t.utility.startsWith('surface-inset-'));
+        if (!mismatch || !stated) continue;
+        const sizes = mismatch.at
+          .map((m) => `${m.density} inset ${m.insetPx}px, padding ${m.padPx}px`)
+          .join('; ');
+        report(
+          'space-surface-inset',
+          stated.at,
+          `${stated.cls} ${mismatch.pad}`,
+          `"${stated.cls}" does not match its padding "${mismatch.pad}" (${sizes}), so the space between its parts is a share of an inset it does not have.`,
+          'Pad the surface with p-surface, or with the inset role that has the same size in every density (p-card for 24, p-card-sm or p-popover for 16).',
+        );
+        break;
       }
     }
 

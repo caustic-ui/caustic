@@ -3526,6 +3526,38 @@ export default {
     "body-footer": 0.5
   },
   "surfaceRatioInset": "card",
+  "densitySteps": {
+    "4": {
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "8": {
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "12": {
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "16": {
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "24": {
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "32": {
+      "compact": 24,
+      "default": 32,
+      "spacious": 32
+    }
+  },
   "surfaceInsetScale": {
     "8": {
       "compact": 4,
@@ -3607,6 +3639,12 @@ export default {
       "inset-compact-x": 16,
       "inset-regular-y": 24,
       "inset-regular-x": 24,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 24,
+      "step-32": 32,
       "surface-inset-8": 8,
       "surface-inset-8-header-body": 8,
       "surface-inset-8-blocks": 4,
@@ -3681,6 +3719,12 @@ export default {
       "inset-compact-x": 16,
       "inset-regular-y": 24,
       "inset-regular-x": 24,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 24,
+      "step-32": 32,
       "surface-inset-8": 8,
       "surface-inset-8-header-body": 8,
       "surface-inset-8-blocks": 4,
@@ -3755,6 +3799,12 @@ export default {
       "inset-compact-x": 16,
       "inset-regular-y": 24,
       "inset-regular-x": 24,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 24,
+      "step-32": 32,
       "surface-inset-8": 8,
       "surface-inset-8-header-body": 8,
       "surface-inset-8-blocks": 4,
@@ -3829,6 +3879,12 @@ export default {
       "inset-compact-x": 12,
       "inset-regular-y": 16,
       "inset-regular-x": 16,
+      "step-4": 2,
+      "step-8": 4,
+      "step-12": 8,
+      "step-16": 12,
+      "step-24": 16,
+      "step-32": 24,
       "surface-inset-8": 4,
       "surface-inset-8-header-body": 4,
       "surface-inset-8-blocks": 4,
@@ -3903,6 +3959,12 @@ export default {
       "inset-compact-x": 16,
       "inset-regular-y": 20,
       "inset-regular-x": 20,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 20,
+      "step-32": 28,
       "surface-inset-8": 8,
       "surface-inset-8-header-body": 8,
       "surface-inset-8-blocks": 4,

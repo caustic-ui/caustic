@@ -70,7 +70,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 
 ### SL3: Relationship-to-Role Decision Table
 
-> Checks: `space-raw-step` advisory. Not caught, review by eye: Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size.
+> Checks: `space-raw-step` advisory, `space-surface-inset` warning. Component gates (Caustic source): `space.surface-inset`, `space.size-ladder`. Not caught, review by eye: Which relationship row a space belongs to; the rule only points at raw steps that name no relationship, and its candidates are guesses by size.
 
 Pick the role by relationship; the theme and density set its size.
 

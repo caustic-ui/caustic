@@ -31,9 +31,18 @@ export const messageVariants: VariantFn<MessageVariantAxes> = cva(
       },
     },
     compoundVariants: [
-      { variant: ['soft', 'subtle', 'outline'], size: 'sm', className: 'px-12 py-8' },
+      // md is the bubble role; the sizes beside it are density steps: 12/8, 16/12, 24/16, and 8/4, 12/8, 16/12 in compact density.
+      {
+        variant: ['soft', 'subtle', 'outline'],
+        size: 'sm',
+        className: 'px-step-12 py-step-8',
+      },
       { variant: ['soft', 'subtle', 'outline'], size: 'md', className: 'px-bubble py-bubble' },
-      { variant: ['soft', 'subtle', 'outline'], size: 'lg', className: 'px-24 py-16' },
+      {
+        variant: ['soft', 'subtle', 'outline'],
+        size: 'lg',
+        className: 'px-step-24 py-step-16',
+      },
     ],
     defaultVariants: { variant: 'soft', radius: 'md', size: 'md' },
   },

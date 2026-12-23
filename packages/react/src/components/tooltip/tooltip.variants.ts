@@ -13,10 +13,10 @@ export const tooltipVariants: VariantFn<TooltipVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'min-h-control-sm gap-8 px-8 py-4 text-caption',
-        sm: 'min-h-control-sm px-8 py-4 text-small',
-        md: 'min-h-control-md px-tooltip py-8 text-small',
-        lg: 'min-h-control-lg px-tooltip py-8 text-body',
+        xs: 'min-h-control-sm gap-8 px-step-8 py-step-4 text-caption',
+        sm: 'min-h-control-sm px-step-8 py-step-4 text-small',
+        md: 'min-h-control-md px-tooltip py-step-8 text-small',
+        lg: 'min-h-control-lg px-tooltip py-step-8 text-body',
       },
     },
     defaultVariants: { size: 'md' },

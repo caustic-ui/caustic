@@ -114,7 +114,8 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
       {
         glyph: true,
         size: 'xs',
-        className: 'min-h-56 gap-4 px-12 py-8 [&_[data-slot=choice-tiles-title]]:text-small',
+        className:
+          'min-h-56 gap-icon-text-sm px-12 py-8 [&_[data-slot=choice-tiles-title]]:text-small',
       },
       {
         glyph: true,

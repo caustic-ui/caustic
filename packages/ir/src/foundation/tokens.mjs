@@ -583,22 +583,28 @@ export function surfaceRatioSpace(role, insetPx) {
   // The epsilon keeps 5/6 x 24 = 19.999… on 20 and an exact half (1/2 x 12 = 6) going up.
   return Math.floor((ratio * insetPx) / 4 + 0.5 + 1e-9) * 4;
 }
-// The insets a surface states with `surface-inset-<px>`, named by their default size. The utility sets the three ratio
-// roles and the padding `p-surface` for everything inside that surface, so gap-blocks is 12 in a 16px card and 16 in a
-// 24px one; a nested surface states its own inset. 8 is the smallest surface (AgentRequest permission xs).
-// An inset follows density the way the inset roles do: compact is one step down (24 is 16, as `card`), spacious is the
-// default. So a surface stays in proportion with its padding in every density when that padding is a role with the same
-// sizes (p-card in surface-inset-24) or p-surface, and the sizes of one component stay apart (12, 16, 24, 32 become 8,
-// 12, 16, 24). A raw step beside it (p-24) would stay behind; the gateway rule space.surface-inset reports it.
-// The ratio values are written at build time because CSS round() is newer than the oldest supported Chrome (113,
-// FOUNDATION.md).
-export const surfaceInsetScale = {
+// Density steps: one step of the ladder that narrows with compact density, named by its default size (step-12 is 12, and 8
+// in compact). They are for the sizes beside a role in one component: when md is px-bubble, sm is px-step-12, so the two do
+// not meet at 12 when the role narrows. A raw step (px-12) has one size in every density and names no relation to one.
+export const densitySteps = {
+  4: { compact: 2, default: 4, spacious: 4 },
   8: { compact: 4, default: 8, spacious: 8 },
   12: { compact: 8, default: 12, spacious: 12 },
   16: { compact: 12, default: 16, spacious: 16 },
   24: { compact: 16, default: 24, spacious: 24 },
   32: { compact: 24, default: 32, spacious: 32 },
 };
+// The insets a surface states with `surface-inset-<px>`: the density steps from 8, named by their default size. The utility
+// sets the three ratio roles and the padding `p-surface` for everything inside that surface, so gap-blocks is 12 in a 16px
+// card and 16 in a 24px one; a nested surface states its own inset. 8 is the smallest surface (AgentRequest permission xs).
+// The stated inset narrows in compact density as the inset roles do (24 is 16, as `card`), so a surface stays in proportion
+// with its padding when that padding is p-surface or a role of the same sizes (p-card in surface-inset-24). A raw step
+// beside it (p-24) would stay behind; the gateway rule space.surface-inset reports it.
+// The ratio values are written at build time because CSS round() is newer than the oldest supported Chrome (113,
+// FOUNDATION.md).
+export const surfaceInsetScale = Object.fromEntries(
+  Object.entries(densitySteps).filter(([step]) => Number(step) >= 8),
+);
 export const surfaceInsets = Object.keys(surfaceInsetScale).map(Number);
 // Paddings that are no role but sit beside one and must keep their distance from it: section-lg is the size above section,
 // which reaches 64 in spacious. The container insets (cs-inset-compact, cs-inset-regular) are the card-sm and card paddings.
@@ -666,8 +672,8 @@ export function spaceRolesAt(level) {
 }
 /**
  * The CSS variables density sets, without the prefix, in px at a level: roles (a role that reuses a surface padding sets
- * that padding; an alias reads its target and is not here), the paddings beside them, and the surface insets with their
- * ratio roles.
+ * that padding; an alias reads its target and is not here), the paddings beside them, the density steps, and the surface
+ * insets with their ratio roles.
  */
 export function densitySpaceVars(level) {
   const out = {};
@@ -684,6 +690,8 @@ export function densitySpaceVars(level) {
     out[name] = levelValue(values, level);
   for (const [name, role] of Object.entries(insetFollowers))
     for (const axis of ['y', 'x']) out[`inset-${name}-${axis}`] = roles[role].px;
+  for (const [name, values] of Object.entries(densitySteps))
+    out[`step-${name}`] = levelValue(values, level);
   for (const [name, values] of Object.entries(surfaceInsetScale)) {
     const inset = levelValue(values, level);
     out[`surface-inset-${name}`] = inset;

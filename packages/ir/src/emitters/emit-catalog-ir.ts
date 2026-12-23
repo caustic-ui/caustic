@@ -237,9 +237,11 @@ function densityCssProblems(rootCss: string): string[] {
       }
     }
     for (const [name, values] of Object.entries(T.spaceFollowers)) check(name, values[density]);
+    for (const [name, values] of Object.entries(T.densitySteps))
+      check(`step-${name}`, values[density]);
   }
   for (const name of ruleVars(rootCss, ':root[data-density="desktop"]').keys())
-    if (/^--cs-(?:space|pad|gap|surface-inset|inset)-/.test(name))
+    if (/^--cs-(?:space|pad|gap|step|surface-inset|inset)-/.test(name))
       problems.push(`G-13 desktop density sets ${name}; it keeps the default spacing`);
   return problems;
 }
@@ -590,6 +592,16 @@ function buildTokenScalesData(): {
     'export const SURFACE_RATIOS: Readonly<Record<SurfaceRatioRole, number>> = {',
     Object.entries(T.surfaceRatios)
       .map(([role, ratio]) => `  ${fmtKey(role)}: ${ratio},`)
+      .join('\n'),
+    '};',
+    '',
+    '/** Ladder steps that narrow in compact density (`px-step-12`), by their default px: the sizes beside a role. */',
+    'export const DENSITY_STEP_SCALE: Readonly<Record<string, SpaceDensityValues>> = {',
+    Object.entries(T.densitySteps)
+      .map(
+        ([k, d]) =>
+          `  ${fmtKey(k)}: { compact: ${d.compact}, default: ${d.default}, spacious: ${d.spacious} },`,
+      )
       .join('\n'),
     '};',
     '',

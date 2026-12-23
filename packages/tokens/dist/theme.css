@@ -270,6 +270,12 @@
   --spacing-turns: var(--cs-space-turns);
   --spacing-turn-items: var(--cs-space-turn-items);
   --spacing-tool-rows: var(--cs-space-tool-rows);
+  --spacing-step-4: var(--cs-step-4);
+  --spacing-step-8: var(--cs-step-8);
+  --spacing-step-12: var(--cs-step-12);
+  --spacing-step-16: var(--cs-step-16);
+  --spacing-step-24: var(--cs-step-24);
+  --spacing-step-32: var(--cs-step-32);
   --spacing-surface: var(--cs-pad-card);
   --spacing-row-xs: var(--cs-row-xs);
   --spacing-row-sm: var(--cs-row-sm);
