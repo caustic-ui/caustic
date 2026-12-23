@@ -18,7 +18,7 @@ export interface FontOption {
 }
 
 // Type roles use 400 and 500, emphasis inside body text 600 (--cs-weight-emphasis). A variable family serves all three
-// from one file; only Poppins, IBM Plex Serif and IBM Plex Mono add a file for 600. A family that has no 600 asks for the
+// from one file; only Poppins, IBM Plex Serif and IBM Plex Mono add a file for 600, and Open Sans answers with a larger one. A family that has no 600 asks for the
 // two it has, and its emphasis falls back to the browser's own bold.
 const W456 = '400;500;600';
 const W45 = '400;500';

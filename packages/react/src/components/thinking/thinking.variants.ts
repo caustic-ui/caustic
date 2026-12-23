@@ -21,10 +21,15 @@ export const thinkingVerbVariants: StaticVariantFn = cva(
 );
 export const thinkingPreviewVariants: StaticVariantFn = cva('min-w-0 truncate text-text-tertiary');
 
-/** Inner padding shell inside the reveal clip so the body carries no sibling margins and collapses to zero height when closed. */
-export const thinkingBodyWrapVariants: StaticVariantFn = cva('ps-8 pt-4');
+/**
+ * The shell inside the reveal clip: the columns of the head (glyph, gap, text), so the thought starts directly under the verb in
+ * every density and type scale. The 2px rule runs under the centre of the glyph.
+ */
+export const thinkingBodyWrapVariants: StaticVariantFn = cva(
+  'relative grid grid-cols-[var(--cs-icon-body)_minmax(0,1fr)] gap-icon-text pt-4 before:absolute before:top-4 before:bottom-0 before:start-[calc(var(--cs-icon-body)/2-1px)] before:w-2 before:bg-border-subtle',
+);
 
-/** The thought: the rule is 8px in and 2px wide, and the padding is what is left of glyph plus gap, so the text starts directly under the verb. */
+/** The thought, in the text column. */
 export const thinkingBodyVariants: StaticVariantFn = cva(
-  'max-h-stream-max-h min-w-0 max-w-measure-prose overflow-y-auto whitespace-pre-wrap border-l-2 border-border-subtle py-4 pl-[calc(var(--cs-icon-body)+var(--cs-space-icon-text)-var(--cs-space-8)-2px)] text-body text-pretty text-text-tertiary [overflow-wrap:anywhere] [&_:is(b,strong)]:font-emphasis [&_:is(b,strong)]:text-text',
+  'col-start-2 max-h-stream-max-h min-w-0 max-w-measure-prose overflow-y-auto whitespace-pre-wrap py-4 text-body text-pretty text-text-tertiary [overflow-wrap:anywhere] [&_:is(b,strong)]:font-emphasis [&_:is(b,strong)]:text-text',
 );

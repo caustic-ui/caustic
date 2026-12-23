@@ -48,7 +48,8 @@ const GLYPH_COLUMN = 'grid-cols-[var(--cs-size-check)_1fr_auto]';
 const ROW_SIZE = {
   xs: `${GLYPH_COLUMN} min-h-24 gap-icon-text text-caption`,
   sm: `${GLYPH_COLUMN} min-h-24 gap-icon-text text-small font-medium`,
-  md: `${GLYPH_COLUMN} min-h-32 gap-icon-text text-body`,
+  // The check column, or the glyph of body text when a larger type scale makes it wider.
+  md: 'grid-cols-[max(var(--cs-size-check),var(--cs-icon-body))_1fr_auto] min-h-32 gap-icon-text text-body',
   // The glyph of prose text is wider than the check column.
   lg: 'grid-cols-[var(--cs-icon-prose)_1fr_auto] min-h-36 gap-12 text-prose',
 } as const;

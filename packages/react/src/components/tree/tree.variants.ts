@@ -4,7 +4,7 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // A tree of rows (files and folders, outlines). Rows are flat siblings in the DOM (aria-level, aria-setsize and
 // aria-posinset carry the structure), so every row is one grid line and the indent is drawn per row: one tree-indent box
-// per level before the disclosure box. The disclosure box and the icon box are each one icon-md wide and 1lh tall, so the
+// per level before the disclosure box. The disclosure box and the icon box are each one icon wide (the icon of body text, icon-md on sm) and 1lh tall, so the
 // glyphs centre on the first line of the label at both sizes.
 
 export type TreeSize = 'sm' | 'md';
@@ -72,25 +72,27 @@ export const treeIndent: VariantFn<TreeIndentVariantAxes> = cva(
 
 type TreeToggleVariantAxes = { size?: TreeSize };
 
-/** The disclosure box: one icon-md wide, 1lh tall; the chevron takes the icon size of the label and turns a quarter when the branch is open. */
+/** The disclosure box: one icon wide, 1lh tall; the chevron takes the icon size of the label and turns a quarter when the branch is open. */
 export const treeToggle: VariantFn<TreeToggleVariantAxes> = cva(
-  'inline-grid h-lh w-icon-md flex-none place-items-center text-text-tertiary [&_svg]:transition-[rotate] [&_svg]:duration-quick [&_svg]:ease-out motion-reduce:[&_svg]:transition-none group-aria-expanded/tree-row:[&_svg]:rotate-90',
+  'inline-grid h-lh flex-none place-items-center text-text-tertiary [&_svg]:transition-[rotate] [&_svg]:duration-quick [&_svg]:ease-out motion-reduce:[&_svg]:transition-none group-aria-expanded/tree-row:[&_svg]:rotate-90',
   {
-    variants: { size: { sm: '[&_svg]:size-icon-small', md: '[&_svg]:size-icon-body' } },
+    variants: {
+      size: { sm: 'w-icon-md [&_svg]:size-icon-small', md: 'w-icon-body [&_svg]:size-icon-body' },
+    },
     defaultVariants: { size: 'md' },
   },
 );
 
 type TreeIconVariantAxes = { size?: TreeSize };
 
-/** The leading glyph box: one icon-md wide, 1lh tall, text-tertiary; the glyph takes the icon size of the label. */
+/** The leading glyph box: one icon wide, 1lh tall, text-tertiary; the glyph takes the icon size of the label. */
 export const treeIcon: VariantFn<TreeIconVariantAxes> = cva(
-  'inline-grid h-lh w-icon-md flex-none place-items-center text-text-tertiary group-aria-disabled/tree-row:text-text-disabled',
+  'inline-grid h-lh flex-none place-items-center text-text-tertiary group-aria-disabled/tree-row:text-text-disabled',
   {
     variants: {
       size: {
-        sm: '[&_svg]:size-icon-small',
-        md: '[&_svg]:size-icon-body',
+        sm: 'w-icon-md [&_svg]:size-icon-small',
+        md: 'w-icon-body [&_svg]:size-icon-body',
       },
     },
     defaultVariants: { size: 'md' },
