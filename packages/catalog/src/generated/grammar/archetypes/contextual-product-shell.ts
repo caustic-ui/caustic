@@ -29,7 +29,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     collapseBelow: {
       value: 900,
       unit: 'px',
-      reason: 'AppShell sidebars, SplitLayout and ResizableSplit stack below this viewport width.',
+      reason: 'Below this viewport width the side panes leave the work stage too narrow to read.',
     },
   },
   zones: [
@@ -51,7 +51,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       border: 'hairline',
       span: 'w-shell-sidebar-md collapsible left rail',
       accepts: { tiers: ['panel'], families: ['navigation-frame', 'collection'] },
-      role: 'Tree or workspace hierarchy rail with independent vertical scroll.',
+      role: 'Navigation rail for the workspace hierarchy, with independent vertical scroll.',
     },
     {
       slot: 'work-stage',
