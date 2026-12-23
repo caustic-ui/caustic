@@ -21,11 +21,11 @@ export const entry: CatalogEntryInput = defineEntry({
     placement:
       'Edge the sheet attaches to: right or left (side sheet) or bottom (bottom sheet with the grabber).',
     padding:
-      'Inset of the header, body and footer: sm 12, md 16, lg 20. Unset follows size (xs 10, sm 12, md 14, lg 16). Without dividers the content starts 4px under the title (6 at lg).',
+      'Inset of the header, body and footer: sm 16, md 24, lg 32. Unset follows size (xs and sm 16, md and lg 24). Without dividers the body starts 12, 20 or 28 under the header and the footer sits 8, 12 or 16 under the body.',
     radius:
       'Corner radius. Unset = the placement radius (right lg; bottom xl on the top corners, lg below).',
     shadow: 'Height shadow of the surface.',
-    size: 'Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), band padding, body gap and title.',
+    size: 'Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), the inset and the title.',
     container:
       'Mount and scope the sheet inside this container element instead of the viewport. Sibling children of container become inert while the rest of the workspace stays interactive.',
     open: 'Controlled open state.',

@@ -30,7 +30,7 @@ type TreeRowVariantAxes = { size?: TreeSize };
  */
 export const treeRow: VariantFn<TreeRowVariantAxes> = cva(
   [
-    'group/tree-row relative flex min-w-0 cursor-default select-none items-center gap-4 rounded-sm px-8 font-ui text-text outline-none',
+    'group/tree-row relative flex min-w-0 cursor-default select-none items-center gap-icon-text-sm rounded-sm px-8 font-ui text-text outline-none',
     'transition-control hover:bg-fill-hover',
     'aria-selected:bg-fill-selected aria-selected:hover:bg-fill-selected',
     'focus-visible:shadow-focus',
@@ -117,7 +117,7 @@ type TreeNoteVariantAxes = { size?: TreeSize };
  * height, padding and boxes as a row; text-tertiary, no hover, not focusable.
  */
 export const treeNote: VariantFn<TreeNoteVariantAxes> = cva(
-  'flex min-w-0 select-none items-center gap-4 px-8 font-ui text-text-tertiary',
+  'flex min-w-0 select-none items-center gap-icon-text-sm px-8 font-ui text-text-tertiary',
   {
     variants: {
       size: {

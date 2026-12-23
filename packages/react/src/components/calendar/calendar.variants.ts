@@ -36,7 +36,7 @@ export const calendarHeaderVariants: StaticVariantFn = cva(
 
 /** The title is a button that opens the month/year picker: the month title plus a small chevron, neutral.hover on hover. */
 export const calendarTitleVariants: StaticVariantFn = cva(
-  'group inline-flex h-control-lg items-center gap-4 rounded-sm px-8 text-body font-medium text-text outline-none transition-control hover:bg-fill-hover focus-visible:focus-ring data-[state=open]:bg-fill-hover',
+  'group inline-flex h-control-lg items-center gap-icon-text-sm rounded-sm px-8 text-body font-medium text-text outline-none transition-control hover:bg-fill-hover focus-visible:focus-ring data-[state=open]:bg-fill-hover',
 );
 
 /** No column gap: the range span is one continuous box per week. The rows keep a 4px Polar breathing gap. */

@@ -49,17 +49,18 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
       // Interactive chip height ladder: control-sm / control-md / control-lg / field-md (24 / 28 / 32 / 36),
       // text caption / small / body / body, inline padding 8 / 12 / 12 / 16, gap 4 / 4 / 8 / 8. Icon boxes: chipIconVariants.
       size: {
-        xs: 'h-control-sm gap-4 px-8 text-caption font-medium',
-        sm: 'h-control-md gap-4 px-12 text-small font-medium',
-        md: 'h-control-lg gap-8 px-12 text-body font-medium',
-        lg: 'h-field-md gap-8 px-16 text-body font-medium',
+        xs: 'h-control-sm gap-icon-text-sm px-8 text-caption font-medium',
+        sm: 'h-control-md gap-icon-text-sm px-12 text-small font-medium',
+        md: 'h-control-lg gap-icon-text px-12 text-body font-medium',
+        lg: 'h-field-md gap-icon-text px-16 text-body font-medium',
       },
       // A removable chip ends on the × target: the end padding is the space that keeps the target concentric (removable
       // compounds below).
       removable: { true: '', false: '' },
       token: { true: '', false: '' },
       // Set by Chip: a chip is a button (onClick, pressed or defaultPressed) or a static span.
-      interactive: { true: 'cursor-pointer press', false: '' },
+      // The height follows density, but a button never goes under the 24px target (xs is 22 in compact density).
+      interactive: { true: 'min-h-hit cursor-pointer press', false: '' },
     },
     compoundVariants: [
       // Neutral: soft and outline invert on.

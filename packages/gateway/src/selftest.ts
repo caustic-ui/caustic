@@ -881,6 +881,30 @@ const spatialCases: SpatialCase[] = [
     ),
   },
   {
+    rule: 'space.proximity',
+    hit: false,
+    name: 'gap-blocks follows the inset of its surface: 8 in a 12px surface',
+    src: v(
+      "export const cardVariants = cva('flex flex-col', { variants: { size: { xs: 'surface-inset-12 gap-blocks p-12' } } });",
+    ),
+  },
+  {
+    rule: 'space.proximity',
+    hit: true,
+    name: 'gap-blocks without a stated inset is 16 and exceeds p-12',
+    src: v(
+      "export const cardVariants = cva('flex flex-col', { variants: { size: { xs: 'gap-blocks p-12' } } });",
+    ),
+  },
+  {
+    rule: 'space.proximity',
+    hit: true,
+    name: 'gap-blocks in a 32px surface is 24 and exceeds p-16',
+    src: v(
+      "export const cardVariants = cva('flex flex-col', { variants: { size: { lg: 'surface-inset-32 gap-blocks p-16' } } });",
+    ),
+  },
+  {
     rule: 'space.hairline-rule',
     hit: false,
     name: 'border-t paired with pt-12',

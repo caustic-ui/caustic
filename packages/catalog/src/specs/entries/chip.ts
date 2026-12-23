@@ -63,7 +63,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'The × is a real button named "Remove <label>"; its icon is aria-hidden.',
       'Toggle chips expose aria-pressed; the on state is carried by aria-pressed and the leading check, not by fill alone.',
-      'Targets are 24px (xs) to 36px (lg) high, meeting the 24px hit floor; the xs × remove button is 16px, below the 24px default.',
+      'Targets are 24px (xs) to 36px (lg) high; in compact density the heights shrink but a chip that is a button never goes below the 24px hit floor; the xs × remove button is 16px, below the 24px default.',
     ],
   },
 });

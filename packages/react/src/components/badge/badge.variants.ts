@@ -23,7 +23,7 @@ type BadgeVariantAxes = {
 // text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 14 / 14 / 16. Default xs (a badge sits beside text).
 // lead adds its padding in compounds, so ps/pe never stack with px.
 export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
-  'inline-flex shrink-0 items-center gap-4 whitespace-nowrap font-ui font-medium',
+  'inline-flex shrink-0 items-center gap-icon-text-sm whitespace-nowrap font-ui font-medium',
   {
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '', category: '' },
@@ -32,10 +32,10 @@ export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
       size: {
         xs: 'h-control-xs text-caption',
         sm: 'h-control-sm text-small',
-        md: 'h-control-md gap-4 text-body',
-        lg: 'h-control-lg gap-8 text-body',
+        md: 'h-control-md text-body',
+        lg: 'h-control-lg gap-icon-text text-body',
       },
-      lead: { false: '', true: 'gap-4 ps-4 pe-8' },
+      lead: { false: '', true: 'gap-icon-text-sm ps-4 pe-8' },
     },
     compoundVariants: [
       { lead: false, size: 'xs', className: 'px-chip' },
@@ -112,7 +112,7 @@ type BadgeTokenVariantAxes = {
  * variant: soft = fill + edge (default); outline = edge only.
  */
 export const badgeTokenVariants: VariantFn<BadgeTokenVariantAxes> = cva(
-  'inline-flex shrink-0 items-center gap-4 whitespace-nowrap',
+  'inline-flex shrink-0 items-center gap-icon-text-sm whitespace-nowrap',
   {
     variants: {
       tone: {

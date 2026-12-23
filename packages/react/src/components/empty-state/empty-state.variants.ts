@@ -114,7 +114,18 @@ export const emptyStateMedia: VariantFn<EmptyStateMediaVariantAxes> = cva(
   },
 );
 
-/** One to three buttons, centred, wrapping, 8px gap. */
-export const emptyStateActions: StaticVariantFn = cva(
-  'flex flex-wrap items-center justify-center gap-buttons',
+/** One to three buttons, centred, wrapping. The gap follows the button size: 4px between xs buttons (xs and sm), 8px otherwise. */
+export const emptyStateActions: VariantFn<{ size?: 'xs' | 'sm' | 'md' | 'lg' }> = cva(
+  'flex flex-wrap items-center justify-center',
+  {
+    variants: {
+      size: {
+        xs: 'gap-buttons-sm',
+        sm: 'gap-buttons-sm',
+        md: 'gap-buttons',
+        lg: 'gap-buttons',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );

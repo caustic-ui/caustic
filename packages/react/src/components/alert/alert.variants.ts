@@ -51,8 +51,8 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       size: {
         xs: 'min-h-32 gap-icon-text py-8 pl-alert text-small',
         sm: 'min-h-36 gap-icon-text py-8 pl-alert text-small',
-        md: 'min-h-40 gap-12 py-alert pl-alert text-body',
-        lg: 'min-h-48 gap-12 py-16 pl-16 text-body',
+        md: 'min-h-40 gap-media-text py-alert pl-alert text-body',
+        lg: 'min-h-48 gap-media-text py-16 pl-16 text-body',
       },
     },
     compoundVariants: [

@@ -4,10 +4,10 @@ import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 type SectionHeaderVariantAxes = { divided?: boolean };
 
 // Layout and typography only: no band or radius. size steps the title (sm title-sm, md title, lg title-lg),
-// the count and the description. divided draws the divider token (shadow-divider) under the header and keeps 16px below it.
+// the count and the description. divided draws the divider token (shadow-divider) under the header, with the divider role (24) between the text and the line.
 
 export const sectionHeaderVariants: VariantFn<SectionHeaderVariantAxes> = cva('flex w-full', {
-  variants: { divided: { true: 'pb-16 shadow-divider', false: '' } },
+  variants: { divided: { true: 'pb-divider shadow-divider', false: '' } },
   defaultVariants: { divided: false },
 });
 

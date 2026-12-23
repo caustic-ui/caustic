@@ -90,11 +90,30 @@ const resolve = (step: string): number => {
   if (value === undefined) throw new Error(`no px value for --spacing-${step}`);
   return value;
 };
+/** Inset -> role -> px: the ratio roles that `surface-inset-<px>` sets for everything inside a surface. */
+const surfaceRoles = new Map<string, Map<string, number>>();
+for (const m of themeCss.matchAll(/^@utility surface-inset-(\d+) \{(.*)\}$/gm)) {
+  const roles = new Map<string, number>();
+  for (const d of (m[2] ?? '').matchAll(/--spacing-([a-z-]+): var\((--[a-z0-9-]+)\);/g)) {
+    const value = varPx(d[2] ?? '');
+    if (d[1] && value !== undefined) roles.set(d[1], value);
+  }
+  surfaceRoles.set(m[1] ?? '', roles);
+}
+assert.ok(surfaceRoles.size > 0, 'theme.css has the surface-inset utilities');
+/** The px of a space role inside the surface whose classes are given: the value its surface-inset sets, else the default. */
+const rolePx = (classes: string, role: string): number => {
+  const inset = /(?:^|\s)surface-inset-(\d+)(?=\s|$)/.exec(classes)?.[1];
+  return (inset === undefined ? undefined : surfaceRoles.get(inset)?.get(role)) ?? resolve(role);
+};
 /** The px of the first class matching `prefix-<step>` in a class string. */
 const px = (classes: string, prefix: string): number => {
   const m = new RegExp(`(?:^|\\s)${prefix}-([a-z0-9-]+)(?=\\s|$)`).exec(classes);
   assert.ok(m?.[1], `${prefix}-* not found in "${classes}"`);
-  return resolve(m[1]);
+  // A two-axis role (px-bubble, py-bubble) has no spacing value: each axis reads its own variable.
+  const axis = /^p([xy])$/.exec(prefix)?.[1];
+  const twoAxis = axis === undefined ? undefined : varPx(`--cs-space-${m[1]}-${axis}`);
+  return twoAxis ?? rolePx(classes, m[1]);
 };
 
 const numbersIn = (text: string): number[] =>
@@ -149,7 +168,12 @@ const probes: BuiltProbe[] = [
     exportName: 'Card',
     sizes: ['xs', 'sm', 'md', 'lg'],
     bySize: true,
-    runs: [(size) => px(cardVariants({ size }), 'p'), (size) => px(cardVariants({ size }), 'gap')],
+    runs: [
+      (size) => px(cardVariants({ size }), 'p'),
+      (size) => rolePx(cardVariants({ size }), 'header-body'),
+      (size) => px(cardVariants({ size }), 'gap'),
+      (size) => rolePx(cardVariants({ size }), 'body-footer'),
+    ],
   }),
   probe({
     id: 'message',
@@ -253,6 +277,8 @@ const numbersOfSource = (src: string, into: Set<number>): void => {
           .split(':')
           .pop()
           ?.replace(/^[-!]+/, '') ?? '';
+      const inset = /^surface-inset-(\d+)$/.exec(base)?.[1];
+      if (inset !== undefined) surfaceRoles.get(inset)?.forEach((n) => into.add(n));
       const step = /-(\d+(?:\.\d+)?)(?:\/\d+)?$/.exec(base);
       if (step?.[1]) into.add(Number(step[1]));
       for (const arbitrary of base.matchAll(/\[(\d+(?:\.\d+)?)(?:px|rem)?\]/g))
@@ -285,7 +311,6 @@ const KNOWN_NUMBERS: Record<string, Record<string, readonly number[]>> = {
   'alias-chain': {
     AliasChain: [20, 14], // Chip heights come from Badge (probed above) and the arrow from the icon steps.
   },
-  dialog: { Dialog: [10] }, // The numeric pad token '10' is a Tailwind step the sources name by token.
   popover: { Popover: [100] }, // "100%": the width of the trigger, not a size in px.
 };
 

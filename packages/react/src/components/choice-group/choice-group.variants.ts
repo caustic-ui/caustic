@@ -44,7 +44,7 @@ export const choiceGroupVariants: VariantFn<ChoiceGroupVariantAxes> = cva('grid 
     gap: gapClass,
   },
   compoundVariants: [
-    { gap: 'auto', layout: 'card', className: 'gap-12' },
+    { gap: 'auto', layout: 'card', className: 'gap-tiles' },
     { gap: 'auto', layout: 'answer', className: 'gap-8' },
   ],
   defaultVariants: { layout: 'answer', columns: 'auto', gap: 'auto' },

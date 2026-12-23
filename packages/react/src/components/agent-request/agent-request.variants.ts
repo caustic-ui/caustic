@@ -19,6 +19,12 @@ export type AgentRequestVariant = SurfaceVariant;
 // floating review panel carries a height shadow and no hairline. A status tone colours only the edge, the tile and the
 // soft faces. The working mark is a still DotOrb (in the component).
 
+// Spacing: every kind states its inset once (surface-inset-<px>); the header, the body and the footer sit header-body and
+// body-footer apart, and the blocks of the body blocks apart: 12 gives 12 / 8 / 8, 16 gives 12 / 8 / 12, 24 gives
+// 20 / 12 / 16. The root has no gap: the body and the footer carry the space above them, so a request without a body puts the
+// footer header-body under the header. The proposal's footer is a band under a hairline: the space on both sides of the line
+// is the divider role (24), never more than the inset.
+
 /** The soft face per tone (neutral is the grey face, surface-muted). */
 const SOFT: Record<Tone, string> = {
   neutral: 'bg-surface-muted',
@@ -60,7 +66,12 @@ export const agentRequestProposalVariants: VariantFn<AgentRequestProposalVariant
       },
       radius: radiusClass,
       shadow: shadowFlatClass,
-      size: { xs: '', sm: '', md: '', lg: '' },
+      size: {
+        xs: 'surface-inset-12',
+        sm: 'surface-inset-16',
+        md: 'surface-inset-24',
+        lg: 'surface-inset-24',
+      },
     },
     compoundVariants: [
       { variant: 'soft', tone: 'neutral', className: SOFT.neutral },
@@ -95,10 +106,10 @@ type AgentRequestReviewVariantAxes = {
 /**
  * kind review (was ReviewRequest): a non-modal floating panel with a height shadow (lg) and no hairline: the elevation is its
  * depth cue. soft (default) = the tone soft face; outline = the raised face with the 1px edge; ghost = the raised face
- * without elevation. size steps padding and gap.
+ * without elevation. size steps the inset.
  */
 export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes> = cva(
-  'grid rounded-lg text-text',
+  'grid gap-0 rounded-lg text-text',
   {
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
@@ -110,10 +121,10 @@ export const agentRequestReviewVariants: VariantFn<AgentRequestReviewVariantAxes
       radius: radiusClass,
       shadow: shadowFlatClass,
       size: {
-        xs: 'gap-8 p-12',
-        sm: 'gap-12 p-card-sm',
-        md: 'gap-16 p-card',
-        lg: 'gap-24 p-32',
+        xs: 'surface-inset-12 p-12',
+        sm: 'surface-inset-16 p-card-sm',
+        md: 'surface-inset-24 p-card',
+        lg: 'surface-inset-32 p-32',
       },
     },
     compoundVariants: [
@@ -144,7 +155,7 @@ type AgentRequestCardVariantAxes = {
 /**
  * kind permission and question (was PermissionRequest; question is the agent's question), and the one-line record every
  * kind collapses to once answered. variant as on proposal: soft (default) = the tone soft face, outline = no face and the
- * tone edge, ghost = no face, edge or elevation. size steps the inset and gap.
+ * tone edge, ghost = no face, edge or elevation. size steps the inset.
  */
 export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = cva(
   'grid min-w-0 max-w-full gap-0 text-text',
@@ -165,10 +176,10 @@ export const agentRequestCardVariants: VariantFn<AgentRequestCardVariantAxes> = 
       radius: radiusClass,
       shadow: shadowFlatClass,
       size: {
-        xs: 'gap-8 p-8',
-        sm: 'gap-8 p-12',
-        md: 'gap-12 p-card-sm',
-        lg: 'gap-16 p-card',
+        xs: 'surface-inset-8 p-8',
+        sm: 'surface-inset-12 p-12',
+        md: 'surface-inset-16 p-card-sm',
+        lg: 'surface-inset-24 p-card',
       },
     },
     compoundVariants: [
@@ -211,11 +222,11 @@ export const agentRequestHeaderVariants: VariantFn<AgentRequestHeaderVariantAxes
     variants: {
       kind: {
         proposal: 'font-medium text-text',
-        review: 'gap-12 text-title-sm',
-        permission: 'gap-12',
-        question: 'gap-12',
+        review: 'gap-media-text text-title-sm',
+        permission: 'gap-media-text',
+        question: 'gap-media-text',
       },
-      record: { true: 'items-center gap-8', false: 'items-start' },
+      record: { true: 'items-center gap-icon-text', false: 'items-start' },
       hasSubtitle: { true: '', false: '' },
       size: { xs: '', sm: '', md: '', lg: '' },
     },
@@ -223,15 +234,30 @@ export const agentRequestHeaderVariants: VariantFn<AgentRequestHeaderVariantAxes
       { kind: 'permission', record: false, hasSubtitle: false, className: 'items-center' },
       { kind: 'question', record: false, hasSubtitle: false, className: 'items-center' },
       { kind: 'proposal', record: false, hasSubtitle: false, className: 'items-center' },
-      { kind: 'proposal', record: false, size: 'xs', className: 'gap-8 px-12 py-8 text-caption' },
+      // The proposal header: the body under it brings its own space; without a body the hairline of the footer follows.
+      {
+        kind: 'proposal',
+        record: false,
+        className: 'gap-icon-text has-[+[data-slot=agent-request-body]]:pb-0',
+      },
+      {
+        kind: 'proposal',
+        record: false,
+        size: 'xs',
+        className: 'px-12 pt-8 pb-12 last:pb-8 text-caption',
+      },
       {
         kind: 'proposal',
         record: false,
         size: 'sm',
-        className: 'gap-8 px-card-sm py-12 text-small',
+        className: 'px-card-sm pt-12 pb-16 last:pb-12 text-small',
       },
-      { kind: 'proposal', record: false, size: 'md', className: 'gap-8 px-card py-16 text-body' },
-      { kind: 'proposal', record: false, size: 'lg', className: 'gap-8 px-24 py-16 text-body' },
+      {
+        kind: 'proposal',
+        record: false,
+        size: ['md', 'lg'],
+        className: 'px-card pt-16 pb-divider last:pb-16 text-body',
+      },
     ],
     defaultVariants: { kind: 'proposal', record: false, hasSubtitle: true, size: 'md' },
   },
@@ -349,11 +375,11 @@ type AgentRequestBodyVariantAxes = {
 };
 
 /**
- * Body (free children). proposal: the padded section, 12px gap prose to chips. review: the
- * panel's own gap. permission and question: a stack of secondary small text.
+ * Body (free children), header-body under the header and blocks between its children. proposal: the padded section above the
+ * footer hairline. permission and question: secondary small text.
  */
 export const agentRequestBodyVariants: VariantFn<AgentRequestBodyVariantAxes> = cva(
-  'grid min-w-0 text-pretty',
+  'grid min-w-0 gap-blocks pt-header-body text-pretty',
   {
     variants: {
       kind: {
@@ -365,22 +391,9 @@ export const agentRequestBodyVariants: VariantFn<AgentRequestBodyVariantAxes> = 
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      { kind: 'proposal', size: 'xs', className: 'gap-8 px-12 pt-0 pb-12' },
-      { kind: 'proposal', size: 'sm', className: 'gap-12 px-card-sm pt-0 pb-12' },
-      { kind: 'proposal', size: 'md', className: 'gap-12 px-card pt-0 pb-16' },
-      { kind: 'proposal', size: 'lg', className: 'gap-16 px-24 pt-4 pb-24' },
-      { kind: 'review', size: 'xs', className: 'gap-8' },
-      { kind: 'review', size: 'sm', className: 'gap-12' },
-      { kind: 'review', size: 'md', className: 'gap-12' },
-      { kind: 'review', size: 'lg', className: 'gap-16' },
-      { kind: 'permission', size: 'xs', className: 'gap-8' },
-      { kind: 'question', size: 'xs', className: 'gap-8' },
-      { kind: 'permission', size: 'sm', className: 'gap-8' },
-      { kind: 'question', size: 'sm', className: 'gap-8' },
-      { kind: 'permission', size: 'md', className: 'gap-12' },
-      { kind: 'question', size: 'md', className: 'gap-12' },
-      { kind: 'permission', size: 'lg', className: 'gap-12' },
-      { kind: 'question', size: 'lg', className: 'gap-12' },
+      { kind: 'proposal', size: 'xs', className: 'px-12 pb-12' },
+      { kind: 'proposal', size: 'sm', className: 'px-card-sm pb-16' },
+      { kind: 'proposal', size: ['md', 'lg'], className: 'px-card pb-divider' },
     ],
     defaultVariants: { kind: 'proposal', size: 'md' },
   },
@@ -402,27 +415,31 @@ type AgentRequestFooterVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
+/** Footer of the kinds without a hairline: body-footer under the body, header-body under a header that has no body. */
+const footerSpace = 'pt-body-footer [[data-slot=agent-request-header]+&]:pt-header-body';
+
 /**
  * Footer (the actions). proposal: the band, buttons centred between the 1px top border and the bottom edge. review:
- * end-aligned, 8px gap. permission and question: 8px gap, separated by the parent card gap (no sibling margin).
+ * end-aligned. The buttons sit as far apart as their own icon and label: 4 for xs buttons, 8 for the others.
  */
 export const agentRequestFooterVariants: VariantFn<AgentRequestFooterVariantAxes> = cva(
   'flex flex-wrap items-center',
   {
     variants: {
       kind: {
-        proposal: 'gap-buttons border-t border-border-subtle bg-surface-raised',
-        review: 'justify-end gap-buttons',
-        permission: 'gap-buttons',
-        question: 'gap-buttons',
+        proposal: 'border-t border-border-subtle bg-surface-raised',
+        review: `justify-end ${footerSpace}`,
+        permission: `gap-buttons-sm ${footerSpace}`,
+        question: `gap-buttons-sm ${footerSpace}`,
       },
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      { kind: 'proposal', size: 'xs', className: 'px-12 py-8' },
-      { kind: 'proposal', size: 'sm', className: 'px-card-sm py-12' },
-      { kind: 'proposal', size: 'md', className: 'px-card py-16' },
-      { kind: 'proposal', size: 'lg', className: 'px-24 py-16' },
+      { kind: ['proposal', 'review'], size: ['xs', 'sm'], className: 'gap-buttons-sm' },
+      { kind: ['proposal', 'review'], size: ['md', 'lg'], className: 'gap-buttons' },
+      { kind: 'proposal', size: 'xs', className: 'px-12 py-12' },
+      { kind: 'proposal', size: 'sm', className: 'px-card-sm py-16' },
+      { kind: 'proposal', size: ['md', 'lg'], className: 'px-card py-divider' },
     ],
     defaultVariants: { kind: 'proposal', size: 'md' },
   },

@@ -32,7 +32,7 @@ export const messageVariants: VariantFn<MessageVariantAxes> = cva(
     },
     compoundVariants: [
       { variant: ['soft', 'subtle', 'outline'], size: 'sm', className: 'px-12 py-8' },
-      { variant: ['soft', 'subtle', 'outline'], size: 'md', className: 'px-16 py-12' },
+      { variant: ['soft', 'subtle', 'outline'], size: 'md', className: 'px-bubble py-bubble' },
       { variant: ['soft', 'subtle', 'outline'], size: 'lg', className: 'px-24 py-16' },
     ],
     defaultVariants: { variant: 'soft', radius: 'md', size: 'md' },
@@ -67,5 +67,5 @@ export const messageOrbVariants: StaticVariantFn = cva(
  * devices without hover. Hidden by opacity, so the buttons stay in the tab order and focusing one reveals the cluster.
  */
 export const messageActionsVariants: StaticVariantFn = cva(
-  'ms-auto flex h-lh items-center gap-8 opacity-0 transition-control group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100',
+  'ms-auto flex h-lh items-center gap-icon-buttons opacity-0 transition-control group-hover/message:opacity-100 group-focus-within/message:opacity-100 [@media(hover:none)]:opacity-100',
 );

@@ -27,9 +27,10 @@ export const pageContainerVariants: VariantFn<PageContainerVariantAxes> = cva(
         xl: 'max-w-page-xl',
         full: 'max-w-none',
       },
+      // product is the sections role. The other rhythms are density values, narrower and wider, not roles.
       density: {
         compact: 'gap-24 py-16',
-        product: 'gap-32 py-24',
+        product: 'gap-sections py-24',
         editorial: 'gap-48 py-48',
         spacious: 'gap-64 py-64',
       },

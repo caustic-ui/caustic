@@ -277,6 +277,12 @@
             "role": "card"
           },
           {
+            "id": "top-bar-sides",
+            "relationship": "Side padding of a top bar (app header, sidebar header, session bar)",
+            "tier": "T3",
+            "role": "bar"
+          },
+          {
             "id": "choice-tiles",
             "relationship": "Choice tiles in a grid",
             "tier": "T3",
@@ -327,7 +333,7 @@
             "insetRatio": 0.5
           }
         ],
-        "ratioRule": "header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts.",
+        "ratioRule": "header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts. A surface states its inset once with the utility surface-inset-<inset in pixels> next to its padding, and gap-header-body, gap-blocks and gap-body-footer inside it follow. A horizontal rule between two parts of a surface takes divider on both sides, never more than the inset of that surface.",
         "densityNote": "The CSS ships the default column today. Compact and spacious are the sizes each role takes in those densities and are not emitted as CSS yet, so data-density=\"compact\" changes control and row heights but not space roles."
       },
       "SL4": {
@@ -344,6 +350,7 @@
           "card",
           "dialog",
           "panel",
+          "bar",
           "tray",
           "section",
           "page",
@@ -1493,7 +1500,7 @@
               "slot": "top-chrome",
               "surface": "bg-bg",
               "emphasis": "chrome",
-              "pad": "card-sm",
+              "pad": "bar",
               "border": "divider-bottom",
               "span": "h-48 sticky shell chrome bar",
               "role": "Compact top workspace bar hosting context switcher, global search trigger, and primary publish action."
@@ -2517,7 +2524,7 @@
               "slot": "session-bar",
               "surface": "bg-bg",
               "emphasis": "chrome",
-              "pad": "card-sm",
+              "pad": "bar",
               "measure": "none",
               "typography": "TL3-2",
               "border": "divider-bottom",

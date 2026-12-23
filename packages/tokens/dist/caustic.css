@@ -171,6 +171,7 @@
   --cs-space-card: var(--cs-pad-card);
   --cs-space-dialog: var(--cs-gap-xl);
   --cs-space-panel: var(--cs-pad-panel);
+  --cs-space-bar: var(--cs-gap-lg);
   --cs-space-tray: var(--cs-gap-xs);
   --cs-space-section: var(--cs-pad-section);
   --cs-space-page: var(--cs-pad-page);

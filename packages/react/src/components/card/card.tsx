@@ -23,7 +23,7 @@ export interface CardProps extends ComponentProps<'div'> {
   radius?: BlockRadius;
   /** Elevation: none (default), sm, md or lg. */
   shadow?: Shadow;
-  /** Inset and gap: xs, sm, md (default) or lg. Parts (divided footer) read it from data-size. */
+  /** Inset, and the space between the parts as a share of it: xs, sm, md (default, 24 with 20 under the header and 12 above the footer) or lg. */
   size?: CardSize;
   /** No inset and no gap: rows or media run to the card edge and the card clips them inside the 1px line (a list card). */
   flush?: boolean;
@@ -207,7 +207,7 @@ export interface CardMetaProps extends ComponentProps<'span'> {
 /** Tertiary 12px line with an optional 14px icon. Valid in a footer or a header. */
 export function CardMeta({ href, className, ...props }: CardMetaProps): JSX.Element {
   const cls = cn(
-    'inline-flex items-center gap-4 font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-sm',
+    'inline-flex items-center gap-icon-text-sm font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-sm',
     className,
   );
   if (href !== null && href !== undefined)

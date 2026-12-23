@@ -85,7 +85,7 @@ type ToolCallStatusVariantAxes = {
 
 /** The status: the icon alone, no chip, circle or fill. A 14px glyph in the status colour; an optional label (elapsed time, reason) sits beside it as bare small text. */
 export const toolCallStatusVariants: VariantFn<ToolCallStatusVariantAxes> = cva(
-  'inline-flex shrink-0 items-center gap-4 whitespace-nowrap text-small leading-none tabular-nums [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center gap-icon-text-sm whitespace-nowrap text-small leading-none tabular-nums [&_svg]:shrink-0',
   {
     variants: {
       status: {

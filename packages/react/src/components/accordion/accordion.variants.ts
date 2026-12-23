@@ -75,7 +75,7 @@ type AccordionTriggerVariantAxes = {
  *  starts on the same line as the content. The corners come from the item through the header. */
 export const accordionTriggerVariants: VariantFn<AccordionTriggerVariantAxes> = cva(
   [
-    'group flex w-full cursor-pointer items-start gap-12 rounded-sm text-start font-ui text-balance',
+    'group flex w-full cursor-pointer items-start gap-media-text rounded-sm text-start font-ui text-balance',
     'outline-none focus-visible:rounded-sm focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled transition-control',
   ],
   {

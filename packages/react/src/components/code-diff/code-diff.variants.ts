@@ -61,7 +61,7 @@ export const codeDiffStatDel: StaticVariantFn = cva(
 
 /** The review buttons as one group at the end of the header, 4 apart, both Button xs (24) centred in the 36 band. */
 export const codeDiffActions: StaticVariantFn = cva(
-  'ms-auto flex shrink-0 items-center gap-4 ps-4',
+  'ms-auto flex shrink-0 items-center gap-buttons-sm ps-4',
 );
 
 export const codeDiffBody: StaticVariantFn = cva(
@@ -99,7 +99,7 @@ export const codeDiffHunkHeader: StaticVariantFn = cva(
 );
 
 export const codeDiffHunkActions: StaticVariantFn = cva(
-  'ms-auto flex shrink-0 items-center gap-4 font-ui',
+  'ms-auto flex shrink-0 items-center gap-buttons-sm font-ui',
 );
 
 /** A review comment under a line: raised, in the interface voice, aligned with the code past the number and sign columns (34 + 16, rounded to 48). */

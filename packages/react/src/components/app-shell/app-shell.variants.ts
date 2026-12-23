@@ -182,7 +182,7 @@ type AppShellSidebarHeaderVariantAxes = {
 
 /** 48px top band inside AppShellSidebar aligned to AppShellHeader with automatic traffic-light inset. */
 export const appShellSidebarHeaderVariants: VariantFn<AppShellSidebarHeaderVariantAxes> = cva(
-  'sticky top-0 z-10 flex min-h-shell-header-h shrink-0 items-center justify-between gap-8 px-16 py-8',
+  'sticky top-0 z-10 flex min-h-shell-header-h shrink-0 items-center justify-between gap-header-items px-bar py-8',
   {
     variants: {
       variant: {
@@ -191,7 +191,7 @@ export const appShellSidebarHeaderVariants: VariantFn<AppShellSidebarHeaderVaria
         connected: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)]',
       },
       trafficLightInset: {
-        true: '@min-[900px]:[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-16))]',
+        true: '@min-[900px]:[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-bar))]',
         false: '',
       },
       draggable: {
@@ -216,7 +216,7 @@ type AppShellHeaderVariantAxes = {
 
 /** Sticky 48px header band spanning the workspace stage or the full desktop window width. */
 export const appShellHeaderVariants: VariantFn<AppShellHeaderVariantAxes> = cva(
-  'col-start-1 row-start-1 sticky top-0 z-30 flex min-h-shell-header-h min-w-0 items-center justify-between gap-header-items px-16 py-8',
+  'col-start-1 row-start-1 sticky top-0 z-30 flex min-h-shell-header-h min-w-0 items-center justify-between gap-header-items px-bar py-8',
   {
     variants: {
       variant: {
@@ -231,7 +231,7 @@ export const appShellHeaderVariants: VariantFn<AppShellHeaderVariantAxes> = cva(
         full: '@min-[900px]:col-span-full',
       },
       trafficLightInset: {
-        true: '[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-16))]',
+        true: '[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-bar))]',
         false: '',
       },
       draggable: {

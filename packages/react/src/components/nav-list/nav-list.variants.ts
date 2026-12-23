@@ -21,7 +21,7 @@ type NavListVariantAxes = {
  * variant: ghost (default, bare Polar sidebar list with bg-fill-selected active item) or soft (subtle matte bg-surface container).
  * size sets the row scale and publishes the item icon width and inline padding (--nav-icon, --nav-pad, --nav-gap).
  */
-export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full gap-4', {
+export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full gap-options', {
   variants: {
     kind: { navigation: '', pages: '', sessions: '' },
     variant: {
@@ -100,16 +100,13 @@ export const navListHeadingAction: VariantFn<NavListHeadingActionVariantAxes> = 
 
 type NavListGroupVariantAxes = { kind?: 'navigation' | 'pages' | 'sessions'; gap?: Gap };
 
-/** A run of items. gap sets the space between them; auto keeps the default spacing for each kind (4px; sessions 1px). */
+/** A run of items. gap sets the space between them; auto is the options role (4px) for every kind. */
 export const navListGroup: VariantFn<NavListGroupVariantAxes> = cva('m-0 grid list-none p-0', {
   variants: {
     kind: { navigation: '', pages: '', sessions: '' },
     gap: gapClass,
   },
-  compoundVariants: [
-    { gap: 'auto', kind: ['navigation', 'pages'], className: 'gap-4' },
-    { gap: 'auto', kind: 'sessions', className: 'gap-px' },
-  ],
+  compoundVariants: [{ gap: 'auto', className: 'gap-options' }],
   defaultVariants: { kind: 'navigation', gap: 'auto' },
 });
 
@@ -295,7 +292,7 @@ type NavListSubVariantAxes = { depth?: 2 | 3 };
  * centre of the parent icon. Depth 3 rows start one tree indent further, and its guide 4px before them.
  */
 export const navListSub: VariantFn<NavListSubVariantAxes> = cva(
-  'relative m-0 grid list-none gap-4 pb-0 pe-0 pt-4 before:pointer-events-none before:absolute before:bottom-0 before:top-4 before:w-px before:bg-border-subtle',
+  'relative m-0 grid list-none gap-options pb-0 pe-0 pt-options before:pointer-events-none before:absolute before:bottom-0 before:top-4 before:w-px before:bg-border-subtle',
   {
     variants: {
       depth: {

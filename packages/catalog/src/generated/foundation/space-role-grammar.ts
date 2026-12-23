@@ -47,6 +47,7 @@ export const SPACE_WORDS: readonly SpaceWord[] = [
   { word: 'dialog', order: null, meaning: 'Dialog surface.' },
   { word: 'popover', order: null, meaning: 'Popover sheet.' },
   { word: 'panel', order: null, meaning: 'Side panel.' },
+  { word: 'bar', order: null, meaning: 'Top bar of an app, a sidebar or a session.' },
   { word: 'tooltip', order: null, meaning: 'Tooltip.' },
   { word: 'alert', order: null, meaning: 'Alert or notice.' },
   { word: 'bubble', order: null, meaning: 'Message bubble.' },

@@ -36,7 +36,7 @@ type FileItemVariantAxes = { status?: 'done' | 'uploading' | 'warning' | 'error'
 /** File rows are opaque surface.base (owner 2026-10-27, proposal A: no translucent fills) with the same hairline. */
 export const fileItemVariants: VariantFn<FileItemVariantAxes> = cva(
   // A row that is leaving (data-state closed) plays the exit and takes no input.
-  'grid grid-cols-[auto_1fr_auto] items-center gap-12 rounded-md bg-surface px-16 py-12 data-[state=closed]:pointer-events-none data-[state=closed]:animate-exit',
+  'grid grid-cols-[auto_1fr_auto] items-center gap-media-text rounded-md bg-surface px-16 py-12 data-[state=closed]:pointer-events-none data-[state=closed]:animate-exit',
   {
     variants: {
       status: {

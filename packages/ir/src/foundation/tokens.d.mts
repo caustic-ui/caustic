@@ -57,6 +57,7 @@ export declare const spaceRoleScale: Readonly<
 >;
 export declare const surfaceRatioInset: string;
 export declare const surfaceRatios: Readonly<Record<string, number>>;
+export declare const surfaceInsets: readonly number[];
 export declare function surfaceRatioSpace(role: string, insetPx: number): number;
 export declare const stroke: Readonly<Record<string, number>>;
 export declare const inset: Readonly<Record<string, readonly [number, number]>>;

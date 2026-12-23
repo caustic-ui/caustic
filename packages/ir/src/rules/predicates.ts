@@ -10,6 +10,8 @@ import {
   SPACE_CANONICAL_PX,
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
+  SURFACE_RATIOS,
+  surfaceRatioSpace,
   TYPE_ROLE_NAMES,
 } from '../foundation/token-scales.generated.ts';
 
@@ -61,7 +63,23 @@ const TOP_PADDING_RE = new RegExp(
   `^(?:pt|py|p)-(?:\\d+|card|card-sm|panel|section|section-lg|page|inset|${SEMANTIC_STEP_PATTERN}|\\[|\\()`,
 );
 
-export function gapPx(util: string): number | null {
+const isRatioRole = (role: string): role is keyof typeof SURFACE_RATIOS =>
+  Object.hasOwn(SURFACE_RATIOS, role);
+
+/** The inset a class list states with `surface-inset-<px>` (the last one wins), or undefined. */
+export function surfaceInsetPx(utils: readonly string[]): number | undefined {
+  const inset = utils.findLast((u) => /^surface-inset-\d+$/.test(u));
+  return inset === undefined ? undefined : Number(inset.slice('surface-inset-'.length));
+}
+
+/**
+ * Pixels of a gap utility. Inside a surface that states its inset, the ratio roles (`header-body`, `blocks`, `body-footer`)
+ * are the share of that inset, as `surface-inset-<px>` sets them.
+ */
+export function gapPx(util: string, surfaceInset?: number): number | null {
+  const ratioRole = util.match(/^gap(?:-[xy])?-(.+)$/)?.[1];
+  if (surfaceInset !== undefined && ratioRole !== undefined && isRatioRole(ratioRole))
+    return surfaceRatioSpace(ratioRole, surfaceInset);
   if (util in SEMANTIC_GAP_PX) return SEMANTIC_GAP_PX[util] ?? null;
   const sem = util.match(/^gap(?:-[xy])?-(.+)$/);
   if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {

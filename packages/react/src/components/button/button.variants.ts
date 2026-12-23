@@ -48,7 +48,7 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
       // Kept for compatibility; default heights match the control/field scale (xs 28, sm 32, md 36, lg 40).
       fieldHeight: { true: '', false: '' },
       size: {
-        xs: 'h-control-md gap-4 px-12 text-small [:where(&)_svg]:size-icon-sm',
+        xs: 'h-control-md gap-icon-text-sm px-12 text-small [:where(&)_svg]:size-icon-sm',
         sm: 'h-field-sm gap-icon-text px-16 text-body [:where(&)_svg]:size-icon-md',
         md: 'h-field-md gap-icon-text px-16 text-body [:where(&)_svg]:size-icon-md',
         lg: 'h-field-lg gap-icon-text px-24 text-prose [:where(&)_svg]:size-icon-lg',

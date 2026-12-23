@@ -7,12 +7,12 @@ export const listGroupVariants: StaticVariantFn = cva('grid w-full gap-8');
 
 /** Caption above a list, outside the surface. */
 export const listGroupHeadingVariants: StaticVariantFn = cva(
-  'px-16 font-ui text-caption font-medium uppercase tracking-kicker text-balance text-text-tertiary',
+  'px-cell font-ui text-caption font-medium uppercase tracking-kicker text-balance text-text-tertiary',
 );
 
 /** Note below a list, outside the surface. */
 export const listGroupFooterVariants: StaticVariantFn = cva(
-  'px-16 pb-4 font-ui text-small text-pretty text-text-tertiary',
+  'px-cell pb-4 font-ui text-small text-pretty text-text-tertiary',
 );
 
 type ListVariantAxes = {
@@ -35,7 +35,7 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
     'has-[[data-lead=thumb]]:[--li-max-thumb:calc(var(--spacing)*64)] has-[[data-lead=check]]:[--li-max-check:var(--cs-size-check)]',
     // Reorder rows: the grip (16), or the grip, a 12 gap and the 22px position badge (50) when numbered.
     'has-[[data-lead=grip]]:[--li-max-grip:var(--cs-icon-md)] has-[[data-lead=grip-index]]:[--li-max-grip:calc(var(--spacing)*50)]',
-    'has-[[data-lead=tile],[data-lead=avatar],[data-lead=thumb],[data-lead=check],[data-lead=grip],[data-lead=grip-index]]:[--li-sep-gap:calc(var(--spacing)*12)]',
+    'has-[[data-lead=tile],[data-lead=avatar],[data-lead=thumb],[data-lead=check],[data-lead=grip],[data-lead=grip-index]]:[--li-sep-gap:var(--spacing-media-text)]',
   ],
   {
     variants: {
@@ -72,7 +72,7 @@ type ListHeadingVariantAxes = {
  *  default off): the heading sits on a bg-bg-sunken strip so it reads apart from the first row. */
 export const listHeadingVariants: VariantFn<ListHeadingVariantAxes> = cva(
   [
-    'sticky top-0 z-10 flex items-center justify-between rounded-t-[inherit] bg-inherit px-16 pb-8 pt-12',
+    'sticky top-0 z-10 flex items-center justify-between rounded-t-[inherit] bg-inherit px-cell pb-8 pt-12',
     'font-ui text-caption font-medium uppercase tracking-kicker text-text-tertiary border-b border-border-subtle',
   ],
   {
@@ -133,7 +133,7 @@ export const listRowVariants: VariantFn<ListRowVariantAxes> = cva(
   [
     'group/row relative text-body text-text',
     'before:absolute before:end-0 before:top-0 before:h-px before:bg-border-subtle',
-    'before:start-[calc(var(--spacing)*16+max(var(--li-lead,0px),var(--li-max-tile,0px),var(--li-max-avatar,0px),var(--li-max-thumb,0px),var(--li-max-check,0px),var(--li-max-grip,0px))+var(--li-sep-gap,0px))] first:before:hidden',
+    'before:start-[calc(var(--cs-space-cell-x)+max(var(--li-lead,0px),var(--li-max-tile,0px),var(--li-max-avatar,0px),var(--li-max-thumb,0px),var(--li-max-check,0px),var(--li-max-grip,0px))+var(--li-sep-gap,0px))] first:before:hidden',
     'has-[[data-slot=list-trigger]]:hover:bg-fill-hover has-[[data-slot=list-trigger]:active]:bg-fill-pressed',
     'data-[state=checked]:not-data-[disabled]:bg-fill-selected data-[state=checked]:not-data-[disabled]:hover:bg-fill-selected',
     'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:data-[state=checked]:bg-surface-muted',
@@ -160,9 +160,9 @@ export const listRowVariants: VariantFn<ListRowVariantAxes> = cva(
 
 type ListRowBoxVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
 
-/** The row box: flex, 12 gap, 16 / 12 padding, minimum height by size. On the li, or on the sliding body of a swipe row. */
+/** The row box: flex, 12 gap (media to text), 16 at the sides (cell) and 12 above and below, minimum height by size. On the li, or on the sliding body of a swipe row. */
 export const listRowBoxVariants: VariantFn<ListRowBoxVariantAxes> = cva(
-  'flex items-center gap-12 px-16 py-12',
+  'flex items-center gap-media-text px-cell py-12',
   {
     variants: {
       rowSize: {
@@ -193,12 +193,12 @@ export const listLeadVariants: VariantFn<ListLeadVariantAxes> = cva('', {
   variants: {
     lead: {
       none: '',
-      tile: '[--li-lead:var(--cs-size-list-tile)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      avatar: '[--li-lead:var(--cs-size-avatar-lg)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      thumb: '[--li-lead:calc(var(--spacing)*64)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      check: '[--li-lead:var(--cs-size-check)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      grip: '[--li-lead:var(--cs-icon-md)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      'grip-index': '[--li-lead:calc(var(--spacing)*50)] [--li-sep-gap:calc(var(--spacing)*12)]',
+      tile: '[--li-lead:var(--cs-size-list-tile)] [--li-sep-gap:var(--spacing-media-text)]',
+      avatar: '[--li-lead:var(--cs-size-avatar-lg)] [--li-sep-gap:var(--spacing-media-text)]',
+      thumb: '[--li-lead:calc(var(--spacing)*64)] [--li-sep-gap:var(--spacing-media-text)]',
+      check: '[--li-lead:var(--cs-size-check)] [--li-sep-gap:var(--spacing-media-text)]',
+      grip: '[--li-lead:var(--cs-icon-md)] [--li-sep-gap:var(--spacing-media-text)]',
+      'grip-index': '[--li-lead:calc(var(--spacing)*50)] [--li-sep-gap:var(--spacing-media-text)]',
     },
   },
   defaultVariants: { lead: 'none' },
@@ -354,7 +354,7 @@ type ListAddVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
  */
 export const listAddVariants: VariantFn<ListAddVariantAxes> = cva(
   [
-    'flex w-full cursor-pointer items-center gap-icon-text border-0 border-t border-dashed border-border-subtle bg-transparent px-16 text-start font-ui text-body font-medium text-text outline-none',
+    'flex w-full cursor-pointer items-center gap-icon-text border-0 border-t border-dashed border-border-subtle bg-transparent px-cell text-start font-ui text-body font-medium text-text outline-none',
     'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
     '[&_svg]:size-icon-sm [&_svg]:flex-none',
   ],

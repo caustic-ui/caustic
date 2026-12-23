@@ -39,7 +39,7 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'children' | '
   radius?: BlockRadius;
   /** Elevation of the panel. Default md. */
   shadow?: Shadow;
-  /** Panel width and inset. Default md. */
+  /** Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md. */
   size?: PopoverSize;
   open?: boolean;
   defaultOpen?: boolean;
@@ -124,7 +124,7 @@ export function Popover({
           {close}
         </div>
       )}
-      <div data-slot="popover-body" className="-m-4 grid min-h-0 gap-12 overflow-y-auto p-4">
+      <div data-slot="popover-body" className="-m-4 grid min-h-0 gap-blocks overflow-y-auto p-4">
         {children}
       </div>
       {arrow && <span data-slot="popover-arrow" aria-hidden className={popoverArrow()} />}

@@ -40,7 +40,7 @@ export const toastVariants: VariantFn<ToastVariantAxes> = cva(
         xs: 'min-h-32 gap-icon-text py-8 ps-alert text-small',
         sm: 'min-h-36 gap-icon-text py-8 ps-alert text-body',
         md: 'min-h-40 gap-icon-text py-alert ps-alert text-body',
-        lg: 'min-h-48 gap-12 py-12 ps-16 text-body',
+        lg: 'min-h-48 gap-media-text py-12 ps-16 text-body',
       },
       radius: radiusClass,
       shadow: shadowClass,

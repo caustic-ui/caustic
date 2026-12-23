@@ -155,7 +155,7 @@ export function EmptyState({
         <div
           data-slot="empty-state-actions"
           data-count={list?.length}
-          className={emptyStateActions()}
+          className={emptyStateActions({ size })}
         >
           {isActionList(actions)
             ? actionKeys(actions.slice(0, 3)).map(

@@ -11,6 +11,16 @@ type DialogVariantAxes = {
   shadow?: Shadow;
 };
 
+// The space around the parts of the compact frame, a grid with gap-blocks between any two children: the header moves that gap
+// to gap-header-body, the footer to gap-body-footer. A footer right after the header follows the header rule. The close
+// button is absolute, so it is not a part.
+const compactPartSpace = [
+  '[&>[data-slot=dialog-header]:has(+:not([data-slot=dialog-close]))]:mb-[calc(var(--spacing-header-body)-var(--spacing-blocks))]',
+  '[&>:not([data-slot=dialog-header])+[data-slot=dialog-footer]]:mt-[calc(var(--spacing-body-footer)-var(--spacing-blocks))]',
+];
+
+// The surface states its inset once (surface-inset-<px>), and header to body, blocks and body to footer are a share of it:
+// 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12 and 32 gives 28 / 24 / 16.
 // One surface, shared by Dialog (centre only) and Sheet (right, left, bottom), and two frames. The placement axis is internal:
 // Dialog has no placement prop (round 3), Sheet passes it through DialogSurface.
 // - frame "compact": the parts-only centred dialog (padded stack, 10px gap); width steps 280, 320, 480 or 640.
@@ -37,10 +47,10 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
           'z-60 inset-x-8 bottom-8 max-h-[70dvh] rounded-t-xl rounded-b-lg pt-8 data-[state=open]:animate-enter-panel data-[state=closed]:animate-exit-panel enter-from-bottom',
       },
       frame: {
-        compact: 'grid gap-16 p-dialog',
-        sectioned: 'flex flex-col overflow-hidden',
+        compact: ['surface-inset-24 grid gap-blocks p-dialog', compactPartSpace],
+        sectioned: 'surface-inset-24 flex flex-col overflow-hidden',
       },
-      // Compact frame inset set by the padding prop (unset keeps the generous Polar inset). Declared after frame and the xs compound so it wins.
+      // The inset step of the frame. The compact frame pads itself; the bands of the sectioned frame pad themselves (bandInset).
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
       size: { xs: '', sm: '', md: '', lg: '' },
       radius: radiusClass,
@@ -52,31 +62,26 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
         placement: 'center',
         frame: 'compact',
         size: 'xs',
-        className: 'max-w-popover-md gap-12 p-16',
+        className: 'max-w-popover-md surface-inset-16 p-16',
       },
       { placement: 'center', frame: 'compact', size: 'sm', className: 'max-w-dialog-sm' },
       { placement: 'center', frame: 'sectioned', size: 'xs', className: 'max-w-dialog-sm' },
       { placement: 'center', frame: 'sectioned', size: 'sm', className: 'max-w-modal-sm' },
       { placement: 'center', size: 'md', className: 'max-w-dialog-md' },
       { placement: 'center', size: 'lg', className: 'max-w-dialog-lg' },
-      { placement: 'center', frame: 'compact', pad: '10', className: 'p-16' },
-      { placement: 'center', frame: 'compact', pad: '12', className: 'p-24' },
-      { placement: 'center', frame: 'compact', pad: '16', className: 'p-32' },
+      { frame: 'compact', pad: '10', className: 'surface-inset-16 p-16' },
+      { frame: 'compact', pad: '12', className: 'surface-inset-24 p-24' },
+      { frame: 'compact', pad: '16', className: 'surface-inset-32 p-32' },
+      { frame: 'sectioned', pad: ['10', '12'], className: 'surface-inset-16' },
+      { frame: 'sectioned', pad: '20', className: 'surface-inset-32' },
     ],
     defaultVariants: { placement: 'center', frame: 'compact', size: 'md', shadow: 'lg' },
   },
 );
 
-/**
- * Header band of the sectioned frame. Centre: 18px inset, items start (icon tile, heading, close); a hairline only with
- * dividers. Edge: the former Sheet band, padding steps with size, a transparent hairline that shows with dividers
- * (owner 2026-10-28: off by default).
- */
-/** Edge padding level in px: the size default (xs 10, sm 12, md 14, lg 16) or the Sheet padding prop (sm 12, md 16, lg 20). */
+/** Inset step in px of the names the props use: the size default (xs 10, sm 12, md 14, lg 16) or the padding prop (sm 12, md 16, lg 20). */
 export type EdgePad = '10' | '12' | '14' | '16' | '20';
-const edge: ('right' | 'left' | 'bottom')[] = ['right', 'left', 'bottom'];
-const edgeHeader =
-  'items-center gap-header-items border-b has-data-[slot=dialog-description]:items-start';
+const edgeHeader = 'items-center gap-header-items has-data-[slot=dialog-description]:items-start';
 type DialogHeaderVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';
   dividers?: boolean;
@@ -84,37 +89,40 @@ type DialogHeaderVariantAxes = {
   pad?: '10' | '12' | '14' | '16' | '20';
 };
 
+// The bands of the sectioned frame (centre and edge alike). Each band takes the inset of the surface at its sides, and at the
+// top or bottom edge it touches: steps 10 and 12 are 16px, 14 and 16 are 24px, 20 is 32px.
+// Without dividers the bands are separated by space only: the body starts header-body under the header and the footer sits
+// body-footer under the body. The body reaches 4px into each of the two (padding bled out again), so a focus ring at an end
+// of the scrolling body is not clipped; the rest stays free, so scrolled content never reaches the header or the footer.
+// With dividers the space on both sides of a hairline is the divider role (24), never more than the inset (16).
+/**
+ * Header band: icon tile, heading and close. Items start when there is a description. A dialog with no body and no footer
+ * keeps the inset under its header.
+ */
 export const dialogHeaderVariants: VariantFn<DialogHeaderVariantAxes> = cva('flex shrink-0', {
   variants: {
     placement: {
-      center:
-        'items-center gap-16 px-dialog pt-dialog has-data-[slot=dialog-description]:items-start',
+      center: 'items-center gap-16 has-data-[slot=dialog-description]:items-start',
       right: edgeHeader,
       left: edgeHeader,
       bottom: edgeHeader,
     },
-    dividers: { true: 'border-border-subtle', false: 'border-transparent' },
+    dividers: {
+      true: 'border-b border-border-subtle pb-divider',
+      false: 'pb-header-body',
+    },
     size: { xs: '', sm: '', md: '', lg: '' },
-    pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
+    pad: {
+      '10': 'px-16 pt-16 last:pb-16',
+      '12': 'px-16 pt-16 last:pb-16',
+      '14': 'px-dialog pt-dialog last:pb-dialog',
+      '16': 'px-dialog pt-dialog last:pb-dialog',
+      '20': 'px-32 pt-32 last:pb-32',
+    },
   },
   compoundVariants: [
-    { placement: 'center', dividers: true, className: 'border-b pb-16' },
-    // Centre: the padding prop (unset keeps 24). Body and footer bottoms sit cleanly aligned under it.
-    { placement: 'center', pad: '12', className: 'px-16 pt-16' },
-    { placement: 'center', pad: '16', className: 'px-24 pt-24' },
-    { placement: 'center', pad: '20', className: 'px-32 pt-32' },
-    // Edge: the body starts under the title; generous horizontal inset.
-    { placement: edge, dividers: false, pad: '10', className: 'px-16 pt-16 pb-0' },
-    { placement: edge, dividers: false, pad: '12', className: 'px-16 pt-16 pb-0' },
-    { placement: edge, dividers: false, pad: '14', className: 'px-24 pt-24 pb-0' },
-    { placement: edge, dividers: false, pad: '16', className: 'px-24 pt-24 pb-0' },
-    { placement: edge, dividers: false, pad: '20', className: 'px-32 pt-32 pb-0' },
-    { placement: edge, dividers: true, pad: '10', className: 'px-16 py-12' },
-    { placement: edge, dividers: true, pad: '12', className: 'px-16 py-16' },
-    { placement: edge, dividers: true, pad: '14', className: 'px-24 py-16' },
-    { placement: edge, dividers: true, pad: '16', className: 'px-24 py-16' },
-    { placement: edge, dividers: true, pad: '20', className: 'px-32 py-24' },
-    // Bottom: the grabber already takes the top, so the header starts 8px under it (not the padding step) and the title sits
+    { dividers: true, pad: ['10', '12'], className: 'pb-16' },
+    // Bottom: the grabber already takes the top, so the header starts 8px under it (not the inset) and the title sits
     // close under the grabber.
     { placement: 'bottom', className: 'pt-8' },
   ],
@@ -181,11 +189,12 @@ type DialogBodyVariantAxes = {
 };
 
 /**
- * Body: scrolls. Compact: a plain stack inside the padded surface. Sectioned centre: 24px under the heading (owner
- * 2026-10-28; 16 with dividers). Edge: fills the height; 4px under the header without dividers (6 at padding 20).
+ * Body: scrolls. Its blocks are gap-blocks apart in both frames. Compact: 4px of padding bled out again, so the scroll box does
+ * not clip a focus ring. Sectioned: the band between the header and the footer (see the bands above); an edge body fills
+ * the height, and a body with no footer keeps the inset under it.
  */
 export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
-  'grid min-h-0 overflow-y-auto text-pretty',
+  'grid min-h-0 gap-blocks overflow-y-auto text-pretty',
   {
     variants: {
       placement: {
@@ -194,32 +203,18 @@ export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
         left: 'flex-1 content-start',
         bottom: 'flex-1 content-start',
       },
-      frame: { compact: 'gap-12', sectioned: '' },
+      frame: { compact: '-m-4 p-4', sectioned: '' },
       dividers: { true: '', false: '' },
       size: { xs: '', sm: '', md: '', lg: '' },
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
     },
     compoundVariants: [
-      { placement: 'center', frame: 'sectioned', className: 'gap-blocks px-dialog pb-dialog' },
-      { placement: 'center', frame: 'sectioned', pad: '12', className: 'px-16 pb-16' },
-      { placement: 'center', frame: 'sectioned', pad: '16', className: 'px-24 pb-24' },
-      { placement: 'center', frame: 'sectioned', pad: '20', className: 'px-32 pb-24' },
-      { placement: 'center', frame: 'sectioned', dividers: false, className: 'pt-16' },
-      { placement: 'center', frame: 'sectioned', dividers: true, className: 'pt-16' },
-      { placement: edge, size: 'xs', className: 'gap-8' },
-      { placement: edge, size: 'sm', className: 'gap-12' },
-      { placement: edge, size: 'md', className: 'gap-16' },
-      { placement: edge, size: 'lg', className: 'gap-16' },
-      { placement: edge, dividers: false, pad: '10', className: 'px-16 py-12' },
-      { placement: edge, dividers: false, pad: '12', className: 'px-16 py-16' },
-      { placement: edge, dividers: false, pad: '14', className: 'px-24 py-16' },
-      { placement: edge, dividers: false, pad: '16', className: 'px-24 py-24' },
-      { placement: edge, dividers: false, pad: '20', className: 'px-32 py-24' },
-      { placement: edge, dividers: true, pad: '10', className: 'px-16 py-16' },
-      { placement: edge, dividers: true, pad: '12', className: 'px-16 py-16' },
-      { placement: edge, dividers: true, pad: '14', className: 'px-24 py-24' },
-      { placement: edge, dividers: true, pad: '16', className: 'px-24 py-24' },
-      { placement: edge, dividers: true, pad: '20', className: 'px-32 py-24' },
+      { frame: 'sectioned', pad: ['10', '12'], className: 'px-16 last:pb-16' },
+      { frame: 'sectioned', pad: ['14', '16'], className: 'px-dialog last:pb-dialog' },
+      { frame: 'sectioned', pad: '20', className: 'px-32 last:pb-32' },
+      { frame: 'sectioned', dividers: false, className: '-my-4 py-4 last:mb-0' },
+      { frame: 'sectioned', dividers: true, className: 'pt-divider pb-divider' },
+      { frame: 'sectioned', dividers: true, pad: ['10', '12'], className: 'pt-16 pb-16' },
     ],
     defaultVariants: {
       placement: 'center',
@@ -240,42 +235,35 @@ type DialogFooterVariantAxes = {
 };
 
 /**
- * Footer. Compact: actions sit on the parent stack gap (16px).
- * Sectioned centre: aligned with header and body insets; a hairline only with dividers.
- * Edge: the former Sheet band with a transparent hairline that shows with dividers.
+ * Footer. Compact: the surface sets the space above it. Sectioned: the last band, aligned with the header and the body; a
+ * hairline only with dividers. Right after the header (a dialog with no body) it takes the header-body space.
  */
 export const dialogFooterVariants: VariantFn<DialogFooterVariantAxes> = cva(
   'flex items-center justify-end gap-buttons [&>[data-slot=button]]:h-control-md',
   {
     variants: {
-      placement: {
-        center: '',
-        right: 'shrink-0 border-t',
-        left: 'shrink-0 border-t',
-        bottom: 'shrink-0 border-t',
-      },
-      frame: { compact: 'flex-wrap', sectioned: '' },
-      dividers: { true: 'border-border-subtle', false: 'border-transparent' },
+      placement: { center: '', right: '', left: '', bottom: '' },
+      frame: { compact: 'flex-wrap', sectioned: 'shrink-0' },
+      dividers: { true: '', false: '' },
       size: { xs: '', sm: '', md: '', lg: '' },
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
     },
     compoundVariants: [
-      { placement: 'center', frame: 'sectioned', className: 'shrink-0 px-dialog pb-dialog' },
-      { placement: 'center', frame: 'sectioned', pad: '12', className: 'px-16 pb-16' },
-      { placement: 'center', frame: 'sectioned', pad: '16', className: 'px-24 pb-24' },
-      { placement: 'center', frame: 'sectioned', pad: '20', className: 'px-32 pb-32' },
-      { placement: 'center', frame: 'sectioned', dividers: false, className: 'pt-12' },
-      { placement: 'center', frame: 'sectioned', dividers: true, className: 'border-t pt-16' },
-      { placement: edge, dividers: false, pad: '10', className: 'px-16 pt-8 pb-16' },
-      { placement: edge, dividers: false, pad: '12', className: 'px-16 pt-12 pb-16' },
-      { placement: edge, dividers: false, pad: '14', className: 'px-24 pt-12 pb-24' },
-      { placement: edge, dividers: false, pad: '16', className: 'px-24 pt-12 pb-24' },
-      { placement: edge, dividers: false, pad: '20', className: 'px-32 pt-16 pb-32' },
-      { placement: edge, dividers: true, pad: '10', className: 'px-16 py-12' },
-      { placement: edge, dividers: true, pad: '12', className: 'px-16 py-16' },
-      { placement: edge, dividers: true, pad: '14', className: 'px-24 py-16' },
-      { placement: edge, dividers: true, pad: '16', className: 'px-24 py-16' },
-      { placement: edge, dividers: true, pad: '20', className: 'px-32 py-24' },
+      { frame: 'sectioned', pad: ['10', '12'], className: 'px-16 pb-16' },
+      { frame: 'sectioned', pad: ['14', '16'], className: 'px-dialog pb-dialog' },
+      { frame: 'sectioned', pad: '20', className: 'px-32 pb-32' },
+      {
+        frame: 'sectioned',
+        dividers: false,
+        className: 'pt-body-footer [[data-slot=dialog-header]+&]:pt-0',
+      },
+      {
+        frame: 'sectioned',
+        dividers: true,
+        className:
+          'border-t border-border-subtle pt-divider [[data-slot=dialog-header]+&]:border-t-0',
+      },
+      { frame: 'sectioned', dividers: true, pad: ['10', '12'], className: 'pt-16' },
     ],
     defaultVariants: {
       placement: 'center',

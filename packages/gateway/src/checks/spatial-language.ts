@@ -19,6 +19,7 @@ import {
   OFF_POLAR_SPACING_RE,
   OFF_POLAR_STEPS_PX,
   SPACE_CANONICAL_PX,
+  surfaceInsetPx,
   uniformPadPx,
 } from '@caustic-ui/catalog';
 
@@ -452,10 +453,11 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
       let maxGap: { px: number; o: Occ } | null = null;
       let minPad: { px: number; o: Occ } | null = null;
       const negBleeds = new Set<number>();
+      const surfaceInset = surfaceInsetPx(rest.map((o) => o.util));
       for (const o of rest) {
         const bleed = o.util.match(/^-m-(\d+)$/);
         if (bleed) negBleeds.add(Number(bleed[1]));
-        const g = gapPx(o.util);
+        const g = gapPx(o.util, surfaceInset);
         if (g !== null && (maxGap === null || g > maxGap.px)) maxGap = { px: g, o };
         const p = uniformPadPx(o.util);
         if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, o };

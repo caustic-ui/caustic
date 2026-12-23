@@ -72,7 +72,7 @@ type SidePanelHeaderVariantAxes = { dividers?: boolean; size?: 'xs' | 'sm' | 'md
  * dividers only once the body has scrolled, so the hairline never doubles a first row's own line at rest.
  */
 export const sidePanelHeaderVariants: VariantFn<SidePanelHeaderVariantAxes> = cva(
-  'group/side-panel-header flex flex-none items-center gap-16 border-b px-panel transition-colors duration-quick ease-standard',
+  'group/side-panel-header flex flex-none items-center gap-header-items border-b px-panel transition-colors duration-quick ease-standard',
   {
     variants: {
       dividers: { true: 'border-border-subtle', false: 'border-transparent' },
@@ -107,7 +107,7 @@ export const sidePanelTitleVariants: VariantFn<SidePanelTitleVariantAxes> = cva(
 type SidePanelFooterVariantAxes = { dividers?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 export const sidePanelFooterVariants: VariantFn<SidePanelFooterVariantAxes> = cva(
-  'flex flex-none items-center gap-12 border-t px-panel',
+  'flex flex-none items-center gap-buttons border-t px-panel',
   {
     variants: {
       dividers: { true: 'border-border-subtle', false: 'border-transparent' },

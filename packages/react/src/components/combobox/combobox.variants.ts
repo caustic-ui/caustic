@@ -36,13 +36,13 @@ type ComboboxListboxVariantAxes = { mode?: 'inline' | 'popup'; grouped?: boolean
 export const comboboxListboxVariants: VariantFn<ComboboxListboxVariantAxes> = cva('grid min-w-0', {
   variants: {
     mode: { inline: 'max-h-listbox-max overflow-y-auto', popup: '' },
-    grouped: { true: 'gap-4', false: 'gap-4' },
+    grouped: { true: 'gap-4', false: 'gap-options' },
   },
   defaultVariants: { mode: 'inline', grouped: false },
 });
 
 /** One group: heading, then its options 4px apart (the surface padding). */
-export const comboboxGroupVariants: StaticVariantFn = cva('grid gap-4');
+export const comboboxGroupVariants: StaticVariantFn = cva('grid gap-options');
 
 /**
  * Option state on top of the menu item anatomy: the chosen option takes the light fill-selected and keeps its text
@@ -155,7 +155,7 @@ export const comboboxPanelVariants: VariantFn<ComboboxPanelVariantAxes> = cva(
 export const comboboxSearchVariants: StaticVariantFn = cva('text-body');
 
 /** Footer rows after the listbox, 2px apart and 2px under it. */
-export const comboboxFooterVariants: StaticVariantFn = cva('grid gap-4');
+export const comboboxFooterVariants: StaticVariantFn = cva('grid gap-options');
 
 type ComboboxRowVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
