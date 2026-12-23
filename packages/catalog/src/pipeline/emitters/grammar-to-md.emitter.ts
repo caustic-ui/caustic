@@ -236,6 +236,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     `- **Regular (${typography.TL2.weights.regular.value}, ${code(typography.TL2.weights.regular.utility)}):** ${typography.TL2.weights.regular.uses}`,
     `- **Medium (${typography.TL2.weights.medium.value}, ${code(typography.TL2.weights.medium.utility)}):** ${typography.TL2.weights.medium.uses}`,
+    `- **Emphasis (${token(typography.TL2.weights.emphasis.token)}, ${code(typography.TL2.weights.emphasis.utility)}):** ${typography.TL2.weights.emphasis.uses}`,
     `- **Banned weights:** ${typography.TL2.weights.banned.map(code).join(', ')}`,
     `- **Ink hierarchy:** ${typography.TL2.inkHierarchy.map((i) => `${code(i.token)} (${i.role})`).join(' -> ')}`,
     `- **Slot color ownership:** ${typography.TL2.slotSpecificityRule}`,
@@ -270,6 +271,14 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `  - ${code('system')}: ${typography.TL4.fontSetup.modes.system}`,
     `  - URLs: Geist and Geist Mono ${code(typography.TL4.fontSetup.urls.geist)}; SUIT Variable stylesheet ${code(typography.TL4.fontSetup.urls.suit)}; SUIT Variable font file ${code(typography.TL4.fontSetup.urls.suitWoff2)}`,
     `  - Hangul unicode-range: ${code(typography.TL4.fontSetup.hangulUnicodeRange)}`,
+    '',
+    `### TL5: ${typography.TL5.title}`,
+    '',
+    `- **Paragraphs:** ${typography.TL5.paragraphRule} Gap between paragraphs >= ${typography.TL5.paragraphGapRatio} x (line height - font size).`,
+    `- **Emphasis:** ${typography.TL5.emphasisRule}`,
+    `- **Headings:** ${typography.TL5.headingRule}`,
+    `- **One signal per kind of content:** ${typography.TL5.voiceRule}`,
+    `- **Nesting:** ${typography.TL5.nestingRule}`,
     '',
 
     // ---- Domain E ----

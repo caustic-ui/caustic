@@ -228,6 +228,23 @@ export function isBannedWeightClass(util: string): boolean {
   return BANNED_WEIGHT_UTILS.has(util);
 }
 
+/** The weight of emphasis inside body text (TL5). Headings, labels and controls stay on 400 and 500. */
+export const EMPHASIS_WEIGHT_UTIL = 'font-emphasis';
+
+/** Elements whose text is a heading or a label, so the emphasis weight does not belong on them. */
+export const EMPHASIS_HEADING_TAGS: ReadonlySet<string> = new Set([
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'button',
+  'label',
+  'legend',
+  'th',
+]);
+
 /** Permitted hairline lengths in arbitrary token utilities, derived from IR stroke tokens. */
 export const HAIRLINE_LENGTHS: ReadonlySet<string> = new Set(HAIRLINE_LENGTHS_LIST);
 
@@ -369,7 +386,14 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
     grammarId: 'TL2',
     gatewayRule: 'type.no-semibold-arbitrary',
     cliRule: 'typo-semibold-banned',
-    summary: 'Use font-normal (400) and font-medium (500) only',
+    summary:
+      'Use font-normal (400) and font-medium (500); font-emphasis only for emphasis inside body text',
+  },
+  {
+    grammarId: 'TL5',
+    gatewayRule: 'type.emphasis-heading',
+    cliRule: 'typo-semibold-banned',
+    summary: 'Keep font-emphasis off headings, labels and buttons unless a reason is recorded',
   },
   {
     grammarId: 'TL2',

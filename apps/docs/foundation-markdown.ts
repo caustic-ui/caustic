@@ -63,8 +63,23 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
         `- **Medium (${getNumber(medium, 'value')}, \`${getString(medium, 'utility')}\`):** ${getString(medium, 'uses')}`,
       );
     }
+    const emphasis = getRecord(weights, 'emphasis');
+    if (emphasis.utility) {
+      bullets.push(
+        `- **Emphasis (\`--cs-${getString(emphasis, 'token')}\`, \`${getString(emphasis, 'utility')}\`):** ${getString(emphasis, 'uses')}`,
+      );
+    }
     const slotRule = getString(ruleObj, 'slotSpecificityRule');
     if (slotRule) bullets.push(`- **Slot contrast hierarchy:** ${slotRule}`);
+  } else if (id === 'TL5') {
+    for (const [k, label] of [
+      ['paragraphRule', 'Paragraphs'],
+      ['emphasisRule', 'Emphasis'],
+      ['headingRule', 'Headings'],
+      ['voiceRule', 'One signal per kind of content'],
+      ['nestingRule', 'Nesting'],
+    ] as const)
+      bullets.push(`- **${label}:** ${getString(ruleObj, k)}`);
   } else if (id === 'TL4') {
     for (const [k, label] of [
       ['headingWrap', 'Heading wrap'],
@@ -277,7 +292,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Typography — Caustic (${version})`,
         '',
-        '12px-floor scale, 400/500 weights only, five ink contrast tiers, and semantic line-length measures (TL1–TL4).',
+        '12px-floor scale, 400/500 weights with one emphasis weight for words inside body text, five ink contrast tiers, and semantic line-length measures (TL1–TL5).',
         '',
         '## Type Scale',
         '',
@@ -287,7 +302,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         mdTable(['Utility', 'Max Width'], measureRows),
         '',
-        '## Governance Rules (TL1–TL4)',
+        '## Governance Rules (TL1–TL5)',
         '',
         renderRuleSection('TL1', getProp(typoDomain, 'TL1')),
         '',
@@ -299,6 +314,8 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           ? [mdTable(['Pairing', 'Primary Slot', 'Secondary Slot', 'Gap Rule'], tl3Pairings), '']
           : []),
         renderRuleSection('TL4', getProp(typoDomain, 'TL4')),
+        '',
+        renderRuleSection('TL5', getProp(typoDomain, 'TL5')),
         '',
       ].join('\n'),
     );

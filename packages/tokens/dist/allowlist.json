@@ -69,7 +69,8 @@
   ],
   "fontWeights": [
     "normal",
-    "medium"
+    "medium",
+    "emphasis"
   ],
   "arbitraryPx": [
     "0.5px",

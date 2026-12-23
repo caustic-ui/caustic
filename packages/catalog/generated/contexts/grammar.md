@@ -208,7 +208,7 @@ Each component family scales height, horizontal padding, text role, and icon siz
 - **Hit target floor:** >= 24px. WCAG 2.2 target size; no theme or density shrinks it.
 - **Box sizing:** `box-sizing: border-box`
 
-## Domain D: Typography & Pairing Grammar (TL1-TL4)
+## Domain D: Typography & Pairing Grammar (TL1-TL5)
 
 ### TL1: Type Floor, 10-Step UI Scale & Responsive Step-Down
 
@@ -237,6 +237,7 @@ Minimum size floor: 12px. Smaller text stops being legible. Below the responsive
 
 - **Regular (400, `font-normal`):** Display roles, section headings, body copy, prose, stat values, and table data cells.
 - **Medium (500, `font-medium`):** Control labels, title-sm subheadings, KPI eyebrows, table headers, and interactive row labels.
+- **Emphasis (`weight-emphasis` (600 by default), `font-emphasis`):** Emphasised words inside body text, with primary ink (TL5). Not for headings, labels or buttons.
 - **Banned weights:** `font-semibold`, `font-bold`, `font-extrabold`, `font-black`
 - **Ink hierarchy:** `text` (Primary titles, active labels, values, and primary icons.) -> `text-secondary` (Descriptions, supporting subtitles, table headers, and secondary labels.) -> `text-tertiary` (Timestamps, counts, footnotes, and quiet metadata.) -> `text-placeholder` (Empty input and picker placeholders (placeholder:text-text-placeholder).) -> `text-disabled` (Disabled controls and non-interactive unavailable labels.)
 - **Slot color ownership:** Never override child slot ink from an ancestor via invasive selectors such as [&_[data-slot=...]]:text-text; every slot owns its own semantic text token.
@@ -274,6 +275,16 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
   - URLs: Geist and Geist Mono `https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap`; SUIT Variable stylesheet `https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.css`; SUIT Variable font file `https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2.0.5/fonts/variable/woff2/SUIT-Variable.woff2`
   - Hangul unicode-range: `U+1100-11FF, U+3000-303F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF, U+FF00-FFEF`
 
+### TL5: Long-Form Reading Rhythm
+
+> Checks: `typo-semibold-banned` warning, `layout-sibling-margin` warning. Component gates (Caustic source): `type.emphasis-heading`. Not caught, review by eye: The size of the paragraph gap, primary ink on emphasised words, one signal per kind of content, and indent before a vertical rule.
+
+- **Paragraphs:** Separate paragraphs with space, never with a looser line height. The space comes from the type, so density does not narrow it. Gap between paragraphs >= 2 x (line height - font size).
+- **Emphasis:** Emphasised words inside body text take the emphasis weight and primary ink together (font-emphasis text-text). On a surface whose text has its own ink, such as a soft status notice or an inverse surface, they keep that ink.
+- **Headings:** Headings, labels and buttons stay on font-normal and font-medium. A heading takes font-emphasis only when those two cannot show the difference, and the reason is recorded next to it.
+- **One signal per kind of content:** When one flow mixes kinds of content (a reply, a thought, a tool result), tell each kind apart with one signal: material, size or ink. Do not add a rule or a border on top of it.
+- **Nesting:** Show nesting with an indent before a vertical rule: space first, then surface, then a line (BL1).
+
 ## Domain E: Geometry & Concentricity Law (GL1-GL3)
 
 ### GL1: Squircle Radius Scale
@@ -308,7 +319,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 2. **Emphasis budget** (`emphasis-budget`). At most one Button solid ink action per viewport band. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. Button and IconButton support solid (primary ink), soft (matte recessed fill), outline (matte surface with a subtle hairline border), and ghost (quiet bare inline); in light mode balance soft, outline, and ghost cleanly without combining border and fill emphasis on one control. Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory.
 3. **Opaque 4-step matte surfaces** (`opaque-matte-surfaces`). Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise. Selected or active sidebar and navigation list rows use the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes. Checks: `token-unknown-class` error. Not caught, review by eye: Translucent fills built from allowed tokens.
 4. **Hairline diagram grammar** (`hairline-diagram-language`). Structural diagrams use hairline strokes with vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface. Review: Diagram strokes, dotted guides and junction nodes are drawn by hand in SVG, so no static rule checks them; they are reviewed by eye.
-5. **Calm 400/500 typography** (`calm-typography`). Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold. Checks: `typo-semibold-banned` warning. Component gates (Caustic source): `type.no-semibold-arbitrary`.
+5. **Calm typography** (`calm-typography`). Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold. Checks: `typo-semibold-banned` warning. Component gates (Caustic source): `type.no-semibold-arbitrary`.
 
 ### Generative Composition Archetypes (14)
 
@@ -333,7 +344,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | `review-triage` | 1 | app-frame | `master-detail-split` |
 | `showcase` | 1 | section | `concentric-bento-tray` |
 
-### Creative Anti-Patterns (9)
+### Creative Anti-Patterns (11)
 
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
 |---|---|---|---|---|
@@ -346,6 +357,8 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost. | Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory. |
 | **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. | Review: Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye. |
 | **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). | Checks: `compose-decorative-button-tone` warning. |
+| **Weight-only Emphasis** (`weight-only-emphasis`) | `TL5` | Marking a phrase in secondary body text with a heavier weight alone, or with font-medium, so it hardly stands out, least of all in Hangul. | Give the phrase the emphasis weight and primary ink together: font-emphasis text-text. | Review: Whether the text around a phrase is secondary ink depends on what it inherits when rendered, so no static rule can tell; it is reviewed by eye. Weights outside the scale are caught by the TL2 rules. |
+| **Railed Nesting** (`railed-nesting`) | `TL5` | Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above. | Indent the nested block and leave out the line. | Review: A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye. |
 
 ## Domain G: Page Layout & Shell Policies (PL1-PL6)
 

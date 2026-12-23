@@ -203,7 +203,7 @@ const SizingDomain = z.object({
   }),
 });
 
-// ---- Domain D: Typography & Pairing Grammar (TL1-TL4) ----
+// ---- Domain D: Typography & Pairing Grammar (TL1-TL5) ----
 
 const TypeRoleStep = z.object({
   role: z.string(),
@@ -247,6 +247,11 @@ const TypographyDomain = z.object({
       medium: z.object({
         value: z.literal(500),
         utility: z.literal('font-medium'),
+        uses: z.string(),
+      }),
+      emphasis: z.object({
+        token: ThemeTokenRef,
+        utility: z.literal('font-emphasis'),
         uses: z.string(),
       }),
       banned: z.array(z.string()),
@@ -299,6 +304,15 @@ const TypographyDomain = z.object({
         system: z.string(),
       }),
     }),
+  }),
+  TL5: clause({
+    title: z.string(),
+    paragraphRule: z.string(),
+    paragraphGapRatio: z.number(),
+    emphasisRule: z.string(),
+    headingRule: z.string(),
+    voiceRule: z.string(),
+    nestingRule: z.string(),
   }),
 });
 
@@ -535,6 +549,8 @@ export interface TypographyDomainGrammar {
     weights: {
       regular: { value: 400; utility: 'font-normal'; uses: string };
       medium: { value: 500; utility: 'font-medium'; uses: string };
+      /** The one heavier weight. A theme sets it, so the grammar names the token and not a number. */
+      emphasis: { token: ThemeToken; utility: 'font-emphasis'; uses: string };
       banned: string[];
     };
     inkHierarchy: { tier: number; token: string; role: string }[];
@@ -588,6 +604,16 @@ export interface TypographyDomainGrammar {
         system: string;
       };
     };
+  };
+  TL5: ClauseGrammar & {
+    title: string;
+    paragraphRule: string;
+    /** Paragraph gap over the leading (line height minus font size). */
+    paragraphGapRatio: number;
+    emphasisRule: string;
+    headingRule: string;
+    voiceRule: string;
+    nestingRule: string;
   };
 }
 
@@ -1117,7 +1143,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
 
     typography: {
       id: 'typography',
-      title: 'Typography & Pairing Grammar (TL1-TL4)',
+      title: 'Typography & Pairing Grammar (TL1-TL5)',
       TL1: {
         title: 'Type Floor, 10-Step UI Scale & Responsive Step-Down',
         minFloor: {
@@ -1196,6 +1222,11 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             value: 500,
             utility: 'font-medium',
             uses: 'Control labels, title-sm subheadings, KPI eyebrows, table headers, and interactive row labels.',
+          },
+          emphasis: {
+            token: 'weight-emphasis',
+            utility: 'font-emphasis',
+            uses: 'Emphasised words inside body text, with primary ink (TL5). Not for headings, labels or buttons.',
           },
           banned: ['font-semibold', 'font-bold', 'font-extrabold', 'font-black'],
         },
@@ -1332,6 +1363,20 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           },
         },
       },
+      TL5: {
+        title: 'Long-Form Reading Rhythm',
+        paragraphRule:
+          'Separate paragraphs with space, never with a looser line height. The space comes from the type, so density does not narrow it.',
+        paragraphGapRatio: 2,
+        emphasisRule:
+          'Emphasised words inside body text take the emphasis weight and primary ink together (font-emphasis text-text). On a surface whose text has its own ink, such as a soft status notice or an inverse surface, they keep that ink.',
+        headingRule:
+          'Headings, labels and buttons stay on font-normal and font-medium. A heading takes font-emphasis only when those two cannot show the difference, and the reason is recorded next to it.',
+        voiceRule:
+          'When one flow mixes kinds of content (a reply, a thought, a tool result), tell each kind apart with one signal: material, size or ink. Do not add a rule or a border on top of it.',
+        nestingRule:
+          'Show nesting with an indent before a vertical rule: space first, then surface, then a line (BL1).',
+      },
     },
 
     geometry: {
@@ -1387,8 +1432,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         },
         {
           id: 'calm-typography',
-          title: 'Calm 400/500 typography',
-          rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels; never shout with semibold or bold.',
+          title: 'Calm typography',
+          rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold.',
         },
       ],
       archetypes: compositionArchetypes,
@@ -1471,6 +1516,23 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Applying status or category hues to decorative banners, brand tints, or neutral chrome.',
           remedy:
             'Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category).',
+        },
+        {
+          id: 'weight-only-emphasis',
+          name: 'Weight-only Emphasis',
+          violates: 'TL5',
+          symptom:
+            'Marking a phrase in secondary body text with a heavier weight alone, or with font-medium, so it hardly stands out, least of all in Hangul.',
+          remedy:
+            'Give the phrase the emphasis weight and primary ink together: font-emphasis text-text.',
+        },
+        {
+          id: 'railed-nesting',
+          name: 'Railed Nesting',
+          violates: 'TL5',
+          symptom:
+            'Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above.',
+          remedy: 'Indent the nested block and leave out the line.',
         },
       ],
     },

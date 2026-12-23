@@ -550,6 +550,9 @@
     "breathe",
     "orbit"
   ],
+  "fontWeight": [
+    "emphasis"
+  ],
   "twoAxisInsets": [
     "cell",
     "bubble"

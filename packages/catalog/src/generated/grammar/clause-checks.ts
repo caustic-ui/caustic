@@ -92,6 +92,11 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
       'type.semantic-measure',
     ],
   },
+  TL5: {
+    rules: ['typo-semibold-banned', 'layout-sibling-margin'],
+    gates: ['type.emphasis-heading'],
+    gap: 'The size of the paragraph gap, primary ink on emphasised words, one signal per kind of content, and indent before a vertical rule.',
+  },
   GL1: {
     rules: ['geometry-container-full-radius', 'token-literal', 'token-unknown-class'],
     gates: ['geometry.container-no-full-radius'],
@@ -156,6 +161,14 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
       'Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye.',
   },
   'anti:decorative-chromaticity': { rules: ['compose-decorative-button-tone'] },
+  'anti:weight-only-emphasis': {
+    review:
+      'Whether the text around a phrase is secondary ink depends on what it inherits when rendered, so no static rule can tell; it is reviewed by eye. Weights outside the scale are caught by the TL2 rules.',
+  },
+  'anti:railed-nesting': {
+    review:
+      'A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye.',
+  },
 };
 
 const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL)\d+$/;

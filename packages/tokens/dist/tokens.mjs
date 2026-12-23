@@ -4339,6 +4339,9 @@ export default {
       0
     ]
   },
+  "weight": {
+    "emphasis": 600
+  },
   "tracking": {
     "kicker": 0.05
   },

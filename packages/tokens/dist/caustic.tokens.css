@@ -472,6 +472,7 @@
   --cs-text-code: 400 13px/24px var(--cs-font-mono);
   --cs-text-code-tracking: 0em;
   --cs-tracking-kicker: 0.05em;
+  --cs-weight-emphasis: 600;
   --cs-measure-narrow: 45ch;
   --cs-measure-body: 60ch;
   --cs-measure-prose: 68ch;

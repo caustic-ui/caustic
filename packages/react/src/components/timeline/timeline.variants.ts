@@ -201,7 +201,7 @@ export const timelineMarkerBodyVariants: VariantFn<TimelineMarkerBodyVariantAxes
   },
 );
 
-export const timelineStrongVariants: StaticVariantFn = cva('font-medium text-text');
+export const timelineStrongVariants: StaticVariantFn = cva('font-emphasis text-text');
 
 /** A quoted comment: a hairline card with a 2px border-strong rule inside its start edge, so it reads as quoted words. The rule is an
  *  inset shadow (no layout shift) and flips with the direction. The card is opaque surface (2.0 has no translucent faces). */

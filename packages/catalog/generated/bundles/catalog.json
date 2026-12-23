@@ -23736,8 +23736,10 @@
       "ui",
       "mono",
       "terminal",
+      "weight-emphasis",
       "normal",
-      "medium"
+      "medium",
+      "emphasis"
     ],
     "motion": [
       "duration-instant",

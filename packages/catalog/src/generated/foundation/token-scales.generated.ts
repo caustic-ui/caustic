@@ -341,6 +341,7 @@ export const THEME_TOKENS = [
   'shell-list-lg',
   'shell-inspector',
   'shell-toc',
+  'weight-emphasis',
 ] as const;
 export type ThemeToken = (typeof THEME_TOKENS)[number];
 
@@ -418,6 +419,7 @@ export const THEME_TOKEN_DEFAULT: Readonly<Record<ThemeToken, string>> = {
   'shell-list-lg': '360px',
   'shell-inspector': '320px',
   'shell-toc': '200px',
+  'weight-emphasis': '600',
 };
 
 /** Values under data-density="compact" in the default theme, for the tokens that density changes. Display only. */

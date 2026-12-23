@@ -79,7 +79,7 @@ export function Message({
       <div
         data-slot="message-body"
         data-streaming={streaming || undefined}
-        className={messageBodyVariants({ streaming })}
+        className={messageBodyVariants({ streaming, size })}
       >
         {children}
       </div>

@@ -5,6 +5,8 @@ import {
   BANNED_WEIGHT_UTILS,
   CONTAINER_FULL_RADIUS_TAGS,
   DECORATIVE_BUTTON_TONES,
+  EMPHASIS_HEADING_TAGS,
+  EMPHASIS_WEIGHT_UTIL,
   FLOATING_SHADOW_RE,
   HAIRLINE_LENGTHS,
   HEADING_BALANCE_UTILS,
@@ -1170,7 +1172,7 @@ export function analyzeFile(
         at,
         cls,
         `"${cls}" uses ${utility}, which is disallowed in Caustic typography.`,
-        'Use font-medium (500) for labels and emphasis, or font-normal (400) for headings, body copy, and stats.',
+        'Use font-medium (500) for labels, font-normal (400) for headings, body copy, and stats, or font-emphasis for emphasised words inside body text.',
       );
     }
     if (RAW_MEASURE_RE.test(utility)) {
@@ -1591,6 +1593,7 @@ export function analyzeFile(
     const needHeadingBal = enabled.has('typo-heading-balance');
     const needKicker = enabled.has('typo-kicker-tracking');
     const needStat = enabled.has('typo-stat-tabular');
+    const needEmphasis = usesCaustic && enabled.has('typo-semibold-banned');
     if (
       !needMargin &&
       !needDepth &&
@@ -1601,7 +1604,8 @@ export function analyzeFile(
       !needFullRadius &&
       !needHeadingBal &&
       !needKicker &&
-      !needStat
+      !needStat &&
+      !needEmphasis
     )
       return;
     const branches = collectClassBranches(init, false);
@@ -1829,6 +1833,26 @@ export function analyzeFile(
           );
           break;
         }
+      }
+    }
+
+    if (needEmphasis) {
+      for (const branch of branches) {
+        const strong = branch.find((t) => t.utility === EMPHASIS_WEIGHT_UTIL);
+        if (!strong) continue;
+        const heading = branch.find((t) => HEADING_ROLE_RE.test(t.utility));
+        const control =
+          (owner.tag !== undefined && EMPHASIS_HEADING_TAGS.has(owner.tag)) ||
+          owner.exp === 'Button';
+        if (!heading && !control) continue;
+        report(
+          'typo-semibold-banned',
+          strong.at,
+          strong.cls,
+          `"${strong.cls}" sits on ${heading ? `a heading ("${heading.cls}")` : `<${owner.exp ?? owner.tag}>`}; the emphasis weight is for words inside body text.`,
+          'Use font-normal (400) or font-medium (500). If a heading cannot show the difference with those, keep it and add "caustic-disable-next-line typo-semibold-banned: <reason>".',
+        );
+        break;
       }
     }
 

@@ -797,7 +797,7 @@ function readCompactStep(role: string): { sizePx: number; lineHeightPx: number }
 }
 
 function TypographyPage() {
-  const { TL1, TL2, TL3, TL4 } = G.typography;
+  const { TL1, TL2, TL3, TL4, TL5 } = G.typography;
   const ligatureRoles = new Set<string>(TL4.ligatureSuppression.roles);
   const scaleGroups = [
     {
@@ -912,7 +912,7 @@ function TypographyPage() {
       <Section
         id="ink-weights"
         title="Weights & ink tiers"
-        description="Regular (400) and Medium (500) weights paired with five semantic ink tiers."
+        description="Regular (400) and Medium (500) weights, one emphasis weight for words inside body text, and five semantic ink tiers."
       >
         <div className="grid gap-16">
           <div className="grid gap-12 min-[760px]:grid-cols-2">
@@ -937,6 +937,17 @@ function TypographyPage() {
               <span className="font-ui text-title font-medium text-text">
                 Controls, titles, and compact labels
               </span>
+            </div>
+            <div className={`${card} grid content-start gap-8 min-[760px]:col-span-2`}>
+              <div className="flex items-center justify-between gap-8">
+                <span className="font-ui text-body font-medium text-text">Emphasis</span>
+                <Mono>{TL2.weights.emphasis.utility}</Mono>
+              </div>
+              <p className="m-0 max-w-measure-prose font-ui text-prose text-pretty text-text-secondary">
+                A word inside body text takes{' '}
+                <strong className="font-emphasis text-text">more weight and primary ink</strong>, so
+                it reads as emphasis in Latin and in Hangul.
+              </p>
             </div>
           </div>
 
@@ -1094,7 +1105,7 @@ function TypographyPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="TL1–TL4" summary="Typographic governance and pairing spec">
+      <GovernanceSpec badge="TL1–TL5" summary="Typographic governance and pairing spec">
         <div className="grid gap-8">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">
             TL1 Scale &amp; Ligature Rules
@@ -1123,7 +1134,7 @@ function TypographyPage() {
           </div>
           <Bullets
             items={[
-              `Only two weights are legal: ${TL2.weights.regular.value} (${TL2.weights.regular.utility}) and ${TL2.weights.medium.value} (${TL2.weights.medium.utility}).`,
+              `Headings, labels and buttons use ${TL2.weights.regular.value} (${TL2.weights.regular.utility}) and ${TL2.weights.medium.value} (${TL2.weights.medium.utility}). ${TL2.weights.emphasis.utility}: ${TL2.weights.emphasis.uses}`,
             ]}
           />
         </div>
@@ -1180,6 +1191,19 @@ function TypographyPage() {
           </h3>
           <Bullets
             items={[TL4.headingWrap, TL4.descriptionWrap, TL4.tabularNumeralsRule, TL4.hangulRule]}
+          />
+        </div>
+
+        <div className="grid gap-8 border-t border-border-subtle pt-16">
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">TL5 {TL5.title}</h3>
+          <Bullets
+            items={[
+              `${TL5.paragraphRule} The gap is at least ${TL5.paragraphGapRatio} times the line height minus the font size.`,
+              TL5.emphasisRule,
+              TL5.headingRule,
+              TL5.voiceRule,
+              TL5.nestingRule,
+            ]}
           />
         </div>
       </GovernanceSpec>

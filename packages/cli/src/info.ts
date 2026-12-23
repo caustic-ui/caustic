@@ -71,7 +71,7 @@ export const TOKEN_USE: Record<string, string> = {
   radius: 'rounded-*',
   shadow: 'shadow-*',
   text: 'text-* (a type role sets size, line height, tracking and weight)',
-  font: `font-* (ui | mono family; normal (400) | medium (500) weight; never ${BANNED_WEIGHTS_HINT})`,
+  font: `font-* (ui | mono family; normal (400) | medium (500) weight, emphasis only for words inside body text; never ${BANNED_WEIGHTS_HINT})`,
   motion: 'full utilities: duration-*, ease-*, animate-*',
   tracking: 'tracking-* (e.g. tracking-kicker on uppercase labels)',
   blur: 'blur-* / backdrop-blur-*',

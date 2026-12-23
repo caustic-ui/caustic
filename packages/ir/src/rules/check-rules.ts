@@ -336,10 +336,11 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'design-system',
     description:
-      'font-semibold, font-bold, font-extrabold, or font-black in a class string; Caustic typography uses font-normal (400) and font-medium (500) only.',
-    catches: '`font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings.',
-    why: 'Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using only regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls.',
-    fix: 'Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats.',
+      'font-semibold, font-bold, font-extrabold, or font-black in a class string, or font-emphasis on a heading, a label or a button; type uses font-normal (400) and font-medium (500), and font-emphasis only inside body text.',
+    catches:
+      '`font-semibold`, `font-bold`, `font-extrabold`, or `font-black` in class strings, and `font-emphasis` on a heading role (`text-title*`, `text-display*`) or on a heading, label, table header or button element. `font-emphasis` on words inside body text passes.',
+    why: 'Caustic establishes typographic hierarchy through type scale, measure, and five-tier ink contrast using regular (`400`, `font-normal`) and medium (`500`, `font-medium`) weights. Heavy weights crowd headings and controls. Inside a paragraph a step from 400 to 500 is hard to see, above all in Hangul, so emphasised words there have their own weight, `--cs-weight-emphasis`.',
+    fix: 'Replace heavy font weights (`font-semibold`, `font-bold`, `font-extrabold`, `font-black`) with `font-medium` (500) for control labels, table headers, and small subheadings, or `font-normal` (400) for display titles, section headings, body copy, and stats. For emphasised words inside body text use `<strong className="font-emphasis text-text">`. If a heading really cannot show the difference with 400 and 500, keep `font-emphasis` and record why with `caustic-disable-next-line typo-semibold-banned: <reason>`.',
   },
   {
     id: 'typo-raw-measure',

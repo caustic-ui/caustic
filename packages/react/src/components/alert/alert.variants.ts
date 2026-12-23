@@ -109,8 +109,10 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
   },
 );
 
-/** The message: a <b> lead-in is medium (balanced if block); body copy wraps cleanly at body measure. */
-export const alertBody = 'max-w-measure-body text-pretty [&_b]:font-medium [&_b]:text-balance';
+/** The message: a <b> or <strong> is emphasis inside the message (TL5): the emphasis weight in the ink of the message, which a soft
+ *  alert tints. A <b> lead-in is balanced if block; body copy wraps cleanly at body measure. */
+export const alertBody =
+  'max-w-measure-body text-pretty [&_b]:font-emphasis [&_b]:text-balance [&_strong]:font-emphasis';
 
 /**
  * The dismiss slot: centred on the whole alert (align-self center), not on the first text line. With one line of text the

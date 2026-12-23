@@ -97,7 +97,7 @@ export const LOCK_IDS: readonly LockId[] = [
   'density',
 ] as const;
 
-export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500] as const;
+export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500, 600] as const;
 
 const HUE_ANGLES = tokenHueAngles();
 function tokenHue(name: HueName): number {

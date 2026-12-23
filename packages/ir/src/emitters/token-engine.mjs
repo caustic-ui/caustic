@@ -544,6 +544,7 @@ for (const [k, [fam, sz, lh, w, tr]] of Object.entries(T.type)) {
   root.push(v(`text-${k}-tracking`, `${tr}em`));
 }
 for (const [k, tr] of Object.entries(T.tracking)) root.push(v(`tracking-${k}`, `${tr}em`));
+for (const [k, w] of Object.entries(T.weight)) root.push(v(`weight-${k}`, w));
 for (const [k, ch] of Object.entries(T.measure)) root.push(v(`measure-${k}`, ch));
 for (const [k, rem] of Object.entries(T.pageWidth)) root.push(v(`page-${k}`, rem));
 root.push('', '  /* blur, motion, opacity, z */');
@@ -1095,6 +1096,7 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      weight,
       tracking,
       measure,
       pageWidth,
@@ -1161,6 +1163,7 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      weight,
       tracking,
       measure,
       pageWidth,
@@ -1323,6 +1326,8 @@ function tailwindTheme() {
     add(`text-${k}--font-weight`, `${w}`);
   }
   for (const k of Object.keys(T.tracking)) add(`tracking-${k}`, `var(--${P}-tracking-${k})`);
+  // font-emphasis: the weight of emphasis inside body text.
+  for (const k of Object.keys(T.weight)) add(`font-weight-${k}`, `var(--${P}-weight-${k})`);
   for (const k of Object.keys(T.measure)) add(`container-measure-${k}`, `var(--${P}-measure-${k})`);
   for (const k of Object.keys(T.pageWidth)) add(`container-page-${k}`, `var(--${P}-page-${k})`);
   L.push('', '  /* depth, blur, motion */');
@@ -1571,6 +1576,8 @@ function twMergeScales() {
     duration: names('transition-duration'),
     ease: names('ease'),
     animate: names('animate'),
+    // font-emphasis: without it tailwind-merge reads the name as a font family and drops font-ui beside it.
+    fontWeight: Object.keys(T.weight),
     // p-cell, px-cell, py-cell: padding utilities with no spacing value, merged as p, px and py.
     twoAxisInsets: twoAxisRoles,
     // surface-inset-<px>: one surface states one inset, the last one wins.
@@ -1586,7 +1593,7 @@ function allowlist() {
     durationNames: [...UI_DURATIONS, ...Object.keys(T.motion.spring)],
     zIndex: Object.values(T.z),
     opacity: [0, 100, ...Object.values(T.opacity).map((o) => Math.round(o * 100))],
-    fontWeights: ['normal', 'medium'],
+    fontWeights: ['normal', 'medium', ...Object.keys(T.weight)],
     arbitraryPx: ['0.5px', '1px', '1.5px', '2px'],
     semanticColors: [
       ...Object.keys(T.themes.light).map(kebab),

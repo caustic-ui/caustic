@@ -1,5 +1,7 @@
 // Typography language rules (FOUNDATION.md, typography language).
 //   type.no-semibold-arbitrary  no font-semibold/bold/extrabold/black and no arbitrary numeric text-[Npx] / leading-[N]
+//   type.emphasis-heading       font-emphasis (words inside body text) never sits on a heading role; a component that needs
+//                                it records why in designAllow
 //   type.heading-balance             advisory warning when text-title* / text-display* omits text-balance / truncate / whitespace-nowrap
 //   type.semantic-measure            no raw max-w-[Nch]; use max-w-measure-narrow|body|prose
 //   type.kicker-tracking             uppercase must pair with tracking-kicker or cs-caption
@@ -16,6 +18,7 @@ import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
 import { resolveMigrated } from './spatial-language.ts';
 import {
+  EMPHASIS_WEIGHT_UTIL,
   HEADING_BALANCE_UTILS,
   HEADING_ROLE_RE,
   KICKER_TRACKING_UTILS,
@@ -27,6 +30,7 @@ import {
 
 export type RuleId =
   | 'type.no-semibold-arbitrary'
+  | 'type.emphasis-heading'
   | 'type.heading-balance'
   | 'type.semantic-measure'
   | 'type.kicker-tracking'
@@ -34,6 +38,7 @@ export type RuleId =
   | 'type.placeholder-token';
 export const RULES: Record<RuleId, string> = {
   'type.no-semibold-arbitrary': 'type.no-semibold-arbitrary',
+  'type.emphasis-heading': 'type.emphasis-heading',
   'type.heading-balance': 'type.heading-balance',
   'type.semantic-measure': 'type.semantic-measure',
   'type.kicker-tracking': 'type.kicker-tracking',
@@ -65,6 +70,7 @@ function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, s
   if (!isRecord(raw)) return out;
   const ruleIds: readonly RuleId[] = [
     'type.no-semibold-arbitrary',
+    'type.emphasis-heading',
     'type.heading-balance',
     'type.semantic-measure',
     'type.kicker-tracking',
@@ -344,6 +350,17 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
     // type.heading-balance · heading-balance (advisory)
     const heading = list.find((o) => HEADING_ROLE_RE.test(o.util));
     if (heading) {
+      // type.emphasis-heading · the emphasis weight on a heading role
+      const strong = list.find((o) => o.util === EMPHASIS_WEIGHT_UTIL);
+      if (strong) {
+        hit({
+          rule: 'type.emphasis-heading',
+          where: strong.where,
+          actual: strong.cls,
+          message: `"${strong.cls}" sits on the heading "${heading.cls}"; the emphasis weight is for words inside body text.`,
+          fix: 'Use font-normal (400) or font-medium (500), or record the reason under designAllow in typography-language.json.',
+        });
+      }
       const balanced = list.some((o) => HEADING_BALANCE_UTILS.has(o.util));
       if (!balanced) {
         hit({

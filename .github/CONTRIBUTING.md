@@ -63,7 +63,7 @@ The registries are generated; do not edit them. Run `pnpm registry` after adding
   - Use Tailwind classes in cva only, and merge them with `cn()` from `lib/cn.ts`.
   - Write class strings as static literals. G2 rejects template-built class names.
   - Use token utilities only, for example `bg-surface`, `h-control-lg`, `rounded-md`, `text-body`, `shadow-md`, `duration-quick`. The names come from `packages/ir/src/foundation/tokens.mjs`.
-  - Follow Design Grammar v2 (`BL / SL / SZ / TL / GL / CG`) in `packages/catalog/generated/contexts/grammar.md` (`B18`): escalate boundaries as `Space -> Surface -> 1px Hairline`, separate siblings exclusively with parent `gap-*` (reserving `margin` for `reset`, `auto`, `negative-bleed`, and audited `design-allow`), use the Polar 10-step canonical ladder and `400`/`500` typography (`font-semibold` is banned), and derive concentric inner radii with `concentricInnerRadius`.
+  - Follow Design Grammar v2 (`BL / SL / SZ / TL / GL / CG`) in `packages/catalog/generated/contexts/grammar.md` (`B18`): escalate boundaries as `Space -> Surface -> 1px Hairline`, separate siblings exclusively with parent `gap-*` (reserving `margin` for `reset`, `auto`, `negative-bleed`, and audited `design-allow`), use the Polar 10-step canonical ladder and `400`/`500` typography (`font-semibold` is banned; `font-emphasis` is for words inside body text, and on a heading only with a reason under `designAllow` in `typography-language.json`), and derive concentric inner radii with `concentricInnerRadius`.
   - The theme resets every Tailwind namespace, so `bg-red-500` or `p-7` does not compile. G2 flags them.
   - Arbitrary values may reference `var(--cs-*)`. The only literal lengths allowed are the hairlines `0.5px`, `1px`, `1.5px`, and `2px`. Never use a literal color, `!important`, inline styles, or CSS files.
   - Box dimensions (padding, margin, gap, width, height, min/max) must be a scale step or a named size token. A `calc(var(--spacing)*N)` box dimension is rejected; positions (`top`/`left`/`translate`) may derive from it. If no token fits, report a token request instead of working around it.
@@ -103,7 +103,7 @@ Static rules (G2) read the allowlists in `packages/gateway/src/principles.json` 
 | P8 motion | Infinite animations only for ids in `motionLoop` or `agent`. |
 | CL1–CL6 | The colour language: slot tokens only, disabled is colour, selection is not focus, no literal colours. |
 | SL1–SL5 | The spatial language: parent `gap` over sibling margin, no legacy spacing aliases, Polar 12-step ladder, `gap <= padding`, hairline padding. |
-| TL1–TL6 | The typography language: no `font-semibold` or arbitrary type sizes, balanced headings, semantic measures, kicker tracking, `tabular-nums`, placeholder tokens. |
+| TL1–TL6 | The typography language: no `font-semibold` or arbitrary type sizes, `font-emphasis` off headings, balanced headings, semantic measures, kicker tracking, `tabular-nums`, placeholder tokens. |
 | GL1–GL4 | The geometry language: single depth cue, container no `rounded-full`, no `box-content` or slot overrides, coupled size ladders. |
 
 The runtime principles are unit tests: axe accessibility, the keyboard and behaviour scenarios, and reduced motion (see Checks).

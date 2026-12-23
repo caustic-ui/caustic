@@ -95,6 +95,7 @@ export function themeTokenEntries(): [string, string][] {
     ...Object.entries(T.pageWidth).map(([k, v]): [string, string] => [`page-${k}`, v]),
     ...Object.entries(T.measure).map(([k, v]): [string, string] => [`measure-${k}`, v]),
     ...group('shell', T.shell),
+    ...Object.entries(T.weight).map(([k, v]): [string, string] => [`weight-${k}`, String(v)]),
   ];
 }
 

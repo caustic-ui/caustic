@@ -17,6 +17,7 @@ const twMerge = extendTailwindMerge<'surface-inset'>({
       container: scales.container,
       ease: scales.ease,
       animate: scales.animate,
+      'font-weight': scales.fontWeight,
     },
     classGroups: {
       duration: [{ duration: scales.duration }],

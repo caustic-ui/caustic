@@ -3,6 +3,7 @@
   "migrated": "$shared",
   "designAllow": {
     "$comment": "Owner-approved design exceptions to a TL rule: rule -> component id -> reason. Hits stay visible as warnings.",
-    "type.kicker-tracking": {}
+    "type.kicker-tracking": {},
+    "type.emphasis-heading": {}
   }
 }

@@ -26,5 +26,5 @@ export const thinkingBodyWrapVariants: StaticVariantFn = cva('ps-8 pt-4');
 
 /** The thought: rule at 8px + 2px border + 12px padding puts the text at 22px, directly under the verb (14px glyph + 8px gap). */
 export const thinkingBodyVariants: StaticVariantFn = cva(
-  'max-h-stream-max-h min-w-0 max-w-measure-prose overflow-y-auto whitespace-pre-wrap border-l-2 border-border-subtle py-4 pl-12 text-body text-pretty text-text-tertiary [overflow-wrap:anywhere]',
+  'max-h-stream-max-h min-w-0 max-w-measure-prose overflow-y-auto whitespace-pre-wrap border-l-2 border-border-subtle py-4 pl-12 text-body text-pretty text-text-tertiary [overflow-wrap:anywhere] [&_:is(b,strong)]:font-emphasis [&_:is(b,strong)]:text-text',
 );

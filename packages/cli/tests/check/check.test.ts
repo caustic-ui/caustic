@@ -446,11 +446,17 @@ void describe('caustic check', () => {
     assert.match(fs[0]?.message ?? '', /stacks 2 section parts/);
   });
 
-  void it('typo-semibold-banned: flags font-semibold in class strings', async () => {
+  void it('typo-semibold-banned: flags heavy weights, and the emphasis weight outside body text', async () => {
     const fs = await findings('typo-semibold-banned.tsx', { rules: ['typo-semibold-banned'] });
     assert.deepEqual(
       fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
-      ['6:warning:font-semibold', '7:warning:hover:font-semibold'],
+      [
+        '6:warning:font-semibold',
+        '7:warning:hover:font-semibold',
+        '13:warning:font-emphasis',
+        '14:warning:font-emphasis',
+        '15:warning:font-emphasis',
+      ],
     );
   });
 

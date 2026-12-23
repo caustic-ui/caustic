@@ -110,12 +110,12 @@ function spacingRule(g: DesignGrammar): string {
 }
 
 function typographyRule(g: DesignGrammar): string {
-  const { regular, medium, banned } = g.domains.typography.TL2.weights;
+  const { regular, medium, emphasis, banned } = g.domains.typography.TL2.weights;
   const { GL1, GL3 } = g.domains.geometry;
   const radius = pick(GL1.fullRadiusRule, /default to (radius="\w+")/, 'GL1.fullRadiusRule');
   const resting = pick(GL3.restingCue, /^([\w-]+)/, 'GL3.restingCue');
   const floor = (GL3.floatingCues[0] ?? 'shadow-sm').replace(/^shadow-/, '');
-  return `Typography & single depth cue: Use ${code(regular.utility)} (${regular.value}) and ${code(medium.utility)} (${medium.value}) only — never ${banned.map(code).join('/')}. Interactive controls default to ${code(radius)}; resting surfaces carry no drop shadow (${code(resting)} or borderless), and default ${code(`shadow >= ${floor}`)} is reserved for overlay/floating layers — never combine resting edge and floating shadow.`;
+  return `Typography & single depth cue: Use ${code(regular.utility)} (${regular.value}) and ${code(medium.utility)} (${medium.value}) for headings, labels and buttons, and ${code(emphasis.utility)} with ${code('text-text')} only for emphasised words inside body text — never ${banned.map(code).join('/')}. Interactive controls default to ${code(radius)}; resting surfaces carry no drop shadow (${code(resting)} or borderless), and default ${code(`shadow >= ${floor}`)} is reserved for overlay/floating layers — never combine resting edge and floating shadow.`;
 }
 
 /** The six constitution rules, read from the grammar so they never drift from it. */

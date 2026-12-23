@@ -103,6 +103,8 @@ export declare const type: Readonly<
 >;
 /** Type role → the role whose size it takes at or under the compact breakpoint. */
 export declare const typeCompact: Readonly<Record<string, string>>;
+/** Weights that are no part of a type role: emphasis inside body text. */
+export declare const weight: Readonly<Record<string, number>>;
 export declare const tracking: Readonly<Record<string, number>>;
 export declare const measure: Readonly<Record<string, string>>;
 export declare const pageWidth: Readonly<Record<string, string>>;

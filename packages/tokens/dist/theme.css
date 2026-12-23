@@ -537,6 +537,7 @@
   --text-code--letter-spacing: var(--cs-text-code-tracking);
   --text-code--font-weight: 400;
   --tracking-kicker: var(--cs-tracking-kicker);
+  --font-weight-emphasis: var(--cs-weight-emphasis);
   --container-measure-narrow: var(--cs-measure-narrow);
   --container-measure-body: var(--cs-measure-body);
   --container-measure-prose: var(--cs-measure-prose);

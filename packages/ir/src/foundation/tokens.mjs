@@ -964,6 +964,11 @@ export const typeCompact = {
   'display-lg': 'display',
 };
 
+// Emphasis inside body text (TL5). Type roles carry 400 and 500; this is the one heavier weight, because 400 against 500
+// does not read as emphasis inside a paragraph, least of all in Hangul. Tailwind: font-emphasis. A theme may set
+// --cs-weight-emphasis between 500 and 600.
+export const weight = { emphasis: 600 };
+
 // Uppercase eyebrow/kicker letter-spacing (0em under Korean). Tailwind: tracking-kicker.
 export const tracking = { kicker: 0.05 };
 

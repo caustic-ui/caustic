@@ -1,5 +1,5 @@
 /* caustic-theme.css: Caustic theme overrides. Import after the Caustic styles. */
-/* Load "Inter" (UI font) in your app: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"> in the document head. */
+/* Load "Inter" (UI font) in your app: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"> in the document head. */
 
 /* Uploaded fonts: put these files in a fonts/ folder beside caustic-theme.css. */
 @font-face {
