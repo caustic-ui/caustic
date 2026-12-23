@@ -1,6 +1,6 @@
 # `@caustic-ui/tokens`
 
-Semantic light, dark, and compact density tokens engineered so readability, elevation, and hierarchy hold across high-density SaaS apps — with clean boundaries for brand overrides and bilingual Hangul typography (`SUIT`).
+Semantic light, dark, compact and spacious density tokens engineered so readability, elevation, and hierarchy hold across high-density SaaS apps — with clean boundaries for brand overrides and bilingual Hangul typography (`SUIT`).
 
 ## Usage
 
@@ -35,11 +35,23 @@ Semantic colours resolve from primitive custom properties at runtime, so an app 
 
 Primitives are re-declared under `[data-theme="light"]` and `[data-theme="dark"]` so tint inputs set on a scoped subtree re-resolve there. If an app overrides a raw `--cs-gray-*` or `--cs-<hue>-*` primitive directly rather than using tint inputs, set it on both `:root` and `[data-theme]`.
 
+## Density
+
+Set `data-density` on the root element. Without it the default applies.
+
+| Value | Heights | Space |
+|---|---|---|
+| `compact` | Controls, fields and rows step down | Every role narrows; the parts of a surface keep their share of its inset |
+| `spacious` | Default | Only the space between surfaces grows: cards, columns, sections, page sections, turns, section and page insets |
+| `desktop` | Fields take the control scale | Default |
+
+Pad your own surface with `surface-inset-24 p-surface` (or `p-card`, which has the same sizes): `gap-header-body`, `gap-blocks` and `gap-body-footer` inside it follow that inset in every density.
+
 ## Subpath Exports
 
 | Import path | Output |
 |---|---|
-| `@caustic-ui/tokens/caustic.css` | CSS custom properties (`:root`, `[data-theme="dark"]`, `[data-density="compact"]`) + base resets (import with `layer(base)`) |
+| `@caustic-ui/tokens/caustic.css` | CSS custom properties (`:root`, `[data-theme="dark"]`, `:root[data-density="compact" \| "spacious" \| "desktop"]`) + base resets (import with `layer(base)`) |
 | `@caustic-ui/tokens/tokens.css` | CSS custom properties only (`caustic.tokens.css`, no base element resets) |
 | `@caustic-ui/tokens/theme.css` | Tailwind CSS v4 `@theme` bindings & Caustic utilities |
 | `@caustic-ui/tokens/tokens` | ESM token metadata, font URLs (`fontHref`, `suitFontHref`, `hangulUnicodeRange`), and contrast specs (`dist/tokens.mjs`) |

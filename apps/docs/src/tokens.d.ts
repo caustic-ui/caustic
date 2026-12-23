@@ -29,7 +29,7 @@ declare module '@caustic-ui/tokens/tokens' {
     spaceSemantic: Record<string, number>;
     /** Space roles as written in the source (gap-header-body, p-dialog): px per density, two axes, an alias or a ratio. */
     spaceRoles: Record<string, { kind: 'inset' | 'gap' | 'both' } & Record<string, unknown>>;
-    /** Every space role resolved to px per density (x for two-axis roles, `y` beside). Only `default` is emitted as CSS. */
+    /** Every space role resolved to px per density (x for two-axis roles, `y` beside); data-density on the root picks one. */
     spaceRoleScale: Record<
       string,
       {
