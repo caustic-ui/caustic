@@ -1,6 +1,6 @@
 // G0 · Foundation integrity. Runs once per gate invocation; a failure stops every other gate.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   RADIUS_TOKENS,
@@ -9,7 +9,7 @@ import {
   SPACE_ROLES,
 } from '@caustic-ui/catalog';
 import type { Collector } from '../report.ts';
-import { root, tokensDist } from '../paths.ts';
+import { reactSrc, root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
 import { colorContrast } from './color-language.ts';
 import { twCompiler } from '../tw.ts';
@@ -289,6 +289,30 @@ export function spaceRoleUtilityClashes(
   return clashes;
 }
 
+const COMMENT_RE = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
+
+/**
+ * G0-S3 · A custom property that component source reads without a fallback and nothing declares. CSS drops the whole
+ * declaration in silence: a role renamed from `bezel` to `tray` left `var(--spacing-bezel)` behind and the inner panel lost
+ * its corners. Declared means set in the token CSS or in component source; --radix-* is set by Radix at run time.
+ */
+export function undefinedCssVars(
+  sources: readonly { rel: string; text: string }[],
+  tokenCss: readonly string[],
+): string[] {
+  const code = sources.map((src) => ({ rel: src.rel, text: src.text.replace(COMMENT_RE, '') }));
+  const declared = new Set(
+    [...tokenCss, ...code.map((src) => src.text)].flatMap((text) =>
+      Array.from(text.matchAll(/(--[\w-]+)(?:['"`]?\]?\s*:|['"`]\s*,)/g), (m) => m[1] ?? ''),
+    ),
+  );
+  return code.flatMap(({ rel, text }) =>
+    Array.from(text.matchAll(/var\((--[\w-]*\w)\)/g), (m) => m[1] ?? '')
+      .filter((name) => !declared.has(name) && !name.startsWith('--radix-'))
+      .map((name) => `${rel}: ${name}`),
+  );
+}
+
 export async function g0(c: Collector): Promise<void> {
   // 1. Contrast gate and build integrity: read-only --check must succeed (never mutate dist/ during static checks).
   try {
@@ -319,6 +343,24 @@ export async function g0(c: Collector): Promise<void> {
         check: 'G0-S2 space-role-clash',
         message: `Space role name collides with a Tailwind utility: ${clash}`,
         fix: 'Rename the space role in packages/ir/src/foundation/tokens.mjs (spaceRoles) and run pnpm ir.',
+      });
+    }
+  }
+
+  // G0-S3 · Every custom property the components read exists.
+  {
+    const sources = readdirSync(reactSrc, { recursive: true, encoding: 'utf8' })
+      .filter((rel) => /\.(?:tsx?|css)$/.test(rel))
+      .map((rel) => ({ rel, text: readFileSync(join(reactSrc, rel), 'utf8') }));
+    const tokenCss = ['caustic.css', 'theme.css'].map((f) =>
+      readFileSync(join(tokensDist, f), 'utf8'),
+    );
+    for (const missing of undefinedCssVars(sources, tokenCss)) {
+      c.fail({
+        gate: 'G0',
+        check: 'G0-S3 undefined-css-var',
+        message: `A component reads a custom property that nothing declares: ${missing}`,
+        fix: 'Use the current token or role name; after a rename, change every var() that reads it.',
       });
     }
   }

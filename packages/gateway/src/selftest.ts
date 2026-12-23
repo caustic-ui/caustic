@@ -50,7 +50,11 @@ import {
   type GeometryConfig,
   type RuleId as GeometryRuleId,
 } from './checks/geometry-language.ts';
-import { spaceRoleUtilityClashes, toneStateHits } from './checks/g0-foundation.ts';
+import {
+  spaceRoleUtilityClashes,
+  toneStateHits,
+  undefinedCssVars,
+} from './checks/g0-foundation.ts';
 import {
   fontMonoHits,
   literalColorHits,
@@ -1384,6 +1388,19 @@ console.log(
 );
 const roleClashFailed = !clashCaught || clashClean.length > 0;
 
+// ── G0-S3: a custom property nobody declares is caught; a declared one, a fallback and a Radix variable pass ──
+const cssVarCase = undefinedCssVars(
+  [
+    {
+      rel: 'x.ts',
+      text: "'[--b:var(--spacing-bezel)] p-[var(--spacing-tray)] m-[var(--b)] w-[var(--own,4px)] h-[var(--radix-popover-trigger-width)]'",
+    },
+  ],
+  [':root { --spacing-tray: 4px; }'],
+);
+const cssVarFailed = cssVarCase.join() !== 'x.ts: --spacing-bezel';
+console.log(`${cssVarFailed ? 'MISS ' : 'CATCH'} G0-S3 only the undeclared --spacing-bezel`);
+
 // ── G-8 to G-11: the space role gates of `pnpm ir`, each caught on a bad table and clean on today's roles ──
 // G-12, the last cases, is the archetype text gate of `pnpm catalog`.
 // Today's roles as a source table, read back from the generated scale: an alias or a ratio carries nothing else.
@@ -1559,6 +1576,7 @@ process.exit(
     nameProblems.length ||
     unknownGates.length ||
     roleClashFailed ||
+    cssVarFailed ||
     gateFailed
     ? 1
     : 0,

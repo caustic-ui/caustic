@@ -33,8 +33,8 @@ export const wellCardVariants: VariantFn<WellCardVariantAxes> = cva(
     variants: {
       size: {
         xs: 'p-2 [--well-b:2px]',
-        sm: 'p-tray [--well-b:var(--spacing-bezel)]',
-        md: 'p-tray [--well-b:var(--spacing-bezel)]',
+        sm: 'p-tray [--well-b:var(--spacing-tray)]',
+        md: 'p-tray [--well-b:var(--spacing-tray)]',
         lg: 'p-8 [--well-b:8px]',
       },
       variant: {
