@@ -1714,6 +1714,11 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           title: 'Calm typography',
           rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold.',
         },
+        {
+          id: 'identity-hues',
+          title: 'Identity hues',
+          rule: 'Colour may tell objects of one kind apart (people, branches, series), and only with category hues. Give them out in the fixed order of the category numbers, starting at the first. An object keeps its hue on every screen, also when the objects around it are filtered, sorted or removed, so store the hue with the object and never derive it from its place in a list. Tell apart no more objects by colour than there are category hues: past that, use a name, an avatar or a position, never a repeated or a mixed hue.',
+        },
       ],
       archetypes: compositionArchetypes,
       antiPatterns: [

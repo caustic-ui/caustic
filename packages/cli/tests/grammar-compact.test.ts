@@ -155,7 +155,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     return JSON.parse(body);
   }
 
-  void it('keeps grammar.md complete with Domains A-K, Mood Invariants (5), 3-Hop pointers, and Creative Anti-Patterns (25)', () => {
+  void it('keeps grammar.md complete with Domains A-K, Mood Invariants (6), 3-Hop pointers, and Creative Anti-Patterns (25)', () => {
     const md = readFileSync(grammarMdPath, 'utf8');
     const bytes = Buffer.byteLength(md, 'utf8');
     const data = asRecord(JSON.parse(readFileSync(grammarJsonPath, 'utf8')), 'grammar.json');
@@ -195,7 +195,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
       '## Domain I: Focus Law (IL1)',
       '## Domain J: Disclosure Law (DL1-DL3)',
       '## Domain K: Page Layout & Shell Policies (PL1-PL9)',
-      '### Mood Invariants (5)',
+      '### Mood Invariants (6)',
       `### Generative Composition Archetypes (${archetypeCount})`,
       '### Creative Anti-Patterns (25)',
     ]) {
@@ -374,7 +374,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.equal(fullComp.archetypeLookup, 'npx @caustic-ui/cli archetypes --family <f>');
     assert.deepEqual(fullComp.moodInvariants, rawComp.moodInvariants);
     assert.deepEqual(fullComp.antiPatterns, rawComp.antiPatterns);
-    assert.equal(asArray(fullComp.moodInvariants, 'moodInvariants').length, 5);
+    assert.equal(asArray(fullComp.moodInvariants, 'moodInvariants').length, 6);
     assert.equal(asArray(fullComp.antiPatterns, 'antiPatterns').length, 25);
 
     const compOnly: unknown = JSON.parse(runCli('grammar', 'composition', '--json'));
@@ -446,7 +446,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
           'MCP grammar(composition) must omit archetypes',
         );
         assert.equal(mcpComp.archetypeLookup, 'list_archetypes / compose_archetypes');
-        assert.equal(asArray(mcpComp.moodInvariants, 'moodInvariants').length, 5);
+        assert.equal(asArray(mcpComp.moodInvariants, 'moodInvariants').length, 6);
         assert.equal(asArray(mcpComp.antiPatterns, 'antiPatterns').length, 25);
       }
       assert.deepEqual(

@@ -253,6 +253,10 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     review:
       'A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye.',
   },
+  'mood:identity-hues': {
+    review:
+      'Which object a hue belongs to, and whether it is the same object on another screen, is known only from the data, so no rule can tell; compare the same object on two screens and with a filter on.',
+  },
   DL1: {
     rules: ['fold-threshold'],
     gap: 'Folded content that comes from data or from another component, and whether a long text is worth folding.',
