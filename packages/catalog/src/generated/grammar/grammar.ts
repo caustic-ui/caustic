@@ -11,6 +11,9 @@ import {
   EMPHASIS_ROLE_IDS,
   EMPHASIS_ROLES,
   EMPHASIS_RUNGS,
+  FOLD_ITEM_LIMIT,
+  FOLD_LINE_LIMIT,
+  SIGNALS_PER_GROUP,
   SURFACE_SCOPES,
   type EmphasisRole,
   type EmphasisRung,
@@ -468,7 +471,37 @@ const FocusDomain = z.object({
   }),
 });
 
-// ---- Domain J: Page Layout & Shell Policies (PL1-PL9) ----
+// ---- Domain J: Disclosure Law (DL1-DL3) ----
+
+const DisclosureDomain = z.object({
+  id: z.literal('disclosure'),
+  title: z.string(),
+  DL1: clause({
+    title: z.string(),
+    rule: z.string(),
+    openItems: Invariant,
+    openLines: Invariant,
+  }),
+  DL2: clause({
+    title: z.string(),
+    rule: z.string(),
+    openRule: z.string(),
+    ownerRule: z.string(),
+    statusRule: z.string(),
+    placeRule: z.string(),
+    applyRule: z.string(),
+  }),
+  DL3: clause({
+    title: z.string(),
+    rule: z.string(),
+    signalsPerGroup: Invariant,
+    chromeRule: z.string(),
+    purposeRule: z.string(),
+    choiceRule: z.string(),
+  }),
+});
+
+// ---- Domain K: Page Layout & Shell Policies (PL1-PL9) ----
 
 const PageWidthTier = z.object({
   token: z.enum(PAGE_WIDTH_TOKENS),
@@ -833,6 +866,38 @@ export interface FocusDomainGrammar {
   };
 }
 
+export interface DisclosureDomainGrammar {
+  id: 'disclosure';
+  title: string;
+  DL1: ClauseGrammar & {
+    title: string;
+    rule: string;
+    /** Items up to this count stay on the page. */
+    openItems: InvariantGrammar;
+    /** Lines of text up to this count stay on the page. */
+    openLines: InvariantGrammar;
+  };
+  DL2: ClauseGrammar & {
+    title: string;
+    rule: string;
+    /** The two cases in which the system may open a fold. */
+    openRule: string;
+    ownerRule: string;
+    statusRule: string;
+    /** An element keeps its place and height through its states. */
+    placeRule: string;
+    applyRule: string;
+  };
+  DL3: ClauseGrammar & {
+    title: string;
+    rule: string;
+    signalsPerGroup: InvariantGrammar;
+    chromeRule: string;
+    purposeRule: string;
+    choiceRule: string;
+  };
+}
+
 export interface PageWidthTierGrammar {
   token: PageWidthToken;
   useCase: string;
@@ -876,6 +941,7 @@ export interface DesignGrammar {
     emphasis: EmphasisDomainGrammar;
     alignment: AlignmentDomainGrammar;
     focus: FocusDomainGrammar;
+    disclosure: DisclosureDomainGrammar;
   };
   pagePolicies: PagePoliciesGrammar;
 }
@@ -894,6 +960,7 @@ export const DesignGrammar: z.ZodType<DesignGrammar> = z.object({
     emphasis: EmphasisDomain,
     alignment: AlignmentDomain,
     focus: FocusDomain,
+    disclosure: DisclosureDomain,
   }),
   pagePolicies: PagePolicies,
 });
@@ -1835,6 +1902,40 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Two or more buttons on one screen that open the same pane, such as one in the header and one in the sidebar.',
           remedy: 'Keep the entry closest to where the pane opens and remove the others.',
         },
+        {
+          id: 'hollow-accordion',
+          name: 'Hollow Accordion',
+          violates: 'DL1',
+          symptom:
+            'Folding a few lines or a handful of items, which leaves a stack of closed rows with next to nothing behind them.',
+          remedy: 'Show the content under a plain heading, and fold only what is long.',
+        },
+        {
+          id: 'auto-collapse-flicker',
+          name: 'Auto-Collapse Flicker',
+          violates: 'DL2',
+          symptom:
+            'A row that is open while it runs and folds by itself when it is done, so the page jumps under the reader.',
+          remedy:
+            'Leave the open state alone when the status changes, and open with revealOn only when the person is needed.',
+        },
+        {
+          id: 'signal-noise',
+          name: 'Signal Noise',
+          violates: 'DL3',
+          symptom: 'Rows or headers with several dots, chips and badges side by side.',
+          remedy:
+            'Keep the signal that changes what the reader does next, and move the others into an overflow control or plain text.',
+        },
+        {
+          id: 'narrated-chrome',
+          name: 'Narrated Chrome',
+          violates: 'DL3',
+          symptom:
+            'A header or a sidebar that describes its state in sentences, or announces that there is nothing to show.',
+          remedy:
+            'Say it with a count or an icon, and show nothing when there is nothing to report.',
+        },
       ],
     },
 
@@ -1932,9 +2033,58 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           'A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.',
       },
     },
+
+    disclosure: {
+      id: 'disclosure',
+      title: 'Disclosure Law (DL1-DL3)',
+      DL1: {
+        title: 'Fold Threshold',
+        rule: 'Fold only what saves the reader time. A short list or a short text stays open on the page, because a closed row costs a press and says less than the content it hides.',
+        openItems: {
+          value: FOLD_ITEM_LIMIT,
+          unit: 'count',
+          reason:
+            'Items up to this number are read in one look, so they are never folded; a count does not change with the theme.',
+        },
+        openLines: {
+          value: FOLD_LINE_LIMIT,
+          unit: 'count',
+          reason:
+            'Lines of text at the body measure up to this number take about the room of the closed row that would hide them.',
+        },
+      },
+      DL2: {
+        title: 'State Ownership & Lifecycle Invariance',
+        rule: 'The system may open a fold; only the person closes it.',
+        openRule:
+          'The system opens a fold in two cases: something in it waits for the person (an approval, a failure to look at), or a link or a search result leads into it, which opens every fold above the target.',
+        ownerRule:
+          'Once open, a fold belongs to the person. It stays open when the cause is gone, and a fold the person closed stays closed while the cause lasts. Restoring the state after a reload gives back the last choice of the person, so it is not an exception.',
+        statusRule:
+          'A plain change of status (waiting, running, done) never opens or closes anything.',
+        placeRule:
+          'An element keeps its place and its height while it waits, runs, finishes or fails. Only the inside of its status slot changes.',
+        applyRule:
+          'Pass revealOn="attention" or revealOn="navigate" to the folding component: it opens, and has no way to close. Do not derive open from a status.',
+      },
+      DL3: {
+        title: 'Signal Budget',
+        rule: 'A dot, a chip and a badge are signals without a sentence. One group carries one of them; the rest go into an overflow control (OverflowCluster) or become plain text.',
+        signalsPerGroup: {
+          value: SIGNALS_PER_GROUP,
+          unit: 'count',
+          reason:
+            'With several signals side by side none of them says where to look first; no theme changes that.',
+        },
+        chromeRule:
+          'Chrome such as a header or a sidebar speaks in numbers and icons, never in sentences. When it has nothing to report, it shows nothing.',
+        purposeRule: 'Every region has a job. Leave out a band or a head that has none.',
+        choiceRule: 'Offer one default and one alternative. Further choices go behind one control.',
+      },
+    },
   },
   pagePolicies: {
-    title: 'Domain J: Page Layout & Shell Policies (PL1-PL9)',
+    title: 'Domain K: Page Layout & Shell Policies (PL1-PL9)',
     summary:
       'App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
     pageWidths: [

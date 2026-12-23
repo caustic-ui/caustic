@@ -4,7 +4,7 @@
 
 This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.json`). Run `npx @caustic-ui/cli tokens --values` for semantic color, elevation, and motion values.
 
-One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `emphasis`, `alignment`, `focus`, `page-layout`.
+One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `emphasis`, `alignment`, `focus`, `disclosure`, `page-layout`.
 
 ## Domain A: Boundary & Surface Law (BL1-BL3)
 
@@ -372,7 +372,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | `review-triage` | 1 | app-frame | `master-detail-split` |
 | `showcase` | 1 | section | `concentric-bento-tray` |
 
-### Creative Anti-Patterns (21)
+### Creative Anti-Patterns (25)
 
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
 |---|---|---|---|---|
@@ -397,6 +397,10 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | **Hidden Navigation** (`hidden-navigation`) | `PL3` | A desktop screen that shows a menu button where its main navigation or its search should be. | Show the main destinations and the search from the split breakpoint up, and collapse them into a sheet only below the shell breakpoint. | Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-hidden-nav` warning. |
 | **Floating Columns** (`floating-columns`) | `PL7` | Panes of one workspace set apart by a gap, each with its own frame or corners, so they float like separate cards. | Let the panes touch and draw one hairline on the edge they share. | Review: A gap between two columns is right for page content and wrong between panes, and nothing in the code says which of the two a column is, so it is reviewed by eye. |
 | **Duplicate Entry** (`duplicate-entry`) | `PL9` | Two or more buttons on one screen that open the same pane, such as one in the header and one in the sidebar. | Keep the entry closest to where the pane opens and remove the others. | Review: What a button opens is decided in its handler, so no rule can count the entries of a pane; it is reviewed by eye. |
+| **Hollow Accordion** (`hollow-accordion`) | `DL1` | Folding a few lines or a handful of items, which leaves a stack of closed rows with next to nothing behind them. | Show the content under a plain heading, and fold only what is long. | Checks: `fold-threshold` advisory. |
+| **Auto-Collapse Flicker** (`auto-collapse-flicker`) | `DL2` | A row that is open while it runs and folds by itself when it is done, so the page jumps under the reader. | Leave the open state alone when the status changes, and open with revealOn only when the person is needed. | Review: A fold that closes by itself shows only while the status changes on the running screen, so no static rule sees it; it is reviewed by eye. |
+| **Signal Noise** (`signal-noise`) | `DL3` | Rows or headers with several dots, chips and badges side by side. | Keep the signal that changes what the reader does next, and move the others into an overflow control or plain text. | Checks: `signal-budget` advisory. |
+| **Narrated Chrome** (`narrated-chrome`) | `DL3` | A header or a sidebar that describes its state in sentences, or announces that there is nothing to show. | Say it with a count or an icon, and show nothing when there is nothing to report. | Review: Whether a text in a header is a title or a sentence about its state is a matter of meaning, so no rule can tell; it is reviewed by eye. |
 
 ## Domain G: Emphasis Law (EL1-EL3)
 
@@ -478,7 +482,38 @@ Pick the variant by the role the element plays, not by the component or the look
 - **Containers:** A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.
 - **Focus ring:** A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.
 
-## Domain J: Page Layout & Shell Policies (PL1-PL9)
+## Domain J: Disclosure Law (DL1-DL3)
+
+### DL1: Fold Threshold
+
+> Checks: `fold-threshold` advisory. Not caught, review by eye: Folded content that comes from data or from another component, and whether a long text is worth folding.
+
+- **Rule:** Fold only what saves the reader time. A short list or a short text stays open on the page, because a closed row costs a press and says less than the content it hides.
+- **Items that stay open:** up to 5 count. Items up to this number are read in one look, so they are never folded; a count does not change with the theme.
+- **Lines that stay open:** up to 2 count. Lines of text at the body measure up to this number take about the room of the closed row that would hide them.
+
+### DL2: State Ownership & Lifecycle Invariance
+
+> Review: Whether a fold closes by itself shows only while the status changes on the running screen, so no static rule checks it; watch one item go from waiting to done and see that nothing opens, closes or moves. In Caustic components the behaviour scenarios of the Caustic repository check the open state and the place of an element from running to done.
+
+- **Rule:** The system may open a fold; only the person closes it.
+- **When the system opens:** The system opens a fold in two cases: something in it waits for the person (an approval, a failure to look at), or a link or a search result leads into it, which opens every fold above the target.
+- **Ownership:** Once open, a fold belongs to the person. It stays open when the cause is gone, and a fold the person closed stays closed while the cause lasts. Restoring the state after a reload gives back the last choice of the person, so it is not an exception.
+- **Status:** A plain change of status (waiting, running, done) never opens or closes anything.
+- **Place and height:** An element keeps its place and its height while it waits, runs, finishes or fails. Only the inside of its status slot changes.
+- **How:** Pass revealOn="attention" or revealOn="navigate" to the folding component: it opens, and has no way to close. Do not derive open from a status.
+
+### DL3: Signal Budget
+
+> Checks: `signal-budget` advisory. Not caught, review by eye: Two signals in one group, signals drawn from a list, sentences in chrome, and regions without a job.
+
+- **Rule:** A dot, a chip and a badge are signals without a sentence. One group carries one of them; the rest go into an overflow control (OverflowCluster) or become plain text.
+- **Signals in one group:** 1 count. With several signals side by side none of them says where to look first; no theme changes that.
+- **Chrome:** Chrome such as a header or a sidebar speaks in numbers and icons, never in sentences. When it has nothing to report, it shows nothing.
+- **Purpose:** Every region has a job. Leave out a band or a head that has none.
+- **Choices:** Offer one default and one alternative. Further choices go behind one control.
+
+## Domain K: Page Layout & Shell Policies (PL1-PL9)
 
 App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.
 

@@ -57,7 +57,9 @@ export type CheckRuleId =
   | 'a11y-tabindex-positive'
   | 'a11y-img-alt'
   | 'a11y-aria-hidden-focusable'
-  | 'ghost-negative-margin';
+  | 'ghost-negative-margin'
+  | 'fold-threshold'
+  | 'signal-budget';
 
 export const CHECK_RULE_SCOPES = [
   'design-system',
@@ -657,6 +659,30 @@ export const CHECK_RULES: CheckRule[] = [
       'a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.',
     why: 'A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.',
     fix: 'Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.',
+  },
+  {
+    id: 'fold-threshold',
+    severity: 'advisory',
+    scope: 'design-system',
+    description:
+      'A <Disclosure> or <Accordion> around content short enough to stay open: five items or fewer, or a text of up to two lines.',
+    severityNote: '`advisory` (shown with `--advisory`).',
+    catches:
+      'a `<Disclosure>` whose content is written out in the file and is short: at most five rows, list items or fields, or a text of up to two lines at the body measure (120 characters). An `<Accordion>` counts as a whole: at most five sections, every one of them short. Content from data (`.map()`, a variable), a component from another file, media, code and tables pass, because their length is not in the code. `ToolCall`, `Thinking`, `ActivityTree` and nested navigation pass, because they fold a record or a level and not a paragraph.',
+    why: 'A fold is worth its press only when the hidden content would take time to pass. Around a few lines it leaves a row with a chevron that says less than the content did.',
+    fix: 'Show the content under a plain heading (`SectionHeader`, or a label above the rows). Keep the fold for content that is long, and suppress the line with a reason when short content must stay hidden.',
+  },
+  {
+    id: 'signal-budget',
+    severity: 'advisory',
+    scope: 'design-system',
+    description:
+      'Three or more decorative signals (badges, chips without an action, dots) side by side in one group, without an overflow control.',
+    severityNote: '`advisory` (shown with `--advisory`).',
+    catches:
+      'three or more `<Badge>` elements, `<Chip>` elements without an action, or small filled dots that are direct children of the same element and can render at the same time. Chips that filter, toggle or can be removed pass, and so do the sides of a condition that exclude each other, a grid of badges, signals drawn from a list, and `<OverflowCluster>`.',
+    why: 'A signal works because it stands alone. With three in a row the reader has to read each of them, which takes longer than a sentence.',
+    fix: 'Keep the signal that changes what the reader does next. Put the rest into `<OverflowCluster items={[…]}>`, which shows what fits and folds the others, or write them as plain text.',
   },
 ];
 

@@ -688,6 +688,24 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('fold-threshold: advises on a fold around short written-out content; data, long text and unknown parts pass', async () => {
+    const fs = await findings('fold-threshold.tsx', { rules: ['fold-threshold'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['16:advisory', '17:advisory', '24:advisory', '30:advisory'],
+    );
+    assert.match(fs[1]?.message ?? '', /folds 3 items/);
+    assert.match(fs[3]?.message ?? '', /folds 2 sections/);
+  });
+
+  void it('signal-budget: advises on the third signal of one group; actions, exclusive states, grids, lists and an overflow cluster pass', async () => {
+    const fs = await findings('signal-budget.tsx', { rules: ['signal-budget'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['9:advisory', '15:advisory'],
+    );
+  });
+
   void it('every rule has a case in this file (G-3)', () => {
     const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
     // A rule may wait for a case only with a reason. Remove the entry when the case lands.

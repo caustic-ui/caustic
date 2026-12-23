@@ -695,6 +695,30 @@ Severity: `warning`.
 
 **Fix.** Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.
 
+<a id="fold-threshold"></a>
+## fold-threshold
+<!-- rule:fold-threshold -->
+
+Severity: `advisory` (shown with `--advisory`).
+
+**Catches** a `<Disclosure>` whose content is written out in the file and is short: at most five rows, list items or fields, or a text of up to two lines at the body measure (120 characters). An `<Accordion>` counts as a whole: at most five sections, every one of them short. Content from data (`.map()`, a variable), a component from another file, media, code and tables pass, because their length is not in the code. `ToolCall`, `Thinking`, `ActivityTree` and nested navigation pass, because they fold a record or a level and not a paragraph.
+
+**Why.** A fold is worth its press only when the hidden content would take time to pass. Around a few lines it leaves a row with a chevron that says less than the content did.
+
+**Fix.** Show the content under a plain heading (`SectionHeader`, or a label above the rows). Keep the fold for content that is long, and suppress the line with a reason when short content must stay hidden.
+
+<a id="signal-budget"></a>
+## signal-budget
+<!-- rule:signal-budget -->
+
+Severity: `advisory` (shown with `--advisory`).
+
+**Catches** three or more `<Badge>` elements, `<Chip>` elements without an action, or small filled dots that are direct children of the same element and can render at the same time. Chips that filter, toggle or can be removed pass, and so do the sides of a condition that exclude each other, a grid of badges, signals drawn from a list, and `<OverflowCluster>`.
+
+**Why.** A signal works because it stands alone. With three in a row the reader has to read each of them, which takes longer than a sentence.
+
+**Fix.** Keep the signal that changes what the reader does next. Put the rest into `<OverflowCluster items={[…]}>`, which shows what fits and folds the others, or write them as plain text.
+
 ---
 
 <a id="audit"></a>

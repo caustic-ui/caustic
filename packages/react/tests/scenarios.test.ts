@@ -45,14 +45,19 @@ function updated(props: Props, change: Props): Props {
   );
 }
 
+const tenth = (n: number): number => Math.round(n * 10) / 10;
+
 /** The place and height of a slot, rounded to a tenth of a pixel. */
 async function placeOf(page: Page, id: string, slot: string): Promise<string> {
   const box = await (await locateSlot(page, id, slot)).boundingBox();
-  const at = (n: number): number => Math.round(n * 10) / 10;
-  return box ? `x ${at(box.x)}, y ${at(box.y)}, height ${at(box.height)}` : 'not rendered';
+  return box ? `x ${tenth(box.x)}, y ${tenth(box.y)}, height ${tenth(box.height)}` : 'not rendered';
 }
 
-async function perform(page: Page, id: string, step: Step): Promise<void> {
+async function perform(
+  page: Page,
+  id: string,
+  step: Step & { do: Exclude<Step['do'], 'update'> },
+): Promise<void> {
   const slot = step.slot ?? 'root';
   const nth = step.nth ?? 0;
   switch (step.do) {
@@ -150,7 +155,7 @@ async function runScenario(page: Page, id: string, scenario: Scenario): Promise<
     let props: Props = scenario.props ?? {};
     await mapInSequence(scenario.steps, async (step) => {
       if (step.do !== 'update') {
-        await perform(page, id, step);
+        await perform(page, id, { ...step, do: step.do });
         return;
       }
       props = updated(props, step.props ?? {});

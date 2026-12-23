@@ -6,7 +6,7 @@ import { CHECK_RULES, CHECK_RULE_IDS, type CheckRuleId } from '../rules/check-ru
 import { AUDIT_RULES, AUDIT_RULE_IDS, type AuditRuleId } from '../rules/audit-rules.ts';
 import type { DesignGrammar } from './grammar.ts';
 
-type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'EL' | 'AL' | 'IL';
+type ClauseCode = 'BL' | 'SL' | 'SZ' | 'TL' | 'GL' | 'PL' | 'EL' | 'AL' | 'IL' | 'DL';
 export type ClauseId = `${ClauseCode}${number}` | `mood:${string}` | `anti:${string}`;
 
 export type ClauseCheck =
@@ -252,6 +252,28 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     review:
       'A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye.',
   },
+  DL1: {
+    rules: ['fold-threshold'],
+    gap: 'Folded content that comes from data or from another component, and whether a long text is worth folding.',
+  },
+  DL2: {
+    review:
+      'Whether a fold closes by itself shows only while the status changes on the running screen, so no static rule checks it; watch one item go from waiting to done and see that nothing opens, closes or moves. In Caustic components the behaviour scenarios of the Caustic repository check the open state and the place of an element from running to done.',
+  },
+  DL3: {
+    rules: ['signal-budget'],
+    gap: 'Two signals in one group, signals drawn from a list, sentences in chrome, and regions without a job.',
+  },
+  'anti:hollow-accordion': { rules: ['fold-threshold'] },
+  'anti:auto-collapse-flicker': {
+    review:
+      'A fold that closes by itself shows only while the status changes on the running screen, so no static rule sees it; it is reviewed by eye.',
+  },
+  'anti:signal-noise': { rules: ['signal-budget'] },
+  'anti:narrated-chrome': {
+    review:
+      'Whether a text in a header is a title or a sentence about its state is a matter of meaning, so no rule can tell; it is reviewed by eye.',
+  },
   'anti:hidden-navigation': { rules: [], audits: ['audit-hidden-nav'] },
   'anti:floating-columns': {
     review:
@@ -263,7 +285,7 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   },
 };
 
-const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL|EL|AL|IL)\d+$/;
+const CLAUSE_KEY = /^(?:BL|SL|SZ|TL|GL|EL|AL|IL|DL)\d+$/;
 
 /** Every clause id the grammar defines, in output order. */
 export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
@@ -278,7 +300,7 @@ export function grammarClauseIds(g: DesignGrammar): ClauseId[] {
 }
 
 function clauseId(key: string): ClauseId {
-  const m = /^(BL|SL|SZ|TL|GL|PL|EL|AL|IL)(\d+)$/.exec(key);
+  const m = /^(BL|SL|SZ|TL|GL|PL|EL|AL|IL|DL)(\d+)$/.exec(key);
   if (!m) throw new Error(`"${key}" is not a grammar clause id`);
   const [, code, n] = m;
   switch (code) {
@@ -298,6 +320,8 @@ function clauseId(key: string): ClauseId {
       return `AL${Number(n)}`;
     case 'IL':
       return `IL${Number(n)}`;
+    case 'DL':
+      return `DL${Number(n)}`;
     default:
       return `PL${Number(n)}`;
   }

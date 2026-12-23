@@ -4,14 +4,22 @@
 // breakpoint) makes it silent, so a finding is always two stated facts that disagree.
 import ts from 'typescript';
 import { TEXT_ICON_PAIR, THEME_TOKEN_DEFAULT, THEME_TOKENS } from '@caustic-ui/catalog';
-import { splitVariants } from './classes.ts';
+import {
+  attribute,
+  classesOf,
+  drawn,
+  isIntrinsic,
+  jsxParent,
+  known,
+  openingOf,
+  UNKNOWN,
+  type Known,
+  type Opening,
+  type Token,
+} from './jsx.ts';
 
-type Opening = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
-type Token = { variants: string[]; utility: string; cls: string };
 /** The stated size of an icon: its px in the default theme and the text that states it. */
 type IconSize = { px: number; text: string; at: number };
-type Known<T> = { known: true; value: T } | { known: false };
-
 export type IconRoleFinding = {
   at: number;
   snippet: string;
@@ -19,59 +27,9 @@ export type IconRoleFinding = {
   expected: string;
 };
 
-const UNKNOWN: { known: false } = { known: false };
-const known = <T>(value: T): Known<T> => ({ known: true, value });
-
-/** Class functions whose string arguments are the whole class list. */
-const JOIN_FNS = new Set(['cn', 'clsx', 'cx', 'classnames', 'classNames', 'twMerge', 'twJoin']);
 const SIZE_UTILITY = /^(size|w|h)-(.+)$/;
 const SVG_CHILD = /^\[&(?:_|>)svg\]$/;
 const HAS_BACKGROUND = /^(?:bg-|glass)/;
-
-const openingOf = (n: ts.Node): Opening | undefined =>
-  ts.isJsxElement(n) ? n.openingElement : ts.isJsxSelfClosingElement(n) ? n : undefined;
-const isIntrinsic = (o: Opening): boolean =>
-  ts.isIdentifier(o.tagName) && /^[a-z]/.test(o.tagName.text);
-
-/** The text of a class expression, or undefined when any part of it is not a plain string. */
-function classText(e: ts.Expression | undefined): string | undefined {
-  if (e === undefined) return undefined;
-  if (ts.isParenthesizedExpression(e)) return classText(e.expression);
-  if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text;
-  if (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && JOIN_FNS.has(e.expression.text)) {
-    const parts = e.arguments.map((a) => classText(a));
-    return parts.every((p) => p !== undefined) ? parts.join(' ') : undefined;
-  }
-  return undefined;
-}
-
-const attribute = (o: Opening, name: string): ts.JsxAttribute | undefined =>
-  o.attributes.properties.find(
-    (a): a is ts.JsxAttribute =>
-      ts.isJsxAttribute(a) && ts.isIdentifier(a.name) && a.name.text === name,
-  );
-
-/** The classes an element states. Unknown with a spread or a class list that is not a plain string. */
-function classesOf(o: Opening): Known<Token[]> {
-  if (o.attributes.properties.some((a) => ts.isJsxSpreadAttribute(a))) return UNKNOWN;
-  const init = attribute(o, 'className')?.initializer;
-  if (init === undefined) return known([]);
-  const text = ts.isStringLiteral(init)
-    ? init.text
-    : ts.isJsxExpression(init)
-      ? classText(init.expression)
-      : undefined;
-  if (text === undefined) return UNKNOWN;
-  return known(
-    text
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((cls) => {
-        const { variants, utility } = splitVariants(cls);
-        return { cls, variants, utility };
-      }),
-  );
-}
 
 /** px of a size name: an icon token by its default, a number by itself. */
 function sizePx(name: string): number | undefined {
@@ -126,20 +84,6 @@ function roleFrom(tokens: Token[]): Known<string | undefined> {
   return known(role);
 }
 
-/** The JSX element an element sits in, through `cond && <X/>`, `cond ? <X/> : null` and fragments. */
-function jsxParent(n: ts.Node): ts.JsxElement | undefined {
-  let p: ts.Node = n.parent;
-  while (
-    ts.isJsxExpression(p) ||
-    ts.isParenthesizedExpression(p) ||
-    ts.isConditionalExpression(p) ||
-    ts.isJsxFragment(p) ||
-    (ts.isBinaryExpression(p) && p.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken)
-  )
-    p = p.parent;
-  return ts.isJsxElement(p) ? p : undefined;
-}
-
 /** The role text takes from an element or the nearest element around it in this file. */
 function inheritedRole(from: ts.JsxElement): Known<string> {
   for (let el: ts.JsxElement | undefined = from; el; el = jsxParent(el)) {
@@ -152,12 +96,6 @@ function inheritedRole(from: ts.JsxElement): Known<string> {
   }
   return UNKNOWN;
 }
-
-/** Children that draw something: no blank text, no comments. */
-const drawn = (el: ts.JsxElement): ts.JsxChild[] =>
-  el.children.filter((c) =>
-    ts.isJsxText(c) ? c.text.trim() !== '' : !(ts.isJsxExpression(c) && c.expression === undefined),
-  );
 
 const isPlainText = (c: ts.JsxChild): boolean =>
   ts.isJsxText(c) ||
