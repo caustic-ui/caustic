@@ -44,6 +44,16 @@ export function spaceRoleMisuse(
   return { role, prefix, family };
 }
 
+/**
+ * Whether `<prefix>-<role>` is `px` by default. A two-axis role (cell, bubble) has its own size on each axis, exists only
+ * as `p-*`, `px-*` and `py-*`, and never equals a single `p-<n>` step.
+ */
+const defaultSizeIs = (scale: RoleScale, prefix: string, px: number): boolean => {
+  if (scale.y === undefined) return scale.default === px;
+  if (prefix === 'px') return scale.default === px;
+  return prefix === 'py' && scale.y.default === px;
+};
+
 const RAW_STEP_RE = /^(gap(?:-[xy])?|p[xytrblse]?)-(\d+(?:\.\d+)?|px)$/;
 /** Steps at or below this size are hairline gaps and optical nudges, not relationships between groups. */
 const HAIRLINE_STEP_MAX = 2;
@@ -65,7 +75,7 @@ export function spaceRawStep(
     return undefined;
   const family = familyOf(prefix);
   const roles = [...ROLE_SCALE]
-    .filter(([, scale]) => fits(scale, family) && scale.default === px)
+    .filter(([, scale]) => fits(scale, family) && defaultSizeIs(scale, prefix, px))
     .map(([role]) => role);
   return { px, family, roles };
 }

@@ -547,23 +547,35 @@ void describe('caustic check', () => {
         '6:advisory:px-24',
         '7:advisory:pt-48',
         '7:advisory:md:gap-8',
+        '11:advisory:px-16',
+        '11:advisory:py-8',
       ],
     );
     // Candidates come from the role table: every role of the fitting kind whose default equals the step, and no other.
+    // A two-axis role is a candidate per axis (px, py) and never for a uniform or one-side padding.
     for (const f of fs) {
       const px = Number(/-(\d+)$/.exec(f.snippet)?.[1]);
       const prefix = prefixOf(f.snippet);
       const kind = prefix.startsWith('gap') ? 'gap' : /^p[xy]?$/.test(prefix) ? 'inset' : undefined;
-      const expected = SPACE_ROLES.filter(
-        (role) =>
-          SPACE_ROLE_SCALE[role].default === px &&
-          (kind === undefined ||
-            SPACE_ROLE_SCALE[role].kind !== (kind === 'gap' ? 'inset' : 'gap')),
-      ).map((role) => `${prefix}-${role}`);
+      const expected = SPACE_ROLES.filter((role) => {
+        const scale = SPACE_ROLE_SCALE[role];
+        const size =
+          scale.y === undefined || prefix === 'px'
+            ? scale.default
+            : prefix === 'py'
+              ? scale.y.default
+              : undefined;
+        return (
+          size === px && (kind === undefined || scale.kind !== (kind === 'gap' ? 'inset' : 'gap'))
+        );
+      }).map((role) => `${prefix}-${role}`);
       assert.deepEqual(candidates(f), expected, f.snippet);
       if (expected.length > 0) assert.match(f.fix, /the same size is not a reason to pick it/);
     }
     assert.ok(candidates(fs[0]).length > 0, 'gap-24 has candidates');
+    assert.ok(!candidates(fs[1]).includes('p-cell'), 'p-16 is not the 8/16 cell inset');
+    assert.ok(candidates(fs[6]).includes('px-cell'), 'px-16 can be a cell');
+    assert.ok(candidates(fs[7]).includes('py-cell'), 'py-8 can be a cell');
     const none = await findings('no-caustic.tsx', {
       rules: ['space-raw-step', 'space-role-misuse'],
     });
