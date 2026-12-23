@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, globToRegExp, rules, run, type Finding } from '../../src/check/index.ts';
 import { NON_COMPONENT_EXPORTS } from '../../src/check/analyze.ts';
 import { loadTheme } from '../../src/check/theme.ts';
+import { SPACE_ROLE_SCALE, SPACE_ROLES } from '@caustic-ui/catalog';
 import { testCatalog } from './cli.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -30,9 +31,15 @@ const pick = (fs: Finding[], rule: string) =>
 void describe('caustic check', () => {
   void it('reports nothing on a clean file', async () => {
     const fs = await findings('clean.tsx');
+    // clean.tsx copies the showcase samples, which still use raw ladder steps. Those are space-raw-step advisories by
+    // design (asserted exactly below); every other rule, advisory or not, must stay silent.
     assert.deepEqual(
-      fs.map((f) => `${f.rule} ${f.line} ${f.snippet}`),
+      fs.filter((f) => f.rule !== 'space-raw-step').map((f) => `${f.rule} ${f.line} ${f.snippet}`),
       [],
+    );
+    assert.deepEqual(
+      fs.filter((f) => f.rule === 'space-raw-step').map((f) => `${f.line} ${f.snippet}`),
+      ['11 gap-16', '11 py-12', '25 gap-16', '25 p-16', '25 gap-8'],
     );
   });
 
@@ -48,7 +55,7 @@ void describe('caustic check', () => {
     ]);
     const tp = fs.find((f) => f.snippet === 'text-inverse');
     const surfase = fs.find((f) => f.snippet === 'bg-surfase-muted');
-    const padding = fs.find((f) => f.snippet === 'md:p-16');
+    const padding = fs.find((f) => f.snippet === 'md:p-16' && f.rule === 'token-unknown-class');
     assert.ok(tp && surfase && padding);
     assert.match(tp.fix, /text-text-inverse/);
     assert.match(surfase.fix, /bg-surface-muted/);
@@ -127,8 +134,11 @@ void describe('caustic check', () => {
   void it('class-variant-override: variant-owned classes on a component with a variant prop; layout, focus and parts pass', async () => {
     const rule = 'class-variant-override';
     const fs = await findings('class-variant-override.tsx');
+    // The raw paddings in this file are space-raw-step advisories; this case is about the other rules.
     assert.deepEqual(
-      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      fs
+        .filter((f) => f.rule !== 'space-raw-step')
+        .map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
       [
         `${rule}:6:warning:bg-accent-solid px-8 rounded-full`,
         `${rule}:7:warning:shadow-md border border-border-subtle`,
@@ -501,6 +511,61 @@ void describe('caustic check', () => {
         '46:advisory:<Button>',
       ],
     );
+  });
+
+  void it('space-role-misuse: warns on an inset role in a gap and a gap role in a padding; one-side paddings and roles of the right kind pass', async () => {
+    const fs = await findings('space-role-misuse.tsx', { rules: ['space-role-misuse'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '5:warning:gap-dialog',
+        '6:warning:gap-x-card',
+        '6:warning:p-cards',
+        '7:warning:px-fields',
+        '7:warning:py-blocks',
+        '8:warning:md:gap-popover',
+      ],
+    );
+    assert.match(fs[0]?.message ?? '', /inset role dialog in a gap/);
+    assert.match(fs[2]?.message ?? '', /gap role cards in a padding/);
+  });
+
+  void it('space-raw-step: advisory on raw gap and padding steps; candidates are roles of the fitting kind with the same default, offered as candidates only', async () => {
+    const fs = await findings('space-raw-step.tsx', { rules: ['space-raw-step'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '5:advisory:gap-24',
+        '5:advisory:p-16',
+        '6:advisory:gap-x-12',
+        '6:advisory:px-24',
+        '7:advisory:pt-48',
+        '7:advisory:md:gap-8',
+      ],
+    );
+    // Candidates come from the role table: every role of the fitting kind whose default equals the step, and no other.
+    const candidates = (f: Finding | undefined): string[] =>
+      /same default size: ([^.]+)\./.exec(f?.fix ?? '')?.[1]?.split(', ') ?? [];
+    const prefixOf = (snippet: string): string =>
+      snippet.slice(snippet.lastIndexOf(':') + 1).replace(/-\d+$/, '');
+    for (const f of fs) {
+      const px = Number(/-(\d+)$/.exec(f.snippet)?.[1]);
+      const prefix = prefixOf(f.snippet);
+      const kind = prefix.startsWith('gap') ? 'gap' : /^p[xy]?$/.test(prefix) ? 'inset' : undefined;
+      const expected = SPACE_ROLES.filter(
+        (role) =>
+          SPACE_ROLE_SCALE[role].default === px &&
+          (kind === undefined ||
+            SPACE_ROLE_SCALE[role].kind !== (kind === 'gap' ? 'inset' : 'gap')),
+      ).map((role) => `${prefix}-${role}`);
+      assert.deepEqual(candidates(f), expected, f.snippet);
+      if (expected.length > 0) assert.match(f.fix, /the same size is not a reason to pick it/);
+    }
+    assert.ok(candidates(fs[0]).length > 0, 'gap-24 has candidates');
+    const none = await findings('no-caustic.tsx', {
+      rules: ['space-raw-step', 'space-role-misuse'],
+    });
+    assert.deepEqual(none, []);
   });
 
   void it('geometry-boundary-double: advisory on a surface or wash fill with a 4-side border in the same state', async () => {

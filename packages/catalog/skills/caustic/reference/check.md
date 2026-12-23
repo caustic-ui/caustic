@@ -184,7 +184,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`) pass.
+**Catches** two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`, or sibling conditions that cannot hold together such as `step === "a" && …` beside `step !== "a" && …`) pass; a set of siblings counts by the most buttons that can render at the same time.
 
 **Why.** Every viewport band needs one clear primary action. Multiple solid ink buttons compete for attention and flatten the hierarchy of the screen.
 
@@ -196,7 +196,7 @@ Severity: `warning`.
 
 Severity: `advisory` (shown with `--advisory`).
 
-**Catches** two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`) pass.
+**Catches** two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`, sibling conditions that cannot hold together such as `ready && …` beside `!ready && …`) pass.
 
 **Why.** CG Emphasis Budget reserves solid emphasis for a single primary CTA per resting render scope so primary actions do not compete with secondary or destructive triggers.
 
@@ -273,6 +273,30 @@ Severity: `warning`.
 **Why.** Layout spacing is named by role (`gap-part`, `p-card`), and the theme and density size each role, so hierarchy jumps stay consistent. An in-between raw step sits off the canonical Polar ladder and does not follow density.
 
 **Fix.** Use the space role for the job: `gap-inline` or `gap-actions` on one line, `gap-fields` in a form, `gap-blocks` or `gap-part` inside a surface, `gap-cards`, `gap-stack` or `gap-band` across a page, and `p-item`, `p-card` or `p-panel` for insets (`npx @caustic-ui/cli grammar` lists every role). Where a primitive keeps an audited raw step, round the midpoint up to the next canonical step, or down when the box has a fixed height or must not grow.
+
+<a id="space-role-misuse"></a>
+## space-role-misuse
+<!-- rule:space-role-misuse -->
+
+Severity: `warning`.
+
+**Catches** an inset role on `gap-*`, `gap-x-*` or `gap-y-*` (`gap-dialog`, `gap-card`), or a gap role on `p-*`, `px-*` or `py-*` (`p-cards`, `px-fields`), in files that use Caustic. The kind of each role comes from the generated role table, so a role made for both kinds passes in either. One-side paddings (`pt-*`, `pb-*` …) pass, because beside a rule they carry the space between two groups (`border-t pt-blocks`).
+
+**Why.** A role names one relationship: an inset role is the padding of one kind of box, a gap role is the space between one kind of sibling. Used in the other place it reads as a claim the layout does not make, and it changes size whenever the theme or density retunes that other relationship.
+
+**Fix.** Keep the role where it belongs (`p-dialog`, `gap-cards`) and pick the role that names this relationship: a gap role between siblings (`gap-fields`, `gap-blocks`, `gap-cards`), an inset role for the padding of a box (`p-card`, `p-dialog`, `p-popover`). `npx @caustic-ui/cli grammar` lists every role and its kind.
+
+<a id="space-raw-step"></a>
+## space-raw-step
+<!-- rule:space-raw-step -->
+
+Severity: `advisory` (shown with `--advisory`).
+
+**Catches** a raw numeric step on `gap-*`, `gap-x-*`, `gap-y-*` or any padding (`p-*`, `px-*`, `py-*`, `pt-*` …) in files that use Caustic. Zero, the hairline steps up to two pixels (`gap-px`) and the off-ladder steps that `layout-polar-ladder` reports pass. Margins pass here; `layout-sibling-margin` covers them.
+
+**Why.** A raw step is named by its size, so it stays the same in every theme and density and says nothing about what the space is for. A role names the relationship (`gap-fields` between fields, `p-dialog` inside a dialog), and the theme sizes it.
+
+**Fix.** Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.
 
 <a id="layout-proximity"></a>
 ## layout-proximity

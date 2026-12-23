@@ -45,6 +45,7 @@ import type { RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
 import { guardOf, heaviestCompatible } from './exclusive.ts';
+import { spaceRawStep, spaceRoleMisuse } from './space.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
 
@@ -1068,6 +1069,38 @@ export function analyzeFile(
       reportMotion(at, cls, `"${cls}"`, arb.value);
     }
   };
+  const checkSpaceRoles = (cls: string, utility: string, at: number) => {
+    const misuse = spaceRoleMisuse(utility);
+    if (misuse) {
+      const { role, family } = misuse;
+      report(
+        'space-role-misuse',
+        at,
+        cls,
+        family === 'gap'
+          ? `"${cls}" puts the inset role ${role} in a gap: ${role} pads a box, it does not space siblings.`
+          : `"${cls}" puts the gap role ${role} in a padding: ${role} spaces siblings, it does not pad a box.`,
+        family === 'gap'
+          ? `Keep ${role} for the padding of its box (p-${role}) and space the children with the gap role that names their relationship (gap-fields, gap-blocks, gap-cards). \`npx @caustic-ui/cli grammar\` lists every role and its kind.`
+          : `Keep ${role} for the gap between siblings (gap-${role}) and pad the box with the inset role that names it (p-card, p-dialog, p-popover). \`npx @caustic-ui/cli grammar\` lists every role and its kind.`,
+      );
+    }
+    const raw = spaceRawStep(utility);
+    if (raw) {
+      const prefix = utility.slice(0, utility.lastIndexOf('-'));
+      const kind = raw.family === 'gap' ? 'gap' : raw.family === 'inset' ? 'inset' : 'gap or inset';
+      const candidates = raw.roles.map((role) => `${prefix}-${role}`).join(', ');
+      report(
+        'space-raw-step',
+        at,
+        cls,
+        `"${cls}" is a raw spacing step; it keeps its size in every theme and density and does not say what the space is for.`,
+        raw.roles.length > 0
+          ? `Name the relationship this space shows and use the role for it. ${kind[0]?.toUpperCase() ?? ''}${kind.slice(1)} roles with the same default size: ${candidates}. Take one only if it names this relationship; the same size is not a reason to pick it. \`npx @caustic-ui/cli grammar\` lists every role.`
+          : `Name the relationship this space shows and use the role for it; no ${kind} role has this default size, so the size changes with the role. \`npx @caustic-ui/cli grammar\` lists every role.`,
+      );
+    }
+  };
   const checkClassToken = (
     cls: string,
     at: number,
@@ -1181,6 +1214,7 @@ export function analyzeFile(
         `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}. ${px} sits between ${down} and ${up}: round up to ${up}, or down to ${down} when the box has a fixed height or must not grow.`,
       );
     }
+    if (usesCaustic) checkSpaceRoles(cls, utility, at);
     if (utility === 'box-content') {
       report(
         'geometry-slot-override',
