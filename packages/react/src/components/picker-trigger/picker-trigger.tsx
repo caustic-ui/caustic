@@ -90,7 +90,7 @@ export function PickerTrigger({
         <span
           data-slot="picker-trigger-leading"
           aria-hidden="true"
-          className="inline-flex h-[1lh] shrink-0 items-center text-text-tertiary [&_svg]:size-icon-md"
+          className="inline-flex h-[1lh] shrink-0 items-center text-text-tertiary [&_svg]:size-(--picker-icon)"
         >
           {leading}
         </span>
@@ -111,10 +111,7 @@ export function PickerTrigger({
         <span
           data-slot="picker-trigger-trailing"
           aria-hidden="true"
-          className={cn(
-            'inline-flex h-[1lh] shrink-0 items-center gap-8 text-small text-text-tertiary',
-            size === 'sm' ? '[&_svg]:size-icon-sm' : '[&_svg]:size-icon-md',
-          )}
+          className="inline-flex h-[1lh] shrink-0 items-center gap-8 text-small text-text-tertiary [&_svg]:size-(--picker-icon)"
         >
           {trailing}
         </span>

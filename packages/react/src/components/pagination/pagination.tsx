@@ -52,10 +52,20 @@ function pageWindow(current: number, count: number, siblings: number): PageSlot[
 }
 
 const STEP_ICON_CLASS = {
-  xs: 'size-icon-sm',
-  sm: 'size-icon-md',
-  md: 'size-icon-md',
-  lg: 'size-icon-lg',
+  // Beside the word: the icon size of its text.
+  text: {
+    xs: 'size-icon-caption',
+    sm: 'size-icon-small',
+    md: 'size-icon-body',
+    lg: 'size-icon-body',
+  },
+  // Alone: one step more.
+  icon: {
+    xs: 'size-icon-only-caption',
+    sm: 'size-icon-only-small',
+    md: 'size-icon-only-body',
+    lg: 'size-icon-only-body',
+  },
 } as const;
 
 /** Moves between pages of a long result: numbered pages with Prev/Next. */
@@ -83,7 +93,7 @@ export function Pagination({
   const go = (next: number) => setCurrent(Math.min(Math.max(next, 1), count));
   const button = cn(paginationButton({ variant, radius, size }));
   const step = cn(button, paginationStepVariants({ stepLabel }));
-  const iconClass = STEP_ICON_CLASS[size ?? 'md'];
+  const iconClass = STEP_ICON_CLASS[stepLabel][size ?? 'md'];
   const words = stepLabel === 'text';
   return (
     <nav

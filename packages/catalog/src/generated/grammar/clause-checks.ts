@@ -61,6 +61,10 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     review:
       'Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing.',
   },
+  SZ3: {
+    rules: ['icon-role-mismatch'],
+    gap: 'Icons whose size or text role is set in another file, icon-only buttons drawn by hand, tiles behind glyphs, and one icon per kind of object.',
+  },
   TL1: {
     rules: ['token-unknown-class', 'token-literal'],
     gates: ['type.no-semibold-arbitrary'],
@@ -164,6 +168,10 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   'anti:weight-only-emphasis': {
     review:
       'Whether the text around a phrase is secondary ink depends on what it inherits when rendered, so no static rule can tell; it is reviewed by eye. Weights outside the scale are caught by the TL2 rules.',
+  },
+  'anti:tiled-glyph': {
+    review:
+      'A tile is right when the icon is the face of an object and wrong when it decorates a label, and only the meaning of the row tells them apart, so it is reviewed by eye.',
   },
   'anti:railed-nesting': {
     review:

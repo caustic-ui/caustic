@@ -56,6 +56,10 @@
   --cs-text-code: 400 13.5px/25px var(--cs-font-mono);
   --text-code: 13.5px;
   --text-code--line-height: 25px;
+  --cs-icon-small: var(--cs-icon-md);
+  --cs-icon-only-small: var(--cs-icon-lg);
+  --cs-icon-code: var(--cs-icon-md);
+  --cs-icon-only-code: var(--cs-icon-lg);
   --cs-control-xs: 19px;
   --cs-control-sm: 23px;
   --cs-control-md: 26px;

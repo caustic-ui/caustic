@@ -439,7 +439,7 @@
     },
     "sizing": {
       "id": "sizing",
-      "title": "Sizing & Density Law (SZ1-SZ2)",
+      "title": "Sizing & Density Law (SZ1-SZ3)",
       "SZ1": {
         "title": "4-Family Screen Sizing & Density Scale",
         "rule": "Each component family scales height, horizontal padding, text role, and icon size together so sizes stay visually proportional.",
@@ -455,7 +455,7 @@
             },
             "defaultSize": "md",
             "compact": "One notch down (field-compact).",
-            "notes": "Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg)."
+            "notes": "Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-prose)."
           },
           {
             "id": "static-badge",
@@ -517,6 +517,73 @@
           "reason": "WCAG 2.2 target size; no theme or density shrinks it."
         },
         "boxSizingInvariant": "border-box"
+      },
+      "SZ3": {
+        "title": "Icon Size by Text Role",
+        "rule": "An icon takes its size from the text beside it: the font size times the ratio, snapped to the nearest step of the icon scale. Name it by the role (size-icon-body with text-body), and a theme that changes the type scale moves the icon with the text.",
+        "iconTextRatio": 1.15,
+        "pairs": [
+          {
+            "text": "text-caption",
+            "icon": "icon-caption",
+            "iconOnly": "icon-only-caption"
+          },
+          {
+            "text": "text-small",
+            "icon": "icon-small",
+            "iconOnly": "icon-only-small"
+          },
+          {
+            "text": "text-body",
+            "icon": "icon-body",
+            "iconOnly": "icon-only-body"
+          },
+          {
+            "text": "text-prose",
+            "icon": "icon-prose",
+            "iconOnly": "icon-only-prose"
+          },
+          {
+            "text": "text-title-sm",
+            "icon": "icon-title-sm",
+            "iconOnly": "icon-only-title-sm"
+          },
+          {
+            "text": "text-title",
+            "icon": "icon-title"
+          },
+          {
+            "text": "text-title-lg",
+            "icon": "icon-title-lg"
+          },
+          {
+            "text": "text-stat",
+            "icon": "icon-stat"
+          },
+          {
+            "text": "text-display",
+            "icon": "icon-display"
+          },
+          {
+            "text": "text-display-lg",
+            "icon": "icon-display-lg"
+          },
+          {
+            "text": "text-code-sm",
+            "icon": "icon-code-sm",
+            "iconOnly": "icon-only-code-sm"
+          },
+          {
+            "text": "text-code",
+            "icon": "icon-code",
+            "iconOnly": "icon-only-code"
+          }
+        ],
+        "labelRule": "In a row with more than one text, the label decides, not the meta or the shortcut after it.",
+        "iconOnlyRule": "A button without a label takes one step more than the same button with one (size-icon-only-body), because the icon carries the weight of the label too. IconButton does this for you.",
+        "bareRule": "Icons have no background. A tile behind an icon is for the face of an object, the way an avatar is for a person, and one kind of object keeps one icon everywhere.",
+        "emphasisRule": "Emphasise an icon with size or with the selected stroke (SZ2), never with a background colour.",
+        "ownBoxRule": "A mark inside its own control (the check of a checkbox, the circle of a step), a drag handle and a picture above centred text follow their box and not the text."
       }
     },
     "typography": {
@@ -2643,6 +2710,13 @@
           "remedy": "Couple height, padding, text role, and icon size across every step of the sizing family."
         },
         {
+          "id": "tiled-glyph",
+          "name": "Tiled Glyph",
+          "violates": "SZ3",
+          "symptom": "Putting every icon of a list, a menu or a feature row on its own coloured tile, so the tiles are seen before the words.",
+          "remedy": "Set the icon bare beside its label at the size of the text role; keep a tile only for the face of an object."
+        },
+        {
           "id": "multi-line-centering",
           "name": "Multi-Line Centering",
           "violates": "SZ2",
@@ -2929,6 +3003,16 @@
     },
     "SZ2": {
       "review": "Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing."
+    },
+    "SZ3": {
+      "rules": [
+        {
+          "id": "icon-role-mismatch",
+          "severity": "warning"
+        }
+      ],
+      "gates": [],
+      "gap": "Icons whose size or text role is set in another file, icon-only buttons drawn by hand, tiles behind glyphs, and one icon per kind of object."
     },
     "TL1": {
       "rules": [
@@ -3233,6 +3317,9 @@
     },
     "anti:weight-only-emphasis": {
       "review": "Whether the text around a phrase is secondary ink depends on what it inherits when rendered, so no static rule can tell; it is reviewed by eye. Weights outside the scale are caught by the TL2 rules."
+    },
+    "anti:tiled-glyph": {
+      "review": "A tile is right when the icon is the face of an object and wrong when it decorates a label, and only the meaning of the row tells them apart, so it is reviewed by eye."
     },
     "anti:railed-nesting": {
       "review": "A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye."

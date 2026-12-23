@@ -3447,7 +3447,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+          "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
           "values": [
             "xs",
             "sm",
@@ -3521,7 +3521,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+            "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
             "values": [
               "xs",
               "sm",
@@ -3820,6 +3820,15 @@
           "description": "Space between an arrow and its chip: auto 6, none 0, xs 4, sm 8, md 12, lg 16, xl 24.",
           "owner": "root"
         }
+      },
+      "sizes": {
+        "values": [
+          "xs",
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md"
       },
       "parts": [],
       "slots": [
@@ -7008,7 +7017,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "xs",
           "required": false,
-          "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the label. Default xs (beside text).",
+          "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the label. Default xs (beside text).",
           "values": [
             "xs",
             "sm",
@@ -7100,7 +7109,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "xs",
             "required": false,
-            "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the label. Default xs (beside text).",
+            "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the label. Default xs (beside text).",
             "values": [
               "xs",
               "sm",
@@ -11255,7 +11264,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "sm",
           "required": false,
-          "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the text line.",
+          "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the text line.",
           "values": [
             "xs",
             "sm",
@@ -11373,7 +11382,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "sm",
             "required": false,
-            "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the text line.",
+            "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the text line.",
             "values": [
               "xs",
               "sm",
@@ -23513,7 +23522,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).",
+          "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 16, 20, 20, 24, one step more than in a Button of the same size, because it carries the weight of the label too. Unset is md, or sm for a toggle (pressed or defaultPressed set).",
           "values": [
             "xs",
             "sm",
@@ -23605,7 +23614,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).",
+            "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 16, 20, 20, 24, one step more than in a Button of the same size, because it carries the weight of the label too. Unset is md, or sm for a toggle (pressed or defaultPressed set).",
             "values": [
               "xs",
               "sm",
@@ -24437,7 +24446,7 @@
         {
           "id": "input-group-addons",
           "title": "Input group addons",
-          "code": "const col = 'grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] gap-16';\n\n<div className={col}>\n  <Field label=\"Custom domain\">\n    <Input addons prefix=\"https://\" suffix=\".co\" defaultValue=\"design-team\" />\n  </Field>\n  <Field label=\"URL\">\n    <Input addons prefix=\"example.com/\" defaultValue=\"team\" />\n  </Field>\n  <Field label=\"Link\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"example.com/\"\n      defaultValue=\"team/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-sm\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n  </Field>\n  <Field label=\"Version\" necessity=\"required\" error=\"0.4.0 is already published.\">\n    <Input addons prefix=\"v\" defaultValue=\"0.4.0\" />\n  </Field>\n  <div className=\"grid grid-cols-2 gap-16\">\n    <Field label=\"Small\">\n      <Input addons size=\"sm\" prefix=\"https://\" defaultValue=\"design-team.co\" />\n    </Field>\n    <Field label=\"Disabled\">\n      <Input addons disabled prefix=\"https://\" suffix=\".co\" defaultValue=\"team\" />\n    </Field>\n  </div>\n</div>"
+          "code": "const col = 'grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] gap-16';\n\n<div className={col}>\n  <Field label=\"Custom domain\">\n    <Input addons prefix=\"https://\" suffix=\".co\" defaultValue=\"design-team\" />\n  </Field>\n  <Field label=\"URL\">\n    <Input addons prefix=\"example.com/\" defaultValue=\"team\" />\n  </Field>\n  <Field label=\"Link\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"example.com/\"\n      defaultValue=\"team/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-body\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n  </Field>\n  <Field label=\"Version\" necessity=\"required\" error=\"0.4.0 is already published.\">\n    <Input addons prefix=\"v\" defaultValue=\"0.4.0\" />\n  </Field>\n  <div className=\"grid grid-cols-2 gap-16\">\n    <Field label=\"Small\">\n      <Input addons size=\"sm\" prefix=\"https://\" defaultValue=\"design-team.co\" />\n    </Field>\n    <Field label=\"Disabled\">\n      <Input addons disabled prefix=\"https://\" suffix=\".co\" defaultValue=\"team\" />\n    </Field>\n  </div>\n</div>"
         }
       ]
     },
@@ -24958,7 +24967,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "xs",
           "required": false,
-          "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons scale cleanly on even sizes (12, 12, 14, 16px) optically centered in the cap.",
+          "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons take the size of the key text (14, 14, 14, 20px), optically centered in the cap.",
           "values": [
             "xs",
             "sm",
@@ -25016,7 +25025,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "xs",
             "required": false,
-            "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons scale cleanly on even sizes (12, 12, 14, 16px) optically centered in the cap.",
+            "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons take the size of the key text (14, 14, 14, 20px), optically centered in the cap.",
             "values": [
               "xs",
               "sm",
@@ -28330,7 +28339,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.",
+          "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 16 by the text. Nested links keep 24, 28, 30, 32.",
           "values": [
             "xs",
             "sm",
@@ -28420,7 +28429,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.",
+            "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 16 by the text. Nested links keep 24, 28, 30, 32.",
             "values": [
               "xs",
               "sm",
@@ -38824,7 +38833,7 @@
         {
           "id": "bottom",
           "title": "Bottom",
-          "code": "const bottomStage =\n  'relative mx-auto h-[var(--cs-size-popover-md)] w-[calc(var(--cs-size-sheet-md)-var(--cs-space-20))] max-w-full overflow-hidden rounded-md bg-bg-sunken canvas-grid [background-size:var(--cs-space-16)_var(--cs-space-16)]';\n\nconst scrim = <div aria-hidden className=\"absolute inset-0 bg-scrim\" />;\n\nconst Row = ({ children }: { children: ReactNode }) => (\n  <div className=\"flex min-h-28 items-center gap-10\">{children}</div>\n);\n\n<div className={bottomStage}>\n  {scrim}\n  <Sheet inline defaultOpen placement=\"bottom\" title=\"Share “Pricing refresh”\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"caustic.app/\"\n      defaultValue=\"orbit/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-sm\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n    <Row>\n      <span className=\"min-w-0 flex-1\">Anyone with the link can view</span>\n      <Switch size=\"sm\" aria-label=\"Public link\" />\n    </Row>\n  </Sheet>\n</div>"
+          "code": "const bottomStage =\n  'relative mx-auto h-[var(--cs-size-popover-md)] w-[calc(var(--cs-size-sheet-md)-var(--cs-space-20))] max-w-full overflow-hidden rounded-md bg-bg-sunken canvas-grid [background-size:var(--cs-space-16)_var(--cs-space-16)]';\n\nconst scrim = <div aria-hidden className=\"absolute inset-0 bg-scrim\" />;\n\nconst Row = ({ children }: { children: ReactNode }) => (\n  <div className=\"flex min-h-28 items-center gap-10\">{children}</div>\n);\n\n<div className={bottomStage}>\n  {scrim}\n  <Sheet inline defaultOpen placement=\"bottom\" title=\"Share “Pricing refresh”\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"caustic.app/\"\n      defaultValue=\"orbit/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-body\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n    <Row>\n      <span className=\"min-w-0 flex-1\">Anyone with the link can view</span>\n      <Switch size=\"sm\" aria-label=\"Public link\" />\n    </Row>\n  </Sheet>\n</div>"
         }
       ]
     },
@@ -47012,7 +47021,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+          "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
           "values": [
             "xs",
             "sm",
@@ -47138,7 +47147,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+            "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
             "values": [
               "xs",
               "sm",
@@ -47587,7 +47596,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 14 / 16 / 16 / 20px.",
+          "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 16 / 20 / 20 / 24px.",
           "values": [
             "xs",
             "sm",
@@ -47672,7 +47681,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 14 / 16 / 16 / 20px.",
+            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 16 / 20 / 20 / 24px.",
             "values": [
               "xs",
               "sm",
@@ -48169,7 +48178,7 @@
         "icon": {
           "type": "ReactNode",
           "required": false,
-          "description": "The tool glyph, 14px."
+          "description": "The tool glyph, sized by the body text beside it."
         },
         "meta": {
           "type": "ReactNode",
@@ -48274,7 +48283,7 @@
           "icon": {
             "type": "ReactNode",
             "required": false,
-            "description": "The tool glyph, 14px."
+            "description": "The tool glyph, sized by the body text beside it."
           },
           "meta": {
             "type": "ReactNode",
@@ -50097,6 +50106,25 @@
       "icon-md",
       "icon-lg",
       "icon-xl",
+      "icon-caption",
+      "icon-small",
+      "icon-body",
+      "icon-prose",
+      "icon-title-sm",
+      "icon-title",
+      "icon-title-lg",
+      "icon-stat",
+      "icon-display",
+      "icon-display-lg",
+      "icon-code-sm",
+      "icon-code",
+      "icon-only-caption",
+      "icon-only-small",
+      "icon-only-body",
+      "icon-only-prose",
+      "icon-only-title-sm",
+      "icon-only-code-sm",
+      "icon-only-code",
       "check",
       "radio-dot",
       "progress-h",

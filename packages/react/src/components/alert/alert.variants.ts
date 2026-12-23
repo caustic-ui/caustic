@@ -92,10 +92,10 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       // The box is one text line high (h-lh) so its zero-width text and the glyph share the first line's centre.
       size: {
-        xs: 'h-lh w-icon-md [&_svg]:size-icon-md',
-        sm: 'h-lh w-icon-md [&_svg]:size-icon-md',
-        md: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
-        lg: 'h-lh w-icon-lg [&_svg]:size-icon-lg',
+        xs: 'h-lh w-icon-small [&_svg]:size-icon-small',
+        sm: 'h-lh w-icon-small [&_svg]:size-icon-small',
+        md: 'h-lh w-icon-body [&_svg]:size-icon-body',
+        lg: 'h-lh w-icon-body [&_svg]:size-icon-body',
       },
     },
     compoundVariants: [

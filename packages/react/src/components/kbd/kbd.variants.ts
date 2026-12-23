@@ -14,7 +14,7 @@ type KbdVariantAxes = {
 // Key cap.
 //   outline  (default) flat sunken keycap with quiet border-subtle hairline (bg-bg-sunken)
 //   ghost    bare mono shortcut with no face or border
-// size is the tag scale (20 / 24 / 28 / 32, xs default); an svg icon matches the text size.
+// size is the tag scale (20 / 24 / 28 / 32, xs default); an svg icon takes the icon size of the key's text role.
 export const kbdVariants: VariantFn<KbdVariantAxes> = cva(
   'inline-flex items-center justify-center gap-2 font-ui font-normal tracking-[var(--cs-text-caption-tracking)] text-text-secondary [&_svg]:shrink-0',
   {
@@ -25,10 +25,10 @@ export const kbdVariants: VariantFn<KbdVariantAxes> = cva(
         ghost: 'bg-transparent',
       },
       size: {
-        xs: 'h-control-xs min-w-control-xs px-4 text-code-sm [&_svg]:size-kbd-icon-xs',
-        sm: 'h-control-sm min-w-control-sm px-8 text-code-sm [&_svg]:size-icon-xs',
-        md: 'h-control-md min-w-control-md px-8 text-code [&_svg]:size-kbd-icon-md',
-        lg: 'h-control-lg min-w-control-lg px-12 text-prose [&_svg]:size-kbd-icon-lg',
+        xs: 'h-control-xs min-w-control-xs px-4 text-code-sm [&_svg]:size-icon-code-sm',
+        sm: 'h-control-sm min-w-control-sm px-8 text-code-sm [&_svg]:size-icon-code-sm',
+        md: 'h-control-md min-w-control-md px-8 text-code [&_svg]:size-icon-code',
+        lg: 'h-control-lg min-w-control-lg px-12 text-prose [&_svg]:size-icon-prose',
       },
       radius: radiusClass,
     },

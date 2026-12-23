@@ -199,7 +199,9 @@ export function NumberField({
                 },
               })}
           className={cn(
-            'grid h-full min-w-16 shrink-0 cursor-ew-resize select-none place-items-center text-caption font-medium text-text-tertiary transition-control hover:text-text [&_svg]:size-icon-sm in-data-[scrubbing]:text-text in-data-[disabled]:text-text-disabled',
+            'grid h-full min-w-16 shrink-0 cursor-ew-resize select-none place-items-center text-caption font-medium text-text-tertiary transition-control hover:text-text in-data-[scrubbing]:text-text in-data-[disabled]:text-text-disabled',
+            // An icon in the label slot sits beside the value, so it takes the value's icon size.
+            size === 'lg' ? '[&_svg]:size-icon-prose' : '[&_svg]:size-icon-body',
             // The drag cue: a 2px dotted border-strong underline under a live label on hover (not while locked, read-only or disabled).
             !(locked || cv.inert) &&
               'decoration-border-strong decoration-dotted decoration-2 underline-offset-3 hover:underline in-data-[scrubbing]:underline',

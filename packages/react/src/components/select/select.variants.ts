@@ -29,9 +29,9 @@ export const selectCheckVariants: VariantFn<SelectCheckVariantAxes> = cva(
   {
     variants: {
       size: {
-        sm: '[&_svg]:size-icon-sm',
-        md: '[&_svg]:size-icon-md',
-        lg: '[&_svg]:size-icon-md',
+        sm: '[&_svg]:size-icon-body',
+        md: '[&_svg]:size-icon-body',
+        lg: '[&_svg]:size-icon-body',
       },
     },
     defaultVariants: { size: 'md' },
@@ -63,7 +63,7 @@ export const selectTriggerVariants: VariantFn<SelectTriggerVariantAxes> = cva(
       size: {
         sm: `${fieldHeightClass.sm} px-12 text-body`,
         md: `${fieldHeightClass.md} px-12 text-body`,
-        lg: `${fieldHeightClass.lg} px-16 text-body font-medium`,
+        lg: `${fieldHeightClass.lg} px-16 text-body font-medium [--picker-icon:var(--cs-icon-body)]`,
       },
     },
     defaultVariants: { variant: 'outline', size: 'md' },

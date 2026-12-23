@@ -58,13 +58,13 @@ export const colorPickerTypeVariants: StaticVariantFn = cva([
   // Checked inverts (selected utility: ink fill, paper glyph, no edge); disabled drops the inversion to disabled colour.
   'aria-checked:not-disabled:selected aria-checked:not-disabled:hover:bg-surface-inverse',
   'disabled:cursor-default disabled:text-text-disabled disabled:hover:bg-transparent disabled:aria-checked:bg-surface-muted',
-  '[&_svg]:size-icon-sm',
+  '[&_svg]:size-icon-only-small',
 ]);
 
 type ColorPickerGlyphVariantAxes = { kind?: 'solid' | 'linear' | 'radial' | 'angular' | 'diamond' };
 
 export const colorPickerGlyphVariants: VariantFn<ColorPickerGlyphVariantAxes> = cva(
-  'block size-icon-sm rounded-xs inset-ring-[1.5px] inset-ring-current',
+  'block size-icon-only-small rounded-xs inset-ring-[1.5px] inset-ring-current',
   {
     variants: {
       kind: {
@@ -123,7 +123,7 @@ export const colorPickerFieldsVariants: StaticVariantFn = cva(
 export const colorPickerFormatVariants: StaticVariantFn = cva([
   'flex h-control-lg w-picker-format-w cursor-pointer items-center justify-between rounded-sm bg-transparent pr-6 pl-8 text-small font-normal text-text outline-none',
   'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
-  '[&_svg]:size-icon-sm [&_svg]:text-text-tertiary',
+  '[&_svg]:size-icon-small [&_svg]:text-text-tertiary',
 ]);
 
 export const colorPickerFootVariants: StaticVariantFn = cva([

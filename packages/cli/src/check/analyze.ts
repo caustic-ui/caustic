@@ -49,6 +49,7 @@ import type { RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
 import { guardOf, heaviestCompatible } from './exclusive.ts';
+import { iconRoleMismatch } from './icon-role.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
@@ -3056,6 +3057,22 @@ export function analyzeFile(
     );
   };
 
+  // ---- icon-role-mismatch ----
+  const isIconElement = (o: Opening) =>
+    ts.isIdentifier(o.tagName) && iconLocals.has(o.tagName.text);
+  const checkIconRole = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('icon-role-mismatch') || !isIconElement(o)) return;
+    const hit = iconRoleMismatch(o, isIconElement);
+    if (!hit) return;
+    report(
+      'icon-role-mismatch',
+      hit.at,
+      hit.snippet,
+      `"${hit.snippet}" sizes an icon beside text-${hit.role}, which takes ${hit.expected}.`,
+      `Use size-${hit.expected}, so the icon follows the text role when the type scale changes. If the icon is the face of an object, give it a tile.`,
+    );
+  };
+
   // ---- walk ----
   const visit = (n: ts.Node) => {
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
@@ -3066,6 +3083,7 @@ export function analyzeFile(
         firstCardNode ??= n;
       }
       if (exp && idx.nonCardStructureExports.has(exp)) hasNonCardStructure = true;
+      checkIconRole(n);
       if (
         (exp === 'CardTitle' || (tagName && /^h[1-4]$/.test(tagName))) &&
         ts.isJsxOpeningElement(n)

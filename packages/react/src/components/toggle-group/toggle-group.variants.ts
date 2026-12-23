@@ -47,12 +47,12 @@ export const toggleGroupItem: VariantFn<ToggleGroupItemVariantAxes> = cva(
   ],
   {
     variants: {
-      // Icon targets at 28px and under press with press-sm, larger ones with press (both 0.98).
+      // Icon-only items: one step more than an icon beside a label. Icon targets at 28px and under press with press-sm, larger ones with press (both 0.98).
       size: {
-        xs: 'size-control-sm press-sm [&_svg]:size-icon-sm',
-        sm: 'size-control-md press-sm [&_svg]:size-icon-md',
-        md: 'size-control-lg press [&_svg]:size-icon-md',
-        lg: 'size-segment-lg press [&_svg]:size-icon-lg',
+        xs: 'size-control-sm press-sm [&_svg]:size-icon-only-small',
+        sm: 'size-control-md press-sm [&_svg]:size-icon-only-body',
+        md: 'size-control-lg press [&_svg]:size-icon-only-body',
+        lg: 'size-segment-lg press [&_svg]:size-icon-only-prose',
       },
       // Concentric inner radius derived from the track's radius (outer minus 2px inset).
       radius: concentricInnerRadiusClass,

@@ -191,7 +191,7 @@ export function Home(): JSX.Element {
               </div>
               <span className="inline-flex items-center gap-8 font-ui text-small text-text-tertiary group-hover:text-text">
                 <span>Read</span>
-                <ArrowRight className="size-icon-xs" />
+                <ArrowRight className="size-icon-small" />
               </span>
             </a>
           ))}

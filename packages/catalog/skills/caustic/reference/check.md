@@ -514,6 +514,18 @@ Severity: `warning`.
 
 **Fix.** Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.
 
+<a id="icon-role-mismatch"></a>
+## icon-role-mismatch
+<!-- rule:icon-role-mismatch -->
+
+Severity: `warning`.
+
+**Catches** an icon with a stated size (`size-icon-*`, `size-16`, `size={14}`, or `[&_svg]:size-*` on the element around it) in the same row as text whose role is stated in the file (`text-body` on the text, the row or an element around it), when the size is not the one that role takes. It is silent when either one cannot be read for certain: a conditional or built class list, a size or role per state or breakpoint, text inside a component, or an icon in a component slot. An icon in a box with a background, above its text, or without a label passes.
+
+**Why.** An icon that is too small beside its label reads as a speck, and one that is too large pulls the row apart. The pair comes from the size of the text, so a theme that changes the type scale moves both only when the icon is named by the role.
+
+**Fix.** Name the icon by the role of the text beside it: `size-icon-body` with `text-body`, `size-icon-small` with `text-small`. In a button without a label use `size-icon-only-<role>`, or `IconButton`, which does it for you.
+
 <a id="css-custom-layout"></a>
 ## css-custom-layout
 <!-- rule:css-custom-layout -->

@@ -177,7 +177,8 @@ export function CardBody({ className, ...props }: ComponentProps<'div'>): JSX.El
     <div
       data-slot="card-body"
       className={cn(
-        'grid min-w-0 gap-blocks font-ui text-body text-pretty text-text-secondary [&_p]:m-0',
+        // Emphasis inside a paragraph takes primary ink with its weight (TL5).
+        'grid min-w-0 gap-blocks font-ui text-body text-pretty text-text-secondary [&_p]:m-0 [&>p_:is(b,strong)]:text-text',
         className,
       )}
       {...props}
@@ -207,7 +208,7 @@ export interface CardMetaProps extends ComponentProps<'span'> {
 /** Tertiary 12px line with an optional 14px icon. Valid in a footer or a header. */
 export function CardMeta({ href, className, ...props }: CardMetaProps): JSX.Element {
   const cls = cn(
-    'inline-flex items-center gap-icon-text-sm font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-sm',
+    'inline-flex items-center gap-icon-text-sm font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-small',
     className,
   );
   if (href !== null && href !== undefined)

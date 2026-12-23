@@ -42,19 +42,22 @@ export const activityListVariants: VariantFn<ActivityListVariantAxes> = cva(
   },
 );
 
-/** Row type, height and gutter by size. md and lg step in type (body against prose), height (32 against 36) and gap (8 against 12). */
+const GLYPH_COLUMN = 'grid-cols-[var(--cs-size-check)_1fr_auto]';
+
+/** Glyph column, row type, height and gutter by size. md and lg step in type (body against prose), height (32 against 36) and gap (8 against 12). */
 const ROW_SIZE = {
-  xs: 'min-h-24 gap-icon-text text-caption',
-  sm: 'min-h-24 gap-icon-text text-small font-medium',
-  md: 'min-h-32 gap-icon-text text-body',
-  lg: 'min-h-36 gap-12 text-prose',
+  xs: `${GLYPH_COLUMN} min-h-24 gap-icon-text text-caption`,
+  sm: `${GLYPH_COLUMN} min-h-24 gap-icon-text text-small font-medium`,
+  md: `${GLYPH_COLUMN} min-h-32 gap-icon-text text-body`,
+  // The glyph of prose text is wider than the check column.
+  lg: 'grid-cols-[var(--cs-icon-prose)_1fr_auto] min-h-36 gap-12 text-prose',
 } as const;
 
 type ActivityStepVariantAxes = { rise?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /** List rows: glyph column, text, auto meta column. rise: a row that appears after the first paint rises in (see ActivityTree). */
 export const activityStepVariants: VariantFn<ActivityStepVariantAxes> = cva(
-  'grid grid-cols-[var(--cs-size-check)_1fr_auto] items-start content-center text-text',
+  'grid items-start content-center text-text',
   {
     variants: {
       rise: { true: 'animate-rise', false: '' },
@@ -72,7 +75,7 @@ type ActivityCallVariantAxes = {
 /** Call rows sit under their step, so their arrow starts right of the step glyph column: check column + 6 at depth 1
  *  (a call of a step, the second level of the tree), and 6 more for each further depth (spacing tokens only). */
 export const activityCallVariants: VariantFn<ActivityCallVariantAxes> = cva(
-  'grid grid-cols-[var(--cs-size-check)_1fr_auto] items-start content-center text-text-secondary',
+  'grid items-start content-center text-text-secondary',
   {
     variants: {
       rise: { true: 'animate-rise', false: '' },
@@ -131,15 +134,15 @@ type ActivityStepGlyphVariantAxes = {
 };
 
 export const activityStepGlyphVariants: VariantFn<ActivityStepGlyphVariantAxes> = cva(
-  'grid h-lh w-icon-md animate-pop place-items-center',
+  'grid h-lh animate-pop place-items-center',
   {
     variants: {
       state: { done: 'text-success-text', failed: 'text-danger-text', quiet: 'text-text-tertiary' },
       size: {
-        xs: '[&_svg]:size-icon-sm',
-        sm: '[&_svg]:size-icon-sm',
-        md: '[&_svg]:size-icon-sm',
-        lg: '[&_svg]:size-icon-md',
+        xs: 'w-icon-md [&_svg]:size-icon-caption',
+        sm: 'w-icon-md [&_svg]:size-icon-small',
+        md: 'w-icon-body [&_svg]:size-icon-body',
+        lg: 'w-icon-prose [&_svg]:size-icon-prose',
       },
     },
     defaultVariants: { state: 'done', size: 'md' },
@@ -159,10 +162,10 @@ export const activityChevronVariants: VariantFn<ActivityChevronVariantAxes> = cv
     variants: {
       open: { true: '', false: '-rotate-90' },
       size: {
-        xs: 'size-icon-sm',
-        sm: 'size-icon-sm',
-        md: 'size-icon-sm',
-        lg: 'size-icon-md',
+        xs: 'size-icon-caption',
+        sm: 'size-icon-small',
+        md: 'size-icon-body',
+        lg: 'size-icon-prose',
       },
     },
     defaultVariants: { open: true, size: 'md' },
@@ -170,17 +173,17 @@ export const activityChevronVariants: VariantFn<ActivityChevronVariantAxes> = cv
 );
 type ActivityCallGlyphVariantAxes = { failed?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
-/** Call glyph: secondary, danger when the call failed. */
+/** Call glyph, sized by the call name beside it: secondary, danger when the call failed. */
 export const activityCallGlyphVariants: VariantFn<ActivityCallGlyphVariantAxes> = cva(
   'grid h-lh w-icon-md place-items-center',
   {
     variants: {
       failed: { true: 'text-danger-text', false: 'text-text-secondary' },
       size: {
-        xs: '[&_svg]:size-icon-sm',
-        sm: '[&_svg]:size-icon-sm',
-        md: '[&_svg]:size-icon-sm',
-        lg: '[&_svg]:size-icon-md',
+        xs: '[&_svg]:size-icon-code-sm',
+        sm: '[&_svg]:size-icon-code-sm',
+        md: '[&_svg]:size-icon-code-sm',
+        lg: '[&_svg]:size-icon-code',
       },
     },
     defaultVariants: { failed: false, size: 'md' },

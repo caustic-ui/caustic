@@ -18,7 +18,7 @@ export const entry: CatalogEntryInput = defineEntry({
     tone: 'Status glyph colour. Danger also sets the detail to danger-text and the role to alert. neutral shows plain text with no glyph.',
     radius: 'Corner of the panel by radius token.',
     shadow: 'Height shadow of the floating panel (defaults to sm).',
-    size: 'Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.',
+    size: 'Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.',
     title: 'What happened.',
     description: 'One line of detail.',
     actionLabel: 'Label of the action button (ghost xs Button, calls onAction); omit for none.',

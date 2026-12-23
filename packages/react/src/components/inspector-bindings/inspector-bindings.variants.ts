@@ -45,7 +45,7 @@ export const inspectorBindingsPropertyVariants: StaticVariantFn = cva(
 );
 
 export const inspectorBindingsPropertyIconVariants: StaticVariantFn = cva(
-  'inline-flex size-icon-sm flex-none items-center justify-center [&_svg]:size-full',
+  'inline-flex size-icon-small flex-none items-center justify-center [&_svg]:size-full',
 );
 
 type InspectorBindingsActionVariantAxes = { reveal?: boolean };
@@ -123,11 +123,12 @@ export type InspectorBindingsVariantProps = Pick<
 type InspectorBindingsGlyphVariantAxes = {
   variant?: Exclude<Variant, 'solid'>;
   binding?: 'bound' | 'mixed';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
-/** Link glyph and chevron: 12px in primary text; warning text on a mixed row. */
+/** Link glyph and chevron: sized by the selector's text, in primary text; warning text on a mixed row. */
 export const inspectorBindingsGlyphVariants: VariantFn<InspectorBindingsGlyphVariantAxes> = cva(
-  'size-icon-xs flex-none stroke-[1.75]',
+  'flex-none stroke-[1.75]',
   {
     variants: {
       variant: {
@@ -137,9 +138,15 @@ export const inspectorBindingsGlyphVariants: VariantFn<InspectorBindingsGlyphVar
         ghost: 'text-text',
       },
       binding: { bound: '', mixed: '' },
+      size: {
+        xs: 'size-icon-caption',
+        sm: 'size-icon-small',
+        md: 'size-icon-small',
+        lg: 'size-icon-body',
+      },
     },
     compoundVariants: [{ binding: 'mixed', className: 'text-warning-text' }],
-    defaultVariants: { variant: 'soft', binding: 'bound' },
+    defaultVariants: { variant: 'soft', binding: 'bound', size: 'md' },
   },
 );
 
@@ -181,15 +188,15 @@ export const inspectorBindingsAddVariants: VariantFn<InspectorBindingsAddVariant
     'flex w-full cursor-pointer items-center gap-6 rounded-md border border-dashed border-border-strong bg-transparent px-8 text-start font-ui text-body text-text-secondary outline-none',
     'transition-control hover:bg-fill-hover hover:text-text focus-visible:shadow-focus',
     'disabled:pointer-events-none disabled:border-border-subtle disabled:text-text-disabled',
-    '[&_svg]:size-icon-sm [&_svg]:flex-none',
+    '[&_svg]:flex-none',
   ],
   {
     variants: {
       size: {
-        xs: 'py-6 text-caption',
-        sm: 'py-8 text-small font-medium',
-        md: 'py-10',
-        lg: 'py-12 text-body',
+        xs: 'py-6 text-caption [&_svg]:size-icon-caption',
+        sm: 'py-8 text-small font-medium [&_svg]:size-icon-small',
+        md: 'py-10 [&_svg]:size-icon-body',
+        lg: 'py-12 text-body [&_svg]:size-icon-body',
       },
     },
     defaultVariants: { size: 'md' },

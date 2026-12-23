@@ -71,7 +71,7 @@ The registries are generated; do not edit them. Run `pnpm registry` after adding
   - Theming is automatic through the semantic tokens. Never use the `dark:` variant.
   - Alpha modifiers (`/50`) are not allowed; use the alpha tokens instead.
   - Use `font-mono` only where the component shows code (`B15`). Everything else (including numeric cells, names, and values) inherits the parent font; align digits with `tabular-nums`.
-  - Text and icons scale together at each size step (`B16`); an icon is never taller than the line height of the adjacent text, and components in the same sizing family (`SZ1`) match height, surface, and typography step (`B22`).
+  - Text and icons scale together at each size step (`B16`): size an icon by the text role beside it (`size-icon-body` with `text-body`), one step more when there is no label (`size-icon-only-body`), and name one size per element, because two size classes on it are settled by the order of the CSS; an icon is never taller than the line height of the adjacent text, and components in the same sizing family (`SZ1`) match height, surface, and typography step (`B22`).
   - Put an icon next to text in a `1lh` box as tall as the text's line height (`B17`, PRINCIPLES section 5.2). Use `items-start` when text can wrap to multiple lines; do not center an icon (`items-center`) on a multi-line block.
   - Never put a middle dot in rendered text as a separator (`B19`). Join pieces with layout (`gap`) or with a slot such as `trailing`.
   - Swatch-like items (`color-well`, `color-tile`, `color-picker` swatches, `theme-gallery` tiles) show selection with a 2px ink outline offset by 2px (`outline-offset` / `ring-offset`), never covering or inverting their fill color (`B27`).

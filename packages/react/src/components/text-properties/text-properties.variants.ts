@@ -47,7 +47,7 @@ export const textPropertiesNoticeVariants: VariantFn<TextPropertiesNoticeVariant
 type TextPropertiesNoticeIconVariantAxes = { status?: 'warning' | 'neutral' };
 
 export const textPropertiesNoticeIconVariants: VariantFn<TextPropertiesNoticeIconVariantAxes> = cva(
-  'inline-flex h-lh items-center [&_svg]:size-icon-sm',
+  'inline-flex h-lh items-center [&_svg]:size-icon-caption',
   {
     variants: { status: { warning: 'text-warning-text', neutral: 'text-text' } },
     defaultVariants: { status: 'warning' },

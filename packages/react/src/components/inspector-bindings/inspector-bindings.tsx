@@ -189,7 +189,7 @@ export function InspectorBindingsRow({
   const { variant, radius, size } = useContext(BindingsContext);
   const mixed = binding === 'mixed';
   const rowBinding = binding ?? 'bound';
-  const glyph = { variant, binding };
+  const glyph = { variant, binding, size };
   const color = typeof swatch === 'string' ? swatch : undefined;
   const name = typeof property === 'string' ? property : selectorLabel.split(',')[0]?.trim();
   const inert = disabled || readOnly;

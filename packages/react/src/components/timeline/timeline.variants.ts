@@ -93,10 +93,10 @@ export const timelineCheckVariants: VariantFn<TimelineCheckVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'size-icon-sm',
-        sm: 'size-icon-sm',
-        md: 'size-icon-sm',
-        lg: 'size-icon-md',
+        xs: 'size-icon-caption',
+        sm: 'size-icon-small',
+        md: 'size-icon-body',
+        lg: 'size-icon-prose',
       },
     },
     defaultVariants: { size: 'md' },
@@ -169,10 +169,10 @@ export const timelineIconVariants: VariantFn<TimelineIconVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'size-control-sm [&>svg]:size-icon-sm',
-        sm: 'size-control-md [&>svg]:size-icon-sm',
-        md: 'size-control-lg [&>svg]:size-icon-md',
-        lg: 'size-control-xl [&>svg]:size-icon-lg',
+        xs: 'size-control-sm [&>svg]:size-icon-small',
+        sm: 'size-control-md [&>svg]:size-icon-small',
+        md: 'size-control-lg [&>svg]:size-icon-body',
+        lg: 'size-control-xl [&>svg]:size-icon-prose',
       },
     },
     defaultVariants: { size: 'md' },

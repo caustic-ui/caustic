@@ -808,7 +808,7 @@ function LayoutChoice<T extends string>({
                 <Check
                   data-slot="auto-layout-option-check"
                   aria-hidden
-                  className="size-icon-xs shrink-0 stroke-[1.75] animate-pop"
+                  className="size-icon-small shrink-0 stroke-[1.75] animate-pop"
                 />
               )}
             </button>

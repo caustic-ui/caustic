@@ -24,6 +24,7 @@ import {
   isDefaultTheme,
   sameInputs,
   sanitizeTheme,
+  iconPairs,
   sharedVars,
   textSteps,
 } from '@caustic-ui/tokens/theme-input';
@@ -164,6 +165,24 @@ void describe('theme input', () => {
     assert.equal(shared['--cs-space-card'], '20px');
     assert.equal(shared['--spacing-buttons'], shared['--cs-space-icon-text']);
     assert.equal(shared['--spacing-surface'], '20px');
+  });
+
+  void it('moves the icon beside a text step with the type scale, and exports only the pairs that moved', () => {
+    const pairsAt = (scale: number) => iconPairs(textSteps(sanitizeTheme({ scale })));
+    // At the default scale the pairs are the ones of the token file.
+    const css = readFileSync(new URL('../dist/caustic.tokens.css', import.meta.url), 'utf8');
+    for (const [name, step] of Object.entries(pairsAt(100)))
+      assert.ok(css.includes(`  --cs-${name}: var(--cs-icon-${step});`), `${name} is not ${step}`);
+    assert.equal(pairsAt(90)['icon-body'], 'sm');
+    assert.equal(pairsAt(90)['icon-only-body'], 'md');
+    assert.equal(pairsAt(112)['icon-body'], 'lg');
+    const large = exportCss(sanitizeTheme({ scale: 112 }));
+    assert.match(large, /--cs-icon-body: var\(--cs-icon-lg\);/);
+    assert.doesNotMatch(large, /--cs-icon-title:/);
+    assert.equal(
+      sharedVars(sanitizeTheme({ scale: 112 }))['--spacing-icon-body'],
+      'var(--cs-icon-lg)',
+    );
   });
 
   void it('density: heights never grow, the levels above regular widen only the space between surfaces, and all five differ', () => {

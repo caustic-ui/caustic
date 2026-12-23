@@ -171,6 +171,23 @@ void describe('caustic check', () => {
     assert.deepEqual(await findings('inline-svg-no-caustic.tsx'), []);
   });
 
+  void it('icon-role-mismatch: an icon that does not fit the text role beside it; silent when the size or the role cannot be known', async () => {
+    const rule = 'icon-role-mismatch';
+    const fs = (await findings('icon-role-mismatch.tsx')).filter((f) => f.rule === rule);
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '8:warning:size-icon-xs',
+        '11:warning:size-16',
+        '15:warning:size={20}',
+        '18:warning:[&_svg]:size-icon-md',
+        '24:warning:size-icon-lg',
+        '32:warning:size-icon-only-body',
+      ],
+    );
+    assert.match(fs[1]?.fix ?? '', /size-icon-prose/);
+  });
+
   void it('css-component-override: selectors on [data-slot] or .cs-* that restyle or use !important; --cs-* theme rules pass', async () => {
     const rule = 'css-component-override';
     const fs = await findings('css-component-override.css');

@@ -561,13 +561,6 @@ function buildTokenScalesData(): {
     ),
     '};',
     '',
-    '/** The icon step of an icon-only button whose label would have the role: one step more. Roles at the last step are left out. */',
-    'export const ICON_ONLY_PAIR: Readonly<Record<string, ThemeToken>> = {',
-    fmtStringRecord(
-      Object.entries(T.iconOnlyPair).map(([k, step]): [string, string] => [k, `icon-${step}`]),
-    ),
-    '};',
-    '',
     '/** Below the responsive type breakpoint each of these type roles takes the size of the role it names. */',
     'export const TYPE_STEP_DOWN: Readonly<Partial<Record<ThemeToken, ThemeToken>>> = {',
     fmtStringRecord(typeStepDown),

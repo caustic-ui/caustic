@@ -77,16 +77,16 @@ type NumberFieldAffixVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 /**
  * The prefix and the suffix slots (as Input's): text or an icon, text-tertiary, in the value's own type step so text sits on
- * the value's baseline. An icon is 16px and centred in the field height; a clear button in the suffix keeps its own size.
+ * the value's baseline. An icon takes the size of that type step, unless it sits in a part with a size of its own; a clear button in the suffix keeps its own size.
  */
 export const numberFieldAffixVariants: VariantFn<NumberFieldAffixVariantAxes> = cva(
-  'inline-flex shrink-0 items-center tabular-nums text-text-tertiary in-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+  'inline-flex shrink-0 items-center tabular-nums text-text-tertiary in-data-[disabled]:text-text-disabled',
   {
     variants: {
       size: {
-        sm: 'text-body',
-        md: 'text-body',
-        lg: 'text-prose [&_svg]:size-icon-lg',
+        sm: 'text-body [:where(&)_svg]:size-icon-body',
+        md: 'text-body [:where(&)_svg]:size-icon-body',
+        lg: 'text-prose [:where(&)_svg]:size-icon-prose',
       },
     },
     defaultVariants: { size: 'md' },

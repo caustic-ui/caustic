@@ -38,9 +38,9 @@ export const fieldMessageVariants: StaticVariantFn = cva(
   'inline-flex items-start gap-icon-text-sm text-caption text-pretty animate-rise',
 );
 
-/** The 14px glyph that leads a message, centred in a box one caption line high (16 × 14). */
+/** The glyph that leads a message, by its caption text, centred in a box one caption line high. */
 export const fieldIconVariants: StaticVariantFn = cva(
-  'inline-flex h-16 w-icon-sm shrink-0 items-center justify-center [&_svg]:size-icon-sm',
+  'inline-flex h-16 w-icon-caption shrink-0 items-center justify-center [&_svg]:size-icon-caption',
 );
 
 // The hint is always a plain tertiary line: error, warning and success replace it with their own colour. The Field's variant

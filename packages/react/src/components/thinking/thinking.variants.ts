@@ -11,9 +11,9 @@ export const thinkingHeadVariants: StaticVariantFn = cva(
   'relative -mx-8 flex min-h-32 w-[calc(100%+var(--spacing)*16)] min-w-0 items-center gap-icon-text rounded-sm px-8 text-left text-body text-text-secondary outline-none transition-control enabled:cursor-pointer enabled:hover:bg-fill-hover focus-visible:shadow-focus',
 );
 
-/** A 14px glyph box; the 20px orb sits inside it centred with a 3px overhang on every side so the line height and the text start do not move. */
+/** The glyph box, by the body text beside it; the 20px orb sits inside it centred with a small overhang on every side so the line height and the text start do not move. */
 export const thinkingGlyphVariants: StaticVariantFn = cva(
-  'relative inline-grid size-icon-sm shrink-0 place-items-center text-text-tertiary [&_svg]:size-icon-sm',
+  'relative inline-grid size-icon-body shrink-0 place-items-center text-text-tertiary [&_svg]:size-icon-body',
 );
 
 export const thinkingVerbVariants: StaticVariantFn = cva(
@@ -24,7 +24,7 @@ export const thinkingPreviewVariants: StaticVariantFn = cva('min-w-0 truncate te
 /** Inner padding shell inside the reveal clip so the body carries no sibling margins and collapses to zero height when closed. */
 export const thinkingBodyWrapVariants: StaticVariantFn = cva('ps-8 pt-4');
 
-/** The thought: rule at 8px + 2px border + 12px padding puts the text at 22px, directly under the verb (14px glyph + 8px gap). */
+/** The thought: the rule is 8px in and 2px wide, and the padding is what is left of glyph plus gap, so the text starts directly under the verb. */
 export const thinkingBodyVariants: StaticVariantFn = cva(
-  'max-h-stream-max-h min-w-0 max-w-measure-prose overflow-y-auto whitespace-pre-wrap border-l-2 border-border-subtle py-4 pl-12 text-body text-pretty text-text-tertiary [overflow-wrap:anywhere] [&_:is(b,strong)]:font-emphasis [&_:is(b,strong)]:text-text',
+  'max-h-stream-max-h min-w-0 max-w-measure-prose overflow-y-auto whitespace-pre-wrap border-l-2 border-border-subtle py-4 pl-[calc(var(--cs-icon-body)+var(--cs-space-icon-text)-var(--cs-space-8)-2px)] text-body text-pretty text-text-tertiary [overflow-wrap:anywhere] [&_:is(b,strong)]:font-emphasis [&_:is(b,strong)]:text-text',
 );

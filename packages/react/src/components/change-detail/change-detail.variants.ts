@@ -106,8 +106,22 @@ export const changeDetailFromVariants: StaticVariantFn = cva(
 export const changeDetailToVariants: StaticVariantFn = cva(
   'inline-flex items-center gap-4 rounded-xs bg-success-wash px-6 py-px tabular-nums font-medium text-success-text no-underline shadow-[inset_0_0_0_1px_var(--cs-color-success-edge)]',
 );
-export const changeDetailArrowVariants: StaticVariantFn = cva(
-  'inline-flex size-icon-sm shrink-0 text-text-secondary [&_svg]:size-full',
+type ChangeDetailArrowVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+/** The arrow between the values, sized by their text. */
+export const changeDetailArrowVariants: VariantFn<ChangeDetailArrowVariantAxes> = cva(
+  'inline-flex shrink-0 text-text-secondary [&_svg]:size-full',
+  {
+    variants: {
+      size: {
+        xs: 'size-icon-code-sm',
+        sm: 'size-icon-code-sm',
+        md: 'size-icon-code-sm',
+        lg: 'size-icon-title-lg',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );
 export const changeDetailSwatchVariants: StaticVariantFn = cva(
   'size-10 shrink-0 rounded-xs bg-(--swatch) shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]',

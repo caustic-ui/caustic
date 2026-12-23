@@ -183,7 +183,7 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `turn-items` | gap | 4px | 8px | 8px |
 | `tool-rows` | gap | 0px | 0px | 0px |
 
-## Domain C: Sizing & Density Law (SZ1-SZ2)
+## Domain C: Sizing & Density Law (SZ1-SZ3)
 
 ### SZ1: 4-Family Screen Sizing & Density Scale
 
@@ -193,7 +193,7 @@ Each component family scales height, horizontal padding, text role, and icon siz
 
 | Family | Scale | Default | Compact | Notes |
 |---|---|---|---|---|
-| **Field & Button** | `field-xs` (28px by default, 24px compact), `field-sm` (32px by default, 28px compact), `field-md` (36px by default, 32px compact), `field-lg` (40px by default, 36px compact) | `md` | One notch down (field-compact). | Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-lg). |
+| **Field & Button** | `field-xs` (28px by default, 24px compact), `field-sm` (32px by default, 28px compact), `field-md` (36px by default, 32px compact), `field-lg` (40px by default, 36px compact) | `md` | One notch down (field-compact). | Buttons use the whole ladder; field family controls (Input, Textarea, Select, Combobox, NumberField, NumberStepper, TagInput, DatePicker, PickerTrigger) use field-sm to field-lg in outline, soft, or ghost variants. SegmentedControl matches the field heights with a p-segment-pad track; ToggleGroup and ButtonGroup share that track pad with field-compact items. Large controls step up text and icon together (text-prose + size-icon-prose). |
 | **Static Badge** | `control-xs` (20px by default, 18px compact), `control-sm` (24px by default, 22px compact), `control-md` (28px by default, 24px compact), `control-lg` (32px by default, 28px compact) | `xs` | Follows the control tokens, so badges keep their proportion to neighbouring controls. | Non-interactive status, count, and category pills; never used as clickable filters. |
 | **Interactive Chip** | `control-sm` (24px by default, 22px compact), `control-md` (28px by default, 24px compact), `control-lg` (32px by default, 28px compact), `field-md` (36px by default, 32px compact) | `sm` | Follows the control tokens like the controls beside it; an interactive chip never goes under the hit-target floor (SZ2). | Interactive filter, toggle, and removable chips; xs starts at the interactive hit-target floor in the default density. |
 | **Row (List & Table)** | `row-xs` (28px by default, 24px compact), `row-sm` (32px by default, 28px compact), `row-md` (36px by default, 32px compact), `row-lg` (40px by default, 36px compact), `row-xl` (44px by default, 40px compact), `row-2xl` (48px by default, 44px compact) | `md` | One notch down (row-compact). | Table, list, and option rows default to row-md, matching text-body and the field-md trigger height. Menu, NavList, and ListRowButton option rows step row-xs to row-lg (while field-backed Select and Combobox follow the field ladder); Timeline selectable rows use a single canonical solid inverted look (no variant prop). |
@@ -207,6 +207,33 @@ Each component family scales height, horizontal padding, text role, and icon siz
 - **Multi-line alignment:** Use items-start whenever accompanying text can wrap to multiple lines; reserve items-center strictly for single-line controls.
 - **Hit target floor:** >= 24px. WCAG 2.2 target size; no theme or density shrinks it.
 - **Box sizing:** `box-sizing: border-box`
+
+### SZ3: Icon Size by Text Role
+
+> Checks: `icon-role-mismatch` warning. Not caught, review by eye: Icons whose size or text role is set in another file, icon-only buttons drawn by hand, tiles behind glyphs, and one icon per kind of object.
+
+An icon takes its size from the text beside it: the font size times the ratio, snapped to the nearest step of the icon scale. Name it by the role (size-icon-body with text-body), and a theme that changes the type scale moves the icon with the text. Ratio: 1.15.
+
+| Icon | Beside text | Icon-only button |
+|---|---|---|
+| `icon-caption` (14px by default) | `text-caption` (12px/16px by default) | `icon-only-caption` (16px by default) |
+| `icon-small` (14px by default) | `text-small` (13px/18px by default) | `icon-only-small` (16px by default) |
+| `icon-body` (16px by default) | `text-body` (14px/20px by default) | `icon-only-body` (20px by default) |
+| `icon-prose` (20px by default) | `text-prose` (16px/24px by default) | `icon-only-prose` (24px by default) |
+| `icon-title-sm` (20px by default) | `text-title-sm` (16px/22px by default) | `icon-only-title-sm` (24px by default) |
+| `icon-title` (24px by default) | `text-title` (20px/28px by default) | same (the scale ends here) |
+| `icon-title-lg` (24px by default) | `text-title-lg` (24px/32px by default) | same (the scale ends here) |
+| `icon-stat` (24px by default) | `text-stat` (30px/40px by default) | same (the scale ends here) |
+| `icon-display` (24px by default) | `text-display` (36px/44px by default) | same (the scale ends here) |
+| `icon-display-lg` (24px by default) | `text-display-lg` (48px/52px by default) | same (the scale ends here) |
+| `icon-code-sm` (14px by default) | `text-code-sm` (12px/18px by default) | `icon-only-code-sm` (16px by default) |
+| `icon-code` (14px by default) | `text-code` (13px/24px by default) | `icon-only-code` (16px by default) |
+
+- **Label:** In a row with more than one text, the label decides, not the meta or the shortcut after it.
+- **No label:** A button without a label takes one step more than the same button with one (size-icon-only-body), because the icon carries the weight of the label too. IconButton does this for you.
+- **No background:** Icons have no background. A tile behind an icon is for the face of an object, the way an avatar is for a person, and one kind of object keeps one icon everywhere.
+- **Emphasis:** Emphasise an icon with size or with the selected stroke (SZ2), never with a background colour.
+- **Own box:** A mark inside its own control (the check of a checkbox, the circle of a step), a drag handle and a picture above centred text follow their box and not the text.
 
 ## Domain D: Typography & Pairing Grammar (TL1-TL5)
 
@@ -344,7 +371,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | `review-triage` | 1 | app-frame | `master-detail-split` |
 | `showcase` | 1 | section | `concentric-bento-tray` |
 
-### Creative Anti-Patterns (11)
+### Creative Anti-Patterns (12)
 
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
 |---|---|---|---|---|
@@ -353,6 +380,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (gap-title-desc -> gap-blocks) from lockup to stacked control. | Checks: `layout-proximity` warning. Component gates (Caustic source): `space.proximity`. |
 | **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. | Checks: `layout-sibling-margin` warning. Component gates (Caustic source): `space.sibling-margin`. |
 | **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. | Checks: no app-code rule in `npx @caustic-ui/cli check`. Component gates (Caustic source): `geometry.size-family-coupling`. |
+| **Tiled Glyph** (`tiled-glyph`) | `SZ3` | Putting every icon of a list, a menu or a feature row on its own coloured tile, so the tiles are seen before the words. | Set the icon bare beside its label at the size of the text role; keep a tile only for the face of an object. | Review: A tile is right when the icon is the face of an object and wrong when it decorates a label, and only the meaning of the row tells them apart, so it is reviewed by eye. |
 | **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Review: Whether text can wrap depends on the content and the container width, so no static rule can tell; it is reviewed by eye. |
 | **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and step secondary commands down to soft, outline, or ghost. | Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory. |
 | **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. | Review: Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye. |

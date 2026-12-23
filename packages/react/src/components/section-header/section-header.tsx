@@ -140,7 +140,7 @@ export function SectionHeaderLink({
         <span
           data-slot="section-header-link-chevron"
           aria-hidden
-          className="inline-flex size-icon-sm shrink-0 items-center justify-center"
+          className="inline-flex size-icon-body shrink-0 items-center justify-center"
         >
           <ChevronRight className="size-full" />
         </span>

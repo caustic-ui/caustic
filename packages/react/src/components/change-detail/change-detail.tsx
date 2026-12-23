@@ -152,7 +152,7 @@ export function ChangeDetailItem({
           <span
             data-slot="change-detail-arrow"
             aria-hidden="true"
-            className={cn(changeDetailArrowVariants())}
+            className={cn(changeDetailArrowVariants({ size }))}
           >
             <ArrowRight />
           </span>

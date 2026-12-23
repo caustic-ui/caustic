@@ -125,6 +125,15 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
     if (ruleObj.formula) bullets.push(`- **Formula:** \`${getString(ruleObj, 'formula')}\``);
     if (ruleObj.nestingRule)
       bullets.push(`- **Nesting rule:** ${getString(ruleObj, 'nestingRule')}`);
+  } else if (id === 'SZ3') {
+    for (const [k, label] of [
+      ['labelRule', 'Label'],
+      ['iconOnlyRule', 'No label'],
+      ['bareRule', 'No background'],
+      ['emphasisRule', 'Emphasis'],
+      ['ownBoxRule', 'Own box'],
+    ] as const)
+      bullets.push(`- **${label}:** ${getString(ruleObj, k)}`);
   } else if (id === 'SZ2') {
     for (const [k, label] of [
       ['iconBoxRule', 'Icon box rule'],
@@ -491,6 +500,13 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
     const sizing = getRecord(domains, 'sizing');
     const size = getRecord(tokens, 'size');
     const shell = getRecord(tokens, 'shell');
+    // An icon token named by a text role, with the px of the step it points at.
+    const iconPairCell = (token: string): string => {
+      const only = token.startsWith('icon-only-');
+      const role = token.slice(only ? 'icon-only-'.length : 'icon-'.length);
+      const step = getString(getRecord(tokens, only ? 'iconOnlyPair' : 'textIconPair'), role);
+      return `\`size-${token}\` ${String(getNumber(getRecord(size, 'icon'), step))}px`;
+    };
     const rows = (groupKey: string) =>
       Object.entries(getRecord(size, groupKey)).map(([k, v]) => [`\`${k}\``, `${String(v)}px`]);
     files.set(
@@ -498,7 +514,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Sizes — Caustic (${version})`,
         '',
-        'Control heights, list row heights, icon boxes, and shell chrome dimensions (SZ1–SZ2, PL2).',
+        'Control heights, list row heights, icon boxes, and shell chrome dimensions (SZ1–SZ3, PL2).',
         '',
         '## Control & Field Heights',
         '',
@@ -516,6 +532,19 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         mdTable(['Step', 'Size'], rows('icon')),
         '',
+        '### Icon by Text Role (SZ3)',
+        '',
+        getString(getRecord(sizing, 'SZ3'), 'rule'),
+        '',
+        mdTable(
+          ['Text', 'Icon beside it', 'Icon-only button'],
+          getArray(getRecord(sizing, 'SZ3'), 'pairs').map((p) => [
+            `\`${getString(p, 'text')}\``,
+            iconPairCell(getString(p, 'icon')),
+            iconPairCell(getString(p, 'iconOnly') || getString(p, 'icon')),
+          ]),
+        ),
+        '',
         '## Shell Chrome Dimensions (PL2)',
         '',
         mdTable(
@@ -527,11 +556,13 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           ]),
         ),
         '',
-        '## Governance (SZ1–SZ2)',
+        '## Governance (SZ1–SZ3)',
         '',
         renderRuleSection('SZ1', getProp(sizing, 'SZ1')),
         '',
         renderRuleSection('SZ2', getProp(sizing, 'SZ2')),
+        '',
+        renderRuleSection('SZ3', getProp(sizing, 'SZ3')),
         '',
       ].join('\n'),
     );
@@ -651,7 +682,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         '## Usage Rules',
         '',
-        '- Match icon box size tokens (`size-icon-xs` 12px, `sm` 14px, `md` 16px, `lg` 20px, `xl` 24px).',
+        '- Size an icon by the text beside it (`size-icon-body` with `text-body`) and one step more without a label (`size-icon-only-body`); the steps are `size-icon-xs` 12px, `sm` 14px, `md` 16px, `lg` 20px, `xl` 24px.',
         '- Always pair `DotOrb` / `ProgressOrb` with visible status copy.',
         '- All motion honors `prefers-reduced-motion: reduce`.',
         '',

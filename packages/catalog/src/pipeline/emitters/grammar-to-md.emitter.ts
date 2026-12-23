@@ -217,6 +217,23 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `- **Hit target floor:** >= ${invariant(sizing.SZ2.hitTargetFloor)}. ${sizing.SZ2.hitTargetFloor.reason}`,
     `- **Box sizing:** ${code(`box-sizing: ${sizing.SZ2.boxSizingInvariant}`)}`,
     '',
+    `### SZ3: ${sizing.SZ3.title}`,
+    '',
+    `${sizing.SZ3.rule} Ratio: ${sizing.SZ3.iconTextRatio}.`,
+    '',
+    '| Icon | Beside text | Icon-only button |',
+    '|---|---|---|',
+    ...sizing.SZ3.pairs.map(
+      (p) =>
+        `| ${token(p.icon)} | ${token(p.text)} | ${p.iconOnly === undefined ? 'same (the scale ends here)' : token(p.iconOnly)} |`,
+    ),
+    '',
+    `- **Label:** ${sizing.SZ3.labelRule}`,
+    `- **No label:** ${sizing.SZ3.iconOnlyRule}`,
+    `- **No background:** ${sizing.SZ3.bareRule}`,
+    `- **Emphasis:** ${sizing.SZ3.emphasisRule}`,
+    `- **Own box:** ${sizing.SZ3.ownBoxRule}`,
+    '',
 
     // ---- Domain D ----
     `## Domain D: ${typography.title}`,

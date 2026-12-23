@@ -280,13 +280,25 @@ export function PositionSize({
         {...(isReadOnly ? busy : {})}
       >
         {shownMode === 'fill' ? (
-          <Maximize2 data-slot="position-size-mode-icon" aria-hidden className="size-icon-xs" />
+          <Maximize2
+            data-slot="position-size-mode-icon"
+            aria-hidden
+            className="size-icon-caption"
+          />
         ) : null}
         {shownMode === 'hug' ? (
-          <Minimize2 data-slot="position-size-mode-icon" aria-hidden className="size-icon-xs" />
+          <Minimize2
+            data-slot="position-size-mode-icon"
+            aria-hidden
+            className="size-icon-caption"
+          />
         ) : null}
         {isMixed || m === null ? labels.mixed : labels.mode[m]}
-        <ChevronDown data-slot="position-size-mode-chevron" aria-hidden className="size-icon-sm" />
+        <ChevronDown
+          data-slot="position-size-mode-chevron"
+          aria-hidden
+          className="size-icon-caption"
+        />
       </button>
     );
     if (isReadOnly) return pill;

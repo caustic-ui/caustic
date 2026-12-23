@@ -556,17 +556,17 @@ function ContrastPage() {
       case 'result':
         return r.pass ? (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-success-text">
-            <Check className="size-icon-xs" />
+            <Check className="size-icon-small" />
             <span>Pass</span>
           </span>
         ) : r.warn ? (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-warning-text">
-            <TriangleAlert className="size-icon-xs" />
+            <TriangleAlert className="size-icon-small" />
             <span>Warn</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-danger-text">
-            <X className="size-icon-xs" />
+            <X className="size-icon-small" />
             <span>Fail</span>
           </span>
         );
@@ -2226,7 +2226,7 @@ const ICON_GLYPHS = {
 
 function SizesPage() {
   const { compact } = useSettings();
-  const { SZ1, SZ2 } = G.sizing;
+  const { SZ1, SZ2, SZ3 } = G.sizing;
   const sz = (name: string) => T.size[name] ?? {};
   const groups = (['field', 'control'] as const).map((g) => ({ g, keys: Object.keys(sz(g)) }));
   const comp = Object.entries(T.size.component ?? {});
@@ -2476,7 +2476,7 @@ function SizesPage() {
               </span>
               <div className="flex items-start gap-8 rounded-sm bg-bg p-12">
                 <span className="inline-flex h-[1lh] shrink-0 items-center justify-center text-text-secondary">
-                  <Info size={16} aria-hidden />
+                  <Info className="size-icon-small" aria-hidden />
                 </span>
                 <p className="m-0 font-ui text-small text-text-secondary text-pretty">
                   Icons stay anchored to the first line via items-start + h-[1lh].
@@ -2519,7 +2519,7 @@ function SizesPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="SZ1–SZ2 · PL2" summary="Coupled sizing families and shell chrome spec">
+      <GovernanceSpec badge="SZ1–SZ3 · PL2" summary="Coupled sizing families and shell chrome spec">
         <div className="grid gap-12">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ1 {SZ1.title}</h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SZ1.rule}</p>
@@ -2542,6 +2542,20 @@ function SizesPage() {
               SZ2.iconBoxRule,
               SZ2.multiLineAlignment,
               `Every interactive target meets the ${SZ2.hitTargetFloor.value}px floor (min-h-hit / min-w-hit), and global ${SZ2.boxSizingInvariant} ensures 1px borders never inflate coupled heights.`,
+            ]}
+          />
+        </div>
+
+        <div className="grid gap-12 border-t border-border-subtle pt-16">
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ3 {SZ3.title}</h3>
+          <Bullets
+            items={[
+              `${SZ3.rule} Ratio: ${SZ3.iconTextRatio}.`,
+              SZ3.labelRule,
+              SZ3.iconOnlyRule,
+              SZ3.bareRule,
+              SZ3.emphasisRule,
+              SZ3.ownBoxRule,
             ]}
           />
         </div>

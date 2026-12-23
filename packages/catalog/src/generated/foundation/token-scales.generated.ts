@@ -499,17 +499,6 @@ export const TEXT_ICON_PAIR: Readonly<Record<string, ThemeToken>> = {
   code: 'icon-sm',
 };
 
-/** The icon step of an icon-only button whose label would have the role: one step more. Roles at the last step are left out. */
-export const ICON_ONLY_PAIR: Readonly<Record<string, ThemeToken>> = {
-  caption: 'icon-md',
-  small: 'icon-md',
-  body: 'icon-lg',
-  prose: 'icon-xl',
-  'title-sm': 'icon-xl',
-  'code-sm': 'icon-md',
-  code: 'icon-md',
-};
-
 /** Below the responsive type breakpoint each of these type roles takes the size of the role it names. */
 export const TYPE_STEP_DOWN: Readonly<Partial<Record<ThemeToken, ThemeToken>>> = {
   'text-title-lg': 'text-title',

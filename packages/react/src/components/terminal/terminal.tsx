@@ -384,7 +384,7 @@ export function TerminalStatus({
             <LoaderCircle
               data-slot="terminal-status-dot"
               aria-hidden="true"
-              className="size-icon-xs shrink-0 animate-spinner motion-reduce:animate-none"
+              className="size-icon-caption shrink-0 animate-spinner motion-reduce:animate-none"
             />
           ) : (
             <span

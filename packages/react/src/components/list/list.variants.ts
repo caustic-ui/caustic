@@ -272,7 +272,7 @@ export const listEndVariants: StaticVariantFn = cva(
 );
 
 export const listChevronVariants: StaticVariantFn = cva(
-  'size-icon-md flex-none text-text-tertiary',
+  'size-icon-body flex-none text-text-tertiary',
 );
 
 type ListIndicatorVariantAxes = { shape?: 'box' | 'radio' };
@@ -356,7 +356,7 @@ export const listAddVariants: VariantFn<ListAddVariantAxes> = cva(
   [
     'flex w-full cursor-pointer items-center gap-icon-text border-0 border-t border-dashed border-border-subtle bg-transparent px-cell text-start font-ui text-body font-medium text-text outline-none',
     'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
-    '[&_svg]:size-icon-sm [&_svg]:flex-none',
+    '[&_svg]:size-icon-body [&_svg]:flex-none',
   ],
   {
     variants: {
