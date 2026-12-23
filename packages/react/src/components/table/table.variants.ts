@@ -51,10 +51,10 @@ export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
         ghost: 'bg-transparent in-data-[sticky-header]:bg-bg',
       },
       size: {
-        sm: 'h-32 px-step-12 py-step-4',
-        md: 'h-36 px-cell py-cell',
-        lg: 'h-36 px-cell py-cell',
-        xl: 'h-40 px-cell py-cell',
+        sm: 'h-row-sm px-step-12 py-step-4',
+        md: 'h-row-md px-cell py-cell',
+        lg: 'h-row-md px-cell py-cell',
+        xl: 'h-row-lg px-cell py-cell',
       },
       dividers: { true: '', false: '' },
     },
@@ -76,13 +76,18 @@ type TableRowVariantAxes = {
   pickable?: boolean;
 };
 
-/** Body row: sleek proportions (sm 36, md 44, lg 48, xl 56), whisper-quiet border-subtle dividers, and a soft
+/** Body row: sleek proportions (sm 36, md 44, lg 48, xl 56; sm to lg are 4 lower in compact density), whisper-quiet border-subtle dividers, and a soft
  *  fill-hover tint on hover and selection. */
 export const tableRowVariants: VariantFn<TableRowVariantAxes> = cva(
   'transition-colors duration-quick ease-standard',
   {
     variants: {
-      size: { sm: 'h-36', md: 'h-44', lg: 'h-48', xl: 'h-56' },
+      size: {
+        sm: 'h-row-md',
+        md: 'h-row-xl',
+        lg: 'h-row-2xl',
+        xl: 'h-56',
+      },
       // multiple (default, with or without checkboxes): soft fill-hover tint on the selected row.
       // single: the same soft tint on the cells, rounded at the row ends (a row cannot round its own corners).
       selection: {
@@ -114,9 +119,9 @@ export const tableCellVariants: VariantFn<TableCellVariantAxes> = cva(
   {
     variants: {
       size: {
-        sm: 'h-36 px-step-12 py-cell text-small',
-        md: 'h-44 px-cell py-cell text-body',
-        lg: 'h-48 px-cell py-cell text-body',
+        sm: 'h-row-md px-step-12 py-cell text-small',
+        md: 'h-row-xl px-cell py-cell text-body',
+        lg: 'h-row-2xl px-cell py-cell text-body',
         xl: 'h-56 px-cell py-step-12 text-body',
       },
     },

@@ -87,10 +87,10 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',
       },
       size: {
-        xs: 'gap-title-desc p-8',
-        sm: 'gap-title-desc p-12',
-        md: 'gap-title-desc p-16',
-        lg: 'gap-8 p-24',
+        xs: 'gap-title-desc p-step-8',
+        sm: 'gap-title-desc p-step-12',
+        md: 'gap-title-desc p-step-16',
+        lg: 'gap-step-8 p-step-24',
       },
       radius: radiusClass,
       selection: {
@@ -272,10 +272,10 @@ export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> 
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',
       },
       size: {
-        xs: 'p-8 text-caption',
-        sm: 'p-8 text-small font-medium',
-        md: 'p-12 text-body',
-        lg: 'p-16 text-body font-medium',
+        xs: 'p-step-8 text-caption',
+        sm: 'p-step-8 text-small font-medium',
+        md: 'p-step-12 text-body',
+        lg: 'p-step-16 text-body font-medium',
       },
       radius: radiusClass,
       selection: {

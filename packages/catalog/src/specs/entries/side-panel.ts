@@ -26,7 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
     frame:
       'Part of an inset shell frame: the panel takes the sunken frame fill, sits flush (no radius, no shadow) and draws no hairline on the stage edge. Use it beside the stage of AppShell variant="inset".',
     shadow: 'Height shadow. Default none (edge hairline when floating).',
-    size: 'Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the footer padding steps 8, 12, 16 and 24.',
+    size: 'Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the space above and below the footer row is 8, 12, 24 and 24.',
     label:
       'Accessible name of the landmark (aria-label), for example "Layers". Supplied by the app so it can be translated.',
     width: 'Controlled width in px, clamped to 240 to 480.',

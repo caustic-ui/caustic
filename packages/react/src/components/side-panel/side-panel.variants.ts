@@ -106,12 +106,13 @@ export const sidePanelTitleVariants: VariantFn<SidePanelTitleVariantAxes> = cva(
 
 type SidePanelFooterVariantAxes = { dividers?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
+/** Footer row under a hairline. md and lg keep the divider role (24) around the line; xs and sm are the dense steps. */
 export const sidePanelFooterVariants: VariantFn<SidePanelFooterVariantAxes> = cva(
   'flex flex-none items-center gap-buttons border-t px-panel',
   {
     variants: {
       dividers: { true: 'border-border-subtle', false: 'border-transparent' },
-      size: { xs: 'py-step-8', sm: 'py-step-12', md: 'py-step-16', lg: 'py-step-24' },
+      size: { xs: 'py-step-8', sm: 'py-step-12', md: 'py-divider', lg: 'py-divider' },
     },
     defaultVariants: { dividers: true, size: 'md' },
   },

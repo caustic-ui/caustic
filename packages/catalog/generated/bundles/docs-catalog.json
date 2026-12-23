@@ -24062,6 +24062,15 @@
         }
       },
       "variants": {},
+      "sizes": {
+        "values": [
+          "xs",
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md"
+      },
       "parts": [],
       "slots": [
         {
@@ -32434,7 +32443,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 16px padding. lg: 320 wide, 24px padding. The blocks inside are 8, 12, 12 and 16 apart. Maximum width is 100% of the container.",
+          "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 16px padding. lg: 320 wide, 24px padding. The blocks inside are 12 apart, 16 at lg. Maximum width is 100% of the container.",
           "values": [
             "xs",
             "sm",
@@ -32553,7 +32562,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 16px padding. lg: 320 wide, 24px padding. The blocks inside are 8, 12, 12 and 16 apart. Maximum width is 100% of the container.",
+            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 16px padding. lg: 320 wide, 24px padding. The blocks inside are 12 apart, 16 at lg. Maximum width is 100% of the container.",
             "values": [
               "xs",
               "sm",
@@ -39108,7 +39117,7 @@
           "type": "'xs' | 'sm' | 'md' | 'lg'",
           "default": "md",
           "required": false,
-          "description": "Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the footer padding steps 8, 12, 16 and 24.",
+          "description": "Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the space above and below the footer row is 8, 12, 24 and 24.",
           "values": [
             "xs",
             "sm",
@@ -39280,7 +39289,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the footer padding steps 8, 12, 16 and 24.",
+            "description": "Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the space above and below the footer row is 8, 12, 24 and 24.",
             "values": [
               "xs",
               "sm",

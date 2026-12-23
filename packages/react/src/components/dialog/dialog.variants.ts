@@ -82,7 +82,6 @@ export const dialogVariants: VariantFn<DialogVariantAxes> = cva(
 
 /** Inset step in px of the names the props use: the size default (xs 10, sm 12, md 14, lg 16) or the padding prop (sm 12, md 16, lg 20). */
 export type EdgePad = '10' | '12' | '14' | '16' | '20';
-const edgeHeader = 'items-center gap-header-items has-data-[slot=dialog-description]:items-start';
 type DialogHeaderVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';
   dividers?: boolean;
@@ -100,35 +99,33 @@ type DialogHeaderVariantAxes = {
  * Header band: icon tile, heading and close. Items start when there is a description. A dialog with no body and no footer
  * keeps the inset under its header.
  */
-export const dialogHeaderVariants: VariantFn<DialogHeaderVariantAxes> = cva('flex shrink-0', {
-  variants: {
-    placement: {
-      center: 'items-center gap-16 has-data-[slot=dialog-description]:items-start',
-      right: edgeHeader,
-      left: edgeHeader,
-      bottom: edgeHeader,
+export const dialogHeaderVariants: VariantFn<DialogHeaderVariantAxes> = cva(
+  'flex shrink-0 items-center gap-header-items has-data-[slot=dialog-description]:items-start',
+  {
+    variants: {
+      placement: { center: '', right: '', left: '', bottom: '' },
+      dividers: {
+        true: 'border-b border-border-subtle pb-divider',
+        false: 'pb-header-body',
+      },
+      size: { xs: '', sm: '', md: '', lg: '' },
+      pad: {
+        '10': 'px-surface pt-surface last:pb-surface',
+        '12': 'px-surface pt-surface last:pb-surface',
+        '14': 'px-dialog pt-dialog last:pb-dialog',
+        '16': 'px-dialog pt-dialog last:pb-dialog',
+        '20': 'px-surface pt-surface last:pb-surface',
+      },
     },
-    dividers: {
-      true: 'border-b border-border-subtle pb-divider',
-      false: 'pb-header-body',
-    },
-    size: { xs: '', sm: '', md: '', lg: '' },
-    pad: {
-      '10': 'px-surface pt-surface last:pb-surface',
-      '12': 'px-surface pt-surface last:pb-surface',
-      '14': 'px-dialog pt-dialog last:pb-dialog',
-      '16': 'px-dialog pt-dialog last:pb-dialog',
-      '20': 'px-surface pt-surface last:pb-surface',
-    },
+    compoundVariants: [
+      { dividers: true, pad: ['10', '12'], className: 'pb-surface' },
+      // Bottom: the grabber already takes the top, so the header starts 8px under it (not the inset) and the title sits
+      // close under the grabber.
+      { placement: 'bottom', className: 'pt-8' },
+    ],
+    defaultVariants: { placement: 'center', dividers: false, size: 'md', pad: '14' },
   },
-  compoundVariants: [
-    { dividers: true, pad: ['10', '12'], className: 'pb-surface' },
-    // Bottom: the grabber already takes the top, so the header starts 8px under it (not the inset) and the title sits
-    // close under the grabber.
-    { placement: 'bottom', className: 'pt-8' },
-  ],
-  defaultVariants: { placement: 'center', dividers: false, size: 'md', pad: '14' },
-});
+);
 
 type DialogTitleVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';
