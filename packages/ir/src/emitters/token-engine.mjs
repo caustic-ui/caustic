@@ -1377,6 +1377,16 @@ function tailwindTheme() {
       `@utility py-${role} { padding-block: ${y}; }`,
     );
   }
+  L.push(
+    '',
+    '/* Surface insets: the ratio roles of a surface with that inset, for everything inside it */',
+  );
+  for (const inset of T.surfaceInsets) {
+    const roles = Object.keys(T.surfaceRatios).map(
+      (role) => `--spacing-${role}: ${spaceStepValue(T.surfaceRatioSpace(role, inset))};`,
+    );
+    L.push(`@utility surface-inset-${inset} { ${roles.join(' ')} }`);
+  }
   L.push('');
   L.push(`/* Caustic utilities: materials, agent signature, focus policy */
 @utility glass {
@@ -1528,6 +1538,8 @@ function twMergeScales() {
     animate: names('animate'),
     // p-cell, px-cell, py-cell: padding utilities with no spacing value, merged as p, px and py.
     twoAxisInsets: twoAxisRoles,
+    // surface-inset-<px>: one surface states one inset, the last one wins.
+    surfaceInsets: T.surfaceInsets.map(String),
   };
 }
 

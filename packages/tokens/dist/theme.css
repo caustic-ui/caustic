@@ -617,6 +617,13 @@
 @utility px-bubble { padding-inline: var(--cs-space-bubble-x); }
 @utility py-bubble { padding-block: var(--cs-space-bubble-y); }
 
+/* Surface insets: the ratio roles of a surface with that inset, for everything inside it */
+@utility surface-inset-8 { --spacing-header-body: var(--cs-gap-sm); --spacing-blocks: var(--cs-gap-xs); --spacing-body-footer: var(--cs-gap-xs); }
+@utility surface-inset-12 { --spacing-header-body: var(--cs-gap-md); --spacing-blocks: var(--cs-gap-sm); --spacing-body-footer: var(--cs-gap-sm); }
+@utility surface-inset-16 { --spacing-header-body: var(--cs-gap-md); --spacing-blocks: var(--cs-gap-md); --spacing-body-footer: var(--cs-gap-sm); }
+@utility surface-inset-24 { --spacing-header-body: var(--cs-space-20); --spacing-blocks: var(--cs-gap-lg); --spacing-body-footer: var(--cs-gap-md); }
+@utility surface-inset-32 { --spacing-header-body: var(--cs-space-28); --spacing-blocks: var(--cs-gap-xl); --spacing-body-footer: var(--cs-gap-lg); }
+
 /* Caustic utilities: materials, agent signature, focus policy */
 @utility glass {
   /* Solid floating surface (the name is historical): flat fill + one elevation shadow. No blur, no hairline, no specular. */

@@ -582,6 +582,11 @@ export function surfaceRatioSpace(role, insetPx) {
   // The epsilon keeps 5/6 x 24 = 19.999… on 20 and an exact half (1/2 x 12 = 6) going up.
   return Math.floor((ratio * insetPx) / 4 + 0.5 + 1e-9) * 4;
 }
+// The insets a surface states with `surface-inset-<px>`. The utility sets the three ratio roles for everything inside
+// that surface, so gap-blocks is 12 in a 16px card and 16 in a 24px one. The values are written at build time because CSS
+// round() is newer than the oldest supported Chrome (113, FOUNDATION.md); a nested surface states its own inset. 8 is the
+// smallest surface (AgentRequest permission xs). The padding class (p-card) stays next to it: the utility sets no padding.
+export const surfaceInsets = [8, 12, 16, 24, 32];
 const SPACE_DENSITY_KEYS = ['compact', 'default', 'spacious'];
 const densityValues = (pick) => Object.fromEntries(SPACE_DENSITY_KEYS.map((d) => [d, pick(d)]));
 /**

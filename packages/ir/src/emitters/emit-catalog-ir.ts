@@ -145,6 +145,28 @@ function spaceRoleWiring(
   return problems;
 }
 
+/** The line of the utility that states a surface inset. */
+const SURFACE_INSET_UTILITY = /^@utility surface-inset-(\d+) \{(.*)\}$/gm;
+
+/** G-11 in CSS: each surface-inset-<px> utility sets every ratio role to the ratio of that inset. */
+function surfaceInsetProblems(themeCss: string): string[] {
+  const problems: string[] = [];
+  const bodies = new Map([...themeCss.matchAll(SURFACE_INSET_UTILITY)].map((m) => [m[1], m[2]]));
+  const steps: Readonly<Record<string, number>> = T.spaceSemantic;
+  for (const inset of T.surfaceInsets) {
+    for (const role of Object.keys(T.surfaceRatios)) {
+      const want = T.surfaceRatioSpace(role, inset);
+      const step = new RegExp(`--spacing-${role}: var\\(--cs-([a-z0-9-]+)\\);`).exec(
+        bodies.get(String(inset)) ?? '',
+      )?.[1];
+      const got = step === undefined ? undefined : (steps[step] ?? Number(step.slice(6)));
+      if (got !== want)
+        problems.push(`G-11 surface-inset-${inset}: ${role} is ${got ?? 'not set'}, not ${want}`);
+    }
+  }
+  return problems;
+}
+
 /**
  * G-7 to G-11: space role names collide with no other spacing name and with no other role, every role is emitted
  * where gap-<role> and p-<role> can reach it, the names follow the word grammar (G-9), aliases carry no value (G-10),
@@ -154,10 +176,12 @@ function spaceRoleWiring(
 export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
+  // A surface sets the ratio roles again for its own inset; the roles themselves are declared once, in @theme.
+  const themeRoles = themeCss.replace(SURFACE_INSET_UTILITY, '');
   for (const [role, spec] of Object.entries(T.spaceRoles)) {
     if (seen.has(role)) problems.push(`space role ${role}: listed twice`);
     seen.add(role);
-    problems.push(...spaceRoleWiring(role, spec, rootCss, themeCss));
+    problems.push(...spaceRoleWiring(role, spec, rootCss, themeRoles));
   }
   problems.push(
     ...spaceRoleNameProblems(T.spaceRoles, T.spaceRoleScale),
@@ -169,6 +193,7 @@ export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
       T.surfaceRatioInset,
     ),
     ...spaceRoleOrderProblems(T.spaceRoleScale, T.surfaceRatioSpace),
+    ...surfaceInsetProblems(themeCss),
   );
   return problems;
 }

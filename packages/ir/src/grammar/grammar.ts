@@ -1025,7 +1025,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           insetRatio,
         })),
         ratioRule:
-          'header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts.',
+          'header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts. A surface states its inset once with the utility surface-inset-<inset in pixels> next to its padding, and gap-header-body, gap-blocks and gap-body-footer inside it follow. A horizontal rule between two parts of a surface takes divider on both sides, never more than the inset of that surface.',
       },
       SL4: {
         title: 'Space Roles, Size Steps & Raw Steps',
