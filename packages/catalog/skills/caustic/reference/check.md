@@ -773,7 +773,7 @@ Severity: `warning`.
 
 **Measures** a visible line on all four sides (border or ring shadow) of a container and of the nearest box around it.
 
-**Stays silent on** controls, fields, badges, media and table cells, floating layers, dashed guides and drop areas, a line that cannot be told from its background, and boxes with a filled surface between them.
+**Stays silent on** the frame of the app (`AppShell` and its regions), controls, fields, badges, media and table cells, floating layers, dashed guides and drop areas, a line that cannot be told from its background, and boxes with a filled surface between them.
 
 **Why.** Two outlines, one inside the other, draw the same boundary twice. The second one adds noise and no grouping.
 

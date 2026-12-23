@@ -66,7 +66,7 @@ export const AUDIT_RULES: readonly AuditRule[] = [
     measures:
       'a visible line on all four sides (border or ring shadow) of a container and of the nearest box around it.',
     silent:
-      'controls, fields, badges, media and table cells, floating layers, dashed guides and drop areas, a line that cannot be told from its background, and boxes with a filled surface between them.',
+      'the frame of the app (`AppShell` and its regions), controls, fields, badges, media and table cells, floating layers, dashed guides and drop areas, a line that cannot be told from its background, and boxes with a filled surface between them.',
     why: 'Two outlines, one inside the other, draw the same boundary twice. The second one adds noise and no grouping.',
     fix: 'Keep one line per chain of boxes: keep the outer edge and separate the inner box with space or a fill (`bg-bg-sunken`, `bg-surface-muted`), or drop the outer edge.',
   },

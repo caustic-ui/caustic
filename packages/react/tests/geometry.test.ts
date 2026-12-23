@@ -779,6 +779,7 @@ void describe('caustic audit', () => {
         'audit-axis-drift #tall light+dark',
         'audit-handle-offset #handle light+dark',
         'audit-nested-outline #inner light+dark',
+        'audit-nested-outline #tile light+dark',
         'audit-hidden-nav header > button:nth-child(1) light+dark',
         'audit-chroma-area #hero light+dark',
         'audit-region-focus #region light+dark',

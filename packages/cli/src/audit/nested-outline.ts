@@ -33,8 +33,12 @@ function isFieldBox(model: PageModel, n: Entry): boolean {
   );
 }
 
+/** The frame of an AppShell (the shell, its stage, sidebar, rail, aside): the edge of the app, not a box around content. */
+const isShellFrame = (n: Entry): boolean => /^app-shell(?:-|$)/.test(n.slot);
+
 const isContainer = (model: PageModel, n: Entry): boolean =>
   n.visible &&
+  !isShellFrame(n) &&
   n.box.w >= MIN_WIDTH &&
   n.box.h >= MIN_HEIGHT &&
   !isMedia(n) &&
