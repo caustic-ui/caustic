@@ -45,7 +45,7 @@ export const settingsListHeaderVariants: StaticVariantFn = cva(
 
 /** Title row: at least 28 high, the title takes the free width and the end action sits at the right. */
 export const settingsListTitleRowVariants: StaticVariantFn = cva(
-  'flex min-h-28 min-w-0 items-center gap-8',
+  'flex min-h-28 min-w-0 items-center gap-header-items',
 );
 
 export const settingsListTitleVariants: StaticVariantFn = cva(
@@ -192,7 +192,7 @@ export const settingsRowLineVariants: StaticVariantFn = cva(
 
 /** The label and its info mark, as one pair (4px apart). */
 export const settingsRowLabelGroupVariants: StaticVariantFn = cva(
-  'inline-flex min-w-0 items-center gap-4',
+  'inline-flex min-w-0 items-center gap-icon-text-sm',
 );
 
 type SettingsRowLabelTextVariantAxes = { disabled?: boolean };

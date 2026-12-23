@@ -182,7 +182,7 @@ type AppShellSidebarHeaderVariantAxes = {
 
 /** 48px top band inside AppShellSidebar aligned to AppShellHeader with automatic traffic-light inset. */
 export const appShellSidebarHeaderVariants: VariantFn<AppShellSidebarHeaderVariantAxes> = cva(
-  'sticky top-0 z-10 flex min-h-shell-header-h shrink-0 items-center justify-between gap-8 px-bar py-8',
+  'sticky top-0 z-10 flex min-h-shell-header-h shrink-0 items-center justify-between gap-header-items px-bar py-8',
   {
     variants: {
       variant: {

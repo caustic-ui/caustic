@@ -135,7 +135,7 @@ export function Alert({
         {hasAction && (
           <div
             data-slot="alert-action"
-            className="flex h-lh flex-none items-center gap-buttons self-center"
+            className="flex h-lh flex-none items-center gap-buttons-sm self-center"
           >
             {actionKeys(actions).map(({ key, action: a }) => {
               // Tone-matched: primary = tone solid, the rest tone soft.

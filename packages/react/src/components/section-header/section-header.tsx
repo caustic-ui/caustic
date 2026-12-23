@@ -58,7 +58,7 @@ export function SectionHeader({
       className={cn(sectionHeaderVariants({ divided }), className)}
       {...props}
     >
-      <div data-slot="section-header-text" className="flex min-w-0 flex-1 flex-col gap-8">
+      <div data-slot="section-header-text" className="flex min-w-0 flex-1 flex-col gap-title-desc">
         {eyebrow !== null && eyebrow !== undefined && (
           <span data-slot="section-header-eyebrow" className={sectionHeaderEyebrow()}>
             {eyebrow}
@@ -130,7 +130,7 @@ export function SectionHeaderLink({
     <a
       data-slot="section-header-link"
       className={cn(
-        'inline-flex items-center gap-4 whitespace-nowrap font-ui text-body font-medium text-text no-underline underline-offset-2 outline-none transition-control hover:underline focus-visible:shadow-focus',
+        'inline-flex items-center gap-icon-text-sm whitespace-nowrap font-ui text-body font-medium text-text no-underline underline-offset-2 outline-none transition-control hover:underline focus-visible:shadow-focus',
         className,
       )}
       {...props}

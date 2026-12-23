@@ -38,9 +38,13 @@ export const composerActionsVariants: StaticVariantFn = cva(
   'flex shrink-0 items-center gap-icon-buttons',
 );
 /** The end of the footer: two groups 12px apart (the chip group, then the stop and send group). */
-export const composerControlsVariants: StaticVariantFn = cva('flex min-w-0 items-center gap-12');
+export const composerControlsVariants: StaticVariantFn = cva(
+  'flex min-w-0 items-center gap-button-groups',
+);
 /** Group A: the reasoning-level and model chips, 4px apart. */
-export const composerChipsVariants: StaticVariantFn = cva('flex min-w-0 items-center gap-4');
+export const composerChipsVariants: StaticVariantFn = cva(
+  'flex min-w-0 items-center gap-buttons-sm',
+);
 /** Group B: stop and send, 8px apart (one step wider than the chips). */
 export const composerSubmitVariants: StaticVariantFn = cva(
   'flex shrink-0 items-center gap-buttons',
@@ -57,5 +61,5 @@ export const composerImageRemoveVariants: StaticVariantFn = cva(
 
 /** The chips of the footer (a ghost sm Button): 13px normal weight tertiary, 8px sides, 14px glyphs, hover only fills. */
 export const composerChipVariants: StaticVariantFn = cva(
-  'min-w-0 gap-4 px-8 font-normal text-text-tertiary hover:text-text-secondary [&_svg]:size-icon-sm [&_svg]:shrink-0',
+  'min-w-0 gap-icon-text-sm px-8 font-normal text-text-tertiary hover:text-text-secondary [&_svg]:size-icon-sm [&_svg]:shrink-0',
 );
