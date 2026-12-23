@@ -121,7 +121,8 @@ export function randomizeTheme(state: ThemeState): ThemeState {
  * file resolves colours and shadows again under data-theme. It does not derive
  * radii, text steps or control sizes again in a nested scope, so they are
  * declared here: the corner factor (which `.cx-skin` turns into radii), the
- * fonts, every text step with its Tailwind twins, and the density heights.
+ * fonts, every text step with its Tailwind twins, and the heights and spacing
+ * of the density.
  */
 export function themeStyle(state: ThemeState, mode: Mode): CSSProperties {
   return cssVars({

@@ -15,6 +15,8 @@ import {
   cleanFileName,
   colourVars,
   decodeTheme,
+  densitySizes,
+  densitySpace,
   encodeTheme,
   evaluatePairContrast,
   evaluateThemeContrast,
@@ -146,6 +148,74 @@ void describe('theme input', () => {
     assert.equal(shared['--font-mono'], 'var(--cs-font-mono)');
     assert.equal(shared['--text-title--font-weight'], '500');
     assert.equal(shared['--cs-control-md'], '26px');
+    // A nested scope also needs what :root derives from the space variables: the Tailwind names, a padding shared with a
+    // surface and an alias role.
+    assert.equal(shared['--cs-pad-card'], '20px');
+    assert.equal(shared['--spacing-card'], '20px');
+    assert.equal(shared['--cs-space-card'], '20px');
+    assert.equal(shared['--spacing-buttons'], shared['--cs-space-icon-text']);
+    assert.equal(shared['--spacing-surface'], '20px');
+  });
+
+  void it('density: heights never grow, the levels above regular widen only the space between surfaces, and all five differ', () => {
+    const levels = [-2, -1, 0, 1, 2];
+    const [compact, , regular, roomy, comfortable] = levels.map((level) => ({
+      heights: densitySizes(level).map((size) => size.px),
+      space: densitySpace(level),
+    }));
+    assert.ok(compact && regular && roomy && comfortable);
+    assert.deepEqual(roomy.heights, regular.heights);
+    assert.deepEqual(comfortable.heights, regular.heights);
+    const grown = (space: Readonly<Record<string, number>>) =>
+      Object.fromEntries(Object.entries(space).filter(([name, px]) => px !== regular.space[name]));
+    assert.deepEqual(grown(roomy.space), {
+      'space-cards': 24,
+      'space-sections': 32,
+      'space-page-sections': 64,
+      'space-turns': 28,
+    });
+    assert.deepEqual(grown(comfortable.space), {
+      'pad-section': 64,
+      'pad-page': 64,
+      'space-cards': 32,
+      'space-columns': 48,
+      'space-sections': 48,
+      'space-page-sections': 96,
+      'space-turns': 32,
+      'pad-section-lg': 96,
+    });
+    // No value shrinks from one level to the next, and each level changes something.
+    levels.slice(1).forEach((level, index) => {
+      const before = densitySpace(levels[index] ?? 0);
+      const now = densitySpace(level);
+      assert.ok(Object.keys(now).every((name) => (now[name] ?? 0) >= (before[name] ?? 0)));
+      assert.notDeepEqual(now, before);
+    });
+    // The two ends are the densities of the token file: a theme at either level equals data-density on the root.
+    const css = readFileSync(new URL('../dist/caustic.tokens.css', import.meta.url), 'utf8');
+    for (const [name, level] of [
+      ['compact', -2],
+      ['spacious', 2],
+    ] as const) {
+      const rule = css.split(`:root[data-density="${name}"] {`)[1]?.split('\n}')[0] ?? '';
+      const set = [...rule.matchAll(/--cs-((?:space|pad|step|inset|surface-inset)-[a-z0-9-]+):/g)];
+      assert.deepEqual(
+        set.map((m) => m[1]),
+        Object.keys(grown(densitySpace(level))),
+      );
+    }
+  });
+
+  void it('density: links and stored themes from before spacing followed it still read, at the same level', () => {
+    const level = (query: string) => decodeTheme(new URLSearchParams(query)).density;
+    assert.deepEqual(['t=m0', 't=m1', 't=m3', 't=m4'].map(level), [-2, -1, 1, 2]);
+    // The first version had compact only, the second seven steps.
+    assert.deepEqual(['t=dc', 't=n0', 't=n3', 't=n6'].map(level), [-2, -2, 0, 2]);
+    const stored = sanitizeTheme(JSON.parse(JSON.stringify({ ...DEFAULT_THEME, density: 2 })));
+    assert.equal(stored.density, 2);
+    const css = exportCss(stored);
+    assert.ok(!css.includes('--cs-control-'), 'level 2 exports no height');
+    assert.ok(css.includes('--cs-space-cards: 32px;'));
   });
 
   void it('evaluates contrast with pure OKLCH math over each mode bg', () => {
