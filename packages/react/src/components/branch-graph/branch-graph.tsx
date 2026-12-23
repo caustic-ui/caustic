@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { ChevronRight, LoaderCircle } from '../../icons/index.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveals, type RevealOn } from '../../hooks/use-reveal.ts';
 import type { CategoryHue } from '../../lib/category.ts';
 import { cn } from '../../lib/cn.ts';
 import { cssVars } from '../../lib/css-vars.ts';
@@ -73,6 +74,8 @@ export interface BranchGraphTrunkProps {
   name: string;
   /** Optional trailing header slot. */
   end?: ReactNode;
+  /** Opens the trunk when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout). */
+  revealOn?: RevealOn | undefined;
   /** BranchGraphCommit and BranchGraphFold elements. */
   children?: ReactNode;
 }
@@ -94,6 +97,8 @@ export interface BranchGraphLaneProps {
   mergeLabel?: ReactNode;
   /** Marks the active checkout lane and rings its top commit dot. */
   current?: boolean;
+  /** Opens the lane when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout). */
+  revealOn?: RevealOn | undefined;
   /** Quiet styling for merged or archived lanes. */
   muted?: boolean;
   /** Header badges (for example <Badge size="xs">Current</Badge>). */
@@ -411,6 +416,16 @@ export function BranchGraph({
   });
 
   const expandedSet = useMemo(() => new Set(expandedIds), [expandedIds]);
+  useReveals(
+    [
+      ...(trunk ? [{ id: trunk.id, revealOn: trunk.props.revealOn }] : []),
+      ...lanes.map((lane) => ({ id: lane.props.id, revealOn: lane.props.revealOn })),
+    ],
+    (reveals) => {
+      const closed = reveals.map((r) => r.id).filter((id) => !expandedSet.has(id));
+      if (closed.length > 0) setExpandedIds([...expandedIds, ...closed]);
+    },
+  );
   const toggleGroup = (id: string) => {
     const next = expandedSet.has(id)
       ? expandedIds.filter((item) => item !== id)

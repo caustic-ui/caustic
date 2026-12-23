@@ -10,7 +10,10 @@ export const entry: CatalogEntryInput = defineEntry({
     { id: 'tool-call', when: 'the agent is running a tool rather than reasoning' },
     { id: 'accordion', when: 'the collapsible text is ordinary content, not agent reasoning' },
   ],
-  guidance: ['Switch to status="done" as soon as the thought ends, so nothing finished moves.'],
+  guidance: [
+    'Switch to status="done" as soon as the thought ends, so nothing finished moves.',
+    'Leave the open state alone when the thought ends: a thought the person opened stays open.',
+  ],
   category: 'agent',
   props: {
     open: 'Controlled open state.',

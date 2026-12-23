@@ -7,6 +7,8 @@ export const entry: CatalogEntryInput = defineEntry({
   pairs: ['badge', 'section-header'],
   consider: [{ id: 'tabs', when: 'the sections are peers and people look at one view at a time' }],
   guidance: [
+    'Fold only what saves reading time: five items or fewer, or a text of a line or two, stay open on the page.',
+    'revealOn on AccordionItem or Disclosure opens it when a link leads inside or something in it needs the person. It never closes; the person does.',
     'type="single" suits FAQ-style reading; type="multiple" suits settings groups people compare.',
   ],
   category: 'structure',

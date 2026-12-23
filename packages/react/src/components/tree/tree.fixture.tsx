@@ -1,9 +1,10 @@
 import { File, Folder, FolderOpen } from '../../icons/index.ts';
-import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { defineFixture, revealOnOf, type Fixture } from '../../lib/fixture.ts';
 import { Tree, TreeItem } from './tree.tsx';
 
 // A changed-files tree: folders carry a count, files the added and removed lines and a status letter.
-function Files(props: Record<string, unknown>) {
+// revealOn goes to the closed assets branch.
+function Files({ revealOn, ...props }: Record<string, unknown>) {
   return (
     <Tree
       aria-label="Changed files"
@@ -96,6 +97,7 @@ function Files(props: Record<string, unknown>) {
       <TreeItem
         value="assets"
         label="assets"
+        revealOn={revealOnOf(revealOn)}
         icon={<Folder />}
         openIcon={<FolderOpen />}
         end={<span>2</span>}

@@ -1816,6 +1816,8 @@
         }
       ],
       "guidance": [
+        "Fold only what saves reading time: five items or fewer, or a text of a line or two, stay open on the page.",
+        "revealOn on AccordionItem or Disclosure opens it when a link leads inside or something in it needs the person. It never closes; the person does.",
         "type=\"single\" suits FAQ-style reading; type=\"multiple\" suits settings groups people compare."
       ],
       "labelRequired": false,
@@ -2059,6 +2061,15 @@
             "required": false,
             "description": "Whether or not an accordion item is disabled from user interaction."
           },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the item when it is set: `attention` for something that waits for the person or failed, `navigate` for a link or a search result inside. It never closes it. In an accordion that keeps one item open, `attention` leaves an item that is already open alone.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
+          },
           "value": {
             "type": "string",
             "required": true,
@@ -2163,6 +2174,15 @@
               "md",
               "lg",
               "xl"
+            ]
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the section when it is set: `attention` for something that waits for the person or failed, `navigate` for a link or a search result inside. It never closes it; from there the person decides.",
+            "values": [
+              "attention",
+              "navigate"
             ]
           },
           "size": {
@@ -2413,6 +2433,7 @@
       ],
       "guidance": [
         "Pass nodes in run order; a call that matches no step stays where it ran and reads as unassigned.",
+        "A step keeps its open state from pending to done. Set revealOn on the step when a call in it needs the person or a link leads to it; it only opens.",
         "Only live work shimmers, so a finished run shows no active step and no worker line."
       ],
       "labelRequired": false,
@@ -2458,7 +2479,7 @@
         "nodes": {
           "type": "ActivityNode[]",
           "required": true,
-          "description": "In order: { id; kind: \"step\" | \"call\"; label: ReactNode (step text, or call \"name: argument\"); meta?: ReactNode; status?: \"done\" | \"active\" | \"failed\" | \"pending\" | \"skipped\" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void (steps: fold the calls that follow); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others."
+          "description": "In order: { id; kind: \"step\" | \"call\"; label: ReactNode (step text, or call \"name: argument\"); meta?: ReactNode; status?: \"done\" | \"active\" | \"failed\" | \"pending\" | \"skipped\" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void, revealOn?: \"attention\" | \"navigate\" (steps: fold the calls that follow; revealOn only opens); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others."
         },
         "pendingLabel": {
           "type": "string",
@@ -2560,7 +2581,7 @@
           "nodes": {
             "type": "ActivityNode[]",
             "required": true,
-            "description": "In order: { id; kind: \"step\" | \"call\"; label: ReactNode (step text, or call \"name: argument\"); meta?: ReactNode; status?: \"done\" | \"active\" | \"failed\" | \"pending\" | \"skipped\" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void (steps: fold the calls that follow); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others."
+            "description": "In order: { id; kind: \"step\" | \"call\"; label: ReactNode (step text, or call \"name: argument\"); meta?: ReactNode; status?: \"done\" | \"active\" | \"failed\" | \"pending\" | \"skipped\" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void, revealOn?: \"attention\" | \"navigate\" (steps: fold the calls that follow; revealOn only opens); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others."
           },
           "pendingLabel": {
             "type": "string",
@@ -7813,6 +7834,15 @@
             "type": "string",
             "required": true,
             "description": "Base branch name (e.g. \"main\")."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the trunk when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout).",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           }
         },
         "BranchGraphLane": {
@@ -7892,6 +7922,15 @@
             "type": "string",
             "required": true,
             "description": "Branch or worktree display name (monospace weight 500)."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the lane when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout).",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           }
         },
         "BranchGraphCommit": {
@@ -28821,6 +28860,15 @@
             "required": false,
             "description": "The item is activated (pointer, Enter or Space); for rows that switch a view in place rather than follow a link."
           },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
+          },
           "status": {
             "type": "'running' | 'review' | 'failed' | 'done'",
             "required": false,
@@ -28881,6 +28929,15 @@
             "type": "(expanded: boolean) => void",
             "required": false,
             "description": "a disclosure item or sub-item is activated; the argument is the new expanded state (NavListItem / NavListSubItem prop)"
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "sub": {
             "type": "ReactNode",
@@ -46552,7 +46609,8 @@
         }
       ],
       "guidance": [
-        "Switch to status=\"done\" as soon as the thought ends, so nothing finished moves."
+        "Switch to status=\"done\" as soon as the thought ends, so nothing finished moves.",
+        "Leave the open state alone when the thought ends: a thought the person opened stays open."
       ],
       "labelRequired": false,
       "import": "import { Thinking } from '@caustic-ui/react';",
@@ -46582,6 +46640,15 @@
           "type": "boolean",
           "required": false,
           "description": "Controlled open state."
+        },
+        "revealOn": {
+          "type": "'attention' | 'navigate'",
+          "required": false,
+          "description": "Opens the thought when it is set: `attention` for something the person has to see, `navigate` for a link or a search result inside. The end of the thinking never opens or closes it, and nothing but the person closes it.",
+          "values": [
+            "attention",
+            "navigate"
+          ]
         },
         "status": {
           "type": "'thinking' | 'done'",
@@ -46622,6 +46689,15 @@
             "type": "boolean",
             "required": false,
             "description": "Controlled open state."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the thought when it is set: `attention` for something the person has to see, `navigate` for a link or a search result inside. The end of the thinking never opens or closes it, and nothing but the person closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "status": {
             "type": "'thinking' | 'done'",
@@ -48413,6 +48489,7 @@
       ],
       "guidance": [
         "Put the elapsed time in statusLabel while running. Each status has its own bare icon (spinner, clock, check, stop bars), no chip.",
+        "A change of status never opens or closes the row. Set revealOn=\"attention\" when the call waits for approval or failed; it only opens, and the person closes.",
         "Put the result (a diff, ToolCallOutput, the failure detail) in children to make the row open."
       ],
       "labelRequired": false,
@@ -48470,6 +48547,15 @@
           "default": false,
           "required": false,
           "description": "A low-signal tool (a memory read, a skill load): regular weight, tertiary verb."
+        },
+        "revealOn": {
+          "type": "'attention' | 'navigate'",
+          "required": false,
+          "description": "Opens the result when it is set: `attention` for a call that waits for approval or failed, `navigate` for a link or a search result inside. A change of status never opens or closes the row, and nothing but the person closes it.",
+          "values": [
+            "attention",
+            "navigate"
+          ]
         },
         "status": {
           "type": "'running' | 'waiting' | 'done' | 'failed' | 'blocked'",
@@ -48580,6 +48666,15 @@
             "default": false,
             "required": false,
             "description": "A low-signal tool (a memory read, a skill load): regular weight, tertiary verb."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the result when it is set: `attention` for a call that waits for approval or failed, `navigate` for a link or a search result inside. A change of status never opens or closes the row, and nothing but the person closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "status": {
             "type": "'running' | 'waiting' | 'done' | 'failed' | 'blocked'",
@@ -49618,6 +49713,15 @@
             "type": "ReactNode",
             "required": false,
             "description": "Leading glyph while the branch is open (an open folder); unset keeps icon."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the branch when it is set: `navigate` on every branch above an item a link or a search leads to, `attention` when an item inside needs the person. It never closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "textValue": {
             "type": "string",

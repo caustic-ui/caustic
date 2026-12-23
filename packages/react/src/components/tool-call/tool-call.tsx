@@ -5,6 +5,7 @@ import { useId, useRef, type ComponentProps, type ReactNode, type JSX } from 're
 import { ShimmerText } from '../../effects/shimmer-text.tsx';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveal, type RevealOn } from '../../hooks/use-reveal.ts';
 import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { Collapse, useChangedSinceMount } from '../../lib/motion-presets.tsx';
@@ -50,6 +51,8 @@ export interface ToolCallProps extends Omit<ComponentProps<'div'>, 'children' | 
   /** Uncontrolled initial state. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Opens the result when it is set: `attention` for a call that waits for approval or failed, `navigate` for a link or a search result inside. A change of status never opens or closes the row, and nothing but the person closes it. */
+  revealOn?: RevealOn | undefined;
   /** Before the target: where the tool came from (a Badge size xs naming the server or plugin). */
   badge?: ReactNode;
   /** After the target: inline tags, each its own button (for example a policy note). They sit above the row's press target and do not toggle it. */
@@ -143,15 +146,17 @@ export function ToolCall({
   open,
   defaultOpen = false,
   onOpenChange,
+  revealOn,
   className,
   children,
   ...props
 }: ToolCallProps): JSX.Element {
   const [isOpen, setOpen] = useControllableState({
     value: open,
-    defaultValue: defaultOpen,
+    defaultValue: defaultOpen || revealOn !== undefined,
     onChange: onOpenChange,
   });
+  useReveal(revealOn, () => setOpen(true));
   const detailId = useId();
   // The check draws and a failed or blocked icon pops only on the render where the status changes, not when a finished row is drawn again.
   const changed = useChangedSinceMount(status);

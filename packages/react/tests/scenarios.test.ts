@@ -36,6 +36,22 @@ async function locateSlot(page: Page, id: string, slot: string, nth = 0): Promis
   return (await inCase.count()) > 0 ? inCase.nth(nth) : page.locator(selector).nth(nth);
 }
 
+type Props = Record<string, unknown>;
+
+/** Props with those of an update merged in; null takes a prop away. */
+function updated(props: Props, change: Props): Props {
+  return Object.fromEntries(
+    Object.entries({ ...props, ...change }).filter(([, value]) => value !== null),
+  );
+}
+
+/** The place and height of a slot, rounded to a tenth of a pixel. */
+async function placeOf(page: Page, id: string, slot: string): Promise<string> {
+  const box = await (await locateSlot(page, id, slot)).boundingBox();
+  const at = (n: number): number => Math.round(n * 10) / 10;
+  return box ? `x ${at(box.x)}, y ${at(box.y)}, height ${at(box.height)}` : 'not rendered';
+}
+
 async function perform(page: Page, id: string, step: Step): Promise<void> {
   const slot = step.slot ?? 'root';
   const nth = step.nth ?? 0;
@@ -85,6 +101,7 @@ async function check(
   id: string,
   ex: Expectation,
   events: RecordedEvent[],
+  places: ReadonlyMap<string, string>,
 ): Promise<string[]> {
   const problems: string[] = [];
   if (ex.event) {
@@ -114,6 +131,11 @@ async function check(
     problems.push(`slot ${ex.visible} is not visible`);
   if (ex.hidden && (await (await locateSlot(page, id, ex.hidden)).isVisible()))
     problems.push(`slot ${ex.hidden} is still visible`);
+  if (ex.steady) {
+    const now = await placeOf(page, id, ex.steady);
+    const was = places.get(ex.steady);
+    if (now !== was) problems.push(`slot ${ex.steady} moved: it was at ${was}, now ${now}`);
+  }
   return problems;
 }
 
@@ -121,12 +143,24 @@ async function check(
 async function runScenario(page: Page, id: string, scenario: Scenario): Promise<string[]> {
   try {
     await renderFixture(page, id, scenario.props ? { props: scenario.props } : {});
-    await mapInSequence(scenario.steps, (step) => perform(page, id, step));
+    const steady = scenario.expect.flatMap((ex) => ex.steady ?? []);
+    const places = new Map(
+      await mapInSequence(steady, async (slot) => [slot, await placeOf(page, id, slot)] as const),
+    );
+    let props: Props = scenario.props ?? {};
+    await mapInSequence(scenario.steps, async (step) => {
+      if (step.do !== 'update') {
+        await perform(page, id, step);
+        return;
+      }
+      props = updated(props, step.props ?? {});
+      await renderFixture(page, id, { props, update: true });
+    });
     await page.waitForTimeout(50);
     const events = await page.evaluate(() => window.harnessEvents);
     const problems: string[] = [];
     const expectationProblems = await mapInSequence(scenario.expect, (ex) =>
-      check(page, id, ex, events),
+      check(page, id, ex, events, places),
     );
     problems.push(...expectationProblems.flat());
     return problems;
