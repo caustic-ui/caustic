@@ -469,11 +469,11 @@ Pick the variant by the role the element plays, not by the component or the look
 
 ### IL1: Focus Lands on Operables
 
-> Review: Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.
+> Review: Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region, the size of the focus ring, and that focus shows one line: no gap, no second line in another colour and no parent that cuts it.
 
 - **Rule:** Keyboard focus goes only to what can be operated.
 - **Containers:** A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.
-- **Focus ring:** A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.
+- **Focus ring:** Focus is one line on one element, never two. A control wears one band in a mid neutral (focus-ring) that hugs its own edge without a gap, covers that edge, and keeps 3:1 against the surface it sits on. A text field has a caret, so it keeps its quiet edge and adds only a soft halo outside it (focus-field); a trigger that opens a list has no caret and takes the band. The band follows the box of one control and shares its corner centre (GL2). A scroll region that takes focus, or a control inside a parent that clips, draws the band inside its own edge.
 
 ## Domain J: Page Layout & Shell Policies (PL1-PL6)
 

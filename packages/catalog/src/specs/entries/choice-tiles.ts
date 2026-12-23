@@ -73,7 +73,7 @@ export const entry: CatalogEntryInput = defineEntry({
     ],
     a11yNotes: [
       'The group needs a name: aria-label ("Export format"). A tile is named by its title plus description ("PNG 2×").',
-      'The tile is the radio or checkbox; the icon and check are decorative (aria-hidden). Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); a chosen disabled tile keeps a check because it loses the inversion. Focus is the ring, never the selection.',
+      'The tile is the radio or checkbox; the icon and check are decorative (aria-hidden). Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); a chosen disabled tile keeps a check because it loses the inversion. Focus is the band around the tile, never the selection.',
       'Under selection tint the chosen face is a wash with a 1px edge, not an inversion: aria-checked carries the state. A tint tile has no check unless check is on, so its wash and edge are the only mark.',
     ],
   },

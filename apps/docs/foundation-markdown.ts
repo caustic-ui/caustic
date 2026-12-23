@@ -180,8 +180,8 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
 
   // 1. foundation/color.md
   {
-    const grayLight = Object.entries(getRecord(tokens, 'grayLight'));
-    const grayDark = Object.entries(getRecord(tokens, 'grayDark'));
+    const grayLight = getRecord(tokens, 'grayLight');
+    const grayDark = getRecord(tokens, 'grayDark');
     const hues = Object.entries(getRecord(tokens, 'hues'));
     const hueRows = hues.map(([name, spec]) => {
       const angle = Array.isArray(spec) && typeof spec[0] === 'number' ? `${spec[0]}°` : '—';
@@ -199,12 +199,14 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         mdTable(
           ['Step', 'Light L', 'Dark L'],
-          grayLight.map(([step, l], i) => {
-            const darkEntry = grayDark[i];
-            const darkVal =
-              darkEntry && typeof darkEntry[1] === 'number' ? String(darkEntry[1]) : '—';
-            return [`\`${step}\``, String(l), darkVal];
-          }),
+          // Each ladder has one step of its own (light 550, dark 650), so rows follow the step number.
+          [...new Set([...Object.keys(grayLight), ...Object.keys(grayDark)])]
+            .toSorted((a, b) => Number(a) - Number(b))
+            .map((step) => [
+              `\`${step}\``,
+              typeof grayLight[step] === 'number' ? String(grayLight[step]) : '—',
+              typeof grayDark[step] === 'number' ? String(grayDark[step]) : '—',
+            ]),
         ),
         '',
         '## Hues',

@@ -201,7 +201,7 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   },
   IL1: {
     review:
-      'Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.',
+      'Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region, the size of the focus ring, and that focus shows one line: no gap, no second line in another colour and no parent that cuts it.',
   },
   'anti:ghost-offset': {
     rules: ['ghost-negative-margin'],

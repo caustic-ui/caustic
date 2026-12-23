@@ -766,6 +766,7 @@
         "icons",
         "lib-cn",
         "lib-cva-types",
+        "lib-field-face",
         "lib-merge-refs"
       ]
     },
@@ -2357,7 +2358,8 @@
         "icons",
         "lib-cn",
         "lib-cva-types",
-        "lib-motion-presets"
+        "lib-motion-presets",
+        "lib-region-focus"
       ]
     },
     {
@@ -2762,6 +2764,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-surface-scope"
       ]
     },
@@ -2785,7 +2788,8 @@
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
-        "lib-merge-refs"
+        "lib-merge-refs",
+        "lib-region-focus"
       ]
     },
     {
@@ -2833,6 +2837,7 @@
         "lib-cva-types",
         "lib-emphasis.generated",
         "lib-merge-refs",
+        "lib-region-focus",
         "skeleton"
       ]
     },

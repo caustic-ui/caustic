@@ -59,7 +59,7 @@ For each question, note one line: pass, or what you changed. Do not score.
 ## 6. Focus and access
 
 - `audit` follows Tab and reports a ring around a region. Still check that every control is reachable, in reading order,
-  and shows focus. Components
+  and shows focus as one line: no gap, no second line beside it, and nothing cut by a parent. Components
   draw their own focus; custom focusable elements use `focus-ring` or, for a text field box, `focus-field`.
 - Every icon-only control and every unnamed list, tree or slider has a label.
 - Text is never below 12px (`text-caption` floor); pointer targets are at least 24 × 24.

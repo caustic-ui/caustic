@@ -1193,7 +1193,7 @@
 }
 
 .cx .cx-opt[aria-pressed='true'] {
-  border-color: var(--cs-color-focus-field-border);
+  border-color: var(--cs-color-text-tertiary);
   background: var(--cs-color-fill-hover);
   color: var(--cx-ink);
 }

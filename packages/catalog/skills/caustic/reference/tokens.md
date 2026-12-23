@@ -60,8 +60,10 @@ in the sans family.
 - **Selected nav rows, tracks, single-design components, and fields.** Selected or active sidebar and navigation list rows must use the muted `bg-fill-selected` state layer (never pure white `bg-surface` or `bg-surface-raised`) across light and dark themes. `SegmentedControl` supports `soft` (default borderless recessed track + flat thumb with zero thumb shadow or ring), `outline` (bordered transparent track), and `ghost` (bare trackless) without double border+fill emphasis. `ToggleGroup` supports `soft` (default) or `ghost`, and `ButtonGroup` shares the `p-segment-pad` track with `field-compact` items. Single-design components (`FloatingBar`, `Calendar`, `SidePanel`, `Timeline` with its single canonical `solid` selection look, `Progress`, `Separator`, and solid-track `Slider`) expose no `variant` prop. The `Input`/field family is `soft` by default and supports `ghost` and `outline` across sizes `sm | md | lg` (`field-sm`, `field-md`, `field-lg`).
 - **Status colours mean status.** Success, warning, danger and info are for state, never to colour-code categories
   for looks. For categories, use the `category-*` colours.
-- **Focus is built in.** Components draw their own focus. For a custom focusable element use `focus-ring` (buttons
-  and controls) or `focus-field` (a text field box), never both.
+- **Focus is built in.** Components draw their own focus. For a custom focusable element use `focus-visible:focus-ring` (buttons
+  and controls: a 2px band over the edge of the element, so do not add a gap or restate the edge) or
+  `focus-within:focus-field` (a text field box: a quiet 1px edge plus a soft halo), never both. `focus-ring` is an outline:
+  inside a parent that clips add `focus-visible:-outline-offset-2`, and on bare text `focus-visible:outline-offset-0`.
 
 ## Motion
 

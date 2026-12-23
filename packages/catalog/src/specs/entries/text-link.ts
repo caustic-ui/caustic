@@ -39,7 +39,7 @@ export const entry: CatalogEntryInput = defineEntry({
   docs: {
     a11yNotes: [
       'A button by default, so a press runs an action and Space and Enter work. Use asChild with an anchor for navigation so the link role and href stay.',
-      'The focus ring is the system ring. The hit target is the line of text: inline links in a sentence are exempt from the 24px floor.',
+      'Focus draws the 2px focus band just outside the text, so it never sits on a letter. The hit target is the line of text: inline links in a sentence are exempt from the 24px floor.',
     ],
   },
 });
