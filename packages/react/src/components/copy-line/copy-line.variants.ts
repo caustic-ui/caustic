@@ -5,6 +5,7 @@ import {
   type BlockRadius,
   type Radius,
 } from '../../lib/common-props.ts';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 // The copy well holds mono text and a concentric copy IconButton at the end. CopyLine is one line (field family
@@ -87,7 +88,7 @@ type CodeBlockTextVariantAxes = {
 /** CodeBlock code area: padding by size, 40px kept clear at the end for the floating copy button (no header), or flush under the
  *  header row (headed). The height limit is the --copy-line-max-h custom property, set inline from the maxHeight prop (CSS custom properties only). */
 export const codeBlockTextVariants: VariantFn<CodeBlockTextVariantAxes> = cva(
-  'm-0 max-h-(--copy-line-max-h) overflow-auto rounded-xs font-mono text-text outline-none focus-visible:shadow-focus',
+  ['m-0 max-h-(--copy-line-max-h) overflow-auto rounded-xs font-mono text-text', regionFocusClass],
   {
     variants: {
       size: {

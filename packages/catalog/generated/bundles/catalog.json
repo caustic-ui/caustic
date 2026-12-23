@@ -3231,6 +3231,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": false,
@@ -3296,6 +3308,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -3388,6 +3412,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -4833,6 +4869,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": true,
@@ -4958,6 +5006,18 @@
             "type": "ReactNode",
             "required": false,
             "description": "Leading icon rendered before the label."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the label on that edge of the parent, and the hover plate reaches outward by the side padding of the size. Use it for a ghost button under or beside text instead of a negative margin. none (default) keeps the box on the edge. No effect on solid, soft and outline: their face is visible, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as the side padding of the button plus its focus ring, or it cuts the plate and the ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "loading": {
             "type": "boolean",
@@ -8566,6 +8626,18 @@
             "required": false,
             "description": "Leading icon rendered before the label."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only: the label sits on this edge of the parent and the hover plate reaches outward by the side padding. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "loading": {
             "type": "boolean",
             "default": false,
@@ -11578,7 +11650,8 @@
       ],
       "guidance": [
         "Always give it a label, and wrap it in a Tooltip so the name and any shortcut can be found.",
-        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer."
+        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer.",
+        "A ghost icon button at the edge of a panel or header takes inset, so its glyph lines up with the content; never correct the offset with a negative margin."
       ],
       "labelRequired": true,
       "flags": {
@@ -11605,6 +11678,18 @@
             "default": false,
             "required": false,
             "description": "Native disabled."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -12498,6 +12583,16 @@
             "required": false,
             "description": "List prop, required when reorderable. Builds the aria-label of each drag handle from the row title (the itemValue when the title is not a string), e.g. t => `Reorder ${t}`. No built-in default."
           },
+          "handleSize": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "List prop. Glyph size of the drag handles: md 16 (default) or lg 20, for a list where moving rows is the main task. ListRowHandle takes the same steps as size in a custom row. The handle is text-tertiary at rest, so it reads without hovering first.",
+            "values": [
+              "md",
+              "lg"
+            ]
+          },
           "heading": {
             "type": "ReactNode",
             "required": false,
@@ -12806,6 +12901,16 @@
             "type": "string",
             "required": false,
             "description": "The row this grip moves; defaults to the enclosing ListRow's itemValue."
+          },
+          "size": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "Glyph size; defaults to the handleSize of the List.",
+            "values": [
+              "md",
+              "lg"
+            ]
           }
         },
         "ListRowTray": {

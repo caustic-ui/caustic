@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "3452e8e464bb",
+  "dsFingerprint": "796fcf3db684",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
@@ -32,15 +32,15 @@
     "packages/ir/src/grammar/archetypes/recessed-metric-well.ts": "84f91c88863c70343822469f0134edb57496e8aee495efb6af19a3cf0f297aec",
     "packages/ir/src/grammar/archetypes/sticky-rail-workspace.ts": "06343a6f0fcf8a5bb4d7028d0aa95c94edf687381b40cde235c78251ee725413",
     "packages/ir/src/grammar/archetypes/threaded-prompt-stream.ts": "9b1160d7c1199248f1c3b78ca73419c91e3e921cb14874c1529100915d2a8b7b",
-    "packages/ir/src/grammar/clause-checks.ts": "3f551d28f37fa5054b9cb74f8410abfa4ae5ff920bf846c0746a9316a77f2a92",
+    "packages/ir/src/grammar/clause-checks.ts": "4b2ea35e4ca20513ea73f0b8355367b54661b2fda01cf1dcaf2eda474362fec2",
     "packages/ir/src/grammar/constitution.ts": "04ee87407138b3d46033a10d37547bb61371e199f4400de66d9d98cd1cb2f1df",
     "packages/ir/src/grammar/grammar-values.ts": "d57c92f52c3088218fd837b537bcca5505e5890bc78895af1a99d4ef987532be",
-    "packages/ir/src/grammar/grammar.ts": "6b05afaba0f9a045cdef738899ea2a98ec6eacc8e5edb919c26c2df10b0c2923",
+    "packages/ir/src/grammar/grammar.ts": "7c994547049b221716443c3d7dc8e649baed047baab51a61221375fd476d748b",
     "packages/ir/src/rules/archetype-graph-builder.ts": "460acfe7567371b24a4b5d8d76aa8a6a3e017c96d7773c2150aed9107ef072bc",
     "packages/ir/src/rules/archetype-graph.ts": "773e7bb758493e43c6de2209526a3533994c71c1463ba3a88788c520140a9501",
     "packages/ir/src/rules/archetype-routing.ts": "ea3aef872ea436506e6f0e2b3f26ce9ba50803066b8afaa15f852dbb15d24835",
-    "packages/ir/src/rules/check-rules.ts": "a242fe6ba5661469c88c7fa7ce5a18ef2174c2c33ebca56def3a3c4518eba240",
-    "packages/ir/src/rules/predicates.ts": "30618154ab8e042174e2ef138679ad0beac5e8d9efe70c59924b245e575b3f7b",
+    "packages/ir/src/rules/check-rules.ts": "f38246c490bfc5655cb0b245bfb599f66aa0961b0e8f1a8c117ed9765ba0b2bc",
+    "packages/ir/src/rules/predicates.ts": "bbd66729183e2b2cea85a864c258f2e43b61e3d26a5ec9f57916d0113c1fc74b",
     "packages/ir/src/rules/wording-linter.ts": "e7c8c766d31e8c9e8361e1c142a56ccf05e5e5fa3551a33b5cd2189fe68e0acb",
     "packages/react/package.json": "c5df597702dbf3bac73e45e20dbb23ff9386ca1216a864d361a477ae79da9073",
     "packages/tokens/package.json": "96d10b5c34b34e9f6c1fefaaeaddc7cf64dbae773d1346c20078990a32b7a498"

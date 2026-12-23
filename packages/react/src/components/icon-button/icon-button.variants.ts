@@ -207,3 +207,46 @@ export const iconButtonFrameVariants: VariantFn<IconButtonFrameVariantAxes> = cv
   variants: { radius: radiusClass },
   defaultVariants: { radius: 'md' },
 });
+
+/** Which edge of the parent the glyph of a ghost icon button sits on. */
+export type IconButtonInset = 'none' | 'start' | 'end' | 'both';
+
+type IconButtonInsetVariantAxes = { inset?: IconButtonInset; size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+// Optical start edge (AL1): a ghost icon button has no face at rest, so its glyph is what the eye lines up. The box moves outward
+// by its own side padding, half of what the glyph leaves free: (box - glyph) / 2 with the box of iconButtonVariants and the
+// glyph of iconButtonIconVariants at the same size. The boxes follow density, so the distance does too.
+export const iconButtonInsetVariants: VariantFn<IconButtonInsetVariantAxes> = cva('', {
+  variants: {
+    inset: {
+      none: '',
+      start: '-ms-(--icon-button-pad)',
+      end: '-me-(--icon-button-pad)',
+      both: '-mx-(--icon-button-pad)',
+    },
+    size: { xs: '', sm: '', md: '', lg: '' },
+  },
+  compoundVariants: [
+    {
+      inset: ['start', 'end', 'both'],
+      size: 'xs',
+      className: '[--icon-button-pad:calc((var(--spacing-control-md)-var(--spacing-icon-sm))/2)]',
+    },
+    {
+      inset: ['start', 'end', 'both'],
+      size: 'sm',
+      className: '[--icon-button-pad:calc((var(--spacing-field-sm)-var(--spacing-icon-md))/2)]',
+    },
+    {
+      inset: ['start', 'end', 'both'],
+      size: 'md',
+      className: '[--icon-button-pad:calc((var(--spacing-field-md)-var(--spacing-icon-md))/2)]',
+    },
+    {
+      inset: ['start', 'end', 'both'],
+      size: 'lg',
+      className: '[--icon-button-pad:calc((var(--spacing-field-lg)-var(--spacing-icon-lg))/2)]',
+    },
+  ],
+  defaultVariants: { inset: 'none', size: 'md' },
+});

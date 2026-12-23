@@ -351,6 +351,47 @@ const CompositionDomain = z.object({
   antiPatterns: uniqueBy(AntiPattern, (a) => a.id, 'anti-pattern'),
 });
 
+// ---- Domain H: Alignment Law (AL1-AL3) ----
+
+const AlignmentDomain = z.object({
+  id: z.literal('alignment'),
+  title: z.string(),
+  AL1: clause({
+    title: z.string(),
+    rule: z.string(),
+    facelessRule: z.string(),
+    formula: z.string(),
+    applyRule: z.string(),
+    clipRule: z.string(),
+  }),
+  AL2: clause({
+    title: z.string(),
+    rule: z.string(),
+    formula: z.string(),
+    sourceRule: z.string(),
+  }),
+  AL3: clause({
+    title: z.string(),
+    stackRule: z.string(),
+    rowRule: z.string(),
+    controlRule: z.string(),
+    handleRule: z.string(),
+  }),
+});
+
+// ---- Domain I: Focus Law (IL1) ----
+
+const FocusDomain = z.object({
+  id: z.literal('focus'),
+  title: z.string(),
+  IL1: clause({
+    title: z.string(),
+    rule: z.string(),
+    containerRule: z.string(),
+    ringRule: z.string(),
+  }),
+});
+
 // ---- Domain G: Page Layout & Shell Policies (PL1-PL6) ----
 
 const PageWidthTier = z.object({
@@ -628,6 +669,44 @@ export interface CompositionDomainGrammar {
   })[];
 }
 
+export interface AlignmentDomainGrammar {
+  id: 'alignment';
+  title: string;
+  AL1: ClauseGrammar & {
+    title: string;
+    rule: string;
+    /** What a control without a visible face lines up, and what one with a face does. */
+    facelessRule: string;
+    formula: string;
+    applyRule: string;
+    clipRule: string;
+  };
+  AL2: ClauseGrammar & {
+    title: string;
+    rule: string;
+    formula: string;
+    sourceRule: string;
+  };
+  AL3: ClauseGrammar & {
+    title: string;
+    stackRule: string;
+    rowRule: string;
+    controlRule: string;
+    handleRule: string;
+  };
+}
+
+export interface FocusDomainGrammar {
+  id: 'focus';
+  title: string;
+  IL1: ClauseGrammar & {
+    title: string;
+    rule: string;
+    containerRule: string;
+    ringRule: string;
+  };
+}
+
 export interface PageWidthTierGrammar {
   token: PageWidthToken;
   useCase: string;
@@ -668,6 +747,8 @@ export interface DesignGrammar {
     typography: TypographyDomainGrammar;
     geometry: GeometryDomainGrammar;
     composition: CompositionDomainGrammar;
+    alignment: AlignmentDomainGrammar;
+    focus: FocusDomainGrammar;
   };
   pagePolicies: PagePoliciesGrammar;
 }
@@ -683,6 +764,8 @@ export const DesignGrammar: z.ZodType<DesignGrammar> = z.object({
     typography: TypographyDomain,
     geometry: GeometryDomain,
     composition: CompositionDomain,
+    alignment: AlignmentDomain,
+    focus: FocusDomain,
   }),
   pagePolicies: PagePolicies,
 });
@@ -810,7 +893,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             id: 'negative-bleed',
             pattern: '-mx-*, -mb-*, -mt-*, -mr-*, -ms-*, -me-*',
             purpose:
-              'Optical bleed for divided footers, hairline alignment, and full-bleed dividers.',
+              'Only by the padding the element has on that side (AL1), so its content stays on the edge while its face reaches outward: a ghost control through inset, a hover row, a divided footer or full-bleed divider that pads its content back in. Any other distance is an offset picked by eye.',
           },
           {
             id: 'design-allow',
@@ -1471,7 +1554,80 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           remedy:
             'Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category).',
         },
+        {
+          id: 'ghost-offset',
+          name: 'Ghost Offset',
+          violates: 'AL1',
+          symptom:
+            'A control without a face sits on the edge with its box, so its label or glyph floats inward by its own side padding.',
+          remedy:
+            'Put the label or glyph on the edge with inset and let the hover plate reach outward; never hide the offset with a margin picked by eye.',
+        },
+        {
+          id: 'axis-drift',
+          name: 'Axis Drift',
+          violates: 'AL3',
+          symptom:
+            'Stacked regions with different widths or centre lines, or rows of one list with different heights or side padding.',
+          remedy:
+            'Give stacked siblings one width and one centre line, and set row height and side padding once on the list.',
+        },
+        {
+          id: 'region-focus',
+          name: 'Region Focus',
+          violates: 'IL1',
+          symptom:
+            'A focus ring around a whole pane or scroll region that holds controls of its own.',
+          remedy:
+            'Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable.',
+        },
       ],
+    },
+
+    alignment: {
+      id: 'alignment',
+      title: 'Alignment Law (AL1-AL3)',
+      AL1: {
+        title: 'Optical Start Edge',
+        rule: 'A region has one start edge. Every child lines up on it by the ink the eye sees, not by its box; the end edge follows the same rule.',
+        facelessRule:
+          'A control with no face at rest (ghost) puts its label or glyph on the edge, and its hover plate reaches outward. A control with a visible face puts that face on the edge.',
+        formula: 'outward distance = side padding of the control at its size and density',
+        applyRule:
+          'Set inset="start", "end" or "both" on a ghost Button or IconButton. On an element of your own, bleed by the same inset role it pads with (-mx-<role> with px-<role>).',
+        clipRule:
+          'A container that clips or scrolls keeps side padding for the outward distance and the focus ring; without it the plate and the ring are cut.',
+      },
+      AL2: {
+        title: 'Leading-Slot Column',
+        rule: 'When a group opens with a leading icon or media slot, everything below the title (body, fields, button row) starts on the text column of the title, not under the slot.',
+        formula: 'indent = leading slot size + space between the slot and the title',
+        sourceRule:
+          'Take both parts from the tokens the title row uses, so the column holds in every density, or place the content in the same grid column as the title.',
+      },
+      AL3: {
+        title: 'Shared Axis',
+        stackRule: 'Sibling regions stacked in one flow share one width and one centre line.',
+        rowRule:
+          'Rows of one list share one height and one side padding; the heading row of a group is no exception.',
+        controlRule:
+          'Controls from different owners on one line, such as window controls beside application controls, share the centre line of the first row. Move the control to that line; never shrink it to fit.',
+        handleRule:
+          'A point that moves something, such as a resize handle, sits exactly on the centre of the line it moves.',
+      },
+    },
+
+    focus: {
+      id: 'focus',
+      title: 'Focus Law (IL1)',
+      IL1: {
+        title: 'Focus Lands on Operables',
+        rule: 'Keyboard focus goes only to what can be operated.',
+        containerRule:
+          'A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.',
+        ringRule:
+          'A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.',
+      },
     },
   },
   pagePolicies: {

@@ -1,4 +1,5 @@
 import { cva } from 'class-variance-authority';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // The tool row: no card, one 32px line of body text. Glyph 14px, verb (medium,
@@ -112,9 +113,13 @@ export const toolCallDetailVariants: StaticVariantFn = cva(
 
 type ToolCallOutputVariantAxes = { failed?: boolean };
 
-/** Raw output: no fill, the code size step, 320px high at most; long lines wrap (even unbroken ones) and a tall output scrolls inside. */
+/** Raw output: no fill, the code size step, 320px high at most; long lines wrap (even unbroken ones) and a tall output scrolls inside. The start
+ *  padding is bled out again, so the text stays on the edge of the result and the focus ring keeps clear of it. */
 export const toolCallOutputVariants: VariantFn<ToolCallOutputVariantAxes> = cva(
-  'm-0 max-h-tool-call-max-h min-w-0 max-w-full overflow-x-hidden overflow-y-auto whitespace-pre-wrap rounded-sm bg-transparent py-4 font-mono text-code-sm text-text-secondary [overflow-wrap:anywhere] focus-visible:shadow-focus focus-visible:outline-none',
+  [
+    'my-0 -ms-8 me-0 max-h-tool-call-max-h min-w-0 max-w-[calc(100%+var(--spacing)*8)] overflow-x-hidden overflow-y-auto whitespace-pre-wrap rounded-sm bg-transparent py-4 ps-8 font-mono text-code-sm text-text-secondary [overflow-wrap:anywhere]',
+    regionFocusClass,
+  ],
   {
     variants: { failed: { true: 'text-danger-text', false: '' } },
     defaultVariants: { failed: false },

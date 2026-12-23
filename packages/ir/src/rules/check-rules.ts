@@ -50,7 +50,8 @@ export type CheckRuleId =
   | 'a11y-click-on-static'
   | 'a11y-tabindex-positive'
   | 'a11y-img-alt'
-  | 'a11y-aria-hidden-focusable';
+  | 'a11y-aria-hidden-focusable'
+  | 'ghost-negative-margin';
 
 export const CHECK_RULE_SCOPES = [
   'design-system',
@@ -584,6 +585,16 @@ export const CHECK_RULES: CheckRule[] = [
       '`aria-hidden` (bare, `"true"` or `{true}`) on an element that can take focus: a `button`, `a[href]`, `input` (except `type="hidden"`), `select`, `textarea`, an element with `tabIndex` 0 or more, or a Caustic component that renders one of these. `tabIndex={-1}` and `disabled` pass.',
     why: 'Keyboard focus lands on an element that assistive technology skips, so the user is in a place no one announces.',
     fix: 'Remove aria-hidden, or take the element out of the tab order as well (`tabIndex={-1}` and `disabled`, or render it only while it is visible).',
+  },
+  {
+    id: 'ghost-negative-margin',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'A ghost <Button> or <IconButton> moved sideways with a raw negative margin.',
+    catches:
+      'a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.',
+    why: 'A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.',
+    fix: 'Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.',
   },
 ];
 
