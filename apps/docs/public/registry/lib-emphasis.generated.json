@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-emphasis.generated",
+  "kind": "lib",
+  "title": "lib/emphasis.generated.ts",
+  "version": "2.0.0-alpha.2",
+  "files": [
+    {
+      "path": "lib/emphasis.generated.ts",
+      "content": "// Generated from @caustic-ui/ir — do not edit by hand.\n\n/** The variant each component takes when none is set: the rung of its role (style-vocab.ts, COMPONENT_EMPHASIS). */\nexport const emphasisDefault = {\n  Button: 'solid',\n  IconButton: 'ghost',\n  AppShellAsideTrigger: 'ghost',\n  AppShellMobileTrigger: 'ghost',\n  AppShellSidebarTrigger: 'ghost',\n  BreadcrumbEllipsis: 'ghost',\n  Pagination: 'ghost',\n  ListRowButton: 'ghost',\n  Input: 'soft',\n  Textarea: 'soft',\n  Select: 'soft',\n  Combobox: 'soft',\n  NumberField: 'soft',\n  NumberStepper: 'soft',\n  TagInput: 'soft',\n  OtpInput: 'soft',\n  PickerTrigger: 'soft',\n  GradientEditor: 'soft',\n  SegmentedControl: 'soft',\n  ToggleGroup: 'soft',\n  ButtonGroup: 'soft',\n  ChannelSlider: 'soft',\n  AngleDial: 'soft',\n  AlignmentPad: 'soft',\n  ConstraintsControl: 'soft',\n  InspectorBindings: 'soft',\n  CopyLine: 'soft',\n  ChoiceGroup: 'surface',\n  ChoiceTiles: 'surface',\n  Alert: 'soft',\n  AgentRequest: 'soft',\n  Card: 'surface',\n  SettingsList: 'surface',\n  List: 'grouped',\n  ListDescription: 'surface',\n  Table: 'surface',\n  CodeDiff: 'surface',\n  Terminal: 'framed',\n  CodeBlock: 'soft',\n  Message: 'soft',\n  Accordion: 'flush',\n  NavList: 'ghost',\n  Breadcrumb: 'ghost',\n  ActivityTree: 'ghost',\n  PropertyStack: 'ghost',\n  StackRow: 'ghost',\n  ReadingOrder: 'ghost',\n  PaintWell: 'ghost',\n  StrokeEditor: 'ghost',\n  TextProperties: 'ghost',\n} as const;\n\n/** The variant a container takes inside another surface when none is set: the nested-container rung. */\nexport const nestedEmphasis = {\n  Card: 'ghost',\n  SettingsList: 'ghost',\n  List: 'ghost',\n  ListDescription: 'ghost',\n  Table: 'ghost',\n  CodeDiff: 'ghost',\n} as const;\n",
+      "sha256": "7a1b95ca6defd7ddefe52b3814d6bcd0296afd08e76be0b3b68a28c2514c729f"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

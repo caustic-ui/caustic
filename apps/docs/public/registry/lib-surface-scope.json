@@ -1,0 +1,18 @@
+{
+  "formatVersion": 1,
+  "id": "lib-surface-scope",
+  "kind": "lib",
+  "title": "lib/surface-scope.ts",
+  "version": "2.0.0-alpha.2",
+  "files": [
+    {
+      "path": "lib/surface-scope.ts",
+      "content": "'use client';\nimport { createContext, useContext, type Context } from 'react';\nimport { nestedEmphasis } from './emphasis.generated.ts';\n\n/**\n * True inside a surface: a Card, WellCard panel, SettingsList, Dialog, Sheet, Popover, SidePanel, FloatingPanel or a\n * separated Accordion item. A container that sits in one is a group inside another surface, so its emphasis is one rung\n * lower (EL2, nested-container) unless it sets a variant.\n */\nexport const SurfaceScopeContext: Context<boolean> = createContext(false);\n\n/** The variant a container takes when none is set: `fallback` on the page, the nested-container rung in a surface. */\nexport function useContainerVariant<K extends keyof typeof nestedEmphasis, V extends string>(\n  name: K,\n  variant: V | undefined,\n  fallback: V,\n): V | (typeof nestedEmphasis)[K] {\n  const nested = useContext(SurfaceScopeContext);\n  return variant ?? (nested ? nestedEmphasis[name] : fallback);\n}\n",
+      "sha256": "f228def5b0b6fd2190c0c5a57daebf2888f7308ba3a8226e8db68ae79f78cdf8"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": [
+    "lib-emphasis.generated"
+  ]
+}
