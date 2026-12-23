@@ -21,6 +21,7 @@ export {
   scoreArchetypes,
   stemWord,
   tokenizeWords,
+  archetypeSpaceRoleRules,
   validateArchetypeSpaceRoles,
   validateSl2Rhythm,
   type ArchetypeRoutingInput,

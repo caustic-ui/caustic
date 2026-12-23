@@ -10,9 +10,10 @@ import {
 } from '@caustic-ui/catalog';
 import { closest, parseArgs, str, UsageError, type Parsed } from './args.ts';
 import {
+  ArchetypeOverlayError,
   archetypesLines,
   composeLines,
-  loadGraphForCli,
+  loadOverlayForCli,
   parseSlotFlags,
   queryOptionsFromParsed,
   runArchetypesQuery,
@@ -803,18 +804,18 @@ export async function main(argv: string[]): Promise<number> {
         discoverCmd(catalog, p, asJson);
         return 0;
       case 'archetypes': {
-        const graph = loadGraphForCli(catalog);
+        const { graph } = loadOverlayForCli(catalog);
         const res = runArchetypesQuery(graph, queryOptionsFromParsed(p));
         if (asJson) json(res);
         else out(archetypesLines(res, graph));
         return 0;
       }
       case 'compose': {
-        const graph = loadGraphForCli(catalog);
+        const overlay = loadOverlayForCli(catalog);
         const slotFlags = p.multiFlags?.slot ?? [];
         const slots = slotFlags.length ? parseSlotFlags(slotFlags) : undefined;
         const rootArg = str(p.flags.root);
-        const result = runCompose(catalog, graph, {
+        const result = runCompose(overlay.catalog, overlay.graph, {
           ...(rootArg ? { root: rootArg } : {}),
           ...(p.positionals.length ? { ids: p.positionals } : {}),
           ...(slots && Object.keys(slots).length > 0 ? { slots } : {}),
@@ -866,7 +867,12 @@ export async function main(argv: string[]): Promise<number> {
         );
       return 1;
     }
-    if (e instanceof CatalogError || e instanceof FontError || e instanceof IconsError) {
+    if (
+      e instanceof CatalogError ||
+      e instanceof FontError ||
+      e instanceof IconsError ||
+      e instanceof ArchetypeOverlayError
+    ) {
       if (asJson) json({ error: e.message });
       else console.error(`caustic: ${e.message}`);
       return 2;
