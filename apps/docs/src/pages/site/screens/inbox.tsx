@@ -820,7 +820,7 @@ export function InboxScreen(): JSX.Element {
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-24 py-16">
-          <div className="mt-auto flex flex-col gap-16">
+          <div className="mt-auto flex flex-col gap-turns">
             <Separator label="Today" />
             {current.thread.map((message) => (
               <ThreadMessage
