@@ -1,16 +1,20 @@
 // Renders generated/contexts/grammar.md from the typed DesignGrammar single source of truth (specs/grammar.ts).
 // Pure function so build.ts, CLI tools, and docs produce identical Markdown.
 // Values are names (theme tokens, space roles); the default-theme value follows in brackets only so a reader can picture
-// it: `part` (24px by default). Invariants print their value, since no theme changes it.
+// it: `header-body` (20px by default). Invariants print their value, since no theme changes it.
 // Completeness over size: every value the grammar data names is printed (grammar-compact.test.ts checks it).
 import {
   PAGE_WIDTH_PX,
   SPACE_DENSITIES,
+  SURFACE_RATIO_INSET,
+  SURFACE_RATIOS,
+  surfaceRatioSpace,
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
   THEME_TOKEN_COMPACT,
   THEME_TOKEN_DEFAULT,
   type SpaceRole,
+  type SurfaceRatioRole,
   type ThemeToken,
 } from '../../generated/foundation/token-scales.generated.ts';
 import { ARCHETYPE_FAMILIES, ARCHETYPE_TIERS } from '../../generated/grammar/archetypes/_schema.ts';
@@ -20,7 +24,7 @@ import type { InvariantGrammar, SpaceRoleOrNone } from '../../generated/grammar/
 
 const code = (s: string) => `\`${s}\``;
 const esc = (s: string) => s.replace(/\|/g, '\\|');
-/** `part` (24px by default), or `none`. */
+/** `header-body` (20px by default), or `none`. */
 const role = (r: SpaceRoleOrNone | null): string =>
   r === null || r === 'none' ? 'none' : `${code(r)} (${SPACE_ROLE_SCALE[r].default}px by default)`;
 /** `field-md` (36px by default), or `field-md` (36px by default, 32px compact) for a token compact density changes. */
@@ -34,10 +38,24 @@ const tokenList = (tokens: readonly ThemeToken[]): string =>
 /** A role's size in each density as table cells: `2px | 4px | 4px`; `none` is no space at all. */
 const densityCells = (r: SpaceRoleOrNone): string =>
   SPACE_DENSITIES.map((d) => (r === 'none' ? '0px' : `${SPACE_ROLE_SCALE[r][d]}px`)).join(' | ');
+/** What a role is beyond its kind: an alias, a share of the surface inset, or a second (block) axis. */
+const roleShape = (r: SpaceRoleOrNone): string => {
+  if (r === 'none') return 'none';
+  const s = SPACE_ROLE_SCALE[r];
+  if (s.alias !== undefined) return `${s.kind}, alias of ${code(s.alias)}`;
+  if (s.ratio !== undefined)
+    return `${s.kind}, ${String(Math.round(s.ratio * 1000) / 1000)} of the ${code(SURFACE_RATIO_INSET)} inset`;
+  if (s.y !== undefined)
+    return `${s.kind}, two-axis: the columns are ${code(`px-${r}`)}, ${code(`py-${r}`)} is ${SPACE_DENSITIES.map((d) => `${s.y?.[d] ?? 0}px`).join(' / ')}; ${code(`p-${r}`)} sets both`;
+  return s.kind;
+};
+const isRatioRole = (r: string): r is SurfaceRatioRole => Object.hasOwn(SURFACE_RATIOS, r);
+/** A ratio role at the surface insets the ratio table shows. */
+const RATIO_INSETS = [12, 16, 24, 32] as const;
 /** 24px, 5 count. */
 const invariant = (i: InvariantGrammar): string =>
   i.unit === 'px' ? `${i.value}px` : `${i.value} ${i.unit}`;
-/** Role sizes that fall off the canonical ladder: `nav` 2px default, 2px spacious. */
+/** Role sizes that fall off the canonical ladder: `title-desc` 2px compact. */
 const offLadderRoles = (ladder: readonly number[]): string => {
   const onLadder = new Set(ladder);
   const items = SPACE_ROLES.flatMap((r: SpaceRole) => {
@@ -130,6 +148,8 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     spatial.SL3.rule,
     '',
+    `**Naming:** ${spatial.SL3.namingRule}`,
+    '',
     '| Relationship | Tier | Role | Compact | Default | Spacious |',
     '|---|---|---|---|---|---|',
     ...spatial.SL3.matrix.map(
@@ -138,6 +158,17 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     ),
     '',
     spatial.SL3.densityNote,
+    '',
+    `**Surface ratios:** ${spatial.SL3.ratioRule}`,
+    '',
+    `| Role | Share of the inset | ${RATIO_INSETS.map((i) => `Inset ${i}px`).join(' | ')} |`,
+    `|---|---|${RATIO_INSETS.map(() => '---').join('|')}|`,
+    ...spatial.SL3.surfaceRatios.map(({ role: r, insetRatio }) => {
+      const cells = RATIO_INSETS.map((i) =>
+        isRatioRole(r) ? `${surfaceRatioSpace(r, i)}px` : 'none',
+      );
+      return `| ${code(r)} | ${String(Math.round(insetRatio * 1000) / 1000)} | ${cells.join(' | ')} |`;
+    }),
     '',
     `### SL4: ${spatial.SL4.title}`,
     '',
@@ -149,13 +180,12 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     `- **Size steps (${code('gap-*')}):** ${tokenList(spatial.SL4.steps)}`,
     `- **Padding steps (${code('pad-*')}):** ${tokenList(spatial.SL4.padSteps)}`,
     '',
-    `Inset roles go with ${code('p-*')}, ${code('px-*')}, ${code('py-*')}; gap roles go with ${code('gap-*')}. Density columns as in SL3.`,
+    `Inset roles go with ${code('p-*')}, ${code('px-*')}, ${code('py-*')}; gap roles go with ${code('gap-*')}; ${code('both')} goes with either. Density columns as in SL3.`,
     '',
     '| Role | Kind | Compact | Default | Spacious |',
     '|---|---|---|---|---|',
-    ...[...spatial.SL4.insetRoles, ...spatial.SL4.gapRoles].map(
-      (r) =>
-        `| ${code(r)} | ${r === 'none' ? 'none' : SPACE_ROLE_SCALE[r].kind} | ${densityCells(r)} |`,
+    ...[...new Set([...spatial.SL4.insetRoles, ...spatial.SL4.gapRoles])].map(
+      (r) => `| ${code(r)} | ${roleShape(r)} | ${densityCells(r)} |`,
     ),
     '',
 

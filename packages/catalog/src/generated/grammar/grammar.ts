@@ -2,7 +2,7 @@
 // Caustic Design Grammar v2 — single source of truth (pure TypeScript + Zod).
 // Encodes the generative design domains (GRAMMAR_DOMAIN_IDS lists them)
 // so agents, docs, and static checkers read one typed definition. Values are named, never written as pixels: theme
-// tokens (field-md, text-body), space roles (gap-part, p-card), or invariants a theme must not change ({ value, unit,
+// tokens (field-md, text-body), space roles (gap-header-body, p-card), or invariants a theme must not change ({ value, unit,
 // reason }). `pnpm catalog:check` fails on any other number (grammar-values.ts).
 import { z } from 'zod';
 import { CONCENTRIC_INNER_RADIUS } from '../foundation/style-vocab.ts';
@@ -1245,7 +1245,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             name: 'Label + Description Lockup',
             primarySlot: 'text-body font-medium text-text',
             secondarySlot: 'text-small font-normal text-text-secondary text-pretty',
-            gapRule: 'gap-lockup between label and description; gap-blocks before stacked controls',
+            gapRule:
+              'gap-title-desc between label and description; gap-blocks before stacked controls',
             notes:
               'Pair inline form or preference rows with compact controls under data-density="compact" so label and control align cleanly.',
           },
@@ -1257,7 +1258,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             secondarySlot: 'Eyebrow: text-small font-medium text-text-secondary',
             tertiarySlot:
               'Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs"',
-            gapRule: 'gap-lockup eyebrow-to-stat or gap-blocks card internal stack inside p-card',
+            gapRule:
+              'gap-title-desc eyebrow-to-stat or gap-blocks card internal stack inside p-card',
             notes:
               'Keep stat numerals light (400) and tabular so columns of KPIs align without visual shout.',
           },
@@ -1409,7 +1411,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           symptom:
             'Inner group gaps equal or exceed outer container gaps, blurring which label owns which control.',
           remedy:
-            'Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-blocks) from lockup to stacked control.',
+            'Maintain at least a 2x jump ratio across tiers and 4x (gap-title-desc -> gap-blocks) from lockup to stacked control.',
         },
         {
           id: 'margin-drift',

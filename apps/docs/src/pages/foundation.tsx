@@ -1280,7 +1280,7 @@ function renderBl2ModeCell(row: TableRow, col: TableColumn): ReactNode {
 
 /** Pixels of a space role in one density (0 for none), read from the token build. */
 function rolePx(role: string, density: 'compact' | 'default' | 'spacious' = 'default'): number {
-  return T.spaceRoles[role]?.[density] ?? 0;
+  return T.spaceRoleScale[role]?.[density] ?? 0;
 }
 
 /** "24px (p-card)" for an inset role, "none" when there is none. */
@@ -1728,12 +1728,20 @@ function SpacePage() {
             <Mono>{SL2.lockupToControlExample}</Mono>
           </div>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SL3.rule}</p>
+          <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SL3.namingRule}</p>
           <Table
             aria-label="Spatial relationship matrix"
             columns={SL3_MATRIX_COLUMNS}
             rows={SL3_MATRIX_ROWS}
             renderCell={renderSl3MatrixCell}
           />
+          <p className="m-0 font-ui text-small text-text-secondary text-pretty">
+            {SL3.ratioRule}{' '}
+            {SL3.surfaceRatios
+              .map((r) => `${r.role} ${String(Math.round(r.insetRatio * 1000) / 1000)}`)
+              .join(', ')}
+            .
+          </p>
         </div>
 
         <div className="grid gap-12 border-t border-border-subtle pt-16">

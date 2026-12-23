@@ -192,13 +192,14 @@ void describe('docs and CLI drift guard', () => {
     const roleKinds = Object.entries<unknown>(tokensMod.spaceRoles).map(
       ([role, spec]): [string, string] => [role, kindOf(spec)],
     );
+    // A `both` role (divider) is listed with the insets and with the gaps.
     assert.deepEqual(
       SL4.insetRoles,
-      roleKinds.filter(([, kind]) => kind === 'inset').map(([role]) => role),
+      roleKinds.filter(([, kind]) => kind === 'inset' || kind === 'both').map(([role]) => role),
     );
     assert.deepEqual(
       SL4.gapRoles,
-      roleKinds.filter(([, kind]) => kind === 'gap').map(([role]) => role),
+      roleKinds.filter(([, kind]) => kind === 'gap' || kind === 'both').map(([role]) => role),
     );
     for (const [k, v] of Object.entries(SEMANTIC_GAP_PX)) {
       assert.equal(tokensMod.spaceSemantic[k], v);
@@ -324,7 +325,11 @@ void describe('docs and CLI drift guard', () => {
         if (ladder.test(line)) hits.push(`${at}: numeric spacing ladder`);
       }
     }
-    assert.deepEqual(hits, [], 'name spacing by role (gap-part, p-card) and sizes by theme token');
+    assert.deepEqual(
+      hits,
+      [],
+      'name spacing by role (gap-blocks, p-card) and sizes by theme token',
+    );
   });
 
   void it('renders check-rules without double periods and uses v2.0 version mismatch copy', async () => {

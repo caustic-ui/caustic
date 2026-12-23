@@ -66,7 +66,7 @@ type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /** The px a spacing class step stands for, the way the Tailwind theme builds it: `32` is 32 (`--spacing` is 1px), a
  *  named step reads `--spacing-<step>` from theme.css and follows its var() chain to the :root value in
- *  caustic.tokens.css (`gap-lockup` is --spacing-lockup -> --cs-space-lockup -> --cs-gap-xs -> 4px). */
+ *  caustic.tokens.css (`gap-title-desc` is --spacing-title-desc -> --cs-space-title-desc -> --cs-gap-xs -> 4px). */
 const tokenCss = readFileSync(join(repoRoot, 'packages/tokens/dist/caustic.tokens.css'), 'utf8');
 const themeCss = readFileSync(join(repoRoot, 'packages/tokens/dist/theme.css'), 'utf8');
 /** The first declaration of each custom property: the @theme block, then the :root block of the default theme. */
@@ -235,9 +235,12 @@ for (const m of tokenCss.matchAll(/^\s*--cs-([a-z0-9-]+): ([^;]+);/gm)) {
 
 const addTokenValues = (name: string, into: Set<number>): void => {
   for (const key of [name, `size-${name}`]) tokenPx.get(key)?.forEach((n) => into.add(n));
-  // A role step (p-popover, gap-lockup) sets the px at the end of its var() chain.
-  const role = varPx(`--spacing-${name}`);
-  if (role !== undefined) into.add(role);
+  // A role step (p-popover, gap-title-desc) sets the px at the end of its var() chain; a two-axis role (px-cell) has
+  // no spacing value and reads one variable per axis.
+  for (const v of [`--spacing-${name}`, `--cs-space-${name}-x`, `--cs-space-${name}-y`]) {
+    const role = varPx(v);
+    if (role !== undefined) into.add(role);
+  }
 };
 
 /** The numbers a source file can produce: `\d+px`, the step of a class (`gap-8`, `h-[30px]`), and the value of a token a class names. */

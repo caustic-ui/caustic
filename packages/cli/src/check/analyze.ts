@@ -205,7 +205,7 @@ function isVariantOwnedClass(t: ClassToken): boolean {
 
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
 
-/** Space roles (gap-part, mt-band) are spacing too, whichever utility carries them. */
+/** Space roles (gap-header-body, mt-sections) are spacing too, whichever utility carries them. */
 const SPACE_ROLE_VALUES: ReadonlySet<string> = new Set(SPACE_ROLES);
 
 function isPositiveSpaceValue(value: string, allowSurface: boolean): boolean {

@@ -74,6 +74,8 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 
 Pick the role by relationship; the theme and density set its size.
 
+**Naming:** A role name says which relationship it spaces. A singular word is the inside of that thing (p-card). A plural is the space between equals (gap-cards). A-B is the space between two different parts, in reading order (gap-icon-text). <part>-items is the space between the mixed items inside one part (gap-header-items). The only modifiers are -sm and -side (side by side instead of stacked). Choose the role whose relationship matches, never one that happens to have the same size; when its size looks wrong, report the mismatch instead of borrowing another role. Layout primitives (AutoGrid, Switcher, ScrollRail, Separator) have no role of their own: they take a gap option and the caller picks the role.
+
 | Relationship | Tier | Role | Compact | Default | Spacious |
 |---|---|---|---|---|---|
 | Editorial 2-Tone title + subtitle | `T0` | none | 0px | 0px | 0px |
@@ -108,6 +110,14 @@ Pick the role by relationship; the theme and density set its size.
 
 The CSS ships the default column today. Compact and spacious are the sizes each role takes in those densities and are not emitted as CSS yet, so data-density="compact" changes control and row heights but not space roles.
 
+**Surface ratios:** header-body, blocks and body-footer are a share of the surface inset: the share of the inset, rounded to a multiple of four pixels with a tie going up. Their default is the share of the card inset, so a smaller surface gets proportionally smaller parts.
+
+| Role | Share of the inset | Inset 12px | Inset 16px | Inset 24px | Inset 32px |
+|---|---|---|---|---|---|
+| `header-body` | 0.833 | 12px | 12px | 20px | 28px |
+| `blocks` | 0.7 | 8px | 12px | 16px | 24px |
+| `body-footer` | 0.5 | 8px | 8px | 12px | 16px |
+
 ### SL4: Space Roles, Size Steps & Raw Steps
 
 > Checks: `layout-polar-ladder` warning, `token-literal` error. Component gates (Caustic source): `space.polar-ladder`, `space.legacy-space`.
@@ -120,14 +130,14 @@ Name layout spacing by role. Each role points at a step on the canonical ladder,
 - **Size steps (`gap-*`):** `gap-xs` (4px by default), `gap-sm` (8px by default), `gap-md` (12px by default), `gap-lg` (16px by default), `gap-xl` (24px by default), `gap-2xl` (32px by default), `gap-3xl` (48px by default), `gap-4xl` (64px by default), `gap-5xl` (96px by default)
 - **Padding steps (`pad-*`):** `pad-control-x` (12px by default), `pad-control-y` (6px by default), `pad-card-sm` (16px by default), `pad-card` (24px by default), `pad-panel` (24px by default), `pad-section` (48px by default), `pad-section-lg` (64px by default), `pad-page` (48px by default)
 
-Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`. Density columns as in SL3.
+Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goes with either. Density columns as in SL3.
 
 | Role | Kind | Compact | Default | Spacious |
 |---|---|---|---|---|
 | `chip` | inset | 4px | 8px | 8px |
 | `option` | inset | 8px | 12px | 12px |
-| `cell` | inset | 12px | 16px | 16px |
-| `bubble` | inset | 12px | 16px | 16px |
+| `cell` | inset, two-axis: the columns are `px-cell`, `py-cell` is 4px / 8px / 8px; `p-cell` sets both | 12px | 16px | 16px |
+| `bubble` | inset, two-axis: the columns are `px-bubble`, `py-bubble` is 8px / 12px / 12px; `p-bubble` sets both | 12px | 16px | 16px |
 | `tooltip` | inset | 8px | 12px | 12px |
 | `alert` | inset | 8px | 12px | 12px |
 | `popover` | inset | 12px | 16px | 16px |
@@ -139,7 +149,6 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`. Density co
 | `section` | inset | 32px | 48px | 64px |
 | `page` | inset | 24px | 48px | 64px |
 | `divider` | both | 16px | 24px | 24px |
-| `divider` | both | 16px | 24px | 24px |
 | `title-desc` | gap | 2px | 4px | 4px |
 | `label-field` | gap | 4px | 8px | 8px |
 | `label-field-side` | gap | 12px | 16px | 16px |
@@ -148,8 +157,8 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`. Density co
 | `icon-text-sm` | gap | 4px | 4px | 4px |
 | `media-text` | gap | 8px | 12px | 12px |
 | `chips` | gap | 4px | 8px | 8px |
-| `buttons` | gap | 4px | 8px | 8px |
-| `buttons-sm` | gap | 4px | 4px | 4px |
+| `buttons` | gap, alias of `icon-text` | 4px | 8px | 8px |
+| `buttons-sm` | gap, alias of `icon-text-sm` | 4px | 4px | 4px |
 | `button-groups` | gap | 8px | 12px | 12px |
 | `icon-buttons` | gap | 2px | 4px | 4px |
 | `rows` | gap | 0px | 0px | 0px |
@@ -158,9 +167,9 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`. Density co
 | `fields` | gap | 12px | 16px | 16px |
 | `fieldsets` | gap | 24px | 32px | 32px |
 | `header-items` | gap | 8px | 12px | 12px |
-| `header-body` | gap | 12px | 20px | 20px |
-| `blocks` | gap | 12px | 16px | 16px |
-| `body-footer` | gap | 8px | 12px | 12px |
+| `header-body` | gap, 0.833 of the `card` inset | 12px | 20px | 20px |
+| `blocks` | gap, 0.7 of the `card` inset | 12px | 16px | 16px |
+| `body-footer` | gap, 0.5 of the `card` inset | 8px | 12px | 12px |
 | `bento-tiles` | gap | 4px | 4px | 4px |
 | `tiles` | gap | 8px | 12px | 12px |
 | `cards` | gap | 12px | 16px | 32px |
@@ -239,8 +248,8 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 | Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule | Notes |
 |---|---|---|---|---|---|
 | `TL3-1` | **Editorial 2-Tone** | text-display / text-title-lg / text-title font-normal text-text text-balance | Same or one-step smaller role, font-normal text-text-secondary text-pretty | none (zero gap; line-height provides the cadence) | Headline and continuation lead read as one calm editorial statement in two ink tones. |
-| `TL3-2` | **Label + Description Lockup** | text-body font-medium text-text | text-small font-normal text-text-secondary text-pretty | gap-lockup between label and description; gap-blocks before stacked controls | Pair inline form or preference rows with compact controls under data-density="compact" so label and control align cleanly. |
-| `TL3-3` | **KPI / Metric Card** | text-stat font-normal tabular-nums text-text | Eyebrow: text-small font-medium text-text-secondary; Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs" | gap-lockup eyebrow-to-stat or gap-blocks card internal stack inside p-card | Keep stat numerals light (400) and tabular so columns of KPIs align without visual shout. |
+| `TL3-2` | **Label + Description Lockup** | text-body font-medium text-text | text-small font-normal text-text-secondary text-pretty | gap-title-desc between label and description; gap-blocks before stacked controls | Pair inline form or preference rows with compact controls under data-density="compact" so label and control align cleanly. |
+| `TL3-3` | **KPI / Metric Card** | text-stat font-normal tabular-nums text-text | Eyebrow: text-small font-medium text-text-secondary; Delta/meta: text-small font-normal text-text-tertiary + optional Badge size="xs" | gap-title-desc eyebrow-to-stat or gap-blocks card internal stack inside p-card | Keep stat numerals light (400) and tabular so columns of KPIs align without visual shout. |
 | `TL3-4` | **Data Table** | Cells: text-body font-normal text-text (numeric cells add tabular-nums) | Headers: text-caption font-medium text-text-secondary on light surface; Sub-labels: text-small font-normal text-text-tertiary | Row height row-md (compact density steps it down); hairline border-border-subtle row dividers | Avoid bolding primary table columns or shading headers with bg-bg-sunken. |
 
 ### TL4: Wrapping, Ligatures, Measure, Tracking & Hangul
@@ -328,7 +337,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 |---|---|---|---|---|
 | **Card Soup** (`card-soup`) | `BL1` | Wrapping every group in a bordered card or nesting cards inside cards. | Escalate boundaries strictly as Space -> Surface -> Hairline; reserve cards for distinct peers. | Checks: `layout-card-soup` warning, `layout-card-in-card` error. |
 | **Double Depth** (`double-depth`) | `GL3` | Combining shadow-edge or a hairline border with shadow-sm/md/lg on the same resting or floating element. | Use shadow-edge only for resting elements and a single elevation shadow only for floating elements. | Checks: `geometry-depth-double` error. Component gates (Caustic source): `geometry.single-depth-cue`. |
-| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (gap-lockup -> gap-blocks) from lockup to stacked control. | Checks: `layout-proximity` warning. Component gates (Caustic source): `space.proximity`. |
+| **Proximity Inversion** (`proximity-inversion`) | `SL2` | Inner group gaps equal or exceed outer container gaps, blurring which label owns which control. | Maintain at least a 2x jump ratio across tiers and 4x (gap-title-desc -> gap-blocks) from lockup to stacked control. | Checks: `layout-proximity` warning. Component gates (Caustic source): `space.proximity`. |
 | **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. | Checks: `layout-sibling-margin` warning. Component gates (Caustic source): `space.sibling-margin`. |
 | **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. | Checks: no app-code rule in `npx @caustic-ui/cli check`. Component gates (Caustic source): `geometry.size-family-coupling`. |
 | **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Review: Whether text can wrap depends on the content and the container width, so no static rule can tell; it is reviewed by eye. |
