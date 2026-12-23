@@ -684,6 +684,12 @@ void describe('geometry', () => {
         return problems.map((problem) => `${id}: ${problem}`);
       });
       assert.deepEqual(found.flat(), []);
+      // The rows of this area gain a control each at run time, while it overflows.
+      await renderFixture(page, 'scroll-area', { ex: 'controls' });
+      await page.locator('#root [data-slot="scroll-area-demo-edit"]').click();
+      await page.locator('#root [data-slot="scroll-area-demo-rename"]').first().waitFor();
+      await page.waitForTimeout(50);
+      assert.deepEqual(await page.evaluate(measureFocus, RING_REACH_PX), []);
     });
   });
 
