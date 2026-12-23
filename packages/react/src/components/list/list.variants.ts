@@ -96,19 +96,22 @@ type ListItemsVariantAxes = { dividers?: boolean; rowSize?: 'xs' | 'sm' | 'md' |
  * The ul: list style removed, explicit role on the element. With dividers the rows touch and hairlines separate them; without
  * dividers the rows are pills and the gap between them steps with the row size (xs 4, sm 4, md 4, lg 8), like the row height.
  */
-export const listItemsVariants: VariantFn<ListItemsVariantAxes> = cva('m-0 list-none p-0', {
-  variants: {
-    dividers: { true: '', false: 'grid' },
-    rowSize: { xs: '', sm: '', md: '', lg: '' },
+export const listItemsVariants: VariantFn<ListItemsVariantAxes> = cva(
+  'm-0 list-none rounded-[inherit] p-0',
+  {
+    variants: {
+      dividers: { true: '', false: 'grid' },
+      rowSize: { xs: '', sm: '', md: '', lg: '' },
+    },
+    compoundVariants: [
+      { dividers: false, rowSize: 'xs', className: 'gap-4' },
+      { dividers: false, rowSize: 'sm', className: 'gap-4' },
+      { dividers: false, rowSize: 'md', className: 'gap-4' },
+      { dividers: false, rowSize: 'lg', className: 'gap-8' },
+    ],
+    defaultVariants: { dividers: true, rowSize: 'md' },
   },
-  compoundVariants: [
-    { dividers: false, rowSize: 'xs', className: 'gap-4' },
-    { dividers: false, rowSize: 'sm', className: 'gap-4' },
-    { dividers: false, rowSize: 'md', className: 'gap-4' },
-    { dividers: false, rowSize: 'lg', className: 'gap-8' },
-  ],
-  defaultVariants: { dividers: true, rowSize: 'md' },
-});
+);
 
 type ListRowVariantAxes = {
   rowSize?: 'xs' | 'sm' | 'md' | 'lg';
@@ -209,7 +212,7 @@ export const listLeadVariants: VariantFn<ListLeadVariantAxes> = cva('', {
 
 /** The stretched row action: covers the whole row, controls inside the row sit above it. */
 export const listTriggerVariants: StaticVariantFn = cva(
-  'absolute inset-4 m-0 block cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 outline-none after:absolute after:-inset-4 focus-visible:shadow-focus disabled:cursor-default',
+  'absolute inset-4 m-0 block cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 outline-none after:absolute after:-inset-4 focus-visible:focus-ring disabled:cursor-default',
 );
 
 export const listLeadWrapVariants: StaticVariantFn = cva('flex flex-none items-center');
@@ -330,7 +333,7 @@ export const listGripWidthVariants: VariantFn<ListHandleVariantAxes> = cva('', {
  * hover darkens it to text-secondary and its own hover to text; on the held row it takes the text colour (--li-grip).
  */
 export const listHandleVariants: VariantFn<ListHandleVariantAxes> = cva(
-  'relative flex flex-none cursor-grab touch-none items-center justify-center rounded-xs text-text-tertiary outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary hover:text-text focus-visible:shadow-focus disabled:cursor-default disabled:text-text-disabled data-[dragging]:text-[var(--li-grip,var(--cs-color-text))]',
+  'relative flex flex-none cursor-grab touch-none items-center justify-center rounded-xs text-text-tertiary outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary hover:text-text focus-visible:focus-ring disabled:cursor-default disabled:text-text-disabled data-[dragging]:text-[var(--li-grip,var(--cs-color-text))]',
   {
     variants: {
       size: {
@@ -351,11 +354,11 @@ export const listIndexVariants: StaticVariantFn = cva(
 export const listTrayVariants: StaticVariantFn = cva('absolute inset-y-0 end-0 flex');
 
 /**
- * One tray action: icon over a short label, 72px wide, full row height. Filled with surface-inverse ink; hover and press
+ * One tray action: icon over a short label, 72px wide, full row height. The tray clips, so the focus band sits inside the edge. Filled with surface-inverse ink; hover and press
  * overlay fill-hover / fill-pressed. The action has no status colour or variant: the tray is one neutral control.
  */
 export const listActionVariants: StaticVariantFn = cva(
-  'relative grid w-list-badge-w flex-none cursor-pointer place-content-center place-items-center gap-4 border-0 bg-surface-inverse font-ui text-caption font-medium text-text-inverse outline-none after:pointer-events-none after:absolute after:inset-0 hover:after:bg-fill-hover active:after:bg-fill-pressed focus-visible:shadow-focus',
+  'relative grid w-list-badge-w flex-none cursor-pointer place-content-center place-items-center gap-4 border-0 bg-surface-inverse font-ui text-caption font-medium text-text-inverse outline-none after:pointer-events-none after:absolute after:inset-0 hover:after:bg-fill-hover active:after:bg-fill-pressed focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
 );
 
 export const listActionIconVariants: StaticVariantFn = cva(
@@ -377,8 +380,9 @@ type ListAddVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
  */
 export const listAddVariants: VariantFn<ListAddVariantAxes> = cva(
   [
-    'flex w-full cursor-pointer items-center gap-icon-text border-0 border-t border-dashed border-border-subtle bg-transparent px-cell text-start font-ui text-body font-medium text-text outline-none',
-    'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
+    // The list clips its corners, so the band sits inside the edge and follows the bottom corners.
+    'flex w-full cursor-pointer items-center gap-icon-text rounded-b-[inherit] border-0 border-t border-dashed border-border-subtle bg-transparent px-cell text-start font-ui text-body font-medium text-text outline-none',
+    'transition-control hover:bg-fill-hover focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
     '[&_svg]:size-icon-body [&_svg]:flex-none',
   ],
   {

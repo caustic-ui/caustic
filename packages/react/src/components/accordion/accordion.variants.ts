@@ -77,7 +77,7 @@ type AccordionTriggerVariantAxes = {
 export const accordionTriggerVariants: VariantFn<AccordionTriggerVariantAxes> = cva(
   [
     'group flex w-full cursor-pointer items-start gap-media-text rounded-sm text-start font-ui text-balance',
-    'outline-none focus-visible:rounded-sm focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled transition-control',
+    'outline-none focus-visible:rounded-sm focus-visible:focus-ring disabled:pointer-events-none disabled:text-text-disabled transition-control',
   ],
   {
     variants: {

@@ -69,7 +69,7 @@ export const fixture: Fixture = defineFixture({
           min={80}
           max={180}
           defaultValue={120}
-          className="shadow-focus"
+          className="*:bg-focus-ring"
         />
       </div>
     ),

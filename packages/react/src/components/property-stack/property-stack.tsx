@@ -472,7 +472,7 @@ export function PropertyStack({
                   choose();
               }}
               className={cn(
-                interactive && 'outline-none focus-visible:shadow-focus',
+                interactive && 'outline-none focus-visible:focus-ring',
                 current && propertyStackRowSelectedVariants(),
                 propertyStackRowMotionVariants({ enter: !initial.has(item.id), leaving: !present }),
               )}

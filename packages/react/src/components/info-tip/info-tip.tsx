@@ -28,7 +28,7 @@ export interface InfoTipProps extends Omit<
 }
 
 const INLINE_TRIGGER_CLASS =
-  'relative inline-flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-text-tertiary outline-none transition-control hover:bg-fill-hover hover:text-text focus-visible:shadow-focus active:bg-fill-pressed disabled:cursor-not-allowed disabled:opacity-muted before:absolute before:-inset-2 before:content-[""] [&_svg]:size-icon-only-small';
+  'relative inline-flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-text-tertiary outline-none transition-control hover:bg-fill-hover hover:text-text focus-visible:focus-ring active:bg-fill-pressed disabled:cursor-not-allowed disabled:opacity-muted before:absolute before:-inset-2 before:content-[""] [&_svg]:size-icon-only-small';
 
 /**
  * A small info button that opens a short help panel on press: <InfoTip label="About retention">Kept for 30 days.</InfoTip>.

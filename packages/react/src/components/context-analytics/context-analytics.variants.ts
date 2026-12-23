@@ -18,9 +18,9 @@ export const contextAnalyticsRounds: VariantFn<ContextAnalyticsRoundsVariantAxes
   },
 );
 
-/** The selectable cell of one round: the hit target, bottom-aligned. */
+/** The selectable cell of one round: the hit target, bottom-aligned. Focus is drawn on the column inside it. */
 export const contextAnalyticsRoundButton: StaticVariantFn = cva(
-  'flex h-full w-full cursor-pointer flex-col justify-end border-0 bg-transparent p-0 outline-none focus-visible:shadow-focus',
+  'group/round flex h-full w-full cursor-pointer flex-col justify-end border-0 bg-transparent p-0 outline-none focus-visible:shadow-none',
 );
 
 type ContextAnalyticsRoundVariantAxes = {
@@ -31,9 +31,9 @@ type ContextAnalyticsRoundVariantAxes = {
 
 /** One round column. Its height (a percentage of the window) arrives as --ca-h. Selected: a 2px ring in ink (surface-inverse)
  * outside a 1px gap in the surface colour, so the ring reads as one crisp dark edge. The column's fill is data, so it cannot
- * invert and the ring carries the one selection colour. */
+ * invert and the ring carries the one selection colour. Focused, the band takes its place, twice as wide on the selected round. */
 export const contextAnalyticsRound: VariantFn<ContextAnalyticsRoundVariantAxes> = cva(
-  'relative block h-[var(--ca-h)] w-full transition-[height,box-shadow] duration-base ease-standard',
+  'relative block h-[var(--ca-h)] w-full transition-[height,box-shadow] duration-base ease-standard group-focus-visible/round:focus-ring',
   {
     variants: {
       column: {
@@ -43,7 +43,7 @@ export const contextAnalyticsRound: VariantFn<ContextAnalyticsRoundVariantAxes> 
       },
       radius: radiusClass,
       selected: {
-        true: 'shadow-[0_0_0_1px_var(--cs-color-surface),0_0_0_calc(var(--spacing)*3)_var(--cs-color-surface-inverse)]',
+        true: 'shadow-[0_0_0_1px_var(--cs-color-surface),0_0_0_calc(var(--spacing)*3)_var(--cs-color-surface-inverse)] group-focus-visible/round:shadow-none group-focus-visible/round:outline-4',
         false: '',
       },
     },

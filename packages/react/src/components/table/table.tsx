@@ -91,10 +91,10 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
 }
 
 const pageButton =
-  'inline-flex h-control-md min-w-control-md items-center justify-center gap-icon-text-sm rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-only-small';
-/** The current page is a calm matte raised thumb with a subtle edge; focus keeps the edge. */
+  'inline-flex h-control-md min-w-control-md items-center justify-center gap-icon-text-sm rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:focus-ring disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-only-small';
+/** The current page is a calm matte raised thumb with a subtle edge; the focus band covers the edge. */
 const pageCurrent =
-  'bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-focus)]';
+  'bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
 const noSelectedKeys: string[] = [];
 const colWidth = (w?: number): CSSProperties | undefined =>
   w === null || w === undefined ? undefined : cssVars({ '--col-w': `${w}px` });
@@ -290,7 +290,7 @@ export function Table({
                       <button
                         type="button"
                         data-slot="table-sort"
-                        className="inline-flex items-center gap-icon-text-sm rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-caption [&_svg]:shrink-0"
+                        className="inline-flex items-center gap-icon-text-sm rounded-xs text-inherit outline-none transition-control press hover:text-text focus-visible:focus-ring focus-visible:shadow-none focus-visible:outline-offset-0 [&_svg]:size-icon-caption [&_svg]:shrink-0"
                         onClick={() =>
                           onSortChange?.({
                             key: col.key,

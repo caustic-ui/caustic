@@ -42,16 +42,19 @@ export const gradientHandleVariants: VariantFn<GradientHandleVariantAxes> = cva(
     'absolute top-(--hy) left-(--hx) z-10 size-icon-md -translate-1/2 cursor-grab touch-none rounded-full outline-none active:cursor-grabbing',
     'data-[disabled]:pointer-events-none',
     // On a stop (data-on-stop, a stop at 0 % or 100 %): a 4px transparent border shrinks the drawn mark to 8px inside the
-    // stop diamond; the box, the hit area and the focus ring stay 16px.
+    // stop diamond; the box and the hit area stay 16px.
     'data-[on-stop]:border-4 data-[on-stop]:border-solid data-[on-stop]:border-transparent data-[on-stop]:bg-clip-padding',
+    // Focus grows the mark: over the gradient no single gray is sure to show, so its own white line gets bigger instead of
+    // taking the band beside it. Forced colours flatten the paint, so the outline comes back there.
+    'transition-[scale] duration-quick ease-out motion-reduce:transition-none focus-visible:scale-150 forced-colors:focus-visible:focus-ring',
   ],
   {
     variants: {
       end: {
         false:
-          'bg-canvas-handle shadow-thumb-sm focus-visible:shadow-focus data-[on-stop]:not-focus-visible:shadow-none data-[disabled]:bg-surface-muted data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
+          'bg-canvas-handle shadow-thumb-sm data-[on-stop]:shadow-none data-[disabled]:bg-surface-muted data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
         // The ring is --ring wide: 3px, 2px inside a stop diamond.
-        true: '[--ring:calc(var(--spacing)*3)] data-[on-stop]:[--ring:calc(var(--spacing)*2)] bg-transparent shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle),var(--cs-elevation-thumb-sm)] focus-visible:shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle),var(--cs-focus)] data-[on-stop]:not-focus-visible:shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle)] data-[disabled]:shadow-[inset_0_0_0_calc(var(--spacing)*3)_var(--cs-color-surface-muted),inset_0_0_0_calc(var(--spacing)*4)_var(--cs-color-border-subtle)]',
+        true: '[--ring:calc(var(--spacing)*3)] data-[on-stop]:[--ring:calc(var(--spacing)*2)] bg-transparent shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle),var(--cs-elevation-thumb-sm)] data-[on-stop]:shadow-[inset_0_0_0_var(--ring)_var(--cs-color-canvas-handle)] data-[disabled]:shadow-[inset_0_0_0_calc(var(--spacing)*3)_var(--cs-color-surface-muted),inset_0_0_0_calc(var(--spacing)*4)_var(--cs-color-border-subtle)]',
       },
       // A mixed handle has no position to show; it stays reachable and appears while focused.
       mixed: { true: 'opacity-0 focus-visible:opacity-100', false: '' },
@@ -104,5 +107,5 @@ export const gradientRowVariants: VariantFn<GradientRowVariantAxes> = cva(
 );
 
 export const gradientSummaryVariants: StaticVariantFn = cva(
-  'flex h-control-sm cursor-pointer list-none items-center gap-4 text-caption font-medium text-text-tertiary outline-none focus-visible:shadow-focus [&::-webkit-details-marker]:hidden',
+  'flex h-control-sm cursor-pointer list-none items-center gap-4 text-caption font-medium text-text-tertiary outline-none focus-visible:focus-ring [&::-webkit-details-marker]:hidden',
 );

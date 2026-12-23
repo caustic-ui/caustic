@@ -55,7 +55,7 @@ type BreadcrumbItemVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; radius?: Ra
 // The ancestor just before the current page takes text.secondary (owner 2026-10-27, A): the likeliest step back stands out
 // from the tertiary trail. Hover still lifts every item to primary.
 export const breadcrumbItem: VariantFn<BreadcrumbItemVariantAxes> = cva(
-  'inline-flex items-center gap-icon-text-sm text-text-tertiary no-underline outline-none transition-control group-data-[parent=true]/crumb:not-hover:text-text-secondary hover:bg-fill-hover hover:text-text focus-visible:shadow-focus',
+  'inline-flex items-center gap-icon-text-sm text-text-tertiary no-underline outline-none transition-control group-data-[parent=true]/crumb:not-hover:text-text-secondary hover:bg-fill-hover hover:text-text focus-visible:focus-ring',
   {
     variants: { size: pad, radius: radiusClass },
     defaultVariants: { size: 'md', radius: 'sm' },

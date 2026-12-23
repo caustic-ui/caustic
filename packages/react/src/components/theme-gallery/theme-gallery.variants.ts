@@ -40,7 +40,8 @@ export const themeGalleryItemVariants: VariantFn<ThemeGalleryItemVariantAxes> = 
     'transition-[scale,box-shadow,outline-color] duration-[var(--cs-duration-spring),var(--cs-duration-quick),var(--cs-duration-quick)] ease-[var(--cs-ease-spring),var(--cs-ease-out),var(--cs-ease-out)] press',
     'hover:shadow-[var(--cs-elevation-md)]',
     'aria-checked:outline-surface-inverse motion-reduce:transition-none',
-    'focus-visible:shadow-[var(--cs-focus),var(--cs-elevation-md)]',
+    // Focused, the band takes the place of the selection outline: the check badge still says what is chosen.
+    'focus-visible:shadow-[var(--cs-elevation-md)] focus-visible:focus-ring aria-checked:focus-visible:outline-focus-ring',
   ],
   {
     variants: {

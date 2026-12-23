@@ -7,18 +7,17 @@ type CheckboxVariantAxes = { tone?: Tone; size?: 'xs' | 'sm' | 'md' | 'lg' };
 /**
  * The box: 20px by default (size lg; md is 18px): surface with a border-strong ring; checked and mixed fill it with
  * surface-inverse (ink) and the mark in text-inverse (tone neutral). Status tones colour the checked / mixed fill and mark.
- * Invalid draws the danger edge together with the focus ring in every checked state; disabled is a
+ * Invalid draws the danger edge in every checked state, and its focus band is danger too, one line for both; disabled is a
  * colour (surface-muted / text-disabled / border-subtle), never opacity, and wins over both.
  */
 export const checkboxVariants: VariantFn<CheckboxVariantAxes> = cva(
   [
     'inline-grid size-check shrink-0 place-items-center align-middle rounded-sm bg-surface text-text-inverse transition-control',
-    'shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)] outline-none focus-visible:shadow-focus',
+    'shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)] outline-none focus-visible:focus-ring',
     // Invalid: scoped to enabled boxes because disabled wins (the tone drops out). The extra :enabled also lifts it
     // above data-[state=checked|indeterminate]:shadow-none, so checked and mixed boxes keep it.
-    'enabled:aria-invalid:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] enabled:aria-invalid:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge),var(--cs-focus)]',
+    'enabled:aria-invalid:shadow-[inset_0_0_0_1px_var(--cs-color-danger-edge)] enabled:aria-invalid:focus-visible:outline-danger',
     'data-[state=checked]:shadow-none data-[state=indeterminate]:shadow-none',
-    'data-[state=checked]:focus-visible:shadow-focus data-[state=indeterminate]:focus-visible:shadow-focus',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'disabled:data-[state=checked]:bg-surface-muted disabled:data-[state=indeterminate]:bg-surface-muted',
   ],

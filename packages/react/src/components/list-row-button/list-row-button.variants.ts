@@ -36,7 +36,7 @@ type ListRowButtonVariantAxes = {
 export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
   [
     'group flex w-full min-w-0 cursor-pointer items-center text-start text-body outline-none transition-control',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
     'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled',
     '[&_svg]:shrink-0',
   ],

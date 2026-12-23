@@ -126,7 +126,7 @@ export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
     'group flex w-full cursor-pointer items-center text-start font-ui no-underline outline-none ease-out',
     'hover:bg-fill-hover',
     'aria-[current=page]:font-medium aria-[current=page]:text-text',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
   ],
   {
     variants: {
@@ -324,7 +324,8 @@ export const navListSubLink: VariantFn<NavListSubLinkVariantAxes> = cva(
     'transition-control',
     'hover:bg-fill-hover hover:text-text',
     'aria-[current=page]:font-medium aria-[current=page]:text-text',
-    'focus-visible:shadow-focus',
+    // The opening group clips its sides, so the band sits inside the edge.
+    'focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
   ],
   {
     variants: {

@@ -60,9 +60,9 @@ type ChoiceTilesItemVariantAxes = {
 export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cva(
   [
     'group relative grid content-center place-items-center bg-transparent font-ui text-text outline-none transition-control press',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
     // Chosen: no elevation or edge of the tile's own; the selection sets the edge it wants. The focus ring stays.
-    'aria-checked:not-disabled:shadow-none aria-checked:not-disabled:focus-visible:shadow-focus',
+    'aria-checked:not-disabled:shadow-none',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'disabled:[&_[data-slot^=choice-tiles-]]:text-text-disabled',
   ],

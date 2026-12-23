@@ -81,7 +81,7 @@ export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelec
   cva(
     [
       'col-span-full flex w-full min-w-0 cursor-pointer items-center gap-6 rounded-sm border-0 ps-4 pe-6 text-start font-normal text-text outline-none',
-      'transition-control focus-visible:shadow-focus',
+      'transition-control focus-visible:focus-ring',
     ],
     {
       variants: {
@@ -104,7 +104,7 @@ export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelec
         {
           binding: 'mixed',
           className:
-            'bg-warning-wash text-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge),var(--cs-focus)] not-disabled:not-aria-disabled:hover:bg-warning-wash-hover not-disabled:not-aria-disabled:active:bg-warning-wash-pressed',
+            'bg-warning-wash text-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)] not-disabled:not-aria-disabled:hover:bg-warning-wash-hover not-disabled:not-aria-disabled:active:bg-warning-wash-pressed',
         },
       ],
       defaultVariants: { variant: emphasisDefault.InspectorBindings, binding: 'bound', size: 'md' },
@@ -181,7 +181,7 @@ type InspectorBindingsAddVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const inspectorBindingsAddVariants: VariantFn<InspectorBindingsAddVariantAxes> = cva(
   [
     'flex w-full cursor-pointer items-center gap-6 rounded-md border border-dashed border-border-strong bg-transparent px-8 text-start font-ui text-body text-text-secondary outline-none',
-    'transition-control hover:bg-fill-hover hover:text-text focus-visible:shadow-focus',
+    'transition-control hover:bg-fill-hover hover:text-text focus-visible:focus-ring',
     'disabled:pointer-events-none disabled:border-border-subtle disabled:text-text-disabled',
     '[&_svg]:flex-none',
   ],

@@ -166,7 +166,7 @@ type ComboboxRowVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 export const comboboxRowVariants: VariantFn<ComboboxRowVariantAxes> = cva(
   [
     'flex w-full min-w-0 cursor-pointer items-center rounded-sm text-left text-body text-text-tertiary outline-none',
-    'hover:bg-fill-hover focus-visible:bg-fill-hover focus-visible:shadow-focus transition-control press',
+    'hover:bg-fill-hover focus-visible:bg-fill-hover focus-visible:focus-ring transition-control press',
   ],
   {
     variants: {

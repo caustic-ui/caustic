@@ -74,7 +74,7 @@ type FloatingBarItemVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const floatingBarItemVariants: VariantFn<FloatingBarItemVariantAxes> = cva(
   [
     'group/item relative inline-flex shrink-0 select-none items-center justify-center rounded-toolbar-item font-ui',
-    'bg-transparent text-text-secondary transition-control outline-none focus-visible:shadow-focus',
+    'bg-transparent text-text-secondary transition-control outline-none focus-visible:focus-ring',
     'not-disabled:not-data-[active=true]:not-data-[pressed=true]:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
     'not-disabled:not-data-[active=true]:not-data-[pressed=true]:hover:text-text',
     'not-disabled:not-data-[active=true]:not-data-[pressed=true]:active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',

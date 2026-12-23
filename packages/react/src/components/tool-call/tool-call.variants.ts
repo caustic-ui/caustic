@@ -18,11 +18,11 @@ export const toolCallRowVariants: VariantFn<ToolCallRowVariantAxes> = cva(
       compact: { true: 'min-h-28', false: 'min-h-32' },
       // layered: the press target is a button laid under the row content, so tags can be real buttons above it.
       layered: {
-        true: 'relative has-[[data-slot=tool-call-toggle]:focus-visible]:shadow-focus',
+        true: 'relative has-[[data-slot=tool-call-toggle]:focus-visible]:focus-ring',
         false: '',
       },
     },
-    compoundVariants: [{ toggle: true, layered: false, className: 'focus-visible:shadow-focus' }],
+    compoundVariants: [{ toggle: true, layered: false, className: 'focus-visible:focus-ring' }],
     defaultVariants: { toggle: false, compact: false, layered: false },
   },
 );
@@ -57,7 +57,7 @@ export const toolCallBelowVariants: StaticVariantFn = cva(
   'min-w-0 ps-24 pb-4 text-small text-text-tertiary [overflow-wrap:anywhere]',
 );
 export const toolCallTargetVariants: StaticVariantFn = cva(
-  'flex min-w-0 flex-1 items-center gap-chips overflow-hidden',
+  'flex min-w-0 flex-1 items-center gap-chips overflow-clip [overflow-clip-margin:var(--cs-space-2)]',
 );
 export const toolCallTextVariants: StaticVariantFn = cva('min-w-0 truncate text-text-tertiary');
 /** A path: a 20px chip with 8px sides, set in the code size step. */

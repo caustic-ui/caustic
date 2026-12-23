@@ -219,7 +219,10 @@ export function CardMeta({ href, className, ...props }: CardMetaProps): JSX.Elem
     return createElement('a', {
       'data-slot': 'card-meta',
       href,
-      className: cn(cls, 'outline-none focus-visible:shadow-focus'),
+      className: cn(
+        cls,
+        'outline-none focus-visible:focus-ring focus-visible:shadow-none focus-visible:outline-offset-0',
+      ),
       ...props,
     });
   return <span data-slot="card-meta" className={cls} {...props} />;

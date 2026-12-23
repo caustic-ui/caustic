@@ -257,4 +257,4 @@ export const stepperCountClass = 'font-normal tabular-nums text-text-tertiary';
 
 /** A pressable step (onStepClick): padded rounded-sm button offset by 4px so content stays flush with the rail start while focus rings clear the next step. */
 export const stepperPressClass =
-  'press cursor-pointer -ms-4 -my-4 rounded-sm p-4 transition-control hover:bg-fill-hover outline-none focus-visible:shadow-focus';
+  'press cursor-pointer -ms-4 -my-4 rounded-sm p-4 transition-control hover:bg-fill-hover outline-none focus-visible:focus-ring';

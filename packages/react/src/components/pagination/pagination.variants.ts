@@ -23,10 +23,10 @@ export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
     'inline-flex items-center justify-center gap-icon-text-sm px-8',
     'font-ui tabular-nums text-text-secondary outline-none select-none',
     'transition-control press',
-    'hover:text-text focus-visible:shadow-focus',
+    'hover:text-text focus-visible:focus-ring',
     'disabled:pointer-events-none disabled:bg-transparent disabled:text-text-disabled disabled:shadow-none',
     'aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-text',
-    'aria-[current=page]:hover:bg-surface-raised aria-[current=page]:focus-visible:shadow-focus',
+    'aria-[current=page]:hover:bg-surface-raised',
   ],
   {
     variants: {
