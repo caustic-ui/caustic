@@ -263,6 +263,8 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
     '',
     typography.TL3.rule,
     '',
+    `**Text roles in one region:** at most ${invariant(typography.TL3.maxRolesPerRegion)}. ${typography.TL3.maxRolesPerRegion.reason}`,
+    '',
     '| Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule | Notes |',
     '|---|---|---|---|---|---|',
     ...typography.TL3.pairings.map(

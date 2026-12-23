@@ -15,6 +15,7 @@ import {
   FOLD_LINE_LIMIT,
   SIGNALS_PER_GROUP,
   SURFACE_SCOPES,
+  TYPE_ROLES_PER_REGION,
   type EmphasisRole,
   type EmphasisRung,
 } from '../foundation/style-vocab.ts';
@@ -299,6 +300,7 @@ const TypographyDomain = z.object({
   TL3: clause({
     title: z.string(),
     rule: z.string(),
+    maxRolesPerRegion: Invariant,
     pairings: uniqueBy(TypographicPairing, (p) => p.code, 'typographic pairing'),
   }),
   TL4: clause({
@@ -707,6 +709,8 @@ export interface TypographyDomainGrammar {
   TL3: ClauseGrammar & {
     title: string;
     rule: string;
+    /** Text roles one region may show; code roles do not count. */
+    maxRolesPerRegion: InvariantGrammar;
     pairings: {
       code: string;
       id: string;
@@ -1542,7 +1546,13 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       },
       TL3: {
         title: '4 Canonical Typographic Pairing Formulas',
-        rule: 'Pair hierarchy through size and ink contrast rather than heavy weights.',
+        rule: 'Pair hierarchy through size and ink contrast rather than heavy weights. A region combines one pairing for its title with one for its content; tell further levels apart by ink, not by another size.',
+        maxRolesPerRegion: {
+          value: TYPE_ROLES_PER_REGION,
+          unit: 'count',
+          reason:
+            'The richest pairing needs three text roles (cells, headers and sub-labels of a data table), and the title above it adds one. A role beyond that is a size without a level of its own; code roles name a voice and do not count.',
+        },
         pairings: [
           {
             code: 'TL3-1',

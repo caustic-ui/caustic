@@ -706,6 +706,15 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('type-role-count: warns on the fifth text role of a region; nested regions, exclusive sides, code and runtime classes pass', async () => {
+    const fs = await findings('type-role-count.tsx', { rules: ['type-role-count'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['11:warning'],
+    );
+    assert.match(fs[0]?.message ?? '', /<section> shows 5 text roles/);
+  });
+
   void it('every rule has a case in this file (G-3)', () => {
     const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
     // A rule may wait for a case only with a reason. Remove the entry when the case lands.

@@ -86,8 +86,8 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
     gap: 'Picking the right ink tier for a role.',
   },
   TL3: {
-    review:
-      'Which pairing a block uses is a composition choice no static rule can judge, so it is reviewed by eye. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules.',
+    rules: ['type-role-count'],
+    gap: 'Which pairing a block uses, and the roles that components inside a region bring along. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules.',
   },
   TL4: {
     rules: [

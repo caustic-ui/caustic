@@ -59,7 +59,8 @@ export type CheckRuleId =
   | 'a11y-aria-hidden-focusable'
   | 'ghost-negative-margin'
   | 'fold-threshold'
-  | 'signal-budget';
+  | 'signal-budget'
+  | 'type-role-count';
 
 export const CHECK_RULE_SCOPES = [
   'design-system',
@@ -683,6 +684,16 @@ export const CHECK_RULES: CheckRule[] = [
       'three or more `<Badge>` elements, `<Chip>` elements without an action, or small filled dots that are direct children of the same element and can render at the same time. Chips that filter, toggle or can be removed pass, and so do the sides of a condition that exclude each other, a grid of badges, signals drawn from a list, and `<OverflowCluster>`.',
     why: 'A signal works because it stands alone. With three in a row the reader has to read each of them, which takes longer than a sentence.',
     fix: 'Keep the signal that changes what the reader does next. Put the rest into `<OverflowCluster items={[…]}>`, which shows what fits and folds the others, or write them as plain text.',
+  },
+  {
+    id: 'type-role-count',
+    severity: 'warning',
+    scope: 'design-system',
+    description: 'More than four text roles in one region at the same time.',
+    catches:
+      'a region (`<section>`, `<article>`, `<aside>`, `<header>`, `<footer>`, `<form>`, `<nav>`, a `Card`, a dialog or another floating layer) whose elements state five or more different text roles (`text-title`, `text-body`, `text-small` …) that can show at the same time. A nested region counts on its own. Code roles, a role for one state or width (`compact:text-title`), a class list the code builds at runtime, roles inside components, and the sides of a condition that exclude each other do not count.',
+    why: 'Each size claims a level. A title pairing and a content pairing together need four at most; with a fifth the reader can no longer tell which level a line belongs to.',
+    fix: 'Give the title one pairing and the content one pairing (`npx @caustic-ui/cli grammar typography`), and set the remaining text in one of those roles with a quieter ink (`text-text-secondary`, `text-text-tertiary`). If the region really holds two topics, split it into two sections.',
   },
 ];
 

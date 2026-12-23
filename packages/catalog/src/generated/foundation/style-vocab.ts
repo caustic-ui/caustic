@@ -380,3 +380,6 @@ export const FOLD_ITEM_LIMIT = 5;
 export const FOLD_LINE_LIMIT = 2;
 /** DL3: decorative signals (dots, chips, badges) one group may carry. */
 export const SIGNALS_PER_GROUP = 1;
+
+/** TL3: text roles one region may show. A section title with its description over a data table, the richest pairing of two, needs four. */
+export const TYPE_ROLES_PER_REGION = 4;

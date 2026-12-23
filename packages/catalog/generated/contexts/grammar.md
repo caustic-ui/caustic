@@ -272,9 +272,11 @@ Minimum size floor: 12px. Smaller text stops being legible. Below the responsive
 
 ### TL3: 4 Canonical Typographic Pairing Formulas
 
-> Review: Which pairing a block uses is a composition choice no static rule can judge, so it is reviewed by eye. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules.
+> Checks: `type-role-count` warning. Not caught, review by eye: Which pairing a block uses, and the roles that components inside a region bring along. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules.
 
-Pair hierarchy through size and ink contrast rather than heavy weights.
+Pair hierarchy through size and ink contrast rather than heavy weights. A region combines one pairing for its title with one for its content; tell further levels apart by ink, not by another size.
+
+**Text roles in one region:** at most 4 count. The richest pairing needs three text roles (cells, headers and sub-labels of a data table), and the title above it adds one. A role beyond that is a size without a level of its own; code roles name a voice and do not count.
 
 | Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule | Notes |
 |---|---|---|---|---|---|

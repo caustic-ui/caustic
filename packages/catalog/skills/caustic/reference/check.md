@@ -719,6 +719,18 @@ Severity: `advisory` (shown with `--advisory`).
 
 **Fix.** Keep the signal that changes what the reader does next. Put the rest into `<OverflowCluster items={[…]}>`, which shows what fits and folds the others, or write them as plain text.
 
+<a id="type-role-count"></a>
+## type-role-count
+<!-- rule:type-role-count -->
+
+Severity: `warning`.
+
+**Catches** a region (`<section>`, `<article>`, `<aside>`, `<header>`, `<footer>`, `<form>`, `<nav>`, a `Card`, a dialog or another floating layer) whose elements state five or more different text roles (`text-title`, `text-body`, `text-small` …) that can show at the same time. A nested region counts on its own. Code roles, a role for one state or width (`compact:text-title`), a class list the code builds at runtime, roles inside components, and the sides of a condition that exclude each other do not count.
+
+**Why.** Each size claims a level. A title pairing and a content pairing together need four at most; with a fifth the reader can no longer tell which level a line belongs to.
+
+**Fix.** Give the title one pairing and the content one pairing (`npx @caustic-ui/cli grammar typography`), and set the remaining text in one of those roles with a quieter ink (`text-text-secondary`, `text-text-tertiary`). If the region really holds two topics, split it into two sections.
+
 ---
 
 <a id="audit"></a>
