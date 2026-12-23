@@ -265,7 +265,7 @@ const SPACING_PREFIXES = [
 /**
  * A space role named like an existing utility suffix silently rewrites that utility: role `grid` made
  * `inline-grid` also set `inline-size: var(--spacing-grid)`. For every `<prefix>-<role>`, the compiled CSS
- * may only contain rules that read the role's spacing variable.
+ * may only contain rules that read the role's spacing variable, or for a two-axis role (p-cell) its axis variables.
  */
 export function spaceRoleUtilityClashes(
   roles: readonly string[],
@@ -277,7 +277,11 @@ export function spaceRoleUtilityClashes(
       const candidate = `${prefix}-${role}`;
       const rules = build(candidate).match(/[^{}]+\{[^{}]*\}/g) ?? [];
       const foreign = rules.filter(
-        (rule) => rule.includes(`.${candidate}`) && !rule.includes(`--spacing-${role}`),
+        (rule) =>
+          rule.includes(`.${candidate}`) &&
+          !rule.includes(`--spacing-${role}`) &&
+          !rule.includes(`--cs-space-${role}-x`) &&
+          !rule.includes(`--cs-space-${role}-y`),
       );
       if (foreign.length > 0) clashes.push(`${candidate} already means: ${foreign[0]?.trim()}`);
     }

@@ -2930,7 +2930,7 @@ export default {
       "default": 8,
       "spacious": 8
     },
-    "item": {
+    "option": {
       "kind": "inset",
       "compact": 8,
       "default": 12,
@@ -2938,39 +2938,41 @@ export default {
     },
     "cell": {
       "kind": "inset",
-      "compact": 12,
-      "default": 16,
-      "spacious": 16
-    },
-    "cell-y": {
-      "kind": "inset",
-      "compact": 4,
-      "default": 8,
-      "spacious": 8
-    },
-    "notice": {
-      "kind": "inset",
-      "compact": 8,
-      "default": 12,
-      "spacious": 12
+      "x": {
+        "compact": 12,
+        "default": 16,
+        "spacious": 16
+      },
+      "y": {
+        "compact": 4,
+        "default": 8,
+        "spacious": 8
+      }
     },
     "bubble": {
       "kind": "inset",
+      "x": {
+        "compact": 12,
+        "default": 16,
+        "spacious": 16
+      },
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
+    },
+    "tooltip": {
+      "kind": "inset",
       "compact": 8,
       "default": 12,
       "spacious": 12
     },
-    "bubble-y": {
-      "kind": "inset",
-      "compact": 4,
-      "default": 8,
-      "spacious": 8
-    },
-    "tip": {
+    "alert": {
       "kind": "inset",
       "compact": 8,
-      "default": 8,
-      "spacious": 8
+      "default": 12,
+      "spacious": 12
     },
     "popover": {
       "kind": "inset",
@@ -3005,7 +3007,7 @@ export default {
       "spacious": 24,
       "pad": "pad-panel"
     },
-    "bezel": {
+    "tray": {
       "kind": "inset",
       "compact": 4,
       "default": 4,
@@ -3025,43 +3027,75 @@ export default {
       "spacious": 64,
       "pad": "pad-page"
     },
-    "lockup": {
+    "divider": {
+      "kind": "both",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "title-desc": {
       "kind": "gap",
       "compact": 2,
       "default": 4,
       "spacious": 4
     },
-    "label": {
+    "label-field": {
       "kind": "gap",
       "compact": 4,
       "default": 8,
       "spacious": 8
     },
-    "help": {
+    "label-field-side": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "field-help": {
       "kind": "gap",
       "compact": 4,
       "default": 4,
       "spacious": 4
     },
-    "glyph": {
+    "icon-text": {
       "kind": "gap",
       "compact": 4,
       "default": 8,
       "spacious": 8
     },
-    "inline": {
+    "icon-text-sm": {
       "kind": "gap",
       "compact": 4,
-      "default": 8,
-      "spacious": 8
+      "default": 4,
+      "spacious": 4
     },
-    "actions": {
+    "media-text": {
       "kind": "gap",
       "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "chips": {
+      "kind": "gap",
+      "compact": 4,
       "default": 8,
       "spacious": 8
     },
-    "tools": {
+    "buttons": {
+      "kind": "gap",
+      "alias": "icon-text"
+    },
+    "buttons-sm": {
+      "kind": "gap",
+      "alias": "icon-text-sm"
+    },
+    "button-groups": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "icon-buttons": {
       "kind": "gap",
       "compact": 2,
       "default": 4,
@@ -3073,13 +3107,13 @@ export default {
       "default": 0,
       "spacious": 0
     },
-    "nav": {
+    "options": {
       "kind": "gap",
-      "compact": 0,
-      "default": 2,
-      "spacious": 2
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
     },
-    "group": {
+    "row-groups": {
       "kind": "gap",
       "compact": 4,
       "default": 8,
@@ -3097,29 +3131,35 @@ export default {
       "default": 32,
       "spacious": 32
     },
-    "head": {
+    "header-items": {
       "kind": "gap",
       "compact": 8,
       "default": 12,
       "spacious": 12
     },
+    "header-body": {
+      "kind": "gap",
+      "ratio": 0.8333333333333334
+    },
     "blocks": {
       "kind": "gap",
-      "compact": 12,
-      "default": 16,
-      "spacious": 16
+      "ratio": 0.7
     },
-    "part": {
+    "body-footer": {
       "kind": "gap",
-      "compact": 16,
-      "default": 24,
-      "spacious": 24
+      "ratio": 0.5
     },
-    "tile": {
+    "bento-tiles": {
       "kind": "gap",
       "compact": 4,
       "default": 4,
       "spacious": 4
+    },
+    "tiles": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
     },
     "cards": {
       "kind": "gap",
@@ -3127,43 +3167,353 @@ export default {
       "default": 16,
       "spacious": 32
     },
-    "lead": {
-      "kind": "gap",
-      "compact": 12,
-      "default": 16,
-      "spacious": 16
-    },
-    "stack": {
+    "columns": {
       "kind": "gap",
       "compact": 24,
       "default": 32,
       "spacious": 48
     },
-    "band": {
+    "heading-content": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "sections": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 28,
+      "spacious": 48
+    },
+    "page-sections": {
       "kind": "gap",
       "compact": 32,
       "default": 48,
       "spacious": 96
     },
-    "turn": {
+    "turns": {
       "kind": "gap",
       "compact": 16,
       "default": 24,
       "spacious": 32
     },
-    "beat": {
+    "turn-items": {
       "kind": "gap",
       "compact": 4,
       "default": 8,
       "spacious": 8
     },
-    "trace": {
+    "tool-rows": {
       "kind": "gap",
       "compact": 0,
       "default": 0,
       "spacious": 0
     }
   },
+  "spaceRoleScale": {
+    "chip": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "option": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "cell": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "y": {
+        "compact": 4,
+        "default": 8,
+        "spacious": 8
+      }
+    },
+    "bubble": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
+    },
+    "tooltip": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "alert": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "popover": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "card-sm": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "pad": "pad-card-sm"
+    },
+    "card": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24,
+      "pad": "pad-card"
+    },
+    "dialog": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "panel": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24,
+      "pad": "pad-panel"
+    },
+    "tray": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "section": {
+      "kind": "inset",
+      "compact": 32,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-section"
+    },
+    "page": {
+      "kind": "inset",
+      "compact": 24,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-page"
+    },
+    "divider": {
+      "kind": "both",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "title-desc": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "label-field": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "label-field-side": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "field-help": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "icon-text": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "icon-text-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "media-text": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "chips": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "buttons": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8,
+      "alias": "icon-text"
+    },
+    "buttons-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4,
+      "alias": "icon-text-sm"
+    },
+    "button-groups": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "icon-buttons": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "rows": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 0
+    },
+    "options": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "row-groups": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "fields": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "fieldsets": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 32
+    },
+    "header-items": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "header-body": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 20,
+      "spacious": 20,
+      "ratio": 0.8333333333333334
+    },
+    "blocks": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "ratio": 0.7
+    },
+    "body-footer": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12,
+      "ratio": 0.5
+    },
+    "bento-tiles": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "tiles": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "cards": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 32
+    },
+    "columns": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 48
+    },
+    "heading-content": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "sections": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 28,
+      "spacious": 48
+    },
+    "page-sections": {
+      "kind": "gap",
+      "compact": 32,
+      "default": 48,
+      "spacious": 96
+    },
+    "turns": {
+      "kind": "gap",
+      "compact": 16,
+      "default": 24,
+      "spacious": 32
+    },
+    "turn-items": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "tool-rows": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 0
+    }
+  },
+  "surfaceRatios": {
+    "header-body": 0.8333333333333334,
+    "blocks": 0.7,
+    "body-footer": 0.5
+  },
+  "surfaceRatioInset": "card",
   "stroke": {
     "1": 1,
     "2": 2,

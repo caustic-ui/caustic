@@ -7,7 +7,21 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { CHECK_RULE_IDS, CLAUSE_CHECKS, SPACE_ROLES } from '@caustic-ui/catalog';
+import {
+  CHECK_RULE_IDS,
+  CLAUSE_CHECKS,
+  SPACE_ROLE_ORDER,
+  SPACE_ROLE_SCALE,
+  SPACE_ROLES,
+  SURFACE_RATIO_INSET,
+  SURFACE_RATIOS,
+  spaceRoleAliasProblems,
+  spaceRoleNameProblems,
+  spaceRoleOrderProblems,
+  spaceRoleRatioProblems,
+  surfaceRatioSpace,
+  type SpaceRoleSpecLike,
+} from '@caustic-ui/catalog';
 import { twCompiler } from './tw.ts';
 import {
   checkComponent,
@@ -1283,6 +1297,154 @@ console.log(
 );
 const roleClashFailed = !clashCaught || clashClean.length > 0;
 
+// ── G-8 to G-11: the space role gates of `pnpm ir`, each caught on a bad table and clean on today's roles ──
+// Today's roles as a source table, read back from the generated scale: an alias or a ratio carries nothing else.
+const isRatioRole = (r: string): r is keyof typeof SURFACE_RATIOS =>
+  Object.hasOwn(SURFACE_RATIOS, r);
+const ratioSpace = (role: string, inset: number): number => {
+  if (!isRatioRole(role)) throw new Error(`${role} is not a ratio space role`);
+  return surfaceRatioSpace(role, inset);
+};
+const liveRoles: Record<string, SpaceRoleSpecLike> = Object.fromEntries(
+  Object.entries(SPACE_ROLE_SCALE).map(([role, r]): [string, SpaceRoleSpecLike] => [
+    role,
+    r.alias !== undefined
+      ? { kind: r.kind, alias: r.alias }
+      : r.ratio !== undefined
+        ? { kind: r.kind, ratio: r.ratio }
+        : r.y !== undefined
+          ? { kind: r.kind, x: r, y: r.y }
+          : r,
+  ]),
+);
+const values = (compact: number, def: number, spacious: number) => ({
+  compact,
+  default: def,
+  spacious,
+});
+const gateCases: { gate: string; name: string; problems: string[]; expect: 'catch' | 'pass' }[] = [
+  {
+    gate: 'G-9',
+    name: `${SPACE_ROLES.length} live role names follow the word grammar`,
+    problems: spaceRoleNameProblems(liveRoles, SPACE_ROLE_SCALE),
+    expect: 'pass',
+  },
+  {
+    gate: 'G-9',
+    name: 'a word off the list (glyph)',
+    problems: spaceRoleNameProblems({ glyph: { kind: 'gap', ...values(4, 8, 8) } }, {}),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
+    name: 'A-B against reading order (text-icon)',
+    problems: spaceRoleNameProblems({ 'text-icon': { kind: 'gap', ...values(4, 8, 8) } }, {}),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
+    name: 'a modifier off the list (card-lg)',
+    problems: spaceRoleNameProblems({ 'card-lg': { kind: 'inset', ...values(16, 32, 32) } }, {}),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
+    name: 'a plural used as an inset (cards)',
+    problems: spaceRoleNameProblems({ cards: { kind: 'inset', ...values(12, 16, 32) } }, {}),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
+    name: 'a modifier with the same value as its base (icon-text-sm)',
+    problems: spaceRoleNameProblems(
+      { 'icon-text-sm': { kind: 'gap', ...values(4, 8, 8) } },
+      { 'icon-text': values(4, 8, 8), 'icon-text-sm': values(4, 8, 8) },
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-10',
+    name: 'live aliases carry no value',
+    problems: spaceRoleAliasProblems(liveRoles),
+    expect: 'pass',
+  },
+  {
+    gate: 'G-10',
+    name: 'an alias with its own value',
+    problems: spaceRoleAliasProblems({
+      'icon-text': { kind: 'gap', ...values(4, 8, 8) },
+      buttons: { kind: 'gap', alias: 'icon-text', default: 8 },
+    }),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-10',
+    name: 'an alias to a missing role',
+    problems: spaceRoleAliasProblems({ buttons: { kind: 'gap', alias: 'glyph' } }),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-11',
+    name: 'the generated ratios reproduce the surface ratio table',
+    problems: spaceRoleRatioProblems(liveRoles, SPACE_ROLE_SCALE, ratioSpace, SURFACE_RATIO_INSET),
+    expect: 'pass',
+  },
+  {
+    gate: 'G-11',
+    name: 'a ratio that rounds half down (body-footer at 12 gives 4)',
+    problems: spaceRoleRatioProblems(
+      liveRoles,
+      SPACE_ROLE_SCALE,
+      (role, inset) =>
+        Math.round(((isRatioRole(role) ? SURFACE_RATIOS[role] : 0) * inset) / 8) * 8 - 4,
+      SURFACE_RATIO_INSET,
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-11',
+    name: 'a ratio role with a value of its own',
+    problems: spaceRoleRatioProblems(
+      { ...liveRoles, blocks: { kind: 'gap', ratio: 0.7, default: 16 } },
+      SPACE_ROLE_SCALE,
+      ratioSpace,
+      SURFACE_RATIO_INSET,
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-8',
+    name: 'live roles keep their order',
+    problems: spaceRoleOrderProblems(SPACE_ROLE_SCALE, ratioSpace),
+    expect: 'pass',
+  },
+  {
+    gate: 'G-8',
+    name: 'sections 24 under 1.75 x blocks 16',
+    problems: spaceRoleOrderProblems(
+      { ...SPACE_ROLE_SCALE, sections: values(24, 24, 48) },
+      ratioSpace,
+      SPACE_ROLE_ORDER,
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-8',
+    name: 'header-body under blocks at the same inset',
+    problems: spaceRoleOrderProblems(SPACE_ROLE_SCALE, (role, inset) =>
+      role === 'header-body' ? ratioSpace('body-footer', inset) : ratioSpace(role, inset),
+    ),
+    expect: 'catch',
+  },
+];
+let gateFailed = false;
+for (const { gate, name, problems, expect } of gateCases) {
+  const ok = expect === 'catch' ? problems.length > 0 : problems.length === 0;
+  if (!ok) gateFailed = true;
+  if (expect === 'pass') for (const p of problems) console.log(`MISS ${gate} ${p}`);
+  console.log(`${ok ? (expect === 'catch' ? 'CATCH' : 'PASS ') : 'MISS '} ${gate} ${name}`);
+}
+
 process.exit(
   ruleFailed ||
     langFailed ||
@@ -1290,7 +1452,8 @@ process.exit(
     toneStateFailed ||
     nameProblems.length ||
     unknownGates.length ||
-    roleClashFailed
+    roleClashFailed ||
+    gateFailed
     ? 1
     : 0,
 );

@@ -448,100 +448,141 @@ export const TYPE_STEP_DOWN: Readonly<Partial<Record<ThemeToken, ThemeToken>>> =
   'text-display-lg': 'text-display',
 };
 
-/** Space roles: what a gap or an inset is for (gap-part, p-dialog). The CSS variable is `--cs-space-<role>`. */
+/** Space roles: what a gap or an inset is for (gap-header-body, p-dialog). The CSS variable is `--cs-space-<role>`. */
 export const SPACE_ROLES = [
   'chip',
-  'item',
+  'option',
   'cell',
-  'cell-y',
-  'notice',
   'bubble',
-  'bubble-y',
-  'tip',
+  'tooltip',
+  'alert',
   'popover',
   'card-sm',
   'card',
   'dialog',
   'panel',
-  'bezel',
+  'tray',
   'section',
   'page',
-  'lockup',
-  'label',
-  'help',
-  'glyph',
-  'inline',
-  'actions',
-  'tools',
+  'divider',
+  'title-desc',
+  'label-field',
+  'label-field-side',
+  'field-help',
+  'icon-text',
+  'icon-text-sm',
+  'media-text',
+  'chips',
+  'buttons',
+  'buttons-sm',
+  'button-groups',
+  'icon-buttons',
   'rows',
-  'nav',
-  'group',
+  'options',
+  'row-groups',
   'fields',
   'fieldsets',
-  'head',
+  'header-items',
+  'header-body',
   'blocks',
-  'part',
-  'tile',
+  'body-footer',
+  'bento-tiles',
+  'tiles',
   'cards',
-  'lead',
-  'stack',
-  'band',
-  'turn',
-  'beat',
-  'trace',
+  'columns',
+  'heading-content',
+  'sections',
+  'page-sections',
+  'turns',
+  'turn-items',
+  'tool-rows',
 ] as const;
 export type SpaceRole = (typeof SPACE_ROLES)[number];
 
 export const SPACE_DENSITIES = ['compact', 'default', 'spacious'] as const;
 export type SpaceDensity = (typeof SPACE_DENSITIES)[number];
 
-export interface SpaceRoleScale {
-  /** `inset` goes with p-*, px-*, py-*; `gap` goes with gap-*. */
-  readonly kind: 'inset' | 'gap';
+export interface SpaceDensityValues {
   readonly compact: number;
   readonly default: number;
   readonly spacious: number;
 }
 
+export interface SpaceRoleScale extends SpaceDensityValues {
+  /** `inset` goes with p-*, px-*, py-*; `gap` goes with gap-*; `both` (divider) goes with either. */
+  readonly kind: 'inset' | 'gap' | 'both';
+  /** The role whose variable this alias reads; the values are the target's. */
+  readonly alias?: SpaceRole;
+  /** A share of the surface inset (SURFACE_RATIOS); the values are that share of the card inset per density. */
+  readonly ratio?: number;
+  /** Two-axis roles (p-cell is y then x): the values above are x, these are y. */
+  readonly y?: SpaceDensityValues;
+}
+
 /** Pixels per density. Only `default` is emitted as CSS today; checkers and docs read the rest from here. */
 export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {
   chip: { kind: 'inset', compact: 4, default: 8, spacious: 8 },
-  item: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
-  cell: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
-  'cell-y': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
-  notice: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
-  bubble: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
-  'bubble-y': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
-  tip: { kind: 'inset', compact: 8, default: 8, spacious: 8 },
+  option: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
+  cell: { kind: 'inset', compact: 12, default: 16, spacious: 16, y: { compact: 4, default: 8, spacious: 8 } },
+  bubble: { kind: 'inset', compact: 12, default: 16, spacious: 16, y: { compact: 8, default: 12, spacious: 12 } },
+  tooltip: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
+  alert: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
   popover: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
   'card-sm': { kind: 'inset', compact: 12, default: 16, spacious: 16 },
   card: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
   dialog: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
   panel: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
-  bezel: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
+  tray: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64 },
   page: { kind: 'inset', compact: 24, default: 48, spacious: 64 },
-  lockup: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
-  label: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  help: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
-  glyph: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  inline: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  actions: { kind: 'gap', compact: 8, default: 8, spacious: 8 },
-  tools: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  divider: { kind: 'both', compact: 16, default: 24, spacious: 24 },
+  'title-desc': { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  'label-field': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  'label-field-side': { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  'field-help': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  'icon-text': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  'icon-text-sm': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  'media-text': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  chips: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  buttons: { kind: 'gap', compact: 4, default: 8, spacious: 8, alias: 'icon-text' },
+  'buttons-sm': { kind: 'gap', compact: 4, default: 4, spacious: 4, alias: 'icon-text-sm' },
+  'button-groups': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  'icon-buttons': { kind: 'gap', compact: 2, default: 4, spacious: 4 },
   rows: { kind: 'gap', compact: 0, default: 0, spacious: 0 },
-  nav: { kind: 'gap', compact: 0, default: 2, spacious: 2 },
-  group: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  options: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  'row-groups': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   fields: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
   fieldsets: { kind: 'gap', compact: 24, default: 32, spacious: 32 },
-  head: { kind: 'gap', compact: 8, default: 12, spacious: 12 },
-  blocks: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
-  part: { kind: 'gap', compact: 16, default: 24, spacious: 24 },
-  tile: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  'header-items': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  'header-body': { kind: 'gap', compact: 12, default: 20, spacious: 20, ratio: 0.8333333333333334 },
+  blocks: { kind: 'gap', compact: 12, default: 16, spacious: 16, ratio: 0.7 },
+  'body-footer': { kind: 'gap', compact: 8, default: 12, spacious: 12, ratio: 0.5 },
+  'bento-tiles': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  tiles: { kind: 'gap', compact: 8, default: 12, spacious: 12 },
   cards: { kind: 'gap', compact: 12, default: 16, spacious: 32 },
-  lead: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
-  stack: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
-  band: { kind: 'gap', compact: 32, default: 48, spacious: 96 },
-  turn: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
-  beat: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  trace: { kind: 'gap', compact: 0, default: 0, spacious: 0 },
+  columns: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
+  'heading-content': { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  sections: { kind: 'gap', compact: 24, default: 28, spacious: 48 },
+  'page-sections': { kind: 'gap', compact: 32, default: 48, spacious: 96 },
+  turns: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
+  'turn-items': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  'tool-rows': { kind: 'gap', compact: 0, default: 0, spacious: 0 },
 };
+
+/** Space roles sized as a share of the surface inset: header-body, blocks and body-footer. */
+export type SurfaceRatioRole = 'header-body' | 'blocks' | 'body-footer';
+
+/** Share of the surface inset per ratio role. */
+export const SURFACE_RATIOS: Readonly<Record<SurfaceRatioRole, number>> = {
+  'header-body': 0.8333333333333334,
+  blocks: 0.7,
+  'body-footer': 0.5,
+};
+
+/** The inset whose per-density value sizes the ratio roles in SPACE_ROLE_SCALE. */
+export const SURFACE_RATIO_INSET: SpaceRole = 'card';
+
+/** px of a ratio role inside a surface whose inset is `insetPx`: the share of the inset, snapped to 4px, ties up. */
+export function surfaceRatioSpace(role: SurfaceRatioRole, insetPx: number): number {
+  return Math.floor((SURFACE_RATIOS[role] * insetPx) / 4 + 0.5 + 1e-9) * 4;
+}

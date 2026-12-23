@@ -9,6 +9,7 @@ import type { ArchetypeGraph } from './generated/rules/archetype-graph-builder.t
 
 export * from './schema/catalog.schema.ts';
 export * from './generated/foundation/style-vocab.ts';
+export * from './generated/foundation/space-role-grammar.ts';
 export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
 export * from './generated/rules/predicates.ts';
@@ -126,6 +127,10 @@ export {
   SPACE_ROLE_SCALE,
   SPACE_ROLES,
   SURFACE_PADDINGS_PX,
+  SURFACE_RATIO_INSET,
+  SURFACE_RATIOS,
+  surfaceRatioSpace,
+  type SurfaceRatioRole,
   THEME_TOKEN_COMPACT,
   THEME_TOKEN_DEFAULT,
   THEME_TOKENS,

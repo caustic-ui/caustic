@@ -477,64 +477,132 @@ export const spaceSemantic = {
   'pad-section-lg': 64,
   'pad-page': 48,
 };
-// Space roles: what a gap or an inset is for, not how big it is. The grammar, archetypes and app code name roles
-// (gap-part, p-dialog); each role points at a size step per density. Only `default` is emitted today
+// Space roles: what a gap or an inset is for, not how big it is (SPACE-ROLES v4). The grammar, archetypes and app code
+// name roles (gap-header-body, p-dialog); each role points at a size step per density. Only `default` is emitted today
 // (--cs-space-<role>, Tailwind --spacing-<role>); compact and spacious wait for the density switch.
+// Names: a singular word is the inside of that thing (p-card), a plural is the space between equals (gap-cards), A-B is
+// the space between two different parts in reading order (gap-icon-text) and <part>-items the space between the mixed
+// items of one part (gap-header-items). Words, their reading order and the two modifiers (-sm, -side) are checked by
+// G-9 in `pnpm ir` (packages/ir/src/foundation/space-role-grammar.ts).
+// A role is one of four shapes:
+// - { compact, default, spacious }: px per density.
+// - { x, y }: a two-axis inset. p-<role>, px-<role> and py-<role> are static Tailwind utilities; there is no
+//   --spacing-<role>, because a spacing value would make Tailwind emit a second padding declaration next to the utility.
+// - { alias }: the role reads the target role's variable and has no value of its own (G-10).
+// - { ratio }: a part of a surface, sized as a ratio of the surface inset (surfaceRatioSpace). Each density takes the
+//   ratio of the `card` inset of that density, so the default is the value for a 24px inset (G-11).
 // `pad` marks the five roles that already shipped as surface paddings (--cs-pad-*, p-card …): their CSS variable
-// reuses that value and their Tailwind name is the existing alias. glyph is 8 by default because the default-size
-// Button and the menu, select and nav rows put 8px between icon and label; small badges and chips keep 4 inside.
-// Ordering rules between roles (lockup < label <= inline …) are checked by `pnpm ir` in every density.
+// reuses that value and their Tailwind name is the existing alias. `kind: 'both'` (divider) goes with gap-* and p-*:
+// a line has no inside, so the space is the same on both of its sides.
+// Ordering rules between roles (title-desc < label-field <= chips …) are checked by `pnpm ir` in every density (G-8).
 // Spacious widens only the space between surfaces; insides keep default proportions. So every inset and every gap
-// used inside a surface has spacious = default, and only cards, stack, band, turn, section and page grow.
+// used inside a surface has spacious = default, and only cards, columns, sections, page-sections, turns, section and
+// page grow.
 export const spaceRoles = {
   // Insets: p-*, px-*, py-*.
   chip: { kind: 'inset', compact: 4, default: 8, spacious: 8 },
-  item: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
-  cell: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
-  'cell-y': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
-  notice: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
-  bubble: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
-  'bubble-y': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
-  tip: { kind: 'inset', compact: 8, default: 8, spacious: 8 },
+  option: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
+  cell: {
+    kind: 'inset',
+    x: { compact: 12, default: 16, spacious: 16 },
+    y: { compact: 4, default: 8, spacious: 8 },
+  },
+  bubble: {
+    kind: 'inset',
+    x: { compact: 12, default: 16, spacious: 16 },
+    y: { compact: 8, default: 12, spacious: 12 },
+  },
+  tooltip: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
+  alert: { kind: 'inset', compact: 8, default: 12, spacious: 12 },
   popover: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
   'card-sm': { kind: 'inset', compact: 12, default: 16, spacious: 16, pad: 'pad-card-sm' },
   card: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-card' },
   dialog: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
   panel: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-panel' },
-  bezel: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
+  tray: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64, pad: 'pad-section' },
   page: { kind: 'inset', compact: 24, default: 48, spacious: 64, pad: 'pad-page' },
+  // Above and below a horizontal rule.
+  divider: { kind: 'both', compact: 16, default: 24, spacious: 24 },
   // Gaps: gap-*. Text.
-  lockup: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
-  label: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  help: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  'title-desc': { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  'label-field': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  'label-field-side': { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  'field-help': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
   // One line.
-  glyph: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  inline: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  actions: { kind: 'gap', compact: 8, default: 8, spacious: 8 },
-  tools: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  'icon-text': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  'icon-text-sm': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  'media-text': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  chips: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  // The gap between buttons is the gap inside them, between their icon and label.
+  buttons: { kind: 'gap', alias: 'icon-text' },
+  'buttons-sm': { kind: 'gap', alias: 'icon-text-sm' },
+  'button-groups': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  'icon-buttons': { kind: 'gap', compact: 2, default: 4, spacious: 4 },
   // Lists.
   rows: { kind: 'gap', compact: 0, default: 0, spacious: 0 },
-  nav: { kind: 'gap', compact: 0, default: 2, spacious: 2 },
-  group: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  options: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
+  'row-groups': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   // Forms.
   fields: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
   fieldsets: { kind: 'gap', compact: 24, default: 32, spacious: 32 },
   // Inside a surface.
-  head: { kind: 'gap', compact: 8, default: 12, spacious: 12 },
-  blocks: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
-  part: { kind: 'gap', compact: 16, default: 24, spacious: 24 },
+  'header-items': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  'header-body': { kind: 'gap', ratio: 5 / 6 },
+  blocks: { kind: 'gap', ratio: 0.7 },
+  'body-footer': { kind: 'gap', ratio: 1 / 2 },
   // Layout.
-  tile: { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  'bento-tiles': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
+  tiles: { kind: 'gap', compact: 8, default: 12, spacious: 12 },
   cards: { kind: 'gap', compact: 12, default: 16, spacious: 32 },
-  lead: { kind: 'gap', compact: 12, default: 16, spacious: 16 },
-  stack: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
-  band: { kind: 'gap', compact: 32, default: 48, spacious: 96 },
+  columns: { kind: 'gap', compact: 24, default: 32, spacious: 48 },
+  'heading-content': { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  sections: { kind: 'gap', compact: 24, default: 28, spacious: 48 },
+  'page-sections': { kind: 'gap', compact: 32, default: 48, spacious: 96 },
   // Conversation.
-  turn: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
-  beat: { kind: 'gap', compact: 4, default: 8, spacious: 8 },
-  trace: { kind: 'gap', compact: 0, default: 0, spacious: 0 },
+  turns: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
+  'turn-items': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
+  'tool-rows': { kind: 'gap', compact: 0, default: 0, spacious: 0 },
 };
+// The inset that sizes the ratio roles in each density.
+export const surfaceRatioInset = 'card';
+/** The ratio roles: header-body, blocks and body-footer as a share of the surface inset. */
+export const surfaceRatios = Object.fromEntries(
+  Object.entries(spaceRoles).flatMap(([role, spec]) =>
+    'ratio' in spec ? [[role, spec.ratio]] : [],
+  ),
+);
+/** px of a ratio role inside a surface whose inset is `insetPx`: the ratio of the inset, snapped to 4px, ties up. */
+export function surfaceRatioSpace(role, insetPx) {
+  const ratio = surfaceRatios[role];
+  if (ratio === undefined) throw new Error(`${role} is not a ratio space role`);
+  // The epsilon keeps 5/6 x 24 = 19.999… on 20 and an exact half (1/2 x 12 = 6) going up.
+  return Math.floor((ratio * insetPx) / 4 + 0.5 + 1e-9) * 4;
+}
+const SPACE_DENSITY_KEYS = ['compact', 'default', 'spacious'];
+const densityValues = (pick) => Object.fromEntries(SPACE_DENSITY_KEYS.map((d) => [d, pick(d)]));
+/**
+ * Every role resolved to px per density: an alias takes its target's values, a ratio role the ratio of the `card` inset,
+ * a two-axis role its x values (with `y` beside them). Readers that need numbers read this, never spaceRoles.
+ */
+export const spaceRoleScale = Object.fromEntries(
+  Object.entries(spaceRoles).map(([role, spec]) => {
+    const kind = spec.kind;
+    if ('alias' in spec) {
+      const target = spaceRoles[spec.alias];
+      return [role, { kind, ...densityValues((d) => target[d]), alias: spec.alias }];
+    }
+    if ('ratio' in spec) {
+      const inset = spaceRoles[surfaceRatioInset];
+      return [
+        role,
+        { kind, ...densityValues((d) => surfaceRatioSpace(role, inset[d])), ratio: spec.ratio },
+      ];
+    }
+    if ('x' in spec) return [role, { kind, ...spec.x, y: { ...spec.y } }];
+    return [role, { ...spec }];
+  }),
+);
 // Line widths only, never spacing.
 export const stroke = { hair: 0.5, 1: 1, '1_5': 1.5, 2: 2 };
 

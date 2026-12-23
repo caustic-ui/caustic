@@ -11,6 +11,12 @@ import {
   CompositionArchetype,
   CompositionArchetypesSchema,
 } from '../grammar/archetypes/_schema.ts';
+import {
+  spaceRoleAliasProblems,
+  spaceRoleNameProblems,
+  spaceRoleOrderProblems,
+  spaceRoleRatioProblems,
+} from '../foundation/space-role-grammar.ts';
 import { computeIrFingerprint } from './fingerprint.ts';
 
 export interface CatalogIrEmitResult {
@@ -94,68 +100,76 @@ export function themeTokenEntries(): [string, string][] {
 
 const SPACE_DENSITIES = ['compact', 'default', 'spacious'] as const;
 
-/**
- * Ordering rules between space roles, checked in every density so a theme can never make a label sit closer to its
- * input than a lockup, or a section closer than the blocks inside it. Each entry reads `a >= factor * b` (or `>` when
- * strict).
- */
-const SPACE_ROLE_ORDER: readonly {
-  readonly a: string;
-  readonly b: string;
-  readonly factor: number;
-  readonly strict: boolean;
-}[] = [
-  { a: 'label', b: 'lockup', factor: 1, strict: true },
-  { a: 'inline', b: 'label', factor: 1, strict: false },
-  { a: 'part', b: 'blocks', factor: 1, strict: true },
-  { a: 'fields', b: 'label', factor: 2, strict: false },
-  { a: 'fieldsets', b: 'fields', factor: 2, strict: false },
-  { a: 'stack', b: 'blocks', factor: 2, strict: false },
-  { a: 'band', b: 'stack', factor: 1, strict: false },
-  { a: 'turn', b: 'beat', factor: 2, strict: false },
-];
-
 /** How many times `name:` is declared in a stylesheet. */
 const declarations = (css: string, name: string) => css.split(`${name}:`).length - 1;
 
+/** Where gap-<role> or p-<role> must lead: the variable and the Tailwind declarations that reach it. */
+function spaceRoleWiring(
+  role: string,
+  spec: T.SpaceRoleSource,
+  rootCss: string,
+  themeCss: string,
+): string[] {
+  const problems: string[] = [];
+  if ('x' in spec) {
+    // Two-axis: one variable per axis and three static utilities; a --spacing-<role> would add a second padding rule.
+    for (const axis of ['x', 'y'])
+      if (declarations(rootCss, `--cs-space-${role}-${axis}`) !== 1)
+        problems.push(
+          `space role ${role}: --cs-space-${role}-${axis} must be defined exactly once`,
+        );
+    if (declarations(themeCss, `--spacing-${role}`) !== 0)
+      problems.push(`space role ${role}: a two-axis role has no --spacing-${role}`);
+    for (const [prefix, body] of [
+      ['p', `padding: var(--cs-space-${role}-y) var(--cs-space-${role}-x);`],
+      ['px', `padding-inline: var(--cs-space-${role}-x);`],
+      ['py', `padding-block: var(--cs-space-${role}-y);`],
+    ])
+      if (!themeCss.includes(`@utility ${prefix}-${role} { ${body} }`))
+        problems.push(`space role ${role}: @utility ${prefix}-${role} must set ${body}`);
+    return problems;
+  }
+  if (declarations(rootCss, `--cs-space-${role}`) !== 1)
+    problems.push(`space role ${role}: --cs-space-${role} must be defined exactly once`);
+  if ('alias' in spec && !rootCss.includes(`--cs-space-${role}: var(--cs-space-${spec.alias});`))
+    problems.push(`G-10 ${role}: --cs-space-${role} must read var(--cs-space-${spec.alias})`);
+  const spacing = `--spacing-${role}`;
+  const pad = 'pad' in spec ? spec.pad : undefined;
+  const target = pad ? `var(--cs-${pad})` : `var(--cs-space-${role})`;
+  if (declarations(themeCss, spacing) !== 1)
+    problems.push(`space role ${role}: ${spacing} collides with another spacing name`);
+  else if (!themeCss.includes(`${spacing}: ${target};`))
+    problems.push(`space role ${role}: ${spacing} must point at ${target}`);
+  if (pad && T.spaceSemantic[pad] !== T.spaceRoleScale[role]?.default)
+    problems.push(`space role ${role}: default must keep the ${pad} value`);
+  return problems;
+}
+
 /**
- * G-7 and G-8: space role names collide with no other spacing name and with no other role, every role is emitted
- * where gap-<role> and p-<role> can reach it, and the ordering rules hold in all three densities. `rootCss` is the
- * built caustic.css and `themeCss` the built theme.css.
+ * G-7 to G-11: space role names collide with no other spacing name and with no other role, every role is emitted
+ * where gap-<role> and p-<role> can reach it, the names follow the word grammar (G-9), aliases carry no value (G-10),
+ * ratio roles follow the surface ratio table (G-11) and the ordering rules hold in all three densities (G-8).
+ * `rootCss` is the built caustic.css and `themeCss` the built theme.css.
  */
 export function spaceRoleProblems(rootCss: string, themeCss: string): string[] {
   const problems: string[] = [];
-  const roles = Object.entries(T.spaceRoles);
   const seen = new Set<string>();
-  for (const [role, spec] of roles) {
+  for (const [role, spec] of Object.entries(T.spaceRoles)) {
     if (seen.has(role)) problems.push(`space role ${role}: listed twice`);
     seen.add(role);
-    if (declarations(rootCss, `--cs-space-${role}`) !== 1)
-      problems.push(`space role ${role}: --cs-space-${role} must be defined exactly once`);
-    const spacing = `--spacing-${role}`;
-    const target = spec.pad ? `var(--cs-${spec.pad})` : `var(--cs-space-${role})`;
-    if (declarations(themeCss, spacing) !== 1)
-      problems.push(`space role ${role}: ${spacing} collides with another spacing name`);
-    else if (!themeCss.includes(`${spacing}: ${target};`))
-      problems.push(`space role ${role}: ${spacing} must point at ${target}`);
-    if (spec.pad && T.spaceSemantic[spec.pad] !== spec.default)
-      problems.push(`space role ${role}: default must keep the ${spec.pad} value`);
+    problems.push(...spaceRoleWiring(role, spec, rootCss, themeCss));
   }
-  for (const density of SPACE_DENSITIES) {
-    for (const { a, b, factor, strict } of SPACE_ROLE_ORDER) {
-      const left = T.spaceRoles[a]?.[density];
-      const right = T.spaceRoles[b]?.[density];
-      if (left === undefined || right === undefined) {
-        problems.push(`space role order: ${a} or ${b} is not a role`);
-        continue;
-      }
-      const ok = strict ? left > factor * right : left >= factor * right;
-      if (!ok)
-        problems.push(
-          `space role order (${density}): ${a} ${left} must be ${strict ? '>' : '>='} ${factor === 1 ? '' : `${factor} x `}${b} ${right}`,
-        );
-    }
-  }
+  problems.push(
+    ...spaceRoleNameProblems(T.spaceRoles, T.spaceRoleScale),
+    ...spaceRoleAliasProblems(T.spaceRoles),
+    ...spaceRoleRatioProblems(
+      T.spaceRoles,
+      T.spaceRoleScale,
+      T.surfaceRatioSpace,
+      T.surfaceRatioInset,
+    ),
+    ...spaceRoleOrderProblems(T.spaceRoleScale, T.surfaceRatioSpace),
+  );
   return problems;
 }
 
@@ -401,7 +415,7 @@ function buildTokenScalesData(): {
     fmtStringRecord(typeStepDown),
     '};',
     '',
-    '/** Space roles: what a gap or an inset is for (gap-part, p-dialog). The CSS variable is `--cs-space-<role>`. */',
+    '/** Space roles: what a gap or an inset is for (gap-header-body, p-dialog). The CSS variable is `--cs-space-<role>`. */',
     'export const SPACE_ROLES = [',
     fmtStringTuple(Object.keys(T.spaceRoles)),
     '] as const;',
@@ -412,23 +426,58 @@ function buildTokenScalesData(): {
       '] as const;',
     'export type SpaceDensity = (typeof SPACE_DENSITIES)[number];',
     '',
-    'export interface SpaceRoleScale {',
-    '  /** `inset` goes with p-*, px-*, py-*; `gap` goes with gap-*. */',
-    "  readonly kind: 'inset' | 'gap';",
+    'export interface SpaceDensityValues {',
     '  readonly compact: number;',
     '  readonly default: number;',
     '  readonly spacious: number;',
     '}',
     '',
+    'export interface SpaceRoleScale extends SpaceDensityValues {',
+    '  /** `inset` goes with p-*, px-*, py-*; `gap` goes with gap-*; `both` (divider) goes with either. */',
+    "  readonly kind: 'inset' | 'gap' | 'both';",
+    "  /** The role whose variable this alias reads; the values are the target's. */",
+    '  readonly alias?: SpaceRole;',
+    '  /** A share of the surface inset (SURFACE_RATIOS); the values are that share of the card inset per density. */',
+    '  readonly ratio?: number;',
+    '  /** Two-axis roles (p-cell is y then x): the values above are x, these are y. */',
+    '  readonly y?: SpaceDensityValues;',
+    '}',
+    '',
     '/** Pixels per density. Only `default` is emitted as CSS today; checkers and docs read the rest from here. */',
     'export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {',
-    Object.entries(T.spaceRoles)
-      .map(
-        ([role, r]) =>
-          `  ${fmtKey(role)}: { kind: '${r.kind}', compact: ${r.compact}, default: ${r.default}, spacious: ${r.spacious} },`,
-      )
+    Object.entries(T.spaceRoleScale)
+      .map(([role, r]) => {
+        const extra = [
+          r.alias === undefined ? '' : `, alias: '${r.alias}'`,
+          r.ratio === undefined ? '' : `, ratio: ${r.ratio}`,
+          r.y === undefined
+            ? ''
+            : `, y: { compact: ${r.y.compact}, default: ${r.y.default}, spacious: ${r.y.spacious} }`,
+        ].join('');
+        return `  ${fmtKey(role)}: { kind: '${r.kind}', compact: ${r.compact}, default: ${r.default}, spacious: ${r.spacious}${extra} },`;
+      })
       .join('\n'),
     '};',
+    '',
+    '/** Space roles sized as a share of the surface inset: header-body, blocks and body-footer. */',
+    `export type SurfaceRatioRole = ${Object.keys(T.surfaceRatios)
+      .map((r) => `'${r}'`)
+      .join(' | ')};`,
+    '',
+    '/** Share of the surface inset per ratio role. */',
+    'export const SURFACE_RATIOS: Readonly<Record<SurfaceRatioRole, number>> = {',
+    Object.entries(T.surfaceRatios)
+      .map(([role, ratio]) => `  ${fmtKey(role)}: ${ratio},`)
+      .join('\n'),
+    '};',
+    '',
+    `/** The inset whose per-density value sizes the ratio roles in SPACE_ROLE_SCALE. */`,
+    `export const SURFACE_RATIO_INSET: SpaceRole = '${T.surfaceRatioInset}';`,
+    '',
+    '/** px of a ratio role inside a surface whose inset is `insetPx`: the share of the inset, snapped to 4px, ties up. */',
+    'export function surfaceRatioSpace(role: SurfaceRatioRole, insetPx: number): number {',
+    '  return Math.floor((SURFACE_RATIOS[role] * insetPx) / 4 + 0.5 + 1e-9) * 4;',
+    '}',
     '',
   ].join('\n');
 

@@ -231,39 +231,44 @@
   --spacing-section-lg: var(--cs-pad-section-lg);
   --spacing-page: var(--cs-pad-page);
   --spacing-chip: var(--cs-space-chip);
-  --spacing-item: var(--cs-space-item);
-  --spacing-cell: var(--cs-space-cell);
-  --spacing-cell-y: var(--cs-space-cell-y);
-  --spacing-notice: var(--cs-space-notice);
-  --spacing-bubble: var(--cs-space-bubble);
-  --spacing-bubble-y: var(--cs-space-bubble-y);
-  --spacing-tip: var(--cs-space-tip);
+  --spacing-option: var(--cs-space-option);
+  --spacing-tooltip: var(--cs-space-tooltip);
+  --spacing-alert: var(--cs-space-alert);
   --spacing-popover: var(--cs-space-popover);
   --spacing-dialog: var(--cs-space-dialog);
-  --spacing-bezel: var(--cs-space-bezel);
-  --spacing-lockup: var(--cs-space-lockup);
-  --spacing-label: var(--cs-space-label);
-  --spacing-help: var(--cs-space-help);
-  --spacing-glyph: var(--cs-space-glyph);
-  --spacing-inline: var(--cs-space-inline);
-  --spacing-actions: var(--cs-space-actions);
-  --spacing-tools: var(--cs-space-tools);
+  --spacing-tray: var(--cs-space-tray);
+  --spacing-divider: var(--cs-space-divider);
+  --spacing-title-desc: var(--cs-space-title-desc);
+  --spacing-label-field: var(--cs-space-label-field);
+  --spacing-label-field-side: var(--cs-space-label-field-side);
+  --spacing-field-help: var(--cs-space-field-help);
+  --spacing-icon-text: var(--cs-space-icon-text);
+  --spacing-icon-text-sm: var(--cs-space-icon-text-sm);
+  --spacing-media-text: var(--cs-space-media-text);
+  --spacing-chips: var(--cs-space-chips);
+  --spacing-buttons: var(--cs-space-buttons);
+  --spacing-buttons-sm: var(--cs-space-buttons-sm);
+  --spacing-button-groups: var(--cs-space-button-groups);
+  --spacing-icon-buttons: var(--cs-space-icon-buttons);
   --spacing-rows: var(--cs-space-rows);
-  --spacing-nav: var(--cs-space-nav);
-  --spacing-group: var(--cs-space-group);
+  --spacing-options: var(--cs-space-options);
+  --spacing-row-groups: var(--cs-space-row-groups);
   --spacing-fields: var(--cs-space-fields);
   --spacing-fieldsets: var(--cs-space-fieldsets);
-  --spacing-head: var(--cs-space-head);
+  --spacing-header-items: var(--cs-space-header-items);
+  --spacing-header-body: var(--cs-space-header-body);
   --spacing-blocks: var(--cs-space-blocks);
-  --spacing-part: var(--cs-space-part);
-  --spacing-tile: var(--cs-space-tile);
+  --spacing-body-footer: var(--cs-space-body-footer);
+  --spacing-bento-tiles: var(--cs-space-bento-tiles);
+  --spacing-tiles: var(--cs-space-tiles);
   --spacing-cards: var(--cs-space-cards);
-  --spacing-lead: var(--cs-space-lead);
-  --spacing-stack: var(--cs-space-stack);
-  --spacing-band: var(--cs-space-band);
-  --spacing-turn: var(--cs-space-turn);
-  --spacing-beat: var(--cs-space-beat);
-  --spacing-trace: var(--cs-space-trace);
+  --spacing-columns: var(--cs-space-columns);
+  --spacing-heading-content: var(--cs-space-heading-content);
+  --spacing-sections: var(--cs-space-sections);
+  --spacing-page-sections: var(--cs-space-page-sections);
+  --spacing-turns: var(--cs-space-turns);
+  --spacing-turn-items: var(--cs-space-turn-items);
+  --spacing-tool-rows: var(--cs-space-tool-rows);
   --spacing-row-xs: var(--cs-row-xs);
   --spacing-row-sm: var(--cs-row-sm);
   --spacing-row-md: var(--cs-row-md);
@@ -602,6 +607,14 @@
   @keyframes cs-glint { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
   @keyframes cs-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1); } }
 }
+
+/* Two-axis space roles: p-, px- and py- utilities over --cs-space-<role>-x and -y */
+@utility p-cell { padding: var(--cs-space-cell-y) var(--cs-space-cell-x); }
+@utility px-cell { padding-inline: var(--cs-space-cell-x); }
+@utility py-cell { padding-block: var(--cs-space-cell-y); }
+@utility p-bubble { padding: var(--cs-space-bubble-y) var(--cs-space-bubble-x); }
+@utility px-bubble { padding-inline: var(--cs-space-bubble-x); }
+@utility py-bubble { padding-block: var(--cs-space-bubble-y); }
 
 /* Caustic utilities: materials, agent signature, focus policy */
 @utility glass {

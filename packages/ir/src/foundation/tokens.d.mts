@@ -23,18 +23,41 @@ export declare const contrastRules: readonly (readonly [string, string, number, 
 export declare const spaceCanonical: readonly number[];
 export declare const space: Readonly<Record<string, number>>;
 export declare const spaceSemantic: Readonly<Record<string, number>>;
-export declare const spaceRoles: Readonly<
+/** px per density. */
+export interface SpaceDensityValues {
+  readonly compact: number;
+  readonly default: number;
+  readonly spacious: number;
+}
+/** `inset` goes with p-*, px-*, py-*; `gap` with gap-*; `both` (divider) with either. */
+export type SpaceRoleKind = 'inset' | 'gap' | 'both';
+/** A space role as written in the source: px per density, two axes, an alias or a ratio of the surface inset. */
+export type SpaceRoleSource =
+  | (SpaceDensityValues & { readonly kind: SpaceRoleKind; readonly pad?: string })
+  | {
+      readonly kind: 'inset';
+      readonly x: SpaceDensityValues;
+      readonly y: SpaceDensityValues;
+    }
+  | { readonly kind: SpaceRoleKind; readonly alias: string }
+  | { readonly kind: SpaceRoleKind; readonly ratio: number };
+export declare const spaceRoles: Readonly<Record<string, SpaceRoleSource>>;
+/** Every role resolved to px per density (x for two-axis roles, with `y` beside). */
+export declare const spaceRoleScale: Readonly<
   Record<
     string,
-    {
-      readonly kind: 'inset' | 'gap';
-      readonly compact: number;
-      readonly default: number;
-      readonly spacious: number;
+    SpaceDensityValues & {
+      readonly kind: SpaceRoleKind;
       readonly pad?: string;
+      readonly alias?: string;
+      readonly ratio?: number;
+      readonly y?: SpaceDensityValues;
     }
   >
 >;
+export declare const surfaceRatioInset: string;
+export declare const surfaceRatios: Readonly<Record<string, number>>;
+export declare function surfaceRatioSpace(role: string, insetPx: number): number;
 export declare const stroke: Readonly<Record<string, number>>;
 export declare const inset: Readonly<Record<string, readonly [number, number]>>;
 export declare const radius: Readonly<Record<string, number>>;

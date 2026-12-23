@@ -1,6 +1,7 @@
 // @caustic-ui/ir: Layer 0 canonical design system single source of truth.
 // Zero internal dependencies. Upstream generator for @caustic-ui/tokens, @caustic-ui/react, and @caustic-ui/catalog.
 export * from './foundation/style-vocab.ts';
+export * from './foundation/space-role-grammar.ts';
 export * from './foundation/token-scales.generated.ts';
 export * from './grammar/constitution.ts';
 export * from './grammar/grammar.ts';
