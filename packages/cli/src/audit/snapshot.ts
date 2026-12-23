@@ -49,6 +49,8 @@ export type SnapNode = {
   readonly border: Sides;
   /** Painted border colour per side; null when the side draws nothing. */
   readonly borderColor: readonly [Rgba | null, Rgba | null, Rgba | null, Rgba | null];
+  /** Any side is dashed or dotted: a guide, a drop area or a placeholder rather than the edge of a surface. */
+  readonly dashed: boolean;
   /** A box-shadow without blur or offset that draws a line around the box. */
   readonly ring: { readonly width: number; readonly inset: boolean; readonly color: Rgba } | null;
   readonly fill: Rgba | null;
@@ -272,6 +274,7 @@ export function collectSnapshot(): Snapshot {
         side(borderWidths[2], s.borderBottomStyle, s.borderBottomColor),
         side(borderWidths[3], s.borderLeftStyle, s.borderLeftColor),
       ],
+      dashed: /dashed|dotted/.test(s.borderStyle),
       ring,
       fill: fill[3] > 0 ? fill : null,
       shadow,

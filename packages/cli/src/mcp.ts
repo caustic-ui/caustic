@@ -31,6 +31,8 @@ import {
   promptFor,
   type Catalog,
 } from '@caustic-ui/catalog';
+import { grammarChanges, grammarForApp } from './app-theme/grammar.ts';
+import { loadAppTheme } from './app-theme/index.ts';
 import { closest, UsageError } from './args.ts';
 import {
   queryOptionsFromArgs,
@@ -800,7 +802,7 @@ export async function callTool(
       const theme = optStr(a, 'theme');
       assertTheme(theme);
       if (showValues) {
-        return semanticValuesData(catalog, group, theme);
+        return semanticValuesData(catalog, group, theme, cwd);
       }
       if (theme !== undefined) {
         throw new UsageError('theme requires values: true');
@@ -921,6 +923,11 @@ export async function callTool(
       const format = optStr(a, 'format') ?? 'json';
       if (format !== 'json' && format !== 'markdown')
         throw new UsageError(`format must be json or markdown, got "${format}"`);
+      const app = loadAppTheme(cwd).theme;
+      const appText = (md: string): string => (app ? grammarForApp(md, app) : md);
+      const changes = app ? grammarChanges(app) : [];
+      const appData =
+        app && changes.length ? { appTheme: { files: app.files, values: changes } } : {};
       if (domain) {
         const domains = grammarDomainNames(compact);
         const resolved = resolveGrammarDomain(compact, domain);
@@ -936,22 +943,22 @@ export async function callTool(
             return {
               format: 'markdown',
               domain: resolved.key,
-              text: grammarDomainMarkdown(readGrammarMarkdown(), title),
+              text: appText(grammarDomainMarkdown(readGrammarMarkdown(), title)),
             };
           } catch (e) {
             throw new UsageError(e instanceof Error ? e.message : String(e));
           }
         }
-        return resolved.section;
+        return { ...resolved.section, ...appData };
       }
       if (format === 'markdown') {
         try {
-          return { format: 'markdown', text: readGrammarMarkdown() };
+          return { format: 'markdown', text: appText(readGrammarMarkdown()) };
         } catch (e) {
           throw new UsageError(e instanceof Error ? e.message : String(e));
         }
       }
-      return compact;
+      return { ...compact, ...appData };
     }
     case 'info':
       return collectInfo(catalog, catalogFile(), cwd);

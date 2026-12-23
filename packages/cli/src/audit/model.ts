@@ -182,5 +182,5 @@ export function lineShows(model: PageModel, n: Entry, colour: Rgba): boolean {
 /** Whether a line runs around the whole box: four painted borders, or a ring shadow. */
 export function outlined(model: PageModel, n: Entry): boolean {
   if (n.ring && lineShows(model, n, n.ring.color)) return true;
-  return n.borderColor.every((c) => c !== null && lineShows(model, n, c));
+  return !n.dashed && n.borderColor.every((c) => c !== null && lineShows(model, n, c));
 }

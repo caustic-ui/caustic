@@ -4,7 +4,8 @@
 // against accidental duplication, computed from the data.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -93,10 +94,14 @@ function clauseCheckLine(lines: readonly string[], id: string): string {
   return line;
 }
 
-function runCli(...args: string[]): string {
-  const res = spawnSync(process.execPath, ['--no-deprecation', '--import', 'tsx', bin, ...args], {
+/** The TypeScript loader by its full path, so the CLI also starts in a folder without node_modules. */
+const tsx = import.meta.resolve('tsx');
+const runCli = (...args: string[]): string => runCliIn(repo, ...args);
+
+function runCliIn(cwd: string, ...args: string[]): string {
+  const res = spawnSync(process.execPath, ['--no-deprecation', '--import', tsx, bin, ...args], {
     encoding: 'utf8',
-    cwd: repo,
+    cwd,
   });
   assert.equal(res.status, 0, `caustic ${args.join(' ')} failed: ${res.stderr}`);
   return res.stdout;
@@ -455,5 +460,86 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.equal(mcpComp.archetypeLookup, 'list_archetypes / compose_archetypes');
     assert.deepEqual(compactGrammar(cliCompact, 'cli'), cliCompact);
     assert.deepEqual(compactGrammar(mcpCompact, 'mcp'), mcpCompact);
+  });
+});
+
+void describe('the theme of the app in `grammar` and `tokens --values`', () => {
+  const app = mkdtempSync(join(tmpdir(), 'caustic-app-theme-'));
+
+  before(() => {
+    mkdirSync(join(app, 'src'));
+    writeFileSync(
+      join(app, 'caustic.json'),
+      JSON.stringify({
+        formatVersion: 1,
+        registry: 'x',
+        dir: 'src/caustic',
+        alias: '',
+        css: 'src/index.css',
+        installed: {},
+      }),
+    );
+    writeFileSync(
+      join(app, 'src/index.css'),
+      [
+        '@import "@caustic-ui/react/styles.css";',
+        '@import "./theme.css";',
+        '.promo { --cs-gap-lg: 99px; }',
+        '',
+      ].join('\n'),
+    );
+    writeFileSync(
+      join(app, 'src/theme.css'),
+      [
+        '/* :root { --cs-gap-sm: 99px } */',
+        ':root { --cs-gap-xl: 28px; --cs-paper-hue: 90; --cs-paper-chroma: 0.008; }',
+        ':root[data-density="compact"] { --cs-space-cards: 10px; }',
+        '[data-theme="dark"] { --cs-color-success: #6fb07d; }',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  after(() => {
+    rmSync(app, { recursive: true, force: true });
+  });
+
+  void it('prints both values where a role, a step or a density differs, and only there', () => {
+    const md = runCliIn(app, 'grammar', 'spatial');
+    // The step itself, a role built on it, and one density of a role.
+    assert.match(md, /`gap-xl` \(this app: 28px, default: 24px\)/);
+    assert.match(md, /`gap-lg` \(16px by default\)/);
+    assert.match(
+      md,
+      /\| `dialog` \| inset \| 16px \| this app: 28px, default: 24px \| this app: 28px, default: 24px \|/,
+    );
+    assert.match(md, /\| `cards` \| gap \| this app: 10px, default: 12px \| 16px \| 32px \|/);
+    assert.match(md, /`surface-inset-24`: default \(this app: 28px, default: 24px\)/);
+
+    const scales = runCliIn(app, 'tokens', '--values', 'scales');
+    assert.match(scales, /cards +\(this app: 10 \/ 16 \/ 32, default: 12 \/ 16 \/ 32\)/);
+    assert.match(scales, /surface-inset-24 +\(this app: 16 \/ 28 \/ 28, default: 16 \/ 24 \/ 24\)/);
+    assert.match(scales, /surface-inset-16 +12 \/ 16 \/ 16/);
+    const colors = runCliIn(app, 'tokens', '--values', 'color');
+    assert.match(colors, /\n {2}bg +\(this app: #f9f7f1, default: #f7f7f7\)/);
+    assert.match(colors, /\n {2}success +#3f9557 +\(this app: #6fb07d, default: #65c27c\)/);
+  });
+
+  void it('lists the same changes in JSON, and nothing in a project without a theme', () => {
+    const data = asRecord(
+      JSON.parse(runCliIn(app, 'grammar', 'spatial', '--json')),
+      'grammar spatial',
+    );
+    const theme = asRecord(data.appTheme, 'appTheme');
+    assert.deepEqual(theme.files, ['src/index.css', 'src/theme.css']);
+    assert.ok(
+      asArray(theme.values, 'appTheme.values').some(
+        (v) =>
+          JSON.stringify(v) ===
+          JSON.stringify({ name: 'cards', density: 'compact', app: '10px', default: '12px' }),
+      ),
+    );
+    assert.equal(runCli('grammar'), readFileSync(grammarMdPath, 'utf8'));
+    assert.ok(!runCli('tokens', '--values', '--json').includes('"appTheme"'));
   });
 });

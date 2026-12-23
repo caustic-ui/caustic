@@ -8,6 +8,8 @@ import {
   loadCatalog as loadCatalogFromFile,
   type Catalog,
 } from '@caustic-ui/catalog';
+import { grammarChanges, grammarForApp } from './app-theme/grammar.ts';
+import { loadAppTheme } from './app-theme/index.ts';
 import { closest, parseArgs, str, UsageError, type Parsed } from './args.ts';
 import {
   ArchetypeOverlayError,
@@ -419,10 +421,15 @@ function grammarCmd(p: Parsed, asJson: boolean): void {
     throw new CatalogError(e instanceof Error ? e.message : String(e));
   }
   const compact = compactGrammar(grammar, 'cli');
+  const { theme: app, note } = loadAppTheme(process.cwd());
+  if (note !== undefined) console.error(`caustic: ${note}`);
+  const changes = app ? grammarChanges(app) : [];
+  const appData = app && changes.length ? { appTheme: { files: app.files, values: changes } } : {};
+  const print = (md: string) => process.stdout.write(app ? grammarForApp(md, app) : md);
   const arg = p.positionals[0];
   if (!arg) {
     if (asJson) {
-      json(compact);
+      json({ ...compact, ...appData });
       return;
     }
     let md: string;
@@ -431,14 +438,14 @@ function grammarCmd(p: Parsed, asJson: boolean): void {
     } catch (e) {
       throw new CatalogError(e instanceof Error ? e.message : String(e));
     }
-    process.stdout.write(md);
+    print(md);
     return;
   }
   const domain = oneOf('grammar domain', arg, grammarDomainNames(compact));
   const resolved = resolveGrammarDomain(compact, domain);
   if (!resolved) throw new CatalogError(`grammar domain "${domain}" is missing`);
   if (asJson) {
-    json(resolved.section);
+    json({ ...resolved.section, ...appData });
     return;
   }
   let md: string;
@@ -449,7 +456,7 @@ function grammarCmd(p: Parsed, asJson: boolean): void {
   }
   const title = typeof resolved.section.title === 'string' ? resolved.section.title : domain;
   try {
-    process.stdout.write(grammarDomainMarkdown(md, title));
+    print(grammarDomainMarkdown(md, title));
   } catch (e) {
     throw new CatalogError(e instanceof Error ? e.message : String(e));
   }
