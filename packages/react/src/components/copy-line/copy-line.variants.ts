@@ -52,7 +52,10 @@ type CopyLineTextVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /** The CopyLine text: one line, never wraps, scrolls sideways. xs and sm use the small code step. */
 export const copyLineText: VariantFn<CopyLineTextVariantAxes> = cva(
-  'min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-xs font-mono text-text outline-none focus-visible:shadow-focus',
+  [
+    'min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-xs font-mono text-text',
+    regionFocusClass,
+  ],
   {
     variants: {
       size: {

@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import type { Radius, Gap } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { useIndicator } from '../../hooks/use-indicator.ts';
@@ -240,7 +241,7 @@ export function TabsContent({
   return (
     <T.Content
       data-slot="tabs-panel"
-      className={cn('animate-rise outline-none focus-visible:shadow-focus', className)}
+      className={cn('animate-rise', regionFocusClass, className)}
       {...props}
     />
   );

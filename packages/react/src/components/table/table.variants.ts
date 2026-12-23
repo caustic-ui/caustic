@@ -1,4 +1,5 @@
 import { cva } from 'class-variance-authority';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
@@ -108,7 +109,8 @@ export const tableRowVariants: VariantFn<TableRowVariantAxes> = cva(
         false:
           'border-b-0 [&>td:first-child]:rounded-s-md [&>td:last-child]:rounded-e-md hover:[&>td]:bg-fill-hover',
       },
-      pickable: { true: 'cursor-pointer outline-none focus-visible:focus-ring', false: '' },
+      // The table scrolls sideways inside its frame, which would clip a band outside the row.
+      pickable: { true: `cursor-pointer ${regionFocusClass}`, false: '' },
     },
     defaultVariants: { size: 'md', selection: 'multiple', dividers: true, pickable: false },
   },

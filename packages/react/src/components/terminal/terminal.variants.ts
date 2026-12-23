@@ -1,4 +1,5 @@
 import { cva } from 'class-variance-authority';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
@@ -43,7 +44,7 @@ export const terminalViewportVariants: VariantFn<{
   fill?: boolean;
   dimmed?: boolean;
 }> = cva(
-  'relative min-w-0 overflow-hidden font-terminal text-code-sm text-text outline-none focus-visible:shadow-focus',
+  ['relative min-w-0 overflow-hidden font-terminal text-code-sm text-text', regionFocusClass],
   {
     variants: {
       size: {

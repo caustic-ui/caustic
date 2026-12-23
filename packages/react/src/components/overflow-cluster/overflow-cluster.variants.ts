@@ -10,7 +10,7 @@ type OverflowClusterVariantAxes = {
 
 /** Single-row horizontal cluster that clips cleanly while collapsing overflow into a Popover trigger. */
 export const overflowClusterVariants: VariantFn<OverflowClusterVariantAxes> = cva(
-  'relative flex w-full min-w-0 flex-nowrap items-center overflow-clip',
+  'relative flex w-full min-w-0 flex-nowrap items-center overflow-clip [overflow-clip-margin:var(--cs-space-2)]',
   {
     variants: {
       gap: {
