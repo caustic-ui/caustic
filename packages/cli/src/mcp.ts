@@ -68,6 +68,7 @@ import {
   readGrammarMarkdown,
   resolveGrammarDomain,
 } from './info.ts';
+import { choicesOf, opensChoices } from './choose.ts';
 import { planFor } from './plan.ts';
 import { readComponentSource } from './prompt.ts';
 import { assertTheme, semanticValuesData } from './values.ts';
@@ -154,6 +155,11 @@ export const TOOLS: Tool[] = [
           type: 'integer',
           minimum: 1,
           description: 'Max candidates returned (default 20).',
+        },
+        brief: {
+          type: 'boolean',
+          description:
+            'Only id and what each is best for, to choose by meaning. Goes with unit and family.',
         },
       },
     },
@@ -364,10 +370,18 @@ export const TOOLS: Tool[] = [
   {
     name: 'plan',
     description:
-      'Start here for a screen or a part of one. Returns what to build: a frame when the request needs one, the sections, and for every slot the first pick with the reason, what else fits, how many, and what stays when it is empty; modules are laid out inside. Ask for a section or a module alone and only that comes back. When no archetype covers the requirement, archetypes is empty and near lists up to three that only share words with it.',
+      'Start here for a screen or a part of one. Returns what to build: a frame when the request needs one, the sections, and for every slot the first pick with the reason, what else fits, how many, and what stays when it is empty; modules are laid out inside. Ask for a section or a module alone and only that comes back. The picks come from the words of the requirement: compare their bestFor with what is meant. When the words pick nothing, archetypes is empty and choices lists what each archetype is best for: choose by meaning and call again with use.',
     inputSchema: {
       type: 'object',
-      properties: { requirement: { type: 'string' } },
+      properties: {
+        requirement: { type: 'string' },
+        use: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Archetype ids you chose, in reading order: a frame and sections, sections, or a module. Returns their layout and says what does not fit.',
+        },
+      },
       required: ['requirement'],
     },
   },
@@ -634,7 +648,13 @@ async function callTool(
     }
     case 'list_archetypes': {
       const set = readArchetypes();
-      return archetypesData(runArchetypesQuery(set, queryOptionsFromArgs(a)), set.origin);
+      const { brief: _brief, ...filters } = a;
+      const opts = queryOptionsFromArgs(filters);
+      if (optBool(a, 'brief')) {
+        if (!opensChoices(opts)) throw new UsageError('brief goes with unit and family only');
+        return choicesOf(set, opts);
+      }
+      return archetypesData(runArchetypesQuery(set, opts), set.origin);
     }
     case 'compose_archetypes': {
       const parseIdList = (key: 'ids' | 'sequence'): string[] | undefined => {
@@ -938,7 +958,15 @@ async function callTool(
       return { summary, findings };
     }
     case 'plan': {
-      return planFor(readArchetypes(), need(a, 'requirement'), { mode: 'mcp' });
+      if (
+        a.use !== undefined &&
+        !(Array.isArray(a.use) && a.use.every((x) => typeof x === 'string'))
+      )
+        throw new UsageError('use must be an array of archetype id strings');
+      return planFor(readArchetypes(), need(a, 'requirement'), {
+        mode: 'mcp',
+        use: a.use === undefined ? undefined : strings(a.use),
+      });
     }
     case 'grammar': {
       let rawGrammar;

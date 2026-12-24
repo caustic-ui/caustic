@@ -1,26 +1,31 @@
 // `caustic plan "<requirement>"`: a frame when the request needs one, the sections that go in it, and for every slot what to
-// put there and why. Deterministic: it matches the words of the request with the text of the archetypes; no network.
+// put there and why. Deterministic: it matches the words of the request with the text of the archetypes; no network. When
+// the words pick nothing it gives the list to choose from by meaning, and takes the choice back in `use`.
 import {
   bestSlot,
   composeArchetypes,
   scoreArchetypes,
   tokenizeWords,
   type ArchetypeGraph,
+  type ComposeDiagnostic,
   type ComposeTransition,
   type PlacementStep,
   type UnitArchetype,
 } from '@caustic-ui/catalog';
-import { UsageError } from './args.ts';
+import { closest, UsageError } from './args.ts';
 import {
   blueprintLines,
   blueprintOf,
   componentsIn,
+  diagnosticLines,
   transitionLine,
   type ArchetypeSet,
   type Blueprint,
 } from './blueprint.ts';
+import { choiceLines, choicesOf, type Choices } from './choose.ts';
+import { find } from './find.ts';
 import { requestWords, type RequestWords } from './match.ts';
-import { CORE_ARCHETYPE_ORIGIN, originLabel } from './origin.ts';
+import { CORE_ARCHETYPE_ORIGIN } from './origin.ts';
 import { run } from './run.ts';
 
 /** An archetype the request asks for. */
@@ -29,7 +34,9 @@ export type PlannedArchetype = {
   name: string;
   unit: UnitArchetype['unit'];
   summary: string;
-  score: number;
+  bestFor: string;
+  /** How well its words match. Not there when the archetype was chosen with `use`. */
+  score?: number;
   /** `core`, or the name of the pack the archetype comes from. */
   origin: string;
   /** Where it stands: `<archetype>.<slot>`. */
@@ -37,26 +44,26 @@ export type PlannedArchetype = {
 };
 
 /** An archetype that shares words with a request it does not cover. */
-export type NearArchetype = {
-  id: string;
-  name: string;
-  unit: UnitArchetype['unit'];
-  summary: string;
-  origin: string;
-  /** The words of the request it mentions, and the ones it does not. */
-  mentions: string[];
-  lacks: string[];
-};
+export type NearArchetype = Pick<UnitArchetype, 'id' | 'unit' | 'bestFor'>;
 
 export type Plan = {
   requirement: string;
-  /** What the request asks for, the best match first. Empty when nothing covers it; `near` then has up to three. */
+  /** What to do when the picks are not what the request means, or how to choose from `choices`. Not there with `use`. */
+  choose?: string;
+  /** What the request asks for: the best match first, or as given in `use`. Empty when its words pick nothing. */
   archetypes: PlannedArchetype[];
-  near: NearArchetype[];
+  /** When its words pick nothing: every archetype by what it is best for, to choose from by meaning. */
+  choices?: Choices;
+  /** With `choices` that are too many to list: up to three that share words with the request. */
+  near?: NearArchetype[];
+  /** With `choices`: components that share words with the request, for a layout of your own. */
+  parts?: { id: string; intent: string }[];
   /** The frame, then the sections in reading order, or one module; each with a pick for every slot. */
   layout: Blueprint[];
   /** How sections that follow each other part. */
   transitions: ComposeTransition[];
+  /** What does not fit in a choice given with `use`, in the words of `compose`. */
+  diagnostics: ComposeDiagnostic[];
   /** The components in the first picks. */
   components: string[];
   notes: string[];
@@ -66,6 +73,7 @@ export type Plan = {
 
 const MAX_ROOTS = 4;
 const MAX_NEAR = 3;
+const MAX_PARTS = 4;
 /** A second archetype has to score this share of the best one, and this share when no mix connects the two. */
 const SECOND_SHARE = 0.4;
 const UNCONNECTED_SHARE = 0.65;
@@ -133,6 +141,7 @@ function pick(
   ranked: readonly Scored[],
   request: string,
   stems: ReadonlySet<string>,
+  words: RequestWords,
 ): { roots: Scored[]; modules: Scored[] } {
   const { graph } = set;
   const roots = ranked.filter((s) => s.a.unit !== 'module');
@@ -167,9 +176,18 @@ function pick(
   // as "product" and "open" with many requests.
   const framed = (a: UnitArchetype) =>
     a.unit !== 'frame' || a.keywords.flatMap(tokenizeWords).some((w) => stems.has(w));
+  // Next to another section, a section needs a name for a part of the request that is still open: "these" and "say" in its
+  // sentences are no reason to add a sign-in form to a request about deleting files.
+  const covers = (a: UnitArchetype) => {
+    const covered = new Set(
+      picked.flatMap((p) => (p.a.unit === 'section' ? words.mentionedBy(p.a.id) : [])),
+    );
+    return a.unit === 'frame' || words.namedBy(a.id).some((w) => !covered.has(w));
+  };
   for (const next of roots) {
     if (picked.length >= MAX_ROOTS) break;
-    if (picked.includes(next) || next.score < least || !framed(next.a)) continue;
+    if (picked.includes(next) || next.score < least) continue;
+    if (!framed(next.a) || !covers(next.a)) continue;
     if (next.a.unit === 'frame' && picked.some((p) => p.a.unit === 'frame')) continue;
     const joined = picked.some((p) => connected(graph, p.a.id, next.a.id));
     if (joined || (next.score >= first.score * UNCONNECTED_SHARE && picked.length < 3))
@@ -181,32 +199,55 @@ function pick(
   return { roots: picked, modules: held.slice(0, 3) };
 }
 
-function nearOf(
+const nearOf = (scored: readonly Scored[], words: RequestWords): NearArchetype[] =>
+  scored
+    .filter(({ a }) => words.mentionedBy(a.id).length > 0)
+    .slice(0, MAX_NEAR)
+    .map(({ a }) => ({ id: a.id, unit: a.unit, bestFor: a.bestFor }));
+
+/** The archetypes an agent chose, in the order given. */
+function chosen(
   set: ArchetypeSet,
+  use: readonly string[],
   scored: readonly Scored[],
-  words: RequestWords,
-): NearArchetype[] {
-  return scored
-    .map(({ a }) => {
-      const mentions = words.mentionedBy(a.id);
-      return {
-        id: a.id,
-        name: a.name,
-        unit: a.unit,
-        summary: a.summary,
-        origin: set.origin[a.id] ?? CORE_ARCHETYPE_ORIGIN,
-        mentions,
-        lacks: words.all.filter((w) => !mentions.includes(w)),
-      };
-    })
-    .filter((a) => a.mentions.length > 0)
-    .slice(0, MAX_NEAR);
+): { roots: Scored[]; modules: Scored[] } {
+  const ids = [...new Set(use.map((id) => id.trim()).filter(Boolean))];
+  if (!ids.length) throw new UsageError('use needs at least one archetype id');
+  const picked = ids.map((id): Scored => {
+    const a = set.lib.archetypes.find((x) => x.id === id);
+    if (a) return { a, score: scored.find((s) => s.a === a)?.score ?? 0 };
+    if (set.catalog.components[id])
+      throw new UsageError(
+        `"${id}" is a component; use takes archetypes, and a component goes in a slot: ${run(`compose <archetype> --slot <slot>=${id}`)}`,
+      );
+    throw new UsageError(
+      `unknown archetype "${id}"; choose from ${run('archetypes')}`,
+      closest(
+        id,
+        set.lib.archetypes.map((x) => x.id),
+      ),
+    );
+  });
+  return {
+    roots: picked.filter((s) => s.a.unit !== 'module'),
+    modules: picked.filter((s) => s.a.unit === 'module'),
+  };
+}
+
+/** Where a module goes among the archetypes around it: a slot that asks for it by id, then the first that takes it. */
+function hostOf(graph: ArchetypeGraph, roots: readonly Scored[], module: string) {
+  const places = roots.flatMap(({ a }) => {
+    const slot = bestSlot(graph, a.id, module);
+    const fit = slot && graph.slots[a.id]?.[slot]?.fits.find((f) => f.id === module);
+    return fit ? [{ host: a.id, named: fit.named === true }] : [];
+  });
+  return (places.find((p) => p.named) ?? places[0])?.host;
 }
 
 export function planFor(
   set: ArchetypeSet,
   requirement: string,
-  opts: { mode?: 'cli' | 'mcp' } = {},
+  opts: { mode?: 'cli' | 'mcp'; use?: readonly string[] | undefined } = {},
 ): Plan {
   const text = requirement.trim();
   if (!text)
@@ -224,10 +265,13 @@ export function planFor(
   const part = saysSection(text);
   const byItself = ({ a }: Scored) =>
     a.unit !== 'frame' || (!part && words.describedBy(a.id).length > 0);
-  let { roots, modules } = pick(set, scored.filter(byItself), text, stems);
+  let { roots, modules } = opts.use
+    ? chosen(set, opts.use, scored)
+    : pick(set, scored.filter(byItself), text, stems, words);
   const best = Math.max(0, ...[...roots, ...modules].map((s) => s.score));
-  let near: NearArchetype[] = [];
+  let choices: Choices | undefined;
   if (
+    !opts.use &&
     !words.answeredBy(
       [...roots, ...modules].map((s) => s.a.id),
       best,
@@ -235,14 +279,12 @@ export function planFor(
   ) {
     roots = [];
     modules = [];
-    near = nearOf(set, scored, words);
+    choices = choicesOf(set);
   }
 
   const frame = roots.find((s) => s.a.unit === 'frame');
-  const sections = orderByFollows(
-    roots.filter((s) => s !== frame),
-    graph,
-  );
+  const others = roots.filter((s) => s !== frame);
+  const sections = opts.use ? others : orderByFollows(others, graph);
   // A section no slot of the frame takes is a page of its own, next to the frame.
   const inFrame = sections.filter((s) => frame && bestSlot(graph, frame.a.id, s.a.id));
   const alone = sections.filter((s) => !inFrame.includes(s));
@@ -252,12 +294,16 @@ export function planFor(
     if (slot) (slots[`${host}.${slot}`] ??= []).push(id);
   };
   if (frame) for (const s of inFrame) place(frame.a.id, s.a.id);
-  for (const m of roots.length ? modules : []) {
-    const host = [...roots].find((r) => bestSlot(graph, r.a.id, m.a.id));
-    if (host) place(host.a.id, m.a.id);
-  }
+  const loose = modules.filter((m) => {
+    const host = hostOf(graph, roots, m.a.id);
+    if (host) place(host, m.a.id);
+    return !host;
+  });
+  // In a choice of its own, what fits nowhere goes to `compose` too, which says so.
+  const inSequence = [...(frame && !opts.use ? [] : alone), ...(opts.use ? loose : [])];
   const composed = composeArchetypes(lib, graph, {
     ...(frame ? { root: frame.a.id } : {}),
+    ids: inSequence.map((s) => s.a.id),
     slots,
   });
   const placed = new Map(
@@ -269,7 +315,9 @@ export function planFor(
     return at && host ? [{ host, slot: at.slot }] : [];
   };
   const hint = { stems, score: new Map(scored.map((s) => [s.a.id, s.score])) };
-  const shown = roots.length ? [...(frame ? [frame] : []), ...inFrame, ...alone] : modules;
+  const shown = roots.length
+    ? [...(frame ? [frame] : []), ...inFrame, ...alone, ...(opts.use ? loose : [])]
+    : modules;
   const layout = shown.map((s) =>
     blueprintOf(set, s.a, pathOf(s.a.id), { placed, hint, expand: true }),
   );
@@ -277,38 +325,66 @@ export function planFor(
 
   const ids = shown.map((s) => s.a.id);
   const slotArgs = Object.entries(slots);
+  // What stands in no slot is named; of two modules that match equally well, the first.
+  const named = (roots.length ? inSequence : modules.slice(0, 1)).map((s) => s.a.id);
   const composeNext = !ids.length
     ? undefined
     : isMcp
-      ? `compose_archetypes(${JSON.stringify(frame ? { root: frame.a.id, slots } : { ids, ...(slotArgs.length ? { slots } : {}) })})`
+      ? `compose_archetypes(${JSON.stringify({
+          ...(frame ? { root: frame.a.id } : {}),
+          ...(named.length ? { ids: named } : {}),
+          ...(slotArgs.length ? { slots } : {}),
+        })})`
       : run(
           `compose ${[
-            ...(frame ? [`--root ${frame.a.id}`] : ids.slice(0, roots.length || 1)),
+            ...(frame ? [`--root ${frame.a.id}`] : []),
+            ...named,
             ...slotArgs.map(([slot, inIt]) => `--slot ${slot}=${inIt.join(',')}`),
           ].join(' ')}`,
         );
-  const firstComponents = components.slice(0, 6);
+  const quotedText = text.replaceAll('"', "'");
+  const useCall = isMcp
+    ? `plan(${JSON.stringify({ requirement: text, use: ['<id>'] })})`
+    : run(`plan "${quotedText}" --use <id,...>`);
+  const listCall = isMcp ? 'list_archetypes({ brief: true })' : run('archetypes');
+  const choose = choices
+    ? [
+        'Its words pick no archetype. Choose by meaning: this is what each one is best for, and the same work in another trade fits too.',
+        ...(choices.folded && isMcp
+          ? ['Open a family: list_archetypes({ unit, family, brief: true }).']
+          : []),
+        `Then: ${useCall}. If nothing there does this work, build it from the closest modules and components, and say in one line why nothing fits.`,
+      ].join(' ')
+    : `Picked by words, not by meaning. If what a pick is best for is not what you need, choose from the list (${listCall}) and run ${useCall}`;
+  const parts = choices
+    ? find(catalog, text, { limit: MAX_PARTS }).results.map(({ id, intent }) => ({ id, intent }))
+    : [];
+  const firstComponents = choices ? parts.map((p) => p.id) : components.slice(0, 6);
   const next = isMcp
     ? [
         ...(composeNext ? [composeNext] : []),
+        ...(choices ? [useCall] : []),
         ...(ids[0] ? [`component_info({ id: "${ids[0]}" })`] : []),
         ...(firstComponents[0]
           ? [`component_info({ id: "${firstComponents[0]}", depth: "api" })`]
-          : [`find_components(${JSON.stringify({ need: text })})`]),
+          : []),
+        ...(components.length ? [] : ['find_components({ need: "<one part of it>" })']),
         'check({ files: [...] })',
       ]
     : [
         ...(composeNext ? [composeNext] : []),
+        ...(choices ? [useCall] : []),
         ...(ids.length ? [run(`show ${ids.join(' ')}`)] : []),
-        firstComponents.length
-          ? run(`show ${firstComponents.join(' ')} --depth api`)
-          : run(`find "${text.replaceAll('"', "'")}"`),
+        ...(firstComponents.length ? [run(`show ${firstComponents.join(' ')} --depth api`)] : []),
+        ...(components.length ? [] : [run('find "<one part of it>"')]),
         run('check <files>'),
       ];
 
-  const all = [...roots, ...modules].toSorted((x, y) => y.score - x.score);
+  const all = [...roots, ...modules];
+  if (!opts.use) all.sort((x, y) => y.score - x.score);
   return {
     requirement: text,
+    ...(opts.use ? {} : { choose }),
     archetypes: all.flatMap(({ a, score }): PlannedArchetype[] => {
       const at = pathOf(a.id)[0];
       return [
@@ -317,36 +393,29 @@ export function planFor(
           name: a.name,
           unit: a.unit,
           summary: a.summary,
-          score,
+          bestFor: a.bestFor,
+          ...(opts.use ? {} : { score }),
           origin: set.origin[a.id] ?? CORE_ARCHETYPE_ORIGIN,
           ...(at ? { in: `${at.host.id}.${at.slot}` } : {}),
         },
       ];
     }),
-    near,
+    ...(choices ? { choices, parts } : {}),
+    ...(choices?.folded ? { near: nearOf(scored, words) } : {}),
     layout,
-    transitions: [
-      ...composed.slots.flatMap((p) => p.transitions),
-      ...composeArchetypes(lib, graph, { sequence: frame ? [] : ids.slice(0, roots.length) })
-        .transitions,
-    ],
+    transitions: [...composed.slots.flatMap((p) => p.transitions), ...composed.transitions],
+    diagnostics: opts.use ? composed.diagnostics : [],
     components,
-    notes: ids.length
-      ? [
-          ...(frame && alone.length
-            ? [
-                `${alone.map((s) => s.a.id).join(', ')} fits no slot of ${frame.a.id}: give it a page of its own.`,
-              ]
-            : []),
-          ...(!roots.length && modules.length > 1
-            ? ['Both modules match equally well: pick one.']
-            : []),
-        ]
-      : [
-          words.all.length
-            ? `No archetype covers this requirement: build it from components and the grammar.${near.length ? ' If a similar one is what you mean, compose it by id.' : ''}`
-            : 'The requirement has no English words to match; the catalog text is English.',
-        ],
+    notes: [
+      ...(frame && alone.length && !opts.use
+        ? [
+            `${alone.map((s) => s.a.id).join(', ')} fits no slot of ${frame.a.id}: give it a page of its own.`,
+          ]
+        : []),
+      ...(!roots.length && modules.length > 1 && !opts.use
+        ? ['Both modules match equally well: pick one.']
+        : []),
+    ],
     install: {
       npm: `npm install @caustic-ui/react${catalog.version.includes('-') ? '@next' : ''}`,
       add: components.length ? run(`add ${components.join(' ')} --install`) : '',
@@ -357,29 +426,36 @@ export function planFor(
 
 export function planLines(plan: Plan): string[] {
   const L = [`plan for "${plan.requirement}"`];
+  if (plan.choose)
+    L.push(
+      ...plan.archetypes.map((a) => `  ${a.unit} ${a.id} is best for: ${a.bestFor}`),
+      plan.choose,
+    );
+  if (plan.choices) {
+    L.push('', ...choiceLines(plan.choices));
+    if (plan.near?.length)
+      L.push(
+        '',
+        'these share words with the request, which does not make them right:',
+        ...plan.near.map((a) => `  ${a.unit} ${a.id}: ${a.bestFor}`),
+      );
+  }
   if (plan.layout.length)
     L.push(
+      '',
       'A line with - is a slot: what to put there (why), or what else fits. What it is for. {its box}. [id] is the component that builds a group.',
     );
   const laidOut = new Set<string>();
   for (const b of plan.layout) L.push('', ...blueprintLines(b, laidOut));
   if (plan.transitions.length)
     L.push('', 'between:', ...plan.transitions.map((t) => `  ${transitionLine(t)}`));
-  if (!plan.archetypes.length) {
-    L.push('', 'archetypes: none covers this requirement');
-    if (plan.near.length)
-      L.push(
-        '',
-        'similar, but does not cover this requirement:',
-        ...plan.near.map(
-          (a) =>
-            `  - ${a.unit} ${a.id} (mentions: ${a.mentions.join(', ')}; not: ${a.lacks.join(', ')}${originLabel('; ', a.origin)}): ${a.summary}`,
-        ),
-      );
-  }
+  if (plan.diagnostics.length) L.push('', ...diagnosticLines(plan.diagnostics));
   if (plan.notes.length) L.push('', ...plan.notes.map((n) => `note: ${n}`));
   L.push(
     '',
+    ...(plan.parts?.length
+      ? [`components that share words with it: ${plan.parts.map((p) => p.id).join(', ')}`]
+      : []),
     `install: ${plan.install.npm}${plan.install.add ? `, or copy the source: ${plan.install.add}` : ''}`,
     'next:',
     ...plan.next.map((n) => `  ${n}`),

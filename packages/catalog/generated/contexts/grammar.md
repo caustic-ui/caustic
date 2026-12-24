@@ -366,7 +366,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights. A region
 
 An archetype is a frame, a section or a module, described without components: a nested layout, what each of its slots takes, how many, and what stays when it is empty. The 32 archetypes are not printed here. Look them up:
 
-- **From a requirement:** `npx @caustic-ui/cli plan "<requirement>"` / MCP `plan` picks a frame when the request needs one, the sections for it, and a component or module for every slot.
+- **From a requirement:** `npx @caustic-ui/cli plan "<requirement>"` / MCP `plan` picks a frame when the request needs one, the sections for it, and a component or module for every slot. When its words pick nothing, it lists what each archetype is best for: choose by meaning and give the ids to `--use` (MCP `use`).
 - **By what you need:** `npx @caustic-ui/cli archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family <f>] [--inside <id> --slot <s>]` / MCP `list_archetypes`
 - **One in full:** `npx @caustic-ui/cli show <id>` / MCP `component_info` prints the layout, the picks for each slot, why it has this shape, what to keep, what may vary and the five content cases.
 - **Your own choice:** `npx @caustic-ui/cli compose <id…> [--slot <slot>=<archetype or component id>]` / MCP `compose_archetypes` puts them together and says what does not fit.

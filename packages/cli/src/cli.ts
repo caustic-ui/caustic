@@ -45,6 +45,7 @@ import {
 } from './info.ts';
 import { archetypeSources, sourcesText } from './origin.ts';
 import { promptCommand } from './prompt.ts';
+import { choiceLines, choicesOf, opensChoices } from './choose.ts';
 import { planFor, planLines } from './plan.ts';
 import { run } from './run.ts';
 import { componentOrArchetype, DEPTHS, showData, showText, type Depth } from './show.ts';
@@ -104,7 +105,7 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ],
   [
     'archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family f] [--surface m] [--density d] [--scroll s] [--after id] [--before id] [--inside id] [--slot s] [--q text] [--limit n]',
-    'find archetypes by what they are, by what goes before or after them, or by the slot they can stand in',
+    'every archetype by what it is best for, or the ones that match: by what they are, by what goes before or after them, or by the slot they can stand in',
   ],
   [
     'compose [--root id] <id…> [--slot name=id1,id2 | --slot host.name=id] (repeatable or `;`-separated)',
@@ -133,8 +134,8 @@ const USAGE: readonly (readonly [string, string?])[] = [
     'one prompt that installs and fits a component with its source',
   ],
   [
-    'plan "<requirement>"',
-    'a frame when the request needs one, the sections, and for every slot what to put there, why, and what else fits',
+    'plan "<requirement>" [--use id1,id2]',
+    'a frame when the request needs one, the sections, and for every slot what to put there, why, and what else fits; when its words pick nothing, the list to choose from by meaning. --use plans the archetypes you chose',
   ],
   [
     'mcp',
@@ -784,7 +785,7 @@ const COMMANDS: Record<
   tokens: { bools: ['values'], values: ['theme'] },
   grammar: { bools: [], values: [] },
   prompt: { bools: ['no-source'], values: ['registry'] },
-  plan: { bools: [], values: [] },
+  plan: { bools: [], values: ['use'] },
   mcp: { bools: [], values: [] },
   fonts: { bools: ['force'], values: ['dir', 'cwd'] },
   docs: { bools: [], values: [] },
@@ -869,8 +870,14 @@ export async function main(argv: string[]): Promise<number> {
         return 0;
       case 'archetypes': {
         const set = loadArchetypesForCli(catalog);
-        const res = runArchetypesQuery(set, queryOptionsFromParsed(p));
+        const opts = queryOptionsFromParsed(p);
+        const res = runArchetypesQuery(set, opts);
         if (asJson) json(archetypesData(res, set.origin));
+        else if (res.total > 0 && opensChoices(opts))
+          out([
+            ...choiceLines(choicesOf(set, opts)),
+            `next: ${run('plan "<requirement>" --use <id,...>')}; ${run('show <id>')}`,
+          ]);
         else out(archetypesLines(res, set));
         return 0;
       }
@@ -906,10 +913,12 @@ export async function main(argv: string[]): Promise<number> {
       case 'mcp':
         return await mcpCommand(catalog);
       case 'plan': {
-        const plan = planFor(loadArchetypesForCli(catalog), p.positionals.join(' '));
+        const plan = planFor(loadArchetypesForCli(catalog), p.positionals.join(' '), {
+          use: p.multiFlags?.use?.flatMap((ids) => ids.split(',')),
+        });
         if (asJson) json(plan);
         else out(planLines(plan));
-        return 0;
+        return plan.diagnostics.some((d) => d.severity === 'error') ? 1 : 0;
       }
       case 'info': {
         const set = loadArchetypesForCli(catalog);

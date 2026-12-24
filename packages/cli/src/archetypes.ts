@@ -30,6 +30,7 @@ import { closest, str, UsageError, type Parsed } from './args.ts';
 import {
   blueprintLines,
   blueprintOf,
+  diagnosticLines,
   transitionLine,
   type ArchetypeSet,
   type Blueprint,
@@ -321,12 +322,7 @@ export function composeLines(res: Composed): string[] {
   const lines = res.layout.flatMap((b, i) => [...(i ? [''] : []), ...blueprintLines(b, laidOut)]);
   if (transitions.length)
     lines.push('', 'between:', ...transitions.map((t) => `  ${transitionLine(t)}`));
-  if (res.diagnostics.length)
-    lines.push(
-      '',
-      'diagnostics:',
-      ...res.diagnostics.map((d) => `  [${d.severity.toUpperCase()}] ${d.code}: ${d.message}`),
-    );
+  if (res.diagnostics.length) lines.push('', ...diagnosticLines(res.diagnostics));
   const [first] = res.layout;
   lines.push(
     '',
@@ -337,16 +333,22 @@ export function composeLines(res: Composed): string[] {
 
 // ---- show one archetype ----
 
-/** The archetype whole, a pick for every slot, and every slot it can stand in itself. */
-type ShownArchetype = UnitArchetype & {
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+/**
+ * The archetype whole, a pick for every slot, and every slot it can stand in itself. Not its sample queries: choosing by
+ * meaning is measured with them.
+ */
+type ShownArchetype = DistributiveOmit<UnitArchetype, 'sampleQueries'> & {
   origin: string;
   blueprint: BlueprintNode;
   standsIn: string[];
 };
 
 export function archetypeData(set: ArchetypeSet, a: UnitArchetype): ShownArchetype {
+  const { sampleQueries: _sampleQueries, ...rest } = a;
   return {
-    ...a,
+    ...rest,
     origin: set.origin[a.id] ?? CORE_ARCHETYPE_ORIGIN,
     blueprint: blueprintOf(set, a).layout,
     standsIn: set.graph.standsIn[a.id] ?? [],

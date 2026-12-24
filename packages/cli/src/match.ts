@@ -23,9 +23,15 @@ export type RequestWords = {
   mentionedBy: (id: string) => string[];
   /** The words an archetype mentions in what it says it is (name, summary, bestFor), leaving out its keywords and slots. */
   describedBy: (id: string) => string[];
+  /** The words that name an archetype: its id, its name and its keywords, without the ones that only name a layout. */
+  namedBy: (id: string) => string[];
   /** Whether archetypes that were picked for the request, the best of them with `score`, answer it. */
   answeredBy: (ids: readonly string[], score: number) => boolean;
 };
+
+/** Words for how things are laid out. Many archetypes have them in their name, and they ask for none of them. */
+const LAYOUT_WORDS =
+  /^(app|page|screen|section|site|window|view|list|grid|index|flow|row|card|item|one)s?$/;
 
 const stemsOf = (...texts: string[]): Set<string> => new Set(texts.flatMap(tokenizeWords));
 
@@ -40,7 +46,11 @@ export function requestWords(archetypes: readonly UnitArchetype[], request: stri
       const roles = slotsOf(a.layout).map(({ slot }) => slot.role);
       return [
         a.id,
-        { described, all: new Set([...described, ...stemsOf(...a.keywords, ...roles)]) },
+        {
+          described,
+          named: stemsOf(a.id, a.name, ...a.keywords),
+          all: new Set([...described, ...stemsOf(...a.keywords, ...roles)]),
+        },
       ];
     }),
   );
@@ -57,6 +67,8 @@ export function requestWords(archetypes: readonly UnitArchetype[], request: stri
     all: [...written.values()],
     mentionedBy: (id) => words((s) => text.get(id)?.all.has(s) ?? false),
     describedBy: (id) => words((s) => text.get(id)?.described.has(s) ?? false),
+    namedBy: (id) =>
+      words((s) => text.get(id)?.named.has(s) ?? false).filter((w) => !LAYOUT_WORDS.test(w)),
     answeredBy: (ids, score) => {
       if (!ids.length || !stems.length) return false;
       const units = score / Math.log(1 + archetypes.length);
