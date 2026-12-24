@@ -61,11 +61,11 @@ type CalendarDayVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const calendarDayVariants: VariantFn<CalendarDayVariantAxes> = cva(
   [
     'group relative rounded-sm tabular-nums text-text outline-none transition-control',
-    'not-data-[today]:hover:bg-fill-hover focus-visible:z-10 focus-visible:focus-ring',
+    'not-data-[today]:not-data-[in-range]:not-data-[selected]:hover:bg-fill-hover focus-visible:z-10 focus-visible:focus-ring',
     'data-[today]:not-data-[selected]:not-data-[in-range]:bg-surface-muted data-[today]:not-data-[selected]:not-data-[in-range]:hover:bg-fill-selected',
-    'data-[in-range]:not-disabled:selected data-[in-range]:hover:bg-surface-inverse',
+    'data-[in-range]:not-disabled:selected',
     // The selected endpoints: the ink solid, hover included.
-    'data-[selected]:bg-surface-inverse data-[selected]:text-text-inverse data-[selected]:hover:bg-surface-inverse',
+    'data-[selected]:bg-surface-inverse data-[selected]:text-text-inverse',
     'data-[span]:not-data-[segment-start]:rounded-l-none data-[span]:not-data-[segment-end]:rounded-r-none',
     'data-[selected]:font-medium',
     'disabled:pointer-events-none disabled:text-text-disabled',
@@ -98,5 +98,5 @@ export const calendarPickerColumnVariants: StaticVariantFn = cva(
 
 /** A month or year row: 32px, sm radius, fill-hover on hover; the shown month and year use the selected utility. */
 export const calendarPickerOptionVariants: StaticVariantFn = cva(
-  'flex h-control-lg shrink-0 cursor-default select-none items-center rounded-sm px-12 py-4 text-body tabular-nums text-text outline-none transition-control hover:bg-fill-hover focus-visible:focus-ring data-[selected]:selected data-[selected]:hover:bg-surface-inverse',
+  'flex h-control-lg shrink-0 cursor-default select-none items-center rounded-sm px-12 py-4 text-body tabular-nums text-text outline-none transition-control not-data-[selected]:hover:bg-fill-hover focus-visible:focus-ring data-[selected]:selected',
 );

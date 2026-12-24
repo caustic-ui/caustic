@@ -685,8 +685,8 @@
   --color-text: var(--cs-color-text-inverse);
   --cs-color-text-secondary: color-mix(in oklab, var(--cs-color-text-inverse) 72%, var(--cs-color-surface-inverse));
   --color-text-secondary: color-mix(in oklab, var(--cs-color-text-inverse) 72%, var(--cs-color-surface-inverse));
-  --cs-color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 56%, var(--cs-color-surface-inverse));
-  --color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 56%, var(--cs-color-surface-inverse));
+  --cs-color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
+  --color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
   /* controls inside (checks, ticks, boxes) read the Tailwind twins; the raw --cs-color-* stay, so a swatch that shows a
      token's colour as content keeps the real colour */
   --color-surface-inverse: var(--cs-color-text-inverse);

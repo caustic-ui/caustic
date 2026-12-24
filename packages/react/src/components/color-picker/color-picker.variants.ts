@@ -54,9 +54,9 @@ export const colorPickerTypesVariants: StaticVariantFn = cva([
 export const colorPickerTypeVariants: StaticVariantFn = cva([
   'grid size-control-md shrink-0 cursor-pointer place-items-center rounded-sm text-text-tertiary outline-none',
   'transition-control press-sm',
-  'hover:bg-fill-hover hover:text-text focus-visible:focus-ring',
+  'not-aria-checked:hover:bg-fill-hover hover:text-text focus-visible:focus-ring',
   // Checked inverts (selected utility: ink fill, paper glyph, no edge); disabled drops the inversion to disabled colour.
-  'aria-checked:not-disabled:selected aria-checked:not-disabled:hover:bg-surface-inverse',
+  'aria-checked:not-disabled:selected',
   'disabled:cursor-default disabled:text-text-disabled disabled:hover:bg-transparent disabled:aria-checked:bg-surface-muted',
   '[&_svg]:size-icon-only-small',
 ]);

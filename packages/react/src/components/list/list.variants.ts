@@ -357,10 +357,10 @@ export const listTrayVariants: StaticVariantFn = cva('absolute inset-y-0 end-0 f
 
 /**
  * One tray action: icon over a short label, 72px wide, full row height. The tray clips, so the focus band sits inside the edge. Filled with surface-inverse ink; hover and press
- * overlay fill-hover / fill-pressed. The action has no status colour or variant: the tray is one neutral control.
+ * step it as the solid Button does (a neutral fill is opaque and would cover the ink and its label). The action has no status colour or variant: the tray is one neutral control.
  */
 export const listActionVariants: StaticVariantFn = cva(
-  'relative grid w-list-badge-w flex-none cursor-pointer place-content-center place-items-center gap-4 border-0 bg-surface-inverse font-ui text-caption font-medium text-text-inverse outline-none after:pointer-events-none after:absolute after:inset-0 hover:after:bg-fill-hover active:after:bg-fill-pressed focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
+  'relative grid w-list-badge-w flex-none cursor-pointer place-content-center place-items-center gap-4 border-0 bg-surface-inverse font-ui text-caption font-medium text-text-inverse outline-none transition-control hover:opacity-85 active:opacity-80 focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
 );
 
 export const listActionIconVariants: StaticVariantFn = cva(

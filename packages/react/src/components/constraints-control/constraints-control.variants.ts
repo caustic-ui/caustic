@@ -92,7 +92,7 @@ export const constraintsListboxVariants: StaticVariantFn = cva(
 
 /** One option; the selected one inverts (selected utility). */
 export const constraintsOptionVariants: StaticVariantFn = cva(
-  'flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none hover:bg-fill-hover focus-visible:focus-ring aria-selected:not-disabled:selected aria-selected:not-disabled:hover:bg-surface-inverse transition-control press',
+  'flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none not-aria-selected:hover:bg-fill-hover focus-visible:focus-ring aria-selected:not-disabled:selected transition-control press',
 );
 
 export const constraintsColumnVariants: StaticVariantFn = cva('grid gap-8');

@@ -1485,7 +1485,7 @@ function tailwindTheme() {
 ${[
   ['text', inkMix(100)],
   ['text-secondary', inkMix(72)],
-  ['text-tertiary', inkMix(56)],
+  ['text-tertiary', inkMix(64)],
 ]
   .flatMap(([k, to]) => [`  --${P}-color-${k}: ${to};`, `  --color-${k}: ${to};`])
   .join('\n')}
