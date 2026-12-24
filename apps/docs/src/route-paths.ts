@@ -14,6 +14,8 @@ export type Route =
   | { page: 'home' }
   | { page: 'showcase' }
   | { page: 'icons' }
+  | { page: 'archetypes' }
+  | { page: 'archetype'; id: string }
   | { page: 'install' }
   | { page: 'principles' }
   | { page: 'design-language' }
@@ -230,6 +232,29 @@ export const ROUTE_METAS: readonly RouteMetaEntry[] = [
     route: () => ({ page: 'showcase' }),
   },
   {
+    id: 'archetypes',
+    path: 'docs/archetypes',
+    layout: 'docs',
+    title: 'Archetypes | Caustic',
+    description: `${SITE_META.archetypeCount} layouts for whole screens, their sections and the items in them, each drawn and explained slot by slot.`,
+    prerender: true,
+    schema: 'TechArticle',
+    markdown: 'grammar.md',
+    source: 'src/pages/archetypes.tsx',
+    route: () => ({ page: 'archetypes' }),
+  },
+  {
+    id: 'archetype',
+    path: 'docs/archetypes/:id',
+    layout: 'docs',
+    title: 'Archetype | Caustic',
+    description: 'The layout, the slots and the method of one Caustic archetype.',
+    prerender: true,
+    schema: 'TechArticle',
+    source: 'src/pages/archetypes.tsx',
+    route: (params) => ({ page: 'archetype', id: params.id ?? '' }),
+  },
+  {
     id: 'icons',
     path: 'docs/icons',
     aliases: ['icons'],
@@ -332,6 +357,8 @@ export function keyOfRoute(route: Route): { readonly id: string; readonly params
       return { id: 'foundation', params: { slug: route.slug } };
     case 'component':
       return { id: 'component', params: { id: route.id } };
+    case 'archetype':
+      return { id: 'archetype', params: { id: route.id } };
     case 'not-found':
       return {
         id: route.scope === 'docs' ? DOCS_NOT_FOUND_META.id : NOT_FOUND_META.id,
@@ -367,6 +394,7 @@ export const hrefFor: {
   readonly home: string;
   readonly showcase: string;
   readonly icons: string;
+  readonly archetypes: string;
   readonly agents: string;
   readonly install: string;
   readonly principles: string;
@@ -374,6 +402,7 @@ export const hrefFor: {
   readonly changelog: string;
   readonly foundation: (slug: string) => string;
   readonly component: (id: string) => string;
+  readonly archetype: (id: string) => string;
 } = {
   site: pathFor({ page: 'landing' }),
   pricing: pathFor({ page: 'pricing' }),
@@ -381,6 +410,7 @@ export const hrefFor: {
   home: pathFor({ page: 'home' }),
   showcase: pathFor({ page: 'showcase' }),
   icons: pathFor({ page: 'icons' }),
+  archetypes: pathFor({ page: 'archetypes' }),
   agents: pathFor({ page: 'agents' }),
   install: pathFor({ page: 'install' }),
   principles: pathFor({ page: 'principles' }),
@@ -388,6 +418,7 @@ export const hrefFor: {
   changelog: pathFor({ page: 'changelog' }),
   foundation: (slug: string) => pathFor({ page: 'foundation', slug }),
   component: (id: string) => pathFor({ page: 'component', id }),
+  archetype: (id: string) => pathFor({ page: 'archetype', id }),
 };
 
 export interface SiteNavItem {
