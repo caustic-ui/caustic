@@ -37,24 +37,24 @@ export const SCROLL_MODELS = [
 ] as const;
 export type ScrollModel = (typeof SCROLL_MODELS)[number];
 
-export const ZONE_SURFACES = ['bg-bg', 'bg-bg-sunken', 'bg-surface', 'bg-surface-raised'] as const;
-export type ZoneSurface = (typeof ZONE_SURFACES)[number];
+export const BOX_SURFACES = ['bg-bg', 'bg-bg-sunken', 'bg-surface', 'bg-surface-raised'] as const;
+export type BoxSurface = (typeof BOX_SURFACES)[number];
 
-export const ZONE_EMPHASES = ['focal', 'primary', 'supporting', 'chrome'] as const;
-export type ZoneEmphasis = (typeof ZONE_EMPHASES)[number];
+export const SLOT_EMPHASES = ['focal', 'primary', 'supporting', 'chrome'] as const;
+export type SlotEmphasis = (typeof SLOT_EMPHASES)[number];
 
-/** A zone rests on ghost (no fill of its own) or soft (a quiet fill). solid belongs to an action, never to a region. */
-export const ZONE_RUNGS = ['ghost', 'soft'] as const;
-export type ZoneRung = (typeof ZONE_RUNGS)[number];
+/** A box rests on ghost (no fill of its own) or soft (a quiet fill). solid belongs to an action, never to a region. */
+export const BOX_RUNGS = ['ghost', 'soft'] as const;
+export type BoxRung = (typeof BOX_RUNGS)[number];
 
-export const ZONE_BORDERS = [
+export const BOX_BORDERS = [
   'none',
   'hairline',
   'divider-top',
   'divider-bottom',
   'concentric-tray',
 ] as const;
-export type ZoneBorder = (typeof ZONE_BORDERS)[number];
+export type BoxBorder = (typeof BOX_BORDERS)[number];
 
 export const MIX_RELATIONS = ['stack-band', 'contains', 'nest-inside', 'companion-pane'] as const;
 export type MixRelation = (typeof MIX_RELATIONS)[number];

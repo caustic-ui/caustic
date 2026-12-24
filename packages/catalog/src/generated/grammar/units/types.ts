@@ -13,10 +13,10 @@ import type {
   ArchetypeMixRule,
   ScrollModel,
   SurfaceMode,
-  ZoneBorder,
-  ZoneEmphasis,
-  ZoneRung,
-  ZoneSurface,
+  BoxBorder,
+  SlotEmphasis,
+  BoxRung,
+  BoxSurface,
 } from './vocab.ts';
 
 export const UNITS = ['frame', 'section', 'module', 'component'] as const;
@@ -129,11 +129,11 @@ export interface SlotCount {
  * stands between the items: the first one has none.
  */
 export interface UnitBox {
-  surface?: ZoneSurface;
-  rung?: ZoneRung;
+  surface?: BoxSurface;
+  rung?: BoxRung;
   pad?: SpaceRoleOrNone;
   radius?: RadiusTokenId;
-  border?: ZoneBorder;
+  border?: BoxBorder;
   measure?: MeasureToken;
   /** The type pairing of this part (TL3), when the archetype uses more than one. */
   typography?: string;
@@ -151,7 +151,7 @@ export interface UnitSlot<Fill> extends UnitBox {
   id: string;
   /** What this place says or does, in one sentence. */
   role: string;
-  emphasis: ZoneEmphasis;
+  emphasis: SlotEmphasis;
   /** What may stand here, the best fit first. */
   takes: readonly [Fill, ...Fill[]];
   count?: SlotCount;

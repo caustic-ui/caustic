@@ -2,10 +2,10 @@
 // How the boxes of a layout stand inside each other, within one archetype and across the slot that holds another one.
 import type { SpaceRoleOrNone } from '../grammar-values.ts';
 import type { AnyFill, UnitArchetype, UnitBox, UnitLayout } from './types.ts';
-import type { ZoneRung } from './vocab.ts';
+import type { BoxRung } from './vocab.ts';
 
 /** The rung of a box: the one it states, else ghost on the page background and soft on any other surface. */
-export const boxRung = (b: UnitBox): ZoneRung =>
+export const boxRung = (b: UnitBox): BoxRung =>
   b.rung ?? (b.surface === undefined || b.surface === 'bg-bg' ? 'ghost' : 'soft');
 
 /** The box paints a surface of its own. A ghost box only names the surface it rests on. */

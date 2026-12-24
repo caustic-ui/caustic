@@ -2094,7 +2094,7 @@
 }
 
 /* The drawing, steps 01 to 05. Each stage adds to the same sheet and nothing
-   on it overlaps: zones, then the picked archetypes, then rules, parts, fills. */
+   on it overlaps: places, then the picked archetypes, then rules, parts, fills. */
 .cx-wire {
   position: absolute;
   inset: 0;
@@ -2105,8 +2105,8 @@
   opacity: 0;
 }
 
-/* 01 Plan: four named zones, dashed because nothing is decided yet. */
-.cx-zone {
+/* 01 Plan: four named places, dashed because nothing is decided yet. */
+.cx-place {
   position: absolute;
   border: var(--cx-ln) dashed color-mix(in oklab, var(--cs-color-text) 45%, transparent);
   border-radius: 12px;
@@ -2115,16 +2115,16 @@
     border-color 0.5s var(--cx-ease);
 }
 
-.cx-build[data-arch] .cx-zone {
+.cx-build[data-arch] .cx-place {
   border-style: solid;
   border-color: color-mix(in oklab, var(--cs-color-text) 24%, transparent);
 }
 
-.cx-build[data-comp] .cx-zone {
+.cx-build[data-comp] .cx-place {
   opacity: 0;
 }
 
-.cx-zone-label {
+.cx-place-label {
   position: absolute;
   top: 8px;
   left: 12px;
@@ -2136,25 +2136,25 @@
   white-space: nowrap;
 }
 
-.cx-zone-label span {
+.cx-place-label span {
   grid-area: 1 / 1;
   transition: opacity var(--cs-duration-slow);
 }
 
-.cx-zone-label span:last-child {
+.cx-place-label span:last-child {
   opacity: 0;
   color: var(--cx-ink);
 }
 
-.cx-build[data-arch] .cx-zone-label span:first-child {
+.cx-build[data-arch] .cx-place-label span:first-child {
   opacity: 0;
 }
 
-.cx-build[data-arch] .cx-zone-label span:last-child {
+.cx-build[data-arch] .cx-place-label span:last-child {
   opacity: 1;
 }
 
-/* 02 Archetypes: twelve layouts in the open zone, two of them picked. */
+/* 02 Archetypes: twelve layouts in the open place, two of them picked. */
 .cx-thumb {
   position: absolute;
   border: var(--cx-ln) solid color-mix(in oklab, var(--cs-color-text) 50%, transparent);
@@ -2216,7 +2216,7 @@
   transition-delay: 1.3s;
 }
 
-/* 03 Compose: the zones resolve into hairlines, drawn one after another. */
+/* 03 Compose: the places resolve into hairlines, drawn one after another. */
 .cx-rule {
   position: absolute;
   background: color-mix(in oklab, var(--cs-color-text) 42%, transparent);
@@ -2307,13 +2307,13 @@
 /* A new loop starts from a clean sheet, not from the last one coming apart. */
 .cx-build[data-step='0'] .cx-rule,
 .cx-build[data-step='0'] .cx-part,
-.cx-build[data-step='0'] .cx-zone,
-.cx-build[data-step='0'] .cx-zone-label span {
+.cx-build[data-step='0'] .cx-place,
+.cx-build[data-step='0'] .cx-place-label span {
   transition: none;
 }
 
-/* The plan arrives zone by zone. */
-.cx-build[data-step='0'] .cx-zone {
+/* The plan arrives place by place. */
+.cx-build[data-step='0'] .cx-place {
   animation: cx-fade 0.5s var(--cx-ease) both;
   animation-delay: calc(150ms + var(--i) * 120ms);
 }
@@ -3163,7 +3163,7 @@
   .cx-kit-rail[data-state='run'],
   .cx-build[data-check][data-phase='clean'] .cx-grid,
   .cx-build[data-check] .cx-find,
-  .cx-build[data-step='0'] .cx-zone,
+  .cx-build[data-step='0'] .cx-place,
   .cx-site .cx-sys-ticks,
   .cx-site .cx-sys-lens,
   .cx-site .cx-sys-pulse,
@@ -3193,8 +3193,8 @@
   .cx-real.cx-shot,
   .cx-beam,
   .cx-wire,
-  .cx-zone,
-  .cx-zone-label span,
+  .cx-place,
+  .cx-place-label span,
   .cx-thumb,
   .cx-thumb-cap,
   .cx-rule,

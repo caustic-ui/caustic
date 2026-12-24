@@ -14,10 +14,10 @@ import {
   MIX_RELATIONS,
   SCROLL_MODELS,
   SURFACE_MODES,
-  ZONE_BORDERS,
-  ZONE_EMPHASES,
-  ZONE_RUNGS,
-  ZONE_SURFACES,
+  BOX_BORDERS,
+  SLOT_EMPHASES,
+  BOX_RUNGS,
+  BOX_SURFACES,
   type ArchetypeMixRule,
 } from './vocab.ts';
 import { slotCountProblem } from './rules.ts';
@@ -121,11 +121,11 @@ const NO_FILL = missing(
 
 const pairing = z.string().regex(/^TL3-\d+$/, { error: 'write a type pairing id, such as TL3-1' });
 const box = {
-  surface: z.enum(ZONE_SURFACES).exactOptional(),
-  rung: z.enum(ZONE_RUNGS).exactOptional(),
+  surface: z.enum(BOX_SURFACES).exactOptional(),
+  rung: z.enum(BOX_RUNGS).exactOptional(),
   pad: InsetRoleRef.exactOptional(),
   radius: z.enum(RADIUS_TOKENS).exactOptional(),
-  border: z.enum(ZONE_BORDERS).exactOptional(),
+  border: z.enum(BOX_BORDERS).exactOptional(),
   measure: z.enum(MEASURE_TOKENS).exactOptional(),
   typography: pairing.exactOptional(),
   grow: flag,
@@ -147,7 +147,7 @@ function layoutOf<Fill>(fill: z.ZodType<Fill>): z.ZodType<UnitLayout<Fill>> {
     kind: z.literal('slot'),
     id: kebabId,
     role: text('say in one sentence what this place says or does'),
-    emphasis: z.enum(ZONE_EMPHASES),
+    emphasis: z.enum(SLOT_EMPHASES),
     takes: z.tuple([fill], fill),
     count: slotCount.exactOptional(),
     optional: flag,

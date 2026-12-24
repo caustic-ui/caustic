@@ -14,7 +14,7 @@ import { cssVars } from './tokens.ts';
  *   - The left column is only the plan, 01 to 06.
  *   - The right column is the brief and, under it, the screen being built.
  *   - The drawing is one sheet assembled in stages that never overlap: the
- *     plan's named zones, the archetypes picked from twelve, the composed
+ *     plan's named places, the archetypes picked from twelve, the composed
  *     rules and rhythm, the components as outlines, the tokens filling them in.
  *   - Step 06 swaps the drawing for the two real files. The drifted screen
  *     (settings.drift.tsx) shows the findings `caustic check` prints for it,
@@ -75,17 +75,17 @@ function place(box: Box): CSSProperties {
   return { left: box.x, top: box.y, width: box.w, height: box.h };
 }
 
-interface Zone extends Box {
+interface Place extends Box {
   readonly plan: string;
-  readonly zone: string;
+  readonly slot: string;
 }
 
 /** 01 Plan and 02 Archetypes: four regions that never touch. */
-const ZONES: readonly Zone[] = [
-  { x: 16, y: 16, w: 208, h: 668, plan: 'navigation', zone: 'navigation-pane' },
-  { x: 288, y: 24, w: 844, h: 76, plan: 'heading', zone: 'work-stage' },
-  { x: 288, y: 124, w: 844, h: 416, plan: 'sections', zone: 'section-band' },
-  { x: 288, y: 572, w: 844, h: 80, plan: 'actions', zone: 'inline-row' },
+const PLACES: readonly Place[] = [
+  { x: 16, y: 16, w: 208, h: 668, plan: 'navigation', slot: 'navigation-pane' },
+  { x: 288, y: 24, w: 844, h: 76, plan: 'heading', slot: 'work-stage' },
+  { x: 288, y: 124, w: 844, h: 416, plan: 'sections', slot: 'section-band' },
+  { x: 288, y: 572, w: 844, h: 80, plan: 'actions', slot: 'inline-row' },
 ];
 
 /** 02 Archetypes: twelve layouts as thumbnails, two of them picked. */
@@ -486,15 +486,15 @@ export function ToolkitVignette(): JSX.Element {
               <span className="cx-beam" />
 
               <div className="cx-wire">
-                {ZONES.map((zone, i) => (
+                {PLACES.map((at, i) => (
                   <span
-                    key={zone.plan}
-                    className="cx-zone"
-                    style={{ ...place(zone), ...cssVars({ '--i': i }) }}
+                    key={at.plan}
+                    className="cx-place"
+                    style={{ ...place(at), ...cssVars({ '--i': i }) }}
                   >
-                    <span className="cx-zone-label">
-                      <span>{zone.plan}</span>
-                      <span>{zone.zone}</span>
+                    <span className="cx-place-label">
+                      <span>{at.plan}</span>
+                      <span>{at.slot}</span>
                     </span>
                   </span>
                 ))}
