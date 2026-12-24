@@ -437,6 +437,12 @@ void describe('caustic mcp with an archetype pack', () => {
       const fromCli: unknown = JSON.parse(runCli(env, 'plan', requirement, '--json').stdout);
       assert.deepEqual(field(planned, 'archetypes'), field(fromCli, 'archetypes'));
 
+      const requirementNone = 'kanban board for issues';
+      const none: unknown = JSON.parse((await tool('plan', { requirement: requirementNone })).body);
+      assert.deepEqual(field(none, 'archetypes'), []);
+      const noneCli: unknown = JSON.parse(runCli(env, 'plan', requirementNone, '--json').stdout);
+      assert.deepEqual(field(none, 'near'), field(noneCli, 'near'));
+
       const disc: unknown = JSON.parse((await tool('discover_components', {})).body);
       assert.deepEqual(field(disc, 'archetypeSources'), [
         { name: 'core', archetypes: expectedArchetypeCount },

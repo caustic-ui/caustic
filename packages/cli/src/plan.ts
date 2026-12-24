@@ -13,6 +13,7 @@ import {
 import { UsageError } from './args.ts';
 import { find, isStudioQuery } from './find.ts';
 import { graphForCatalog } from './info.ts';
+import { requestWords } from './match.ts';
 import { CORE_ARCHETYPE_ORIGIN, originLabel, type ArchetypeOrigins } from './origin.ts';
 import { run } from './run.ts';
 
@@ -53,6 +54,17 @@ export type PlannedArchetype = {
   origin: string;
 };
 
+/** An archetype that shares words with a request it does not cover. */
+export type NearArchetype = {
+  id: string;
+  name: string;
+  summary: string;
+  origin: string;
+  /** The words of the request it mentions, and the ones it does not. */
+  mentions: string[];
+  lacks: string[];
+};
+
 export type PlanTransition = {
   from: string;
   to: string;
@@ -69,7 +81,9 @@ export type PlanCategoryGroup = {
 
 export type Plan = {
   requirement: string;
+  /** Empty when no archetype covers the requirement; `near` then lists up to three that share words with it. */
   archetypes: PlannedArchetype[];
+  near: NearArchetype[];
   transitions: PlanTransition[];
   byCategory: PlanCategoryGroup[];
   notes: string[];
@@ -79,6 +93,8 @@ export type Plan = {
 };
 
 const MAX_PROMPTS = 6;
+const MAX_NEAR = 3;
+
 function toPlannedArchetype(a: CatalogArchetype, score: number, origin: string): PlannedArchetype {
   return {
     id: a.id,
@@ -115,6 +131,9 @@ function scoreArchetypes(
     toPlannedArchetype(archetype, score, origin[archetype.id] ?? CORE_ARCHETYPE_ORIGIN),
   );
 }
+
+/** A frame gives a window its places. Its keywords name what people put in it, not what it is. */
+const isFrame = (a: PlannedArchetype): boolean => a.tier === 'app-frame';
 
 function toPlanComponent(c: CatalogComponent, category: string): PlanComponent {
   return {
@@ -291,11 +310,15 @@ export function planFor(
 
   const resolvedGraph = opts.graph ?? graphForCatalog(catalog);
 
-  const rankedArchetypes = scoreArchetypes(catalog, requirementText, opts.origin ?? {});
-  const picked: PlannedArchetype[] = [];
+  const words = requestWords(catalog.archetypes ?? [], requirementText);
+  const scored = scoreArchetypes(catalog, requirementText, opts.origin ?? {}).filter(
+    (a) => a.score > 0,
+  );
+  const rankedArchetypes = scored.filter((a) => !isFrame(a) || words.describedBy(a.id).length > 0);
+  let picked: PlannedArchetype[] = [];
   const transitions: PlanTransition[] = [];
   const primary = rankedArchetypes[0];
-  if (primary && primary.score > 0) {
+  if (primary) {
     picked.push(primary);
     const minSecondaryScore = Math.max(1.5, primary.score * 0.4);
     for (const candidate of rankedArchetypes) {
@@ -312,15 +335,29 @@ export function planFor(
         picked.push(candidate);
       }
     }
-  } else {
-    // Fallback to M1 borderless-ruled-flow when no strong archetype match exists.
-    const fallback: CatalogArchetype | undefined =
-      (catalog.archetypes ?? []).find((a) => a.id === 'borderless-ruled-flow') ??
-      catalog.archetypes?.[0];
-    if (fallback)
-      picked.push(
-        toPlannedArchetype(fallback, 0, opts.origin?.[fallback.id] ?? CORE_ARCHETYPE_ORIGIN),
-      );
+  }
+  let near: NearArchetype[] = [];
+  if (
+    !words.answeredBy(
+      picked.map((a) => a.id),
+      primary?.score ?? 0,
+    )
+  ) {
+    picked = [];
+    near = scored
+      .map((a) => {
+        const mentions = words.mentionedBy(a.id);
+        return {
+          id: a.id,
+          name: a.name,
+          summary: a.summary,
+          origin: a.origin,
+          mentions,
+          lacks: words.all.filter((w) => !mentions.includes(w)),
+        };
+      })
+      .filter((a) => a.mentions.length > 0)
+      .slice(0, MAX_NEAR);
   }
 
   const pickedFrame = picked.find((a) => a.tier === 'app-frame');
@@ -388,7 +425,11 @@ export function planFor(
   const avoidNotes = picked.flatMap((a) => a.avoid);
   const notes = [
     ...new Set([
-      'Compose freely from vendorless Zone Blueprints (topology + zones + transitions) instead of fixed recipes.',
+      picked.length
+        ? 'Compose freely from vendorless Zone Blueprints (topology + zones + transitions) instead of fixed recipes.'
+        : words.all.length
+          ? `No archetype covers this requirement: build the screen from components and the spatial grammar.${near.length ? ' If a similar one is what you mean, compose it by id.' : ''}`
+          : 'The requirement has no English words to match; the catalog text is English.',
       ...avoidNotes,
     ]),
   ];
@@ -435,6 +476,7 @@ export function planFor(
   return {
     requirement: requirementText,
     archetypes: orderedArchetypes,
+    near,
     transitions,
     byCategory,
     notes,
@@ -460,6 +502,16 @@ export function planLines(plan: Plan): string[] {
         `      spatial: ${a.spatialSignature}`,
         `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, rung=${zoneRung(z)}, pad=${z.pad}${z.measure ? `, ${z.measure}` : ''})`).join(' | ')}`,
       );
+    }
+  }
+  if (!plan.archetypes.length) {
+    L.push('', 'archetypes: none covers this requirement');
+    if (plan.near.length) {
+      L.push('', 'similar, but does not cover this requirement:');
+      for (const a of plan.near)
+        L.push(
+          `  - ${a.id} (mentions: ${a.mentions.join(', ')}; not: ${a.lacks.join(', ')}${originLabel('; ', a.origin)}): ${a.summary}`,
+        );
     }
   }
   if (plan.transitions.length) {
