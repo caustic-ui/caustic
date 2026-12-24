@@ -797,26 +797,6 @@
       ]
     },
     {
-      "id": "context-analytics",
-      "kind": "component",
-      "title": "context-analytics",
-      "files": [
-        "components/context-analytics/context-analytics.tsx",
-        "components/context-analytics/context-analytics.variants.ts",
-        "components/context-analytics/index.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "hook-use-controllable-state",
-        "lib-cn",
-        "lib-common-props",
-        "lib-css-vars",
-        "lib-cva-types"
-      ]
-    },
-    {
       "id": "copy-line",
       "kind": "component",
       "title": "copy-line",
@@ -2798,6 +2778,7 @@
       "registryDependencies": [
         "hook-use-controllable-state",
         "hook-use-indicator",
+        "hook-use-scroll-focus",
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",

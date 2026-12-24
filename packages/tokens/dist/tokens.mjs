@@ -4221,7 +4221,6 @@ export default {
       "toolbar-item": 34,
       "toolbar-item-md": 30,
       "cursor": 18,
-      "rounds-h": 80,
       "model-menu-w": 300,
       "thumb-h": 44,
       "index-badge": 22,

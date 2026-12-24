@@ -22,9 +22,6 @@
   ],
   "designAllow": {
     "$comment": "Owner-approved design exceptions to a geometry rule: rule -> component id -> reason. Hits stay visible as warnings.",
-    "geometry.container-no-full-radius": {
-      "context-analytics": "contextAnalyticsComposition is a 6-12px stacked progress-bar pill track, not a content container."
-    },
     "geometry.size-family-coupling": {
       "select": "Select trigger intentionally keeps a fixed text-body label across sm/md/lg field heights."
     }

@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.2",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
-  "dsFingerprint": "5f108d0c167f",
+  "dsFingerprint": "2583a3f7ac4c",
   "inputs": {
     "packages/catalog/package.json": "0130ce56771d84f678879b11b31c8edd09d54c907c864505e2e2c6f7be71897f",
     "packages/icons/package.json": "9c27128e4094902e1db7da96dc35a1746f551fbfc37e4abd0ac603b71f3880b2",
@@ -13,8 +13,8 @@
     "packages/ir/src/foundation/base.css": "9f49b0737fa8708680c9c79854df897b8d89f59f234a62f8e8def3ce16c7f103",
     "packages/ir/src/foundation/principles.json": "c63db1452602cdcf8474aee44caabea1805dcd797114cf16bfe91c3688641807",
     "packages/ir/src/foundation/space-role-grammar.ts": "b7a98c9db7bcc802a9a0810958673e85711d9bb0059f36b304005dd67c385a0a",
-    "packages/ir/src/foundation/style-vocab.ts": "b98cd3b10d15ae1a4642ef0c6fb8c61ba58a061d9b31b0580c3b2ced2ff894e4",
-    "packages/ir/src/foundation/tokens.mjs": "df68195802ddc69016df629bbcb461227a64a4fc7f7204205870e2cab32876dc",
+    "packages/ir/src/foundation/style-vocab.ts": "35b558011c4c81b54040809956158c998e3a01e5646ec68c6a190e0e003abca3",
+    "packages/ir/src/foundation/tokens.mjs": "a78453b458c924bb52c59b8d964cba8eaa771e413683dede2cefb0671f92b4fa",
     "packages/ir/src/foundation/usage.mjs": "10baad9deb43a4924d878ab7a9fb6a762ba4bb3a4d4dd9ae7f1f19ff0716f949",
     "packages/ir/src/grammar/archetypes/_schema.ts": "99864ef8a5a8d2f52353f53f930f15337fa62b69a27b0291e73f9957b58b5149",
     "packages/ir/src/grammar/archetypes/asymmetric-narrative-chapter.ts": "5745e0a18d8345d9481b3404a426f587b27bc9e5b2cc66a86191a69632fc66b7",

@@ -841,8 +841,7 @@ export const size = {
     'toolbar-item': 34,
     'toolbar-item-md': 30,
     cursor: 18,
-    // Fixed geometry found during implementation: feature visual, analytics columns, model menu, thumbnails, badges.
-    'rounds-h': 80,
+    // Fixed geometry found during implementation: feature visual, model menu, thumbnails, badges.
     'model-menu-w': 300,
     'thumb-h': 44,
     'index-badge': 22,

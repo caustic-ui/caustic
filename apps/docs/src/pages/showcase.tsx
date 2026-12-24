@@ -165,7 +165,7 @@ export function ShowcasePage(): JSX.Element {
       className={
         fullscreen
           ? 'fixed inset-0 z-50 flex flex-col overflow-hidden bg-bg-sunken font-ui text-text'
-          : 'overflow-clip rounded-xl border border-border-subtle bg-bg-sunken font-ui text-text'
+          : 'overflow-clip rounded-xl bg-bg-sunken font-ui text-text'
       }
     >
       <AppShell
@@ -268,7 +268,7 @@ export function ShowcasePage(): JSX.Element {
 
           {/* Compact Nested Shell Quota Meter */}
           <div className="shrink-0 p-8">
-            <div className="grid gap-8 rounded-lg border border-border-subtle bg-surface p-12">
+            <div className="grid gap-8 rounded-lg bg-surface p-12">
               <div className="flex items-center justify-between gap-8">
                 <span className="text-caption font-medium text-text">Monthly events</span>
                 <span className="font-ui text-caption tabular-nums text-text-secondary">85%</span>

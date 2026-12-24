@@ -25,13 +25,6 @@
       "reason": "Concentric 20x20px remove target inside embedded 28px sm attachment chips."
     }
   ],
-  "context-analytics": [
-    {
-      "rule": "hit-target-floor",
-      "target": "button",
-      "reason": "12-column proportional chart bar (~22.5x80px in default frame) with roving arrow-key navigation."
-    }
-  ],
   "radio-group": [
     {
       "rule": "hit-target-floor",

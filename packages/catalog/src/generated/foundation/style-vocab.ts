@@ -160,7 +160,6 @@ export const EMPHASIS_EXEMPT: Readonly<Record<string, string>> = {
   Kbd: 'The outline draws the key cap; ghost is the bare shortcut in running text.',
   ChangeDetail: 'The variant styles the small tag that names the kind of change.',
   TokenDiff: 'The variant styles the before and after values, which are marks inside a row.',
-  ContextAnalytics: 'The variant styles the columns of a chart, which are data.',
 };
 
 /** Exports that are a surface: an unset container inside one takes the nested-container rung. */

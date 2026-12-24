@@ -10,7 +10,7 @@ Keyboard focus is one line. It used to show as two: the edge of the control, a g
 - **Text fields** (`Input`, `Textarea`, `Composer`, `NumberField`, `NumberStepper`, `TagInput`, `OtpInput`, and the search field of `Combobox` and `CommandPalette`) keep a quiet 1px edge and add a soft halo outside it. The edge no longer turns dark. `Composer` no longer draws a ring around the whole box. An invalid field keeps its danger edge.
 - **Everything else** (buttons, chips, checkboxes, rows, cards, tabs, sliders and the rest) wears a 2px band in a mid gray that sits on its own edge, with no gap. It keeps at least 3:1 against every surface in light and dark. An invalid checkbox, select or picker trigger wears the band in the danger colour.
 - **Select and picker triggers** take the band, because they have no caret. While open they show the quiet edge and halo.
-- **Selected swatches and theme cards** show the band in place of the selection outline while focused. On `ColorWell` and the rounds of `ContextAnalytics` that band is twice as wide, so a selected one still stands out.
+- **Selected swatches and theme cards** show the band in place of the selection outline while focused. On `ColorWell` that band is twice as wide, so a selected one still stands out.
 - **Regions, table rows, tab panels and controls in a parent that clips** draw the band inside their edge. `ResizeHandle` shows focus on its line alone. The thumb of the colour plane and the gradient handles grow instead, because no single gray is sure to show on a picture.
 - **Forced colours** (Windows high contrast) now show an outline on every focused element. Most controls showed nothing there before.
 

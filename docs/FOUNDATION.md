@@ -2,7 +2,7 @@
 
 Caustic is a general-purpose UI component library built with React, Tailwind 4, and Radix. This document explains the **design philosophy and rationale** behind Caustic—why monochrome ink-first, why opaque matte, and why Polar rhythm.
 
-Exact token values, contrast rules, and the seven-domain **Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`)** live in their typed sources of truth and compiled outputs rather than being duplicated here. Usage and selection principles live in [PRINCIPLES.md](PRINCIPLES.md); component authoring rules and the review checklist live in [CONTRIBUTING.md](../.github/CONTRIBUTING.md). If documents disagree, follow `packages/ir/src/foundation/tokens.mjs` and `packages/ir/src/grammar/grammar.ts` (`packages/catalog/generated/bundles/grammar.json`) first.
+Exact token values, contrast rules, and the **Design Grammar v2** (`npx @caustic-ui/cli grammar` lists its domains and laws) live in their typed sources of truth and compiled outputs rather than being duplicated here. Usage and selection principles live in [PRINCIPLES.md](PRINCIPLES.md); component authoring rules and the review checklist live in [CONTRIBUTING.md](../.github/CONTRIBUTING.md). If documents disagree, follow `packages/ir/src/foundation/tokens.mjs` and `packages/ir/src/grammar/grammar.ts` (`packages/catalog/generated/bundles/grammar.json`) first.
 
 ## Sources of truth
 
@@ -11,7 +11,7 @@ Exact token values, contrast rules, and the seven-domain **Design Grammar v2 (`B
 | `packages/ir/src/foundation/tokens.mjs` | Single source for raw color ladders, semantic themes, contrast pairs (`contrastRules`), spacing, radii, typography, sizing, depth, and motion |
 | `packages/ir/src/foundation/base.css` | Hand-written base layer: `border-box` reset, typography styles, contextual `SettingsRow` inline scaling, and squircle fallbacks |
 | `npx @caustic-ui/cli tokens --values` (`packages/catalog/generated/bundles/catalog.json`) | Live semantic color, elevation/shadow, and motion values derived from `tokens.mjs` |
-| `packages/ir/src/grammar/grammar.ts` | Typed single source for Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`) |
+| `packages/ir/src/grammar/grammar.ts` | Typed single source for Design Grammar v2: every domain and its numbered laws |
 | `packages/ir/src/grammar/archetypes/` & `packages/ir/src/rules/` | Composition Archetypes (`archetype-graph.json`), static check rules (`check-rules.ts`), and shared token predicates (`predicates.ts`) |
 | `packages/catalog/generated/contexts/grammar.md` (`bundles/grammar.json`, `npx @caustic-ui/cli grammar`) | Compiled Design Grammar v2 reference tables and rules |
 | `apps/docs/public/registry/` (`npx @caustic-ui/cli add`) | Copy-paste source registry items with SHA-256 verification and automatic import rewriting |
@@ -60,11 +60,12 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 | Topic | Exact values & tables |
 |---|---|
 | Color ladders, semantic tokens, alpha, contrast floors | `packages/ir/src/foundation/tokens.mjs`, `npx @caustic-ui/cli tokens --values`, Docs UI `/foundation/color` |
-| Type scale, pairing formulas, measures, Hangul rules | `packages/ir/src/foundation/tokens.mjs`, `grammar.md` (`TL1`–`TL4`), Docs UI `/foundation/typography` |
-| Spacing ladder, jump ratios, boundary modes, hairlines | `grammar.md` (`BL1`–`BL3`, `SL1`–`SL4`), Docs UI `/foundation/space` |
-| Space roles per density, density steps, surface insets | `packages/ir/src/foundation/tokens.mjs` (`spaceRoles`, `densitySteps`, `surfaceInsetScale`), `grammar.md` (`SL3`) |
-| Sizing families, icon boxes, radii, concentric corners, depth | `packages/ir/src/foundation/tokens.mjs`, `grammar.md` (`SZ1`–`SZ2`, `GL1`–`GL3`), `npx @caustic-ui/cli tokens --values shadow`, Docs UI `/foundation/sizes`, `/foundation/radius`, `/foundation/elevation` |
-| Page widths, shell proportions, responsive breakpoints | `packages/ir/src/foundation/tokens.mjs`, `grammar.md` (`PL1`–`PL6`), `npx @caustic-ui/cli grammar` |
+| Type scale, pairing formulas, measures, Hangul rules | `packages/ir/src/foundation/tokens.mjs`, `grammar.md` (`TL`), Docs UI `/foundation/typography` |
+| Spacing ladder, jump ratios, boundary modes, hairlines | `grammar.md` (`BL`, `SL`), Docs UI `/foundation/space` |
+| Emphasis roles, alignment, focus | `npx @caustic-ui/cli grammar emphasis`, `alignment`, `focus`, Docs UI `/docs/agents` |
+| Space roles per density, density steps, surface insets | `packages/ir/src/foundation/tokens.mjs` (`spaceRoles`, `densitySteps`, `surfaceInsetScale`), `grammar.md` (`SL3`, `SL4`), Docs UI `/foundation/space` |
+| Sizing families, icon size by text role, radii, concentric corners, depth | `packages/ir/src/foundation/tokens.mjs`, `grammar.md` (`SZ`, `GL`), `npx @caustic-ui/cli tokens --values shadow`, Docs UI `/foundation/sizes`, `/foundation/radius`, `/foundation/elevation` |
+| Page widths, shell proportions, responsive breakpoints | `packages/ir/src/foundation/tokens.mjs`, `grammar.md` (`PL`), `npx @caustic-ui/cli grammar` |
 | Motion durations, curves, springs, stacking z-index | `packages/ir/src/foundation/tokens.mjs`, `npx @caustic-ui/cli tokens --values motion`, Docs UI `/foundation/motion` |
 | Per-component props & style axes | `npx @caustic-ui/cli show <id> --depth api` |
 
