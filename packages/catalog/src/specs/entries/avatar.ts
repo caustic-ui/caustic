@@ -20,6 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Overlapping stacks touch without a ring; give the stack its own gap when it needs separation.',
   ],
   category: 'primitive',
+  jobs: ['show-person'],
   props: {
     name: 'Accessible name; initials derive from it.',
     presence: 'Presence dot.',

@@ -17,6 +17,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Use Composer, not Textarea, for a chat prompt with send, attach or mode controls.',
   ],
   category: 'form',
+  jobs: ['enter-long-text'],
   labelRequired: true,
   props: {
     value: 'Controlled value.',

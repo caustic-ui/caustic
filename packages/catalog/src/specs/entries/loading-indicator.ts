@@ -22,6 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Inside a control, mark it decorative and let the control carry aria-busy.',
   ],
   category: 'data',
+  jobs: ['show-progress'],
   props: {
     layout: 'Horizontal bar, or compact ring.',
     tone: 'Fill or orb colour. neutral is the ink.',

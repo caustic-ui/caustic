@@ -15,6 +15,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Icon-only segments (an icon with no label) each need an aria-label.',
   ],
   category: 'form',
+  jobs: ['pick-view', 'pick-one', 'filter'],
   labelRequired: true,
   parts: {
     SegmentedControlItem:

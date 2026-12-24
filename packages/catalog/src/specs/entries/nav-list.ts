@@ -15,6 +15,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'In sessions, only running shows the agent orb; review means a person must act.',
   ],
   category: 'list',
+  jobs: ['go-to-place'],
   labelRequired: true,
   parts: {
     NavListItem: 'One entry of the list; carries the current state and can hold nested entries.',

@@ -14,6 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
     "Use the mixed state ('indeterminate', type CheckedState = boolean | 'indeterminate') on a parent checkbox when only some of its children are checked.",
   ],
   category: 'form',
+  jobs: ['pick-many', 'switch-on-off'],
   labelRequired: true,
   props: {
     checked: "Controlled state (boolean | 'indeterminate', exported as type CheckedState).",

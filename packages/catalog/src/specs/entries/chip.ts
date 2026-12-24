@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'The rounded surface form suits removable references; the pill form suits filters, quick options and toggles.',
   ],
   category: 'primitive',
+  jobs: ['filter', 'pick-many'],
   props: {
     variant: 'Emphasis: fill and edge style (common axis).',
     tone: 'Status hue of the chosen variant (common axis). category takes one of the nine category hues, chosen with category, for a plugin kind or group; never for a status.',

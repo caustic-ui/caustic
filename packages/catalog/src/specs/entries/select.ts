@@ -28,6 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Prefer RadioGroup or SegmentedControl when fewer than five options benefit from immediate visibility.',
   ],
   category: 'form',
+  jobs: ['pick-one', 'filter'],
   labelRequired: true,
   parts: {
     SelectGroup: 'Optional group of options under a heading.',

@@ -30,6 +30,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'It takes size and weight from its parent; set a type class through className.',
   ],
   category: 'primitive',
+  jobs: ['show-progress'],
   props: {
     children: 'The words. A string, because the band repeats it.',
     active:

@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'It is an inline surface; floating lists belong to Menu and Select.',
   ],
   category: 'list',
+  jobs: ['list-records'],
   parts: {
     ListGroupHeading: 'Caption above a list, outside its surface.',
     ListGroupFooter: 'Note below a list, outside its surface.',

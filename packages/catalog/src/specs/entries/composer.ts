@@ -24,6 +24,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'A controlled composer is not cleared on submit; clear the value yourself in onSubmit.',
   ],
   category: 'agent',
+  jobs: ['write-prompt'],
   labelRequired: true,
   props: {
     value: 'Controlled text.',

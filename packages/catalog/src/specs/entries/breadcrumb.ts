@@ -14,6 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Collapse a long middle path into the ellipsis control rather than truncating labels.',
   ],
   category: 'navigation',
+  jobs: ['show-path'],
   labelRequired: true,
   props: {
     'aria-label': 'Landmark label (e.g. "Breadcrumb"). Required; no built-in English default.',

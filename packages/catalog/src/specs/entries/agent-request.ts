@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'When "always" grants more than this one call, say the scope in the subtitle.',
   ],
   category: 'agent',
+  jobs: ['ask-approval'],
   props: {
     kind: 'Which request.',
     lead: 'The quiet lead-in before the title, joined to it with a colon. Unset: "Proposal" for a proposal, none for the other kinds, so a translated app passes its own word. Pass "" for none.',

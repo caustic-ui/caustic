@@ -19,6 +19,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: ['Numeric columns align to the end with tabular numerals.'],
   category: 'data',
+  jobs: ['compare-records', 'list-records'],
   props: {
     columns:
       '{ key: string; header: ReactNode; align?: "start" | "end"; sortable?: boolean; width?: number }. align "end" is for numeric columns (tabular numerals).',

@@ -26,6 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Put marks and status in the trailing and meta slots, and say the state in text as well as colour.',
   ],
   category: 'card',
+  jobs: ['go-to-place'],
   labelRequired: true,
   props: {
     icon: 'The glyph: an icon, a monogram or an image, centred in the 36px box.',

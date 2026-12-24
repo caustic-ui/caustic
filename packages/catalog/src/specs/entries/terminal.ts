@@ -22,6 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Use variant="bare" when the surrounding panel already draws its own surface and edge.',
   ],
   category: 'agent',
+  jobs: ['show-code-output'],
   labelRequired: true,
   props: {
     'aria-label': 'Accessible name of the terminal region. Required.',

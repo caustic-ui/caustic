@@ -22,6 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Values read as machine text; colour values can carry a small swatch so a change is seen at a glance.',
   ],
   category: 'inspector',
+  jobs: ['show-diff'],
   parts: {
     ChangeDetailItem:
       'One change: a label line and a values line. Give it an aria-label that states the whole change.',

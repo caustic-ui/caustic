@@ -23,6 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Mark every cell invalid together and keep the message in the Field, not inside a cell.',
   ],
   category: 'form',
+  jobs: ['enter-code'],
   labelRequired: true,
   props: {
     variant:

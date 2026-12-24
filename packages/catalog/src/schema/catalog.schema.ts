@@ -5,6 +5,7 @@
 // - Docs: docs-catalog.json (full human documentation bundle: examples, slots, keyboard, pointer, a11y notes)
 import { z } from 'zod';
 import type { CompositionDomainGrammar } from '../generated/grammar/grammar.ts';
+import { COMPONENT_JOBS, type ComponentJob } from '../generated/grammar/units/types.ts';
 
 export const categories = [
   'primitive',
@@ -43,6 +44,8 @@ export interface CatalogEntry {
   consider: { id: string; when: string }[];
   guidance: string[];
   category: Category;
+  /** What it can do at a place of an archetype, the main job first. Empty when no job fits. */
+  jobs: ComponentJob[];
   labelRequired: boolean;
   parts: Record<string, string>;
   props: Record<string, string>;
@@ -61,6 +64,7 @@ export interface CatalogEntryInput {
   consider?: { id: string; when: string }[] | undefined;
   guidance?: string[] | undefined;
   category: Category;
+  jobs?: ComponentJob[] | undefined;
   labelRequired?: boolean | undefined;
   parts?: Record<string, string> | undefined;
   props?: Record<string, string> | undefined;
@@ -113,6 +117,11 @@ export const CatalogEntry: z.ZodType<CatalogEntry, CatalogEntryInput> = z.object
     .describe('a sibling that may fit better, and when'),
   guidance: z.array(sentence).max(3).default([]).describe('consumer notes the props do not show'),
   category: z.enum(categories).describe('grouping in the docs navigation and CLI discover'),
+  jobs: z
+    .array(z.enum(COMPONENT_JOBS))
+    .refine((jobs) => new Set(jobs).size === jobs.length, 'a job is listed twice')
+    .default([])
+    .describe('what it can do at a place of an archetype, the main job first'),
   labelRequired: z
     .boolean()
     .default(false)
@@ -181,6 +190,8 @@ export type AgentIndexComponent = {
   name: string;
   scope: Scope;
   category: string;
+  /** What it can do at a place of an archetype, the main job first. */
+  jobs: ComponentJob[];
   intent: string;
   keywords: string[];
   pairs: string[];
@@ -219,6 +230,8 @@ export type CatalogComponent = {
   exports: string[];
   /** The root slot's element. */
   el: string;
+  /** What it can do at a place of an archetype, the main job first. */
+  jobs: ComponentJob[];
   intent: string;
   keywords: string[];
   pairs: string[];

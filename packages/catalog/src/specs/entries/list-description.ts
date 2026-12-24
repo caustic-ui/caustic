@@ -15,6 +15,7 @@ export const entry: CatalogEntryInput = defineEntry({
   consider: [{ id: 'table', when: 'there are many facts or several objects to compare' }],
   guidance: ['Use code for IDs and other machine values; copyValue adds the copy button on hover.'],
   category: 'list',
+  jobs: ['list-facts'],
   props: {
     variant: 'Surface emphasis.',
     radius: 'Surface radius; unset keeps md.',

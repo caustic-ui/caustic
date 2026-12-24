@@ -11,6 +11,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'In range mode the panel stays open between the start and the end; a shortcut sets both at once.',
   ],
   category: 'form',
+  jobs: ['pick-date', 'filter'],
   labelRequired: true,
   props: {
     variant:

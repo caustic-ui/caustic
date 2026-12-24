@@ -23,6 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'It has no box, so it keeps the line height and baseline of the sentence. Do not wrap it in a Button.',
   ],
   category: 'primitive',
+  jobs: ['quiet-action', 'go-to-place'],
   props: {
     children: 'Link text.',
     asChild:

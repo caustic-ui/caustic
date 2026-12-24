@@ -11,6 +11,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Keep ghost (default) in most footers; reserve soft for dense toolbars over sunken surfaces.',
   ],
   category: 'navigation',
+  jobs: ['go-to-page'],
   labelRequired: true,
   props: {
     variant:

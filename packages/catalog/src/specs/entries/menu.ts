@@ -13,6 +13,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: ['Destructive items sit last, below a separator, and name the outcome (Delete theme).'],
   category: 'overlay',
+  jobs: ['more-actions', 'pick-one'],
   parts: {
     MenuGroup: 'Groups related items under one heading.',
     MenuSeparator: 'Thin line between groups of items.',

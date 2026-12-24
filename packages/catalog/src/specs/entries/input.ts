@@ -28,6 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'For a hex colour use prefix="#" (or a swatch) with uppercase digits; the useHexInput hook holds the draft and commit.',
   ],
   category: 'form',
+  jobs: ['enter-text', 'search'],
   labelRequired: true,
   props: {
     size: 'Field height: sm 32, md 36 (default), lg 40 (field-sm, field-md, field-lg; under compact density: 28, 32, 36). Under data-density="desktop" heights step to sm 28, md 32, lg 40.',

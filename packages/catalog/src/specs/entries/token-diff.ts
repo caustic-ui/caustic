@@ -10,6 +10,7 @@ export const entry: CatalogEntryInput = defineEntry({
   consider: [{ id: 'code-diff', when: 'the change is to code rather than token values' }],
   guidance: ['It fits inside a review dialog or an agent request to show what will change.'],
   category: 'data',
+  jobs: ['show-diff'],
   props: {
     rows: '{ name: string; from: string; to: string }[].',
     variant: 'Look of the values (see variants).',

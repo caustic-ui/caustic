@@ -14,6 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Inside SettingsRow, pair Switch with aria-labelledby pointing to the row label.',
   ],
   category: 'form',
+  jobs: ['switch-on-off'],
   labelRequired: true,
   props: {
     tone: 'Colour of the on state.',

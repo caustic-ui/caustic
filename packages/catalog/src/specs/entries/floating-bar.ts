@@ -34,6 +34,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Use active for the current location or mode and pressed or defaultPressed for binary toggle items.',
   ],
   category: 'primitive',
+  jobs: ['quiet-action'],
   labelRequired: true,
   parts: {
     FloatingBarGroup: 'Logical cluster of toolbar items aligned along the bar axis.',

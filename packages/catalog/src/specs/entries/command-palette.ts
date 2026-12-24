@@ -18,6 +18,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Group commands under short headings; the search filters across groups.',
   ],
   category: 'overlay',
+  jobs: ['search'],
   labelRequired: true,
   props: {
     groups:

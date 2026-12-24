@@ -12,6 +12,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: ['A dismissible alert needs dismissLabel; the dismiss button has no name otherwise.'],
   category: 'structure',
+  jobs: ['show-notice'],
   props: {
     tone: 'Status; also selects the default icon (info for neutral) and the live-region role.',
     variant:

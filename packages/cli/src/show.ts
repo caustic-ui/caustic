@@ -38,6 +38,7 @@ export function formatPropEntry(k: string, v: CatalogProp, full: boolean): strin
 
 export function showText(c: CatalogComponent, depth: Depth): string[] {
   const lines = [`${c.name} (${c.id}), ${c.category}, scope: ${c.scope}`, c.intent, c.import];
+  if (c.jobs.length) lines.push(`jobs: ${c.jobs.join(', ')}`);
   const parts = c.parts.filter((p) => p.slot);
   const extra = c.parts.filter((p) => !p.slot);
   if (parts.length)
@@ -129,7 +130,7 @@ export function component(catalog: Catalog, idOrName: string): CatalogComponent 
 
 type ComponentBrief = Pick<
   CatalogComponent,
-  'id' | 'name' | 'scope' | 'category' | 'intent' | 'import'
+  'id' | 'name' | 'scope' | 'category' | 'jobs' | 'intent' | 'import'
 > & {
   parts: Pick<CatalogPart, 'name' | 'slot' | 'el' | 'parent' | 'required' | 'description'>[];
 };
@@ -140,6 +141,7 @@ export function showData(c: CatalogComponent, depth: Depth): ComponentBrief {
     name: c.name,
     scope: c.scope,
     category: c.category,
+    jobs: c.jobs,
     intent: c.intent,
     import: c.import,
     parts: c.parts.map((p) => ({

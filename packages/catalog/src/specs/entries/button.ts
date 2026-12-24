@@ -17,6 +17,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'An agent action is an ordinary button; the agent shows its presence with its own light.',
   ],
   category: 'primitive',
+  jobs: ['main-action', 'quiet-action'],
   labelRequired: true,
   props: {
     tone: 'Status colour. Unset inside a coloured container (Alert, or any ToneScopeContext): the container tone, variant soft unless set. An explicit tone always wins.',

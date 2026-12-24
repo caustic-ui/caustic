@@ -20,6 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Write inline code in agent prose with MessageCode so it takes the mono voice.',
   ],
   category: 'agent',
+  jobs: ['show-message'],
   props: {
     variant:
       'Look of the message: soft (default), ghost (no face, edge or inset) or outline. subtle is deprecated and renders like soft.',

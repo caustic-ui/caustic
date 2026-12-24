@@ -20,6 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Only live work shimmers, so a finished run shows no active step and no worker line.',
   ],
   category: 'agent',
+  jobs: ['show-tool-run', 'show-steps'],
   props: {
     bare: 'Drops the box whatever variant says (the ghost look), for use inside a well or panel that already draws one.',
     nodes:

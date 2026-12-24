@@ -1807,6 +1807,7 @@
         "Disclosure"
       ],
       "el": "any",
+      "jobs": [],
       "intent": "Fold a long page, FAQ or settings group into titled sections that open in place.",
       "keywords": [
         "collapse",
@@ -2147,6 +2148,10 @@
         "ActivityTree"
       ],
       "el": "div",
+      "jobs": [
+        "show-tool-run",
+        "show-steps"
+      ],
       "intent": "Show an agent run as its plan steps with each tool call nested under the step that made it.",
       "keywords": [
         "run log",
@@ -2305,6 +2310,9 @@
         "agentRequestDefaultActions"
       ],
       "el": "any",
+      "jobs": [
+        "ask-approval"
+      ],
       "intent": "Let the agent ask the person to decide inline: build a proposed plan, review a batch of changes, or allow an action.",
       "keywords": [
         "approval",
@@ -2531,6 +2539,9 @@
         "alertVariants"
       ],
       "el": "div",
+      "jobs": [
+        "show-notice"
+      ],
       "intent": "A message about the current context that stays on the page, inline in a card, panel or form.",
       "keywords": [
         "banner",
@@ -2653,6 +2664,7 @@
         "aliasChainItemVariants"
       ],
       "el": "ol",
+      "jobs": [],
       "intent": "Show how a design token resolves, step by step, down to the primitive it reads from.",
       "keywords": [
         "token alias",
@@ -2736,6 +2748,7 @@
         "alignmentPadVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Pick where children sit inside an auto-layout frame on a 3×3 grid; the chosen cell also shows the flow direction.",
       "keywords": [
         "alignment matrix",
@@ -2887,6 +2900,7 @@
         "AngleDial"
       ],
       "el": "span",
+      "jobs": [],
       "intent": "Set a direction or rotation by dragging a needle around a small dial, next to an angle field.",
       "keywords": [
         "rotation knob",
@@ -3036,6 +3050,7 @@
         "appShellVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Frame a web or desktop workspace with an optional icon rail, collapsible sidebar, sticky 48px header, fluid main stage and optional trailing aside.",
       "keywords": [
         "console shell",
@@ -3548,6 +3563,9 @@
         "appTileTitle"
       ],
       "el": "div",
+      "jobs": [
+        "go-to-place"
+      ],
       "intent": "A tile card for one app, plugin or link: glyph, name, two-line description. Free trailing slot (put a Menu there) and meta slot.",
       "keywords": [
         "app tile",
@@ -3650,6 +3668,9 @@
         "aspectFrameOverlayVariants"
       ],
       "el": "div",
+      "jobs": [
+        "show-picture"
+      ],
       "intent": "Lock media, video or preview surfaces to a fixed aspect ratio with an optional sunken double-bezel frame and corner overlays.",
       "keywords": [
         "aspect ratio",
@@ -3770,6 +3791,7 @@
         "autoGridVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Arrange homogeneous cards or tiles in an intrinsic responsive grid driven by a minimum item width without viewport breakpoints.",
       "keywords": [
         "auto fill",
@@ -3873,6 +3895,7 @@
         "autoLayoutVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "The auto-layout section of an inspector: flow, alignment, gap, distribution, wrap, padding, clip and grid tracks of a frame.",
       "keywords": [
         "flexbox",
@@ -4063,6 +4086,9 @@
         "Avatar"
       ],
       "el": "span",
+      "jobs": [
+        "show-person"
+      ],
       "intent": "Show who someone is with an identity colour and initials, or mark the agent with its spectrum core.",
       "keywords": [
         "profile picture",
@@ -4195,6 +4221,9 @@
         "badgeVariants"
       ],
       "el": "span",
+      "jobs": [
+        "show-status"
+      ],
       "intent": "A small read-only label for a status, a count, a design token name or a contrast result.",
       "keywords": [
         "tag",
@@ -4342,6 +4371,7 @@
         "bentoItemVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Arrange metric and feature cards in a responsive asymmetric grid as a nested sunken tray or standalone layout.",
       "keywords": [
         "bento",
@@ -4459,6 +4489,9 @@
         "branchGraphSubRowVariants"
       ],
       "el": "div",
+      "jobs": [
+        "list-events"
+      ],
       "intent": "Display a Git trunk with parallel branch or worktree lanes, fork and merge curves, uncommitted working entries, and expandable folded commit ranges.",
       "keywords": [
         "git graph",
@@ -4826,6 +4859,9 @@
         "breadcrumbCurrent"
       ],
       "el": "nav",
+      "jobs": [
+        "show-path"
+      ],
       "intent": "Show where the current page sits in a hierarchy, with links back up to its ancestors.",
       "keywords": [
         "breadcrumbs",
@@ -5009,6 +5045,10 @@
         "buttonVariants"
       ],
       "el": "button",
+      "jobs": [
+        "main-action",
+        "quiet-action"
+      ],
       "intent": "Run one action with a text label, from the main submit of a form to quiet commands in a row.",
       "keywords": [
         "CTA",
@@ -5178,6 +5218,9 @@
         "buttonGroupVariants"
       ],
       "el": "div",
+      "jobs": [
+        "quiet-action"
+      ],
       "intent": "Keep a row of related plain actions together on a small inset track, like the align bar of an inspector.",
       "keywords": [
         "align bar",
@@ -5292,6 +5335,9 @@
         "calendarVariants"
       ],
       "el": "div",
+      "jobs": [
+        "pick-date"
+      ],
       "intent": "Pick a date or a date range on a month grid that is shown open, with quick-pick shortcuts.",
       "keywords": [
         "month view",
@@ -5443,6 +5489,7 @@
         "Caption"
       ],
       "el": "any",
+      "jobs": [],
       "intent": "One or two sentences of description under a section title or beside a control, muted for hints and meta.",
       "keywords": [
         "helper text",
@@ -5560,6 +5607,7 @@
         "cardFooterVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Group related content into one static surface with a header, a body and a footer.",
       "keywords": [
         "tile",
@@ -5830,6 +5878,9 @@
         "ChangeDetailItem"
       ],
       "el": "ul",
+      "jobs": [
+        "show-diff"
+      ],
       "intent": "List the changes in one revision: modified, added or deleted, on which layer or property, with the old and new values.",
       "keywords": [
         "changelog",
@@ -5968,6 +6019,7 @@
         "ChannelSlider"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Edit a colour channel by channel in OKLCH, HSL or hex, each track painting the real range of its channel.",
       "keywords": [
         "color sliders",
@@ -6118,6 +6170,10 @@
         "checkboxMarkVariants"
       ],
       "el": "button",
+      "jobs": [
+        "pick-many",
+        "switch-on-off"
+      ],
       "intent": "Mark options on or off in a form that is saved, with a mixed state for a partly checked set.",
       "keywords": [
         "tick box",
@@ -6221,6 +6277,10 @@
         "chipVariants"
       ],
       "el": "button",
+      "jobs": [
+        "filter",
+        "pick-many"
+      ],
       "intent": "A compact token for a filter, a quick option, a toggle or a removable reference to a frame or file.",
       "keywords": [
         "filter chip",
@@ -6397,6 +6457,10 @@
         "choiceGroupAnswerVariants"
       ],
       "el": "div",
+      "jobs": [
+        "pick-one",
+        "pick-many"
+      ],
       "intent": "Pick one or several options from a short set shown at once as answer rows (the default) or cards with room to explain.",
       "keywords": [
         "choice cards",
@@ -6636,6 +6700,10 @@
         "choiceTilesItemVariants"
       ],
       "el": "div",
+      "jobs": [
+        "pick-one",
+        "pick-many"
+      ],
       "intent": "Pick one or several options from a short set shown at once as a grid of equal tiles, such as an export format or an import source.",
       "keywords": [
         "option tiles",
@@ -6867,6 +6935,9 @@
         "codeDiffToken"
       ],
       "el": "figure",
+      "jobs": [
+        "show-diff"
+      ],
       "intent": "Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.",
       "keywords": [
         "patch",
@@ -7146,6 +7217,7 @@
         "ColorPickerSwatches"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Pick one paint in a popover: a saturation and brightness plane, hue and alpha, eyedropper, hex fields and page swatches.",
       "keywords": [
         "colour picker",
@@ -7805,6 +7877,7 @@
         "ColorTile"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Show a colour token as a swatch with its value and its contrast against white and black.",
       "keywords": [
         "swatch",
@@ -7900,6 +7973,7 @@
         "colorWellVariants"
       ],
       "el": "span",
+      "jobs": [],
       "intent": "A swatch of the current paint: flat colour, gradient or translucent colour, with a mixed look for multi-selections.",
       "keywords": [
         "swatch",
@@ -8013,6 +8087,10 @@
         "comboboxTileVariants"
       ],
       "el": "div",
+      "jobs": [
+        "pick-one",
+        "filter"
+      ],
       "intent": "Choose from a long list by typing to filter it, inline in a form or from a compact trigger.",
       "keywords": [
         "autocomplete",
@@ -8381,6 +8459,9 @@
         "matchesShortcut"
       ],
       "el": "any",
+      "jobs": [
+        "search"
+      ],
       "intent": "Let the person run any command or jump anywhere by typing, from a global shortcut, with commands in groups and their shortcuts shown.",
       "keywords": [
         "command menu",
@@ -8495,6 +8576,9 @@
         "composerVariants"
       ],
       "el": "form",
+      "jobs": [
+        "write-prompt"
+      ],
       "intent": "The box where a person writes to the agent: attachments inside the box above the text, attach, footer chips (model, effort) and send or stop.",
       "keywords": [
         "prompt box",
@@ -8778,6 +8862,7 @@
         "constraintsControlVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Pin a frame to its parent with a box of pins and two matching selects, plus a note on what resizing will do.",
       "keywords": [
         "pinning",
@@ -8913,6 +8998,9 @@
         "codeBlockTextVariants"
       ],
       "el": "div",
+      "jobs": [
+        "show-code-output"
+      ],
       "intent": "Text the person copies in one go: a command, a URL or a key name on one line, or a block of code.",
       "keywords": [
         "clipboard",
@@ -9141,6 +9229,7 @@
         "cornerRadiusVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Edit the corner radius of a shape: one value, corner smoothing, and four independent corners behind a toggle.",
       "keywords": [
         "border radius",
@@ -9339,6 +9428,7 @@
         "coverBottomVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Center one focal element vertically inside a full-height or fixed-height container while optionally pinning top and bottom bands to the edges.",
       "keywords": [
         "vertical center",
@@ -9469,6 +9559,10 @@
         "DatePicker"
       ],
       "el": "div",
+      "jobs": [
+        "pick-date",
+        "filter"
+      ],
       "intent": "Choose a date or a date range in a form, from a field that opens a calendar panel.",
       "keywords": [
         "datepicker",
@@ -9651,6 +9745,7 @@
         "dialogVariants"
       ],
       "el": "any",
+      "jobs": [],
       "intent": "Ask for a decision, a short input or a form on top of the page, centred.",
       "keywords": [
         "modal",
@@ -9951,6 +10046,7 @@
         "easingCurveVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Edit a cubic-bezier easing by dragging handles on a graph, with the four cubic-bezier control point fields and the duration below it.",
       "keywords": [
         "bezier",
@@ -10103,6 +10199,9 @@
         "emptyStateTitle"
       ],
       "el": "div",
+      "jobs": [
+        "show-nothing-yet"
+      ],
       "intent": "What a region shows when it has nothing yet or no results: why it is empty and what to do next.",
       "keywords": [
         "blank slate",
@@ -10233,6 +10332,7 @@
         "Field"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Wrap a form control with its label, hint, error or success message, required mark and character count.",
       "keywords": [
         "form field",
@@ -10388,6 +10488,9 @@
         "FileUpload"
       ],
       "el": "div",
+      "jobs": [
+        "add-file"
+      ],
       "intent": "Collect files through a drop zone and list each one with its upload progress, completion or failure.",
       "keywords": [
         "dropzone",
@@ -10517,6 +10620,9 @@
         "floatingBarItemVariants"
       ],
       "el": "div",
+      "jobs": [
+        "quiet-action"
+      ],
       "intent": "A compact floating toolbar capsule that groups icon tools, toggles, and shortcuts over a workspace or stage.",
       "keywords": [
         "toolbar",
@@ -10711,6 +10817,7 @@
         "floatingPanelVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Float a non-modal inspector, tool palette or property panel over a canvas without blocking interaction underneath.",
       "keywords": [
         "floating panel",
@@ -10970,6 +11077,7 @@
         "fontOptionsVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Tune a font's variable axes, with a live sample set in the current face.",
       "keywords": [
         "variable font",
@@ -11073,6 +11181,7 @@
         "GradientEditorStrip"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Edit a gradient on its preview: drag handles and stops, switch linear, radial or angular, set the angle, tune each stop.",
       "keywords": [
         "color stops",
@@ -11363,6 +11472,7 @@
         "gridTracksVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Edit the columns or rows of a grid layout: one row per track with a size and unit (fr, px, Auto), plus remove and a footer slot for an add Button.",
       "keywords": [
         "grid columns",
@@ -11486,6 +11596,9 @@
         "iconButtonVariants"
       ],
       "el": "button",
+      "jobs": [
+        "quiet-action"
+      ],
       "intent": "Run one action, or flip one option on and off, from an icon alone in toolbars, headers and rows.",
       "keywords": [
         "icon only button",
@@ -11645,6 +11758,7 @@
         "InfoTip"
       ],
       "el": "button",
+      "jobs": [],
       "intent": "A small info button beside a label that opens a short help panel on press.",
       "keywords": [
         "info icon",
@@ -11810,6 +11924,10 @@
         "Input"
       ],
       "el": "div",
+      "jobs": [
+        "enter-text",
+        "search"
+      ],
       "intent": "Enter or edit one line of text, optionally with a prefix, a suffix or attached add-on segments.",
       "keywords": [
         "text field",
@@ -11953,6 +12071,7 @@
         "inspectorBindingsSelectorVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Show and edit which design tokens the selected properties are bound to, with unbind, a mixed state and a bind row.",
       "keywords": [
         "token binding",
@@ -12180,6 +12299,7 @@
         "Kbd"
       ],
       "el": "kbd",
+      "jobs": [],
       "intent": "Show a keyboard key or shortcut chord inline with text, menus or tooltips.",
       "keywords": [
         "keyboard shortcut",
@@ -12304,6 +12424,9 @@
         "listAddVariants"
       ],
       "el": "div",
+      "jobs": [
+        "list-records"
+      ],
       "intent": "Rows in a rounded container for settings, people, media or collections, with selection, reorder and row actions.",
       "keywords": [
         "grouped list",
@@ -12812,6 +12935,9 @@
         "listDescriptionAction"
       ],
       "el": "dl",
+      "jobs": [
+        "list-facts"
+      ],
       "intent": "Show facts about one object as label and value pairs, with an optional copy button.",
       "keywords": [
         "key value",
@@ -12981,6 +13107,10 @@
         "ListRowButton"
       ],
       "el": "button",
+      "jobs": [
+        "go-to-place",
+        "quiet-action"
+      ],
       "intent": "One list row that is a whole button, for opening a view or selecting an item, with an optional value and chevron.",
       "keywords": [
         "drill in",
@@ -13141,6 +13271,9 @@
         "LoadingIndicator"
       ],
       "el": "div",
+      "jobs": [
+        "show-progress"
+      ],
       "intent": "Show that work is running when the amount is unknown: a bar with a sliding fill, or a small ring.",
       "keywords": [
         "spinner",
@@ -13242,6 +13375,7 @@
         "masonryItemVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Pack variable-height cards, notes or media tiles into a responsive multi-column flow without uneven row gaps.",
       "keywords": [
         "masonry",
@@ -13333,6 +13467,10 @@
         "menuSeparatorVariants"
       ],
       "el": "any",
+      "jobs": [
+        "more-actions",
+        "pick-one"
+      ],
       "intent": "A floating list of actions and choices opened from a button, with icons, shortcuts and groups.",
       "keywords": [
         "dropdown",
@@ -13569,6 +13707,9 @@
         "messageVariants"
       ],
       "el": "div",
+      "jobs": [
+        "show-message"
+      ],
       "intent": "One turn of the agent conversation: the person in a bubble, the agent in prose with a meta row to copy or retry.",
       "keywords": [
         "chat bubble",
@@ -13727,6 +13868,9 @@
         "navListStatus"
       ],
       "el": "div",
+      "jobs": [
+        "go-to-place"
+      ],
       "intent": "A sidebar column of nav items, workspace pages or agent sessions, with groups, counts and nesting.",
       "keywords": [
         "sidebar nav",
@@ -14087,6 +14231,7 @@
         "useNumericField"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "The value field for numbers: scrub the label, step with arrows, commit on Enter, with empty, locked, read-only and invalid states.",
       "keywords": [
         "numeric input",
@@ -14288,6 +14433,7 @@
         "parsePercent"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "A numeric field with − and + buttons around a centred value, such as a form quantity or a zoom level. step sets what each press changes.",
       "keywords": [
         "stepper",
@@ -14455,6 +14601,9 @@
         "OtpInput"
       ],
       "el": "div",
+      "jobs": [
+        "enter-code"
+      ],
       "intent": "Enter a short verification code one character per cell; pasting fills every cell.",
       "keywords": [
         "one-time password",
@@ -14609,6 +14758,7 @@
         "overflowClusterPopoverListVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Display a single horizontal row of badges, chips or inline items and collapse overflow into an interactive +N popover.",
       "keywords": [
         "overflow",
@@ -14687,6 +14837,7 @@
         "pageContainerVariants"
       ],
       "el": "any",
+      "jobs": [],
       "intent": "Center a page layout with semantic max-width bounds, responsive gutters and vertical band spacing.",
       "keywords": [
         "container",
@@ -14792,6 +14943,9 @@
         "PageIndicator"
       ],
       "el": "div",
+      "jobs": [
+        "go-to-page"
+      ],
       "intent": "A compact pager for a card that shows a few items one at a time: pressable bars, previous and next, and an n / total count.",
       "keywords": [
         "pager",
@@ -14926,6 +15080,9 @@
         "paginationVariants"
       ],
       "el": "nav",
+      "jobs": [
+        "go-to-page"
+      ],
       "intent": "Move between pages of a long result, with page numbers and Prev and Next.",
       "keywords": [
         "pager",
@@ -15047,6 +15204,7 @@
         "PaintWell"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "One solid paint in a row: a color swatch, its hex digits and alpha, with token-bound, mixed and invalid looks.",
       "keywords": [
         "fill",
@@ -15279,6 +15437,7 @@
         "pickerTriggerVariants"
       ],
       "el": "button",
+      "jobs": [],
       "intent": "A field-looking button that shows the current value and opens a picker, menu or popover.",
       "keywords": [
         "dropdown button",
@@ -15445,6 +15604,7 @@
         "policyFindingsSeverityVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "The result of a policy or lint check: counts of errors, warnings and passes, then one row per finding with its action.",
       "keywords": [
         "lint",
@@ -15584,6 +15744,7 @@
         "popoverVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls on press.",
       "keywords": [
         "flyout",
@@ -15774,6 +15935,7 @@
         "positionSizeVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "The geometry block of an inspector: X and Y, width and height with Fixed, Hug or Fill, ratio lock, rotation and flips.",
       "keywords": [
         "transform",
@@ -16007,6 +16169,9 @@
         "Progress"
       ],
       "el": "div",
+      "jobs": [
+        "show-progress"
+      ],
       "intent": "Show how far a known amount has gone: work that is running, or a measurement against a limit such as a budget or a quota.",
       "keywords": [
         "progress bar",
@@ -16146,6 +16311,7 @@
         "PropertyStack"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "A stack of fills or effects on a layer: paints with opacity and visibility, or effects to pick for editing.",
       "keywords": [
         "fills",
@@ -16428,6 +16594,9 @@
         "RadioGroupItem"
       ],
       "el": "div",
+      "jobs": [
+        "pick-one"
+      ],
       "intent": "Pick exactly one option from a short list that stays visible, as plain form radios.",
       "keywords": [
         "radio buttons",
@@ -16586,6 +16755,7 @@
         "readingOrderIndexVariants"
       ],
       "el": "ol",
+      "jobs": [],
       "intent": "Show and reorder the order a screen reader reads the elements of a frame, flagging items read out of visual order.",
       "keywords": [
         "accessibility",
@@ -16736,6 +16906,7 @@
         "resizableSplitPanelVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Split a workspace into two user-resizable panels with pointer dragging, keyboard arrow stepping, double-click reset and optional persistence.",
       "keywords": [
         "split pane",
@@ -16952,6 +17123,7 @@
         "resizeHandleLineVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "A draggable, keyboard-operable divider that sets the size of the panel next to it.",
       "keywords": [
         "splitter",
@@ -17092,6 +17264,7 @@
         "scrollAreaContentVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "A scroll container with a thin themed scrollbar and an optional edge fade, keeping native scrolling.",
       "keywords": [
         "scrollbar",
@@ -17191,6 +17364,7 @@
         "scrollRailItemVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Present a horizontal row of cards or tiles with CSS scroll-snap, automatic overflow fade masks and optional Previous and Next controls.",
       "keywords": [
         "carousel",
@@ -17328,6 +17502,7 @@
         "sectionHeaderCount"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Open a page, section or grouped list with a title, one sentence of description and one action.",
       "keywords": [
         "page header",
@@ -17443,6 +17618,11 @@
         "segmentedItemVariants"
       ],
       "el": "any",
+      "jobs": [
+        "pick-view",
+        "pick-one",
+        "filter"
+      ],
       "intent": "Switch between two to five short, mutually exclusive views or modes in place.",
       "keywords": [
         "mode switch",
@@ -17650,6 +17830,10 @@
         "selectOptionVariants"
       ],
       "el": "any",
+      "jobs": [
+        "pick-one",
+        "filter"
+      ],
       "intent": "Choose one value from a short list, about seven options or fewer, from a field that opens a listbox.",
       "keywords": [
         "dropdown",
@@ -17863,6 +18047,7 @@
         "separatorVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "A thin rule that divides rows, toolbar groups or inline items, optionally with a centred label.",
       "keywords": [
         "divider",
@@ -17968,6 +18153,7 @@
         "SettingsNote"
       ],
       "el": "section",
+      "jobs": [],
       "intent": "A settings section: a title over a surface of rows, each pairing a label with its control.",
       "keywords": [
         "preferences",
@@ -18242,6 +18428,7 @@
         "SheetClose"
       ],
       "el": "any",
+      "jobs": [],
       "intent": "A panel that slides in at the right, left or bottom edge for settings, filters or a short sharing flow.",
       "keywords": [
         "drawer",
@@ -18481,6 +18668,9 @@
         "ShimmerText"
       ],
       "el": "any",
+      "jobs": [
+        "show-progress"
+      ],
       "intent": "Quiet text with a light band sweeping across it, for the live verb beside a working indicator.",
       "keywords": [
         "loading text",
@@ -18553,6 +18743,7 @@
         "sidePanelVariants"
       ],
       "el": "aside",
+      "jobs": [],
       "intent": "The frame of a side region: a header, a scrolling body and a footer, with resize and collapse.",
       "keywords": [
         "sidebar",
@@ -18770,6 +18961,7 @@
         "skeletonVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Hold the place of loading content with a soft shimmering block of the same shape.",
       "keywords": [
         "shimmer",
@@ -18850,6 +19042,7 @@
         "sliderThumb"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Set a number on a range by dragging, or step through a few named levels.",
       "keywords": [
         "range slider",
@@ -19077,6 +19270,7 @@
         "splitLayoutSlotVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Arrange two related regions side by side with equal or asymmetric tracks, responsive stacking and an optional sticky column.",
       "keywords": [
         "two column",
@@ -19212,6 +19406,7 @@
         "stackRowVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "One line of a paint or effect stack: a swatch or icon, a name and detail, an optional opacity field, show and remove.",
       "keywords": [
         "layer row",
@@ -19435,6 +19630,9 @@
         "stepperVariants"
       ],
       "el": "div",
+      "jobs": [
+        "show-steps"
+      ],
       "intent": "Show progress through a sequence of steps, such as a wizard or onboarding.",
       "keywords": [
         "steps",
@@ -19597,6 +19795,7 @@
         "strokeEditorVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Edit a stroke: its paint, weight and position, dash pattern and line cap, and independent widths per side.",
       "keywords": [
         "border",
@@ -19795,6 +19994,7 @@
         "suggestionInputProps"
       ],
       "el": "any",
+      "jobs": [],
       "intent": "A listbox of suggestions (slash commands, mentions) that opens beside an existing text field while the user types in it.",
       "keywords": [
         "autocomplete",
@@ -19933,6 +20133,9 @@
         "Switch"
       ],
       "el": "button",
+      "jobs": [
+        "switch-on-off"
+      ],
       "intent": "Turn a setting on or off with an effect that applies at once, with no save step.",
       "keywords": [
         "toggle",
@@ -20031,6 +20234,7 @@
         "switcherVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Flip a group of sibling items directly between a vertical stack and a horizontal row based on its own container width.",
       "keywords": [
         "container query",
@@ -20131,6 +20335,9 @@
         "SystemRow"
       ],
       "el": "div",
+      "jobs": [
+        "show-notice"
+      ],
       "intent": "Show something the system did in a chat transcript as one quiet line with a muted icon and at most one action.",
       "keywords": [
         "system message",
@@ -20199,6 +20406,10 @@
         "Table"
       ],
       "el": "div",
+      "jobs": [
+        "compare-records",
+        "list-records"
+      ],
       "intent": "A data table with sortable columns, row selection, row actions, a toolbar and a pager.",
       "keywords": [
         "data grid",
@@ -20416,6 +20627,9 @@
         "TabsContent"
       ],
       "el": "any",
+      "jobs": [
+        "pick-view"
+      ],
       "intent": "Switch between sibling panels of content under the same heading.",
       "keywords": [
         "tab bar",
@@ -20648,6 +20862,9 @@
         "TagInput"
       ],
       "el": "div",
+      "jobs": [
+        "enter-text"
+      ],
       "intent": "Enter a list of short free values as removable tags, such as keywords or email addresses.",
       "keywords": [
         "tags",
@@ -20813,6 +21030,9 @@
         "terminalDotVariants"
       ],
       "el": "div",
+      "jobs": [
+        "show-code-output"
+      ],
       "intent": "Frame an embedded live terminal renderer (such as xterm.js) with session header, release key, lifecycle status bar, and theme-synced ANSI tokens.",
       "keywords": [
         "terminal",
@@ -20990,6 +21210,10 @@
         "TextLink"
       ],
       "el": "any",
+      "jobs": [
+        "quiet-action",
+        "go-to-place"
+      ],
       "intent": "An inline text link that runs an in-app action, or navigates, inside a sentence, without a control box.",
       "keywords": [
         "inline link",
@@ -21061,6 +21285,7 @@
         "textPropertiesVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "The text section of an inspector: weight and size, line height, letter spacing, alignment, resizing and case.",
       "keywords": [
         "typography",
@@ -21298,6 +21523,9 @@
         "textareaControlVariants"
       ],
       "el": "div",
+      "jobs": [
+        "enter-long-text"
+      ],
       "intent": "Enter free text longer than one line in a form, such as a description or a note.",
       "keywords": [
         "multiline",
@@ -21423,6 +21651,7 @@
         "ThemeGalleryItem"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "A grid of theme cards, each a miniature app in the theme's own colours and radius, to pick a theme to preview.",
       "keywords": [
         "themes",
@@ -21580,6 +21809,7 @@
         "Thinking"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
       "keywords": [
         "reasoning",
@@ -21684,6 +21914,9 @@
         "timelineQuoteVariants"
       ],
       "el": "div",
+      "jobs": [
+        "list-events"
+      ],
       "intent": "A newest-first history on one spine: checkpoints, a revision to pick, or a feed of who did what.",
       "keywords": [
         "version history",
@@ -21901,6 +22134,9 @@
         "toastVariants"
       ],
       "el": "div",
+      "jobs": [
+        "show-notice"
+      ],
       "intent": "A short confirmation or error that floats in at the bottom end of the screen and leaves on its own.",
       "keywords": [
         "snackbar",
@@ -22188,6 +22424,10 @@
         "toggleGroupItem"
       ],
       "el": "any",
+      "jobs": [
+        "pick-many",
+        "pick-one"
+      ],
       "intent": "A row of icon toggles that keep state: several on at once, like formatting, or one of a few, like alignment.",
       "keywords": [
         "toggle buttons",
@@ -22359,6 +22599,9 @@
         "TokenDiff"
       ],
       "el": "div",
+      "jobs": [
+        "show-diff"
+      ],
       "intent": "A compact before and after list of token changes: the name, the old value and the new value.",
       "keywords": [
         "diff",
@@ -22449,6 +22692,9 @@
         "ToolCallOutput"
       ],
       "el": "div",
+      "jobs": [
+        "show-tool-run"
+      ],
       "intent": "One tool the agent ran, shown in the transcript as a single quiet line: running, waiting, done, failed or blocked, opening to its result.",
       "keywords": [
         "function call",
@@ -22636,6 +22882,7 @@
         "tooltipVariants"
       ],
       "el": "any",
+      "jobs": [],
       "intent": "Name an icon-only control and show its keyboard shortcut on hover or focus.",
       "keywords": [
         "hint",
@@ -22883,6 +23130,10 @@
         "TreeItem"
       ],
       "el": "div",
+      "jobs": [
+        "go-to-place",
+        "list-records"
+      ],
       "intent": "A hierarchy of rows that open and close, such as files and folders, with one selected row and full keyboard movement.",
       "keywords": [
         "file tree",
@@ -23111,6 +23362,7 @@
         "wellCardFooterVariants"
       ],
       "el": "div",
+      "jobs": [],
       "intent": "The double-bezel card: a shell with a lighter title, an inner panel for one figure, chart or short list, and a footer, with the two faces in opposite colours.",
       "keywords": [
         "well",

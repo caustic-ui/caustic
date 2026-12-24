@@ -28,6 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Pass a translated copiedLabel: it names the button after a copy and is the text the status region announces.',
   ],
   category: 'form',
+  jobs: ['show-code-output'],
   props: {
     text: 'The text shown and copied. CopyLine: one line that never wraps. CodeBlock: several lines.',
     copyLabel: 'Accessible name of the copy button before a copy.',

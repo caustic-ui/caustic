@@ -132,6 +132,9 @@ void describe('caustic mcp', () => {
     assert.ok(Array.isArray(field(info.data, 'guidance')));
     assert.ok(Array.isArray(field(info.data, 'consider')));
     assert.ok(Array.isArray(field(info.data, 'pairs')));
+    assert.deepEqual(field(info.data, 'jobs'), []);
+    const tabs = await call('component_info', { id: 'tabs', depth: 'brief' });
+    assert.deepEqual(field(tabs.data, 'jobs'), ['pick-view']);
 
     const bad = await call('component_info', { id: 'nope-nope' });
     assert.equal(bad.isError, true);
