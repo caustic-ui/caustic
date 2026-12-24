@@ -5,7 +5,7 @@
 
 `caustic check` reports fewer things that are not faults, and two it missed.
 
-Caught now by `css-component-override`: a class variant that selects a part of a component (`[&_[data-slot=table-cell]]:px-0`), once per part of a class string, and a CSS selector on the ending or a piece of a slot (`[data-slot$="-row"]`).
+Caught now by `css-component-override`: a class variant that selects a part of a component (`[&_[data-slot=table-cell]]:text-body`), once per part of a class string, and a CSS selector on the ending or a piece of a slot (`[data-slot$="-row"]`).
 
 No longer reported:
 

@@ -29,7 +29,7 @@ export function Passes({ look, ...rest }: { look: 'ghost' | 'soft' }) {
       <IconButton label="Spread" {...rest} className="-ms-8" />
       <Button variant="ghost" style={{ marginLeft: 0, marginTop: -4 }}>Zero</Button>
       <Button variant="ghost" className="-mx-6 px-6">Exactly the padding it states</Button>
-      <Button variant="ghost" className="-ms-row-x px-row-x">The same by role</Button>
+      <Button variant="ghost" className="-ms-card px-card">The same by role</Button>
     </div>
   );
 }
