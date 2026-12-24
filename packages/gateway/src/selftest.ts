@@ -1403,7 +1403,7 @@ console.log(
 
 // ── G0-S2: a space role named like a utility suffix (grid -> inline-grid) is caught; today's roles are clean ──
 const tw = await twCompiler();
-const twBuild = (cand: string) => tw.build([cand]);
+const twBuild = (names: string[]) => tw.build(names);
 const clashCaught = spaceRoleUtilityClashes(['grid', 'block'], twBuild).length >= 2;
 const clashClean = spaceRoleUtilityClashes(SPACE_ROLES, twBuild);
 for (const cl of clashClean) console.log(`MISS G0-S2 ${cl}`);

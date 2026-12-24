@@ -269,24 +269,27 @@ const SPACING_PREFIXES = [
  */
 export function spaceRoleUtilityClashes(
   roles: readonly string[],
-  build: (candidate: string) => string,
+  build: (candidates: string[]) => string,
 ): string[] {
-  const clashes: string[] = [];
-  for (const role of roles) {
-    for (const prefix of SPACING_PREFIXES) {
-      const candidate = `${prefix}-${role}`;
-      const rules = build(candidate).match(/[^{}]+\{[^{}]*\}/g) ?? [];
-      const foreign = rules.filter(
-        (rule) =>
-          rule.includes(`.${candidate}`) &&
-          !rule.includes(`--spacing-${role}`) &&
-          !rule.includes(`--cs-space-${role}-x`) &&
-          !rule.includes(`--cs-space-${role}-y`),
-      );
-      if (foreign.length > 0) clashes.push(`${candidate} already means: ${foreign[0]?.trim()}`);
-    }
+  const names = roles.flatMap((role) =>
+    SPACING_PREFIXES.map((prefix) => ({ role, candidate: `${prefix}-${role}` })),
+  );
+  // One build for all names, with its rules filed by class: a build per name reads the whole CSS again each time.
+  const rulesOf = new Map<string, string[]>();
+  for (const rule of build(names.map((n) => n.candidate)).match(/[^{}]+\{[^{}]*\}/g) ?? []) {
+    const selector = rule.slice(0, rule.indexOf('{'));
+    for (const [, name = ''] of selector.matchAll(/\.([\w-]+)/g))
+      rulesOf.set(name, [...(rulesOf.get(name) ?? []), rule]);
   }
-  return clashes;
+  return names.flatMap(({ role, candidate }) => {
+    const foreign = (rulesOf.get(candidate) ?? []).find(
+      (rule) =>
+        !rule.includes(`--spacing-${role}`) &&
+        !rule.includes(`--cs-space-${role}-x`) &&
+        !rule.includes(`--cs-space-${role}-y`),
+    );
+    return foreign === undefined ? [] : [`${candidate} already means: ${foreign.trim()}`];
+  });
 }
 
 const COMMENT_RE = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
@@ -337,7 +340,7 @@ export async function g0(c: Collector): Promise<void> {
   // G0-S2 · Space role names never collide with an existing Tailwind utility (`inline-grid`, `inline-block` …).
   {
     const tw = await twCompiler();
-    for (const clash of spaceRoleUtilityClashes(SPACE_ROLES, (cand) => tw.build([cand]))) {
+    for (const clash of spaceRoleUtilityClashes(SPACE_ROLES, (names) => tw.build(names))) {
       c.fail({
         gate: 'G0',
         check: 'G0-S2 space-role-clash',
