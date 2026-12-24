@@ -34,6 +34,22 @@ export {
   type Sl2RhythmInput,
 } from './generated/rules/archetype-routing.ts';
 export {
+  METHOD_CASES,
+  UnitArchetypeSchema,
+  placementProblems,
+  placesFor,
+  slotCandidates,
+  slotFits,
+  slotPicks,
+  unitProblems,
+  type AnyFill,
+  type FrameArchetype,
+  type ModuleArchetype,
+  type SectionArchetype,
+  type UnitArchetype,
+  type UnitLibrary,
+} from './generated/grammar/units/index.ts';
+export {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_DIVIDER_RULES,
   ARCHETYPE_FAMILIES,
