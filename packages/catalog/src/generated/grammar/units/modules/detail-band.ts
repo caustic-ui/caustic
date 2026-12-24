@@ -11,8 +11,21 @@ export const archetype: ModuleArchetype = {
     'One topic with a heading, a line of help and its content, without a surface, ready to stand between hairlines.',
   bestFor: 'A group of settings, a part of a form, the facts of a record, or a step of a checkout.',
   avoid: ['A surface or a border around the topic', 'Folding a topic that has five items or fewer'],
-  keywords: ['group', 'form section', 'settings group', 'facts', 'details', 'band', 'topic'],
-  sampleQueries: ['a titled group of settings', 'shipping address part of a checkout form'],
+  keywords: [
+    'group',
+    'form section',
+    'settings group',
+    'fieldset',
+    'facts',
+    'details',
+    'band',
+    'topic',
+  ],
+  sampleQueries: [
+    'form section',
+    'the delivery address with its own heading, a line of help and an edit button',
+    'allergies and medication of a patient under one heading',
+  ],
   density: 'default',
   surfaceMode: 'M1',
   typographyPairings: ['TL3-2'],
@@ -34,6 +47,7 @@ export const archetype: ModuleArchetype = {
           {
             kind: 'stack',
             gap: 'title-desc',
+            grow: true,
             children: [
               {
                 kind: 'slot',
@@ -64,28 +78,23 @@ export const archetype: ModuleArchetype = {
         ],
       },
       {
-        kind: 'stack',
-        gap: 'blocks',
-        align: 'stretch',
-        children: [
-          {
-            kind: 'slot',
-            id: 'band-content',
-            role: 'The settings, fields or facts of the topic, all of one kind.',
-            emphasis: 'focal',
-            takes: [
-              { take: 'module', id: 'setting-row' },
-              { take: 'component', job: 'list-facts' },
-              { take: 'component', job: 'enter-text' },
-              { take: 'component', job: 'pick-one' },
-              { take: 'component', job: 'enter-long-text' },
-              { take: 'component', job: 'compare-records' },
-              { take: 'text', job: 'body' },
-            ],
-            count: { min: 1, typical: 3, max: 8 },
-            whenEmpty: 'message',
-          },
+        kind: 'slot',
+        id: 'band-content',
+        role: 'The settings, fields or facts of the topic, all of one kind.',
+        emphasis: 'focal',
+        takes: [
+          { take: 'module', id: 'setting-row' },
+          { take: 'component', job: 'list-facts' },
+          { take: 'component', job: 'enter-text' },
+          { take: 'component', job: 'enter-number' },
+          { take: 'component', job: 'pick-one' },
+          { take: 'component', job: 'pick-date' },
+          { take: 'component', job: 'enter-long-text' },
+          { take: 'component', job: 'compare-records' },
+          { take: 'text', job: 'body' },
         ],
+        count: { min: 1, typical: 3, max: 8, gap: 'blocks' },
+        whenEmpty: 'message',
       },
     ],
   },
@@ -94,7 +103,7 @@ export const archetype: ModuleArchetype = {
     keep: [
       'No surface and no border of its own; the place it stands in draws the hairline',
       'One kind of content per topic',
-      'The heading pairs as TL3-2 with its help line',
+      'Every item spans the measure, one under the other',
     ],
     vary: [
       {

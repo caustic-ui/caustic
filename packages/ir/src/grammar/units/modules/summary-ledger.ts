@@ -13,8 +13,22 @@ export const archetype: ModuleArchetype = {
     'A total that can only be seen after the action',
     'Fees that appear in the total and not in the lines',
   ],
-  keywords: ['order summary', 'total', 'invoice', 'cart', 'bill', 'cost', 'checkout'],
-  sampleQueries: ['order summary with a total and a pay button', 'cost breakdown of an upgrade'],
+  keywords: [
+    'order summary',
+    'total',
+    'invoice',
+    'receipt',
+    'cart',
+    'bill',
+    'cost',
+    'payment',
+    'checkout',
+  ],
+  sampleQueries: [
+    'order summary',
+    'what the upgrade costs today and each month, with tax, and a button to pay',
+    'bill of a restaurant table with the tip',
+  ],
   density: 'default',
   surfaceMode: 'M1',
   typographyPairings: ['TL3-2', 'TL3-3'],
@@ -30,6 +44,7 @@ export const archetype: ModuleArchetype = {
         kind: 'stack',
         gap: 'blocks',
         align: 'stretch',
+        typography: 'TL3-2',
         children: [
           {
             kind: 'slot',
@@ -65,7 +80,9 @@ export const archetype: ModuleArchetype = {
                 id: 'total-name',
                 role: 'Says what the total covers and when it is due.',
                 emphasis: 'supporting',
-                takes: [{ take: 'text', job: 'caption' }],
+                takes: [{ take: 'text', job: 'label' }],
+                typography: 'TL3-2',
+                grow: true,
               },
               {
                 kind: 'slot',
@@ -73,6 +90,7 @@ export const archetype: ModuleArchetype = {
                 role: 'The amount with its currency.',
                 emphasis: 'focal',
                 takes: [{ take: 'text', job: 'figure' }],
+                typography: 'TL3-3',
               },
             ],
           },
@@ -101,7 +119,8 @@ export const archetype: ModuleArchetype = {
     keep: [
       'The lines add up to the total, with every fee among them',
       'The total stands directly above the action',
-      'Amounts share the end edge in tabular numerals; the total pairs as TL3-3 and the lines as TL3-2',
+      'Amounts share the end edge in tabular numerals',
+      'The action spans the width of the summary',
       'No surface of its own; the place it stands in gives it one',
     ],
     vary: [

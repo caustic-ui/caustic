@@ -13,8 +13,9 @@ export const archetype: ModuleArchetype = {
   avoid: ['More than one solid action', 'Several signals of state in a row after the name'],
   keywords: ['header', 'title bar', 'record', 'detail header', 'actions', 'status'],
   sampleQueries: [
-    'ticket header with its status and actions',
-    'title of an order with a refund action',
+    'ticket header',
+    'the name of the open order with its state, its number and buttons to refund or print it',
+    'top of the page of a tenant, with the flat, the lease and a button to call',
   ],
   density: 'default',
   surfaceMode: 'M1',
@@ -31,6 +32,7 @@ export const archetype: ModuleArchetype = {
       {
         kind: 'stack',
         gap: 'title-desc',
+        grow: true,
         children: [
           {
             kind: 'row',
@@ -44,6 +46,7 @@ export const archetype: ModuleArchetype = {
                 role: 'The name of the record.',
                 emphasis: 'focal',
                 takes: [{ take: 'text', job: 'title' }],
+                typography: 'TL3-1',
               },
               {
                 kind: 'slot',
@@ -62,6 +65,7 @@ export const archetype: ModuleArchetype = {
             emphasis: 'supporting',
             takes: [{ take: 'text', job: 'caption' }],
             optional: true,
+            typography: 'TL3-2',
           },
         ],
       },
@@ -101,8 +105,8 @@ export const archetype: ModuleArchetype = {
   method: {
     why: 'A person first checks that this is the right record and then acts, so the name leads and the actions wait at the end of the same line.',
     keep: [
-      'The name is the largest text, paired as TL3-1; the facts pair as TL3-2',
-      'One solid action, one quiet one, and the rest behind one control',
+      'The name is the largest text',
+      'One solid action at the end edge, one quiet one before it, and the rest behind one control',
       'The state stands beside the name',
     ],
     vary: [

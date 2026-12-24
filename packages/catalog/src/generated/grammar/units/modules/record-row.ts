@@ -14,8 +14,22 @@ export const archetype: ModuleArchetype = {
     'More than one signal of state on a row',
     'Several visible actions on every row, when one menu can hold them',
   ],
-  keywords: ['row', 'record', 'list item', 'result', 'conversation', 'ticket', 'member', 'file'],
-  sampleQueries: ['one inbox row with sender, subject and time', 'member row with a role'],
+  keywords: [
+    'row',
+    'record',
+    'list item',
+    'result',
+    'conversation',
+    'ticket',
+    'member',
+    'file',
+    'contact',
+  ],
+  sampleQueries: [
+    'list item',
+    'one conversation in the inbox with who wrote, what about and when',
+    'one line in a list of books on loan, with the reader and the day it is due',
+  ],
   density: 'default',
   surfaceMode: 'M1',
   typographyPairings: ['TL3-2'],
@@ -33,6 +47,7 @@ export const archetype: ModuleArchetype = {
         kind: 'row',
         gap: 'media-text',
         align: 'start',
+        grow: true,
         children: [
           {
             kind: 'slot',
@@ -49,6 +64,7 @@ export const archetype: ModuleArchetype = {
           {
             kind: 'stack',
             gap: 'title-desc',
+            grow: true,
             children: [
               {
                 kind: 'slot',
@@ -102,7 +118,7 @@ export const archetype: ModuleArchetype = {
     why: 'People look for a name down the start edge and for what is new down the end edge, so nothing else stands on either.',
     keep: [
       'The whole row opens the record',
-      'The name and its hint pair as TL3-2',
+      'The hairline stands between rows; the last row has none',
       'One signal of state per row',
       'Every row of a collection has the same height and the same inset',
     ],

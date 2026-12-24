@@ -21,9 +21,13 @@ export const archetype: SectionArchetype = {
     'collection',
     'orders',
     'members',
+    'customers',
+    'products',
     'inventory',
     'records',
     'search',
+    'filter',
+    'sort',
     'pagination',
     'listing',
     'dataset',
@@ -33,8 +37,9 @@ export const archetype: SectionArchetype = {
     'table',
   ],
   sampleQueries: [
-    'filterable orders directory with search, pagination and empty state',
-    'members page with roles and an invite button',
+    'members table',
+    'find an order by its number, narrow the rest by status and date, and act on many of them at once',
+    'stock of a pharmacy with expiry dates, sorted by what runs out first',
   ],
   density: 'default',
   surfaceMode: 'M1/M2',
@@ -49,10 +54,17 @@ export const archetype: SectionArchetype = {
     },
     {
       with: 'sticky-rail-workspace',
-      relation: 'companion-pane',
+      slot: 'primary-flow',
+      relation: 'nest-inside',
       boundary: 'space-only',
-      gap: 'columns',
-      note: 'On a wide page many filters stay in view beside the results.',
+      note: 'On a wide page the sum of the chosen records stays in view beside the results.',
+    },
+    {
+      with: 'contextual-product-shell',
+      slot: 'work-stage',
+      relation: 'nest-inside',
+      boundary: 'space-only',
+      note: 'The records fill the stage of a product, and the chosen one opens in the inspector.',
     },
     {
       with: 'borderless-ruled-flow',
@@ -75,6 +87,7 @@ export const archetype: SectionArchetype = {
         surface: 'bg-bg',
         rung: 'ghost',
         pad: 'none',
+        typography: 'TL3-2',
         children: [
           {
             kind: 'row',
@@ -125,7 +138,7 @@ export const archetype: SectionArchetype = {
               {
                 kind: 'slot',
                 id: 'find',
-                role: 'Finds records by words.',
+                role: 'Finds records by words, in a field that does not fill the line.',
                 emphasis: 'supporting',
                 takes: [{ take: 'component', job: 'search' }],
               },
@@ -177,7 +190,8 @@ export const archetype: SectionArchetype = {
         rung: 'soft',
         pad: 'none',
         radius: 'md',
-        border: 'divider-bottom',
+        border: 'none',
+        typography: 'TL3-4',
       },
       {
         kind: 'row',
@@ -188,6 +202,7 @@ export const archetype: SectionArchetype = {
         surface: 'bg-bg',
         rung: 'ghost',
         pad: 'none',
+        typography: 'TL3-2',
         children: [
           {
             kind: 'slot',
@@ -214,9 +229,9 @@ export const archetype: SectionArchetype = {
     keep: [
       'Only the records have a surface',
       'What narrows the records stands above them, and the count stands below',
-      'Column headings are light, parted from the records by one hairline',
+      'Column headings are light, with one hairline below them and one between records; the surface has no outline of its own',
       'Search, filters and pages stay where they are when the results change',
-      'The tools pair as TL3-2, and the records as TL3-4 with tabular numerals',
+      'Numbers and dates in the records keep tabular numerals',
     ],
     vary: [
       {

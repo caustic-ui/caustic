@@ -7,14 +7,28 @@ export const archetype: ModuleArchetype = {
   name: 'Conversation Turn',
   family: 'messaging',
   summary:
-    'One turn of a conversation: the work that led to it in quiet lines, what was said, and the sources it rests on.',
+    'One turn of a conversation: the thinking and the work that led to it in quiet lines, what was said, and the sources it rests on.',
   bestFor: 'A question or an answer in a thread with an agent, a copilot or a person.',
   avoid: [
     'A box around every paragraph of an answer',
     'Work and answer in the same weight, so the answer has to be searched for',
   ],
-  keywords: ['turn', 'reply', 'answer', 'message', 'tool trace', 'citation', 'sources'],
-  sampleQueries: ['one assistant answer with tool runs and sources', 'chat reply with citations'],
+  keywords: [
+    'turn',
+    'reply',
+    'answer',
+    'question',
+    'message',
+    'thinking',
+    'tool trace',
+    'citation',
+    'sources',
+  ],
+  sampleQueries: [
+    'chat message',
+    'an answer from the assistant that shows what it looked up first and links the pages it used',
+    'reply of a travel agent with the timetable it checked',
+  ],
   density: 'default',
   surfaceMode: 'M1',
   typographyPairings: ['TL3-1', 'TL3-2'],
@@ -28,16 +42,27 @@ export const archetype: ModuleArchetype = {
     children: [
       {
         kind: 'stack',
+        id: 'turn-process',
         gap: 'tool-rows',
         align: 'stretch',
+        typography: 'TL3-2',
         children: [
+          {
+            kind: 'slot',
+            id: 'turn-thinking',
+            role: 'What the agent weighs before it answers, folded to one quiet line once the answer is there.',
+            emphasis: 'supporting',
+            takes: [{ take: 'component', job: 'show-thinking' }],
+            optional: true,
+            whenEmpty: 'hide',
+          },
           {
             kind: 'slot',
             id: 'turn-work',
             role: 'What was looked up or run before the answer, one quiet line each.',
             emphasis: 'supporting',
             takes: [{ take: 'component', job: 'show-tool-run' }],
-            count: { min: 0, typical: 2, max: 20 },
+            count: { min: 0, typical: 2 },
             optional: true,
             whenEmpty: 'hide',
           },
@@ -49,12 +74,14 @@ export const archetype: ModuleArchetype = {
         role: 'What the person or the agent said.',
         emphasis: 'focal',
         takes: [{ take: 'component', job: 'show-message' }],
+        typography: 'TL3-1',
       },
       {
         kind: 'row',
         gap: 'chips',
         align: 'center',
         wrap: true,
+        typography: 'TL3-2',
         children: [
           {
             kind: 'slot',
@@ -77,9 +104,9 @@ export const archetype: ModuleArchetype = {
     why: 'The answer is what people came for. The work above it and the sources below it are there to be checked, so they stay close and quiet.',
     keep: [
       'The lines of one turn stand closer to each other than to the next turn',
-      'Work comes before the answer and sources after it',
+      'What the agent weighs comes first, then its work, then the answer, and sources after it',
+      'What a person says stands on the end side in a quiet fill; what an agent says rests open on the page from the start edge',
       'Text keeps the prose measure',
-      'The answer pairs as TL3-1 in prose, and the work as TL3-2',
     ],
     vary: [
       {
@@ -99,7 +126,7 @@ export const archetype: ModuleArchetype = {
       'long-text':
         'Prose wraps at its measure. Code and wide tables scroll sideways in their own box, never the whole turn.',
       empty:
-        'While the answer is on its way, its place is held and the work shows what is being done.',
+        'While the answer is on its way, its place is held, and the thinking and the work show what is being done.',
       narrow: 'The turn fills the width, and sources wrap onto more lines.',
     },
   },

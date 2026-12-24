@@ -11,10 +11,11 @@ export const archetype: ModuleArchetype = {
     'One thing that happened: a marker on the start edge, who did what, and the time at the end of the line.',
   bestFor: 'A line of an audit log, a deployment step, a status change or an agent step.',
   avoid: ['A bordered box around each event', 'A status colour on an event that went as expected'],
-  keywords: ['event', 'log entry', 'audit', 'step', 'activity', 'timestamp', 'actor'],
+  keywords: ['event', 'log entry', 'audit', 'step', 'activity', 'timestamp', 'actor', 'change'],
   sampleQueries: [
-    'one audit log entry with the person and the time',
-    'deployment step with its state',
+    'audit log entry',
+    'one line that says who changed the price, from what to what, and at which time',
+    'one vaccination in the history of a patient, with its date and who gave it',
   ],
   density: 'default',
   surfaceMode: 'M1',
@@ -32,6 +33,7 @@ export const archetype: ModuleArchetype = {
         kind: 'row',
         gap: 'media-text',
         align: 'start',
+        grow: true,
         children: [
           {
             kind: 'slot',
@@ -46,6 +48,7 @@ export const archetype: ModuleArchetype = {
           {
             kind: 'stack',
             gap: 'title-desc',
+            grow: true,
             children: [
               {
                 kind: 'slot',
@@ -84,7 +87,7 @@ export const archetype: ModuleArchetype = {
     why: 'People scan a history by time on one edge and by state on the other, and read the sentence only where one of them stands out.',
     keep: [
       'The marker sits on the same vertical line in every event',
-      'Times align on the end edge in tabular numerals, paired as TL3-4',
+      'Times align on the end edge in tabular numerals and never wrap',
       'The sentence starts on the same column with or without a detail',
     ],
     vary: [

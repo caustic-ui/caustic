@@ -1349,15 +1349,46 @@ void describe('the shipped frames, sections and modules', () => {
     assert.deepEqual(unitProblems(lib), []);
   });
 
-  void it('keeps every id of the zone blueprints, three of them as frames', () => {
+  void it('keeps every id of the zone blueprints, four of them as frames', () => {
     const missing = catalog.archetypes.filter((a) => !byId.has(a.id)).map((a) => a.id);
     assert.deepEqual(missing, []);
     assert.deepEqual(
       UNIT_ARCHETYPES.filter((a) => a.unit === 'frame').map((a) => a.id),
-      ['contextual-product-shell', 'master-detail-split', 'centered-focus-stage'],
+      [
+        'contextual-product-shell',
+        'master-detail-split',
+        'sticky-rail-workspace',
+        'centered-focus-stage',
+      ],
     );
     const oldIds = new Set(catalog.archetypes.map((a) => a.id));
     for (const a of UNIT_ARCHETYPES) assert.equal(a.unit === 'module', !oldIds.has(a.id), a.id);
+  });
+
+  void it('has no slot that takes an archetype whose boxes clash with the ones around it', () => {
+    assert.deepEqual(
+      UNIT_ARCHETYPES.flatMap((a) => slotFits(lib, a))
+        .filter((f) => f.clashes.length > 0)
+        .map((f) => `${f.host}.${f.slot} <- ${f.id}`),
+      [],
+    );
+  });
+
+  void it('states type pairings in fields it declares, and not in the sentences to keep', () => {
+    type Layout = UnitArchetype['layout'];
+    const pairings = (node: Layout): string[] => [
+      ...(node.typography === undefined ? [] : [node.typography]),
+      ...(node.kind === 'slot' ? [] : node.children.flatMap(pairings)),
+    ];
+    for (const a of UNIT_ARCHETYPES) {
+      for (const code of pairings(a.layout))
+        assert.ok(a.typographyPairings.includes(code), `${a.id} uses ${code}`);
+      assert.doesNotMatch(a.method.keep.join(' '), /TL3-/, a.id);
+    }
+  });
+
+  void it('has three different sample requests for every archetype', () => {
+    for (const a of UNIT_ARCHETYPES) assert.equal(new Set(a.sampleQueries).size, 3, a.id);
   });
 
   void it('names every module in a slot, so none is written for nothing', () => {

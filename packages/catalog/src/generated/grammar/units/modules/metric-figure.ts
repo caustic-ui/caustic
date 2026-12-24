@@ -13,8 +13,12 @@ export const archetype: ModuleArchetype = {
     'A chart too small to read inside the same surface',
     'Colour on the number itself, when only the change has a good or bad direction',
   ],
-  keywords: ['kpi', 'stat', 'metric', 'number', 'delta', 'usage', 'quota'],
-  sampleQueries: ['one kpi tile with its change since last month', 'usage number against a quota'],
+  keywords: ['kpi', 'stat', 'metric', 'number', 'figure', 'delta', 'usage', 'quota'],
+  sampleQueries: [
+    'kpi card',
+    'how many people signed up this week and whether that is more than the week before',
+    'one large number for the average waiting time in the emergency room',
+  ],
   density: 'default',
   surfaceMode: 'M2',
   typographyPairings: ['TL3-3'],
@@ -61,7 +65,7 @@ export const archetype: ModuleArchetype = {
     keep: [
       'The number is the largest text and is never cut',
       'Numerals are tabular and light, so neighbours line up without shouting',
-      'Label, number and change pair as TL3-3',
+      'All three lines start on the start edge',
     ],
     vary: [
       {

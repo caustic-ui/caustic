@@ -26,14 +26,17 @@ export const archetype: SectionArchetype = {
     'palette',
     'catalog',
     'features',
+    'highlights',
+    'integrations',
     'kpi',
     'tiles',
     'cluster',
     'matrix',
   ],
   sampleQueries: [
-    'concentric bento tray showcase cards overview',
-    'feature grid with one large tile and smaller ones',
+    'bento grid',
+    'show five things our app does in tiles of different sizes, with the most important one large',
+    'rooms, pool, spa and restaurant of a hotel in one block of large and small tiles',
   ],
   density: 'default',
   surfaceMode: 'M3',
@@ -66,6 +69,12 @@ export const archetype: SectionArchetype = {
     id: 'outer-tray',
     flow: 'bento',
     columns: { count: 3 },
+    collapseBelow: {
+      value: 900,
+      unit: 'px',
+      reason:
+        'Below this width of the window, or of the pane it stands in, three tiles in a row become too narrow to read.',
+    },
     gap: 'bento-tiles',
     align: 'stretch',
     surface: 'bg-bg-sunken',
@@ -86,6 +95,7 @@ export const archetype: SectionArchetype = {
         ],
         span: 2,
         measure: 'measure-body',
+        typography: 'TL3-1',
       },
       {
         kind: 'slot',
@@ -99,6 +109,7 @@ export const archetype: SectionArchetype = {
         count: { min: 1, typical: 4, max: 7 },
         span: 1,
         measure: 'measure-narrow',
+        typography: 'TL3-3',
       },
     ],
   },
@@ -108,8 +119,7 @@ export const archetype: SectionArchetype = {
       'One tile is wider than all the others and comes first',
       'The corners step down once, from lg on the tray to md on the tiles',
       'Tiles stand as close to each other as to the edge of the tray',
-      'Every row of the tray is full',
-      'The claim in the wide tile pairs as TL3-1, and figures in small tiles as TL3-3',
+      'Every row of the tray is full: beside the wide tile, three columns hold one, four or seven small ones',
     ],
     vary: [
       {
@@ -136,7 +146,7 @@ export const archetype: SectionArchetype = {
       empty:
         'A tile without content is left out, and the wide tile takes its cell so the row stays full.',
       narrow:
-        'Below the shell breakpoint the tiles stand in one column inside the tray, the wide one first, with the same space between them.',
+        'The tiles stand in one column inside the tray, the wide one first, with the same space between them.',
     },
   },
 };

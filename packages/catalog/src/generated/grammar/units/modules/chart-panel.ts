@@ -13,8 +13,21 @@ export const archetype: ModuleArchetype = {
     'Category colours on anything but the series of the chart',
     'Two charts with different scales on one surface',
   ],
-  keywords: ['chart', 'graph', 'trend', 'series', 'visualization', 'telemetry'],
-  sampleQueries: ['line chart with a period switch', 'revenue trend on one surface'],
+  keywords: [
+    'chart',
+    'graph',
+    'trend',
+    'series',
+    'line chart',
+    'bar chart',
+    'visualization',
+    'telemetry',
+  ],
+  sampleQueries: [
+    'line chart',
+    'how the number of visitors changed over the last twelve weeks, with a switch to days',
+    'rainfall per month as bars, compared with the year before',
+  ],
   density: 'default',
   surfaceMode: 'M2',
   typographyPairings: ['TL3-2'],
@@ -96,6 +109,7 @@ export const archetype: ModuleArchetype = {
     keep: [
       'The title and its reading stand above the chart',
       'Each series keeps its category colour when others are hidden or sorted',
+      'The chart spans the surface, about twice as wide as tall at half width and three times at full width',
       'The surface keeps its height while the period changes',
     ],
     vary: [

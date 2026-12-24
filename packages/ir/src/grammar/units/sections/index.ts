@@ -8,7 +8,6 @@ import { archetype as credentialEntrySurface } from './credential-entry-surface.
 import { archetype as filterableCollectionIndex } from './filterable-collection-index.ts';
 import { archetype as pinnedFooterComparisonGrid } from './pinned-footer-comparison-grid.ts';
 import { archetype as recessedMetricWell } from './recessed-metric-well.ts';
-import { archetype as stickyRailWorkspace } from './sticky-rail-workspace.ts';
 import { archetype as threadedPromptStream } from './threaded-prompt-stream.ts';
 
 export const SECTION_ARCHETYPES: readonly SectionArchetype[] = [
@@ -20,7 +19,6 @@ export const SECTION_ARCHETYPES: readonly SectionArchetype[] = [
   centeredReadingRail,
   filterableCollectionIndex,
   chronologicalActivitySpine,
-  stickyRailWorkspace,
   credentialEntrySurface,
   threadedPromptStream,
 ];

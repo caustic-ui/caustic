@@ -14,8 +14,12 @@ export const archetype: ModuleArchetype = {
     'A solid action on every option of the group',
     'A bordered box around the facts inside the surface',
   ],
-  keywords: ['plan', 'tier', 'price', 'option', 'offer', 'package', 'template'],
-  sampleQueries: ['one pricing plan with its features and a button', 'model option with its price'],
+  keywords: ['plan', 'tier', 'price', 'option', 'offer', 'package', 'template', 'subscription'],
+  sampleQueries: [
+    'pricing card',
+    'one of our plans with its monthly price, what it includes and a button to choose it',
+    'one cabin class to choose, with its fare and what it allows on board',
+  ],
   density: 'default',
   surfaceMode: 'M2',
   typographyPairings: ['TL3-1', 'TL3-3'],
@@ -44,6 +48,8 @@ export const archetype: ModuleArchetype = {
               {
                 kind: 'stack',
                 gap: 'title-desc',
+                typography: 'TL3-1',
+                grow: true,
                 children: [
                   {
                     kind: 'slot',
@@ -80,6 +86,7 @@ export const archetype: ModuleArchetype = {
             role: 'The figure that decides, with its unit: a price per month, a context size, a speed.',
             emphasis: 'primary',
             takes: [{ take: 'text', job: 'figure' }],
+            typography: 'TL3-3',
           },
           {
             kind: 'slot',
@@ -110,7 +117,8 @@ export const archetype: ModuleArchetype = {
       'The figure is the largest text',
       'The action is the last thing and sits on the bottom edge',
       'The parts come in the same order in every option of the group',
-      'The name pairs as TL3-1, and the figure as TL3-3 with tabular numerals',
+      'The figure keeps tabular numerals, and its unit follows it on the same line in the quieter ink',
+      'The action spans the width of the option',
     ],
     vary: [
       {

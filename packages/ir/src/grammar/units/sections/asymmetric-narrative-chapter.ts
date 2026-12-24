@@ -18,7 +18,11 @@ export const archetype: SectionArchetype = {
   ],
   keywords: [
     'landing',
+    'landing page',
+    'homepage',
     'hero',
+    'headline',
+    'marketing',
     'editorial',
     'walkthrough',
     'intro',
@@ -32,8 +36,9 @@ export const archetype: SectionArchetype = {
     'chapter',
   ],
   sampleQueries: [
-    'asymmetric narrative chapter with split visual showcase',
-    'landing page opening with a headline and a product preview',
+    'hero section',
+    'the opening of our homepage with a large claim and one button on one side and the product at work on the other',
+    'story of a coffee farm told beside large photographs',
   ],
   density: 'spacious',
   surfaceMode: 'M1/M2',
@@ -140,11 +145,16 @@ export const archetype: SectionArchetype = {
     keep: [
       'The surface side is wider than the text side',
       'The text stands open on the page, and only the visual has a surface',
-      'Headline and lead pair as TL3-1 with no space between them',
+      'Headline and lead read as one statement: no space between them, and only the ink tells them apart',
       'The surface keeps a ratio of 16 to 10 or 4 to 3, so it does not change height with its content',
       'One action at most',
     ],
     vary: [
+      {
+        what: 'size of the headline',
+        options: ['text-display', 'text-title-lg'],
+        when: 'text-display in the opening chapter of a page, text-title-lg in every later one',
+      },
       {
         what: 'side of the text',
         options: ['start', 'end'],
@@ -162,8 +172,7 @@ export const archetype: SectionArchetype = {
       'long-text':
         'The headline wraps in balanced lines, up to three. When the text grows taller than the surface, both start at the top.',
       empty: 'Without something to show, this is the wrong layout: use a reading column.',
-      narrow:
-        'Below the shell breakpoint the text comes first and the surface follows at full width with the same ratio.',
+      narrow: 'The text comes first and the surface follows at full width with the same ratio.',
     },
   },
 };

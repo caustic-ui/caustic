@@ -18,10 +18,17 @@ export const archetype: SectionArchetype = {
     'An error at the top of the page instead of at the field it is about',
   ],
   keywords: [
+    'sign in',
+    'sign up',
     'signin',
     'signup',
     'login',
+    'log in',
+    'register',
+    'email',
     'password',
+    'forgot password',
+    'reset',
     'authentication',
     'credentials',
     'passkey',
@@ -32,8 +39,9 @@ export const archetype: SectionArchetype = {
     'identity',
   ],
   sampleQueries: [
-    'authentication sign in screen with credential inputs and federated sso providers',
-    'login form with email, password and a link to reset it',
+    'login',
+    'people sign in with their email and password or with a company account, and can reset a password they forgot',
+    'parents register for the app of a school',
   ],
   density: 'default',
   surfaceMode: 'M2',
@@ -50,7 +58,7 @@ export const archetype: SectionArchetype = {
   layout: {
     kind: 'stack',
     gap: 'sections',
-    align: 'center',
+    align: 'stretch',
     measure: 'measure-narrow',
     children: [
       {
@@ -68,6 +76,7 @@ export const archetype: SectionArchetype = {
             id: 'identity-brand-head',
             gap: 'title-desc',
             align: 'center',
+            typography: 'TL3-1',
             children: [
               {
                 kind: 'slot',
@@ -104,25 +113,18 @@ export const archetype: SectionArchetype = {
             id: 'credential-intake',
             gap: 'blocks',
             align: 'stretch',
-            border: 'divider-bottom',
+            typography: 'TL3-2',
             children: [
               {
-                kind: 'stack',
-                gap: 'fields',
-                align: 'stretch',
-                children: [
-                  {
-                    kind: 'slot',
-                    id: 'credentials',
-                    role: 'What proves who the person is: an address, a password or a code.',
-                    emphasis: 'focal',
-                    takes: [
-                      { take: 'component', job: 'enter-text' },
-                      { take: 'component', job: 'enter-code' },
-                    ],
-                    count: { min: 1, typical: 2, max: 3 },
-                  },
+                kind: 'slot',
+                id: 'credentials',
+                role: 'What proves who the person is: an email address, a password or a code.',
+                emphasis: 'focal',
+                takes: [
+                  { take: 'component', job: 'enter-text' },
+                  { take: 'component', job: 'enter-code' },
                 ],
+                count: { min: 1, typical: 2, max: 3, gap: 'fields' },
               },
               {
                 kind: 'row',
@@ -166,6 +168,8 @@ export const archetype: SectionArchetype = {
             id: 'federated-alternatives',
             gap: 'blocks',
             align: 'stretch',
+            border: 'divider-top',
+            typography: 'TL3-2',
             children: [
               {
                 kind: 'slot',
@@ -191,6 +195,7 @@ export const archetype: SectionArchetype = {
                     count: { min: 0, typical: 2, max: 4 },
                     optional: true,
                     whenEmpty: 'hide',
+                    grow: true,
                   },
                 ],
               },
@@ -206,6 +211,7 @@ export const archetype: SectionArchetype = {
         surface: 'bg-bg',
         rung: 'ghost',
         pad: 'none',
+        typography: 'TL3-2',
         children: [
           {
             kind: 'slot',
@@ -235,7 +241,7 @@ export const archetype: SectionArchetype = {
       'What is wrong is said at the field it is about, and what was typed stays',
       'The recovery link stands beside the fields, not under the page',
       'Policy links rest outside the surface',
-      'The title pairs as TL3-1; fields, captions and links pair as TL3-2',
+      'Only the head and the links under the surface are centred; fields and their names start on the start edge',
     ],
     vary: [
       {

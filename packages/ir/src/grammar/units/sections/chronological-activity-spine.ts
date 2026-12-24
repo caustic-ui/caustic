@@ -18,6 +18,7 @@ export const archetype: SectionArchetype = {
   keywords: [
     'timeline',
     'activity',
+    'activity log',
     'audit',
     'history',
     'events',
@@ -30,8 +31,9 @@ export const archetype: SectionArchetype = {
     'runs',
   ],
   sampleQueries: [
-    'deployment timeline and audit activity history feed',
-    'who changed what in this workspace',
+    'activity log',
+    'show everything that happened to this account, who did it and when, day by day with the newest first',
+    'every stop of a parcel on its way to the door, with the time of each',
   ],
   density: 'default',
   surfaceMode: 'M1',
@@ -54,9 +56,10 @@ export const archetype: SectionArchetype = {
     },
     {
       with: 'sticky-rail-workspace',
-      relation: 'companion-pane',
-      boundary: 'space-only',
-      gap: 'columns',
+      slot: 'primary-flow',
+      relation: 'nest-inside',
+      boundary: 'symmetric-hairline',
+      gap: 'divider',
       note: 'The history scrolls while the environment or the filter stays in view.',
     },
   ],
@@ -89,8 +92,9 @@ export const archetype: SectionArchetype = {
           { take: 'module', id: 'event-group' },
           { take: 'component', job: 'list-events' },
         ],
-        count: { min: 1, typical: 3, max: 14 },
+        count: { min: 1, typical: 3 },
         whenEmpty: 'message',
+        typography: 'TL3-4',
         border: 'divider-top',
       },
     ],
@@ -98,10 +102,10 @@ export const archetype: SectionArchetype = {
   method: {
     why: 'One line down the page says these things followed each other. Dates cut it into parts people remember, and times on one edge can be scanned alone.',
     keep: [
-      'One thin vertical line joins the markers and nothing else is drawn around them',
+      'One thin vertical line runs through the middle of the markers, from the first event of a date to its last, and nothing else is drawn around them',
       'A new date starts below a hairline with the same space above and below it',
       'All events run in one direction of time',
-      'Date headings pair as TL3-2, and events as TL3-4 with tabular times',
+      'Times share the end edge in tabular numerals',
     ],
     vary: [
       {

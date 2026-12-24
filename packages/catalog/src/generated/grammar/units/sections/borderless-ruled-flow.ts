@@ -28,9 +28,15 @@ export const archetype: SectionArchetype = {
     'configuration',
     'rules',
     'properties',
+    'permissions',
+    'privacy',
     'workflow',
   ],
-  sampleQueries: ['workspace account settings and preferences', 'long form with groups of fields'],
+  sampleQueries: [
+    'settings page',
+    'let people change their name, language and notifications, and close their account, in one calm column',
+    'intake form of a dental practice with history, allergies and insurance',
+  ],
   density: 'default',
   surfaceMode: 'M1',
   typographyPairings: ['TL3-2'],
@@ -59,9 +65,10 @@ export const archetype: SectionArchetype = {
     },
     {
       with: 'sticky-rail-workspace',
-      relation: 'companion-pane',
-      boundary: 'space-only',
-      gap: 'columns',
+      slot: 'primary-flow',
+      relation: 'nest-inside',
+      boundary: 'symmetric-hairline',
+      gap: 'divider',
       note: 'The form fills the main column while a summary stays in view beside it.',
     },
   ],
@@ -86,7 +93,7 @@ export const archetype: SectionArchetype = {
       {
         kind: 'slot',
         id: 'save',
-        role: 'Saves what changed in all topics at once.',
+        role: 'Saves what changed in all topics at once, at its own width on the start edge of the column.',
         emphasis: 'primary',
         takes: [{ take: 'component', job: 'main-action' }],
         optional: true,
@@ -99,8 +106,7 @@ export const archetype: SectionArchetype = {
     keep: [
       'No surface around a topic',
       'The divider space above a hairline and below it is the same',
-      'The first topic has no hairline above it',
-      'Every topic starts on the same edge; names pair with their help as TL3-2',
+      'Every topic starts on the same edge',
     ],
     vary: [
       {

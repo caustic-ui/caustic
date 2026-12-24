@@ -16,8 +16,9 @@ export const archetype: ModuleArchetype = {
   ],
   keywords: ['step', 'wizard', 'onboarding', 'code', 'verify', 'invite', 'setup', 'question'],
   sampleQueries: [
-    'one onboarding step with a question and a next button',
-    'enter a verification code',
+    'verification code',
+    'ask new customers for the size of their team before anything else, and let them skip it',
+    'donor picks an amount on a screen of its own before the payment details',
   ],
   density: 'default',
   surfaceMode: 'M2',
@@ -45,6 +46,7 @@ export const archetype: ModuleArchetype = {
       {
         kind: 'stack',
         gap: 'title-desc',
+        typography: 'TL3-1',
         children: [
           {
             kind: 'slot',
@@ -64,25 +66,20 @@ export const archetype: ModuleArchetype = {
         ],
       },
       {
-        kind: 'stack',
-        gap: 'fields',
-        align: 'stretch',
-        children: [
-          {
-            kind: 'slot',
-            id: 'step-answer',
-            role: 'Where the person answers.',
-            emphasis: 'focal',
-            takes: [
-              { take: 'component', job: 'enter-text' },
-              { take: 'component', job: 'enter-code' },
-              { take: 'component', job: 'pick-one' },
-              { take: 'component', job: 'add-file' },
-            ],
-            count: { min: 0, typical: 1, max: 4 },
-            whenEmpty: 'hide',
-          },
+        kind: 'slot',
+        id: 'step-answer',
+        role: 'Where the person answers.',
+        emphasis: 'focal',
+        takes: [
+          { take: 'component', job: 'enter-text' },
+          { take: 'component', job: 'enter-code' },
+          { take: 'component', job: 'pick-one' },
+          { take: 'component', job: 'enter-number' },
+          { take: 'component', job: 'add-file' },
         ],
+        count: { min: 0, typical: 1, max: 4, gap: 'fields' },
+        whenEmpty: 'hide',
+        typography: 'TL3-2',
       },
       {
         kind: 'row',
@@ -114,7 +111,7 @@ export const archetype: ModuleArchetype = {
     keep: [
       'One question and one solid action per step',
       'The surface keeps its width and its place from step to step',
-      'The question pairs as TL3-1, and the fields as TL3-2',
+      'The solid action stands on the end edge, also when there is no way back beside it',
       'Going back keeps the answers already given',
     ],
     vary: [

@@ -14,8 +14,12 @@ export const archetype: ModuleArchetype = {
     'A decorative picture that shows nothing the claim says',
     'An icon on a coloured square in every tile, so the squares are seen before the words',
   ],
-  keywords: ['feature', 'capability', 'benefit', 'tile', 'showcase', 'integration'],
-  sampleQueries: ['one feature tile with a picture', 'capability with a short claim and a preview'],
+  keywords: ['feature', 'capability', 'benefit', 'highlight', 'tile', 'showcase', 'integration'],
+  sampleQueries: [
+    'feature card',
+    'one thing our app does well, said in a few words above a picture that shows it',
+    'one tile for the rooftop pool of a hotel, with a photo and a line about it',
+  ],
   density: 'default',
   surfaceMode: 'M2',
   typographyPairings: ['TL3-1', 'TL3-2'],
@@ -32,6 +36,7 @@ export const archetype: ModuleArchetype = {
       {
         kind: 'stack',
         gap: 'title-desc',
+        typography: 'TL3-2',
         children: [
           {
             kind: 'slot',
@@ -71,9 +76,13 @@ export const archetype: ModuleArchetype = {
     keep: [
       'One claim per tile',
       'The claim stands above the proof, and the proof rests on the bottom edge',
-      'In a wide tile the claim pairs as TL3-1; in a narrow one it pairs as TL3-2',
     ],
     vary: [
+      {
+        what: 'type pairing of claim and reason',
+        options: ['TL3-2', 'TL3-1'],
+        when: 'TL3-1 in the one wide tile that leads the group',
+      },
       {
         what: 'proof',
         options: ['a picture', 'a live part', 'none'],

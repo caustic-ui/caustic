@@ -18,19 +18,24 @@ export const archetype: SectionArchetype = {
   ],
   keywords: [
     'pricing',
+    'price',
     'comparison',
+    'compare',
     'plans',
+    'subscription',
     'tier',
+    'tiers',
     'grid',
     'gallery',
     'templates',
     'options',
+    'packages',
     'matrix',
-    'tiers',
   ],
   sampleQueries: [
-    'pricing tier comparison grid with pinned footer cta',
-    'choose between three plans',
+    'pricing page',
+    'help people choose between a free, a team and a company plan, paid by month or by year',
+    'three gym memberships side by side, each with its price and what it includes',
   ],
   density: 'default',
   surfaceMode: 'M2',
@@ -49,13 +54,6 @@ export const archetype: SectionArchetype = {
       boundary: 'surface-shift',
       gap: 'page-sections',
       note: 'A tray of features follows for people who want to know more before they choose.',
-    },
-    {
-      with: 'sticky-rail-workspace',
-      relation: 'stack-band',
-      boundary: 'surface-shift',
-      gap: 'page-sections',
-      note: 'The chosen option leads straight to its order with the total in view.',
     },
     {
       with: 'recessed-metric-well',
@@ -80,6 +78,7 @@ export const archetype: SectionArchetype = {
           {
             kind: 'stack',
             gap: 'title-desc',
+            typography: 'TL3-1',
             children: [
               {
                 kind: 'slot',
@@ -148,12 +147,16 @@ export const archetype: SectionArchetype = {
       'All options are equally tall and equally wide',
       'The actions share one line at the bottom edge',
       'One option leads, and only its action is solid',
-      'Names pair as TL3-1, and figures as TL3-3 with tabular numerals',
+      'Names, figures and facts start on the same lines across all options',
     ],
     vary: [
       {
         what: 'which option leads',
-        options: ['the middle one', 'the first', 'the one the person has'],
+        options: [
+          'the middle one, or the second of two or four',
+          'the first',
+          'the one the person has',
+        ],
         when: 'The one the person has on a billing page, where the question is whether to change',
       },
       {
