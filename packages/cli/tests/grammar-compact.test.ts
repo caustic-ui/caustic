@@ -155,7 +155,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     return JSON.parse(body);
   }
 
-  void it('keeps grammar.md complete with Domains A-K, Mood Invariants (6), 3-Hop pointers, and Creative Anti-Patterns (25)', () => {
+  void it('keeps grammar.md complete with Domains A-K, Mood Invariants (6), pointers to the archetype commands, and Creative Anti-Patterns (25)', () => {
     const md = readFileSync(grammarMdPath, 'utf8');
     const bytes = Buffer.byteLength(md, 'utf8');
     const data = asRecord(JSON.parse(readFileSync(grammarJsonPath, 'utf8')), 'grammar.json');

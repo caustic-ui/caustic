@@ -4,7 +4,7 @@ import type { CatalogGuide } from '../schema/catalog.schema.ts';
 
 export const catalogGuide: CatalogGuide = {
   choosing: [
-    '1. **Describe the need as a task, not as a widget name.** Start with `npx @caustic-ui/cli discover` (Hop 0) → `npx @caustic-ui/cli archetypes --family <f>` (Hop 1) → `npx @caustic-ui/cli compose <id…>` (Hop 2) for multi-region layouts, or pass a task to `npx @caustic-ui/cli find "<task>"` / `npx @caustic-ui/cli plan "<requirement>"`.',
+    '1. **Describe the need as a task, not as a widget name.** For a screen or a part of one, start with `npx @caustic-ui/cli plan "<requirement>"`: it gives a frame when the request needs one, the sections, and for every slot what to put there and why. For one place, pass the task to `npx @caustic-ui/cli find "<task>"`. To look around first, run `npx @caustic-ui/cli discover`.',
     '2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.',
     '3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth api`. If a line describes your situation, switch to that component; otherwise keep your first pick.',
     '4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.',

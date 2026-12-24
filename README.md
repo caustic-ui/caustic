@@ -60,13 +60,13 @@ You get proof that the interface held together — not optimism that an LLM reme
 
 - **One-command repo wiring**: `npx @caustic-ui/cli init --client claude` (also supports `cursor`, `vscode`, `agents`, or generic `.mcp.json` + skills) configures rules, workflows, and local catalog access in one step.
 - **Built-in MCP server (`npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp`)**: Exposes **14 structured tools** (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `tokens`, `fonts`, `plan`, `prompt`, `check`, `grammar`, `info`) plus **9 live `caustic://` grammar, IR, and knowledge-graph resources** over stdio — so agents traverse multi-band archetypes and query exact props, tokens, and static rules before writing a line of JSX.
-- **Intent-to-layout planner (`caustic plan`)**: Maps a natural-language brief to vendorless Zone Blueprints, transitions, and category-grouped components instead of fixed screen recipes.
+- **Intent-to-layout planner (`caustic plan`)**: Turns a brief into what to build: a frame when the screen needs one, its sections, and for every slot a component or module with the reason, what else fits, and what stays when it is empty.
 - **Diffable source ownership (`caustic add / diff / update`)**: Install components as packages or pull editable source directly into your app with hash tracking so upstream fixes merge cleanly without clobbering local adaptations.
 
 ```bash
 npx @caustic-ui/cli@next init --client claude
 npx @caustic-ui/cli@next discover
-npx @caustic-ui/cli@next archetypes --family workspace-settings
+npx @caustic-ui/cli@next plan "workspace account settings and preferences"
 npx @caustic-ui/cli@next compose contextual-product-shell --slot work-stage=borderless-ruled-flow
 npx @caustic-ui/cli@next check src/
 ```
