@@ -7,7 +7,6 @@ export * from './grammar/constitution.ts';
 export * from './grammar/grammar.ts';
 export * from './grammar/clause-checks.ts';
 export * from './grammar/grammar-values.ts';
-export * from './grammar/archetypes/index.ts';
 export * from './grammar/units/index.ts';
 export * from './rules/predicates.ts';
 export * from './rules/check-rules.ts';

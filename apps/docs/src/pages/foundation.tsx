@@ -1982,49 +1982,13 @@ function SpacePage() {
             ))}
           </div>
 
-          <div className="grid gap-12">
-            <span className="font-ui text-small font-medium text-text">
-              {archetypes.length} Archetypes: frames, sections and modules
-            </span>
-            <div className="grid gap-12 min-[760px]:grid-cols-2">
-              {archetypes.map((arch) => (
-                <div
-                  key={arch.id}
-                  className="grid content-start gap-12 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-8">
-                    <span className="font-ui text-body font-medium text-text">{arch.name}</span>
-                    <div className="flex flex-wrap items-center gap-8">
-                      <Badge size="xs" variant="outline">
-                        {arch.unit}
-                      </Badge>
-                      <Badge size="xs" variant="outline">
-                        {arch.family}
-                      </Badge>
-                      <Badge size="xs" variant="soft">
-                        {arch.surfaceMode}
-                      </Badge>
-                      <Badge size="xs" variant="soft">
-                        {arch.density}
-                      </Badge>
-                    </div>
-                  </div>
-                  <p className="m-0 font-ui text-small text-text-secondary text-pretty">
-                    {arch.summary}
-                  </p>
-                  <div className="grid gap-8 border-t border-border-subtle pt-10">
-                    <span className="font-ui text-caption text-text-secondary text-pretty">
-                      Why: {arch.method.why}
-                    </span>
-                    <span className="font-ui text-caption text-text-tertiary text-pretty">
-                      Best for: {arch.bestFor}
-                    </span>
-                    <Mono>npx @caustic-ui/cli show {arch.id}</Mono>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="m-0 max-w-measure-body font-ui text-small text-text-secondary text-pretty">
+            {archetypes.length} archetypes put these rules together as frames, sections and modules.{' '}
+            <a href={hrefFor.archetypes} className="text-text underline underline-offset-2">
+              See each one drawn, with its slots and its method
+            </a>
+            .
+          </p>
 
           <div className="grid gap-12">
             <span className="font-ui text-small font-medium text-text">

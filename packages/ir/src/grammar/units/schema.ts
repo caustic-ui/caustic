@@ -10,14 +10,16 @@ import { GapRoleRef, InsetRoleRef, Invariant } from '../grammar-values.ts';
 import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
-  ArchetypeMixRuleSchema,
+  MIX_BOUNDARIES,
+  MIX_RELATIONS,
   SCROLL_MODELS,
   SURFACE_MODES,
-  ZONE_BORDERS,
-  ZONE_EMPHASES,
-  ZONE_RUNGS,
-  ZONE_SURFACES,
-} from '../archetypes/_schema.ts';
+  BOX_BORDERS,
+  SLOT_EMPHASES,
+  BOX_RUNGS,
+  BOX_SURFACES,
+  type ArchetypeMixRule,
+} from './vocab.ts';
 import { slotCountProblem } from './rules.ts';
 import {
   COMPONENT_JOBS,
@@ -119,11 +121,11 @@ const NO_FILL = missing(
 
 const pairing = z.string().regex(/^TL3-\d+$/, { error: 'write a type pairing id, such as TL3-1' });
 const box = {
-  surface: z.enum(ZONE_SURFACES).exactOptional(),
-  rung: z.enum(ZONE_RUNGS).exactOptional(),
+  surface: z.enum(BOX_SURFACES).exactOptional(),
+  rung: z.enum(BOX_RUNGS).exactOptional(),
   pad: InsetRoleRef.exactOptional(),
   radius: z.enum(RADIUS_TOKENS).exactOptional(),
-  border: z.enum(ZONE_BORDERS).exactOptional(),
+  border: z.enum(BOX_BORDERS).exactOptional(),
   measure: z.enum(MEASURE_TOKENS).exactOptional(),
   typography: pairing.exactOptional(),
   grow: flag,
@@ -145,7 +147,7 @@ function layoutOf<Fill>(fill: z.ZodType<Fill>): z.ZodType<UnitLayout<Fill>> {
     kind: z.literal('slot'),
     id: kebabId,
     role: text('say in one sentence what this place says or does'),
-    emphasis: z.enum(ZONE_EMPHASES),
+    emphasis: z.enum(SLOT_EMPHASES),
     takes: z.tuple([fill], fill),
     count: slotCount.exactOptional(),
     optional: flag,
@@ -212,6 +214,35 @@ const method: z.ZodType<ArchetypeMethod> = z.strictObject({
   } satisfies Record<MethodCase, z.ZodType>),
 } satisfies Shape<ArchetypeMethod>);
 
+// ---- how two archetypes meet ----
+
+const mixRule: z.ZodType<ArchetypeMixRule> = z
+  .object({
+    with: kebabId.optional(),
+    withFamily: z.enum(ARCHETYPE_FAMILIES).optional(),
+    slot: kebabId.optional(),
+    relation: z.enum(MIX_RELATIONS),
+    boundary: z.enum(MIX_BOUNDARIES),
+    gap: GapRoleRef.optional(),
+    note: z.string().min(1),
+  })
+  .superRefine((mix, ctx) => {
+    if (!mix.with && !mix.withFamily) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['with'],
+        message: 'mix rule requires either "with" archetype id or "withFamily"',
+      });
+    }
+    if (mix.with && mix.withFamily) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['withFamily'],
+        message: 'mix rule cannot specify both "with" and "withFamily"',
+      });
+    }
+  });
+
 // ---- the three archetype units ----
 
 type Head = Omit<ModuleArchetype, 'unit' | 'layout'>;
@@ -228,7 +259,7 @@ const head = {
   density: z.enum(ARCHETYPE_DENSITIES),
   surfaceMode: z.enum(SURFACE_MODES),
   typographyPairings: z.array(pairing).min(1),
-  mixes: z.array(ArchetypeMixRuleSchema),
+  mixes: z.array(mixRule),
   method,
 } satisfies Shape<Head>;
 

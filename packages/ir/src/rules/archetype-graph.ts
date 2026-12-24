@@ -7,7 +7,7 @@ import type {
   MixRelation,
   ScrollModel,
   SurfaceMode,
-} from '../grammar/archetypes/_schema.ts';
+} from '../grammar/units/vocab.ts';
 import { placementProblems, type PlacementStep } from '../grammar/units/boxes.ts';
 import {
   asksForArchetype,

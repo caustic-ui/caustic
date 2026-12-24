@@ -349,7 +349,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.equal(slices.join('\n'), md.slice(md.indexOf('\n## ') + 1));
   });
 
-  void it('compacts composition archetypes in CLI --json while preserving moodInvariants and antiPatterns', () => {
+  void it('leaves the archetypes out of CLI --json while preserving moodInvariants and antiPatterns', () => {
     const raw = readGrammarJson();
     const rawComp = asRecord(raw.domains.composition, 'raw.domains.composition');
     const rawArchetypes = asArray(rawComp.archetypes, 'rawComp.archetypes');

@@ -5,7 +5,6 @@ import {
   type SpaceDensity,
 } from '../../foundation/token-scales.generated.ts';
 import { componentNameProblems, wordingProblems } from '../../rules/wording-linter.ts';
-import type { ArchetypeMixRule } from '../archetypes/_schema.ts';
 import { grammarNumberProblems, type SpaceRoleOrNone } from '../grammar-values.ts';
 import {
   boxClashes,
@@ -32,6 +31,7 @@ import type {
   SlotCount,
   UnitSlot,
 } from './types.ts';
+import type { ArchetypeMixRule } from './vocab.ts';
 
 export const MAX_UNIT_DEPTH = 4;
 
@@ -471,30 +471,4 @@ export function unitProblems(lib: UnitLibrary): string[] {
     out.push(...textProblems(a, componentNames));
   }
   return out;
-}
-
-export interface SlotPick {
-  slot: string;
-  count: string;
-  first: string;
-  also: string[];
-  inside: SlotPick[];
-}
-/** What `plan` would print for one archetype: a pick for every slot, with the insides of the modules it uses. */
-export function slotPicks(lib: UnitLibrary, a: UnitArchetype): SlotPick[] {
-  return slotsOf(a.layout).map(({ slot }) => {
-    const all = [...new Set(slot.takes.flatMap((f) => slotCandidates(lib, f, a)))];
-    const first = all[0] ?? '(none)';
-    const inner = lib.archetypes.find((x) => x.id === first);
-    const c = slot.count;
-    return {
-      slot: slot.id,
-      count: c
-        ? `${c.max === undefined ? `${c.min} or more` : `${c.min}-${c.max}`}, usually ${c.typical}${c.lead ? `, ${c.lead} leads` : ''}`
-        : '1',
-      first,
-      also: all.slice(1, 4),
-      inside: inner ? slotPicks(lib, inner) : [],
-    };
-  });
 }

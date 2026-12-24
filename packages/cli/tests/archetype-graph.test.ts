@@ -25,7 +25,6 @@ import {
   queryArchetypes,
   slotCandidates,
   slotFits,
-  slotPicks,
   unitProblems,
   slotsOf,
   wordingProblems,
@@ -1301,8 +1300,6 @@ void describe('frames, sections and modules', () => {
     const set = lib(outer, leaf);
     assert.deepEqual(slotCandidates(set, anyModule), ['outer', 'leaf']);
     assert.deepEqual(slotCandidates(set, anyModule, outer), ['leaf']);
-    // Without the host this would pick `outer` inside itself for ever.
-    assert.equal(slotPicks(set, outer)[0]?.first, 'leaf');
   });
 });
 

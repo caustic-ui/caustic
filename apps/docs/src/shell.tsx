@@ -10,6 +10,7 @@ import {
   House,
   Layers,
   LayoutGrid,
+  LayoutTemplate,
   Maximize,
   Menu,
   Moon,
@@ -295,6 +296,14 @@ function Nav({ route, query }: { route: Route; query: string }) {
           </SidebarLink>
           <SidebarLink
             topLevel
+            href={hrefFor.archetypes}
+            current={isCurrent(route, 'archetypes') || route.page === 'archetype'}
+            icon={<LayoutTemplate />}
+          >
+            Archetypes
+          </SidebarLink>
+          <SidebarLink
+            topLevel
             href={hrefFor.icons}
             current={isCurrent(route, 'icons')}
             icon={<Sparkles />}
@@ -455,6 +464,12 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             icon: <LayoutGrid />,
           },
           {
+            value: hrefFor.archetypes,
+            label: 'Archetypes',
+            description: 'Frames, sections and modules, drawn slot by slot',
+            icon: <LayoutTemplate />,
+          },
+          {
             value: hrefFor.icons,
             label: 'Icons',
             description: 'Caustic dedicated icon catalog',
@@ -511,6 +526,14 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           value: item.href,
           label: item.label,
           description: 'Leaves the docs',
+        })),
+      },
+      {
+        label: 'Archetypes',
+        items: catalog.archetypes.map((a) => ({
+          value: hrefFor.archetype(a.id),
+          label: a.name,
+          description: a.bestFor,
         })),
       },
       ...componentGroups.map((g) => ({

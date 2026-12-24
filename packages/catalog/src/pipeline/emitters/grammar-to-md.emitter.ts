@@ -20,7 +20,8 @@ import {
 import { clauseChecksText, type ClauseId } from '../../generated/grammar/clause-checks.ts';
 import { GRAMMAR_DOMAIN_IDS, type DesignGrammar } from '../../generated/grammar/grammar.ts';
 import type { InvariantGrammar, SpaceRoleOrNone } from '../../generated/grammar/grammar-values.ts';
-import { UNITS, type Unit } from '../../generated/grammar/units/types.ts';
+import { UNITS } from '../../generated/grammar/units/types.ts';
+import { UNIT_QUESTION_ORDER, UNIT_TEXT } from '../../specs/unit-text.ts';
 
 const code = (s: string) => `\`${s}\``;
 const esc = (s: string) => s.replace(/\|/g, '\\|');
@@ -83,28 +84,6 @@ const formatHeights = (heights: Record<string, ThemeToken | InvariantGrammar>): 
   const reason = values.find((v): v is InvariantGrammar => typeof v !== 'string')?.reason;
   return `${fixed.join(', ')}, fixed${reason === undefined ? '' : `: ${reason}`}`;
 };
-
-/** What each unit is, and the question that finds it. */
-const UNIT_TEXT: Readonly<Record<Unit, { meaning: string; question: string }>> = {
-  component: {
-    meaning: 'React code that cannot be split further, or whose parts work as one body.',
-    question: 'Can it not be split further, or do its parts work as one body?',
-  },
-  frame: {
-    meaning: 'Gives the whole window its places and says what scrolls.',
-    question: 'Does it divide the whole window into places?',
-  },
-  section: {
-    meaning: 'Finishes one purpose of a screen, on the page, in a pane or in an overlay.',
-    question: 'If you take it away, is a purpose of the screen gone?',
-  },
-  module: {
-    meaning: 'One item made of components and text in a set arrangement.',
-    question: 'If you take it away, is there only one item less?',
-  },
-};
-/** The order to ask in: the first yes names the unit. */
-const UNIT_QUESTION_ORDER: readonly Unit[] = ['component', 'frame', 'section', 'module'];
 
 export function renderGrammarMarkdown(g: DesignGrammar): string {
   const { boundary, spatial, sizing, typography, geometry, composition } = g.domains;
