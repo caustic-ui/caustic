@@ -87,22 +87,19 @@ export function choicesOf({ graph }: ArchetypeSet, { unit, family }: ChoiceFilte
 }
 
 export function choiceLines({ list, folded, more }: Choices): string[] {
-  const open = (unit: ArchetypeUnit) => run(`archetypes --unit ${unit} --family <family>`);
-  return [
-    ...ARCHETYPE_UNITS.flatMap((unit) => {
-      const listed = Object.entries(list[unit] ?? {});
-      const families = Object.entries(folded?.[unit] ?? {});
-      const title = `${unit}s, ${UNIT_FOR[unit]}`;
-      return [
-        ...(listed.length ? [`${title}:`, ...listed.map(([id, best]) => `  ${id}: ${best}`)] : []),
-        ...(families.length
-          ? [
-              `${title}; open a family with ${open(unit)}:`,
-              `  ${families.map(([f, n]) => `${f} ${n}`).join(', ')}`,
-            ]
-          : []),
-      ];
-    }),
-    ...(more ? [`${more} more: add --q <word>`] : []),
-  ];
+  const lines: string[] = [];
+  for (const unit of ARCHETYPE_UNITS) {
+    const title = `${unit}s, ${UNIT_FOR[unit]}`;
+    const listed = Object.entries(list[unit] ?? {});
+    if (listed.length) lines.push(`${title}:`);
+    for (const [id, best] of listed) lines.push(`  ${id}: ${best}`);
+    const families = Object.entries(folded?.[unit] ?? {});
+    if (families.length)
+      lines.push(
+        `${title}; open a family with ${run(`archetypes --unit ${unit} --family <family>`)}:`,
+        `  ${families.map(([f, n]) => `${f} ${n}`).join(', ')}`,
+      );
+  }
+  if (more) lines.push(`${more} more: add --q <word>`);
+  return lines;
 }

@@ -25,6 +25,12 @@ const catalog = testCatalog();
 const core = coreArchetypes(catalog);
 const plan = (requirement: string) => planFor(core, requirement);
 const units = (requirement: string) => plan(requirement).layout.map((b) => b.unit);
+const sections = (requirement: string) =>
+  plan(requirement)
+    .archetypes.filter((a) => a.unit === 'section')
+    .map((a) => a.id);
+const use = (...ids: string[]) => planFor(core, 'three gym memberships', { use: ids });
+const size = (lines: string[]) => lines.join('\n').length;
 const run = (...args: string[]) =>
   spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
     encoding: 'utf8',
@@ -157,10 +163,6 @@ void describe('what a request is answered with', () => {
   });
 
   void it('adds a second section only for a part of the request the first leaves open', () => {
-    const sections = (requirement: string) =>
-      plan(requirement)
-        .archetypes.filter((a) => a.unit === 'section')
-        .map((a) => a.id);
     const asked = 'before the agent deletes these files, show me which ones and let me say no';
     assert.ok(!sections(asked).includes('credential-entry-surface'));
     assert.deepEqual(sections('bento grid'), ['concentric-bento-tray']);
@@ -183,7 +185,6 @@ void describe('what a request is answered with', () => {
     });
     const large = coreArchetypes({ ...catalog, archetypes: many });
     const none = planFor(large, 'kanban board for issues');
-    const size = (lines: string[]) => lines.join('\n').length;
     assert.equal(none.choices?.total, 250);
     assert.ok(none.choices.folded?.module, 'modules are counted by family');
     assert.ok(size(planLines(none)) < 4_600, `${size(planLines(none))} characters`);
@@ -199,7 +200,6 @@ void describe('what a request is answered with', () => {
   });
 
   void it('lays out the archetypes chosen with use, whatever the words of the request say', () => {
-    const use = (...ids: string[]) => planFor(core, 'three gym memberships', { use: ids });
     const alone = use('approval-request');
     assert.deepEqual(
       alone.layout.map((b) => b.id),
