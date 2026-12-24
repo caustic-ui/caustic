@@ -143,6 +143,7 @@ void describe('caustic mcp', () => {
     assert.equal(field(offer.data, 'unit'), 'module');
     for (const key of ['layout', 'blueprint', 'method', 'standsIn'])
       assert.ok(field(offer.data, key), key);
+    assert.doesNotMatch(offer.body, /sampleQueries/);
 
     const bad = await call('component_info', { id: 'nope-nope' });
     assert.equal(bad.isError, true);
@@ -303,6 +304,16 @@ void describe('caustic mcp', () => {
     assert.ok(list(field(mcpPlan.data, 'next')).every((n) => !text(n).startsWith('npx')));
     assert.match(client.getInstructions() ?? '', /discover_components/);
 
+    const none = await call('plan', { requirement: 'kanban board for issues' });
+    assert.match(text(field(none.data, 'choose')), /use/);
+    assert.match(none.body, /"choice-offer": "A plan/);
+    const listed = await call('list_archetypes', { brief: true });
+    assert.deepEqual(field(none.data, 'choices'), listed.data);
+    assert.equal((await call('list_archetypes', { brief: true, q: 'x' })).isError, true);
+    const chosen = await call('plan', { requirement: 'gym', use: ['choice-offer'] });
+    assert.equal(field(list(field(chosen.data, 'layout'))[0], 'id'), 'choice-offer');
+    assert.equal((await call('plan', { requirement: 'gym', use: 'choice-offer' })).isError, true);
+
     const badPlanKey = await call('plan', { bogus: 'x' });
     assert.equal(badPlanKey.isError, true);
 
@@ -456,7 +467,7 @@ void describe('caustic mcp with an archetype pack', () => {
       const none: unknown = JSON.parse((await tool('plan', { requirement: requirementNone })).body);
       assert.deepEqual(field(none, 'archetypes'), []);
       const noneCli: unknown = JSON.parse(runCli(env, 'plan', requirementNone, '--json').stdout);
-      assert.deepEqual(field(none, 'near'), field(noneCli, 'near'));
+      assert.deepEqual(field(none, 'choices'), field(noneCli, 'choices'));
 
       const disc: unknown = JSON.parse((await tool('discover_components', {})).body);
       assert.deepEqual(field(disc, 'archetypeSources'), [

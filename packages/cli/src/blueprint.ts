@@ -11,6 +11,7 @@ import {
   type AnyFill,
   type ArchetypeGraph,
   type Catalog,
+  type ComposeDiagnostic,
   type ComposeTransition,
   type PlacementStep,
   type SlotCount,
@@ -471,3 +472,8 @@ const BOUNDARY = {
 };
 export const transitionLine = (t: ComposeTransition): string =>
   `${t.from} -> ${t.to}: ${t.gap && t.gap !== 'none' ? `gap-${t.gap}, ` : ''}parted by ${BOUNDARY[t.boundary]}. ${t.note}`;
+
+export const diagnosticLines = (diagnostics: readonly ComposeDiagnostic[]): string[] => [
+  'diagnostics:',
+  ...diagnostics.map((d) => `  [${d.severity.toUpperCase()}] ${d.code}: ${d.message}`),
+];

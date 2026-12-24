@@ -6,13 +6,14 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { jobsByComponent, slotCandidates, slotsOf } from '@caustic-ui/catalog';
-import { coreArchetypes, runCompose } from '../src/archetypes.ts';
+import { ARCHETYPE_UNITS, coreArchetypes, runCompose } from '../src/archetypes.ts';
 import {
   blueprintOf,
   type Blueprint,
   type BlueprintNode,
   type BlueprintSlot,
 } from '../src/blueprint.ts';
+import { choiceLines, choicesOf } from '../src/choose.ts';
 import { discover } from '../src/discover.ts';
 import { find, isStudioQuery } from '../src/find.ts';
 import { planFor, planLines } from '../src/plan.ts';
@@ -118,7 +119,7 @@ void describe('what a request is answered with', () => {
     }
   });
 
-  void it('says that no archetype covers a requirement and lists similar ones apart', () => {
+  void it('gives the list to choose from when the words of a requirement pick nothing', () => {
     for (const requirement of [
       'kanban board for issues',
       'map with store locations',
@@ -130,24 +131,114 @@ void describe('what a request is answered with', () => {
       const none = plan(requirement);
       assert.deepEqual(none.archetypes, [], requirement);
       assert.deepEqual(none.layout, [], requirement);
-      assert.ok(none.near.length <= 3, requirement);
-      for (const a of none.near) {
-        assert.ok(a.mentions.length > 0, requirement);
-        assert.ok(a.lacks.length > 0, requirement);
-      }
+      assert.equal(none.choices?.total, catalog.archetypes.length, requirement);
+      assert.ok((none.parts?.length ?? 0) <= 4, requirement);
       assert.ok(!none.next.some((n) => n.includes('compose')), requirement);
       assert.ok(
         none.next.some((n) => n.includes('find ')),
         requirement,
       );
       const printed = planLines(none).join('\n');
-      assert.match(printed, /archetypes: none covers this requirement/);
-      assert.equal(
-        printed.includes('similar, but does not cover this requirement:'),
-        none.near.length > 0,
-        requirement,
-      );
+      assert.match(printed, /Choose by meaning/);
+      assert.ok(printed.includes(`plan "${requirement}" --use <id,...>`), requirement);
+      assert.match(printed, /say in one line why nothing fits/);
+      for (const a of catalog.archetypes)
+        assert.ok(printed.includes(`\n  ${a.id}: ${a.bestFor}\n`), a.id);
     }
+  });
+
+  void it('says what each pick is best for, and how to choose another', () => {
+    const picked = plan('login screen');
+    const printed = planLines(picked).join('\n');
+    for (const a of picked.archetypes) assert.ok(printed.includes(`best for: ${a.bestFor}`), a.id);
+    assert.match(printed, /choose from the list \(npx @caustic-ui\/cli archetypes\)/);
+    assert.equal(picked.choices, undefined);
+    assert.equal(picked.parts, undefined);
+  });
+
+  void it('adds a second section only for a part of the request the first leaves open', () => {
+    const sections = (requirement: string) =>
+      plan(requirement)
+        .archetypes.filter((a) => a.unit === 'section')
+        .map((a) => a.id);
+    const asked = 'before the agent deletes these files, show me which ones and let me say no';
+    assert.ok(!sections(asked).includes('credential-entry-surface'));
+    assert.deepEqual(sections('bento grid'), ['concentric-bento-tray']);
+    assert.deepEqual(sections('dashboard with metrics and an activity log').toSorted(), [
+      'chronological-activity-spine',
+      'recessed-metric-well',
+    ]);
+    assert.deepEqual(sections('dashboard with KPIs and an orders table').toSorted(), [
+      'filterable-collection-index',
+      'recessed-metric-well',
+    ]);
+  });
+
+  void it('keeps the list near 4,000 characters in a library of 250, and opens it by family', () => {
+    const [core0, ...rest] = catalog.archetypes;
+    assert.ok(core0);
+    const many = Array.from({ length: 250 }, (_, i) => {
+      const a = [core0, ...rest][i % catalog.archetypes.length] ?? core0;
+      return i < catalog.archetypes.length ? a : { ...a, id: `${a.id}-${i}`, mixes: [] };
+    });
+    const large = coreArchetypes({ ...catalog, archetypes: many });
+    const none = planFor(large, 'kanban board for issues');
+    const size = (lines: string[]) => lines.join('\n').length;
+    assert.equal(none.choices?.total, 250);
+    assert.ok(none.choices.folded?.module, 'modules are counted by family');
+    assert.ok(size(planLines(none)) < 4_600, `${size(planLines(none))} characters`);
+    assert.ok(size(planLines(plan('kanban board for issues'))) < 4_600);
+    for (const unit of ARCHETYPE_UNITS)
+      for (const family of new Set(many.map((a) => a.family))) {
+        const opened = choicesOf(large, { unit, family });
+        assert.equal(opened.folded, undefined);
+        const listed = Object.keys(opened.list[unit] ?? {}).length;
+        assert.equal(listed + (opened.more ?? 0), opened.total);
+        assert.ok(size(choiceLines(opened)) < 4_000, `${unit} ${family}`);
+      }
+  });
+
+  void it('lays out the archetypes chosen with use, whatever the words of the request say', () => {
+    const use = (...ids: string[]) => planFor(core, 'three gym memberships', { use: ids });
+    const alone = use('approval-request');
+    assert.deepEqual(
+      alone.layout.map((b) => b.id),
+      ['approval-request'],
+    );
+    assert.deepEqual(alone.diagnostics, []);
+    assert.equal(alone.choose, undefined);
+
+    const screen = use(
+      'contextual-product-shell',
+      'recessed-metric-well',
+      'filterable-collection-index',
+    );
+    assert.deepEqual(screen.diagnostics, []);
+    assert.deepEqual(
+      screen.layout.map((b) => b.id),
+      ['contextual-product-shell', 'recessed-metric-well', 'filterable-collection-index'],
+    );
+    assert.ok(
+      screen.archetypes.slice(1).every((a) => a.in?.startsWith('contextual-product-shell.')),
+    );
+
+    const inSection = use('pinned-footer-comparison-grid', 'choice-offer');
+    assert.equal(inSection.layout.length, 1);
+    assert.match(inSection.archetypes[1]?.in ?? '', /^pinned-footer-comparison-grid\./);
+
+    assert.throws(() => use('nope-nope'), /unknown archetype "nope-nope"/);
+    assert.throws(() => use('button'), /is a component/);
+    assert.throws(() => use(' '), /at least one/);
+  });
+
+  void it('says what does not fit in a choice, in the words of compose', () => {
+    const ids = ['master-detail-split', 'pinned-footer-comparison-grid'];
+    const misfit = planFor(core, 'three gym memberships', { use: ids });
+    assert.ok(misfit.diagnostics.length > 0);
+    assert.deepEqual(misfit.diagnostics, runCompose(core, { ids }).diagnostics);
+    assert.match(planLines(misfit).join('\n'), /\[ERROR\] compose-unplaced/);
+    const twoFrames = planFor(core, 'x', { use: ['master-detail-split', 'stacked-section-page'] });
+    assert.ok(twoFrames.diagnostics.some((d) => d.code === 'compose-frame-in-sequence'));
   });
 
   void it('keeps short requirements answered, and finds every archetype by its name', () => {
@@ -330,6 +421,17 @@ void describe('caustic plan (CLI)', () => {
     assert.doesNotMatch(text.stdout, /components by category|topology|zones/);
     const json = run('plan', 'an analytics dashboard with filters', '--json');
     assert.equal(JSON.parse(json.stdout).archetypes[0].id, 'recessed-metric-well');
+  });
+
+  void it('takes a choice with --use, and exits 1 when it does not fit together', () => {
+    const chosen = run('plan', 'gym', '--use', 'pinned-footer-comparison-grid,choice-offer');
+    assert.equal(chosen.status, 0, chosen.stderr);
+    assert.match(chosen.stdout, /^section pinned-footer-comparison-grid: /m);
+    const misfit = run('plan', 'gym', '--use', 'master-detail-split,pinned-footer-comparison-grid');
+    assert.equal(misfit.status, 1);
+    assert.match(misfit.stdout, /\[ERROR\] compose-unplaced/);
+    assert.match(run('archetypes').stdout, /^ {2}choice-offer: /m);
+    assert.match(run('archetypes', '--family', 'comparison').stdout, /^ {2}choice-offer: /m);
   });
 
   void it('exits 1 without a requirement', () => {
