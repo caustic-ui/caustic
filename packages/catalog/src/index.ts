@@ -12,6 +12,13 @@ export * from './generated/foundation/style-vocab.ts';
 export * from './generated/foundation/space-role-grammar.ts';
 export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
+export {
+  UNIT_ARCHETYPES,
+  slotCandidates,
+  slotsOf,
+  unitProblems,
+  type JobsByComponent,
+} from './generated/grammar/units/index.ts';
 export * from './generated/rules/predicates.ts';
 export * from './generated/rules/check-rules.ts';
 export * from './generated/rules/audit-rules.ts';
