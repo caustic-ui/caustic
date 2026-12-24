@@ -9,6 +9,7 @@ export const entry: CatalogEntryInput = defineEntry({
   guidance: [
     'lg opens a page, md a section, sm a list group; pick headingLevel from the page outline, not the size.',
     'Keep to one action on the right, such as See all, Add or a filter.',
+    'Leave the narrow layout to the header: an action that does not fit beside the title goes under the description.',
   ],
   category: 'structure',
   props: {
@@ -16,16 +17,18 @@ export const entry: CatalogEntryInput = defineEntry({
     title: 'Heading text.',
     headingLevel: 'Heading element level, independent of size.',
     eyebrow: 'Kicker above the title, always muted.',
-    description: 'One sentence under the title row.',
+    description: 'One sentence under the title.',
     count: 'Muted count after the title, on its baseline.',
     info: 'Slot after the title for an IconButton with a Tooltip or other small help control.',
-    action: 'One action on the right, on the title baseline.',
+    action:
+      'One action on the right of the title. When it does not fit beside a 160px title it goes under the description.',
     divided: 'Bottom divider (shadow-divider), 24px under the text.',
   },
   docs: {
     a11yNotes: [
       'The title is a real heading; pick headingLevel from the page outline, not from size.',
       'The action must keep its own accessible name.',
+      'The action comes after the description in the DOM, so Tab and screen readers meet title, description, action at every width.',
     ],
   },
 });

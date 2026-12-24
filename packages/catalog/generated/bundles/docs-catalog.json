@@ -40933,7 +40933,8 @@
       "consider": [],
       "guidance": [
         "lg opens a page, md a section, sm a list group; pick headingLevel from the page outline, not the size.",
-        "Keep to one action on the right, such as See all, Add or a filter."
+        "Keep to one action on the right, such as See all, Add or a filter.",
+        "Leave the narrow layout to the header: an action that does not fit beside the title goes under the description."
       ],
       "labelRequired": false,
       "import": "import { SectionHeader, SectionHeaderLink } from '@caustic-ui/react';",
@@ -40950,7 +40951,7 @@
         "action": {
           "type": "ReactNode",
           "required": false,
-          "description": "One action on the right, on the title baseline."
+          "description": "One action on the right of the title. When it does not fit beside a 160px title it goes under the description."
         },
         "count": {
           "type": "ReactNode",
@@ -40960,7 +40961,7 @@
         "description": {
           "type": "ReactNode",
           "required": false,
-          "description": "One sentence under the title row."
+          "description": "One sentence under the title."
         },
         "divided": {
           "type": "boolean",
@@ -41006,7 +41007,7 @@
           "action": {
             "type": "ReactNode",
             "required": false,
-            "description": "One action on the right, on the title baseline."
+            "description": "One action on the right of the title. When it does not fit beside a 160px title it goes under the description."
           },
           "count": {
             "type": "ReactNode",
@@ -41016,7 +41017,7 @@
           "description": {
             "type": "ReactNode",
             "required": false,
-            "description": "One sentence under the title row."
+            "description": "One sentence under the title."
           },
           "divided": {
             "type": "boolean",
@@ -41102,10 +41103,17 @@
           "optional": false
         },
         {
+          "slot": "row",
+          "dataSlot": "section-header-row",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
           "slot": "text",
           "dataSlot": "section-header-text",
           "el": "div",
-          "parent": "root",
+          "parent": "row",
           "optional": false
         },
         {
@@ -41116,17 +41124,10 @@
           "optional": true
         },
         {
-          "slot": "row",
-          "dataSlot": "section-header-row",
-          "el": "div",
-          "parent": "text",
-          "optional": false
-        },
-        {
           "slot": "heading",
           "dataSlot": "section-header-heading",
           "el": "div",
-          "parent": "row",
+          "parent": "text",
           "optional": false
         },
         {
@@ -41151,17 +41152,17 @@
           "optional": true
         },
         {
-          "slot": "action",
-          "dataSlot": "section-header-action",
-          "el": "div",
-          "parent": "row",
-          "optional": true
-        },
-        {
           "slot": "description",
           "dataSlot": "section-header-description",
           "el": "span",
           "parent": "text",
+          "optional": true
+        },
+        {
+          "slot": "action",
+          "dataSlot": "section-header-action",
+          "el": "div",
+          "parent": "row",
           "optional": true
         },
         {
@@ -41185,7 +41186,8 @@
         "labelRequired": false,
         "notes": [
           "The title is a real heading; pick headingLevel from the page outline, not from size.",
-          "The action must keep its own accessible name."
+          "The action must keep its own accessible name.",
+          "The action comes after the description in the DOM, so Tab and screen readers meet title, description, action at every width."
         ]
       },
       "flags": {
@@ -41200,6 +41202,11 @@
           "id": "sizes",
           "title": "Sizes",
           "code": "<div className=\"grid w-full gap-28\">\n  <SectionHeader\n    size=\"lg\"\n    title=\"Projects\"\n    headingLevel={1}\n    description=\"Everything your team is designing, newest first.\"\n    action={\n      <Button size=\"sm\" iconStart={<Plus />}>\n        New project\n      </Button>\n    }\n  />\n  <SectionHeader\n    size=\"md\"\n    eyebrow=\"Recommended\"\n    title=\"Start from a theme\"\n    description=\"Prebuilt themes pass AA in light and dark.\"\n    action={<SectionHeaderLink href=\"#\">See all</SectionHeaderLink>}\n  />\n  <SectionHeader\n    divided\n    title=\"Recent sessions\"\n    headingLevel={3}\n    description=\"Agent work from the last 7 days.\"\n    action={\n      <SegmentedControl size=\"xs\" aria-label=\"Sessions\" defaultValue=\"all\">\n        <SegmentedControlItem value=\"all\">All</SegmentedControlItem>\n        <SegmentedControlItem value=\"mine\">Mine</SegmentedControlItem>\n      </SegmentedControl>\n    }\n  />\n</div>"
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow",
+          "code": "<div className=\"w-full max-w-popover-md\">\n  <SectionHeader\n    size=\"md\"\n    title=\"Projects\"\n    description=\"Everything your team is designing, newest first.\"\n    action={\n      <Button size=\"sm\" iconStart={<Plus />}>\n        New project\n      </Button>\n    }\n  />\n</div>"
         }
       ]
     },
@@ -47304,6 +47311,12 @@
             "center"
           ]
         },
+        "alignParts": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Lines up the parts of the items across the row, so a description that wraps in one Card moves the next part in all of them. The items are the direct children and have the same 2 to 6 parts in the same order; use asChild on a Card for an li or an article instead of a wrapper. Columns share the width and align does not apply. Stacked items look the same as without it."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
@@ -47352,6 +47365,12 @@
               "start",
               "center"
             ]
+          },
+          "alignParts": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Lines up the parts of the items across the row, so a description that wraps in one Card moves the next part in all of them. The items are the direct children and have the same 2 to 6 parts in the same order; use asChild on a Card for an li or an article instead of a wrapper. Columns share the width and align does not apply. Stacked items look the same as without it."
           },
           "children": {
             "type": "ReactNode",
@@ -47431,6 +47450,15 @@
           "default": "true",
           "description": "Toggles equal flex sharing across direct children.",
           "owner": "root"
+        },
+        "alignParts": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "description": "Puts the parts of all items on shared rows.",
+          "owner": "root"
         }
       },
       "parts": [],
@@ -47471,6 +47499,11 @@
           "id": "containerAware",
           "title": "ContainerAware",
           "code": "<div className=\"flex w-full flex-col gap-24\">\n  <div className=\"w-full max-w-dialog-lg rounded-lg border border-border-subtle bg-bg-sunken p-12\">\n    <Switcher threshold=\"sm\" gap=\"md\">\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Wide container</CardTitle>\n            <CardDescription>\n              Container exceeds 480px so items align in a row.\n            </CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Companion pane</CardTitle>\n            <CardDescription>Shares width equally with its sibling.</CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n    </Switcher>\n  </div>\n  <div className=\"w-full max-w-popover-md rounded-lg border border-border-subtle bg-bg-sunken p-12\">\n    <Switcher threshold=\"sm\" gap=\"md\">\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Narrow container</CardTitle>\n            <CardDescription>Same Switcher stacks automatically below 480px.</CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Stacked pane</CardTitle>\n            <CardDescription>No viewport media query required.</CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n    </Switcher>\n  </div>\n</div>"
+        },
+        {
+          "id": "alignedParts",
+          "title": "AlignedParts",
+          "code": "<Switcher threshold=\"sm\" alignParts>\n  {[\n    { name: 'Solo', about: 'For one person.', price: '$0', items: ['1 project'] },\n    {\n      name: 'Team',\n      about: 'For a group that ships together and needs shared projects and roles.',\n      price: '$12',\n      items: ['20 projects', 'Shared roles', 'Logs kept for 30 days'],\n    },\n    {\n      name: 'Company',\n      about: 'For several teams under one account.',\n      price: '$30',\n      items: ['Any number of projects', 'Single sign-on'],\n    },\n  ].map((plan) => (\n    <Card key={plan.name}>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle as=\"h3\">{plan.name}</CardTitle>\n          <CardDescription>{plan.about}</CardDescription>\n        </CardHeading>\n      </CardHeader>\n      <p className=\"text-stat tabular-nums text-text\">{plan.price}</p>\n      <CardBody>\n        <ul className=\"grid gap-text-rows\">\n          {plan.items.map((item) => (\n            <li key={item}>{item}</li>\n          ))}\n        </ul>\n      </CardBody>\n      <CardFooter footer=\"divided\">\n        <Button variant=\"soft\">Choose {plan.name}</Button>\n      </CardFooter>\n    </Card>\n  ))}\n</Switcher>"
         }
       ]
     },

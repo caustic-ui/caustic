@@ -2371,6 +2371,7 @@
       "registryDependencies": [
         "icons",
         "lib-cn",
+        "lib-css-vars",
         "lib-cva-types"
       ]
     },

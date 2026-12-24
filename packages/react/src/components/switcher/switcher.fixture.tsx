@@ -1,5 +1,14 @@
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
-import { Card, CardDescription, CardHeader, CardHeading, CardTitle } from '../card/card.tsx';
+import { Button } from '../button/button.tsx';
+import {
+  Card,
+  CardBody,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardHeading,
+  CardTitle,
+} from '../card/card.tsx';
 import { Switcher } from './switcher.tsx';
 
 export const fixture: Fixture = defineFixture({
@@ -82,6 +91,45 @@ export const fixture: Fixture = defineFixture({
           </Switcher>
         </div>
       </div>
+    ),
+    alignedParts: () => (
+      <Switcher threshold="sm" alignParts>
+        {[
+          { name: 'Solo', about: 'For one person.', price: '$0', items: ['1 project'] },
+          {
+            name: 'Team',
+            about: 'For a group that ships together and needs shared projects and roles.',
+            price: '$12',
+            items: ['20 projects', 'Shared roles', 'Logs kept for 30 days'],
+          },
+          {
+            name: 'Company',
+            about: 'For several teams under one account.',
+            price: '$30',
+            items: ['Any number of projects', 'Single sign-on'],
+          },
+        ].map((plan) => (
+          <Card key={plan.name}>
+            <CardHeader>
+              <CardHeading>
+                <CardTitle as="h3">{plan.name}</CardTitle>
+                <CardDescription>{plan.about}</CardDescription>
+              </CardHeading>
+            </CardHeader>
+            <p className="text-stat tabular-nums text-text">{plan.price}</p>
+            <CardBody>
+              <ul className="grid gap-text-rows">
+                {plan.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </CardBody>
+            <CardFooter footer="divided">
+              <Button variant="soft">Choose {plan.name}</Button>
+            </CardFooter>
+          </Card>
+        ))}
+      </Switcher>
     ),
   },
 });

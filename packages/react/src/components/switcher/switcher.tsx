@@ -18,6 +18,8 @@ export interface SwitcherProps extends ComponentProps<'div'> {
   align?: SwitcherAlign;
   /** Give every child an equal share of the row. Stacked, each child keeps its own height. Defaults to true. */
   equalWidth?: boolean;
+  /** Line up the parts of the items in the row: header with header, body with body, footer with footer, whatever wraps in one of them. For items with the same 2 to 6 parts in the same order, such as Cards. Columns then share the width and align does not apply. Defaults to false. */
+  alignParts?: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export function Switcher({
   gap,
   align,
   equalWidth,
+  alignParts = false,
   className,
   children,
   ...props
@@ -45,12 +48,13 @@ export function Switcher({
       data-gap={g}
       data-align={a}
       data-equal-width={eq ? 'true' : 'false'}
+      data-align-parts={alignParts || undefined}
       className={cn('@container w-full min-w-0', className)}
       {...props}
     >
       <div
         data-slot="switcher-track"
-        className={switcherVariants({ threshold: t, gap: g, align: a, equalWidth: eq })}
+        className={switcherVariants({ threshold: t, gap: g, align: a, equalWidth: eq, alignParts })}
       >
         {children}
       </div>
