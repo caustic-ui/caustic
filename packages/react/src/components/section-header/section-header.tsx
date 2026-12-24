@@ -27,7 +27,7 @@ export interface SectionHeaderProps extends Omit<ComponentProps<'div'>, 'title'>
   info?: ReactNode;
   /** One action on the right of the title, on its baseline: a Button, a SegmentedControl, a Badge or a SectionHeaderLink. */
   action?: ReactNode;
-  /** Bottom hairline (shadow-divider) with 16px padding below. */
+  /** Bottom hairline (shadow-divider), 24px under the text. */
   divided?: boolean;
   /** Title, count and description steps: lg for a page, md for a section, sm (default) for a list group or dense panel. */
   size?: SectionHeaderSize;
@@ -58,7 +58,7 @@ export function SectionHeader({
       className={cn(sectionHeaderVariants({ divided }), className)}
       {...props}
     >
-      <div data-slot="section-header-text" className="flex min-w-0 flex-1 flex-col gap-8">
+      <div data-slot="section-header-text" className="flex min-w-0 flex-1 flex-col gap-title-desc">
         {eyebrow !== null && eyebrow !== undefined && (
           <span data-slot="section-header-eyebrow" className={sectionHeaderEyebrow()}>
             {eyebrow}
@@ -66,11 +66,11 @@ export function SectionHeader({
         )}
         <div
           data-slot="section-header-row"
-          className="flex flex-wrap items-center gap-x-12 gap-y-4"
+          className="flex flex-wrap items-center gap-x-header-items gap-y-4"
         >
           <div
             data-slot="section-header-heading"
-            className="flex min-w-section-text-min flex-1 items-baseline gap-x-8"
+            className="flex min-w-section-text-min flex-1 items-baseline gap-x-chips"
           >
             <Heading
               data-slot="section-header-title"
@@ -130,7 +130,7 @@ export function SectionHeaderLink({
     <a
       data-slot="section-header-link"
       className={cn(
-        'inline-flex items-center gap-4 whitespace-nowrap font-ui text-body font-medium text-text no-underline underline-offset-2 outline-none transition-control hover:underline focus-visible:shadow-focus',
+        'inline-flex items-center gap-icon-text-sm whitespace-nowrap rounded-xs font-ui text-body font-medium text-text no-underline underline-offset-2 outline-none transition-control hover:underline focus-visible:focus-ring focus-visible:shadow-none focus-visible:outline-offset-0',
         className,
       )}
       {...props}
@@ -140,7 +140,7 @@ export function SectionHeaderLink({
         <span
           data-slot="section-header-link-chevron"
           aria-hidden
-          className="inline-flex size-icon-sm shrink-0 items-center justify-center"
+          className="inline-flex size-icon-body shrink-0 items-center justify-center"
         >
           <ChevronRight className="size-full" />
         </span>

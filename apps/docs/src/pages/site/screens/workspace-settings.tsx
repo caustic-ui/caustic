@@ -173,9 +173,9 @@ export function WorkspaceSettingsScreen(): JSX.Element {
   };
 
   const general = (
-    <div className="grid grid-cols-2 items-start gap-48">
-      <div className="flex min-w-0 flex-col gap-24">
-        <section className="flex flex-col gap-16">
+    <div className="grid grid-cols-2 items-start gap-columns">
+      <div className="flex min-w-0 flex-col gap-divider">
+        <section className="flex flex-col gap-heading-content">
           <SectionHeader
             title="Workspace profile"
             description="Shown on invoices, invitations and shared links."
@@ -186,7 +186,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
             <div className="flex min-w-0 flex-col gap-4">
               <div className="flex items-center gap-8">
                 <Button
-                  variant="outline"
+                  variant="soft"
                   size="sm"
                   iconStart={<Upload />}
                   onClick={() => {
@@ -243,7 +243,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
           </div>
         </section>
 
-        <section className="flex flex-col gap-12 border-t border-border-subtle pt-24">
+        <section className="flex flex-col gap-12 border-t border-border-subtle pt-divider">
           <SectionHeader
             title="Members and roles"
             count={`${workspace.joined} members, ${workspace.pending} pending`}
@@ -259,10 +259,10 @@ export function WorkspaceSettingsScreen(): JSX.Element {
         </section>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-24">
+      <div className="flex min-w-0 flex-col gap-divider">
         <SecuritySettings workspace={workspace} />
 
-        <section className="flex flex-col gap-4 border-t border-border-subtle pt-24">
+        <section className="flex flex-col gap-4 border-t border-border-subtle pt-divider">
           <SectionHeader
             title="API keys"
             count={workspace.keys.length}
@@ -270,7 +270,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
             headingLevel={3}
             action={
               <Button
-                variant="outline"
+                variant="soft"
                 size="sm"
                 iconStart={<Plus />}
                 aria-haspopup="dialog"
@@ -311,7 +311,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
           </div>
           <Button
             className="shrink-0"
-            variant="outline"
+            variant="soft"
             tone="danger"
             size="sm"
             aria-haspopup="dialog"
@@ -406,7 +406,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
       </aside>
 
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="flex min-h-0 flex-1 flex-col gap-24 overflow-y-auto px-32 pt-24 pb-24">
+        <div className="flex min-h-0 flex-1 flex-col gap-sections overflow-y-auto px-container-x py-container-y">
           <header className="flex items-end justify-between gap-32">
             <div className="flex min-w-0 flex-col gap-4">
               <h2 className="min-w-0 text-display font-normal truncate text-text">
@@ -437,7 +437,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
               title={label}
               description="This workspace has nothing to set here yet."
               actions={
-                <Button variant="outline" size="sm" onClick={() => setSection('general')}>
+                <Button variant="soft" size="sm" onClick={() => setSection('general')}>
                   Back to General
                 </Button>
               }
@@ -445,7 +445,7 @@ export function WorkspaceSettingsScreen(): JSX.Element {
           )}
         </div>
 
-        <footer className="flex shrink-0 items-center gap-12 border-t border-border-subtle bg-surface px-32 py-12">
+        <footer className="flex shrink-0 items-center gap-12 border-t border-border-subtle bg-surface px-container-x py-12">
           {changes.length > 0 ? (
             <Badge variant="soft" tone="warning" size="sm" dot>
               {changes.length} unsaved {changes.length === 1 ? 'change' : 'changes'}

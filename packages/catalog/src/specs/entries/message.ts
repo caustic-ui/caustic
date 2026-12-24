@@ -22,7 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'agent',
   props: {
     variant:
-      'Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).',
+      'Look of the message: soft (default), ghost (no face, edge or inset) or outline. subtle is deprecated and renders like soft.',
     radius: 'Corner radius token of the bubble.',
     size: 'Inset (block / inline) and type: sm 8 / 12 body; md 12 / 16 body; lg 16 / 24 prose.',
     streaming:
@@ -42,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle = the soft face plus a 1px border edge; outline = no face and a 1px border-strong edge; ghost = no face, no edge and no inset, so the text reads as prose on the page (an agent reply). solid is not offered. Who is speaking is the parent's business: align, name or mark the turn outside the message.",
+      "The shared look of the bubble. soft (default) = fill-pressed face, no edge; subtle is deprecated and renders like soft; outline = no face and a 1px border-strong edge; ghost = no face, no edge and no inset, so the text reads as prose on the page (an agent reply). solid is not offered. Who is speaking is the parent's business: align, name or mark the turn outside the message.",
     radius: 'Corner radius of the bubble. A container radius: full is not offered.',
   },
   docs: {

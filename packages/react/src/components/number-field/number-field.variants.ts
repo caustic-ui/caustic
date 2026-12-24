@@ -6,17 +6,18 @@ import {
   type FieldVariant,
 } from '../../lib/field-face.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /**
  * The field family: the box is 32, 36, 40 (sm, md, lg), md by default. The field
  * takes that height, and the corner is md (the field corner, as Input). The stepper (NumberStepper) is its own component on the same family.
  *
  * Emphasis (variant), as Input:
- *   outline (default) the matte surface face and a quiet 1px border-subtle edge crispening on hover/focus
- *   soft              borderless recessed matte fill lifting to surface on focus
+ *   soft (default)    recessed matte fill lifting to surface on focus, with a faint edge in dark
+ *   outline           the matte surface face and a quiet 1px border-subtle edge crispening on hover/focus
  *   ghost             no face or edge until hover
  * Hover and pressed are an overlay of fill-hover / fill-pressed on the face, so the face colour stays.
- * Focus keeps the edge (or lifts soft to surface) and adds the focus ring (--cs-focus).
+ * Focus keeps a quiet edge (and lifts soft to surface) and adds the soft halo (--cs-focus-field).
  * Invalid is the danger edge (kept with focus); disabled is a colour (surface-muted, text-disabled).
  * The state rules (data-*) are (0,2,0) and win over the variant faces and edges (0,1,0).
  */
@@ -38,7 +39,7 @@ type NumberFieldVariantAxes = { variant?: FieldVariant; size?: 'sm' | 'md' | 'lg
 /** The field box (the root) of the scrub field. */
 export const numberFieldVariants: VariantFn<NumberFieldVariantAxes> = cva(
   [
-    'relative flex min-w-0 items-center gap-8 rounded-md transition-control',
+    'relative flex min-w-0 items-center gap-icon-text rounded-md transition-control',
     hoverOverlay,
     fieldInvalidClass,
     'data-[locked]:pointer-events-none data-[locked]:bg-bg-sunken data-[scrubbing]:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',
@@ -58,7 +59,7 @@ export const numberFieldVariants: VariantFn<NumberFieldVariantAxes> = cva(
         lg: `${fieldHeightClass.lg} px-16`,
       },
     },
-    defaultVariants: { variant: 'outline', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.NumberField, size: 'md' },
   },
 );
 
@@ -77,16 +78,16 @@ type NumberFieldAffixVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 /**
  * The prefix and the suffix slots (as Input's): text or an icon, text-tertiary, in the value's own type step so text sits on
- * the value's baseline. An icon is 16px and centred in the field height; a clear button in the suffix keeps its own size.
+ * the value's baseline. An icon takes the size of that type step, unless it sits in a part with a size of its own; a clear button in the suffix keeps its own size.
  */
 export const numberFieldAffixVariants: VariantFn<NumberFieldAffixVariantAxes> = cva(
-  'inline-flex shrink-0 items-center tabular-nums text-text-tertiary in-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+  'inline-flex shrink-0 items-center tabular-nums text-text-tertiary in-data-[disabled]:text-text-disabled',
   {
     variants: {
       size: {
-        sm: 'text-body',
-        md: 'text-body',
-        lg: 'text-prose [&_svg]:size-icon-lg',
+        sm: 'text-body [:where(&)_svg]:size-icon-body',
+        md: 'text-body [:where(&)_svg]:size-icon-body',
+        lg: 'text-prose [:where(&)_svg]:size-icon-prose',
       },
     },
     defaultVariants: { size: 'md' },

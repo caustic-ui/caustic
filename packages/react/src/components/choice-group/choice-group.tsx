@@ -34,6 +34,7 @@ import {
   type ChoiceLayout,
   type ChoiceSelection,
 } from './choice-group.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type ChoiceType = 'single' | 'multiple';
 type Columns = 'auto' | '1' | '2' | '3' | '4' | '5';
@@ -270,7 +271,7 @@ export function ChoiceGroupItem({
         {...common}
         {...state}
         data-type={role}
-        data-variant={ctx.variant ?? 'surface'}
+        data-variant={ctx.variant ?? emphasisDefault.ChoiceGroup}
         className={cn(
           choiceGroupCardVariants({
             variant: ctx.variant,
@@ -287,7 +288,7 @@ export function ChoiceGroupItem({
           data-slot="choice-group-title"
           className={cn(
             choiceGroupCardTitleVariants({ size: ctx.size, selection: ctx.selection }),
-            icon !== null && icon !== undefined && 'flex items-center gap-8',
+            icon !== null && icon !== undefined && 'flex items-center gap-icon-text',
           )}
         >
           {icon !== null && icon !== undefined && (

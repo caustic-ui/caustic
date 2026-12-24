@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type AlignmentPadVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -19,7 +20,7 @@ export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'inset-ring inset-ring-border-subtle',
+        soft: 'inset-ring inset-ring-field-edge',
         outline: 'bg-transparent inset-ring inset-ring-border',
         ghost: 'bg-transparent',
       },
@@ -31,7 +32,7 @@ export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
         lg: 'size-pad-box gap-2 p-6',
       },
     },
-    defaultVariants: { variant: 'soft', radius: 'md', size: 'lg' },
+    defaultVariants: { variant: emphasisDefault.AlignmentPad, radius: 'md', size: 'lg' },
   },
 );
 
@@ -39,7 +40,7 @@ export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
 // segmented thumb, so the bars do not have to carry the selection alone at small sizes. Focus keeps the edge (the focus
 // ring composes with the inset edge); a disabled pad drops the thumb.
 export const alignmentPadCell: StaticVariantFn = cva([
-  'group grid cursor-pointer place-items-center rounded-xs bg-transparent outline-none focus-visible:shadow-focus transition-control',
+  'group grid cursor-pointer place-items-center rounded-xs bg-transparent outline-none focus-visible:focus-ring transition-control',
   'aria-checked:bg-surface-raised aria-checked:inset-ring aria-checked:inset-ring-border',
   'group-aria-disabled/pad:aria-checked:bg-transparent group-aria-disabled/pad:aria-checked:inset-ring-0',
 ]);

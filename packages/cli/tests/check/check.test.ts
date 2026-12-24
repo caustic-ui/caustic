@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { check, globToRegExp, rules, run, type Finding } from '../../src/check/index.ts';
 import { NON_COMPONENT_EXPORTS } from '../../src/check/analyze.ts';
 import { loadTheme } from '../../src/check/theme.ts';
+import { SPACE_ROLE_SCALE, SPACE_ROLES } from '@caustic-ui/catalog';
 import { testCatalog } from './cli.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -27,12 +28,24 @@ async function findings(
 const pick = (fs: Finding[], rule: string) =>
   fs.filter((f) => f.rule === rule).map((f) => `${f.line}:${f.snippet}`);
 
+/** Candidate role utilities a space-raw-step fix lists. */
+const candidates = (f: Finding | undefined): string[] =>
+  /same default size: ([^.]+)\./.exec(f?.fix ?? '')?.[1]?.split(', ') ?? [];
+const prefixOf = (snippet: string): string =>
+  snippet.slice(snippet.lastIndexOf(':') + 1).replace(/-\d+$/, '');
+
 void describe('caustic check', () => {
   void it('reports nothing on a clean file', async () => {
     const fs = await findings('clean.tsx');
+    // clean.tsx copies the showcase samples, which still use raw ladder steps. Those are space-raw-step advisories by
+    // design (asserted exactly below); every other rule, advisory or not, must stay silent.
     assert.deepEqual(
-      fs.map((f) => `${f.rule} ${f.line} ${f.snippet}`),
+      fs.filter((f) => f.rule !== 'space-raw-step').map((f) => `${f.rule} ${f.line} ${f.snippet}`),
       [],
+    );
+    assert.deepEqual(
+      fs.filter((f) => f.rule === 'space-raw-step').map((f) => `${f.line} ${f.snippet}`),
+      ['11 gap-16', '11 py-12', '25 gap-16', '25 p-16', '25 gap-8'],
     );
   });
 
@@ -48,7 +61,7 @@ void describe('caustic check', () => {
     ]);
     const tp = fs.find((f) => f.snippet === 'text-inverse');
     const surfase = fs.find((f) => f.snippet === 'bg-surfase-muted');
-    const padding = fs.find((f) => f.snippet === 'md:p-16');
+    const padding = fs.find((f) => f.snippet === 'md:p-16' && f.rule === 'token-unknown-class');
     assert.ok(tp && surfase && padding);
     assert.match(tp.fix, /text-text-inverse/);
     assert.match(surfase.fix, /bg-surface-muted/);
@@ -73,7 +86,7 @@ void describe('caustic check', () => {
     assert.deepEqual(pick(fs, 'prop-unknown'), []);
   });
 
-  void it('layout-polar-ladder: single-side padding and every margin side are checked, and the fix states the rounding', async () => {
+  void it('layout-polar-ladder: single-side padding and every margin side are checked, 20 and 28 pass, and the fix states the rounding', async () => {
     const fs = await findings('layout-polar-ladder-sides.tsx');
     assert.deepEqual(pick(fs, 'layout-polar-ladder'), [
       '4:pt-6',
@@ -82,7 +95,6 @@ void describe('caustic check', () => {
       '4:pe-6',
       '5:mt-6',
       '5:-ms-10',
-      '5:mx-20',
       '6:px-6',
     ]);
     const up = fs.find((f) => f.snippet === 'pb-10');
@@ -108,6 +120,141 @@ void describe('caustic check', () => {
         '9:error:rounded-[28px]',
         '9:warning:max-w-[42rem]',
         '9:error:fontSize: 13',
+        // Colours in a mask are opacity (line 10); the same gradient as a fill is a colour.
+        '11:error:bg-[linear-gradient(#000,transparent)]',
+      ],
+    );
+  });
+
+  void it('token-literal: a literal z-index is an error; 0, 1, -1 and the layer tokens pass', async () => {
+    const fs = await findings('token-literal-z-index.tsx');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        'token-literal:6:error:z-[999]',
+        'token-literal:6:error:zIndex: 50',
+        'token-literal:7:error:-z-[5]',
+        "token-literal:7:error:zIndex: '200'",
+      ],
+    );
+  });
+
+  void it('class-variant-override: variant-owned classes on a component with a variant prop; layout, focus and parts pass', async () => {
+    const rule = 'class-variant-override';
+    const fs = await findings('class-variant-override.tsx');
+    // The raw paddings in this file are space-raw-step advisories; this case is about the other rules.
+    assert.deepEqual(
+      fs
+        .filter((f) => f.rule !== 'space-raw-step')
+        .map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:6:warning:bg-accent-solid px-8 rounded-full`,
+        `${rule}:7:warning:shadow-md border border-border-subtle`,
+        `${rule}:13:warning:hover:bg-surface-muted ring-2`,
+        // A bare Textarea has no padding of its own, so padding passes; a fill does not.
+        `${rule}:20:warning:bg-surface-muted`,
+        `${rule}:21:warning:px-20`,
+      ],
+    );
+  });
+
+  void it('ghost-negative-margin: a ghost control pulled sideways by class or style; inset, vertical, faced and toggle controls pass', async () => {
+    const fs = await findings('ghost-negative-margin.tsx', { rules: ['ghost-negative-margin'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '3:warning:marginInlineStart: -12',
+        '8:warning:-ms-16',
+        '9:warning:-mr-12',
+        '10:warning:-ml-10 compact:-ml-8',
+        '11:warning:-ms-4 -me-4',
+        '12:warning:ms-[-12px]',
+        "13:warning:marginLeft: '-1rem'",
+        '40:warning:-mx-8',
+        '41:warning:-mx-6',
+      ],
+    );
+    const insets = fs.map((f) => /inset="(\w+)"/.exec(f.fix)?.[1]);
+    assert.deepEqual(insets, [
+      'start',
+      'start',
+      'end',
+      'start',
+      'both',
+      'start',
+      'start',
+      'both',
+      'both',
+    ]);
+  });
+
+  void it('inline-svg: a hand-written svg in a Caustic file, once per outer svg; suppressed illustrations and plain files pass', async () => {
+    const rule = 'inline-svg';
+    const r = await run(
+      [join(fixtures, 'inline-svg.tsx')],
+      { cwd: fixtures, advisory: true },
+      catalog,
+    );
+    assert.deepEqual(
+      r.findings.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:7:warning:<svg viewBox="0 0 16 16" aria-hidden="true">`,
+        `${rule}:10:warning:<svg width="24" height="24">`,
+      ],
+    );
+    assert.equal(r.summary.suppressed, 1);
+    assert.deepEqual(await findings('inline-svg-no-caustic.tsx'), []);
+  });
+
+  void it('icon-role-mismatch: an icon that does not fit the text role beside it; silent when the size or the role cannot be known', async () => {
+    const rule = 'icon-role-mismatch';
+    const fs = (await findings('icon-role-mismatch.tsx')).filter((f) => f.rule === rule);
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '8:warning:size-icon-xs',
+        '11:warning:size-16',
+        '15:warning:size={20}',
+        '18:warning:[&_svg]:size-icon-md',
+        '24:warning:size-icon-lg',
+        '32:warning:size-icon-only-body',
+        // A square slot beside a title and its description passes; beside one line it is a label.
+        '111:warning:size-icon-xl',
+      ],
+    );
+    assert.match(fs[1]?.fix ?? '', /size-icon-prose/);
+  });
+
+  void it('css-component-override: selectors on [data-slot] or .cs-* that restyle or use !important; --cs-* theme rules pass', async () => {
+    const rule = 'css-component-override';
+    const fs = await findings('css-component-override.css');
+    assert.deepEqual(
+      fs.map((f) => `${f.rule}:${f.line}:${f.severity}:${f.snippet}`),
+      [
+        `${rule}:1:warning:.toolbar [data-slot="button"]`,
+        `${rule}:4:warning:.cs-caption`,
+        `${rule}:5:warning:.panel [data-slot=card]`,
+        `${rule}:9:warning:.inspector [data-slot='input']`,
+        `${rule}:21:warning:.sidebar [data-slot="nav-list"]`,
+        // An ending or a piece of a slot reaches the parts of Caustic too; a piece only the app uses passes, and so does
+        // a rule that only marks the drag region of a desktop window.
+        `${rule}:42:warning:[data-slot$="-orb"]`,
+        `${rule}:45:warning:.app [data-slot*="nav-list"]`,
+      ],
+    );
+    assert.match(fs[2]?.message ?? '', /!important/);
+    assert.doesNotMatch(fs[0]?.message ?? '', /!important/);
+  });
+
+  void it('css-component-override: a class variant that selects a Caustic part, once per part of a class string', async () => {
+    const fs = await findings('css-component-override.tsx', { rules: ['css-component-override'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '3:warning:[&_[data-slot=table-cell]]:text-body [&_[data-slot=table-cell]:last-child]:pe-0',
+        '9:warning:[&>[data-slot=menu-icon]]:mt-2 hover:[&>[data-slot=menu-icon]_svg]:size-14',
+        '10:warning:*:data-[slot=card-header]:items-start',
+        '10:warning:[&_.cs-caption]:uppercase',
       ],
     );
   });
@@ -168,7 +315,11 @@ void describe('caustic check', () => {
       '4:dark:bg-surface-raised',
       '4:hover:dark:text-text',
     ]);
-    assert.equal(fs.length, 2);
+    // A fill on Card overrides its variant, so the same line is also a class-variant-override.
+    assert.deepEqual(pick(fs, 'class-variant-override'), [
+      '4:bg-surface-muted dark:bg-surface-raised',
+    ]);
+    assert.equal(fs.length, 3);
   });
 
   void it('component-unknown: named imports the catalog does not export', async () => {
@@ -200,14 +351,14 @@ void describe('caustic check', () => {
     assert.match(solidd.fix, /variant="solid"/);
   });
 
-  // Phase 5 (2026-11-26) removed every deprecated prop, so the catalog has none and prop-deprecated cannot fire.
-  // A removed 1.0 prop (Input appearance) is now an unknown prop. Restore the advisory test when a prop is deprecated again.
-  void it('prop-deprecated: a removed 1.0 prop is reported as unknown', async () => {
+  void it('prop-deprecated: a deprecated value is advised with its replacement; a removed 1.0 prop is unknown', async () => {
     const fs = await findings('prop-deprecated.tsx');
     assert.deepEqual(
       fs.map((f) => `${f.rule}:${f.severity}:${f.line}`),
-      ['prop-unknown:error:4'],
+      ['prop-unknown:error:4', 'prop-deprecated:advisory:10'],
     );
+    assert.deepEqual(pick(fs, 'prop-deprecated'), ['10:variant="subtle"']);
+    assert.match(fs[1]?.fix ?? '', /Use variant="soft"/);
   });
 
   void it('prop-missing-label: warning, labelled through props, text, <Field> and <label>', async () => {
@@ -299,14 +450,36 @@ void describe('caustic check', () => {
     );
   });
 
-  void it('compose-outside-parent: error in a complete tree, advisory when the parent may be elsewhere', async () => {
+  void it('compose-outside-parent: error in a complete tree, silent when the parent may be elsewhere', async () => {
     const fs = await findings('compose-outside-parent.tsx');
     assert.deepEqual(
       fs.filter((f) => f.rule === 'compose-outside-parent').map((f) => `${f.line}:${f.severity}`),
-      ['10:error', '15:error', '22:advisory'],
+      ['10:error', '15:error'],
     );
-    const hidden = await findings('compose-outside-parent.tsx', { advisory: false });
-    assert.equal(hidden.length, 2);
+  });
+
+  void it('layout-hairline-padding: a line against its content, once per class string; rows, outlines, panes and unknown padding pass', async () => {
+    const fs = await findings('layout-hairline-padding.tsx', {
+      rules: ['layout-hairline-padding'],
+    });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [7, 10, 13, 14, 15].map((line) => `${line}:advisory:border-t`),
+    );
+  });
+
+  void it('typo-heading-balance: headings and title text; figures, codes and monograms pass', async () => {
+    const fs = await findings('typo-heading-balance.tsx', { rules: ['typo-heading-balance'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '6:advisory:text-title-sm',
+        '7:advisory:text-title',
+        '8:advisory:text-title-sm',
+        '9:advisory:text-title',
+        '10:advisory:text-title',
+      ],
+    );
   });
 
   void it('compose-reinvented: raw controls in a file that uses Caustic, with real components to use', async () => {
@@ -336,25 +509,80 @@ void describe('caustic check', () => {
         '8:warning:space-y-16',
         '9:warning:mt-24',
         '10:warning:mt-24',
+        '17:warning:[&>p]:mt-8',
       ],
     );
   });
 
-  void it('layout-card-in-card: error when Card or WellCard nests inside Card or WellCard', async () => {
+  void it('layout-card-in-card: error when a Card or WellCard with a face nests inside another; a ghost Card passes', async () => {
     const fs = await findings('layout-card-in-card.tsx', { rules: ['layout-card-in-card'] });
     assert.deepEqual(
       fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
       [
-        '4:error:<Card>',
-        '12:error:<Card>',
+        '4:error:<Card variant="surface">',
+        '12:error:<Card variant="surface">',
         '13:error:<WellCard>',
-        '18:error:<Card>',
+        '18:error:<Card variant="outline">',
         '19:error:<WellCard>',
       ],
     );
     assert.match(fs[0]?.message ?? '', /<Card> is nested inside <Card>/);
     assert.match(fs[2]?.message ?? '', /<WellCard> is nested inside <Card>/);
     assert.match(fs[3]?.message ?? '', /<Card> is nested inside <WellCard>/);
+  });
+
+  void it('variant-role-mismatch: warns on a filled container inside a surface, advises on outline; unset, runtime and page containers pass', async () => {
+    const fs = await findings('variant-role-mismatch.tsx', { rules: ['variant-role-mismatch'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '6:warning:variant="surface"',
+        '7:warning:variant="surface"',
+        '8:advisory:variant="outline"',
+        '9:advisory:variant="outline"',
+        '10:advisory:variant="outline"',
+      ],
+    );
+    // The advice for an outline names the roles of the component: a second button is not sent to "solid".
+    assert.match(fs[4]?.message ?? '', /"solid" \(primary-action\), "soft" \(secondary-action\)/);
+    assert.match(fs[4]?.fix ?? '', /\(Cancel, Back\) takes "soft"/);
+    assert.match(fs[2]?.fix ?? '', /Otherwise leave variant unset/);
+    assert.match(fs[0]?.message ?? '', /nested-container rests on "ghost"/);
+  });
+
+  void it('variant-drift: warns on the third variant of one component in a band; exclusive branches, nested bands and runtime values pass', async () => {
+    const fs = await findings('variant-drift.tsx', { rules: ['variant-drift'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '9:warning:<Button variant="ghost">',
+        '14:warning:<Input variant="ghost" aria-label="Note" />',
+        // An action counts in its own row: a footer slot, a box and a child of a column are apart (lines 57-76).
+        '77:warning:<Button>',
+        '84:warning:<Button>',
+        '90:warning:<Input variant="ghost" aria-label="Fields keep one role over all rows" />',
+      ],
+    );
+    assert.match(fs[2]?.message ?? '', /in the same footer of <Dialog>/);
+    assert.match(fs[0]?.message ?? '', /"solid", "soft", "ghost" in the same <footer>/);
+  });
+
+  void it('nested-outline: warns on two lines one level apart; a fill between them, another layer and runtime values pass', async () => {
+    const fs = await findings('nested-outline.tsx', { rules: ['nested-outline'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['4:warning', '11:warning', '16:warning', '21:warning'],
+    );
+    assert.match(fs[0]?.message ?? '', /<Table> draws a line directly inside <Card>/);
+  });
+
+  void it('enclosure-depth: error from the third enclosure; ghost by nesting, content, one-sided boxes and a new layer pass', async () => {
+    const fs = await findings('enclosure-depth.tsx', { rules: ['enclosure-depth'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['19:error', '24:error', '30:error'],
+    );
+    assert.match(fs[1]?.message ?? '', /inside <WellCardPanel> inside <WellCard>/);
   });
 
   void it('layout-section-gap: warns on stacked sections with no container gap', async () => {
@@ -366,11 +594,17 @@ void describe('caustic check', () => {
     assert.match(fs[0]?.message ?? '', /stacks 2 section parts/);
   });
 
-  void it('typo-semibold-banned: flags font-semibold in class strings', async () => {
+  void it('typo-semibold-banned: flags heavy weights, and the emphasis weight outside body text', async () => {
     const fs = await findings('typo-semibold-banned.tsx', { rules: ['typo-semibold-banned'] });
     assert.deepEqual(
       fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
-      ['6:warning:font-semibold', '7:warning:hover:font-semibold'],
+      [
+        '6:warning:font-semibold',
+        '7:warning:hover:font-semibold',
+        '13:warning:font-emphasis',
+        '14:warning:font-emphasis',
+        '15:warning:font-emphasis',
+      ],
     );
   });
 
@@ -395,7 +629,7 @@ void describe('caustic check', () => {
     );
   });
 
-  void it('compose-multi-primary: warns on 2+ non-danger solid Buttons in the same band; handles conditionals and nested scopes', async () => {
+  void it('compose-multi-primary: warns on 2+ non-danger solid Buttons in the same band; handles conditionals, mutually exclusive siblings, and nested scopes', async () => {
     const fs = await findings('compose-multi-primary.tsx', { rules: ['compose-multi-primary'] });
     assert.deepEqual(
       fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
@@ -405,7 +639,191 @@ void describe('caustic check', () => {
         '20:warning:<Button variant="solid">',
         '24:warning:<Button>',
         '30:warning:<Button>',
+        // Sibling conditionals on one value with different literals render one branch at a time (#150): lines 66-72
+        // pass. The same literal twice and two different values still compete.
+        '76:warning:<Button>',
+        '80:warning:<Button>',
+        // Branches that can never render together pass (lines 89-108): `===` with `!==` on the same literal,
+        // `ready` with `!ready`, ternaries that return null on either side, and `a && x === 'a'` with `x === 'b'`.
+        // Still competing: the same condition twice, `!== 'a'` with `!== 'b'`, `!== 'a'` with `=== 'b'`,
+        // `a, b, a` (two can render) and conditions that call a function.
+        '111:warning:<Button>',
+        '115:warning:<Button>',
+        '119:warning:<Button>',
+        '124:warning:<Button>',
+        '128:warning:<Button>',
+        // `a || b` excludes a sibling only when both sides do: `source || previewing` with `confirm` passes (line 139),
+        // and so does its negation; `a || b` with `b`, and a choice with a part that is not understood, still compete.
+        '147:warning:<Button>',
+        '151:warning:<Button>',
+        // A list whose items are solid either way still competes; one that picks passes (the line before it).
+        '161:warning:<Button key={i.id}>',
       ],
+    );
+    assert.match(fs.find((f) => f.line === 124)?.message ?? '', /actions \(2\)/);
+  });
+
+  void it('multi-primary-competition: advisory on 2+ simultaneous solid CTAs in one render scope; overlays, exclusive branches and lower rungs pass; destructive solid still competes', async () => {
+    const fs = await findings('multi-primary-competition.tsx', {
+      rules: ['multi-primary-competition'],
+    });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '9:advisory:<IconButton variant="solid" aria-label="Add">',
+        '13:advisory:<Button>',
+        '15:advisory:<Button tone="danger">',
+        // `Steps` passes: `step === 'a'` and `step !== 'a'` never render together. `NotExclusive` can show both.
+        '46:advisory:<Button>',
+        // A list that picks which item is solid passes (`PicksOne`); one solid button in every row competes.
+        '67:advisory:<Button>',
+      ],
+    );
+  });
+
+  void it('space-role-misuse: warns on an inset role in a gap and a gap role in a padding; one-side paddings and roles of the right kind pass', async () => {
+    const fs = await findings('space-role-misuse.tsx', { rules: ['space-role-misuse'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '5:warning:gap-dialog',
+        '6:warning:gap-x-card',
+        '6:warning:p-cards',
+        '7:warning:px-fields',
+        '7:warning:py-blocks',
+        '8:warning:md:gap-popover',
+      ],
+    );
+    assert.match(fs[0]?.message ?? '', /inset role dialog in a gap/);
+    assert.match(fs[2]?.message ?? '', /gap role cards in a padding/);
+  });
+
+  void it('space-raw-step: advisory on raw gap and padding steps; candidates are roles of the fitting kind with the same default, offered as candidates only', async () => {
+    const fs = await findings('space-raw-step.tsx', { rules: ['space-raw-step'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '5:advisory:gap-24',
+        '5:advisory:p-16',
+        '6:advisory:gap-x-12',
+        '6:advisory:px-24',
+        '7:advisory:pt-48',
+        '7:advisory:md:gap-8',
+        '11:advisory:px-16',
+        '11:advisory:py-8',
+      ],
+    );
+    // Candidates come from the role table: every role of the fitting kind whose default equals the step, and no other.
+    // A two-axis role is a candidate per axis (px, py) and never for a uniform or one-side padding.
+    for (const f of fs) {
+      const px = Number(/-(\d+)$/.exec(f.snippet)?.[1]);
+      const prefix = prefixOf(f.snippet);
+      const kind = prefix.startsWith('gap') ? 'gap' : /^p[xy]?$/.test(prefix) ? 'inset' : undefined;
+      const expected = SPACE_ROLES.filter((role) => {
+        const scale = SPACE_ROLE_SCALE[role];
+        const size =
+          scale.y === undefined || prefix === 'px'
+            ? scale.default
+            : prefix === 'py'
+              ? scale.y.default
+              : undefined;
+        return (
+          size === px && (kind === undefined || scale.kind !== (kind === 'gap' ? 'inset' : 'gap'))
+        );
+      }).map((role) => `${prefix}-${role}`);
+      assert.deepEqual(candidates(f), expected, f.snippet);
+      if (expected.length > 0) assert.match(f.fix, /the same size is not a reason to pick it/);
+    }
+    assert.ok(candidates(fs[0]).length > 0, 'gap-24 has candidates');
+    assert.ok(!candidates(fs[1]).includes('p-cell'), 'p-16 is not the 8/16 cell inset');
+    assert.ok(candidates(fs[6]).includes('px-cell'), 'px-16 can be a cell');
+    assert.ok(candidates(fs[7]).includes('py-cell'), 'py-8 can be a cell');
+    const none = await findings('no-caustic.tsx', {
+      rules: ['space-raw-step', 'space-role-misuse'],
+    });
+    assert.deepEqual(none, []);
+  });
+
+  void it('space-surface-inset: warns when the padding is not the stated inset in every density; p-surface, a role of the same sizes and parts that pad themselves pass', async () => {
+    const fs = await findings('space-surface-inset.tsx', { rules: ['space-surface-inset'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      ['9:warning:surface-inset-24 p-24', '10:warning:surface-inset-24 p-card-sm'],
+    );
+    // The raw step has the right size by default and stays behind only in compact density.
+    assert.match(fs[0]?.message ?? '', /\(compact inset 16px, padding 24px\)/);
+    assert.match(fs[1]?.message ?? '', /default inset 24px, padding 16px/);
+  });
+
+  void it('geometry-boundary-double: advisory on a surface or wash fill with a 4-side border in the same state', async () => {
+    const fs = await findings('geometry-boundary-double.tsx', {
+      rules: ['geometry-boundary-double'],
+    });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['6:advisory', '7:advisory', '8:advisory'],
+    );
+  });
+
+  void it('fold-threshold: advises on a fold around short written-out content; data, long text and unknown parts pass', async () => {
+    const fs = await findings('fold-threshold.tsx', { rules: ['fold-threshold'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['16:advisory', '17:advisory', '24:advisory', '30:advisory'],
+    );
+    assert.match(fs[1]?.message ?? '', /folds 3 items/);
+    assert.match(fs[3]?.message ?? '', /folds 2 sections/);
+  });
+
+  void it('signal-budget: advises on the third signal of one group; actions, exclusive states, grids, lists and an overflow cluster pass', async () => {
+    const fs = await findings('signal-budget.tsx', { rules: ['signal-budget'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['9:advisory', '15:advisory'],
+    );
+  });
+
+  void it('type-role-count: warns on the fifth text role of a region; nested regions, exclusive sides, code and runtime classes pass', async () => {
+    const fs = await findings('type-role-count.tsx', { rules: ['type-role-count'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['11:warning'],
+    );
+    assert.match(fs[0]?.message ?? '', /<section> shows 5 text roles/);
+  });
+
+  void it('rules about an element and the one around it: each reports its fault and passes the intended case beside it', async () => {
+    const cases: Readonly<Record<string, readonly string[]>> = {
+      'raised-active-row': ['7:warning', '8:warning', '9:warning'],
+      'hairline-asymmetry': ['24:warning', '28:warning'],
+      'layout-tier-jump': ['42:warning'],
+      'control-size-mixed': ['70:warning'],
+      'typo-multiline-centered': ['82:advisory'],
+      'typo-mono-prose': ['94:advisory', '95:advisory'],
+      'geometry-nested-radius': ['106:warning'],
+      'layout-nested-scroll': ['118:warning', '119:warning'],
+    };
+    const fs = await findings('layout-around.tsx', { rules: Object.keys(cases) });
+    const got = Object.fromEntries(
+      Object.keys(cases).map((rule) => [
+        rule,
+        fs.filter((f) => f.rule === rule).map((f) => `${f.line}:${f.severity}`),
+      ]),
+    );
+    assert.deepEqual(got, cases);
+  });
+
+  void it('every rule has a case in this file (G-3)', () => {
+    const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+    // A rule may wait for a case only with a reason. Remove the entry when the case lands.
+    const waiting: Readonly<Record<string, string>> = {};
+    const missing = rules
+      .map((r) => r.id)
+      .filter((id) => !own.includes(`'${id}'`) && !(id in waiting));
+    assert.deepEqual(
+      missing,
+      [],
+      `rules without a failing and passing case here: ${missing.join(', ')}`,
     );
   });
 
@@ -727,6 +1145,8 @@ void describe('caustic check', () => {
           '  --custom: #abcdef;',
           '}',
           '#dead { mask-image: url(#clip0); }',
+          '.fade { -webkit-mask: linear-gradient(#000, transparent); mask-image: linear-gradient(rgb(0 0 0 / 0.5), #000 24px); }',
+          '.scrim { background: linear-gradient(#000, transparent); }',
           '.split { grid-template-columns: minmax(0, 1fr) 240px; }',
           '.auto { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }',
         ].join('\n'),
@@ -766,7 +1186,11 @@ void describe('caustic check', () => {
       );
       assert.deepEqual(
         r.findings.map((f) => `${f.file}:${f.rule}:${f.snippet}`),
-        ['Screen.tsx:typo-semibold-banned:font-bold'],
+        [
+          // The colours of a mask are opacity (.fade); the same gradient as a background is a colour (.scrim).
+          'app.css:token-literal:#000',
+          'Screen.tsx:typo-semibold-banned:font-bold',
+        ],
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });

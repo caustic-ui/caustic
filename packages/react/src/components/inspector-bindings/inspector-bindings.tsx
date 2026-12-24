@@ -93,7 +93,7 @@ export interface InspectorBindingsRowProps
 }
 
 export interface InspectorBindingsProps extends ComponentProps<'div'> {
-  /** Emphasis of the bound-token selectors: soft (default), subtle, outline or ghost. */
+  /** Emphasis of the bound-token selectors: soft (default), ghost or outline. subtle is deprecated and renders like soft. */
   variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner radius of the cards: every row and the add row. Unset keeps md. */
   radius?: BlockRadius | undefined;
@@ -189,7 +189,7 @@ export function InspectorBindingsRow({
   const { variant, radius, size } = useContext(BindingsContext);
   const mixed = binding === 'mixed';
   const rowBinding = binding ?? 'bound';
-  const glyph = { variant, binding };
+  const glyph = { variant, binding, size };
   const color = typeof swatch === 'string' ? swatch : undefined;
   const name = typeof property === 'string' ? property : selectorLabel.split(',')[0]?.trim();
   const inert = disabled || readOnly;

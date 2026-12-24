@@ -42,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
     title: 'Row name.',
     meta: 'Quiet detail after the title.',
     control:
-      'Compact field in the third column: an Input or NumberField with variant outline, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it.',
+      'Compact field in the third column: an Input or NumberField, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it.',
     hidden:
       'The layer is hidden: name, detail and icon take text-disabled, the paint swatch steps back to 64 %, and the visibility action shows eye-off ("Show").',
   },

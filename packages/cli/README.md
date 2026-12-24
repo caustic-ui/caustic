@@ -1,6 +1,6 @@
 # @caustic-ui/cli
 
-`@caustic-ui/cli` prevents AI UI drift and gives teams full ownership of `@caustic-ui/react` source files. It installs the offline agent skill and catalog (`init`), plans layouts before JSX is written (`plan`), serves live component context (`mcp`), copies diffable source files (`add` / `diff` / `update`), and catches design or accessibility violations offline (`check`).
+`@caustic-ui/cli` prevents AI UI drift and gives teams full ownership of `@caustic-ui/react` source files. It installs the offline agent skill and catalog (`init`), plans layouts before JSX is written (`plan`), serves live component context (`mcp`), copies diffable source files (`add` / `diff` / `update`), catches design or accessibility violations offline (`check`), and measures the running app in a browser (`audit`).
 
 ## Install
 
@@ -11,7 +11,8 @@ npx @caustic-ui/cli init        # write caustic.json and install the agent skill
 ```
 
 Requires Node 20 or newer. `check` reads the stylesheet of the installed `@caustic-ui/react` (an optional peer dependency),
-or the `styles.css` that `add` copied into the app. The other commands need only the catalog.
+or the `styles.css` that `add` copied into the app. `audit` needs Playwright (an optional peer dependency, see
+[Audit a running app](#audit-a-running-app)). The other commands need only the catalog.
 
 ## Commands
 
@@ -27,14 +28,15 @@ Every command takes `--json`, which writes structured output to stdout. Text out
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c] [--limit n]` | Ranks components for a need written in plain words, each with its category, and lists alternatives under "also consider". `--category` filters results strictly to that category. |
 | `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid] [--limit n]` | Searches the 330 MIT icons exported from `@caustic-ui/react/icons` (by name, kebab slug, tags, category, domain, or Optical Solid support), or prints the category/domain summary when bare. |
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Component detail. `brief` gives the intent, category, import line and parts. `api` adds props, sub-part props, defaults, flags, pairs, consider, guidance and the label requirement. `full` adds prop descriptions and part anatomy. Takes ids (`segmented-control`) or export names (`SegmentedControlItem`). |
-| `npx @caustic-ui/cli tokens [group] [--values [--theme light\|dark]]` | Token utilities by group (`color`, `size`, `spacing`, `radius`, `shadow`, `text`, `font`, `motion`, `tracking`, `blur`, `breakpoint`, `z`, `opacity`, `material`). `--values` lists semantic color, elevation (shadow), motion (UI durations + springs), and IR numeric scales (`--values scales`). |
+| `npx @caustic-ui/cli tokens [group] [--values [--theme light\|dark]]` | Token utilities by group (`color`, `size`, `spacing`, `radius`, `shadow`, `text`, `font`, `motion`, `tracking`, `blur`, `breakpoint`, `z`, `opacity`, `material`). `--values` lists semantic color, elevation (shadow), motion (UI durations + springs), and IR numeric scales (`--values scales`), with every space role and `surface-inset-*` in compact, default and spacious density. Values your app's theme changes are printed with the default (see [Your theme](#your-theme)). |
 | `npx @caustic-ui/cli prompt <id> [--no-source] [--registry dir]` | One prompt that installs and fits a component. It includes the component's source when copied into the app via `add` or read from `--registry`; `--no-source` leaves the source out. |
 | `npx @caustic-ui/cli plan "<requirement>"` | A compositional screen plan for a requirement: Grammar Archetypes, category-grouped components, install commands and prompts. |
 | `npx @caustic-ui/cli info` | Installed versions, catalog digest, IR fingerprint, token count and the installed skill. |
 | `npx @caustic-ui/cli docs guide` | The bundled guide document as plain text. |
-| `npx @caustic-ui/cli grammar [domain]` | Prints machine-readable Design Grammar v2 domains (`boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `page-layout`). |
+| `npx @caustic-ui/cli grammar [domain]` | Prints machine-readable Design Grammar v2, all of it or one domain (`npx @caustic-ui/cli --help` lists the domains), with the sizes of your app's theme beside the defaults (see [Your theme](#your-theme)). |
 | `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path] [--force]` | Configures Geist, Geist Mono, and SUIT Variable fonts for your runtime (auto-detects Electron `local`, Next.js `next`, or web `cdn`). `local` downloads `SUIT-Variable.woff2` (v2.0.5, SHA-256 verified) and `OFL.txt` and generates a local `fonts.css`. |
 | `npx @caustic-ui/cli check <files…> [--rules a,b] [--github] [--advisory] [--list-rules]` | Checks code against the tokens, component APIs, layout/typography/geometry rules, and CSS. `--rules` runs only the named rules, `--github` prints GitHub annotations, `--advisory` also shows advisory findings, and `--list-rules` lists every rule. Rules and files listed as `ignoreRules` and `ignoreFiles` in `.caustic/config.json` are skipped. |
+| `npx @caustic-ui/cli audit <url> [--theme light\|dark\|both] [--route path]… [--rules a,b] [--advisory]` | Opens a running app in a browser and measures what code does not show. See [Audit a running app](#audit-a-running-app). |
 | `npx @caustic-ui/cli init [--dir path] [--force] [--no-skill] [--no-client] [--target dir] [--alias a] [--css file] [--registry url] [--fonts cdn\|local\|next\|system]` | Writes `caustic.json`, which records the component folder, import alias, stylesheet entry and registry, and installs the agent skill into `.claude/skills/caustic`. `--dir` changes the skill folder, `--no-skill` skips the skill, `--no-client` skips client config injection, `--force` rewrites an existing `caustic.json`, and `--fonts` configures or recommends runtime font setup. |
 | `npx @caustic-ui/cli init --client claude\|agents\|cursor\|vscode [--dry-run]` | Writes or refreshes the Caustic block in `CLAUDE.md`, `AGENTS.md` or `.cursor/rules/caustic.mdc`. For `claude`, `cursor`, and `vscode`, also adds the `caustic` MCP server to `.mcp.json`, `.cursor/mcp.json`, or `.vscode/mcp.json`. Only the text between the Caustic markers is replaced, and other entries stay. `--dry-run` prints the diff instead of writing. |
 | `npx @caustic-ui/cli add <id…> [--force] [--install] [--registry location]` | Copies components, with the components and styles they use, from the registry into the app. A file that differs from the registry is not overwritten unless `--force` is given. `--install` runs the package install command. `--registry` reads from another registry location, in place of `CAUSTIC_REGISTRY` and the one in `caustic.json`. |
@@ -46,10 +48,61 @@ Every command takes `--json`, which writes structured output to stdout. Text out
 
 - `0`: the command succeeded.
 - `1`: bad usage or an unknown id. The closest ids are printed; fix the call or the code.
-  - `check` exits `1` when it finds errors.
+  - `check` and `audit` exit `1` when they find errors.
   - `add` exits `1` when it keeps an existing file that differs from the registry, and `update` exits `1` when it
     refuses a conflicting file.
-- `2`: the catalog or an input could not be read. This is an environment problem, not a code problem.
+- `2`: the catalog or an input could not be read; for `audit`, Playwright is missing or the page did not open. This is an
+  environment problem, not a code problem.
+
+## Audit a running app
+
+`check` reads code. `audit` opens the running app and measures the rendered page:
+
+```sh
+npm i -D playwright && npx playwright install chromium   # once
+npx @caustic-ui/cli audit http://localhost:5173 --route /inbox --route /settings
+```
+
+```text
+http://localhost:5173/inbox
+  light, dark: [audit-axis-drift] (warning) li.row "Sent"
+    at #folders > li:nth-child(3)
+    Its content starts at x 16px; 4 of 5 rows in this list start at 12px, so it sits 4px to the right.
+    → Give this row the same start padding (and border width) as the other rows.
+
+0 errors, 1 warning in 1 page
+```
+
+| Rule | Severity | Finds |
+|---|---|---|
+| `audit-axis-drift` | warning | One row of a list that starts at another x, or has another height, than the rest |
+| `audit-handle-offset` | warning | A resize handle whose centre is not on the line it moves |
+| `audit-region-focus` | error | A keyboard focus ring around a region instead of a control |
+| `audit-nested-outline` | warning | An outlined box directly inside another outlined box |
+| `audit-hidden-nav` | warning | Main navigation or search only behind a menu button at a desktop width |
+| `audit-chroma-area` | advisory | Strong colour over more than a tenth of the first screen |
+
+- **It only reads.** It opens the pages you name, measures them and presses Tab to follow the focus. It never clicks,
+  types, submits or deletes, and does not open menus or dialogs. The page itself runs as it does in any browser, so its own
+  requests are sent; point it at a development server.
+- `--route` names paths on the address to measure instead of the address itself. `--theme` is `both` by default and sets
+  the system colour scheme and `data-theme`. `--rules` runs only the named rules, and `--advisory` shows advisory findings.
+- The page is measured at 1440 by 900, as it first loads. A page behind a sign-in shows its sign-in screen.
+- A rule that cannot tell a fault from an intended difference (an indented tree row, centred content, a table, a virtual
+  list) says nothing. A clean run is not a full review.
+- For an Electron app, give the address of the renderer's dev server.
+
+## Your theme
+
+`grammar` and `tokens --values` read the theme of the project they run in: the stylesheet named by `css` in `caustic.json`
+and the files it imports by path. Overrides of `--cs-*` in `:root` and `[data-theme]` blocks are followed to everything
+built on them, in both themes and in every density, and a changed value is printed beside the default:
+
+```text
+`dialog` (this app: 28px, default: 24px)
+```
+
+`--json` lists the changes under `appTheme`. Without `caustic.json`, or without overrides, the output is the default.
 
 ## Example
 
@@ -84,24 +137,26 @@ a11y: needs an accessible name (aria-label, aria-labelledby or label)
 
 $ npx @caustic-ui/cli info
 ...
-catalog: 2.0.0-alpha.2, 119 components, 14 archetypes
-  built from @caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2
+catalog: 2.0.0-alpha.3, 118 components, 14 archetypes
+  built from @caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3
 ...
-tokens: Caustic 2.0.0-alpha.2, 126 semantic tokens, package 2.0.0-alpha.2
+tokens: Caustic 2.0.0-alpha.3, 126 semantic tokens, package 2.0.0-alpha.3
 ```
 
 ## For agents
 
-Run the local MCP server with this command. It exposes all 15 tools (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `find_icons`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `plan`, and `info`) and 10 `caustic://*` resources over stdio:
+Run the local MCP server with this command. It exposes all 16 tools (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `find_icons`, `component_info`, `docs`, `prompt`, `tokens`, `fonts`, `grammar`, `check`, `audit`, `plan`, and `info`) and 10 `caustic://*` resources over stdio:
 
 ```sh
 npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp
 ```
 
+The `audit` tool uses the Playwright installed in the project the server runs in.
+
 `npx @caustic-ui/cli docs guide` prints the bundled agent guide as plain text.
 `npx @caustic-ui/cli init --client <client>` writes the Caustic block and the MCP entry for an agent client (see the table
 above). The installed skill covers the sequence: route a need with `find`, read the details with `show --depth api`,
-write the code with the token utilities from `tokens`, then run `check`.
+write the code with the token utilities from `tokens`, then run `check` on the code and `audit` on the running app.
 
 ## Environment variables
 

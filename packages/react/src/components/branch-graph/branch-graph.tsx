@@ -14,6 +14,7 @@ import {
 } from 'react';
 import { ChevronRight, LoaderCircle } from '../../icons/index.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveals, type RevealOn } from '../../hooks/use-reveal.ts';
 import type { CategoryHue } from '../../lib/category.ts';
 import { cn } from '../../lib/cn.ts';
 import { cssVars } from '../../lib/css-vars.ts';
@@ -73,6 +74,8 @@ export interface BranchGraphTrunkProps {
   name: string;
   /** Optional trailing header slot. */
   end?: ReactNode;
+  /** Opens the trunk when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout). */
+  revealOn?: RevealOn | undefined;
   /** BranchGraphCommit and BranchGraphFold elements. */
   children?: ReactNode;
 }
@@ -82,7 +85,10 @@ export interface BranchGraphLaneProps {
   id: string;
   /** Branch or worktree display name (monospace weight 500). */
   name: string;
-  /** Lane color from Caustic category hues, or "auto" (default) following BRANCH_GRAPH_LANE_COLORS. */
+  /**
+   * Lane color from Caustic category hues, or "auto" (default): the first free hue of BRANCH_GRAPH_LANE_COLORS. The graph
+   * keeps an automatic hue with the lane id while it is mounted. Pass a hue you store with the branch to keep it everywhere.
+   */
   color?: CategoryHue | 'auto';
   /** Trunk commit id this lane forked from. Draws the fork curve row. */
   forkFrom?: string;
@@ -94,6 +100,8 @@ export interface BranchGraphLaneProps {
   mergeLabel?: ReactNode;
   /** Marks the active checkout lane and rings its top commit dot. */
   current?: boolean;
+  /** Opens the lane when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout). */
+  revealOn?: RevealOn | undefined;
   /** Quiet styling for merged or archived lanes. */
   muted?: boolean;
   /** Header badges (for example <Badge size="xs">Current</Badge>). */
@@ -161,7 +169,6 @@ interface ParsedTrunk {
 
 interface ParsedLane {
   props: BranchGraphLaneProps;
-  hue: CategoryHue;
   items: ParsedChild[];
 }
 
@@ -215,16 +222,41 @@ function parseGraphChildren(children: ReactNode): { trunk?: ParsedTrunk; lanes: 
         };
       } else if (isElementOf(child, BranchGraphLane)) {
         const props = child.props;
-        const hue =
-          props.color && props.color !== 'auto'
-            ? props.color
-            : (BRANCH_GRAPH_LANE_COLORS[lanes.length % BRANCH_GRAPH_LANE_COLORS.length] ?? 'blue');
-        lanes.push({ props, hue, items: collectItems(props.children, props.id) });
+        lanes.push({ props, items: collectItems(props.children, props.id) });
       }
     }
   };
   visit(children);
   return { ...(trunk ? { trunk } : {}), lanes };
+}
+
+/** The automatic hue of each lane id seen so far; null for a lane that came when every hue was in use. */
+type LaneHues = ReadonlyMap<string, CategoryHue | null>;
+
+const pinnedHue = ({ color }: BranchGraphLaneProps): CategoryHue | undefined =>
+  color === undefined || color === 'auto' ? undefined : color;
+
+/**
+ * Gives each new lane the first hue no other lane has. A lane that left keeps its hue for its return, until the hues run
+ * out. Returns the same map when no lane is new.
+ */
+function assignLaneHues(known: LaneHues, lanes: readonly ParsedLane[]): LaneHues {
+  const fresh = lanes.filter(({ props }) => pinnedHue(props) === undefined && !known.has(props.id));
+  if (fresh.length === 0) return known;
+  const present = new Set(lanes.map((lane) => lane.props.id));
+  const pinned = new Set(lanes.map((lane) => pinnedHue(lane.props)));
+  const next = new Map(known);
+  for (const { props } of fresh) {
+    const used = new Set(next.values());
+    const free = BRANCH_GRAPH_LANE_COLORS.find((hue) => !pinned.has(hue) && !used.has(hue));
+    const left =
+      free === undefined
+        ? [...next].find(([id, hue]) => hue !== null && !pinned.has(hue) && !present.has(id))
+        : undefined;
+    if (left !== undefined) next.delete(left[0]);
+    next.set(props.id, free ?? left?.[1] ?? null);
+  }
+  return next;
 }
 
 function textOf(node: ReactNode, fallback: string): string {
@@ -390,6 +422,14 @@ export function BranchGraph({
 }: BranchGraphProps): JSX.Element {
   const baseId = useId();
   const { trunk, lanes } = useMemo(() => parseGraphChildren(children), [children]);
+  const [knownHues, setKnownHues] = useState<LaneHues>(() => assignLaneHues(new Map(), lanes));
+  const laneHues = assignLaneHues(knownHues, lanes);
+  if (laneHues !== knownHues) setKnownHues(laneHues);
+  const laneColorOf = (lane: BranchGraphLaneProps): string => {
+    const hue = pinnedHue(lane) ?? laneHues.get(lane.id);
+    // More lanes than hues: the name and the position tell the rest apart, never a repeated hue.
+    return hue ? `var(--cs-color-category-${hue}-text)` : 'var(--cs-color-text-secondary)';
+  };
 
   const allGroupIds = useMemo(() => {
     const ids: string[] = [];
@@ -411,6 +451,16 @@ export function BranchGraph({
   });
 
   const expandedSet = useMemo(() => new Set(expandedIds), [expandedIds]);
+  useReveals(
+    [
+      ...(trunk ? [{ id: trunk.id, revealOn: trunk.props.revealOn }] : []),
+      ...lanes.map((lane) => ({ id: lane.props.id, revealOn: lane.props.revealOn })),
+    ],
+    (reveals) => {
+      const closed = reveals.map((r) => r.id).filter((id) => !expandedSet.has(id));
+      if (closed.length > 0) setExpandedIds([...expandedIds, ...closed]);
+    },
+  );
   const toggleGroup = (id: string) => {
     const next = expandedSet.has(id)
       ? expandedIds.filter((item) => item !== id)
@@ -666,7 +716,7 @@ export function BranchGraph({
           interleavedEntries.push({
             commit: item.props,
             col: laneIdx + 1,
-            color: `var(--cs-color-category-${lane.hue}-text)`,
+            color: laneColorOf(lane.props),
             laneName: lane.props.name,
             muted: lane.props.muted === true,
             current: isTop && lane.props.current === true,
@@ -851,7 +901,8 @@ export function BranchGraph({
             <ChevronRight
               aria-hidden="true"
               className={cn(
-                'size-icon-xs shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                'shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                size === 'sm' ? 'size-icon-caption' : 'size-icon-small',
                 expandedSet.has(trunk.id) && 'rotate-90',
               )}
             />
@@ -890,7 +941,7 @@ export function BranchGraph({
                     {f.loading && (
                       <LoaderCircle
                         aria-hidden="true"
-                        className="size-icon-xs shrink-0 animate-spinner motion-reduce:animate-none"
+                        className="size-icon-caption shrink-0 animate-spinner motion-reduce:animate-none"
                       />
                     )}
                     <span className="min-w-0 truncate">
@@ -959,7 +1010,7 @@ export function BranchGraph({
 
       {lanes.map((lane) => {
         const p = lane.props;
-        const laneColor = `var(--cs-color-category-${lane.hue}-text)`;
+        const laneColor = laneColorOf(lane.props);
         const isOpen = expandedSet.has(p.id);
         const headerKey = `hdr:${p.id}`;
         const hasForkInTrunk = Boolean(p.forkFrom && trunkCommitIds.has(p.forkFrom));
@@ -1022,7 +1073,8 @@ export function BranchGraph({
               <ChevronRight
                 aria-hidden="true"
                 className={cn(
-                  'size-icon-xs shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                  'shrink-0 text-text-tertiary transition-transform duration-quick motion-reduce:transition-none',
+                  size === 'sm' ? 'size-icon-caption' : 'size-icon-small',
                   isOpen && 'rotate-90',
                 )}
               />
@@ -1084,7 +1136,7 @@ export function BranchGraph({
                       {f.loading && (
                         <LoaderCircle
                           aria-hidden="true"
-                          className="size-icon-xs shrink-0 animate-spinner motion-reduce:animate-none"
+                          className="size-icon-caption shrink-0 animate-spinner motion-reduce:animate-none"
                         />
                       )}
                       <span className="min-w-0 truncate">

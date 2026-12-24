@@ -1,12 +1,14 @@
 // Typography language rules (FOUNDATION.md, typography language).
-//   TL1 no-semibold-arbitrary-type  no font-semibold/bold/extrabold/black and no arbitrary numeric text-[Npx] / leading-[N]
-//   TL2 heading-balance             advisory warning when text-title* / text-display* omits text-balance / truncate / whitespace-nowrap
-//   TL3 semantic-measure            no raw max-w-[Nch]; use max-w-measure-narrow|body|prose
-//   TL4 kicker-tracking             uppercase must pair with tracking-kicker or cs-caption
-//   TL5 stat-tabular-nums           text-stat must pair with tabular-nums
-//   TL6 placeholder-token           placeholder:text-* color must be text-placeholder or text-disabled
-// TL1–TL6 run inside G2 per component. Severity comes from src/typography-language.json:
-// TL1, TL3–TL6 block for ids in migrated (unless listed in designAllow); TL2 is always advisory (warning).
+//   type.no-semibold-arbitrary  no font-semibold/bold/extrabold/black and no arbitrary numeric text-[Npx] / leading-[N]
+//   type.emphasis-heading       font-emphasis (words inside body text) never sits on a heading role; a component that needs
+//                                it records why in designAllow
+//   type.heading-balance             advisory warning when text-title* / text-display* omits text-balance / truncate / whitespace-nowrap
+//   type.semantic-measure            no raw max-w-[Nch]; use max-w-measure-narrow|body|prose
+//   type.kicker-tracking             uppercase must pair with tracking-kicker or cs-caption
+//   type.stat-tabular-nums           text-stat must pair with tabular-nums
+//   type.placeholder-token           placeholder:text-* color must be text-placeholder or text-disabled
+// type rules run inside G2 per component. Severity comes from src/typography-language.json:
+// type rules except type.heading-balance block for ids in migrated (unless listed in designAllow); type.heading-balance is always advisory (warning).
 // The rule functions are pure (id, sources, cfg) => RuleHit[] so selftest.ts can feed them synthetic snippets.
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
@@ -16,6 +18,7 @@ import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
 import { resolveMigrated } from './spatial-language.ts';
 import {
+  EMPHASIS_WEIGHT_UTIL,
   HEADING_BALANCE_UTILS,
   HEADING_ROLE_RE,
   KICKER_TRACKING_UTILS,
@@ -25,14 +28,22 @@ import {
   isPlaceholderNonTokenClass,
 } from '@caustic-ui/catalog';
 
-export type RuleId = 'TL1' | 'TL2' | 'TL3' | 'TL4' | 'TL5' | 'TL6';
+export type RuleId =
+  | 'type.no-semibold-arbitrary'
+  | 'type.emphasis-heading'
+  | 'type.heading-balance'
+  | 'type.semantic-measure'
+  | 'type.kicker-tracking'
+  | 'type.stat-tabular-nums'
+  | 'type.placeholder-token';
 export const RULES: Record<RuleId, string> = {
-  TL1: 'TL1 no-semibold-arbitrary-type',
-  TL2: 'TL2 heading-balance',
-  TL3: 'TL3 semantic-measure',
-  TL4: 'TL4 kicker-tracking',
-  TL5: 'TL5 stat-tabular-nums',
-  TL6: 'TL6 placeholder-token',
+  'type.no-semibold-arbitrary': 'type.no-semibold-arbitrary',
+  'type.emphasis-heading': 'type.emphasis-heading',
+  'type.heading-balance': 'type.heading-balance',
+  'type.semantic-measure': 'type.semantic-measure',
+  'type.kicker-tracking': 'type.kicker-tracking',
+  'type.stat-tabular-nums': 'type.stat-tabular-nums',
+  'type.placeholder-token': 'type.placeholder-token',
 };
 
 export interface TypographyConfig {
@@ -57,7 +68,15 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, string>>> {
   const out: Partial<Record<RuleId, Record<string, string>>> = {};
   if (!isRecord(raw)) return out;
-  const ruleIds: readonly RuleId[] = ['TL1', 'TL2', 'TL3', 'TL4', 'TL5', 'TL6'];
+  const ruleIds: readonly RuleId[] = [
+    'type.no-semibold-arbitrary',
+    'type.emphasis-heading',
+    'type.heading-balance',
+    'type.semantic-measure',
+    'type.kicker-tracking',
+    'type.stat-tabular-nums',
+    'type.placeholder-token',
+  ];
   for (const r of ruleIds) {
     const entry = raw[r];
     if (!isRecord(entry)) continue;
@@ -89,7 +108,7 @@ export function loadTypographyConfig(path: string = configPath): TypographyConfi
 const listed = (list: string[], id: string) => list.includes('*') || list.includes(id);
 
 export function isBlocking(cfg: TypographyConfig, rule: RuleId, id: string): boolean {
-  if (rule === 'TL2') return false;
+  if (rule === 'type.heading-balance') return false;
   if (cfg.designAllow[rule]?.[id]) return false;
   return listed(cfg.migrated, id);
 }
@@ -257,7 +276,7 @@ function extractClasses(src: Source): Occ[] {
 
 const ARB_TYPE_RE = /^(?:text|leading)-\[\d+(?:\.\d+)?(?:px|rem|em)?\]$/;
 
-// ── TL1–TL6 for one component ──────────────────────────────────────────────────────────────
+// ── type rules for one component ──────────────────────────────────────────────────────────────
 
 export function checkComponent(_id: string, sources: Source[], _cfg: TypographyConfig): RuleHit[] {
   const hits: RuleHit[] = [];
@@ -284,10 +303,10 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
   }
 
   for (const o of occs) {
-    // TL1 · no-semibold-arbitrary-type
+    // type.no-semibold-arbitrary · no-semibold-arbitrary-type
     if (isBannedWeightClass(o.util)) {
       hit({
-        rule: 'TL1',
+        rule: 'type.no-semibold-arbitrary',
         where: o.where,
         actual: o.cls,
         message: `"${o.util}" is disallowed in Caustic Polar typography.`,
@@ -295,7 +314,7 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
       });
     } else if (ARB_TYPE_RE.test(o.util)) {
       hit({
-        rule: 'TL1',
+        rule: 'type.no-semibold-arbitrary',
         where: o.where,
         actual: o.cls,
         message: `"${o.cls}" hard-codes an arbitrary font size or line height.`,
@@ -303,10 +322,10 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
       });
     }
 
-    // TL3 · semantic-measure
+    // type.semantic-measure · semantic-measure
     if (RAW_MEASURE_RE.test(o.util)) {
       hit({
-        rule: 'TL3',
+        rule: 'type.semantic-measure',
         where: o.where,
         actual: o.cls,
         message: `"${o.cls}" uses a raw ch-width measure.`,
@@ -314,10 +333,10 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
       });
     }
 
-    // TL6 · placeholder-token
+    // type.placeholder-token · placeholder-token
     if (isPlaceholderNonTokenClass(o.cls)) {
       hit({
-        rule: 'TL6',
+        rule: 'type.placeholder-token',
         where: o.where,
         actual: o.cls,
         expected: 'placeholder:text-text-placeholder',
@@ -328,13 +347,24 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
   }
 
   for (const list of units.values()) {
-    // TL2 · heading-balance (advisory)
+    // type.heading-balance · heading-balance (advisory)
     const heading = list.find((o) => HEADING_ROLE_RE.test(o.util));
     if (heading) {
+      // type.emphasis-heading · the emphasis weight on a heading role
+      const strong = list.find((o) => o.util === EMPHASIS_WEIGHT_UTIL);
+      if (strong) {
+        hit({
+          rule: 'type.emphasis-heading',
+          where: strong.where,
+          actual: strong.cls,
+          message: `"${strong.cls}" sits on the heading "${heading.cls}"; the emphasis weight is for words inside body text.`,
+          fix: 'Use font-normal (400) or font-medium (500), or record the reason under designAllow in typography-language.json.',
+        });
+      }
       const balanced = list.some((o) => HEADING_BALANCE_UTILS.has(o.util));
       if (!balanced) {
         hit({
-          rule: 'TL2',
+          rule: 'type.heading-balance',
           where: heading.where,
           actual: heading.cls,
           message: `"${heading.cls}" heading omits text-balance, truncate, or whitespace-nowrap.`,
@@ -344,13 +374,13 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
       }
     }
 
-    // TL4 · kicker-tracking
+    // type.kicker-tracking · kicker-tracking
     const upper = list.find((o) => o.util === 'uppercase');
     if (upper) {
       const hasKicker = list.some((o) => KICKER_TRACKING_UTILS.has(o.util));
       if (!hasKicker) {
         hit({
-          rule: 'TL4',
+          rule: 'type.kicker-tracking',
           where: upper.where,
           actual: upper.cls,
           expected: 'uppercase tracking-kicker',
@@ -360,13 +390,13 @@ export function checkComponent(_id: string, sources: Source[], _cfg: TypographyC
       }
     }
 
-    // TL5 · stat-tabular-nums
+    // type.stat-tabular-nums · stat-tabular-nums
     const stat = list.find((o) => o.util === 'text-stat');
     if (stat) {
       const hasTabular = list.some((o) => STAT_TABULAR_UTILS.has(o.util));
       if (!hasTabular) {
         hit({
-          rule: 'TL5',
+          rule: 'type.stat-tabular-nums',
           where: stat.where,
           actual: stat.cls,
           expected: 'text-stat tabular-nums',
@@ -396,7 +426,7 @@ function emit(c: Collector, hits: RuleHit[], blocking: (r: RuleId) => boolean) {
   }
 }
 
-/** G2 entry: TL1–TL6 for one component. */
+/** G2 entry: type rules for one component. */
 export function typographyLanguage(
   c: Collector,
   id: string,

@@ -198,13 +198,13 @@ export function IconsHubPage(): JSX.Element {
                     {copiedKey === 'jsx' ? <Check size={14} /> : <Copy size={14} />}
                     {copiedKey === 'jsx' ? 'Copied JSX' : 'Copy JSX'}
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => copyText('svg', svgSnippet)}>
+                  <Button size="sm" variant="soft" onClick={() => copyText('svg', svgSnippet)}>
                     {copiedKey === 'svg' ? <Check size={14} /> : <Copy size={14} />}
                     {copiedKey === 'svg' ? 'Copied SVG' : 'Copy SVG'}
                   </Button>
                   <Button
                     size="sm"
-                    variant="ghost"
+                    variant="soft"
                     onClick={() => copyText('import', importSnippet)}
                   >
                     {copiedKey === 'import' ? <Check size={14} /> : <Copy size={14} />}

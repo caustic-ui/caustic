@@ -14,6 +14,8 @@ import {
   listDescriptionVariants,
   type ListDescriptionVariant,
 } from './list-description.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { useContainerVariant } from '../../lib/surface-scope.ts';
 
 /** Row scale: minimum height 32, 36, 44, 52 (xs, sm, md, lg). */
 type ListDescriptionSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -78,6 +80,7 @@ export function ListDescription({
   children,
   ...props
 }: ListDescriptionProps): JSX.Element {
+  const look = useContainerVariant('ListDescription', variant, emphasisDefault.ListDescription);
   return (
     <SizeContext.Provider value={size}>
       <WrapContext.Provider value={valueWrap}>
@@ -85,7 +88,7 @@ export function ListDescription({
           data-slot="list-description"
           className={cn(
             listDescriptionVariants({
-              variant: variant ?? (flush ? 'ghost' : undefined),
+              variant: variant ?? (flush ? 'ghost' : look),
               termWidth,
               flush,
             }),

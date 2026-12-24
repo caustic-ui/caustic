@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-region-focus",
+  "kind": "lib",
+  "title": "lib/region-focus.ts",
+  "version": "2.0.0-alpha.3",
+  "files": [
+    {
+      "path": "lib/region-focus.ts",
+      "content": "/**\n * The focus band of a region that takes focus itself (useScrollFocus, a tab panel, a table row): the same 2px band as the\n * focus-ring utility, drawn inside its own edge, because a region fills a parent that clips a band outside it.\n * For a region of plain text: an outline does not scroll with it.\n */\nexport const regionFocusClass =\n  'outline-none focus-visible:shadow-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus-ring';\n\n/**\n * The same band on the box around a scroll region, for a region whose rows have a fill, a position or an edge fade: those would\n * cover or fade a band on the region. The region is a direct child and drops its own band. Forced colours drop the shadow, so the\n * box takes the outline there.\n */\nexport const regionFocusFrameClass =\n  'relative after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] has-[>:focus-visible]:after:shadow-[inset_0_0_0_2px_var(--cs-color-focus-ring)] forced-colors:has-[>:focus-visible]:outline-2 forced-colors:has-[>:focus-visible]:-outline-offset-2 forced-colors:has-[>:focus-visible]:outline-solid';\n",
+      "sha256": "5d32854e58aaaca8c3933069432e11e70f06d4de6d5881bf04896d26f2e75d35"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

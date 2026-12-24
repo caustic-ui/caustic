@@ -2,13 +2,23 @@
 // (`npx @caustic-ui/cli check`) and internal `packages/gateway` checks. Numeric scales derive from @caustic-ui/tokens
 // via ./token-scales.generated.ts so tokens, grammar, and static checks share one SSOT.
 import {
+  DENSITY_STEP_SCALE,
   HAIRLINE_LENGTHS_LIST,
   OFF_POLAR_STEPS_PX,
   SEMANTIC_GAP_PX,
   SEMANTIC_PAD_PX,
   SEMANTIC_SPACE_STEP_PX,
   SPACE_CANONICAL_PX,
+  SPACE_DENSITIES,
+  SPACE_ROLE_SCALE,
+  SPACE_ROLES,
+  SURFACE_INSET_SCALE,
+  SURFACE_RATIO_INSET,
+  SURFACE_RATIOS,
+  surfaceRatioSpace,
   TYPE_ROLE_NAMES,
+  type SpaceDensity,
+  type SpaceDensityValues,
 } from '../foundation/token-scales.generated.ts';
 
 export { SEMANTIC_GAP_PX, SEMANTIC_PAD_PX, SEMANTIC_SPACE_STEP_PX };
@@ -22,7 +32,7 @@ export const OFF_POLAR_SPACING_RE: RegExp = new RegExp(
 
 /**
  * Off-Polar intermediate steps on the single-side paddings (`pt`, `pb`, `ps`, `pe`, `pl`, `pr`) and on every margin
- * (`m`, `mx`, `my`, `mt` …, negative or not). `caustic check` reports these with `layout-polar-ladder`; the gateway's SL3
+ * (`m`, `mx`, `my`, `mt` …, negative or not). `caustic check` reports these with `layout-polar-ladder`; the gateway's space.polar-ladder
  * keeps to `OFF_POLAR_SPACING_RE`.
  */
 export const OFF_POLAR_SIDE_SPACING_RE: RegExp = new RegExp(
@@ -46,29 +56,118 @@ export const LEGACY_SHADOW_NAMES: ReadonlySet<string> = new Set([
 export const LITERAL_COLOR_RE: RegExp =
   /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\(/;
 
-const SEMANTIC_STEP_PATTERN = Object.keys(SEMANTIC_SPACE_STEP_PX)
+const SEMANTIC_STEP_PATTERN = [...Object.keys(SEMANTIC_SPACE_STEP_PX), ...SPACE_ROLES]
   .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   .join('|');
+
+/** Default-density pixels of a space role name (`header-body`, `card`), or null when the name is not a role. */
+function spaceRolePx(name: string): number | null {
+  for (const role of SPACE_ROLES) if (role === name) return SPACE_ROLE_SCALE[role].default;
+  return null;
+}
 const TOP_PADDING_RE = new RegExp(
-  `^(?:pt|py|p)-(?:\\d+|card|card-sm|panel|section|section-lg|page|inset|${SEMANTIC_STEP_PATTERN}|\\[|\\()`,
+  `^(?:pt|py|p)-(?:\\d+|card|card-sm|panel|section|section-lg|page|inset|surface|step-\\d+|${SEMANTIC_STEP_PATTERN}|\\[|\\()`,
 );
 
-export function gapPx(util: string): number | null {
+const isRatioRole = (role: string): role is keyof typeof SURFACE_RATIOS =>
+  Object.hasOwn(SURFACE_RATIOS, role);
+
+/** The inset a class list states with `surface-inset-<px>` (the last one wins), or undefined. */
+export function surfaceInsetPx(utils: readonly string[]): number | undefined {
+  const inset = utils.findLast((u) => /^surface-inset-\d+$/.test(u));
+  return inset === undefined ? undefined : Number(inset.slice('surface-inset-'.length));
+}
+
+/**
+ * Pixels of a gap utility. Inside a surface that states its inset, the ratio roles (`header-body`, `blocks`, `body-footer`)
+ * are the share of that inset, as `surface-inset-<px>` sets them.
+ */
+export function gapPx(util: string, surfaceInset?: number): number | null {
+  const ratioRole = util.match(/^gap(?:-[xy])?-(.+)$/)?.[1];
+  if (surfaceInset !== undefined && ratioRole !== undefined && isRatioRole(ratioRole))
+    return surfaceRatioSpace(ratioRole, surfaceInset);
   if (util in SEMANTIC_GAP_PX) return SEMANTIC_GAP_PX[util] ?? null;
   const sem = util.match(/^gap(?:-[xy])?-(.+)$/);
   if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
     return SEMANTIC_SPACE_STEP_PX[sem[1]] ?? null;
   }
+  const role = sem?.[1] === undefined ? null : spaceRolePx(sem[1]);
+  if (role !== null) return role;
   const m = util.match(/^gap(?:-[xy])?-(\d+)$/);
   return m ? Number(m[1]) : null;
 }
 
-export function uniformPadPx(util: string): number | null {
+const perDensity = (at: (density: SpaceDensity) => number): SpaceDensityValues => ({
+  compact: at('compact'),
+  default: at('default'),
+  spacious: at('spacious'),
+});
+/**
+ * Pixels of a gap or padding utility in each density, or null when it is neither. A raw step is the same in all three, a
+ * role and a density step follow their table, and `p-surface` and the ratio roles follow the inset the surface states.
+ */
+export function spacePxByDensity(util: string, surfaceInset?: number): SpaceDensityValues | null {
+  const m = /^(gap(?:-[xy])?|p[xytrblse]?)-(.+)$/.exec(util);
+  const prefix = m?.[1];
+  const step = m?.[2];
+  if (prefix === undefined || step === undefined) return null;
+  const inset = SURFACE_INSET_SCALE[String(surfaceInset)] ?? SPACE_ROLE_SCALE[SURFACE_RATIO_INSET];
+  const read = (name: string, block: boolean): SpaceDensityValues | null => {
+    if (/^\d+$/.test(name)) return perDensity(() => Number(name));
+    if (name === 'surface') return inset;
+    if (isRatioRole(name)) return perDensity((d) => surfaceRatioSpace(name, inset[d]));
+    const densityStep = DENSITY_STEP_SCALE[/^step-(\d+)$/.exec(name)?.[1] ?? ''];
+    if (densityStep !== undefined) return densityStep;
+    const role = SPACE_ROLES.find((r) => r === name);
+    if (role !== undefined) {
+      const scale = SPACE_ROLE_SCALE[role];
+      return block && scale.y !== undefined ? scale.y : scale;
+    }
+    const size = SEMANTIC_SPACE_STEP_PX[name];
+    return size === undefined ? null : perDensity(() => size);
+  };
+  return read(step, /^p[ytb]$/.test(prefix));
+}
+
+/** A uniform padding that does not have the size of the inset its surface states. */
+export interface SurfacePadMismatch {
+  readonly inset: number;
+  readonly pad: string;
+  /** The densities they disagree in, with both sizes. */
+  readonly at: readonly { density: SpaceDensity; insetPx: number; padPx: number }[];
+}
+
+/**
+ * `surface-inset-<px>` beside a uniform padding of another size in some density: the ratio roles inside would be the share
+ * of an inset the surface does not have. A raw step (`p-24`) differs in compact, because the stated inset follows density.
+ * No padding, `p-0` and `p-px` pass: the parts of that surface pad themselves.
+ */
+export function surfacePadMismatch(utils: readonly string[]): SurfacePadMismatch | undefined {
+  const inset = surfaceInsetPx(utils);
+  const pad = utils.findLast((u) => u.startsWith('p-'));
+  const wanted = SURFACE_INSET_SCALE[String(inset)];
+  if (inset === undefined || pad === undefined || wanted === undefined) return undefined;
+  const got = spacePxByDensity(pad, inset);
+  if (got === null || got.default === 0) return undefined;
+  const at = SPACE_DENSITIES.filter((d) => got[d] !== wanted[d]).map((density) => ({
+    density,
+    insetPx: wanted[density],
+    padPx: got[density],
+  }));
+  return at.length === 0 ? undefined : { inset, pad, at };
+}
+
+export function uniformPadPx(util: string, surfaceInset?: number): number | null {
+  if (util === 'p-surface') return spacePxByDensity(util, surfaceInset)?.default ?? null;
   if (util in SEMANTIC_PAD_PX) return SEMANTIC_PAD_PX[util] ?? null;
   const sem = util.match(/^p-(.+)$/);
   if (sem?.[1] && sem[1] in SEMANTIC_SPACE_STEP_PX) {
     return SEMANTIC_SPACE_STEP_PX[sem[1]] ?? null;
   }
+  // A two-axis role (p-cell) has different block and inline padding, so it is not uniform.
+  const twoAxis = SPACE_ROLES.some((r) => r === sem?.[1] && SPACE_ROLE_SCALE[r].y !== undefined);
+  const role = sem?.[1] === undefined || twoAxis ? null : spaceRolePx(sem[1]);
+  if (role !== null) return role;
   const m = util.match(/^p-(\d+)$/);
   return m ? Number(m[1]) : null;
 }
@@ -127,6 +226,23 @@ export const BANNED_WEIGHT_UTILS: ReadonlySet<string> = new Set([
 export function isBannedWeightClass(util: string): boolean {
   return BANNED_WEIGHT_UTILS.has(util);
 }
+
+/** The weight of emphasis inside body text (TL5). Headings, labels and controls stay on 400 and 500. */
+export const EMPHASIS_WEIGHT_UTIL = 'font-emphasis';
+
+/** Elements whose text is a heading or a label, so the emphasis weight does not belong on them. */
+export const EMPHASIS_HEADING_TAGS: ReadonlySet<string> = new Set([
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'button',
+  'label',
+  'legend',
+  'th',
+]);
 
 /** Permitted hairline lengths in arbitrary token utilities, derived from IR stroke tokens. */
 export const HAIRLINE_LENGTHS: ReadonlySet<string> = new Set(HAIRLINE_LENGTHS_LIST);
@@ -237,52 +353,73 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   },
   {
     grammarId: 'SL1',
-    gatewayRule: 'SL1 sibling-margin',
+    gatewayRule: 'space.sibling-margin',
     cliRule: 'layout-sibling-margin',
     summary: 'Space siblings with parent gap-*, never positive flow margins or space-x/y',
   },
   {
-    grammarId: 'SL4',
-    gatewayRule: 'SL3 polar-space-ladder',
-    cliRule: 'layout-polar-ladder',
+    grammarId: 'AL1',
+    gatewayRule: '-',
+    cliRule: 'ghost-negative-margin',
     summary:
-      'Stay on the 10-step Polar canonical spacing ladder (0, 4, 8, 12, 16, 24, 32, 48, 64, 96)',
+      'A ghost control reaches past the edge by its own padding (inset), never by a raw margin',
+  },
+  {
+    grammarId: 'SL4',
+    gatewayRule: 'space.polar-ladder',
+    cliRule: 'layout-polar-ladder',
+    summary: `Stay on the Polar canonical spacing ladder (${SPACE_CANONICAL_PX.join(', ')})`,
   },
   {
     grammarId: 'SL2',
-    gatewayRule: 'SL4 proximity-containment',
+    gatewayRule: 'space.proximity',
     cliRule: 'layout-proximity',
     summary: 'Inner container gap must not exceed container padding (Law of Proximity)',
   },
   {
+    grammarId: 'SL3',
+    gatewayRule: 'space.surface-inset',
+    cliRule: 'space-surface-inset',
+    summary: 'A stated surface inset must have the size of the padding beside it in every density',
+  },
+  {
     grammarId: 'BL3',
-    gatewayRule: 'SL5 hairline-rule',
+    gatewayRule: 'space.hairline-rule',
     cliRule: 'layout-hairline-padding',
     summary: 'Pair border-t dividers with top/vertical/all padding',
   },
   {
     grammarId: 'TL2',
-    gatewayRule: 'TL1',
+    gatewayRule: 'type.no-semibold-arbitrary',
     cliRule: 'typo-semibold-banned',
-    summary: 'Use font-normal (400) and font-medium (500) only',
+    summary:
+      'Use font-normal (400) and font-medium (500); font-emphasis only for emphasis inside body text',
+  },
+  {
+    grammarId: 'TL5',
+    gatewayRule: 'type.emphasis-heading',
+    cliRule: 'typo-semibold-banned',
+    summary: 'Keep font-emphasis off headings, labels and buttons unless a reason is recorded',
   },
   {
     grammarId: 'TL2',
-    gatewayRule: 'TL6',
+    gatewayRule: 'type.placeholder-token',
     cliRule: 'typo-placeholder-token',
     summary:
       'Use placeholder:text-text-placeholder (or placeholder:text-text-disabled) for placeholder text color',
   },
   {
     grammarId: 'TL4',
-    gatewayRule: 'TL2 / TL3 / TL4 / TL5',
+    gatewayRule:
+      'type.heading-balance / type.semantic-measure / type.kicker-tracking / type.stat-tabular-nums',
     cliRule: 'typo-heading-balance / typo-raw-measure / typo-kicker-tracking / typo-stat-tabular',
     summary:
       'Heading balance, semantic measures, uppercase tracking-kicker, and tabular-nums on stats',
   },
   {
     grammarId: 'GL1 / GL3',
-    gatewayRule: 'GL1 / GL2 / GL3',
+    gatewayRule:
+      'geometry.single-depth-cue / geometry.container-no-full-radius / geometry.no-box-content-specificity',
     cliRule:
       'geometry-depth-double / geometry-boundary-double / geometry-container-full-radius / geometry-slot-override',
     summary:
@@ -290,7 +427,7 @@ export const GRAMMAR_RULE_MAP: readonly GrammarRuleMapping[] = [
   },
   {
     grammarId: 'CG1 / Ink-first',
-    gatewayRule: 'CL2 / tone',
+    gatewayRule: 'color.disabled-colour / tone',
     cliRule:
       'color-disabled-opacity / compose-multi-primary / multi-primary-competition / compose-decorative-button-tone',
     summary:

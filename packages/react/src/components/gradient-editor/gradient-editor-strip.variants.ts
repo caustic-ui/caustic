@@ -1,5 +1,5 @@
 import { cva } from 'class-variance-authority';
-import { blockRadiusClass, subtleEdgeClass, type BlockRadius } from '../../lib/common-props.ts';
+import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // GradientEditor.Strip. The part's common props map onto axes with their own names (barSize, stripRadius, barVariant)
@@ -32,7 +32,7 @@ type GradientStripBarVariantAxes = {
 
 /**
  * The ramp over a checkerboard. The variant is the emphasis of its edge: outline is the 1px swatch.edge hairline (today);
- * soft = a 2px soft 3 ring outside; subtle = that ring plus a 1px border edge inside; ghost = no edge. Disabled takes the disabled.border edge.
+ * soft = a 2px soft 3 ring outside; subtle is deprecated and renders like soft; ghost = no edge. Disabled takes the disabled.border edge.
  */
 export const gradientStripBarVariants: VariantFn<GradientStripBarVariantAxes> = cva(
   [
@@ -43,7 +43,7 @@ export const gradientStripBarVariants: VariantFn<GradientStripBarVariantAxes> = 
   {
     variants: {
       barVariant: {
-        subtle: `shadow-[0_0_0_2px_var(--cs-color-surface-muted)] ${subtleEdgeClass.neutral}`,
+        subtle: 'shadow-[0_0_0_2px_var(--cs-color-surface-muted)]',
         soft: 'shadow-[0_0_0_2px_var(--cs-color-surface-muted)]',
         outline: 'shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]',
         ghost: 'shadow-none',
@@ -55,7 +55,7 @@ export const gradientStripBarVariants: VariantFn<GradientStripBarVariantAxes> = 
 
 export const gradientStripStopVariants: StaticVariantFn = cva([
   'group absolute top-full left-(--stop-pos) h-auto w-stop-handle pt-20 pb-4 -translate-x-1/2 -translate-y-6 cursor-grab touch-none rounded-sm outline-none',
-  // The swatch covers three sides of the stop box, so the focus ring is drawn on the swatch (below).
+  // The swatch covers three sides of the stop box, so the focus band is drawn on the swatch (below).
   'active:cursor-grabbing focus-visible:shadow-none',
 ]);
 
@@ -65,9 +65,9 @@ export const gradientStripStemVariants: StaticVariantFn = cva(
 
 // The swatch is the batch thumb (owner 2026-10-27): no white ring, a swatch.edge hairline and the stronger thumb shadow
 // (thumb + thumb-sm). The selected stop has no mark of its own (owner 2026-10-27): the editor's stop row shows it.
-// Focus draws the focus ring.
+// Focus draws the focus band over the hairline.
 export const gradientStripSwatchVariants: StaticVariantFn = cva([
   'pointer-events-none absolute top-6 left-0 size-stop-handle rounded-sm bg-(--stop-color)',
   'shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge),var(--cs-elevation-thumb),var(--cs-elevation-thumb-sm)]',
-  'group-focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge),var(--cs-focus)]',
+  'group-focus-visible:focus-ring',
 ]);

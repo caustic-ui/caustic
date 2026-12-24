@@ -14,7 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Common prop. Forwarded to the PickerTrigger: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline trigger).',
+      'Common prop. Forwarded to the PickerTrigger: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline trigger).',
     shadow:
       'Elevation of the calendar panel (elevation token). Standalone Calendar defaults to none; the DatePicker popup passes lg by default.',
     radius:

@@ -1,11 +1,13 @@
 // Spatial language rules (FOUNDATION.md, spatial language).
-//   SL1 sibling-margin         components space siblings with parent gap, not positive flow margins (m-0, *-auto, negative bleeds allowed)
-//   SL2 legacy-space           no legacy doubled-prefix or inset-alias spacing utilities (gap-gap-*, p-pad-*, inset-compact/regular)
-//   SL3 polar-space-ladder     public components stay on the 10-step Polar canonical ladder (no gap/p/px/py 6, 10, 14, 20)
-//   SL4 proximity-containment  card/panel cva variants do not set gap-N > p-M in the same container
-//   SL5 hairline-rule          advisory warning when border-t appears without top/vertical/all padding
-// SL1–SL5 run inside G2 per component. Severity comes from src/spatial-language.json:
-// SL1–SL4 block for ids in migrated (unless listed in designAllow); SL5 is always advisory (warning).
+//   space.sibling-margin         components space siblings with parent gap, not positive flow margins (m-0, *-auto, negative bleeds allowed)
+//   space.legacy-space           no legacy doubled-prefix or inset-alias spacing utilities (gap-gap-*, p-pad-*, inset-compact/regular)
+//   space.polar-ladder     public components stay on the Polar canonical ladder (no off-ladder gap/p/px/py steps such as 6, 10, 14)
+//   space.proximity  card/panel cva variants do not set gap-N > p-M in the same container
+//   space.surface-inset  the padding of a surface is the inset it states (surface-inset-<px>) in every density
+//   space.size-ladder    neighbouring sizes of a component keep their order in compact and spacious density
+//   space.hairline-rule          advisory warning when border-t appears without top/vertical/all padding
+// space rules run inside G2 per component. Severity comes from src/spatial-language.json:
+// space rules block for ids in migrated (unless listed in designAllow); space.hairline-rule is always advisory (warning).
 // The rule functions are pure (id, sources, cfg) => RuleHit[] so selftest.ts can feed them synthetic snippets.
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
@@ -13,22 +15,43 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Collector } from '../report.ts';
 import { componentSources, type Source } from './color-language.ts';
-import { gapPx, hasTopPadding, OFF_POLAR_SPACING_RE, uniformPadPx } from '@caustic-ui/catalog';
+import {
+  gapPx,
+  hasTopPadding,
+  OFF_POLAR_SPACING_RE,
+  OFF_POLAR_STEPS_PX,
+  SPACE_CANONICAL_PX,
+  SPACE_DENSITIES,
+  SPACE_ROLES,
+  spacePxByDensity,
+  surfaceInsetPx,
+  surfacePadMismatch,
+  uniformPadPx,
+} from '@caustic-ui/catalog';
 
-export type RuleId = 'SL1' | 'SL2' | 'SL3' | 'SL4' | 'SL5';
+export type RuleId =
+  | 'space.sibling-margin'
+  | 'space.legacy-space'
+  | 'space.polar-ladder'
+  | 'space.proximity'
+  | 'space.surface-inset'
+  | 'space.size-ladder'
+  | 'space.hairline-rule';
 export const RULES: Record<RuleId, string> = {
-  SL1: 'SL1 sibling-margin',
-  SL2: 'SL2 legacy-space',
-  SL3: 'SL3 polar-space-ladder',
-  SL4: 'SL4 proximity-containment',
-  SL5: 'SL5 hairline-rule',
+  'space.sibling-margin': 'space.sibling-margin',
+  'space.legacy-space': 'space.legacy-space',
+  'space.polar-ladder': 'space.polar-ladder',
+  'space.proximity': 'space.proximity',
+  'space.surface-inset': 'space.surface-inset',
+  'space.size-ladder': 'space.size-ladder',
+  'space.hairline-rule': 'space.hairline-rule',
 };
 
 export type DesignAllowEntry = string | { tokens?: string[]; reason: string };
 
 export interface SpatialConfig {
   migrated: string[];
-  /** Component id -> allowed optical/axis margin tokens (suppressed cleanly under SL1). */
+  /** Component id -> allowed optical/axis margin tokens (suppressed cleanly under space.sibling-margin). */
   opticalBleedAllow: Record<string, string[]>;
   /** Owner-approved design exceptions: rule -> component id -> reason (hits stay as warnings). */
   designAllow: Partial<Record<RuleId, Record<string, DesignAllowEntry>>>;
@@ -52,7 +75,15 @@ const isStrings = (v: unknown): v is string[] =>
 function parseDesignAllow(raw: unknown): Partial<Record<RuleId, Record<string, DesignAllowEntry>>> {
   const out: Partial<Record<RuleId, Record<string, DesignAllowEntry>>> = {};
   if (!isRecord(raw)) return out;
-  const ruleIds: readonly RuleId[] = ['SL1', 'SL2', 'SL3', 'SL4', 'SL5'];
+  const ruleIds: readonly RuleId[] = [
+    'space.sibling-margin',
+    'space.legacy-space',
+    'space.polar-ladder',
+    'space.proximity',
+    'space.surface-inset',
+    'space.size-ladder',
+    'space.hairline-rule',
+  ];
   for (const r of ruleIds) {
     const entry = raw[r];
     if (!isRecord(entry)) continue;
@@ -124,7 +155,7 @@ export function loadSpatialConfig(path: string = configPath): SpatialConfig {
 const listed = (list: string[], id: string) => list.includes('*') || list.includes(id);
 
 export function isBlocking(cfg: SpatialConfig, rule: RuleId, id: string): boolean {
-  if (rule === 'SL5') return false;
+  if (rule === 'space.hairline-rule') return false;
   if (cfg.designAllow[rule]?.[id]) return false;
   return listed(cfg.migrated, id);
 }
@@ -322,11 +353,116 @@ const LEGACY_SPACE_RE =
   /^(?:gap(?:-[xy])?-gap-|p[xytrblse]?-pad-|(?:p[xytrblse]?-|cs-)?inset-(?:compact|regular)\b)/;
 const PSEUDO_VARIANT_RE = /^(?:before|after)$/;
 
-// ── SL1–SL5 for one component ──────────────────────────────────────────────────────────────
+// ── Size ladders ───────────────────────────────────────────────────────────────────────────
+
+const SIZE_ORDER = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'];
+const GROUP_SIZE_RE = /^group-data-\[size=(\w+)\](\/[\w-]+)?$/;
+
+interface LadderStep {
+  util: string;
+  where: string;
+  px: NonNullable<ReturnType<typeof spacePxByDensity>>;
+}
+
+/** A role as it stands in the role table: two of them side by side are as the table and the ratios decide. */
+const isRole = (util: string): boolean => {
+  const name = util.replace(/^(?:gap(?:-[xy])?|p[xytrblse]?)-/, '');
+  return SPACE_ROLES.some((r) => r === name);
+};
+
+/**
+ * The gap and padding steps of every size ladder of a file: a `size` axis of a cva, the compound variants that name a size
+ * (one ladder per set of other conditions), and `group-data-[size=…]` classes, where the plain class beside them is md.
+ */
+function sizeLadders(src: Source): Map<string, Map<string, LadderStep>> {
+  const sf = ts.createSourceFile(src.rel, src.text, ts.ScriptTarget.Latest, true);
+  const ladders = new Map<string, Map<string, LadderStep>>();
+  const nameOf = (p: ts.PropertyAssignment) => p.name.getText(sf).replace(/^['"`]|['"`]$/g, '');
+  const classesIn = (n: ts.Node): { cls: string; where: string }[] => {
+    const out: { cls: string; where: string }[] = [];
+    const visit = (m: ts.Node) => {
+      if (isStr(m)) {
+        const where = `${src.rel}:${sf.getLineAndCharacterOfPosition(m.getStart(sf)).line + 1}`;
+        for (const cls of m.text.split(/\s+/).filter(Boolean)) out.push({ cls, where });
+      }
+      ts.forEachChild(m, visit);
+    };
+    visit(n);
+    return out;
+  };
+  const add = (key: string, size: string, classes: { cls: string; where: string }[]) => {
+    const inset = surfaceInsetPx(classes.map((c) => splitClass(c.cls).util));
+    for (const { cls, where } of classes) {
+      const { variants, util } = splitClass(cls);
+      const px = spacePxByDensity(util, inset);
+      if (px === null) continue;
+      const prefix = /^(?:gap(?:-[xy])?|p[xytrblse]?)/.exec(util)?.[0] ?? '';
+      const row = `${key}|${[...variants, prefix].join(':')}`;
+      const steps = ladders.get(row) ?? new Map<string, LadderStep>();
+      steps.set(size, { util, where, px });
+      ladders.set(row, steps);
+    }
+  };
+  const groupSizes = (key: string, n: ts.Node) => {
+    const bySize = new Map<string, { cls: string; where: string }[]>();
+    for (const c of classesIn(n)) {
+      const { variants, util } = splitClass(c.cls);
+      const at = variants.findIndex((v) => GROUP_SIZE_RE.test(v));
+      const size = at < 0 ? 'md' : (GROUP_SIZE_RE.exec(variants[at] ?? '')?.[1] ?? 'md');
+      const rest = variants.filter((_, i) => i !== at);
+      const list = bySize.get(size) ?? [];
+      list.push({ cls: [...rest, util].join(':'), where: c.where });
+      bySize.set(size, list);
+    }
+    if (bySize.size > 1) for (const [size, classes] of bySize) add(key, size, classes);
+  };
+  let seq = 0;
+  const readCva = (n: ts.CallExpression) => {
+    const key = `cva${seq++}`;
+    const [base, cfg] = n.arguments;
+    if (base) groupSizes(`${key}:base`, base);
+    if (!cfg || !ts.isObjectLiteralExpression(cfg)) return;
+    for (const p of cfg.properties.filter(ts.isPropertyAssignment)) {
+      if (nameOf(p) === 'variants' && ts.isObjectLiteralExpression(p.initializer)) {
+        for (const axis of p.initializer.properties.filter(ts.isPropertyAssignment)) {
+          if (!ts.isObjectLiteralExpression(axis.initializer)) continue;
+          for (const v of axis.initializer.properties.filter(ts.isPropertyAssignment)) {
+            if (nameOf(axis) === 'size') add(`${key}:size`, nameOf(v), classesIn(v.initializer));
+            else groupSizes(`${key}:${nameOf(axis)}=${nameOf(v)}`, v.initializer);
+          }
+        }
+      }
+      if (nameOf(p) !== 'compoundVariants' || !ts.isArrayLiteralExpression(p.initializer)) continue;
+      for (const el of p.initializer.elements.filter(ts.isObjectLiteralExpression)) {
+        const props = el.properties.filter(ts.isPropertyAssignment);
+        const size = props.find((q) => nameOf(q) === 'size');
+        const classes = props.find((q) => ['className', 'class'].includes(nameOf(q)));
+        if (!size || !classes) continue;
+        const others = props
+          .filter((q) => q !== size && q !== classes)
+          .map((q) => q.getText(sf))
+          .toSorted()
+          .join();
+        for (const s of classesIn(size.initializer))
+          add(`${key}:compound ${others}`, s.cls, classesIn(classes.initializer));
+      }
+    }
+  };
+  const walk = (n: ts.Node) => {
+    if (ts.isCallExpression(n) && callName(n) === 'cva') readCva(n);
+    else ts.forEachChild(n, walk);
+  };
+  walk(sf);
+  return ladders;
+}
+
+// ── space rules for one component ──────────────────────────────────────────────────────────────
 
 export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig): RuleHit[] {
   const hits: RuleHit[] = [];
   const seen = new Set<string>();
+  /** Lines whose surface itself is reported: its padding is not reported again as a part. */
+  const misstated = new Set<string>();
   const hit = (h: RuleHit) => {
     const k = `${h.rule}|${h.where}|${h.actual ?? ''}|${h.message}`;
     if (!seen.has(k)) {
@@ -358,7 +494,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
   }
 
   const opticalAllowed = cfg.opticalBleedAllow[id] ?? [];
-  const sl3Entry = cfg.designAllow.SL3?.[id];
+  const sl3Entry = cfg.designAllow['space.polar-ladder']?.[id];
   const sl3Tokens =
     sl3Entry !== undefined && typeof sl3Entry !== 'string' ? (sl3Entry.tokens ?? []) : [];
 
@@ -371,7 +507,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
     );
 
     for (const o of list) {
-      // SL1 · sibling-margin: positive flow margins or space-x/y utilities
+      // space.sibling-margin · sibling-margin: positive flow margins or space-x/y utilities
       const marginMatch = o.util.match(POSITIVE_MARGIN_RE);
       const spaceMatch = o.util.match(SPACE_BETWEEN_RE);
       const positiveStep = marginMatch
@@ -392,7 +528,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           );
         if (!isPseudo && !isOverlayPositioned && !isOptical && !isDividerBand) {
           hit({
-            rule: 'SL1',
+            rule: 'space.sibling-margin',
             where: o.where,
             actual: o.cls,
             message: `"${o.cls}" uses a positive sibling spacing margin instead of parent gap.`,
@@ -401,10 +537,10 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         }
       }
 
-      // SL2 · legacy-space: doubled-prefix or inset-alias spacing tokens
+      // space.legacy-space · legacy-space: doubled-prefix or inset-alias spacing tokens
       if (LEGACY_SPACE_RE.test(o.util)) {
         hit({
-          rule: 'SL2',
+          rule: 'space.legacy-space',
           where: o.where,
           actual: o.cls,
           message: `"${o.cls}" uses a legacy spacing alias.`,
@@ -412,34 +548,35 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         });
       }
 
-      // SL3 · polar-space-ladder: off-Polar intermediate steps 6, 10, 14, 20 on gap/p/px/py
+      // space.polar-ladder · polar-space-ladder: off-Polar intermediate steps (OFF_POLAR_STEPS_PX) on gap/p/px/py
       if (
         OFF_POLAR_SPACING_RE.test(o.util) &&
         !sl3Tokens.includes(o.cls) &&
         !sl3Tokens.includes(o.util)
       ) {
         hit({
-          rule: 'SL3',
+          rule: 'space.polar-ladder',
           where: o.where,
           actual: o.cls,
-          message: `"${o.cls}" uses an off-Polar intermediate spacing step (6, 10, 14, 20).`,
-          fix: 'Snap to the 10-step Polar canonical ladder: 0, 4, 8, 12, 16, 24, 32, 48, 64, 96.',
+          message: `"${o.cls}" uses an off-Polar intermediate spacing step (${OFF_POLAR_STEPS_PX.join(', ')}).`,
+          fix: `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}.`,
         });
       }
     }
 
-    // SL4 · proximity-containment: inside a cva container unit, gap-N must not exceed p-M (M > 0)
+    // space.proximity · proximity-containment: inside a cva container unit, gap-N must not exceed p-M (M > 0)
     if (unitKey.includes('#cva')) {
       const rest = list.filter((o) => o.variants.length === 0);
       let maxGap: { px: number; o: Occ } | null = null;
       let minPad: { px: number; o: Occ } | null = null;
       const negBleeds = new Set<number>();
+      const surfaceInset = surfaceInsetPx(rest.map((o) => o.util));
       for (const o of rest) {
         const bleed = o.util.match(/^-m-(\d+)$/);
         if (bleed) negBleeds.add(Number(bleed[1]));
-        const g = gapPx(o.util);
+        const g = gapPx(o.util, surfaceInset);
         if (g !== null && (maxGap === null || g > maxGap.px)) maxGap = { px: g, o };
-        const p = uniformPadPx(o.util);
+        const p = uniformPadPx(o.util, surfaceInset);
         if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, o };
       }
       if (
@@ -449,7 +586,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
         !negBleeds.has(minPad.px)
       ) {
         hit({
-          rule: 'SL4',
+          rule: 'space.proximity',
           where: maxGap.o.where,
           actual: `${maxGap.o.cls} with ${minPad.o.cls}`,
           expected: `gap <= ${minPad.px}px`,
@@ -459,7 +596,23 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
       }
     }
 
-    // SL5 · hairline-rule (advisory): bare border-t without top/vertical/all padding
+    // space.surface-inset: the padding beside surface-inset-<px> has the size of that inset in every density.
+    const rested = list.filter((o) => o.variants.length === 0);
+    const mismatch = surfacePadMismatch(rested.map((o) => o.util));
+    const stated = rested.findLast((o) => o.util.startsWith('surface-inset-'));
+    if (mismatch !== undefined && stated !== undefined) {
+      misstated.add(stated.where);
+      hit({
+        rule: 'space.surface-inset',
+        where: stated.where,
+        actual: `${stated.cls} with ${mismatch.pad}`,
+        expected: mismatch.at.map((m) => `${m.insetPx}px in ${m.density}`).join(', '),
+        message: `"${stated.cls}" states another inset than its padding "${mismatch.pad}": ${mismatch.at.map((m) => `${m.padPx}px in ${m.density}`).join(', ')}.`,
+        fix: 'Pad the surface with p-surface, or with an inset role that has the same size in every density (p-card for 24, p-card-sm or p-popover for 16).',
+      });
+    }
+
+    // space.hairline-rule · hairline-rule (advisory): bare border-t without top/vertical/all padding
     if (id !== 'separator') {
       const bareBorderT = list.find(
         (o) => o.util === 'border-t' && o.variants.length === 0 && !o.isFlushVariant,
@@ -474,7 +627,7 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           list.some((o) => hasTopPadding(o.util)) || groupOccs.some((o) => hasTopPadding(o.util));
         if (!isHairlinePrimitive && !hasPad) {
           hit({
-            rule: 'SL5',
+            rule: 'space.hairline-rule',
             where: bareBorderT.where,
             actual: bareBorderT.cls,
             message:
@@ -484,6 +637,59 @@ export function checkComponent(id: string, sources: Source[], cfg: SpatialConfig
           });
         }
       }
+    }
+  }
+
+  // space.surface-inset, for the parts: a band of a surface that states its inset pads itself with px-surface, not with
+  // the raw step of the same size, which would stay behind in compact density.
+  const insets = new Set(
+    occs.flatMap((o) => {
+      const inset = o.variants.length === 0 ? surfaceInsetPx([o.util]) : undefined;
+      return inset === undefined ? [] : [String(inset)];
+    }),
+  );
+  for (const o of occs) {
+    const raw = /^(p[xytrblse]?)-(\d+)$/.exec(o.util);
+    if (raw?.[1] === undefined || raw[2] === undefined || !insets.has(raw[2])) continue;
+    if (misstated.has(o.where)) continue;
+    hit({
+      rule: 'space.surface-inset',
+      where: o.where,
+      actual: o.cls,
+      expected: `${raw[1]}-surface`,
+      message: `"${o.cls}" is the raw size of an inset this component states (surface-inset-${raw[2]}); the inset follows density and this step does not.`,
+      fix: 'Use p-surface, px-surface or py-surface in the parts of the surface, or the role that names this space.',
+    });
+  }
+
+  // space.size-ladder: sizes that differ by default differ in every density, in the same order, and equal ones never
+  // swap. Two roles of the table
+  // side by side are as the table decides.
+  const ladders: Map<string, LadderStep>[] = [];
+  for (const src of impl) ladders.push(...sizeLadders(src).values());
+  for (const steps of ladders) {
+    const sizes = SIZE_ORDER.flatMap((size) => {
+      const step = steps.get(size);
+      return step === undefined ? [] : [{ size, step }];
+    });
+    for (const [i, { size, step }] of sizes.entries()) {
+      const before = sizes[i - 1];
+      if (before === undefined) continue;
+      const a = before.step;
+      if (isRole(a.util) && isRole(step.util)) continue;
+      const apart = a.px.default < step.px.default;
+      if (!apart && a.px.default > step.px.default) continue;
+      const bad = SPACE_DENSITIES.filter((d) =>
+        apart ? a.px[d] >= step.px[d] : a.px[d] > step.px[d],
+      );
+      if (bad.length === 0) continue;
+      hit({
+        rule: 'space.size-ladder',
+        where: step.where,
+        actual: `${before.size} ${a.util}, ${size} ${step.util}`,
+        message: `Sizes ${before.size} and ${size} (${a.px.default}px and ${step.px.default}px) become ${bad.map((d) => `${a.px[d]}px and ${step.px[d]}px in ${d}`).join(', ')} density.`,
+        fix: 'Use the density step of that size (px-12 becomes px-step-12), which narrows with the role beside it, or p-surface beside surface-inset-<px>.',
+      });
     }
   }
 
@@ -506,7 +712,7 @@ function emit(c: Collector, hits: RuleHit[], blocking: (r: RuleId) => boolean) {
   }
 }
 
-/** G2 entry: SL1–SL5 for one component. */
+/** G2 entry: space rules for one component. */
 export function spatialLanguage(
   c: Collector,
   id: string,

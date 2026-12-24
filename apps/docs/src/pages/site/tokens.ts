@@ -1,5 +1,5 @@
 import { type CSSProperties } from 'react';
-import rawTokens from '@caustic-ui/tokens/tokens';
+import { RANGE, densityVars } from '@caustic-ui/tokens/theme-input';
 
 /*
  * The five axes of the template preview: inline custom properties that restyle
@@ -12,7 +12,7 @@ import rawTokens from '@caustic-ui/tokens/tokens';
  *            the solid Button and the neutral Progress both use.
  *   Corner   --cs-corner-scale
  *   Type     --cs-font-ui
- *   Density  --cs-control-* / --cs-field-* / --cs-row-* (derived from tokens.mjs)
+ *   Density  --cs-control-* / --cs-field-* / --cs-row-* and the space roles (derived from tokens.mjs)
  *
  * The token file derives radii and the Tailwind theme twins on :root, so a
  * scope that is not :root has to derive them again. `.cx-skin` in site.css
@@ -143,27 +143,10 @@ const TYPES: readonly Option<TypeId>[] = [
   },
 ] as const;
 
-function compactScale(
-  group: 'control-compact' | 'field-compact' | 'row-compact',
-  prefix: 'control' | 'field' | 'row',
-): readonly Decl[] {
-  const size: unknown = rawTokens.size;
-  if (typeof size !== 'object' || size === null || !(group in size)) return [];
-  const entries: unknown = Reflect.get(size, group);
-  if (typeof entries !== 'object' || entries === null) return [];
-  const out: Decl[] = [];
-  for (const [step, px] of Object.entries(entries)) {
-    if (typeof px === 'number') out.push([`--cs-${prefix}-${step}`, `${px}px`]);
-  }
-  return out;
-}
-
-/** The values `:root[data-density="compact"]` sets in @caustic-ui/tokens. */
-const COMPACT: readonly Decl[] = [
-  ...compactScale('control-compact', 'control'),
-  ...compactScale('field-compact', 'field'),
-  ...compactScale('row-compact', 'row'),
-] as const;
+/** The values `:root[data-density="compact"]` sets in @caustic-ui/tokens, for a scope that is not :root. */
+const COMPACT: readonly Decl[] = Object.entries(densityVars(RANGE.density.min)).map(
+  ([name, value]): Decl => [`--${name.slice(2)}`, String(value)],
+);
 
 const DENSITIES: readonly Option<DensityId>[] = [
   { id: 'regular', label: 'Regular', decls: [] },

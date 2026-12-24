@@ -15,9 +15,13 @@ import {
 import {
   tokenBreakpoint,
   tokenCorner,
+  tokenDensitySpace,
+  tokenFieldEdge,
   tokenHueAngles,
+  tokenIconSizing,
   tokenRadius,
   tokenSizes,
+  tokenSpaceAliases,
   tokenTypeCompact,
   tokenTypeRoles,
 } from './source.ts';
@@ -53,16 +57,18 @@ export type {
  * it without a document: validation, the exported stylesheet, the share-link
  * codec and the custom properties that theme a scoped preview.
  *
- * Colour and shadow are kept per appearance: a paper tint, an ink tint and a
- * shadow strength for light, and the same three for dark. The status and
+ * Colour and shadow are kept per appearance: a paper tint, an ink tint, a
+ * shadow strength and a field edge for light, and the same four for dark. The status and
  * category hues, the corner, the type and the density are shared. Lightness
  * never moves, so the token file resolves every colour from these inputs at
- * runtime (--cs-paper-*, --cs-ink-*, --cs-hue-*, --cs-shadow-strength).
+ * runtime (--cs-paper-*, --cs-ink-*, --cs-hue-*, --cs-shadow-strength,
+ * --cs-field-edge-strength).
  *
  * Every stored number is an integer, so states compare exactly: chroma in
  * thousandths, shadow strength in percent, the corner as the px radius of a
  * medium control, the type scale in percent, the density as a level from -2
- * (compact) through 0 (regular) to 2 (comfortable).
+ * (compact) through 0 (regular) to 2 (comfortable). A stored theme or a link
+ * keeps its level; what the levels above 0 widen is the space between surfaces.
  */
 
 /** Custom properties by name. */
@@ -94,7 +100,7 @@ export const LOCK_IDS: readonly LockId[] = [
   'density',
 ] as const;
 
-export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500] as const;
+export const HEADING_WEIGHTS: readonly HeadingWeight[] = [0, 400, 500, 600] as const;
 
 const HUE_ANGLES = tokenHueAngles();
 function tokenHue(name: HueName): number {
@@ -124,12 +130,12 @@ if (RADIUS_MD === undefined)
 /** The radius of a medium control in the tokens (radius.md), before the browser's corner scale. */
 export const CORNER_DEFAULT: number = RADIUS_MD;
 
-export const DEFAULT_MODE: ModeInputs = {
-  paperHue: 0,
-  paperChroma: 0,
-  inkHue: 0,
-  inkChroma: 0,
-  depth: 100,
+const DEFAULT_TINT = { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100 } as const;
+
+/** The inputs of each appearance in the tokens. Only the field edge differs: light draws none, dark one faint line. */
+export const DEFAULT_MODES: Readonly<Record<Mode, ModeInputs>> = {
+  light: { ...DEFAULT_TINT, fieldEdge: tokenFieldEdge('light') },
+  dark: { ...DEFAULT_TINT, fieldEdge: tokenFieldEdge('dark') },
 };
 
 export const NO_LOCKS: Locks = {
@@ -144,8 +150,8 @@ export const NO_LOCKS: Locks = {
 };
 
 export const DEFAULT_THEME: ThemeState = {
-  light: DEFAULT_MODE,
-  dark: DEFAULT_MODE,
+  light: DEFAULT_MODES.light,
+  dark: DEFAULT_MODES.dark,
   hues: DEFAULT_HUES,
   corner: CORNER_DEFAULT,
   uiFont: DEFAULT_FONT,
@@ -162,6 +168,7 @@ export const RANGE = {
   paperChroma: { min: 0, max: 30 },
   inkChroma: { min: 0, max: 160 },
   depth: { min: 0, max: 200, step: 5 },
+  fieldEdge: { min: 0, max: 16, step: 1 },
   corner: { min: 0, max: 24, step: 1 },
   scale: { min: 90, max: 112, step: 1 },
   density: { min: -2, max: 2, step: 1 },
@@ -224,12 +231,12 @@ function huesOf(data: unknown): HueAngles {
   };
 }
 
-function modeOf(data: unknown): ModeInputs {
+function modeOf(data: unknown, mode: Mode): ModeInputs {
   const depth = clampInt(
     field(data, 'depth'),
     RANGE.depth.min,
     RANGE.depth.max,
-    DEFAULT_MODE.depth,
+    DEFAULT_MODES[mode].depth,
   );
   return {
     paperHue: hueOf(field(data, 'paperHue'), 0),
@@ -242,6 +249,13 @@ function modeOf(data: unknown): ModeInputs {
     inkHue: hueOf(field(data, 'inkHue'), 0),
     inkChroma: clampInt(field(data, 'inkChroma'), RANGE.inkChroma.min, RANGE.inkChroma.max, 0),
     depth: Math.round(depth / RANGE.depth.step) * RANGE.depth.step,
+    // A theme saved, or a link made, before this input has none and takes the token value.
+    fieldEdge: clampInt(
+      field(data, 'fieldEdge'),
+      RANGE.fieldEdge.min,
+      RANGE.fieldEdge.max,
+      DEFAULT_MODES[mode].fieldEdge,
+    ),
   };
 }
 
@@ -263,8 +277,8 @@ export function sanitizeTheme(data: unknown): ThemeState {
   const appearance = appearanceOf(field(data, 'appearance')) ?? DEFAULT_THEME.appearance;
   const focus = field(data, 'focus') === 'dark' ? 'dark' : 'light';
   return {
-    light: modeOf(field(data, 'light')),
-    dark: modeOf(field(data, 'dark')),
+    light: modeOf(field(data, 'light'), 'light'),
+    dark: modeOf(field(data, 'dark'), 'dark'),
     hues: huesOf(field(data, 'hues')),
     corner: clampInt(field(data, 'corner'), RANGE.corner.min, RANGE.corner.max, CORNER_DEFAULT),
     uiFont: sanitizeFont(field(data, 'uiFont'), 'ui'),
@@ -295,7 +309,8 @@ export function sameMode(a: ModeInputs, b: ModeInputs): boolean {
     a.paperChroma === b.paperChroma &&
     a.inkHue === b.inkHue &&
     a.inkChroma === b.inkChroma &&
-    a.depth === b.depth
+    a.depth === b.depth &&
+    a.fieldEdge === b.fieldEdge
   );
 }
 
@@ -430,6 +445,43 @@ export function textSteps(state: ThemeState): readonly TextStep[] {
   );
 }
 
+const ICON_SIZING = tokenIconSizing();
+
+/** The index of the icon step for a font size: size x ratio, snapped to the nearest step, ties up (tokens.mjs textIconStep). */
+function iconStepIndex(size: number): number {
+  const want = size * ICON_SIZING.ratio;
+  const distance = (index: number) => Math.abs((ICON_SIZING.steps[index]?.[1] ?? Infinity) - want);
+  return ICON_SIZING.steps.reduce(
+    (best, _, index) => (distance(index) <= distance(best) ? index : best),
+    0,
+  );
+}
+
+/**
+ * The icon size of every text step, by CSS variable without the prefix: `icon-body` beside the text and `icon-only-body`,
+ * one step more, in an icon-only button. The value is the icon step (xs to xl), so the type scale moves the icons.
+ */
+export function iconPairs(steps: readonly TextStep[]): Readonly<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const last = ICON_SIZING.steps.length - 1;
+  const name = (index: number) => ICON_SIZING.steps[Math.min(index, last)]?.[0] ?? '';
+  for (const step of steps) {
+    const index = iconStepIndex(step.size);
+    out[`icon-${step.role}`] = name(index);
+    if (ICON_SIZING.onlyRoles.includes(step.role)) out[`icon-only-${step.role}`] = name(index + 1);
+  }
+  return out;
+}
+
+/** The icon pairs as custom properties; `nested` adds the Tailwind names that :root derives from them. */
+function iconLines(pairs: Readonly<Record<string, string>>, nested: boolean): Line[] {
+  return Object.entries(pairs).flatMap(([name, step]): Line[] => {
+    const value = `var(--cs-icon-${step})`;
+    const own: Line = [`--cs-${name}`, value];
+    return nested ? [own, [`--spacing-${name}`, value]] : [own];
+  });
+}
+
 /*
  * The steps the token file sets again at or under its compact breakpoint
  * (tokens.typeCompact and breakpoint.compact; caustic.tokens.css, "Responsive
@@ -469,9 +521,9 @@ export interface DensitySize {
 
 /*
  * Control, field and row heights at a density level. Level -2 is the compact
- * ladder of the tokens, level 0 the regular one and level -1 halfway between
- * them. Levels 1 and 2 add 4px and 8px to the regular ladder, so each of the
- * five levels gives every height a value of its own.
+ * ladder of the tokens, level -1 halfway to it and level 0 the regular one.
+ * Levels 1 and 2 keep the regular heights: a roomier page has more space
+ * between its surfaces, not taller controls (densitySpace).
  */
 export function densitySizes(density: number): readonly DensitySize[] {
   const out: DensitySize[] = [];
@@ -480,16 +532,77 @@ export function densitySizes(density: number): readonly DensitySize[] {
     const compact = tokenSizes(`${group}-compact`) ?? {};
     for (const [step, value] of Object.entries(regular)) {
       const low = compact[step] ?? value;
-      const px =
-        density >= 0 ? value + density * 4 : density === -1 ? Math.round((value + low) / 2) : low;
+      const px = density >= 0 ? value : density === -1 ? Math.round((value + low) / 2) : low;
       out.push({ group, step, px });
     }
   }
   return out;
 }
 
+/*
+ * The space roles, density steps and surface insets at a density level, by CSS
+ * variable without the prefix ("space-cards", "pad-card"). The values come from
+ * the token source: -2 is data-density="compact", 0 the default and 2
+ * data-density="spacious". The levels between take the ladder step nearest the
+ * middle, and the default when the middle is as far from both:
+ * -1 narrows the large insets (card, dialog, panel 24 to 20) and the space
+ *    between groups, and keeps the small gaps;
+ *  1 widens cards (24), sections (32), page sections (64) and turns (28);
+ *  2 goes on to 32, 48, 96 and 32, and widens columns and the section and page
+ *    insets too, which have no ladder step between their two values.
+ */
+export function densitySpace(density: number): Readonly<Record<string, number>> {
+  return tokenDensitySpace(density);
+}
+
 function densityLines(density: number): Line[] {
-  return densitySizes(density).map((size) => [`--cs-${size.group}-${size.step}`, `${size.px}px`]);
+  return [
+    ...densitySizes(density).map((size): Line => [
+      `--cs-${size.group}-${size.step}`,
+      `${size.px}px`,
+    ]),
+    ...Object.entries(densitySpace(density)).map(([name, px]): Line => [`--cs-${name}`, `${px}px`]),
+  ];
+}
+
+/*
+ * What the token file derives from the space variables on :root only, for a
+ * nested scope: the padding a role shares with a surface (--cs-space-card), the
+ * alias roles (--cs-space-buttons) and the Tailwind --spacing-* names. The
+ * two-axis roles and the surface insets have no such name: their utilities read
+ * the --cs-* variables themselves.
+ */
+function nestedSpaceLines(density: number): Line[] {
+  const px = densitySpace(density);
+  const lines: Line[] = [];
+  for (const [name, value] of Object.entries(px)) {
+    const size = `${value}px`;
+    if (name.startsWith('surface-inset-')) continue;
+    if (name.startsWith('pad-')) {
+      const role = name.slice('pad-'.length);
+      lines.push(
+        [`--cs-space-${role}`, size],
+        [`--spacing-${name}`, size],
+        [`--spacing-${role}`, size],
+      );
+    } else if (name.startsWith('space-')) {
+      if (!/-[xy]$/.test(name)) lines.push([`--spacing-${name.slice('space-'.length)}`, size]);
+    } else lines.push([`--spacing-${name}`, size]);
+  }
+  for (const [alias, role] of tokenSpaceAliases()) {
+    const size = `${px[`space-${role}`] ?? 0}px`;
+    lines.push([`--cs-space-${alias}`, size], [`--spacing-${alias}`, size]);
+  }
+  lines.push(['--spacing-surface', `${px['pad-card'] ?? 0}px`]);
+  return lines;
+}
+
+/** A density level as custom properties for a nested scope: heights, space, and what :root derives from the space. */
+export function densityVars(density: number): ThemeVars {
+  const vars: ThemeVars = {};
+  for (const [name, value] of [...densityLines(density), ...nestedSpaceLines(density)])
+    vars[name] = value;
+  return vars;
 }
 
 function fontLines(state: ThemeState): Line[] {
@@ -511,6 +624,7 @@ export function colourVars(state: ThemeState, mode: Mode): ThemeVars {
     '--cs-ink-hue': inputs.inkHue,
     '--cs-ink-chroma': chroma(inputs.inkChroma),
     '--cs-shadow-strength': strength(inputs.depth),
+    '--cs-field-edge-strength': `${inputs.fieldEdge}%`,
   };
   for (const name of HUE_NAMES) vars[`--cs-hue-${name}`] = state.hues[name];
   return vars;
@@ -518,7 +632,7 @@ export function colourVars(state: ThemeState, mode: Mode): ThemeVars {
 
 /**
  * The shared inputs as custom properties for a nested scope: the fonts, every
- * text step with its Tailwind twins, and the control, field and row heights.
+ * text step with its Tailwind twins and its icon sizes, and the heights and spacing of the density.
  * The token file derives these on :root only, so a scope that is not :root
  * (a themed preview) declares them again. Colour comes from colourVars.
  */
@@ -529,8 +643,8 @@ export function sharedVars(state: ThemeState): ThemeVars {
   for (const step of textSteps(state)) {
     for (const [name, value] of textLines(step, true)) vars[name] = value;
   }
-  for (const [name, value] of densityLines(state.density)) vars[name] = value;
-  return vars;
+  for (const [name, value] of iconLines(iconPairs(textSteps(state)), true)) vars[name] = value;
+  return { ...vars, ...densityVars(state.density) };
 }
 
 // ── Changes ──────────────────────────────────────────────────────────────────
@@ -581,6 +695,13 @@ export function changesOf(state: ThemeState): readonly Change[] {
         name: `--cs-shadow-strength, ${mode}`,
         from: strength(base.depth),
         to: strength(now.depth),
+      });
+    }
+    if (now.fieldEdge !== base.fieldEdge) {
+      out.push({
+        name: `--cs-field-edge-strength, ${mode}`,
+        from: `${base.fieldEdge}%`,
+        to: `${now.fieldEdge}%`,
       });
     }
   }
@@ -751,16 +872,21 @@ export function exportCss(state: ThemeState): string {
       shared.push(...textLines(step, weighted));
       written.add(step.role);
     });
+    // The icons follow the text they sit beside; only the pairs that moved to another step are written.
+    const beforePairs = iconPairs(base);
+    const moved = Object.entries(iconPairs(steps)).filter(
+      ([name, step]) => step !== beforePairs[name],
+    );
+    shared.push(...iconLines(Object.fromEntries(moved), false));
   }
   if (state.density !== d.density) {
-    const regular = densitySizes(d.density);
-    densitySizes(state.density).forEach((size, index) => {
-      if (size.px !== regular[index]?.px)
-        shared.push([`--cs-${size.group}-${size.step}`, `${size.px}px`]);
-    });
+    const regular = new Map(densityLines(d.density));
+    shared.push(...densityLines(state.density).filter(([name, px]) => px !== regular.get(name)));
   }
   if (shared.length > 0)
-    out.push(`/* Shared: hues, fonts, text steps, control heights. */\n${block(':root', shared)}`);
+    out.push(
+      `/* Shared: hues, fonts, text steps, control heights, spacing. */\n${block(':root', shared)}`,
+    );
 
   // A step written above would undo the narrow-screen value of the Caustic styles, so that value is written again.
   const compactRoles = COMPACT_STEPS.filter(([role]) => written.has(role));
@@ -774,6 +900,11 @@ export function exportCss(state: ThemeState): string {
         headingWeight: 0,
       });
       compact.push(...textLines({ ...step, weight: from.weight }, false));
+      const wide = iconPairs([from]);
+      const narrow = Object.entries(iconPairs([step])).filter(
+        ([name, icon]) => icon !== wide[name],
+      );
+      compact.push(...iconLines(Object.fromEntries(narrow), false));
     }
     out.push(
       [
@@ -800,11 +931,18 @@ export function exportCss(state: ThemeState): string {
     );
   }
 
-  const light = modeLines(state.light, d.light);
+  // The field edge has a default of its own in each appearance, and a value on :root would carry into dark. So dark is
+  // written when it differs from its default or when light is written, and a light subtree then takes its value back.
+  const edge = (mode: Mode): Line => ['--cs-field-edge-strength', `${state[mode].fieldEdge}%`];
+  const lightEdge = state.light.fieldEdge === d.light.fieldEdge ? [] : [edge('light')];
+  const darkEdge =
+    lightEdge.length === 0 && state.dark.fieldEdge === d.dark.fieldEdge ? [] : [edge('dark')];
+
+  const light = [...modeLines(state.light, d.light), ...lightEdge];
   if (light.length > 0) out.push(`/* Light: paper, ink, shadow. */\n${block(':root', light)}`);
 
   // Written against the light block, which :root carries into dark. A nested [data-theme="dark"] subtree takes it too.
-  const dark = modeLines(state.dark, state.light);
+  const dark = [...modeLines(state.dark, state.light), ...darkEdge];
   if (dark.length > 0) {
     out.push(
       [
@@ -819,7 +957,10 @@ export function exportCss(state: ThemeState): string {
     out.push(
       [
         '/* A light subtree inside a dark page: the light inputs again. */',
-        block('[data-theme="light"]', modeLines(state.light, state.dark)),
+        block('[data-theme="light"]', [
+          ...modeLines(state.light, state.dark),
+          ...(darkEdge.length > 0 ? [edge('light')] : []),
+        ]),
       ].join('\n'),
     );
   }
@@ -848,6 +989,8 @@ export function exportCss(state: ThemeState): string {
  * Links of the first version (p<hue>-<chroma>, i<hue>-<chroma>, c<percent>,
  * dc) are still read: their tints apply to both appearances. So is the density
  * of the second version (n<0..6>, seven steps), brought onto the five levels.
+ *
+ * Links from before the field edge (le<percent>, de<percent>) have none and take the token value.
  *
  * Example: ?t=lp85-10_li262-40_dp262-6_di262-40_c8_z104_ab&uf=g:Inter
  */
@@ -885,6 +1028,7 @@ export function encodeTheme(state: ThemeState): string {
     if (now.paperChroma !== 0) parts.push(`${code}p${now.paperHue}-${now.paperChroma}`);
     if (now.inkChroma !== 0) parts.push(`${code}i${now.inkHue}-${now.inkChroma}`);
     if (now.depth !== d[mode].depth) parts.push(`${code}s${now.depth}`);
+    if (now.fieldEdge !== d[mode].fieldEdge) parts.push(`${code}e${now.fieldEdge}`);
   }
   if (state.corner !== d.corner) parts.push(`c${state.corner}`);
   if (state.scale !== d.scale) parts.push(`z${state.scale}`);
@@ -923,6 +1067,7 @@ interface TintDraft {
   inkHue?: number | undefined;
   inkChroma?: number | undefined;
   depth?: number | undefined;
+  fieldEdge?: number | undefined;
 }
 
 /** Whether a query carries a theme. */
@@ -946,6 +1091,10 @@ export function decodeTheme(query: URLSearchParams): ThemeState {
       draft.depth = intOf(rest);
       return;
     }
+    if (kind === 'e') {
+      draft.fieldEdge = intOf(rest);
+      return;
+    }
     const [hue, amount] = rest.split('-');
     if (kind === 'p') {
       draft.paperHue = intOf(hue);
@@ -963,8 +1112,8 @@ export function decodeTheme(query: URLSearchParams): ThemeState {
     if (part === 'ad') appearance = 'dark';
     else if (part === 'ab') appearance = 'both';
     else if (part === 'dc') density = RANGE.density.min;
-    else if (head === 'l' && 'pis'.includes(kind) && kind !== '') tint(light, kind, rest.slice(1));
-    else if (head === 'd' && 'pis'.includes(kind) && kind !== '') tint(dark, kind, rest.slice(1));
+    else if (head === 'l' && 'pise'.includes(kind) && kind !== '') tint(light, kind, rest.slice(1));
+    else if (head === 'd' && 'pise'.includes(kind) && kind !== '') tint(dark, kind, rest.slice(1));
     else if (head === 'p' || head === 'i') {
       // First-version links: one tint for both appearances.
       tint(light, head, rest);

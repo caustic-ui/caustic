@@ -3,17 +3,23 @@ import { readFileSync } from 'node:fs';
 import { delimiter } from 'node:path';
 import {
   ARCHETYPE_DENSITIES,
+  ARCHETYPE_DIVIDER_RULES,
   ARCHETYPE_FAMILIES,
   ARCHETYPE_TIERS,
   SCROLL_MODELS,
+  SPACE_ROLE_SCALE,
+  SPACE_ROLES,
   SURFACE_MODES,
   TOPOLOGY_KINDS,
+  archetypeSpaceRoleRules,
   buildArchetypeGraph,
   CompositionArchetype,
   composeArchetypes,
-  defineArchetype,
   getMacroMap,
   queryArchetypes,
+  validateArchetypeRungs,
+  validateArchetypeSpaceRoles,
+  zoneRung,
   type ArchetypeDensity,
   type ArchetypeFamily,
   type ArchetypeGraph,
@@ -345,9 +351,9 @@ function formatArchetypeBlock(a: ComposeResult['sequence'][number]): string[] {
   return [
     `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel})`,
     `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
-    `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow})` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
+    `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow.value}px)` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
     `      typography: ${a.typographyPairings.join(', ')}`,
-    `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, pad=${z.pad}${z.accepts ? `, accepts=${[...(z.accepts.tiers ?? []), ...(z.accepts.families ?? [])].join('/')}` : ''})`).join(' | ')}`,
+    `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, rung=${zoneRung(z)}, pad=${z.pad}${z.accepts ? `, accepts=${[...(z.accepts.tiers ?? []), ...(z.accepts.families ?? [])].join('/')}` : ''})`).join(' | ')}`,
   ];
 }
 
@@ -417,8 +423,8 @@ export interface ArchetypeOverlay {
 
 export class ArchetypeOverlayError extends Error {
   readonly problems: readonly string[];
-  constructor(problems: readonly string[]) {
-    super(`archetype packs cannot be merged:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+  constructor(problems: readonly string[], heading = 'archetype packs cannot be merged') {
+    super(`${heading}:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
     this.name = 'ArchetypeOverlayError';
     this.problems = problems;
   }
@@ -430,6 +436,9 @@ export const CORE_ARCHETYPE_ORIGIN = 'core';
  * Merges archetype packs over the catalog's core archetypes and rebuilds the graph with
  * `buildArchetypeGraph`. Rules:
  * - an archetype id appears once across core and all packs;
+ * - every spacing field of a pack archetype takes a role its relationship allows, the check
+ *   that `pnpm catalog:check` runs on the core archetypes;
+ * - a pack zone that states a rung keeps the emphasis law; one without it takes the default of its surface;
  * - a core archetype must not name a pack archetype in `mixes[].with`, because core
  *   archetypes ship on their own and cannot depend on an id that only a pack provides.
  *   Family rules (`mixes[].withFamily`) may still reach pack archetypes in the merged graph.
@@ -459,6 +468,12 @@ export function overlayArchetypePacks(
         );
         continue;
       }
+      problems.push(
+        ...[
+          ...validateArchetypeSpaceRoles(a),
+          ...validateArchetypeRungs(a, { required: false }),
+        ].map((p) => `pack "${pack.name}": ${p}`),
+      );
       origin[a.id] = pack.name;
       merged.push(a);
     }
@@ -484,6 +499,124 @@ export function overlayArchetypePacks(
   };
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const orList = (names: readonly string[]): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1) ?? ''}`;
+
+type SpaceSide = 'gap' | 'inset';
+
+function isRoleFor(value: unknown, side: SpaceSide): boolean {
+  if (value === 'none') return true;
+  const role = SPACE_ROLES.find((r) => r === value);
+  if (!role) return false;
+  const { kind } = SPACE_ROLE_SCALE[role];
+  return kind === side || kind === 'both';
+}
+
+/** Every spacing field of an archetype that has not been through the schema yet. */
+function spaceFieldsOf(
+  item: Record<string, unknown>,
+): { field: string; owner: Record<string, unknown>; key: string; side: SpaceSide }[] {
+  const { rhythm, topology, zones, mixes } = item;
+  const list = (v: unknown, name: string, key: string, side: SpaceSide) =>
+    Array.isArray(v)
+      ? v.flatMap((owner: unknown, i) =>
+          isRecord(owner) ? [{ field: `${name}[${i}].${key}`, owner, key, side }] : [],
+        )
+      : [];
+  return [
+    ...(isRecord(rhythm)
+      ? [
+          ...['sectionGap', 'blockGap', 'lockupGap'].map((key) => ({
+            field: `rhythm.${key}`,
+            owner: rhythm,
+            key,
+            side: 'gap' as const,
+          })),
+          {
+            field: 'rhythm.containerPad',
+            owner: rhythm,
+            key: 'containerPad',
+            side: 'inset' as const,
+          },
+        ]
+      : []),
+    ...(isRecord(topology)
+      ? [{ field: 'topology.gap', owner: topology, key: 'gap', side: 'gap' as const }]
+      : []),
+    ...list(zones, 'zones', 'pad', 'inset'),
+    ...list(mixes, 'mixes', 'gap', 'gap'),
+  ];
+}
+
+/**
+ * Parses one pack archetype. A pack written before space roles (`gap-24`, `p-16`, `collapseBelow: '1024px'`) gets one
+ * line per field with what to write instead; the schema alone would answer with every role name it knows.
+ */
+function parsePackArchetype(
+  item: unknown,
+  index: number,
+): { archetype?: CompositionArchetypeGrammar; problems: string[] } {
+  if (!isRecord(item)) return { problems: [`archetypes[${index}] is not an object`] };
+  const label = `archetype "${typeof item.id === 'string' ? item.id : `#${index}`}"`;
+  const draft = structuredClone(item);
+
+  const renamed: { field: string; value: string; side: SpaceSide }[] = [];
+  for (const { field, owner, key, side } of spaceFieldsOf(draft)) {
+    const value = owner[key];
+    if (typeof value !== 'string' || isRoleFor(value, side)) continue;
+    renamed.push({ field, value, side });
+    owner[key] = 'none';
+  }
+  const problems: string[] = [];
+  if (isRecord(draft.rhythm)) {
+    const rule = draft.rhythm.dividerRule;
+    if (typeof rule === 'string' && !ARCHETYPE_DIVIDER_RULES.some((r) => r === rule)) {
+      problems.push(
+        `${label}: rhythm.dividerRule is "${rule}"; write ${orList(ARCHETYPE_DIVIDER_RULES.map((r) => `"${r}"`))}`,
+      );
+      draft.rhythm.dividerRule = 'none';
+    }
+  }
+  if (isRecord(draft.topology) && typeof draft.topology.collapseBelow === 'string') {
+    const text = draft.topology.collapseBelow;
+    const px = /^(\d+)px$/.exec(text)?.[1] ?? '<width>';
+    problems.push(
+      `${label}: topology.collapseBelow is "${text}"; write { value: ${px}, unit: 'px', reason: '<why it collapses there>' }`,
+    );
+    delete draft.topology.collapseBelow;
+  }
+
+  const parsed = CompositionArchetype.safeParse(draft);
+  const allowed = new Map(
+    parsed.success ? archetypeSpaceRoleRules(parsed.data).map((r) => [r.field, r.allowed]) : [],
+  );
+  for (const { field, value, side } of renamed) {
+    const roles = allowed.get(field);
+    const bare = value.replace(side === 'gap' ? /^gap-/ : /^p-/, '');
+    const fix = roles
+      ? roles.includes(bare)
+        ? bare
+        : orList(roles)
+      : bare !== value && isRoleFor(bare, side)
+        ? bare
+        : side === 'gap'
+          ? 'the gap role for what it separates'
+          : 'the inset role for what it is the inside of (card, card-sm, panel, tray, section, ...) or none';
+    problems.push(`${label}: ${field} is "${value}"; write ${fix}`);
+  }
+  if (!parsed.success) {
+    problems.push(
+      ...parsed.error.issues.map((i) => `${label}: ${i.path.join('.') || '(root)'}: ${i.message}`),
+    );
+  }
+  return parsed.success && problems.length === 0
+    ? { archetype: parsed.data, problems }
+    : { problems };
+}
+
 export const ARCHETYPE_PACKS_ENV = 'CAUSTIC_ARCHETYPE_PACKS';
 
 export function loadArchetypePacksFromEnv(): ArchetypePack[] {
@@ -496,26 +629,35 @@ export function loadArchetypePacksFromEnv(): ArchetypePack[] {
   return files.map((file, idx) => {
     const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      throw new Error(`invalid archetype pack JSON at ${file}: expected { name, archetypes }`);
+      throw new ArchetypeOverlayError(
+        ['expected { name, archetypes }'],
+        `invalid archetype pack JSON at ${file}`,
+      );
     }
     const nameRaw = Reflect.get(parsed, 'name');
     const archetypesRaw = Reflect.get(parsed, 'archetypes');
     const name = typeof nameRaw === 'string' && nameRaw.trim() ? nameRaw.trim() : `pack-${idx + 1}`;
     if (!Array.isArray(archetypesRaw)) {
-      throw new Error(`invalid archetype pack at ${file}: archetypes must be an array`);
+      throw new ArchetypeOverlayError(
+        ['archetypes must be an array'],
+        `invalid archetype pack at ${file}`,
+      );
     }
-    return {
-      name,
-      archetypes: archetypesRaw.map((item: unknown) =>
-        defineArchetype(CompositionArchetype.parse(item)),
-      ),
-    };
+    const parsedItems = archetypesRaw.map(parsePackArchetype);
+    const problems = parsedItems.flatMap((r) => r.problems);
+    if (problems.length) {
+      throw new ArchetypeOverlayError(
+        problems,
+        `archetype pack ${file} does not match this version of the grammar. Spacing is named by the relationship it separates, never by the role with the same size (${run('grammar spatial')} lists the roles)`,
+      );
+    }
+    return { name, archetypes: parsedItems.flatMap((r) => (r.archetype ? [r.archetype] : [])) };
   });
 }
 
-export function loadGraphForCli(catalog: Catalog): ArchetypeGraph {
-  const packs = loadArchetypePacksFromEnv();
-  return packs.length ? overlayArchetypePacks(catalog, packs).graph : graphForCatalog(catalog);
+/** The catalog and graph the CLI answers from: core, plus the packs named in the environment. */
+export function loadOverlayForCli(catalog: Catalog): ArchetypeOverlay {
+  return overlayArchetypePacks(catalog, loadArchetypePacksFromEnv());
 }
 
 export { getMacroMap };

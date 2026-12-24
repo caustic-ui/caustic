@@ -33,10 +33,10 @@ export const colorPickerSwatchVariants: VariantFn<ColorPickerSwatchVariantAxes> 
   [
     'relative aspect-square min-w-0 cursor-pointer rounded-sm bg-(--swatch) outline-none',
     'transition-control',
-    // Checked is a 2px ink outline set 2px off the swatch, so the colour stays uncovered. Keyboard focus keeps the focus ring,
-    // checked or not.
-    'outline-2 outline-offset-2 outline-solid outline-transparent aria-checked:outline-surface-inverse',
-    'focus-visible:shadow-focus',
+    // Checked is a 2px ink outline set 2px off the swatch, so the colour stays uncovered. Keyboard focus draws
+    // the band on the swatch instead, checked or not; the check stays.
+    'outline-2 outline-offset-2 outline-solid outline-transparent aria-checked:outline-surface-inverse aria-checked:focus-visible:outline-focus-ring',
+    'focus-visible:focus-ring',
   ],
   {
     variants: {

@@ -46,15 +46,15 @@ export const fixture: Fixture = defineFixture({
     // The Field variant is the face of the control inside it; the hint under it stays the same.
     variants: () => (
       <div className={col}>
-        {(['outline', 'soft', 'ghost'] as const).map((v) => (
+        {(['soft', 'ghost', 'outline'] as const).map((v) => (
           <Field key={v} variant={v} label={v} hint="The hint stays the same in every variant.">
             <Input defaultValue="Quarterly plan" />
           </Field>
         ))}
-        <Field variant="outline" label="Description" hint="Textarea takes the Field variant too.">
+        <Field variant="ghost" label="Description" hint="Textarea takes the Field variant too.">
           <Textarea defaultValue="A payments dashboard." rows={2} />
         </Field>
-        <Field variant="outline" label="Plan" hint="So does Select.">
+        <Field variant="ghost" label="Plan" hint="So does Select.">
           <Select defaultValue="team">
             <SelectOption value="team">Team</SelectOption>
             <SelectOption value="free">Free</SelectOption>

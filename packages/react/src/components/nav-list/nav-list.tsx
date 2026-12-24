@@ -19,6 +19,7 @@ import {
 } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveal, type RevealOn } from '../../hooks/use-reveal.ts';
 import type { BlockRadius, Gap } from '../../lib/common-props.ts';
 import type { OptionRowSize } from '../menu/menu.variants.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
@@ -142,6 +143,8 @@ export interface NavListItemProps extends Omit<
   /** Uncontrolled initial disclosure. */
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
+  /** With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it. */
+  revealOn?: RevealOn | undefined;
   /** Render the link as the child element (a router link). */
   asChild?: boolean;
   /** Click handler for the item link or button. */
@@ -166,6 +169,8 @@ export interface NavListSubItemProps extends Omit<ComponentProps<'a'>, 'ref' | '
   /** Uncontrolled initial disclosure. */
   defaultExpanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
+  /** With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it. */
+  revealOn?: RevealOn | undefined;
 }
 
 type ClickHandler = (e: MouseEvent<HTMLElement>) => void;
@@ -360,6 +365,7 @@ export function NavListItem({
   expanded,
   defaultExpanded = false,
   onExpandedChange,
+  revealOn,
   asChild = false,
   onClick,
   onSelect,
@@ -373,9 +379,10 @@ export function NavListItem({
   const disclosure = sub !== null && sub !== undefined;
   const [open, setOpen] = useControllableState({
     value: expanded,
-    defaultValue: defaultExpanded,
+    defaultValue: defaultExpanded || revealOn !== undefined,
     onChange: onExpandedChange,
   });
+  useReveal(disclosure ? revealOn : undefined, () => setOpen(true));
   const handleClick = (e: MouseEvent<HTMLElement>) => {
     onClick?.(e);
     onSelect?.(e);
@@ -509,6 +516,7 @@ export function NavListSubItem({
   expanded,
   defaultExpanded = false,
   onExpandedChange,
+  revealOn,
   className,
   children,
   ...props
@@ -519,9 +527,10 @@ export function NavListSubItem({
   const disclosure = sub !== null && sub !== undefined && depth < MAX_DEPTH;
   const [open, setOpen] = useControllableState({
     value: expanded,
-    defaultValue: defaultExpanded,
+    defaultValue: defaultExpanded || revealOn !== undefined,
     onChange: onExpandedChange,
   });
+  useReveal(disclosure ? revealOn : undefined, () => setOpen(true));
   const handleClick = (e: MouseEvent<HTMLElement>) => {
     onClick?.(e);
     if (disclosure && !e.defaultPrevented) setOpen(!open);

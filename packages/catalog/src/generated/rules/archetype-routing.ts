@@ -1,8 +1,12 @@
 // Generated from @caustic-ui/ir — do not edit by hand.
 // Shared canonical routing, structural signature, and SL2 rhythm validation functions
 // used across @caustic-ui/catalog, @caustic-ui/cli, and downstream catalog consumers.
-import { CANONICAL_GAP_TOKENS } from '../foundation/token-scales.generated.ts';
-import type { CompositionArchetypeGrammar } from '../grammar/archetypes/_schema.ts';
+import { SPACE_DENSITIES, SPACE_ROLE_SCALE } from '../foundation/token-scales.generated.ts';
+import type {
+  ArchetypeZone,
+  CompositionArchetypeGrammar,
+  ZoneRung,
+} from '../grammar/archetypes/_schema.ts';
 
 export const ROUTING_STOP_WORDS: ReadonlySet<string> = new Set([
   'a',
@@ -184,46 +188,158 @@ export function canonicalSignature(arch: CanonicalSignatureInput): string {
   ].join('|');
 }
 
-const canonicalGapSet: ReadonlySet<string> = new Set(CANONICAL_GAP_TOKENS);
-
-function rhythmGapPx(token: string): number {
-  const num = Number(token.replace(/^gap-/, ''));
-  return Number.isFinite(num) ? num : -1;
-}
-
 export type Sl2RhythmInput = Pick<CompositionArchetypeGrammar, 'id' | 'surfaceMode' | 'rhythm'>;
 
-/** Validate SL2 spacing hierarchy (sectionGap >= blockGap >= lockupGap for non-M3) and canonical gap tokens. */
+/**
+ * Validate the SL2 spacing hierarchy (sectionGap >= blockGap >= lockupGap, the last pair skipped for M3 trays) in every
+ * density, reading the role sizes from the token scale so a theme density can never invert an archetype.
+ */
 export function validateSl2Rhythm(arch: Sl2RhythmInput): string[] {
   const errors: string[] = [];
-  if (!canonicalGapSet.has(arch.rhythm.sectionGap)) {
-    errors.push(
-      `archetype ${arch.id}: sectionGap (${arch.rhythm.sectionGap}) is not in CANONICAL_GAP_TOKENS`,
-    );
-  }
-  if (!canonicalGapSet.has(arch.rhythm.blockGap)) {
-    errors.push(
-      `archetype ${arch.id}: blockGap (${arch.rhythm.blockGap}) is not in CANONICAL_GAP_TOKENS`,
-    );
-  }
-  if (!canonicalGapSet.has(arch.rhythm.lockupGap)) {
-    errors.push(
-      `archetype ${arch.id}: lockupGap (${arch.rhythm.lockupGap}) is not in CANONICAL_GAP_TOKENS`,
-    );
-  }
-
-  const secPx = rhythmGapPx(arch.rhythm.sectionGap);
-  const blkPx = rhythmGapPx(arch.rhythm.blockGap);
-  const lckPx = rhythmGapPx(arch.rhythm.lockupGap);
-  if (secPx >= 0 && blkPx >= 0 && secPx < blkPx) {
-    errors.push(
-      `archetype ${arch.id}: SL2 hierarchy violated: sectionGap (${arch.rhythm.sectionGap}) must be >= blockGap (${arch.rhythm.blockGap})`,
-    );
-  }
-  if (arch.surfaceMode !== 'M3' && blkPx >= 0 && lckPx >= 0 && blkPx < lckPx) {
-    errors.push(
-      `archetype ${arch.id}: SL2 hierarchy violated: blockGap (${arch.rhythm.blockGap}) must be >= lockupGap (${arch.rhythm.lockupGap})`,
-    );
+  const { sectionGap, blockGap, lockupGap } = arch.rhythm;
+  for (const density of SPACE_DENSITIES) {
+    const px = (role: typeof sectionGap) => (role === 'none' ? 0 : SPACE_ROLE_SCALE[role][density]);
+    if (px(sectionGap) < px(blockGap)) {
+      errors.push(
+        `archetype ${arch.id}: SL2 hierarchy violated (${density}): sectionGap (${sectionGap}) must be >= blockGap (${blockGap})`,
+      );
+    }
+    if (arch.surfaceMode !== 'M3' && px(blockGap) < px(lockupGap)) {
+      errors.push(
+        `archetype ${arch.id}: SL2 hierarchy violated (${density}): blockGap (${blockGap}) must be >= lockupGap (${lockupGap})`,
+      );
+    }
   }
   return errors;
+}
+
+export type ArchetypeSpaceInput = Pick<
+  CompositionArchetypeGrammar,
+  'id' | 'surfaceMode' | 'rhythm' | 'topology' | 'mixes' | 'zones'
+>;
+
+/** Topology kinds whose tracks sit side by side, in a grid, or stacked in one column. */
+const SIDE_BY_SIDE_TOPOLOGIES: ReadonlySet<string> = new Set([
+  'horizontal-columns',
+  'dual-even',
+  'dual-weighted',
+  'sticky-sidebar',
+  'tri-pane',
+]);
+const GRID_TOPOLOGIES: ReadonlySet<string> = new Set([
+  'uniform-grid',
+  'masonry',
+  'horizontal-strip',
+]);
+
+/** Insets of a box or a region of a page. The inset of a control or a mark (`chip`, `tooltip`, `option`) fits no region. */
+const REGION_INSETS = ['none', 'card', 'card-sm', 'dialog', 'panel', 'section', 'page'];
+
+/** The insets a zone may take: `tray` hugs what an edge encloses, `bar` and `cell` belong to a ruled band. */
+function zoneInsets(border: ArchetypeZone['border']): readonly string[] {
+  if (border === 'concentric-tray') return ['tray'];
+  if (border === 'hairline') return [...REGION_INSETS, 'tray'];
+  if (border === 'divider-top' || border === 'divider-bottom')
+    return [...REGION_INSETS, 'bar', 'cell'];
+  return REGION_INSETS;
+}
+
+/**
+ * SL3 for archetypes (G-6): every spacing field names a relationship, and the role follows from the relationship, never from
+ * an equal pixel value. Returns the role each field may take; `none` is listed where a pane hairline replaces space.
+ */
+export function archetypeSpaceRoleRules(arch: ArchetypeSpaceInput): {
+  readonly field: string;
+  readonly role: string;
+  readonly allowed: readonly string[];
+}[] {
+  const { rhythm, topology } = arch;
+  const topologyRoles = SIDE_BY_SIDE_TOPOLOGIES.has(topology.kind)
+    ? ['columns', 'none']
+    : GRID_TOPOLOGIES.has(topology.kind)
+      ? ['cards']
+      : topology.kind === 'bento-grid'
+        ? ['bento-tiles']
+        : topology.kind === 'header-canvas-footer' || topology.kind === 'centered-focus'
+          ? ['blocks', 'cards']
+          : ['sections', 'divider', 'cards', 'turns'];
+  const rules = [
+    {
+      field: 'rhythm.sectionGap',
+      role: rhythm.sectionGap,
+      allowed: ['sections', 'divider', 'turns'],
+    },
+    {
+      field: 'rhythm.blockGap',
+      role: rhythm.blockGap,
+      allowed: arch.surfaceMode === 'M3' ? ['bento-tiles'] : ['blocks'],
+    },
+    {
+      field: 'rhythm.lockupGap',
+      role: rhythm.lockupGap,
+      allowed: ['none', 'title-desc', 'display-desc', 'display-desc-sm', 'turn-items'],
+    },
+    { field: 'topology.gap', role: topology.gap, allowed: topologyRoles },
+    { field: 'rhythm.containerPad', role: rhythm.containerPad, allowed: REGION_INSETS },
+    ...arch.zones.map((zone, i) => ({
+      field: `zones[${i}].pad`,
+      role: zone.pad,
+      allowed: zoneInsets(zone.border),
+    })),
+  ];
+  for (const [i, mix] of arch.mixes.entries()) {
+    if (mix.gap === undefined) continue;
+    const allowed =
+      mix.boundary === 'pane-hairline'
+        ? ['none']
+        : mix.boundary === 'symmetric-hairline'
+          ? ['divider']
+          : mix.relation === 'stack-band'
+            ? ['page-sections']
+            : mix.relation === 'companion-pane'
+              ? ['columns']
+              : ['sections', 'bento-tiles'];
+    rules.push({ field: `mixes[${i}].gap`, role: mix.gap, allowed });
+  }
+  return rules;
+}
+
+/** Fields whose role does not match their relationship (archetypeSpaceRoleRules). */
+export function validateArchetypeSpaceRoles(arch: ArchetypeSpaceInput): string[] {
+  return archetypeSpaceRoleRules(arch)
+    .filter((r) => !r.allowed.includes(r.role))
+    .map(
+      (r) =>
+        `archetype ${arch.id}: ${r.field} is ${r.role}, but its relationship takes ${r.allowed.join(' or ')} (SL3: choose the role by relationship)`,
+    );
+}
+
+/** The rung of a zone: the one it states, else ghost on the page background and soft on any other surface. */
+export function zoneRung(zone: Pick<ArchetypeZone, 'rung' | 'surface'>): ZoneRung {
+  return zone.rung ?? (zone.surface === 'bg-bg' ? 'ghost' : 'soft');
+}
+
+/**
+ * EL1 and EL2 for archetypes: a zone on the page background is ghost, and a soft zone draws no hairline around its fill
+ * (the concentric tray of surface mode M3 keeps the one BL2 gives it). Core archetypes state the rung of every zone. A
+ * pack zone without one takes the default of zoneRung and is not checked, so a pack written before the field still loads.
+ */
+export function validateArchetypeRungs(
+  arch: Pick<CompositionArchetypeGrammar, 'id' | 'zones'>,
+  { required }: { required: boolean },
+): string[] {
+  return arch.zones.flatMap((zone) => {
+    const at = `archetype ${arch.id}: zone "${zone.slot}"`;
+    if (zone.rung === undefined)
+      return required
+        ? [`${at} has no rung; write rung: '${zoneRung(zone)}' or the rung of its role (EL2)`]
+        : [];
+    if (zone.rung === 'soft' && zone.surface === 'bg-bg')
+      return [
+        `${at} is soft on bg-bg, which has no fill of its own; write rung: 'ghost' or pick a surface (EL1)`,
+      ];
+    if (zone.rung === 'soft' && zone.border === 'hairline')
+      return [`${at} has a fill and a hairline; drop the border, the fill is the boundary (EL1)`];
+    return [];
+  });
 }

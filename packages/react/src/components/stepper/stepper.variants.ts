@@ -61,14 +61,14 @@ export const stepperSteps: VariantFn<StepperStepsVariantAxes> = cva(
 type StepperItemVariantAxes = { orientation?: 'horizontal' | 'vertical' };
 
 // Horizontal: equal columns, the groove rail over the head. A narrow row (data-compact) lets the current column take its own width
-// and the others share the rest. Vertical: the rail down the start edge, the text one rail and 12px in, stepGap between steps.
-export const stepperItem: VariantFn<StepperItemVariantAxes> = cva('relative min-w-0', {
+// and the others share the rest, never less than their marks. Vertical: the rail down the start edge, the text one rail and 12px in, stepGap between steps.
+export const stepperItem: VariantFn<StepperItemVariantAxes> = cva('relative', {
   variants: {
     orientation: {
       horizontal:
-        'grid flex-1 basis-0 content-start gap-y-(--stepper-rail-gap) data-[status=current]:in-data-compact:flex-none',
+        'grid flex-1 basis-0 content-start gap-y-(--stepper-rail-gap) min-w-0 in-data-compact:not-data-[status=current]:min-w-16 data-[status=current]:in-data-[compact=current]:flex-initial',
       vertical:
-        '[--stepper-text-inset:12px] ps-[calc(var(--stepper-rail)+var(--stepper-text-inset))] pb-[var(--stepper-vgap,var(--stepper-vgap-auto))] last:pb-0',
+        'min-w-0 [--stepper-text-inset:12px] ps-[calc(var(--stepper-rail)+var(--stepper-text-inset))] pb-[var(--stepper-vgap,var(--stepper-vgap-auto))] last:pb-0',
     },
   },
   defaultVariants: { orientation: 'horizontal' },
@@ -230,7 +230,7 @@ export const stepperLabel: VariantFn<StepperLabelVariantAxes> = cva(
 );
 
 /** Text beside the mark: title over description, cleanly indented under the title with a 4px lockup gap. */
-export const stepperTextClass = 'grid min-w-0 flex-1 gap-4';
+export const stepperTextClass = 'grid min-w-0 flex-1 gap-title-desc';
 export const stepperCompactHideClass = 'sr-only';
 
 type StepperDescriptionVariantAxes = {
@@ -255,6 +255,8 @@ export const stepperHeaderClass =
   'flex items-center justify-between px-4 pb-8 pt-4 text-small font-medium text-text';
 export const stepperCountClass = 'font-normal tabular-nums text-text-tertiary';
 
-/** A pressable step (onStepClick): padded rounded-sm button offset by 4px so content stays flush with the rail start while focus rings clear the next step. */
+/** A pressable step (onStepClick): padded rounded-sm button offset by 4px so content stays flush with the rail start. It is 4px
+ *  wider than the column for that offset, so the name keeps the width it has in a step that is not pressable. In a
+ *  narrow row the mark reaches the end of the button, so the focus band sits just outside it. */
 export const stepperPressClass =
-  'press cursor-pointer -ms-4 -my-4 rounded-sm p-4 transition-control hover:bg-fill-hover outline-none focus-visible:shadow-focus';
+  'press cursor-pointer -ms-4 -my-4 w-[calc(100%+var(--spacing)*4)] rounded-sm p-4 transition-control hover:bg-fill-hover outline-none focus-visible:focus-ring focus-visible:outline-offset-0';

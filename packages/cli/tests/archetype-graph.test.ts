@@ -2,8 +2,10 @@
 //   pnpm -s test:catalog
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   CHECK_RULE_IDS,
@@ -491,5 +493,85 @@ void describe('archetype pack overlay', () => {
       () => overlayArchetypePacks(catalog, [{ name: 'core', archetypes: [packArchetype] }]),
       ArchetypeOverlayError,
     );
+  });
+
+  void it('rejects a role that exists but does not fit the relationship', () => {
+    const wrongRole = {
+      ...packArchetype,
+      // fields and cards are both 16px: the size matches, the relationship does not.
+      topology: { ...metricWell.topology, gap: 'fields' as const },
+    };
+    assert.throws(
+      () => overlayArchetypePacks(catalog, [{ name: 'test-pack', archetypes: [wrongRole] }]),
+      (err: unknown) =>
+        err instanceof ArchetypeOverlayError &&
+        err.problems.length === 1 &&
+        ['"test-pack"', 'pack-metric-well', 'topology.gap is fields', 'sections or divider'].every(
+          (part) => (err.problems[0] ?? '').includes(part),
+        ),
+    );
+  });
+
+  void describe('loaded by the CLI from CAUSTIC_ARCHETYPE_PACKS', () => {
+    let dir = '';
+    before(() => {
+      dir = mkdtempSync(join(tmpdir(), 'caustic-pack-'));
+    });
+    after(() => rmSync(dir, { recursive: true, force: true }));
+
+    const runWithPack = (archetypes: unknown[], ...args: string[]) => {
+      const file = join(dir, 'pack.json');
+      writeFileSync(file, JSON.stringify({ name: 'test-pack', archetypes }));
+      return spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
+        encoding: 'utf8',
+        cwd: repo,
+        env: { ...process.env, CAUSTIC_ARCHETYPE_PACKS: file },
+      });
+    };
+
+    void it('answers archetypes and compose with the pack merged in', () => {
+      const listed = runWithPack([packArchetype], 'archetypes', '--family', 'analytics');
+      assert.equal(listed.status, 0, listed.stderr);
+      assert.match(listed.stdout, /pack-metric-well/);
+      const composed = runWithPack([packArchetype], 'compose', 'pack-metric-well');
+      assert.equal(composed.status, 0, composed.stderr);
+      assert.match(composed.stdout, /pack-metric-well \(Pack metric well/);
+    });
+
+    void it('says what to write when a pack still uses raw steps', () => {
+      const raw = {
+        ...packArchetype,
+        rhythm: {
+          sectionGap: 'gap-32',
+          blockGap: 'gap-24',
+          lockupGap: 'lockup',
+          containerPad: 'p-card',
+          dividerRule: 'gap-24 + border-t border-border-subtle pt-24',
+        },
+        topology: { ...metricWell.topology, gap: 'gap-24', collapseBelow: '1024px' },
+        mixes: packArchetype.mixes.map((mix) => ({ ...mix, gap: 'gap-48' })),
+      };
+      const res = runWithPack([raw], 'compose', 'pack-metric-well');
+      assert.equal(res.status, 2);
+      for (const line of [
+        'archetype "pack-metric-well": rhythm.sectionGap is "gap-32"; write sections, divider or turns',
+        'rhythm.blockGap is "gap-24"; write blocks',
+        'rhythm.lockupGap is "lockup"; write none, title-desc, display-desc, display-desc-sm or turn-items',
+        'rhythm.containerPad is "p-card"; write card',
+        'topology.gap is "gap-24"; write sections, divider, cards or turns',
+        'mixes[0].gap is "gap-48"; write page-sections',
+        'rhythm.dividerRule is "gap-24 + border-t border-border-subtle pt-24"; write "gap-divider',
+        'topology.collapseBelow is "1024px"; write { value: 1024',
+      ]) {
+        assert.ok(res.stderr.includes(line), `${line}\n---\n${res.stderr}`);
+      }
+      assert.doesNotMatch(res.stderr, /Invalid option|ZodError|\n {4}at /);
+    });
+
+    void it('names the archetype and the field for any other schema problem', () => {
+      const res = runWithPack([{ ...packArchetype, keywords: ['one'] }], 'archetypes');
+      assert.equal(res.status, 2);
+      assert.match(res.stderr, /archetype "pack-metric-well": keywords: /);
+    });
   });
 });

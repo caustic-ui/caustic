@@ -36,7 +36,7 @@ export const calendarHeaderVariants: StaticVariantFn = cva(
 
 /** The title is a button that opens the month/year picker: the month title plus a small chevron, neutral.hover on hover. */
 export const calendarTitleVariants: StaticVariantFn = cva(
-  'group inline-flex h-control-lg items-center gap-4 rounded-sm px-8 text-body font-medium text-text outline-none transition-control hover:bg-fill-hover focus-visible:focus-ring data-[state=open]:bg-fill-hover',
+  'group inline-flex h-control-lg items-center gap-icon-text-sm rounded-sm px-8 text-body font-medium text-text outline-none transition-control hover:bg-fill-hover focus-visible:focus-ring data-[state=open]:bg-fill-hover',
 );
 
 /** No column gap: the range span is one continuous box per week. The rows keep a 4px Polar breathing gap. */
@@ -56,17 +56,16 @@ type CalendarDayVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
  * the days between) is one continuous box per week: cells touch (no column gap) and the corners round only at a
  * segment's start and end (week, month or range edge). Today is a grey fill (neutral.track, hover neutral.selected)
  * while it is not selected or in range; the dot is gone.
- * Focus is the focus-ring utility, raised above the neighbours, so its gap follows the panel or, on an in-range day, the
- * ink fill (--cs-focus-offset).
+ * Focus is the focus-ring utility, raised above the neighbours so the band is whole on an in-range day too.
  */
 export const calendarDayVariants: VariantFn<CalendarDayVariantAxes> = cva(
   [
     'group relative rounded-sm tabular-nums text-text outline-none transition-control',
-    'not-data-[today]:hover:bg-fill-hover focus-visible:z-10 focus-visible:focus-ring',
+    'not-data-[today]:not-data-[in-range]:not-data-[selected]:hover:bg-fill-hover focus-visible:z-10 focus-visible:focus-ring',
     'data-[today]:not-data-[selected]:not-data-[in-range]:bg-surface-muted data-[today]:not-data-[selected]:not-data-[in-range]:hover:bg-fill-selected',
-    'data-[in-range]:not-disabled:selected data-[in-range]:hover:bg-surface-inverse',
+    'data-[in-range]:not-disabled:selected',
     // The selected endpoints: the ink solid, hover included.
-    'data-[selected]:bg-surface-inverse data-[selected]:text-text-inverse data-[selected]:hover:bg-surface-inverse',
+    'data-[selected]:bg-surface-inverse data-[selected]:text-text-inverse',
     'data-[span]:not-data-[segment-start]:rounded-l-none data-[span]:not-data-[segment-end]:rounded-r-none',
     'data-[selected]:font-medium',
     'disabled:pointer-events-none disabled:text-text-disabled',
@@ -99,5 +98,5 @@ export const calendarPickerColumnVariants: StaticVariantFn = cva(
 
 /** A month or year row: 32px, sm radius, fill-hover on hover; the shown month and year use the selected utility. */
 export const calendarPickerOptionVariants: StaticVariantFn = cva(
-  'flex h-control-lg shrink-0 cursor-default select-none items-center rounded-sm px-12 py-4 text-body tabular-nums text-text outline-none transition-control hover:bg-fill-hover focus-visible:focus-ring data-[selected]:selected data-[selected]:hover:bg-surface-inverse',
+  'flex h-control-lg shrink-0 cursor-default select-none items-center rounded-sm px-12 py-4 text-body tabular-nums text-text outline-none transition-control not-data-[selected]:hover:bg-fill-hover focus-visible:focus-ring data-[selected]:selected',
 );

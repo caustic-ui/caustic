@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export type PaginationVariant = 'ghost' | 'soft';
 
@@ -19,13 +20,13 @@ type PaginationButtonVariantAxes = {
  */
 export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
   [
-    'inline-flex items-center justify-center gap-4 px-8',
+    'inline-flex items-center justify-center gap-icon-text-sm px-8',
     'font-ui tabular-nums text-text-secondary outline-none select-none',
     'transition-control press',
-    'hover:text-text focus-visible:shadow-focus',
+    'hover:text-text focus-visible:focus-ring',
     'disabled:pointer-events-none disabled:bg-transparent disabled:text-text-disabled disabled:shadow-none',
     'aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-text',
-    'aria-[current=page]:hover:bg-surface-raised aria-[current=page]:focus-visible:shadow-focus',
+    'aria-[current=page]:hover:bg-surface-raised',
   ],
   {
     variants: {
@@ -41,7 +42,7 @@ export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
         lg: 'h-control-xl min-h-control-xl min-w-control-xl text-body',
       },
     },
-    defaultVariants: { variant: 'ghost', radius: 'md', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.Pagination, radius: 'md', size: 'md' },
   },
 );
 

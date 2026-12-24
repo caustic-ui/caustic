@@ -8,7 +8,7 @@ type FileUploadVariantAxes = { gap?: Gap };
 // prop (FileUploadItem.status). gap spaces the dropzone from the list.
 export const fileUploadVariants: VariantFn<FileUploadVariantAxes> = cva('grid min-w-0', {
   variants: { gap: gapClass },
-  compoundVariants: [{ gap: 'auto', className: 'gap-16' }],
+  compoundVariants: [{ gap: 'auto', className: 'gap-blocks' }],
   defaultVariants: { gap: 'auto' },
 });
 
@@ -16,12 +16,12 @@ export const fileUploadVariants: VariantFn<FileUploadVariantAxes> = cva('grid mi
 // is still found, border-strong with the hover fill on hover, and on drag-over the fill and the strongest edge.
 // Disabled is a colour (disabled text and edge), not opacity.
 export const dropzoneVariants: StaticVariantFn = cva([
-  'group grid cursor-pointer justify-items-center gap-12 rounded-lg p-24 text-center text-body text-text',
+  'group grid cursor-pointer justify-items-center gap-step-12 rounded-lg p-step-24 text-center text-body text-text',
   'outline outline-1 outline-dashed -outline-offset-1 outline-border',
   'transition-control',
   'hover:bg-fill-hover hover:outline-border-strong',
   'data-[dragging]:bg-surface-muted data-[dragging]:outline-border-strong',
-  'focus-visible:shadow-focus',
+  'focus-visible:focus-ring',
   'data-[disabled]:pointer-events-none data-[disabled]:bg-transparent data-[disabled]:text-text-disabled data-[disabled]:outline-border-subtle',
   'data-[disabled]:[&_[data-slot^=file-upload-dropzone-]]:text-text-disabled',
 ]);
@@ -36,7 +36,7 @@ type FileItemVariantAxes = { status?: 'done' | 'uploading' | 'warning' | 'error'
 /** File rows are opaque surface.base (owner 2026-10-27, proposal A: no translucent fills) with the same hairline. */
 export const fileItemVariants: VariantFn<FileItemVariantAxes> = cva(
   // A row that is leaving (data-state closed) plays the exit and takes no input.
-  'grid grid-cols-[auto_1fr_auto] items-center gap-12 rounded-md bg-surface px-16 py-12 data-[state=closed]:pointer-events-none data-[state=closed]:animate-exit',
+  'grid grid-cols-[auto_1fr_auto] items-center gap-media-text rounded-md bg-surface px-cell py-step-12 data-[state=closed]:pointer-events-none data-[state=closed]:animate-exit',
   {
     variants: {
       status: {

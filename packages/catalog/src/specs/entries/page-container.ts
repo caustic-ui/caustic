@@ -14,7 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Use narrow for settings and prose, md or lg for product dashboards, and xl for wide showcases.',
-    'Let density control vertical gaps between top-level bands instead of adding outer margins on children.',
+    'Let density space the top-level bands, not outer margins on children. For a whole app, set data-density on the root element instead of this prop.',
     'Render as="main" once per document when the container owns the primary page landmark.',
   ],
   category: 'structure',
@@ -22,8 +22,9 @@ export const entry: CatalogEntryInput = defineEntry({
     width:
       'Page maximum width: narrow (52rem), md (64rem), lg (72rem, default), xl (80rem) or full.',
     density:
-      'Vertical stack gap and block padding rhythm: compact (24 / 16), product (32 / 24), editorial (48 / 48) or spacious (64 / 64).',
-    gutters: 'Responsive horizontal inset: none, product (16 / 32) or editorial (24 / 48).',
+      'Vertical stack gap and block padding rhythm. product (28 / 24, default) follows data-density on the root: 24 / 16 in compact and 48 / 48 in spacious. compact (24 / 16), editorial (48 / 48) and spacious (64 / 64) are fixed for this page and never add to the root density.',
+    gutters:
+      'Responsive horizontal inset: none, product (16 / 32; 12 / 24 in compact and 24 / 48 in spacious density) or editorial (24 / 48, fixed).',
     as: 'Root HTML element: div (default), article or main.',
     children: 'Top-level page sections such as screen headers, grids, and split views.',
   },

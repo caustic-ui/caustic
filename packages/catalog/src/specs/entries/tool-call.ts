@@ -12,11 +12,12 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Put the elapsed time in statusLabel while running. Each status has its own bare icon (spinner, clock, check, stop bars), no chip.',
+    'A change of status never opens or closes the row. Set revealOn="attention" when the call waits for approval or failed; it only opens, and the person closes.',
     'Put the result (a diff, ToolCallOutput, the failure detail) in children to make the row open.',
   ],
   category: 'agent',
   props: {
-    icon: 'The tool glyph, 14px.',
+    icon: 'The tool glyph, sized by the body text beside it.',
     verb: 'What the tool does, one word.',
     target: 'A path, a command or a short text.',
     targetKind: 'How the target is drawn.',
@@ -53,6 +54,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'The row label is "verb, target, status text"; the status icon and the glyph are aria-hidden.',
       'A row with a result is a disclosure button with aria-expanded.',
+      'ToolCallOutput is a tab stop only while its text overflows, so a keyboard can scroll it.',
     ],
   },
 });

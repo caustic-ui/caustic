@@ -48,6 +48,7 @@ type ItemCaseProps = Pick<
   | 'expanded'
   | 'defaultExpanded'
   | 'onExpandedChange'
+  | 'revealOn'
   | 'status'
   | 'meta'
   | 'onClick'
@@ -70,6 +71,7 @@ function Cases(
       onClick,
       onSelect,
       onExpandedChange,
+      revealOn,
       onAdd,
       ...rest
     } = raw;
@@ -86,7 +88,7 @@ function Cases(
               status,
               meta,
             })}
-            {...defined({ expanded })}
+            {...defined({ expanded, revealOn })}
             defaultExpanded={defaultExpanded ?? true}
             {...defined({ onClick, onSelect, onExpandedChange })}
             sub={projectsSub}

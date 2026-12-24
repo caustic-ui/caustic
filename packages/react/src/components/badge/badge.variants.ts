@@ -20,10 +20,10 @@ type BadgeVariantAxes = {
 // tone category has no compounds of its own: Badge adds the category classes (categoryTagClass, or the token slots of
 // badgeCategoryTokenClass) after these, so the neutral and status compounds never apply to a category badge.
 // radius: full (pill) by default; xs is the square tag. size is the tag scale shared with Chip: height 20 / 24 / 28 / 32,
-// text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 14 / 14 / 16. Default xs (a badge sits beside text).
+// text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 14 / 14 / 16 / 16 (the text role's own). Default xs (a badge sits beside text).
 // lead adds its padding in compounds, so ps/pe never stack with px.
 export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
-  'inline-flex shrink-0 items-center gap-4 whitespace-nowrap font-ui font-medium',
+  'inline-flex shrink-0 items-center gap-icon-text-sm whitespace-nowrap font-ui font-medium',
   {
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '', category: '' },
@@ -32,14 +32,14 @@ export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
       size: {
         xs: 'h-control-xs text-caption',
         sm: 'h-control-sm text-small',
-        md: 'h-control-md gap-4 text-body',
-        lg: 'h-control-lg gap-8 text-body',
+        md: 'h-control-md text-body',
+        lg: 'h-control-lg gap-icon-text text-body',
       },
-      lead: { false: '', true: 'gap-4 ps-4 pe-8' },
+      lead: { false: '', true: 'gap-icon-text-sm ps-4 pe-8' },
     },
     compoundVariants: [
-      { lead: false, size: 'xs', className: 'px-8' },
-      { lead: false, size: 'sm', className: 'px-8' },
+      { lead: false, size: 'xs', className: 'px-chip' },
+      { lead: false, size: 'sm', className: 'px-chip' },
       { lead: false, size: 'md', className: 'px-12' },
       { lead: false, size: 'lg', className: 'px-16' },
       { tone: 'neutral', variant: 'soft', className: 'bg-surface-muted text-text-secondary' },
@@ -84,12 +84,17 @@ export const badgeVariants: VariantFn<BadgeVariantAxes> = cva(
 
 type BadgeIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; token?: boolean };
 
-/** Leading icon: 12 / 14 / 14 / 16px across xs / sm / md / lg. In the token form it takes text.tertiary. */
+/** Leading icon: 14 / 14 / 16 / 16px across xs / sm / md / lg, by the badge's text role. In the token form it takes text.tertiary. */
 export const badgeIconVariants: VariantFn<BadgeIconVariantAxes> = cva(
   'inline-flex shrink-0 items-center justify-center [&_svg]:size-full',
   {
     variants: {
-      size: { xs: 'size-icon-xs', sm: 'size-icon-sm', md: 'size-icon-sm', lg: 'size-icon-md' },
+      size: {
+        xs: 'size-icon-caption',
+        sm: 'size-icon-small',
+        md: 'size-icon-body',
+        lg: 'size-icon-body',
+      },
       token: { false: '', true: 'text-text-tertiary' },
     },
     defaultVariants: { size: 'xs', token: false },
@@ -112,7 +117,7 @@ type BadgeTokenVariantAxes = {
  * variant: soft = fill + edge (default); outline = edge only.
  */
 export const badgeTokenVariants: VariantFn<BadgeTokenVariantAxes> = cva(
-  'inline-flex shrink-0 items-center gap-4 whitespace-nowrap',
+  'inline-flex shrink-0 items-center gap-icon-text-sm whitespace-nowrap',
   {
     variants: {
       tone: {

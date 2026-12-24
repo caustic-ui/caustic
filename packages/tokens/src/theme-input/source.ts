@@ -50,6 +50,18 @@ export function tokenSizes(name: string): Record<string, number> | undefined {
   return isRecord(value) ? numberRecord(value) : undefined;
 }
 
+/** `densitySpace.<level>`: the space variables density sets (name without `--cs-`) in px, at a level from -2 to 2. */
+export function tokenDensitySpace(level: number): Record<string, number> {
+  return numberRecord(required(group('densitySpace')[String(level)], `densitySpace.${level}`));
+}
+
+/** The space roles that read another role's variable: alias → role. */
+export function tokenSpaceAliases(): readonly (readonly [alias: string, role: string])[] {
+  return Object.entries(group('spaceRoleScale')).flatMap(([role, spec]) =>
+    isRecord(spec) && typeof spec['alias'] === 'string' ? [[role, spec['alias']] as const] : [],
+  );
+}
+
 /** Every `type.<role>` in token order. */
 export function tokenTypeRoles(): readonly (readonly [role: string, spec: TypeRole])[] {
   const out: (readonly [string, TypeRole])[] = [];
@@ -67,6 +79,21 @@ export function tokenTypeRoles(): readonly (readonly [role: string, spec: TypeRo
     }
   }
   return out;
+}
+
+/** `iconTextRatio` and the icon scale: what sizes an icon from the text beside it. */
+export function tokenIconSizing(): {
+  readonly ratio: number;
+  readonly steps: readonly (readonly [step: string, px: number])[];
+  /** Roles that have an icon-only size: one step more than the icon beside their text. */
+  readonly onlyRoles: readonly string[];
+} {
+  const ratio = isRecord(values) ? values['iconTextRatio'] : undefined;
+  return {
+    ratio: required(typeof ratio === 'number' ? ratio : undefined, 'iconTextRatio'),
+    steps: Object.entries(required(tokenSizes('icon'), 'size.icon')),
+    onlyRoles: Object.keys(group('iconOnlyPair')),
+  };
 }
 
 /** `corner`: the --cs-corner-scale for squircle corners and for the best-fit circular arc. */
@@ -124,6 +151,25 @@ export function tokenThemeSpec(mode: 'light' | 'dark', name: string): string | u
   const theme = group('themes')[mode];
   const spec = isRecord(theme) ? theme[name] : undefined;
   return typeof spec === 'string' ? spec : undefined;
+}
+
+/** The alpha of the `field-edge` token in percent: the edge of a soft field, 0 where the theme draws none. */
+export function tokenFieldEdge(mode: 'light' | 'dark'): number {
+  const spec = required(tokenThemeSpec(mode, 'field-edge'), `themes.${mode}.field-edge`);
+  return Math.round(Number(spec.split('/')[1] ?? 1) * 100);
+}
+
+/** `toneStates.<name>`: a tone state face as [face token, ink token, mix step toward the ink in OKLab]. */
+export function tokenToneState(
+  name: string,
+): readonly [face: string, ink: string, step: number] | undefined {
+  const value = group('toneStates')[name];
+  if (!Array.isArray(value)) return undefined;
+  const items: readonly unknown[] = value;
+  const [face, ink, step] = items;
+  return typeof face === 'string' && typeof ink === 'string' && typeof step === 'number'
+    ? [face, ink, step]
+    : undefined;
 }
 
 /** A contrast rule of the token build: foreground, background ("a@b" is a over b), minimum, note, level. */

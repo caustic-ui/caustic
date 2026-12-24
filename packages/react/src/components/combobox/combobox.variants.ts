@@ -36,13 +36,13 @@ type ComboboxListboxVariantAxes = { mode?: 'inline' | 'popup'; grouped?: boolean
 export const comboboxListboxVariants: VariantFn<ComboboxListboxVariantAxes> = cva('grid min-w-0', {
   variants: {
     mode: { inline: 'max-h-listbox-max overflow-y-auto', popup: '' },
-    grouped: { true: 'gap-4', false: 'gap-4' },
+    grouped: { true: 'gap-4', false: 'gap-options' },
   },
   defaultVariants: { mode: 'inline', grouped: false },
 });
 
 /** One group: heading, then its options 4px apart (the surface padding). */
-export const comboboxGroupVariants: StaticVariantFn = cva('grid gap-4');
+export const comboboxGroupVariants: StaticVariantFn = cva('grid gap-options');
 
 /**
  * Option state on top of the menu item anatomy: the chosen option takes the light fill-selected and keeps its text
@@ -54,20 +54,20 @@ export const comboboxGroupVariants: StaticVariantFn = cva('grid gap-4');
 export const comboboxOptionVariants: StaticVariantFn = cva([
   // Height, padding and gap come from the option row scale (menuItemVariants size = optionRowSize); the row grows from its
   // min-height with two-line content. Selected is the same fill-selected as Menu and Select.
-  'px-12 py-4',
+  'px-option py-step-4',
   'data-[selected]:not-data-[disabled]:bg-fill-selected',
   'data-[selected]:not-data-[disabled]:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] data-[selected]:not-data-[disabled]:data-[highlighted]:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
   'data-[disabled]:data-[selected]:bg-surface-muted',
 ]);
 
-/** Leading swatch, icon or tile: 16px icons. Tertiary; secondary on the chosen option; disabled on a disabled option, which never takes the chosen colour. Direct icons only, so a tile keeps its own glyph size. */
+/** Leading swatch, icon or tile: icons take the size of the option's text. Tertiary; secondary on the chosen option; disabled on a disabled option, which never takes the chosen colour. Direct icons only, so a tile keeps its own glyph size. */
 export const comboboxLeadingVariants: StaticVariantFn = cva(
-  'inline-flex shrink-0 items-center justify-center text-text-tertiary group-data-[selected]:not-group-data-[disabled]:text-text-secondary group-data-[disabled]:text-text-disabled [&>svg]:size-icon-md',
+  'inline-flex shrink-0 items-center justify-center text-text-tertiary group-data-[selected]:not-group-data-[disabled]:text-text-secondary group-data-[disabled]:text-text-disabled [&>svg]:size-icon-body',
 );
 
 /** Label and description on one baseline (owner 2026-10-28, model menu): the label keeps its width, the description truncates first. */
 export const comboboxTextVariants: StaticVariantFn = cva(
-  'flex min-w-0 flex-1 items-baseline gap-8',
+  'flex min-w-0 flex-1 items-baseline gap-chips',
 );
 
 export const comboboxLabelVariants: StaticVariantFn = cva('max-w-full shrink-0 truncate');
@@ -86,9 +86,9 @@ export const comboboxCheckVariants: VariantFn<ComboboxCheckVariantAxes> = cva(
     variants: {
       end: { true: 'ms-auto', false: '' },
       size: {
-        sm: '[&_svg]:size-icon-sm',
-        md: '[&_svg]:size-icon-md',
-        lg: '[&_svg]:size-icon-md',
+        sm: '[&_svg]:size-icon-body',
+        md: '[&_svg]:size-icon-body',
+        lg: '[&_svg]:size-icon-body',
       },
     },
     defaultVariants: { end: true, size: 'md' },
@@ -106,7 +106,7 @@ export const comboboxBadgeVariants: StaticVariantFn = cva('inline-flex shrink-0 
 type ComboboxEmptyVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
 export const comboboxEmptyVariants: VariantFn<ComboboxEmptyVariantAxes> = cva(
-  'flex items-center px-12 text-body text-pretty text-text-tertiary',
+  'flex items-center px-option text-body text-pretty text-text-tertiary',
   {
     variants: {
       size: { sm: optionRowSize.sm, md: optionRowSize.md, lg: optionRowSize.lg },
@@ -122,7 +122,7 @@ type ComboboxPanelVariantAxes = { inline?: boolean; width?: 'trigger' | 'content
  * and the footer. Parent gap owns the separation between search, listbox and footer. The panel is as wide as the trigger.
  */
 export const comboboxPanelVariants: VariantFn<ComboboxPanelVariantAxes> = cva(
-  'flex min-w-0 flex-col gap-8 p-4',
+  'flex min-w-0 flex-col gap-8 p-tray',
   {
     variants: {
       // The panel is as wide as the trigger. In place there is no Radix trigger variable: it follows the width of the combobox, which is the trigger's.
@@ -155,7 +155,7 @@ export const comboboxPanelVariants: VariantFn<ComboboxPanelVariantAxes> = cva(
 export const comboboxSearchVariants: StaticVariantFn = cva('text-body');
 
 /** Footer rows after the listbox, 2px apart and 2px under it. */
-export const comboboxFooterVariants: StaticVariantFn = cva('grid gap-4');
+export const comboboxFooterVariants: StaticVariantFn = cva('grid gap-options');
 
 type ComboboxRowVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 
@@ -166,7 +166,7 @@ type ComboboxRowVariantAxes = { size?: 'sm' | 'md' | 'lg' };
 export const comboboxRowVariants: VariantFn<ComboboxRowVariantAxes> = cva(
   [
     'flex w-full min-w-0 cursor-pointer items-center rounded-sm text-left text-body text-text-tertiary outline-none',
-    'hover:bg-fill-hover focus-visible:bg-fill-hover focus-visible:shadow-focus transition-control press',
+    'hover:bg-fill-hover focus-visible:bg-fill-hover focus-visible:focus-ring transition-control press',
   ],
   {
     variants: {

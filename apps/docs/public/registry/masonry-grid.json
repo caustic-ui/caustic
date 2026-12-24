@@ -3,7 +3,7 @@
   "id": "masonry-grid",
   "kind": "component",
   "title": "masonry-grid",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "components/masonry-grid/index.ts",
@@ -17,8 +17,8 @@
     },
     {
       "path": "components/masonry-grid/masonry-grid.variants.ts",
-      "content": "import { cva } from 'class-variance-authority';\nimport type { VariantFn } from '../../lib/cva-types.ts';\n\n/** Maximum desktop column count for the responsive multi-column masonry flow. */\nexport type MasonryGridColumns = 2 | 3 | 4;\n\n/** Horizontal and vertical gutter size between masonry items on the canonical spacing ladder. */\nexport type MasonryGridGap = 'sm' | 'md' | 'lg' | 'xl';\n\ntype MasonryGridVariantAxes = {\n  columns?: MasonryGridColumns;\n  gap?: MasonryGridGap;\n};\n\n/**\n * Pure CSS multi-column masonry container. Uses column-gap for horizontal gutters paired with matching\n * child bottom padding and a negative bottom bleed so column rhythm matches standard grids cleanly.\n */\nexport const masonryGridVariants: VariantFn<MasonryGridVariantAxes> = cva('w-full min-w-0', {\n  variants: {\n    columns: {\n      2: 'columns-1 min-[640px]:columns-2',\n      3: 'columns-1 min-[640px]:columns-2 min-[1024px]:columns-3',\n      4: 'columns-1 min-[640px]:columns-2 min-[1024px]:columns-4',\n    },\n    gap: {\n      sm: 'gap-x-8 -mb-8 [&>*]:pb-8',\n      md: 'gap-x-12 -mb-12 [&>*]:pb-12',\n      lg: 'gap-x-16 -mb-16 [&>*]:pb-16',\n      xl: 'gap-x-24 -mb-24 [&>*]:pb-24',\n    },\n  },\n  defaultVariants: {\n    columns: 3,\n    gap: 'lg',\n  },\n});\n\n/** Single item wrapper inside MasonryGrid that prevents fragmentation across columns. */\nexport const masonryItemVariants: VariantFn<Record<string, never>> = cva(\n  'block w-full min-w-0 break-inside-avoid',\n);\n",
-      "sha256": "de44254bb6c26d2091558e01cd0bb2bf78065fb74f74106e48b1281d76bf306c"
+      "content": "import { cva } from 'class-variance-authority';\nimport type { VariantFn } from '../../lib/cva-types.ts';\n\n/** Maximum desktop column count for the responsive multi-column masonry flow. */\nexport type MasonryGridColumns = 2 | 3 | 4;\n\n/** Horizontal and vertical gutter size between masonry items on the canonical spacing ladder. */\nexport type MasonryGridGap = 'sm' | 'md' | 'lg' | 'xl';\n\ntype MasonryGridVariantAxes = {\n  columns?: MasonryGridColumns;\n  gap?: MasonryGridGap;\n};\n\n/**\n * Pure CSS multi-column masonry container. Uses column-gap for horizontal gutters paired with matching\n * child bottom padding and a negative bottom bleed so column rhythm matches standard grids cleanly.\n */\nexport const masonryGridVariants: VariantFn<MasonryGridVariantAxes> = cva('w-full min-w-0', {\n  variants: {\n    columns: {\n      2: 'columns-1 min-[640px]:columns-2',\n      3: 'columns-1 min-[640px]:columns-2 min-[1024px]:columns-3',\n      4: 'columns-1 min-[640px]:columns-2 min-[1024px]:columns-4',\n    },\n    gap: {\n      sm: 'gap-x-step-8 -mb-step-8 [&>*]:pb-step-8',\n      md: 'gap-x-step-12 -mb-step-12 [&>*]:pb-step-12',\n      lg: 'gap-x-cards -mb-cards [&>*]:pb-cards',\n      xl: 'gap-x-layout-gap-xl -mb-layout-gap-xl [&>*]:pb-layout-gap-xl',\n    },\n  },\n  defaultVariants: {\n    columns: 3,\n    gap: 'lg',\n  },\n});\n\n/** Single item wrapper inside MasonryGrid that prevents fragmentation across columns. */\nexport const masonryItemVariants: VariantFn<Record<string, never>> = cva(\n  'block w-full min-w-0 break-inside-avoid',\n);\n",
+      "sha256": "3ab19ff93830c21fc49c87e2b0014fefd4fde354b87ef1399aa213aa69320251"
     }
   ],
   "dependencies": {

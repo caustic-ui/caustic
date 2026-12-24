@@ -25,18 +25,19 @@ export const entry: CatalogEntryInput = defineEntry({
       'Render the child element as the card (an li inside a ul, an article) instead of a div; its children are the card content.',
     badge:
       'CardHeader: one short Badge at the end of the header row (slot badge). Absent renders nothing; the header is unchanged.',
-    variant: 'The emphasis. See the variant axis.',
+    variant:
+      'The emphasis: surface on the page, ghost inside another surface unless set. See the variant axis.',
     radius: 'Root corner radius (radius token).',
     shadow:
       'Root elevation (elevation token). An elevation replaces the resting line (one depth cue).',
-    size: 'Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).',
+    size: 'Inset / header to body / between blocks / body to footer: xs 12 / 12 / 8 / 8, sm 16 / 12 / 12 / 8, md 24 / 20 / 16 / 12, lg 32 / 28 / 24 / 16. A divided footer has equal space above and below its line: 12, 16, 24, 24.',
     headerAlign: 'CardHeader alignment.',
     footer: 'CardFooter layout.',
     children: 'Parts: header, body, footer, or any other section.',
   },
   variants: {
     variant:
-      'Emphasis: surface (default) is a borderless matte bg-surface container separated by luminance; outline is a transparent schematic container with a crisp 1px border (hover:border-strong).',
+      'Emphasis: surface (default on the page) is a borderless matte bg-surface container separated by luminance; ghost (default inside a Dialog, Sheet, Popover, SidePanel, FloatingPanel, SettingsList or WellCard panel) has no fill, edge or inset, so its content lines up with the surface around it; outline is a transparent schematic container with a crisp 1px border (hover:border-strong).',
     radius:
       'Root corner radius by radius token. md (14) is the card default. Cards take no full corner.',
     shadow: 'Root elevation for a floating card. none keeps the flat matte surface.',

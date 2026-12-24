@@ -1,5 +1,6 @@
 'use client';
 import type { ReactNode, JSX } from 'react';
+import type { RevealOn } from '../../hooks/use-reveal.ts';
 import type { BlockRadius, Size } from '../../lib/common-props.ts';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion.tsx';
 
@@ -15,6 +16,8 @@ export interface DisclosureProps {
   /** Uncontrolled initial open state. */
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
+  /** Opens the section when it is set: `attention` for something that waits for the person or failed, `navigate` for a link or a search result inside. It never closes it; from there the person decides. */
+  revealOn?: RevealOn | undefined;
   /** Header row height and type: xs 28, sm 32 (default), md 48, lg 56 with larger type. */
   size?: Exclude<Size, 'xl'> | undefined;
   /** Corner radius of the header hover fill. Default sm. */
@@ -37,6 +40,7 @@ export function Disclosure({
   open,
   defaultOpen,
   onOpenChange,
+  revealOn,
   size = 'sm',
   radius = 'sm',
   disabled,
@@ -55,10 +59,10 @@ export function Disclosure({
       className={className}
       {...(controlled !== undefined
         ? { value: controlled }
-        : { defaultValue: defaultOpen ? 'item' : '' })}
+        : { defaultValue: defaultOpen || revealOn !== undefined ? 'item' : '' })}
       onValueChange={(next) => onOpenChange?.(next === 'item')}
     >
-      <AccordionItem value="item" className="border-b-0">
+      <AccordionItem value="item" revealOn={disabled ? undefined : revealOn} className="border-b-0">
         <AccordionTrigger
           chevron="start"
           icon={icon}

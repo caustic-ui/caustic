@@ -43,7 +43,7 @@ import {
   DEFAULT_FAMILY,
   DEFAULT_FONT,
   DEFAULT_HUES,
-  DEFAULT_MODE,
+  DEFAULT_MODES,
   DEFAULT_THEME,
   DENSITY_LABELS,
   FILE_WEIGHTS,
@@ -57,6 +57,7 @@ import {
   colourVars,
   cornerFactor,
   densitySizes,
+  densitySpace,
   familyFromFile,
   fileWeightOf,
   filesOf,
@@ -109,6 +110,7 @@ const WEIGHT_LABEL: Readonly<Record<HeadingWeight, string>> = {
   0: 'Default',
   400: 'Regular',
   500: 'Medium',
+  600: 'Semibold',
 };
 
 /** Lightness of what a tint colours, per appearance: the colour a strength thumb shows. */
@@ -1064,9 +1066,9 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
           <>
             <ResetButton
               label={`Reset depth, ${mode}`}
-              dirty={state[mode].depth !== DEFAULT_MODE.depth}
+              dirty={state[mode].depth !== DEFAULT_MODES[mode].depth}
               onReset={() =>
-                patch((now) => withMode(now, now.focus, { depth: DEFAULT_MODE.depth }))
+                patch((now) => withMode(now, now.focus, { depth: DEFAULT_MODES[now.focus].depth }))
               }
             />
             <LockToggle id="depth" what="depth" state={state} />
@@ -1096,13 +1098,53 @@ function ShapeTab({ state }: { state: ThemeState }): JSX.Element {
           }
         />
       </Section>
+
+      <Section
+        title="Field edge"
+        scope={mode}
+        hint="The line around a field at rest. Light needs none; dark takes one faint line."
+        actions={
+          <ResetButton
+            label={`Reset field edge, ${mode}`}
+            dirty={state[mode].fieldEdge !== DEFAULT_MODES[mode].fieldEdge}
+            onReset={() =>
+              patch((now) =>
+                withMode(now, now.focus, { fieldEdge: DEFAULT_MODES[now.focus].fieldEdge }),
+              )
+            }
+          />
+        }
+      >
+        <div
+          aria-hidden="true"
+          data-theme={mode}
+          style={cssVars(colourVars(state, mode))}
+          className="flex rounded-md bg-bg p-16"
+        >
+          <span className="min-w-0 flex-1 truncate rounded-md bg-bg-sunken p-12 text-caption text-text-secondary shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]">
+            Field
+          </span>
+        </div>
+        <ParamRow
+          label="Edge"
+          name={`Field edge strength, ${mode}`}
+          value={state[mode].fieldEdge}
+          min={RANGE.fieldEdge.min}
+          max={RANGE.fieldEdge.max}
+          step={RANGE.fieldEdge.step}
+          unit="%"
+          onChange={(value) =>
+            patch((now) => withMode(now, now.focus, { fieldEdge: value }), `field-edge-${mode}`)
+          }
+        />
+      </Section>
     </>
   );
 }
 
 // ── Density ──────────────────────────────────────────────────────────────────
 
-const DENSITY_SAMPLES: readonly {
+const DENSITY_HEIGHTS: readonly {
   readonly group: 'control' | 'field' | 'row';
   readonly label: string;
 }[] = [
@@ -1111,12 +1153,22 @@ const DENSITY_SAMPLES: readonly {
   { group: 'row', label: 'Row' },
 ] as const;
 
+/** Space variables the panel shows, by their name in the tokens: one inside a surface, the rest between surfaces. */
+const DENSITY_SPACES: readonly { readonly name: string; readonly label: string }[] = [
+  { name: 'pad-card', label: 'Card padding' },
+  { name: 'space-cards', label: 'Between cards' },
+  { name: 'space-sections', label: 'Between sections' },
+  { name: 'space-page-sections', label: 'Between page sections' },
+  { name: 'pad-page', label: 'Page padding' },
+] as const;
+
 function DensityTab({ state }: { state: ThemeState }): JSX.Element {
   const sizes = densitySizes(state.density);
+  const space = densitySpace(state.density);
   return (
     <Section
       title="Density"
-      hint="Sets control, field and row heights. Spacing and layout stay as they are."
+      hint="Below Regular, controls and spacing get smaller together. Above Regular, only the space between surfaces grows."
       actions={
         <>
           <ResetButton
@@ -1138,12 +1190,17 @@ function DensityTab({ state }: { state: ThemeState }): JSX.Element {
           patch((now) => ({ ...now, density: value + RANGE.density.min }), 'density')
         }
       />
-      <ListDescription aria-label="Medium control heights" size="xs" flush>
-        {DENSITY_SAMPLES.map((sample) => (
+      <ListDescription aria-label="Sizes at this density" size="xs" flush>
+        {DENSITY_HEIGHTS.map((sample) => (
           <ListDescriptionRow key={sample.group} term={`${sample.label}, medium`}>
             <span className="tabular-nums">
               {sizes.find((size) => size.group === sample.group && size.step === 'md')?.px ?? 0}px
             </span>
+          </ListDescriptionRow>
+        ))}
+        {DENSITY_SPACES.map((sample) => (
+          <ListDescriptionRow key={sample.name} term={sample.label}>
+            <span className="tabular-nums">{space[sample.name] ?? 0}px</span>
           </ListDescriptionRow>
         ))}
       </ListDescription>

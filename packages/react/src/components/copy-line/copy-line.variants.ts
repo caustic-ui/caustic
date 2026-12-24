@@ -5,7 +5,9 @@ import {
   type BlockRadius,
   type Radius,
 } from '../../lib/common-props.ts';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // The copy well holds mono text and a concentric copy IconButton at the end. CopyLine is one line (field family
 // heights 28, 32, 36 and 40); CodeBlock is several lines in the same well (padding 8, 12, 16 and 24).
@@ -42,7 +44,7 @@ export const copyLineVariants: VariantFn<CopyLineVariantAxes> = cva(
       variant: wellFace,
       radius: radiusClass,
     },
-    defaultVariants: { size: 'md', variant: 'soft', radius: 'md' },
+    defaultVariants: { size: 'md', variant: emphasisDefault.CopyLine, radius: 'md' },
   },
 );
 
@@ -50,7 +52,10 @@ type CopyLineTextVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /** The CopyLine text: one line, never wraps, scrolls sideways. xs and sm use the small code step. */
 export const copyLineText: VariantFn<CopyLineTextVariantAxes> = cva(
-  'min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-xs font-mono text-text outline-none focus-visible:shadow-focus',
+  [
+    'min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-xs font-mono text-text',
+    regionFocusClass,
+  ],
   {
     variants: {
       size: {
@@ -74,7 +79,7 @@ export const codeBlockFrameVariants: VariantFn<CodeBlockFrameVariantAxes> = cva(
       variant: wellFace,
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'soft', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.CodeBlock, radius: 'md' },
   },
 );
 
@@ -87,7 +92,7 @@ type CodeBlockTextVariantAxes = {
 /** CodeBlock code area: padding by size, 40px kept clear at the end for the floating copy button (no header), or flush under the
  *  header row (headed). The height limit is the --copy-line-max-h custom property, set inline from the maxHeight prop (CSS custom properties only). */
 export const codeBlockTextVariants: VariantFn<CodeBlockTextVariantAxes> = cva(
-  'm-0 max-h-(--copy-line-max-h) overflow-auto rounded-xs font-mono text-text outline-none focus-visible:shadow-focus',
+  ['m-0 max-h-(--copy-line-max-h) overflow-auto rounded-xs font-mono text-text', regionFocusClass],
   {
     variants: {
       size: {

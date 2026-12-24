@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { gapClass, radiusClass, type Radius, type Gap } from '../../lib/common-props.ts';
 import { optionRowSize } from '../menu/menu.variants.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Rows take the option row scale (optionRowSize, shared with Menu and Select): xs 28, sm 32, md 36,
 // lg 40. The landmark publishes the row's inline padding, gap and icon width per size (--nav-pad, --nav-gap, --nav-icon), so
@@ -21,21 +22,21 @@ type NavListVariantAxes = {
  * variant: ghost (default, bare Polar sidebar list with bg-fill-selected active item) or soft (subtle matte bg-surface container).
  * size sets the row scale and publishes the item icon width and inline padding (--nav-icon, --nav-pad, --nav-gap).
  */
-export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full gap-4', {
+export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full gap-options', {
   variants: {
     kind: { navigation: '', pages: '', sessions: '' },
     variant: {
       ghost: '',
-      soft: 'bg-surface p-4',
+      soft: 'bg-surface p-tray',
     },
     size: {
-      xs: '[--nav-icon:var(--cs-icon-sm)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
-      sm: '[--nav-icon:var(--cs-icon-md)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
-      md: '[--nav-icon:var(--cs-icon-md)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
-      lg: '[--nav-icon:var(--cs-icon-lg)] [--nav-pad:calc(var(--spacing)*16)] [--nav-gap:calc(var(--spacing)*12)]',
+      xs: '[--nav-icon:var(--cs-icon-small)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
+      sm: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
+      md: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
+      lg: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*16)] [--nav-gap:calc(var(--spacing)*12)]',
     },
   },
-  defaultVariants: { kind: 'navigation', variant: 'ghost', size: 'md' },
+  defaultVariants: { kind: 'navigation', variant: emphasisDefault.NavList, size: 'md' },
 });
 
 type NavListFrameVariantAxes = { radius?: Radius };
@@ -72,14 +73,14 @@ export const navListHeading: VariantFn<NavListHeadingVariantAxes> = cva(
 type NavListHeadingActionVariantAxes = { kind?: 'navigation' | 'pages' | 'sessions' };
 
 /**
- * The heading action wrapper. The IconButton xs box is 28 (control-md) around a 14 glyph, so with the box on the row's end
- * padding the glyph would sit 7px inside the counts and chevrons. The wrapper pulls the box out by that 7px,
- * (control-md − icon-sm) / 2, and matches the heading's 1lh height so the glyph's end edge lands on the item column without
+ * The heading action wrapper. The IconButton xs box is 28 (control-md) around a 16 glyph, so with the box on the row's end
+ * padding the glyph would sit 6px inside the counts and chevrons. The wrapper pulls the box out by that 6px,
+ * (control-md − icon-only-small) / 2, and matches the heading's 1lh height so the glyph's end edge lands on the item column without
  * inflating the heading band; the hit area is unchanged.
  * pages keeps page-list's header: the button box ends on the column edge.
  */
 /** The end of the heading row: the count and the action, pushed to the end with no class from the consumer. */
-export const navListHeadingEnd: StaticVariantFn = cva('ms-auto inline-flex items-center gap-8');
+export const navListHeadingEnd: StaticVariantFn = cva('ms-auto inline-flex items-center gap-chips');
 
 /** The count in the heading row: quiet, tabular. */
 export const navListHeadingCount: StaticVariantFn = cva('tabular-nums');
@@ -89,9 +90,9 @@ export const navListHeadingAction: VariantFn<NavListHeadingActionVariantAxes> = 
   {
     variants: {
       kind: {
-        navigation: '-me-[calc((var(--cs-control-md)-var(--cs-icon-sm))/2)]',
+        navigation: '-me-[calc((var(--cs-control-md)-var(--cs-icon-only-small))/2)]',
         pages: '',
-        sessions: '-me-[calc((var(--cs-control-md)-var(--cs-icon-sm))/2)]',
+        sessions: '-me-[calc((var(--cs-control-md)-var(--cs-icon-only-small))/2)]',
       },
     },
     defaultVariants: { kind: 'navigation' },
@@ -100,16 +101,13 @@ export const navListHeadingAction: VariantFn<NavListHeadingActionVariantAxes> = 
 
 type NavListGroupVariantAxes = { kind?: 'navigation' | 'pages' | 'sessions'; gap?: Gap };
 
-/** A run of items. gap sets the space between them; auto keeps the default spacing for each kind (4px; sessions 1px). */
+/** A run of items. gap sets the space between them; auto is the options role (4px) for every kind. */
 export const navListGroup: VariantFn<NavListGroupVariantAxes> = cva('m-0 grid list-none p-0', {
   variants: {
     kind: { navigation: '', pages: '', sessions: '' },
     gap: gapClass,
   },
-  compoundVariants: [
-    { gap: 'auto', kind: ['navigation', 'pages'], className: 'gap-4' },
-    { gap: 'auto', kind: 'sessions', className: 'gap-px' },
-  ],
+  compoundVariants: [{ gap: 'auto', className: 'gap-options' }],
   defaultVariants: { kind: 'navigation', gap: 'auto' },
 });
 
@@ -128,7 +126,7 @@ export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
     'group flex w-full cursor-pointer items-center text-start font-ui no-underline outline-none ease-out',
     'hover:bg-fill-hover',
     'aria-[current=page]:font-medium aria-[current=page]:text-text',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
   ],
   {
     variants: {
@@ -158,7 +156,7 @@ export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
       { kind: 'sessions', size: 'md', className: 'text-body' },
       { kind: 'sessions', size: 'lg', className: 'text-body' },
     ],
-    defaultVariants: { kind: 'navigation', variant: 'ghost', size: 'md' },
+    defaultVariants: { kind: 'navigation', variant: emphasisDefault.NavList, size: 'md' },
   },
 );
 
@@ -167,7 +165,7 @@ type NavListIconVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
-/** Leading glyph: 14 (xs), 16 (sm, md), 20 (lg) in the row colour. pages: 14 (xs, sm) and 16 (md, lg) in text-tertiary. */
+/** Leading glyph, sized by the row's text: 14 (xs), 16 (sm, md, lg) in the row colour. pages: 14 (xs, sm) and 16 (md, lg) in text-tertiary. */
 export const navListIcon: VariantFn<NavListIconVariantAxes> = cva(
   'inline-grid shrink-0 place-items-center [&_svg]:size-full',
   {
@@ -176,11 +174,14 @@ export const navListIcon: VariantFn<NavListIconVariantAxes> = cva(
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      { kind: ['navigation', 'sessions'], size: 'xs', className: 'size-icon-sm' },
-      { kind: ['navigation', 'sessions'], size: ['sm', 'md'], className: 'size-icon-md' },
-      { kind: ['navigation', 'sessions'], size: 'lg', className: 'size-icon-lg' },
-      { kind: 'pages', size: ['xs', 'sm'], className: 'size-icon-sm' },
-      { kind: 'pages', size: ['md', 'lg'], className: 'size-icon-md' },
+      { kind: ['navigation', 'sessions'], size: 'xs', className: 'size-icon-small' },
+      {
+        kind: ['navigation', 'sessions'],
+        size: ['sm', 'md', 'lg'],
+        className: 'size-icon-body',
+      },
+      { kind: 'pages', size: ['xs', 'sm'], className: 'size-icon-small' },
+      { kind: 'pages', size: ['md', 'lg'], className: 'size-icon-body' },
     ],
     defaultVariants: { kind: 'navigation', size: 'md' },
   },
@@ -227,8 +228,8 @@ export const navListOrb: VariantFn<NavListOrbVariantAxes> = cva('', {
 
 export const navListDot: StaticVariantFn = cva('size-radio-dot rounded-full bg-current');
 
-/** Done check: icon-sm with a heavier stroke (2.5) so it holds its own next to the dots and the orb. */
-export const navListCheck: StaticVariantFn = cva('size-icon-sm animate-pop stroke-[2.5]');
+/** Done check: the row's icon size with a heavier stroke (2.5) so it holds its own next to the dots and the orb. */
+export const navListCheck: StaticVariantFn = cva('size-icon-body animate-pop stroke-[2.5]');
 
 type NavListCountVariantAxes = {
   hot?: boolean;
@@ -276,10 +277,10 @@ export const navListChevron: VariantFn<NavListChevronVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'size-icon-sm',
-        sm: 'size-icon-sm',
-        md: 'size-icon-md',
-        lg: 'size-icon-md',
+        xs: 'size-icon-small',
+        sm: 'size-icon-body',
+        md: 'size-icon-body',
+        lg: 'size-icon-body',
       },
     },
     defaultVariants: { size: 'md' },
@@ -289,18 +290,18 @@ export const navListChevron: VariantFn<NavListChevronVariantAxes> = cva(
 type NavListSubVariantAxes = { depth?: 2 | 3 };
 
 /**
- * A nested list. Up to three levels: depth 2 under a top-level item, depth 3 under a sub-item. Each draws
- * a 1px guide down its whole height in text-secondary. Depth 2 starts one tree indent before the parent label (the row's
- * padding + gap + icon, less the tree indent), so its rows' text lands under the parent label; its guide sits under the
- * centre of the parent icon. Depth 3 rows start one tree indent further, and its guide 4px before them.
+ * A nested list. Up to three levels: depth 2 under a top-level item, depth 3 under a sub-item. The indent alone shows the
+ * level, with no line beside it (Railed Nesting). Depth 2 starts one tree indent before the parent label (the row's
+ * padding + gap + icon, less the tree indent), so its rows' text lands under the parent label. Depth 3 rows start one tree
+ * indent further.
  */
 export const navListSub: VariantFn<NavListSubVariantAxes> = cva(
-  'relative m-0 grid list-none gap-4 pb-0 pe-0 pt-4 before:pointer-events-none before:absolute before:bottom-0 before:top-4 before:w-px before:bg-border-subtle',
+  'relative m-0 grid list-none gap-options pb-0 pe-0 pt-options',
   {
     variants: {
       depth: {
-        2: 'ps-[calc(var(--nav-pad)+var(--nav-gap)+var(--nav-icon,var(--cs-icon-md))-var(--cs-size-tree-indent))] before:start-[calc(var(--nav-pad)+var(--nav-icon,var(--cs-icon-md))/2-0.5px)]',
-        3: 'ps-tree-indent before:start-[calc(var(--cs-size-tree-indent)-var(--spacing)-0.5px)]',
+        2: 'ps-[calc(var(--nav-pad)+var(--nav-gap)+var(--nav-icon,var(--cs-icon-body))-var(--cs-size-tree-indent))]',
+        3: 'ps-tree-indent',
       },
     },
     defaultVariants: { depth: 2 },
@@ -323,7 +324,8 @@ export const navListSubLink: VariantFn<NavListSubLinkVariantAxes> = cva(
     'transition-control',
     'hover:bg-fill-hover hover:text-text',
     'aria-[current=page]:font-medium aria-[current=page]:text-text',
-    'focus-visible:shadow-focus',
+    // The opening group clips its sides, so the band sits inside the edge.
+    'focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
   ],
   {
     variants: {
@@ -341,6 +343,6 @@ export const navListSubLink: VariantFn<NavListSubLinkVariantAxes> = cva(
       // parent label on level 2 and one tree indent further on level 3.
       depth: { 2: 'ps-tree-indent', 3: 'ps-tree-indent' },
     },
-    defaultVariants: { size: 'md', depth: 2, variant: 'ghost' },
+    defaultVariants: { size: 'md', depth: 2, variant: emphasisDefault.NavList },
   },
 );

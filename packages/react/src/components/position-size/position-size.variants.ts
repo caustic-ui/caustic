@@ -29,7 +29,7 @@ export const positionSizeMode: VariantFn<PositionSizeModeVariantAxes> = cva(
   [
     '-mr-4 inline-flex h-control-compact-xs cursor-pointer items-center gap-2 rounded-xs px-6 text-caption font-medium outline-none transition-control press',
     'bg-surface-muted text-text-tertiary hover:bg-fill-hover hover:text-text active:bg-fill-pressed',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
     '[&_svg]:text-text-tertiary disabled:[&_svg]:text-text-disabled',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled',
     'data-[readonly]:cursor-default',

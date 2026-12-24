@@ -1,6 +1,8 @@
 import { cva } from 'class-variance-authority';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export type TerminalSize = 'sm' | 'md';
 export type TerminalVariant = 'framed' | 'bare';
@@ -12,14 +14,14 @@ export const terminalVariants: VariantFn<{
 }> = cva('flex min-h-0 min-w-0 flex-col overflow-hidden font-ui text-text', {
   variants: {
     variant: {
-      framed: 'bg-surface shadow-edge',
+      framed: 'bg-surface',
       bare: 'bg-transparent',
     },
     radius: blockRadiusClass,
   },
   compoundVariants: [{ variant: 'bare', className: 'rounded-none' }],
   defaultVariants: {
-    variant: 'framed',
+    variant: emphasisDefault.Terminal,
     radius: 'md',
   },
 });
@@ -42,7 +44,7 @@ export const terminalViewportVariants: VariantFn<{
   fill?: boolean;
   dimmed?: boolean;
 }> = cva(
-  'relative min-w-0 overflow-hidden font-terminal text-code-sm text-text outline-none focus-visible:shadow-focus',
+  ['relative min-w-0 overflow-hidden font-terminal text-code-sm text-text', regionFocusClass],
   {
     variants: {
       size: {

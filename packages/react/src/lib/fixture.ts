@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { RevealOn } from '../hooks/use-reveal.ts';
 
 /**
  * A fixture tells the unit-test harness and the docs app how to render a component.
@@ -31,4 +32,9 @@ export function without(
   ...keys: string[]
 ): Record<string, unknown> {
   return Object.fromEntries(Object.entries(props).filter(([key]) => !keys.includes(key)));
+}
+
+/** The revealOn prop as a fixture receives it, for a fixture that routes it to one part; anything else is no signal. */
+export function revealOnOf(value: unknown): RevealOn | undefined {
+  return value === 'attention' || value === 'navigate' ? value : undefined;
 }

@@ -8,6 +8,7 @@ import {
   type CatalogArchetype,
   type CatalogComponent,
   type Scope,
+  zoneRung,
 } from '@caustic-ui/catalog';
 import { UsageError } from './args.ts';
 import { find, isStudioQuery } from './find.ts';
@@ -443,10 +444,10 @@ export function planLines(plan: Plan): string[] {
       L.push(
         `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel}, score ${a.score}): ${a.summary}`,
         `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
-        `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow})` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
+        `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow.value}px)` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
         `      typography: ${a.typographyPairings.join(', ')}`,
         `      spatial: ${a.spatialSignature}`,
-        `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, pad=${z.pad}${z.measure ? `, ${z.measure}` : ''})`).join(' | ')}`,
+        `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, rung=${zoneRung(z)}, pad=${z.pad}${z.measure ? `, ${z.measure}` : ''})`).join(' | ')}`,
       );
     }
   }

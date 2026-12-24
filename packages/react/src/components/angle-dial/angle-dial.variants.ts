@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type AngleDialVariantAxes = {
   variant?: 'soft' | 'outline' | 'ghost';
@@ -17,13 +18,13 @@ type AngleDialVariantAxes = {
 export const angleDialVariants: VariantFn<AngleDialVariantAxes> = cva(
   [
     'group/dial relative inline-block shrink-0 cursor-grab touch-none select-none rounded-full bg-bg-sunken align-middle outline-none',
-    'active:cursor-grabbing focus-visible:shadow-focus transition-control',
+    'active:cursor-grabbing focus-visible:focus-ring transition-control',
     'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:inset-ring data-[disabled]:inset-ring-border-subtle',
   ],
   {
     variants: {
       variant: {
-        soft: 'inset-ring inset-ring-border',
+        soft: 'inset-ring inset-ring-field-edge',
         outline: 'bg-transparent inset-ring inset-ring-border',
         ghost: 'bg-transparent',
       },
@@ -35,7 +36,7 @@ export const angleDialVariants: VariantFn<AngleDialVariantAxes> = cva(
         lg: 'size-control-xl',
       },
     },
-    defaultVariants: { variant: 'soft', radius: 'full', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.AngleDial, radius: 'full', size: 'md' },
   },
 );
 

@@ -18,6 +18,8 @@ import {
   emptyStateText,
   emptyStateVariants,
 } from '../src/components/empty-state/empty-state.variants.ts';
+import { densitySpace } from '@caustic-ui/tokens/theme-input';
+import { pageContainerVariants } from '../src/components/page-container/page-container.variants.ts';
 import { componentsDir, repoRoot } from './support/paths.ts';
 
 const bundle = JSON.parse(
@@ -28,12 +30,6 @@ const SIZES = ['xs', 'sm', 'md', 'lg'] as const;
 // The icon steps of the semantic size tokens (packages/ir/src/foundation/tokens.mjs).
 const GLYPH: Record<string, number> = { sm: 14, md: 16, lg: 20, xl: 24 };
 
-const num = (classes: string, pattern: RegExp): number => {
-  const m = pattern.exec(classes);
-  assert.ok(m?.[1], `${pattern} not found in "${classes}"`);
-  return Number(m[1]);
-};
-
 void describe('empty-state catalog text', () => {
   const sizeText: unknown =
     bundle.components['empty-state']?.exportProps?.EmptyState?.size?.description;
@@ -43,14 +39,14 @@ void describe('empty-state catalog text', () => {
   for (const size of SIZES) {
     void it(`${size}: padding, gaps, tile and glyph match empty-state.variants.ts`, () => {
       const root = emptyStateVariants({ size });
-      const gap = num(root, /(?:^|\s)gap-(\d+)/);
-      const px = /(?:^|\s)p-(\d+)/.exec(root);
-      const pad = px
-        ? px[1]
-        : `${num(root, /(?:^|\s)px-(\d+)/)} / ${num(root, /(?:^|\s)py-(\d+)/)}`;
-      const textGap = num(emptyStateText({ size }), /gap-(\d+)/);
+      // Numeric steps (gap-12) and role steps (gap-blocks) both resolve to the px they build.
+      const gap = px(root, 'gap');
+      const pad = /(?:^|\s)p-[a-z0-9-]+(?=\s|$)/.test(root)
+        ? `${px(root, 'p')}`
+        : `${px(root, 'px')} / ${px(root, 'py')}`;
+      const textGap = px(emptyStateText({ size }), 'gap');
       const icon = emptyStateIcon({ size });
-      const tile = num(icon, /(?:^|\s)size-(\d+)/);
+      const tile = px(icon, 'size');
       const glyph = GLYPH[/\[&_svg\]:size-icon-(\w+)/.exec(icon)?.[1] ?? ''];
       assert.ok(glyph, 'glyph step');
       const expected = `${size}: padding ${pad}`;
@@ -70,24 +66,56 @@ void describe('empty-state catalog text', () => {
 
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-/** The px a Tailwind step or a token name stands for: `32` is 32, `control-md` is --cs-control-md (the :root value). */
+/** The px a spacing class step stands for, the way the Tailwind theme builds it: `32` is 32 (`--spacing` is 1px), a
+ *  named step reads `--spacing-<step>` from theme.css and follows its var() chain to the :root value in
+ *  caustic.tokens.css (`gap-title-desc` is --spacing-title-desc -> --cs-space-title-desc -> --cs-gap-xs -> 4px). */
 const tokenCss = readFileSync(join(repoRoot, 'packages/tokens/dist/caustic.tokens.css'), 'utf8');
-const TOKEN_ALIAS: Record<string, string> = { card: 'pad-card', 'card-sm': 'pad-card-sm' };
+const themeCss = readFileSync(join(repoRoot, 'packages/tokens/dist/theme.css'), 'utf8');
+/** The first declaration of each custom property: the @theme block, then the :root block of the default theme. */
+const cssVars = new Map<string, string>();
+for (const css of [themeCss, tokenCss])
+  for (const m of css.matchAll(/^\s*(--[a-z0-9-]+): ([^;]+);/gm))
+    if (m[1] && m[2] && !cssVars.has(m[1])) cssVars.set(m[1], m[2].trim());
+assert.equal(cssVars.get('--spacing'), '1px', 'a numeric spacing step is that many px');
+/** The px of a custom property: a px value, or the px of the property its var() names. */
+const varPx = (name: string, seen: readonly string[] = []): number | undefined => {
+  const value = cssVars.get(name);
+  if (value === undefined || seen.includes(name)) return undefined;
+  const literal = /^(\d+(?:\.\d+)?)px$/.exec(value);
+  if (literal?.[1]) return Number(literal[1]);
+  const ref = /^var\((--[a-z0-9-]+)\)$/.exec(value);
+  return ref?.[1] ? varPx(ref[1], [...seen, name]) : undefined;
+};
 const resolve = (step: string): number => {
   if (/^\d+$/.test(step)) return Number(step);
-  const name = TOKEN_ALIAS[step] ?? step;
-  // A size token is --cs-<name> (control-md) or --cs-size-<name> (popover-md).
-  for (const candidate of [name, `size-${name}`]) {
-    const m = new RegExp(`^\\s*--cs-${candidate}: (\\d+)px;`, 'm').exec(tokenCss);
-    if (m?.[1]) return Number(m[1]);
+  const value = varPx(`--spacing-${step}`);
+  if (value === undefined) throw new Error(`no px value for --spacing-${step}`);
+  return value;
+};
+/** Inset -> role -> px: the ratio roles that `surface-inset-<px>` sets for everything inside a surface. */
+const surfaceRoles = new Map<string, Map<string, number>>();
+for (const m of themeCss.matchAll(/^@utility surface-inset-(\d+) \{(.*)\}$/gm)) {
+  const roles = new Map<string, number>();
+  for (const d of (m[2] ?? '').matchAll(/--spacing-([a-z-]+): var\((--[a-z0-9-]+)\);/g)) {
+    const value = varPx(d[2] ?? '');
+    if (d[1] && value !== undefined) roles.set(d[1], value);
   }
-  throw new Error(`no token ${name}`);
+  surfaceRoles.set(m[1] ?? '', roles);
+}
+assert.ok(surfaceRoles.size > 0, 'theme.css has the surface-inset utilities');
+/** The px of a space role inside the surface whose classes are given: the value its surface-inset sets, else the default. */
+const rolePx = (classes: string, role: string): number => {
+  const inset = /(?:^|\s)surface-inset-(\d+)(?=\s|$)/.exec(classes)?.[1];
+  return (inset === undefined ? undefined : surfaceRoles.get(inset)?.get(role)) ?? resolve(role);
 };
 /** The px of the first class matching `prefix-<step>` in a class string. */
 const px = (classes: string, prefix: string): number => {
   const m = new RegExp(`(?:^|\\s)${prefix}-([a-z0-9-]+)(?=\\s|$)`).exec(classes);
   assert.ok(m?.[1], `${prefix}-* not found in "${classes}"`);
-  return resolve(m[1]);
+  // A two-axis role (px-bubble, py-bubble) has no spacing value: each axis reads its own variable.
+  const axis = /^p([xy])$/.exec(prefix)?.[1];
+  const twoAxis = axis === undefined ? undefined : varPx(`--cs-space-${m[1]}-${axis}`);
+  return twoAxis ?? rolePx(classes, m[1]);
 };
 
 const numbersIn = (text: string): number[] =>
@@ -142,7 +170,12 @@ const probes: BuiltProbe[] = [
     exportName: 'Card',
     sizes: ['xs', 'sm', 'md', 'lg'],
     bySize: true,
-    runs: [(size) => px(cardVariants({ size }), 'p'), (size) => px(cardVariants({ size }), 'gap')],
+    runs: [
+      (size) => px(cardVariants({ size }), 'p'),
+      (size) => rolePx(cardVariants({ size }), 'header-body'),
+      (size) => px(cardVariants({ size }), 'gap'),
+      (size) => rolePx(cardVariants({ size }), 'body-footer'),
+    ],
   }),
   probe({
     id: 'message',
@@ -228,6 +261,12 @@ for (const m of tokenCss.matchAll(/^\s*--cs-([a-z0-9-]+): ([^;]+);/gm)) {
 
 const addTokenValues = (name: string, into: Set<number>): void => {
   for (const key of [name, `size-${name}`]) tokenPx.get(key)?.forEach((n) => into.add(n));
+  // A role step (p-popover, gap-title-desc) sets the px at the end of its var() chain; a two-axis role (px-cell) has
+  // no spacing value and reads one variable per axis.
+  for (const v of [`--spacing-${name}`, `--cs-space-${name}-x`, `--cs-space-${name}-y`]) {
+    const role = varPx(v);
+    if (role !== undefined) into.add(role);
+  }
 };
 
 /** The numbers a source file can produce: `\d+px`, the step of a class (`gap-8`, `h-[30px]`), and the value of a token a class names. */
@@ -240,6 +279,8 @@ const numbersOfSource = (src: string, into: Set<number>): void => {
           .split(':')
           .pop()
           ?.replace(/^[-!]+/, '') ?? '';
+      const inset = /^surface-inset-(\d+)$/.exec(base)?.[1];
+      if (inset !== undefined) surfaceRoles.get(inset)?.forEach((n) => into.add(n));
       const step = /-(\d+(?:\.\d+)?)(?:\/\d+)?$/.exec(base);
       if (step?.[1]) into.add(Number(step[1]));
       for (const arbitrary of base.matchAll(/\[(\d+(?:\.\d+)?)(?:px|rem)?\]/g))
@@ -272,7 +313,6 @@ const KNOWN_NUMBERS: Record<string, Record<string, readonly number[]>> = {
   'alias-chain': {
     AliasChain: [20, 14], // Chip heights come from Badge (probed above) and the arrow from the icon steps.
   },
-  dialog: { Dialog: [10] }, // The numeric pad token '10' is a Tailwind step the sources name by token.
   popover: { Popover: [100] }, // "100%": the width of the trigger, not a size in px.
 };
 
@@ -305,4 +345,30 @@ void describe('catalog size text has no number the component cannot produce', ()
       });
     }
   }
+});
+
+/** The gap, block padding and gutter steps of PageContainer classes, narrow page first. */
+const rhythmSteps = (classes: string): string[] =>
+  ['gap', 'py', 'px', 'min-\\[900px\\]:px'].map(
+    (prefix) => new RegExp(`(?:^|\\s)${prefix}-([a-z0-9-]+)(?=\\s|$)`).exec(classes)?.[1] ?? '',
+  );
+
+// PageContainer: compact and editorial are the compact and spacious values of the roles product uses (SPACE-ROLES R10), so
+// the default rhythm in a density and the fixed rhythm of that density are the same page.
+void describe('page-container rhythms are the densities of the default rhythm', () => {
+  const product = rhythmSteps(pageContainerVariants({ density: 'product', gutters: 'product' }));
+  /** product at a density level: the variable each step reads. */
+  const at = (level: number): (number | undefined)[] =>
+    product.map((step) => densitySpace(level)[step] ?? densitySpace(level)[`space-${step}`]);
+  void it('compact density gives the compact rhythm, spacious density the editorial one', () => {
+    const [gap, y] = rhythmSteps(pageContainerVariants({ density: 'compact' })).map(Number);
+    assert.deepEqual(at(-2).slice(0, 2), [gap, y]);
+    const editorial = pageContainerVariants({ density: 'editorial', gutters: 'editorial' });
+    assert.deepEqual(at(2), rhythmSteps(editorial).map(Number));
+  });
+  void it('a fixed rhythm is raw steps, so the density of the page does not change it again', () => {
+    for (const density of ['compact', 'editorial', 'spacious'] as const)
+      for (const step of rhythmSteps(pageContainerVariants({ density })).slice(0, 2))
+        assert.match(step, /^\d+$/);
+  });
 });

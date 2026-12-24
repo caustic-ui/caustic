@@ -3,7 +3,7 @@
   "id": "lib-tone-scope",
   "kind": "lib",
   "title": "lib/tone-scope.ts",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "lib/tone-scope.ts",

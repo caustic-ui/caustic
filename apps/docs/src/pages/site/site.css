@@ -1193,7 +1193,7 @@
 }
 
 .cx .cx-opt[aria-pressed='true'] {
-  border-color: var(--cs-color-focus-field-border);
+  border-color: var(--cs-color-text-tertiary);
   background: var(--cs-color-fill-hover);
   color: var(--cx-ink);
 }
@@ -1948,10 +1948,9 @@
 .cx-build {
   position: relative;
   aspect-ratio: 1180 / 700;
-  border: 1px solid var(--cx-line-2);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--cs-color-bg);
+  background: var(--cs-color-surface);
   --cx-beam: 0%;
 }
 
@@ -2452,9 +2451,7 @@
     linear-gradient(var(--cs-color-border-subtle) 1px, transparent 1px),
     linear-gradient(90deg, var(--cs-color-border-subtle) 1px, transparent 1px);
   background-size: 48px 48px;
-  box-shadow:
-    0 0 0 1px var(--cs-color-border-strong),
-    var(--cs-elevation-lg);
+  box-shadow: var(--cs-elevation-lg);
 }
 
 /* The plane: three screens side by side, moved under the frame by one transform. */

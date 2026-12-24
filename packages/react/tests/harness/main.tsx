@@ -147,6 +147,15 @@ async function renderFixture(id: string, options: RenderOptions = {}): Promise<v
     options.ex === undefined
       ? defaultCase(id, fixture, options.props ?? {})
       : exampleFrame(fixture, options.ex);
+  if (options.update) {
+    if (!mounted) throw new Error(`"${id}" is not rendered yet, so there is nothing to update`);
+    const current = mounted;
+    flushSync(() => current.render(content));
+    await settle();
+    if (window.harnessError !== undefined)
+      throw new Error(`update of "${id}" failed: ${window.harnessError}`);
+    return;
+  }
   const root = document.getElementById('root');
   if (!root) throw new Error('#root is missing from index.html');
   mounted?.unmount();

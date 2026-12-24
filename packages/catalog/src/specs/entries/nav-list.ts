@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'Container style: ghost (default) or soft.',
     radius: 'Landmark radius; unset = none.',
     gap: 'Space between the items of a run: auto or a gap token.',
-    size: 'Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.',
+    size: 'Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 16 by the text. Nested links keep 24, 28, 30, 32.',
     heading: 'NavListGroup prop. Section heading text.',
     headingAction: 'NavListGroup prop. One IconButton xs at the end of the heading.',
     addLabel:
@@ -61,8 +61,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'Container style. ghost (default) = bare sidebar list with muted bg-fill-selected active item; soft = subtle matte bg-surface container with muted bg-fill-selected active item.',
     radius:
       'Corner radius of the landmark (BlockRadius). Unset = none: the items sit on the sidebar; the links keep their own radius.',
-    gap: 'Space between the items of a run. auto keeps the default spacing (2px; 1px on sessions); a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',
-    kind: 'What the column holds; sets the corner, the colour and the count rule. navigation = sidebar items in text-secondary (default). pages (was page-list) = md-small radius page rows in text, a small title row with the add button, the count on hover only. sessions (was session-list) = md radius session rows in text, 1px apart, with the status column.',
+    gap: 'Space between the items of a run. auto is 4px for every kind; a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24.',
+    kind: 'What the column holds; sets the corner, the colour and the count rule. navigation = sidebar items in text-secondary (default). pages (was page-list) = md-small radius page rows in text, a small title row with the add button, the count on hover only. sessions (was session-list) = md radius session rows in text, 4px apart, with the status column.',
   },
   docs: {
     keyboard: {

@@ -1,12 +1,18 @@
 // G0 · Foundation integrity. Runs once per gate invocation; a failure stops every other gate.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RADIUS_TOKENS, SIZE_SCALE_ORDER, SPACE_CANONICAL_PX } from '@caustic-ui/catalog';
+import {
+  RADIUS_TOKENS,
+  SIZE_SCALE_ORDER,
+  SPACE_CANONICAL_PX,
+  SPACE_ROLES,
+} from '@caustic-ui/catalog';
 import type { Collector } from '../report.ts';
-import { root, tokensDist } from '../paths.ts';
+import { reactSrc, root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
 import { colorContrast } from './color-language.ts';
+import { twCompiler } from '../tw.ts';
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -87,11 +93,227 @@ function checkMonotonicLadder(
   }
 }
 
+/* G0-C1 · Tone state faces keep their tone (#152). For each toned face in each theme, the token build measures face,
+   hover and pressed as drawn (gamut-mapped sRGB back to OKLCH, contrast.json toneStates). A state passes when its hue is
+   within 6° of the face, its chroma is at least 0.6 × the face chroma, and hover moves lightness by at least 0.015, so
+   the change can be seen. These three numbers are fixed. A neutral overlay fails: it has no chroma. */
+const TONE_STATE_HUE_MAX = 6;
+const TONE_STATE_CHROMA_KEEP = 0.6;
+const TONE_STATE_HOVER_L_MIN = 0.015;
+
+type Oklch = readonly [l: number, c: number, h: number];
+function oklch(v: unknown): Oklch | null {
+  if (!Array.isArray(v) || v.length !== 3) return null;
+  const items: readonly unknown[] = v;
+  const [l, c, h] = items;
+  return typeof l === 'number' && typeof c === 'number' && typeof h === 'number' ? [l, c, h] : null;
+}
+
+export interface ToneStateHit {
+  where: string;
+  message: string;
+  expected: string;
+  actual: string;
+}
+
+/** The faces that must carry hover and pressed states: every status solid and wash, and every category face. */
+const TONED_FACE_RE = /^((success|warning|danger|info)-(solid|wash)|category-[a-z]+-face)$/;
+
+/** G0-C1 over the toneStates list of contrast.json: one hit per state that loses its face's hue, chroma or visibility,
+ *  and one per toned face of the theme (`themeTokens`, the semantic names) that a measured theme does not list. */
+export function toneStateHits(
+  report: unknown,
+  themeTokens: readonly string[] = [],
+): ToneStateHit[] {
+  const list = getProp(report, 'toneStates');
+  if (!Array.isArray(list) || list.length === 0)
+    return [
+      {
+        where: 'packages/tokens/dist/contrast.json',
+        message: 'contrast.json has no toneStates; the tone state faces are not measured.',
+        expected: 'toneStates for every toned face and theme',
+        actual: 'missing',
+      },
+    ];
+  const hits: ToneStateHit[] = [];
+  const measured = new Set(
+    list.map((e) => `${String(getProp(e, 'theme'))} · ${String(getProp(e, 'face'))}`),
+  );
+  const themes = [...new Set(list.map((e) => String(getProp(e, 'theme'))))];
+  for (const theme of themes)
+    for (const face of themeTokens.filter((n) => TONED_FACE_RE.test(n)))
+      if (!measured.has(`${theme} · ${face}`))
+        hits.push({
+          where: `${theme} · ${face}`,
+          message: `${face} (${theme}) has no hover and pressed state faces; it would take a neutral overlay.`,
+          expected: `${face}-hover and ${face}-pressed in toneStates`,
+          actual: 'missing',
+        });
+  for (const entry of list) {
+    const theme = String(getProp(entry, 'theme'));
+    const face = String(getProp(entry, 'face'));
+    const values = getProp(entry, 'oklch');
+    const f = oklch(getProp(values, 'face'));
+    const where = `${theme} · ${face}`;
+    if (!f) {
+      hits.push({ where, message: `${where}: no face value.`, expected: '[L, C, h]', actual: '—' });
+      continue;
+    }
+    for (const state of ['hover', 'pressed'] as const) {
+      const s = oklch(getProp(values, state));
+      const name = `${face}-${state}`;
+      if (!s) {
+        hits.push({
+          where,
+          message: `${name} (${theme}) has no value.`,
+          expected: '[L, C, h]',
+          actual: '—',
+        });
+        continue;
+      }
+      const dh = Math.abs(s[2] - f[2]) % 360;
+      const hue = Math.min(dh, 360 - dh);
+      if (hue > TONE_STATE_HUE_MAX)
+        hits.push({
+          where,
+          message: `${name} (${theme}) turns the hue by ${hue.toFixed(1)}°.`,
+          expected: `≤ ${TONE_STATE_HUE_MAX}°`,
+          actual: `${hue.toFixed(1)}°`,
+        });
+      if (s[1] < TONE_STATE_CHROMA_KEEP * f[1])
+        hits.push({
+          where,
+          message: `${name} (${theme}) loses chroma: ${s[1].toFixed(4)} against ${f[1].toFixed(4)} on the face (it reads gray).`,
+          expected: `≥ ${(TONE_STATE_CHROMA_KEEP * f[1]).toFixed(4)}`,
+          actual: s[1].toFixed(4),
+        });
+      if (state === 'hover' && Math.abs(s[0] - f[0]) < TONE_STATE_HOVER_L_MIN)
+        hits.push({
+          where,
+          message: `${name} (${theme}) moves lightness by ${Math.abs(s[0] - f[0]).toFixed(4)}; the hover cannot be seen.`,
+          expected: `≥ ${TONE_STATE_HOVER_L_MIN}`,
+          actual: Math.abs(s[0] - f[0]).toFixed(4),
+        });
+    }
+  }
+  return hits;
+}
+
 /** The text of a failed child process: its stdout, else its message (execFileSync throws an Error that carries stdout). */
 function failureOutput(e: unknown): string {
   const stdout = typeof e === 'object' && e !== null && 'stdout' in e ? e.stdout : undefined;
   const message = typeof e === 'object' && e !== null && 'message' in e ? e.message : undefined;
   return String(stdout || message).slice(0, 2000);
+}
+
+/** Tailwind utilities that take a spacing value: `<prefix>-<role>` exists for every space role. */
+const SPACING_PREFIXES = [
+  'p',
+  'px',
+  'py',
+  'pt',
+  'pr',
+  'pb',
+  'pl',
+  'ps',
+  'pe',
+  'm',
+  'mx',
+  'my',
+  'mt',
+  'mr',
+  'mb',
+  'ml',
+  'ms',
+  'me',
+  'gap',
+  'gap-x',
+  'gap-y',
+  'space-x',
+  'space-y',
+  'w',
+  'h',
+  'size',
+  'min-w',
+  'max-w',
+  'min-h',
+  'max-h',
+  'inline',
+  'block',
+  'min-inline',
+  'max-inline',
+  'min-block',
+  'max-block',
+  'inset',
+  'inset-x',
+  'inset-y',
+  'top',
+  'right',
+  'bottom',
+  'left',
+  'start',
+  'end',
+  'basis',
+  'indent',
+  'scroll-m',
+  'scroll-p',
+  'translate-x',
+  'translate-y',
+  'border-spacing',
+] as const;
+
+/**
+ * A space role named like an existing utility suffix silently rewrites that utility: role `grid` made
+ * `inline-grid` also set `inline-size: var(--spacing-grid)`. For every `<prefix>-<role>`, the compiled CSS
+ * may only contain rules that read the role's spacing variable, or for a two-axis role (p-cell) its axis variables.
+ */
+export function spaceRoleUtilityClashes(
+  roles: readonly string[],
+  build: (candidates: string[]) => string,
+): string[] {
+  const names = roles.flatMap((role) =>
+    SPACING_PREFIXES.map((prefix) => ({ role, candidate: `${prefix}-${role}` })),
+  );
+  // One build for all names, with its rules filed by class: a build per name reads the whole CSS again each time.
+  const rulesOf = new Map<string, string[]>();
+  for (const rule of build(names.map((n) => n.candidate)).match(/[^{}]+\{[^{}]*\}/g) ?? []) {
+    const selector = rule.slice(0, rule.indexOf('{'));
+    for (const [, name = ''] of selector.matchAll(/\.([\w-]+)/g))
+      rulesOf.set(name, [...(rulesOf.get(name) ?? []), rule]);
+  }
+  return names.flatMap(({ role, candidate }) => {
+    const foreign = (rulesOf.get(candidate) ?? []).find(
+      (rule) =>
+        !rule.includes(`--spacing-${role}`) &&
+        !rule.includes(`--cs-space-${role}-x`) &&
+        !rule.includes(`--cs-space-${role}-y`),
+    );
+    return foreign === undefined ? [] : [`${candidate} already means: ${foreign.trim()}`];
+  });
+}
+
+const COMMENT_RE = /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
+
+/**
+ * G0-S3 · A custom property that component source reads without a fallback and nothing declares. CSS drops the whole
+ * declaration in silence: a role renamed from `bezel` to `tray` left `var(--spacing-bezel)` behind and the inner panel lost
+ * its corners. Declared means set in the token CSS or in component source; --radix-* is set by Radix at run time.
+ */
+export function undefinedCssVars(
+  sources: readonly { rel: string; text: string }[],
+  tokenCss: readonly string[],
+): string[] {
+  const code = sources.map((src) => ({ rel: src.rel, text: src.text.replace(COMMENT_RE, '') }));
+  const declared = new Set(
+    [...tokenCss, ...code.map((src) => src.text)].flatMap((text) =>
+      Array.from(text.matchAll(/(--[\w-]+)(?:['"`]?\]?\s*:|['"`]\s*,)/g), (m) => m[1] ?? ''),
+    ),
+  );
+  return code.flatMap(({ rel, text }) =>
+    Array.from(text.matchAll(/var\((--[\w-]*\w)\)/g), (m) => m[1] ?? '')
+      .filter((name) => !declared.has(name) && !name.startsWith('--radix-'))
+      .map((name) => `${rel}: ${name}`),
+  );
 }
 
 export async function g0(c: Collector): Promise<void> {
@@ -113,6 +335,37 @@ export async function g0(c: Collector): Promise<void> {
       fix: 'Fix packages/ir/src/foundation/tokens.mjs and run pnpm ir; components cannot be gated on a broken or stale foundation.',
     });
     return;
+  }
+
+  // G0-S2 · Space role names never collide with an existing Tailwind utility (`inline-grid`, `inline-block` …).
+  {
+    const tw = await twCompiler();
+    for (const clash of spaceRoleUtilityClashes(SPACE_ROLES, (names) => tw.build(names))) {
+      c.fail({
+        gate: 'G0',
+        check: 'G0-S2 space-role-clash',
+        message: `Space role name collides with a Tailwind utility: ${clash}`,
+        fix: 'Rename the space role in packages/ir/src/foundation/tokens.mjs (spaceRoles) and run pnpm ir.',
+      });
+    }
+  }
+
+  // G0-S3 · Every custom property the components read exists.
+  {
+    const sources = readdirSync(reactSrc, { recursive: true, encoding: 'utf8' })
+      .filter((rel) => /\.(?:tsx?|css)$/.test(rel))
+      .map((rel) => ({ rel, text: readFileSync(join(reactSrc, rel), 'utf8') }));
+    const tokenCss = ['caustic.css', 'theme.css'].map((f) =>
+      readFileSync(join(tokensDist, f), 'utf8'),
+    );
+    for (const missing of undefinedCssVars(sources, tokenCss)) {
+      c.fail({
+        gate: 'G0',
+        check: 'G0-S3 undefined-css-var',
+        message: `A component reads a custom property that nothing declares: ${missing}`,
+        fix: 'Use the current token or role name; after a rename, change every var() that reads it.',
+      });
+    }
   }
 
   const t = await tokenIndex();
@@ -328,6 +581,22 @@ export async function g0(c: Collector): Promise<void> {
     });
   }
 
-  // 9. Colour language CL7: slot contrast pairs (warnings unless contrastBlocking in src/color-language.json).
+  // 9. G0-C1 · Tone state faces keep their tone: hue, chroma and a visible hover step (contrast.json toneStates).
+  const contrastPath = join(tokensDist, 'contrast.json');
+  const report: unknown = existsSync(contrastPath)
+    ? JSON.parse(readFileSync(contrastPath, 'utf8'))
+    : null;
+  for (const h of toneStateHits(report, Object.keys(t.raw.themes.light ?? {})))
+    c.fail({
+      gate: 'G0',
+      check: 'G0-C1 tone-state',
+      where: h.where,
+      message: h.message,
+      expected: h.expected,
+      actual: h.actual,
+      fix: 'Tone state faces mix the face toward its own ink (toneStates in packages/ir/src/foundation/tokens.mjs); never paint a neutral fill on a toned face. Run pnpm ir.',
+    });
+
+  // 10. Colour language color.slot-contrast: slot contrast pairs (warnings unless contrastBlocking in src/color-language.json).
   colorContrast(c);
 }

@@ -25,6 +25,7 @@ import {
   type SegmentedControlVariant,
 } from './segmented-control.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 type Orientation = 'horizontal' | 'vertical';
 /** The segment has no xl step. */
@@ -81,7 +82,7 @@ export function SegmentedControl({
   onValueChange,
   onKeyDown,
   size = 'md',
-  variant = 'soft',
+  variant = emphasisDefault.SegmentedControl,
   radius = 'md',
   orientation = 'horizontal',
   disabled = false,
@@ -214,7 +215,7 @@ export function SegmentedControlItem({
   ...props
 }: SegmentedControlItemProps): JSX.Element {
   const ctx = useContext(SegCtx);
-  // An icon-only segment (an icon and no children) takes the compact inline padding.
+  // An icon-only segment (an icon and no children) takes the compact inline padding and an icon one step larger.
   const compact =
     icon !== null && icon !== undefined && (children === null || children === undefined);
   return (
@@ -229,6 +230,8 @@ export function SegmentedControlItem({
           radius: ctx.radius,
         }),
         compact && 'px-8',
+        compact &&
+          (ctx.size === 'xs' ? '[&_svg]:size-icon-only-small' : '[&_svg]:size-icon-only-body'),
         className,
       )}
       {...props}
@@ -237,10 +240,7 @@ export function SegmentedControlItem({
         <span
           data-slot="segmented-control-icon"
           aria-hidden
-          className={cn(
-            'inline-grid place-items-center',
-            ctx.orientation === 'vertical' ? 'size-icon-sm' : 'size-icon-md',
-          )}
+          className="inline-grid place-items-center"
         >
           {icon}
         </span>

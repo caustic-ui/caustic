@@ -93,36 +93,42 @@ interface PagePoliciesData {
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const isPageWidthEntry = (v: unknown): v is PageWidthEntry =>
-  isObj(v) &&
-  typeof v.token === 'string' &&
-  typeof v.rem === 'string' &&
-  typeof v.px === 'string' &&
-  typeof v.useCase === 'string';
+// The grammar names page widths and shell sizes; their default values come from the token build.
+const pageWidthEntry = (v: unknown): PageWidthEntry | null => {
+  if (!isObj(v) || typeof v.token !== 'string' || typeof v.useCase !== 'string') return null;
+  const rem = T.pageWidth[v.token.replace(/^page-/, '')];
+  if (rem === undefined) return { token: v.token, rem: '100%', px: '100%', useCase: v.useCase };
+  return { token: v.token, rem, px: `${Number.parseFloat(rem) * 16}px`, useCase: v.useCase };
+};
 
-const isShellDimensionEntry = (v: unknown): v is ShellDimensionEntry =>
-  isObj(v) &&
-  typeof v.token === 'string' &&
-  typeof v.cssVar === 'string' &&
-  typeof v.px === 'number' &&
-  typeof v.role === 'string';
+const shellDimensionEntry = (v: unknown): ShellDimensionEntry | null => {
+  if (!isObj(v) || typeof v.token !== 'string' || typeof v.cssVar !== 'string') return null;
+  if (typeof v.role !== 'string') return null;
+  const px = T.shell[v.token.replace(/^shell-/, '')];
+  return px === undefined ? null : { token: v.token, cssVar: v.cssVar, px, role: v.role };
+};
+
+/** All items, or null when any is missing. */
+const present = <Item,>(items: readonly (Item | null)[]): Item[] | null => {
+  const kept = items.filter((i): i is Item => i !== null);
+  return kept.length === items.length ? kept : null;
+};
 
 const isPagePolicyRule = (v: unknown): v is PagePolicyRule =>
   isObj(v) && typeof v.id === 'string' && typeof v.title === 'string' && typeof v.rule === 'string';
 
-const isPagePoliciesData = (v: unknown): v is PagePoliciesData =>
-  isObj(v) &&
-  typeof v.title === 'string' &&
-  typeof v.summary === 'string' &&
-  Array.isArray(v.pageWidths) &&
-  v.pageWidths.every(isPageWidthEntry) &&
-  Array.isArray(v.shellDimensions) &&
-  v.shellDimensions.every(isShellDimensionEntry) &&
-  Array.isArray(v.policies) &&
-  v.policies.every(isPagePolicyRule);
+const pagePoliciesData = (v: unknown): PagePoliciesData | null => {
+  if (!isObj(v) || typeof v.title !== 'string' || typeof v.summary !== 'string') return null;
+  if (!Array.isArray(v.pageWidths) || !Array.isArray(v.shellDimensions)) return null;
+  if (!Array.isArray(v.policies) || !v.policies.every(isPagePolicyRule)) return null;
+  const pageWidths = present(v.pageWidths.map(pageWidthEntry));
+  const shellDimensions = present(v.shellDimensions.map(shellDimensionEntry));
+  if (pageWidths === null || shellDimensions === null) return null;
+  return { title: v.title, summary: v.summary, pageWidths, shellDimensions, policies: v.policies };
+};
 
 const FALLBACK_PAGE_POLICIES: PagePoliciesData = {
-  title: 'Page Layouts & Shells (PL1-PL6)',
+  title: 'Page Layouts & Shells (PL1-PL9)',
   summary:
     'App shells, purpose-built page layouts, and core structural primitives share semantic page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
   pageWidths: [
@@ -248,10 +254,11 @@ const LAYOUT_DIRECTORY_GROUPS = componentGroups.filter(
 
 function readPagePolicies(raw: unknown): PagePoliciesData {
   if (isObj(raw)) {
-    if ('pagePolicies' in raw && isPagePoliciesData(raw.pagePolicies)) return raw.pagePolicies;
+    const top = 'pagePolicies' in raw ? pagePoliciesData(raw.pagePolicies) : null;
+    if (top !== null) return top;
     if ('domains' in raw && isObj(raw.domains) && 'pagePolicies' in raw.domains) {
-      const candidate: unknown = raw.domains.pagePolicies;
-      if (isPagePoliciesData(candidate)) return candidate;
+      const candidate = pagePoliciesData(raw.domains.pagePolicies);
+      if (candidate !== null) return candidate;
     }
   }
   return FALLBACK_PAGE_POLICIES;
@@ -269,7 +276,7 @@ const PAGE_WIDTH_BAR_PCT: Record<string, number> = {
 
 const grid =
   'grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*200)),1fr))] gap-12';
-const card = 'rounded-md bg-surface p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
+const card = 'rounded-md bg-surface p-16';
 
 /** A color from resolved token data, drawn over a checker so alpha stays visible. */
 const rgba = (c: { hex: string; alpha: number }) =>
@@ -296,7 +303,9 @@ const stepRole: Record<string, string> = {
   300: 'Marks: dots, icons, charts',
   400: 'Fill that carries white text, and state marks in the light theme',
   500: 'Text on light backgrounds',
+  550: 'Focus band in the light theme (neutral only)',
   600: 'Edge in the dark theme',
+  650: 'Focus band in the dark theme (neutral only)',
   800: 'Wash in the dark theme',
   900: 'Ink on surfaces',
 };
@@ -327,7 +336,7 @@ function ColorPage() {
       <Section
         id="gray"
         title="Neutrals"
-        description="11-step monochrome ladders in OKLCH lightness for Light and Dark themes."
+        description="12-step monochrome ladders in OKLCH lightness for Light and Dark themes."
       >
         <div className="grid gap-24">
           <div className="grid gap-8">
@@ -414,9 +423,9 @@ const COMPACT_SEMANTIC_USE: Record<string, string> = {
   'fill-hover': 'Pointer hover overlay',
   'fill-pressed': 'Active press overlay',
   'fill-selected': 'Selected row overlay',
-  'focus-ring': 'Keyboard focus ring',
-  'focus-field-border': 'Focused field hairline',
-  'focus-field-halo': 'Focused field outer halo',
+  'focus-ring': 'Keyboard focus band',
+  'focus-field-border': 'Quiet edge of a focused field',
+  'focus-field-halo': 'Soft halo of a focused field',
 };
 
 function compactSemanticUse(name: string, raw: string | undefined): string {
@@ -549,17 +558,17 @@ function ContrastPage() {
       case 'result':
         return r.pass ? (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-success-text">
-            <Check className="size-icon-xs" />
+            <Check className="size-icon-small" />
             <span>Pass</span>
           </span>
         ) : r.warn ? (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-warning-text">
-            <TriangleAlert className="size-icon-xs" />
+            <TriangleAlert className="size-icon-small" />
             <span>Warn</span>
           </span>
         ) : (
           <span className="inline-flex items-center gap-8 font-ui text-small font-medium text-danger-text">
-            <X className="size-icon-xs" />
+            <X className="size-icon-small" />
             <span>Fail</span>
           </span>
         );
@@ -777,24 +786,20 @@ function PairingSpecimen({ id }: { id: string }) {
   }
 }
 
-function readCompactStep(entry: object): { sizePx: number; lineHeightPx: number } | undefined {
-  if (!('compactBelow720Px' in entry)) return undefined;
-  const step: unknown = entry.compactBelow720Px;
-  if (
-    typeof step === 'object' &&
-    step !== null &&
-    'sizePx' in step &&
-    'lineHeightPx' in step &&
-    typeof step.sizePx === 'number' &&
-    typeof step.lineHeightPx === 'number'
-  ) {
-    return { sizePx: step.sizePx, lineHeightPx: step.lineHeightPx };
-  }
-  return undefined;
+/** Size and line height of a type role in the default theme (the grammar names the role, the tokens hold the value). */
+function typeSize(role: string): { sizePx: number; lineHeightPx: number } {
+  const spec = T.type[role];
+  return spec ? { sizePx: spec[1], lineHeightPx: spec[2] } : { sizePx: 0, lineHeightPx: 0 };
+}
+
+/** The size a large role steps down to below the responsive breakpoint, if it steps down. */
+function readCompactStep(role: string): { sizePx: number; lineHeightPx: number } | undefined {
+  const to = T.typeCompact[role];
+  return to === undefined ? undefined : typeSize(to);
 }
 
 function TypographyPage() {
-  const { TL1, TL2, TL3, TL4 } = G.typography;
+  const { TL1, TL2, TL3, TL4, TL5 } = G.typography;
   const ligatureRoles = new Set<string>(TL4.ligatureSuppression.roles);
   const scaleGroups = [
     {
@@ -866,7 +871,8 @@ function TypographyPage() {
             <div className="overflow-hidden rounded-lg bg-surface">
               {group.items.map((entry) => {
                 const isHeading = ligatureRoles.has(entry.role);
-                const compactStep = readCompactStep(entry);
+                const compactStep = readCompactStep(entry.role);
+                const size = typeSize(entry.role);
                 return (
                   <div
                     key={entry.role}
@@ -877,19 +883,19 @@ function TypographyPage() {
                         <Mono>text-{entry.role}</Mono>
                         {compactStep ? (
                           <Badge size="xs" variant="soft">
-                            {`<${TL1.responsiveBreakpointPx}px: ${compactStep.sizePx}/${compactStep.lineHeightPx}`}
+                            {`<${TL1.responsiveBreakpoint.value}px: ${compactStep.sizePx}/${compactStep.lineHeightPx}`}
                           </Badge>
                         ) : null}
                       </div>
                       <span className="font-ui text-caption text-text-tertiary tabular-nums">
-                        {entry.sizePx}/{entry.lineHeightPx}, weight {entry.weight}, tracking{' '}
+                        {size.sizePx}/{size.lineHeightPx}, weight {entry.weight}, tracking{' '}
                         {entry.trackingEm}em
                       </span>
                     </div>
                     <div
                       className="min-w-0 break-words text-text"
                       style={{
-                        font: `var(--cs-text-${entry.role}, ${entry.weight} ${entry.sizePx}px/${entry.lineHeightPx}px var(--cs-font-${entry.family}))`,
+                        font: `var(--cs-text-${entry.role}, ${entry.weight} ${size.sizePx}px/${size.lineHeightPx}px var(--cs-font-${entry.family}))`,
                         letterSpacing: `var(--cs-text-${entry.role}-tracking, ${entry.trackingEm}em)`,
                         fontVariantLigatures: isHeading ? 'none' : undefined,
                         fontFeatureSettings: isHeading ? '"liga" 0, "ss01"' : undefined,
@@ -908,7 +914,7 @@ function TypographyPage() {
       <Section
         id="ink-weights"
         title="Weights & ink tiers"
-        description="Regular (400) and Medium (500) weights paired with five semantic ink tiers."
+        description={`Regular (${TL2.weights.regular.value}) and Medium (${TL2.weights.medium.value}) for headings, labels and copy, one emphasis weight (${T.weight.emphasis}) for words inside body text, and ${TL2.inkHierarchy.length} semantic ink tiers.`}
       >
         <div className="grid gap-16">
           <div className="grid gap-12 min-[760px]:grid-cols-2">
@@ -933,6 +939,19 @@ function TypographyPage() {
               <span className="font-ui text-title font-medium text-text">
                 Controls, titles, and compact labels
               </span>
+            </div>
+            <div className={`${card} grid content-start gap-8 min-[760px]:col-span-2`}>
+              <div className="flex items-center justify-between gap-8">
+                <span className="font-ui text-body font-medium text-text">
+                  Emphasis ({T.weight.emphasis})
+                </span>
+                <Mono>{TL2.weights.emphasis.utility}</Mono>
+              </div>
+              <p className="m-0 max-w-measure-prose font-ui text-prose text-pretty text-text-secondary">
+                A word inside body text takes{' '}
+                <strong className="font-emphasis text-text">more weight and primary ink</strong>, so
+                it reads as emphasis in Latin and in Hangul.
+              </p>
             </div>
           </div>
 
@@ -998,6 +1017,7 @@ function TypographyPage() {
                   <span className="font-ui text-small text-text-tertiary">{spec.use}</span>
                 </div>
                 <div className="rounded-md bg-bg-sunken p-8">
+                  {/* caustic-disable-next-line enclosure-depth: a drawing of a line length, not a box around content */}
                   <div
                     className={`${spec.maxClass} w-full rounded-sm border border-dashed border-border-strong bg-bg px-16 py-12`}
                   >
@@ -1090,15 +1110,15 @@ function TypographyPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="TL1–TL4" summary="Typographic governance and pairing spec">
+      <GovernanceSpec badge="TL1–TL5" summary="Typographic governance and pairing spec">
         <div className="grid gap-8">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">
             TL1 Scale &amp; Ligature Rules
           </h3>
           <Bullets
             items={[
-              `Minimum functional type size is ${TL1.minFloorPx}px (caption 12/16). ${TL1.responsiveRule}`,
-              `Roles at or above ${TL4.ligatureSuppression.fromSizePx}px (${TL4.ligatureSuppression.roles.join(', ')}) suppress standard ligatures (${TL4.ligatureSuppression.cssRule}).`,
+              `Minimum functional type size is ${TL1.minFloor.value}px (caption 12/16). ${TL1.responsiveRule}`,
+              `Roles at or above ${TL4.ligatureSuppression.fromToken} (${TL4.ligatureSuppression.roles.join(', ')}) suppress standard ligatures (${TL4.ligatureSuppression.cssRule}).`,
               TL4.monospaceRule,
             ]}
           />
@@ -1119,7 +1139,7 @@ function TypographyPage() {
           </div>
           <Bullets
             items={[
-              `Only two weights are legal: ${TL2.weights.regular.value} (${TL2.weights.regular.utility}) and ${TL2.weights.medium.value} (${TL2.weights.medium.utility}).`,
+              `Headings, labels and buttons use ${TL2.weights.regular.value} (${TL2.weights.regular.utility}) and ${TL2.weights.medium.value} (${TL2.weights.medium.utility}). ${TL2.weights.emphasis.utility}: ${TL2.weights.emphasis.uses}`,
             ]}
           />
         </div>
@@ -1178,6 +1198,19 @@ function TypographyPage() {
             items={[TL4.headingWrap, TL4.descriptionWrap, TL4.tabularNumeralsRule, TL4.hangulRule]}
           />
         </div>
+
+        <div className="grid gap-8 border-t border-border-subtle pt-16">
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">TL5 {TL5.title}</h3>
+          <Bullets
+            items={[
+              `${TL5.paragraphRule} The gap is at least ${TL5.paragraphGapRatio} times the line height minus the font size.`,
+              TL5.emphasisRule,
+              TL5.headingRule,
+              TL5.voiceRule,
+              TL5.nestingRule,
+            ]}
+          />
+        </div>
       </GovernanceSpec>
     </>
   );
@@ -1188,7 +1221,7 @@ function TypographyPage() {
 const ESCALATION_COPY: Record<string, { label: string; cue: string }> = {
   space: {
     label: '1. Space first',
-    cue: 'Start with open rhythm on bg-bg (gap-24 / gap-48) whenever proximity alone makes grouping clear.',
+    cue: 'Start with open rhythm on bg-bg (gap-sections / gap-page-sections) whenever proximity alone makes grouping clear.',
   },
   surface: {
     label: '2. Surface contrast',
@@ -1252,17 +1285,21 @@ function renderBl2ModeCell(row: TableRow, col: TableColumn): ReactNode {
     case 'outerBezel':
       return (
         <span className="whitespace-nowrap font-ui text-caption text-text tabular-nums">
-          {mode.outerBezelPx !== null
-            ? `${mode.outerBezelPx}px (${mode.outerBezelToken ?? ''})`
-            : 'none'}
+          {insetLabel(mode.outerBezel)}
         </span>
       );
     case 'gap':
-      return <span className="font-ui text-caption text-text">{mode.gapTokens}</span>;
+      return (
+        <span className="font-ui text-caption text-text">
+          {Object.entries(mode.gap)
+            .map(([use, role]) => `gap-${role} (${use})`)
+            .join(' / ')}
+        </span>
+      );
     case 'innerPad':
       return (
         <span className="whitespace-nowrap font-ui text-caption text-text tabular-nums">
-          {mode.innerPadPx !== null ? `${mode.innerPadPx}px (${mode.innerPadToken ?? ''})` : 'none'}
+          {insetLabel(mode.innerPad)}
         </span>
       );
     default:
@@ -1270,10 +1307,77 @@ function renderBl2ModeCell(row: TableRow, col: TableColumn): ReactNode {
   }
 }
 
+/** Pixels of a space role in one density (0 for none), read from the token build. */
+function rolePx(role: string, density: 'compact' | 'default' | 'spacious' = 'default'): number {
+  return T.spaceRoleScale[role]?.[density] ?? 0;
+}
+
+/** "24px (p-card)" for an inset role, "none" when there is none. */
+function insetLabel(role: string | null): string {
+  return role === null || role === 'none' ? 'none' : `${rolePx(role)}px (p-${role})`;
+}
+
+/** "gap-cards · p-card" for a surface mode: its bezel, its first gap and its inner padding, as BL2 names them. */
+function modeSpaceLabel(id: string): string {
+  const mode = G.boundary.BL2.modes.find((m) => m.id === id);
+  if (!mode) return '';
+  const [gap] = Object.values(mode.gap);
+  // Inside a tray the bezel and the gap between tiles are the pair to compare; elsewhere the gap and the inner padding.
+  const inset = mode.outerBezel ?? mode.innerPad;
+  return [gap ? `gap-${gap}` : null, inset === null ? null : `p-${inset}`]
+    .filter((part) => part !== null)
+    .join(' · ');
+}
+
+const SPACE_ROLE_COLUMNS: TableColumn[] = [
+  { key: 'utility', header: 'Utility' },
+  { key: 'use', header: 'Between or inside' },
+  { key: 'compact', header: 'Compact' },
+  { key: 'default', header: 'Default' },
+  { key: 'spacious', header: 'Spacious' },
+];
+
+const SPACE_ROLE_ROWS: TableRow[] = [
+  ...new Set([...G.spatial.SL4.insetRoles, ...G.spatial.SL4.gapRoles]),
+].map((role) => ({ id: role }));
+
+const SPACE_ROLE_USE = new Map(G.spatial.SL3.matrix.map((r) => [r.role, r.relationship] as const));
+
+/** "small buttons" for buttons-sm: the words of a role that has no row of its own in SL3. */
+const roleWords = (role: string): string =>
+  (role.endsWith('-sm') ? `small ${role.slice(0, -3)}` : role).replaceAll('-', ' ');
+
+function renderSpaceRoleCell(row: TableRow, col: TableColumn): ReactNode {
+  const spec = T.spaceRoleScale[row.id];
+  if (!spec) return null;
+  if (col.key === 'utility') {
+    const names = { inset: ['p'], gap: ['gap'], both: ['gap', 'p'] }[spec.kind];
+    return (
+      <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
+        {names.map((prefix) => `${prefix}-${row.id}`).join(' / ')}
+      </span>
+    );
+  }
+  if (col.key === 'use')
+    return (
+      <span className="font-ui text-small text-text-secondary text-pretty">
+        {SPACE_ROLE_USE.get(row.id) ??
+          `${spec.kind === 'inset' ? 'Inside' : 'Between'}: ${roleWords(row.id)}`}
+      </span>
+    );
+  const density = col.key === 'compact' || col.key === 'spacious' ? col.key : 'default';
+  return (
+    <span className="whitespace-nowrap font-ui text-caption text-text-secondary tabular-nums">
+      {spec.y ? `${spec[density]} × ${spec.y[density]}px` : `${spec[density]}px`}
+    </span>
+  );
+}
+
 const SL3_MATRIX_COLUMNS: TableColumn[] = [
   { key: 'relationship', header: 'Relationship' },
   { key: 'tier', header: 'Tier' },
-  { key: 'productDefault', header: 'Product Default' },
+  { key: 'role', header: 'Role' },
+  { key: 'productDefault', header: 'Default' },
   { key: 'spacious', header: 'Spacious' },
   { key: 'compact', header: 'Compact' },
 ];
@@ -1293,22 +1397,28 @@ function renderSl3MatrixCell(row: TableRow, col: TableColumn): ReactNode {
           {item.tier}
         </span>
       );
+    case 'role':
+      return (
+        <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
+          {item.role}
+        </span>
+      );
     case 'productDefault':
       return (
         <span className="whitespace-nowrap font-ui text-caption text-text tabular-nums">
-          {item.productDefault}
+          {rolePx(item.role)}px
         </span>
       );
     case 'spacious':
       return (
         <span className="whitespace-nowrap font-ui text-caption text-text-secondary tabular-nums">
-          {item.spacious}
+          {rolePx(item.role, 'spacious')}px
         </span>
       );
     default:
       return (
         <span className="whitespace-nowrap font-ui text-caption text-text-tertiary tabular-nums">
-          {item.compact}
+          {rolePx(item.role, 'compact')}px
         </span>
       );
   }
@@ -1353,6 +1463,29 @@ function renderPageWidthCell(row: TableRow, col: TableColumn): ReactNode {
   }
 }
 
+/** The size steps the grammar names (gap-xs … gap-5xl) with their default px, plus none. */
+const GAP_ALIASES: [string, number][] = [
+  ['none', 0],
+  ...G.spatial.SL4.steps.map((step): [string, number] => [
+    step.replace(/^gap-/, ''),
+    T.spaceSemantic[step] ?? 0,
+  ]),
+];
+
+/** Surface paddings (p-card …) first, then the control paddings. */
+const SURFACE_PADDINGS: [string, number][] = Object.entries(T.spaceSemantic)
+  .filter(([k]) => k.startsWith('pad-'))
+  .map(([k, px]): [string, number] => [k.startsWith('pad-control-') ? k : k.slice(4), px])
+  .toSorted(
+    (a, b) => Number(a[0].startsWith('pad-control-')) - Number(b[0].startsWith('pad-control-')),
+  );
+
+/** "16 / 24 / 24px" (compact, default, spacious) for a padding that is a role, its one size otherwise. */
+function surfacePadLabel(name: string, px: number): string {
+  const role = T.spaceRoleScale[name];
+  return role ? `${role.compact} / ${role.default} / ${role.spacious}px` : `${px}px`;
+}
+
 function SpacePage() {
   const { BL1, BL2, BL3 } = G.boundary;
   const { SL1, SL2, SL3, SL4 } = G.spatial;
@@ -1368,11 +1501,11 @@ function SpacePage() {
       <Section
         id="scale"
         title="Spacing scale"
-        description="Ten layout steps from 0px to 96px, plus numeric micro-steps for component internals."
+        description={`${GAP_ALIASES.length} size steps from ${GAP_ALIASES[0]?.[1] ?? 0}px to ${GAP_ALIASES.at(-1)?.[1] ?? 0}px, plus numeric micro-steps for component internals. Layout names a space by its role (below), not by its size.`}
       >
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
           <div className="overflow-hidden rounded-lg bg-surface">
-            {Object.entries(SL4.semanticGapAliases).map(([alias, px]) => (
+            {GAP_ALIASES.map(([alias, px]) => (
               <div
                 key={alias}
                 className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_4.5rem_minmax(0,1fr)]"
@@ -1410,16 +1543,29 @@ function SpacePage() {
       </Section>
 
       <Section
+        id="roles"
+        title="Space roles"
+        description={`${SPACE_ROLE_ROWS.length} names for layout spacing, each by what it separates. Density picks the size: set data-density on the root element to compact or spacious.`}
+      >
+        <Table
+          aria-label="Space roles"
+          columns={SPACE_ROLE_COLUMNS}
+          rows={SPACE_ROLE_ROWS}
+          renderCell={renderSpaceRoleCell}
+        />
+      </Section>
+
+      <Section
         id="surface-padding"
         title="Surface & inset padding"
-        description="Separate groups with open space first, then opaque surface sheets or 1px hairlines."
+        description="Separate groups with open space first, then opaque surface sheets or 1px hairlines. Three sizes are compact, default and spacious density."
       >
         <div className="grid gap-16 min-[900px]:grid-cols-3">
           <div className={`${card} grid content-between gap-12`}>
-            <div className="flex items-center justify-between gap-8">
+            <div className="grid justify-items-start gap-8">
               <span className="font-ui text-body font-medium text-text">Unframed</span>
               <Badge size="xs" variant="soft" className="tabular-nums">
-                gap-24
+                {modeSpaceLabel('unframed')}
               </Badge>
             </div>
             <div className="grid gap-12 rounded-md border border-dashed border-border bg-bg p-16">
@@ -1434,10 +1580,10 @@ function SpacePage() {
           </div>
 
           <div className={`${card} grid content-between gap-12`}>
-            <div className="flex items-center justify-between gap-8">
+            <div className="grid justify-items-start gap-8">
               <span className="font-ui text-body font-medium text-text">Standalone matte</span>
               <Badge size="xs" variant="soft" className="tabular-nums">
-                gap-16 · p-card
+                {modeSpaceLabel('standalone-matte')}
               </Badge>
             </div>
             <div className="grid gap-12 rounded-md bg-bg-sunken p-12">
@@ -1454,18 +1600,20 @@ function SpacePage() {
           </div>
 
           <div className={`${card} grid content-between gap-12`}>
-            <div className="flex items-center justify-between gap-8">
+            <div className="grid justify-items-start gap-8">
               <span className="font-ui text-body font-medium text-text">Framed bento</span>
               <Badge size="xs" variant="soft" className="tabular-nums">
-                p-4 + gap-4
+                {modeSpaceLabel('framed-bento-shell')}
               </Badge>
             </div>
             <div className="rounded-lg border border-border-subtle bg-bg-sunken p-4">
               <div className="grid grid-cols-2 gap-4">
+                {/* caustic-disable-next-line enclosure-depth: a drawing of the framed tray, not a box around content */}
                 <div className="grid h-64 content-between rounded-md bg-surface p-12">
                   <div className="h-8 w-1/2 rounded-xs bg-surface-muted" />
                   <div className="h-16 w-3/4 rounded-xs bg-fill-selected" />
                 </div>
+                {/* caustic-disable-next-line enclosure-depth: a drawing of the framed tray, not a box around content */}
                 <div className="grid h-64 content-between rounded-md bg-surface p-12">
                   <div className="h-8 w-2/3 rounded-xs bg-surface-muted" />
                   <div className="h-16 w-1/2 rounded-xs bg-fill-selected" />
@@ -1473,22 +1621,24 @@ function SpacePage() {
               </div>
             </div>
             <span className="font-ui text-small text-text-tertiary">
-              4px sunken shell framing concentric inner tiles
+              {rolePx('tray')}px sunken shell framing concentric inner tiles
             </span>
           </div>
         </div>
 
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
           <div className="overflow-hidden rounded-lg bg-surface">
-            {Object.entries(SL4.surfacePaddingsPx).map(([name, px]) => (
+            {SURFACE_PADDINGS.map(([name, px]) => (
               <div
                 key={name}
-                className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_4rem_8rem_minmax(0,1fr)]"
+                className="grid items-center gap-12 border-b border-border-subtle px-16 py-12 last:border-b-0 min-[760px]:grid-cols-[12rem_7rem_8rem_minmax(0,1fr)]"
               >
                 <span className="whitespace-nowrap font-ui text-caption font-medium text-text">
                   {SURFACE_PAD_UTILITY[name] ?? name}
                 </span>
-                <span className="font-ui text-caption text-text-tertiary tabular-nums">{px}px</span>
+                <span className="whitespace-nowrap font-ui text-caption text-text-tertiary tabular-nums">
+                  {surfacePadLabel(name, px)}
+                </span>
                 <span
                   aria-hidden
                   className="block h-8 rounded-full bg-border-strong"
@@ -1515,6 +1665,7 @@ function SpacePage() {
                 className="rounded-md border border-dashed border-border-strong bg-bg-sunken"
                 style={{ padding: `${y}px ${x}px` }}
               >
+                {/* caustic-disable-next-line enclosure-depth: a drawing of an inset, not a box around content */}
                 <div className="flex h-36 items-center justify-center rounded-sm bg-surface px-12 font-ui text-small text-text-secondary shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
                   Inner content ({x}px padding)
                 </div>
@@ -1552,7 +1703,8 @@ function SpacePage() {
             ) : null}
           </div>
           <div className="overflow-hidden rounded-lg bg-bg p-16">
-            <div className="rounded-md bg-bg-sunken p-12 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]">
+            <div className="rounded-md bg-bg-sunken p-12">
+              {/* caustic-disable-next-line enclosure-depth: a drawing of a page width, not a box around content */}
               <div
                 className="mx-auto grid gap-4 rounded-sm bg-surface px-16 py-16 text-center shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-[width] duration-quick"
                 style={{ width: `${PAGE_WIDTH_BAR_PCT[selectedWidth] ?? 100}%` }}
@@ -1595,7 +1747,7 @@ function SpacePage() {
       </Section>
 
       <GovernanceSpec
-        badge="BL1–BL3 · SL1–SL4 · PL1–PL6"
+        badge="BL1–BL3 · SL1–SL4 · PL1–PL9"
         summary="Boundary, spacing, layout, and composition rules"
       >
         <div className="grid gap-12">
@@ -1635,7 +1787,7 @@ function SpacePage() {
                   Symmetric band divider (BL3)
                 </span>
                 <Badge size="xs" variant="soft">
-                  {BL3.symmetricBandRule.gapPx}px / {BL3.symmetricBandRule.paddingTopPx}px
+                  {rolePx(BL3.symmetricBandRule.role)}px / {rolePx(BL3.symmetricBandRule.role)}px
                 </Badge>
               </div>
               <Mono>{BL3.symmetricBandRule.classes}</Mono>
@@ -1686,12 +1838,23 @@ function SpacePage() {
             <Mono>{SL2.lockupToControlExample}</Mono>
           </div>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SL3.rule}</p>
+          <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SL3.namingRule}</p>
           <Table
             aria-label="Spatial relationship matrix"
             columns={SL3_MATRIX_COLUMNS}
             rows={SL3_MATRIX_ROWS}
             renderCell={renderSl3MatrixCell}
           />
+          <p className="m-0 font-ui text-small text-text-secondary text-pretty">
+            {SL3.densityNote}
+          </p>
+          <p className="m-0 font-ui text-small text-text-secondary text-pretty">
+            {SL3.ratioRule}{' '}
+            {SL3.surfaceRatios
+              .map((r) => `${r.role} ${String(Math.round(r.insetRatio * 1000) / 1000)}`)
+              .join(', ')}
+            .
+          </p>
         </div>
 
         <div className="grid gap-12 border-t border-border-subtle pt-16">
@@ -1737,7 +1900,7 @@ function SpacePage() {
 
         <div className="grid gap-12 border-t border-border-subtle pt-16">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">
-            PL1–PL6 {PAGE_POLICIES.title}
+            {PAGE_POLICIES.title.replace(/^Domain [A-Z]: /, '')}
           </h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">
             {PAGE_POLICIES.summary}
@@ -1798,7 +1961,9 @@ function SpacePage() {
             Creative Composition Playbook (CG)
           </h3>
           <div className="grid gap-8">
-            <span className="font-ui text-small font-medium text-text">Five Mood Invariants</span>
+            <span className="font-ui text-small font-medium text-text">
+              {moodInvariants.length} Mood Invariants
+            </span>
             {moodInvariants.map((inv, index) => (
               <div
                 key={inv.id}
@@ -1870,6 +2035,7 @@ function SpacePage() {
                           </span>
                           <Chip>{z.surface}</Chip>
                           <Chip>{z.emphasis}</Chip>
+                          <Chip>rung: {z.rung}</Chip>
                           <Chip>pad: {z.pad}</Chip>
                         </div>
                       ))}
@@ -1952,7 +2118,7 @@ const tile = (name: string, px: number, varName: string) => {
 };
 
 function RadiusPage() {
-  const { GL1, GL2 } = G.geometry;
+  const { GL1, GL2, GL3 } = G.geometry;
   const scale = Object.entries(T.radius).toSorted((a, b) => a[1] - b[1]);
   const studio = Object.entries(T.studio).filter(([k]) => k.endsWith('radius'));
   return (
@@ -1960,7 +2126,7 @@ function RadiusPage() {
       <Section
         id="scale"
         title="Radius scale"
-        description="Seven corner steps from none to full. Cards default to md (14px)."
+        description={`${scale.length} corner steps from none to full. Cards default to md (${T.radius.md}px).`}
       >
         <div className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-16">
           {scale.map(([k, px]) => tile(`rounded-${k}`, px, `--cs-radius-${k}`))}
@@ -1978,7 +2144,7 @@ function RadiusPage() {
               <div className="flex items-center justify-between gap-8 px-12 py-8">
                 <span className="font-ui text-caption text-text-tertiary">Outer · rounded-lg</span>
                 <span className="font-ui text-caption text-text-tertiary tabular-nums">
-                  18px − 4px
+                  {T.radius.lg}px − {rolePx('tray')}px
                 </span>
               </div>
               <div className="flex min-h-80 items-center justify-center rounded-md bg-surface p-24 text-center">
@@ -1999,7 +2165,7 @@ function RadiusPage() {
               <div className="flex items-center justify-between gap-8 px-12 py-8">
                 <span className="font-ui text-caption text-text-tertiary">Outer · rounded-xl</span>
                 <span className="font-ui text-caption text-text-tertiary tabular-nums">
-                  24px − 4px
+                  {T.radius.xl}px − {rolePx('tray')}px
                 </span>
               </div>
               <div className="flex min-h-80 items-center justify-center rounded-lg bg-surface p-24 text-center">
@@ -2027,7 +2193,7 @@ function RadiusPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="GL1–GL2" summary="Squircle geometry and concentric formula">
+      <GovernanceSpec badge="GL1–GL3" summary="Squircle geometry, concentric formula and depth">
         <div className="grid gap-8">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">GL1 {GL1.title}</h3>
           <Bullets
@@ -2041,6 +2207,15 @@ function RadiusPage() {
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">GL2 {GL2.title}</h3>
           <Bullets items={[GL2.formula, GL2.nestingRule]} />
         </div>
+        <div className="grid gap-8 border-t border-border-subtle pt-16">
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">GL3 {GL3.title}</h3>
+          <Bullets
+            items={[
+              GL3.rule,
+              `Resting: ${GL3.restingCue}. Floating: ${GL3.floatingCues.join(', ')}.`,
+            ]}
+          />
+        </div>
       </GovernanceSpec>
     </>
   );
@@ -2049,8 +2224,17 @@ function RadiusPage() {
 const FOUR_SIZES = ['xs', 'sm', 'md', 'lg'] as const;
 const FIELD_SIZES = ['sm', 'md', 'lg'] as const;
 
-function formatHeights(heightsPx: Record<string, number | undefined>): string {
-  return Object.entries(heightsPx)
+/** Default px of a size the grammar names: a theme token (`field-md`) or a fixed invariant ({ value }). */
+function heightPx(v: unknown): number | undefined {
+  if (isObj(v)) return typeof v.value === 'number' ? v.value : undefined;
+  if (typeof v !== 'string') return undefined;
+  const m = /^(field|row|control|icon)-(.+)$/.exec(v);
+  return m?.[1] && m[2] ? T.size[m[1]]?.[m[2]] : undefined;
+}
+
+function formatHeights(heights: Record<string, unknown>): string {
+  return Object.entries(heights)
+    .map(([step, v]): [string, number | undefined] => [step, heightPx(v)])
     .filter((entry): entry is [string, number] => typeof entry[1] === 'number')
     .map(([step, px]) => `${step} ${px}px`)
     .join(', ');
@@ -2080,7 +2264,7 @@ function renderSz1FamilyCell(row: TableRow, col: TableColumn): ReactNode {
     case 'scale':
       return (
         <span className="font-ui text-caption text-text tabular-nums">
-          {formatHeights(fam.heightsPx)}
+          {formatHeights(fam.heights)}
         </span>
       );
     case 'defaultSize':
@@ -2092,7 +2276,7 @@ function renderSz1FamilyCell(row: TableRow, col: TableColumn): ReactNode {
     case 'compact':
       return (
         <span className="whitespace-nowrap font-ui text-caption text-text-tertiary tabular-nums">
-          {fam.compactDeltaPx !== null ? `${fam.compactDeltaPx}px` : 'n/a'}
+          {fam.compact ?? 'n/a'}
         </span>
       );
     default:
@@ -2100,6 +2284,50 @@ function renderSz1FamilyCell(row: TableRow, col: TableColumn): ReactNode {
         <span className="font-ui text-small text-text-secondary text-pretty">{fam.notes}</span>
       );
   }
+}
+
+type SizingFamily = (typeof G.sizing.SZ1.families)[number];
+
+/** Default px of one step of a sizing family (0 when the family has no such step). */
+function sizeOf(family: SizingFamily | undefined, step: string): number {
+  const heights: Record<string, unknown> = family?.heights ?? {};
+  return heightPx(heights[step]) ?? 0;
+}
+
+const ICON_ROLE_COLUMNS: TableColumn[] = [
+  { key: 'text', header: 'Text' },
+  { key: 'beside', header: 'Icon beside it' },
+  { key: 'alone', header: 'Button without a label' },
+];
+
+const ICON_ROLE_ROWS: TableRow[] = G.sizing.SZ3.pairs.map((p) => ({
+  id: p.text.replace(/^text-/, ''),
+}));
+
+function renderIconRoleCell(row: TableRow, col: TableColumn): ReactNode {
+  const role = row.id;
+  const size = typeSize(role);
+  if (col.key === 'text')
+    return (
+      <span className="flex flex-wrap items-baseline gap-8">
+        <Mono>text-{role}</Mono>
+        <span className="font-ui text-caption text-text-tertiary tabular-nums">
+          {size.sizePx}/{size.lineHeightPx}
+        </span>
+      </span>
+    );
+  const only = col.key === 'alone' ? T.iconOnlyPair[role] : undefined;
+  const step = only ?? T.textIconPair[role] ?? 'md';
+  const px = T.size.icon?.[step] ?? 0;
+  return (
+    <span className="flex items-center gap-8 whitespace-nowrap">
+      <Folder aria-hidden className="shrink-0 text-text" style={{ width: px, height: px }} />
+      <span className="font-ui text-caption text-text-secondary tabular-nums">
+        size-icon-{only === undefined ? '' : 'only-'}
+        {role} · {px}px
+      </span>
+    </span>
+  );
 }
 
 const SHELL_SHORT_ROLE: Record<string, string> = {
@@ -2114,12 +2342,12 @@ const SHELL_SHORT_ROLE: Record<string, string> = {
 };
 
 const ROW_SPECIMENS = [
-  { key: 'xs', px: 28, label: 'Dense option row', icon: Search },
-  { key: 'sm', px: 32, label: 'Compact menu row', icon: FileText },
-  { key: 'md', px: 36, label: 'Default table row', icon: Folder },
-  { key: 'lg', px: 40, label: 'Standard list row', icon: Layers },
-  { key: 'xl', px: 44, label: 'Spacious list row', icon: Bell },
-  { key: '2xl', px: 48, label: 'Two-line item row', icon: SlidersHorizontal },
+  { key: 'xs', label: 'Dense option row', icon: Search },
+  { key: 'sm', label: 'Compact menu row', icon: FileText },
+  { key: 'md', label: 'Default table row', icon: Folder },
+  { key: 'lg', label: 'Standard list row', icon: Layers },
+  { key: 'xl', label: 'Spacious list row', icon: Bell },
+  { key: '2xl', label: 'Two-line item row', icon: SlidersHorizontal },
 ] as const;
 
 const ICON_GLYPHS = {
@@ -2132,7 +2360,7 @@ const ICON_GLYPHS = {
 
 function SizesPage() {
   const { compact } = useSettings();
-  const { SZ1, SZ2 } = G.sizing;
+  const { SZ1, SZ2, SZ3 } = G.sizing;
   const sz = (name: string) => T.size[name] ?? {};
   const groups = (['field', 'control'] as const).map((g) => ({ g, keys: Object.keys(sz(g)) }));
   const comp = Object.entries(T.size.component ?? {});
@@ -2148,7 +2376,7 @@ function SizesPage() {
       <Section
         id="control"
         title="Control heights"
-        description={`Fields and pickers share a 32 / 36 / 40px ladder (md = 36px; buttons add xs = 28px; current density: ${compact ? 'compact, -4px' : 'regular'}).`}
+        description={`Fields and pickers share a ${FIELD_SIZES.map((s) => sz('field')[s]).join(' / ')}px ladder (md = ${sz('field').md}px; buttons add xs = ${sz('field').xs}px). Compact density takes one step less, down to ${sz('field-compact').md}px at md. Current density: ${compact ? 'compact' : 'default'}.`}
       >
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
           <div className="overflow-hidden rounded-lg bg-surface">
@@ -2209,13 +2437,15 @@ function SizesPage() {
       <Section
         id="badge-vs-chip"
         title="Badge vs Chip"
-        description="Static badges start at 20px; interactive chips start at the 24px hit-target floor."
+        description={`Static badges start at ${sizeOf(badgeFamily, 'xs')}px; interactive chips start at the ${SZ2.hitTargetFloor.value}px hit-target floor.`}
       >
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
           <div className="hidden grid-cols-[5rem_1fr_1fr] gap-16 px-16 py-8 font-ui text-caption text-text-tertiary min-[680px]:grid">
             <span>Size</span>
             <span>Static Badge</span>
-            <span>Interactive Chip (+4px)</span>
+            <span>
+              Interactive Chip (+{sizeOf(chipFamily, 'xs') - sizeOf(badgeFamily, 'xs')}px)
+            </span>
           </div>
           <div className="overflow-hidden rounded-lg bg-surface">
             {FOUR_SIZES.map((s) => (
@@ -2229,7 +2459,7 @@ function SizesPage() {
                     Active
                   </Badge>
                   <span className="font-ui text-caption text-text-tertiary tabular-nums">
-                    {badgeFamily ? `${badgeFamily.heightsPx[s]}px` : ''}
+                    {badgeFamily ? `${heightPx(badgeFamily.heights[s]) ?? ''}px` : ''}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-12">
@@ -2237,7 +2467,7 @@ function SizesPage() {
                     Filter
                   </CausticChip>
                   <span className="font-ui text-caption text-text-tertiary tabular-nums">
-                    {chipFamily ? `${chipFamily.heightsPx[s]}px` : ''}
+                    {chipFamily ? `${heightPx(chipFamily.heights[s]) ?? ''}px` : ''}
                   </span>
                 </div>
               </div>
@@ -2249,7 +2479,7 @@ function SizesPage() {
       <Section
         id="contextual-scaling"
         title="Contextual row scaling"
-        description="Controls step down one size notch (-4px) inside dense rows and compact density while staying baseline-aligned."
+        description="Controls step down one size inside dense rows and compact density while staying baseline-aligned."
       >
         <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
           <div className="grid gap-4 min-[860px]:grid-cols-2">
@@ -2257,7 +2487,7 @@ function SizesPage() {
               <div className="flex items-center justify-between gap-8">
                 <span className="font-ui text-body font-medium text-text">Default surface</span>
                 <Badge size="xs" variant="soft" className="tabular-nums">
-                  md · 36px
+                  md · {sz('field').md}px
                 </Badge>
               </div>
               <div className="grid gap-12">
@@ -2288,10 +2518,10 @@ function SizesPage() {
               <div className="flex items-center justify-between gap-8">
                 <span className="font-ui text-body font-medium text-text">Inline row context</span>
                 <Badge size="xs" tone="info" variant="soft" className="tabular-nums">
-                  md → 32px
+                  md → {sz('field').sm}px
                 </Badge>
               </div>
-              <SettingsList label="Contextual inline scaling demo">
+              <SettingsList variant="ghost" label="Contextual inline scaling demo">
                 <SettingsRow layout="inline" label="Workspace">
                   <Input
                     size="md"
@@ -2333,18 +2563,18 @@ function SizesPage() {
           <div className="rounded-xl border border-border-subtle bg-bg-sunken p-4">
             <div className="px-12 py-8 font-ui text-caption text-text-tertiary">Row ladder</div>
             <div className="overflow-hidden rounded-lg bg-surface">
-              {ROW_SPECIMENS.map(({ key, px, label, icon: Icon }) => (
+              {ROW_SPECIMENS.map(({ key, label, icon: Icon }) => (
                 <div
                   key={key}
                   className="flex items-center justify-between gap-12 border-b border-border-subtle px-16 last:border-b-0"
-                  style={{ height: px }}
+                  style={{ height: sz('row')[key] }}
                 >
                   <span className="flex min-w-0 items-center gap-12">
                     <Icon className="size-icon-sm shrink-0 text-text-tertiary" />
                     <span className="truncate font-ui text-small text-text">{label}</span>
                   </span>
                   <span className="shrink-0 font-ui text-caption text-text-tertiary tabular-nums">
-                    row-{key} · {px}px
+                    row-{key} · {sz('row')[key]}px
                   </span>
                 </div>
               ))}
@@ -2355,7 +2585,8 @@ function SizesPage() {
             <div className={`${card} grid gap-12 p-16`}>
               <span className="font-ui text-caption text-text-tertiary">Icon scale</span>
               <div className="flex flex-wrap items-end justify-between gap-12">
-                {Object.entries(SZ2.iconScalePx).map(([k, px]) => {
+                {Object.keys(SZ2.iconScale).map((k) => {
+                  const px = T.size.icon?.[k] ?? 0;
                   const Glyph =
                     k === 'xs' || k === 'sm' || k === 'md' || k === 'lg' || k === 'xl'
                       ? ICON_GLYPHS[k]
@@ -2381,7 +2612,7 @@ function SizesPage() {
               </span>
               <div className="flex items-start gap-8 rounded-sm bg-bg p-12">
                 <span className="inline-flex h-[1lh] shrink-0 items-center justify-center text-text-secondary">
-                  <Info size={16} aria-hidden />
+                  <Info className="size-icon-small" aria-hidden />
                 </span>
                 <p className="m-0 font-ui text-small text-text-secondary text-pretty">
                   Icons stay anchored to the first line via items-start + h-[1lh].
@@ -2390,6 +2621,19 @@ function SizesPage() {
             </div>
           </div>
         </div>
+      </Section>
+
+      <Section
+        id="icon-by-text"
+        title="Icon size by text role"
+        description={`An icon follows the text beside it: the font size times ${SZ3.iconTextRatio}, on the nearest icon step. A button without a label takes one step more.`}
+      >
+        <Table
+          aria-label="Icon size by text role"
+          columns={ICON_ROLE_COLUMNS}
+          rows={ICON_ROLE_ROWS}
+          renderCell={renderIconRoleCell}
+        />
       </Section>
 
       <Section
@@ -2424,7 +2668,7 @@ function SizesPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="SZ1–SZ2 · PL2" summary="Coupled sizing families and shell chrome spec">
+      <GovernanceSpec badge="SZ1–SZ3 · PL2" summary="Coupled sizing families and shell chrome spec">
         <div className="grid gap-12">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ1 {SZ1.title}</h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">{SZ1.rule}</p>
@@ -2439,14 +2683,28 @@ function SizesPage() {
         <div className="grid gap-12 border-t border-border-subtle pt-16">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ2 {SZ2.title}</h3>
           <div className="flex flex-wrap items-center gap-8">
-            <Chip>Hit floor &gt;= {SZ2.hitTargetFloorPx}px</Chip>
+            <Chip>Hit floor &gt;= {SZ2.hitTargetFloor.value}px</Chip>
             <Chip>box-sizing: {SZ2.boxSizingInvariant}</Chip>
           </div>
           <Bullets
             items={[
               SZ2.iconBoxRule,
               SZ2.multiLineAlignment,
-              `Every interactive target meets the ${SZ2.hitTargetFloorPx}px floor (min-h-hit / min-w-hit), and global ${SZ2.boxSizingInvariant} ensures 1px borders never inflate coupled heights.`,
+              `Every interactive target meets the ${SZ2.hitTargetFloor.value}px floor (min-h-hit / min-w-hit), and global ${SZ2.boxSizingInvariant} ensures 1px borders never inflate coupled heights.`,
+            ]}
+          />
+        </div>
+
+        <div className="grid gap-12 border-t border-border-subtle pt-16">
+          <h3 className="m-0 font-ui text-title-sm font-medium text-text">SZ3 {SZ3.title}</h3>
+          <Bullets
+            items={[
+              `${SZ3.rule} Ratio: ${SZ3.iconTextRatio}.`,
+              SZ3.labelRule,
+              SZ3.iconOnlyRule,
+              SZ3.bareRule,
+              SZ3.emphasisRule,
+              SZ3.ownBoxRule,
             ]}
           />
         </div>
@@ -2456,9 +2714,10 @@ function SizesPage() {
             PL2 Shell Chrome &amp; Component Sizing Utilities ({comp.length})
           </h3>
           <p className="m-0 font-ui text-small text-text-secondary text-pretty">
-            Size chrome rails, sidebars, lists, inspectors, outline rails, and the 48px sticky
-            header strictly through <Mono>--cs-shell-*</Mono> tokens. Component-specific dimensions
-            are exposed as <Mono>h-switch-md-h</Mono>, <Mono>w-dialog-md</Mono>, etc.
+            Size chrome rails, sidebars, lists, inspectors, outline rails, and the{' '}
+            {T.shell['header-h']}px sticky header strictly through <Mono>--cs-shell-*</Mono> tokens.
+            Component-specific dimensions are exposed as <Mono>h-switch-md-h</Mono>,{' '}
+            <Mono>w-dialog-md</Mono>, etc.
           </p>
           <div className="max-w-288">
             <Input
@@ -2527,7 +2786,7 @@ function ElevationPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="Depth rules" summary="Edge vs shadow pairing and focus ring tokens">
+      <GovernanceSpec badge="Depth rules" summary="Edge vs shadow pairing and focus tokens">
         <div className="grid gap-8">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">
             Component geometry shadows
@@ -2543,7 +2802,7 @@ function ElevationPage() {
           <Bullets
             items={[
               'Resting elements use shadow-edge. Floating elements use one elevation shadow. Never both on one element.',
-              'Keyboard focus uses shadow-focus. Fields show their own focus with focus-field.',
+              'Focus is one line. Controls wear a 2px band over their own edge with focus-ring. Text fields keep a quiet edge and add a soft halo with focus-field.',
               'thumb, thumb-sm and thumb-swatch are component geometry shadows for slider and color drag thumbs.',
             ]}
           />

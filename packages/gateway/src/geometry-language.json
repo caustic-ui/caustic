@@ -1,5 +1,5 @@
 {
-  "$comment": "Geometry language gate rules GL1-GL4 (FOUNDATION.md, geometry & depth language). Component ids in 'migrated' (resolved from migrated-components.json via '$shared') make GL1-GL4 blocking; non-migrated ids emit warnings.",
+  "$comment": "Geometry language gate rules (geometry.*, FOUNDATION.md, geometry & depth language). Component ids in 'migrated' (resolved from migrated-components.json via '$shared') make geometry rules blocking; non-migrated ids emit warnings.",
   "migrated": "$shared",
   "singlePieceFullAllow": [
     "avatar",
@@ -21,11 +21,8 @@
     "toggle-group"
   ],
   "designAllow": {
-    "$comment": "Owner-approved design exceptions to a GL rule: rule -> component id -> reason. Hits stay visible as warnings.",
-    "GL2": {
-      "context-analytics": "contextAnalyticsComposition is a 6-12px stacked progress-bar pill track, not a content container."
-    },
-    "GL4": {
+    "$comment": "Owner-approved design exceptions to a geometry rule: rule -> component id -> reason. Hits stay visible as warnings.",
+    "geometry.size-family-coupling": {
       "select": "Select trigger intentionally keeps a fixed text-body label across sm/md/lg field heights."
     }
   }

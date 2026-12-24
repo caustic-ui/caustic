@@ -19,7 +19,7 @@ npm install @caustic-ui/catalog
 | `@caustic-ui/catalog/catalog.json` | L2 agent catalog of components, Root + Sub-part `exportProps`, tokens, and guide |
 | `@caustic-ui/catalog/docs-catalog.json` | Full human documentation bundle (examples, slots, keyboard, pointer, a11y notes) |
 | `@caustic-ui/catalog/exports-manifest.json` | Workspace and published subpath exports manifest across `@caustic-ui/*` packages |
-| `@caustic-ui/catalog/grammar.json` | Machine-readable Design Grammar v2 (`BL`, `SL`, `SZ`, `TL`, `GL`, `CG`, `PL1–PL6`) |
+| `@caustic-ui/catalog/grammar.json` | Machine-readable Design Grammar v2 (`BL`, `SL`, `SZ`, `TL`, `GL`, `CG`, `EL`, `AL`, `IL`, `DL`, `PL1–PL9`) |
 | `@caustic-ui/catalog/icons.json` | Metadata for all 330 MIT icons exported from `@caustic-ui/react/icons` (names, kebab slugs, categories, domains, tags, Optical Solid support) |
 | `@caustic-ui/catalog/ir-fingerprint.json` | Layer 0 IR `dsFingerprint` and SHA-256 hashes of all foundation/grammar/rule inputs |
 | `@caustic-ui/catalog/token-scales.json` | Canonical numeric token scales, size ladders (`row`/`field`/`control`/`icon`), `iconStrokeSpec`, `zIndex`, `blur`, and breakpoints |

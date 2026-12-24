@@ -1,11 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import {
-  blockRadiusClass,
-  subtleEdgeClass,
-  type BlockRadius,
-  type Variant,
-} from '../../lib/common-props.ts';
+import { blockRadiusClass, type BlockRadius, type Variant } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** The stack of binding rows and the add row. */
 export const inspectorBindingsVariants: StaticVariantFn = cva('grid gap-8 font-ui');
@@ -45,7 +41,7 @@ export const inspectorBindingsPropertyVariants: StaticVariantFn = cva(
 );
 
 export const inspectorBindingsPropertyIconVariants: StaticVariantFn = cva(
-  'inline-flex size-icon-sm flex-none items-center justify-center [&_svg]:size-full',
+  'inline-flex size-icon-small flex-none items-center justify-center [&_svg]:size-full',
 );
 
 type InspectorBindingsActionVariantAxes = { reveal?: boolean };
@@ -69,27 +65,28 @@ export const inspectorBindingsActionVariants: VariantFn<InspectorBindingsActionV
 );
 
 type InspectorBindingsSelectorVariantAxes = {
-  variant?: Exclude<Variant, 'solid'>;
+  variant?: Exclude<Variant, 'solid'> | 'subtle';
   binding?: 'bound' | 'mixed';
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
 /**
  * The bound token as a button across the full row. The variant is its emphasis (lib/common-props): soft (default) is the
- * muted surface with the text in the inherited font; subtle adds a 1px edge; outline is a border edge
+ * muted surface with the text in the inherited font; subtle is deprecated and renders like soft; outline is a border edge
  * with no fill; ghost has no fill or edge. Mixed overrides the variant: warning soft with a warning edge (its compound
- * runs last).
+ * runs last). Its warning wash keeps its hue under the pointer: hover and press move to warning-wash-hover and
+ * warning-wash-pressed (#152), never a neutral layer, and a disabled or read-only selector stays still.
  */
 export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelectorVariantAxes> =
   cva(
     [
       'col-span-full flex w-full min-w-0 cursor-pointer items-center gap-6 rounded-sm border-0 ps-4 pe-6 text-start font-normal text-text outline-none',
-      'transition-control focus-visible:shadow-focus',
+      'transition-control focus-visible:focus-ring',
     ],
     {
       variants: {
         variant: {
-          subtle: `bg-surface-muted ${subtleEdgeClass.neutral}`,
+          subtle: 'bg-surface-muted',
           soft: 'bg-surface-muted',
           outline: 'bg-transparent shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
           ghost: 'bg-transparent',
@@ -104,14 +101,13 @@ export const inspectorBindingsSelectorVariants: VariantFn<InspectorBindingsSelec
       },
       compoundVariants: [
         // mixed (last, so it wins over the variant cells)
-        { variant: 'subtle', binding: 'mixed', className: 'inset-ring-0' },
         {
           binding: 'mixed',
           className:
-            'bg-warning-wash text-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge),var(--cs-focus)]',
+            'bg-warning-wash text-text shadow-[inset_0_0_0_1px_var(--cs-color-warning-edge)] not-disabled:not-aria-disabled:hover:bg-warning-wash-hover not-disabled:not-aria-disabled:active:bg-warning-wash-pressed',
         },
       ],
-      defaultVariants: { variant: 'soft', binding: 'bound', size: 'md' },
+      defaultVariants: { variant: emphasisDefault.InspectorBindings, binding: 'bound', size: 'md' },
     },
   );
 export type InspectorBindingsVariantProps = Pick<
@@ -120,13 +116,14 @@ export type InspectorBindingsVariantProps = Pick<
 >;
 
 type InspectorBindingsGlyphVariantAxes = {
-  variant?: Exclude<Variant, 'solid'>;
+  variant?: Exclude<Variant, 'solid'> | 'subtle';
   binding?: 'bound' | 'mixed';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
-/** Link glyph and chevron: 12px in primary text; warning text on a mixed row. */
+/** Link glyph and chevron: sized by the selector's text, in primary text; warning text on a mixed row. */
 export const inspectorBindingsGlyphVariants: VariantFn<InspectorBindingsGlyphVariantAxes> = cva(
-  'size-icon-xs flex-none stroke-[1.75]',
+  'flex-none stroke-[1.75]',
   {
     variants: {
       variant: {
@@ -136,9 +133,15 @@ export const inspectorBindingsGlyphVariants: VariantFn<InspectorBindingsGlyphVar
         ghost: 'text-text',
       },
       binding: { bound: '', mixed: '' },
+      size: {
+        xs: 'size-icon-caption',
+        sm: 'size-icon-small',
+        md: 'size-icon-small',
+        lg: 'size-icon-body',
+      },
     },
     compoundVariants: [{ binding: 'mixed', className: 'text-warning-text' }],
-    defaultVariants: { variant: 'soft', binding: 'bound' },
+    defaultVariants: { variant: emphasisDefault.InspectorBindings, binding: 'bound', size: 'md' },
   },
 );
 
@@ -178,17 +181,17 @@ type InspectorBindingsAddVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const inspectorBindingsAddVariants: VariantFn<InspectorBindingsAddVariantAxes> = cva(
   [
     'flex w-full cursor-pointer items-center gap-6 rounded-md border border-dashed border-border-strong bg-transparent px-8 text-start font-ui text-body text-text-secondary outline-none',
-    'transition-control hover:bg-fill-hover hover:text-text focus-visible:shadow-focus',
+    'transition-control hover:bg-fill-hover hover:text-text focus-visible:focus-ring',
     'disabled:pointer-events-none disabled:border-border-subtle disabled:text-text-disabled',
-    '[&_svg]:size-icon-sm [&_svg]:flex-none',
+    '[&_svg]:flex-none',
   ],
   {
     variants: {
       size: {
-        xs: 'py-6 text-caption',
-        sm: 'py-8 text-small font-medium',
-        md: 'py-10',
-        lg: 'py-12 text-body',
+        xs: 'py-6 text-caption [&_svg]:size-icon-caption',
+        sm: 'py-8 text-small font-medium [&_svg]:size-icon-small',
+        md: 'py-10 [&_svg]:size-icon-body',
+        lg: 'py-12 text-body [&_svg]:size-icon-body',
       },
     },
     defaultVariants: { size: 'md' },

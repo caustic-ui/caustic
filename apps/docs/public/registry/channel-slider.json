@@ -3,7 +3,7 @@
   "id": "channel-slider",
   "kind": "component",
   "title": "channel-slider",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "components/channel-slider/channel-slider.tsx",
@@ -12,8 +12,8 @@
     },
     {
       "path": "components/channel-slider/channel-slider.variants.ts",
-      "content": "import { cva } from 'class-variance-authority';\nimport { sizeNoneClass, type Size } from '../../lib/common-props.ts';\nimport type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';\nimport type { SegmentedControlVariant } from '../segmented-control/segmented-control.variants.ts';\n\ntype ChannelSliderVariantAxes = { variant?: SegmentedControlVariant; size?: Size };\n\n/** Vertical stack, 12px gap. size steps the swatch and the readout; variant goes to the space switch (SegmentedControl). */\nexport const channelSliderVariants: VariantFn<ChannelSliderVariantAxes> = cva('grid gap-12', {\n  variants: {\n    variant: { soft: '', outline: '', ghost: '' },\n    size: sizeNoneClass,\n  },\n  defaultVariants: { variant: 'soft', size: 'md' },\n});\n\ntype ChannelSliderWellVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };\n\n/** Swatch of the current colour (the colour itself is the --c custom property), with an inset hairline. 40px, lg radius at md. */\nexport const channelSliderWellVariants: VariantFn<ChannelSliderWellVariantAxes> = cva(\n  'shrink-0 bg-(color:--c) inset-ring inset-ring-border-subtle',\n  {\n    variants: {\n      size: {\n        xs: 'size-control-lg rounded-sm',\n        sm: 'size-control-compact-xl rounded-sm',\n        md: 'size-control-xl rounded-md',\n        lg: 'size-control-2xl rounded-md',\n      },\n    },\n    defaultVariants: { size: 'md' },\n  },\n);\n\ntype ChannelSliderReadoutVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };\n\n/** The readout: one pair per channel (letter, value), ui type with tabular figures, 10px apart. */\nexport const channelSliderReadoutVariants: VariantFn<ChannelSliderReadoutVariantAxes> = cva(\n  'flex min-w-0 flex-wrap items-baseline gap-x-10 font-medium tabular-nums text-text',\n  {\n    variants: {\n      size: {\n        xs: 'text-caption',\n        sm: 'text-small font-medium',\n        md: 'text-body font-medium',\n        lg: 'text-body font-medium',\n      },\n    },\n    defaultVariants: { size: 'md' },\n  },\n);\n\n/** The channel letter of a readout pair: tertiary, regular weight. */\nexport const channelSliderChannelVariants: StaticVariantFn = cva('font-normal text-text-tertiary');\n",
-      "sha256": "89aa2e97b297638b8bd7b3e71e0dbfc3e2442a6e8872c884d2c97a6c53211547"
+      "content": "import { cva } from 'class-variance-authority';\nimport { sizeNoneClass, type Size } from '../../lib/common-props.ts';\nimport type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';\nimport type { SegmentedControlVariant } from '../segmented-control/segmented-control.variants.ts';\nimport { emphasisDefault } from '../../lib/emphasis.generated.ts';\n\ntype ChannelSliderVariantAxes = { variant?: SegmentedControlVariant; size?: Size };\n\n/** Vertical stack, 12px gap. size steps the swatch and the readout; variant goes to the space switch (SegmentedControl). */\nexport const channelSliderVariants: VariantFn<ChannelSliderVariantAxes> = cva('grid gap-12', {\n  variants: {\n    variant: { soft: '', outline: '', ghost: '' },\n    size: sizeNoneClass,\n  },\n  defaultVariants: { variant: emphasisDefault.ChannelSlider, size: 'md' },\n});\n\ntype ChannelSliderWellVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };\n\n/** Swatch of the current colour (the colour itself is the --c custom property), with an inset hairline. 40px, lg radius at md. */\nexport const channelSliderWellVariants: VariantFn<ChannelSliderWellVariantAxes> = cva(\n  'shrink-0 bg-(color:--c) inset-ring inset-ring-border-subtle',\n  {\n    variants: {\n      size: {\n        xs: 'size-control-lg rounded-sm',\n        sm: 'size-control-compact-xl rounded-sm',\n        md: 'size-control-xl rounded-md',\n        lg: 'size-control-2xl rounded-md',\n      },\n    },\n    defaultVariants: { size: 'md' },\n  },\n);\n\ntype ChannelSliderReadoutVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };\n\n/** The readout: one pair per channel (letter, value), ui type with tabular figures, 10px apart. */\nexport const channelSliderReadoutVariants: VariantFn<ChannelSliderReadoutVariantAxes> = cva(\n  'flex min-w-0 flex-wrap items-baseline gap-x-10 font-medium tabular-nums text-text',\n  {\n    variants: {\n      size: {\n        xs: 'text-caption',\n        sm: 'text-small font-medium',\n        md: 'text-body font-medium',\n        lg: 'text-body font-medium',\n      },\n    },\n    defaultVariants: { size: 'md' },\n  },\n);\n\n/** The channel letter of a readout pair: tertiary, regular weight. */\nexport const channelSliderChannelVariants: StaticVariantFn = cva('font-normal text-text-tertiary');\n",
+      "sha256": "b58e624c6d2b65c2dae8fb9299054db683c9da2a6cb8a4d0632e3fea05366d35"
     },
     {
       "path": "components/channel-slider/index.ts",
@@ -35,6 +35,7 @@
     "lib-css-vars",
     "lib-cva-types",
     "lib-defined",
+    "lib-emphasis.generated",
     "segmented-control"
   ]
 }

@@ -26,10 +26,12 @@ import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { usePresence } from '../../hooks/use-presence.ts';
 import {
   popoverArrow,
+  popoverBody,
   popoverPanelBound,
   popoverVariants,
   type PopoverSize,
 } from './popover.variants.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
 type Align = 'start' | 'center' | 'end';
@@ -39,7 +41,7 @@ export interface PopoverProps extends Omit<ComponentProps<'div'>, 'children' | '
   radius?: BlockRadius;
   /** Elevation of the panel. Default md. */
   shadow?: Shadow;
-  /** Panel width and inset. Default md. */
+  /** Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md. */
   size?: PopoverSize;
   open?: boolean;
   defaultOpen?: boolean;
@@ -115,7 +117,7 @@ export function Popover({
   const withContent = (close: ReactNode) => (
     <TitleContext.Provider value={ctx}>
       {((title !== null && title !== undefined) || (close !== null && close !== undefined)) && (
-        <div data-slot="popover-header" className="flex items-center gap-12">
+        <div data-slot="popover-header" className="flex items-center gap-header-items">
           {title !== null && title !== undefined ? (
             <PopoverTitle className="min-w-0 flex-1">{title}</PopoverTitle>
           ) : (
@@ -124,7 +126,7 @@ export function Popover({
           {close}
         </div>
       )}
-      <div data-slot="popover-body" className="-m-4 grid min-h-0 gap-12 overflow-y-auto p-4">
+      <div data-slot="popover-body" className={popoverBody({ size })}>
         {children}
       </div>
       {arrow && <span data-slot="popover-arrow" aria-hidden className={popoverArrow()} />}
@@ -186,7 +188,9 @@ export function Popover({
             }}
             onKeyDown={keys}
           >
-            {withContent(canClose ? closeButton(() => setShown(false)) : null)}
+            <SurfaceScopeContext value={true}>
+              {withContent(canClose ? closeButton(() => setShown(false)) : null)}
+            </SurfaceScopeContext>
           </div>
         )}
       </>
@@ -206,7 +210,9 @@ export function Popover({
           {...common}
         >
           <ToneScopeContext value={null}>
-            {withContent(canClose ? <P.Close asChild>{closeButton()}</P.Close> : null)}
+            <SurfaceScopeContext value={true}>
+              {withContent(canClose ? <P.Close asChild>{closeButton()}</P.Close> : null)}
+            </SurfaceScopeContext>
           </ToneScopeContext>
         </P.Content>
       </P.Portal>
@@ -238,7 +244,7 @@ export function PopoverDescription({ className, ...props }: ComponentProps<'p'>)
     <p
       data-slot="popover-description"
       className={cn(
-        'm-0 max-w-measure-narrow text-body text-pretty text-text-secondary',
+        'm-0 max-w-measure-narrow text-body text-pretty text-text-secondary [&_:is(b,strong)]:text-text',
         className,
       )}
       {...props}

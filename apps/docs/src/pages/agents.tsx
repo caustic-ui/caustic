@@ -3,7 +3,9 @@ import { Fragment } from 'react';
 import { Table, type TableColumn, type TableRow } from '@caustic-ui/react';
 import { catalog, componentIds } from '../data.ts';
 import { assetHref, hrefFor } from '../router.ts';
+import { SITE_META } from '../site-meta.ts';
 import { Bullets, Mono, Page, PageHeader, Section, SpecActions } from '../ui.tsx';
+import { GrammarLaws } from './grammar-laws.tsx';
 
 // "For agents": how a coding agent builds with Caustic. Consumer-facing; it describes the CLI and the skill, never
 // the internal authoring process.
@@ -60,8 +62,7 @@ const commandRows: TableRow[] = [
   {
     id: 'icons',
     command: 'npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]',
-    gives:
-      'Search 330 MIT icons exported from @caustic-ui/react/icons (omit query for category/domain summary).',
+    gives: `Search ${SITE_META.iconCount} MIT icons exported from @caustic-ui/react/icons (omit query for category/domain summary).`,
   },
   {
     id: 'show',
@@ -72,8 +73,7 @@ const commandRows: TableRow[] = [
   {
     id: 'grammar',
     command: 'npx @caustic-ui/cli grammar [domain]',
-    gives:
-      'Typed 7-domain Design Grammar (boundary, spatial, sizing, typography, geometry, composition, page-layout).',
+    gives: 'Typed Design Grammar, one section per domain (run it without a domain for the list).',
   },
   {
     id: 'tokens',
@@ -112,8 +112,7 @@ const commandRows: TableRow[] = [
   {
     id: 'mcp',
     command: 'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
-    gives:
-      'A local MCP server on stdio with 15 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, prompt, tokens, grammar, check, docs, info, plan and fonts.',
+    gives: `A local MCP server on stdio with ${SITE_META.mcpTools.length} tools: ${SITE_META.mcpTools.join(', ')}.`,
   },
   {
     id: 'client',
@@ -133,6 +132,12 @@ const commandRows: TableRow[] = [
     gives:
       'Static check against the tokens and the component APIs. Exit 0 clean, 1 errors to fix, 2 could not read the input.',
   },
+  {
+    id: 'audit',
+    command: 'npx @caustic-ui/cli audit <url>',
+    gives:
+      'Opens the running app in a browser and measures row alignment, resize handles, focus rings, nested outlines, hidden navigation and colour area. It only reads and presses Tab, and needs Playwright.',
+  },
 ];
 
 const renderCommand = (row: TableRow, column: TableColumn): ReactNode =>
@@ -151,10 +156,11 @@ next:
   npx @caustic-ui/cli plan "<requirement>"     compose Grammar Archetypes + category-grouped components for a screen
   npx @caustic-ui/cli find "<need>"            route a need to fitting components
   npx @caustic-ui/cli show <id…> --depth api   full Root + Compound Sub-part props, variants, and guidance
-  npx @caustic-ui/cli tokens | grammar         the tokens and 7-domain design grammar
+  npx @caustic-ui/cli tokens | grammar         the tokens and the design grammar
   npx @caustic-ui/cli prompt <id>              a ready prompt that installs and fits a component
   npx @caustic-ui/cli info                     installed versions, catalog digest, tokens and skill
   npx @caustic-ui/cli check <files…>           check code against the tokens and the component API
+  npx @caustic-ui/cli audit <url>              measure the running app in a browser: alignment, focus, outlines
 
 $ npx @caustic-ui/cli plan "a workspace settings page with billing quota and danger zone"
 archetypes:
@@ -211,7 +217,8 @@ const workflow: { name: string; text: ReactNode }[] = [
     name: 'Check',
     text: (
       <>
-        <Mono>npx @caustic-ui/cli check</Mono> and fix every error.
+        <Mono>npx @caustic-ui/cli check</Mono> and fix every error, then{' '}
+        <Mono>npx @caustic-ui/cli audit &lt;url&gt;</Mono> on the running app.
       </>
     ),
   },
@@ -321,6 +328,14 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
             </span>
           </a>
         </div>
+      </Section>
+
+      <Section
+        id="laws"
+        title="Grammar by domain"
+        description="Each domain holds a few numbered laws. They name tokens and roles instead of pixels, so a theme or a density can change every size; a fixed number carries its reason."
+      >
+        <GrammarLaws />
       </Section>
 
       <Section id="cli" title="The CLI" description="Every command also prints JSON with --json.">

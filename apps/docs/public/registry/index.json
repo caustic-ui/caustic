@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "items": [
     {
       "id": "accordion",
@@ -18,11 +18,14 @@
       },
       "registryDependencies": [
         "hook-use-controllable-state",
+        "hook-use-reveal",
         "icons",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
-        "lib-motion-presets"
+        "lib-emphasis.generated",
+        "lib-motion-presets",
+        "lib-surface-scope"
       ]
     },
     {
@@ -39,11 +42,13 @@
       },
       "registryDependencies": [
         "hook-use-flip",
+        "hook-use-reveal",
         "icons",
         "icons-orbs",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -66,7 +71,8 @@
         "icons-orbs",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -88,6 +94,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-tone-scope"
       ]
     },
@@ -127,7 +134,8 @@
         "hook-use-controllable-state",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -147,7 +155,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -323,6 +332,7 @@
       },
       "registryDependencies": [
         "hook-use-controllable-state",
+        "hook-use-reveal",
         "icons",
         "lib-category",
         "lib-cn",
@@ -347,7 +357,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -368,6 +379,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-tone-scope"
       ]
     },
@@ -388,7 +400,8 @@
         "icon-button",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -449,7 +462,9 @@
       "registryDependencies": [
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated",
+        "lib-surface-scope"
       ]
     },
     {
@@ -496,6 +511,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-emphasis.generated",
         "segmented-control"
       ]
     },
@@ -559,6 +575,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-merge-refs"
       ]
     },
@@ -580,6 +597,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-merge-refs"
       ]
     },
@@ -597,10 +615,14 @@
       },
       "registryDependencies": [
         "button",
+        "hook-use-scroll-focus",
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated",
+        "lib-region-focus",
+        "lib-surface-scope"
       ]
     },
     {
@@ -747,6 +769,7 @@
         "icons",
         "lib-cn",
         "lib-cva-types",
+        "lib-field-face",
         "lib-merge-refs"
       ]
     },
@@ -769,27 +792,8 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "picker-trigger"
-      ]
-    },
-    {
-      "id": "context-analytics",
-      "kind": "component",
-      "title": "context-analytics",
-      "files": [
-        "components/context-analytics/context-analytics.tsx",
-        "components/context-analytics/context-analytics.variants.ts",
-        "components/context-analytics/index.ts"
-      ],
-      "dependencies": {
-        "class-variance-authority": "0.7.1"
-      },
-      "registryDependencies": [
-        "hook-use-controllable-state",
-        "lib-cn",
-        "lib-common-props",
-        "lib-css-vars",
-        "lib-cva-types"
       ]
     },
     {
@@ -805,12 +809,15 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-scroll-focus",
         "icon-button",
         "icons",
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated",
+        "lib-region-focus"
       ]
     },
     {
@@ -905,6 +912,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-portal-container",
+        "lib-surface-scope",
         "lib-tone-scope"
       ]
     },
@@ -1062,6 +1070,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-portal-container",
+        "lib-surface-scope",
         "lib-tone-scope"
       ]
     },
@@ -1117,6 +1126,7 @@
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-field-face",
         "lib-gradient-math",
         "lib-merge-refs",
@@ -1233,11 +1243,31 @@
       "registryDependencies": []
     },
     {
+      "id": "hook-use-reveal",
+      "kind": "lib",
+      "title": "hooks/use-reveal.ts",
+      "files": [
+        "hooks/use-reveal.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "hook-use-roving-items",
       "kind": "lib",
       "title": "hooks/use-roving-items.ts",
       "files": [
         "hooks/use-roving-items.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
+      "id": "hook-use-scroll-focus",
+      "kind": "lib",
+      "title": "hooks/use-scroll-focus.ts",
+      "files": [
+        "hooks/use-scroll-focus.ts"
       ],
       "dependencies": {},
       "registryDependencies": []
@@ -1270,6 +1300,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-tone-scope"
       ]
     },
@@ -1356,6 +1387,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-field-face",
         "lib-merge-refs"
       ]
@@ -1380,6 +1412,7 @@
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "select"
       ]
     },
@@ -1421,7 +1454,8 @@
       ],
       "dependencies": {},
       "registryDependencies": [
-        "lib-category.generated"
+        "lib-category.generated",
+        "lib-common-props.generated"
       ]
     },
     {
@@ -1557,6 +1591,16 @@
       "registryDependencies": []
     },
     {
+      "id": "lib-emphasis.generated",
+      "kind": "lib",
+      "title": "lib/emphasis.generated.ts",
+      "files": [
+        "lib/emphasis.generated.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "lib-field-face",
       "kind": "lib",
       "title": "lib/field-face.ts",
@@ -1647,6 +1691,28 @@
       "registryDependencies": []
     },
     {
+      "id": "lib-region-focus",
+      "kind": "lib",
+      "title": "lib/region-focus.ts",
+      "files": [
+        "lib/region-focus.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
+      "id": "lib-surface-scope",
+      "kind": "lib",
+      "title": "lib/surface-scope.ts",
+      "files": [
+        "lib/surface-scope.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": [
+        "lib-emphasis.generated"
+      ]
+    },
+    {
       "id": "lib-tone-scope",
       "kind": "lib",
       "title": "lib/tone-scope.ts",
@@ -1684,8 +1750,10 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-emphasis.generated",
         "lib-merge-refs",
-        "lib-motion-presets"
+        "lib-motion-presets",
+        "lib-surface-scope"
       ]
     },
     {
@@ -1705,7 +1773,9 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated",
+        "lib-surface-scope"
       ]
     },
     {
@@ -1726,6 +1796,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "menu"
       ]
     },
@@ -1810,7 +1881,8 @@
         "icons-orbs",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -1827,11 +1899,13 @@
       },
       "registryDependencies": [
         "hook-use-controllable-state",
+        "hook-use-reveal",
         "icon-button",
         "icons",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "menu"
       ]
     },
@@ -1855,6 +1929,7 @@
         "input",
         "lib-cn",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-field-face"
       ]
     },
@@ -1879,6 +1954,7 @@
         "input",
         "lib-cn",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-field-face"
       ]
     },
@@ -1899,7 +1975,8 @@
         "hook-use-controllable-state",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -1976,7 +2053,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -2004,6 +2082,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-emphasis.generated",
         "number-field"
       ]
     },
@@ -2025,6 +2104,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-field-face"
       ]
     },
@@ -2072,6 +2152,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-portal-container",
+        "lib-surface-scope",
         "lib-tone-scope"
       ]
     },
@@ -2144,6 +2225,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "number-field",
         "popover",
         "stack-row"
@@ -2189,6 +2271,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-merge-refs"
       ]
     },
@@ -2244,9 +2327,11 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-scroll-focus",
         "lib-cn",
         "lib-cva-types",
-        "lib-merge-refs"
+        "lib-merge-refs",
+        "lib-region-focus"
       ]
     },
     {
@@ -2262,11 +2347,13 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-scroll-focus",
         "icon-button",
         "icons",
         "lib-cn",
         "lib-cva-types",
-        "lib-motion-presets"
+        "lib-motion-presets",
+        "lib-region-focus"
       ]
     },
     {
@@ -2307,6 +2394,7 @@
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-merge-refs"
       ]
     },
@@ -2333,6 +2421,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-emphasis.generated",
         "lib-field-face",
         "lib-merge-refs",
         "lib-motion",
@@ -2376,7 +2465,9 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated",
+        "lib-surface-scope"
       ]
     },
     {
@@ -2425,6 +2516,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-merge-refs",
+        "lib-surface-scope",
         "resize-handle",
         "scroll-area"
       ]
@@ -2505,7 +2597,8 @@
         "icons",
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated"
       ]
     },
     {
@@ -2551,6 +2644,7 @@
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "number-field",
         "paint-well",
         "segmented-control",
@@ -2662,7 +2756,10 @@
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-emphasis.generated",
+        "lib-region-focus",
+        "lib-surface-scope"
       ]
     },
     {
@@ -2681,11 +2778,13 @@
       "registryDependencies": [
         "hook-use-controllable-state",
         "hook-use-indicator",
+        "hook-use-scroll-focus",
         "lib-cn",
         "lib-common-props",
         "lib-css-vars",
         "lib-cva-types",
-        "lib-merge-refs"
+        "lib-merge-refs",
+        "lib-region-focus"
       ]
     },
     {
@@ -2709,6 +2808,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-field-face",
         "lib-merge-refs"
       ]
@@ -2730,7 +2830,9 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-merge-refs",
+        "lib-region-focus",
         "skeleton"
       ]
     },
@@ -2772,6 +2874,7 @@
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "number-field",
         "picker-trigger",
         "segmented-control",
@@ -2795,6 +2898,7 @@
         "input",
         "lib-cn",
         "lib-cva-types",
+        "lib-emphasis.generated",
         "lib-field-face"
       ]
     },
@@ -2835,6 +2939,7 @@
       "registryDependencies": [
         "effect-shimmer-text",
         "hook-use-controllable-state",
+        "hook-use-reveal",
         "icons",
         "icons-orbs",
         "lib-cn",
@@ -2910,6 +3015,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-emphasis.generated",
         "lib-merge-refs",
         "tooltip"
       ]
@@ -2959,10 +3065,14 @@
       "registryDependencies": [
         "effect-shimmer-text",
         "hook-use-controllable-state",
+        "hook-use-reveal",
+        "hook-use-scroll-focus",
         "icons",
         "lib-cn",
         "lib-cva-types",
-        "lib-motion-presets"
+        "lib-merge-refs",
+        "lib-motion-presets",
+        "lib-region-focus"
       ]
     },
     {
@@ -3001,6 +3111,7 @@
       },
       "registryDependencies": [
         "hook-use-controllable-state",
+        "hook-use-reveal",
         "icons",
         "lib-cn",
         "lib-common-props",
@@ -3023,7 +3134,8 @@
       "registryDependencies": [
         "lib-cn",
         "lib-common-props",
-        "lib-cva-types"
+        "lib-cva-types",
+        "lib-surface-scope"
       ]
     }
   ]

@@ -216,7 +216,7 @@ function FailuresTab({ notify }: { notify: Notify }): JSX.Element {
           Failures by suite <span className="font-normal tabular-nums text-text-tertiary">67</span>
         </h3>
         <Button
-          variant="outline"
+          variant="soft"
           size="sm"
           onClick={() => notify('Reviews assigned', '67 failures went to 5 suite owners.')}
         >

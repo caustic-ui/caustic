@@ -33,7 +33,7 @@ export const entry: CatalogEntryInput = defineEntry({
     variant: 'List surface; see the variant axis.',
     radius: 'Corner radius of the surface by radius token. Default md.',
     rowSize:
-      'List and ListRow prop. Row minimum height 40, 48, 52, 64. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.',
+      'List and ListRow prop. Row minimum height 40, 48, 52, 64; an md row with a description is 60. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.',
     heading: 'List prop. Caption inside the surface above the rows; also the accessible name.',
     headingEnd: 'List prop. Count, meta or one IconButton xs at the end of the heading.',
     dividers:
@@ -56,6 +56,8 @@ export const entry: CatalogEntryInput = defineEntry({
     order: 'List prop. Controlled order: the row itemValues from first to last.',
     defaultOrder: 'List prop. Uncontrolled initial order. Defaults to the order of the children.',
     numbered: 'List prop. Show the position badge on reorderable rows.',
+    handleSize:
+      'List prop. Glyph size of the drag handles: md 16 (default) or lg 20, for a list where moving rows is the main task. ListRowHandle takes the same steps as size in a custom row. The handle is text-tertiary at rest, so it reads without hovering first.',
     handleLabel:
       'List prop, required when reorderable. Builds the aria-label of each drag handle from the row title (the itemValue when the title is not a string), e.g. t => `Reorder ${t}`. No built-in default.',
     instructions:
@@ -104,9 +106,9 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     rowSize:
-      'Row size: minimum height 40, 48, 52, 64. With dividers false the gap between the rows steps with it: 2, 4, 4, 8 (there is no separate row gap prop).',
+      'Row size: minimum height 40, 48, 52, 64 (md with a description 60). With dividers false the gap between the rows steps with it: 2, 4, 4, 8 (there is no separate row gap prop).',
     variant:
-      'List surface. grouped (default) = borderless matte bg-surface container with quiet border-subtle row dividers; ghost = bare transparent rows. The list has no tone.',
+      'List surface. grouped (default) = borderless matte bg-surface container with quiet border-subtle row dividers; ghost = bare transparent rows, the default inside another surface. The list has no tone.',
     radius: 'Corner radius of the surface by radius token. Default md (14).',
   },
   docs: {

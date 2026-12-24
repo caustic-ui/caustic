@@ -16,7 +16,7 @@ export interface SwitcherProps extends ComponentProps<'div'> {
   gap?: SwitcherGap;
   /** Cross-axis alignment of children: stretch (default), start, or center. */
   align?: SwitcherAlign;
-  /** Give every child equal flex basis (`flex-1 min-w-0`). Defaults to true. */
+  /** Give every child an equal share of the row. Stacked, each child keeps its own height. Defaults to true. */
   equalWidth?: boolean;
 }
 

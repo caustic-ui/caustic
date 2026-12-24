@@ -1,9 +1,11 @@
 // Shape of a behaviour scenario (tests/scenarios/<id>.scenarios.ts). The scenario test performs the steps in the browser
 // and then checks the expectations.
 
-/** One user action on a slot (or on the keyboard, for press and type). */
+/** One user action on a slot (or on the keyboard, for press and type), or `update`: the app passes other props to the
+ *  mounted component. `dblclick` is one real double-click (two clicks
+ *  and a dblclick event); two `click` steps are two separate clicks and do not make one. */
 export interface Step {
-  do: 'click' | 'press' | 'type' | 'focus' | 'hover' | 'drag' | 'blur';
+  do: 'click' | 'dblclick' | 'press' | 'type' | 'focus' | 'hover' | 'drag' | 'blur' | 'update';
   /** Slot name; 'root' or omitted means the component root. */
   slot?: string;
   /** Which match of the slot, when several render. Default 0. */
@@ -14,6 +16,8 @@ export interface Step {
   text?: string;
   /** Pointer offset for drag, in CSS pixels. */
   by?: { x: number; y: number };
+  /** Props for update, merged over the props the component has at that point; null takes a prop away. */
+  props?: Record<string, unknown>;
 }
 
 /** One check after the steps have run. Fields combine: every given field is checked. */
@@ -34,6 +38,8 @@ export interface Expectation {
   visible?: string;
   /** Slot that must not be visible. */
   hidden?: string;
+  /** Slot that must have the position and height it had before the first step (DL2: a state never moves its element). */
+  steady?: string;
 }
 
 export interface Scenario {

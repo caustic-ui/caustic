@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { cn } from '../../lib/cn.ts';
 import type { Gap, Size } from '../../lib/common-props.ts';
 import { Particles } from './live-mark.tsx';
@@ -98,54 +99,55 @@ const fallbackWord: Partial<Record<Internal, string>> = {
   skipped: 'skipped',
 };
 
+/** Lines a name may take in a row before the row counts as too narrow for it. */
+const NAME_LINES = 2;
+
+/** Whether a shown name is cut, or wraps past NAME_LINES. A name squeezed to no width at all is cut. */
+function nameCut(name: HTMLElement): boolean {
+  if (name.offsetParent === null) return false;
+  const line = Number.parseFloat(getComputedStyle(name).lineHeight);
+  return name.scrollWidth > name.clientWidth + 0.5 || name.clientHeight > line * NAME_LINES + 0.5;
+}
+
 /**
  * Narrow row (horizontal), two levels: 1 = only the current step keeps its name (its column takes its own width),
  * 2 = marks and rail only. A level starts when a shown name no longer fits its column; hidden names stay for screen
- * readers. The width the names needed is kept, so they return once the row is wide enough again.
+ * readers. The width at which a level gave way is kept, so a wider row tries that level again.
  */
 function useCompact(enabled: boolean) {
   const ref = useRef<HTMLOListElement>(null);
   const [level, setLevel] = useState(0);
-  const need = useRef<number[]>([]);
+  const gaveWayAt = useRef<number[]>([]);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!enabled || !el || typeof ResizeObserver === 'undefined') return undefined;
     const fit = () => {
-      const names = [...el.querySelectorAll<HTMLElement>('[data-slot="stepper-label"]')].filter(
-        (n) => n.offsetParent !== null && n.clientWidth > 1,
-      );
-      const clipped = names.some((n) => n.scrollWidth > n.clientWidth + 0.5);
-      if (level < 2 && clipped) {
-        // Natural width: every head at its own width plus the 8px it keeps clear of the next rail.
-        // A head's scrollWidth does not grow with a truncated name, so the clipped part of its texts is added.
-        need.current[level] = [
-          ...el.querySelectorAll<HTMLElement>('[data-slot="stepper-head"]'),
-        ].reduce((w, h) => {
-          const clip = Math.max(
-            0,
-            ...[
-              ...h.querySelectorAll<HTMLElement>(
-                '[data-slot="stepper-label"], [data-slot="stepper-description"]',
-              ),
-            ].map((t) => t.scrollWidth - t.clientWidth),
-          );
-          return w + h.scrollWidth + clip + 24;
-        }, 0);
+      const shown =
+        level === 0
+          ? '[data-slot="stepper-label"]'
+          : '[data-status="current"] [data-slot="stepper-label"]';
+      if (level < 2 && [...el.querySelectorAll<HTMLElement>(shown)].some(nameCut)) {
+        gaveWayAt.current[level] = el.clientWidth;
         setLevel(level + 1);
-      } else if (level > 0 && el.clientWidth >= (need.current[level - 1] ?? Infinity))
+      } else if (level > 0 && el.clientWidth > (gaveWayAt.current[level - 1] ?? Infinity))
         setLevel(level - 1);
     };
     fit();
-    const ro = new ResizeObserver(fit);
+    // Synchronous, so a level that is tried and gives way again is never painted.
+    const ro = new ResizeObserver(() => flushSync(fit));
     ro.observe(el);
     return () => ro.disconnect();
   }, [enabled, level]);
   return [ref, level] as const;
 }
 
-/** Grooves per step: about one per 7px of the column, 6 to 20. */
-function grooveCount(columnWidth: number) {
-  return Math.max(6, Math.min(20, Math.round(columnWidth / 7)));
+/**
+ * Grooves of one step: about one per 7px of the column (6 to 20), and fewer in a rail so short that they would touch. The
+ * closest pair, at the end of the run, keeps 3px from start to start (0.65 of the even spacing, see the run below).
+ */
+function grooveCount(columnWidth: number, railWidth: number) {
+  const even = Math.max(6, Math.min(20, Math.round(columnWidth / 7)));
+  return Math.max(0, Math.min(even, Math.floor(((railWidth - 12) * 0.65) / 3)));
 }
 
 /** The title row of the steps. */
@@ -207,19 +209,28 @@ export function Stepper({
   const word = (s: Internal) => statusLabels?.[toStatus[s]];
   const [rowRef, compact] = useCompact(!vertical);
   const compactLevel = compact === 2 ? 'marks' : compact === 1 ? 'current' : undefined;
-  const [columnWidth, setColumnWidth] = useState(0);
+  const [railGrooves, setRailGrooves] = useState<readonly number[]>([]);
   useLayoutEffect(() => {
     const el = rowRef.current;
     if (vertical || !el || typeof ResizeObserver === 'undefined') return undefined;
-    // Layout px (clientWidth), so the count does not follow the app zoom.
-    const measure = () => setColumnWidth(el.clientWidth / Math.max(1, steps.length));
+    // Layout px (clientWidth), so the count does not follow the app zoom. Each rail is measured and watched: in a narrow
+    // row the current column is wider than the others.
+    const rails = [...el.querySelectorAll<HTMLElement>('[data-slot="stepper-rail"]')];
+    const measure = () => {
+      const count = Math.max(1, steps.length);
+      const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+      const next = rails.map((rail) =>
+        grooveCount(rail.clientWidth + (gap * (count - 1)) / count, rail.clientWidth),
+      );
+      setRailGrooves((was) =>
+        was.length === next.length && was.every((n, i) => n === next[i]) ? was : next,
+      );
+    };
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    for (const rail of rails) ro.observe(rail);
     return () => ro.disconnect();
   }, [vertical, steps.length, rowRef]);
-  // Vertical: six grooves per step (the steps are short; more would read as a solid bar).
-  const grooves = vertical ? 6 : grooveCount(columnWidth || 96);
   const liveMark = (moving: boolean) => (live ? live(moving) : <Particles moving={moving} />);
 
   return (
@@ -248,6 +259,8 @@ export function Stepper({
           const press =
             onStepClick !== null && onStepClick !== undefined && step.clickable !== false;
           const hidden = compact === 2 || (compact === 1 && s !== 'current');
+          // Vertical: six grooves per step (the steps are short; more would read as a solid bar).
+          const grooves = vertical ? 6 : (railGrooves[i] ?? grooveCount(96, 96));
           const srWord = word(s) ?? fallbackWord[s];
           // Groove k of n sits at t(1.35 − 0.35t), t = k/n: spacing tightens about 2:1 toward the next step (a lens profile).
           // The last vertical step has no next step to run toward: its major groove alone.

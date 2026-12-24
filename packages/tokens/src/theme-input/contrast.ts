@@ -7,6 +7,7 @@ import {
   tokenPrimitive,
   tokenThemeSpec,
   tokenTintInputs,
+  tokenToneState,
   type Oklch,
 } from './source.ts';
 
@@ -139,12 +140,37 @@ function resolvePrimitiveOklch(state: ThemeState, mode: Mode, name: string): Okl
   return base;
 }
 
+/** A tone state face (hover, pressed): its face mixed toward its ink in OKLab, as caustic.css color-mix() draws it. */
+function toneStateOklch(state: ThemeState, mode: Mode, name: string): Oklch | undefined {
+  const tone = tokenToneState(name);
+  if (!tone) return undefined;
+  const [face, ink, step] = tone;
+  const lab = (token: string): readonly [number, number, number] => {
+    const [l, c, h] = resolvePrimitiveOklch(
+      state,
+      mode,
+      parseSpec(tokenThemeSpec(mode, token) ?? token).name,
+    );
+    const rad = (h * Math.PI) / 180;
+    return [l, c * Math.cos(rad), c * Math.sin(rad)];
+  };
+  const f = lab(face);
+  const k = lab(ink);
+  const l = f[0] * (1 - step) + k[0] * step;
+  const a = f[1] * (1 - step) + k[1] * step;
+  const b = f[2] * (1 - step) + k[2] * step;
+  const h = (Math.atan2(b, a) * 180) / Math.PI;
+  return [l, Math.hypot(a, b), h < 0 ? h + 360 : h];
+}
+
 function resolveTokenRgb(
   state: ThemeState,
   mode: Mode,
   nameOrSpec: string,
   gamut: GamutMode,
 ): { readonly rgb: Srgb; readonly alpha: number } {
+  const tone = toneStateOklch(state, mode, nameOrSpec);
+  if (tone) return { rgb: oklchToSrgb(tone[0], tone[1], tone[2], gamut), alpha: 1 };
   const spec = tokenThemeSpec(mode, nameOrSpec) ?? nameOrSpec;
   const { name, alpha } = parseSpec(spec);
   const [l, c, h] = resolvePrimitiveOklch(state, mode, name);
@@ -194,8 +220,8 @@ function isWarnRule(level: string | undefined, mode: Mode): boolean {
 }
 
 const NEUTRAL_STATE: ThemeState = {
-  light: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100 },
-  dark: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100 },
+  light: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100, fieldEdge: 0 },
+  dark: { paperHue: 0, paperChroma: 0, inkHue: 0, inkChroma: 0, depth: 100, fieldEdge: 6 },
   hues: {
     green: 150,
     yellow: 88,
@@ -227,7 +253,8 @@ const NEUTRAL_STATE: ThemeState = {
   },
 };
 
-const RULES = tokenContrastRules();
+/** Text and marks only. A rule under 3:1 tunes how faint a line is (field-edge); it is no legibility floor to report. */
+const RULES = tokenContrastRules().filter(([, , min]) => min >= 3);
 
 let cachedBaseline: ReadonlyMap<string, number> | null = null;
 function baselineMap(): ReadonlyMap<string, number> {

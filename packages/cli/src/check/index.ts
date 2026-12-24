@@ -12,15 +12,23 @@ import {
   type BarrelResolution,
   type BarrelResolver,
   type CatalogIndex,
-  type RawFinding,
 } from './analyze.ts';
-import { analyzeCssFile } from './css.ts';
-import { docsFor, isRuleId, ruleIds, rules, type RuleId, type Severity } from './rules.ts';
+import { analyzeCssFile, slotTest } from './css.ts';
+import {
+  docsFor,
+  isRuleId,
+  ruleIds,
+  rules,
+  type RawFinding,
+  type RuleId,
+  type Severity,
+} from './rules.ts';
 import { readConfig as readCausticJson } from '../registry/config.ts';
-import { findStyles, loadTheme, type Theme } from './theme.ts';
+import { loadTheme, type Theme } from './theme.ts';
 import { defined } from './text.ts';
 import { catalogFile, collectInfo } from '../info.ts';
 import { run as npx } from '../run.ts';
+import { findStyles } from '../styles.ts';
 
 export type CheckOptions = {
   rules?: string[];
@@ -166,6 +174,7 @@ export async function run(
   }
 
   const idx = indexCatalog(catalog);
+  const isCausticSlot = slotTest(Object.values(catalog.components).map((c) => c.id));
   const copied = copiedModules(opts.cwd);
   const resolveBarrel = createBarrelResolver(opts.cwd, copied, idx);
   const findings: Finding[] = [];
@@ -279,8 +288,8 @@ export async function run(
     const rel = relPath(opts.cwd, file);
     const lines = text.split('\n');
     const rawFindings = file.endsWith('.css')
-      ? analyzeCssFile(rel, text, selected)
-      : analyzeFile(file, text, idx, theme, selected, copied, resolveBarrel);
+      ? analyzeCssFile(rel, text, selected, isCausticSlot)
+      : analyzeFile(file, text, idx, theme, selected, isCausticSlot, copied, resolveBarrel);
     for (const f of rawFindings) {
       const s = suppression(lines, f);
       if (s === 'ok') {

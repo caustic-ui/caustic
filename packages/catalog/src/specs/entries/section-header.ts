@@ -20,7 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
     count: 'Muted count after the title, on its baseline.',
     info: 'Slot after the title for an IconButton with a Tooltip or other small help control.',
     action: 'One action on the right, on the title baseline.',
-    divided: 'Bottom divider (shadow-divider) with 12px padding below.',
+    divided: 'Bottom divider (shadow-divider), 24px under the text.',
   },
   docs: {
     a11yNotes: [

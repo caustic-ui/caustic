@@ -45,7 +45,7 @@ const joinNonEmpty = (parts: readonly (string | undefined)[]): string =>
 function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string[] {
   const bullets: string[] = [];
   if (id === 'TL1') {
-    const minFloor = getNumber(ruleObj, 'minFloorPx');
+    const minFloor = getNumber(getRecord(ruleObj, 'minFloor'), 'value');
     const respRule = getString(ruleObj, 'responsiveRule');
     if (minFloor) bullets.push(`- **Minimum floor:** ${minFloor}px across UI and code scales.`);
     if (respRule) bullets.push(`- **Responsive scaling:** ${respRule}`);
@@ -63,8 +63,23 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
         `- **Medium (${getNumber(medium, 'value')}, \`${getString(medium, 'utility')}\`):** ${getString(medium, 'uses')}`,
       );
     }
+    const emphasis = getRecord(weights, 'emphasis');
+    if (emphasis.utility) {
+      bullets.push(
+        `- **Emphasis (\`--cs-${getString(emphasis, 'token')}\`, \`${getString(emphasis, 'utility')}\`):** ${getString(emphasis, 'uses')}`,
+      );
+    }
     const slotRule = getString(ruleObj, 'slotSpecificityRule');
     if (slotRule) bullets.push(`- **Slot contrast hierarchy:** ${slotRule}`);
+  } else if (id === 'TL5') {
+    for (const [k, label] of [
+      ['paragraphRule', 'Paragraphs'],
+      ['emphasisRule', 'Emphasis'],
+      ['headingRule', 'Headings'],
+      ['voiceRule', 'One signal per kind of content'],
+      ['nestingRule', 'Nesting'],
+    ] as const)
+      bullets.push(`- **${label}:** ${getString(ruleObj, k)}`);
   } else if (id === 'TL4') {
     for (const [k, label] of [
       ['headingWrap', 'Heading wrap'],
@@ -90,6 +105,22 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
       bullets.push(`- **Resting card borders:** ${getString(ruleObj, 'cardBorderRule')}`);
     if (ruleObj.tableHeaderRule)
       bullets.push(`- **Table headers:** ${getString(ruleObj, 'tableHeaderRule')}`);
+  } else if (id === 'SL3') {
+    const naming = getString(ruleObj, 'namingRule');
+    if (naming) bullets.push(`- **Naming:** ${naming}`);
+    const ratioRule = getString(ruleObj, 'ratioRule');
+    const ratios = getArray(ruleObj, 'surfaceRatios')
+      .map(
+        (r) =>
+          `\`${getString(r, 'role')}\` ${String(Math.round(getNumber(r, 'insetRatio') * 1000) / 1000)}`,
+      )
+      .join(', ');
+    if (ratioRule) bullets.push(`- **Surface ratios (${ratios}):** ${ratioRule}`);
+    const density = getString(ruleObj, 'densityNote');
+    if (density) bullets.push(`- **Density:** ${density}`);
+  } else if (id === 'BL1') {
+    for (const rule of getArray(ruleObj, 'neverDuplicate'))
+      if (typeof rule === 'string') bullets.push(`- ${rule}`);
   } else if (id === 'GL1') {
     const mult = getNumber(ruleObj, 'squircleMultiplier');
     if (mult) bullets.push(`- **Squircle corner multiplier:** ${mult}× continuous curvature.`);
@@ -99,6 +130,15 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
     if (ruleObj.formula) bullets.push(`- **Formula:** \`${getString(ruleObj, 'formula')}\``);
     if (ruleObj.nestingRule)
       bullets.push(`- **Nesting rule:** ${getString(ruleObj, 'nestingRule')}`);
+  } else if (id === 'SZ3') {
+    for (const [k, label] of [
+      ['labelRule', 'Label'],
+      ['iconOnlyRule', 'No label'],
+      ['bareRule', 'No background'],
+      ['emphasisRule', 'Emphasis'],
+      ['ownBoxRule', 'Own box'],
+    ] as const)
+      bullets.push(`- **${label}:** ${getString(ruleObj, k)}`);
   } else if (id === 'SZ2') {
     for (const [k, label] of [
       ['iconBoxRule', 'Icon box rule'],
@@ -108,7 +148,7 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
       const val = getString(ruleObj, k);
       if (val) bullets.push(`- **${label}:** ${val}`);
     }
-    const hitFloor = getNumber(ruleObj, 'hitTargetFloorPx');
+    const hitFloor = getNumber(getRecord(ruleObj, 'hitTargetFloor'), 'value');
     if (hitFloor) bullets.push(`- **Minimum hit target:** ${hitFloor}px.`);
   }
   return bullets;
@@ -131,7 +171,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
   const contrast = readJson(join(repoRoot, 'packages/tokens/dist/contrast.json'));
   const domains = getRecord(grammar, 'domains');
   const meta = getRecord(tokens, 'meta');
-  const version = getString(meta, 'version', '2.0.0-alpha.2');
+  const version = getString(meta, 'version', '2.0.0-alpha.3');
 
   // Direct copies of canonical docs
   for (const [out, src] of [
@@ -145,8 +185,8 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
 
   // 1. foundation/color.md
   {
-    const grayLight = Object.entries(getRecord(tokens, 'grayLight'));
-    const grayDark = Object.entries(getRecord(tokens, 'grayDark'));
+    const grayLight = getRecord(tokens, 'grayLight');
+    const grayDark = getRecord(tokens, 'grayDark');
     const hues = Object.entries(getRecord(tokens, 'hues'));
     const hueRows = hues.map(([name, spec]) => {
       const angle = Array.isArray(spec) && typeof spec[0] === 'number' ? `${spec[0]}°` : '—';
@@ -164,12 +204,14 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         mdTable(
           ['Step', 'Light L', 'Dark L'],
-          grayLight.map(([step, l], i) => {
-            const darkEntry = grayDark[i];
-            const darkVal =
-              darkEntry && typeof darkEntry[1] === 'number' ? String(darkEntry[1]) : '—';
-            return [`\`${step}\``, String(l), darkVal];
-          }),
+          // Each ladder has one step of its own (light 550, dark 650), so rows follow the step number.
+          [...new Set([...Object.keys(grayLight), ...Object.keys(grayDark)])]
+            .toSorted((a, b) => Number(a) - Number(b))
+            .map((step) => [
+              `\`${step}\``,
+              typeof grayLight[step] === 'number' ? String(grayLight[step]) : '—',
+              typeof grayDark[step] === 'number' ? String(grayDark[step]) : '—',
+            ]),
         ),
         '',
         '## Hues',
@@ -266,7 +308,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Typography — Caustic (${version})`,
         '',
-        '12px-floor scale, 400/500 weights only, five ink contrast tiers, and semantic line-length measures (TL1–TL4).',
+        `12px-floor scale, 400/500 weights with one emphasis weight (${String(getNumber(getRecord(tokens, 'weight'), 'emphasis'))}) for words inside body text, five ink contrast tiers, and semantic line-length measures (TL1–TL5).`,
         '',
         '## Type Scale',
         '',
@@ -276,7 +318,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         mdTable(['Utility', 'Max Width'], measureRows),
         '',
-        '## Governance Rules (TL1–TL4)',
+        '## Governance Rules (TL1–TL5)',
         '',
         renderRuleSection('TL1', getProp(typoDomain, 'TL1')),
         '',
@@ -288,6 +330,8 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           ? [mdTable(['Pairing', 'Primary Slot', 'Secondary Slot', 'Gap Rule'], tl3Pairings), '']
           : []),
         renderRuleSection('TL4', getProp(typoDomain, 'TL4')),
+        '',
+        renderRuleSection('TL5', getProp(typoDomain, 'TL5')),
         '',
       ].join('\n'),
     );
@@ -302,40 +346,64 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
     const space = getRecord(tokens, 'space');
     const spaceSemantic = getRecord(tokens, 'spaceSemantic');
     const stroke = getRecord(tokens, 'stroke');
+    const spaceRoles = getRecord(tokens, 'spaceRoleScale');
+    const pageWidth = getRecord(tokens, 'pageWidth');
+    // The grammar names space roles; their px per density come from the token build.
+    const rolePx = (role: string, density: string): string =>
+      role === 'none' ? '0px' : `${String(getNumber(getRecord(spaceRoles, role), density))}px`;
+    const insetCell = (role: unknown): string =>
+      typeof role === 'string' && role !== 'none'
+        ? `${rolePx(role, 'default')} (\`p-${role}\`)`
+        : 'none';
 
-    const sl3 = getRecord(spatial, 'SL3');
-    const sl3Rows = getArray(sl3, 'matrix').map((m) => [
-      getString(m, 'relationship'),
-      `\`${getString(m, 'tier')}\``,
-      getString(m, 'productDefault'),
-      getString(m, 'spacious'),
-      getString(m, 'compact'),
-    ]);
-    const bl2 = getRecord(boundary, 'BL2');
-    const bl2Rows = getArray(bl2, 'modes').map((m) => {
-      const bezelTok = getProp(m, 'outerBezelToken');
-      const bezelPx = getProp(m, 'outerBezelPx');
-      const innerTok = getProp(m, 'innerPadToken');
-      const innerPx = getProp(m, 'innerPadPx');
+    const roleRows = Object.entries(spaceRoles).map(([role, spec]) => {
+      const y = getRecord(spec, 'y');
+      const cell = (density: string): string =>
+        'default' in y
+          ? `${String(getNumber(spec, density))} × ${String(getNumber(y, density))}px`
+          : rolePx(role, density);
       return [
-        `\`${getString(m, 'code')}\` ${getString(m, 'name')}`,
-        getString(m, 'surfaces'),
-        typeof bezelTok === 'string' && typeof bezelPx === 'number'
-          ? `${bezelPx}px (\`${bezelTok}\`)`
-          : 'none',
-        getString(m, 'gapTokens'),
-        typeof innerTok === 'string' && typeof innerPx === 'number'
-          ? `${innerPx}px (\`${innerTok}\`)`
-          : 'none',
-        getString(m, 'concentricRule'),
+        `\`${role}\``,
+        getString(spec, 'kind'),
+        cell('compact'),
+        cell('default'),
+        cell('spacious'),
       ];
     });
-    const pageWidths = getArray(policiesData, 'pageWidths').map((w) => [
-      `\`max-w-${getString(w, 'token')}\``,
-      getString(w, 'rem'),
-      getString(w, 'px'),
-      getString(w, 'useCase'),
+
+    const sl3 = getRecord(spatial, 'SL3');
+    const sl3Rows = getArray(sl3, 'matrix').map((m) => {
+      const role = getString(m, 'role');
+      return [
+        getString(m, 'relationship'),
+        `\`${getString(m, 'tier')}\``,
+        `\`${role}\``,
+        rolePx(role, 'default'),
+        rolePx(role, 'spacious'),
+        rolePx(role, 'compact'),
+      ];
+    });
+    const bl2 = getRecord(boundary, 'BL2');
+    const bl2Rows = getArray(bl2, 'modes').map((m) => [
+      `\`${getString(m, 'code')}\` ${getString(m, 'name')}`,
+      getString(m, 'surfaces'),
+      insetCell(getProp(m, 'outerBezel')),
+      Object.entries(getRecord(m, 'gap'))
+        .map(([use, role]) => `\`gap-${String(role)}\` (${use})`)
+        .join(' / '),
+      insetCell(getProp(m, 'innerPad')),
+      getString(m, 'concentricRule'),
     ]);
+    const pageWidths = getArray(policiesData, 'pageWidths').map((w) => {
+      const token = getString(w, 'token');
+      const rem = getString(pageWidth, token.replace(/^page-/, ''), '100%');
+      return [
+        `\`max-w-${token}\``,
+        rem,
+        rem.endsWith('rem') ? `${Number.parseFloat(rem) * 16}px` : rem,
+        getString(w, 'useCase'),
+      ];
+    });
     const pagePolicies = getArray(policiesData, 'policies').map((p) => [
       `\`${getString(p, 'id')}\``,
       getString(p, 'title'),
@@ -347,7 +415,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Space & Layout Governance — Caustic (${version})`,
         '',
-        'Spacing scale, semantic surface paddings, page width tiers, and Design Grammar v2 spatial/boundary/layout governance (BL1–BL3, SL1–SL4, PL1–PL6).',
+        'Spacing scale, semantic surface paddings, page width tiers, and Design Grammar v2 spatial/boundary/layout governance (BL1–BL3, SL1–SL4, PL1–PL9).',
         '',
         '## Numeric Scale & Semantic Spacing',
         '',
@@ -374,11 +442,13 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         ...(sl3Rows.length > 0
           ? [
-              mdTable(['Relationship', 'Tier', 'Product Default', 'Spacious', 'Compact'], sl3Rows),
+              mdTable(['Relationship', 'Tier', 'Role', 'Default', 'Spacious', 'Compact'], sl3Rows),
               '',
             ]
           : []),
         renderRuleSection('SL4', getProp(spatial, 'SL4')),
+        '',
+        mdTable(['Role', 'Kind', 'Compact', 'Default', 'Spacious'], roleRows),
         '',
         '## Governance: Boundary Escalation (BL1–BL3)',
         '',
@@ -397,7 +467,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           : []),
         renderRuleSection('BL3', getProp(boundary, 'BL3')),
         '',
-        '## Page Widths & Shell Policies (PL1–PL6)',
+        '## Page Widths & Shell Policies (PL1–PL9)',
         '',
         ...(pageWidths.length > 0
           ? [mdTable(['Token', 'rem', 'px', 'Use case'], pageWidths), '']
@@ -423,7 +493,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Radius — Caustic (${version})`,
         '',
-        'Squircle corner radii and concentric inner radius rules (GL1–GL2).',
+        'Squircle corner radii and concentric inner radius rules, with one depth cue per element (GL1–GL3).',
         '',
         mdTable(
           ['Token', 'Value (px)'],
@@ -439,11 +509,13 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
             .map(([k, v]) => [`\`${k}\``, `${String(v)}px`]),
         ),
         '',
-        '## Governance (GL1–GL2)',
+        '## Governance (GL1–GL3)',
         '',
         renderRuleSection('GL1', getProp(geom, 'GL1')),
         '',
         renderRuleSection('GL2', getProp(geom, 'GL2')),
+        '',
+        renderRuleSection('GL3', getProp(geom, 'GL3')),
         '',
       ].join('\n'),
     );
@@ -454,6 +526,13 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
     const sizing = getRecord(domains, 'sizing');
     const size = getRecord(tokens, 'size');
     const shell = getRecord(tokens, 'shell');
+    // An icon token named by a text role, with the px of the step it points at.
+    const iconPairCell = (token: string): string => {
+      const only = token.startsWith('icon-only-');
+      const role = token.slice(only ? 'icon-only-'.length : 'icon-'.length);
+      const step = getString(getRecord(tokens, only ? 'iconOnlyPair' : 'textIconPair'), role);
+      return `\`size-${token}\` ${String(getNumber(getRecord(size, 'icon'), step))}px`;
+    };
     const rows = (groupKey: string) =>
       Object.entries(getRecord(size, groupKey)).map(([k, v]) => [`\`${k}\``, `${String(v)}px`]);
     files.set(
@@ -461,7 +540,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Sizes — Caustic (${version})`,
         '',
-        'Control heights, list row heights, icon boxes, and shell chrome dimensions (SZ1–SZ2, PL2).',
+        'Control heights, list row heights, icon boxes, and shell chrome dimensions (SZ1–SZ3, PL2).',
         '',
         '## Control & Field Heights',
         '',
@@ -479,6 +558,19 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
         '',
         mdTable(['Step', 'Size'], rows('icon')),
         '',
+        '### Icon by Text Role (SZ3)',
+        '',
+        getString(getRecord(sizing, 'SZ3'), 'rule'),
+        '',
+        mdTable(
+          ['Text', 'Icon beside it', 'Icon-only button'],
+          getArray(getRecord(sizing, 'SZ3'), 'pairs').map((p) => [
+            `\`${getString(p, 'text')}\``,
+            iconPairCell(getString(p, 'icon')),
+            iconPairCell(getString(p, 'iconOnly') || getString(p, 'icon')),
+          ]),
+        ),
+        '',
         '## Shell Chrome Dimensions (PL2)',
         '',
         mdTable(
@@ -490,11 +582,13 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           ]),
         ),
         '',
-        '## Governance (SZ1–SZ2)',
+        '## Governance (SZ1–SZ3)',
         '',
         renderRuleSection('SZ1', getProp(sizing, 'SZ1')),
         '',
         renderRuleSection('SZ2', getProp(sizing, 'SZ2')),
+        '',
+        renderRuleSection('SZ3', getProp(sizing, 'SZ3')),
         '',
       ].join('\n'),
     );
@@ -605,16 +699,23 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
 
   // 11. foundation/icons.md
   {
+    const iconCount = getNumber(
+      readJson(join(repoRoot, 'packages/catalog/generated/bundles/site-meta.json')),
+      'iconCount',
+    );
+    const iconSteps = Object.entries(getRecord(getRecord(tokens, 'size'), 'icon'))
+      .map(([step, px]) => `\`size-icon-${step}\` ${String(px)}px`)
+      .join(', ');
     files.set(
       'foundation/icons.md',
       [
         `# Icons & Status Orbs — Caustic (${version})`,
         '',
-        '330 MIT-licensed icons (`@caustic-ui/icons`) in outline and solid variants, plus animated agent orbs (`@caustic-ui/react/orbs`) and stateful glyphs (`@caustic-ui/react/icons`).',
+        `${String(iconCount)} MIT-licensed icons (\`@caustic-ui/icons\`) in outline and solid variants, plus animated agent orbs (\`@caustic-ui/react/orbs\`) and stateful glyphs (\`@caustic-ui/react/icons\`).`,
         '',
         '## Usage Rules',
         '',
-        '- Match icon box size tokens (`size-icon-xs` 12px, `sm` 14px, `md` 16px, `lg` 20px, `xl` 24px).',
+        `- Size an icon by the text beside it (\`size-icon-body\` with \`text-body\`) and one step more without a label (\`size-icon-only-body\`); the steps are ${iconSteps}.`,
         '- Always pair `DotOrb` / `ProgressOrb` with visible status copy.',
         '- All motion honors `prefers-reduced-motion: reduce`.',
         '',

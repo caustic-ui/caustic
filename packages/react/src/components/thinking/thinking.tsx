@@ -5,6 +5,7 @@ import { DotOrb } from '../../icons/dot-orb.tsx';
 import { ShimmerText } from '../../effects/shimmer-text.tsx';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveal, type RevealOn } from '../../hooks/use-reveal.ts';
 import {
   thinkingBodyVariants,
   thinkingBodyWrapVariants,
@@ -21,6 +22,8 @@ export interface ThinkingProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Uncontrolled initial state. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Opens the thought when it is set: `attention` for something the person has to see, `navigate` for a link or a search result inside. The end of the thinking never opens or closes it, and nothing but the person closes it. */
+  revealOn?: RevealOn | undefined;
   /** thinking = the agent is still reasoning (the orb moves, the word shimmers); done = the thought is finished. */
   status?: 'thinking' | 'done';
   /** The word of the head. */
@@ -44,6 +47,7 @@ export function Thinking({
   open,
   defaultOpen = false,
   onOpenChange,
+  revealOn,
   status = 'done',
   label = 'Thinking',
   className,
@@ -52,9 +56,10 @@ export function Thinking({
 }: ThinkingProps): JSX.Element {
   const [isOpen, setOpen] = useControllableState({
     value: open,
-    defaultValue: defaultOpen,
+    defaultValue: defaultOpen || revealOn !== undefined,
     onChange: onOpenChange,
   });
+  useReveal(revealOn, () => setOpen(true));
   const bodyId = useId();
   const live = status === 'thinking';
   const openable = children !== undefined && children !== '';

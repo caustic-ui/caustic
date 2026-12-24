@@ -21,12 +21,14 @@ export default {
     "border-subtle": "Faintest line: dividers inside a surface and quiet control hairlines.",
     "border": "Default line: field outlines, table rules and separators.",
     "border-strong": "Emphasized line: a focused edge, a selected outline or a divider that must stay visible.",
+    "field-edge": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.",
+    "tray-edge": "Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark.",
     "fill-hover": "Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.",
     "fill-pressed": "Surface-composited opaque pressed fill adapted to the parent surface.",
     "fill-selected": "Surface-composited opaque selection fill for a selected row, item or tab adapted to the parent surface.",
-    "focus-ring": "Outer ring of a keyboard-focused control.",
-    "focus-field-border": "Crisp mid-neutral hairline edge of a focused input field.",
-    "focus-field-halo": "Soft translucent outer halo around a focused input field.",
+    "focus-ring": "The 2px band that hugs a keyboard-focused control.",
+    "focus-field-border": "Quiet 1px edge a text field keeps while it has focus.",
+    "focus-field-halo": "Soft halo outside the edge of a focused text field.",
     "syntax-keyword": "Language keywords in code, such as `if` and `return`.",
     "syntax-string": "String and template literals in code.",
     "syntax-property": "Property names and attributes in code.",
@@ -159,6 +161,8 @@ export default {
     "border-subtle": "line",
     "border": "line",
     "border-strong": "line",
+    "field-edge": "fixed",
+    "tray-edge": "fixed",
     "fill-hover": "line",
     "fill-pressed": "line",
     "fill-selected": "line",
@@ -267,7 +271,7 @@ export default {
   },
   "meta": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.2",
+    "version": "2.0.0-alpha.3",
     "prefix": "cs"
   },
   "grayLight": {
@@ -277,6 +281,7 @@ export default {
     "300": 0.94,
     "400": 0.87,
     "500": 0.68,
+    "550": 0.6,
     "600": 0.508,
     "700": 0.425,
     "800": 0.4,
@@ -291,6 +296,7 @@ export default {
     "400": 0.248,
     "500": 0.4,
     "600": 0.52,
+    "650": 0.58,
     "700": 0.65,
     "800": 0.76,
     "900": 0.835,
@@ -618,6 +624,11 @@ export default {
       0,
       0
     ],
+    "gray-light-550": [
+      0.6,
+      0,
+      0
+    ],
     "gray-light-600": [
       0.508,
       0,
@@ -675,6 +686,11 @@ export default {
     ],
     "gray-dark-600": [
       0.52,
+      0,
+      0
+    ],
+    "gray-dark-650": [
+      0.58,
       0,
       0
     ],
@@ -1011,6 +1027,7 @@ export default {
     "gray-light-300": "#ebebeb",
     "gray-light-400": "#d4d4d4",
     "gray-light-500": "#989898",
+    "gray-light-550": "#808080",
     "gray-light-600": "#656565",
     "gray-light-700": "#4e4e4e",
     "gray-light-800": "#484848",
@@ -1023,6 +1040,7 @@ export default {
     "gray-dark-400": "#212121",
     "gray-dark-500": "#484848",
     "gray-dark-600": "#696969",
+    "gray-dark-650": "#7a7a7a",
     "gray-dark-700": "#8f8f8f",
     "gray-dark-800": "#b1b1b1",
     "gray-dark-900": "#c9c9c9",
@@ -1174,6 +1192,14 @@ export default {
       "gray-light-950/0.13",
       "white/0.11"
     ],
+    "field-edge": [
+      "gray-light-950/0",
+      "white/0.06"
+    ],
+    "tray-edge": [
+      "gray-light-950/0.03",
+      "white/0.04"
+    ],
     "fill-hover": [
       "gray-light-950/0.05",
       "white/0.05"
@@ -1187,12 +1213,12 @@ export default {
       "white/0.1"
     ],
     "focus-ring": [
-      "gray-light-950",
-      "gray-dark-950"
+      "gray-light-550",
+      "gray-dark-650"
     ],
     "focus-field-border": [
-      "gray-light-600",
-      "gray-dark-600"
+      "gray-light-950/0.08",
+      "white/0.07"
     ],
     "focus-field-halo": [
       "gray-light-950/0.07",
@@ -1618,11 +1644,13 @@ export default {
       "border-subtle": "gray-light-950/0.05",
       "border": "gray-light-950/0.08",
       "border-strong": "gray-light-950/0.13",
+      "field-edge": "gray-light-950/0",
+      "tray-edge": "gray-light-950/0.03",
       "fill-hover": "gray-light-950/0.05",
       "fill-pressed": "gray-light-950/0.08",
       "fill-selected": "gray-light-950/0.09",
-      "focus-ring": "gray-light-950",
-      "focus-field-border": "gray-light-600",
+      "focus-ring": "gray-light-550",
+      "focus-field-border": "gray-light-950/0.08",
       "focus-field-halo": "gray-light-950/0.07",
       "success": "green-400",
       "success-text": "green-500",
@@ -1746,11 +1774,13 @@ export default {
       "border-subtle": "white/0.04",
       "border": "white/0.07",
       "border-strong": "white/0.11",
+      "field-edge": "white/0.06",
+      "tray-edge": "white/0.04",
       "fill-hover": "white/0.05",
       "fill-pressed": "white/0.08",
       "fill-selected": "white/0.1",
-      "focus-ring": "gray-dark-950",
-      "focus-field-border": "gray-dark-600",
+      "focus-ring": "gray-dark-650",
+      "focus-field-border": "white/0.07",
       "focus-field-halo": "white/0.09",
       "success": "green-300",
       "success-text": "green-200",
@@ -1939,6 +1969,14 @@ export default {
         "hex": "#121212",
         "alpha": 0.13
       },
+      "field-edge": {
+        "hex": "#121212",
+        "alpha": 0
+      },
+      "tray-edge": {
+        "hex": "#121212",
+        "alpha": 0.03
+      },
       "fill-hover": {
         "hex": "#121212",
         "alpha": 0.05
@@ -1952,12 +1990,12 @@ export default {
         "alpha": 0.09
       },
       "focus-ring": {
-        "hex": "#121212",
+        "hex": "#808080",
         "alpha": 1
       },
       "focus-field-border": {
-        "hex": "#656565",
-        "alpha": 1
+        "hex": "#121212",
+        "alpha": 0.08
       },
       "focus-field-halo": {
         "hex": "#121212",
@@ -2445,6 +2483,14 @@ export default {
         "hex": "#ffffff",
         "alpha": 0.11
       },
+      "field-edge": {
+        "hex": "#ffffff",
+        "alpha": 0.06
+      },
+      "tray-edge": {
+        "hex": "#ffffff",
+        "alpha": 0.04
+      },
       "fill-hover": {
         "hex": "#ffffff",
         "alpha": 0.05
@@ -2458,12 +2504,12 @@ export default {
         "alpha": 0.1
       },
       "focus-ring": {
-        "hex": "#fefefe",
+        "hex": "#7a7a7a",
         "alpha": 1
       },
       "focus-field-border": {
-        "hex": "#696969",
-        "alpha": 1
+        "hex": "#ffffff",
+        "alpha": 0.07
       },
       "focus-field-halo": {
         "hex": "#ffffff",
@@ -2896,7 +2942,9 @@ export default {
     8,
     12,
     16,
+    20,
     24,
+    28,
     32,
     48,
     64,
@@ -2920,6 +2968,1202 @@ export default {
     "pad-section": 48,
     "pad-section-lg": 64,
     "pad-page": 48
+  },
+  "spaceRoles": {
+    "chip": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "option": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "cell": {
+      "kind": "inset",
+      "x": {
+        "compact": 12,
+        "default": 16,
+        "spacious": 16
+      },
+      "y": {
+        "compact": 4,
+        "default": 8,
+        "spacious": 8
+      }
+    },
+    "bubble": {
+      "kind": "inset",
+      "x": {
+        "compact": 12,
+        "default": 16,
+        "spacious": 16
+      },
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
+    },
+    "tooltip": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "alert": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "popover": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "card-sm": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "pad": "pad-card-sm"
+    },
+    "card": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24,
+      "pad": "pad-card"
+    },
+    "dialog": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "panel": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24,
+      "pad": "pad-panel"
+    },
+    "bar": {
+      "kind": "inset",
+      "x": {
+        "compact": 12,
+        "default": 16,
+        "spacious": 16
+      },
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
+    },
+    "tray": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "section": {
+      "kind": "inset",
+      "compact": 32,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-section"
+    },
+    "page": {
+      "kind": "inset",
+      "compact": 24,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-page"
+    },
+    "divider": {
+      "kind": "both",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "title-desc": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "display-desc": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "display-desc-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "label-field": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "label-field-side": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "label-value": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "field-help": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "icon-text": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "icon-text-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "media-text": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "chips": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "buttons": {
+      "kind": "gap",
+      "alias": "icon-text"
+    },
+    "buttons-sm": {
+      "kind": "gap",
+      "alias": "icon-text-sm"
+    },
+    "button-groups": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "icon-buttons": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "rows": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 0
+    },
+    "text-rows": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "options": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "row-groups": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "fields": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "fieldsets": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 32
+    },
+    "header-items": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "footer-items": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "header-body": {
+      "kind": "gap",
+      "ratio": 0.8333333333333334
+    },
+    "blocks": {
+      "kind": "gap",
+      "ratio": 0.7
+    },
+    "body-footer": {
+      "kind": "gap",
+      "ratio": 0.5
+    },
+    "bento-tiles": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "tiles": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "cards": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 32
+    },
+    "columns": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 48
+    },
+    "heading-content": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "sections": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 28,
+      "spacious": 48
+    },
+    "page-sections": {
+      "kind": "gap",
+      "compact": 32,
+      "default": 48,
+      "spacious": 96
+    },
+    "turns": {
+      "kind": "gap",
+      "compact": 16,
+      "default": 24,
+      "spacious": 32
+    },
+    "turn-items": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "tool-rows": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 0
+    }
+  },
+  "spaceRoleScale": {
+    "chip": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "option": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "cell": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "y": {
+        "compact": 4,
+        "default": 8,
+        "spacious": 8
+      }
+    },
+    "bubble": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
+    },
+    "tooltip": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "alert": {
+      "kind": "inset",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "popover": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "card-sm": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "pad": "pad-card-sm"
+    },
+    "card": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24,
+      "pad": "pad-card"
+    },
+    "dialog": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "panel": {
+      "kind": "inset",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24,
+      "pad": "pad-panel"
+    },
+    "bar": {
+      "kind": "inset",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
+    },
+    "tray": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "section": {
+      "kind": "inset",
+      "compact": 32,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-section"
+    },
+    "page": {
+      "kind": "inset",
+      "compact": 24,
+      "default": 48,
+      "spacious": 64,
+      "pad": "pad-page"
+    },
+    "divider": {
+      "kind": "both",
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "title-desc": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "display-desc": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "display-desc-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "label-field": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "label-field-side": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "label-value": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "field-help": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "icon-text": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "icon-text-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "media-text": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "chips": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "buttons": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8,
+      "alias": "icon-text"
+    },
+    "buttons-sm": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4,
+      "alias": "icon-text-sm"
+    },
+    "button-groups": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "icon-buttons": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "rows": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 0
+    },
+    "text-rows": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "options": {
+      "kind": "gap",
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "row-groups": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "fields": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "fieldsets": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 32
+    },
+    "header-items": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "footer-items": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "header-body": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 20,
+      "spacious": 20,
+      "ratio": 0.8333333333333334
+    },
+    "blocks": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16,
+      "ratio": 0.7
+    },
+    "body-footer": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12,
+      "ratio": 0.5
+    },
+    "bento-tiles": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 4,
+      "spacious": 4
+    },
+    "tiles": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "cards": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 32
+    },
+    "columns": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 32,
+      "spacious": 48
+    },
+    "heading-content": {
+      "kind": "gap",
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "sections": {
+      "kind": "gap",
+      "compact": 24,
+      "default": 28,
+      "spacious": 48
+    },
+    "page-sections": {
+      "kind": "gap",
+      "compact": 32,
+      "default": 48,
+      "spacious": 96
+    },
+    "turns": {
+      "kind": "gap",
+      "compact": 16,
+      "default": 24,
+      "spacious": 32
+    },
+    "turn-items": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "tool-rows": {
+      "kind": "gap",
+      "compact": 0,
+      "default": 0,
+      "spacious": 0
+    }
+  },
+  "surfaceRatios": {
+    "header-body": 0.8333333333333334,
+    "blocks": 0.7,
+    "body-footer": 0.5
+  },
+  "surfaceRatioInset": "card",
+  "densitySteps": {
+    "4": {
+      "compact": 2,
+      "default": 4,
+      "spacious": 4
+    },
+    "8": {
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "12": {
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "16": {
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "24": {
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "32": {
+      "compact": 24,
+      "default": 32,
+      "spacious": 32
+    },
+    "48": {
+      "compact": 32,
+      "default": 48,
+      "spacious": 48
+    }
+  },
+  "surfaceInsetScale": {
+    "8": {
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
+    "12": {
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "16": {
+      "compact": 12,
+      "default": 16,
+      "spacious": 16
+    },
+    "24": {
+      "compact": 16,
+      "default": 24,
+      "spacious": 24
+    },
+    "32": {
+      "compact": 24,
+      "default": 32,
+      "spacious": 32
+    }
+  },
+  "densitySpace": {
+    "0": {
+      "space-chip": 8,
+      "space-option": 12,
+      "space-cell-x": 16,
+      "space-cell-y": 8,
+      "space-bubble-x": 16,
+      "space-bubble-y": 12,
+      "space-tooltip": 12,
+      "space-alert": 12,
+      "space-popover": 16,
+      "pad-card-sm": 16,
+      "pad-card": 24,
+      "space-dialog": 24,
+      "pad-panel": 24,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
+      "space-tray": 4,
+      "pad-section": 48,
+      "pad-page": 48,
+      "space-divider": 24,
+      "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
+      "space-label-field": 8,
+      "space-label-field-side": 16,
+      "space-label-value": 12,
+      "space-field-help": 4,
+      "space-icon-text": 8,
+      "space-icon-text-sm": 4,
+      "space-media-text": 12,
+      "space-chips": 8,
+      "space-button-groups": 12,
+      "space-icon-buttons": 4,
+      "space-rows": 0,
+      "space-text-rows": 8,
+      "space-options": 4,
+      "space-row-groups": 8,
+      "space-fields": 16,
+      "space-fieldsets": 32,
+      "space-header-items": 12,
+      "space-footer-items": 12,
+      "space-header-body": 20,
+      "space-blocks": 16,
+      "space-body-footer": 12,
+      "space-bento-tiles": 4,
+      "space-tiles": 12,
+      "space-cards": 16,
+      "space-columns": 32,
+      "space-heading-content": 16,
+      "space-sections": 28,
+      "space-page-sections": 48,
+      "space-turns": 24,
+      "space-turn-items": 8,
+      "space-tool-rows": 0,
+      "pad-section-lg": 64,
+      "container-y": 24,
+      "container-x": 32,
+      "container-x-sm": 16,
+      "layout-gap-xl": 24,
+      "inset-compact-y": 16,
+      "inset-compact-x": 16,
+      "inset-regular-y": 24,
+      "inset-regular-x": 24,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 24,
+      "step-32": 32,
+      "step-48": 48,
+      "surface-inset-8": 8,
+      "surface-inset-8-header-body": 8,
+      "surface-inset-8-blocks": 4,
+      "surface-inset-8-body-footer": 4,
+      "surface-inset-12": 12,
+      "surface-inset-12-header-body": 12,
+      "surface-inset-12-blocks": 8,
+      "surface-inset-12-body-footer": 8,
+      "surface-inset-16": 16,
+      "surface-inset-16-header-body": 12,
+      "surface-inset-16-blocks": 12,
+      "surface-inset-16-body-footer": 8,
+      "surface-inset-24": 24,
+      "surface-inset-24-header-body": 20,
+      "surface-inset-24-blocks": 16,
+      "surface-inset-24-body-footer": 12,
+      "surface-inset-32": 32,
+      "surface-inset-32-header-body": 28,
+      "surface-inset-32-blocks": 24,
+      "surface-inset-32-body-footer": 16
+    },
+    "1": {
+      "space-chip": 8,
+      "space-option": 12,
+      "space-cell-x": 16,
+      "space-cell-y": 8,
+      "space-bubble-x": 16,
+      "space-bubble-y": 12,
+      "space-tooltip": 12,
+      "space-alert": 12,
+      "space-popover": 16,
+      "pad-card-sm": 16,
+      "pad-card": 24,
+      "space-dialog": 24,
+      "pad-panel": 24,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
+      "space-tray": 4,
+      "pad-section": 48,
+      "pad-page": 48,
+      "space-divider": 24,
+      "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
+      "space-label-field": 8,
+      "space-label-field-side": 16,
+      "space-label-value": 12,
+      "space-field-help": 4,
+      "space-icon-text": 8,
+      "space-icon-text-sm": 4,
+      "space-media-text": 12,
+      "space-chips": 8,
+      "space-button-groups": 12,
+      "space-icon-buttons": 4,
+      "space-rows": 0,
+      "space-text-rows": 8,
+      "space-options": 4,
+      "space-row-groups": 8,
+      "space-fields": 16,
+      "space-fieldsets": 32,
+      "space-header-items": 12,
+      "space-footer-items": 12,
+      "space-header-body": 20,
+      "space-blocks": 16,
+      "space-body-footer": 12,
+      "space-bento-tiles": 4,
+      "space-tiles": 12,
+      "space-cards": 24,
+      "space-columns": 32,
+      "space-heading-content": 16,
+      "space-sections": 32,
+      "space-page-sections": 64,
+      "space-turns": 28,
+      "space-turn-items": 8,
+      "space-tool-rows": 0,
+      "pad-section-lg": 64,
+      "container-y": 32,
+      "container-x": 32,
+      "container-x-sm": 20,
+      "layout-gap-xl": 32,
+      "inset-compact-y": 16,
+      "inset-compact-x": 16,
+      "inset-regular-y": 24,
+      "inset-regular-x": 24,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 24,
+      "step-32": 32,
+      "step-48": 48,
+      "surface-inset-8": 8,
+      "surface-inset-8-header-body": 8,
+      "surface-inset-8-blocks": 4,
+      "surface-inset-8-body-footer": 4,
+      "surface-inset-12": 12,
+      "surface-inset-12-header-body": 12,
+      "surface-inset-12-blocks": 8,
+      "surface-inset-12-body-footer": 8,
+      "surface-inset-16": 16,
+      "surface-inset-16-header-body": 12,
+      "surface-inset-16-blocks": 12,
+      "surface-inset-16-body-footer": 8,
+      "surface-inset-24": 24,
+      "surface-inset-24-header-body": 20,
+      "surface-inset-24-blocks": 16,
+      "surface-inset-24-body-footer": 12,
+      "surface-inset-32": 32,
+      "surface-inset-32-header-body": 28,
+      "surface-inset-32-blocks": 24,
+      "surface-inset-32-body-footer": 16
+    },
+    "2": {
+      "space-chip": 8,
+      "space-option": 12,
+      "space-cell-x": 16,
+      "space-cell-y": 8,
+      "space-bubble-x": 16,
+      "space-bubble-y": 12,
+      "space-tooltip": 12,
+      "space-alert": 12,
+      "space-popover": 16,
+      "pad-card-sm": 16,
+      "pad-card": 24,
+      "space-dialog": 24,
+      "pad-panel": 24,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
+      "space-tray": 4,
+      "pad-section": 64,
+      "pad-page": 64,
+      "space-divider": 24,
+      "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
+      "space-label-field": 8,
+      "space-label-field-side": 16,
+      "space-label-value": 12,
+      "space-field-help": 4,
+      "space-icon-text": 8,
+      "space-icon-text-sm": 4,
+      "space-media-text": 12,
+      "space-chips": 8,
+      "space-button-groups": 12,
+      "space-icon-buttons": 4,
+      "space-rows": 0,
+      "space-text-rows": 8,
+      "space-options": 4,
+      "space-row-groups": 8,
+      "space-fields": 16,
+      "space-fieldsets": 32,
+      "space-header-items": 12,
+      "space-footer-items": 12,
+      "space-header-body": 20,
+      "space-blocks": 16,
+      "space-body-footer": 12,
+      "space-bento-tiles": 4,
+      "space-tiles": 12,
+      "space-cards": 32,
+      "space-columns": 48,
+      "space-heading-content": 16,
+      "space-sections": 48,
+      "space-page-sections": 96,
+      "space-turns": 32,
+      "space-turn-items": 8,
+      "space-tool-rows": 0,
+      "pad-section-lg": 96,
+      "container-y": 48,
+      "container-x": 48,
+      "container-x-sm": 24,
+      "layout-gap-xl": 48,
+      "inset-compact-y": 16,
+      "inset-compact-x": 16,
+      "inset-regular-y": 24,
+      "inset-regular-x": 24,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 24,
+      "step-32": 32,
+      "step-48": 48,
+      "surface-inset-8": 8,
+      "surface-inset-8-header-body": 8,
+      "surface-inset-8-blocks": 4,
+      "surface-inset-8-body-footer": 4,
+      "surface-inset-12": 12,
+      "surface-inset-12-header-body": 12,
+      "surface-inset-12-blocks": 8,
+      "surface-inset-12-body-footer": 8,
+      "surface-inset-16": 16,
+      "surface-inset-16-header-body": 12,
+      "surface-inset-16-blocks": 12,
+      "surface-inset-16-body-footer": 8,
+      "surface-inset-24": 24,
+      "surface-inset-24-header-body": 20,
+      "surface-inset-24-blocks": 16,
+      "surface-inset-24-body-footer": 12,
+      "surface-inset-32": 32,
+      "surface-inset-32-header-body": 28,
+      "surface-inset-32-blocks": 24,
+      "surface-inset-32-body-footer": 16
+    },
+    "-2": {
+      "space-chip": 4,
+      "space-option": 8,
+      "space-cell-x": 12,
+      "space-cell-y": 4,
+      "space-bubble-x": 12,
+      "space-bubble-y": 8,
+      "space-tooltip": 8,
+      "space-alert": 8,
+      "space-popover": 12,
+      "pad-card-sm": 12,
+      "pad-card": 16,
+      "space-dialog": 16,
+      "pad-panel": 16,
+      "space-bar-x": 12,
+      "space-bar-y": 8,
+      "space-tray": 4,
+      "pad-section": 32,
+      "pad-page": 24,
+      "space-divider": 16,
+      "space-title-desc": 2,
+      "space-display-desc": 12,
+      "space-display-desc-sm": 4,
+      "space-label-field": 4,
+      "space-label-field-side": 12,
+      "space-label-value": 8,
+      "space-field-help": 4,
+      "space-icon-text": 4,
+      "space-icon-text-sm": 4,
+      "space-media-text": 8,
+      "space-chips": 4,
+      "space-button-groups": 8,
+      "space-icon-buttons": 2,
+      "space-rows": 0,
+      "space-text-rows": 4,
+      "space-options": 2,
+      "space-row-groups": 4,
+      "space-fields": 12,
+      "space-fieldsets": 24,
+      "space-header-items": 8,
+      "space-footer-items": 8,
+      "space-header-body": 12,
+      "space-blocks": 12,
+      "space-body-footer": 8,
+      "space-bento-tiles": 4,
+      "space-tiles": 8,
+      "space-cards": 12,
+      "space-columns": 24,
+      "space-heading-content": 12,
+      "space-sections": 24,
+      "space-page-sections": 32,
+      "space-turns": 16,
+      "space-turn-items": 4,
+      "space-tool-rows": 0,
+      "pad-section-lg": 48,
+      "container-y": 16,
+      "container-x": 24,
+      "container-x-sm": 12,
+      "layout-gap-xl": 16,
+      "inset-compact-y": 12,
+      "inset-compact-x": 12,
+      "inset-regular-y": 16,
+      "inset-regular-x": 16,
+      "step-4": 2,
+      "step-8": 4,
+      "step-12": 8,
+      "step-16": 12,
+      "step-24": 16,
+      "step-32": 24,
+      "step-48": 32,
+      "surface-inset-8": 4,
+      "surface-inset-8-header-body": 4,
+      "surface-inset-8-blocks": 4,
+      "surface-inset-8-body-footer": 4,
+      "surface-inset-12": 8,
+      "surface-inset-12-header-body": 8,
+      "surface-inset-12-blocks": 4,
+      "surface-inset-12-body-footer": 4,
+      "surface-inset-16": 12,
+      "surface-inset-16-header-body": 12,
+      "surface-inset-16-blocks": 8,
+      "surface-inset-16-body-footer": 8,
+      "surface-inset-24": 16,
+      "surface-inset-24-header-body": 12,
+      "surface-inset-24-blocks": 12,
+      "surface-inset-24-body-footer": 8,
+      "surface-inset-32": 24,
+      "surface-inset-32-header-body": 20,
+      "surface-inset-32-blocks": 16,
+      "surface-inset-32-body-footer": 12
+    },
+    "-1": {
+      "space-chip": 8,
+      "space-option": 12,
+      "space-cell-x": 16,
+      "space-cell-y": 8,
+      "space-bubble-x": 16,
+      "space-bubble-y": 12,
+      "space-tooltip": 12,
+      "space-alert": 12,
+      "space-popover": 16,
+      "pad-card-sm": 16,
+      "pad-card": 20,
+      "space-dialog": 20,
+      "pad-panel": 20,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
+      "space-tray": 4,
+      "pad-section": 48,
+      "pad-page": 32,
+      "space-divider": 20,
+      "space-title-desc": 4,
+      "space-display-desc": 16,
+      "space-display-desc-sm": 8,
+      "space-label-field": 8,
+      "space-label-field-side": 16,
+      "space-label-value": 12,
+      "space-field-help": 4,
+      "space-icon-text": 8,
+      "space-icon-text-sm": 4,
+      "space-media-text": 12,
+      "space-chips": 8,
+      "space-button-groups": 12,
+      "space-icon-buttons": 4,
+      "space-rows": 0,
+      "space-text-rows": 8,
+      "space-options": 4,
+      "space-row-groups": 8,
+      "space-fields": 16,
+      "space-fieldsets": 32,
+      "space-header-items": 12,
+      "space-footer-items": 12,
+      "space-header-body": 16,
+      "space-blocks": 16,
+      "space-body-footer": 12,
+      "space-bento-tiles": 4,
+      "space-tiles": 12,
+      "space-cards": 16,
+      "space-columns": 28,
+      "space-heading-content": 16,
+      "space-sections": 28,
+      "space-page-sections": 48,
+      "space-turns": 20,
+      "space-turn-items": 8,
+      "space-tool-rows": 0,
+      "pad-section-lg": 64,
+      "container-y": 20,
+      "container-x": 28,
+      "container-x-sm": 16,
+      "layout-gap-xl": 20,
+      "inset-compact-y": 16,
+      "inset-compact-x": 16,
+      "inset-regular-y": 20,
+      "inset-regular-x": 20,
+      "step-4": 4,
+      "step-8": 8,
+      "step-12": 12,
+      "step-16": 16,
+      "step-24": 20,
+      "step-32": 28,
+      "step-48": 48,
+      "surface-inset-8": 8,
+      "surface-inset-8-header-body": 8,
+      "surface-inset-8-blocks": 4,
+      "surface-inset-8-body-footer": 4,
+      "surface-inset-12": 12,
+      "surface-inset-12-header-body": 12,
+      "surface-inset-12-blocks": 8,
+      "surface-inset-12-body-footer": 8,
+      "surface-inset-16": 16,
+      "surface-inset-16-header-body": 12,
+      "surface-inset-16-blocks": 12,
+      "surface-inset-16-body-footer": 8,
+      "surface-inset-24": 20,
+      "surface-inset-24-header-body": 16,
+      "surface-inset-24-blocks": 16,
+      "surface-inset-24-body-footer": 12,
+      "surface-inset-32": 28,
+      "surface-inset-32-header-body": 24,
+      "surface-inset-32-blocks": 20,
+      "surface-inset-32-body-footer": 16
+    }
   },
   "stroke": {
     "1": 1,
@@ -3034,6 +4278,7 @@ export default {
       "card-tile": 36,
       "card-glyph": 18,
       "list-row": 52,
+      "list-row-described": 60,
       "list-tile": 30,
       "list-term": 140,
       "section-text-min": 160,
@@ -3044,7 +4289,6 @@ export default {
       "toolbar-item": 34,
       "toolbar-item-md": 30,
       "cursor": 18,
-      "rounds-h": 80,
       "model-menu-w": 300,
       "thumb-h": 44,
       "index-badge": 22,
@@ -3087,7 +4331,6 @@ export default {
       "popover-arrow": 12,
       "calendar": 284,
       "calendar-day": 36,
-      "icon-send": 16,
       "dial-tick": 3,
       "app-tile-min": 132,
       "auto-layout-h-c": 18,
@@ -3111,9 +4354,6 @@ export default {
       "pin-stroke-lg": 5,
       "gradient-track-md": 26,
       "stop-handle": 18,
-      "kbd-icon-xs": 12,
-      "kbd-icon-md": 14,
-      "kbd-icon-lg": 16,
       "list-badge-w": 72,
       "otp-caret-sm": 18,
       "otp-caret-md": 22,
@@ -3247,6 +4487,33 @@ export default {
       400,
       0
     ]
+  },
+  "iconTextRatio": 1.15,
+  "textIconPair": {
+    "caption": "sm",
+    "small": "sm",
+    "body": "md",
+    "prose": "lg",
+    "title-sm": "lg",
+    "title": "xl",
+    "title-lg": "xl",
+    "stat": "xl",
+    "display": "xl",
+    "display-lg": "xl",
+    "code-sm": "sm",
+    "code": "sm"
+  },
+  "iconOnlyPair": {
+    "caption": "md",
+    "small": "md",
+    "body": "lg",
+    "prose": "xl",
+    "title-sm": "xl",
+    "code-sm": "md",
+    "code": "md"
+  },
+  "weight": {
+    "emphasis": 600
   },
   "tracking": {
     "kicker": 0.05
@@ -3454,6 +4721,182 @@ export default {
     "md",
     "lg"
   ],
+  "toneStates": {
+    "success-solid-hover": [
+      "success-solid",
+      "success-on",
+      0.05
+    ],
+    "success-solid-pressed": [
+      "success-solid",
+      "success-on",
+      0.08
+    ],
+    "success-wash-hover": [
+      "success-wash",
+      "success-text",
+      0.05
+    ],
+    "success-wash-pressed": [
+      "success-wash",
+      "success-text",
+      0.08
+    ],
+    "warning-solid-hover": [
+      "warning-solid",
+      "warning-on",
+      0.05
+    ],
+    "warning-solid-pressed": [
+      "warning-solid",
+      "warning-on",
+      0.08
+    ],
+    "warning-wash-hover": [
+      "warning-wash",
+      "warning-text",
+      0.05
+    ],
+    "warning-wash-pressed": [
+      "warning-wash",
+      "warning-text",
+      0.07
+    ],
+    "danger-solid-hover": [
+      "danger-solid",
+      "danger-on",
+      0.04
+    ],
+    "danger-solid-pressed": [
+      "danger-solid",
+      "danger-on",
+      0.05
+    ],
+    "danger-wash-hover": [
+      "danger-wash",
+      "danger-text",
+      0.05
+    ],
+    "danger-wash-pressed": [
+      "danger-wash",
+      "danger-text",
+      0.08
+    ],
+    "info-solid-hover": [
+      "info-solid",
+      "info-on",
+      0.05
+    ],
+    "info-solid-pressed": [
+      "info-solid",
+      "info-on",
+      0.08
+    ],
+    "info-wash-hover": [
+      "info-wash",
+      "info-text",
+      0.05
+    ],
+    "info-wash-pressed": [
+      "info-wash",
+      "info-text",
+      0.08
+    ],
+    "category-green-face-hover": [
+      "category-green-face",
+      "category-green-ink",
+      0.05
+    ],
+    "category-green-face-pressed": [
+      "category-green-face",
+      "category-green-ink",
+      0.08
+    ],
+    "category-yellow-face-hover": [
+      "category-yellow-face",
+      "category-yellow-ink",
+      0.05
+    ],
+    "category-yellow-face-pressed": [
+      "category-yellow-face",
+      "category-yellow-ink",
+      0.08
+    ],
+    "category-coral-face-hover": [
+      "category-coral-face",
+      "category-coral-ink",
+      0.05
+    ],
+    "category-coral-face-pressed": [
+      "category-coral-face",
+      "category-coral-ink",
+      0.08
+    ],
+    "category-blue-face-hover": [
+      "category-blue-face",
+      "category-blue-ink",
+      0.05
+    ],
+    "category-blue-face-pressed": [
+      "category-blue-face",
+      "category-blue-ink",
+      0.08
+    ],
+    "category-purple-face-hover": [
+      "category-purple-face",
+      "category-purple-ink",
+      0.05
+    ],
+    "category-purple-face-pressed": [
+      "category-purple-face",
+      "category-purple-ink",
+      0.08
+    ],
+    "category-cobalt-face-hover": [
+      "category-cobalt-face",
+      "category-cobalt-ink",
+      0.05
+    ],
+    "category-cobalt-face-pressed": [
+      "category-cobalt-face",
+      "category-cobalt-ink",
+      0.08
+    ],
+    "category-teal-face-hover": [
+      "category-teal-face",
+      "category-teal-ink",
+      0.05
+    ],
+    "category-teal-face-pressed": [
+      "category-teal-face",
+      "category-teal-ink",
+      0.08
+    ],
+    "category-orange-face-hover": [
+      "category-orange-face",
+      "category-orange-ink",
+      0.05
+    ],
+    "category-orange-face-pressed": [
+      "category-orange-face",
+      "category-orange-ink",
+      0.08
+    ],
+    "category-pink-face-hover": [
+      "category-pink-face",
+      "category-pink-ink",
+      0.05
+    ],
+    "category-pink-face-pressed": [
+      "category-pink-face",
+      "category-pink-ink",
+      0.08
+    ]
+  },
+  "toneStateSteps": {
+    "hover": 0.05,
+    "pressed": 0.08
+  },
   "contrastRules": [
     [
       "text",
@@ -3520,6 +4963,54 @@ export default {
       "info-solid",
       4.5,
       "label on a status fill"
+    ],
+    [
+      "success-on",
+      "success-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "success-on",
+      "success-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
+    ],
+    [
+      "warning-on",
+      "warning-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "warning-on",
+      "warning-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
+    ],
+    [
+      "danger-on",
+      "danger-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "danger-on",
+      "danger-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
+    ],
+    [
+      "info-on",
+      "info-solid-hover",
+      4.5,
+      "label on a hover status fill"
+    ],
+    [
+      "info-on",
+      "info-solid-pressed",
+      4.5,
+      "label on a pressed status fill"
     ],
     [
       "text-tertiary",
@@ -3708,6 +5199,20 @@ export default {
       "warn"
     ],
     [
+      "success-text",
+      "success-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "success-text",
+      "success-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
+      "warn"
+    ],
+    [
       "success",
       "surface",
       3,
@@ -3733,6 +5238,20 @@ export default {
       "warning-wash",
       4.5,
       "status text on its wash",
+      "warn"
+    ],
+    [
+      "warning-text",
+      "warning-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "warning-text",
+      "warning-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
       "warn"
     ],
     [
@@ -3764,6 +5283,20 @@ export default {
       "warn"
     ],
     [
+      "danger-text",
+      "danger-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "danger-text",
+      "danger-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
+      "warn"
+    ],
+    [
       "danger",
       "surface",
       3,
@@ -3792,6 +5325,20 @@ export default {
       "warn"
     ],
     [
+      "info-text",
+      "info-wash-hover",
+      4.5,
+      "status text on its hovered wash",
+      "warn"
+    ],
+    [
+      "info-text",
+      "info-wash-pressed",
+      4.5,
+      "status text on its pressed wash",
+      "warn"
+    ],
+    [
       "info",
       "surface",
       3,
@@ -3810,6 +5357,20 @@ export default {
       "category-green-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-green-ink",
+      "category-green-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-green-ink",
+      "category-green-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -3841,6 +5402,20 @@ export default {
       "warn"
     ],
     [
+      "category-yellow-ink",
+      "category-yellow-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-yellow-ink",
+      "category-yellow-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-yellow-text",
       "surface",
       4.5,
@@ -3866,6 +5441,20 @@ export default {
       "category-coral-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-coral-ink",
+      "category-coral-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-coral-ink",
+      "category-coral-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -3897,6 +5486,20 @@ export default {
       "warn"
     ],
     [
+      "category-blue-ink",
+      "category-blue-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-blue-ink",
+      "category-blue-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-blue-text",
       "surface",
       4.5,
@@ -3922,6 +5525,20 @@ export default {
       "category-purple-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-purple-ink",
+      "category-purple-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-purple-ink",
+      "category-purple-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -3953,6 +5570,20 @@ export default {
       "warn"
     ],
     [
+      "category-cobalt-ink",
+      "category-cobalt-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-cobalt-ink",
+      "category-cobalt-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-cobalt-text",
       "surface",
       4.5,
@@ -3978,6 +5609,20 @@ export default {
       "category-teal-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-teal-ink",
+      "category-teal-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-teal-ink",
+      "category-teal-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -4009,6 +5654,20 @@ export default {
       "warn"
     ],
     [
+      "category-orange-ink",
+      "category-orange-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-orange-ink",
+      "category-orange-face-pressed",
+      4.5,
+      "ink on a pressed category face",
+      "warn"
+    ],
+    [
       "category-orange-text",
       "surface",
       4.5,
@@ -4034,6 +5693,20 @@ export default {
       "category-pink-face",
       4.5,
       "ink on a category face",
+      "warn"
+    ],
+    [
+      "category-pink-ink",
+      "category-pink-face-hover",
+      4.5,
+      "ink on a hovered category face",
+      "warn"
+    ],
+    [
+      "category-pink-ink",
+      "category-pink-face-pressed",
+      4.5,
+      "ink on a pressed category face",
       "warn"
     ],
     [
@@ -4185,10 +5858,59 @@ export default {
     ],
     [
       "focus-ring",
+      "bg",
+      3,
+      "focus band on bg"
+    ],
+    [
+      "focus-ring",
+      "bg-sunken",
+      3,
+      "focus band on bg-sunken"
+    ],
+    [
+      "focus-ring",
       "surface",
       3,
-      "focus indicator",
-      "warn"
+      "focus band on surface"
+    ],
+    [
+      "focus-ring",
+      "surface-raised",
+      3,
+      "focus band on surface-raised"
+    ],
+    [
+      "focus-ring",
+      "surface-muted",
+      3,
+      "focus band on surface-muted"
+    ],
+    [
+      "field-edge",
+      "bg-sunken",
+      1.1,
+      "field edge on the field fill",
+      "warn:light"
+    ],
+    [
+      "bg",
+      "field-edge@bg-sunken",
+      1.06,
+      "field edge against the page",
+      "warn:light"
+    ],
+    [
+      "bg-sunken",
+      "surface",
+      1.08,
+      "field fill on a surface"
+    ],
+    [
+      "bg-sunken",
+      "surface-raised",
+      1.08,
+      "field fill on a raised surface"
     ],
     [
       "text",
@@ -4207,13 +5929,6 @@ export default {
       "track-thumb",
       4.5,
       "active label on control thumb"
-    ],
-    [
-      "focus-field-border",
-      "surface",
-      3,
-      "focused field border",
-      "warn"
     ]
   ]
 };

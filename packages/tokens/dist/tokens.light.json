@@ -1,5 +1,5 @@
 {
-  "$description": "Caustic 2.0.0-alpha.2 semantic tokens — light",
+  "$description": "Caustic 2.0.0-alpha.3 semantic tokens — light",
   "bg": {
     "$root": {
       "$type": "color",
@@ -215,16 +215,57 @@
       "$description": "Emphasized line: a focused edge, a selected outline or a divider that must stay visible."
     }
   },
+  "field": {
+    "edge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.18,
+          0,
+          0
+        ],
+        "alpha": 0,
+        "hex": "#121212"
+      },
+      "$description": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it."
+    }
+  },
+  "tray": {
+    "edge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.18,
+          0,
+          0
+        ],
+        "alpha": 0.03,
+        "hex": "#121212"
+      },
+      "$description": "Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark."
+    }
+  },
   "focus": {
     "ring": {
       "$type": "color",
-      "$value": "{color.gray-light.950}",
-      "$description": "Outer ring of a keyboard-focused control."
+      "$value": "{color.gray-light.550}",
+      "$description": "The 2px band that hugs a keyboard-focused control."
     },
     "field-border": {
       "$type": "color",
-      "$value": "{color.gray-light.600}",
-      "$description": "Crisp mid-neutral hairline edge of a focused input field."
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.18,
+          0,
+          0
+        ],
+        "alpha": 0.08,
+        "hex": "#121212"
+      },
+      "$description": "Quiet 1px edge a text field keeps while it has focus."
     },
     "field-halo": {
       "$type": "color",
@@ -238,7 +279,7 @@
         "alpha": 0.07,
         "hex": "#121212"
       },
-      "$description": "Soft translucent outer halo around a focused input field."
+      "$description": "Soft halo outside the edge of a focused text field."
     }
   },
   "success": {

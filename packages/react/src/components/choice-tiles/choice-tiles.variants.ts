@@ -10,6 +10,7 @@ import {
   type Shadow,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Choice tiles. A bare grid of equal tiles that invert when chosen.
 //   surface  borderless matte bg-surface tile (default)
@@ -36,7 +37,7 @@ export const choiceTilesVariants: VariantFn<ChoiceTilesVariantAxes> = cva('grid 
     },
     gap: gapClass,
   },
-  compoundVariants: [{ gap: 'auto', className: 'gap-12' }],
+  compoundVariants: [{ gap: 'auto', className: 'gap-tiles' }],
   defaultVariants: { columns: '4', gap: 'auto' },
 });
 
@@ -59,9 +60,9 @@ type ChoiceTilesItemVariantAxes = {
 export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cva(
   [
     'group relative grid content-center place-items-center bg-transparent font-ui text-text outline-none transition-control press',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
     // Chosen: no elevation or edge of the tile's own; the selection sets the edge it wants. The focus ring stays.
-    'aria-checked:not-disabled:shadow-none aria-checked:not-disabled:focus-visible:shadow-focus',
+    'aria-checked:not-disabled:shadow-none',
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'disabled:[&_[data-slot^=choice-tiles-]]:text-text-disabled',
   ],
@@ -69,9 +70,9 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
     variants: {
       glyph: {
         // Title over description: calm medium title, regular secondary description (T0 4px lockup).
-        false: 'gap-4 [&_[data-slot=choice-tiles-title]]:font-medium',
+        false: 'gap-title-desc [&_[data-slot=choice-tiles-title]]:font-medium',
         // A glyph above the title, 8px apart; the title is medium, in text.
-        true: 'gap-8 [&_[data-slot=choice-tiles-title]]:font-medium',
+        true: 'gap-icon-text [&_[data-slot=choice-tiles-title]]:font-medium',
       },
       variant: { surface: '', outline: '' },
       radius: radiusClass,
@@ -90,48 +91,50 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
         glyph: false,
         size: 'xs',
         className:
-          'min-h-48 gap-4 px-12 py-8 [&_[data-slot=choice-tiles-title]]:text-small [&_[data-slot=choice-tiles-description]]:text-caption',
+          'min-h-48 gap-title-desc px-step-12 py-step-8 [&_[data-slot=choice-tiles-title]]:text-small [&_[data-slot=choice-tiles-description]]:text-caption',
       },
       {
         glyph: false,
         size: 'sm',
         className:
-          'min-h-option-tile-h gap-4 px-12 py-12 [&_[data-slot=choice-tiles-title]]:text-body [&_[data-slot=choice-tiles-description]]:text-caption',
+          'min-h-option-tile-h gap-title-desc px-step-12 py-step-12 [&_[data-slot=choice-tiles-title]]:text-body [&_[data-slot=choice-tiles-description]]:text-caption',
       },
       {
         glyph: false,
         size: 'md',
         className:
-          'min-h-64 gap-4 px-16 py-12 [&_[data-slot=choice-tiles-title]]:text-title-sm [&_[data-slot=choice-tiles-description]]:text-small',
+          'min-h-64 gap-title-desc px-step-16 py-step-12 [&_[data-slot=choice-tiles-title]]:text-title-sm [&_[data-slot=choice-tiles-description]]:text-small',
       },
       {
         glyph: false,
         size: 'lg',
         className:
-          'min-h-tile-h-lg gap-4 px-24 py-16 [&_[data-slot=choice-tiles-title]]:text-title [&_[data-slot=choice-tiles-description]]:text-body',
+          'min-h-tile-h-lg gap-title-desc px-step-24 py-step-16 [&_[data-slot=choice-tiles-title]]:text-title [&_[data-slot=choice-tiles-description]]:text-body',
       },
       // Glyph tiles take the same title steps: xs 12, sm 13, md 15, lg 17.
       {
         glyph: true,
         size: 'xs',
-        className: 'min-h-56 gap-4 px-12 py-8 [&_[data-slot=choice-tiles-title]]:text-small',
+        className:
+          'min-h-56 gap-icon-text-sm px-step-12 py-step-8 [&_[data-slot=choice-tiles-title]]:text-small',
       },
       {
         glyph: true,
         size: 'sm',
         className:
-          'min-h-tile-glyph-sm gap-8 px-12 py-12 [&_[data-slot=choice-tiles-title]]:text-body',
+          'min-h-tile-glyph-sm gap-icon-text px-step-12 py-step-12 [&_[data-slot=choice-tiles-title]]:text-body',
       },
       {
         glyph: true,
         size: 'md',
         className:
-          'min-h-tile-glyph-md gap-8 px-16 py-16 [&_[data-slot=choice-tiles-title]]:text-title-sm',
+          'min-h-tile-glyph-md gap-icon-text px-step-16 py-step-16 [&_[data-slot=choice-tiles-title]]:text-title-sm',
       },
       {
         glyph: true,
         size: 'lg',
-        className: 'min-h-80 gap-8 px-24 py-16 [&_[data-slot=choice-tiles-title]]:text-title',
+        className:
+          'min-h-80 gap-icon-text px-step-24 py-step-16 [&_[data-slot=choice-tiles-title]]:text-title',
       },
       { variant: 'surface', className: 'bg-surface' },
       { variant: 'outline', className: 'inset-ring inset-ring-border-subtle' },
@@ -156,7 +159,7 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
     ],
     defaultVariants: {
       glyph: false,
-      variant: 'surface',
+      variant: emphasisDefault.ChoiceTiles,
       radius: 'md',
       shadow: 'none',
       size: 'md',

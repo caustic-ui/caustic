@@ -23,8 +23,8 @@ type SidePanelVariantAxes = {
  *   frame           true: the panel is part of an inset shell's frame: bg-sunken like the frame, flush with the wall, no radius, no
  *                   shadow and no hairline on the stage edge. The focus offset follows the sunken fill.
  *   shadow          none (default), sm, md or lg; an explicit value wins over the flat edge.
- * An explicit radius overrides the default: tailwind-merge in cn keeps the later class. Focus rings inside take the panel
- * fill (--cs-focus-offset).
+ * An explicit radius overrides the default: tailwind-merge in cn keeps the later class. The ring of an avatar presence
+ * dot inside takes the panel fill (--cs-focus-offset).
  */
 export const sidePanelVariants: VariantFn<SidePanelVariantAxes> = cva(
   [
@@ -72,15 +72,15 @@ type SidePanelHeaderVariantAxes = { dividers?: boolean; size?: 'xs' | 'sm' | 'md
  * dividers only once the body has scrolled, so the hairline never doubles a first row's own line at rest.
  */
 export const sidePanelHeaderVariants: VariantFn<SidePanelHeaderVariantAxes> = cva(
-  'group/side-panel-header flex flex-none items-center gap-16 border-b px-panel transition-colors duration-quick ease-standard',
+  'group/side-panel-header flex flex-none items-center gap-header-items border-b px-panel transition-colors duration-quick ease-standard',
   {
     variants: {
       dividers: { true: 'border-border-subtle', false: 'border-transparent' },
       size: {
-        xs: 'min-h-control-lg py-8',
-        sm: 'min-h-control-xl py-12',
-        md: 'min-h-control-2xl py-16',
-        lg: 'min-h-56 py-24',
+        xs: 'min-h-control-lg py-step-8',
+        sm: 'min-h-control-xl py-step-12',
+        md: 'min-h-control-2xl py-step-16',
+        lg: 'min-h-56 py-step-24',
       },
     },
     defaultVariants: { dividers: true, size: 'md' },
@@ -106,12 +106,13 @@ export const sidePanelTitleVariants: VariantFn<SidePanelTitleVariantAxes> = cva(
 
 type SidePanelFooterVariantAxes = { dividers?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
+/** Footer row under a hairline. md and lg keep the divider role (24) around the line; xs and sm are the dense steps. */
 export const sidePanelFooterVariants: VariantFn<SidePanelFooterVariantAxes> = cva(
-  'flex flex-none items-center gap-12 border-t px-panel',
+  'flex flex-none items-center gap-buttons border-t px-panel',
   {
     variants: {
       dividers: { true: 'border-border-subtle', false: 'border-transparent' },
-      size: { xs: 'py-8', sm: 'py-12', md: 'py-16', lg: 'py-24' },
+      size: { xs: 'py-step-8', sm: 'py-step-12', md: 'py-divider', lg: 'py-divider' },
     },
     defaultVariants: { dividers: true, size: 'md' },
   },

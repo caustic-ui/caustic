@@ -6,7 +6,7 @@ export type BranchGraphSize = 'sm' | 'md';
 export type BranchGraphLayout = 'grouped' | 'interleaved';
 export type BranchGraphCommitKind = 'commit' | 'working';
 
-/** Default lane color order: status-like hues (green, yellow, coral) appear last. */
+/** The order in which lanes take their automatic hue: status-like hues (green, yellow, coral) come last. */
 export const BRANCH_GRAPH_LANE_COLORS: readonly CategoryHue[] = [
   'blue',
   'purple',
@@ -25,7 +25,7 @@ export const branchGraphHeaderRowVariants: VariantFn<{
   size?: BranchGraphSize;
   muted?: boolean;
 }> = cva(
-  'group flex min-w-0 cursor-pointer items-center gap-8 rounded-sm px-8 outline-none transition-control hover:bg-fill-hover focus-visible:shadow-focus',
+  'group flex min-w-0 cursor-pointer items-center gap-8 rounded-sm px-8 outline-none transition-control hover:bg-fill-hover focus-visible:focus-ring',
   {
     variants: {
       size: {
@@ -47,7 +47,7 @@ export const branchGraphCommitRowVariants: VariantFn<{
   muted?: boolean;
   disabled?: boolean;
 }> = cva(
-  'group flex min-w-0 items-center gap-8 rounded-sm px-8 outline-none transition-control focus-visible:shadow-focus',
+  'group flex min-w-0 items-center gap-8 rounded-sm px-8 outline-none transition-control focus-visible:focus-ring',
   {
     variants: {
       size: {
@@ -81,7 +81,7 @@ export const branchGraphSubRowVariants: VariantFn<{
       sm: 'h-20',
     },
     interactive: {
-      true: 'cursor-pointer outline-none transition-control hover:bg-fill-hover hover:text-text-secondary focus-visible:shadow-focus',
+      true: 'cursor-pointer outline-none transition-control hover:bg-fill-hover hover:text-text-secondary focus-visible:focus-ring',
       false: '',
     },
   },

@@ -28,6 +28,7 @@ import {
   type FloatingPanelEscapeBehavior,
   type FloatingPanelSize,
 } from './floating-panel.variants.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 export interface FloatingPanelPosition {
   x: number;
@@ -352,12 +353,12 @@ export function FloatingPanel({
             <span
               data-slot="floating-panel-icon"
               aria-hidden="true"
-              className="inline-flex shrink-0 items-center text-text-secondary [&_svg]:size-icon-sm"
+              className="inline-flex shrink-0 items-center text-text-secondary [&_svg]:size-icon-small"
             >
               {icon}
             </span>
           )}
-          <div className="grid min-w-0 flex-1 gap-4">
+          <div className="grid min-w-0 flex-1 gap-title-desc">
             <h2
               id={titleId}
               data-slot="floating-panel-title"
@@ -375,7 +376,10 @@ export function FloatingPanel({
               </p>
             )}
           </div>
-          <div data-slot="floating-panel-actions" className="flex shrink-0 items-center gap-4">
+          <div
+            data-slot="floating-panel-actions"
+            className="flex shrink-0 items-center gap-icon-buttons"
+          >
             {actions}
             {showCollapse && (
               <IconButton
@@ -402,7 +406,7 @@ export function FloatingPanel({
         </div>
         {!isCollapsed && children !== null && children !== undefined && (
           <div data-slot="floating-panel-body" className={floatingPanelBody}>
-            {children}
+            <SurfaceScopeContext value={true}>{children}</SurfaceScopeContext>
           </div>
         )}
         {!isCollapsed && hasFooter && (

@@ -61,7 +61,7 @@ export interface PaintWellDraft {
 
 export interface PaintWellProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
   /** Emphasis of the panel the row sits on: ghost (default, bare), soft or outline. */
-  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner of that panel. A composite takes no full corner. */
   radius?: BlockRadius | undefined;
   /** Height of the row and its swatch: xs, sm, md (default) or lg. */

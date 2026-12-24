@@ -29,7 +29,7 @@ export const entry: CatalogEntryInput = defineEntry({
     state:
       'Connection lifecycle: connecting, live (default), disconnected, or exited. Drives the status dot, viewport dimming, and connecting skeleton.',
     readOnly: 'Output-only mode (default false). Exposed as data-readonly.',
-    variant: 'Frame emphasis: framed (surface + edge + radius, default) or bare (viewport only).',
+    variant: 'Frame emphasis: framed (surface + radius, default) or bare (viewport only).',
     radius: 'Frame corner radius (BlockRadius, default md). Ignored when variant is bare.',
     actions: 'TerminalHeader prop. Trailing controls in the header row.',
     releaseKey:

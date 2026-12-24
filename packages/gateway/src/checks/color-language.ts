@@ -1,13 +1,13 @@
 // Colour language rules (FOUNDATION.md (colour language)).
-//   CL1 slot-only            components read slot, axis and family tokens; no legacy aliases, no ramps
-//   CL2 disabled-colour      disabled is colour (disabled-* slots), never opacity
-//   CL3 emphasis-steady      hover / pressed / selected stay inside the rest emphasis, and the tone stays
-//   CL4 selection-not-focus  selected is never drawn with the focus ring tokens
-//   CL5 invalid-with-focus   invalid draws the danger border-strong edge, and focus does not erase it (nor it focus)
-//   CL6 literal-color        no literal colours outside the colour-math and content-fixture allowlists
-//   CL7 slot-contrast        slot pairs meet their contrast floors (foundation, from dist/caustic.css)
-// CL1–CL6 run inside G2 per component; CL7 runs inside G0. Severity comes from src/color-language.json:
-// CL1 blocks for ids in slotOnlyBlocking, CL2–CL6 for ids in migrated, CL7 when contrastBlocking; otherwise warnings.
+//   color.slot-only            components read slot, axis and family tokens; no legacy aliases, no ramps
+//   color.disabled-colour      disabled is colour (disabled-* slots), never opacity
+//   color.emphasis-steady      hover / pressed / selected stay inside the rest emphasis, and the tone stays
+//   color.selection-not-focus  selected is never drawn with the focus ring tokens
+//   color.invalid-with-focus   invalid draws the danger border-strong edge, and focus does not erase it (nor it focus)
+//   color.literal-color        no literal colours outside the colour-math and content-fixture allowlists
+//   color.slot-contrast        slot pairs meet their contrast floors (foundation, from dist/caustic.css)
+// color rules run inside G2 per component; color.slot-contrast runs inside G0. Severity comes from src/color-language.json:
+// color.slot-only for ids in slotOnlyBlocking, the other color rules for ids in migrated, color.slot-contrast when contrastBlocking; otherwise warnings.
 // The rule functions are pure (sources in, hits out) so the self-test can feed them synthetic snippets.
 import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -17,15 +17,22 @@ import { LITERAL_COLOR_RE, isDisabledOpacityClass } from '@caustic-ui/catalog';
 import type { Collector, Gate } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 
-export type RuleId = 'CL1' | 'CL2' | 'CL3' | 'CL4' | 'CL5' | 'CL6' | 'CL7';
+export type RuleId =
+  | 'color.slot-only'
+  | 'color.disabled-colour'
+  | 'color.emphasis-steady'
+  | 'color.selection-not-focus'
+  | 'color.invalid-with-focus'
+  | 'color.literal-color'
+  | 'color.slot-contrast';
 export const RULES: Record<RuleId, string> = {
-  CL1: 'CL1 slot-only',
-  CL2: 'CL2 disabled-colour',
-  CL3: 'CL3 emphasis-steady',
-  CL4: 'CL4 selection-not-focus',
-  CL5: 'CL5 invalid-with-focus',
-  CL6: 'CL6 literal-color',
-  CL7: 'CL7 slot-contrast',
+  'color.slot-only': 'color.slot-only',
+  'color.disabled-colour': 'color.disabled-colour',
+  'color.emphasis-steady': 'color.emphasis-steady',
+  'color.selection-not-focus': 'color.selection-not-focus',
+  'color.invalid-with-focus': 'color.invalid-with-focus',
+  'color.literal-color': 'color.literal-color',
+  'color.slot-contrast': 'color.slot-contrast',
 };
 
 export interface ColorConfig {
@@ -85,8 +92,8 @@ export function loadColorConfig(path: string = configPath): ColorConfig {
 const listed = (list: string[], id: string) => list.includes('*') || list.includes(id);
 export function isBlocking(cfg: ColorConfig, rule: RuleId, id: string): boolean {
   if (cfg.designAllow[rule]?.[id]) return false;
-  if (rule === 'CL1') return listed(cfg.slotOnlyBlocking, id);
-  if (rule === 'CL7') return cfg.contrastBlocking;
+  if (rule === 'color.slot-only') return listed(cfg.slotOnlyBlocking, id);
+  if (rule === 'color.slot-contrast') return cfg.contrastBlocking;
   return listed(cfg.migrated, id);
 }
 
@@ -95,7 +102,7 @@ export function isBlocking(cfg: ColorConfig, rule: RuleId, id: string): boolean 
 // work before and after the token build emits the new slots.
 const TONES = 'accent|neutral|success|warning|danger|info|agent|ink';
 const SLOT_RE = new RegExp(
-  `^(${TONES})-(tint|soft|soft-hover|soft-pressed|wash|edge|border|border-strong|graphic|solid|solid-hover|text|on|on-muted)$`,
+  `^(${TONES})-(tint|soft|soft-hover|soft-pressed|wash|wash-hover|wash-pressed|edge|border|border-strong|graphic|solid|solid-hover|solid-pressed|text|on|on-muted)$`,
 );
 const NEUTRAL_RE = /^neutral-(hover|pressed|selected|selected-hover|track|well)$/;
 const RAMP_RE =
@@ -206,6 +213,8 @@ interface Occ {
   where: string;
   units: string[];
   order: number;
+  /** Read from a template literal with its constants filled in. Only the toned-face check reads these. */
+  template: boolean;
 }
 
 const COMPARISON = new Set([
@@ -228,8 +237,35 @@ const skip = (m: ts.Node, inCn: boolean) =>
   ts.isExportDeclaration(m.parent) ||
   ts.isElementAccessExpression(m.parent);
 
+/** The text of a template literal, with each `${NAME}` that names a string constant of the same file filled in
+ *  (`bg-danger-wash ${OVERLAY}`), so a class list assembled from constants is checked like a plain string. */
+function templateText(
+  n: ts.TemplateExpression,
+  consts: Map<string, ts.Expression>,
+  depth = 0,
+): string {
+  return (
+    n.head.text +
+    n.templateSpans
+      .map((sp) => {
+        const e = sp.expression;
+        const init = ts.isIdentifier(e) ? consts.get(e.text) : undefined;
+        const text =
+          init === undefined || depth > 4
+            ? ''
+            : isStr(init)
+              ? init.text
+              : ts.isTemplateExpression(init)
+                ? templateText(init, consts, depth + 1)
+                : '';
+        return ` ${text} ${sp.literal.text}`;
+      })
+      .join('')
+  );
+}
+
 /** Every class-like string in a source with its states and the class groups (units) it belongs to. */
-function occurrences(src: Source): Occ[] {
+function occurrences(src: Source, unitConds: Map<string, string[]> = new Map()): Occ[] {
   const sf = ts.createSourceFile(
     src.rel,
     src.text,
@@ -237,6 +273,11 @@ function occurrences(src: Source): Occ[] {
     true,
     src.rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
+  const consts = new Map<string, ts.Expression>();
+  for (const st of sf.statements)
+    if (ts.isVariableStatement(st) && st.declarationList.flags & ts.NodeFlags.Const)
+      for (const d of st.declarationList.declarations)
+        if (ts.isIdentifier(d.name) && d.initializer) consts.set(d.name.text, d.initializer);
   const out: Occ[] = [];
   const done = new Set<ts.Node>();
   let order = 0,
@@ -269,11 +310,15 @@ function occurrences(src: Source): Occ[] {
   };
   const collect = (n: ts.Node, units: string[], extra: string[] = [], inCn = false) => {
     const visit = (m: ts.Node) => {
-      if (isStr(m) && !done.has(m)) {
+      // A template literal inside a cva unit (a compound's className): its constants are part of the unit.
+      const template =
+        ts.isTemplateExpression(m) && units.some((u) => u.includes('#cva')) && !done.has(m);
+      if ((isStr(m) || template) && !done.has(m)) {
         done.add(m);
-        if (skip(m, inCn)) return;
+        if (isStr(m) && skip(m, inCn)) return;
         const ctx = [...extra, ...conditions(m)].flatMap(contextKinds);
-        for (const cls of m.text.split(/\s+/).filter(Boolean)) {
+        const text = ts.isTemplateExpression(m) ? templateText(m, consts) : isStr(m) ? m.text : '';
+        for (const cls of text.split(/\s+/).filter(Boolean)) {
           const { variants, util } = splitClass(cls);
           const kinds = new Set<Kind>([...variants.flatMap(variantKinds), ...ctx]);
           out.push({
@@ -284,6 +329,7 @@ function occurrences(src: Source): Occ[] {
             where: `${src.rel}:${lineOf(m)}`,
             units,
             order: order++,
+            template: ts.isTemplateExpression(m),
           });
         }
       }
@@ -309,7 +355,11 @@ function occurrences(src: Source): Occ[] {
                 for (const v of ax.initializer.properties)
                   if (ts.isPropertyAssignment(v)) {
                     const kv = `${keyText(ax.name)}=${keyText(v.name)}`;
-                    valueUnits.push({ key: `cva${k}:${kv}`, node: v.initializer, ctx: [kv] });
+                    valueUnits.push({
+                      key: `${src.rel}#cva${k}:${kv}`,
+                      node: v.initializer,
+                      ctx: [kv],
+                    });
                   }
           }
           if (key === 'compoundVariants' && ts.isArrayLiteralExpression(p.initializer))
@@ -321,12 +371,19 @@ function occurrences(src: Source): Occ[] {
                 .map((q) => `${keyText(q.name)}=${q.initializer.getText(sf).replace(/['"]/g, '')}`);
               for (const q of el.properties)
                 if (ts.isPropertyAssignment(q) && ['className', 'class'].includes(keyText(q.name)))
-                  valueUnits.push({ key: `cva${k}:compound${i}`, node: q.initializer, ctx: conds });
+                  valueUnits.push({
+                    key: `${src.rel}#cva${k}:compound${i}`,
+                    node: q.initializer,
+                    ctx: conds,
+                  });
             });
         }
       if (n.arguments[0])
-        collect(n.arguments[0], [`cva${k}:base`, ...valueUnits.map((v) => v.key)]);
-      for (const v of valueUnits) collect(v.node, [v.key], v.ctx);
+        collect(n.arguments[0], [`${src.rel}#cva${k}:base`, ...valueUnits.map((v) => v.key)]);
+      for (const v of valueUnits) {
+        unitConds.set(v.key, v.ctx);
+        collect(v.node, [v.key], v.ctx);
+      }
       if (cfg)
         cfg.forEachChild(function mark(m) {
           if (isStr(m)) done.add(m);
@@ -349,7 +406,7 @@ function occurrences(src: Source): Occ[] {
   return out;
 }
 
-// ── Emphasis model for CL3 ─────────────────────────────────────────────────────────────────
+// ── Emphasis model for color.emphasis-steady ─────────────────────────────────────────────────────────────────
 type Emph = 'none' | 'tint' | 'soft' | 'solid' | 'interaction' | 'surface';
 const LEGACY_EMPH: Record<string, [Emph, string]> = {
   'accent-fill': ['solid', 'accent'],
@@ -373,7 +430,7 @@ function emphasis(name: string): { e: Emph; tone: string } | null {
     const tone = group(m, 1),
       slot = group(m, 2);
     if (slot === 'tint') return { e: 'tint', tone };
-    if (slot.startsWith('soft') || slot === 'wash') return { e: 'soft', tone };
+    if (slot.startsWith('soft') || slot.startsWith('wash')) return { e: 'soft', tone };
     if (slot.startsWith('solid')) return { e: 'solid', tone };
   }
   return null;
@@ -387,13 +444,29 @@ const ALLOWED: Record<Emph, Emph[]> = {
   interaction: ['interaction', 'surface'],
   surface: ['surface', 'interaction'],
 };
+const NEUTRAL_FILL_RE = /^(fill-hover|fill-pressed|neutral-hover|neutral-pressed)$/;
+const STATUS_TONE_RE = /^(accent|success|warning|danger|info|agent)$/;
+/** The status tone of a cva unit when every tone it applies to is one (`tone=danger`, `tone=[success, info]`), or a
+ *  boolean status axis that is on (`danger=true`, as ListRowButton), else null. */
+function tonedUnit(conds: string[] | undefined): string | null {
+  const flag = conds?.find((x) => /^[a-z]+=true$/.test(x) && STATUS_TONE_RE.test(x.slice(0, -5)));
+  if (flag) return flag.slice(0, -5);
+  const c = conds?.find((x) => x.startsWith('tone='));
+  if (!c) return null;
+  const tones = c
+    .slice(5)
+    .replace(/[[\]\s]/g, '')
+    .split(',')
+    .filter(Boolean);
+  return tones.length && tones.every((t) => STATUS_TONE_RE.test(t)) ? (tones[0] ?? null) : null;
+}
 const bgName = (util: string, known: Set<string>) => {
   if (!util.startsWith('bg-')) return null;
   const r = colorRefs(util, known)[0];
   return r ? r.name : util === 'bg-transparent' ? 'transparent' : null;
 };
 
-// ── Helpers for CL4 / CL5 ──────────────────────────────────────────────────────────────────
+// ── Helpers for color.selection-not-focus / color.invalid-with-focus ──────────────────────────────────────────────────────────────────
 const hasFocusToken = (util: string) =>
   /(^|[^a-z])focus/.test(util.replace(/^-/, '')) || /--cs-(color-)?focus/.test(util);
 function edgeProp(util: string, known: Set<string>): string | null {
@@ -404,7 +477,7 @@ function edgeProp(util: string, known: Set<string>): string | null {
   return null;
 }
 
-// ── CL1–CL6 for one component ──────────────────────────────────────────────────────────────
+// ── color rules for one component ──────────────────────────────────────────────────────────────
 export function checkComponent(
   id: string,
   sources: Source[],
@@ -414,21 +487,23 @@ export function checkComponent(
   const hits: RuleHit[] = [];
   const seen = new Set<string>();
   const hit = (h: RuleHit) => {
-    const k = `${h.rule}|${h.where}|${h.actual ?? ''}|${h.rule === 'CL3' ? '' : h.message}`;
+    const k = `${h.rule}|${h.where}|${h.actual ?? ''}|${h.rule === 'color.emphasis-steady' ? '' : h.message}`;
     if (!seen.has(k)) {
       seen.add(k);
       hits.push(h);
     }
   };
   const impl = sources.filter((s) => !s.fixture);
-  const occs = impl.flatMap(occurrences);
+  const unitConds = new Map<string, string[]>();
+  const all = impl.flatMap((s) => occurrences(s, unitConds));
+  const occs = all.filter((o) => !o.template);
 
   for (const o of occs) {
-    // CL1 · slot tokens only
+    // color.slot-only · slot tokens only
     for (const r of colorRefs(o.util, known)) {
       if (r.name in LEGACY)
         hit({
-          rule: 'CL1',
+          rule: 'color.slot-only',
           where: o.where,
           actual: o.cls,
           message: `"${r.name}" is a legacy colour name.`,
@@ -436,26 +511,26 @@ export function checkComponent(
         });
       else if (RAMP_RE.test(r.name))
         hit({
-          rule: 'CL1',
+          rule: 'color.slot-only',
           where: o.where,
           actual: o.cls,
           message: `"${r.name}" reads a colour ramp step directly.`,
           fix: 'Components read slots (--cs-{tone}-{slot}), neutral interaction, axis or family tokens; ramps stay inside the token build.',
         });
     }
-    // CL2 · disabled is colour, not opacity
+    // color.disabled-colour · disabled is colour, not opacity
     if (isDisabledOpacityClass(o.util, o.kinds.has('disabled') ? ['disabled'] : o.variants))
       hit({
-        rule: 'CL2',
+        rule: 'color.disabled-colour',
         where: o.where,
         actual: o.cls,
         message: 'Disabled state uses opacity; the tone only fades instead of dropping out.',
         fix: 'Use the disabled axis: bg-surface-muted, text-text-disabled, and border-border-subtle.',
       });
-    // CL4 · selection never borrows the focus ring
+    // color.selection-not-focus · selection never borrows the focus ring
     if (o.kinds.has('selected') && !o.kinds.has('focus') && hasFocusToken(o.util))
       hit({
-        rule: 'CL4',
+        rule: 'color.selection-not-focus',
         where: o.where,
         actual: o.cls,
         message:
@@ -466,15 +541,35 @@ export function checkComponent(
 
   // Units: cva base ∪ each variant value, one cn() call, or one standalone string.
   const units = new Map<string, Occ[]>();
-  for (const o of occs)
+  for (const o of all)
     for (const u of o.units) {
       const l = units.get(u) ?? [];
       l.push(o);
       units.set(u, l);
     }
-  for (const list of units.values()) {
-    list.sort((a, b) => a.order - b.order);
-    // CL3 · state stays inside its emphasis and tone
+  for (const [unit, every] of units) {
+    every.sort((a, b) => a.order - b.order);
+    const list = every.filter((o) => !o.template);
+    // A toned face (a cva value or compound whose tone is a status tone) never takes the neutral fill-hover or
+    // fill-pressed: they are opaque neutral colours, so they cover the tint and the control turns gray.
+    const tone = tonedUnit(unitConds.get(unit));
+    if (tone)
+      for (const o of every) {
+        // The shared base applies to every tone (an on toggle inverts to ink there), so only the toned unit's own classes count.
+        if (o.units.some((u) => u.endsWith(':base'))) continue;
+        if (!o.kinds.has('hover') && !o.kinds.has('pressed')) continue;
+        const neutral = colorRefs(o.util, known).find((r) => NEUTRAL_FILL_RE.test(r.name));
+        if (neutral)
+          hit({
+            rule: 'color.emphasis-steady',
+            where: o.where,
+            actual: o.cls,
+            expected: `the ${tone} state faces`,
+            message: `${[...o.kinds].join('+')} on a ${tone} face takes the neutral ${neutral.name}, which covers the tint (the control turns gray).`,
+            fix: `Use the tone's own state face: bg-${tone}-solid-hover / -pressed on a solid face, bg-${tone}-wash-hover / -pressed on a wash, outline or ghost face.`,
+          });
+      }
+    // color.emphasis-steady · state stays inside its emphasis and tone
     const isRest = (o: Occ) => o.variants.length === 0 && o.kinds.size === 0;
     const isState = (o: Occ) =>
       !o.kinds.has('other') &&
@@ -516,9 +611,11 @@ export function checkComponent(
       const pureSelected =
         o.kinds.has('selected') && !o.kinds.has('hover') && !o.kinds.has('pressed');
       const checkJump = !pureSelected || ['soft', 'tint', 'interaction', 'solid'].includes(from.e);
-      if (checkJump && !ALLOWED[from.e].includes(to.e))
+      // An outlined face on the surface shows its tone's wash state as a plate, as a ghost does (tone-wash-hover).
+      const plate = from.e === 'surface' && /-wash-(hover|pressed)$/.test(n);
+      if (checkJump && !plate && !ALLOWED[from.e].includes(to.e))
         hit({
-          rule: 'CL3',
+          rule: 'color.emphasis-steady',
           where: o.where,
           actual: o.cls,
           expected: `${from.e} emphasis (${ALLOWED[from.e].join(' / ')})`,
@@ -534,7 +631,7 @@ export function checkComponent(
         from.tone !== to.tone
       )
         hit({
-          rule: 'CL3',
+          rule: 'color.emphasis-steady',
           where: o.where,
           actual: o.cls,
           expected: `tone ${from.tone}`,
@@ -542,7 +639,7 @@ export function checkComponent(
           fix: "The tone never changes with state; use the same tone's soft-pressed / solid-hover slot.",
         });
     }
-    // CL5 · invalid edge is danger border-strong and coexists with focus
+    // color.invalid-with-focus · invalid edge is danger border-strong and coexists with focus
     // inset-ring-0 only clears the subtle edge so the invalid edge can show; it draws nothing and erases no focus ring.
     const inv = list.filter(
       (o) =>
@@ -564,7 +661,7 @@ export function checkComponent(
     for (const o of both) {
       if (!hasFocusToken(o.util))
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           message: 'Invalid + focus draws only the invalid edge: the focus ring disappears.',
@@ -572,7 +669,7 @@ export function checkComponent(
         });
       if (!colorRefs(o.util, known).some((r) => r.name.startsWith('danger-')))
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           message: 'Invalid + focus draws only the focus ring: the invalid edge disappears.',
@@ -586,7 +683,7 @@ export function checkComponent(
         !both.some((b) => edgeProp(b.util, known) === p)
       )
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           message: `Invalid and focus both set ${p} with no combined invalid + focus rule; one erases the other.`,
@@ -600,7 +697,7 @@ export function checkComponent(
         !refs.some((r) => r.name === 'danger-edge' || r.name === 'danger-border-strong')
       )
         hit({
-          rule: 'CL5',
+          rule: 'color.invalid-with-focus',
           where: o.where,
           actual: o.cls,
           expected: 'danger-edge',
@@ -610,7 +707,7 @@ export function checkComponent(
     }
   }
 
-  // CL6 · literal colours (string literals in component code are already blocked by G2 literal-color;
+  // color.literal-color · literal colours (string literals in component code are already blocked by G2 literal-color;
   // this adds template literals in code and every fixture string, minus the allowlists).
   for (const s of sources) {
     const allowed = s.fixture
@@ -631,7 +728,7 @@ export function checkComponent(
       else if (s.fixture && (isStr(n) || ts.isJsxText(n))) text = n.text;
       if (text !== null && LITERAL_COLOR.test(text) && !ts.isImportDeclaration(n.parent))
         hit({
-          rule: 'CL6',
+          rule: 'color.literal-color',
           where: `${s.rel}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`,
           actual: text.slice(0, 120),
           message: `Literal colour in ${s.fixture ? 'a fixture' : 'component code'}.`,
@@ -678,7 +775,7 @@ function emit(c: Collector, gate: Gate, hits: RuleHit[], blocking: (r: RuleId) =
   }
 }
 
-/** G2 entry: CL1–CL6 for one component. */
+/** G2 entry: color rules for one component. */
 export function colorLanguage(
   c: Collector,
   id: string,
@@ -687,7 +784,7 @@ export function colorLanguage(
   emit(c, 'G2', checkComponent(id, componentSources(id), cfg), (r) => isBlocking(cfg, r, id));
 }
 
-// ── CL7 · slot contrast pairs ──────────────────────────────────────────────────────────────
+// ── color.slot-contrast · slot contrast pairs ──────────────────────────────────────────────────────────────
 type RGBA = [number, number, number, number]; // gamma sRGB 0–1 + alpha
 function block(css: string, selector: string): string | null {
   const i = css.indexOf(selector + ' {');
@@ -773,7 +870,7 @@ const contrast = (a: RGBA, b: RGBA): number => {
 };
 
 const CONTRAST_TONES = ['accent', 'neutral', 'success', 'warning', 'danger', 'info', 'agent'];
-/** CL7 over a token stylesheet (dist/caustic.css): light = :root, dark = :root[data-theme="dark"] over light. */
+/** color.slot-contrast over a token stylesheet (dist/caustic.css): light = :root, dark = :root[data-theme="dark"] over light. */
 export function slotContrast(css: string): { hits: RuleHit[]; checked: number } {
   const light = decls(block(css, ':root'));
   const dark = new Map([...light, ...decls(block(css, ':root[data-theme="dark"]'))]);
@@ -818,7 +915,7 @@ export function slotContrast(css: string): { hits: RuleHit[]; checked: number } 
         checked++;
         if (ratio + 1e-9 < min)
           hits.push({
-            rule: 'CL7',
+            rule: 'color.slot-contrast',
             where: `${theme} · ${fgN} on ${bgN}`,
             expected: `≥ ${min}`,
             actual: ratio.toFixed(2),
@@ -830,7 +927,7 @@ export function slotContrast(css: string): { hits: RuleHit[]; checked: number } 
   }
   if (!newSlots)
     hits.push({
-      rule: 'CL7',
+      rule: 'color.slot-contrast',
       where: 'packages/tokens/dist/caustic.css',
       message: `Slot tokens (--cs-{tone}-graphic / -soft-hover) are not in the token build yet; only ${checked} legacy pairs were checked.`,
       fix: 'Rebuild tokens after the slot ramps land (pnpm tokens).',
@@ -838,7 +935,7 @@ export function slotContrast(css: string): { hits: RuleHit[]; checked: number } 
   return { hits, checked };
 }
 
-/** G0 entry: CL7 once per gate run. */
+/** G0 entry: color.slot-contrast once per gate run. */
 export function colorContrast(c: Collector, cfg: ColorConfig = loadColorConfig()): void {
   const f = join(tokensDist, 'caustic.css');
   if (!existsSync(f)) return;

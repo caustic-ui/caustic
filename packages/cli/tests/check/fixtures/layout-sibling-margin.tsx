@@ -13,6 +13,8 @@ export function Margins() {
         <div className="border-t border-border-subtle mt-24 pt-24">allowed symmetric band</div>
         <div className={cn('border-t pt-16', 'mt-16')}>allowed symmetric band via cn</div>
         <div className="my-widget mr-custom">non-spacing class names</div>
+        <div className="[&>[data-slot=menu-icon]]:mt-2">a Caustic part, which css-component-override reports</div>
+        <div className="[&>p]:mt-8">the children of the app</div>
       </CardBody>
     </Card>
   );

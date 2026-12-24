@@ -17,6 +17,8 @@ import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
   ARCHETYPE_TIERS,
+  AUDIT_RULES,
+  AUDIT_RULE_IDS,
   CHECK_RULES,
   CHECK_RULE_IDS,
   CORE_DESIGN_CONSTITUTION,
@@ -24,10 +26,13 @@ import {
   SURFACE_MODES,
   TOPOLOGY_KINDS,
   checkRuleDocsFor,
-  designGrammar,
+  GRAMMAR_DOMAIN_IDS,
+  grammarDomainsLine,
   promptFor,
   type Catalog,
 } from '@caustic-ui/catalog';
+import { grammarChanges, grammarForApp } from './app-theme/grammar.ts';
+import { loadAppTheme } from './app-theme/index.ts';
 import { closest, UsageError } from './args.ts';
 import {
   queryOptionsFromArgs,
@@ -35,6 +40,7 @@ import {
   runCompose,
   sanitizeNodeForMcp,
 } from './archetypes.ts';
+import { AUDIT_THEMES, AuditError, runAudit } from './audit/index.ts';
 import { component, DEPTHS, showData, type Depth } from './show.ts';
 import { InputError, run as runCheck } from './check/index.ts';
 import { discover, SCOPES, type ScopeFilter } from './discover.ts';
@@ -75,10 +81,7 @@ const id = {
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const GRAMMAR_DOMAIN_ENUM: string[] = [
-  ...Object.keys(designGrammar.domains),
-  ...('pagePolicies' in designGrammar ? ['page-layout'] : []),
-];
+const GRAMMAR_DOMAIN_ENUM: string[] = [...GRAMMAR_DOMAIN_IDS];
 const ICON_FACET_ENUMS = iconsBundleFacetEnums();
 
 const DOC_NAMES = [
@@ -318,6 +321,32 @@ export const TOOLS: Tool[] = [
     },
   },
   {
+    name: 'audit',
+    description:
+      'Open a running app in a browser and measure what code does not show: list rows off their shared start or height, resize handles beside their line, focus rings around regions, outlines inside outlines, navigation hidden on desktop, and colour area. Only reads: it clicks and types nothing and moves focus with Tab. Needs playwright in the project. Pass listRules=true to see the rules.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: {
+          type: 'string',
+          description: 'Address of the running app, for example http://localhost:5173.',
+        },
+        routes: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Paths on that address to audit instead of the address itself.',
+        },
+        theme: { type: 'string', enum: [...AUDIT_THEMES], description: 'Default both.' },
+        rules: { type: 'array', items: { type: 'string', enum: [...AUDIT_RULE_IDS] } },
+        advisory: { type: 'boolean', description: 'Include advisory findings (default false).' },
+        listRules: {
+          type: 'boolean',
+          description: 'Return the audit rules instead of opening a page.',
+        },
+      },
+    },
+  },
+  {
     name: 'plan',
     description:
       'Compositional screen planner: matches primary/complementary Grammar Archetypes and category-grouped components for a requirement, plus install commands and prompts.',
@@ -329,8 +358,7 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'grammar',
-    description:
-      'Caustic design grammar across seven domains (boundary, spatial, sizing, typography, geometry, composition, page-layout). Returns typed JSON by default, or markdown when format="markdown".',
+    description: `Caustic ${grammarDomainsLine()}. Returns typed JSON by default, or markdown when format="markdown".`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -505,8 +533,7 @@ export const RESOURCES: Resource[] = [
   {
     uri: 'caustic://grammar',
     name: 'Caustic Design Grammar (JSON)',
-    description:
-      'Typed generative design grammar across boundary, spatial, sizing, typography, geometry, composition, and page-layout.',
+    description: `Typed generative ${grammarDomainsLine()}.`,
     mimeType: 'application/json',
   },
   {
@@ -775,7 +802,7 @@ export async function callTool(
       const theme = optStr(a, 'theme');
       assertTheme(theme);
       if (showValues) {
-        return semanticValuesData(catalog, group, theme);
+        return semanticValuesData(catalog, group, theme, cwd);
       }
       if (theme !== undefined) {
         throw new UsageError('theme requires values: true');
@@ -844,6 +871,40 @@ export async function callTool(
       );
       return { summary, findings };
     }
+    case 'audit': {
+      if (optBool(a, 'listRules') === true) {
+        return {
+          count: AUDIT_RULES.length,
+          rules: AUDIT_RULES.map((r) => ({
+            id: r.id,
+            severity: r.severity,
+            description: r.description,
+            docs: checkRuleDocsFor(r.id),
+          })),
+        };
+      }
+      for (const key of ['routes', 'rules'])
+        if (
+          a[key] !== undefined &&
+          (!Array.isArray(a[key]) || !a[key].every((x) => typeof x === 'string'))
+        )
+          throw new UsageError(`${key} must be an array of strings`);
+      const themeArg = optStr(a, 'theme');
+      const theme = AUDIT_THEMES.find((t) => t === themeArg);
+      if (themeArg !== undefined && !theme)
+        throw new UsageError(
+          `theme must be light, dark or both, got "${themeArg}"`,
+          closest(themeArg, AUDIT_THEMES),
+        );
+      const { findings, summary } = await runAudit(need(a, 'url'), {
+        cwd,
+        ...(theme ? { theme } : {}),
+        routes: strings(a.routes),
+        rules: strings(a.rules),
+        advisory: optBool(a, 'advisory') === true,
+      });
+      return { summary, findings };
+    }
     case 'plan': {
       return planFor(catalog, need(a, 'requirement'), {
         mode: 'mcp',
@@ -862,6 +923,11 @@ export async function callTool(
       const format = optStr(a, 'format') ?? 'json';
       if (format !== 'json' && format !== 'markdown')
         throw new UsageError(`format must be json or markdown, got "${format}"`);
+      const app = loadAppTheme(cwd).theme;
+      const appText = (md: string): string => (app ? grammarForApp(md, app) : md);
+      const changes = app ? grammarChanges(app) : [];
+      const appData =
+        app && changes.length ? { appTheme: { files: app.files, values: changes } } : {};
       if (domain) {
         const domains = grammarDomainNames(compact);
         const resolved = resolveGrammarDomain(compact, domain);
@@ -877,22 +943,22 @@ export async function callTool(
             return {
               format: 'markdown',
               domain: resolved.key,
-              text: grammarDomainMarkdown(readGrammarMarkdown(), title),
+              text: appText(grammarDomainMarkdown(readGrammarMarkdown(), title)),
             };
           } catch (e) {
             throw new UsageError(e instanceof Error ? e.message : String(e));
           }
         }
-        return resolved.section;
+        return { ...resolved.section, ...appData };
       }
       if (format === 'markdown') {
         try {
-          return { format: 'markdown', text: readGrammarMarkdown() };
+          return { format: 'markdown', text: appText(readGrammarMarkdown()) };
         } catch (e) {
           throw new UsageError(e instanceof Error ? e.message : String(e));
         }
       }
-      return compact;
+      return { ...compact, ...appData };
     }
     case 'info':
       return collectInfo(catalog, catalogFile(), cwd);
@@ -916,7 +982,7 @@ export async function callTool(
 const MCP_INSTRUCTIONS = [
   ...CORE_DESIGN_CONSTITUTION.map((line) =>
     line.startsWith('Workflow (Progressive Disclosure):')
-      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) & search 330 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify (`check`).'
+      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) & search 330 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify the code (`check`) and the running screen (`audit`).'
       : line,
   ),
   'Icons (@caustic-ui/react/icons): 330 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
@@ -1033,7 +1099,7 @@ export function createServer(catalog: Catalog, cwd: string): Server {
       const data = await callTool(catalog, req.params.name, req.params.arguments ?? {}, cwd);
       return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
     } catch (e) {
-      if (e instanceof UsageError || e instanceof InputError) {
+      if (e instanceof UsageError || e instanceof InputError || e instanceof AuditError) {
         const hint =
           e instanceof UsageError && e.suggestions.length
             ? ` Closest: ${e.suggestions.join(', ')}.`

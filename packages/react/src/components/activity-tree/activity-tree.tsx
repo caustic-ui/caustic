@@ -11,6 +11,7 @@ import {
 import { useRef, useState, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { DotOrb } from '../../icons/dot-orb.tsx';
 import { useFlip } from '../../hooks/use-flip.ts';
+import { useReveals, type RevealOn } from '../../hooks/use-reveal.ts';
 import { cn } from '../../lib/cn.ts';
 import { type BlockRadius, type Gap, type Size } from '../../lib/common-props.ts';
 import {
@@ -47,6 +48,8 @@ export interface ActivityNode {
   defaultOpen?: boolean;
   /** Steps only, with collapsible: called with the new open state. */
   onOpenChange?: (open: boolean) => void;
+  /** Steps only, with collapsible: opens the step when it is set. attention: a call in it waits for approval or failed; navigate: a link or a search result leads to a call in it. A change of status never opens or closes a step, and nothing but the person closes it. */
+  revealOn?: RevealOn | undefined;
   /** Calls only: the call is in flight. Its meta stays static; only the active step's orb moves. */
   running?: boolean;
   /** Calls only: the call failed; danger glyph and meta. */
@@ -73,7 +76,7 @@ export interface ActivityTreeProps extends Omit<ComponentProps<'div'>, 'children
   'aria-label'?: string;
   /** Space between the rows: auto (the default) keeps them flush; a token sets none 0, xs 4, sm 8, md 12, lg 16, xl 24. */
   gap?: Gap;
-  /** Box emphasis: ghost (default) is the bare tree; soft, subtle and outline draw the box. */
+  /** Box emphasis: ghost (default) is the bare tree; soft and outline draw the box. subtle is deprecated and renders like soft. */
   variant?: ActivityVariant;
   /** Corner radius of the box (md by default). */
   radius?: BlockRadius;
@@ -118,7 +121,13 @@ export function ActivityTree({
     () =>
       new Set(
         nodes
-          .filter((n) => n.kind === 'step' && n.collapsible && n.defaultOpen === false)
+          .filter(
+            (n) =>
+              n.kind === 'step' &&
+              n.collapsible &&
+              n.defaultOpen === false &&
+              n.revealOn === undefined,
+          )
           .map((n) => n.id),
       ),
   );
@@ -132,6 +141,12 @@ export function ActivityTree({
     });
     n.onOpenChange?.(open);
   };
+  useReveals(nodes, (reveals) => {
+    const asked = nodes.filter((n) => folded.has(n.id) && reveals.some((r) => r.id === n.id));
+    if (asked.length === 0) return;
+    setFolded((prev) => new Set([...prev].filter((id) => !asked.some((n) => n.id === id))));
+    for (const n of asked) n.onOpenChange?.(true);
+  });
   // Calls follow the step they belong to; an unassigned call matches no step and stays visible.
   const owners = owningSteps(nodes);
   return (
@@ -295,7 +310,7 @@ export function ActivityTree({
         <div
           data-slot="activity-tree-worker"
           className={cn(
-            'flex items-center gap-8 rounded-md bg-bg-sunken px-12 py-8 text-small font-normal text-text',
+            'flex items-center gap-icon-text rounded-md bg-bg-sunken px-12 py-8 text-small font-normal text-text',
             !workerAtMount && 'animate-rise',
           )}
         >

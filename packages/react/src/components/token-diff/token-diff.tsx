@@ -18,7 +18,7 @@ export interface TokenDiffRow {
 }
 
 export interface TokenDiffProps extends Omit<ComponentProps<'div'>, 'children'> {
-  variant?: Exclude<Variant, 'subtle' | 'solid'>;
+  variant?: Exclude<Variant, 'solid'>;
   radius?: Radius;
   size?: Exclude<Size, 'xl'>;
   rows: TokenDiffRow[];

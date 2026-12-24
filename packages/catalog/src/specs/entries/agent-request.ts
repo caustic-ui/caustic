@@ -36,7 +36,7 @@ export const entry: CatalogEntryInput = defineEntry({
       "Root corner. Unset keeps the kind's own (proposal md, review lg, permission and question md, record md).",
     shadow:
       "Root elevation, floating only. Unset: lg for a review panel (none on ghost), none for the resting kinds. A set level on a resting kind takes the hairline's place.",
-    size: 'proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.',
+    size: 'The inset, the type and the action buttons. Inset: proposal xs 12, sm 16, md and lg 24; review xs 12, sm 16, md 24, lg 32; permission and question xs 8, sm 12, md 16, lg 24. The space between the parts follows the inset (header to body / between blocks / body to footer): 8 gives 8 / 4 / 4, 12 gives 12 / 8 / 8, 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12, 32 gives 28 / 24 / 16. The line above a proposal footer has equal space on both sides: xs 12, sm 16, md and lg 24.',
     title:
       'The request. For a proposal, the plan name (it follows the lead, "Proposal: name"). For a review, a count title with AgentRequestCount. On a record, the outcome.',
     subtitle: 'Source line, consequence and undo hint, or the record detail.',

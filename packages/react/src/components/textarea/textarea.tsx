@@ -15,7 +15,7 @@ export interface TextareaProps extends Omit<
 > {
   /** Field size: md and lg are form fields, sm the inspector size. */
   size?: FieldSize;
-  /** Field emphasis: outline (default), soft, or ghost. bare draws no face, edge, focus halo or padding in any state (disabled, invalid and forced colors included), for a Textarea placed inside another focusable box that owns the face, the focus ring and those states. */
+  /** Field emphasis: soft (default), ghost, or outline. bare draws no face, edge, focus halo or padding in any state (disabled, invalid and forced colors included), for a Textarea placed inside another focusable box that owns the face, the focus ring and those states. */
   variant?: TextareaVariant;
   value?: string;
   defaultValue?: string;
@@ -26,7 +26,7 @@ export interface TextareaProps extends Omit<
   containerClassName?: string;
 }
 
-/** Multi-line text entry for forms. The container owns the fill, edge and focus ring. Enter inserts a line break. A chat prompt box with send, attach and mode controls is Composer. */
+/** Multi-line text entry for forms. The container owns the fill, edge and focus halo. Enter inserts a line break. A chat prompt box with send, attach and mode controls is Composer. */
 export function Textarea({
   variant: variantProp,
   size: sizeProp,

@@ -1,5 +1,5 @@
 {
-  "$description": "Caustic 2.0.0-alpha.2 semantic tokens — dark",
+  "$description": "Caustic 2.0.0-alpha.3 semantic tokens — dark",
   "bg": {
     "$root": {
       "$type": "color",
@@ -208,16 +208,54 @@
       "$description": "Emphasized line: a focused edge, a selected outline or a divider that must stay visible."
     }
   },
+  "field": {
+    "edge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "alpha": 0.06
+      },
+      "$description": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it."
+    }
+  },
+  "tray": {
+    "edge": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "alpha": 0.04
+      },
+      "$description": "Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark."
+    }
+  },
   "focus": {
     "ring": {
       "$type": "color",
-      "$value": "{color.gray-dark.950}",
-      "$description": "Outer ring of a keyboard-focused control."
+      "$value": "{color.gray-dark.650}",
+      "$description": "The 2px band that hugs a keyboard-focused control."
     },
     "field-border": {
       "$type": "color",
-      "$value": "{color.gray-dark.600}",
-      "$description": "Crisp mid-neutral hairline edge of a focused input field."
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "alpha": 0.07
+      },
+      "$description": "Quiet 1px edge a text field keeps while it has focus."
     },
     "field-halo": {
       "$type": "color",
@@ -230,7 +268,7 @@
         ],
         "alpha": 0.09
       },
-      "$description": "Soft translucent outer halo around a focused input field."
+      "$description": "Soft halo outside the edge of a focused text field."
     }
   },
   "success": {

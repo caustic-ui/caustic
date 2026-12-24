@@ -229,7 +229,7 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
             size="sm"
             align="end"
             anchor={
-              <Button variant="outline" size="sm" iconStart={<SlidersHorizontal />}>
+              <Button variant="soft" size="sm" iconStart={<SlidersHorizontal />}>
                 Filter
               </Button>
             }
@@ -475,7 +475,7 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
               </CardBody>
             </Card>
 
-            <Card variant="outline" radius="md" size="md">
+            <Card radius="md" size="md">
               <CardHeader>
                 <CardHeading>
                   <CardTitle className="text-title-sm font-medium text-text">
@@ -544,7 +544,7 @@ export function TeamScreen({ loading }: { loading: boolean }): JSX.Element {
       >
         {activeMember ? (
           <div className="grid gap-24 py-4">
-            <ListDescription variant="surface" size="sm" termWidth="sm">
+            <ListDescription size="sm" termWidth="sm">
               <ListDescriptionRow term="Member ID" code copyValue={activeMember.id}>
                 {activeMember.id}
               </ListDescriptionRow>

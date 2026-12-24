@@ -1,18 +1,19 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Outer wrapper: stacks an outside heading, lists and a footer note. */
 export const listGroupVariants: StaticVariantFn = cva('grid w-full gap-8');
 
 /** Caption above a list, outside the surface. */
 export const listGroupHeadingVariants: StaticVariantFn = cva(
-  'px-16 font-ui text-caption font-medium uppercase tracking-kicker text-balance text-text-tertiary',
+  'px-cell font-ui text-caption font-medium uppercase tracking-kicker text-balance text-text-tertiary',
 );
 
 /** Note below a list, outside the surface. */
 export const listGroupFooterVariants: StaticVariantFn = cva(
-  'px-16 pb-4 font-ui text-small text-pretty text-text-tertiary',
+  'px-cell pb-step-4 font-ui text-small text-pretty text-text-tertiary',
 );
 
 type ListVariantAxes = {
@@ -33,9 +34,10 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
     // draws one clean column of hairlines. Each leading kind present publishes its width; the rows take the max.
     'has-[[data-lead=tile]]:[--li-max-tile:var(--cs-size-list-tile)] has-[[data-lead=avatar]]:[--li-max-avatar:var(--cs-size-avatar-lg)]',
     'has-[[data-lead=thumb]]:[--li-max-thumb:calc(var(--spacing)*64)] has-[[data-lead=check]]:[--li-max-check:var(--cs-size-check)]',
-    // Reorder rows: the grip (16), or the grip, a 12 gap and the 22px position badge (50) when numbered.
-    'has-[[data-lead=grip]]:[--li-max-grip:var(--cs-icon-md)] has-[[data-lead=grip-index]]:[--li-max-grip:calc(var(--spacing)*50)]',
-    'has-[[data-lead=tile],[data-lead=avatar],[data-lead=thumb],[data-lead=check],[data-lead=grip],[data-lead=grip-index]]:[--li-sep-gap:calc(var(--spacing)*12)]',
+    // Reorder rows: the grip, or the grip, the media-text gap and the position badge when numbered. --li-grip-w is the
+    // width of the grip (handleSize, listGripWidthVariants).
+    'has-[[data-lead=grip]]:[--li-max-grip:var(--li-grip-w,var(--cs-icon-md))] has-[[data-lead=grip-index]]:[--li-max-grip:calc(var(--li-grip-w,var(--cs-icon-md))+var(--spacing-media-text)+var(--spacing-index-badge))]',
+    'has-[[data-lead=tile],[data-lead=avatar],[data-lead=thumb],[data-lead=check],[data-lead=grip],[data-lead=grip-index]]:[--li-sep-gap:var(--spacing-media-text)]',
   ],
   {
     variants: {
@@ -45,7 +47,7 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
       },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'grouped', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.List, radius: 'md' },
   },
 );
 
@@ -72,7 +74,7 @@ type ListHeadingVariantAxes = {
  *  default off): the heading sits on a bg-bg-sunken strip so it reads apart from the first row. */
 export const listHeadingVariants: VariantFn<ListHeadingVariantAxes> = cva(
   [
-    'sticky top-0 z-10 flex items-center justify-between rounded-t-[inherit] bg-inherit px-16 pb-8 pt-12',
+    'sticky top-0 z-10 flex items-center justify-between rounded-t-[inherit] bg-inherit px-cell pb-step-8 pt-step-12',
     'font-ui text-caption font-medium uppercase tracking-kicker text-text-tertiary border-b border-border-subtle',
   ],
   {
@@ -94,19 +96,22 @@ type ListItemsVariantAxes = { dividers?: boolean; rowSize?: 'xs' | 'sm' | 'md' |
  * The ul: list style removed, explicit role on the element. With dividers the rows touch and hairlines separate them; without
  * dividers the rows are pills and the gap between them steps with the row size (xs 4, sm 4, md 4, lg 8), like the row height.
  */
-export const listItemsVariants: VariantFn<ListItemsVariantAxes> = cva('m-0 list-none p-0', {
-  variants: {
-    dividers: { true: '', false: 'grid' },
-    rowSize: { xs: '', sm: '', md: '', lg: '' },
+export const listItemsVariants: VariantFn<ListItemsVariantAxes> = cva(
+  'm-0 list-none rounded-[inherit] p-0',
+  {
+    variants: {
+      dividers: { true: '', false: 'grid' },
+      rowSize: { xs: '', sm: '', md: '', lg: '' },
+    },
+    compoundVariants: [
+      { dividers: false, rowSize: 'xs', className: 'gap-4' },
+      { dividers: false, rowSize: 'sm', className: 'gap-4' },
+      { dividers: false, rowSize: 'md', className: 'gap-4' },
+      { dividers: false, rowSize: 'lg', className: 'gap-8' },
+    ],
+    defaultVariants: { dividers: true, rowSize: 'md' },
   },
-  compoundVariants: [
-    { dividers: false, rowSize: 'xs', className: 'gap-4' },
-    { dividers: false, rowSize: 'sm', className: 'gap-4' },
-    { dividers: false, rowSize: 'md', className: 'gap-4' },
-    { dividers: false, rowSize: 'lg', className: 'gap-8' },
-  ],
-  defaultVariants: { dividers: true, rowSize: 'md' },
-});
+);
 
 type ListRowVariantAxes = {
   rowSize?: 'xs' | 'sm' | 'md' | 'lg';
@@ -133,7 +138,7 @@ export const listRowVariants: VariantFn<ListRowVariantAxes> = cva(
   [
     'group/row relative text-body text-text',
     'before:absolute before:end-0 before:top-0 before:h-px before:bg-border-subtle',
-    'before:start-[calc(var(--spacing)*16+max(var(--li-lead,0px),var(--li-max-tile,0px),var(--li-max-avatar,0px),var(--li-max-thumb,0px),var(--li-max-check,0px),var(--li-max-grip,0px))+var(--li-sep-gap,0px))] first:before:hidden',
+    'before:start-[calc(var(--cs-space-cell-x)+max(var(--li-lead,0px),var(--li-max-tile,0px),var(--li-max-avatar,0px),var(--li-max-thumb,0px),var(--li-max-check,0px),var(--li-max-grip,0px))+var(--li-sep-gap,0px))] first:before:hidden',
     'has-[[data-slot=list-trigger]]:hover:bg-fill-hover has-[[data-slot=list-trigger]:active]:bg-fill-pressed',
     'data-[state=checked]:not-data-[disabled]:bg-fill-selected data-[state=checked]:not-data-[disabled]:hover:bg-fill-selected',
     'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:data-[state=checked]:bg-surface-muted',
@@ -158,11 +163,11 @@ export const listRowVariants: VariantFn<ListRowVariantAxes> = cva(
   },
 );
 
-type ListRowBoxVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
+type ListRowBoxVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg'; described?: boolean };
 
-/** The row box: flex, 12 gap, 16 / 12 padding, minimum height by size. On the li, or on the sliding body of a swipe row. */
+/** The row box: flex, 12 gap (media to text), 16 at the sides (cell) and 12 above and below, 8 when a description makes the row two lines (density steps, so they narrow with the sides in compact density), minimum height by size (md 52, 60 with a description). On the li, or on the sliding body of a swipe row. */
 export const listRowBoxVariants: VariantFn<ListRowBoxVariantAxes> = cva(
-  'flex items-center gap-12 px-16 py-12',
+  'flex items-center gap-media-text px-cell',
   {
     variants: {
       rowSize: {
@@ -171,8 +176,10 @@ export const listRowBoxVariants: VariantFn<ListRowBoxVariantAxes> = cva(
         md: 'min-h-list-row',
         lg: 'min-h-64',
       },
+      described: { true: 'py-step-8', false: 'py-step-12' },
     },
-    defaultVariants: { rowSize: 'md' },
+    compoundVariants: [{ rowSize: 'md', described: true, className: 'min-h-list-row-described' }],
+    defaultVariants: { rowSize: 'md', described: false },
   },
 );
 
@@ -193,12 +200,13 @@ export const listLeadVariants: VariantFn<ListLeadVariantAxes> = cva('', {
   variants: {
     lead: {
       none: '',
-      tile: '[--li-lead:var(--cs-size-list-tile)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      avatar: '[--li-lead:var(--cs-size-avatar-lg)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      thumb: '[--li-lead:calc(var(--spacing)*64)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      check: '[--li-lead:var(--cs-size-check)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      grip: '[--li-lead:var(--cs-icon-md)] [--li-sep-gap:calc(var(--spacing)*12)]',
-      'grip-index': '[--li-lead:calc(var(--spacing)*50)] [--li-sep-gap:calc(var(--spacing)*12)]',
+      tile: '[--li-lead:var(--cs-size-list-tile)] [--li-sep-gap:var(--spacing-media-text)]',
+      avatar: '[--li-lead:var(--cs-size-avatar-lg)] [--li-sep-gap:var(--spacing-media-text)]',
+      thumb: '[--li-lead:calc(var(--spacing)*64)] [--li-sep-gap:var(--spacing-media-text)]',
+      check: '[--li-lead:var(--cs-size-check)] [--li-sep-gap:var(--spacing-media-text)]',
+      grip: '[--li-lead:var(--li-grip-w,var(--cs-icon-md))] [--li-sep-gap:var(--spacing-media-text)]',
+      'grip-index':
+        '[--li-lead:calc(var(--li-grip-w,var(--cs-icon-md))+var(--spacing-media-text)+var(--spacing-index-badge))] [--li-sep-gap:var(--spacing-media-text)]',
     },
   },
   defaultVariants: { lead: 'none' },
@@ -206,7 +214,7 @@ export const listLeadVariants: VariantFn<ListLeadVariantAxes> = cva('', {
 
 /** The stretched row action: covers the whole row, controls inside the row sit above it. */
 export const listTriggerVariants: StaticVariantFn = cva(
-  'absolute inset-4 m-0 block cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 outline-none after:absolute after:-inset-4 focus-visible:shadow-focus disabled:cursor-default',
+  'absolute inset-4 m-0 block cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 outline-none after:absolute after:-inset-4 focus-visible:focus-ring disabled:cursor-default',
 );
 
 export const listLeadWrapVariants: StaticVariantFn = cva('flex flex-none items-center');
@@ -238,7 +246,7 @@ export const listDurationVariants: StaticVariantFn = cva(
   'absolute bottom-4 right-4 inline-flex h-16 items-center rounded-xs bg-media-scrim px-4 tabular-nums text-code-sm font-medium text-media-on',
 );
 
-export const listTextVariants: StaticVariantFn = cva('grid min-w-0 flex-1 gap-4');
+export const listTextVariants: StaticVariantFn = cva('grid min-w-0 flex-1 gap-title-desc');
 
 type ListTitleVariantAxes = { off?: boolean };
 
@@ -268,11 +276,11 @@ export const listValueVariants: StaticVariantFn = cva(
 
 /** Trailing cluster; relative so it paints above the stretched trigger. */
 export const listEndVariants: StaticVariantFn = cva(
-  'relative flex flex-none items-center gap-8 whitespace-nowrap text-small font-medium text-text-tertiary',
+  'relative flex flex-none items-center gap-chips whitespace-nowrap text-small font-medium text-text-tertiary',
 );
 
 export const listChevronVariants: StaticVariantFn = cva(
-  'size-icon-md flex-none text-text-tertiary',
+  'size-icon-body flex-none text-text-tertiary',
 );
 
 type ListIndicatorVariantAxes = { shape?: 'box' | 'radio' };
@@ -310,13 +318,33 @@ export const listTickVariants: StaticVariantFn = cva(
   'relative size-check flex-none text-text opacity-0 transition-control data-[state=checked]:opacity-100 data-[state=checked]:animate-pop data-[disabled]:text-text-disabled',
 );
 
+/** Glyph size of the drag handles: md 16, lg 20. */
+export type ListHandleSize = 'md' | 'lg';
+
+type ListHandleVariantAxes = { size?: ListHandleSize };
+
+/** The grip width the separators start after, set on the list. */
+export const listGripWidthVariants: VariantFn<ListHandleVariantAxes> = cva('', {
+  variants: { size: { md: '', lg: '[--li-grip-w:var(--cs-icon-lg)]' } },
+  defaultVariants: { size: 'md' },
+});
+
 /**
- * The grip button (ListRowHandle): 16px glyph, 24px hit area through a pseudo-element so the layout stays as in the specimen.
- * At rest one step lighter than a graphic (border-strong) so it recedes behind the titles; row
- * hover darkens it to text.secondary; on the held row it takes the text colour (--li-grip).
+ * The grip button (ListRowHandle): a 16 or 20px glyph, with 4px more on every side as hit area (24 or 28) through a
+ * pseudo-element so the row keeps its layout. At rest it is text-tertiary, which reads as a graphic on every surface; row
+ * hover darkens it to text-secondary and its own hover to text; on the held row it takes the text colour (--li-grip).
  */
-export const listHandleVariants: StaticVariantFn = cva(
-  'relative flex size-icon-md flex-none cursor-grab touch-none items-center justify-center rounded-xs text-border-strong outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary focus-visible:shadow-focus data-[dragging]:text-[var(--li-grip,var(--cs-color-text))] [&_svg]:size-icon-md',
+export const listHandleVariants: VariantFn<ListHandleVariantAxes> = cva(
+  'relative flex flex-none cursor-grab touch-none items-center justify-center rounded-xs text-text-tertiary outline-none transition-colors duration-quick ease-standard before:absolute before:-inset-4 group-hover/row:text-text-secondary hover:text-text focus-visible:focus-ring disabled:cursor-default disabled:text-text-disabled data-[dragging]:text-[var(--li-grip,var(--cs-color-text))]',
+  {
+    variants: {
+      size: {
+        md: 'size-icon-md [&_svg]:size-icon-md',
+        lg: 'size-icon-lg [&_svg]:size-icon-lg',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );
 
 /** Position badge: 22px square, 11px, tabular digits. */
@@ -328,11 +356,11 @@ export const listIndexVariants: StaticVariantFn = cva(
 export const listTrayVariants: StaticVariantFn = cva('absolute inset-y-0 end-0 flex');
 
 /**
- * One tray action: icon over a short label, 72px wide, full row height. Filled with surface-inverse ink; hover and press
- * overlay fill-hover / fill-pressed. The action has no status colour or variant: the tray is one neutral control.
+ * One tray action: icon over a short label, 72px wide, full row height. The tray clips, so the focus band sits inside the edge. Filled with surface-inverse ink; hover and press
+ * step it as the solid Button does (a neutral fill is opaque and would cover the ink and its label). The action has no status colour or variant: the tray is one neutral control.
  */
 export const listActionVariants: StaticVariantFn = cva(
-  'relative grid w-list-badge-w flex-none cursor-pointer place-content-center place-items-center gap-4 border-0 bg-surface-inverse font-ui text-caption font-medium text-text-inverse outline-none after:pointer-events-none after:absolute after:inset-0 hover:after:bg-fill-hover active:after:bg-fill-pressed focus-visible:shadow-focus',
+  'relative grid w-list-badge-w flex-none cursor-pointer place-content-center place-items-center gap-4 border-0 bg-surface-inverse font-ui text-caption font-medium text-text-inverse outline-none transition-control hover:opacity-85 active:opacity-80 focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
 );
 
 export const listActionIconVariants: StaticVariantFn = cva(
@@ -343,7 +371,7 @@ export const listActionLabelVariants: StaticVariantFn = cva('');
 /** Hover tools (rowActions hover): faded in on row hover or focus within; always visible without hover (touch). Above the
  *  stretched trigger. */
 export const listToolsVariants: StaticVariantFn = cva(
-  'relative flex flex-none items-center gap-4 opacity-0 transition-control group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100',
+  'relative flex flex-none items-center gap-icon-buttons opacity-0 transition-control group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100',
 );
 
 type ListAddVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
@@ -354,9 +382,10 @@ type ListAddVariantAxes = { rowSize?: 'xs' | 'sm' | 'md' | 'lg' };
  */
 export const listAddVariants: VariantFn<ListAddVariantAxes> = cva(
   [
-    'flex w-full cursor-pointer items-center gap-8 border-0 border-t border-dashed border-border-subtle bg-transparent px-16 text-start font-ui text-body font-medium text-text outline-none',
-    'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
-    '[&_svg]:size-icon-sm [&_svg]:flex-none',
+    // The list clips its corners, so the band sits inside the edge and follows the bottom corners.
+    'flex w-full cursor-pointer items-center gap-icon-text rounded-b-[inherit] border-0 border-t border-dashed border-border-subtle bg-transparent px-cell text-start font-ui text-body font-medium text-text outline-none',
+    'transition-control hover:bg-fill-hover focus-visible:focus-ring focus-visible:-outline-offset-2 focus-visible:shadow-none',
+    '[&_svg]:size-icon-body [&_svg]:flex-none',
   ],
   {
     variants: {

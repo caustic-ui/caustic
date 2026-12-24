@@ -42,7 +42,8 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultExpanded: 'Initial uncontrolled open trunk/lane ids.',
     name: 'BranchGraphTrunk / BranchGraphLane prop. Branch display name.',
     id: 'BranchGraphLane / BranchGraphCommit prop. Unique identifier.',
-    color: 'BranchGraphLane prop. CategoryHue or "auto" (status hues last).',
+    color:
+      'BranchGraphLane prop. CategoryHue or "auto" (default): the first free hue, status-like hues last, kept with the lane id while the graph is mounted. Past nine lanes a new lane is neutral. Store a hue with the branch and pass it here to keep it across screens and reloads.',
     forkFrom: 'BranchGraphLane prop. Trunk commit id where the lane forked.',
     forkLabel: 'BranchGraphLane prop. Localized fork row text.',
     mergedInto: 'BranchGraphLane prop. Trunk commit id where the lane merged.',

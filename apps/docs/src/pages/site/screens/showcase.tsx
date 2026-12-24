@@ -499,7 +499,7 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col gap-24 px-32 py-32">
+      <main className="flex min-w-0 flex-1 flex-col gap-sections px-container-x py-container-x">
         <header className="flex flex-col gap-8">
           <div className="flex items-center justify-between gap-24">
             <Breadcrumb aria-label="Location">
@@ -522,13 +522,13 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
             </h2>
             <div className="flex shrink-0 items-center gap-8">
               <Button
-                variant="ghost"
+                variant="soft"
                 iconStart={<Download />}
                 onClick={() => notify('Export started', 'run-412.csv will be in your downloads.')}
               >
                 Export
               </Button>
-              <Button variant="outline" aria-haspopup="dialog" onClick={() => setComparing(true)}>
+              <Button variant="soft" aria-haspopup="dialog" onClick={() => setComparing(true)}>
                 Compare runs
               </Button>
               <Button onClick={() => setTab('failures')}>Review 67 failures</Button>
@@ -557,8 +557,8 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
           </TabsList>
 
           <TabsContent value="overview">
-            <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-32">
-              <div className="flex min-w-0 flex-col gap-32">
+            <div className="grid grid-cols-[minmax(0,1fr)_320px] items-start gap-columns">
+              <div className="flex min-w-0 flex-col gap-sections">
                 <WellCard>
                   <WellCardHeader>
                     <CardTitle>Pass rate</CardTitle>
@@ -661,7 +661,7 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
                 </section>
               </div>
 
-              <aside className="flex min-w-0 flex-col gap-24">
+              <aside className="flex min-w-0 flex-col gap-divider">
                 <section className="flex flex-col gap-16">
                   <div className="flex items-center justify-between gap-8">
                     <h3 className="min-w-0 text-title-sm font-medium truncate text-text">
@@ -705,7 +705,7 @@ export function ShowcaseScreen({ sortable = false }: { sortable?: boolean }): JS
                   </div>
                 </section>
 
-                <section className="flex flex-col gap-12 border-t border-border-subtle pt-24">
+                <section className="flex flex-col gap-12 border-t border-border-subtle pt-divider">
                   <h3 className="min-w-0 text-title-sm font-medium truncate text-text">Activity</h3>
                   <Timeline aria-label="Activity of run 412" size="sm">
                     <TimelineItem

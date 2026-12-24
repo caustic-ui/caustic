@@ -5,7 +5,7 @@ import scales from '@caustic-ui/tokens/tw-merge.json' with { type: 'json' };
 // tailwind-merge must know Caustic's named scales so conflicting utilities resolve correctly:
 // h-field-md vs h-control-lg (same group, last wins), text-ui (size) vs text-text (color).
 // The names are generated from the token build, so they never drift from the theme.
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<'surface-inset'>({
   extend: {
     theme: {
       spacing: scales.spacing,
@@ -17,9 +17,17 @@ const twMerge = extendTailwindMerge({
       container: scales.container,
       ease: scales.ease,
       animate: scales.animate,
+      'font-weight': scales.fontWeight,
     },
     classGroups: {
       duration: [{ duration: scales.duration }],
+      // Two-axis space roles (p-cell, px-cell, py-cell) are padding utilities with no spacing value: p-cell then px-16
+      // keeps both (px wins), px-16 then p-cell keeps only p-cell.
+      p: [{ p: scales.twoAxisInsets }],
+      px: [{ px: scales.twoAxisInsets }],
+      py: [{ py: scales.twoAxisInsets }],
+      // surface-inset-16 then surface-inset-24 keeps the last: a surface has one inset.
+      'surface-inset': [{ 'surface-inset': scales.surfaceInsets }],
     },
   },
 });

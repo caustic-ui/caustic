@@ -6,6 +6,7 @@ import {
   type Size,
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Disabled is a colour, not opacity: the selects and pins draw their own disabled colours, the box takes the disabled fill
 // and the drawn child frame's edge takes disabled-border.
@@ -28,14 +29,14 @@ export const constraintsBoxVariants: VariantFn<ConstraintsBoxVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
+        soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)]',
         outline: 'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
         ghost: 'bg-transparent',
       },
       size: sizeNoneClass,
       radius: blockRadiusClass,
     },
-    defaultVariants: { variant: 'soft', size: 'md', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.ConstraintsControl, size: 'md', radius: 'md' },
   },
 );
 
@@ -53,7 +54,7 @@ type ConstraintsPinVariantAxes = {
 // read as on. Hover steps to text-secondary; focus adds the ring. Disabled drops the on colour.
 export const constraintsPinVariants: VariantFn<ConstraintsPinVariantAxes> = cva(
   [
-    'absolute cursor-pointer rounded-xs bg-border-strong outline-none transition-control before:absolute hover:bg-text-secondary focus-visible:shadow-focus aria-pressed:bg-surface-inverse aria-pressed:hover:bg-surface-inverse',
+    'absolute cursor-pointer rounded-xs bg-border-strong outline-none transition-control before:absolute hover:bg-text-secondary focus-visible:focus-ring aria-pressed:bg-surface-inverse aria-pressed:hover:bg-surface-inverse',
     'disabled:pointer-events-none disabled:bg-border-subtle disabled:aria-pressed:bg-text-disabled',
   ],
   {
@@ -91,7 +92,7 @@ export const constraintsListboxVariants: StaticVariantFn = cva(
 
 /** One option; the selected one inverts (selected utility). */
 export const constraintsOptionVariants: StaticVariantFn = cva(
-  'flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none hover:bg-fill-hover focus-visible:shadow-focus aria-selected:not-disabled:selected aria-selected:not-disabled:hover:bg-surface-inverse transition-control press',
+  'flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none not-aria-selected:hover:bg-fill-hover focus-visible:focus-ring aria-selected:not-disabled:selected transition-control press',
 );
 
 export const constraintsColumnVariants: StaticVariantFn = cva('grid gap-8');

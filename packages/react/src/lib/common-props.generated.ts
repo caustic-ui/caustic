@@ -18,10 +18,10 @@ export type Size = (typeof SIZES)[number];
 export const GAPS = ['auto', 'none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
 export type Gap = (typeof GAPS)[number];
 
-export const VARIANTS = ['solid', 'subtle', 'soft', 'outline', 'ghost'] as const;
+export const VARIANTS = ['solid', 'soft', 'outline', 'ghost'] as const;
 export type Variant = (typeof VARIANTS)[number];
 
-export const FIELD_VARIANTS = ['outline', 'soft', 'ghost'] as const;
+export const FIELD_VARIANTS = ['soft', 'outline', 'ghost'] as const;
 export type FieldVariant = (typeof FIELD_VARIANTS)[number];
 
 export const FIELD_SIZES = ['sm', 'md', 'lg'] as const;

@@ -13,7 +13,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'omnibox',
     'chat box',
   ],
-  pairs: ['message', 'menu', 'popover', 'context-analytics', 'chip'],
+  pairs: ['message', 'menu', 'popover', 'chip'],
   consider: [
     { id: 'textarea', when: 'the text is a plain multi-line form field with no agent around it' },
     { id: 'input', when: 'a single-line question or search is enough' },
@@ -73,7 +73,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Every accessible name is a prop (inputLabel, sendLabel, stopLabel, attachLabel); there is no English default.',
       'The placeholder is not a label.',
-      'Focus: the Composer is a control shell, so focus inside it draws the 2px focus ring around the whole box; text fields (Input, Textarea) draw the field halo instead.',
+      'Focus: the Composer is a text field, so the box keeps its quiet 1px edge and adds the soft halo outside it, as Input and Textarea do. A button inside it wears the focus band.',
       'The stop control is aria-busy while stopping.',
       'A disabled composer disables the textarea and every footer control and makes the context row inert.',
     ],

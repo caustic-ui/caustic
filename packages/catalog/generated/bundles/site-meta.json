@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0-alpha.2",
-  "publicComponentCount": 93,
+  "version": "2.0.0-alpha.3",
+  "publicComponentCount": 92,
   "archetypeCount": 14,
-  "checkRuleCount": 41,
+  "checkRuleCount": 64,
   "iconCount": 330,
   "mcpTools": [
     "discover_components",
@@ -16,6 +16,7 @@
     "tokens",
     "fonts",
     "check",
+    "audit",
     "plan",
     "grammar",
     "info",
@@ -98,7 +99,7 @@
     },
     {
       "file": "apps/docs/src/pages/site/screens/settings.drift.tsx",
-      "errors": 2,
+      "errors": 1,
       "warnings": 4,
       "findings": [
         {
@@ -112,12 +113,6 @@
           "rule": "token-literal",
           "severity": "error",
           "message": "\"bg-[#7c5cff]\" hard-codes the colour #7c5cff."
-        },
-        {
-          "line": 64,
-          "rule": "layout-card-in-card",
-          "severity": "error",
-          "message": "<Card> is nested inside <Card>."
         },
         {
           "line": 100,

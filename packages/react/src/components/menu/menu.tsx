@@ -402,7 +402,7 @@ export function MenuGroup({ className, children, ...props }: ComponentProps<'div
       <div
         role="group"
         aria-labelledby={headingId}
-        className={cn('flex flex-col gap-4', className)}
+        className={cn('flex flex-col gap-options', className)}
         {...props}
       >
         {children}

@@ -71,6 +71,7 @@ void describe('caustic mcp', () => {
   void it('lists the progressive-disclosure tools without recipes or roles', async () => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name).toSorted(), [
+      'audit',
       'check',
       'component_info',
       'compose_archetypes',
@@ -203,7 +204,7 @@ void describe('caustic mcp', () => {
   void it('exposes design grammar, context docs, and agent-index via tools and resources', async () => {
     const full = await call('grammar', {});
     assert.equal(full.isError, false);
-    assert.equal(field(full.data, 'version'), '2.0.0');
+    assert.equal(field(full.data, 'version'), '2.1.0');
     assert.ok(field(field(full.data, 'domains'), 'spatial'));
     const compDomain = record(field(field(full.data, 'domains'), 'composition'));
     assert.equal(compDomain.archetypeCount, expectedArchetypeCount);
@@ -222,7 +223,7 @@ void describe('caustic mcp', () => {
     assert.match(text(field(md.data, 'text')), /^## Domain E: Geometry/);
 
     const pageLayout = await call('grammar', { domain: 'page-layout', format: 'markdown' });
-    assert.match(text(field(pageLayout.data, 'text')), /^## Domain G: Page Layout/);
+    assert.match(text(field(pageLayout.data, 'text')), /^## Domain K: Page Layout/);
 
     const bad = await call('grammar', { domain: 'nope' });
     assert.equal(bad.isError, true);

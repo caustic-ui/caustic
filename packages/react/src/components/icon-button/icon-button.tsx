@@ -7,10 +7,13 @@ import { scopedTone, useToneScope } from '../../lib/tone-scope.ts';
 import {
   iconButtonFrameVariants,
   iconButtonIconVariants,
+  iconButtonInsetVariants,
   iconButtonToggleVariants,
   iconButtonVariants,
+  type IconButtonInset,
   type IconButtonVariant,
 } from './icon-button.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export interface IconButtonProps extends Omit<ComponentProps<'button'>, 'children'> {
   /** Accessible name; rendered as aria-label. */
@@ -23,6 +26,8 @@ export interface IconButtonProps extends Omit<ComponentProps<'button'>, 'childre
   radius?: Radius;
   /** Hit target 28, 32, 36 or 40. */
   size?: Exclude<Size, 'xl'>;
+  /** Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none. */
+  inset?: IconButtonInset;
   /** Controlled on state. Makes the button a toggle (aria-pressed, data-state). */
   pressed?: boolean;
   /** Uncontrolled initial on state. Also makes the button a toggle. */
@@ -36,7 +41,7 @@ export interface IconButtonProps extends Omit<ComponentProps<'button'>, 'childre
 /**
  * Square, frameless icon action. Pair with Tooltip for the name and shortcut. With pressed / defaultPressed it is a toggle
  * (aria-pressed): a ghost toggle rests on the neutral well and inverts when on. A toggle defaults to
- * sm (32px, 16px icon, md radius); a plain IconButton keeps md. Dense inspector
+ * sm (32px, 20px icon, md radius); a plain IconButton keeps md. Dense inspector
  * rows pass size="xs".
  */
 export function IconButton({
@@ -45,6 +50,7 @@ export function IconButton({
   variant: variantProp,
   radius,
   size,
+  inset: insetProp = 'none',
   pressed,
   defaultPressed,
   onPressedChange,
@@ -68,13 +74,16 @@ export function IconButton({
   const tone = scoped.tone;
   const variant = scoped.variant;
   const sized = size ?? (toggle ? 'sm' : undefined);
+  // A visible face belongs on the edge itself: only a ghost button moves outward, and a toggle rests on a well.
+  const inset: IconButtonInset = (variant ?? 'ghost') === 'ghost' && !toggle ? insetProp : 'none';
   return (
     <button
       type="button"
       data-slot="icon-button"
       data-tone={tone ?? 'neutral'}
-      data-variant={variant ?? 'ghost'}
+      data-variant={variant ?? emphasisDefault.IconButton}
       data-size={sized ?? 'md'}
+      data-inset={inset === 'none' ? undefined : inset}
       data-state={toggle ? (on ? 'on' : 'off') : undefined}
       aria-label={label}
       aria-pressed={toggle ? on : undefined}
@@ -83,6 +92,7 @@ export function IconButton({
         iconButtonVariants({ tone, variant, size: sized }),
         toggle && iconButtonToggleVariants({ variant }),
         iconButtonFrameVariants({ radius }),
+        iconButtonInsetVariants({ inset, size: sized }),
         className,
       )}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {

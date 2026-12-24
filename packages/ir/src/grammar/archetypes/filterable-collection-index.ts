@@ -14,9 +14,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'none',
   scrollModel: 'document',
   rhythm: {
-    sectionGap: 'gap-32',
-    blockGap: 'gap-16',
-    lockupGap: 'gap-4',
+    sectionGap: 'sections',
+    blockGap: 'blocks',
+    lockupGap: 'title-desc',
     containerPad: 'none',
     dividerRule: 'none',
   },
@@ -24,7 +24,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   topology: {
     kind: 'header-canvas-footer',
     tracks: 'minmax(0, 1fr)',
-    gap: 'gap-16',
+    gap: 'blocks',
     align: 'items-stretch',
   },
   zones: [
@@ -32,6 +32,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'header-toolbar',
       surface: 'bg-bg',
       emphasis: 'supporting',
+      rung: 'ghost',
       pad: 'none',
       typography: 'TL3-2',
       border: 'none',
@@ -42,17 +43,19 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'collection-grid',
       surface: 'bg-surface',
       emphasis: 'focal',
+      rung: 'soft',
       pad: 'none',
       radius: 'md',
       typography: 'TL3-4',
       border: 'divider-bottom',
       accepts: { tiers: ['panel'], families: ['collection'] },
-      role: 'Clean matte data surface with light border-b column headers, 1px horizontal row dividers, and tabular numbers.',
+      role: 'Clean matte data surface with light border-b column headers, hairline horizontal row dividers, and tabular numbers.',
     },
     {
       slot: 'footer-bar',
       surface: 'bg-bg',
       emphasis: 'chrome',
+      rung: 'ghost',
       pad: 'none',
       typography: 'TL3-2',
       border: 'none',
@@ -62,7 +65,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   summary:
     'Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.',
   spatialSignature:
-    'page-xl, M1 header-toolbar + gap-16 + M2 collection-grid + footer-bar, TL3-2/TL3-4',
+    'page-xl, M1 header-toolbar + gap-blocks + M2 collection-grid + footer-bar, TL3-2/TL3-4',
   bestFor:
     'Order tables, member directories, project lists, asset inventories, and filterable management screens.',
   keywords: [
@@ -86,7 +89,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'recessed-metric-well',
       relation: 'stack-band',
       boundary: 'surface-shift',
-      gap: 'gap-48',
+      gap: 'page-sections',
       note: 'Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested.',
     },
     {
@@ -99,14 +102,14 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       with: 'sticky-rail-workspace',
       relation: 'companion-pane',
       boundary: 'space-only',
-      gap: 'gap-24',
+      gap: 'columns',
       note: 'Pair collection results with a sticky summary or facet filter sidebar on wide screens.',
     },
     {
       with: 'borderless-ruled-flow',
       relation: 'stack-band',
       boundary: 'symmetric-hairline',
-      gap: 'gap-48',
+      gap: 'divider',
       note: 'Place directory retention settings beneath a horizontal 1:1 divider.',
     },
   ],

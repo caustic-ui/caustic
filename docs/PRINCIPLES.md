@@ -13,7 +13,7 @@ Design rationale (why monochrome ink-first, why opaque matte, why Polar rhythm) 
 | Choose the component that fits what you need | `npx @caustic-ui/cli find "<need>"`, section 2 and section 3 |
 | Learn the props, style axes, and examples of a component | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `npx @caustic-ui/cli prompt <id>`, section 4 |
 | Configure fonts, copy editable source, or run the local MCP server | `npx @caustic-ui/cli fonts`, `npx @caustic-ui/cli add <id…> --install`, `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` |
-| Check your screen visually and statically | section 5, `npx @caustic-ui/cli check <files…>` |
+| Check your screen visually and statically | section 5, `npx @caustic-ui/cli check <files…>`, `npx @caustic-ui/cli audit <url>` |
 | Assemble or adapt components (or decide when none fits) | section 6 |
 | Create or modify a Caustic component | [CONTRIBUTING.md](../.github/CONTRIBUTING.md) |
 
@@ -27,8 +27,8 @@ Caustic's agent and developer context is served through `@caustic-ui/catalog` an
 | 2 | Info, Discover & 3-Hop Archetype Graph | `info` checks installed versions and IR fingerprint; `discover` prints Hop 0 Archetype Super-Graph + categories; `archetypes` (Hop 1) and `compose` (Hop 2) assemble multi-band/nested Zone Blueprints (`plan` offers single-pass lexical matching). | `npx @caustic-ui/cli info`, `discover`, `archetypes`, `compose`, `plan "<screen>"` |
 | 3 | Find | Describe a need in words to get ranked component matches and sibling alternatives. | `npx @caustic-ui/cli find "<need>"` |
 | 4 | Component details & Prompts | `brief` shows usage and parts; `api` shows props, sub-part props, style axis values, `consider`, `guidance`, and whether a label is required; `full` adds prop descriptions and part anatomy; `prompt` emits an actionable integration brief. | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `prompt <id>` |
-| 5 | Grammar, Tokens, Fonts & MCP | Compiled Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`), live token values & IR numeric scales, runtime font setup (`cdn`/`next`/`local`/`system`), and the 14-tool stdio MCP server. | `npx @caustic-ui/cli grammar`, `tokens --values [scales]`, `fonts`, `mcp` |
-| 6 | Registry & Static Check | Copy/diff/update editable source (`add`/`diff`/`update`) and verify all 38 token, API, composition, layout, typography, geometry, CSS, motion, and accessibility rules (`check`). | `npx @caustic-ui/cli add <id…> --install`, `check <files…>` |
+| 5 | Grammar, Tokens, Fonts & MCP | Compiled Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / EL / AL / IL / DL / PL`), live token values & IR numeric scales, runtime font setup (`cdn`/`next`/`local`/`system`), and the stdio MCP server. | `npx @caustic-ui/cli grammar`, `tokens --values [scales]`, `fonts`, `mcp` |
+| 6 | Registry & Static Check | Copy/diff/update editable source (`add`/`diff`/`update`) and verify every token, API, composition, layout, typography, geometry, CSS, motion, and accessibility rule (`check`). | `npx @caustic-ui/cli add <id…> --install`, `check <files…>` |
 | 7 | Documentation & Source | Live component playground, interactive token swatches, and component APIs. | `/c/<id>` and `/foundation/*` on the docs site |
 
 - **Load the `caustic` skill for the full workflow:** `npx @caustic-ui/cli init` installs the `caustic` skill (`@caustic-ui/catalog/skills/caustic`), which walks through planning, finding, inspecting, building, checking, and reviewing.
@@ -107,28 +107,40 @@ Style axes are props that control a component's visual appearance consistently a
 
 | Axis | Meaning | Shared values |
 |---|---|---|
-| `variant` | Visual emphasis of the surface (strongest to weakest). Changes look only, never structure. | `solid`, `subtle`, `soft`, `outline`, `ghost` |
+| `variant` | Visual emphasis of the surface (strongest to weakest). Changes look only, never structure. | `solid`, `soft`, `ghost`, and `outline` as an exception |
 | `size` | Coupled sizing step where height, padding, text role, and icon size scale together (`SZ1`). | `xs`, `sm`, `md`, `lg`, `xl` |
 | `radius` | Corner radius token: general controls (`Button`, `IconButton`, `Pagination`, `Tabs` soft, `Breadcrumb` soft; `Breadcrumb` ghost defaults to `sm`) default to `md` (squircle); `full` is opt-in on single-piece controls and default on `Badge`, `Chip`, `Avatar`, `Switch`, `Radio` (never multi-child containers). | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full` |
 | `tone` | Semantic state color—never decorative. | `neutral`, `success`, `warning`, `danger`, `info` |
 | `gap` | Spacing between repeated items. | `auto`, `none`, `xs`, `sm`, `md`, `lg`, `xl` |
 | `shadow` | Floating elevation level: overlay-only default (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker`/`ColorPicker` popups, `AgentRequest` review default `>= sm`); inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `none`, while `Composer` and `ScrollRail` carry no resting drop shadow and expose no `shadow` prop. | `none`, `sm`, `md`, `lg` |
 
-**Why five variants in this order:**
-- `solid`: Strong inverse or tone fill—reserved for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface (at most one primary action per band); non-CTA display and inspector primitives use `soft | outline | ghost`.
-- `subtle`: Soft tinted surface plus a 1px inset edge—for secondary elements that need both a fill and crisp containment.
-- `soft`: Matte recessed fill without a border—for quiet secondary actions, recessed fields, and borderless segmented tracks.
-- `outline`: Matte surface (or transparent track) with a subtle 1px hairline border—for crisp secondary actions, bordered tracks, and standard form fields.
-- `ghost`: No surface or border until hovered—for quiet bare inline, toolbar, or row actions.
+**The emphasis law (`EL1`–`EL3`).** Emphasis rises by fill, in three rungs. A role decides the rung, and the rung is the same in every theme; the role table is `COMPONENT_EMPHASIS` in `packages/ir/src/foundation/style-vocab.ts`, and it generates the component defaults, the catalog guidance and the verdicts of `caustic check`.
+- `ghost`: No fill until hovered. Quiet actions, controls inside a row, and a group inside another surface.
+- `soft`: A quiet matte fill. Secondary actions, fields, notices, and page surfaces. In light it has no line; in dark only a field adds one faint line (`field-edge`), because its fill sits close to the page.
+- `solid`: Inverse ink or a tone fill, reserved for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface. At most one primary action per band, and one more in each open floating layer.
+- `outline` is not a rung. It is the exception for a boundary on a surface of the same lightness, where a fill would not show. Two containers one level apart never both draw a line.
+- `subtle` is deprecated and renders like `soft`.
+
+**The disclosure law (`DL1`–`DL3`).** Folding has an owner.
+- `DL1`: Five items or fewer, or a text of up to two lines, stay open. The numbers are `FOLD_ITEM_LIMIT` and `FOLD_LINE_LIMIT` in `packages/ir/src/foundation/style-vocab.ts`.
+- `DL2`: The system may open a fold, only the person closes it. Every folding component (`AccordionItem`, `Disclosure`, `ToolCall`, `Thinking`, `ActivityTree` steps, `TreeItem`, `NavListItem`, `NavListSubItem`, `BranchGraph` lanes) takes `revealOn="attention" | "navigate"`, which opens and has no way to close. A change of status never changes the open state, and an element keeps its place and height through its states.
+- `DL3`: One decorative signal (badge, chip, dot) per group. Chrome speaks in numbers and icons.
 
 **Control variant & sizing conventions:**
-- **`Button` & `IconButton`:** Default to `radius="md"` (squircle; `full` is opt-in) and use `solid` (primary ink), `soft` (matte recessed fill), `outline` (matte surface + subtle 1px hairline border), or `ghost` (quiet bare inline). In light mode, balance `soft`, `outline`, and `ghost` cleanly without combining border and recessed fill emphasis on the same button.
+- **`Button` & `IconButton`:** Default to `radius="md"` (squircle; `full` is opt-in) and use `solid` (primary ink), `soft` (matte recessed fill), or `ghost` (quiet bare inline); `outline` is the same-lightness exception.
 - **`SegmentedControl`, `ToggleGroup` & `ButtonGroup`:** `SegmentedControl` uses `soft` (default borderless recessed track with a flat thumb and zero thumb shadow or ring), `outline` (bordered transparent track), or `ghost` (bare trackless tabs)—never double border and fill emphasis. `ToggleGroup` offers `soft` (default) or `ghost`, and `ButtonGroup` matches its `p-2` track and `24/28/32/36` item scale.
-- **`Input` & field family** (`Input`, `Textarea`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `TagInput`, `DatePicker`, `Field`): Support `outline` (default), `soft`, and `ghost` across sizes `sm | md | lg` (32 / 36 / 40px; `md` default). `PickerTrigger` adds a fourth `bare` variant (`outline | soft | ghost | bare`).
-- **`AgentRequest` & non-CTA primitives:** `solid` is reserved for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface. `AgentRequest` uses `soft` (default), `outline`, or `ghost`, and non-CTA display/inspector primitives omit `solid` (`Badge` `soft | outline`, `Alert` `soft | outline`, `Message` `subtle | soft | outline | ghost`, `ContextAnalytics` and `InspectorBindings` `subtle | soft | outline | ghost`, and `ChannelSlider`, `ChangeDetail`, `TokenDiff`, `ThemeGallery`, `PropertyStack`, `StackRow`, `ReadingOrder`, `StrokeEditor`, `TextProperties`, `PaintWell`, `ConstraintsControl`, `AlignmentPad`, `AngleDial`, `ColorWell`, `GradientEditor` in `soft | outline | ghost`).
+- **`Input` & field family** (`Input`, `Textarea`, `Select`, `Combobox`, `NumberField`, `NumberStepper`, `TagInput`, `DatePicker`, `Field`): Rest on `soft` (default), with `ghost` for inline fields and `outline` as the exception, across sizes `sm | md | lg` (32 / 36 / 40px; `md` default). `PickerTrigger` adds a fourth `bare` variant (`soft | outline | ghost | bare`).
+- **`AgentRequest` & non-CTA primitives:** `solid` is reserved for primary CTAs (`Button`, `IconButton`), `Toast` surface, and `ColorPicker` popup surface. `AgentRequest` uses `soft` (default), `outline`, or `ghost`, and non-CTA display/inspector primitives omit `solid` (`Badge` `soft | outline`, `Alert` `soft | outline`, `Message`, `InspectorBindings`, `ChannelSlider`, `ChangeDetail`, `TokenDiff`, `ThemeGallery`, `PropertyStack`, `StackRow`, `ReadingOrder`, `StrokeEditor`, `TextProperties`, `PaintWell`, `ConstraintsControl`, `AlignmentPad`, `AngleDial`, `ColorWell`, `GradientEditor` in `soft | outline | ghost`).
 - **Single-design components (no `variant` prop):** `FloatingBar`, `Calendar`, `SidePanel`, `Timeline` (single canonical `solid` selection look; `text-body` `14/20` across rows and copy), `Progress`, `Separator`, and `Slider` (solid track only) ship a single canonical design with no `variant` axis.
 
 Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have their own dedicated prop names rather than overloading `variant`.
+
+**Spacing, alignment, icons and weight.** Name these by what they do. The name stays when a theme or a density changes the size.
+- **Space (`SL3`, `SL4`):** Pick the space role that names the relationship: `gap-title-desc` under a title, `gap-display-desc` under the largest display title, `gap-fields` between fields, `gap-cards` between cards, `p-card` inside one. Never pick a role because it has the size you want. `npx @caustic-ui/cli grammar spatial` lists every role.
+- **Density:** Set `data-density` once, on the root element. `compact` narrows heights, insets and gaps together. `spacious` widens only the space between surfaces.
+- **Alignment (`AL1`–`AL3`):** A region has one start edge. A `ghost` button puts its label or glyph on that edge with `inset="start"`, content under a title with a leading icon starts on the text column of the title, and rows of one list share one height and side padding.
+- **Icons (`SZ3`):** An icon takes its size from the text beside it (`size-icon-body` with `text-body`). A button without a label takes one step more (`size-icon-only-body`), and `IconButton` does this for you. Icons have no background.
+- **Weight (`TL2`, `TL5`):** Headings, labels and buttons use `font-normal` (400) and `font-medium` (500). Emphasised words inside body text use `font-emphasis` (600 by default) with `text-text`.
 
 ### 4.2 Which axes each tier carries
 
@@ -147,7 +159,7 @@ Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have
 - **Selected navigation rows use muted state layers.** Active or selected sidebar and navigation list rows (`NavList`) must use the muted `bg-fill-selected` state layer—never pure white `bg-surface` or `bg-surface-raised`—across both light and dark themes.
 - **Signals stay invariant across variants and tones.** A switch thumb, check mark, selection outline, and error border keep their shape regardless of surface `variant` or `tone`.
 - **Never convey state by color alone.** Always pair status color with text, a label, or an icon.
-- **Input vs control focus:** Text fields show focus across the field (`focus-field`); interactive controls show a 2px keyboard focus ring (`focus-ring`). A composite shell that holds a text field, such as `Composer`, is a control: the ring goes around the whole box. To put a `Textarea` inside another focusable box, use `variant="bare"` so two treatments never stack.
+- **Focus is one line (`IL1`):** A text field keeps its quiet 1px edge and adds a soft halo (`focus-field`); `Composer` is a text field too. Every other control wears a 2px band over its own edge, with no gap (`focus-ring`). Select and picker triggers have no caret, so they take the band. Never draw an edge, a gap and a ring side by side. To put a `Textarea` inside another focusable box, use `variant="bare"` so two treatments never stack.
 
 ## 5. Checking the design
 
@@ -158,12 +170,14 @@ Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have
 
 ### 5.2 Visual & UX review checklist
 
-After building a screen, check these principles visually:
+After building a screen, run `npx @caustic-ui/cli audit <url>` on it (section 5.4), then check these principles visually:
 
-- **Monochrome ink first & emphasis budget:** Neutral gray chrome, inverse ink for primary emphasis, at most one `Button variant="solid"` per viewport band, balanced `soft`, `outline`, and `ghost` secondary actions without double border+fill emphasis, and chromatic color strictly for status or category meaning.
+- **Monochrome ink first & emphasis budget:** Neutral gray chrome, inverse ink for primary emphasis, at most one `Button variant="solid"` per viewport band, one more per open floating layer, every other element on the rung of its role (`EL2`), and chromatic color strictly for status or category meaning.
 - **Boundary escalation (`BL1`–`BL3`) & overlay-only default shadow:** Escalate strictly `Space -> Surface -> 1px Hairline` without redundant borders (no outline border on a resting `bg-surface` sheet over `bg-bg`, no card inside a card, no resting `shadow-edge` combined with floating `shadow-sm/md/lg`, zero shadow or ring on `SegmentedControl` thumbs, and muted `bg-fill-selected` on active sidebar/nav rows rather than `bg-surface` or `bg-surface-raised`). Only overlay/floating components (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker`/`ColorPicker` popups, `AgentRequest` review) default to `shadow >= sm`; inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `shadow="none"`, while `Composer` and `ScrollRail` carry no resting drop shadow and expose no `shadow` prop (color/canvas drag thumbs keep `--cs-elevation-thumb`).
-- **Spacing & hierarchy (`SL1`–`SL4`):** Siblings space via parent `gap-*` (no sibling margins), hierarchy steps jump at least `2x` (`4x` from a `gap-4` label lockup to a `gap-16` stacked control), and values stay on the Polar 10-step canonical ladder.
-- **Calm typography & optical alignment (`TL1`–`TL4`, `SZ2`):** `12px` floor, `400`/`500` weights only (never `font-semibold`/`font-bold`/`font-extrabold`/`font-black`), 5-tier ink hierarchy, `text-balance` on titles and `text-pretty` on descriptions, `max-w-measure-*` line lengths, and icons wrapped in `1lh` boxes (`items-start` when text can wrap, `items-center` only for single-line controls).
+- **Spacing & hierarchy (`SL1`–`SL4`):** Siblings space via parent `gap-*` (no sibling margins), hierarchy steps jump at least `2x` (`4x` from a `gap-title-desc` lockup to `gap-blocks` before a stacked control), and layout gaps and paddings are named by role (`gap-sections`, `p-card`), not by size. A raw step stays on the 12-step canonical ladder.
+- **Alignment (`AL1`–`AL3`):** Labels and glyphs of `ghost` controls sit on the start edge, stacked regions share one width and centre line, and a handle sits on the line it moves.
+- **Calm typography & optical alignment (`TL1`–`TL5`, `SZ2`–`SZ3`):** `12px` floor, `400`/`500` weights for headings, labels and buttons, `font-emphasis` with primary ink for emphasised words inside body text (never `font-semibold`/`font-bold`/`font-extrabold`/`font-black`), 5-tier ink hierarchy, `text-balance` on titles and `text-pretty` on descriptions, `max-w-measure-*` line lengths, and icons wrapped in `1lh` boxes (`items-start` when text can wrap, `items-center` only for single-line controls) at the size of the text role beside them (`size-icon-body` with `text-body`).
+- **Disclosure & panes (`DL1`–`DL3`, `PL7`–`PL9`):** Short content is not folded, nothing opens or closes when a status changes, one signal per group, adjacent panes share one hairline with no gap, their headers have the height of the application header, and navigation and search stay visible on desktop.
 - **Empty, loading, error, and theme parity:** Every data region handles empty/loading/error states, and light/dark themes work automatically via semantic tokens with zero `dark:` overrides.
 
 ### 5.3 Static checking (`caustic check`)
@@ -173,11 +187,16 @@ Run `npx @caustic-ui/cli check <files…>` after writing UI code and fix every e
 - **Tokens & Color:** unknown utility classes (`token-unknown-class`), hard-coded colors/lengths (`token-literal`), `dark:` variants (`token-dark-variant`), and `disabled:opacity-*` (`color-disabled-opacity`).
 - **Components & Props:** unknown components (`component-unknown`), unknown/invalid/deprecated props (`prop-unknown`, `prop-invalid-value`, `prop-deprecated`), and missing accessible labels (`prop-missing-label`).
 - **Composition & Navigation:** sub-parts outside their parent (`compose-outside-parent`), hand-rebuilt existing components (`compose-reinvented`), competing solid primary CTAs (`compose-multi-primary`), decorative button tones (`compose-decorative-button-tone`), and mixed `NavList` leading icons (`navlist-mixed-leading`).
-- **Layout & Media:** sibling margins (`layout-sibling-margin`), stacked sections without a container gap (`layout-section-gap`), off-Polar/legacy spacing (`layout-polar-ladder`), Law of Proximity (`layout-proximity`), hairline top padding (`layout-hairline-padding`), nested cards (`layout-card-in-card`), card soup (`layout-card-soup`), unconstrained `<img>` (`media-unconstrained-img`), and custom CSS grids/`@media` (`css-custom-layout`).
-- **Typography & Geometry:** banned font weights (`typo-semibold-banned`), unbalanced headings (`typo-heading-balance`), raw `ch` measures (`typo-raw-measure`), uppercase kicker tracking (`typo-kicker-tracking`), non-tabular stats (`typo-stat-tabular`), placeholder tokens (`typo-placeholder-token`), double depth cues (`geometry-depth-double`), `rounded-full` on containers (`geometry-container-full-radius`), and `box-content`/slot overrides (`geometry-slot-override`).
-- **Motion, Accessibility & Ops:** literal/overshooting motion (`motion-literal`, `motion-overshoot`), static-element clicks/tabIndex/alt/aria-hidden (`a11y-click-on-static`, `a11y-tabindex-positive`, `a11y-img-alt`, `a11y-aria-hidden-focusable`), and CLI/package version drift (`cli-version-mismatch`). Run `npx @caustic-ui/cli check --list-rules` for all 38 rules.
+- **Layout & Media:** sibling margins (`layout-sibling-margin`), stacked sections without a container gap (`layout-section-gap`), off-Polar/legacy spacing (`layout-polar-ladder`), Law of Proximity (`layout-proximity`), a surface padded with another inset than it states (`space-surface-inset`), hairline top padding (`layout-hairline-padding`), another space above a hairline than below it (`hairline-asymmetry`), an outer gap less than twice the inner one (`layout-tier-jump`), a scroll region that fills another one (`layout-nested-scroll`), a selected row on a raised surface (`raised-active-row`), nested cards (`layout-card-in-card`), card soup (`layout-card-soup`), unconstrained `<img>` (`media-unconstrained-img`), and custom CSS grids/`@media` (`css-custom-layout`).
+- **Typography & Geometry:** banned font weights (`typo-semibold-banned`), unbalanced headings (`typo-heading-balance`), raw `ch` measures (`typo-raw-measure`), uppercase kicker tracking (`typo-kicker-tracking`), non-tabular stats (`typo-stat-tabular`), placeholder tokens (`typo-placeholder-token`), double depth cues (`geometry-depth-double`), `rounded-full` on containers (`geometry-container-full-radius`), `box-content`/slot overrides (`geometry-slot-override`), an icon that does not fit the text beside it (`icon-role-mismatch`), an icon centred against wrapped text (`typo-multiline-centered`), plain words in the code font (`typo-mono-prose`), more than four text roles in one region (`type-role-count`), a button and a field of different sizes on one line (`control-size-mixed`), and an inner radius that does not step down (`geometry-nested-radius`).
+- **Disclosure:** a fold around content that is short (`fold-threshold`) and three or more badges, chips or dots in one group (`signal-budget`), both advisory.
+- **Motion, Accessibility & Ops:** literal/overshooting motion (`motion-literal`, `motion-overshoot`), static-element clicks/tabIndex/alt/aria-hidden (`a11y-click-on-static`, `a11y-tabindex-positive`, `a11y-img-alt`, `a11y-aria-hidden-focusable`), and CLI/package version drift (`cli-version-mismatch`). Run `npx @caustic-ui/cli check --list-rules` for all rules.
 
 Exit code `0` passes, `1` indicates findings to fix, and `2` indicates an environment/catalog read error.
+
+### 5.4 Checking the running app (`caustic audit`)
+
+Run `npx @caustic-ui/cli audit <url>` on the running app. It measures what code does not show: list rows off their shared start or height (`audit-axis-drift`), resize handles beside their line (`audit-handle-offset`), focus rings around regions (`audit-region-focus`), an outline directly inside an outline (`audit-nested-outline`), navigation or search hidden behind a menu button at desktop widths (`audit-hidden-nav`), and the share of strong colour (`audit-chroma-area`, advisory). It only reads the page and presses Tab. It needs Playwright, and its exit codes are those of `check`.
 
 ## 6. Composition and variants
 
@@ -190,14 +209,14 @@ Exit code `0` passes, `1` indicates findings to fix, and `2` indicates an enviro
 
 ### 6.2 Layout & Creative Composition (Design Grammar v2)
 
-Caustic avoids generic `Box`/`Stack` wrappers and composes screens in two layers governed by **Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / PL`)** (`npx @caustic-ui/cli discover`, `archetypes`, `compose`, `grammar`, `plan "<screen>"`, `@caustic-ui/catalog/grammar.md`, `@caustic-ui/catalog/archetype-graph.json`):
+Caustic avoids generic `Box`/`Stack` wrappers and composes screens in two layers governed by **Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / EL / AL / IL / DL / PL`)** (`npx @caustic-ui/cli discover`, `archetypes`, `compose`, `grammar`, `plan "<screen>"`, `@caustic-ui/catalog/grammar.md`, `@caustic-ui/catalog/archetype-graph.json`):
 
 1. **Frame the viewport with `AppShell`** (`flat`, `inset`, or `connected` chrome, `AppShellRail`, `AppShellSidebar`, `AppShellAside`, responsive mobile `Sheet` below `900px`).
 2. **Arrange domain-agnostic geometry with the Core Layout Primitives** (`page-container`, `bento-grid`, `split-layout`, `auto-grid`, `resizable-split`, `scroll-rail`, `cover`, `aspect-frame`, `masonry-grid`, `overflow-cluster`, `switcher`).
 
 **Mood Invariants vs. Creative Degrees of Freedom (`CG`):**
-- **Never violate the 5 Mood Invariants:** (1) monochrome ink first, (2) at most one solid button per viewport band, (3) opaque 4-step matte surfaces (`bg-sunken -> bg -> surface -> surface-raised`), (4) 1px hairline diagram grammar, and (5) calm `400`/`500` typography.
-- **Vary freely across screens:** choose and pace the vendorless Composition Archetypes (`asymmetric-narrative-chapter`, `concentric-bento-tray`, `borderless-ruled-flow`, `recessed-metric-well`, `pinned-footer-comparison-grid`, `contextual-product-shell`, `centered-reading-rail`, `centered-focus-stage`, `master-detail-split`, `filterable-collection-index`, `chronological-activity-spine`, `sticky-rail-workspace`), alternate `M1 Unframed` / `M2 Standalone Matte` / `M3 Framed Bento Shell` bands, pick Product Default / Spacious / `data-density="compact"` density, and use the 9 category hues wherever classification aids scanning.
+- **Never violate the 6 Mood Invariants:** (1) monochrome ink first, (2) at most one solid button per viewport band, (3) opaque 4-step matte surfaces (`bg-sunken -> bg -> surface -> surface-raised`), (4) 1px hairline diagram grammar, (5) calm typography: `400`/`500`, and the emphasis weight only inside body text, and (6) identity hues: objects told apart by colour take category hues in a fixed order, keep their hue everywhere, and are never more than the hues there are.
+- **Vary freely across screens:** choose and pace the vendorless Composition Archetypes (`npx @caustic-ui/cli archetypes` lists them), alternate `M1 Unframed` / `M2 Standalone Matte` / `M3 Framed Bento Shell` bands, pick Product Default / Spacious / `data-density="compact"` density, and use the 9 category hues wherever classification aids scanning.
 
 ### 6.3 Adapting a component
 

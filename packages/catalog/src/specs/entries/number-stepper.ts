@@ -32,7 +32,7 @@ export const entry: CatalogEntryInput = defineEntry({
   labelRequired: true,
   props: {
     variant:
-      'Field emphasis: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field).',
+      'Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field).',
     size: 'Field height: sm 32, md 36 (default), lg 40 (compact 28, 32, 36). − and + buttons square to the field height with optically centered icons scaling with size. Type: sm and md body (14/20), lg prose.',
     value: 'Controlled value.',
     defaultValue: 'Uncontrolled initial value. An empty stepper starts stepping from min.',
@@ -56,7 +56,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Field emphasis. outline (default) = matte surface face with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline field without border, for use inside a FloatingBar.',
+      'Field emphasis. soft (default) = recessed fill, with one faint edge in dark; outline = matte surface face with a quiet border-subtle edge; ghost = bare inline field without border, for use inside a FloatingBar.',
   },
   docs: {
     keyboard: {

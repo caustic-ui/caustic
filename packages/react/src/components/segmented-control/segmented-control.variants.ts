@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import type { IndicatorShape } from '../../hooks/use-indicator.ts';
 import { concentricInnerRadiusClass, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Track treatment: soft (default, recessed bg-bg-sunken track with matte active thumb), outline (bordered transparent track), or ghost (bare trackless tabs). */
 export type SegmentedControlVariant = 'soft' | 'outline' | 'ghost';
@@ -34,7 +35,12 @@ export const segmentedControlVariants: VariantFn<SegmentedControlVariantAxes> = 
       orientation: { horizontal: 'flex-row', vertical: 'flex-col items-stretch' },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'soft', radius: 'md', size: 'md', orientation: 'horizontal' },
+    defaultVariants: {
+      variant: emphasisDefault.SegmentedControl,
+      radius: 'md',
+      size: 'md',
+      orientation: 'horizontal',
+    },
   },
 );
 
@@ -48,13 +54,13 @@ type SegmentedItemVariantAxes = {
 export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
   [
     // relative: the sliding thumb sits under the segments (it comes first in the track).
-    'relative inline-flex shrink-0 items-center gap-8 whitespace-nowrap font-ui font-normal text-text-secondary',
+    'relative inline-flex shrink-0 items-center gap-icon-text whitespace-nowrap font-ui font-normal text-text-secondary',
     'transition-control press outline-none',
-    'hover:text-text focus-visible:shadow-focus',
-    'data-[state=checked]:text-text data-[state=checked]:focus-visible:shadow-focus',
+    'hover:text-text focus-visible:focus-ring',
+    'data-[state=checked]:text-text',
     // Forced colours (Windows high contrast): the checked segment is the system highlight with an outline, and its label and
     // descendants take the highlight text. forced-color-adjust none keeps the highlight the browser would otherwise drop.
-    'forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText] forced-colors:data-[state=checked]:[forced-color-adjust:none] forced-colors:data-[state=checked]:outline-2 forced-colors:data-[state=checked]:-outline-offset-2 forced-colors:data-[state=checked]:outline-[CanvasText] forced-colors:data-[state=checked]:[&_*]:text-[HighlightText]',
+    'forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText] forced-colors:data-[state=checked]:[forced-color-adjust:none] forced-colors:data-[state=checked]:outline-2 forced-colors:data-[state=checked]:-outline-offset-2 forced-colors:data-[state=checked]:outline-[CanvasText] forced-colors:data-[state=checked]:focus-visible:outline-offset-1 forced-colors:data-[state=checked]:[&_*]:text-[HighlightText]',
     // Disabled is a colour, not opacity: the label takes text-disabled and a checked segment flattens to surface-muted.
     'disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=checked]:bg-surface-muted disabled:data-[state=checked]:text-text-disabled disabled:data-[state=checked]:shadow-none disabled:data-[state=checked]:inset-ring-0',
     // While the thumb slides (data-moving on the track) the checked segment has no fill of its own and nothing transitions.
@@ -71,10 +77,10 @@ export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
         ghost: 'data-[state=checked]:bg-fill-selected',
       },
       size: {
-        xs: 'h-segment-xs px-8 text-small [&_svg]:size-icon-sm',
-        sm: 'h-segment-sm px-8 text-body [&_svg]:size-icon-md',
-        md: 'h-segment-md px-12 text-body [&_svg]:size-icon-md',
-        lg: 'h-segment-lg px-16 text-body [&_svg]:size-icon-md',
+        xs: 'h-segment-xs px-8 text-small [&_svg]:size-icon-small',
+        sm: 'h-segment-sm px-8 text-body [&_svg]:size-icon-body',
+        md: 'h-segment-md px-12 text-body [&_svg]:size-icon-body',
+        lg: 'h-segment-lg px-16 text-body [&_svg]:size-icon-body',
       },
       orientation: {
         horizontal: 'justify-center',
@@ -83,7 +89,12 @@ export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
       // Concentric inner radius derived from the track's radius.
       radius: concentricInnerRadiusClass,
     },
-    defaultVariants: { variant: 'soft', size: 'md', orientation: 'horizontal', radius: 'md' },
+    defaultVariants: {
+      variant: emphasisDefault.SegmentedControl,
+      size: 'md',
+      orientation: 'horizontal',
+      radius: 'md',
+    },
   },
 );
 
@@ -120,6 +131,6 @@ export const segmentedThumbVariants: VariantFn<SegmentedThumbVariantAxes> = cva(
         none: 'rounded-none',
       },
     },
-    defaultVariants: { variant: 'soft', shape: 'squircle' },
+    defaultVariants: { variant: emphasisDefault.SegmentedControl, shape: 'squircle' },
   },
 );

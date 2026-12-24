@@ -1,27 +1,28 @@
 import { cva } from 'class-variance-authority';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { blockRadiusClass, shadowClass } from '../../lib/common-props.ts';
-import type { StaticVariantFn } from '../../lib/cva-types.ts';
+import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-/** Panel width and inset: xs 240 with 12px padding and small type, sm 240 with 16px padding, md 280 with 24px padding, lg 320 (dialog-sm) with 24px padding. */
+/** Panel width and inset: xs 240 with 12px padding and small type, sm 240 with 16px padding, md 280 with 16px padding, lg 320 (dialog-sm) with 24px padding. The space between blocks follows the inset: 12, 12, 12, 16. */
 export type PopoverSize = 'xs' | 'sm' | 'md' | 'lg';
 
-// The raised fill and its focus gap: a focus ring inside the panel gets the panel colour (see menu.variants.ts).
+// The raised fill, and the same colour for the ring of an avatar presence dot inside the panel (see menu.variants.ts).
 const raised = 'bg-surface-raised [--cs-focus-offset:var(--color-surface-raised)]';
 
 /**
  * The anchored panel: a single crisp Polar matte bg-surface-raised floating panel with quiet border-subtle hairline
- * and elevation shadow. The arrow takes the panel background.
+ * and elevation shadow. The arrow takes the panel background. The header keeps its height and the body takes the rest, so
+ * only the body scrolls when the panel reaches the height it has.
  */
 const popoverCva = cva(
-  `group relative z-40 grid grid-rows-[minmax(0,1fr)] max-w-full text-text outline-none ${raised} border border-border-subtle data-[state=open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side`,
+  `group relative z-40 grid grid-rows-[minmax(0,1fr)] has-[>[data-slot=popover-header]]:grid-rows-[auto_minmax(0,1fr)] max-w-full text-text outline-none ${raised} border border-border-subtle data-[state=open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side`,
   {
     variants: {
       size: {
-        xs: 'w-popover-sm gap-8 p-12 text-small',
-        sm: 'w-popover-sm gap-12 p-16 text-body',
-        md: 'w-popover-md gap-12 p-24 text-body',
-        lg: 'w-dialog-sm gap-16 p-24 text-body',
+        xs: 'w-popover-sm surface-inset-12 gap-header-body p-surface text-small',
+        sm: 'w-popover-sm surface-inset-16 gap-header-body p-popover text-body',
+        md: 'w-popover-md surface-inset-16 gap-header-body p-popover text-body',
+        lg: 'w-dialog-sm surface-inset-24 gap-header-body p-surface text-body',
       },
       radius: blockRadiusClass,
       shadow: shadowClass,
@@ -44,6 +45,20 @@ export function popoverVariants(props: PopoverSurfaceProps = {}): string {
     shadow: props.shadow,
   });
 }
+
+/**
+ * The body: scrolls, with 4px of padding bled out again so a focus ring is not clipped. Its blocks follow the inset; xs keeps
+ * 12 (not the 8 of its inset), because a label sits 8 above its field and equal spaces would not show which field it names.
+ */
+export const popoverBody: VariantFn<{ size?: PopoverSize }> = cva(
+  '-m-4 grid min-h-0 overflow-y-auto p-4',
+  {
+    variants: {
+      size: { xs: 'gap-step-12', sm: 'gap-blocks', md: 'gap-blocks', lg: 'gap-blocks' },
+    },
+    defaultVariants: { size: 'md' },
+  },
+);
 
 /** The height bound and transform origin that Radix Popover exposes: the panel grows from its anchor and never runs past the viewport. */
 export const popoverPanelBound =

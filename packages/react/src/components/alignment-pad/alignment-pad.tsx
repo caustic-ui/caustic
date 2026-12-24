@@ -55,7 +55,7 @@ export interface AlignmentPadProps extends Omit<
   'defaultValue' | 'onChange' | 'dir'
 > {
   /** soft (default) = the neutral well with its hairline; outline = the edge only; ghost = no well. */
-  variant?: Exclude<Variant, 'subtle' | 'solid'> | undefined;
+  variant?: Exclude<Variant, 'solid'> | undefined;
   /** Corner of the well. Unset keeps md. */
   radius?: BlockRadius | undefined;
   /** Pad box: lg (default, 96px), md 72, sm 64, xs 48. */

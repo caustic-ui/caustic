@@ -27,12 +27,39 @@ declare module '@caustic-ui/tokens/tokens' {
     space: Record<string, number>;
     /** Semantic gaps and paddings: name → px. */
     spaceSemantic: Record<string, number>;
+    /** Space roles as written in the source (gap-header-body, p-dialog): px per density, two axes, an alias or a ratio. */
+    spaceRoles: Record<string, { kind: 'inset' | 'gap' | 'both' } & Record<string, unknown>>;
+    /** Every space role resolved to px per density (x for two-axis roles, `y` beside); data-density on the root picks one. */
+    spaceRoleScale: Record<
+      string,
+      {
+        kind: 'inset' | 'gap' | 'both';
+        compact: number;
+        default: number;
+        spacious: number;
+        pad?: string;
+        alias?: string;
+        ratio?: number;
+        y?: { compact: number; default: number; spacious: number };
+      }
+    >;
+    /** Share of the surface inset per ratio role (header-body, blocks, body-footer). */
+    surfaceRatios: Record<string, number>;
+    /** The inset whose value sizes the ratio roles per density. */
+    surfaceRatioInset: string;
+    /** Large type roles and the role they step down to below breakpoint.compact. */
+    typeCompact: Record<string, string>;
     /** Line widths in px (never spacing). */
     stroke: Record<string, number>;
     hangul: { lang: string; tracking: [number, number][] };
     inset: Record<string, [number, number]>;
     radius: Record<string, number>;
     size: Record<string, Record<string, number>>;
+    /** Text role → icon step beside it, and in a button without a label. */
+    textIconPair: Record<string, string>;
+    iconOnlyPair: Record<string, string>;
+    /** Font weights a theme may set: emphasis. */
+    weight: Record<string, number>;
     type: Record<string, Role>;
     font: Record<string, string>;
     fontHref: string;
@@ -48,6 +75,10 @@ declare module '@caustic-ui/tokens/tokens' {
       shift: Record<string, number>;
       stagger: { step: number; max: number };
     };
+    /** Page container widths (rem): narrow, md, lg, xl. */
+    pageWidth: Record<string, string>;
+    /** Shell chrome sizes in px: header-h, rail, sidebar-sm … */
+    shell: Record<string, number>;
     studio: Record<string, number>;
     z: Record<string, number>;
     breakpoint: Record<string, number>;

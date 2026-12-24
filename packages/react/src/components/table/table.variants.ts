@@ -1,11 +1,13 @@
 import { cva } from 'class-variance-authority';
+import { regionFocusClass } from '../../lib/region-focus.ts';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
-// Axes (FOUNDATION D8). Shadow is not an axis: a table rests on its edge, and only floating things take a height shadow.
+// Axes (FOUNDATION D8). Shadow is not an axis: a table rests on its fill, and only floating things take a height shadow.
 // Sleek Polar/Linear row rhythm: sm 36, md 44 (default), lg 48, xl 56.
 
-const TABLE_VARIANTS = ['outline', 'ghost'] as const;
+const TABLE_VARIANTS = ['surface', 'outline', 'ghost'] as const;
 export type TableVariant = (typeof TABLE_VARIANTS)[number];
 const TABLE_SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 export type TableSize = (typeof TABLE_SIZES)[number];
@@ -13,20 +15,22 @@ export type TableSize = (typeof TABLE_SIZES)[number];
 type TableVariantAxes = { variant?: TableVariant; radius?: Radius };
 
 // The container. variant picks the face:
-//   outline  matte bg-surface fill + 1px inset edge (border-subtle)
-//   ghost    no fill, no edge: the grid sits on the page
+//   surface  matte bg-surface fill, no edge (default on the page)
+//   outline  the same fill + 1px inset edge (border-subtle), for a surface of the same lightness
+//   ghost    no fill, no edge: the grid sits on what is under it (default inside another surface)
 // A table is a layout component: it has no tone. Selected rows take a soft fill-hover tint matching the hover overlay.
 export const tableVariants: VariantFn<TableVariantAxes> = cva(
   'w-full overflow-hidden font-ui text-text',
   {
     variants: {
       variant: {
+        surface: 'bg-surface',
         outline: 'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
         ghost: 'bg-transparent',
       },
       radius: radiusClass,
     },
-    defaultVariants: { variant: 'outline', radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.Table, radius: 'md' },
   },
 );
 
@@ -37,7 +41,7 @@ type TableHeadingVariantAxes = {
 };
 
 /** Column header cell. Sticky at the top of the scroll area, separated only by a crisp 1px border-subtle bottom hairline
- *  via inset shadow so it travels with the sticky cell. outline fills it bg-surface, the face of its container. ghost has
+ *  via inset shadow so it travels with the sticky cell. surface and outline fill it bg-surface, the face of its container. ghost has
  *  no face, so its header is transparent and shows whatever the table sits on (a page, a popover, a card); only when the
  *  body scrolls under it (maxHeight, marked by data-sticky-header on the scroll area) does it take the opaque page fill
  *  bg-bg, because rows would otherwise show through. */
@@ -47,25 +51,26 @@ export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
     variants: {
       // Same clean matte face as the body: no heavy contrasting top band.
       variant: {
+        surface: 'bg-surface',
         outline: 'bg-surface',
         ghost: 'bg-transparent in-data-[sticky-header]:bg-bg',
       },
       size: {
-        sm: 'h-32 px-12 py-4',
-        md: 'h-36 px-16 py-8',
-        lg: 'h-36 px-16 py-8',
-        xl: 'h-40 px-16 py-8',
+        sm: 'h-row-sm px-step-12 py-step-4',
+        md: 'h-row-md px-cell py-cell',
+        lg: 'h-row-md px-cell py-cell',
+        xl: 'h-row-lg px-cell py-cell',
       },
       dividers: { true: '', false: '' },
     },
     compoundVariants: [
       {
-        variant: ['outline', 'ghost'],
+        variant: ['surface', 'outline', 'ghost'],
         dividers: true,
         className: 'shadow-[inset_0_-1px_0_var(--cs-color-border-subtle)]',
       },
     ],
-    defaultVariants: { variant: 'outline', size: 'md', dividers: true },
+    defaultVariants: { variant: emphasisDefault.Table, size: 'md', dividers: true },
   },
 );
 
@@ -76,13 +81,18 @@ type TableRowVariantAxes = {
   pickable?: boolean;
 };
 
-/** Body row: sleek proportions (sm 36, md 44, lg 48, xl 56), whisper-quiet border-subtle dividers, and a soft
+/** Body row: sleek proportions (sm 36, md 44, lg 48, xl 56; sm to lg are 4 lower in compact density), whisper-quiet border-subtle dividers, and a soft
  *  fill-hover tint on hover and selection. */
 export const tableRowVariants: VariantFn<TableRowVariantAxes> = cva(
   'transition-colors duration-quick ease-standard',
   {
     variants: {
-      size: { sm: 'h-36', md: 'h-44', lg: 'h-48', xl: 'h-56' },
+      size: {
+        sm: 'h-row-md',
+        md: 'h-row-xl',
+        lg: 'h-row-2xl',
+        xl: 'h-56',
+      },
       // multiple (default, with or without checkboxes): soft fill-hover tint on the selected row.
       // single: the same soft tint on the cells, rounded at the row ends (a row cannot round its own corners).
       selection: {
@@ -99,7 +109,8 @@ export const tableRowVariants: VariantFn<TableRowVariantAxes> = cva(
         false:
           'border-b-0 [&>td:first-child]:rounded-s-md [&>td:last-child]:rounded-e-md hover:[&>td]:bg-fill-hover',
       },
-      pickable: { true: 'cursor-pointer outline-none focus-visible:focus-ring', false: '' },
+      // The table scrolls sideways inside its frame, which would clip a band outside the row.
+      pickable: { true: `cursor-pointer ${regionFocusClass}`, false: '' },
     },
     defaultVariants: { size: 'md', selection: 'multiple', dividers: true, pickable: false },
   },
@@ -114,10 +125,10 @@ export const tableCellVariants: VariantFn<TableCellVariantAxes> = cva(
   {
     variants: {
       size: {
-        sm: 'h-36 px-12 py-8 text-small',
-        md: 'h-44 px-16 py-8 text-body',
-        lg: 'h-48 px-16 py-8 text-body',
-        xl: 'h-56 px-16 py-12 text-body',
+        sm: 'h-row-md px-step-12 py-cell text-small',
+        md: 'h-row-xl px-cell py-cell text-body',
+        lg: 'h-row-2xl px-cell py-cell text-body',
+        xl: 'h-56 px-cell py-step-12 text-body',
       },
     },
     defaultVariants: { size: 'md' },

@@ -1,12 +1,14 @@
-// Renders packages/catalog/skills/caustic/reference/check.md from src/rules/check-rules.ts.
+// Renders packages/catalog/skills/caustic/reference/check.md from src/rules/check-rules.ts and audit-rules.ts.
 // Preserves <a id="<id>"></a>, ## <id>, <!-- rule:<id> --> markers, severity, catches, why, and fix for every rule.
+import type { AuditRule } from '../../generated/rules/audit-rules.ts';
 import type { CheckRule } from '../../generated/rules/check-rules.ts';
 
 const HEADER: readonly string[] = [
   '# `caustic check`: rules and fixes',
   '',
   'Load this in step 5 (Check), or when a finding links here. Each rule has a section below with what it catches, why,',
-  'and how to fix it. `npx @caustic-ui/cli check --list-rules` prints the live list.',
+  'and how to fix it. `npx @caustic-ui/cli check --list-rules` prints the live list. The rules of `npx @caustic-ui/cli audit`,',
+  'which measures the running app, are [at the end](#audit).',
   '',
   '## Running it',
   '',
@@ -55,7 +57,60 @@ const HEADER: readonly string[] = [
   '---',
 ];
 
-export function renderCheckMarkdown(rules: readonly CheckRule[]): string {
+const AUDIT_HEADER: readonly string[] = [
+  '---',
+  '',
+  '<a id="audit"></a>',
+  '# `caustic audit`: the running app',
+  '',
+  '`check` reads code. `audit` opens the running app in a browser and measures what only the rendered page shows. Run it',
+  'after `check` is clean, on the address of the dev server (for an Electron app, the dev server of its renderer).',
+  '',
+  '```sh',
+  'npx @caustic-ui/cli audit http://localhost:5173',
+  'npx @caustic-ui/cli audit http://localhost:5173 --route /inbox --route /settings --theme dark',
+  'npx @caustic-ui/cli audit http://localhost:5173 --rules audit-axis-drift,audit-region-focus --json',
+  '```',
+  '',
+  '**It only reads.** It opens the pages you name, measures them and presses Tab to follow the focus. It never clicks,',
+  'types, submits or deletes, and it does not open menus or dialogs, so it sees each page as it first loads. The page still',
+  'runs its own code and requests, as it does in any browser.',
+  '',
+  '**Setup.** It needs Playwright, which is not installed with the CLI: `npm i -D playwright && npx playwright install chromium`.',
+  '',
+  '**Options.** `--route` (repeatable) names paths to measure instead of the address itself. `--theme light|dark|both` sets',
+  'the theme, both by default. `--rules` limits the rules. `--advisory` shows advisory findings. Severities and exit codes',
+  'are those of `check`; 2 also means that Playwright is missing or the page did not open.',
+  '',
+  '**Findings.** Each one names the element, a selector for the dev tools, the measured values and the fix. `--json` prints',
+  '`{ findings: [{ rule, severity, url, themes, selector, element, measured, message, fix, docs }], summary }`.',
+  'A rule that cannot tell a fault from an intended difference says nothing, so a clean run is not a full review.',
+  '',
+];
+
+function auditSection(r: AuditRule): string[] {
+  return [
+    `<a id="${r.id}"></a>`,
+    `## ${r.id}`,
+    `<!-- audit-rule:${r.id} -->`,
+    '',
+    `Severity: \`${r.severity}\`.`,
+    '',
+    `**Measures** ${r.measures}`,
+    '',
+    `**Stays silent on** ${r.silent}`,
+    '',
+    `**Why.** ${r.why}`,
+    '',
+    `**Fix.** ${r.fix}`,
+    '',
+  ];
+}
+
+export function renderCheckMarkdown(
+  rules: readonly CheckRule[],
+  auditRules: readonly AuditRule[] = [],
+): string {
   const L: string[] = [...HEADER, ''];
   for (const r of rules) {
     const sevText = r.severityNote ?? `\`${r.severity}\``;
@@ -73,5 +128,6 @@ export function renderCheckMarkdown(rules: readonly CheckRule[]): string {
     if (r.extra) L.push(r.extra, '');
     L.push(`**Why.** ${r.why}`, '', `**Fix.** ${r.fix}`, '');
   }
+  if (auditRules.length) L.push(...AUDIT_HEADER, ...auditRules.flatMap(auditSection));
   return `${L.join('\n').trimEnd()}\n`;
 }

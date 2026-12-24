@@ -25,9 +25,9 @@ type TimelineRowVariantAxes = {
 export const timelineRowVariants: VariantFn<TimelineRowVariantAxes> = cva(
   [
     'transition-control press group relative grid w-full cursor-pointer grid-cols-[calc(var(--spacing)*22)_1fr_auto_auto] items-center gap-8 rounded-sm px-8 text-left font-ui text-text outline-none',
-    '[--row-sub:var(--cs-color-text-tertiary)] hover:bg-fill-hover',
-    'aria-selected:selected aria-selected:hover:bg-surface-inverse aria-selected:[--row-sub:var(--cs-color-text-inverse-secondary)]',
-    'focus-visible:shadow-focus aria-selected:focus-visible:shadow-focus',
+    '[--row-sub:var(--cs-color-text-tertiary)] not-aria-selected:hover:bg-fill-hover',
+    'aria-selected:selected aria-selected:[--row-sub:var(--cs-color-text-inverse-secondary)]',
+    'focus-visible:focus-ring',
   ],
   {
     variants: {
@@ -93,10 +93,10 @@ export const timelineCheckVariants: VariantFn<TimelineCheckVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'size-icon-sm',
-        sm: 'size-icon-sm',
-        md: 'size-icon-sm',
-        lg: 'size-icon-md',
+        xs: 'size-icon-caption',
+        sm: 'size-icon-small',
+        md: 'size-icon-body',
+        lg: 'size-icon-prose',
       },
     },
     defaultVariants: { size: 'md' },
@@ -169,10 +169,10 @@ export const timelineIconVariants: VariantFn<TimelineIconVariantAxes> = cva(
   {
     variants: {
       size: {
-        xs: 'size-control-sm [&>svg]:size-icon-sm',
-        sm: 'size-control-md [&>svg]:size-icon-sm',
-        md: 'size-control-lg [&>svg]:size-icon-md',
-        lg: 'size-control-xl [&>svg]:size-icon-lg',
+        xs: 'size-control-sm [&>svg]:size-icon-small',
+        sm: 'size-control-md [&>svg]:size-icon-small',
+        md: 'size-control-lg [&>svg]:size-icon-body',
+        lg: 'size-control-xl [&>svg]:size-icon-prose',
       },
     },
     defaultVariants: { size: 'md' },
@@ -201,7 +201,7 @@ export const timelineMarkerBodyVariants: VariantFn<TimelineMarkerBodyVariantAxes
   },
 );
 
-export const timelineStrongVariants: StaticVariantFn = cva('font-medium text-text');
+export const timelineStrongVariants: StaticVariantFn = cva('font-emphasis text-text');
 
 /** A quoted comment: a hairline card with a 2px border-strong rule inside its start edge, so it reads as quoted words. The rule is an
  *  inset shadow (no layout shift) and flips with the direction. The card is opaque surface (2.0 has no translucent faces). */
@@ -276,7 +276,9 @@ export const timelineNodeVariants: VariantFn<TimelineNodeVariantAxes> = cva(
 export const timelineDotVariants: StaticVariantFn = cva('inline-grid place-items-center');
 
 /** The node body: the item gap (--timeline-gap) is its bottom padding, so the spine runs through it. */
-export const timelineBodyVariants: StaticVariantFn = cva('grid min-w-0 gap-4 pb-(--timeline-gap)');
+export const timelineBodyVariants: StaticVariantFn = cva(
+  'grid min-w-0 gap-title-desc pb-(--timeline-gap)',
+);
 
 type TimelineTitleVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 

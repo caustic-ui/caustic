@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Breaks every audit rule once</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 14px/20px sans-serif; background: #fff; color: #111; }
+      header { display: flex; gap: 8px; padding: 12px 16px; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      .row { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; }
+      .row-wide { padding: 0 16px; }
+      .row-tall { height: 40px; }
+      .split { position: relative; display: flex; height: 200px; margin-top: 24px; }
+      .pane { flex: none; width: 300px; border-right: 1px solid #999; }
+      .rest { flex: 1; }
+      .handle { position: absolute; top: 0; left: 300px; width: 8px; height: 100%; cursor: col-resize; }
+      .region { height: 500px; margin-top: 24px; padding: 24px; }
+      .region:focus-visible { outline: 2px solid #06c; }
+      .card { padding: 24px; border: 1px solid #bbb; border-radius: 14px; }
+      .hero { height: 240px; background: #1f5fff; }
+    </style>
+  </head>
+  <body>
+    <header><button type="button" aria-label="Open menu" aria-expanded="false" aria-haspopup="dialog">=</button></header>
+    <div class="hero" id="hero"></div>
+    <ul id="starts">
+      <li class="row">Inbox</li>
+      <li class="row">Drafts</li>
+      <li class="row row-wide" id="drifted">Sent</li>
+      <li class="row">Archive</li>
+      <li class="row">Trash</li>
+    </ul>
+    <ul id="heights">
+      <li class="row">Red</li>
+      <li class="row">Green</li>
+      <li class="row row-tall" id="tall">Blue</li>
+      <li class="row">Pink</li>
+      <li class="row">Teal</li>
+    </ul>
+    <div class="split">
+      <div class="pane">Files</div>
+      <div class="rest">Editor</div>
+      <div class="handle" id="handle" role="separator" aria-orientation="vertical" aria-valuenow="300" tabindex="0"></div>
+    </div>
+    <section class="region" id="region" tabindex="0" aria-label="Results"><button type="button">Open</button></section>
+    <div class="card" id="outer"><div class="card" id="inner">A box in a box</div></div>
+    <main class="card stage" data-slot="app-shell-main">
+      <div class="card tray" data-slot="bento-grid"><div class="card tile" id="tile">A box in a tray, inside the frame of the app</div></div>
+    </main>
+  </body>
+</html>

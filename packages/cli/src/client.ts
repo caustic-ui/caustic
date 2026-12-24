@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AGENT_HEADER } from '@caustic-ui/catalog';
+import { AGENT_HEADER, grammarDomainsLine } from '@caustic-ui/catalog';
 import { UsageError } from './args.ts';
 import { unifiedDiff } from './registry/rewrite.ts';
 import { run } from './run.ts';
@@ -118,7 +118,7 @@ export function causticBlock(links: BlockLinks = 'files', hasMcp = false): strin
         '',
         '### MCP server (preferred when connected)',
         '',
-        'When the `caustic` MCP server is connected, prefer calling MCP tools (`info`, `discover_components`, `list_archetypes`, `compose_archetypes`, `find_components`, `find_icons`, `component_info`, `tokens`, `grammar`, `fonts`, `plan`, `prompt`, `check`, `docs`) and reading `caustic://*` resources directly over shelling out to the CLI.',
+        'When the `caustic` MCP server is connected, prefer calling MCP tools (`info`, `discover_components`, `list_archetypes`, `compose_archetypes`, `find_components`, `find_icons`, `component_info`, `tokens`, `grammar`, `fonts`, `plan`, `prompt`, `check`, `audit`, `docs`) and reading `caustic://*` resources directly over shelling out to the CLI.',
       ]
     : [];
   return [
@@ -143,11 +143,12 @@ export function causticBlock(links: BlockLinks = 'files', hasMcp = false): strin
     `- \`${run('tokens [group] [--values [--theme light|dark]]')}\`: token utilities, semantic values, and IR numeric scales (\`--values scales\`).`,
     `- \`${run('prompt <id>')}\`: one prompt that installs and fits a component with its source.`,
     `- \`${run('info')}\`: installed versions, catalog digest, IR fingerprint, tokens and skill. Run it first.`,
-    `- \`${run('grammar [domain]')}\`: 7-domain design grammar (boundary, spatial, sizing, typography, geometry, composition, page-layout).`,
+    `- \`${run('grammar [domain]')}\`: ${grammarDomainsLine()}.`,
     `- \`${run('fonts [cdn|local|next|system]')}\`: configure Geist and SUIT Variable fonts for web, Next.js, Electron/offline, or system fallback.`,
     `- \`${run('add <id…> --install')}\` / \`${run('diff')}\` / \`${run('update')}\`: copy and maintain editable registry source files.`,
     `- \`${MCP_RUN}\`: the same lookups as a local MCP server on stdio.`,
     `- \`${run('check <files>')}\`: check code against tokens, component APIs, layout/typography/geometry rules, and CSS.`,
+    `- \`${run('audit <url> [--route path]')}\`: open the running app in a browser and measure row alignment, handles, focus rings, nested outlines and hidden navigation. Only reads and presses Tab; needs Playwright.`,
     `- \`${run('docs guide')}\`: the bundled guide as plain text.`,
     '',
     links === 'files'

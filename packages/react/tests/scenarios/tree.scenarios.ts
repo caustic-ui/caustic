@@ -77,4 +77,14 @@ export const scenarios = [
     ],
     expect: [{ event: 'onValueChange', calls: 1, args: ['README.md'] }],
   },
+  {
+    name: 'revealOn opens a branch and clearing it does not close it',
+    steps: [
+      { do: 'update', props: { revealOn: 'navigate' } },
+      { do: 'update', props: { revealOn: null } },
+    ],
+    expect: [
+      { event: 'onExpandedChange', calls: 1, args: [['src', 'src/components', 'docs', 'assets']] },
+    ],
+  },
 ] satisfies Scenario[];

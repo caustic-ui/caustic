@@ -16,13 +16,14 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Pass nodes in run order; a call that matches no step stays where it ran and reads as unassigned.',
+    'A step keeps its open state from pending to done. Set revealOn on the step when a call in it needs the person or a link leads to it; it only opens.',
     'Only live work shimmers, so a finished run shows no active step and no worker line.',
   ],
   category: 'agent',
   props: {
     bare: 'Drops the box whatever variant says (the ghost look), for use inside a well or panel that already draws one.',
     nodes:
-      'In order: { id; kind: "step" | "call"; label: ReactNode (step text, or call "name: argument"); meta?: ReactNode; status?: "done" | "active" | "failed" | "pending" | "skipped" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void (steps: fold the calls that follow); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others.',
+      'In order: { id; kind: "step" | "call"; label: ReactNode (step text, or call "name: argument"); meta?: ReactNode; status?: "done" | "active" | "failed" | "pending" | "skipped" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void, revealOn?: "attention" | "navigate" (steps: fold the calls that follow; revealOn only opens); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others.',
     pendingLabel: 'Visually hidden status word before a pending step.',
     skippedLabel: 'Visually hidden status word before a skipped step.',
     failedLabel: 'Visually hidden status word before a failed step or call.',
@@ -35,7 +36,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'ghost (default) = the bare tree, no box. soft = the bg-surface fill, 12px padding. subtle = the soft face plus a 1px inside border; use it when the box needs its edge. outline = no fill, a 1px border edge. The rows keep their own text colours. The tree has no tone. solid is not offered: a tree box is a tint or an edge, never a solid face.',
+      'ghost (default) = the bare tree, no box. soft = the bg-surface fill, 12px padding. subtle is deprecated and renders like soft. outline = no fill, a 1px border edge. The rows keep their own text colours. The tree has no tone. solid is not offered: a tree box is a tint or an edge, never a solid face.',
     radius:
       'Box corner radius (block radius token; a container takes no full). Default md. It shows on a boxed variant; a bare tree has no box.',
     gap: 'Space between the rows. auto keeps the rows flush; a token sets it: none 0, xs 4, sm 8, md 12, lg 16, xl 24. Calls under a step are rows too.',

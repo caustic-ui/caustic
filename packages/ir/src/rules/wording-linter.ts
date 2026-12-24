@@ -84,3 +84,21 @@ export function wordingProblems(label: string, value: unknown): string[] {
   }
   return out;
 }
+
+/**
+ * G-12: an archetype describes a layout, so its text names regions and never a component. One message per string that
+ * holds an exported component name (`AppShell`); the archetype id and the lower-case word (`card`) stay free.
+ */
+export function componentNameProblems(
+  label: string,
+  value: unknown,
+  componentNames: Iterable<string>,
+): string[] {
+  const names = new Set([...componentNames].filter((name) => /^[A-Z][A-Za-z0-9]+$/.test(name)));
+  return [...strings(value, '')].flatMap(([path, text]) => {
+    const found = (text.match(/[A-Za-z0-9]+/g) ?? []).find((word) => names.has(word));
+    return found === undefined
+      ? []
+      : [`${label}${path}: names the component "${found}"; describe the region instead`];
+  });
+}

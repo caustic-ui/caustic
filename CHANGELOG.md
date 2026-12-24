@@ -2,7 +2,20 @@
 
 Each package keeps its own CHANGELOG.md; the five published packages ([@caustic-ui/react](packages/react/CHANGELOG.md), [@caustic-ui/tokens](packages/tokens/CHANGELOG.md), [@caustic-ui/icons](packages/icons/CHANGELOG.md), [@caustic-ui/catalog](packages/catalog/CHANGELOG.md), [@caustic-ui/cli](packages/cli/CHANGELOG.md)) share one version.
 
-## 2.0.0-alpha.2 (next)
+## 2.0.0-alpha.3 (next)
+
+Design Grammar 2.1. This release changes how most screens look.
+
+- **Emphasis** rises by fill: `ghost`, `soft`, `solid`. Fields, `Alert`, `Table` and `CodeDiff` are filled by default instead of outlined; `variant="outline"` brings the line back.
+- **Spacing** is named by what it separates (`gap-sections`, `gap-label-value`, `p-card`), and `data-density` (`compact`, `spacious`) now changes spacing as well as heights.
+- **Keyboard focus** is one line on every control.
+- **Type and icons:** words emphasised in body text use weight 600, and an icon takes its size from the text beside it.
+- **`caustic audit <url>`** measures a running app in a browser. `caustic check` has new rules, and fewer wrong findings.
+- **`BranchGraph`** keeps the colour of each lane when other lanes come and go.
+
+Breaking: `ContextAnalytics` is removed. `grammar.json` 2.1.0 names tokens and roles where it had pixel fields. Archetype packs must name spacing by role. `--cs-space-bar` is now `--cs-space-bar-x` and `--cs-space-bar-y`. The package CHANGELOGs say what to write instead.
+
+## 2.0.0-alpha.2
 
 New components: `Tree` (`TreeItem`), `Terminal` (`TerminalHeader`, `TerminalViewport`, `TerminalStatus`, `useTerminalTheme`, `readTerminalTheme`), `BranchGraph` (`BranchGraphTrunk`, `BranchGraphLane`, `BranchGraphCommit`, `BranchGraphFold`), `FloatingPanel` (non-modal floating overlay), and public `ColorTrackSlider` + `PortalContainerContext`. Enhancements and fixes across `CodeDiff` (localized decision/sign labels, hunk `extraActions`), `ResizableSplit` (pixel bounds/sizing, `sizedPane`, collapsible secondary pane without remounting primary, drag/paint chrome sync), `Dialog` & `Sheet` (explicit `container`-scoped modal with sibling-only `inert` and size-aligned side `Sheet` widths), `PageIndicator` (`disabled`, `titles`, `countLabel`), `InfoTip` (`triggerProps`, `buttonSize="inline"`), `SuggestionList` (`groups`, `notice`, `footer`, `Home`/`End`), plus overlay containment and Wave 2 a11y fixes. Tokens: 17 contrast-verified `--cs-color-terminal-*` ANSI & selection tokens, `--cs-font-terminal`, live paper/ink/hue/shadow `:root` theme inputs, `contrast.json` hue sweep, and `@caustic-ui/tokens/theme-input`. Catalog & CLI: `caustic icons` CLI + `find_icons` MCP search, AST-based `caustic show` API extraction, compact `grammar.md`, advisory grammar check rules, archetype pack overlay (`overlayArchetypePacks`), `template` registry items with bearer token auth, and core archetypes `credential-entry-surface` & `threaded-prompt-stream` (119 components, 14 archetypes). Per-package details are in each package's CHANGELOG.md.
 

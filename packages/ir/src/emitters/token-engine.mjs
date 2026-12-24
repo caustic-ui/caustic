@@ -128,6 +128,13 @@ const refSpec = (spec) => {
     : primitiveRef(name);
 };
 
+/** field-edge in the two base themes: its alpha is an input (--cs-field-edge-strength), with the token value as the fallback
+    of each theme. The increased-contrast branch keeps its fixed 3:1 edge. */
+const fieldEdgeRef = (spec) => {
+  const { name, alpha } = parse(spec);
+  return `color-mix(in oklab, ${primitiveRef(name)} var(--${P}-field-edge-strength, ${pct(alpha)}), transparent)`;
+};
+
 // Every spec must resolve in both themes before anything is emitted.
 for (const theme of MODES)
   for (const name of Object.keys(T.themes[theme])) primitive(specOf(theme, name));
@@ -158,8 +165,58 @@ rampOrder('gray-light', T.grayLight, 'desc');
 rampOrder('gray-dark', T.grayDark, 'asc');
 // Validated inside runTokenBuild() below.
 
+/* ── Tone state faces (tokens.mjs toneStates) ── A state is its face mixed toward its ink in OKLab, as the emitted
+   color-mix(in oklab, ink step, face) does. The face and ink are read through the theme, so the increased-contrast
+   branch and the tint sweep see the same value the browser draws. */
+const toLab = ([L, C, h]) => [
+  L,
+  C * Math.cos((h * Math.PI) / 180),
+  C * Math.sin((h * Math.PI) / 180),
+];
+const toLch = ([L, a, b]) => {
+  const h = (Math.atan2(b, a) * 180) / Math.PI;
+  return [L, Math.hypot(a, b), h < 0 ? h + 360 : h];
+};
+function toneStateOklch(theme, name) {
+  const [face, ink, step] = T.toneStates[name];
+  const f = toLab(primitive(specOf(theme, face)));
+  const k = toLab(primitive(specOf(theme, ink)));
+  return toLch(f.map((x, i) => x * (1 - step) + k[i] * step));
+}
+/** Gamma-encoded sRGB back to OKLCH: what a drawn colour measures after gamut mapping. */
+function srgbToOklch(srgb) {
+  const [r, g, b] = srgb.map(dec);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return toLch([
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ]);
+}
+/** A colour as drawn: gamut-mapped sRGB back to OKLCH, rounded. */
+const measureOklch = (theme, name) => srgbToOklch(resolveRgb(theme, name).rgb).map(r4);
+/** Face, hover and pressed of every toned face in every theme, measured as drawn.
+    G0 reads this from contrast.json and checks that a state keeps the hue and chroma of its face. */
+function toneStateReport() {
+  const faces = [...new Set(Object.values(T.toneStates).map(([face]) => face))];
+  return [...MODES, ...Object.keys(MORE)].flatMap((theme) =>
+    faces.map((face) => ({
+      theme,
+      face,
+      oklch: {
+        face: measureOklch(theme, face),
+        hover: measureOklch(theme, `${face}-hover`),
+        pressed: measureOklch(theme, `${face}-pressed`),
+      },
+    })),
+  );
+}
+
 /* ── Contrast validation ── */
 function resolveRgb(theme, name) {
+  if (name in T.toneStates) return { rgb: toSrgb(...toneStateOklch(theme, name)), alpha: 1 };
   const spec = name in themeMap(theme) ? specOf(theme, name) : name;
   const { alpha } = parse(spec);
   return { rgb: toSrgb(...primitive(spec)), alpha };
@@ -375,9 +432,9 @@ root.push('', '  /* primitives: gray, hues and alpha (theme-free) */');
    contrast the ladders were built for holds. The neutral ladders are split by role, the way a photo is split-toned:
    paper is the background end (steps 50-400 of either ladder) and ink is the text and emphasis end (steps 500-950).
    Emphasis stays ink: tinting the ink is how a brand colour reaches the solid button (surface-inverse) and the selection
-   in both themes, and the light focus ring. A step at near-white lightness (L >= neutralMaxL) cannot carry chroma in
-   sRGB and stays neutral: light gray-light-50 (surfaces) and dark gray-dark-950, so dark text and the dark focus ring
-   stay white whatever the ink tint. Each hue ramp turns on its own angle. The defaults reproduce the neutral, untinted
+   in both themes. A step at near-white lightness (L >= neutralMaxL) cannot carry chroma in
+   sRGB and stays neutral: light gray-light-50 (surfaces) and dark gray-dark-950, so dark text
+   stays white whatever the ink tint. Each hue ramp turns on its own angle. The defaults reproduce the neutral, untinted
    values exactly. */
 for (const role of ['paper', 'ink']) root.push(v(`${role}-hue`, 0), v(`${role}-chroma`, 0));
 root.push(v('shadow-strength', T.tintInputs.shadowStrength));
@@ -421,13 +478,54 @@ root.push(
   v('spectrum-linear', `linear-gradient(90deg, ${stop(1)}, ${stop(2)}, ${stop(3)}, ${stop(1)})`),
 );
 
+// A space role points at the surface padding it reuses, else at the size step (gap-xs … gap-5xl) with its value,
+// else at the raw step (0, 2, 20 and 28 have no size step). An alias points at its target role; a two-axis role
+// (cell, bubble) gets one variable per axis, read by its p-/px-/py- utilities; a ratio role takes its default value.
+function spaceStepValue(px) {
+  const step = Object.entries(T.spaceSemantic).find(([k, n]) => k.startsWith('gap-') && n === px);
+  if (step) return `var(--${P}-${step[0]})`;
+  if (String(px) in T.space) return `var(--${P}-space-${px})`;
+  throw new Error(`space role value ${px}px is not on the space scale`);
+}
+/* The space of one density: only what differs from the default. `:root` alone carries data-density, so an alias
+   (--cs-space-buttons) and the Tailwind --spacing-<role> names, declared on :root too, follow. */
+function densitySpaceDecls(level) {
+  const base = T.densitySpaceVars(0);
+  return Object.entries(T.densitySpaceVars(level))
+    .filter(([name, px]) => px !== base[name])
+    .map(([name, px]) => v(name, spaceStepValue(px)))
+    .join('\n');
+}
+function spaceRoleVariables(role, spec) {
+  if ('alias' in spec) return [[`space-${role}`, `var(--${P}-space-${spec.alias})`]];
+  if ('x' in spec)
+    return [
+      [`space-${role}-x`, spaceStepValue(spec.x.default)],
+      [`space-${role}-y`, spaceStepValue(spec.y.default)],
+    ];
+  if (spec.pad) return [[`space-${role}`, `var(--${P}-${spec.pad})`]];
+  return [[`space-${role}`, spaceStepValue(T.spaceRoleScale[role].default)]];
+}
+const twoAxisRoles = Object.entries(T.spaceRoles).flatMap(([role, spec]) =>
+  'x' in spec ? [role] : [],
+);
 root.push('', '  /* space */');
 for (const [k, px] of Object.entries(T.space)) root.push(v(`space-${k}`, `${px}px`));
 for (const [k, px] of Object.entries(T.spaceSemantic)) root.push(v(k, `${px}px`));
+root.push('', '  /* space roles (default density) */');
+for (const [role, spec] of Object.entries(T.spaceRoles))
+  for (const [name, value] of spaceRoleVariables(role, spec)) root.push(v(name, value));
+root.push(
+  '',
+  '  /* page container insets, density steps, surface insets and their ratio roles (surface-inset-<px>) */',
+);
+for (const [name, px] of Object.entries(T.densitySpaceVars(0)))
+  if (/^(?:container|layout|step|surface-inset)-/.test(name))
+    root.push(v(name, spaceStepValue(px)));
 for (const [k, px] of Object.entries(T.stroke)) root.push(v(`stroke-${k}`, `${px}px`));
 root.push('', '  /* inset (container padding) */');
 for (const [k, [y, x]] of Object.entries(T.inset)) {
-  root.push(v(`inset-${k}`, `${y}px ${x}px`));
+  root.push(v(`inset-${k}`, `var(--${P}-inset-${k}-y) var(--${P}-inset-${k}-x)`));
   root.push(v(`inset-${k}-y`, `${y}px`));
   root.push(v(`inset-${k}-x`, `${x}px`));
 }
@@ -454,6 +552,13 @@ for (const [k, [fam, sz, lh, w, tr]] of Object.entries(T.type)) {
   root.push(v(`text-${k}-tracking`, `${tr}em`));
 }
 for (const [k, tr] of Object.entries(T.tracking)) root.push(v(`tracking-${k}`, `${tr}em`));
+for (const [k, w] of Object.entries(T.weight)) root.push(v(`weight-${k}`, w));
+// Icon size by text role (tokens.mjs textIconPair): beside a label, and in an icon-only button.
+const iconPairs = [
+  ...Object.entries(T.textIconPair).map(([role, step]) => [`icon-${role}`, step]),
+  ...Object.entries(T.iconOnlyPair).map(([role, step]) => [`icon-only-${role}`, step]),
+];
+for (const [name, step] of iconPairs) root.push(v(name, `var(--${P}-icon-${step})`));
 for (const [k, ch] of Object.entries(T.measure)) root.push(v(`measure-${k}`, ch));
 for (const [k, rem] of Object.entries(T.pageWidth)) root.push(v(`page-${k}`, rem));
 root.push('', '  /* blur, motion, opacity, z */');
@@ -507,7 +612,11 @@ const themeBlock = (theme) => {
     out.push(
       v(
         `color-${kebab(name)}`,
-        FILLS.includes(name) ? `var(--${onVar(name, 'bg')})` : refSpec(spec),
+        FILLS.includes(name)
+          ? `var(--${onVar(name, 'bg')})`
+          : name === 'field-edge'
+            ? fieldEdgeRef(spec)
+            : refSpec(spec),
       ),
     );
   // A tint of the current text colour, for a control that sits on any face (a chip's remove button): alpha lives here.
@@ -515,12 +624,20 @@ const themeBlock = (theme) => {
     v('color-tint-hover', 'color-mix(in oklab, currentColor 12%, transparent)'),
     v('color-tint-pressed', 'color-mix(in oklab, currentColor 20%, transparent)'),
   );
+  // Hover and pressed of a toned face: the face moved toward its own ink, so the hue stays (tokens.mjs toneStates).
+  for (const [name, [face, ink, step]] of Object.entries(T.toneStates))
+    out.push(
+      v(
+        `color-${name}`,
+        `color-mix(in oklab, var(--${P}-color-${ink}) ${pct(step)}, var(--${P}-color-${face}))`,
+      ),
+    );
   out.push('  /* opaque interaction fills over each surface (see FILLS) */');
   for (const f of FILLS)
     for (const u of Object.keys(UNDER)) out.push(`  --${onVar(f, u)}: ${refOver(theme, f, u)};`);
   for (const [k, s] of Object.entries(T.elevation[theme]))
     out.push(v(`elevation-${k}`, shadowRef(k, s)));
-  // A focused text field uses a calm mid-neutral edge plus a soft halo instead of the heavy keyboard focus ring.
+  // A focused text field keeps a quiet edge and adds a soft halo outside it; it never takes the focus band.
   out.push(v('focus-field-halo', `0 0 0 3px var(--${P}-color-focus-field-halo)`));
   out.push(
     v(
@@ -529,7 +646,12 @@ const themeBlock = (theme) => {
     ),
   );
   out.push(
-    v('focus', `0 0 0 1px var(--${P}-color-surface), 0 0 0 3px var(--${P}-color-focus-ring)`),
+    // The focus band as a shadow, for an element that cannot take the focus-ring utility: 1px on the edge of the element (it
+    // covers a 1px inset edge listed after it) and 1px outside, the same place as the outline of focus-ring.
+    v(
+      'focus',
+      `inset 0 0 0 1px var(--${P}-color-focus-ring), 0 0 0 1px var(--${P}-color-focus-ring)`,
+    ),
   );
   return out.join('\n');
 };
@@ -575,6 +697,7 @@ const scopedTailwindThemeDecls = [
   ),
   `  --color-tint-hover: var(--${P}-color-tint-hover);`,
   `  --color-tint-pressed: var(--${P}-color-tint-pressed);`,
+  ...Object.keys(T.toneStates).map((name) => `  --color-${name}: var(--${P}-color-${name});`),
   ...Object.keys(T.elevation.light).map((k) => `  --shadow-${k}: var(--${P}-elevation-${k});`),
   `  --shadow-focus: var(--${P}-focus);`,
   `  --shadow-focus-field: var(--${P}-focus-field);`,
@@ -601,11 +724,14 @@ const SURFACE_RULE = Object.entries(UNDER)
 const compactTypeDecls = Object.entries(T.typeCompact)
   .flatMap(([role, target]) => {
     const [fam, sz, lh, w] = T.type[target];
-    return [
+    const lines = [
       `    --${P}-text-${role}: ${w} ${sz}px/${lh}px var(--${P}-font-${fam});`,
       `    --text-${role}: ${sz}px;`,
       `    --text-${role}--line-height: ${lh}px;`,
     ];
+    if (T.textIconPair[role] !== T.textIconPair[target])
+      lines.push(`    --${P}-icon-${role}: var(--${P}-icon-${T.textIconPair[target]});`);
+    return lines;
   })
   .join('\n');
 
@@ -723,9 +849,16 @@ ${Object.entries(T.size['field-compact'])
 ${Object.entries(T.size['row-compact'])
   .map(([k, px]) => v(`row-${k}`, `${px}px`))
   .join('\n')}
+${densitySpaceDecls(-2)}
 }
 
-/* Desktop density: fields take the control scale (tokens.mjs densityDesktop). */
+/* Spacious density: the space between surfaces grows (cards, columns, sections, turns, section and page insets). Heights
+   and the space inside a surface keep their default. */
+:root[data-density="spacious"] {
+${densitySpaceDecls(2)}
+}
+
+/* Desktop density: fields take the control scale (tokens.mjs densityDesktop). Spacing keeps its default. */
 :root[data-density="desktop"] {
 ${Object.entries(T.densityDesktop.field)
   .map(([k, px]) => v(`field-${k}`, `${px}px`))
@@ -959,7 +1092,7 @@ export function runTokenBuild(options = {}) {
     emit('tokens.core.json', JSON.stringify(core, null, 2));
     emit('tokens.light.json', JSON.stringify(semantic('light'), null, 2));
     emit('tokens.dark.json', JSON.stringify(semantic('dark'), null, 2));
-    const report = { version: T.meta.version, hueSweep, results };
+    const report = { version: T.meta.version, hueSweep, results, toneStates: toneStateReport() };
     emit('contrast.json', JSON.stringify(report, null, 2));
     emit('contrast.js', `window.CS_CONTRAST = ${JSON.stringify(report)};\n`);
     const {
@@ -973,6 +1106,12 @@ export function runTokenBuild(options = {}) {
       space,
       spaceCanonical,
       spaceSemantic,
+      spaceRoles,
+      spaceRoleScale,
+      surfaceRatios,
+      surfaceRatioInset,
+      densitySteps,
+      surfaceInsetScale,
       stroke,
       inset,
       radius,
@@ -983,6 +1122,10 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      iconTextRatio,
+      textIconPair,
+      iconOnlyPair,
+      weight,
       tracking,
       measure,
       pageWidth,
@@ -998,6 +1141,8 @@ export function runTokenBuild(options = {}) {
       typeCompact,
       tintInputs,
       depthShadows,
+      toneStates,
+      toneStateSteps,
     } = T;
     const resolved = {};
     for (const theme of MODES) {
@@ -1029,6 +1174,14 @@ export function runTokenBuild(options = {}) {
       space,
       spaceCanonical,
       spaceSemantic,
+      spaceRoles,
+      spaceRoleScale,
+      surfaceRatios,
+      surfaceRatioInset,
+      densitySteps,
+      surfaceInsetScale,
+      // Density level → CSS variable (without the prefix) → px (the theme editor's five levels).
+      densitySpace: Object.fromEntries(T.densityLevels.map((l) => [l, T.densitySpaceVars(l)])),
       stroke,
       inset,
       radius,
@@ -1039,6 +1192,10 @@ export function runTokenBuild(options = {}) {
       hangulUnicodeRange,
       hangul,
       type,
+      iconTextRatio,
+      textIconPair,
+      iconOnlyPair,
+      weight,
       tracking,
       measure,
       pageWidth,
@@ -1073,6 +1230,8 @@ export function runTokenBuild(options = {}) {
       typeCompact,
       tintInputs,
       depthShadows,
+      toneStates,
+      toneStateSteps,
     };
     emit('tokens.js', `window.CS_TOKENS = ${JSON.stringify(source)};\n`);
     emit(
@@ -1142,6 +1301,7 @@ function tailwindTheme() {
     add(`color-${kebab(name)}`, `var(--${P}-color-${kebab(name)})`);
   add('color-tint-hover', `var(--${P}-color-tint-hover)`);
   add('color-tint-pressed', `var(--${P}-color-tint-pressed)`);
+  for (const name of Object.keys(T.toneStates)) add(`color-${name}`, `var(--${P}-color-${name})`);
   L.push('', '  /* radius */');
   for (const k of Object.keys(T.radius)) add(`radius-${k}`, `var(--${P}-radius-${k})`);
   add('radius-window', `var(--${P}-studio-window-radius)`);
@@ -1158,6 +1318,18 @@ function tailwindTheme() {
     else if (k.startsWith('pad-') && !k.startsWith('pad-control-'))
       add(`spacing-${k.slice(4)}`, `var(--${P}-${k})`);
   }
+  // Space roles: gap-header-body, p-dialog. Roles that reuse a surface padding already have their alias above, and
+  // two-axis roles (cell, bubble) are the static utilities below: a --spacing-cell would add a second padding rule.
+  for (const [role, spec] of Object.entries(T.spaceRoles))
+    if (!('pad' in spec) && !('x' in spec)) add(`spacing-${role}`, `var(--${P}-space-${role})`);
+  // PageContainer insets and the widest gap of the card layouts.
+  for (const k of Object.keys(T.spaceFollowers))
+    if (k.startsWith('container-') || k.startsWith('layout-'))
+      add(`spacing-${k}`, `var(--${P}-${k})`);
+  // Density steps: px-step-12 is 12 and narrows in compact density.
+  for (const k of Object.keys(T.densitySteps)) add(`spacing-step-${k}`, `var(--${P}-step-${k})`);
+  // p-surface: the inset the surface states (surface-inset-<px> sets it), the card inset outside one.
+  add('spacing-surface', `var(--${P}-pad-card)`);
   for (const k of Object.keys(T.size.row)) add(`spacing-row-${k}`, `var(--${P}-row-${k})`);
   for (const k of Object.keys(T.size['row-compact']))
     add(`spacing-row-compact-${k}`, `var(--${P}-row-compact-${k})`);
@@ -1173,6 +1345,8 @@ function tailwindTheme() {
   for (const k of Object.keys(T.size['field-compact']))
     add(`spacing-field-compact-${k}`, `var(--${P}-field-compact-${k})`);
   for (const k of Object.keys(T.size.icon)) add(`spacing-icon-${k}`, `var(--${P}-icon-${k})`);
+  // size-icon-body beside text-body; size-icon-only-body in an icon-only button.
+  for (const [name] of iconPairs) add(`spacing-${name}`, `var(--${P}-${name})`);
   for (const k of Object.keys(T.size.component)) add(`spacing-${k}`, `var(--${P}-size-${k})`);
   add('spacing-hit', `var(--${P}-hit-min)`);
   for (const k of Object.keys(T.shell)) add(`spacing-shell-${k}`, `var(--${P}-shell-${k})`);
@@ -1187,6 +1361,8 @@ function tailwindTheme() {
     add(`text-${k}--font-weight`, `${w}`);
   }
   for (const k of Object.keys(T.tracking)) add(`tracking-${k}`, `var(--${P}-tracking-${k})`);
+  // font-emphasis: the weight of emphasis inside body text.
+  for (const k of Object.keys(T.weight)) add(`font-weight-${k}`, `var(--${P}-weight-${k})`);
   for (const k of Object.keys(T.measure)) add(`container-measure-${k}`, `var(--${P}-measure-${k})`);
   for (const k of Object.keys(T.pageWidth)) add(`container-page-${k}`, `var(--${P}-page-${k})`);
   L.push('', '  /* depth, blur, motion */');
@@ -1265,13 +1441,35 @@ function tailwindTheme() {
     '  @keyframes cs-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1); } }',
   );
   L.push('}', '');
+  // Two-axis space roles: one name, the utility picks the axis (p-cell is y then x, px-cell and py-cell one axis).
+  L.push('/* Two-axis space roles: p-, px- and py- utilities over --cs-space-<role>-x and -y */');
+  for (const role of twoAxisRoles) {
+    const x = `var(--${P}-space-${role}-x)`;
+    const y = `var(--${P}-space-${role}-y)`;
+    L.push(
+      `@utility p-${role} { padding: ${y} ${x}; }`,
+      `@utility px-${role} { padding-inline: ${x}; }`,
+      `@utility py-${role} { padding-block: ${y}; }`,
+    );
+  }
+  L.push(
+    '',
+    '/* Surface insets: the padding p-surface and the ratio roles of a surface with that inset, for everything inside it.',
+    '   The number is the default size; the inset and its ratios follow data-density together. */',
+  );
+  for (const inset of T.surfaceInsets) {
+    const own = `var(--${P}-surface-inset-${inset}`;
+    const roles = Object.keys(T.surfaceRatios).map((role) => `--spacing-${role}: ${own}-${role});`);
+    L.push(`@utility surface-inset-${inset} { --spacing-surface: ${own}); ${roles.join(' ')} }`);
+  }
+  L.push('');
   L.push(`/* Caustic utilities: materials, agent signature, focus policy */
 @utility glass {
   /* Solid floating surface (the name is historical): flat fill + one elevation shadow. No blur, no hairline, no specular. */
   position: relative;
   background: var(--${P}-material, var(--${P}-color-surface-raised));
   box-shadow: var(--${P}-shadow, var(--${P}-elevation-md));
-  /* Focus gaps and avatar rings inside take the material, not the page surface. */
+  /* The ring of an avatar presence dot inside takes the material, not the page surface. */
   --${P}-focus-offset: var(--${P}-material, var(--${P}-color-surface-raised));
 }
 @utility glass-ultrathin { --${P}-material: var(--${P}-color-surface); }
@@ -1287,7 +1485,7 @@ function tailwindTheme() {
 ${[
   ['text', inkMix(100)],
   ['text-secondary', inkMix(72)],
-  ['text-tertiary', inkMix(56)],
+  ['text-tertiary', inkMix(64)],
 ]
   .flatMap(([k, to]) => [`  --${P}-color-${k}: ${to};`, `  --color-${k}: ${to};`])
   .join('\n')}
@@ -1374,7 +1572,9 @@ ${fillDecls('surface-inverse').join('\n')}
 }
 @utility spectrum-fill { background: var(--${P}-spectrum-conic); }
 @utility spectrum-line { background: var(--${P}-spectrum-linear); background-size: 200% 100%; }
-@utility focus-ring { outline: none; box-shadow: 0 0 0 1px var(--${P}-focus-offset, var(--${P}-color-surface)), 0 0 0 3px var(--${P}-color-focus-ring); }
+/* The focus band of a control: one 2px line on the edge of the element, half inside and half outside. An outline paints over
+   a border and an inset edge, so the two never show as two lines, and it survives forced colours. */
+@utility focus-ring { outline: 2px solid var(--${P}-color-focus-ring); outline-offset: -1px; }
 @utility focus-field { box-shadow: var(--${P}-focus-field); }
 @utility checker {
   background-color: var(--${P}-color-surface);
@@ -1413,6 +1613,12 @@ function twMergeScales() {
     duration: names('transition-duration'),
     ease: names('ease'),
     animate: names('animate'),
+    // font-emphasis: without it tailwind-merge reads the name as a font family and drops font-ui beside it.
+    fontWeight: Object.keys(T.weight),
+    // p-cell, px-cell, py-cell: padding utilities with no spacing value, merged as p, px and py.
+    twoAxisInsets: twoAxisRoles,
+    // surface-inset-<px>: one surface states one inset, the last one wins.
+    surfaceInsets: T.surfaceInsets.map(String),
   };
 }
 
@@ -1424,9 +1630,14 @@ function allowlist() {
     durationNames: [...UI_DURATIONS, ...Object.keys(T.motion.spring)],
     zIndex: Object.values(T.z),
     opacity: [0, 100, ...Object.values(T.opacity).map((o) => Math.round(o * 100))],
-    fontWeights: ['normal', 'medium'],
+    fontWeights: ['normal', 'medium', ...Object.keys(T.weight)],
     arbitraryPx: ['0.5px', '1px', '1.5px', '2px'],
-    semanticColors: [...Object.keys(T.themes.light).map(kebab), 'tint-hover', 'tint-pressed'],
+    semanticColors: [
+      ...Object.keys(T.themes.light).map(kebab),
+      'tint-hover',
+      'tint-pressed',
+      ...Object.keys(T.toneStates),
+    ],
     textRoles: Object.keys(T.type),
     radii: [...Object.keys(T.radius), 'window', 'panel', 'toolbar', 'toolbar-item', 'toast'],
   };

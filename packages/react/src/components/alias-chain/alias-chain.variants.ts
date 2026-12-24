@@ -24,9 +24,22 @@ export const aliasChainItemVariants: VariantFn<AliasChainItemVariantAxes> = cva(
   },
 );
 
-/** The arrow: a box as tall as the chip so the icon centre is the chip centre; tertiary like the other separators. */
-export const aliasChainArrowVariants: StaticVariantFn = cva(
+type AliasChainArrowVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
+
+/** The arrow, sized by the name in the chip; its centre is the chip centre; tertiary like the other separators. */
+export const aliasChainArrowVariants: VariantFn<AliasChainArrowVariantAxes> = cva(
   'inline-flex flex-none items-center justify-center text-text-tertiary',
+  {
+    variants: {
+      size: {
+        xs: '[&_svg]:size-icon-code-sm',
+        sm: '[&_svg]:size-icon-code-sm',
+        md: '[&_svg]:size-icon-code-sm',
+        lg: '[&_svg]:size-icon-code',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );
 
 /** The resolved chip: one step stronger edge, primary text, medium weight. */

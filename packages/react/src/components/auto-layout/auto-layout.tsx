@@ -797,7 +797,7 @@ function LayoutChoice<T extends string>({
               data-slot="auto-layout-option"
               role="option"
               aria-selected={!mixed && v === value}
-              className="flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none hover:bg-fill-hover focus-visible:shadow-focus aria-selected:not-disabled:selected aria-selected:not-disabled:hover:bg-surface-inverse transition-control press"
+              className="flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none not-aria-selected:hover:bg-fill-hover focus-visible:focus-ring aria-selected:not-disabled:selected transition-control press"
               onClick={() => {
                 onValueChange(v);
                 setOpen(false);
@@ -808,7 +808,7 @@ function LayoutChoice<T extends string>({
                 <Check
                   data-slot="auto-layout-option-check"
                   aria-hidden
-                  className="size-icon-xs shrink-0 stroke-[1.75] animate-pop"
+                  className="size-icon-small shrink-0 stroke-[1.75] animate-pop"
                 />
               )}
             </button>

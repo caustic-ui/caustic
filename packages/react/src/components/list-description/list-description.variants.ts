@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // The inline surface: borderless matte surface container (surface) or bare rows (ghost).
 // size grows the whole row (minimum height and the padding above and below its separator), not only the text.
@@ -33,7 +34,7 @@ export const listDescriptionVariants: VariantFn<ListDescriptionVariantAxes> = cv
       // flush: the rows lose their inline padding so the term lines up with the surrounding page content (settings screens).
       flush: { true: '[&_[data-slot=list-description-row]]:px-0', false: '' },
     },
-    defaultVariants: { variant: 'surface', termWidth: 'auto', flush: false },
+    defaultVariants: { variant: emphasisDefault.ListDescription, termWidth: 'auto', flush: false },
   },
 );
 

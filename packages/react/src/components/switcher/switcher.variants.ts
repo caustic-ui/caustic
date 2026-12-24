@@ -32,10 +32,11 @@ export const switcherVariants: VariantFn<SwitcherVariantAxes> = cva(
         lg: '@min-[768px]:flex-row',
       },
       gap: {
-        sm: 'gap-8',
-        md: 'gap-12',
-        lg: 'gap-16',
-        xl: 'gap-24',
+        // lg is the cards role; the sizes beside it follow density with it.
+        sm: 'gap-step-8',
+        md: 'gap-step-12',
+        lg: 'gap-cards',
+        xl: 'gap-layout-gap-xl',
       },
       align: {
         stretch: 'items-stretch',
@@ -43,10 +44,17 @@ export const switcherVariants: VariantFn<SwitcherVariantAxes> = cva(
         center: 'items-center',
       },
       equalWidth: {
-        true: '[&>*]:min-w-0 [&>*]:flex-1',
+        true: '[&>*]:min-w-0',
         false: '[&>*]:min-w-0',
       },
     },
+    // Equal shares are for the row alone: in a column the same flex basis of 0 is a height, and it squashes a control.
+    compoundVariants: [
+      { equalWidth: true, threshold: 'xs', className: '@min-[384px]:[&>*]:flex-1' },
+      { equalWidth: true, threshold: 'sm', className: '@min-[480px]:[&>*]:flex-1' },
+      { equalWidth: true, threshold: 'md', className: '@min-[640px]:[&>*]:flex-1' },
+      { equalWidth: true, threshold: 'lg', className: '@min-[768px]:[&>*]:flex-1' },
+    ],
     defaultVariants: {
       threshold: 'md',
       gap: 'lg',

@@ -4,15 +4,21 @@
 //   2. typography-floor: visible text-bearing elements meet the >= 12px computed font-size floor.
 //   3. concentric-radius: nested rounded children inside padded rounded containers keep childRadius <= parentRadius + 0.5.
 //   4. box-sizing-border-box: every rendered element computes box-sizing: border-box.
+// A second block checks the alignment and focus laws (AL1, AL3, IL1): the label or glyph of an inset ghost control sits on the
+// parent's edge, rows of a list share a height, side padding and separator column, resize handles are centred on the line
+// they move, a focus ring hugs one control and never a region that holds controls, and focus is one line (measureFocusLines).
 // Documented non-fixable micro-widget exceptions live in geometry-known.json (with rule + reason).
+import { execFile } from 'node:child_process';
+import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { renderFixture, startHarness, type Harness } from './support/browser.ts';
+import { exampleKeys, renderFixture, startHarness, type Harness } from './support/browser.ts';
 import { fixtureIds } from './support/ids.ts';
-import { geometryKnownPath, repoRoot } from './support/paths.ts';
+import { geometryKnownPath, repoRoot, testsDir } from './support/paths.ts';
 import { errorLine, isRecord, mapInSequence } from './support/values.ts';
 
 type GeometryRule =
@@ -271,6 +277,368 @@ function measureGeometry(): Finding[] {
   return findings;
 }
 
+/** Half a pixel: a 2px handle line over a 1px border cannot share its centre on whole pixels. */
+const ALIGN_TOLERANCE_PX = 0.5;
+/** The furthest a focus mark reaches: the 3px halo of a field, or the wide band of a selected swatch. A plain band reaches 1. */
+const RING_REACH_PX = 3;
+
+function near(actual: number, expected: number, what: string, tolerance = ALIGN_TOLERANCE_PX) {
+  assert.ok(
+    Math.abs(actual - expected) <= tolerance,
+    `${what}: ${actual.toFixed(2)}, expected ${expected.toFixed(2)} (within ${tolerance}px)`,
+  );
+}
+
+/** Runs in the page: how far each control reaches outward, and the space between its box and its label or glyph. */
+function measureInset(slot: string) {
+  return [...document.querySelectorAll<HTMLElement>(`#root [data-slot="${slot}"]`)].map((el) => {
+    const box = el.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(el.querySelector('[data-slot="icon-button-icon"]') ?? el);
+    const glyph = el.querySelector('[data-slot="icon-button-icon"]');
+    const ink = glyph ? glyph.getBoundingClientRect() : range.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const parent = el.parentElement;
+    const frame = parent?.getBoundingClientRect();
+    return {
+      inset: el.dataset.inset ?? 'none',
+      start: -Number.parseFloat(style.marginInlineStart),
+      end: -Number.parseFloat(style.marginInlineEnd),
+      padStart: ink.left - box.left,
+      padEnd: box.right - ink.right,
+      inkLeft:
+        ink.left -
+        (frame?.left ?? 0) -
+        Number.parseFloat(parent ? getComputedStyle(parent).paddingLeft : '0'),
+      inkRight:
+        (frame?.right ?? 0) -
+        ink.right -
+        Number.parseFloat(parent ? getComputedStyle(parent).paddingRight : '0'),
+    };
+  });
+}
+
+/** Runs in the page: each list with its rows, heading padding and the column its separators and titles start on. */
+function measureLists() {
+  return [...document.querySelectorAll<HTMLElement>('#root [data-slot="list"]')].map((list) => {
+    const heading = list.querySelector('[data-slot="list-heading"]');
+    const headingStyle = heading ? getComputedStyle(heading) : null;
+    return {
+      heading: headingStyle ? [headingStyle.paddingLeft, headingStyle.paddingRight] : null,
+      rows: [...list.querySelectorAll<HTMLElement>('[data-slot="list-row"]')].map((row) => {
+        const box = row.getBoundingClientRect();
+        const style = getComputedStyle(row);
+        const title = row.querySelector('[data-slot="list-title"]')?.getBoundingClientRect();
+        return {
+          height: box.height,
+          pad: [style.paddingLeft, style.paddingRight],
+          described: row.querySelector('[data-slot="list-row-description"]') !== null,
+          title: (title?.left ?? 0) - box.left,
+          separator: Number.parseFloat(getComputedStyle(row, '::before').left),
+        };
+      }),
+    };
+  });
+}
+
+/**
+ * Runs in the page: focuses every tab stop of the render as the keyboard would and reports a ring that reaches further than the
+ * ring token, and a ring on a region: a tab stop without a widget role that holds other tab stops. A table row
+ * that takes focus is an item to open, so it counts as a control.
+ */
+function measureFocus(reach: number): string[] {
+  const problems: string[] = [];
+  const root = document.getElementById('root');
+  if (!root) return ['#root is missing'];
+  const stops = [
+    ...root.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, summary, [tabindex]',
+    ),
+  ].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility());
+  const REGION_ROLES = new Set([null, 'region', 'group', 'list', 'document', 'main', 'none']);
+  // focusVisible is newer than the DOM types; it shows the ring as a Tab press does.
+  const asKeyboard = { preventScroll: true, focusVisible: true };
+  for (const el of stops) {
+    el.focus(asKeyboard);
+    if (document.activeElement !== el) continue;
+    const name = `${el.tagName.toLowerCase()}[data-slot="${el.dataset.slot ?? ''}"]`;
+    const native = el.matches('a, button, input, select, textarea, summary, tr');
+    if (
+      !native &&
+      REGION_ROLES.has(el.getAttribute('role')) &&
+      stops.some((other) => other !== el && el.contains(other))
+    )
+      problems.push(`${name} is a region with controls inside and takes focus`);
+    const style = getComputedStyle(el);
+    if (style.outlineStyle !== 'none') {
+      const out = Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth);
+      if (out > reach) problems.push(`${name}: outline reaches ${out}px out`);
+    }
+    // Each layer: colour, x, y, blur, spread. Only a hard layer without an offset or a blur draws a ring.
+    for (const layer of style.boxShadow.split(/,(?![^(]*\))/)) {
+      if (layer.includes('inset')) continue;
+      const [x = 0, y = 0, blur = 0, spread = 0] = [
+        ...layer.replace(/\w+\([^)]*\)/g, '').matchAll(/-?[\d.]+(?=px)/g),
+      ].map((m) => Number(m[0]));
+      if (x === 0 && y === 0 && blur === 0 && spread > reach)
+        problems.push(`${name}: ring reaches ${spread}px out`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Runs in the page: focuses every tab stop as the keyboard would and reads the lines around it, side by side with the same
+ * element at rest. Focus is one line, so a report means one of these:
+ *   gap          the mark does not touch the element it belongs to
+ *   second line  another line in another colour sits next to the mark. The one pair allowed is the halo of a text field
+ *                with the quiet edge the field keeps inside it
+ *   two marks    two boxes both draw a mark, other than the halo of a field around the control that has focus inside it
+ *   cut          a parent that clips cuts the mark
+ *   thin         something laid over the element covers half of the mark
+ *   stacked      an outline and a shadow of one element both draw the mark and do not coincide, so it is too thick
+ *   no mark      nothing at all changes (only with `needsMark`)
+ */
+function measureFocusLines(needsMark: boolean): string[] {
+  const root = document.getElementById('root');
+  if (!root) return ['#root is missing'];
+  const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  if (!context) return ['no canvas to read colours with'];
+  const colours = new Map<string, string>();
+  /** A colour as its four channels, or '' when it paints nothing. */
+  const colour = (css: string): string => {
+    const known = colours.get(css);
+    if (known !== undefined) return known;
+    context.clearRect(0, 0, 1, 1);
+    context.fillStyle = css;
+    context.fillRect(0, 0, 1, 1);
+    const channels = [...context.getImageData(0, 0, 1, 1).data];
+    const value = (channels[3] ?? 0) < 5 ? '' : channels.join(',');
+    colours.set(css, value);
+    return value;
+  };
+  const SIDES = ['Top', 'Right', 'Bottom', 'Left'] as const;
+  type Side = (typeof SIDES)[number];
+
+  /** A hard line along an edge, in pixels outward from that edge (negative is inside). */
+  interface Line {
+    from: number;
+    to: number;
+    colour: string;
+  }
+  interface Drawn {
+    el: Element;
+    pseudo: string;
+    box: { Top: number; Right: number; Bottom: number; Left: number };
+    /** Lower lines first: shadows, then the border. */
+    lines: Record<Side, Line[]>;
+    outline: Line | null;
+    /** Paints in a layer of its own, so over the outline of an element that contains it. */
+    lifted: boolean;
+    filled: boolean;
+    /** Every other way a component may show focus. */
+    look: string;
+  }
+
+  const read = (el: Element, pseudo: string): Drawn | null => {
+    const style = getComputedStyle(el, pseudo || null);
+    if (pseudo && (style.content === 'none' || style.position !== 'absolute')) return null;
+    const rect = el.getBoundingClientRect();
+    const inset = pseudo ? { t: style.top, r: style.right, b: style.bottom, l: style.left } : null;
+    const box = {
+      Top: rect.top + (Number.parseFloat(inset?.t ?? '0') || 0),
+      Right: rect.right - (Number.parseFloat(inset?.r ?? '0') || 0),
+      Bottom: rect.bottom - (Number.parseFloat(inset?.b ?? '0') || 0),
+      Left: rect.left + (Number.parseFloat(inset?.l ?? '0') || 0),
+    };
+    if (box.Right - box.Left < 2 || box.Bottom - box.Top < 2) return null;
+    const shadows = style.boxShadow.split(/,(?![^(]*\))/).toReversed();
+    const offset = Number.parseFloat(style.outlineOffset) || 0;
+    const outline = {
+      from: offset,
+      to: offset + (Number.parseFloat(style.outlineWidth) || 0),
+      colour: colour(style.outlineColor),
+    };
+    const linesOf = (side: Side): Line[] => {
+      const border =
+        Number.parseFloat(style.getPropertyValue(`border-${side.toLowerCase()}-width`)) || 0;
+      const lines = shadows.map((layer): Line => {
+        // Only a layer without an offset or a blur draws a line; the rest is elevation.
+        const [x = 0, y = 0, blur = 0, spread = 0] = [
+          ...layer.replace(/\w+\([^)]*\)/g, '').matchAll(/-?[\d.]+(?=px)/g),
+        ].map((m) => Number(m[0]));
+        const hard = x === 0 && y === 0 && blur === 0;
+        const paint = colour(/\w+\([^)]*\)/.exec(layer)?.[0] ?? 'transparent');
+        return layer.includes('inset')
+          ? { from: -border - (hard ? spread : 0), to: -border, colour: paint }
+          : { from: 0, to: hard ? spread : 0, colour: paint };
+      });
+      const edge = colour(style.getPropertyValue(`border-${side.toLowerCase()}-color`));
+      lines.push({ from: -border, to: 0, colour: edge });
+      return lines.filter((line) => line.to > line.from && line.colour !== '');
+    };
+    return {
+      el,
+      pseudo,
+      box,
+      lines: {
+        Top: linesOf('Top'),
+        Right: linesOf('Right'),
+        Bottom: linesOf('Bottom'),
+        Left: linesOf('Left'),
+      },
+      outline: style.outlineStyle === 'none' || outline.colour === '' ? null : outline,
+      lifted: style.position !== 'static',
+      filled: colour(style.backgroundColor) !== '' || style.backgroundImage !== 'none',
+      look: [
+        style.background,
+        style.opacity,
+        style.scale,
+        style.stroke,
+        style.strokeWidth,
+        style.color,
+      ].join(),
+    };
+  };
+
+  const outward = (side: Side, at: Drawn, from: Drawn) =>
+    side === 'Top' || side === 'Left'
+      ? from.box[side] - at.box[side]
+      : at.box[side] - from.box[side];
+
+  const STEP = 0.5;
+  const ACROSS = ['Left', 'Right'] as const;
+  const DOWN = ['Top', 'Bottom'] as const;
+  /** The topmost line at each half pixel from 5 inside to 8 outside one side of `host`, as runs of one colour. */
+  const runsAt = (side: Side, host: Drawn, all: Drawn[]): Line[] => {
+    const strip = Array.from({ length: 26 }, (_, k) => ({ at: -5 + (k + 0.5) * STEP, colour: '' }));
+    const paint = (line: Line, shift: number) => {
+      for (const cell of strip)
+        if (cell.at > line.from + shift && cell.at < line.to + shift) cell.colour = line.colour;
+    };
+    const [start, end] = side === 'Top' || side === 'Bottom' ? ACROSS : DOWN;
+    // Only a box that shares this edge can put a line beside the mark; the edge of a wider parent is its own.
+    const sharing = all.filter((other) => {
+      const shared =
+        Math.min(other.box[end], host.box[end]) - Math.max(other.box[start], host.box[start]);
+      const length = host.box[end] - host.box[start];
+      return Math.abs(outward(side, other, host)) <= 0.75 && shared >= length * 0.6;
+    });
+    const over = sharing.filter(
+      (other) => other.lifted && other.el !== host.el && host.el.contains(other.el),
+    );
+    for (const other of sharing.filter((one) => !over.includes(one)))
+      for (const line of other.lines[side]) paint(line, outward(side, other, host));
+    if (host.outline) paint(host.outline, 0);
+    for (const other of over) {
+      const shift = outward(side, other, host);
+      if (other.filled) paint({ from: -5, to: 0, colour: '' }, shift);
+      for (const line of other.lines[side]) paint(line, shift);
+    }
+    const runs: Line[] = [];
+    for (const cell of strip) {
+      const last = runs.at(-1);
+      if (last?.colour === cell.colour) last.to = cell.at + STEP / 2;
+      else runs.push({ from: cell.at - STEP / 2, to: cell.at + STEP / 2, colour: cell.colour });
+    }
+    return runs.filter((run) => run.colour !== '');
+  };
+
+  const probe = document.createElement('i');
+  probe.style.color = 'var(--cs-color-focus-field-halo)';
+  root.append(probe);
+  const halo = colour(getComputedStyle(probe).color);
+  probe.remove();
+
+  const problems = new Set<string>();
+  const stops = [
+    ...root.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, summary, [tabindex]',
+    ),
+  ].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility());
+  const asKeyboard = { preventScroll: true, focusVisible: true };
+  for (const el of stops) {
+    // A visually hidden stop has no box to draw a mark on.
+    if (el.getBoundingClientRect().width < 2) continue;
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    const around: Element[] = [];
+    for (let up = el.parentElement; up && up !== root; up = up.parentElement) around.unshift(up);
+    const elements = [...around, el, ...el.querySelectorAll('*:not(svg *)')];
+    const readAll = () =>
+      elements.flatMap((one) =>
+        ['', '::before', '::after'].flatMap((pseudo) => read(one, pseudo) ?? []),
+      );
+    const rest = readAll();
+    el.focus(asKeyboard);
+    if (document.activeElement !== el) continue;
+    const now = readAll();
+    const name = `${el.tagName.toLowerCase()}[data-slot="${el.dataset.slot ?? ''}"]`;
+    const atRest = (one: Drawn) => rest.find((r) => r.el === one.el && r.pseudo === one.pseudo);
+    // A mark is a line that was not there at rest; an edge that only steps back is not one.
+    const linesIn = (one: Drawn | undefined) =>
+      one
+        ? [...SIDES.flatMap((side) => one.lines[side]), one.outline].flatMap((line) =>
+            line ? JSON.stringify(line) : [],
+          )
+        : [];
+    const marked = now.filter((one) => {
+      const old = linesIn(atRest(one));
+      return linesIn(one).some((line) => !old.includes(line));
+    });
+    if (needsMark && marked.length === 0 && now.every((one) => atRest(one)?.look === one.look))
+      problems.add(`${name}: no mark`);
+
+    const isHalo = (one: Drawn) => one.lines.Left.some((l) => l.colour === halo && l.to > 0);
+    const marks = marked.filter((one) => !isHalo(one) || one.el === el || marked.length === 1);
+    if (marks.length > 1) problems.add(`${name}: two marks`);
+
+    for (const host of marks)
+      for (const side of SIDES) {
+        const was = atRest(host);
+        const old = was ? runsAt(side, was, rest) : [];
+        const runs = runsAt(side, host, now);
+        const mark = runs.findLast(
+          (run) => !old.some((o) => JSON.stringify(o) === JSON.stringify(run)),
+        );
+        if (!mark) continue;
+        const beside = runs.filter(
+          (run) => run !== mark && run.from < mark.to + 2 && run.to > mark.from - 3,
+        );
+        if (beside.length > (mark.colour === halo ? 1 : 0))
+          problems.add(
+            `${name}: second line, ${runs.map((run) => `${run.from}..${run.to} ${run.colour}`).join(' | ')}`,
+          );
+        const outline = host.outline;
+        const added = host.lines[side].filter(
+          (line) => !was?.lines[side].some((o) => JSON.stringify(o) === JSON.stringify(line)),
+        );
+        if (outline && added.some((line) => line.from < outline.from || line.to > outline.to))
+          problems.add(`${name}: stacked`);
+        if (mark.to - mark.from < 2) problems.add(`${name}: thin, ${mark.to - mark.from}px`);
+        const joined = beside.some((run) => run.to === mark.from && run.from < 0);
+        if (mark.from > 0 && !joined) problems.add(`${name}: gap of ${mark.from}px`);
+
+        for (let up = host.el.parentElement; up && up !== root; up = up.parentElement) {
+          const style = getComputedStyle(up);
+          const across = side === 'Top' || side === 'Bottom' ? style.overflowY : style.overflowX;
+          const margin =
+            across === 'clip'
+              ? Number.parseFloat(style.getPropertyValue('overflow-clip-margin')) || 0
+              : 0;
+          const clip = read(up, '');
+          if (across === 'visible' || !clip) continue;
+          const room =
+            outward(side, clip, host) -
+            (Number.parseFloat(style.getPropertyValue(`border-${side.toLowerCase()}-width`)) || 0);
+          // Less than no room: the element itself is scrolled out of view.
+          if (room > -0.3 && room + margin < mark.to - 0.3)
+            problems.add(`${name}: cut by a parent`);
+        }
+      }
+  }
+  return [...problems];
+}
+
 function errorRow(id: string, error: unknown): Row {
   return {
     id,
@@ -398,4 +766,334 @@ void describe('geometry', () => {
       );
     });
   }
+
+  /** One page for the alignment and focus checks, in default or compact density. */
+  async function onPage<T>(density: 'default' | 'compact', work: (page: Page) => Promise<T>) {
+    if (!harness) throw new Error('harness is not started');
+    const page = await harness.newPage({ theme: 'light', reducedMotion: true });
+    try {
+      if (density === 'compact')
+        await page.evaluate(() => {
+          document.documentElement.dataset.density = 'compact';
+        });
+      return await work(page);
+    } finally {
+      await page.close();
+    }
+  }
+
+  for (const density of ['default', 'compact'] as const) {
+    void test(`alignment: an inset ghost control reaches out by its own padding at every size [${density}]`, async () => {
+      await onPage(density, async (page) => {
+        const cases = ['button', 'icon-button'].flatMap((id) =>
+          ['xs', 'sm', 'md', 'lg'].map((size) => ({ id, size })),
+        );
+        await mapInSequence(cases, async ({ id, size }) => {
+          await renderFixture(page, id, { props: { variant: 'ghost', size, inset: 'both' } });
+          const [m] = await page.evaluate(measureInset, id);
+          assert.ok(m, `${id} ${size} did not render`);
+          assert.ok(m.padStart > 0, `${id} ${size} has no side padding to bleed`);
+          near(m.start, m.padStart, `${id} ${size} start`);
+          near(m.end, m.padEnd, `${id} ${size} end`);
+        });
+      });
+    });
+
+    void test(`alignment: the label or glyph of an inset ghost control sits on the parent's edge [${density}]`, async () => {
+      await onPage(density, async (page) => {
+        await mapInSequence(['button', 'icon-button'], async (id) => {
+          await renderFixture(page, id, { ex: 'inset' });
+          const found = await page.evaluate(measureInset, id);
+          assert.deepEqual(
+            found.map((m) => m.inset),
+            ['start', 'end'],
+          );
+          for (const m of found)
+            near(m.inset === 'start' ? m.inkLeft : m.inkRight, 0, `${id} inset ${m.inset}`);
+        });
+      });
+    });
+
+    void test(`alignment: rows of a list share a height, side padding and separator column [${density}]`, async () => {
+      await onPage(density, async (page) => {
+        const cases = [
+          { reorderable: true },
+          { reorderable: true, handleSize: 'lg' },
+          { reorderable: true, handleSize: 'lg', numbered: false },
+          { selectionMode: 'single' },
+          { selectionMode: 'multiple' },
+        ];
+        await mapInSequence(cases, async (props) => {
+          await renderFixture(page, 'list', { props });
+          const what = JSON.stringify(props);
+          const lists = await page.evaluate(measureLists);
+          assert.ok(lists.length > 0, `${what}: no list`);
+          for (const { heading, rows } of lists) {
+            const first = rows[0];
+            assert.ok(first && rows.length > 1, `${what}: fewer than two rows`);
+            for (const row of rows) {
+              // A description is a second line, so rows are compared with the rows of the same content.
+              const peer = rows.find((other) => other.described === row.described) ?? row;
+              near(row.height, peer.height, `${what} row height`);
+              assert.deepEqual(row.pad, first.pad, `${what} row side padding`);
+            }
+            if (heading) assert.deepEqual(heading, first.pad, `${what} heading side padding`);
+            for (const row of rows.slice(1))
+              near(row.separator, row.title, `${what} separator start`);
+          }
+        });
+      });
+    });
+  }
+
+  void test('alignment: a control with a visible face ignores inset', async () => {
+    await onPage('default', async (page) => {
+      const cases = [
+        ...['solid', 'soft', 'outline'].flatMap((variant) => [
+          { id: 'button', props: { variant, inset: 'both' } },
+          { id: 'icon-button', props: { variant, inset: 'both' } },
+        ]),
+        { id: 'icon-button', props: { variant: 'ghost', defaultPressed: false, inset: 'both' } },
+      ];
+      await mapInSequence(cases, async ({ id, props }) => {
+        await renderFixture(page, id, { props });
+        const [m] = await page.evaluate(measureInset, id);
+        const what = `${id} ${JSON.stringify(props)}`;
+        assert.ok(m, `${what} did not render`);
+        assert.equal(m.inset, 'none', what);
+        near(m.start, 0, what);
+        near(m.end, 0, what);
+      });
+    });
+  });
+
+  void test('alignment: a resize handle is centred on the line it moves', async () => {
+    await onPage('default', async (page) => {
+      const centre = (selector: string) =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          });
+      const edges = (selector: string) =>
+        page
+          .locator(selector)
+          .first()
+          .evaluate((el) => {
+            const { left, right, top, bottom } = el.getBoundingClientRect();
+            return { left, right, top, bottom };
+          });
+      const line = '#root [data-slot="resize-handle-line"]';
+
+      const splits = (['horizontal', 'vertical'] as const).flatMap((direction) =>
+        ['none', 'sm', 'md'].map((gap) => ({ direction, gap })),
+      );
+      await mapInSequence(splits, async ({ direction, gap }) => {
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await renderFixture(page, 'resizable-split', { props: { direction, gap } });
+        const at = await centre(line);
+        const primary = await edges('#root [data-slot="resizable-split-primary"]');
+        const secondary = await edges('#root [data-slot="resizable-split-secondary"]');
+        const what = `resizable-split ${direction} gap ${gap}`;
+        if (direction === 'horizontal') near(at.x, (primary.right + secondary.left) / 2, what);
+        else near(at.y, (primary.bottom + secondary.top) / 2, what);
+      });
+
+      // An attached panel ends in a 1px border and the handle line is 2px, so their centres are half a pixel apart.
+      const panelCases = [false, true].flatMap((attached) =>
+        ['start', 'end'].map((placement) => ({ attached, placement })),
+      );
+      await mapInSequence(panelCases, async (props) => {
+        await renderFixture(page, 'side-panel', {
+          props: { ...props, resizable: true, resizeLabel: 'Panel width' },
+        });
+        const panels = await page.evaluate(() =>
+          [...document.querySelectorAll('#root [data-slot="side-panel"]')].map((panel) => {
+            const box = panel.getBoundingClientRect();
+            const mark = panel
+              .querySelector('[data-slot="resize-handle-line"]')
+              ?.getBoundingClientRect();
+            const style = getComputedStyle(panel);
+            const at = mark ? mark.left + mark.width / 2 : 0;
+            const start = box.left + Number.parseFloat(style.borderLeftWidth) / 2;
+            const end = box.right - Number.parseFloat(style.borderRightWidth) / 2;
+            return { at, edge: at - box.left < box.width / 2 ? start : end };
+          }),
+        );
+        const what = `side-panel ${JSON.stringify(props)}`;
+        assert.ok(panels.length > 0, `${what}: no panel`);
+        for (const { at, edge } of panels) near(at, edge, what);
+      });
+    });
+  });
+
+  void test('focus ring: hugs one control and never surrounds a region with controls', async () => {
+    await onPage('default', async (page) => {
+      const found = await mapInSequence(PUBLIC_IDS, async (id) => {
+        await renderFixture(page, id);
+        const problems = await page.evaluate(measureFocus, RING_REACH_PX);
+        return problems.map((problem) => `${id}: ${problem}`);
+      });
+      assert.deepEqual(found.flat(), []);
+      // The rows of this area gain a control each at run time, while it overflows.
+      await renderFixture(page, 'scroll-area', { ex: 'controls' });
+      await page.locator('#root [data-slot="scroll-area-demo-edit"]').click();
+      await page.locator('#root [data-slot="scroll-area-demo-rename"]').first().waitFor();
+      await page.waitForTimeout(50);
+      assert.deepEqual(await page.evaluate(measureFocus, RING_REACH_PX), []);
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    void test(`focus ring: focus is one line on every component [${theme}]`, async () => {
+      if (!harness) throw new Error('harness is not started');
+      const page = await harness.newPage({ theme, reducedMotion: true });
+      try {
+        const found = await mapInSequence(fixtureIds(), async (id) => {
+          // Examples hold the variants and states; the lines are the same tokens in dark, so there the default case is enough.
+          const examples = theme === 'light' ? await exampleKeys(page, id) : [];
+          return mapInSequence([undefined, ...examples], async (ex) => {
+            await renderFixture(page, id, ex === undefined ? {} : { ex });
+            const problems = await page.evaluate(measureFocusLines, ex === undefined);
+            return problems.map((problem) => `${id} (${ex ?? 'default'}): ${problem}`);
+          });
+        });
+        assert.deepEqual(found.flat(2), []);
+      } finally {
+        await page.close();
+      }
+    });
+  }
+
+  void test('focus ring: forced colours keep an outline on every tab stop', async () => {
+    await onPage('default', async (page) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      const found = await mapInSequence(fixtureIds(), async (id) => {
+        await renderFixture(page, id);
+        const bare = await page.evaluate(() => {
+          const root = document.getElementById('root');
+          const stops = [
+            ...document.querySelectorAll<HTMLElement>(
+              '#root :is(a[href], button, input, select, textarea, summary, [tabindex])',
+            ),
+          ].filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.checkVisibility());
+          const asKeyboard = { preventScroll: true, focusVisible: true };
+          return stops
+            .filter((el) => {
+              el.focus(asKeyboard);
+              if (document.activeElement !== el) return false;
+              const drawn: Element[] = [el, ...el.querySelectorAll('*')];
+              for (let up = el.parentElement; up && up !== root; up = up.parentElement)
+                drawn.push(up);
+              return drawn.every((one) => getComputedStyle(one).outlineStyle === 'none');
+            })
+            .map((el) => `${el.tagName.toLowerCase()}[data-slot="${el.dataset.slot ?? ''}"]`);
+        });
+        return bare.map((name) => `${id}: ${name}`);
+      });
+      assert.deepEqual(found.flat(), []);
+    });
+  });
+
+  void test('focus ring: a focused scroll region draws its ring inside its own edge', async () => {
+    await onPage('default', async (page) => {
+      await renderFixture(page, 'scroll-area', { ex: 'vertical' });
+      await page.keyboard.press('Tab');
+      const ring = await page.evaluate(() => {
+        const area = document.querySelector('#root [data-slot="scroll-area"]');
+        return {
+          focused: document.activeElement?.getAttribute('data-slot'),
+          own: document.activeElement ? getComputedStyle(document.activeElement).boxShadow : '',
+          frame: area ? getComputedStyle(area, '::after').boxShadow : '',
+        };
+      });
+      assert.equal(ring.focused, 'scroll-area-viewport');
+      assert.match(ring.frame, /0px 0px 0px 2px inset/);
+      assert.doesNotMatch(ring.own, /[1-9]\d*px(?! inset)/);
+    });
+  });
+});
+
+/** `caustic audit` on two pages of tests/support/audit: one breaks every rule once, one differs only on purpose. */
+void describe('caustic audit', () => {
+  let server: Server | undefined;
+  let origin = '';
+
+  before(async () => {
+    server = createServer((request, response) => {
+      const name = /^\/(broken|intended)$/.exec(request.url ?? '')?.[1];
+      response.statusCode = name ? 200 : 404;
+      response.setHeader('content-type', 'text/html');
+      response.end(name ? readFileSync(join(testsDir, `support/audit/${name}.html`)) : '');
+    });
+    const listening = once(server, 'listening');
+    server.listen(0, '127.0.0.1');
+    await listening;
+    const address = server.address();
+    if (typeof address !== 'object' || address === null)
+      throw new Error('the test server has no port');
+    origin = `http://127.0.0.1:${address.port}`;
+  });
+
+  after(() => {
+    server?.close();
+  });
+
+  /** Runs the CLI as a process of its own, so the server above can answer it. */
+  async function audit(...args: string[]): Promise<{ status: number; findings: string[] }> {
+    const bin = join(repoRoot, 'packages/cli/src/bin.ts');
+    const { status, stdout } = await new Promise<{ status: number; stdout: string }>((resolve) => {
+      const child = execFile(
+        process.execPath,
+        [
+          '--no-deprecation',
+          '--import',
+          'tsx',
+          bin,
+          'audit',
+          origin,
+          '--advisory',
+          '--json',
+          ...args,
+        ],
+        { cwd: repoRoot },
+        (_error, text) => resolve({ status: child.exitCode ?? -1, stdout: text }),
+      );
+    });
+    const out: unknown = JSON.parse(stdout);
+    const findings = isRecord(out) && Array.isArray(out.findings) ? out.findings : [out];
+    return {
+      status,
+      findings: findings.map((f: unknown) =>
+        isRecord(f) && Array.isArray(f.themes)
+          ? `${String(f.rule)} ${String(f.selector)} ${f.themes.join('+')}`
+          : JSON.stringify(f),
+      ),
+    };
+  }
+
+  void test('finds each fault on the broken page, once for both themes', async () => {
+    assert.deepEqual(await audit('--route', '/broken'), {
+      status: 1,
+      findings: [
+        'audit-axis-drift #drifted light+dark',
+        'audit-axis-drift #tall light+dark',
+        'audit-handle-offset #handle light+dark',
+        'audit-nested-outline #inner light+dark',
+        'audit-nested-outline #tile light+dark',
+        'audit-hidden-nav header > button:nth-child(1) light+dark',
+        'audit-chroma-area #hero light+dark',
+        'audit-region-focus #region light+dark',
+      ],
+    });
+  });
+
+  void test('stays silent on trees, indents, wrapped rows, centred text, grids, tables, virtual lists and real controls', async () => {
+    assert.deepEqual(await audit('--route', '/intended', '--theme', 'light'), {
+      status: 0,
+      findings: [],
+    });
+  });
 });

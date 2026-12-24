@@ -46,5 +46,20 @@ export const fixture: Fixture = defineFixture({
         </div>
       </>
     ),
+    // A ghost button has no face at rest, so its label takes the edge of the text above it (start) or of the row (end).
+    inset: () => (
+      <div className="grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text">
+        <p className="text-pretty">Three people can edit this file.</p>
+        <Button variant="ghost" inset="start" className="justify-self-start">
+          Manage access
+        </Button>
+        <div className="flex items-center justify-between">
+          <span>Version history</span>
+          <Button variant="ghost" size="sm" inset="end">
+            Show all
+          </Button>
+        </div>
+      </div>
+    ),
   },
 });

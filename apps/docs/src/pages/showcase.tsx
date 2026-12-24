@@ -165,7 +165,7 @@ export function ShowcasePage(): JSX.Element {
       className={
         fullscreen
           ? 'fixed inset-0 z-50 flex flex-col overflow-hidden bg-bg-sunken font-ui text-text'
-          : 'overflow-clip rounded-xl border border-border-subtle bg-bg-sunken font-ui text-text'
+          : 'overflow-clip rounded-xl bg-bg-sunken font-ui text-text'
       }
     >
       <AppShell
@@ -268,7 +268,7 @@ export function ShowcasePage(): JSX.Element {
 
           {/* Compact Nested Shell Quota Meter */}
           <div className="shrink-0 p-8">
-            <div className="grid gap-8 rounded-lg border border-border-subtle bg-surface p-12">
+            <div className="grid gap-8 rounded-lg bg-surface p-12">
               <div className="flex items-center justify-between gap-8">
                 <span className="text-caption font-medium text-text">Monthly events</span>
                 <span className="font-ui text-caption tabular-nums text-text-secondary">85%</span>
@@ -300,7 +300,7 @@ export function ShowcasePage(): JSX.Element {
               <LumenMark />
             </span>
             <span className="truncate text-small text-text-tertiary">{activeWorkspace.name}</span>
-            <ChevronRight className="size-icon-xs shrink-0 text-text-tertiary" />
+            <ChevronRight className="size-icon-small shrink-0 text-text-tertiary" />
             <span className="truncate text-small font-medium text-text">{activeScreenLabel}</span>
           </div>
 
@@ -333,7 +333,7 @@ export function ShowcasePage(): JSX.Element {
                   />
                 </div>
                 <Button
-                  variant="outline"
+                  variant="soft"
                   size="xs"
                   iconStart={<Minimize2 />}
                   onClick={() => setFullscreen(false)}
@@ -409,7 +409,7 @@ export function ShowcasePage(): JSX.Element {
           </div>
 
           <Button
-            variant="outline"
+            variant="soft"
             size="xs"
             iconStart={<Maximize2 />}
             onClick={() => setFullscreen(true)}

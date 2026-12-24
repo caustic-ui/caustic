@@ -42,14 +42,18 @@ const fixed = {
   border: 'Default line: field outlines, table rules and separators.',
   'border-strong':
     'Emphasized line: a focused edge, a selected outline or a divider that must stay visible.',
+  'field-edge':
+    'Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.',
+  'tray-edge':
+    'Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark.',
   'fill-hover':
     'Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.',
   'fill-pressed': 'Surface-composited opaque pressed fill adapted to the parent surface.',
   'fill-selected':
     'Surface-composited opaque selection fill for a selected row, item or tab adapted to the parent surface.',
-  'focus-ring': 'Outer ring of a keyboard-focused control.',
-  'focus-field-border': 'Crisp mid-neutral hairline edge of a focused input field.',
-  'focus-field-halo': 'Soft translucent outer halo around a focused input field.',
+  'focus-ring': 'The 2px band that hugs a keyboard-focused control.',
+  'focus-field-border': 'Quiet 1px edge a text field keeps while it has focus.',
+  'focus-field-halo': 'Soft halo outside the edge of a focused text field.',
   'syntax-keyword': 'Language keywords in code, such as `if` and `return`.',
   'syntax-string': 'String and template literals in code.',
   'syntax-property': 'Property names and attributes in code.',

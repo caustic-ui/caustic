@@ -5,6 +5,8 @@ import {
   BANNED_WEIGHT_UTILS,
   CONTAINER_FULL_RADIUS_TAGS,
   DECORATIVE_BUTTON_TONES,
+  EMPHASIS_HEADING_TAGS,
+  EMPHASIS_WEIGHT_UTIL,
   FLOATING_SHADOW_RE,
   HAIRLINE_LENGTHS,
   HEADING_BALANCE_UTILS,
@@ -17,6 +19,7 @@ import {
   RAW_MEASURE_RE,
   RESTING_EDGE_RE,
   SPACE_CANONICAL_PX,
+  SPACE_ROLES,
   STAT_TABULAR_UTILS,
   gapPx,
   hasTopPadding,
@@ -25,6 +28,8 @@ import {
   isPlaceholderNonTokenClass,
   isSlotOverrideClass,
   isSurfaceOrWashBgClass,
+  surfaceInsetPx,
+  surfacePadMismatch,
   uniformPadPx,
   type Catalog,
   type CatalogComponent,
@@ -33,6 +38,7 @@ import {
 } from '@caustic-ui/catalog';
 import {
   arbitraryValue,
+  isMaskProperty,
   literalsIn,
   LENGTH_PROPS,
   looksLikeUtility,
@@ -40,21 +46,23 @@ import {
   splitVariants,
 } from './classes.ts';
 import { htmlAttributes, isPassThrough } from './html.ts';
-import type { RuleId, Severity } from './rules.ts';
+import type { RawFinding, RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
+import { guardOf, heaviestCompatible, isEmptyBranch } from './exclusive.ts';
+import {
+  bleedsByOwnPadding,
+  insetFor,
+  negativeMarginSide,
+  negativeMarginStyleSide,
+} from './ghost.ts';
+import { iconRoleMismatch } from './icon-role.ts';
+import { spaceRawStep, spaceRoleMisuse } from './space.ts';
+import { internalVariant, type SlotTest } from './css.ts';
+import { checkEmphasis } from './emphasis.ts';
+import { checkComposition } from './composition.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
-
-export type RawFinding = {
-  rule: RuleId;
-  severity: Severity;
-  line: number;
-  column: number;
-  snippet: string;
-  message: string;
-  fix: string;
-};
 
 export type BarrelResolution = {
   named: ReadonlyMap<string, string>;
@@ -162,12 +170,70 @@ const SEMANTIC_SPACE_VALUE = /^(?:px|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl)$/;
 const PRIMARY_SCOPE_INTRINSIC = new Set(['section', 'header', 'footer']);
 const MAX_CLASS_BRANCHES = 32;
 
+// token-literal: a stacking order other than these is a literal where a layer token (--cs-z-*) exists.
+const PLAIN_Z_INDEX = new Set([0, 1, -1]);
+const Z_INDEX_FIX =
+  'Use the layer token for the job: z-(--cs-z-sticky), z-(--cs-z-chrome), z-(--cs-z-popover), z-(--cs-z-dialog), z-(--cs-z-toast), or zIndex: "var(--cs-z-popover)" in style. Only 0, 1 and -1 may be literal.';
+/** The integer in `z-[60]`, `-z-[5]`, or `z-[ -2 ]`; undefined for any other utility (tokens, var() references). */
+function zIndexLiteral(utility: string): number | undefined {
+  const m = utility.match(/^(-?)z-\[\s*(-?\d+)\s*\]$/);
+  if (!m) return undefined;
+  const n = Number(m[2]);
+  return m[1] ? -n : n;
+}
+
+// class-variant-override: what a variant owns (fill, depth, ring, edge, radius, inner space) and what only places it.
+const VARIANT_OWNED_RE =
+  /^(?:bg-|shadow(?:-|$)|(?:inset-)?ring(?:-|$)|border(?:-|$)|rounded(?:-|$)|p[xytrblse]?-)/;
+const NOT_VARIANT_OWNED_RE =
+  /^(?:bg-(?:fixed|local|scroll|clip-|origin-|repeat|no-repeat|blend-|center|top|bottom|left|right|cover|contain|auto|size-|position-|none)|border-(?:solid|dashed|dotted|double|hidden|none|collapse|separate|spacing))/;
+/** Tags of inline text, where text-title* also sizes figures, codes and glyphs. */
+const INLINE_TEXT_TAGS = new Set([
+  'span',
+  'strong',
+  'b',
+  'em',
+  'code',
+  'kbd',
+  'time',
+  'data',
+  'output',
+]);
+/** Components whose variant="bare" has no padding, because the box around them sets it. */
+const BARE_WITHOUT_PADDING = new Set(['Textarea', 'PickerTrigger']);
+const PSEUDO_ELEMENT_VARIANTS = new Set([
+  'before',
+  'after',
+  'placeholder',
+  'file',
+  'marker',
+  'selection',
+  'first-letter',
+  'first-line',
+  'backdrop',
+]);
+/** A class that restyles what the component's variant prop owns, on the element itself and not only on focus. */
+function isVariantOwnedClass(t: ClassToken): boolean {
+  if (!VARIANT_OWNED_RE.test(t.utility) || NOT_VARIANT_OWNED_RE.test(t.utility)) return false;
+  return !t.variants.some(
+    (v) =>
+      v.includes('focus') ||
+      PSEUDO_ELEMENT_VARIANTS.has(v) ||
+      v.startsWith('*') ||
+      /^\[&[_>+~]/.test(v),
+  );
+}
+
 type ClassToken = { cls: string; at: number; variants: string[]; utility: string };
+
+/** Space roles (gap-header-body, mt-sections) are spacing too, whichever utility carries them. */
+const SPACE_ROLE_VALUES: ReadonlySet<string> = new Set(SPACE_ROLES);
 
 function isPositiveSpaceValue(value: string, allowSurface: boolean): boolean {
   if (value === '0' || value === 'auto' || value === 'reverse') return false;
   if (/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(value)) return Number(value) > 0;
   if ((allowSurface ? SEMANTIC_MARGIN_VALUE : SEMANTIC_SPACE_VALUE).test(value)) return true;
+  if (SPACE_ROLE_VALUES.has(value)) return true;
   if (/^\[.+\]$/.test(value)) {
     const inner = value.slice(1, -1).trim();
     if (inner.startsWith('-') || /^0(?:[a-z%]+)?$/i.test(inner)) return false;
@@ -336,6 +402,8 @@ export type CatalogIndex = {
   primaryScopeExports: Set<string>;
   floatingScopeExports: Set<string>;
   nonCardStructureExports: Set<string>;
+  /** Exports (components and parts) whose props include a `variant` axis. */
+  variantExports: Set<string>;
 };
 
 const CONTROL_EL_OVERRIDE: Record<string, string> = {
@@ -377,7 +445,10 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
   const primaryScopeExports = new Set<string>();
   const floatingScopeExports = new Set<string>();
   const nonCardStructureExports = new Set<string>();
+  const variantExports = new Set<string>();
   for (const comp of Object.values(catalog.components)) {
+    for (const [exp, props] of Object.entries(comp.exportProps ?? {}))
+      if (props.variant?.values?.length) variantExports.add(exp);
     byName.set(comp.name, comp);
     for (const e of [comp.name, ...(comp.exports ?? [])]) {
       if (!byExport.has(e)) byExport.set(e, comp);
@@ -403,6 +474,7 @@ export function indexCatalog(catalog: Catalog): CatalogIndex {
     primaryScopeExports,
     floatingScopeExports,
     nonCardStructureExports,
+    variantExports,
   };
 }
 
@@ -505,25 +577,6 @@ const OVERLAY_MODAL_TAGS = new Set([
 ]);
 const OVERLAY_PART_SUFFIX_RE = /^(?:Content|Body|Footer|Header|Portal|Overlay|Root|Panel|Dialog)$/;
 
-const literalKeyOf = (expr: ts.Expression): string | undefined => {
-  const e = unwrapExpr(expr);
-  if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return `s:${e.text}`;
-  if (ts.isNumericLiteral(e)) return `n:${e.text}`;
-  if (e.kind === ts.SyntaxKind.TrueKeyword) return 'b:true';
-  if (e.kind === ts.SyntaxKind.FalseKeyword) return 'b:false';
-  if (e.kind === ts.SyntaxKind.NullKeyword) return 'null';
-  return undefined;
-};
-
-const isNullishOrFalseExpr = (expr: ts.Expression): boolean => {
-  const e = unwrapExpr(expr);
-  return (
-    e.kind === ts.SyntaxKind.NullKeyword ||
-    e.kind === ts.SyntaxKind.FalseKeyword ||
-    (ts.isIdentifier(e) && e.text === 'undefined')
-  );
-};
-
 const isComponentHoc = (call: ts.CallExpression): boolean => {
   const callee = unwrapExpr(call.expression);
   const hocName = ts.isIdentifier(callee)
@@ -551,6 +604,25 @@ type PrimaryCount = { maxCount: number; buttons: Opening[] };
 const EMPTY_PRIMARY: PrimaryCount = { maxCount: 0, buttons: [] };
 const pickMaxPrimary = (a: PrimaryCount, b: PrimaryCount): PrimaryCount =>
   a.maxCount >= b.maxCount ? a : b;
+/** Primary buttons a set of siblings can show at the same time (see `heaviestCompatible`). */
+const concurrentPrimary = (
+  children: readonly ts.Node[],
+  count: (child: ts.Node) => PrimaryCount,
+): PrimaryCount => {
+  const items = children.map((child) => ({ guard: guardOf(child).guard, count: count(child) }));
+  const chosen = heaviestCompatible(
+    items.map((item) => ({ guard: item.guard, weight: item.count.maxCount })),
+  );
+  let maxCount = 0;
+  const buttons: Opening[] = [];
+  for (const i of chosen) {
+    const item = items[i];
+    if (!item) continue;
+    maxCount += item.count.maxCount;
+    buttons.push(...item.count.buttons);
+  }
+  return { maxCount, buttons };
+};
 
 type FnLike =
   | ts.FunctionDeclaration
@@ -618,6 +690,19 @@ const isDefaultExported = (n: ts.Node): boolean => {
   return ts.isExportAssignment(owner) && !owner.isExportEquals;
 };
 
+/**
+ * A top line that needs no top padding: a row of a fixed height that centres its content, the outline of a box (the line
+ * goes on along another side), or the edge of a pane that fills the space left and scrolls its own content.
+ */
+const isRowOrPaneEdge = (branch: ClassToken[]): boolean => {
+  const has = (re: RegExp) => branch.some((t) => t.variants.length === 0 && re.test(t.utility));
+  return (
+    (has(/^h-(?!auto$|full$|fit$|min$|max$)/) && has(/^(?:place-)?items-center$/)) ||
+    has(/^border-[selrx]$/) ||
+    (has(/^flex-1$/) && has(/^min-h-0$/))
+  );
+};
+
 /** `copied` matches the module specifiers of components copied into the app by `caustic add` (see check/index.ts). */
 export function analyzeFile(
   fileName: string,
@@ -625,6 +710,7 @@ export function analyzeFile(
   idx: CatalogIndex,
   theme: Theme | undefined,
   enabled: Set<RuleId>,
+  isCausticSlot: SlotTest,
   copied?: RegExp,
   resolveBarrel?: BarrelResolver,
 ): RawFinding[] {
@@ -1016,6 +1102,39 @@ export function analyzeFile(
       reportMotion(at, cls, `"${cls}"`, arb.value);
     }
   };
+  const checkSpaceRoles = (cls: string, utility: string, at: number) => {
+    const misuse = spaceRoleMisuse(utility);
+    if (misuse) {
+      const { role, family } = misuse;
+      report(
+        'space-role-misuse',
+        at,
+        cls,
+        family === 'gap'
+          ? `"${cls}" puts the inset role ${role} in a gap: ${role} pads a box, it does not space siblings.`
+          : `"${cls}" puts the gap role ${role} in a padding: ${role} spaces siblings, it does not pad a box.`,
+        family === 'gap'
+          ? `Keep ${role} for the padding of its box (p-${role}) and space the children with the gap role that names their relationship (gap-fields, gap-blocks, gap-cards). \`npx @caustic-ui/cli grammar\` lists every role and its kind.`
+          : `Keep ${role} for the gap between siblings (gap-${role}) and pad the box with the inset role that names it (p-card, p-dialog, p-popover). \`npx @caustic-ui/cli grammar\` lists every role and its kind.`,
+      );
+    }
+    const raw = spaceRawStep(utility);
+    if (raw) {
+      const prefix = utility.slice(0, utility.lastIndexOf('-'));
+      const roleKind =
+        raw.family === 'gap' ? 'gap' : raw.family === 'inset' ? 'inset' : 'gap or inset';
+      const candidates = raw.roles.map((role) => `${prefix}-${role}`).join(', ');
+      report(
+        'space-raw-step',
+        at,
+        cls,
+        `"${cls}" is a raw spacing step; it keeps its size in every theme and density and does not say what the space is for.`,
+        raw.roles.length > 0
+          ? `Name the relationship this space shows and use the role for it. ${roleKind[0]?.toUpperCase() ?? ''}${roleKind.slice(1)} roles with the same default size: ${candidates}. Take one only if it names this relationship; the same size is not a reason to pick it. \`npx @caustic-ui/cli grammar\` lists every role.`
+          : `Name the relationship this space shows and use the role for it; no ${roleKind} role has this default size, so the size changes with the role. \`npx @caustic-ui/cli grammar\` lists every role.`,
+      );
+    }
+  };
   const checkClassToken = (
     cls: string,
     at: number,
@@ -1058,7 +1177,10 @@ export function analyzeFile(
             /^(content|font-family|grid-template-areas|grid-area|transition-property|will-change|(?:-webkit-)?mask-image)$/.test(
               arb.property,
             ));
-        const lits = literalsIn(arb.value, { namedColors: !textual });
+        const lits = literalsIn(arb.value, {
+          namedColors: !textual,
+          mask: isMaskProperty(arb.property ?? root),
+        });
         const tokenised = arb.property
           ? TOKENISED_PROPERTY.test(arb.property)
           : TOKENISED_ROOT.test(root);
@@ -1073,13 +1195,16 @@ export function analyzeFile(
       }
     }
     checkMotionClass(cls, utility, arb, at);
+    const z = zIndexLiteral(utility);
+    if (z !== undefined && !PLAIN_Z_INDEX.has(z))
+      report('token-literal', at, cls, `"${cls}" hard-codes the stacking order ${z}.`, Z_INDEX_FIX);
     if (BANNED_WEIGHT_UTILS.has(utility)) {
       report(
         'typo-semibold-banned',
         at,
         cls,
         `"${cls}" uses ${utility}, which is disallowed in Caustic typography.`,
-        'Use font-medium (500) for labels and emphasis, or font-normal (400) for headings, body copy, and stats.',
+        'Use font-medium (500) for labels, font-normal (400) for headings, body copy, and stats, or font-emphasis for emphasised words inside body text.',
       );
     }
     if (RAW_MEASURE_RE.test(utility)) {
@@ -1126,6 +1251,7 @@ export function analyzeFile(
         `Snap to the Polar canonical ladder: ${SPACE_CANONICAL_PX.join(', ')}. ${px} sits between ${down} and ${up}: round up to ${up}, or down to ${down} when the box has a fixed height or must not grow.`,
       );
     }
+    if (usesCaustic) checkSpaceRoles(cls, utility, at);
     if (utility === 'box-content') {
       report(
         'geometry-slot-override',
@@ -1206,6 +1332,36 @@ export function analyzeFile(
       if (m.index + m[0].length === s.length && !wholeEnd) continue; // glued to a ${…} after it
       checkClassToken(m[0], base + m.index, inDisabledCtx, disabledOnly);
     }
+  };
+  /**
+   * css-component-override in classes: a variant that selects a Caustic part (`[&_[data-slot=table-cell]]:px-0`). Only a class
+   * list can hold such a variant, so every string of the file is read, also one that is exported or passed on. The classes
+   * of one string that restyle the same part are one finding.
+   */
+  const checkInternalVariants = (
+    s: string,
+    base: number,
+    wholeStart: boolean,
+    wholeEnd: boolean,
+  ) => {
+    if (!enabled.has('css-component-override') || !/data-\[?slot|\.cs-/.test(s)) return;
+    const parts = new Map<string, { at: number; selector: string; classes: string[] }>();
+    for (const t of parseClassTokens(s, base, wholeStart, wholeEnd)) {
+      const selector = internalVariant(t.variants, t.utility, isCausticSlot);
+      if (selector === undefined) continue;
+      const part = /slot[~|^$*]?=["']?([\w-]+)/.exec(selector)?.[1] ?? selector;
+      const hit = parts.get(part) ?? { at: t.at, selector, classes: [] };
+      hit.classes.push(t.cls);
+      parts.set(part, hit);
+    }
+    for (const { at, selector, classes } of parts.values())
+      report(
+        'css-component-override',
+        at,
+        classes.join(' '),
+        `The variant "${selector}" reaches into Caustic component internals.`,
+        'Use a component prop (variant, tone, size, radius) or the className of the part itself. If the component has neither, the look is not its API: ask for it upstream instead of selecting the part.',
+      );
   };
   const visitClassExpr = (
     e: ts.Node | undefined,
@@ -1485,29 +1641,103 @@ export function analyzeFile(
     return [[]];
   };
 
+  /** Whether every part of a class list can be read in this file, so that a class it does not have is really missing. */
+  const classesComplete = (e: ts.Node | undefined, seenIds: Set<string> = new Set()): boolean => {
+    if (!e) return true;
+    if (ts.isStringLiteralLike(e)) return true;
+    if (ts.isTemplateExpression(e))
+      return e.templateSpans.every((span) => classesComplete(span.expression, seenIds));
+    if (
+      ts.isJsxExpression(e) ||
+      ts.isParenthesizedExpression(e) ||
+      ts.isAsExpression(e) ||
+      ts.isSatisfiesExpression(e) ||
+      ts.isNonNullExpression(e)
+    )
+      return classesComplete(e.expression, seenIds);
+    if (ts.isIdentifier(e)) {
+      if (e.text === 'undefined') return true;
+      const resolved = seenIds.has(e.text) ? undefined : constExprs.get(e.text);
+      return resolved !== undefined && classesComplete(resolved, new Set(seenIds).add(e.text));
+    }
+    if (ts.isElementAccessExpression(e) || ts.isPropertyAccessExpression(e)) {
+      const hit = lookupObjectProps(e.expression, accessKeyOf(e), seenIds);
+      return !!hit?.props.length && hit.props.every((x) => classesComplete(x, hit.nextSeen));
+    }
+    if (ts.isConditionalExpression(e))
+      return classesComplete(e.whenTrue, seenIds) && classesComplete(e.whenFalse, seenIds);
+    if (ts.isBinaryExpression(e))
+      return (
+        (e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
+          classesComplete(e.left, seenIds)) &&
+        classesComplete(e.right, seenIds)
+      );
+    if (ts.isArrayLiteralExpression(e)) return e.elements.every((x) => classesComplete(x, seenIds));
+    if (ts.isCallExpression(e))
+      return (
+        ts.isIdentifier(e.expression) &&
+        CLASS_FNS.has(e.expression.text) &&
+        e.arguments.every((x) => classesComplete(x, seenIds))
+      );
+    return (
+      ts.isObjectLiteralExpression(e) ||
+      e.kind === ts.SyntaxKind.NullKeyword ||
+      e.kind === ts.SyntaxKind.FalseKeyword
+    );
+  };
+  /**
+   * A title size on something that is no heading: a square of a fixed size (a monogram), or inline text such as a figure or
+   * a code. Balancing changes nothing in an inline box. A span in a heading, with a block display, or with a written-out
+   * phrase still counts as one.
+   */
+  const isFigure = (owner: { tag?: string | undefined; o: Opening }, branch: ClassToken[]) => {
+    const has = (re: RegExp) => branch.some((t) => t.variants.length === 0 && re.test(t.utility));
+    if (has(/^size-/)) return true;
+    if (owner.tag === undefined || !INLINE_TEXT_TAGS.has(owner.tag)) return false;
+    if (has(/^(?:block|inline-block|flex|inline-flex|grid|inline-grid)$/)) return false;
+    const el = elementOf(owner.o);
+    if (ts.isJsxElement(el)) {
+      if (el.children.some((c) => ts.isJsxText(c) && /\S\s+\S/.test(c.text))) return false;
+    }
+    for (let n: ts.Node | undefined = el.parent; n; n = n.parent)
+      if (ts.isJsxElement(n) && /^h[1-6]$/.test(tagText(n.openingElement.tagName))) return false;
+    return true;
+  };
+  // A class string shared through a const, or read again in another branch, is one place: it is reported once per rule.
+  const reportedAt = new Set<string>();
+  const reportOnce = (...args: Parameters<typeof report>) => {
+    const key = `${args[0]}:${args[1]}`;
+    if (reportedAt.has(key)) return;
+    reportedAt.add(key);
+    report(...args);
+  };
   const checkElementClasses = (
     init: ts.JsxAttributeValue,
-    owner: { tag?: string | undefined; exp?: string | undefined },
+    owner: { tag?: string | undefined; exp?: string | undefined; o: Opening },
   ) => {
     const needMargin = usesCaustic && enabled.has('layout-sibling-margin');
     const needDepth = enabled.has('geometry-depth-double');
     const needBoundaryDouble = enabled.has('geometry-boundary-double');
     const needProx = enabled.has('layout-proximity');
+    const needSurfaceInset = usesCaustic && enabled.has('space-surface-inset');
     const needHairline = enabled.has('layout-hairline-padding');
     const needFullRadius = enabled.has('geometry-container-full-radius');
     const needHeadingBal = enabled.has('typo-heading-balance');
     const needKicker = enabled.has('typo-kicker-tracking');
     const needStat = enabled.has('typo-stat-tabular');
+    const needEmphasis = usesCaustic && enabled.has('typo-semibold-banned');
     if (
       !needMargin &&
       !needDepth &&
       !needBoundaryDouble &&
       !needProx &&
+      !needSurfaceInset &&
       !needHairline &&
       !needFullRadius &&
       !needHeadingBal &&
       !needKicker &&
-      !needStat
+      !needStat &&
+      !needEmphasis
     )
       return;
     const branches = collectClassBranches(init, false);
@@ -1531,12 +1761,14 @@ export function analyzeFile(
           if (reported.has(key)) continue;
           if (t.variants.some((v) => v === 'before' || v === 'after')) continue;
           if (t.utility.startsWith('-')) continue;
+          // A margin put on a Caustic part from outside is css-component-override, not the space of this element's siblings.
+          if (internalVariant(t.variants, t.utility, isCausticSlot) !== undefined) continue;
           const spaceMatch = t.utility.match(/^space-[xy]-(.+)$/);
           if (spaceMatch) {
             const val = spaceMatch[1] ?? '';
             if (isPositiveSpaceValue(val, false)) {
               reported.add(key);
-              report(
+              reportOnce(
                 'layout-sibling-margin',
                 t.at,
                 t.cls,
@@ -1563,7 +1795,7 @@ export function analyzeFile(
             continue;
           }
           reported.add(key);
-          report(
+          reportOnce(
             'layout-sibling-margin',
             t.at,
             t.cls,
@@ -1580,7 +1812,7 @@ export function analyzeFile(
         const edge = unprefixed.find((t) => RESTING_EDGE_RE.test(t.utility));
         const elevation = unprefixed.find((t) => FLOATING_SHADOW_RE.test(t.utility));
         if (edge && elevation) {
-          report(
+          reportOnce(
             'geometry-depth-double',
             elevation.at,
             `${edge.cls} ${elevation.cls}`,
@@ -1601,7 +1833,7 @@ export function analyzeFile(
           (t) => t.utility === 'border-0' || t.utility === 'border-none',
         );
         if (surface && borderCue && !(borderReset && borderReset.at > borderCue.at)) {
-          report(
+          reportOnce(
             'geometry-boundary-double',
             Math.max(surface.at, borderCue.at),
             `${surface.cls} ${borderCue.cls}`,
@@ -1619,16 +1851,17 @@ export function analyzeFile(
         let maxGap: { px: number; t: ClassToken } | null = null;
         let minPad: { px: number; t: ClassToken } | null = null;
         const negBleeds = new Set<number>();
+        const surfaceInset = surfaceInsetPx(rest.map((t) => t.utility));
         for (const t of rest) {
           const bleed = t.utility.match(/^-m-(\d+)$/);
           if (bleed) negBleeds.add(Number(bleed[1]));
-          const g = gapPx(t.utility);
+          const g = gapPx(t.utility, surfaceInset);
           if (g !== null && (maxGap === null || g > maxGap.px)) maxGap = { px: g, t };
-          const p = uniformPadPx(t.utility);
+          const p = uniformPadPx(t.utility, surfaceInset);
           if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, t };
         }
         if (maxGap && minPad && maxGap.px > minPad.px && !negBleeds.has(minPad.px)) {
-          report(
+          reportOnce(
             'layout-proximity',
             maxGap.t.at,
             `${maxGap.t.cls} ${minPad.t.cls}`,
@@ -1640,7 +1873,28 @@ export function analyzeFile(
       }
     }
 
-    if (needHairline && owner.exp !== 'Separator') {
+    if (needSurfaceInset) {
+      for (const branch of branches) {
+        const rest = branch.filter((t) => t.variants.length === 0);
+        const mismatch = surfacePadMismatch(rest.map((t) => t.utility));
+        const stated = rest.findLast((t) => t.utility.startsWith('surface-inset-'));
+        if (!mismatch || !stated) continue;
+        const sizes = mismatch.at
+          .map((m) => `${m.density} inset ${m.insetPx}px, padding ${m.padPx}px`)
+          .join('; ');
+        reportOnce(
+          'space-surface-inset',
+          stated.at,
+          `${stated.cls} ${mismatch.pad}`,
+          `"${stated.cls}" does not match its padding "${mismatch.pad}" (${sizes}), so the space between its parts is a share of an inset it does not have.`,
+          'Pad the surface with p-surface, or with the inset role that has the same size in every density (p-card for 24, p-card-sm or p-popover for 16).',
+        );
+        break;
+      }
+    }
+
+    // The cells of a table row hold its padding, and a class list with a part this file does not state may hold it too.
+    if (needHairline && owner.exp !== 'Separator' && owner.tag !== 'tr' && classesComplete(init)) {
       for (const branch of branches) {
         const bareBorderT = branch.find((t) => t.utility === 'border-t' && t.variants.length === 0);
         if (!bareBorderT) continue;
@@ -1648,8 +1902,8 @@ export function analyzeFile(
           (t) => t.utility === 'h-px' || t.utility === 'h-0' || t.utility === 'h-[1px]',
         );
         const hasPad = branch.some((t) => hasTopPadding(t.utility));
-        if (!isHairlinePrimitive && !hasPad) {
-          report(
+        if (!isHairlinePrimitive && !hasPad && !isRowOrPaneEdge(branch)) {
+          reportOnce(
             'layout-hairline-padding',
             bareBorderT.at,
             bareBorderT.cls,
@@ -1673,7 +1927,7 @@ export function analyzeFile(
             !t.variants.some((v) => v === 'before' || v === 'after'),
         );
         if (full) {
-          report(
+          reportOnce(
             'geometry-container-full-radius',
             full.at,
             full.cls,
@@ -1688,8 +1942,12 @@ export function analyzeFile(
     if (needHeadingBal) {
       for (const branch of branches) {
         const heading = branch.find((t) => HEADING_ROLE_RE.test(t.utility));
-        if (heading && !branch.some((t) => HEADING_BALANCE_UTILS.has(t.utility))) {
-          report(
+        if (
+          heading &&
+          !branch.some((t) => HEADING_BALANCE_UTILS.has(t.utility)) &&
+          !isFigure(owner, branch)
+        ) {
+          reportOnce(
             'typo-heading-balance',
             heading.at,
             heading.cls,
@@ -1705,7 +1963,7 @@ export function analyzeFile(
       for (const branch of branches) {
         const upper = branch.find((t) => t.utility === 'uppercase');
         if (upper && !branch.some((t) => KICKER_TRACKING_UTILS.has(t.utility))) {
-          report(
+          reportOnce(
             'typo-kicker-tracking',
             upper.at,
             upper.cls,
@@ -1717,11 +1975,31 @@ export function analyzeFile(
       }
     }
 
+    if (needEmphasis) {
+      for (const branch of branches) {
+        const strong = branch.find((t) => t.utility === EMPHASIS_WEIGHT_UTIL);
+        if (!strong) continue;
+        const heading = branch.find((t) => HEADING_ROLE_RE.test(t.utility));
+        const control =
+          (owner.tag !== undefined && EMPHASIS_HEADING_TAGS.has(owner.tag)) ||
+          owner.exp === 'Button';
+        if (!heading && !control) continue;
+        reportOnce(
+          'typo-semibold-banned',
+          strong.at,
+          strong.cls,
+          `"${strong.cls}" sits on ${heading ? `a heading ("${heading.cls}")` : `<${owner.exp ?? owner.tag}>`}; the emphasis weight is for words inside body text.`,
+          'Use font-normal (400) or font-medium (500). If a heading cannot show the difference with those, keep it and add "caustic-disable-next-line typo-semibold-banned: <reason>".',
+        );
+        break;
+      }
+    }
+
     if (needStat) {
       for (const branch of branches) {
         const stat = branch.find((t) => t.utility === 'text-stat');
         if (stat && !branch.some((t) => STAT_TABULAR_UTILS.has(t.utility))) {
-          report(
+          reportOnce(
             'typo-stat-tabular',
             stat.at,
             stat.cls,
@@ -1757,6 +2035,27 @@ export function analyzeFile(
       const key = ts.isIdentifier(p.name) || ts.isStringLiteral(p.name) ? p.name.text : undefined;
       if (!key || key.startsWith('--')) continue; // custom properties carry runtime data: allowed
       const v = unwrapExpr(p.initializer);
+      if (key === 'zIndex' || key === 'z-index') {
+        const z = ts.isNumericLiteral(v)
+          ? Number(v.text)
+          : ts.isPrefixUnaryExpression(v) &&
+              v.operator === ts.SyntaxKind.MinusToken &&
+              ts.isNumericLiteral(v.operand)
+            ? -Number(v.operand.text)
+            : (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v)) &&
+                /^\s*-?\d+\s*$/.test(v.text)
+              ? Number(v.text)
+              : undefined;
+        if (z !== undefined && !PLAIN_Z_INDEX.has(z))
+          report(
+            'token-literal',
+            p.getStart(),
+            p.getText(sf),
+            `Inline style zIndex hard-codes the stacking order ${z}.`,
+            Z_INDEX_FIX,
+          );
+        continue;
+      }
       if (MOTION_STYLE_TIME.test(key) || MOTION_STYLE_CURVE.test(key)) {
         if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))
           reportMotion(p.getStart(), p.getText(sf), `Inline style ${key}`, v.text);
@@ -1772,10 +2071,13 @@ export function analyzeFile(
       }
       let lits: string[] = [];
       if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))
-        lits = literalsIn(v.text, { namedColors: !NON_COLOR_PROPS.has(key) });
+        lits = literalsIn(v.text, {
+          namedColors: !NON_COLOR_PROPS.has(key),
+          mask: isMaskProperty(key),
+        });
       else if (ts.isTemplateExpression(v))
         lits = [v.head.text, ...v.templateSpans.map((s) => s.literal.text)].flatMap((t) =>
-          literalsIn(t, { namedColors: false }),
+          literalsIn(t, { namedColors: false, mask: isMaskProperty(key) }),
         );
       else if (LENGTH_PROPS.has(key)) {
         const num = ts.isNumericLiteral(v)
@@ -1930,16 +2232,15 @@ export function analyzeFile(
         parentTest(comp, allowed),
         importsParent ? 'no' : 'unknown',
       );
-      if (ctx !== 'yes') {
+      // Unknown context stays silent. The parent is then in another file, or a component in between may take the part; the
+      // finding could name neither, so there is nothing to act on.
+      if (ctx === 'no') {
         report(
           'compose-outside-parent',
           o.getStart(),
           firstLine(o.getText(sf)),
-          ctx === 'no'
-            ? `<${exp}> is rendered outside <${comp.name}>.`
-            : `<${exp}> has no <${comp.name}> around it in this file; it may be composed in another file or by another component.`,
+          `<${exp}> is rendered outside <${comp.name}>.`,
           `Render it inside <${comp.name}>${part.parent !== comp.name ? ` (in <${part.parent}>)` : ''}. See \`${run(`show ${comp.id}`)}\` for the parts.`,
-          ctx === 'no' ? undefined : 'advisory',
         );
       }
     }
@@ -1958,15 +2259,23 @@ export function analyzeFile(
               node.getStart(),
               firstLine(o.getText(sf)),
               `<${exp} tone="${value}"> uses a status color for an interactive button.`,
-              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "outline", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
+              'Keep buttons neutral ink (omit tone or tone="neutral") with variant="solid", "soft", or "ghost"; reserve tone="danger" for destructive actions and put status tones on Badge or Alert.',
             );
           }
         }
       }
     }
 
-    // layout-card-in-card
-    if (idx.cardExports.has(exp) && enabled.has('layout-card-in-card')) {
+    // layout-card-in-card. A Card without a variant inside a surface is ghost (EL2): no fill, no line, no padding, so it groups
+    // content without a second box.
+    const variantAttr = attrNamed(o, 'variant');
+    const ghostCard =
+      exp === 'Card' &&
+      (variantAttr
+        ? stringValues(variantAttr).length > 0 &&
+          stringValues(variantAttr).every((v) => v.value === 'ghost')
+        : !o.attributes.properties.some(ts.isJsxSpreadAttribute));
+    if (idx.cardExports.has(exp) && !ghostCard && enabled.has('layout-card-in-card')) {
       let enclosingCard: string | undefined;
       const cardAncestorTest = (ancestor: Opening): Step => {
         const aExp = resolveTag(ancestor.tagName);
@@ -1981,8 +2290,8 @@ export function analyzeFile(
           'layout-card-in-card',
           o.getStart(),
           firstLine(o.getText(sf)),
-          `<${exp}> is nested inside <${enclosingCard ?? 'Card'}>.`,
-          'Do not nest cards inside cards. Separate inner groups with spacing (gap-16 / gap-24), a 1px hairline divider (border-t border-border-subtle pt-24), or a recessed tray (bg-bg-sunken p-4 gap-4) wrapping sibling cards.',
+          `<${exp}> is nested inside <${enclosingCard ?? 'Card'}> and draws a second box.`,
+          'Leave variant unset on the inner Card (it is ghost there) and keep gap-sections above it, or separate the groups with a hairline divider (gap-divider border-t border-border-subtle pt-divider) or a recessed tray of sibling cards (bg-bg-sunken p-tray gap-bento-tiles).',
         );
       }
     }
@@ -2240,6 +2549,41 @@ export function analyzeFile(
     }
     ts.forEachChild(node, (ch) => collectReturnExprs(ch, out));
   };
+  /**
+   * Whether every item a list callback draws has a primary button. `false` when an item can also be drawn without one
+   * (`item.main ? <Button> : <Button variant="soft">`): the list then picks the item that gets it, and how many it picks is
+   * in the data. An item that draws nothing on the other side does not count as a choice.
+   */
+  const everyItemPrimary = (n: ts.Node, hasPrimary: (n: ts.Node) => boolean): boolean => {
+    const every = (branches: readonly ts.Expression[]) =>
+      branches.filter((e) => !isEmptyBranch(e)).every((e) => everyItemPrimary(e, hasPrimary));
+    if (ts.isBlock(n)) {
+      const returned: ts.Expression[] = [];
+      collectReturnExprs(n, returned);
+      return every(returned);
+    }
+    if (ts.isConditionalExpression(n)) return every([n.whenTrue, n.whenFalse]);
+    if (ts.isParenthesizedExpression(n)) return everyItemPrimary(n.expression, hasPrimary);
+    if (!hasPrimary(n)) return false;
+    if (ts.isJsxExpression(n)) return !!n.expression && everyItemPrimary(n.expression, hasPrimary);
+    if (ts.isJsxFragment(n)) return n.children.some((c) => everyItemPrimary(c, hasPrimary));
+    if (ts.isJsxElement(n) && n.children.some(hasPrimary))
+      return n.children.some((c) => everyItemPrimary(c, hasPrimary));
+    return true;
+  };
+  /** A list repeats the primary buttons of its item, so one per item is already two. */
+  const perItem = (
+    inner: PrimaryCount,
+    body: ts.Node | undefined,
+    hasPrimary: (n: ts.Node) => boolean,
+  ): PrimaryCount =>
+    inner.maxCount > 0 && body && everyItemPrimary(body, hasPrimary)
+      ? { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons }
+      : inner;
+  // Siblings whose conditions exclude each other (`{step === 'a' && …}{step !== 'a' && …}`, `{ready && …}{!ready && …}`)
+  // never render together, so a set of siblings counts by the largest group that can render at the same time.
+  const countSiblings = (children: readonly ts.Node[], scopeRoot: ts.Node): PrimaryCount =>
+    concurrentPrimary(children, (child) => countPrimaryButtons(child, scopeRoot));
   const countPrimaryButtons = (node: ts.Node, scopeRoot: ts.Node): PrimaryCount => {
     if (ts.isJsxElement(node)) {
       if (node !== scopeRoot && primaryScopeName(node.openingElement)) return EMPTY_PRIMARY;
@@ -2254,7 +2598,7 @@ export function analyzeFile(
       } else {
         parts.push(countPrimaryButtons(node.openingElement.attributes, scopeRoot));
       }
-      for (const child of node.children) parts.push(countPrimaryButtons(child, scopeRoot));
+      parts.push(countSiblings(node.children, scopeRoot));
       return combinePrimary(parts);
     }
     if (ts.isJsxSelfClosingElement(node)) {
@@ -2272,8 +2616,7 @@ export function analyzeFile(
       }
       return combinePrimary(parts);
     }
-    if (ts.isJsxFragment(node))
-      return combinePrimary(node.children.map((c) => countPrimaryButtons(c, scopeRoot)));
+    if (ts.isJsxFragment(node)) return countSiblings(node.children, scopeRoot);
     if (ts.isJsxExpression(node))
       return node.expression ? countPrimaryButtons(node.expression, scopeRoot) : EMPTY_PRIMARY;
     if (ts.isJsxAttributes(node))
@@ -2314,9 +2657,9 @@ export function analyzeFile(
         node.arguments[0] &&
         (ts.isArrowFunction(node.arguments[0]) || ts.isFunctionExpression(node.arguments[0]))
       ) {
-        const inner = countPrimaryButtons(node.arguments[0].body, scopeRoot);
-        if (inner.maxCount > 0)
-          return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+        const { body } = node.arguments[0];
+        const inner = countPrimaryButtons(body, scopeRoot);
+        return perItem(inner, body, (n) => countPrimaryButtons(n, scopeRoot).maxCount > 0);
       }
       return EMPTY_PRIMARY;
     }
@@ -2346,7 +2689,7 @@ export function analyzeFile(
         extra.getStart(),
         firstLine(extra.getText(sf)),
         `Multiple primary solid <Button> actions (${maxCount}) inside the same <${scopeName}> scope.`,
-        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="outline", variant="soft", or variant="ghost".',
+        'Keep at most one non-danger solid <Button> per band (<section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, <DialogFooter>); step secondary actions down to variant="soft" or variant="ghost".',
       );
     }
   };
@@ -2398,69 +2741,6 @@ export function analyzeFile(
     seenVars: Set<string>;
     seenFns: Set<string>;
   };
-  type ExclusivityKey =
-    | { kind: 'bool'; key: string; want: boolean }
-    | { kind: 'eq'; key: string; value: string };
-
-  const normExprText = (expr: ts.Expression): string => expr.getText(sf).replace(/\s+/g, '');
-  const extractExclusivityKey = (
-    expr: ts.Expression,
-    negate = false,
-  ): ExclusivityKey | undefined => {
-    const e = unwrapExpr(expr);
-    if (ts.isPrefixUnaryExpression(e) && e.operator === ts.SyntaxKind.ExclamationToken) {
-      return extractExclusivityKey(e.operand, !negate);
-    }
-    if (ts.isBinaryExpression(e)) {
-      const op = e.operatorToken.kind;
-      if (
-        !negate &&
-        (op === ts.SyntaxKind.EqualsEqualsEqualsToken || op === ts.SyntaxKind.EqualsEqualsToken)
-      ) {
-        const rightLit = literalKeyOf(e.right);
-        if (rightLit !== undefined)
-          return { kind: 'eq', key: normExprText(unwrapExpr(e.left)), value: rightLit };
-        const leftLit = literalKeyOf(e.left);
-        if (leftLit !== undefined)
-          return { kind: 'eq', key: normExprText(unwrapExpr(e.right)), value: leftLit };
-      }
-      return undefined;
-    }
-    if (ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)) {
-      return { kind: 'bool', key: normExprText(e), want: !negate };
-    }
-    return undefined;
-  };
-  const unwrapConditionalNode = (
-    node: ts.Node,
-  ): { key?: ExclusivityKey; target: ts.Node } | undefined => {
-    let cur = node;
-    if (ts.isJsxExpression(cur)) {
-      if (!cur.expression) return undefined;
-      cur = cur.expression;
-    }
-    if (ts.isExpression(cur)) {
-      const unwrapped = unwrapExpr(cur);
-      if (
-        ts.isBinaryExpression(unwrapped) &&
-        unwrapped.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-      ) {
-        const key = extractExclusivityKey(unwrapped.left);
-        return key ? { key, target: unwrapped.right } : { target: unwrapped.right };
-      }
-      if (ts.isConditionalExpression(unwrapped)) {
-        if (isNullishOrFalseExpr(unwrapped.whenFalse)) {
-          const key = extractExclusivityKey(unwrapped.condition);
-          return key ? { key, target: unwrapped.whenTrue } : { target: unwrapped.whenTrue };
-        }
-        if (isNullishOrFalseExpr(unwrapped.whenTrue)) {
-          const key = extractExclusivityKey(unwrapped.condition, true);
-          return key ? { key, target: unwrapped.whenFalse } : { target: unwrapped.whenFalse };
-        }
-      }
-    }
-    return { target: cur };
-  };
 
   const lookupVarExprs = (name: string, bindings: ScopeBindings): ts.Expression[] | undefined => {
     for (let cur: ScopeBindings | undefined = bindings; cur; cur = cur.parent) {
@@ -2490,43 +2770,8 @@ export function analyzeFile(
     state: PrimaryState,
     bindings: ScopeBindings,
   ): PrimaryCount => {
-    const evalSiblings = (children: readonly ts.Node[], childState: PrimaryState): PrimaryCount => {
-      const unconditional: PrimaryCount[] = [];
-      const boolGroups = new Map<string, { t: PrimaryCount[]; f: PrimaryCount[] }>();
-      const eqGroups = new Map<string, Map<string, PrimaryCount[]>>();
-      for (const ch of children) {
-        const unwrapped = unwrapConditionalNode(ch);
-        if (!unwrapped) continue;
-        const res = evalCompExpr(unwrapped.target, childState, bindings);
-        if (res.maxCount === 0) continue;
-        const key = unwrapped.key;
-        if (!key) {
-          unconditional.push(res);
-        } else if (key.kind === 'bool') {
-          const grp = boolGroups.get(key.key) ?? { t: [], f: [] };
-          (key.want ? grp.t : grp.f).push(res);
-          boolGroups.set(key.key, grp);
-        } else {
-          const valMap = eqGroups.get(key.key) ?? new Map<string, PrimaryCount[]>();
-          const list = valMap.get(key.value) ?? [];
-          list.push(res);
-          valMap.set(key.value, list);
-          eqGroups.set(key.key, valMap);
-        }
-      }
-      const parts = [...unconditional];
-      for (const grp of boolGroups.values()) {
-        parts.push(pickMaxPrimary(combinePrimary(grp.t), combinePrimary(grp.f)));
-      }
-      for (const valMap of eqGroups.values()) {
-        let best = EMPTY_PRIMARY;
-        for (const list of valMap.values()) {
-          best = pickMaxPrimary(best, combinePrimary(list));
-        }
-        if (best.maxCount > 0) parts.push(best);
-      }
-      return combinePrimary(parts);
-    };
+    const evalSiblings = (children: readonly ts.Node[], childState: PrimaryState): PrimaryCount =>
+      concurrentPrimary(children, (child) => evalCompExpr(child, childState, bindings));
 
     if (ts.isJsxElement(node)) {
       const open = node.openingElement;
@@ -2644,9 +2889,14 @@ export function analyzeFile(
           const nextSeenFns = ts.isIdentifier(rawArg)
             ? new Set(state.seenFns).add(rawArg.text)
             : state.seenFns;
-          const inner = evalFnBody(cbFn, { ...state, seenFns: nextSeenFns }, bindings);
-          if (inner.maxCount > 0)
-            return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+          const itemState = { ...state, seenFns: nextSeenFns };
+          const inner = evalFnBody(cbFn, itemState, bindings);
+          const itemBindings = collectScopeBindings(cbFn, bindings);
+          return perItem(
+            inner,
+            cbFn.body,
+            (n) => evalCompExpr(n, itemState, itemBindings).maxCount > 0,
+          );
         }
         return EMPTY_PRIMARY;
       }
@@ -2758,8 +3008,8 @@ export function analyzeFile(
           'multi-primary-competition',
           extra.getStart(),
           firstLine(extra.getText(sf)),
-          `CG Emphasis Budget: ${scopeDesc} renders ${maxCount} simultaneous solid CTA buttons (<Button variant="solid"> / <IconButton variant="solid">); step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".`,
-          'Keep at most one solid primary CTA per render scope and step secondary or destructive triggers down to variant="outline", variant="soft", or variant="ghost".',
+          `CG Emphasis Budget: ${scopeDesc} renders ${maxCount} simultaneous solid CTA buttons (<Button variant="solid"> / <IconButton variant="solid">); step secondary or destructive triggers down to variant="soft" or variant="ghost".`,
+          'Keep at most one solid primary CTA per render scope and step secondary or destructive triggers down to variant="soft" or variant="ghost".',
         );
       }
     }
@@ -2947,8 +3197,134 @@ export function analyzeFile(
     );
   };
 
+  // ---- class-variant-override ----
+  // A class string shared through a const is reported once, at the const, not once per element that uses it.
+  const variantOverrideAt = new Set<number>();
+  const checkVariantOverride = (init: ts.JsxAttributeValue, o: Opening, exp: string) => {
+    if (!enabled.has('class-variant-override') || !idx.variantExports.has(exp)) return;
+    const variantAttr = attrNamed(o, 'variant');
+    const looks = variantAttr ? stringValues(variantAttr).map((v) => v.value) : [];
+    const padsItself =
+      BARE_WITHOUT_PADDING.has(exp) && looks.length > 0 && looks.every((v) => v === 'bare');
+    const seen = new Set<number>();
+    const owned: ClassToken[] = [];
+    for (const branch of collectClassBranches(init, false))
+      for (const t of branch)
+        if (padsItself && /^p[xytrblse]?-/.test(t.utility)) continue;
+        else if (!seen.has(t.at) && isVariantOwnedClass(t)) {
+          seen.add(t.at);
+          owned.push(t);
+        }
+    const first = owned.toSorted((a, b) => a.at - b.at)[0];
+    if (!first || variantOverrideAt.has(first.at)) return;
+    variantOverrideAt.add(first.at);
+    const classes = owned
+      .toSorted((a, b) => a.at - b.at)
+      .map((t) => t.cls)
+      .join(' ');
+    report(
+      'class-variant-override',
+      first.at,
+      classes,
+      `<${tagText(o.tagName)}> has a variant prop, and className restyles what it owns (${classes}).`,
+      `Choose the look with the variant, tone, size or radius prop (\`${run(`show ${idx.byExport.get(exp)?.id ?? '<id>'} --depth api`)}\`) and keep className for placement (w-*, self-*, col-span-*, order-*).`,
+    );
+  };
+
+  // ---- ghost-negative-margin ----
+  /** Button with a literal ghost variant, or IconButton with ghost or no variant. A toggle rests on a visible well. */
+  const isGhostControl = (o: Opening): boolean => {
+    const tag = resolveTag(o.tagName);
+    if (tag !== 'Button' && tag !== 'IconButton') return false;
+    if (attrNamed(o, 'pressed') || attrNamed(o, 'defaultPressed')) return false;
+    const variantAttr = attrNamed(o, 'variant');
+    if (variantAttr) {
+      const vals = stringValues(variantAttr);
+      return vals.length > 0 && vals.every((v) => v.value === 'ghost');
+    }
+    return tag === 'IconButton' && !attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a));
+  };
+  const checkGhostMargin = (o: Opening) => {
+    if (!enabled.has('ghost-negative-margin') || !isGhostControl(o)) return;
+    const moved = new Map<number, { text: string; side: 'start' | 'end' | 'both' }>();
+    const clsAttr = attrNamed(o, 'className');
+    if (clsAttr)
+      for (const branch of collectClassBranches(clsAttr.initializer, false))
+        for (const t of branch) {
+          if (t.variants.some((v) => v === 'before' || v === 'after')) continue;
+          const side = negativeMarginSide(t.utility);
+          if (side && bleedsByOwnPadding(t, branch)) continue;
+          if (side) moved.set(t.at, { text: t.cls, side });
+        }
+    const styleInit = attrNamed(o, 'style')?.initializer;
+    if (styleInit && ts.isJsxExpression(styleInit) && styleInit.expression) {
+      const expr = unwrapExpr(styleInit.expression);
+      const obj = ts.isIdentifier(expr) ? constExprs.get(expr.text) : expr;
+      if (obj && ts.isObjectLiteralExpression(obj))
+        for (const p of obj.properties) {
+          if (!ts.isPropertyAssignment(p) || !ts.isIdentifier(p.name)) continue;
+          const v = unwrapExpr(p.initializer);
+          const styleValue =
+            ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v) ? v.text : v.getText(sf);
+          const side = negativeMarginStyleSide(p.name.text, styleValue);
+          if (side) moved.set(p.getStart(), { text: oneLine(p.getText(sf)), side });
+        }
+    }
+    const items = [...moved].toSorted(([a], [b]) => a - b);
+    const first = items[0];
+    if (!first) return;
+    const classes = items.map(([, m]) => m.text).join(' ');
+    const inset = insetFor(items.map(([, m]) => m.side));
+    report(
+      'ghost-negative-margin',
+      first[0],
+      classes,
+      `<${tagText(o.tagName)}> is a ghost control moved by hand with a negative margin (${classes}).`,
+      `Remove the margin and set inset="${inset}": the label or glyph takes the edge of the parent, and the distance is the padding of the control at its size and density.`,
+    );
+  };
+
+  // ---- inline-svg ----
+  const checkInlineSvg = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('inline-svg')) return;
+    if (!ts.isIdentifier(o.tagName) || o.tagName.text !== 'svg') return;
+    for (let n: ts.Node | undefined = elementOf(o).parent; n; n = n.parent)
+      if (ts.isJsxElement(n) && tagText(n.openingElement.tagName) === 'svg') return;
+    report(
+      'inline-svg',
+      o.getStart(),
+      firstLine(o.getText(sf)),
+      'A hand-written <svg> sits in a file that uses Caustic components.',
+      `Use a glyph from @caustic-ui/react/icons (\`${run('icons "<need>"')}\`). For an illustration or a chart, keep the <svg> and add "caustic-disable-next-line inline-svg: <reason>" above it.`,
+    );
+  };
+
+  // ---- icon-role-mismatch ----
+  const isIconElement = (o: Opening) =>
+    ts.isIdentifier(o.tagName) && iconLocals.has(o.tagName.text);
+  const checkIconRole = (o: Opening) => {
+    if (!usesCaustic || !enabled.has('icon-role-mismatch') || !isIconElement(o)) return;
+    const hit = iconRoleMismatch(o, isIconElement);
+    if (!hit) return;
+    report(
+      'icon-role-mismatch',
+      hit.at,
+      hit.snippet,
+      `"${hit.snippet}" sizes an icon beside text-${hit.role}, which takes ${hit.expected}.`,
+      `Use size-${hit.expected}, so the icon follows the text role when the type scale changes. If the icon is the face of an object, give it a tile.`,
+    );
+  };
+
   // ---- walk ----
   const visit = (n: ts.Node) => {
+    if (ts.isStringLiteralLike(n)) checkInternalVariants(n.text, n.getStart() + 1, true, true);
+    else if (ts.isTemplateExpression(n)) {
+      checkInternalVariants(n.head.text, n.head.getStart() + 1, true, false);
+      n.templateSpans.forEach(({ literal }, i) => {
+        const last = i === n.templateSpans.length - 1;
+        checkInternalVariants(literal.text, literal.getStart() + 1, false, last);
+      });
+    }
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
       const tagName = ts.isIdentifier(n.tagName) ? n.tagName.text : undefined;
       const exp = resolveTag(n.tagName);
@@ -2957,6 +3333,7 @@ export function analyzeFile(
         firstCardNode ??= n;
       }
       if (exp && idx.nonCardStructureExports.has(exp)) hasNonCardStructure = true;
+      checkIconRole(n);
       if (
         (exp === 'CardTitle' || (tagName && /^h[1-4]$/.test(tagName))) &&
         ts.isJsxOpeningElement(n)
@@ -2975,7 +3352,10 @@ export function analyzeFile(
           checkElementClasses(a.initializer, {
             tag: isIntrinsic(n.tagName) ? tagName : undefined,
             exp,
+            o: n,
           });
+          if (exp && /^(className|class)$/.test(attrName))
+            checkVariantOverride(a.initializer, n, exp);
         }
         if (
           attrName === 'style' &&
@@ -3002,6 +3382,8 @@ export function analyzeFile(
       }
       checkA11y(n);
       checkUnconstrainedImg(n);
+      checkInlineSvg(n);
+      checkGhostMargin(n);
       if (isIntrinsic(n.tagName)) checkRaw(n);
       else if (exp) {
         const comp = idx.byExport.get(exp);
@@ -3036,6 +3418,33 @@ export function analyzeFile(
   visit(sf);
   checkCardSoup();
   checkComponentPrimaryCompetition();
+  if (usesCaustic)
+    checkEmphasis({
+      sf,
+      resolveTag,
+      classBranches: (init) =>
+        collectClassBranches(init, false).map((branch) =>
+          branch.filter((t) => t.variants.length === 0).map((t) => t.utility),
+        ),
+      usagesOf: (name) => usagesOf.get(name) ?? [],
+      componentName: definedName,
+      isBand: (exp) => idx.primaryScopeExports.has(exp),
+      isFloating: (exp) => idx.floatingScopeExports.has(exp),
+      report,
+    });
+  if (usesCaustic)
+    checkComposition({
+      sf,
+      resolveTag,
+      isIcon: isIconElement,
+      isFloating: (exp) => idx.floatingScopeExports.has(exp) || exp === 'AlertDialog',
+      defaultSizeOf: (exp) => {
+        const size = idx.byExport.get(exp)?.exportProps?.[exp]?.size?.default;
+        return typeof size === 'string' ? size : undefined;
+      },
+      report: (rule, at, snippet, message, fix) =>
+        report(rule, at, firstLine(snippet), message, fix),
+    });
   return findings;
 }
 

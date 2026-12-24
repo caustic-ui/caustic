@@ -48,7 +48,7 @@ export interface DatePickerProps extends Omit<
   inline?: boolean;
   onValueChange?: (value: DateValue) => void;
   onOpenChange?: (open: boolean) => void;
-  /** Emphasis of the trigger (PickerTrigger variant): outline (default), soft, or ghost. */
+  /** Emphasis of the trigger (PickerTrigger variant): soft (default), ghost, or outline. */
   variant?: FieldVariant | undefined;
   /** Elevation of the calendar panel (the floating popup); unset keeps the panel's own elevation. */
   shadow?: Shadow | undefined;

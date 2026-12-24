@@ -1,15 +1,18 @@
 import { cva } from 'class-variance-authority';
 import { optionRowSize, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 28, sm 32,
 // md 36, lg 40) and stays one line: the title truncates and the row never wraps.
 //   soft   matte bg-surface resting row (danger: danger-wash)
 //   ghost  no face until hover (default)
 // Hover and pressed draw fill-hover and fill-pressed over the face: a background colour on a transparent face, a background
-// image on a coloured face so the face colour stays (as Button does). selected draws fill-selected and keeps it under the
-// pointer. danger: the title and icon take danger-text, and a transparent danger row takes danger-wash under the pointer
-// (as Menu items). Disabled is a colour, not opacity: text-disabled, no pointer events, so no hover.
+// image on a neutral face. selected draws fill-selected and keeps it under the pointer. danger: the title and icon take
+// danger-text and the row never takes the neutral fills (they would turn it gray): a transparent danger row takes
+// danger-wash under the pointer (as Menu items) and danger-wash-pressed when pressed; a soft danger row moves its wash to
+// danger-wash-hover and danger-wash-pressed (the wash mixed toward danger-text, so the hue stays).
+// Disabled is a colour, not opacity: text-disabled, no pointer events, so no hover.
 
 export type ListRowButtonVariant = 'soft' | 'ghost';
 
@@ -33,7 +36,7 @@ type ListRowButtonVariantAxes = {
 export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
   [
     'group flex w-full min-w-0 cursor-pointer items-center text-start text-body outline-none transition-control',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
     'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled',
     '[&_svg]:shrink-0',
   ],
@@ -55,7 +58,7 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
       {
         variant: 'ghost',
         danger: true,
-        className: `bg-transparent hover:bg-danger-wash active:bg-fill-pressed ${SELECTED}`,
+        className: `bg-transparent hover:bg-danger-wash active:bg-danger-wash-pressed ${SELECTED}`,
       },
       {
         variant: 'soft',
@@ -65,10 +68,15 @@ export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
       {
         variant: 'soft',
         danger: true,
-        className: `bg-danger-wash ${HOVER_IMAGE} ${SELECTED_IMAGE}`,
+        className: `bg-danger-wash hover:bg-danger-wash-hover active:bg-danger-wash-pressed ${SELECTED_IMAGE}`,
       },
     ],
-    defaultVariants: { danger: false, variant: 'ghost', size: 'md', radius: 'sm' },
+    defaultVariants: {
+      danger: false,
+      variant: emphasisDefault.ListRowButton,
+      size: 'md',
+      radius: 'sm',
+    },
   },
 );
 
@@ -76,7 +84,7 @@ type ListRowIconVariantAxes = { danger?: boolean };
 
 /** Leading icon box: 16px and centred. Tertiary; a danger row takes danger-text. Disabled drops to text-disabled. */
 export const listRowIconVariants: VariantFn<ListRowIconVariantAxes> = cva(
-  'inline-flex size-icon-md shrink-0 items-center justify-center group-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+  'inline-flex size-icon-body shrink-0 items-center justify-center group-data-[disabled]:text-text-disabled [&_svg]:size-icon-body',
   {
     variants: {
       danger: { true: 'text-danger-text', false: 'text-text-tertiary' },
@@ -93,5 +101,5 @@ export const listRowPartVariants = {
   meta: 'min-w-0 flex-1 truncate text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
   value: 'shrink-0 text-body text-text-tertiary group-data-[disabled]:text-text-disabled',
   chevron:
-    'inline-flex size-icon-md shrink-0 items-center justify-center text-text-tertiary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-md',
+    'inline-flex size-icon-body shrink-0 items-center justify-center text-text-tertiary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-body',
 } as const;

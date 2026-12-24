@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "hook-use-reveal",
+  "kind": "lib",
+  "title": "hooks/use-reveal.ts",
+  "version": "2.0.0-alpha.3",
+  "files": [
+    {
+      "path": "hooks/use-reveal.ts",
+      "content": "'use client';\nimport { useCallback, useLayoutEffect, useRef } from 'react';\n\n/** Why the system may open a fold: something in it needs the person (`attention`), or a link or search leads into it (`navigate`). */\nexport type RevealOn = 'attention' | 'navigate';\n\n/** One fold the system asks to open. */\nexport interface Reveal {\n  readonly id: string;\n  readonly reason: RevealOn;\n}\n\n/**\n * Reports the folds whose `revealOn` was just set, or changed its reason. It only ever opens: a signal that is cleared\n * reports nothing, and a signal that stays set does not open a fold the person closed. Clear it and set it again to open\n * the fold once more.\n */\nexport function useReveals(\n  folds: readonly { readonly id: string; readonly revealOn?: RevealOn | undefined }[],\n  open: (reveals: readonly Reveal[]) => void,\n): void {\n  const seen = useRef<ReadonlyMap<string, RevealOn>>(new Map());\n  useLayoutEffect(() => {\n    const before = seen.current;\n    const now = new Map<string, RevealOn>();\n    for (const { id, revealOn } of folds) if (revealOn !== undefined) now.set(id, revealOn);\n    seen.current = now;\n    const fresh = [...now].flatMap(([id, reason]) =>\n      before.get(id) === reason ? [] : [{ id, reason }],\n    );\n    if (fresh.length > 0) open(fresh);\n  });\n}\n\n/** `useReveals` for a component that is one fold. */\nexport function useReveal(revealOn: RevealOn | undefined, open: (reason: RevealOn) => void): void {\n  useReveals([{ id: 'fold', revealOn }], ([reveal]) => {\n    if (reveal !== undefined) open(reveal.reason);\n  });\n}\n\n/**\n * For a root that keeps one list of open folds while each fold reports its own signal: joins the reveals of one commit, so\n * two folds that open together do not overwrite each other. The returned function is stable.\n */\nexport function useRevealQueue(\n  open: (reveals: readonly Reveal[]) => void,\n): (id: string, reason: RevealOn) => void {\n  const waiting = useRef<Reveal[]>([]);\n  const latest = useRef(open);\n  useLayoutEffect(() => {\n    latest.current = open;\n  });\n  return useCallback((id: string, reason: RevealOn) => {\n    waiting.current.push({ id, reason });\n    if (waiting.current.length > 1) return;\n    queueMicrotask(() => {\n      const reveals = waiting.current;\n      waiting.current = [];\n      latest.current(reveals);\n    });\n  }, []);\n}\n",
+      "sha256": "3b57591947fc2be98f00dd7f30a45bea3a244588690f199513a055a6821363ad"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

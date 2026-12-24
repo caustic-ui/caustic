@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { gapClass, radiusClass, type Gap, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 // Choice group. A bare grid: the items are the visible boxes. layout (answer, card) sets the item skin, the gap and the
 // default columns. Every item reads the common props:
@@ -44,7 +45,7 @@ export const choiceGroupVariants: VariantFn<ChoiceGroupVariantAxes> = cva('grid 
     gap: gapClass,
   },
   compoundVariants: [
-    { gap: 'auto', layout: 'card', className: 'gap-12' },
+    { gap: 'auto', layout: 'card', className: 'gap-tiles' },
     { gap: 'auto', layout: 'answer', className: 'gap-8' },
   ],
   defaultVariants: { layout: 'answer', columns: 'auto', gap: 'auto' },
@@ -69,11 +70,11 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
   [
     'group/choice relative grid min-w-0 grid-cols-[1fr_auto] content-start items-start font-ui text-text',
     'cursor-pointer text-left no-underline outline-none transition-[box-shadow,background-color,color] duration-quick ease-out',
-    'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
-    'active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',
-    'focus-visible:shadow-focus',
+    // Only an unchosen card takes the neutral fills: they are opaque and would cover the ink or the wash of a chosen one.
+    'data-[state=unchecked]:not-disabled:active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',
+    'focus-visible:focus-ring',
     // Chosen: no elevation and no edge of its own (the selection sets the edge it wants); the focus ring stays.
-    'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:inset-ring-0 data-[state=checked]:not-disabled:focus-visible:shadow-focus',
+    'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:inset-ring-0',
     // Disabled is a colour, not opacity, and drops the inversion. A checked disabled card keeps a 1.5px edge.
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'data-[state=checked]:disabled:shadow-[inset_0_0_0_1.5px_var(--cs-color-border-subtle)]',
@@ -86,7 +87,12 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
         outline:
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',
       },
-      size: { xs: 'gap-4 p-8', sm: 'gap-4 p-12', md: 'gap-4 p-16', lg: 'gap-8 p-24' },
+      size: {
+        xs: 'gap-title-desc p-step-8',
+        sm: 'gap-title-desc p-step-12',
+        md: 'gap-title-desc p-step-16',
+        lg: 'gap-step-8 p-step-24',
+      },
       radius: radiusClass,
       selection: {
         // The unchosen hover overlay (every variant) and the ink of a chosen card.
@@ -106,11 +112,15 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
       {
         selection: 'tint',
         variant: 'outline',
-        className:
-          'data-[state=unchecked]:not-disabled:hover:bg-none data-[state=unchecked]:not-disabled:hover:inset-ring-border-strong',
+        className: 'data-[state=unchecked]:not-disabled:hover:inset-ring-border-strong',
       },
     ],
-    defaultVariants: { variant: 'surface', size: 'md', radius: 'md', selection: 'invert' },
+    defaultVariants: {
+      variant: emphasisDefault.ChoiceGroup,
+      size: 'md',
+      radius: 'md',
+      selection: 'invert',
+    },
   },
 );
 
@@ -251,9 +261,9 @@ type ChoiceGroupAnswerVariantAxes = {
 export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> = cva(
   [
     'group grid grid-cols-[var(--cs-icon-lg)_1fr] items-start gap-8 text-left font-ui text-text',
-    'outline-none transition-control focus-visible:shadow-focus',
+    'outline-none transition-control focus-visible:focus-ring',
     // Chosen: no elevation of the row's own; the selection sets its edge. The focus ring stays in both.
-    'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:focus-visible:shadow-focus',
+    'data-[state=checked]:not-disabled:shadow-none',
     // Disabled is a colour: the text and edge drop to the disabled text colour; a chosen disabled row keeps a 1.5px edge.
     'disabled:pointer-events-none disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'data-[state=checked]:disabled:shadow-[inset_0_0_0_1.5px_var(--cs-color-border-subtle)]',
@@ -267,10 +277,10 @@ export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> 
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',
       },
       size: {
-        xs: 'p-8 text-caption',
-        sm: 'p-8 text-small font-medium',
-        md: 'p-12 text-body',
-        lg: 'p-16 text-body font-medium',
+        xs: 'p-step-8 text-caption',
+        sm: 'p-step-8 text-small font-medium',
+        md: 'p-step-12 text-body',
+        lg: 'p-step-16 text-body font-medium',
       },
       radius: radiusClass,
       selection: {
@@ -289,7 +299,12 @@ export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> 
           'data-[state=unchecked]:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
       },
     ],
-    defaultVariants: { variant: 'surface', size: 'md', radius: 'md', selection: 'invert' },
+    defaultVariants: {
+      variant: emphasisDefault.ChoiceGroup,
+      size: 'md',
+      radius: 'md',
+      selection: 'invert',
+    },
   },
 );
 

@@ -52,7 +52,7 @@ export function ContrastWarning({ state }: { state: ThemeState }): JSX.Element {
           showClose
           closeLabel="Close"
           anchor={
-            <Button variant="outline" size="sm" iconStart={<TriangleAlert />} aria-label={summary}>
+            <Button variant="soft" size="sm" iconStart={<TriangleAlert />} aria-label={summary}>
               {count}
             </Button>
           }

@@ -15,36 +15,43 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
   measure: 'measure-body',
   scrollModel: 'independent-panes',
   rhythm: {
-    sectionGap: 'gap-24',
-    blockGap: 'gap-16',
-    lockupGap: 'gap-4',
-    containerPad: 'p-card',
-    dividerRule: 'gap-24 + border-t border-border-subtle pt-24',
+    sectionGap: 'sections',
+    blockGap: 'blocks',
+    lockupGap: 'title-desc',
+    containerPad: 'card',
+    dividerRule: 'gap-divider + border-t border-border-subtle pt-divider',
   },
   typographyPairings: ['TL3-2', 'TL3-4'],
   topology: {
     kind: 'dual-weighted',
     tracks: 'minmax(20rem, 22.5rem) minmax(0, 1fr)',
-    gap: 'gap-0',
+    gap: 'none',
     align: 'items-stretch',
-    collapseBelow: '900px',
+    collapseBelow: {
+      value: 900,
+      unit: 'px',
+      reason:
+        'Below this viewport width the index rail and the detail canvas no longer fit side by side.',
+    },
   },
   zones: [
     {
       slot: 'index-rail',
       surface: 'bg-bg',
       emphasis: 'supporting',
-      pad: 'p-12',
+      rung: 'ghost',
+      pad: 'tray',
       typography: 'TL3-2',
       border: 'hairline',
-      span: 'w-shell-list (320px-360px) scrollable scannable queue rail',
+      span: 'w-shell-list (or w-shell-list-lg) scrollable scannable queue rail',
       role: 'Dense unboxed row index with quiet active selection fill, status indicator, and single scroll owner.',
     },
     {
       slot: 'detail-canvas',
       surface: 'bg-surface',
       emphasis: 'focal',
-      pad: 'p-card',
+      rung: 'soft',
+      pad: 'card',
       measure: 'measure-body',
       typography: 'TL3-2',
       border: 'none',
@@ -57,9 +64,9 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
     },
   ],
   summary:
-    'Full-bleed 320px/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.',
+    'Full-bleed shell-list/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.',
   spatialSignature:
-    'full, 320px-360px bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4',
+    'full, shell-list to shell-list-lg bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4',
   bestFor:
     'Inboxes, support ticket queues, issue triage, run review queues, CRM contact browsers, and notifications.',
   keywords: [
@@ -83,7 +90,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'detail-canvas',
       relation: 'contains',
       boundary: 'symmetric-hairline',
-      gap: 'gap-24',
+      gap: 'divider',
       note: 'Render the selected item execution log or reply history inside detail-canvas beneath a 1:1 divider.',
     },
     {
@@ -91,7 +98,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'index-rail',
       relation: 'companion-pane',
       boundary: 'space-only',
-      gap: 'gap-16',
+      gap: 'columns',
       note: 'Pair compact filter controls with the index-rail without card wrappers.',
     },
     {
@@ -106,7 +113,7 @@ export const archetype: CompositionArchetypeGrammar = defineArchetype({
       slot: 'detail-canvas',
       relation: 'contains',
       boundary: 'space-only',
-      gap: 'gap-24',
+      gap: 'sections',
       note: 'Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure.',
     },
   ],

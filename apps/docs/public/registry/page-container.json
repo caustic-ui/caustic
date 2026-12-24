@@ -3,7 +3,7 @@
   "id": "page-container",
   "kind": "component",
   "title": "page-container",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "components/page-container/index.ts",
@@ -17,8 +17,8 @@
     },
     {
       "path": "components/page-container/page-container.variants.ts",
-      "content": "import { cva } from 'class-variance-authority';\nimport type { VariantFn } from '../../lib/cva-types.ts';\n\n/** Max-width presets for a page canvas: narrow (52rem), md (64rem), lg (72rem), xl (80rem), or full. */\nexport type PageContainerWidth = 'narrow' | 'md' | 'lg' | 'xl' | 'full';\n\n/** Vertical rhythm presets controlling block padding and vertical stack gap between bands. */\nexport type PageContainerDensity = 'compact' | 'product' | 'editorial' | 'spacious';\n\n/** Responsive inline gutter presets: none, product (16/32), or editorial (24/48). */\nexport type PageContainerGutters = 'none' | 'product' | 'editorial';\n\ntype PageContainerVariantAxes = {\n  width?: PageContainerWidth;\n  density?: PageContainerDensity;\n  gutters?: PageContainerGutters;\n};\n\nexport const pageContainerVariants: VariantFn<PageContainerVariantAxes> = cva(\n  'mx-auto flex w-full min-w-0 flex-col',\n  {\n    variants: {\n      width: {\n        narrow: 'max-w-page-narrow',\n        md: 'max-w-page-md',\n        lg: 'max-w-page-lg',\n        xl: 'max-w-page-xl',\n        full: 'max-w-none',\n      },\n      density: {\n        compact: 'gap-24 py-16',\n        product: 'gap-32 py-24',\n        editorial: 'gap-48 py-48',\n        spacious: 'gap-64 py-64',\n      },\n      gutters: {\n        none: 'px-0',\n        product: 'px-16 min-[900px]:px-32',\n        editorial: 'px-24 min-[900px]:px-48',\n      },\n    },\n    defaultVariants: {\n      width: 'lg',\n      density: 'product',\n      gutters: 'product',\n    },\n  },\n);\n",
-      "sha256": "a61289c707e104fdd174229b613c9ce842959f2ad7a7b9ee28d3865fbc317c6a"
+      "content": "import { cva } from 'class-variance-authority';\nimport type { VariantFn } from '../../lib/cva-types.ts';\n\n/** Max-width presets for a page canvas: narrow (52rem), md (64rem), lg (72rem), xl (80rem), or full. */\nexport type PageContainerWidth = 'narrow' | 'md' | 'lg' | 'xl' | 'full';\n\n/** Vertical rhythm presets controlling block padding and vertical stack gap between bands. */\nexport type PageContainerDensity = 'compact' | 'product' | 'editorial' | 'spacious';\n\n/** Responsive inline gutter presets: none, product (16/32), or editorial (24/48). */\nexport type PageContainerGutters = 'none' | 'product' | 'editorial';\n\ntype PageContainerVariantAxes = {\n  width?: PageContainerWidth;\n  density?: PageContainerDensity;\n  gutters?: PageContainerGutters;\n};\n\nexport const pageContainerVariants: VariantFn<PageContainerVariantAxes> = cva(\n  'mx-auto flex w-full min-w-0 flex-col',\n  {\n    variants: {\n      width: {\n        narrow: 'max-w-page-narrow',\n        md: 'max-w-page-md',\n        lg: 'max-w-page-lg',\n        xl: 'max-w-page-xl',\n        full: 'max-w-none',\n      },\n      // product follows the density of the page; the other rhythms fix one density for this container and never multiply with\n      // it. compact and editorial are what product becomes in compact (24 / 16) and spacious (48 / 48) density.\n      density: {\n        compact: 'gap-24 py-16',\n        product: 'gap-sections py-container-y',\n        editorial: 'gap-48 py-48',\n        spacious: 'gap-64 py-64',\n      },\n      gutters: {\n        none: 'px-0',\n        product: 'px-container-x-sm min-[900px]:px-container-x',\n        editorial: 'px-24 min-[900px]:px-48',\n      },\n    },\n    defaultVariants: {\n      width: 'lg',\n      density: 'product',\n      gutters: 'product',\n    },\n  },\n);\n",
+      "sha256": "fb0adb25e5e96e2d35b9e30345d6850012ec576644037358afe7109226711e89"
     }
   ],
   "dependencies": {

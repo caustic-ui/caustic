@@ -20,7 +20,7 @@ import {
   numberFieldVariants,
 } from './number-field.variants.ts';
 
-/** Field emphasis: outline (default matte field), soft (borderless recessed matte fill), or ghost (bare inline field). */
+/** Field emphasis: soft (default, recessed matte fill), ghost (bare inline field), or outline (matte surface with a subtle edge, for a surface of the same lightness). */
 export type NumberFieldVariant = FieldVariant;
 
 /** What the owner is told about the text of the field. error range is release mode only. */
@@ -35,7 +35,7 @@ export interface NumberFieldProps extends Omit<
   ComponentProps<'input'>,
   'value' | 'defaultValue' | 'onChange' | 'prefix' | 'size' | 'disabled'
 > {
-  /** Field emphasis: outline (default), soft, or ghost. */
+  /** Field emphasis: soft (default), ghost, or outline. */
   variant?: NumberFieldVariant | undefined;
   /** Field height 32, 36, 40 (sm, md, lg), the field family. Default md. */
   size?: FieldSize | undefined;
@@ -199,7 +199,9 @@ export function NumberField({
                 },
               })}
           className={cn(
-            'grid h-full min-w-16 shrink-0 cursor-ew-resize select-none place-items-center text-caption font-medium text-text-tertiary transition-control hover:text-text [&_svg]:size-icon-sm in-data-[scrubbing]:text-text in-data-[disabled]:text-text-disabled',
+            'grid h-full min-w-16 shrink-0 cursor-ew-resize select-none place-items-center text-caption font-medium text-text-tertiary transition-control hover:text-text in-data-[scrubbing]:text-text in-data-[disabled]:text-text-disabled',
+            // An icon in the label slot sits beside the value, so it takes the value's icon size.
+            size === 'lg' ? '[&_svg]:size-icon-prose' : '[&_svg]:size-icon-body',
             // The drag cue: a 2px dotted border-strong underline under a live label on hover (not while locked, read-only or disabled).
             !(locked || cv.inert) &&
               'decoration-border-strong decoration-dotted decoration-2 underline-offset-3 hover:underline in-data-[scrubbing]:underline',

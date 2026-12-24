@@ -48,8 +48,8 @@ type TabsTriggerVariantAxes = {
 
 export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
   [
-    'group relative inline-flex items-center gap-8 whitespace-nowrap font-ui text-text-secondary [:where(&)_svg]:shrink-0',
-    'transition-control outline-none hover:text-text focus-visible:shadow-focus',
+    'group relative inline-flex items-center gap-icon-text whitespace-nowrap font-ui text-text-secondary [:where(&)_svg]:shrink-0',
+    'transition-control outline-none hover:text-text focus-visible:focus-ring',
     // Disabled is colour and the ink drops: the stacked disabled + active rule (0,3,0) beats the active text, and the bar greys out.
     'data-[state=active]:text-text disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=active]:text-text-disabled',
   ],
@@ -58,13 +58,14 @@ export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
       // While the list slides its thumb (data-moving), a pill's selected fill is hidden at once (the thumb paints it) and
       // the pills do not transition. A disabled selected pill takes the disabled fill.
       variant: {
-        underline: '',
+        // The label has no side padding, so the band sits outside the tab and the bar takes its colour (tabsIndicatorVariants).
+        underline: 'focus-visible:shadow-none focus-visible:outline-offset-0',
         soft: 'px-16 hover:bg-fill-hover data-[state=active]:bg-(--tab-soft) data-[state=active]:text-(--tab-text) disabled:data-[state=active]:bg-surface-muted group-data-[moving]/tabs-list:transition-none group-data-[moving]/tabs-list:data-[state=active]:not-disabled:bg-transparent',
       },
       size: {
-        sm: 'h-control-md text-small font-medium [:where(&)_svg]:size-icon-sm',
-        md: 'h-tab-h text-body font-medium [:where(&)_svg]:size-icon-md',
-        lg: 'h-control-xl text-body font-medium [:where(&)_svg]:size-icon-md',
+        sm: 'h-control-md text-small font-medium [:where(&)_svg]:size-icon-small',
+        md: 'h-tab-h text-body font-medium [:where(&)_svg]:size-icon-body',
+        lg: 'h-control-xl text-body font-medium [:where(&)_svg]:size-icon-body',
       },
       // The soft tab corner. Underline tabs draw none: the list passes 'none' for them.
       radius: radiusClass,
@@ -76,16 +77,16 @@ export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
 /** The count after the label: a small surface-muted pill (full radius, 8px inline padding), so it reads as a count, not
  *  part of the name. Tertiary numerals; text.disabled when the tab is disabled. */
 export const tabsCountVariants: StaticVariantFn = cva(
-  'inline-flex items-center rounded-full bg-surface-muted px-8 text-caption tabular-nums text-text-secondary group-disabled:text-text-disabled',
+  'inline-flex items-center rounded-full bg-surface-muted px-chip text-caption tabular-nums text-text-secondary group-disabled:text-text-disabled',
 );
 
 type TabsIndicatorVariantAxes = { variant?: TabsVariant };
 
 /** The 1.5px bar under each underline tab, on the list hairline. The selected tab shows it; hovering an unselected tab shows
- *  it in border as a hint that it is clickable. While the list slides its thumb, no bar of its own is shown, so the
+ *  it in border as a hint that it is clickable. On a focused tab the bar takes the colour of the focus band, so the two are one line. While the list slides its thumb, no bar of its own is shown, so the
  *  thumb is the only bar. */
 export const tabsIndicatorVariants: VariantFn<TabsIndicatorVariantAxes> = cva(
-  'absolute inset-x-0 -bottom-[0.5px] h-[1.5px] rounded-full bg-(--tab-bar) opacity-0 transition-[opacity,background-color] duration-base ease-out group-data-[state=active]:opacity-100 group-data-[state=inactive]:group-hover:bg-border group-data-[state=inactive]:group-hover:opacity-100 group-disabled:bg-text-disabled group-data-[moving]/tabs-list:transition-none group-data-[moving]/tabs-list:group-data-[state=active]:opacity-0',
+  'absolute inset-x-0 -bottom-[0.5px] h-[1.5px] rounded-full bg-(--tab-bar) opacity-0 transition-[opacity,background-color] duration-base ease-out group-focus-visible:bg-focus-ring group-data-[state=active]:opacity-100 group-data-[state=inactive]:group-hover:bg-border group-data-[state=inactive]:group-hover:opacity-100 group-disabled:bg-text-disabled group-data-[moving]/tabs-list:transition-none group-data-[moving]/tabs-list:group-data-[state=active]:opacity-0',
   {
     variants: { variant: { underline: '', soft: 'hidden' } },
     defaultVariants: { variant: 'underline' },

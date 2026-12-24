@@ -27,7 +27,7 @@ export const bentoGridVariants: VariantFn<BentoGridVariantAxes> = cva(
   {
     variants: {
       variant: {
-        tray: 'rounded-lg border border-border-subtle bg-bg-sunken p-4 gap-4',
+        tray: 'rounded-lg border border-tray-edge bg-bg-sunken p-4 gap-4',
         standalone: '',
       },
       columns: {
@@ -37,10 +37,11 @@ export const bentoGridVariants: VariantFn<BentoGridVariantAxes> = cva(
         4: 'min-[720px]:grid-cols-2 min-[960px]:grid-cols-4',
       },
       gap: {
-        sm: 'gap-8',
-        md: 'gap-12',
-        lg: 'gap-16',
-        xl: 'gap-24',
+        // lg is the cards role; the sizes beside it follow density with it.
+        sm: 'gap-step-8',
+        md: 'gap-step-12',
+        lg: 'gap-cards',
+        xl: 'gap-layout-gap-xl',
       },
     },
     compoundVariants: [{ variant: 'tray', className: 'gap-4' }],

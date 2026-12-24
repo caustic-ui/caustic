@@ -27,6 +27,7 @@ import {
   type ToggleGroupVariant,
 } from './toggle-group.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** Control heights of the items: 2.0 sizes without xl. */
 type ToggleGroupSize = Exclude<Size, 'xl'>;
@@ -125,7 +126,7 @@ export function ToggleGroup({
     const timer = window.setTimeout(() => setMoves(0), snappyMs() + 50);
     return () => window.clearTimeout(timer);
   }, [moves]);
-  const look = variant ?? 'soft';
+  const look = variant ?? emphasisDefault.ToggleGroup;
   const trackRadius: Radius = radius ?? 'md';
   const root = cn(
     toggleGroupVariants({ variant: look, orientation, radius: trackRadius }),

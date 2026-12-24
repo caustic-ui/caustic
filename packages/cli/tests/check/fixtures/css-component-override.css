@@ -1,0 +1,53 @@
+.toolbar [data-slot="button"] {
+  border-radius: 0;
+}
+.cs-caption { letter-spacing: 0; }
+.panel [data-slot=card] {
+  --cs-color-surface: var(--cs-color-bg-sunken);
+  padding: 0 !important;
+}
+.inspector [data-slot='input'] {
+  --cs-color-field-edge: transparent !important;
+}
+.app-header {
+  display: flex;
+  padding: 0 16px;
+}
+@layer theme {
+  [data-slot="card"] {
+    --cs-radius-card: 12px;
+  }
+}
+.sidebar [data-slot="nav-list"] {
+  --cs-space-row: 4px;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+button:not([data-slot]) {
+  color: var(--cs-color-text);
+}
+[data-slot="convo-group-meta"] {
+  gap: 4px;
+}
+[data-slot="nav-list-item"]:hover + .row-menu button {
+  opacity: 1;
+}
+.app:has([data-slot="dialog"]) {
+  overflow: hidden;
+}
+[data-slot="side-panel-header"] {
+  --band-bleed-top: 0px;
+}
+[data-slot$="-orb"] {
+  animation: none;
+}
+.app [data-slot*="nav-list"] {
+  gap: 0;
+}
+[data-slot$="convo-meta"] {
+  gap: 4px;
+}
+:root[data-window] :is(.app-header, [data-slot="side-panel-header"]) {
+  -webkit-app-region: drag;
+}

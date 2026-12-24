@@ -26,10 +26,12 @@ export const emptyStateVariants: VariantFn<EmptyStateVariantAxes> = cva(
       size: { xs: '', sm: '', md: '', lg: '' },
     },
     compoundVariants: [
-      { size: 'xs', className: 'gap-12 p-16' },
-      { size: 'sm', className: 'gap-12 p-24' },
-      { size: 'md', className: 'gap-16 p-32' },
-      { size: 'lg', className: 'gap-24 px-32 py-48' },
+      // md is the blocks role (16); the gaps beside it (12, 12, 16, 24) and the paddings are density steps, so the region keeps
+      // its proportions in compact density.
+      { size: 'xs', className: 'gap-step-12 p-step-16' },
+      { size: 'sm', className: 'gap-step-12 p-step-24' },
+      { size: 'md', className: 'gap-blocks p-step-32' },
+      { size: 'lg', className: 'gap-step-24 px-step-32 py-step-48' },
     ],
     defaultVariants: { variant: 'plain', radius: 'md', size: 'md' },
   },
@@ -89,7 +91,9 @@ type EmptyStateTextVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const emptyStateText: VariantFn<EmptyStateTextVariantAxes> = cva(
   'grid justify-items-center',
   {
-    variants: { size: { xs: 'gap-4', sm: 'gap-4', md: 'gap-4', lg: 'gap-8' } },
+    variants: {
+      size: { xs: 'gap-title-desc', sm: 'gap-title-desc', md: 'gap-title-desc', lg: 'gap-8' },
+    },
     defaultVariants: { size: 'md' },
   },
 );
@@ -112,7 +116,18 @@ export const emptyStateMedia: VariantFn<EmptyStateMediaVariantAxes> = cva(
   },
 );
 
-/** One to three buttons, centred, wrapping, 8px gap. */
-export const emptyStateActions: StaticVariantFn = cva(
-  'flex flex-wrap items-center justify-center gap-8',
+/** One to three buttons, centred, wrapping. The gap follows the button size: 4px between xs buttons (xs and sm), 8px otherwise. */
+export const emptyStateActions: VariantFn<{ size?: 'xs' | 'sm' | 'md' | 'lg' }> = cva(
+  'flex flex-wrap items-center justify-center',
+  {
+    variants: {
+      size: {
+        xs: 'gap-buttons-sm',
+        sm: 'gap-buttons-sm',
+        md: 'gap-buttons',
+        lg: 'gap-buttons',
+      },
+    },
+    defaultVariants: { size: 'md' },
+  },
 );

@@ -24,7 +24,7 @@ export const entry: CatalogEntryInput = defineEntry({
   category: 'structure',
   props: {
     snap: 'CSS scroll-snap alignment for items: start (default), center or none.',
-    gap: 'Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px).',
+    gap: 'Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.',
     fadeEdges:
       'Apply automatic edge fade masks whenever more items continue off the start or end edge. Default true.',
     controls:
@@ -45,7 +45,8 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   docs: {
     keyboard: {
-      'ArrowLeft / ArrowRight': 'scroll horizontally along the track when the track is focused',
+      'ArrowLeft / ArrowRight':
+        'scroll horizontally along the track. The track is a tab stop only while its items hold nothing operable; otherwise Tab goes to the items',
       Home: 'jump to the start of the rail',
       End: 'jump to the end of the rail',
       'Enter / Space': 'activate the focused Previous or Next control button',

@@ -121,7 +121,7 @@ function CaseCard(props: CaseProps) {
         </CardTrailing>
       </CardHeader>
       <CardBody>
-        <p>Body text sits one gap below the header.</p>
+        <p>Body text sits close under the header.</p>
       </CardBody>
       <CardFooter footer={footer}>
         <CardMeta>

@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-alpha.2",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.2, @caustic-ui/tokens 2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
   "archetypes": [
     {
       "id": "asymmetric-narrative-chapter",
@@ -17,9 +17,9 @@
       "measure": "measure-narrow",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-0",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "none",
         "containerPad": "none",
         "dividerRule": "none"
       },
@@ -29,15 +29,20 @@
       "topology": {
         "kind": "dual-weighted",
         "tracks": "minmax(0, 5fr) minmax(0, 7fr)",
-        "gap": "gap-32",
+        "gap": "columns",
         "align": "items-center",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "Below this viewport width the copy rail and the visual stage no longer fit side by side."
+        }
       },
       "zones": [
         {
           "slot": "copy-rail",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-narrow",
           "typography": "TL3-1",
@@ -48,11 +53,12 @@
           "slot": "visual-stage",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "radius": "md",
           "border": "none",
           "span": "aspect 16/10 or 4/3 framed visual stage",
-          "role": "Elevated matte canvas anchoring an interactive preview, live telemetry stage, or 1px diagram."
+          "role": "Elevated matte canvas anchoring an interactive preview, live telemetry stage, or hairline diagram."
         }
       ],
       "summary": "Asymmetric 5:7 two-column editorial chapter contrasting an unframed copy rail against an elevated matte visual stage.",
@@ -77,28 +83,28 @@
           "with": "concentric-bento-tray",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
-          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-48 without a horizontal hairline."
+          "gap": "page-sections",
+          "note": "Transition directly from M1/M2 chapter to recessed M3 bento tray separated by gap-page-sections without a horizontal hairline."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "divider",
           "note": "Follow spacious opening chapter with unframed M1 ruled detail bands below a 1:1 divider."
         },
         {
           "with": "pinned-footer-comparison-grid",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Pair narrative problem statement above equal-height comparison columns."
         },
         {
           "with": "centered-focus-stage",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "gap-64",
+          "gap": "page-sections",
           "note": "Conclude product narrative with a single centered conversion gate."
         }
       ],
@@ -128,10 +134,10 @@
       "measure": "measure-body",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-4",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "sections",
+        "blockGap": "bento-tiles",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -141,25 +147,31 @@
       "topology": {
         "kind": "bento-grid",
         "tracks": "repeat(3, minmax(0, 1fr)) (1..4 columns with 1..4 cell column spans)",
-        "gap": "gap-4",
+        "gap": "bento-tiles",
         "align": "items-stretch",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "Below this viewport width three tiles in a row become too narrow to read."
+        }
       },
       "zones": [
         {
           "slot": "outer-tray",
           "surface": "bg-bg-sunken",
           "emphasis": "chrome",
-          "pad": "p-4",
+          "rung": "soft",
+          "pad": "tray",
           "radius": "lg",
           "border": "concentric-tray",
-          "role": "Recessed outer bezel (bg-bg-sunken + 1px subtle border + p-4) tightly framing inner matte tiles."
+          "role": "Recessed outer bezel (bg-bg-sunken + hairline subtle border + p-tray) tightly framing inner matte tiles."
         },
         {
           "slot": "focal-tile",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-body",
           "radius": "md",
           "typography": "TL3-1",
@@ -180,7 +192,8 @@
           "slot": "supporting-tiles",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-3",
@@ -189,8 +202,8 @@
           "role": "Peer asymmetric matte sheets presenting secondary metrics, compact visuals, or short claims."
         }
       ],
-      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-4 + rounded-lg) hugging asymmetric bg-surface sheets (gap-4, rounded-md, p-card).",
-      "spatialSignature": "page-lg, M3 3-col bento grid, p-4 outer bezel + gap-4 tiles, p-card inner sheets, TL3-1/TL3-3",
+      "summary": "Recessed M3 bezel tray (bg-bg-sunken + p-tray + rounded-lg) hugging asymmetric bg-surface sheets (gap-bento-tiles, rounded-md, p-card).",
+      "spatialSignature": "page-lg, M3 3-col bento grid, p-tray outer bezel + gap-bento-tiles tiles, p-card inner sheets, TL3-1/TL3-3",
       "bestFor": "Feature showcases, capability matrices, theme galleries, and dense multi-tile KPI clusters.",
       "keywords": [
         "bento",
@@ -209,34 +222,34 @@
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
-          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-48."
+          "gap": "page-sections",
+          "note": "Anchor a recessed M3 bento showcase directly beneath an unframed M1/M2 narrative intro separated by gap-page-sections."
         },
         {
           "with": "recessed-metric-well",
           "slot": "kpi-tray",
           "relation": "nest-inside",
           "boundary": "surface-shift",
-          "gap": "gap-4",
+          "gap": "bento-tiles",
           "note": "Serve as the top KPI bezel inside a full analytics dashboard stage."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "divider",
           "note": "Follow a tight bento showcase with quiet unframed specification rows separated by a 1:1 divider."
         },
         {
           "with": "pinned-footer-comparison-grid",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Pair visual bento capabilities above standalone plan comparison columns."
         }
       ],
       "avoid": [
-        "Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or bezel larger than 4px",
+        "Mismatched inner and outer corner radii (must step down lg -> md or xl -> lg) or a bezel other than p-tray",
         "Uniform 3x3 equal grid squares that lose asymmetric focal hierarchy or card clutter outside the tray"
       ],
       "sampleQueries": [
@@ -261,11 +274,11 @@
       "measure": "measure-body",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
+        "sectionGap": "divider",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
         "containerPad": "none",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "dividerRule": "gap-divider + border-t border-border-subtle pt-divider"
       },
       "typographyPairings": [
         "TL3-2"
@@ -273,7 +286,7 @@
       "topology": {
         "kind": "vertical-stack",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-48",
+        "gap": "divider",
         "align": "items-stretch"
       },
       "zones": [
@@ -281,16 +294,18 @@
           "slot": "section-band",
           "surface": "bg-bg",
           "emphasis": "primary",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-2",
           "border": "divider-top",
-          "role": "Unframed vertical section sitting directly on canvas separated by symmetric 24px-above / 24px-below 1px hairlines."
+          "role": "Unframed vertical section sitting directly on canvas separated by symmetric hairlines with the same space above and below."
         },
         {
           "slot": "inline-row",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-2",
@@ -299,8 +314,8 @@
           "role": "Compact single setting or preference row aligned without outer box borders."
         }
       ],
-      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-24 + border-t + pt-24) instead of bordered containers.",
-      "spatialSignature": "page-narrow, M1 single column, gap-48 sections, 1:1 ruled bands, measure-body, TL3-2",
+      "summary": "Unframed vertical sections on bg-bg separated by symmetric 1:1 hairlines (gap-divider + border-t + pt-divider) instead of bordered containers.",
+      "spatialSignature": "page-narrow, M1 single column, gap-divider sections, 1:1 ruled bands, measure-body, TL3-2",
       "bestFor": "Workspace settings, account preferences, multi-section forms, and configuration pages.",
       "keywords": [
         "settings",
@@ -319,7 +334,7 @@
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "divider",
           "note": "Introduce an unframed settings or documentation flow after an editorial header band."
         },
         {
@@ -327,34 +342,34 @@
           "slot": "inline-artifact",
           "relation": "nest-inside",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "sections",
           "note": "Embed ruled configuration controls inline along a centered reading column."
         },
         {
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Place quota/usage M3 metrics above unframed billing or configuration rules."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "columns",
           "note": "Use borderless ruled form sections as the left primary flow alongside a sticky summary sheet."
         },
         {
           "with": "centered-focus-stage",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Pair multi-step setup inside a focused stage before expanding into full ruled preferences."
         }
       ],
       "avoid": [
         "Boxing every settings section or form group in bordered surface containers when hairlines suffice",
-        "Adding a top hairline without symmetric gap-24 above and pt-24 below (violates BL3)"
+        "Adding a top hairline without symmetric gap-divider above and pt-divider below (violates BL3)"
       ],
       "sampleQueries": [
         "workspace account settings and preferences"
@@ -375,10 +390,10 @@
       "measure": "none",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -388,7 +403,7 @@
       "topology": {
         "kind": "vertical-stack",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-48",
+        "gap": "cards",
         "align": "items-stretch"
       },
       "zones": [
@@ -396,11 +411,12 @@
           "slot": "kpi-tray",
           "surface": "bg-bg-sunken",
           "emphasis": "focal",
-          "pad": "p-4",
+          "rung": "soft",
+          "pad": "tray",
           "radius": "lg",
           "typography": "TL3-3",
           "border": "concentric-tray",
-          "span": "3 to 4 equal matte stat sheets spaced by gap-4",
+          "span": "3 to 4 equal matte stat sheets spaced by gap-bento-tiles",
           "accepts": {
             "tiers": [
               "panel"
@@ -415,17 +431,19 @@
           "slot": "chart-sheet",
           "surface": "bg-surface",
           "emphasis": "primary",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "radius": "md",
           "border": "none",
-          "span": "full width or 2-column chart split spaced by gap-24",
+          "span": "full width or 2-column chart split spaced by gap-cards",
           "role": "Standalone matte visualization canvas using semantic category colors strictly for data series."
         },
         {
           "slot": "data-grid",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "radius": "md",
           "typography": "TL3-4",
           "border": "divider-bottom",
@@ -438,11 +456,11 @@
               "ledger"
             ]
           },
-          "role": "Structured tabular breakdown with light header row and 1px horizontal row dividers."
+          "role": "Structured tabular breakdown with light header row and hairline horizontal row dividers."
         }
       ],
       "summary": "Wide analytics stage pairing an M3 KPI tray (tabular-nums) with standalone M2 chart sheets and a light-header data grid.",
-      "spatialSignature": "page-xl, M3 p-4/gap-4 kpi-tray + M2 gap-24 chart/data sheets, TL3-3 stat + TL3-4 grid",
+      "spatialSignature": "page-xl, M3 p-tray/gap-bento-tiles kpi-tray + M2 gap-cards chart/data sheets, TL3-3 stat + TL3-4 grid",
       "bestFor": "Analytics dashboards, billing overviews, usage telemetry, and financial summaries.",
       "keywords": [
         "analytics",
@@ -463,14 +481,14 @@
           "with": "filterable-collection-index",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Follow top-level M3 telemetry trays with a filterable M1/M2 operational records band."
         },
         {
           "with": "chronological-activity-spine",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Append an unframed M1 event spine beneath telemetry summaries."
         },
         {
@@ -478,14 +496,14 @@
           "slot": "kpi-tray",
           "relation": "contains",
           "boundary": "surface-shift",
-          "gap": "gap-4",
+          "gap": "bento-tiles",
           "note": "Compose asymmetric KPI + chart sub-tiles inside the top recessed tray."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Pair quota telemetry above unframed billing or threshold rules."
         },
         {
@@ -498,7 +516,7 @@
       ],
       "avoid": [
         "Rendering raw HTML numbers without tabular-nums on KPI tiles or numeric data columns",
-        "Painting data-grid column headers with heavy sunken background fills instead of light 1px bottom dividers"
+        "Painting data-grid column headers with heavy sunken background fills instead of light hairline bottom dividers"
       ],
       "sampleQueries": [
         "a dashboard with analytics, charts and filters"
@@ -519,10 +537,10 @@
       "measure": "measure-narrow",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-16",
-        "containerPad": "p-card",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -532,7 +550,7 @@
       "topology": {
         "kind": "uniform-grid",
         "tracks": "repeat(auto-fit, minmax(17.5rem, 1fr))",
-        "gap": "gap-24",
+        "gap": "cards",
         "align": "items-stretch"
       },
       "zones": [
@@ -540,7 +558,8 @@
           "slot": "peer-sheet",
           "surface": "bg-surface",
           "emphasis": "primary",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-1",
@@ -552,7 +571,8 @@
           "slot": "pinned-footer",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "ghost",
+          "pad": "card",
           "radius": "md",
           "typography": "TL3-3",
           "border": "divider-top",
@@ -561,7 +581,7 @@
         }
       ],
       "summary": "Equal-height M2 matte columns in an auto-fit grid with top-ruled action footers horizontally aligned along the bottom edge.",
-      "spatialSignature": "page-lg, auto-fit 17.5rem+ M2 grid, gap-24, p-card, bottom-pinned divided footers, TL3-1/TL3-3",
+      "spatialSignature": "page-lg, auto-fit 17.5rem+ M2 grid, gap-cards, p-card, bottom-pinned divided footers, TL3-1/TL3-3",
       "bestFor": "Plan tiers, model comparisons, review options, template pickers, and tier matrices.",
       "keywords": [
         "pricing",
@@ -580,28 +600,28 @@
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
-          "note": "Place comparison columns beneath a narrative framing band separated by gap-48."
+          "gap": "page-sections",
+          "note": "Place comparison columns beneath a narrative framing band separated by gap-page-sections."
         },
         {
           "with": "concentric-bento-tray",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Follow tier sheets with a recessed M3 feature matrix tray."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Transition from tier comparison selection straight into a sticky checkout flow."
         },
         {
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Pair usage summary tiers with comparison upgrade cards."
         }
       ],
@@ -628,10 +648,10 @@
       "measure": "none",
       "scrollModel": "independent-panes",
       "rhythm": {
-        "sectionGap": "gap-24",
-        "blockGap": "gap-8",
-        "lockupGap": "gap-2",
-        "containerPad": "p-16",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card-sm",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -640,17 +660,22 @@
       ],
       "topology": {
         "kind": "tri-pane",
-        "tracks": "248px minmax(0, 1fr) 320px",
-        "gap": "gap-0",
+        "tracks": "var(--cs-shell-sidebar-md) minmax(0, 1fr) var(--cs-shell-inspector)",
+        "gap": "none",
         "align": "items-stretch",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "Below this viewport width the side panes leave the work stage too narrow to read."
+        }
       },
       "zones": [
         {
           "slot": "top-chrome",
           "surface": "bg-bg",
           "emphasis": "chrome",
-          "pad": "p-12",
+          "rung": "ghost",
+          "pad": "bar",
           "border": "divider-bottom",
           "span": "h-48 sticky shell chrome bar",
           "role": "Compact top workspace bar hosting context switcher, global search trigger, and primary publish action."
@@ -659,10 +684,11 @@
           "slot": "navigation-pane",
           "surface": "bg-bg",
           "emphasis": "supporting",
-          "pad": "p-12",
+          "rung": "ghost",
+          "pad": "tray",
           "typography": "TL3-2",
           "border": "hairline",
-          "span": "w-shell-sidebar-md (248px) collapsible left rail",
+          "span": "w-shell-sidebar-md collapsible left rail",
           "accepts": {
             "tiers": [
               "panel"
@@ -672,13 +698,14 @@
               "collection"
             ]
           },
-          "role": "Tree or workspace hierarchy rail with independent vertical scroll."
+          "role": "Navigation rail for the workspace hierarchy, with independent vertical scroll."
         },
         {
           "slot": "work-stage",
           "surface": "bg-bg",
           "emphasis": "focal",
-          "pad": "p-16",
+          "rung": "ghost",
+          "pad": "card-sm",
           "border": "none",
           "span": "minmax(0, 1fr) flex-1 central viewport stage",
           "accepts": {
@@ -693,10 +720,11 @@
           "slot": "inspector-pane",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-16",
+          "rung": "soft",
+          "pad": "card-sm",
           "typography": "TL3-4",
-          "border": "hairline",
-          "span": "w-shell-inspector (320px) trailing contextual inspector",
+          "border": "none",
+          "span": "w-shell-inspector trailing contextual inspector",
           "accepts": {
             "tiers": [
               "panel"
@@ -708,11 +736,11 @@
               "reading-viewer"
             ]
           },
-          "role": "Compact property inspector with dense 28px/32px controls and tabular numerals."
+          "role": "Compact property inspector with dense field-xs/field-sm controls and tabular numerals."
         }
       ],
-      "summary": "Full-viewport compact multi-pane workbench dividing an open central work stage from crisp 248px nav and 320px inspector rails.",
-      "spatialSignature": "full, compact, 248px + 1fr + 320px shell, independent single scroll panes (PL4), TL3-2/TL3-4",
+      "summary": "Full-viewport compact multi-pane workbench dividing an open central work stage from crisp shell-sidebar-md nav and shell-inspector rails.",
+      "spatialSignature": "full, compact, shell-sidebar-md + 1fr + shell-inspector shell, independent single scroll panes (PL4), TL3-2/TL3-4",
       "bestFor": "Design editors, code-review studios, visual builders, and multi-pane IDEs.",
       "keywords": [
         "shell",
@@ -747,13 +775,13 @@
           "slot": "work-stage",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "sections",
           "note": "Render live telemetry inside the main work-stage when switching to workspace metrics."
         }
       ],
       "avoid": [
         "Creating nested conflicting scrollbars inside panes instead of giving each pane min-h-0 flex-1 overflow-y-auto",
-        "Using relaxed 40px controls and bloated 24px+ padding inside dense compact inspector rails"
+        "Using relaxed field-lg controls and bloated p-card or larger padding inside dense compact inspector rails"
       ],
       "sampleQueries": [
         "multi-pane code review studio with inspector and sidebar"
@@ -777,10 +805,10 @@
       "measure": "measure-prose",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -790,7 +818,7 @@
       "topology": {
         "kind": "vertical-stack",
         "tracks": "minmax(0, 68ch)",
-        "gap": "gap-32",
+        "gap": "sections",
         "align": "items-stretch"
       },
       "zones": [
@@ -798,6 +826,7 @@
           "slot": "reading-column",
           "surface": "bg-bg",
           "emphasis": "primary",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-prose",
           "typography": "TL3-1",
@@ -808,7 +837,8 @@
           "slot": "inline-artifact",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-prose",
           "radius": "md",
           "typography": "TL3-2",
@@ -829,7 +859,7 @@
         }
       ],
       "summary": "Single centered 68ch reading column aligning prose, agent transcripts, inline tool blocks, and diffs to one optical scan line.",
-      "spatialSignature": "page-narrow, measure-prose (68ch), gap-32 turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2",
+      "spatialSignature": "page-narrow, measure-prose (68ch), gap-sections turns, M1 prose + M2 inline artifacts, TL3-1/TL3-2",
       "bestFor": "Agent sessions, technical articles, changelogs, and long-form reviews.",
       "keywords": [
         "chat",
@@ -856,21 +886,21 @@
           "slot": "inline-artifact",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "sections",
           "note": "Embed structured execution steps inline between conversational prose turns."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "columns",
           "note": "Add a sticky outline rail alongside long technical articles."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-32",
+          "gap": "divider",
           "note": "Follow a long-form brief with unframed configuration rows."
         }
       ],
@@ -900,10 +930,10 @@
       "measure": "measure-narrow",
       "scrollModel": "viewport-stage",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -913,7 +943,7 @@
       "topology": {
         "kind": "centered-focus",
         "tracks": "minmax(0, 45ch)",
-        "gap": "gap-24",
+        "gap": "blocks",
         "align": "items-center"
       },
       "zones": [
@@ -921,7 +951,8 @@
           "slot": "stage-backdrop",
           "surface": "bg-bg",
           "emphasis": "chrome",
-          "pad": "p-24",
+          "rung": "ghost",
+          "pad": "panel",
           "border": "none",
           "span": "full-viewport optical vertical center (slightly above geometric middle)",
           "role": "Calm distraction-free neutral backdrop isolating one high-focus interaction."
@@ -930,7 +961,8 @@
           "slot": "focus-sheet",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-1",
@@ -949,7 +981,7 @@
         }
       ],
       "summary": "Optically centered viewport stage isolating one verification, sign-in, or multi-step wizard sheet inside measure-narrow (45ch).",
-      "spatialSignature": "viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-24, TL3-1/TL3-2",
+      "spatialSignature": "viewport-stage, optical center, M2 focus-sheet (measure-narrow 45ch, p-card), spacious gap-blocks, TL3-1/TL3-2",
       "bestFor": "Authentication, OTP verification, multi-step onboarding wizards, invite acceptance, and empty-workspace activation.",
       "keywords": [
         "auth",
@@ -972,21 +1004,21 @@
           "slot": "focus-sheet",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-24",
+          "gap": "divider",
           "note": "Separate optional secondary account recovery links beneath a primary auth form with a 1:1 divider."
         },
         {
           "with": "asymmetric-narrative-chapter",
           "relation": "stack-band",
           "boundary": "space-only",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Anchor an unframed narrative chapter above an interactive activation stage."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Hand off completed workspace creation cleanly to plan/checkout confirmation."
         }
       ],
@@ -1017,11 +1049,11 @@
       "measure": "measure-body",
       "scrollModel": "independent-panes",
       "rhythm": {
-        "sectionGap": "gap-24",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
+        "dividerRule": "gap-divider + border-t border-border-subtle pt-divider"
       },
       "typographyPairings": [
         "TL3-2",
@@ -1030,26 +1062,32 @@
       "topology": {
         "kind": "dual-weighted",
         "tracks": "minmax(20rem, 22.5rem) minmax(0, 1fr)",
-        "gap": "gap-0",
+        "gap": "none",
         "align": "items-stretch",
-        "collapseBelow": "900px"
+        "collapseBelow": {
+          "value": 900,
+          "unit": "px",
+          "reason": "Below this viewport width the index rail and the detail canvas no longer fit side by side."
+        }
       },
       "zones": [
         {
           "slot": "index-rail",
           "surface": "bg-bg",
           "emphasis": "supporting",
-          "pad": "p-12",
+          "rung": "ghost",
+          "pad": "tray",
           "typography": "TL3-2",
           "border": "hairline",
-          "span": "w-shell-list (320px-360px) scrollable scannable queue rail",
+          "span": "w-shell-list (or w-shell-list-lg) scrollable scannable queue rail",
           "role": "Dense unboxed row index with quiet active selection fill, status indicator, and single scroll owner."
         },
         {
           "slot": "detail-canvas",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-body",
           "typography": "TL3-2",
           "border": "none",
@@ -1069,8 +1107,8 @@
           "role": "Primary matte reading and decision canvas featuring item header, primary action bar, and hairline-ruled detail bands."
         }
       ],
-      "summary": "Full-bleed 320px/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.",
-      "spatialSignature": "full, 320px-360px bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4",
+      "summary": "Full-bleed shell-list/1fr dual-pane split separating an unboxed scannable index rail from an independently scrolling matte detail canvas.",
+      "spatialSignature": "full, shell-list to shell-list-lg bg-bg index-rail + 1fr bg-surface detail-canvas (PL4 dual scroll), TL3-2/TL3-4",
       "bestFor": "Inboxes, support ticket queues, issue triage, run review queues, CRM contact browsers, and notifications.",
       "keywords": [
         "inbox",
@@ -1093,7 +1131,7 @@
           "slot": "detail-canvas",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-24",
+          "gap": "divider",
           "note": "Render the selected item execution log or reply history inside detail-canvas beneath a 1:1 divider."
         },
         {
@@ -1101,7 +1139,7 @@
           "slot": "index-rail",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-16",
+          "gap": "columns",
           "note": "Pair compact filter controls with the index-rail without card wrappers."
         },
         {
@@ -1116,7 +1154,7 @@
           "slot": "detail-canvas",
           "relation": "contains",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "sections",
           "note": "Constrain long-form comments or agent threads inside detail-canvas to comfortable prose measure."
         }
       ],
@@ -1146,9 +1184,9 @@
       "measure": "none",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
         "containerPad": "none",
         "dividerRule": "none"
       },
@@ -1159,7 +1197,7 @@
       "topology": {
         "kind": "header-canvas-footer",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-16",
+        "gap": "blocks",
         "align": "items-stretch"
       },
       "zones": [
@@ -1167,6 +1205,7 @@
           "slot": "header-toolbar",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "typography": "TL3-2",
           "border": "none",
@@ -1177,6 +1216,7 @@
           "slot": "collection-grid",
           "surface": "bg-surface",
           "emphasis": "focal",
+          "rung": "soft",
           "pad": "none",
           "radius": "md",
           "typography": "TL3-4",
@@ -1189,12 +1229,13 @@
               "collection"
             ]
           },
-          "role": "Clean matte data surface with light border-b column headers, 1px horizontal row dividers, and tabular numbers."
+          "role": "Clean matte data surface with light border-b column headers, hairline horizontal row dividers, and tabular numbers."
         },
         {
           "slot": "footer-bar",
           "surface": "bg-bg",
           "emphasis": "chrome",
+          "rung": "ghost",
           "pad": "none",
           "typography": "TL3-2",
           "border": "none",
@@ -1202,7 +1243,7 @@
         }
       ],
       "summary": "Operational directory contrasting an unframed M1 search/filter toolbar above a light-header M2 matte data surface and pagination bar.",
-      "spatialSignature": "page-xl, M1 header-toolbar + gap-16 + M2 collection-grid + footer-bar, TL3-2/TL3-4",
+      "spatialSignature": "page-xl, M1 header-toolbar + gap-blocks + M2 collection-grid + footer-bar, TL3-2/TL3-4",
       "bestFor": "Order tables, member directories, project lists, asset inventories, and filterable management screens.",
       "keywords": [
         "directory",
@@ -1225,7 +1266,7 @@
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Place recessed M3 KPI summaries above the operational directory only when top-level aggregates are requested."
         },
         {
@@ -1238,14 +1279,14 @@
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "columns",
           "note": "Pair collection results with a sticky summary or facet filter sidebar on wide screens."
         },
         {
           "with": "borderless-ruled-flow",
           "relation": "stack-band",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "divider",
           "note": "Place directory retention settings beneath a horizontal 1:1 divider."
         }
       ],
@@ -1276,11 +1317,11 @@
       "measure": "measure-body",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-16",
-        "lockupGap": "gap-4",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
         "containerPad": "none",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "dividerRule": "gap-divider + border-t border-border-subtle pt-divider"
       },
       "typographyPairings": [
         "TL3-2",
@@ -1289,7 +1330,7 @@
       "topology": {
         "kind": "gutter-track",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-32",
+        "gap": "sections",
         "align": "items-stretch"
       },
       "zones": [
@@ -1297,6 +1338,7 @@
           "slot": "date-band",
           "surface": "bg-bg",
           "emphasis": "supporting",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-2",
@@ -1307,16 +1349,17 @@
           "slot": "event-spine",
           "surface": "bg-bg",
           "emphasis": "focal",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-4",
           "border": "none",
-          "span": "continuous 1px vertical track anchoring status markers, actor lockups, and right-aligned tabular timestamps",
+          "span": "continuous hairline vertical track anchoring status markers, actor lockups, and right-aligned tabular timestamps",
           "role": "Unframed vertical spine connecting deployment steps, audit events, or execution traces cleanly on background."
         }
       ],
-      "summary": "Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with 1px hairlines and tabular timestamps.",
-      "spatialSignature": "page-md, M1 unframed vertical spine, measure-body, gap-32 bands, gap-16 entries, tabular-nums, TL3-2/TL3-4",
+      "summary": "Unframed M1 chronological vertical spine connecting deployments, audit entries, or execution steps with hairlines and tabular timestamps.",
+      "spatialSignature": "page-md, M1 unframed vertical spine, measure-body, gap-sections bands, gap-blocks entries, tabular-nums, TL3-2/TL3-4",
       "bestFor": "Audit logs, deployment pipelines, incident status pages, release feeds, and agent execution traces.",
       "keywords": [
         "timeline",
@@ -1337,7 +1380,7 @@
           "with": "recessed-metric-well",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Follow uptime or deploy frequency summary metrics with the unframed chronological spine."
         },
         {
@@ -1345,14 +1388,14 @@
           "slot": "detail-canvas",
           "relation": "nest-inside",
           "boundary": "symmetric-hairline",
-          "gap": "gap-24",
+          "gap": "divider",
           "note": "Show chronological step traces inside a selected triage detail canvas."
         },
         {
           "with": "sticky-rail-workspace",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "columns",
           "note": "Pair release timeline primary stream with a sticky environment or filter summary rail."
         },
         {
@@ -1360,12 +1403,12 @@
           "slot": "inline-artifact",
           "relation": "nest-inside",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "sections",
           "note": "Embed compact step trace spines inline within long-form postmortems."
         }
       ],
       "avoid": [
-        "Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet 1px spine",
+        "Boxing every timeline entry into standalone bordered cards instead of connecting nodes along a quiet hairline spine",
         "Omitting tabular-nums on timestamps or painting neutral activity rows with decorative status fills"
       ],
       "sampleQueries": [
@@ -1389,11 +1432,11 @@
       "measure": "measure-body",
       "scrollModel": "sticky-companion",
       "rhythm": {
-        "sectionGap": "gap-48",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-4",
-        "containerPad": "p-card",
-        "dividerRule": "gap-24 + border-t border-border-subtle pt-24"
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
+        "dividerRule": "gap-divider + border-t border-border-subtle pt-divider"
       },
       "typographyPairings": [
         "TL3-1",
@@ -1402,16 +1445,21 @@
       "topology": {
         "kind": "sticky-sidebar",
         "tracks": "minmax(0, 1fr) minmax(12.5rem, 20rem)",
-        "gap": "gap-32",
+        "gap": "columns",
         "align": "items-start",
-        "collapseBelow": "1024px",
-        "stickyOffset": "var(--cs-shell-header-h, 48px)"
+        "collapseBelow": {
+          "value": 1024,
+          "unit": "px",
+          "reason": "Below this viewport width the primary flow and the sticky rail no longer fit side by side."
+        },
+        "stickyOffset": "var(--cs-shell-header-h)"
       },
       "zones": [
         {
           "slot": "primary-flow",
           "surface": "bg-bg",
           "emphasis": "primary",
+          "rung": "ghost",
           "pad": "none",
           "measure": "measure-body",
           "typography": "TL3-1",
@@ -1429,12 +1477,13 @@
           "slot": "sticky-rail",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-2",
           "border": "none",
-          "span": "200px (shell-toc) or 320px (shell-inspector) sticky companion column offset by 48px",
+          "span": "shell-toc or shell-inspector sticky companion column offset by shell-header-h",
           "accepts": {
             "tiers": [
               "panel"
@@ -1449,7 +1498,7 @@
         }
       ],
       "summary": "Asymmetric sticky-companion split pairing an unframed M1 primary flow against a pinned M2 summary or outline rail offset by shell-header-h.",
-      "spatialSignature": "page-md, sticky-companion 1fr + 320px/200px, M1 primary-flow + M2 sticky-rail, sticky top-shell-header-h, TL3-1/TL3-2",
+      "spatialSignature": "page-md, sticky-companion 1fr + shell-inspector/shell-toc, M1 primary-flow + M2 sticky-rail, sticky top-shell-header-h, TL3-1/TL3-2",
       "bestFor": "Checkout and upgrade flows, documentation pages with sticky outlines, invoice reviews, and resource detail screens.",
       "keywords": [
         "checkout",
@@ -1472,14 +1521,14 @@
           "slot": "primary-flow",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-48",
+          "gap": "divider",
           "note": "Structure the left primary-flow as unframed M1 ruled bands contrasting cleanly against the right M2 sticky-rail."
         },
         {
           "with": "pinned-footer-comparison-grid",
           "relation": "stack-band",
           "boundary": "surface-shift",
-          "gap": "gap-48",
+          "gap": "page-sections",
           "note": "Transition from tier selection columns straight into sticky checkout summary."
         },
         {
@@ -1487,21 +1536,21 @@
           "slot": "primary-flow",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-32",
+          "gap": "divider",
           "note": "Display invoice or resource change history inside the primary-flow beside sticky metadata."
         },
         {
           "with": "centered-reading-rail",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-32",
+          "gap": "columns",
           "note": "Attach a sticky outline rail beside a 68ch documentation column."
         },
         {
           "with": "filterable-collection-index",
           "relation": "companion-pane",
           "boundary": "space-only",
-          "gap": "gap-24",
+          "gap": "columns",
           "note": "Pair line-item collections alongside a sticky summary ledger."
         }
       ],
@@ -1531,10 +1580,10 @@
       "measure": "measure-narrow",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-12",
-        "containerPad": "p-card",
+        "sectionGap": "sections",
+        "blockGap": "blocks",
+        "lockupGap": "title-desc",
+        "containerPad": "card",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -1544,7 +1593,7 @@
       "topology": {
         "kind": "centered-focus",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-24",
+        "gap": "cards",
         "align": "items-center"
       },
       "zones": [
@@ -1552,7 +1601,8 @@
           "slot": "identity-brand-head",
           "surface": "bg-surface",
           "emphasis": "supporting",
-          "pad": "p-16",
+          "rung": "soft",
+          "pad": "card-sm",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-1",
@@ -1563,7 +1613,8 @@
           "slot": "credential-intake",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-card",
+          "rung": "soft",
+          "pad": "card",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-2",
@@ -1574,7 +1625,8 @@
           "slot": "federated-alternatives",
           "surface": "bg-surface",
           "emphasis": "primary",
-          "pad": "p-16",
+          "rung": "soft",
+          "pad": "card-sm",
           "measure": "measure-narrow",
           "radius": "md",
           "typography": "TL3-2",
@@ -1585,7 +1637,8 @@
           "slot": "entry-colophon",
           "surface": "bg-bg",
           "emphasis": "supporting",
-          "pad": "p-8",
+          "rung": "ghost",
+          "pad": "none",
           "measure": "measure-narrow",
           "typography": "TL3-2",
           "border": "none",
@@ -1613,7 +1666,7 @@
           "slot": "credential-intake",
           "relation": "contains",
           "boundary": "symmetric-hairline",
-          "gap": "gap-16",
+          "gap": "divider",
           "note": "Separate credential fields from secondary provider options with a clean single hairline."
         }
       ],
@@ -1645,10 +1698,10 @@
       "measure": "measure-prose",
       "scrollModel": "document",
       "rhythm": {
-        "sectionGap": "gap-32",
-        "blockGap": "gap-24",
-        "lockupGap": "gap-8",
-        "containerPad": "p-16",
+        "sectionGap": "turns",
+        "blockGap": "blocks",
+        "lockupGap": "turn-items",
+        "containerPad": "card-sm",
         "dividerRule": "none"
       },
       "typographyPairings": [
@@ -1658,7 +1711,7 @@
       "topology": {
         "kind": "header-canvas-footer",
         "tracks": "minmax(0, 1fr)",
-        "gap": "gap-24",
+        "gap": "blocks",
         "align": "items-stretch"
       },
       "zones": [
@@ -1666,7 +1719,8 @@
           "slot": "session-bar",
           "surface": "bg-bg",
           "emphasis": "chrome",
-          "pad": "p-12",
+          "rung": "ghost",
+          "pad": "bar",
           "measure": "none",
           "typography": "TL3-2",
           "border": "divider-bottom",
@@ -1676,7 +1730,8 @@
           "slot": "exchange-spine",
           "surface": "bg-bg",
           "emphasis": "primary",
-          "pad": "p-16",
+          "rung": "ghost",
+          "pad": "card-sm",
           "measure": "measure-prose",
           "typography": "TL3-1",
           "border": "none",
@@ -1686,16 +1741,17 @@
           "slot": "docked-prompt-box",
           "surface": "bg-surface",
           "emphasis": "focal",
-          "pad": "p-16",
+          "rung": "soft",
+          "pad": "card-sm",
           "measure": "measure-prose",
           "radius": "lg",
           "typography": "TL3-2",
-          "border": "hairline",
+          "border": "none",
           "role": "Elevated bottom prompt container housing attached context chips, multi-line text entry, attachment trigger, and single primary send action."
         }
       ],
       "summary": "Prose-measure M1/M2 conversational stream framing an unframed exchange and tool-trace spine between a slim session bar and an elevated docked prompt surface.",
-      "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg hairline docked-prompt-box",
+      "spatialSignature": "page-md, header-canvas-footer, M1 exchange-spine (68ch) + M2 rounded-lg docked-prompt-box",
       "bestFor": "AI assistant threads, investigative copilot sessions, cited research dialogues, and interactive troubleshooting consoles.",
       "keywords": [
         "chat",
@@ -1721,7 +1777,7 @@
           "with": "master-detail-split",
           "relation": "companion-pane",
           "boundary": "pane-hairline",
-          "gap": "gap-0",
+          "gap": "none",
           "note": "Pair the prompt stream beside a live artifact preview or document inspection pane."
         }
       ],
@@ -1771,6 +1827,8 @@
         }
       ],
       "guidance": [
+        "Fold only what saves reading time: five items or fewer, or a text of a line or two, stay open on the page.",
+        "revealOn on AccordionItem or Disclosure opens it when a link leads inside or something in it needs the person. It never closes; the person does.",
         "type=\"single\" suits FAQ-style reading; type=\"multiple\" suits settings groups people compare."
       ],
       "labelRequired": false,
@@ -1917,7 +1975,7 @@
             "type": "'flush' | 'separated'",
             "default": "flush",
             "required": false,
-            "description": "Visual form: flush hairline rows (default) or separated matte surface cards.",
+            "description": "Visual form: flush hairline rows (default) or separated matte surface cards. Role: nested-container = flush, section-container = separated.",
             "values": [
               "flush",
               "separated"
@@ -1934,6 +1992,15 @@
             "type": "boolean",
             "required": false,
             "description": "Whether or not an accordion item is disabled from user interaction."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the item when it is set: `attention` for something that waits for the person or failed, `navigate` for a link or a search result inside. It never closes it. In an accordion that keeps one item open, `attention` leaves an item that is already open alone.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "value": {
             "type": "string",
@@ -2041,6 +2108,15 @@
               "xl"
             ]
           },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the section when it is set: `attention` for something that waits for the person or failed, `navigate` for a link or a search result inside. It never closes it; from there the person decides.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
+          },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "sm",
@@ -2101,6 +2177,7 @@
       ],
       "guidance": [
         "Pass nodes in run order; a call that matches no step stays where it ran and reads as unassigned.",
+        "A step keeps its open state from pending to done. Set revealOn on the step when a call in it needs the person or a link leads to it; it only opens.",
         "Only live work shimmers, so a finished run shows no active step and no worker line."
       ],
       "labelRequired": false,
@@ -2148,7 +2225,7 @@
           "nodes": {
             "type": "ActivityNode[]",
             "required": true,
-            "description": "In order: { id; kind: \"step\" | \"call\"; label: ReactNode (step text, or call \"name: argument\"); meta?: ReactNode; status?: \"done\" | \"active\" | \"failed\" | \"pending\" | \"skipped\" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void (steps: fold the calls that follow); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others."
+            "description": "In order: { id; kind: \"step\" | \"call\"; label: ReactNode (step text, or call \"name: argument\"); meta?: ReactNode; status?: \"done\" | \"active\" | \"failed\" | \"pending\" | \"skipped\" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void, revealOn?: \"attention\" | \"navigate\" (steps: fold the calls that follow; revealOn only opens); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others."
           },
           "pendingLabel": {
             "type": "string",
@@ -2192,13 +2269,19 @@
             "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Box emphasis; ghost (default) is the bare tree.",
+            "description": "Box emphasis; ghost (default) is the bare tree. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "subtle",
               "soft",
               "outline",
               "ghost"
-            ]
+            ],
+            "deprecatedValues": [
+              "subtle"
+            ],
+            "replacements": {
+              "subtle": "variant=\"soft\""
+            }
           },
           "worker": {
             "type": "{ name: ReactNode; meta?: ReactNode }",
@@ -2377,7 +2460,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "proposal: the band padding with the header type (block / inline: xs 8 / 12, sm 12 / 16, md 16 / 24, lg 16 / 24). review: padding and gap (xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24) and the title (body medium at xs, title-sm above). permission and question: inset and gap (xs 8 / 8, sm 12 / 8, md 16 / 12, lg 24 / 16). Also the action buttons.",
+            "description": "The inset, the type and the action buttons. Inset: proposal xs 12, sm 16, md and lg 24; review xs 12, sm 16, md 24, lg 32; permission and question xs 8, sm 12, md 16, lg 24. The space between the parts follows the inset (header to body / between blocks / body to footer): 8 gives 8 / 4 / 4, 12 gives 12 / 8 / 8, 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12, 32 gives 28 / 24 / 16. The line above a proposal footer has equal space on both sides: xs 12, sm 16, md and lg 24.",
             "values": [
               "xs",
               "sm",
@@ -2424,7 +2507,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation).",
+            "description": "Emphasis: soft (default) = the tone soft face (review: the raised face); outline = no face, the tone edge; ghost = no face or edge (review: raised face, no elevation). Role: notice = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -2524,7 +2607,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+            "description": "Compact proportions for min height, padding, type, and icon across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
             "values": [
               "xs",
               "sm",
@@ -2547,9 +2630,9 @@
           },
           "variant": {
             "type": "'soft' | 'outline'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "outline (default) = matte surface with a 1px status edge; soft = tinted status wash fill with no edge.",
+            "description": "soft (default) = tinted status wash fill with no edge; outline = matte surface with a 1px status edge. Role: notice = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline"
@@ -2784,7 +2867,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis.",
+            "description": "Well emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -2915,7 +2998,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Face emphasis.",
+            "description": "Face emphasis. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -3211,6 +3294,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": false,
@@ -3247,7 +3342,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -3276,6 +3371,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -3314,7 +3421,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -3369,6 +3476,18 @@
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "label": {
             "type": "string",
             "required": false,
@@ -3405,7 +3524,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -3709,7 +3828,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Gap between cells on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Gap between cells on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -4164,7 +4283,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "xs",
             "required": false,
-            "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the label. Default xs (beside text).",
+            "description": "Static badge ladder: height 20 / 24 / 28 / 32, text caption / small / body / body, padding 8 / 8 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the label. Default xs (beside text).",
             "values": [
               "xs",
               "sm",
@@ -4286,7 +4405,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Gap between tiles in standalone mode: sm (8), md (12), lg (16, default) or xl (24). Locked to 4px in tray mode.",
+            "description": "Gap between tiles in standalone mode: sm (8), md (12), lg (16, default) or xl (24), narrower and wider with density. Locked to 4px in tray mode.",
             "values": [
               "sm",
               "md",
@@ -4433,7 +4552,7 @@
           "color": {
             "type": "string",
             "required": false,
-            "description": "BranchGraphLane prop. CategoryHue or \"auto\" (status hues last)."
+            "description": "BranchGraphLane prop. CategoryHue or \"auto\" (default): the first free hue, status-like hues last, kept with the lane id while the graph is mounted. Past nine lanes a new lane is neutral. Store a hue with the branch and pass it here to keep it across screens and reloads."
           },
           "defaultExpanded": {
             "type": "readonly string[]",
@@ -4507,6 +4626,15 @@
             "type": "string",
             "required": true,
             "description": "Base branch name (e.g. \"main\")."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the trunk when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout).",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           }
         },
         "BranchGraphLane": {
@@ -4523,7 +4651,7 @@
           "color": {
             "type": "'auto' | 'coral' | 'green' | 'yellow' | 'blue' | 'purple' | 'cobalt' | 'teal' | 'orange' | 'pink'",
             "required": false,
-            "description": "Lane color from Caustic category hues, or \"auto\" (default) following BRANCH_GRAPH_LANE_COLORS.",
+            "description": "Lane color from Caustic category hues, or \"auto\" (default): the first free hue of BRANCH_GRAPH_LANE_COLORS. The graph\nkeeps an automatic hue with the lane id while it is mounted. Pass a hue you store with the branch to keep it everywhere.",
             "values": [
               "auto",
               "coral",
@@ -4586,6 +4714,15 @@
             "type": "string",
             "required": true,
             "description": "Branch or worktree display name (monospace weight 500)."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the lane when it is set: `navigate` for a link or a search result that leads to a commit in it, `attention` when it needs the person. It never closes it (grouped layout).",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           }
         },
         "BranchGraphCommit": {
@@ -4792,7 +4929,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Row face (ghost = none).",
+            "description": "Row face (ghost = none). Role: nested-container = ghost, section-container = soft.",
             "values": [
               "ghost",
               "soft"
@@ -4812,6 +4949,18 @@
             "default": false,
             "required": false,
             "description": "Disables interaction and applies the disabled appearance."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only, not on a toggle: the glyph sits on this edge of the parent and the hover plate reaches outward. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -4837,7 +4986,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action).",
+            "description": "Emphasis: ghost (default, quiet), soft, outline or solid (neutral solid is the ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -4939,6 +5088,18 @@
             "required": false,
             "description": "Leading icon rendered before the label."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the label on that edge of the parent, and the hover plate reaches outward by the side padding of the size. Use it for a ghost button under or beside text instead of a negative margin. none (default) keeps the box on the edge. No effect on solid, soft and outline: their face is visible, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as the side padding of the button plus its focus ring, or it cuts the plate and the ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "loading": {
             "type": "boolean",
             "default": false,
@@ -4994,7 +5155,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "solid",
             "required": false,
-            "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action).",
+            "description": "Emphasis: solid (default primary ink), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or ghost (quiet bare inline action). Role: primary-action = solid, secondary-action = soft, tertiary-action = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -5110,7 +5271,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track emphasis.",
+            "description": "Track emphasis. Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -5576,7 +5737,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Inset and gap: xs 12 / 8, sm 16 / 12, md 24 / 16, lg 32 / 24. Parts read it from the root (data-size).",
+            "description": "Inset / header to body / between blocks / body to footer: xs 12 / 12 / 8 / 8, sm 16 / 12 / 12 / 8, md 24 / 20 / 16 / 12, lg 32 / 28 / 24 / 16. A divided footer has equal space above and below its line: 12, 16, 24, 24.",
             "values": [
               "xs",
               "sm",
@@ -5585,13 +5746,14 @@
             ]
           },
           "variant": {
-            "type": "'surface' | 'outline'",
+            "type": "'surface' | 'outline' | 'ghost'",
             "default": "surface",
             "required": false,
-            "description": "The emphasis. See the variant axis.",
+            "description": "The emphasis: surface on the page, ghost inside another surface unless set. See the variant axis. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
-              "outline"
+              "outline",
+              "ghost"
             ]
           }
         },
@@ -5934,7 +6096,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Space switch variant.",
+            "description": "Space switch variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -6013,7 +6175,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Danger edge, shown together with the focus ring; sets aria-invalid."
+            "description": "Danger edge; while focused the focus band takes the danger colour, so one line shows both. Sets aria-invalid."
           },
           "onCheckedChange": {
             "type": "(checked: boolean | 'indeterminate') => void (type CheckedState)",
@@ -6186,7 +6348,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "sm",
             "required": false,
-            "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 12 / 12 / 14 / 16 optically centered on the text line.",
+            "description": "Interactive chip ladder: height 24 / 28 / 32 / 36, text caption / small / body / body, padding 8 / 12 / 12 / 16, icon 14 / 14 / 16 / 16 optically centered on the text line.",
             "values": [
               "xs",
               "sm",
@@ -6415,7 +6577,7 @@
             "type": "'surface' | 'outline'",
             "default": "surface",
             "required": false,
-            "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline).",
+            "description": "Item face: surface (default, borderless matte bg-surface) or outline (1px schematic hairline). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
               "outline"
@@ -6651,7 +6813,7 @@
             "type": "'surface' | 'outline'",
             "default": "surface",
             "required": false,
-            "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile).",
+            "description": "Tile face: surface (default, matte bg-surface) or outline (1px schematic tile). Role: field = surface. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "surface",
               "outline"
@@ -6843,11 +7005,12 @@
             ]
           },
           "variant": {
-            "type": "'outline' | 'ghost'",
-            "default": "outline",
+            "type": "'surface' | 'outline' | 'ghost'",
+            "default": "surface",
             "required": false,
-            "description": "Card emphasis: outline (default) or ghost.",
+            "description": "Card emphasis: surface (default), ghost (default inside another surface) or outline. Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
+              "surface",
               "outline",
               "ghost"
             ]
@@ -7806,7 +7969,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts."
+            "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus band; on a focused selected swatch a band twice as wide takes the place of the outline and its gap, so one line shows. The paint is the content, so the swatch never inverts."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -8134,9 +8297,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Face of the field (outline, soft, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup).",
+            "description": "Face of the field (soft by default, outline, or ghost), the same look as Input and Select: the search Input (inline) or the trigger (popup). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -8346,7 +8509,6 @@
         "message",
         "menu",
         "popover",
-        "context-analytics",
         "chip"
       ],
       "consider": [
@@ -8546,6 +8708,18 @@
             "required": false,
             "description": "Leading icon rendered before the label."
           },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only: the label sits on this edge of the parent and the hover plate reaches outward by the side padding. Default none.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
+          },
           "loading": {
             "type": "boolean",
             "default": false,
@@ -8714,224 +8888,12 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "The box emphasis. soft (default) = sunken bg-bg-sunken with the border-subtle hairline; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant.",
+            "description": "The box emphasis. soft (default) = sunken bg-bg-sunken, with one faint edge in dark; outline = bg-surface with a border hairline; ghost = no fill or edge. Disabled uses bg-surface-muted in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
               "ghost"
             ]
-          }
-        }
-      }
-    },
-    "context-analytics": {
-      "id": "context-analytics",
-      "name": "ContextAnalytics",
-      "scope": "core",
-      "category": "agent",
-      "import": "import { ContextAnalytics, ContextAnalyticsRound, ContextAnalyticsSegment } from '@caustic-ui/react';",
-      "exports": [
-        "ContextAnalytics",
-        "ContextAnalyticsRound",
-        "ContextAnalyticsSegment",
-        "contextAnalyticsVariants",
-        "contextAnalyticsRound",
-        "contextAnalyticsSegment",
-        "contextAnalyticsLegendSwatch"
-      ],
-      "el": "figure",
-      "intent": "Show how much of the model context window a session uses, per round and by what fills it.",
-      "keywords": [
-        "token usage",
-        "context window",
-        "token budget",
-        "usage chart",
-        "quota",
-        "context breakdown"
-      ],
-      "pairs": [
-        "composer",
-        "popover",
-        "card"
-      ],
-      "consider": [
-        {
-          "id": "progress",
-          "when": "a single bar of how full the window is will do"
-        }
-      ],
-      "guidance": [
-        "It has no surface of its own; place it in a Card, a popover or a panel section.",
-        "The chart always has 12 round columns; pad earlier sessions with empty rounds."
-      ],
-      "labelRequired": true,
-      "flags": {
-        "agent": false,
-        "floating": false,
-        "field": false
-      },
-      "parts": [
-        {
-          "name": "ContextAnalyticsRound",
-          "slot": "round",
-          "el": "i",
-          "required": false,
-          "description": "The column of one round. Sized by custom properties so heights are runtime data, not classes."
-        },
-        {
-          "name": "ContextAnalyticsSegment",
-          "slot": "segment",
-          "el": "i",
-          "required": false,
-          "description": "One share of the context, coloured by its series."
-        }
-      ],
-      "exportProps": {
-        "ContextAnalytics": {
-          "aria-label": {
-            "type": "string",
-            "required": true,
-            "description": "Accessible name of the figure."
-          },
-          "defaultSelectedRound": {
-            "type": "number",
-            "required": false,
-            "description": "Uncontrolled initial selection."
-          },
-          "freeLabel": {
-            "type": "string",
-            "default": "Free",
-            "required": false,
-            "description": "Label of the trailing Free segment (legend and composition name)."
-          },
-          "onSelectedRoundChange": {
-            "type": "(index: number) => void",
-            "required": false,
-            "description": "a round column is chosen by pointer or keyboard"
-          },
-          "radius": {
-            "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-            "default": "sm",
-            "required": false,
-            "description": "Corner radius of the round columns (the output share inherits it). Default sm.",
-            "values": [
-              "none",
-              "xs",
-              "sm",
-              "md",
-              "lg",
-              "xl"
-            ]
-          },
-          "roundLabel": {
-            "type": "(round: number, percent: number) => string",
-            "required": false,
-            "description": "aria-label of one selectable round from its 1-based number and share. Default: (n, p) => `Round ${n}, ${p}% of window`."
-          },
-          "rounds": {
-            "type": "ContextAnalyticsRoundData[]",
-            "required": true,
-            "description": "Per round: share of the window used (0–100) and the part of it that was output (0–100 of the window; drawn as a share of the column). Fixed 12 columns; missing rounds render as the 4% stub."
-          },
-          "roundsLabel": {
-            "type": "string",
-            "default": "Rounds",
-            "required": false,
-            "description": "aria-label of the rounds group. Pass the translated name; the English default is kept for existing callers."
-          },
-          "segments": {
-            "type": "ContextAnalyticsSegmentData[]",
-            "required": true,
-            "description": "Composition, in percent of the window. A trailing Free segment is added automatically."
-          },
-          "selectedRound": {
-            "type": "number",
-            "required": false,
-            "description": "Index of the selected round (ring). Controlled."
-          },
-          "series": {
-            "type": "'scene' | 'tokens' | 'transcript' | 'tools' | 'free'",
-            "default": "scene",
-            "required": false,
-            "description": "Segment / legend item series colour (fixture convention: applied to the first segment and legend item).",
-            "values": [
-              "scene",
-              "tokens",
-              "transcript",
-              "tools",
-              "free"
-            ]
-          },
-          "share": {
-            "type": "ReactNode",
-            "required": false,
-            "description": "Right summary text."
-          },
-          "size": {
-            "type": "'xs' | 'sm' | 'md' | 'lg'",
-            "required": false,
-            "description": "Rounds height and composition bar: xs 48 / 6px, sm 64 / 8px, md 80 (size-rounds-h) / 10px, lg 80 / 12px (the scale has no taller rounds step). Type and legend stay.",
-            "values": [
-              "xs",
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          "summary": {
-            "type": "ReactNode",
-            "required": false,
-            "description": "Left summary text."
-          },
-          "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
-            "required": false,
-            "description": "The round columns. subtle = the track with a 1px border edge; soft (default) = the track; outline = a 1px border hairline, no fill; ghost = no column, only the output share. The selected ring replaces the hairline.",
-            "values": [
-              "subtle",
-              "soft",
-              "outline",
-              "ghost"
-            ]
-          }
-        },
-        "ContextAnalyticsRound": {
-          "out": {
-            "type": "number",
-            "required": true,
-            "description": "Output part of the round (0-100 of the window)."
-          },
-          "selected": {
-            "type": "boolean",
-            "default": false,
-            "required": false,
-            "description": "Ring in ink (surface-inverse)."
-          },
-          "total": {
-            "type": "number",
-            "required": true,
-            "description": "Share of the window used by the round (0-100); at least 4% is drawn."
-          }
-        },
-        "ContextAnalyticsSegment": {
-          "series": {
-            "type": "'scene' | 'tokens' | 'transcript' | 'tools' | 'free'",
-            "default": "scene",
-            "required": false,
-            "description": "Series color.",
-            "values": [
-              "scene",
-              "tokens",
-              "transcript",
-              "tools",
-              "free"
-            ]
-          },
-          "value": {
-            "type": "number",
-            "default": 0,
-            "required": false,
-            "description": "Percent of the window; Free takes the rest."
           }
         }
       }
@@ -9065,7 +9027,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis: soft (default) or ghost.",
+            "description": "Well emphasis: soft (default) or ghost. Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -9153,7 +9115,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline).",
+            "description": "Well emphasis: soft (default, matte surface strip with subtle edge) or ghost (bare inline). Role: section-container = soft, nested-container = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -9662,7 +9624,7 @@
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Common prop. Forwarded to the PickerTrigger: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline trigger).",
+            "description": "Common prop. Forwarded to the PickerTrigger: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline trigger). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -9819,7 +9781,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the body takes its full top padding (16px). No effect on the compact frame."
+            "description": "Hairlines (border-subtle) under the header and above the footer of the sectioned frame. Off by default: the bands are separated by space only. On, the space above and below each line is 24px (16px in a 16px inset). No effect on the compact frame."
           },
           "footer": {
             "type": "ReactNode",
@@ -9891,7 +9853,7 @@
           "padding": {
             "type": "'sm' | 'md' | 'lg'",
             "required": false,
-            "description": "Inset of the surface (compact frame: sm 10, md 12, lg 16) or of its header, body and footer bands (sectioned frame: sm 12, md 16, lg 20).",
+            "description": "Inset of the surface: sm 16, md 24, lg 32. The space between the parts follows it: header to body 12, 20, 28 and body to footer 8, 12, 16. Unset = md; a compact xs dialog takes sm.",
             "values": [
               "sm",
               "md",
@@ -9933,7 +9895,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "The width step. Compact xs 280 (popover-md) with the compact inset and an 8px gap, sm 320 (xs pads 10px); sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.",
+            "description": "The width step. Compact xs 280 (popover-md) with a 16px inset, sm 320; sectioned xs 320, sm 380 (modal-sm, the alert width); md 480, lg 640 for both.",
             "values": [
               "xs",
               "sm",
@@ -10401,7 +10363,7 @@
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Face of the control inside the field: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline.",
+            "description": "Face of the control inside the field: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). An Input, Textarea, Select, Combobox, DatePicker, TagInput, NumberField or NumberStepper without its own variant takes it. Unset = each control keeps outline. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -11311,9 +11273,9 @@
           },
           "variant": {
             "type": "'soft' | 'outline' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input.",
+            "description": "Style of every inner field (see variants). The same styles apply to NumberField and Input. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -11378,11 +11340,10 @@
             "description": "Color stops: position 0-100 (whole percent) and a CSS color."
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "required": false,
-            "description": "Emphasis of the bar edge: outline (default), subtle, soft or ghost.",
+            "description": "Emphasis of the bar edge: outline (default), soft or ghost. subtle is deprecated and renders like soft.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -11558,7 +11519,8 @@
       ],
       "guidance": [
         "Always give it a label, and wrap it in a Tooltip so the name and any shortcut can be found.",
-        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer."
+        "variant=\"solid\" radius=\"full\" size=\"sm\" is the send button of a text area or composer.",
+        "A ghost icon button at the edge of a panel or header takes inset, so its glyph lines up with the content; never correct the offset with a negative margin."
       ],
       "labelRequired": true,
       "flags": {
@@ -11585,6 +11547,18 @@
             "default": false,
             "required": false,
             "description": "Native disabled."
+          },
+          "inset": {
+            "type": "'none' | 'start' | 'end' | 'both'",
+            "default": "none",
+            "required": false,
+            "description": "Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.",
+            "values": [
+              "none",
+              "start",
+              "end",
+              "both"
+            ]
           },
           "label": {
             "type": "string",
@@ -11625,7 +11599,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).",
+            "description": "Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 16, 20, 20, 24, one step more than in a Button of the same size, because it carries the weight of the label too. Unset is md, or sm for a toggle (pressed or defaultPressed set).",
             "values": [
               "xs",
               "sm",
@@ -11650,7 +11624,7 @@
             "type": "'solid' | 'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).",
+            "description": "Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action). Role: tertiary-action = ghost, secondary-action = soft, primary-action = solid. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "solid",
               "soft",
@@ -11804,7 +11778,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Panel width and inset. Default md.",
+            "description": "Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md.",
             "values": [
               "xs",
               "sm",
@@ -11953,9 +11927,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte field with quiet border-subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field). Unset inside a Field = the Field variant.",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -12067,12 +12041,11 @@
             ]
           },
           "variant": {
-            "type": "'subtle' | 'soft' | 'outline' | 'ghost'",
+            "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Emphasis of the bound selectors.",
+            "description": "Emphasis of the bound selectors. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
-              "subtle",
               "soft",
               "outline",
               "ghost"
@@ -12264,7 +12237,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "xs",
             "required": false,
-            "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons scale cleanly on even sizes (12, 12, 14, 16px) optically centered in the cap.",
+            "description": "Cap height on the tag scale: xs 20 / code-sm, sm 24 / code-sm, md 28 / code, lg 32 / prose. Icons take the size of the key text (14, 14, 14, 20px), optically centered in the cap.",
             "values": [
               "xs",
               "sm",
@@ -12478,6 +12451,16 @@
             "required": false,
             "description": "List prop, required when reorderable. Builds the aria-label of each drag handle from the row title (the itemValue when the title is not a string), e.g. t => `Reorder ${t}`. No built-in default."
           },
+          "handleSize": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "List prop. Glyph size of the drag handles: md 16 (default) or lg 20, for a list where moving rows is the main task. ListRowHandle takes the same steps as size in a custom row. The handle is text-tertiary at rest, so it reads without hovering first.",
+            "values": [
+              "md",
+              "lg"
+            ]
+          },
           "heading": {
             "type": "ReactNode",
             "required": false,
@@ -12577,7 +12560,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "List and ListRow prop. Row minimum height 40, 48, 52, 64. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.",
+            "description": "List and ListRow prop. Row minimum height 40, 48, 52, 64; an md row with a description is 60. xs for dense pickers, sm for settings rows with an icon tile, md for people, files and choices, lg for media rows. Opaque: row type and padding (xs text-caption, sm text-small, md text-body, lg text-prose). Set on List; a row may override it.",
             "values": [
               "xs",
               "sm",
@@ -12615,7 +12598,7 @@
             "type": "'grouped' | 'ghost'",
             "default": "grouped",
             "required": false,
-            "description": "List surface; see the variant axis.",
+            "description": "List surface; see the variant axis. Role: section-container = grouped, nested-container = ghost.",
             "values": [
               "grouped",
               "ghost"
@@ -12786,6 +12769,16 @@
             "type": "string",
             "required": false,
             "description": "The row this grip moves; defaults to the enclosing ListRow's itemValue."
+          },
+          "size": {
+            "type": "'md' | 'lg'",
+            "default": "md",
+            "required": false,
+            "description": "Glyph size; defaults to the handleSize of the List.",
+            "values": [
+              "md",
+              "lg"
+            ]
           }
         },
         "ListRowTray": {
@@ -12930,7 +12923,7 @@
             "type": "'surface' | 'ghost'",
             "default": "surface",
             "required": false,
-            "description": "Surface emphasis.",
+            "description": "Surface emphasis. Role: section-container = surface, nested-container = ghost.",
             "values": [
               "surface",
               "ghost"
@@ -13129,7 +13122,7 @@
             "type": "'soft' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Face emphasis: soft or ghost. Default ghost.",
+            "description": "Face emphasis: soft or ghost. Default ghost. Role: inline-control = ghost, secondary-action = soft.",
             "values": [
               "soft",
               "ghost"
@@ -13308,7 +13301,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Horizontal and vertical gutter between tiles: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Horizontal and vertical gutter between tiles: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -13687,13 +13680,19 @@
             "type": "'soft' | 'subtle' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Look of the message: soft (default), outline, subtle (soft plus a border edge) or ghost (no face, edge or inset).",
+            "description": "Look of the message: soft (default), ghost (no face, edge or inset) or outline. subtle is deprecated and renders like soft. Role: section-container = soft, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "subtle",
               "outline",
               "ghost"
-            ]
+            ],
+            "deprecatedValues": [
+              "subtle"
+            ],
+            "replacements": {
+              "subtle": "variant=\"soft\""
+            }
           }
         },
         "MessageCode": {}
@@ -13860,7 +13859,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 20. Nested links keep 24, 28, 30, 32.",
+            "description": "Row scale (optionRowSize): rows xs 28, sm 32, md 36 (default), lg 40; inline padding 12, 12, 12, 16 with gap 8, 8, 8, 12; text small (medium), body, body, body (medium); icons 14, 16, 16, 16 by the text. Nested links keep 24, 28, 30, 32.",
             "values": [
               "xs",
               "sm",
@@ -13872,7 +13871,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Container style: ghost (default) or soft.",
+            "description": "Container style: ghost (default) or soft. Role: nested-container = ghost, section-container = soft.",
             "values": [
               "ghost",
               "soft"
@@ -13986,6 +13985,15 @@
             "required": false,
             "description": "The item is activated (pointer, Enter or Space); for rows that switch a view in place rather than follow a link."
           },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
+          },
           "status": {
             "type": "'running' | 'review' | 'failed' | 'done'",
             "required": false,
@@ -14046,6 +14054,15 @@
             "type": "(expanded: boolean) => void",
             "required": false,
             "description": "a disclosure item or sub-item is activated; the argument is the new expanded state (NavListItem / NavListSubItem prop)"
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "sub": {
             "type": "ReactNode",
@@ -14246,9 +14263,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte surface with subtle edge crispening on hover/focus), soft (recessed borderless fill), or ghost (bare inline field).",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -14416,9 +14433,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis: outline (default matte field), soft (recessed borderless fill), or ghost (bare inline field).",
+            "description": "Field emphasis: soft (default, recessed fill), outline (matte field with a quiet edge), or ghost (bare inline field). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -14568,9 +14585,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Cell face. outline (default) = matte surface squircle with quiet 1px border; soft = borderless recessed bg-bg-sunken cells. Invalid swaps the edge to danger.",
+            "description": "Cell face. soft (default) = recessed bg-bg-sunken cells; outline = matte surface squircle with a quiet 1px border. Invalid swaps the edge to danger. Role: field = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft"
@@ -14693,7 +14710,7 @@
       ],
       "guidance": [
         "Use narrow for settings and prose, md or lg for product dashboards, and xl for wide showcases.",
-        "Let density control vertical gaps between top-level bands instead of adding outer margins on children.",
+        "Let density space the top-level bands, not outer margins on children. For a whole app, set data-density on the root element instead of this prop.",
         "Render as=\"main\" once per document when the container owns the primary page landmark."
       ],
       "labelRequired": false,
@@ -14725,7 +14742,7 @@
             "type": "'compact' | 'product' | 'editorial' | 'spacious'",
             "default": "product",
             "required": false,
-            "description": "Vertical stack gap and block padding rhythm: compact (24 / 16), product (32 / 24), editorial (48 / 48) or spacious (64 / 64).",
+            "description": "Vertical stack gap and block padding rhythm. product (28 / 24, default) follows data-density on the root: 24 / 16 in compact and 48 / 48 in spacious. compact (24 / 16), editorial (48 / 48) and spacious (64 / 64) are fixed for this page and never add to the root density.",
             "values": [
               "compact",
               "product",
@@ -14737,7 +14754,7 @@
             "type": "'none' | 'product' | 'editorial'",
             "default": "product",
             "required": false,
-            "description": "Responsive horizontal inset: none, product (16 / 32) or editorial (24 / 48).",
+            "description": "Responsive horizontal inset: none, product (16 / 32; 12 / 24 in compact and 24 / 48 in spacious density) or editorial (24 / 48, fixed).",
             "values": [
               "none",
               "product",
@@ -15011,7 +15028,7 @@
             "type": "'ghost' | 'soft'",
             "default": "ghost",
             "required": false,
-            "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised.",
+            "description": "Button emphasis (Pagination passes it to every button). ghost (default) = quiet squircle buttons; soft = muted surface-muted buttons. The current page takes matte bg-surface-raised. Role: tertiary-action = ghost, secondary-action = soft.",
             "values": [
               "ghost",
               "soft"
@@ -15240,7 +15257,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px.",
+            "description": "ghost (default) is the bare row. soft is a muted surface panel with no edge. outline has no fill and a border edge. Every panel insets the row by 6px. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -15293,7 +15310,7 @@
       ],
       "guidance": [
         "It has no popup logic: pass aria-haspopup, aria-expanded and the open handler, or use asChild under a trigger.",
-        "Use outline (default) for form fields, soft for recessed borderless triggers, and ghost for inline triggers; bare is for Select/Combobox wrappers."
+        "Use soft (default) for form fields and ghost for inline triggers; bare is for Select/Combobox wrappers."
       ],
       "labelRequired": true,
       "flags": {
@@ -15387,9 +15404,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "outline (default) = matte surface with quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox.",
+            "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover; bare = unstyled hook used by Select and Combobox. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -15728,7 +15745,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 24px padding. lg: 320 wide, 24px padding. Maximum width is 100% of the container.",
+            "description": "Width and inset. xs: 240 wide, 12px padding, small type. sm: 240 wide, 16px padding. md: 280 wide, 16px padding. lg: 320 wide, 24px padding. The blocks inside are 12 apart, 16 at lg. Maximum width is 100% of the container.",
             "values": [
               "xs",
               "sm",
@@ -16390,7 +16407,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow.",
+            "description": "Titled: the section emphasis. ghost is bare, soft is muted, outline has a border edge. Untitled: passed to every StackRow. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -16665,7 +16682,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge.",
+            "description": "Row emphasis, set on the list: ghost = no fill until hover (default); soft = muted rows; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -17243,7 +17260,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Gap between rail items on the canonical spacing ladder: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -17368,7 +17385,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Bottom divider (shadow-divider) with 12px padding below."
+            "description": "Bottom divider (shadow-divider), 24px under the text."
           },
           "eyebrow": {
             "type": "ReactNode",
@@ -17566,7 +17583,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment.",
+            "description": "Track and selection: soft (default) = borderless recessed track with flat matte thumb (zero thumb shadow or ring); outline = bordered transparent track; ghost = bare trackless tabs with fill-selected active segment. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -17797,9 +17814,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field emphasis, as Input (inside a Field the Field variant is the default): outline (default) = matte surface with a quiet border-subtle edge crispening on hover/focus; soft = recessed borderless fill; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant.",
+            "description": "Field emphasis, as Input (inside a Field the Field variant is the default): soft (default) = recessed fill, with one faint edge in dark; outline = matte surface with a quiet border-subtle edge; ghost = bare inline trigger with fill-hover. The listbox is the same Menu surface in every variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -18093,7 +18110,7 @@
             "type": "'surface' | 'ghost' | 'bare'",
             "default": "surface",
             "required": false,
-            "description": "SettingsList: surface emphasis, surface by default.",
+            "description": "SettingsList: surface emphasis, surface by default. Role: section-container = surface, nested-container = ghost.",
             "values": [
               "surface",
               "ghost",
@@ -18373,7 +18390,7 @@
           "padding": {
             "type": "'sm' | 'md' | 'lg'",
             "required": false,
-            "description": "Inset of the header, body and footer: sm 12, md 16, lg 20. Unset follows size (xs 10, sm 12, md 14, lg 16). Without dividers the content starts 4px under the title (6 at lg).",
+            "description": "Inset of the header, body and footer: sm 16, md 24, lg 32. Unset follows size (xs and sm 16, md and lg 24). Without dividers the body starts 12, 20 or 28 under the header and the footer sits 8, 12 or 16 under the body.",
             "values": [
               "sm",
               "md",
@@ -18426,7 +18443,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), band padding, body gap and title.",
+            "description": "Steps the sheet width (xs 280, sm 320, md 380, lg 480 on side sheets), the inset and the title.",
             "values": [
               "xs",
               "sm",
@@ -18721,7 +18738,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the footer padding steps 8, 12, 16 and 24.",
+            "description": "Density of the header and footer: the header min-height is 32, 40, 48 and 56 (xs to lg); the title is body medium at xs and sm, title-sm medium at md, and title normal at lg; the space above and below the footer row is 8, 12, 24 and 24.",
             "values": [
               "xs",
               "sm",
@@ -19248,7 +19265,7 @@
           "control": {
             "type": "ReactNode",
             "required": false,
-            "description": "Compact field in the third column: an Input or NumberField with variant outline, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
+            "description": "Compact field in the third column: an Input or NumberField, field size xs for the xs, sm and md rows, sm for the lg row. The column sets its height one step below the row (24, 24, 28, 32) and centres it."
           },
           "disabled": {
             "type": "boolean",
@@ -19394,7 +19411,7 @@
             "type": "'soft' | 'outline' | 'ghost'",
             "default": "ghost",
             "required": false,
-            "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge.",
+            "description": "Row emphasis: ghost = no fill until hover (default); soft = the muted row; outline = a 1px border edge. Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "soft",
               "outline",
@@ -19757,7 +19774,7 @@
             "type": "'ghost' | 'soft' | 'outline'",
             "default": "ghost",
             "required": false,
-            "description": "Section container (see variants).",
+            "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "ghost",
               "soft",
@@ -20081,7 +20098,7 @@
             "type": "'sm' | 'md' | 'lg' | 'xl'",
             "default": "lg",
             "required": false,
-            "description": "Spacing between items: sm (8px), md (12px), lg (16px, default) or xl (24px).",
+            "description": "Spacing between items: sm (8px), md (12px), lg (16px, default) or xl (24px), narrower and wider with density.",
             "values": [
               "sm",
               "md",
@@ -20373,11 +20390,12 @@
             "description": "Content of the toolbar row (search field, filter and primary buttons; use a flexible spacer to push actions to the end)."
           },
           "variant": {
-            "type": "'outline' | 'ghost'",
-            "default": "outline",
+            "type": "'surface' | 'outline' | 'ghost'",
+            "default": "surface",
             "required": false,
-            "description": "Container look (see variants).",
+            "description": "Container look (see variants). Role: section-container = surface, nested-container = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
+              "surface",
               "outline",
               "ghost"
             ]
@@ -20763,9 +20781,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Field face (see variants).",
+            "description": "Field face (see variants). Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -20913,7 +20931,7 @@
             "type": "'framed' | 'bare'",
             "default": "framed",
             "required": false,
-            "description": "Frame emphasis: framed (surface + edge + radius, default) or bare (viewport only).",
+            "description": "Frame emphasis: framed (surface + radius, default) or bare (viewport only). Role: section-container = framed, nested-container = bare.",
             "values": [
               "framed",
               "bare"
@@ -21253,7 +21271,7 @@
             "type": "'ghost' | 'soft' | 'outline'",
             "default": "ghost",
             "required": false,
-            "description": "Section container (see variants).",
+            "description": "Section container (see variants). Role: nested-container = ghost, section-container = soft. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "ghost",
               "soft",
@@ -21381,9 +21399,9 @@
           },
           "variant": {
             "type": "'outline' | 'soft' | 'ghost' | 'bare'",
-            "default": "outline",
+            "default": "soft",
             "required": false,
-            "description": "Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.",
+            "description": "Rest look of the field (see variants): soft (default, recessed fill), outline (matte field with a quiet edge), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant. Role: field = soft, inline-control = ghost. outline is for a boundary on a surface of the same lightness.",
             "values": [
               "outline",
               "soft",
@@ -21586,7 +21604,8 @@
         }
       ],
       "guidance": [
-        "Switch to status=\"done\" as soon as the thought ends, so nothing finished moves."
+        "Switch to status=\"done\" as soon as the thought ends, so nothing finished moves.",
+        "Leave the open state alone when the thought ends: a thought the person opened stays open."
       ],
       "labelRequired": false,
       "flags": {
@@ -21623,6 +21642,15 @@
             "type": "boolean",
             "required": false,
             "description": "Controlled open state."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the thought when it is set: `attention` for something the person has to see, `navigate` for a link or a search result inside. The end of the thinking never opens or closes it, and nothing but the person closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "status": {
             "type": "'thinking' | 'done'",
@@ -22001,7 +22029,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 20px icon), and lg.",
+            "description": "Compact proportions across xs, sm, md (default: 40px minimum height, 12px padding, body text, 16px icon), and lg.",
             "values": [
               "xs",
               "sm",
@@ -22258,7 +22286,7 @@
             "type": "'xs' | 'sm' | 'md' | 'lg'",
             "default": "md",
             "required": false,
-            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 14 / 16 / 16 / 20px.",
+            "description": "Item size: 24 / 28 / 32 / 36px for xs / sm / md / lg inside a p-2 track; icons scale 16 / 20 / 20 / 24px.",
             "values": [
               "xs",
               "sm",
@@ -22285,7 +22313,7 @@
             "type": "'soft' | 'ghost'",
             "default": "soft",
             "required": false,
-            "description": "Track look: soft (default recessed track) or ghost (bare trackless row).",
+            "description": "Track look: soft (default recessed track) or ghost (bare trackless row). Role: field = soft, inline-control = ghost.",
             "values": [
               "soft",
               "ghost"
@@ -22448,6 +22476,7 @@
       ],
       "guidance": [
         "Put the elapsed time in statusLabel while running. Each status has its own bare icon (spinner, clock, check, stop bars), no chip.",
+        "A change of status never opens or closes the row. Set revealOn=\"attention\" when the call waits for approval or failed; it only opens, and the person closes.",
         "Put the result (a diff, ToolCallOutput, the failure detail) in children to make the row open."
       ],
       "labelRequired": false,
@@ -22498,7 +22527,7 @@
           "icon": {
             "type": "ReactNode",
             "required": false,
-            "description": "The tool glyph, 14px."
+            "description": "The tool glyph, sized by the body text beside it."
           },
           "meta": {
             "type": "ReactNode",
@@ -22520,6 +22549,15 @@
             "default": false,
             "required": false,
             "description": "A low-signal tool (a memory read, a skill load): regular weight, tertiary verb."
+          },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the result when it is set: `attention` for a call that waits for approval or failed, `navigate` for a link or a search result inside. A change of status never opens or closes the row, and nothing but the person closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
           },
           "status": {
             "type": "'running' | 'waiting' | 'done' | 'failed' | 'blocked'",
@@ -23034,6 +23072,15 @@
             "required": false,
             "description": "Leading glyph while the branch is open (an open folder); unset keeps icon."
           },
+          "revealOn": {
+            "type": "'attention' | 'navigate'",
+            "required": false,
+            "description": "Opens the branch when it is set: `navigate` on every branch above an item a link or a search leads to, `attention` when an item inside needs the person. It never closes it.",
+            "values": [
+              "attention",
+              "navigate"
+            ]
+          },
           "textValue": {
             "type": "string",
             "required": false,
@@ -23213,6 +23260,8 @@
       "border-subtle",
       "border",
       "border-strong",
+      "field-edge",
+      "tray-edge",
       "fill-hover",
       "fill-pressed",
       "fill-selected",
@@ -23319,7 +23368,41 @@
       "control-thumb",
       "canvas-handle",
       "tint-hover",
-      "tint-pressed"
+      "tint-pressed",
+      "success-solid-hover",
+      "success-solid-pressed",
+      "success-wash-hover",
+      "success-wash-pressed",
+      "warning-solid-hover",
+      "warning-solid-pressed",
+      "warning-wash-hover",
+      "warning-wash-pressed",
+      "danger-solid-hover",
+      "danger-solid-pressed",
+      "danger-wash-hover",
+      "danger-wash-pressed",
+      "info-solid-hover",
+      "info-solid-pressed",
+      "info-wash-hover",
+      "info-wash-pressed",
+      "category-green-face-hover",
+      "category-green-face-pressed",
+      "category-yellow-face-hover",
+      "category-yellow-face-pressed",
+      "category-coral-face-hover",
+      "category-coral-face-pressed",
+      "category-blue-face-hover",
+      "category-blue-face-pressed",
+      "category-purple-face-hover",
+      "category-purple-face-pressed",
+      "category-cobalt-face-hover",
+      "category-cobalt-face-pressed",
+      "category-teal-face-hover",
+      "category-teal-face-pressed",
+      "category-orange-face-hover",
+      "category-orange-face-pressed",
+      "category-pink-face-hover",
+      "category-pink-face-pressed"
     ],
     "size": [
       "gap-xs",
@@ -23354,6 +23437,62 @@
       "section",
       "section-lg",
       "page",
+      "chip",
+      "option",
+      "tooltip",
+      "alert",
+      "popover",
+      "dialog",
+      "tray",
+      "divider",
+      "title-desc",
+      "display-desc",
+      "display-desc-sm",
+      "label-field",
+      "label-field-side",
+      "label-value",
+      "field-help",
+      "icon-text",
+      "icon-text-sm",
+      "media-text",
+      "chips",
+      "buttons",
+      "buttons-sm",
+      "button-groups",
+      "icon-buttons",
+      "rows",
+      "text-rows",
+      "options",
+      "row-groups",
+      "fields",
+      "fieldsets",
+      "header-items",
+      "footer-items",
+      "header-body",
+      "blocks",
+      "body-footer",
+      "bento-tiles",
+      "tiles",
+      "cards",
+      "columns",
+      "heading-content",
+      "sections",
+      "page-sections",
+      "turns",
+      "turn-items",
+      "tool-rows",
+      "container-y",
+      "container-x",
+      "container-x-sm",
+      "layout-gap-xl",
+      "step-4",
+      "step-8",
+      "step-12",
+      "step-16",
+      "step-24",
+      "step-32",
+      "step-48",
+      "surface",
       "row-xs",
       "row-sm",
       "row-md",
@@ -23395,6 +23534,25 @@
       "icon-md",
       "icon-lg",
       "icon-xl",
+      "icon-caption",
+      "icon-small",
+      "icon-body",
+      "icon-prose",
+      "icon-title-sm",
+      "icon-title",
+      "icon-title-lg",
+      "icon-stat",
+      "icon-display",
+      "icon-display-lg",
+      "icon-code-sm",
+      "icon-code",
+      "icon-only-caption",
+      "icon-only-small",
+      "icon-only-body",
+      "icon-only-prose",
+      "icon-only-title-sm",
+      "icon-only-code-sm",
+      "icon-only-code",
       "check",
       "radio-dot",
       "progress-h",
@@ -23446,6 +23604,7 @@
       "card-tile",
       "card-glyph",
       "list-row",
+      "list-row-described",
       "list-tile",
       "list-term",
       "section-text-min",
@@ -23456,7 +23615,6 @@
       "toolbar-item",
       "toolbar-item-md",
       "cursor",
-      "rounds-h",
       "model-menu-w",
       "thumb-h",
       "index-badge",
@@ -23499,7 +23657,6 @@
       "popover-arrow",
       "calendar",
       "calendar-day",
-      "icon-send",
       "dial-tick",
       "app-tile-min",
       "auto-layout-h-c",
@@ -23523,9 +23680,6 @@
       "pin-stroke-lg",
       "gradient-track-md",
       "stop-handle",
-      "kbd-icon-xs",
-      "kbd-icon-md",
-      "kbd-icon-lg",
       "list-badge-w",
       "otp-caret-sm",
       "otp-caret-md",
@@ -23631,8 +23785,10 @@
       "ui",
       "mono",
       "terminal",
+      "weight-emphasis",
       "normal",
-      "medium"
+      "medium",
+      "emphasis"
     ],
     "motion": [
       "duration-instant",
@@ -23709,6 +23865,20 @@
       "100"
     ],
     "material": [
+      "p-cell",
+      "px-cell",
+      "py-cell",
+      "p-bubble",
+      "px-bubble",
+      "py-bubble",
+      "p-bar",
+      "px-bar",
+      "py-bar",
+      "surface-inset-8",
+      "surface-inset-12",
+      "surface-inset-16",
+      "surface-inset-24",
+      "surface-inset-32",
       "glass",
       "glass-ultrathin",
       "glass-thin",
@@ -23743,7 +23913,7 @@
   },
   "semantic": {
     "name": "Caustic",
-    "version": "2.0.0-alpha.2",
+    "version": "2.0.0-alpha.3",
     "groups": {
       "surface": "Backgrounds and surfaces",
       "text": "Text",
@@ -24049,6 +24219,34 @@
           "css": "#ffffff1c"
         }
       },
+      "field-edge": {
+        "group": "fixed",
+        "use": "Edge of a soft field: transparent in light, one faint line in dark. Containers never use it.",
+        "light": {
+          "hex": "#121212",
+          "alpha": 0,
+          "css": "#12121200"
+        },
+        "dark": {
+          "hex": "#ffffff",
+          "alpha": 0.06,
+          "css": "#ffffff0f"
+        }
+      },
+      "tray-edge": {
+        "group": "fixed",
+        "use": "Outline of a framed tray (BentoGrid, WellCard): lighter than border-subtle in light, the same in dark.",
+        "light": {
+          "hex": "#121212",
+          "alpha": 0.03,
+          "css": "#12121208"
+        },
+        "dark": {
+          "hex": "#ffffff",
+          "alpha": 0.04,
+          "css": "#ffffff0a"
+        }
+      },
       "fill-hover": {
         "group": "line",
         "use": "Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.",
@@ -24093,35 +24291,35 @@
       },
       "focus-ring": {
         "group": "line",
-        "use": "Outer ring of a keyboard-focused control.",
+        "use": "The 2px band that hugs a keyboard-focused control.",
         "light": {
-          "hex": "#121212",
+          "hex": "#808080",
           "alpha": 1,
-          "css": "#121212"
+          "css": "#808080"
         },
         "dark": {
-          "hex": "#fefefe",
+          "hex": "#7a7a7a",
           "alpha": 1,
-          "css": "#fefefe"
+          "css": "#7a7a7a"
         }
       },
       "focus-field-border": {
         "group": "line",
-        "use": "Crisp mid-neutral hairline edge of a focused input field.",
+        "use": "Quiet 1px edge a text field keeps while it has focus.",
         "light": {
-          "hex": "#656565",
-          "alpha": 1,
-          "css": "#656565"
+          "hex": "#121212",
+          "alpha": 0.08,
+          "css": "#12121214"
         },
         "dark": {
-          "hex": "#696969",
-          "alpha": 1,
-          "css": "#696969"
+          "hex": "#ffffff",
+          "alpha": 0.07,
+          "css": "#ffffff12"
         }
       },
       "focus-field-halo": {
         "group": "line",
-        "use": "Soft translucent outer halo around a focused input field.",
+        "use": "Soft halo outside the edge of a focused text field.",
         "light": {
           "hex": "#121212",
           "alpha": 0.07,
@@ -25625,6 +25823,6 @@
   "guide": {
     "choosing": "1. **Describe the need as a task, not as a widget name.** Start with `npx @caustic-ui/cli discover` (Hop 0) → `npx @caustic-ui/cli archetypes --family <f>` (Hop 1) → `npx @caustic-ui/cli compose <id…>` (Hop 2) for multi-region layouts, or pass a task to `npx @caustic-ui/cli find \"<task>\"` / `npx @caustic-ui/cli plan \"<requirement>\"`.\n2. **Match the task first, then the context.** Components that do the same task belong in different contexts: in a form, `select` fits; in a toolbar, `segmented-control` fits.\n3. **Read every `when` in `consider`.** Compare candidates with `npx @caustic-ui/cli show <id...> --depth api`. If a line describes your situation, switch to that component; otherwise keep your first pick.\n4. **Prefer tailored composites over hand-assembled primitives.** For check results, use `policy-findings` rather than building rows with `list`.\n5. **If nothing fits, do not force one in.** See \"When no component fits\" below.\n\n### When no component fits\n\n- **Several existing components can be placed together**: Compose them. Do not create a new component.\n- **A composite is nearly right, but the design must differ**: Do not bend the composite. Drop down to the primitives it uses and assemble them directly.\n- **No suitable primitive exists**: Prefer Caustic layout primitives (`PageContainer`, `SplitLayout`, `ResizableSplit`, `AutoGrid`, `BentoGrid`, `MasonryGrid`, `Switcher`, `Cover`, `AspectFrame`, `ScrollRail`, `OverflowCluster`) first; otherwise build the smallest possible part directly with token utilities and flex/grid. Record in one line what you looked for and why it did not fit.\n- **The same composition repeats across several screens**: Wrap it in a component inside the product code.\n\nBuilding something small from scratch is better than forcing a component against its intended meaning. Conversely, do not hand-build a component that already exists.",
     "adapting": "- **Place parts inside their parent.** A part name starts with its parent name (`Card` and `CardHeader`, `Tabs` and `TabsList`). Verify every part prop with `npx @caustic-ui/cli show <id> --depth api`.\n- **Put content in slots.** Pass other Caustic components to slot props such as `leading`, `trailing`, and `footer`. For a menu in a card corner, pass `trailing={<Menu ... />}`; `Menu` manages its open state.\n- **Let the component that owns a behavior handle it.** Prefer `Button`, `IconButton`, and `Menu` over hand-built triggers when they fit; reserve raw `<button>` for minimal bespoke token-styled primitives when no component fits.\n- **Do not reassemble what is already assembled.** Check `parts` and `guidance` in `npx @caustic-ui/cli show <id> --depth api` before building inner structure by hand.\n- **Pass state in one way only.** Use `value`, `defaultValue`, and `onValueChange` for values; `open`, `defaultOpen`, and `onOpenChange` for open state; and `checked`, `defaultChecked`, and `onCheckedChange` for checked state. Never mix a controlled prop with its default prop on the same instance.\n- **Give icon-only controls an accessible name.** Keyboard behavior is built into the component, so do not add duplicate key handlers.\n\n### Adapting a component\n\nStart with the least invasive option.\n\n1. **Choose an axis.** First check whether `variant`, `size`, `radius`, and (where exposed) `tone`, `shadow`, or `gap` produce the shape you want.\n2. **Change the content with slots and parts.**\n3. **Apply class names only for outer layout.** Use `className` on a component only to control width, outer position, or grid cell assignment. Use token utilities only.\n4. **Do not override the inner shape.** Overriding inner color, padding, typography step, or radius with classes breaks state, contrast, and sizing parity. If the shape you need is not on an axis, see \"When no component fits\".",
-    "checking": "After you draw the screen, inspect the rendered result in both light and dark themes:\n\n- **An icon and one line of text**: The icon center and text cap center align; the icon sits in a `1lh` box matching the adjacent text line height.\n- **An icon beside wrapping text**: The icon aligns with the first line (`items-start`), never vertically centered (`items-center`) against the whole multi-line block.\n- **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.\n- **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.\n- **Rows of the same kind**: Start edges, baselines, and end edges align across every row.\n- **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.\n- **Primary action**: Each viewport band has at most one solid neutral primary button.\n- **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.\n- **Light and dark themes**: Text, surfaces, and hairlines stay legible in both themes using semantic tokens alone, with no `dark:` variants.\n\nFor boundary escalation, spacing ladder, typography pairing, and geometry rules, read `grammar.md` or run `npx @caustic-ui/cli grammar`.\n\n### `npx @caustic-ui/cli check`\n\nAfter you write code, run `npx @caustic-ui/cli check <files...>`. Fix every error and review every warning.\n\n- `token-unknown-class`, `token-literal`, `token-dark-variant`: unknown utility classes, literal colors or lengths, or `dark:` variants.\n- `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.\n- `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.\n- `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.\n- `navlist-mixed-leading`, `media-unconstrained-img`, `css-custom-layout`, `cli-version-mismatch`: NavList leading consistency, constrained `<img>` sizing, custom CSS grid/`@media` checks, and package/CLI version alignment.\n- `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.\n\nExit code `0` means pass; exit `1` means fixes are needed; exit `2` means the catalog or input could not be read. Static checks inspect code only, so visual alignment and theme contrast must still be verified on the rendered screen."
+    "checking": "After you draw the screen, measure it first: `npx @caustic-ui/cli audit <url>` opens the running app in both themes and reports what is off (see below). Then look at what it does not measure:\n\n- **An icon and one line of text**: The icon center and text cap center align; the icon sits in a `1lh` box matching the adjacent text line height.\n- **An icon beside wrapping text**: The icon aligns with the first line (`items-start`), never vertically centered (`items-center`) against the whole multi-line block.\n- **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.\n- **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.\n- **Rows of the same kind**: `audit` measures start edges and heights; check that baselines and end edges align too.\n- **An item that runs and finishes**: Nothing opens, closes or moves when its status changes.\n- **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.\n- **Primary action**: Each viewport band has at most one solid neutral primary button.\n- **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.\n- **Light and dark themes**: Text, surfaces, and hairlines stay legible in both themes using semantic tokens alone, with no `dark:` variants.\n\nFor boundary escalation, spacing ladder, typography pairing, and geometry rules, read `grammar.md` or run `npx @caustic-ui/cli grammar`.\n\n### `npx @caustic-ui/cli check`\n\nAfter you write code, run `npx @caustic-ui/cli check <files...>`. Fix every error and review every warning.\n\n- `token-unknown-class`, `token-literal`, `token-dark-variant`: unknown utility classes, literal colors or lengths, or `dark:` variants.\n- `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.\n- `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.\n- `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.\n- `fold-threshold`, `signal-budget` (advisory), `type-role-count`: a fold around short content, three or more badges, chips or dots in one group, and more than four text roles in one region.\n- `raised-active-row`, `hairline-asymmetry`, `layout-tier-jump`, `control-size-mixed`, `geometry-nested-radius`, `layout-nested-scroll`: an element that does not fit the one around it.\n- `navlist-mixed-leading`, `media-unconstrained-img`, `css-custom-layout`, `cli-version-mismatch`: NavList leading consistency, constrained `<img>` sizing, custom CSS grid/`@media` checks, and package/CLI version alignment.\n- `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.\n\nExit code `0` means pass; exit `1` means fixes are needed; exit `2` means the catalog or input could not be read. Static checks inspect code only, so the rendered screen is measured by `audit`.\n\n### `npx @caustic-ui/cli audit`\n\nRun `npx @caustic-ui/cli audit <url>` on the running app, with `--route <path>` for each screen you changed. It needs Playwright and says how to install it when it is missing. It only reads: it opens the pages, measures them and presses Tab, and never clicks, types or submits.\n\n- `audit-axis-drift`: one row of a list starts at another x or has another height than the rest.\n- `audit-handle-offset`: a resize handle is not centred on the line it moves.\n- `audit-region-focus`: a focus ring is drawn around a region instead of a control.\n- `audit-nested-outline`: an outlined box sits directly inside another outlined box.\n- `audit-hidden-nav`: at a desktop width the main navigation or search is only behind a menu button.\n- `audit-chroma-area` (advisory): strong colour covers much of the first screen.\n\nIt reports only what it can measure for certain, so contrast, wrapped text and the states behind a click stay yours to review. Exit codes are those of `check`; `2` also means that Playwright is missing or the page did not open."
   }
 }

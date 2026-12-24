@@ -1,5 +1,5 @@
 {
-  "$description": "Caustic 2.0.0-alpha.2 primitives: gray and hue steps",
+  "$description": "Caustic 2.0.0-alpha.3 primitives: gray and hue steps",
   "color": {
     "gray-light": {
       "50": {
@@ -78,6 +78,19 @@
           ],
           "alpha": 1,
           "hex": "#989898"
+        }
+      },
+      "550": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6,
+            0,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#808080"
         }
       },
       "600": {
@@ -237,6 +250,19 @@
           ],
           "alpha": 1,
           "hex": "#696969"
+        }
+      },
+      "650": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.58,
+            0,
+            0
+          ],
+          "alpha": 1,
+          "hex": "#7a7a7a"
         }
       },
       "700": {

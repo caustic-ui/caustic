@@ -1,5 +1,5 @@
 /* caustic-theme.css: Caustic theme overrides. Import after the Caustic styles. */
-/* Load "Inter" (UI font) in your app: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"> in the document head. */
+/* Load "Inter" (UI font) in your app: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"> in the document head. */
 
 /* Uploaded fonts: put these files in a fonts/ folder beside caustic-theme.css. */
 @font-face {
@@ -10,7 +10,7 @@
   font-display: swap;
 }
 
-/* Shared: hues, fonts, text steps, control heights. */
+/* Shared: hues, fonts, text steps, control heights, spacing. */
 :root {
   --cs-hue-coral: 20;
   --cs-font-ui: "Inter", "Geist", "SUIT Variable", "SUIT", "Apple SD Gothic Neo", "Malgun Gothic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -56,6 +56,10 @@
   --cs-text-code: 400 13.5px/25px var(--cs-font-mono);
   --text-code: 13.5px;
   --text-code--line-height: 25px;
+  --cs-icon-small: var(--cs-icon-md);
+  --cs-icon-only-small: var(--cs-icon-lg);
+  --cs-icon-code: var(--cs-icon-md);
+  --cs-icon-only-code: var(--cs-icon-lg);
   --cs-control-xs: 19px;
   --cs-control-sm: 23px;
   --cs-control-md: 26px;
@@ -72,6 +76,26 @@
   --cs-row-lg: 38px;
   --cs-row-xl: 42px;
   --cs-row-2xl: 46px;
+  --cs-pad-card: 20px;
+  --cs-space-dialog: 20px;
+  --cs-pad-panel: 20px;
+  --cs-pad-page: 32px;
+  --cs-space-divider: 20px;
+  --cs-space-header-body: 16px;
+  --cs-space-columns: 28px;
+  --cs-space-turns: 20px;
+  --cs-container-y: 20px;
+  --cs-container-x: 28px;
+  --cs-layout-gap-xl: 20px;
+  --cs-inset-regular-y: 20px;
+  --cs-inset-regular-x: 20px;
+  --cs-step-24: 20px;
+  --cs-step-32: 28px;
+  --cs-surface-inset-24: 20px;
+  --cs-surface-inset-24-header-body: 16px;
+  --cs-surface-inset-32: 28px;
+  --cs-surface-inset-32-header-body: 24px;
+  --cs-surface-inset-32-blocks: 20px;
 }
 
 /* The large text steps step down on narrow screens in the Caustic styles; this keeps that. */

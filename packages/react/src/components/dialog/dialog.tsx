@@ -28,6 +28,7 @@ import {
   dialogVariants,
   type EdgePad,
 } from './dialog.variants.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 type DialogPlacement = 'center' | 'right' | 'left' | 'bottom';
 /** Inset step. Dialog compact frame: sm 10, md 12 (default), lg 16. Dialog sectioned frame: sm 12, md 16 (default), lg 20. Sheet: sm 12, md 16, lg 20 (unset follows size). */
@@ -69,13 +70,13 @@ const DialogContext = createContext<DialogContextValue>({
 
 export interface DialogProps extends Omit<ComponentProps<typeof D.Content>, 'children' | 'title'> {
   /**
-   * The width step (compact xs 280 with the compact inset, sm 320; sectioned xs 320, sm 380; md 480, lg 640).
-   * On a Sheet it steps the band padding, the body gap and the title.
+   * The width step (compact xs 280 with a 16px inset, sm 320; sectioned xs 320, sm 380; md 480, lg 640).
+   * On a Sheet it also steps the inset and the title.
    */
   size?: DialogSize | undefined;
   /**
-   * Inset of the surface (compact frame: sm 10, md 12, lg 16) or of its header, body and footer bands (sectioned frame:
-   * sm 12, md 16, lg 20). Unset = md.
+   * Inset of the surface: sm 16, md 24, lg 32. The space between the parts follows it: header to body 12, 20, 28 and body
+   * to footer 8, 12, 16. Unset = md; a compact xs dialog takes sm.
    */
   padding?: DialogPadding | undefined;
   /** Corner radius of every corner; unset keeps lg (a bottom Sheet xl on top and lg below). */
@@ -311,7 +312,7 @@ export function DialogSurface({
         size,
         radius,
         shadow,
-        pad: frame === 'compact' ? pad : undefined,
+        pad,
       }),
       placement === 'center' &&
         (inline
@@ -354,7 +355,7 @@ export function DialogSurface({
           data-slot="dialog-close"
           {...(closeLabel !== undefined ? { 'aria-label': closeLabel } : {})}
           className={cn(
-            'absolute inline-grid size-control-md place-items-center rounded-sm text-text-secondary outline-none transition-control press-sm hover:bg-fill-hover hover:text-text focus-visible:shadow-focus [&_svg]:size-icon-md',
+            'absolute inline-grid size-control-md place-items-center rounded-sm text-text-secondary outline-none transition-control press-sm hover:bg-fill-hover hover:text-text focus-visible:focus-ring [&_svg]:size-icon-only-small',
             pad === '16'
               ? 'right-32 top-32'
               : pad === '10' || (pad === undefined && size === 'xs')
@@ -410,7 +411,9 @@ export function DialogSurface({
       })}
       {...surface}
     >
-      <ToneScopeContext value={null}>{content}</ToneScopeContext>
+      <ToneScopeContext value={null}>
+        <SurfaceScopeContext value={true}>{content}</SurfaceScopeContext>
+      </ToneScopeContext>
     </D.Content>
   );
   return (
@@ -469,7 +472,7 @@ export function DialogHeader({
   const ctx = use(DialogContext);
   if (ctx.frame === 'compact')
     return (
-      <div data-slot="dialog-header" className={cn('grid gap-4', className)} {...props}>
+      <div data-slot="dialog-header" className={cn('grid gap-title-desc', className)} {...props}>
         {children}
       </div>
     );
@@ -498,7 +501,7 @@ export function DialogHeader({
           {ctx.icon}
         </span>
       )}
-      <div data-slot="dialog-heading" className="grid min-w-0 flex-1 gap-4">
+      <div data-slot="dialog-heading" className="grid min-w-0 flex-1 gap-title-desc">
         {children}
       </div>
       {ctx.showClose && (

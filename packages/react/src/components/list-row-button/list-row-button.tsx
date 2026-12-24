@@ -11,6 +11,7 @@ import {
   listRowPartVariants,
   type ListRowButtonVariant,
 } from './list-row-button.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 export interface ListRowButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'value'> {
   /** Lead icon or tile, in a 16px box. */
@@ -48,7 +49,7 @@ export function ListRowButton({
   chevron = false,
   selected = false,
   danger = false,
-  variant = 'ghost',
+  variant = emphasisDefault.ListRowButton,
   size = 'md',
   radius = 'sm',
   type = 'button',

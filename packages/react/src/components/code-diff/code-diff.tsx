@@ -15,12 +15,14 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { type BlockRadius, type Size } from '../../lib/common-props.ts';
 import { Button } from '../button/button.tsx';
 import {
   codeDiffActions,
   codeDiffBody,
+  codeDiffBodyFrame,
   codeDiffContent,
   codeDiffFilename,
   codeDiffHeader,
@@ -39,6 +41,8 @@ import {
   codeDiffToken,
   codeDiffVariants,
 } from './code-diff.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { useContainerVariant } from '../../lib/surface-scope.ts';
 
 export type CodeDiffKind = 'context' | 'add' | 'remove';
 export type CodeDiffSyntax = 'keyword' | 'string' | 'property' | 'comment';
@@ -104,7 +108,7 @@ export interface CodeDiffTokenProps extends ComponentProps<'span'> {
 }
 
 /**
- * variant is the card emphasis: outline (the default: the surface with the inset edge) or ghost. size steps the line height and the code type (default md: 20px). radius is the card corner
+ * variant is the card emphasis: surface (the default: the fill, no edge), outline (the fill with an inset edge) or ghost (the default inside another surface). size steps the line height and the code type (default md: 20px). radius is the card corner
  * (BlockRadius, default md).
  */
 export interface CodeDiffProps extends Omit<ComponentProps<'figure'>, 'children'> {
@@ -122,8 +126,8 @@ export interface CodeDiffProps extends Omit<ComponentProps<'figure'>, 'children'
   labels?: CodeDiffLabels;
   onReject?: (event: MouseEvent<HTMLButtonElement>) => void;
   onAccept?: (event: MouseEvent<HTMLButtonElement>) => void;
-  /** Card emphasis: outline (default) or ghost. */
-  variant?: 'outline' | 'ghost';
+  /** Card emphasis: surface (default on the page), ghost (default inside another surface) or outline (an edge on a surface of the same lightness). */
+  variant?: 'surface' | 'outline' | 'ghost';
   /** Card corner radius (default md). */
   radius?: BlockRadius;
   /** Line height and code type. */
@@ -172,6 +176,7 @@ export function CodeDiff({
   ...props
 }: CodeDiffProps): JSX.Element {
   const body = useRef<HTMLPreElement>(null);
+  const tabIndex = useScrollFocus(body);
   const [overflows, setOverflows] = useState(false);
   // No dependency list: the lines can widen the content without resizing the <pre>, so the overflow is measured after each
   // commit (a change of children always comes with one). The observer covers resizes of the <pre> in between.
@@ -200,12 +205,13 @@ export function CodeDiff({
     }),
     [acceptLabel, rejectLabel, addedLabel, removedLabel],
   );
+  const look = useContainerVariant('CodeDiff', variant, emphasisDefault.CodeDiff);
   return (
     <figure
       data-slot="code-diff"
       data-wrap={wrap || undefined}
       aria-label={ariaLabel}
-      className={cn(codeDiffVariants({ variant, size, radius }), className)}
+      className={cn(codeDiffVariants({ variant: look, size, radius }), className)}
       {...props}
     >
       <div data-slot="code-diff-header" className={codeDiffHeader()}>
@@ -240,16 +246,19 @@ export function CodeDiff({
           </span>
         )}
       </div>
-      <pre
-        ref={body}
-        data-slot="code-diff-body"
-        className={codeDiffBody()}
-        {...(overflows ? { tabIndex: 0, role: 'region', 'aria-label': ariaLabel } : {})}
-      >
-        <LabelsCtx.Provider value={resolvedLabels}>
-          <SizeCtx.Provider value={size}>{children}</SizeCtx.Provider>
-        </LabelsCtx.Provider>
-      </pre>
+      <div data-slot="code-diff-body-frame" className={codeDiffBodyFrame()}>
+        <pre
+          ref={body}
+          data-slot="code-diff-body"
+          className={codeDiffBody()}
+          tabIndex={tabIndex}
+          {...(overflows ? { role: 'region', 'aria-label': ariaLabel } : {})}
+        >
+          <LabelsCtx.Provider value={resolvedLabels}>
+            <SizeCtx.Provider value={size}>{children}</SizeCtx.Provider>
+          </LabelsCtx.Provider>
+        </pre>
+      </div>
     </figure>
   );
 }

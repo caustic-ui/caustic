@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { LITERAL_COLOR_RE, isBannedWeightClass, splitClassVariants } from '@caustic-ui/catalog';
+import { emphasisRoleDefaults } from './emphasis-language.ts';
 import type { Collector } from '../report.ts';
 import { componentsDir, root, tokensDist } from '../paths.ts';
 import { tokenIndex } from '../tokens.ts';
@@ -933,19 +934,44 @@ function knownCssVars(): Set<string> {
   return cssVars;
 }
 
+const EXPORT_OPTIONS: ts.CompilerOptions = {
+  jsx: ts.JsxEmit.ReactJSX,
+  strict: true,
+  skipLibCheck: true,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  module: ts.ModuleKind.ESNext,
+  target: ts.ScriptTarget.ES2022,
+  allowImportingTsExtensions: true,
+  noEmit: true,
+};
+let exportHost: ts.CompilerHost | null = null;
+/**
+ * The compiler host of checkExport. Every component has a program of its own, but the programs share nearly all of their
+ * files (the TypeScript library, React, the shared modules), so a parsed file is kept while its text stays the same.
+ */
+function sharedHost(): ts.CompilerHost {
+  if (exportHost) return exportHost;
+  const host = ts.createCompilerHost(EXPORT_OPTIONS);
+  const parsed = new Map<string, ts.SourceFile>();
+  exportHost = {
+    ...host,
+    getSourceFile(fileName, languageVersionOrOptions, onError) {
+      const kept = parsed.get(fileName);
+      // A dependency does not change during a run; a file of the repository is compared by text.
+      if (kept && (fileName.includes('/node_modules/') || host.readFile(fileName) === kept.text))
+        return kept;
+      const file = host.getSourceFile(fileName, languageVersionOrOptions, onError);
+      if (file) parsed.set(fileName, file);
+      return file;
+    },
+  };
+  return exportHost;
+}
+
 /** The export: the component module exports PascalCase(id) as a callable. */
 function checkExport(c: Collector, id: string, main: string) {
   const exportName = pascal(id);
-  const program = ts.createProgram([main], {
-    jsx: ts.JsxEmit.ReactJSX,
-    strict: true,
-    skipLibCheck: true,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    module: ts.ModuleKind.ESNext,
-    target: ts.ScriptTarget.ES2022,
-    allowImportingTsExtensions: true,
-    noEmit: true,
-  });
+  const program = ts.createProgram([main], EXPORT_OPTIONS, sharedHost());
   const checker = program.getTypeChecker();
   const sf = program.getSourceFile(main);
   const mod = sf ? checker.getSymbolAtLocation(sf) : undefined;
@@ -977,6 +1003,7 @@ export function g2Principles(c: Collector): void {
     c,
     staleIdHits(loadPrinciples(), (id) => existsSync(join(componentsDir, id))),
   );
+  emphasisRoleDefaults(c);
 }
 
 export async function g2(c: Collector, id: string): Promise<void> {
@@ -1020,7 +1047,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
     const scan = scanSource(rel, text);
     uses.push(...scan.uses);
     slots.push(...scan.slots);
-    // Code that computes colours (color-language.json literalColorAllow.colourMath) may hold colour literals: the same allowlist CL6 reads.
+    // Code that computes colours (color-language.json literalColorAllow.colourMath) may hold colour literals: the same allowlist color.literal-color reads.
     emit(c, colourMath ? scan.hits.filter((h) => h.check !== 'literal-color') : scan.hits);
     for (const imp of scan.imports)
       if (!importAllowed(imp.module, id))
@@ -1141,7 +1168,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
         gate: 'G2',
         check: 'font-weight',
         where,
-        message: `"${u.cls}": weights come from type roles (400/500).`,
+        message: `"${u.cls}": weights come from type roles (400/500), or font-emphasis for emphasis inside body text.`,
       });
     if (
       /^(bg|text|border|ring|outline|fill|stroke|shadow|from|to|via|decoration|accent|caret|divide)-[a-z0-9-]+\/\d+$/.test(
@@ -1198,7 +1225,7 @@ export async function g2(c: Collector, id: string): Promise<void> {
         fix: `Name the slot "${id}" or "${id}-<part>".`,
       });
 
-  // Orthogonal design language rules: Colour (CL1–CL6), Spatial (SL1–SL5), Typography (TL1–TL6), Geometry (GL1–GL4).
+  // Orthogonal design language rules: Colour (color rules), Spatial (space rules), Typography (type rules), Geometry (geometry rules).
   colorLanguage(c, id);
   spatialLanguage(c, id);
   typographyLanguage(c, id);

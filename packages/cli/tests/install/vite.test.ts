@@ -190,6 +190,21 @@ void describe('empty Vite app', () => {
     const guideText = runBin(['docs', 'guide']);
     assert.match(guideText, /## Choosing/);
 
+    // Playwright is an optional install: without it `audit` says how to get it and exits 2, and opens nothing.
+    assert.ok(!existsSync(join(app, 'node_modules/playwright')), 'the app has no playwright');
+    const audit = spawnSync(binPath, ['audit', 'http://localhost:1'], {
+      cwd: app,
+      encoding: 'utf8',
+      // The pnpm shim that runs this test puts the packages of this repository on NODE_PATH, playwright among them.
+      env: { ...process.env, NODE_PATH: '' },
+    });
+    assert.equal(audit.status, 2, audit.stderr);
+    assert.equal(audit.stdout, '');
+    assert.equal(
+      audit.stderr,
+      'caustic audit: npx @caustic-ui/cli audit needs playwright, which is not installed. Install it with: npm i -D playwright && npx playwright install chromium\n',
+    );
+
     const checkJson: unknown = JSON.parse(runBin(['check', 'src', '--json']));
     assert.ok(
       checkJson &&

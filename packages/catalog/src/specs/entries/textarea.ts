@@ -22,7 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     value: 'Controlled value.',
     defaultValue: 'Uncontrolled initial value.',
     variant:
-      'Rest look of the field (see variants): outline (default matte field), soft (recessed borderless fill), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.',
+      'Rest look of the field (see variants): soft (default, recessed fill), outline (matte field with a quiet edge), ghost (bare inline field) or bare (no face, edge, focus halo or padding, for a Textarea inside another focusable box). Unset inside a Field = the Field variant.',
     size: 'sm, md (default), or lg. md = form field (92px minimum, padding 12, body text, resizable); lg = form field with padding 16 and prose text; sm = compact field whose height follows rows, padding 8 12, body text, no resize.',
     rows: 'Native rows; the 92px minimum height wins when rows is small.',
     placeholder: 'Placeholder text (text-tertiary).',
@@ -37,7 +37,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'outline (default) = matte surface fill with a quiet 1px border-subtle edge crispening to border on hover/focus; soft = recessed borderless fill; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring. bare = nothing of its own in any state: the surrounding box draws the face, the focus treatment and the disabled, invalid and forced-colors looks, so two boxes or rings never stack.',
+      'soft (default) = recessed fill, with one faint edge in dark; outline = matte surface fill with a quiet 1px border-subtle edge; ghost = bare inline field with fill-hover. Focus keeps a quiet edge and adds the soft halo outside it. bare = nothing of its own in any state: the surrounding box draws the face, the focus treatment and the disabled, invalid and forced-colors looks, so two boxes or rings never stack.',
   },
   docs: {
     keyboard: {
@@ -51,7 +51,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Wrap in Field for the label, hint, count and error wiring (htmlFor, aria-describedby).',
       'A character count is not live-announced on every keystroke; announce only on reaching the limit.',
-      'Focus rule: text fields (Input, Textarea) show focus across the field with the focus halo; interactive controls and the Composer shell show the 2px focus ring. Inside another focusable box use variant="bare" so only the box draws focus.',
+      'Focus rule: text fields (Input, Textarea, Composer) keep a quiet edge and add the soft focus halo; interactive controls wear the 2px focus band. Inside another focusable box use variant="bare" so only the box draws focus.',
       'Forced colours (Windows high contrast): the field gets a CanvasText border and, on focus, a Highlight outline, since the browser drops the box-shadow edges there.',
     ],
   },

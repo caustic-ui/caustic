@@ -8,8 +8,13 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
+import { AUDIT_RULES } from '../generated/rules/audit-rules.ts';
 import { CHECK_RULES } from '../generated/rules/check-rules.ts';
-import { wordingProblems, wordingSelfCheck } from '../generated/rules/wording-linter.ts';
+import {
+  componentNameProblems,
+  wordingProblems,
+  wordingSelfCheck,
+} from '../generated/rules/wording-linter.ts';
 import {
   CatalogEntry,
   type AgentIndex,
@@ -24,11 +29,22 @@ import {
   type CompositionArchetypeGrammar,
 } from '../generated/grammar/archetypes/_schema.ts';
 import { isExcludedFromCatalog } from '../specs/catalog-scope.ts';
+import { CORE_DESIGN_CONSTITUTION } from '../generated/grammar/constitution.ts';
 import { DesignGrammar, designGrammar } from '../generated/grammar/grammar.ts';
+import {
+  clauseCheckProblems,
+  clauseCoverageLine,
+  resolvedClauseChecks,
+} from '../generated/grammar/clause-checks.ts';
+import { grammarNumberProblems } from '../generated/grammar/grammar-values.ts';
 import { catalogGuide } from '../specs/guide.ts';
 import { markdownFiles } from './emitters/catalog-to-context.emitter.ts';
 import { buildArchetypeGraph } from '../generated/rules/archetype-graph-builder.ts';
-import { validateSl2Rhythm } from '../generated/rules/archetype-routing.ts';
+import {
+  validateArchetypeRungs,
+  validateArchetypeSpaceRoles,
+  validateSl2Rhythm,
+} from '../generated/rules/archetype-routing.ts';
 import { renderGrammarMarkdown } from './emitters/grammar-to-md.emitter.ts';
 import { renderCheckMarkdown } from './emitters/rules-to-check-md.emitter.ts';
 import {
@@ -223,6 +239,13 @@ async function build() {
     );
   }
   const grammar = parsedGrammar.success ? parsedGrammar.data : designGrammar;
+  // G-1: every grammar clause names the check that enforces it, or why it is reviewed by eye.
+  for (const problem of clauseCheckProblems(grammar))
+    problems.invalid.push(`clause checks: ${problem}`);
+  // G-2: the grammar names theme tokens, space roles and invariants, never a pixel value a theme could change.
+  for (const problem of grammarNumberProblems(grammar))
+    problems.invalid.push(`grammar value: ${problem}`);
+  process.stderr.write(`grammar ${clauseCoverageLine(grammar)}\n`);
   const grammarArchetypeIds = new Set(grammar.domains.composition.archetypes.map((a) => a.id));
   for (const id of authoredArchetypes.keys()) {
     if (!grammarArchetypeIds.has(id)) {
@@ -271,6 +294,9 @@ async function build() {
     for (const slErr of validateSl2Rhythm(a)) {
       problems.invalid.push(slErr);
     }
+    // G-6: every spacing field takes the role of its relationship (SL3).
+    problems.invalid.push(...validateArchetypeSpaceRoles(a));
+    problems.invalid.push(...validateArchetypeRungs(a, { required: true }));
   }
 
   const principles = PrinciplesFile.parse(readJsonFile(principlesFile));
@@ -312,6 +338,10 @@ async function build() {
       }),
     );
   }
+  // G-12: archetype text describes regions of a layout, never a component.
+  const componentNames = [...apis.values()].flatMap((exported) => Array.from(exported.keys()));
+  for (const a of grammar.domains.composition.archetypes)
+    problems.invalid.push(...componentNameProblems(`archetype ${a.id}`, a, componentNames));
   for (const c of Object.values(docsComponents))
     for (const dep of c.uses) docsComponents[dep]?.usedBy.push(c.id);
   for (const c of Object.values(docsComponents)) c.usedBy = c.usedBy.toSorted();
@@ -380,10 +410,12 @@ async function build() {
 
   const contextFiles = markdownFiles(catalog);
   contextFiles.set('grammar.md', renderGrammarMarkdown(grammar));
-  const checkMdText = renderCheckMarkdown(CHECK_RULES);
+  const checkMdText = renderCheckMarkdown(CHECK_RULES, AUDIT_RULES);
 
   problems.invalid.push(
     ...wordingProblems('grammar', grammar),
+    ...wordingProblems('audit rules', AUDIT_RULES),
+    ...wordingProblems('constitution', CORE_DESIGN_CONSTITUTION),
     ...wordingProblems('markdown', Object.fromEntries(contextFiles)),
   );
 
@@ -437,7 +469,10 @@ async function build() {
     ['archetype-graph.json', `${JSON.stringify(archetypeGraph, null, 2)}\n`],
     ['catalog.json', `${JSON.stringify(catalog, null, 2)}\n`],
     ['docs-catalog.json', `${JSON.stringify(docsCatalog, null, 2)}\n`],
-    ['grammar.json', `${JSON.stringify(grammar, null, 2)}\n`],
+    [
+      'grammar.json',
+      `${JSON.stringify({ ...grammar, clauseChecks: resolvedClauseChecks() }, null, 2)}\n`,
+    ],
     ['icons.json', `${JSON.stringify(iconsBundle, null, 2)}\n`],
   ]);
 

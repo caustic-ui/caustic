@@ -79,4 +79,16 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'revealOn opens the entry and clearing it does not close it',
+    props: { defaultExpanded: false },
+    steps: [
+      { do: 'update', props: { revealOn: 'navigate' } },
+      { do: 'update', props: { revealOn: null } },
+    ],
+    expect: [
+      { event: 'onExpandedChange', calls: 1, args: [true] },
+      { slot: 'link', attr: { 'aria-expanded': 'true' } },
+    ],
+  },
 ] satisfies Scenario[];

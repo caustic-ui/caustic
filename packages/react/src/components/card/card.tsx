@@ -15,15 +15,17 @@ import {
   type CardSize,
   type CardVariant,
 } from './card.variants.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { SurfaceScopeContext, useContainerVariant } from '../../lib/surface-scope.ts';
 
 export interface CardProps extends ComponentProps<'div'> {
-  /** Emphasis: surface (default, borderless matte fill) or outline (transparent schematic container with 1px edge). */
+  /** Emphasis: surface (default on the page, borderless matte fill), ghost (default inside another surface: no fill, edge or inset) or outline (transparent container with a 1px edge, for a boundary on a surface of the same lightness). */
   variant?: CardVariant;
   /** Corner radius: none, xs, sm, md (default), lg or xl. */
   radius?: BlockRadius;
   /** Elevation: none (default), sm, md or lg. */
   shadow?: Shadow;
-  /** Inset and gap: xs, sm, md (default) or lg. Parts (divided footer) read it from data-size. */
+  /** Inset, and the space between the parts as a share of it: xs, sm, md (default, 24 with 20 under the header and 12 above the footer) or lg. */
   size?: CardSize;
   /** No inset and no gap: rows or media run to the card edge and the card clips them inside the 1px line (a list card). */
   flush?: boolean;
@@ -48,7 +50,7 @@ export function Card({
   className,
   ...props
 }: CardProps): JSX.Element {
-  const v = variant ?? 'surface';
+  const v = useContainerVariant('Card', variant, emphasisDefault.Card);
   const s = size ?? 'md';
   const cls = cardVariants({
     variant: v,
@@ -60,13 +62,15 @@ export function Card({
   });
   const Root = asChild ? Slot : 'div';
   return (
-    <Root
-      data-slot="card"
-      data-variant={v}
-      data-size={s}
-      className={cn(cls, className)}
-      {...props}
-    />
+    <SurfaceScopeContext value={true}>
+      <Root
+        data-slot="card"
+        data-variant={v}
+        data-size={s}
+        className={cn(cls, className)}
+        {...props}
+      />
+    </SurfaceScopeContext>
   );
 }
 
@@ -120,7 +124,7 @@ export function CardHeading({ className, ...props }: ComponentProps<'div'>): JSX
   return (
     <div
       data-slot="card-heading"
-      className={cn('grid min-w-0 flex-1 gap-4', className)}
+      className={cn('grid min-w-0 flex-1 gap-title-desc', className)}
       {...props}
     />
   );
@@ -146,7 +150,7 @@ export function CardDescription({ className, ...props }: ComponentProps<'span'>)
     <span
       data-slot="card-description"
       className={cn(
-        'block max-w-measure-body font-ui text-body text-pretty text-text-secondary',
+        'block max-w-measure-body font-ui text-body text-pretty text-text-secondary [&_:is(b,strong)]:text-text',
         className,
       )}
       {...props}
@@ -177,7 +181,8 @@ export function CardBody({ className, ...props }: ComponentProps<'div'>): JSX.El
     <div
       data-slot="card-body"
       className={cn(
-        'grid min-w-0 gap-16 font-ui text-body text-pretty text-text-secondary [&_p]:m-0',
+        // Emphasis inside a paragraph takes primary ink with its weight (TL5).
+        'grid min-w-0 gap-blocks font-ui text-body text-pretty text-text-secondary [&_p]:m-0 [&>p_:is(b,strong)]:text-text',
         className,
       )}
       {...props}
@@ -207,14 +212,17 @@ export interface CardMetaProps extends ComponentProps<'span'> {
 /** Tertiary 12px line with an optional 14px icon. Valid in a footer or a header. */
 export function CardMeta({ href, className, ...props }: CardMetaProps): JSX.Element {
   const cls = cn(
-    'inline-flex items-center gap-4 font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-sm',
+    'inline-flex items-center gap-icon-text-sm font-ui text-small font-normal text-text-tertiary [&_svg]:size-icon-small',
     className,
   );
   if (href !== null && href !== undefined)
     return createElement('a', {
       'data-slot': 'card-meta',
       href,
-      className: cn(cls, 'outline-none focus-visible:shadow-focus'),
+      className: cn(
+        cls,
+        'outline-none focus-visible:focus-ring focus-visible:shadow-none focus-visible:outline-offset-0',
+      ),
       ...props,
     });
   return <span data-slot="card-meta" className={cls} {...props} />;

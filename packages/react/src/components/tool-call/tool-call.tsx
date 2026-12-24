@@ -1,10 +1,13 @@
 'use client';
 import { ChevronRight, Clock, LoaderCircle } from '../../icons/index.ts';
 import { DrawnCheck } from '../../icons/drawn-check.tsx';
-import { useId, type ComponentProps, type ReactNode, type JSX } from 'react';
+import { useId, useRef, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { ShimmerText } from '../../effects/shimmer-text.tsx';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveal, type RevealOn } from '../../hooks/use-reveal.ts';
+import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { Collapse, useChangedSinceMount } from '../../lib/motion-presets.tsx';
 import {
   toolCallBadgeVariants,
@@ -22,6 +25,7 @@ import {
   toolCallTagsVariants,
   toolCallTargetVariants,
   toolCallTextVariants,
+  toolCallUnderVariants,
   toolCallVariants,
   toolCallVerbVariants,
 } from './tool-call.variants.ts';
@@ -29,7 +33,7 @@ import {
 export type ToolCallStatus = 'running' | 'waiting' | 'done' | 'failed' | 'blocked';
 
 export interface ToolCallProps extends Omit<ComponentProps<'div'>, 'children' | 'title'> {
-  /** The tool's glyph, one 14px icon. */
+  /** The tool's glyph, sized by the body text beside it. */
   icon?: ReactNode;
   /** What the tool does, one word: "Read", "Edit", "Run". */
   verb: string;
@@ -48,6 +52,8 @@ export interface ToolCallProps extends Omit<ComponentProps<'div'>, 'children' | 
   /** Uncontrolled initial state. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Opens the result when it is set: `attention` for a call that waits for approval or failed, `navigate` for a link or a search result inside. A change of status never opens or closes the row, and nothing but the person closes it. */
+  revealOn?: RevealOn | undefined;
   /** Before the target: where the tool came from (a Badge size xs naming the server or plugin). */
   badge?: ReactNode;
   /** After the target: inline tags, each its own button (for example a policy note). They sit above the row's press target and do not toggle it. */
@@ -91,7 +97,7 @@ function StatusIcon({ status, draw }: { status: ToolCallStatus; draw: boolean })
     case 'waiting':
       return <Clock data-slot="tool-call-mark" />;
     case 'done':
-      return <DrawnCheck draw={draw} className="size-icon-sm" />;
+      return <DrawnCheck draw={draw} className="size-icon-small" />;
     case 'failed':
       return <StopMark blocked={false} />;
     case 'blocked':
@@ -141,15 +147,17 @@ export function ToolCall({
   open,
   defaultOpen = false,
   onOpenChange,
+  revealOn,
   className,
   children,
   ...props
 }: ToolCallProps): JSX.Element {
   const [isOpen, setOpen] = useControllableState({
     value: open,
-    defaultValue: defaultOpen,
+    defaultValue: defaultOpen || revealOn !== undefined,
     onChange: onOpenChange,
   });
+  useReveal(revealOn, () => setOpen(true));
   const detailId = useId();
   // The check draws and a failed or blocked icon pops only on the render where the status changes, not when a finished row is drawn again.
   const changed = useChangedSinceMount(status);
@@ -195,7 +203,7 @@ export function ToolCall({
           data-status={status}
           aria-hidden
           className={cn(
-            toolCallStatusVariants({ status, compact }),
+            toolCallStatusVariants({ status }),
             changed && (status === 'failed' || status === 'blocked') && 'animate-pop',
           )}
         >
@@ -215,7 +223,11 @@ export function ToolCall({
             className={toolCallChevronVariants()}
           />
         ) : compact ? (
-          <span aria-hidden data-slot="tool-call-chevron-cell" className="size-icon-sm shrink-0" />
+          <span
+            aria-hidden
+            data-slot="tool-call-chevron-cell"
+            className="size-icon-body shrink-0"
+          />
         ) : null}
       </span>
     </>
@@ -244,7 +256,7 @@ export function ToolCall({
             className="absolute inset-0 cursor-pointer rounded-sm outline-none"
             onClick={() => setOpen(!isOpen)}
           />
-          <div className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-8">
+          <div className="pointer-events-none relative flex min-w-0 flex-1 items-center gap-icon-text">
             {row}
           </div>
         </div>
@@ -271,14 +283,18 @@ export function ToolCall({
         </div>
       )}
       {hasBelow && !shown && (
-        <div data-slot="tool-call-below" className={toolCallBelowVariants()}>
-          {below}
+        <div className={toolCallUnderVariants()}>
+          <div data-slot="tool-call-below" className={toolCallBelowVariants()}>
+            {below}
+          </div>
         </div>
       )}
       {hasDetail && (
         <Collapse open={shown}>
-          <div id={detailId} data-slot="tool-call-detail" className={toolCallDetailVariants()}>
-            {children}
+          <div className={toolCallUnderVariants()}>
+            <div id={detailId} data-slot="tool-call-detail" className={toolCallDetailVariants()}>
+              {children}
+            </div>
           </div>
         </Collapse>
       )}
@@ -295,12 +311,17 @@ export interface ToolCallOutputProps extends ComponentProps<'pre'> {
 export function ToolCallOutput({
   failed = false,
   className,
+  ref,
   ...props
 }: ToolCallOutputProps): JSX.Element {
+  const output = useRef<HTMLPreElement>(null);
+  const attach = useMergedRefs(output, ref);
+  const tabIndex = useScrollFocus(output);
   return (
     <pre
+      ref={attach}
       data-slot="tool-call-output"
-      tabIndex={0}
+      tabIndex={tabIndex}
       className={cn(toolCallOutputVariants({ failed }), className)}
       {...props}
     />

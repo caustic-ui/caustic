@@ -26,6 +26,7 @@ import {
   type SidePanelSize,
 } from './side-panel.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
+import { SurfaceScopeContext } from '../../lib/surface-scope.ts';
 
 /** Default width in px (the shell pane width token) and the range the panel can be resized or set to. */
 const DEFAULT_WIDTH = 352;
@@ -241,7 +242,10 @@ export function SidePanel({
         )}
         {!hasHeader && <span aria-hidden className="flex-1" />}
         {actions !== null && actions !== undefined && (
-          <div data-slot="side-panel-actions" className="flex flex-none items-center gap-4">
+          <div
+            data-slot="side-panel-actions"
+            className="flex flex-none items-center gap-icon-buttons"
+          >
             {actions}
           </div>
         )}
@@ -267,7 +271,7 @@ export function SidePanel({
           footer !== null && footer !== undefined && 'rounded-b-none',
         )}
       >
-        {children}
+        <SurfaceScopeContext value={true}>{children}</SurfaceScopeContext>
       </ScrollArea>
       {footer !== null && footer !== undefined && (
         <div

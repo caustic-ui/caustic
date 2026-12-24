@@ -22,6 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
   guidance: [
     'Always give it a label, and wrap it in a Tooltip so the name and any shortcut can be found.',
     'variant="solid" radius="full" size="sm" is the send button of a text area or composer.',
+    'A ghost icon button at the edge of a panel or header takes inset, so its glyph lines up with the content; never correct the offset with a negative margin.',
   ],
   category: 'primitive',
   labelRequired: true,
@@ -31,7 +32,9 @@ export const entry: CatalogEntryInput = defineEntry({
     variant:
       'Emphasis: ghost (default quiet bare inline), soft (matte recessed fill), outline (matte surface with subtle 1px hairline border), or solid (neutral = primary ink action).',
     radius: 'Corner radius token; defaults to md (squircle). Pass full for a circular button.',
-    size: 'Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 14, 16, 16, 20 (solid sm send icon 16). Unset is md, or sm for a toggle (pressed or defaultPressed set).',
+    size: 'Hit target 28, 32, 36, 40 (control-md, field-sm, field-md, field-lg); icon 16, 20, 20, 24, one step more than in a Button of the same size, because it carries the weight of the label too. Unset is md, or sm for a toggle (pressed or defaultPressed set).',
+    inset:
+      'Ghost only. start, end or both puts the glyph on that edge of the parent, and the hover plate reaches outward by the space around the glyph. none (default) keeps the box on the edge. No effect on solid, soft and outline, nor on a toggle: their face is visible at rest, so the face itself sits on the edge. A parent that clips or scrolls needs padding on that side at least as wide as that space plus the focus ring.',
     pressed:
       'Controlled on state. Setting it (or defaultPressed) makes the button a toggle: aria-pressed and data-state="on" | "off".',
     defaultPressed: 'Uncontrolled initial on state. Also makes the button a toggle.',

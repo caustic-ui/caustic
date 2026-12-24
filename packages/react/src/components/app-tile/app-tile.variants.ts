@@ -14,13 +14,13 @@ export const appTileRoot = 'relative min-w-0 font-ui';
 /** The tile target: glyph row, name, two-line description. */
 export const appTileFace: StaticVariantFn = cva([
   'grid h-full min-h-app-tile-min w-full min-w-0 content-start gap-12 rounded-lg bg-surface p-16 text-left no-underline shadow-edge outline-none',
-  'cursor-pointer transition-[box-shadow,background-color] duration-quick ease-out focus-visible:shadow-focus',
+  'cursor-pointer transition-[box-shadow,background-color] duration-quick ease-out focus-visible:focus-ring',
   OVERLAY_HOVER,
   OVERLAY_PRESSED,
 ]);
 
 /** The glyph row: the glyph at the start. */
-export const appTileHead = 'flex min-w-0 items-center gap-12';
+export const appTileHead = 'flex min-w-0 items-center gap-media-text';
 
 type AppTileGlyphVariantAxes = { muted?: boolean };
 
@@ -38,7 +38,7 @@ export const appTileTrailing =
   'pointer-events-none absolute right-16 top-16 flex h-card-tile items-center gap-8 [&>*]:pointer-events-auto';
 
 /** Title and description: a calm 4px stack, well apart from the glyph row above. */
-export const appTileText = 'grid min-w-0 gap-4';
+export const appTileText = 'grid min-w-0 gap-title-desc';
 
 type AppTileTitleVariantAxes = { muted?: boolean };
 
@@ -53,4 +53,5 @@ export const appTileTitle: VariantFn<AppTileTitleVariantAxes> = cva(
 export const appTileDescription = 'line-clamp-2 font-ui text-body text-pretty text-text-secondary';
 
 /** The meta slot: a free line under the description, tertiary small text. */
-export const appTileMeta = 'flex min-w-0 items-center gap-4 font-ui text-small text-text-tertiary';
+export const appTileMeta =
+  'flex min-w-0 items-center gap-icon-text-sm font-ui text-small text-text-tertiary';

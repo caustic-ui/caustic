@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { blockRadiusClass, type BlockRadius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 
 /** The sequence: an ordered list with a 2px gap and no list styling. */
 export const readingOrderVariants: StaticVariantFn = cva('m-0 grid list-none gap-2 p-0 font-ui');
@@ -27,7 +28,7 @@ type ReadingOrderRowVariantAxes = {
 export const readingOrderRowVariants: VariantFn<ReadingOrderRowVariantAxes> = cva(
   [
     'group grid w-full cursor-grab touch-none select-none grid-cols-[var(--cs-icon-lg)_1fr_auto] items-center gap-8 rounded-sm border-0 px-8 text-left font-ui text-text outline-none',
-    'transition-[background-color,opacity] duration-quick ease-out focus-visible:shadow-focus',
+    'transition-[background-color,opacity] duration-quick ease-out focus-visible:focus-ring',
     'data-[dragging]:bg-fill-pressed data-[dragging]:opacity-42 data-[dragging]:hover:bg-fill-pressed',
   ],
   {
@@ -46,7 +47,7 @@ export const readingOrderRowVariants: VariantFn<ReadingOrderRowVariantAxes> = cv
         lg: 'h-control-xl text-body',
       },
     },
-    defaultVariants: { variant: 'ghost', radius: 'sm', size: 'md' },
+    defaultVariants: { variant: emphasisDefault.ReadingOrder, radius: 'sm', size: 'md' },
   },
 );
 

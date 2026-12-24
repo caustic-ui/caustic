@@ -3,7 +3,7 @@ import type { BlockRadius, OptionRowSize, Shadow } from '../../lib/common-props.
 import { blockRadiusClass, optionRowSize, shadowClass } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
-// The raised fill and its focus gap: a focus ring inside the panel gets the panel colour, not the page colour.
+// The raised fill, and the same colour for the ring of an avatar presence dot inside the panel.
 const raised = 'bg-surface-raised [--cs-focus-offset:var(--color-surface-raised)]';
 
 /**
@@ -58,7 +58,7 @@ export const menuHeadingVariants: VariantFn<MenuHeadingVariantAxes> = cva(
         true: 'text-caption font-medium uppercase tracking-kicker',
       },
       // The heading starts where the item label starts (the item's inline padding, optionRowSize).
-      size: { xs: 'px-12', sm: 'px-12', md: 'px-12', lg: 'px-16' },
+      size: { xs: 'px-option', sm: 'px-option', md: 'px-option', lg: 'px-16' },
     },
     defaultVariants: { caps: false, size: 'md' },
   },
@@ -111,7 +111,7 @@ type MenuIconVariantAxes = { danger?: boolean };
  * rules (0,2,0) beat the danger class, and the stacked disabled + selected rule (0,3,0) beats the selected one whatever their CSS order.
  */
 export const menuIconVariants: VariantFn<MenuIconVariantAxes> = cva(
-  'inline-flex shrink-0 items-center [&_svg]:size-icon-md group-data-[selected]:text-text group-data-[disabled]:text-text-disabled group-data-[disabled]:group-data-[selected]:text-text-disabled',
+  'inline-flex shrink-0 items-center [&_svg]:size-icon-body group-data-[selected]:text-text group-data-[disabled]:text-text-disabled group-data-[disabled]:group-data-[selected]:text-text-disabled',
   {
     variants: {
       danger: { true: 'text-danger-text', false: 'text-text-tertiary' },
@@ -129,14 +129,14 @@ export const menuDescriptionVariants: StaticVariantFn = cva(
 
 /** Trailing meta text, shortcut chord or check, pushed to the end. Tertiary (the selected item keeps it); disabled colour. */
 export const menuEndVariants: StaticVariantFn = cva(
-  'ms-auto flex shrink-0 items-center gap-8 ps-12 text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
+  'ms-auto flex shrink-0 items-center gap-chips ps-12 text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
 );
 
 type MenuCheckVariantAxes = { end?: boolean };
 
 /** The selection mark of a radio or checkbox item: a 16px box after the label (and after any end content) that holds the check when chosen and stays empty when not, so the end content lines up across the items. Secondary, as the chosen option check of Combobox and Select; disabled colour. */
 export const menuCheckVariants: VariantFn<MenuCheckVariantAxes> = cva(
-  'flex size-icon-md shrink-0 items-center justify-center text-text-secondary group-data-[disabled]:text-text-disabled [&_svg]:size-full',
+  'flex size-icon-body shrink-0 items-center justify-center text-text-secondary group-data-[disabled]:text-text-disabled [&_svg]:size-full',
   {
     variants: { end: { true: '', false: 'ms-auto' } },
     defaultVariants: { end: false },

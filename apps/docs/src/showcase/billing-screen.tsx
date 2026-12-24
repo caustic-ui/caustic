@@ -388,7 +388,7 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
         </div>
         <div className="flex flex-wrap items-center gap-8">
           <Button
-            variant="outline"
+            variant="soft"
             size="sm"
             iconStart={<Download />}
             onClick={() =>
@@ -691,7 +691,6 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
         </div>
 
         <Table
-          variant="outline"
           size="md"
           selectable
           columns={COLUMNS}

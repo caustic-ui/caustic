@@ -38,7 +38,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Surface emphasis. surface (default) = borderless matte bg-surface container; ghost = bare transparent key-value rows (row dividers stay). The component has no tone.',
+      'Surface emphasis. surface (default) = borderless matte bg-surface container; ghost = bare transparent key-value rows (row dividers stay), the default inside another surface. The component has no tone.',
     radius:
       'Corner radius of the surface. A container takes no full corner. Unset keeps md, as List.',
     termWidth:

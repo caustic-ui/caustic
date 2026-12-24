@@ -12,7 +12,9 @@ export const colorWellVariants: VariantFn<ColorWellVariantAxes> = cva(
     // The checkerboard sits under every paint, so a translucent colour reads without a separate appearance.
     'checker',
     // Selected is the ink selection ring (selection.fill, 2px) set 2px off the swatch. It is an outline, so the gap is
-    // transparent and reads on any surface, and it follows the swatch corner. Focus draws its own ring on the swatch inside it.
+    // transparent and reads on any surface, and it follows the swatch corner. Focus is one line too: the band outside the
+    // swatch, whose own edge steps back because the paint would cover the inner half of the band. On a selected swatch the
+    // band is twice as wide and fills the gap, so selected and focused still read apart.
     'outline-2 outline-offset-2 outline-solid outline-transparent data-[selected]:outline-surface-inverse',
     // Disabled keeps the user paint; the disabled edge is drawn on the paint layers, which cover the root.
     'aria-disabled:cursor-default',
@@ -25,7 +27,10 @@ export const colorWellVariants: VariantFn<ColorWellVariantAxes> = cva(
         md: 'size-control-lg rounded-sm',
         lg: 'size-control-xl rounded-md',
       },
-      interactive: { true: 'cursor-pointer focus-visible:shadow-focus active:scale-95', false: '' },
+      interactive: {
+        true: 'cursor-pointer focus-visible:focus-ring focus-visible:outline-offset-0 focus-visible:[&_[data-slot=color-well-paint]]:inset-ring-0 data-[selected]:focus-visible:outline-4 data-[selected]:focus-visible:outline-focus-ring active:scale-95',
+        false: '',
+      },
     },
     defaultVariants: { size: 'md', interactive: false },
   },

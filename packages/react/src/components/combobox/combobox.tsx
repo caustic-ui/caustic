@@ -117,7 +117,7 @@ export interface ComboboxProps extends Omit<
 > {
   /** Keydown handler forwarded to the search input or popup trigger. */
   onKeyDown?: ((e: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) => void) | undefined;
-  /** Face of the field, as Input and Select: outline (default, matte surface with subtle edge), soft (borderless recessed matte fill), or ghost (bare inline field). Unset inside a Field = the Field's variant. */
+  /** Face of the field, as Input and Select: soft (default, recessed matte fill), ghost (bare inline field), or outline (matte surface with a subtle edge, for a surface of the same lightness). Unset inside a Field = the Field's variant. */
   variant?: ComboboxVariant | undefined;
   /** Field height 32, 36, 40 (sm, md, lg). Default md; unset inside a Field = the Field's size. */
   size?: FieldSize | undefined;
@@ -535,7 +535,7 @@ export function Combobox({
       data-slot="combobox-listbox"
       className={cn(
         !popup && menuSurfaceVariants({ radius, shadow: inline ? 'none' : 'md' }),
-        !popup && 'p-4',
+        !popup && 'p-tray',
         comboboxListboxVariants({ mode, grouped }),
       )}
     >
@@ -711,7 +711,7 @@ export function Combobox({
         disabled={blocked}
         data-mixed={mixed || undefined}
         className={cn(
-          selectTriggerVariants({ variant: variant ?? 'outline', size }),
+          selectTriggerVariants({ variant, size }),
           radius ? radiusClass[radius] : undefined,
         )}
         onClick={inline ? () => setOpen(!wanted) : undefined}
@@ -757,7 +757,6 @@ export function Combobox({
         <FieldContext.Provider value={null}>
           <Input
             ref={mergedSearchRef}
-            variant="outline"
             size="sm"
             prefix={<Search aria-hidden="true" />}
             placeholder={placeholder}

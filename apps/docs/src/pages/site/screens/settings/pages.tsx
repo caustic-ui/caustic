@@ -500,7 +500,7 @@ export function SecurityPage({
             headingLevel={3}
             action={
               <Button
-                variant="outline"
+                variant="soft"
                 size="sm"
                 disabled={others === 0}
                 onClick={() => {
@@ -648,7 +648,7 @@ export function BillingPage({
             description="Expires 08/28. Added by Simone Achterberg."
           >
             <Button
-              variant="outline"
+              variant="soft"
               size="sm"
               aria-describedby="ws-card"
               onClick={() =>
@@ -726,7 +726,7 @@ export function KeysPage({
           headingLevel={3}
           action={
             <Button
-              variant="outline"
+              variant="soft"
               size="sm"
               iconStart={<Plus />}
               aria-haspopup="dialog"

@@ -9,7 +9,7 @@ import {
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 
 // The toolbar is one opaque raised matte capsule (FOUNDATION elevation: no glass, no translucent fill), with height shadow md.
-// The capsule face also sets --cs-color-surface so the item focus ring offset matches the raised fill.
+// The capsule face also sets --cs-color-surface, so parts inside read the raised fill as their surface.
 
 /** The bar sizes: 2.0 sizes without xl. */
 export type FloatingBarSize = Exclude<Size, 'xl'>;
@@ -74,7 +74,7 @@ type FloatingBarItemVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const floatingBarItemVariants: VariantFn<FloatingBarItemVariantAxes> = cva(
   [
     'group/item relative inline-flex shrink-0 select-none items-center justify-center rounded-toolbar-item font-ui',
-    'bg-transparent text-text-secondary transition-control outline-none focus-visible:shadow-focus',
+    'bg-transparent text-text-secondary transition-control outline-none focus-visible:focus-ring',
     'not-disabled:not-data-[active=true]:not-data-[pressed=true]:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
     'not-disabled:not-data-[active=true]:not-data-[pressed=true]:hover:text-text',
     'not-disabled:not-data-[active=true]:not-data-[pressed=true]:active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',
@@ -100,11 +100,17 @@ export const floatingBarItemVariants: VariantFn<FloatingBarItemVariantAxes> = cv
 
 type FloatingBarIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
+/** Icon-only tools: one step more than an icon beside a label of the item's height (small up to 30px, body at 34px). */
 export const floatingBarIconVariants: VariantFn<FloatingBarIconVariantAxes> = cva(
   'inline-flex items-center justify-center [&_svg]:size-full',
   {
     variants: {
-      size: { lg: 'size-icon-md', md: 'size-icon-sm', sm: 'size-icon-sm', xs: 'size-icon-xs' },
+      size: {
+        lg: 'size-icon-only-body',
+        md: 'size-icon-only-small',
+        sm: 'size-icon-only-small',
+        xs: 'size-icon-only-caption',
+      },
     },
     defaultVariants: { size: 'lg' },
   },

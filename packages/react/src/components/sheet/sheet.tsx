@@ -5,7 +5,7 @@ import { DialogClose, DialogSurface, type DialogProps } from '../dialog/dialog.t
 export interface SheetProps extends Omit<DialogProps, 'title' | 'icon' | 'modal'> {
   /** Edge the sheet is attached to: right or left (a side sheet) or bottom (a bottom sheet with the grabber). Default right. */
   placement?: 'right' | 'left' | 'bottom';
-  /** Inset of the header, body and footer: sm 12, md 16, lg 20. Unset follows size. */
+  /** Inset of the header, body and footer: sm 16, md 24, lg 32. Unset follows size: xs and sm 16, md and lg 24. */
   padding?: 'sm' | 'md' | 'lg';
   /** Header title. */
   title: DialogProps['title'];

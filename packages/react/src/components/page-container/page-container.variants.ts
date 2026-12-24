@@ -27,15 +27,17 @@ export const pageContainerVariants: VariantFn<PageContainerVariantAxes> = cva(
         xl: 'max-w-page-xl',
         full: 'max-w-none',
       },
+      // product follows the density of the page; the other rhythms fix one density for this container and never multiply with
+      // it. compact and editorial are what product becomes in compact (24 / 16) and spacious (48 / 48) density.
       density: {
         compact: 'gap-24 py-16',
-        product: 'gap-32 py-24',
+        product: 'gap-sections py-container-y',
         editorial: 'gap-48 py-48',
         spacious: 'gap-64 py-64',
       },
       gutters: {
         none: 'px-0',
-        product: 'px-16 min-[900px]:px-32',
+        product: 'px-container-x-sm min-[900px]:px-container-x',
         editorial: 'px-24 min-[900px]:px-48',
       },
     },

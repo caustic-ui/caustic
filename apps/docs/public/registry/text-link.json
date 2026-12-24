@@ -3,7 +3,7 @@
   "id": "text-link",
   "kind": "component",
   "title": "text-link",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "components/text-link/index.ts",
@@ -17,8 +17,8 @@
     },
     {
       "path": "components/text-link/text-link.variants.ts",
-      "content": "import { cva } from 'class-variance-authority';\nimport type { VariantFn } from '../../lib/cva-types.ts';\n\ntype TextLinkAxes = { quiet?: boolean };\n\n// An inline action in running text. No control box: it sits on the text baseline, inherits the font size and line height of\n// the sentence, keeps a hairline underline at rest (a link must not rely on colour alone), darkens it on hover and draws the system focus ring. quiet keeps the resting colour of the sentence.\nexport const textLinkVariants: VariantFn<TextLinkAxes> = cva(\n  'inline cursor-pointer rounded-xs bg-transparent p-0 text-start font-[inherit] underline decoration-border-strong decoration-1 underline-offset-2 outline-none transition-control hover:text-text hover:decoration-current focus-visible:shadow-focus',\n  {\n    variants: {\n      quiet: {\n        true: 'text-inherit hover:text-inherit',\n        false: 'text-text-secondary',\n      },\n    },\n    defaultVariants: { quiet: false },\n  },\n);\n",
-      "sha256": "65df3e330f233a2782ab4a23af585002085933282e553a45d3ce70364c05885a"
+      "content": "import { cva } from 'class-variance-authority';\nimport type { VariantFn } from '../../lib/cva-types.ts';\n\ntype TextLinkAxes = { quiet?: boolean };\n\n// An inline action in running text. No control box: it sits on the text baseline, inherits the font size and line height of\n// the sentence, keeps a hairline underline at rest (a link must not rely on colour alone), darkens it on hover and draws the focus band outside its box, so the band never sits on a letter. quiet keeps the resting colour of the sentence.\nexport const textLinkVariants: VariantFn<TextLinkAxes> = cva(\n  'inline cursor-pointer rounded-xs bg-transparent p-0 text-start font-[inherit] underline decoration-border-strong decoration-1 underline-offset-2 outline-none transition-control hover:text-text hover:decoration-current focus-visible:focus-ring focus-visible:shadow-none focus-visible:outline-offset-0',\n  {\n    variants: {\n      quiet: {\n        true: 'text-inherit hover:text-inherit',\n        false: 'text-text-secondary',\n      },\n    },\n    defaultVariants: { quiet: false },\n  },\n);\n",
+      "sha256": "c1453f7c87e95f4e12fe6cae2f6c2fc739bf67bc94f1e4f3781e298bf77ad601"
     }
   ],
   "dependencies": {

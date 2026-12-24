@@ -25,7 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     color:
       'CSS color or gradient to paint, e.g. "#e2763f", "linear-gradient(90deg, #e2763f, #5f4994)" or "var(--cs-color-surface-inverse)". Set as the --cs-well-color custom property.',
     selected:
-      'This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts.',
+      'This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus band; on a focused selected swatch a band twice as wide takes the place of the outline and its gap, so one line shows. The paint is the content, so the swatch never inverts.',
     asChild: 'Render the child (a popover trigger) with swatch styling.',
   },
   events: {
