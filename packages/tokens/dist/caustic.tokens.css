@@ -392,7 +392,6 @@
   --cs-size-popover-arrow: 12px;
   --cs-size-calendar: 284px;
   --cs-size-calendar-day: 36px;
-  --cs-size-icon-send: 16px;
   --cs-size-dial-tick: 3px;
   --cs-size-app-tile-min: 132px;
   --cs-size-auto-layout-h-c: 18px;
@@ -416,9 +415,6 @@
   --cs-size-pin-stroke-lg: 5px;
   --cs-size-gradient-track-md: 26px;
   --cs-size-stop-handle: 18px;
-  --cs-size-kbd-icon-xs: 12px;
-  --cs-size-kbd-icon-md: 14px;
-  --cs-size-kbd-icon-lg: 16px;
   --cs-size-list-badge-w: 72px;
   --cs-size-otp-caret-sm: 18px;
   --cs-size-otp-caret-md: 22px;
