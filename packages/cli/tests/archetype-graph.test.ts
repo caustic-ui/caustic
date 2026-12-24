@@ -10,11 +10,18 @@ import { fileURLToPath } from 'node:url';
 import {
   CHECK_RULE_IDS,
   CHECK_RULE_SCOPES,
+  UNIT_ARCHETYPES,
   checkRuleIdsByScopes,
+  componentNameProblems,
   composeArchetypes,
   getMacroMap,
   loadArchetypeGraph,
   queryArchetypes,
+  slotCandidates,
+  slotsOf,
+  unitProblems,
+  wordingProblems,
+  type JobsByComponent,
 } from '@caustic-ui/catalog';
 import {
   ArchetypeOverlayError,
@@ -573,5 +580,134 @@ void describe('archetype pack overlay', () => {
       assert.equal(res.status, 2);
       assert.match(res.stderr, /archetype "pack-metric-well": keywords: /);
     });
+  });
+});
+
+// What each component does, first job first. The catalog takes this over as a field of its entries; until then the table
+// stands here, so the archetypes can be checked against components that exist.
+const jobs: JobsByComponent = {
+  button: ['main-action', 'quiet-action'],
+  'icon-button': ['quiet-action'],
+  'text-link': ['quiet-action', 'go-to-place'],
+  'button-group': ['quiet-action'],
+  menu: ['more-actions'],
+  'segmented-control': ['pick-view', 'pick-one'],
+  tabs: ['pick-view'],
+  'toggle-group': ['pick-many', 'pick-view'],
+  'choice-group': ['pick-one', 'pick-many'],
+  'choice-tiles': ['pick-one'],
+  'radio-group': ['pick-one'],
+  select: ['pick-one', 'filter'],
+  combobox: ['pick-one', 'search'],
+  checkbox: ['pick-many'],
+  'tag-input': ['pick-many'],
+  switch: ['switch-on-off'],
+  field: ['enter-text'],
+  input: ['enter-text', 'search'],
+  textarea: ['enter-long-text'],
+  'otp-input': ['enter-code'],
+  'date-picker': ['pick-date', 'filter'],
+  'file-upload': ['add-file'],
+  'command-palette': ['search'],
+  chip: ['filter'],
+  composer: ['write-prompt'],
+  'nav-list': ['go-to-place'],
+  tree: ['go-to-place'],
+  pagination: ['go-to-page'],
+  breadcrumb: ['show-path'],
+  stepper: ['show-steps'],
+  badge: ['show-status'],
+  avatar: ['show-person'],
+  progress: ['show-progress'],
+  alert: ['show-notice'],
+  'empty-state': ['show-nothing-yet'],
+  list: ['list-records', 'list-facts'],
+  table: ['compare-records', 'list-records'],
+  'list-description': ['list-facts'],
+  'settings-list': ['list-facts'],
+  timeline: ['list-events'],
+  message: ['show-message'],
+  'tool-call': ['show-tool-run'],
+  'activity-tree': ['show-tool-run', 'list-events'],
+  'agent-request': ['ask-approval'],
+  'code-diff': ['show-diff'],
+  terminal: ['show-code-output'],
+  'aspect-frame': ['show-picture'],
+};
+
+void describe('frames, sections and modules', () => {
+  const lib = { archetypes: UNIT_ARCHETYPES, jobs };
+  const byId = new Map(UNIT_ARCHETYPES.map((a) => [a.id, a]));
+
+  void it('breaks no rule, against components that exist', () => {
+    assert.deepEqual(
+      Object.keys(jobs).filter((id) => !catalog.components[id]),
+      [],
+    );
+    assert.deepEqual(unitProblems(lib), []);
+  });
+
+  void it('keeps every id of the zone blueprints, three of them as frames', () => {
+    const missing = catalog.archetypes.filter((a) => !byId.has(a.id)).map((a) => a.id);
+    assert.deepEqual(missing, []);
+    assert.deepEqual(
+      UNIT_ARCHETYPES.filter((a) => a.unit === 'frame').map((a) => a.id),
+      ['contextual-product-shell', 'master-detail-split', 'centered-focus-stage'],
+    );
+    const oldIds = new Set(catalog.archetypes.map((a) => a.id));
+    for (const a of UNIT_ARCHETYPES) assert.equal(a.unit === 'module', !oldIds.has(a.id), a.id);
+  });
+
+  void it('names every module in a slot, so none is written for nothing', () => {
+    const named = new Set(
+      UNIT_ARCHETYPES.flatMap((a) =>
+        slotsOf(a.layout).flatMap(({ slot }) =>
+          slot.takes.flatMap((f) => (f.take === 'module' && f.id !== undefined ? [f.id] : [])),
+        ),
+      ),
+    );
+    assert.deepEqual(
+      UNIT_ARCHETYPES.filter((a) => a.unit === 'module' && !named.has(a.id)).map((a) => a.id),
+      [],
+    );
+  });
+
+  void it('mixes only with archetypes that exist, in slots that take them', () => {
+    for (const a of UNIT_ARCHETYPES)
+      for (const mix of a.mixes) {
+        const other = byId.get(mix.with ?? '');
+        assert.ok(other, `${a.id} mixes with ${mix.with ?? 'a family'}`);
+        if (mix.relation !== 'contains' && mix.relation !== 'nest-inside') continue;
+        const [host, child] = mix.relation === 'contains' ? [a, other] : [other, a];
+        const seen = slotsOf(host.layout).find(({ slot }) => slot.id === mix.slot);
+        assert.ok(seen, `${host.id} has a slot ${mix.slot ?? ''}`);
+        assert.ok(
+          seen.slot.takes.some((fill) => slotCandidates(lib, fill).includes(child.id)),
+          `${host.id}.${seen.slot.id} takes ${child.id}`,
+        );
+      }
+  });
+
+  void it('describes regions in plain words, without component names or internal codes', () => {
+    const names = Object.values(catalog.components).flatMap((c) => c.exports);
+    assert.deepEqual(
+      UNIT_ARCHETYPES.flatMap((a) => [
+        ...componentNameProblems(a.id, a, names),
+        ...wordingProblems(a.id, a),
+      ]),
+      [],
+    );
+  });
+
+  void it('waits for a missing component in one slot only, which has a second choice', () => {
+    const done = new Set(Object.values(jobs).flat());
+    const waiting = UNIT_ARCHETYPES.flatMap((a) =>
+      slotsOf(a.layout).flatMap(({ slot }) =>
+        slot.takes.some((f) => f.take === 'component' && !done.has(f.job))
+          ? [`${a.id}.${slot.id}`]
+          : [],
+      ),
+    );
+    assert.deepEqual(waiting, ['chart-panel.chart']);
   });
 });
