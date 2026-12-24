@@ -1909,7 +1909,6 @@
   --shadow-thumb: var(--cs-elevation-thumb);
   --shadow-thumb-sm: var(--cs-elevation-thumb-sm);
   --shadow-thumb-swatch: var(--cs-elevation-thumb-swatch);
-  --shadow-focus: var(--cs-focus);
   --shadow-focus-field: var(--cs-focus-field);
 }
 

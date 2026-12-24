@@ -1,11 +1,16 @@
 import { Link, Maximize2, Trash2 } from '../../icons/index.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Button } from '../button/button.tsx';
+import { Card, CardBody, CardHeader, CardTitle } from '../card/card.tsx';
 import { Field } from '../field/field.tsx';
+import { Input } from '../input/input.tsx';
+import { List, ListRow } from '../list/list.tsx';
+import { ListDescription, ListDescriptionRow } from '../list-description/list-description.tsx';
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.tsx';
 import { TagInput } from '../tag-input/tag-input.tsx';
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogDescription,
   DialogFooter,
@@ -76,6 +81,58 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // Rows inside a dialog line up with its title, also in a group (a Card) inside it. flush keeps the same start without a fill.
+    'nested-rows': () => (
+      <div className={stage}>
+        <Dialog
+          inline
+          defaultOpen
+          title="New project"
+          description="Set the name and the folder of the project."
+          showClose
+          closeLabel="Close"
+          footer={<Button size="sm">Create project</Button>}
+        >
+          <ListDescription>
+            <ListDescriptionRow term="Name" valueWrap>
+              <Input size="sm" aria-label="Name" placeholder="Website" />
+            </ListDescriptionRow>
+            <ListDescriptionRow term="Folder">None yet</ListDescriptionRow>
+            <ListDescriptionRow term="Profile">Last used</ListDescriptionRow>
+          </ListDescription>
+          <ListDescription flush aria-label="Limits">
+            <ListDescriptionRow term="Members">12</ListDescriptionRow>
+            <ListDescriptionRow term="Storage">4 GB</ListDescriptionRow>
+          </ListDescription>
+          <Card>
+            <CardHeader>
+              <CardTitle>Region</CardTitle>
+            </CardHeader>
+            <CardBody>
+              <List aria-label="Region" selectionMode="single" defaultValue="seoul" rowSize="sm">
+                <ListRow itemValue="seoul" title="Seoul" />
+                <ListRow itemValue="tokyo" title="Tokyo" />
+              </List>
+            </CardBody>
+          </Card>
+        </Dialog>
+      </div>
+    ),
+    'nested-rows-compact': () => (
+      <div className={stage}>
+        <Dialog inline defaultOpen size="xs">
+          <DialogHeader>
+            <DialogTitle>Release</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <ListDescription termWidth="xs">
+              <ListDescriptionRow term="Branch">main</ListDescriptionRow>
+              <ListDescriptionRow term="Owner">Mina Kang</ListDescriptionRow>
+            </ListDescription>
+          </DialogBody>
+        </Dialog>
+      </div>
+    ),
     compact: () => (
       <div className="grid place-items-center gap-12 rounded-md bg-bg-sunken p-16">
         <Dialog inline defaultOpen size="sm">

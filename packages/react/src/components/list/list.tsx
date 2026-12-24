@@ -90,7 +90,7 @@ import {
 } from './use-row-actions.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
-import { useContainerVariant } from '../../lib/surface-scope.ts';
+import { useAlignedRows, useContainerVariant } from '../../lib/surface-scope.ts';
 
 /** Row sizes: xs, sm, md, lg (the list has no xl). */
 type ListSize = Exclude<Size, 'xl'>;
@@ -149,20 +149,22 @@ export function ListGroup({ className, ...props }: ListGroupProps): JSX.Element 
 }
 
 export function ListGroupHeading({ className, ...props }: ComponentProps<'div'>): JSX.Element {
+  const aligned = useAlignedRows('ghost');
   return (
     <div
       data-slot="list-group-heading"
-      className={cn(listGroupHeadingVariants(), className)}
+      className={cn(listGroupHeadingVariants(), aligned && 'px-0', className)}
       {...props}
     />
   );
 }
 
 export function ListGroupFooter({ className, ...props }: ComponentProps<'div'>): JSX.Element {
+  const aligned = useAlignedRows('ghost');
   return (
     <div
       data-slot="list-group-footer"
-      className={cn(listGroupFooterVariants(), className)}
+      className={cn(listGroupFooterVariants(), aligned && 'px-0', className)}
       {...props}
     />
   );
@@ -390,6 +392,7 @@ export function List(props: ListProps): JSX.Element {
     );
   };
   const surfaceVariant: ListVariant = useContainerVariant('List', variant, emphasisDefault.List);
+  const aligned = useAlignedRows(surfaceVariant);
   const listCtx = useMemo<ListCtx>(
     () => ({ rowSize, rowActions: actionsMode, handleSize, disabled, firstValue }),
     [rowSize, actionsMode, handleSize, disabled, firstValue],
@@ -417,7 +420,7 @@ export function List(props: ListProps): JSX.Element {
               selection && (heading === null || heading === undefined) ? ariaLabel : undefined
             }
             className={cn(
-              listVariants({ variant: surfaceVariant, radius }),
+              listVariants({ variant: surfaceVariant, radius, aligned }),
               listDividersVariants({ dividers }),
               listGripWidthVariants({ size: handleSize }),
               className,

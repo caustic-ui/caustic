@@ -6,7 +6,7 @@
 //   4. box-sizing-border-box: every rendered element computes box-sizing: border-box.
 // A second block checks the alignment and focus laws (AL1, AL3, IL1): the label or glyph of an inset ghost control sits on the
 // parent's edge, rows of a list share a height, side padding and separator column, resize handles are centred on the line
-// they move, a focus ring hugs one control and never a region that holds controls, and focus is one line (measureFocusLines).
+// they move, rows inside another surface start on the line of its title, a focus ring hugs one control and never a region that holds controls, and focus is one line (measureFocusLines).
 // Documented non-fixable micro-widget exceptions live in geometry-known.json (with rule + reason).
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
@@ -339,6 +339,52 @@ function measureLists() {
       }),
     };
   });
+}
+
+/**
+ * Runs in the page: where the text of the title, of each row and of each hairline starts and ends inside the surface, and
+ * how far the box of the rows, which takes the hover and selection fill, reaches past it.
+ */
+function measureNestedRows(surface: string) {
+  const root = document.querySelector(`#root [data-slot="${surface}"]`);
+  if (!root) return null;
+  const frame = root.getBoundingClientRect();
+  const range = document.createRange();
+  const ink = (el: Element) => {
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().left;
+  };
+  const all = (slot: string) => [...root.querySelectorAll(`[data-slot="${slot}"]`)];
+  const title = all(`${surface}-title`)[0];
+  return {
+    title: title ? ink(title) - frame.left : null,
+    texts: ['list-description-term', 'list-title', 'settings-list-row-label-text'].flatMap((slot) =>
+      all(slot).map((el) => ({ slot, start: ink(el) - frame.left })),
+    ),
+    cells: [...root.querySelectorAll('tr > :first-child')].map((el) => ink(el) - frame.left),
+    fills: ['list-description-row', 'list-row', 'settings-list-row', 'table-row'].flatMap((slot) =>
+      all(slot).map((el) => {
+        const box = el.getBoundingClientRect();
+        const flush = el.parentElement?.matches('[class*="px-0"]') ?? false;
+        const line = getComputedStyle(el, slot === 'table-row' ? '::after' : '::before');
+        const drawn = line.content !== 'none' && line.display !== 'none';
+        return {
+          slot,
+          flush,
+          start: box.left - frame.left,
+          end: frame.right - box.right,
+          line: drawn ? [Number.parseFloat(line.left), Number.parseFloat(line.right)] : null,
+        };
+      }),
+    ),
+    sideways: [root, ...root.querySelectorAll('*')]
+      .filter(
+        (el) =>
+          ['auto', 'scroll'].includes(getComputedStyle(el).overflowX) &&
+          el.scrollWidth > el.clientWidth,
+      )
+      .map((el) => el.getAttribute('data-slot')),
+  };
 }
 
 /**
@@ -844,6 +890,43 @@ void describe('geometry', () => {
         });
       });
     });
+
+    void test(`alignment: rows inside another surface start on the line of its title and only their fill reaches past it [${density}]`, async () => {
+      await onPage(density, async (page) => {
+        const cases = [
+          { id: 'card', ex: 'nested-rows' },
+          { id: 'dialog', ex: 'nested-rows' },
+          { id: 'dialog', ex: 'nested-rows-compact' },
+        ];
+        await mapInSequence(cases, async ({ id, ex }) => {
+          await renderFixture(page, id, { ex });
+          const found = await page.evaluate(measureNestedRows, id);
+          const what = `${id} ${ex}`;
+          assert.ok(found && found.title !== null, `${what}: no title`);
+          assert.ok(found.texts.length > 1, `${what}: no rows`);
+          for (const { slot, start } of found.texts) near(start, found.title, `${what} ${slot}`);
+          for (const start of found.cells) near(start, found.title, `${what} first column`);
+          for (const { slot, flush, start, end, line } of found.fills) {
+            const reach = flush ? 0 : 8;
+            near(start, found.title - reach, `${what} ${slot} fill start`);
+            near(end, found.title - reach, `${what} ${slot} fill end`);
+            if (line && !flush) assert.deepEqual(line, [8, 8], `${what} ${slot} hairline`);
+          }
+          assert.deepEqual(found.sideways, [], `${what}: scrolls sideways`);
+        });
+      });
+    });
+
+    void test(`alignment: rows in a flush surface keep their own padding [${density}]`, async () => {
+      await onPage(density, async (page) => {
+        await renderFixture(page, 'card', { ex: 'nested-rows-flush' });
+        const found = await page.evaluate(measureNestedRows, 'card');
+        assert.ok(found && found.texts.length > 1, 'no rows');
+        for (const { slot, start } of found.texts) assert.ok(start >= 12, `${slot}: ${start}`);
+        // The rows run to the 1px edge of the card.
+        for (const { slot, start } of found.fills) near(start, 1, `${slot} fill start`);
+      });
+    });
   }
 
   void test('alignment: a control with a visible face ignores inset', async () => {
@@ -966,6 +1049,39 @@ void describe('geometry', () => {
       }
     });
   }
+
+  for (const theme of ['light', 'dark'] as const)
+    for (const density of ['default', 'compact'] as const) {
+      void test(`focus ring: shadow-focus is one 2px line on a border, an inset edge and no class at all [${theme}, ${density}]`, async () => {
+        if (!harness) throw new Error('harness is not started');
+        const page = await harness.newPage({ theme, reducedMotion: true });
+        try {
+          await page.evaluate((value) => {
+            document.documentElement.dataset.density = value;
+          }, density);
+          await renderFixture(page, 'well-card', { ex: 'focus-shadow' });
+          assert.deepEqual(await page.evaluate(measureFocusLines, true), []);
+          const measure = () =>
+            page.evaluate(() => {
+              const asKeyboard = { preventScroll: true, focusVisible: true };
+              const stops = document.querySelectorAll<HTMLElement>(
+                '#root [data-example] > div > *',
+              );
+              return [...stops].map((el) => {
+                el.focus(asKeyboard);
+                const style = getComputedStyle(el);
+                return [style.outlineStyle, style.outlineWidth, style.outlineOffset].join(' ');
+              });
+            });
+          const band = Array.from({ length: 4 }, () => 'solid 2px -1px');
+          assert.deepEqual(await measure(), band);
+          await page.emulateMedia({ forcedColors: 'active' });
+          assert.deepEqual(await measure(), band, 'forced colours');
+        } finally {
+          await page.close();
+        }
+      });
+    }
 
   void test('focus ring: forced colours keep an outline on every tab stop', async () => {
     await onPage('default', async (page) => {

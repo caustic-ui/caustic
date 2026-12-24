@@ -188,7 +188,7 @@ export function Popover({
             }}
             onKeyDown={keys}
           >
-            <SurfaceScopeContext value={true}>
+            <SurfaceScopeContext value="inset">
               {withContent(canClose ? closeButton(() => setShown(false)) : null)}
             </SurfaceScopeContext>
           </div>
@@ -210,7 +210,7 @@ export function Popover({
           {...common}
         >
           <ToneScopeContext value={null}>
-            <SurfaceScopeContext value={true}>
+            <SurfaceScopeContext value="inset">
               {withContent(canClose ? <P.Close asChild>{closeButton()}</P.Close> : null)}
             </SurfaceScopeContext>
           </ToneScopeContext>

@@ -10438,6 +10438,16 @@
       ],
       "examples": [
         {
+          "id": "nested-rows",
+          "title": "Nested rows",
+          "code": "<div className=\"w-480 max-w-full\">\n  <Card>\n    <CardHeader>\n      <CardHeading>\n        <CardTitle>Release</CardTitle>\n      </CardHeading>\n    </CardHeader>\n    <CardBody>{nestedRows()}</CardBody>\n  </Card>\n</div>"
+        },
+        {
+          "id": "nested-rows-flush",
+          "title": "Nested rows flush",
+          "code": "<div className=\"w-480 max-w-full\">\n  <Card flush>{nestedRows(true)}</Card>\n</div>"
+        },
+        {
           "id": "as-child",
           "title": "As child",
           "code": "<ul className=\"m-0 grid list-none gap-12 p-0\">\n  <Card asChild>\n    <li>\n      <CardTitle>First</CardTitle>\n    </li>\n  </Card>\n  <Card asChild>\n    <li>\n      <CardTitle>Second</CardTitle>\n    </li>\n  </Card>\n</ul>"
@@ -19239,6 +19249,7 @@
           "name": "DialogBody",
           "slot": "body",
           "el": "div",
+          "parent": "Dialog",
           "required": false,
           "description": "Scrolling body between the header and the footer."
         },
@@ -19429,6 +19440,16 @@
         "sheet"
       ],
       "examples": [
+        {
+          "id": "nested-rows",
+          "title": "Nested rows",
+          "code": "const stage =\n  'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';\n\n<div className={stage}>\n  <Dialog\n    inline\n    defaultOpen\n    title=\"New project\"\n    description=\"Set the name and the folder of the project.\"\n    showClose\n    closeLabel=\"Close\"\n    footer={<Button size=\"sm\">Create project</Button>}\n  >\n    <ListDescription>\n      <ListDescriptionRow term=\"Name\" valueWrap>\n        <Input size=\"sm\" aria-label=\"Name\" placeholder=\"Website\" />\n      </ListDescriptionRow>\n      <ListDescriptionRow term=\"Folder\">None yet</ListDescriptionRow>\n      <ListDescriptionRow term=\"Profile\">Last used</ListDescriptionRow>\n    </ListDescription>\n    <ListDescription flush aria-label=\"Limits\">\n      <ListDescriptionRow term=\"Members\">12</ListDescriptionRow>\n      <ListDescriptionRow term=\"Storage\">4 GB</ListDescriptionRow>\n    </ListDescription>\n    <Card>\n      <CardHeader>\n        <CardTitle>Region</CardTitle>\n      </CardHeader>\n      <CardBody>\n        <List aria-label=\"Region\" selectionMode=\"single\" defaultValue=\"seoul\" rowSize=\"sm\">\n          <ListRow itemValue=\"seoul\" title=\"Seoul\" />\n          <ListRow itemValue=\"tokyo\" title=\"Tokyo\" />\n        </List>\n      </CardBody>\n    </Card>\n  </Dialog>\n</div>"
+        },
+        {
+          "id": "nested-rows-compact",
+          "title": "Nested rows compact",
+          "code": "const stage =\n  'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';\n\n<div className={stage}>\n  <Dialog inline defaultOpen size=\"xs\">\n    <DialogHeader>\n      <DialogTitle>Release</DialogTitle>\n    </DialogHeader>\n    <DialogBody>\n      <ListDescription termWidth=\"xs\">\n        <ListDescriptionRow term=\"Branch\">main</ListDescriptionRow>\n        <ListDescriptionRow term=\"Owner\">Mina Kang</ListDescriptionRow>\n      </ListDescription>\n    </DialogBody>\n  </Dialog>\n</div>"
+        },
         {
           "id": "compact",
           "title": "Compact",
@@ -49980,6 +50001,11 @@
       "usedBy": [],
       "examples": [
         {
+          "id": "focus-shadow",
+          "title": "Focus shadow",
+          "code": "<div className={gridTwo}>\n  <Usage tabIndex={0} className=\"outline-none focus-visible:shadow-focus\" />\n  <button\n    type=\"button\"\n    className=\"rounded-md border border-border bg-surface p-12 text-start text-text focus-visible:shadow-focus focus-visible:outline-none\"\n  >\n    Border\n  </button>\n  <button\n    type=\"button\"\n    className=\"rounded-md bg-surface p-12 text-start text-text shadow-edge outline-none focus-visible:shadow-focus\"\n  >\n    Inset edge\n  </button>\n  <button type=\"button\" className=\"rounded-md border border-border p-12 text-start text-text\">\n    No focus class\n  </button>\n</div>"
+        },
+        {
           "id": "well-card-variants",
           "title": "Well card variants",
           "code": "const gridTwo =\n  'grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--spacing)*320)),1fr))] items-start gap-14';\n\nconst bars = [30, 45, 38, 62, 54, 70, 88, 20];\n\nfunction Usage(props: WellCardProps) {\n  return (\n    <WellCard {...props}>\n      <WellCardHeader>\n        <CardTitle>Usage this month</CardTitle>\n        <CardMeta>Oct 2026</CardMeta>\n      </WellCardHeader>\n      <WellCardPanel>\n        <div className=\"grid gap-4\">\n          <span className=\"font-ui text-stat tabular-nums text-text\">\n            3,912{' '}\n            <small className=\"text-body font-medium leading-[inherit] text-text-tertiary\">\n              rounds\n            </small>\n          </span>\n        </div>\n        <div className=\"flex h-44 items-end gap-4\" aria-hidden>\n          {bars.map((h, i) => (\n            <i\n              key={h}\n              style={cssVars({ '--h': `${h}%` })}\n              className={\n                i === 6\n                  ? 'h-(--h) flex-1 rounded-t-xs rounded-b-[2px] bg-category-blue'\n                  : 'h-(--h) flex-1 rounded-t-xs rounded-b-[2px] bg-fill-pressed'\n              }\n            />\n          ))}\n        </div>\n      </WellCardPanel>\n      <WellCardFooter>\n        <CardMeta>\n          <Info />\n          Resets Nov 1\n        </CardMeta>\n        <CardSpacer />\n        <CardMeta href=\"#\" className=\"text-text underline\">\n          Details\n        </CardMeta>\n      </WellCardFooter>\n    </WellCard>\n  );\n}\n\n<div className={gridTwo}>\n  <Usage variant=\"surface\" />\n  <Usage variant=\"outline\" />\n</div>"
@@ -50524,7 +50550,6 @@
       "thumb",
       "thumb-sm",
       "thumb-swatch",
-      "focus",
       "focus-field"
     ],
     "text": [
@@ -50665,6 +50690,7 @@
       "spectrum-fill",
       "spectrum-line",
       "focus-ring",
+      "shadow-focus",
       "focus-field",
       "checker",
       "canvas-grid",

@@ -406,7 +406,7 @@ export function FloatingPanel({
         </div>
         {!isCollapsed && children !== null && children !== undefined && (
           <div data-slot="floating-panel-body" className={floatingPanelBody}>
-            <SurfaceScopeContext value={true}>{children}</SurfaceScopeContext>
+            <SurfaceScopeContext value="inset">{children}</SurfaceScopeContext>
           </div>
         )}
         {!isCollapsed && hasFooter && (

@@ -1909,7 +1909,6 @@
   --shadow-thumb: var(--cs-elevation-thumb);
   --shadow-thumb-sm: var(--cs-elevation-thumb-sm);
   --shadow-thumb-swatch: var(--cs-elevation-thumb-swatch);
-  --shadow-focus: var(--cs-focus);
   --shadow-focus-field: var(--cs-focus-field);
 }
 
@@ -2333,10 +2332,15 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 :where(button, [role="button"], a, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--cs-color-focus-ring); outline-offset: -1px; }
 /* Focus is one line. A control wears a 2px band on its own edge, half inside and half outside, with no gap, so an edge the
    control already has is covered. The shadow below draws the same band for an element whose own class removes the outline.
-   An element with the focus-ring utility never takes it: it may move the band, and the two would add up to a thicker line. */
-:where(button, [role="button"], a, input, textarea, select, [tabindex]):where(:not([class*="focus-ring"])):focus-visible { box-shadow: var(--cs-focus); }
-/* A bare link is text with no face, so the band sits outside its box and never on a letter. */
-:where(a:not([class*="focus-ring"])):focus-visible { outline-offset: 0; box-shadow: 0 0 0 2px var(--cs-color-focus-ring); }
+   An element with the focus-ring or shadow-focus utility never takes it: both are outlines, and the two would add up to a
+   thicker line. */
+:where(button, [role="button"], a, input, textarea, select, [tabindex]):where(:not([class*="focus-ring"], [class*="shadow-focus"])):focus-visible { box-shadow: var(--cs-focus); }
+/* A shadow cannot paint on a border, so on a bordered element the inner half would show as a second line inside the border.
+   There the fallback stays outside the border: 1px under the outline, or the whole band when a class removes the outline. */
+:where(button, [role="button"], a, input, textarea, select, [tabindex]):where([class~="border"], [class*="border-"]:not([class~="border-0"])):where(:not([class*="focus-ring"], [class*="shadow-focus"])):focus-visible { box-shadow: 0 0 0 1px var(--cs-color-focus-ring); }
+:where(button, [role="button"], a, input, textarea, select, [tabindex]):where([class~="border"], [class*="border-"]:not([class~="border-0"])):where([class*="outline-none"], [class*="outline-hidden"]):where(:not([class*="focus-ring"], [class*="shadow-focus"])):focus-visible { box-shadow: 0 0 0 2px var(--cs-color-focus-ring); }
+/* A bare link is text with no face, so the band sits outside its box and never on a letter. A link with a border has a face. */
+:where(a:not([class*="focus-ring"], [class*="shadow-focus"], [class~="border"])):focus-visible { outline-offset: 0; box-shadow: 0 0 0 2px var(--cs-color-focus-ring); }
 /* Field focus policy: a text field owns its focus. The field container shows
    --cs-focus-field (its quiet 1px edge plus a soft outer halo) and adjusts its
    surface when needed; the inner control draws nothing, and no band is added. */

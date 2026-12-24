@@ -34,7 +34,11 @@ import {
   type SettingsSize,
 } from './settings-list.variants.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
-import { SurfaceScopeContext, useContainerVariant } from '../../lib/surface-scope.ts';
+import {
+  SurfaceScopeContext,
+  useAlignedRows,
+  useContainerVariant,
+} from '../../lib/surface-scope.ts';
 
 export type {
   SettingsListVariant,
@@ -47,6 +51,9 @@ const present = (node: ReactNode): boolean => node !== undefined && node !== nul
 
 /** The list size, read by its rows. A row with its own size prop overrides it. */
 const SettingsSizeContext = createContext<SettingsSize | undefined>(undefined);
+
+/** Whether the rows line up with the surface around the list, read by its rows. */
+const AlignedContext = createContext<boolean>(false);
 
 export interface SettingsListProps extends Omit<ComponentProps<'section'>, 'title'> {
   /** Section title (title-sm, text). It names the section. */
@@ -97,7 +104,8 @@ export function SettingsList({
   const Heading = headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2';
   const rowSize = size ?? 'md';
   const look = useContainerVariant('SettingsList', variant, emphasisDefault.SettingsList);
-  const inSurface = useContext(SurfaceScopeContext);
+  const outer = useContext(SurfaceScopeContext);
+  const aligned = useAlignedRows(look);
   return (
     <section
       {...props}
@@ -138,15 +146,20 @@ export function SettingsList({
       ) : null}
       <div
         data-slot="settings-list-surface"
-        className={settingsListSurfaceVariants({
-          variant: look,
-          radius: look === 'bare' ? undefined : radius,
-          gap,
-          size: rowSize,
-        })}
+        className={cn(
+          settingsListSurfaceVariants({
+            variant: look,
+            radius: look === 'bare' ? undefined : radius,
+            gap,
+            size: rowSize,
+            aligned,
+          }),
+        )}
       >
-        <SurfaceScopeContext value={inSurface || look === 'surface'}>
-          <SettingsSizeContext.Provider value={rowSize}>{children}</SettingsSizeContext.Provider>
+        <SurfaceScopeContext value={look === 'surface' ? 'inset' : outer}>
+          <AlignedContext.Provider value={aligned}>
+            <SettingsSizeContext.Provider value={rowSize}>{children}</SettingsSizeContext.Provider>
+          </AlignedContext.Provider>
         </SurfaceScopeContext>
       </div>
     </section>
@@ -203,6 +216,7 @@ export function SettingsRow({
   ...props
 }: SettingsRowProps): ReactNode {
   const listSize = useContext(SettingsSizeContext);
+  const aligned = useContext(AlignedContext);
   const rowSize: SettingsSize = size ?? listSize ?? 'md';
   const stacked = layout === 'stacked';
   const hasControl = present(children);
@@ -230,7 +244,7 @@ export function SettingsRow({
       aria-labelledby={group ? labelId : undefined}
       aria-disabled={disabled ? true : undefined}
       className={cn(
-        settingsRowVariants({ size: rowSize, layout, interactive: !disabled }),
+        settingsRowVariants({ size: rowSize, layout, interactive: !disabled, aligned }),
         className,
       )}
     >

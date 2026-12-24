@@ -646,8 +646,9 @@ const themeBlock = (theme) => {
     ),
   );
   out.push(
-    // The focus band as a shadow, for an element that cannot take the focus-ring utility: 1px on the edge of the element (it
-    // covers a 1px inset edge listed after it) and 1px outside, the same place as the outline of focus-ring.
+    // The focus band as a shadow, for an element without a border that cannot take an outline: 1px on the edge of the element
+    // (it covers a 1px inset edge listed after it) and 1px outside, the same place as the outline of focus-ring. A shadow never
+    // paints on a border, so on a bordered element these are two lines: use focus-ring or shadow-focus there.
     v(
       'focus',
       `inset 0 0 0 1px var(--${P}-color-focus-ring), 0 0 0 1px var(--${P}-color-focus-ring)`,
@@ -699,7 +700,6 @@ const scopedTailwindThemeDecls = [
   `  --color-tint-pressed: var(--${P}-color-tint-pressed);`,
   ...Object.keys(T.toneStates).map((name) => `  --color-${name}: var(--${P}-color-${name});`),
   ...Object.keys(T.elevation.light).map((k) => `  --shadow-${k}: var(--${P}-elevation-${k});`),
-  `  --shadow-focus: var(--${P}-focus);`,
   `  --shadow-focus-field: var(--${P}-focus-field);`,
 ].join('\n');
 const fillDecls = (u) =>
@@ -1367,7 +1367,6 @@ function tailwindTheme() {
   for (const k of Object.keys(T.pageWidth)) add(`container-page-${k}`, `var(--${P}-page-${k})`);
   L.push('', '  /* depth, blur, motion */');
   for (const k of Object.keys(T.elevation.light)) add(`shadow-${k}`, `var(--${P}-elevation-${k})`);
-  add('shadow-focus', `var(--${P}-focus)`);
   add('shadow-focus-field', `var(--${P}-focus-field)`);
   for (const k of Object.keys(T.blur)) add(`blur-${k}`, `var(--${P}-blur-${k})`);
   // Durations and curves for transitions; springs (move only) are named with the curves. Tailwind 4 reads duration-* from
@@ -1575,6 +1574,10 @@ ${fillDecls('surface-inverse').join('\n')}
 /* The focus band of a control: one 2px line on the edge of the element, half inside and half outside. An outline paints over
    a border and an inset edge, so the two never show as two lines, and it survives forced colours. */
 @utility focus-ring { outline: 2px solid var(--${P}-color-focus-ring); outline-offset: -1px; }
+/* The same band under the shadow name. It is an outline too, because a shadow cannot cover a border: the border would split the
+   band into two lines. The style is important, so outline-none on the same element (the usual partner of a focus shadow)
+   does not take the band away whatever the order of the classes. The shadow of the element itself stays. */
+@utility shadow-focus { outline: 2px solid var(--${P}-color-focus-ring); outline-style: solid !important; outline-offset: -1px; }
 @utility focus-field { box-shadow: var(--${P}-focus-field); }
 @utility checker {
   background-color: var(--${P}-color-surface);
@@ -1606,7 +1609,8 @@ function twMergeScales() {
     spacing: names('spacing'),
     text: names('text'),
     radius: names('radius'),
-    shadow: names('shadow'),
+    // shadow-focus is a utility of its own (an outline), but stays in the group so that a later shadow-none still removes it.
+    shadow: [...names('shadow'), 'focus'],
     blur: names('blur'),
     color: names('color'),
     container: names('container'),

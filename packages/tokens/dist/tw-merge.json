@@ -343,8 +343,8 @@
     "thumb",
     "thumb-sm",
     "thumb-swatch",
-    "focus",
-    "focus-field"
+    "focus-field",
+    "focus"
   ],
   "blur": [
     "control",

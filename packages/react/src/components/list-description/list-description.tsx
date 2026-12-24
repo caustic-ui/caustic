@@ -15,7 +15,7 @@ import {
   type ListDescriptionVariant,
 } from './list-description.variants.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
-import { useContainerVariant } from '../../lib/surface-scope.ts';
+import { useAlignedRows, useContainerVariant } from '../../lib/surface-scope.ts';
 
 /** Row scale: minimum height 32, 36, 44, 52 (xs, sm, md, lg). */
 type ListDescriptionSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -25,6 +25,9 @@ const WrapContext = createContext<boolean>(false);
 
 /** The list size, read by its rows. */
 const SizeContext = createContext<ListDescriptionSize | undefined>(undefined);
+
+/** Whether the rows line up with the surface around the list, read by its rows. */
+const AlignedContext = createContext<boolean>(false);
 
 export interface ListDescriptionRowProps extends Omit<
   ComponentProps<'div'>,
@@ -81,6 +84,8 @@ export function ListDescription({
   ...props
 }: ListDescriptionProps): JSX.Element {
   const look = useContainerVariant('ListDescription', variant, emphasisDefault.ListDescription);
+  // flush already starts the rows on the line, without a fill past it.
+  const aligned = useAlignedRows(look) && !flush;
   return (
     <SizeContext.Provider value={size}>
       <WrapContext.Provider value={valueWrap}>
@@ -91,13 +96,14 @@ export function ListDescription({
               variant: variant ?? (flush ? 'ghost' : look),
               termWidth,
               flush,
+              aligned,
             }),
             listDescriptionFrameVariants({ radius: radius ?? (flush ? 'none' : undefined) }),
             className,
           )}
           {...props}
         >
-          {children}
+          <AlignedContext.Provider value={aligned}>{children}</AlignedContext.Provider>
         </dl>
       </WrapContext.Provider>
     </SizeContext.Provider>
@@ -118,6 +124,7 @@ export function ListDescriptionRow({
 }: ListDescriptionRowProps): JSX.Element {
   const size = useContext(SizeContext);
   const listWrap = useContext(WrapContext);
+  const aligned = useContext(AlignedContext);
   const valueWrap = rowWrap ?? listWrap;
   const copy = () => {
     if (copyValue === null || copyValue === undefined) return;
@@ -131,7 +138,7 @@ export function ListDescriptionRow({
   return (
     <div
       data-slot="list-description-row"
-      className={cn(listDescriptionRow({ size, valueWrap }), className)}
+      className={cn(listDescriptionRow({ size, valueWrap, aligned }), className)}
       {...props}
     >
       <dt data-slot="list-description-term" className={listDescriptionTerm()}>

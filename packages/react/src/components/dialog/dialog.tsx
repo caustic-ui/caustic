@@ -412,7 +412,7 @@ export function DialogSurface({
       {...surface}
     >
       <ToneScopeContext value={null}>
-        <SurfaceScopeContext value={true}>{content}</SurfaceScopeContext>
+        <SurfaceScopeContext value="inset">{content}</SurfaceScopeContext>
       </ToneScopeContext>
     </D.Content>
   );

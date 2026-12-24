@@ -72,7 +72,7 @@ export interface WellCardPanelProps extends ComponentProps<'div'> {
 /** The inner panel holding the content (a body grid). Its padding steps with the size and is the same on every side. */
 export function WellCardPanel({ flush, className, ...props }: WellCardPanelProps): JSX.Element {
   return (
-    <SurfaceScopeContext value={true}>
+    <SurfaceScopeContext value={flush ? 'edge' : 'inset'}>
       <div
         data-slot="well-card-panel"
         className={cn(wellCardPanelVariants({ flush: flush ?? false }), className)}
