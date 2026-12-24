@@ -1170,6 +1170,12 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             role: 'label-field-side',
           },
           {
+            id: 'label-value',
+            relationship: 'Name and value on one line (a price row, a fact row)',
+            tier: 'T2',
+            role: 'label-value',
+          },
+          {
             id: 'field-help',
             relationship: 'Field to its help or error text',
             tier: 'T0',
@@ -1225,6 +1231,12 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             role: 'rows',
           },
           {
+            id: 'text-rows',
+            relationship: 'Lines of text with no inset of their own (bulleted items, fact rows)',
+            tier: 'T1',
+            role: 'text-rows',
+          },
+          {
             id: 'option-rows',
             relationship: 'Options in a menu, select or navigation list',
             tier: 'T0',
@@ -1241,6 +1253,12 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             relationship: 'Items inside one header row',
             tier: 'T2',
             role: 'header-items',
+          },
+          {
+            id: 'footer-items',
+            relationship: 'Items inside one footer row (links, a note and its action)',
+            tier: 'T2',
+            role: 'footer-items',
           },
           {
             id: 'label-to-control',
@@ -1286,7 +1304,8 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           },
           {
             id: 'top-bar-sides',
-            relationship: 'Side padding of a top bar (app header, sidebar header, session bar)',
+            relationship:
+              'Inset of a bar: top bar, action bar, pane footer (px-bar alone when a shell size sets the height)',
             tier: 'T3',
             role: 'bar',
           },

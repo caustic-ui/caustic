@@ -191,7 +191,7 @@ export const appShellSidebarHeaderVariants: VariantFn<AppShellSidebarHeaderVaria
         connected: 'bg-bg-sunken [--cs-focus-offset:var(--color-bg-sunken)]',
       },
       trafficLightInset: {
-        true: '@min-[900px]:[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-bar))]',
+        true: '@min-[900px]:[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-bar-x))]',
         false: '',
       },
       draggable: {
@@ -231,7 +231,7 @@ export const appShellHeaderVariants: VariantFn<AppShellHeaderVariantAxes> = cva(
         full: '@min-[900px]:col-span-full',
       },
       trafficLightInset: {
-        true: '[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-bar))]',
+        true: '[padding-inline-start:calc(var(--cs-shell-rail)+var(--cs-space-bar-x))]',
         false: '',
       },
       draggable: {

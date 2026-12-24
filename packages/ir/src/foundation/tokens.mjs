@@ -560,8 +560,12 @@ export const spaceRoles = {
   card: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-card' },
   dialog: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
   panel: { kind: 'inset', compact: 16, default: 24, spacious: 24, pad: 'pad-panel' },
-  // Sides of a top bar (app header, sidebar header, session bar). Its height is a shell size, so use px-bar.
-  bar: { kind: 'inset', compact: 12, default: 16, spacious: 16 },
+  // Top bar, action bar, pane footer. A bar whose height is a shell size takes px-bar alone.
+  bar: {
+    kind: 'inset',
+    x: { compact: 12, default: 16, spacious: 16 },
+    y: { compact: 8, default: 12, spacious: 12 },
+  },
   tray: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64, pad: 'pad-section' },
   page: { kind: 'inset', compact: 24, default: 48, spacious: 64, pad: 'pad-page' },
@@ -574,6 +578,7 @@ export const spaceRoles = {
   'display-desc-sm': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   'label-field': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   'label-field-side': { kind: 'gap', compact: 12, default: 16, spacious: 16 },
+  'label-value': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
   'field-help': { kind: 'gap', compact: 4, default: 4, spacious: 4 },
   // One line.
   'icon-text': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
@@ -587,6 +592,7 @@ export const spaceRoles = {
   'icon-buttons': { kind: 'gap', compact: 2, default: 4, spacious: 4 },
   // Lists.
   rows: { kind: 'gap', compact: 0, default: 0, spacious: 0 },
+  'text-rows': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   options: { kind: 'gap', compact: 2, default: 4, spacious: 4 },
   'row-groups': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   // Forms.
@@ -594,6 +600,7 @@ export const spaceRoles = {
   fieldsets: { kind: 'gap', compact: 24, default: 32, spacious: 32 },
   // Inside a surface.
   'header-items': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
+  'footer-items': { kind: 'gap', compact: 8, default: 12, spacious: 12 },
   'header-body': { kind: 'gap', ratio: 5 / 6 },
   blocks: { kind: 'gap', ratio: 0.7 },
   'body-footer': { kind: 'gap', ratio: 1 / 2 },

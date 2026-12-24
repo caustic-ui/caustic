@@ -85,6 +85,7 @@ Pick the role by relationship; the theme and density set its size.
 | Display title (text-display) with its eyebrow and description | `T1` | `display-desc-sm` | 4px | 8px | 8px |
 | Label above its field | `T1` | `label-field` | 4px | 8px | 8px |
 | Label beside its control | `T2` | `label-field-side` | 12px | 16px | 16px |
+| Name and value on one line (a price row, a fact row) | `T2` | `label-value` | 8px | 12px | 12px |
 | Field to its help or error text | `T0` | `field-help` | 4px | 4px | 4px |
 | Icon to text | `T1` | `icon-text` | 4px | 8px | 8px |
 | Small icon to text (badges, breadcrumbs, help text) | `T0` | `icon-text-sm` | 4px | 4px | 4px |
@@ -94,9 +95,11 @@ Pick the role by relationship; the theme and density set its size.
 | Button group to button group | `T2` | `button-groups` | 8px | 12px | 12px |
 | Icon buttons in a toolbar | `T0` | `icon-buttons` | 2px | 4px | 4px |
 | List and table rows | `T0` | `rows` | 0px | 0px | 0px |
+| Lines of text with no inset of their own (bulleted items, fact rows) | `T1` | `text-rows` | 4px | 8px | 8px |
 | Options in a menu, select or navigation list | `T0` | `options` | 2px | 4px | 4px |
 | Groups of list rows | `T1` | `row-groups` | 4px | 8px | 8px |
 | Items inside one header row | `T2` | `header-items` | 8px | 12px | 12px |
+| Items inside one footer row (links, a note and its action) | `T2` | `footer-items` | 8px | 12px | 12px |
 | Content blocks in a body; lockup to stacked control | `T3` | `blocks` | 12px | 16px | 16px |
 | Heading of an unframed section to its content | `T3` | `heading-content` | 12px | 16px | 16px |
 | Field to field (fieldset to fieldset: fieldsets) | `T3` | `fields` | 12px | 16px | 16px |
@@ -104,7 +107,7 @@ Pick the role by relationship; the theme and density set its size.
 | Surface body to footer | `T3` | `body-footer` | 8px | 12px | 12px |
 | Above and below a horizontal rule (gap above, padding below) | `T3` | `divider` | 16px | 24px | 24px |
 | Card padding (dialogs and sheets: dialog) | `T3` | `card` | 16px | 24px | 24px |
-| Side padding of a top bar (app header, sidebar header, session bar) | `T3` | `bar` | 12px | 16px | 16px |
+| Inset of a bar: top bar, action bar, pane footer (px-bar alone when a shell size sets the height) | `T3` | `bar` | 12px | 16px | 16px |
 | Choice tiles in a grid | `T3` | `tiles` | 8px | 12px | 12px |
 | Card grid (bento tiles: bento-tiles) | `T4` | `cards` | 12px | 16px | 32px |
 | Large columns side by side | `T4` | `columns` | 24px | 32px | 48px |
@@ -149,7 +152,7 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `card` | inset | 16px | 24px | 24px |
 | `dialog` | inset | 16px | 24px | 24px |
 | `panel` | inset | 16px | 24px | 24px |
-| `bar` | inset | 12px | 16px | 16px |
+| `bar` | inset, two-axis: the columns are `px-bar`, `py-bar` is 8px / 12px / 12px; `p-bar` sets both | 12px | 16px | 16px |
 | `tray` | inset | 4px | 4px | 4px |
 | `section` | inset | 32px | 48px | 64px |
 | `page` | inset | 24px | 48px | 64px |
@@ -159,6 +162,7 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `display-desc-sm` | gap | 4px | 8px | 8px |
 | `label-field` | gap | 4px | 8px | 8px |
 | `label-field-side` | gap | 12px | 16px | 16px |
+| `label-value` | gap | 8px | 12px | 12px |
 | `field-help` | gap | 4px | 4px | 4px |
 | `icon-text` | gap | 4px | 8px | 8px |
 | `icon-text-sm` | gap | 4px | 4px | 4px |
@@ -169,11 +173,13 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `button-groups` | gap | 8px | 12px | 12px |
 | `icon-buttons` | gap | 2px | 4px | 4px |
 | `rows` | gap | 0px | 0px | 0px |
+| `text-rows` | gap | 4px | 8px | 8px |
 | `options` | gap | 2px | 4px | 4px |
 | `row-groups` | gap | 4px | 8px | 8px |
 | `fields` | gap | 12px | 16px | 16px |
 | `fieldsets` | gap | 24px | 32px | 32px |
 | `header-items` | gap | 8px | 12px | 12px |
+| `footer-items` | gap | 8px | 12px | 12px |
 | `header-body` | gap, 5/6 of the `card` inset | 12px | 20px | 20px |
 | `blocks` | gap, 7/10 of the `card` inset | 12px | 16px | 16px |
 | `body-footer` | gap, 1/2 of the `card` inset | 8px | 12px | 12px |

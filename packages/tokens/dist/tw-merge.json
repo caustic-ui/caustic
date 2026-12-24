@@ -38,7 +38,6 @@
     "alert",
     "popover",
     "dialog",
-    "bar",
     "tray",
     "divider",
     "title-desc",
@@ -46,6 +45,7 @@
     "display-desc-sm",
     "label-field",
     "label-field-side",
+    "label-value",
     "field-help",
     "icon-text",
     "icon-text-sm",
@@ -56,11 +56,13 @@
     "button-groups",
     "icon-buttons",
     "rows",
+    "text-rows",
     "options",
     "row-groups",
     "fields",
     "fieldsets",
     "header-items",
+    "footer-items",
     "header-body",
     "blocks",
     "body-footer",
@@ -575,7 +577,8 @@
   ],
   "twoAxisInsets": [
     "cell",
-    "bubble"
+    "bubble",
+    "bar"
   ],
   "surfaceInsets": [
     "8",

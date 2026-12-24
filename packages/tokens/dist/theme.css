@@ -238,7 +238,6 @@
   --spacing-alert: var(--cs-space-alert);
   --spacing-popover: var(--cs-space-popover);
   --spacing-dialog: var(--cs-space-dialog);
-  --spacing-bar: var(--cs-space-bar);
   --spacing-tray: var(--cs-space-tray);
   --spacing-divider: var(--cs-space-divider);
   --spacing-title-desc: var(--cs-space-title-desc);
@@ -246,6 +245,7 @@
   --spacing-display-desc-sm: var(--cs-space-display-desc-sm);
   --spacing-label-field: var(--cs-space-label-field);
   --spacing-label-field-side: var(--cs-space-label-field-side);
+  --spacing-label-value: var(--cs-space-label-value);
   --spacing-field-help: var(--cs-space-field-help);
   --spacing-icon-text: var(--cs-space-icon-text);
   --spacing-icon-text-sm: var(--cs-space-icon-text-sm);
@@ -256,11 +256,13 @@
   --spacing-button-groups: var(--cs-space-button-groups);
   --spacing-icon-buttons: var(--cs-space-icon-buttons);
   --spacing-rows: var(--cs-space-rows);
+  --spacing-text-rows: var(--cs-space-text-rows);
   --spacing-options: var(--cs-space-options);
   --spacing-row-groups: var(--cs-space-row-groups);
   --spacing-fields: var(--cs-space-fields);
   --spacing-fieldsets: var(--cs-space-fieldsets);
   --spacing-header-items: var(--cs-space-header-items);
+  --spacing-footer-items: var(--cs-space-footer-items);
   --spacing-header-body: var(--cs-space-header-body);
   --spacing-blocks: var(--cs-space-blocks);
   --spacing-body-footer: var(--cs-space-body-footer);
@@ -648,6 +650,9 @@
 @utility p-bubble { padding: var(--cs-space-bubble-y) var(--cs-space-bubble-x); }
 @utility px-bubble { padding-inline: var(--cs-space-bubble-x); }
 @utility py-bubble { padding-block: var(--cs-space-bubble-y); }
+@utility p-bar { padding: var(--cs-space-bar-y) var(--cs-space-bar-x); }
+@utility px-bar { padding-inline: var(--cs-space-bar-x); }
+@utility py-bar { padding-block: var(--cs-space-bar-y); }
 
 /* Surface insets: the padding p-surface and the ratio roles of a surface with that inset, for everything inside it.
    The number is the default size; the inset and its ratios follow data-density together. */

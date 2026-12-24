@@ -3055,9 +3055,16 @@ export default {
     },
     "bar": {
       "kind": "inset",
-      "compact": 12,
-      "default": 16,
-      "spacious": 16
+      "x": {
+        "compact": 12,
+        "default": 16,
+        "spacious": 16
+      },
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
     },
     "tray": {
       "kind": "inset",
@@ -3115,6 +3122,12 @@ export default {
       "default": 16,
       "spacious": 16
     },
+    "label-value": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
     "field-help": {
       "kind": "gap",
       "compact": 4,
@@ -3171,6 +3184,12 @@ export default {
       "default": 0,
       "spacious": 0
     },
+    "text-rows": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
     "options": {
       "kind": "gap",
       "compact": 2,
@@ -3196,6 +3215,12 @@ export default {
       "spacious": 32
     },
     "header-items": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "footer-items": {
       "kind": "gap",
       "compact": 8,
       "default": 12,
@@ -3358,7 +3383,12 @@ export default {
       "kind": "inset",
       "compact": 12,
       "default": 16,
-      "spacious": 16
+      "spacious": 16,
+      "y": {
+        "compact": 8,
+        "default": 12,
+        "spacious": 12
+      }
     },
     "tray": {
       "kind": "inset",
@@ -3415,6 +3445,12 @@ export default {
       "compact": 12,
       "default": 16,
       "spacious": 16
+    },
+    "label-value": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
     },
     "field-help": {
       "kind": "gap",
@@ -3478,6 +3514,12 @@ export default {
       "default": 0,
       "spacious": 0
     },
+    "text-rows": {
+      "kind": "gap",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
     "options": {
       "kind": "gap",
       "compact": 2,
@@ -3503,6 +3545,12 @@ export default {
       "spacious": 32
     },
     "header-items": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 12,
+      "spacious": 12
+    },
+    "footer-items": {
       "kind": "gap",
       "compact": 8,
       "default": 12,
@@ -3675,7 +3723,8 @@ export default {
       "pad-card": 24,
       "space-dialog": 24,
       "pad-panel": 24,
-      "space-bar": 16,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
       "space-tray": 4,
       "pad-section": 48,
       "pad-page": 48,
@@ -3685,6 +3734,7 @@ export default {
       "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
+      "space-label-value": 12,
       "space-field-help": 4,
       "space-icon-text": 8,
       "space-icon-text-sm": 4,
@@ -3693,11 +3743,13 @@ export default {
       "space-button-groups": 12,
       "space-icon-buttons": 4,
       "space-rows": 0,
+      "space-text-rows": 8,
       "space-options": 4,
       "space-row-groups": 8,
       "space-fields": 16,
       "space-fieldsets": 32,
       "space-header-items": 12,
+      "space-footer-items": 12,
       "space-header-body": 20,
       "space-blocks": 16,
       "space-body-footer": 12,
@@ -3762,7 +3814,8 @@ export default {
       "pad-card": 24,
       "space-dialog": 24,
       "pad-panel": 24,
-      "space-bar": 16,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
       "space-tray": 4,
       "pad-section": 48,
       "pad-page": 48,
@@ -3772,6 +3825,7 @@ export default {
       "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
+      "space-label-value": 12,
       "space-field-help": 4,
       "space-icon-text": 8,
       "space-icon-text-sm": 4,
@@ -3780,11 +3834,13 @@ export default {
       "space-button-groups": 12,
       "space-icon-buttons": 4,
       "space-rows": 0,
+      "space-text-rows": 8,
       "space-options": 4,
       "space-row-groups": 8,
       "space-fields": 16,
       "space-fieldsets": 32,
       "space-header-items": 12,
+      "space-footer-items": 12,
       "space-header-body": 20,
       "space-blocks": 16,
       "space-body-footer": 12,
@@ -3849,7 +3905,8 @@ export default {
       "pad-card": 24,
       "space-dialog": 24,
       "pad-panel": 24,
-      "space-bar": 16,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
       "space-tray": 4,
       "pad-section": 64,
       "pad-page": 64,
@@ -3859,6 +3916,7 @@ export default {
       "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
+      "space-label-value": 12,
       "space-field-help": 4,
       "space-icon-text": 8,
       "space-icon-text-sm": 4,
@@ -3867,11 +3925,13 @@ export default {
       "space-button-groups": 12,
       "space-icon-buttons": 4,
       "space-rows": 0,
+      "space-text-rows": 8,
       "space-options": 4,
       "space-row-groups": 8,
       "space-fields": 16,
       "space-fieldsets": 32,
       "space-header-items": 12,
+      "space-footer-items": 12,
       "space-header-body": 20,
       "space-blocks": 16,
       "space-body-footer": 12,
@@ -3936,7 +3996,8 @@ export default {
       "pad-card": 16,
       "space-dialog": 16,
       "pad-panel": 16,
-      "space-bar": 12,
+      "space-bar-x": 12,
+      "space-bar-y": 8,
       "space-tray": 4,
       "pad-section": 32,
       "pad-page": 24,
@@ -3946,6 +4007,7 @@ export default {
       "space-display-desc-sm": 4,
       "space-label-field": 4,
       "space-label-field-side": 12,
+      "space-label-value": 8,
       "space-field-help": 4,
       "space-icon-text": 4,
       "space-icon-text-sm": 4,
@@ -3954,11 +4016,13 @@ export default {
       "space-button-groups": 8,
       "space-icon-buttons": 2,
       "space-rows": 0,
+      "space-text-rows": 4,
       "space-options": 2,
       "space-row-groups": 4,
       "space-fields": 12,
       "space-fieldsets": 24,
       "space-header-items": 8,
+      "space-footer-items": 8,
       "space-header-body": 12,
       "space-blocks": 12,
       "space-body-footer": 8,
@@ -4023,7 +4087,8 @@ export default {
       "pad-card": 20,
       "space-dialog": 20,
       "pad-panel": 20,
-      "space-bar": 16,
+      "space-bar-x": 16,
+      "space-bar-y": 12,
       "space-tray": 4,
       "pad-section": 48,
       "pad-page": 32,
@@ -4033,6 +4098,7 @@ export default {
       "space-display-desc-sm": 8,
       "space-label-field": 8,
       "space-label-field-side": 16,
+      "space-label-value": 12,
       "space-field-help": 4,
       "space-icon-text": 8,
       "space-icon-text-sm": 4,
@@ -4041,11 +4107,13 @@ export default {
       "space-button-groups": 12,
       "space-icon-buttons": 4,
       "space-rows": 0,
+      "space-text-rows": 8,
       "space-options": 4,
       "space-row-groups": 8,
       "space-fields": 16,
       "space-fieldsets": 32,
       "space-header-items": 12,
+      "space-footer-items": 12,
       "space-header-body": 16,
       "space-blocks": 16,
       "space-body-footer": 12,
