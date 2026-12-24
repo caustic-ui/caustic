@@ -112,6 +112,12 @@ const commandRows: TableRow[] = [
       'What to build for a requirement: a frame when it needs one, the sections, and for every slot the first pick with the reason and what else fits.',
   },
   {
+    id: 'plan-use',
+    command: 'npx @caustic-ui/cli plan "<requirement>" --use <ids>',
+    gives:
+      'The same for archetypes you chose yourself. When its words pick nothing, plan lists what every archetype is best for, so that you can choose by meaning.',
+  },
+  {
     id: 'mcp',
     command: 'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
     gives: `A local MCP server on stdio with ${SITE_META.mcpTools.length} tools: ${SITE_META.mcpTools.join(', ')}.`,
