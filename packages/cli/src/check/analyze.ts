@@ -1832,7 +1832,11 @@ export function analyzeFile(
         const borderReset = unprefixed.findLast(
           (t) => t.utility === 'border-0' || t.utility === 'border-none',
         );
-        if (surface && borderCue && !(borderReset && borderReset.at > borderCue.at)) {
+        // The bento tray (M3) is a recessed fill with its own hairline, so the two are one look there.
+        const tray =
+          surface?.utility === 'bg-bg-sunken' &&
+          unprefixed.some((t) => t.utility === 'border-tray-edge');
+        if (surface && borderCue && !tray && !(borderReset && borderReset.at > borderCue.at)) {
           reportOnce(
             'geometry-boundary-double',
             Math.max(surface.at, borderCue.at),

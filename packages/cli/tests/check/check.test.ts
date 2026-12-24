@@ -761,7 +761,7 @@ void describe('caustic check', () => {
     });
     assert.deepEqual(
       fs.map((f) => `${f.line}:${f.severity}`),
-      ['6:advisory', '7:advisory', '8:advisory'],
+      ['6:advisory', '7:advisory', '8:advisory', '14:advisory'],
     );
   });
 
