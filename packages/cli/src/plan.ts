@@ -13,6 +13,7 @@ import {
 import { UsageError } from './args.ts';
 import { find, isStudioQuery } from './find.ts';
 import { graphForCatalog } from './info.ts';
+import { CORE_ARCHETYPE_ORIGIN, originLabel, type ArchetypeOrigins } from './origin.ts';
 import { run } from './run.ts';
 
 export type PlanComponent = {
@@ -48,6 +49,8 @@ export type PlannedArchetype = {
   mixes: CatalogArchetype['mixes'];
   avoid: string[];
   score: number;
+  /** `core`, or the name of the pack the archetype comes from. */
+  origin: string;
 };
 
 export type PlanTransition = {
@@ -76,7 +79,7 @@ export type Plan = {
 };
 
 const MAX_PROMPTS = 6;
-function toPlannedArchetype(a: CatalogArchetype, score: number): PlannedArchetype {
+function toPlannedArchetype(a: CatalogArchetype, score: number, origin: string): PlannedArchetype {
   return {
     id: a.id,
     name: a.name,
@@ -99,12 +102,17 @@ function toPlannedArchetype(a: CatalogArchetype, score: number): PlannedArchetyp
     mixes: a.mixes.map((m) => ({ ...m })),
     avoid: [...a.avoid],
     score,
+    origin,
   };
 }
 
-function scoreArchetypes(catalog: Catalog, query: string): PlannedArchetype[] {
+function scoreArchetypes(
+  catalog: Catalog,
+  query: string,
+  origin: ArchetypeOrigins,
+): PlannedArchetype[] {
   return scoreCatalogArchetypes(catalog.archetypes ?? [], query).map(({ archetype, score }) =>
-    toPlannedArchetype(archetype, score),
+    toPlannedArchetype(archetype, score, origin[archetype.id] ?? CORE_ARCHETYPE_ORIGIN),
   );
 }
 
@@ -273,7 +281,7 @@ function orderByFollows(
 export function planFor(
   catalog: Catalog,
   requirement: string,
-  opts: { mode?: 'cli' | 'mcp'; graph?: ArchetypeGraph } = {},
+  opts: { mode?: 'cli' | 'mcp'; graph?: ArchetypeGraph; origin?: ArchetypeOrigins } = {},
 ): Plan {
   const requirementText = requirement.trim();
   if (!requirementText)
@@ -283,7 +291,7 @@ export function planFor(
 
   const resolvedGraph = opts.graph ?? graphForCatalog(catalog);
 
-  const rankedArchetypes = scoreArchetypes(catalog, requirementText);
+  const rankedArchetypes = scoreArchetypes(catalog, requirementText, opts.origin ?? {});
   const picked: PlannedArchetype[] = [];
   const transitions: PlanTransition[] = [];
   const primary = rankedArchetypes[0];
@@ -309,7 +317,10 @@ export function planFor(
     const fallback: CatalogArchetype | undefined =
       (catalog.archetypes ?? []).find((a) => a.id === 'borderless-ruled-flow') ??
       catalog.archetypes?.[0];
-    if (fallback) picked.push(toPlannedArchetype(fallback, 0));
+    if (fallback)
+      picked.push(
+        toPlannedArchetype(fallback, 0, opts.origin?.[fallback.id] ?? CORE_ARCHETYPE_ORIGIN),
+      );
   }
 
   const pickedFrame = picked.find((a) => a.tier === 'app-frame');
@@ -442,7 +453,7 @@ export function planLines(plan: Plan): string[] {
     L.push('', 'archetypes (compose and mix per region):');
     for (const a of plan.archetypes) {
       L.push(
-        `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel}, score ${a.score}): ${a.summary}`,
+        `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel}, score ${a.score}${originLabel(', ', a.origin)}): ${a.summary}`,
         `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
         `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow.value}px)` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
         `      typography: ${a.typographyPairings.join(', ')}`,

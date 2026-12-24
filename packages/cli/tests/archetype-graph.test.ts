@@ -538,6 +538,50 @@ void describe('archetype pack overlay', () => {
       assert.match(composed.stdout, /pack-metric-well \(Pack metric well/);
     });
 
+    void it('names the pack in discover, plan, archetypes, compose, info and the status page', () => {
+      const listed = JSON.parse(
+        runWithPack([packArchetype], 'archetypes', '--family', 'analytics', '--json').stdout,
+      );
+      const origins = new Map(
+        listed.matches.map((m: { node: { id: string }; origin: string }) => [m.node.id, m.origin]),
+      );
+      assert.equal(origins.get('pack-metric-well'), 'test-pack');
+      assert.equal(origins.get('recessed-metric-well'), 'core');
+      const composed = JSON.parse(
+        runWithPack([packArchetype], 'compose', 'pack-metric-well', '--json').stdout,
+      );
+      assert.deepEqual(composed.origin, { 'pack-metric-well': 'test-pack' });
+      const planned = JSON.parse(
+        runWithPack([packArchetype], 'plan', 'pack metric well dashboard', '--json').stdout,
+      );
+      assert.equal(planned.archetypes[0].id, 'pack-metric-well');
+      assert.equal(planned.archetypes[0].origin, 'test-pack');
+      for (const args of [['discover'], ['plan', 'pack metric well dashboard']])
+        assert.match(
+          runWithPack([packArchetype], ...args).stdout,
+          /pack-metric-well +.*from test-pack[\])]/,
+          args.join(' '),
+        );
+      const sources = new RegExp(
+        `${catalog.archetypes.length + 1} archetypes \\(${catalog.archetypes.length} core \\+ 1 test-pack\\)`,
+      );
+      assert.match(runWithPack([packArchetype], 'info').stdout, sources);
+      assert.match(runWithPack([packArchetype]).stdout, sources);
+    });
+
+    void it('reports a pack file that is missing or is not JSON without a stack trace', () => {
+      for (const file of [join(dir, 'missing.json'), bin]) {
+        const res = spawnSync(process.execPath, ['--import', 'tsx', bin, 'archetypes'], {
+          encoding: 'utf8',
+          cwd: repo,
+          env: { ...process.env, CAUSTIC_ARCHETYPE_PACKS: file },
+        });
+        assert.equal(res.status, 2, res.stderr);
+        assert.ok(res.stderr.startsWith(`caustic: archetype pack ${file} `), res.stderr);
+        assert.doesNotMatch(res.stderr, /\n {4}at /);
+      }
+    });
+
     void it('says what to write when a pack still uses raw steps', () => {
       const raw = {
         ...packArchetype,

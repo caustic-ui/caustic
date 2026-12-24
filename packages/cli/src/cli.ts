@@ -13,13 +13,16 @@ import { loadAppTheme } from './app-theme/index.ts';
 import { closest, parseArgs, str, UsageError, type Parsed } from './args.ts';
 import {
   ArchetypeOverlayError,
+  archetypesData,
   archetypesLines,
+  composeData,
   composeLines,
   loadOverlayForCli,
   parseSlotFlags,
   queryOptionsFromParsed,
   runArchetypesQuery,
   runCompose,
+  type ArchetypeOverlay,
 } from './archetypes.ts';
 import { discover, discoverLines, SCOPES, type ScopeFilter } from './discover.ts';
 import { find } from './find.ts';
@@ -37,6 +40,7 @@ import {
   readGrammarMarkdown,
   resolveGrammarDomain,
 } from './info.ts';
+import { archetypeSources, sourcesText } from './origin.ts';
 import { promptCommand } from './prompt.ts';
 import { planFor, planLines } from './plan.ts';
 import { run } from './run.ts';
@@ -210,7 +214,8 @@ function parseScope(value: string): ScopeFilter {
   return hit;
 }
 
-function status(catalog: Catalog, asJson: boolean) {
+function status({ catalog, origin }: ArchetypeOverlay, asJson: boolean) {
+  const sources = archetypeSources(origin);
   const comps = Object.values(catalog.components);
   const coreCount = comps.filter((c) => c.scope === 'core').length;
   const iconsBundle = tryReadIconsBundle();
@@ -241,7 +246,7 @@ function status(catalog: Catalog, asJson: boolean) {
   if (asJson) return json(data);
   const w = width(NEXT.map((n) => n[0]));
   return out([
-    `Caustic catalog ${data.version}, ${data.components} components (${data.coreComponents} core, ${data.studioComponents} studio), ${data.archetypes} archetypes${icons ? `, ${icons.count} MIT icons` : ''}`,
+    `Caustic catalog ${data.version}, ${data.components} components (${data.coreComponents} core, ${data.studioComponents} studio), ${data.archetypes} archetypes${sources.length > 1 ? ` (${sourcesText(sources)})` : ''}${icons ? `, ${icons.count} MIT icons` : ''}`,
     `import { … } from '@caustic-ui/react'   (${data.generatedFrom})`,
     ...(icons
       ? [
@@ -254,7 +259,7 @@ function status(catalog: Catalog, asJson: boolean) {
   ]);
 }
 
-function discoverCmd(catalog: Catalog, p: Parsed, asJson: boolean) {
+function discoverCmd({ catalog, graph, origin }: ArchetypeOverlay, p: Parsed, asJson: boolean) {
   const scopeArg = str(p.flags.scope);
   const scope: ScopeFilter = scopeArg ? parseScope(scopeArg) : 'core';
   const categories = [
@@ -262,7 +267,7 @@ function discoverCmd(catalog: Catalog, p: Parsed, asJson: boolean) {
   ].toSorted();
   const categoryArg = str(p.flags.category);
   const category = categoryArg && oneOf('category', categoryArg, categories);
-  const res = discover(catalog, { scope, ...(category ? { category } : {}) });
+  const res = discover(catalog, { scope, ...(category ? { category } : {}) }, graph, origin);
   if (asJson) return json(res);
   return out(discoverLines(res));
 }
@@ -838,16 +843,16 @@ export async function main(argv: string[]): Promise<number> {
     switch (name) {
       case '':
         if (p.positionals.length) throw new UsageError(`unexpected "${p.positionals[0]}"`);
-        status(catalog, asJson);
+        status(loadOverlayForCli(catalog), asJson);
         return 0;
       case 'discover':
-        discoverCmd(catalog, p, asJson);
+        discoverCmd(loadOverlayForCli(catalog), p, asJson);
         return 0;
       case 'archetypes': {
-        const { graph } = loadOverlayForCli(catalog);
-        const res = runArchetypesQuery(graph, queryOptionsFromParsed(p));
-        if (asJson) json(res);
-        else out(archetypesLines(res, graph));
+        const overlay = loadOverlayForCli(catalog);
+        const res = runArchetypesQuery(overlay.graph, queryOptionsFromParsed(p));
+        if (asJson) json(archetypesData(res, overlay.origin));
+        else out(archetypesLines(res, overlay));
         return 0;
       }
       case 'compose': {
@@ -860,8 +865,8 @@ export async function main(argv: string[]): Promise<number> {
           ...(p.positionals.length ? { ids: p.positionals } : {}),
           ...(slots && Object.keys(slots).length > 0 ? { slots } : {}),
         });
-        if (asJson) json(result);
-        else out(composeLines(result));
+        if (asJson) json(composeData(result, overlay.origin));
+        else out(composeLines(result, overlay.origin));
         return result.ok ? 0 : 1;
       }
       case 'list':
@@ -883,13 +888,18 @@ export async function main(argv: string[]): Promise<number> {
       case 'mcp':
         return await mcpCommand(catalog);
       case 'plan': {
-        const plan = planFor(catalog, p.positionals.join(' '));
+        const overlay = loadOverlayForCli(catalog);
+        const plan = planFor(overlay.catalog, p.positionals.join(' '), {
+          graph: overlay.graph,
+          origin: overlay.origin,
+        });
         if (asJson) json(plan);
         else out(planLines(plan));
         return 0;
       }
       case 'info': {
-        const info = collectInfo(catalog, catalogFile(), process.cwd());
+        const overlay = loadOverlayForCli(catalog);
+        const info = collectInfo(overlay.catalog, catalogFile(), process.cwd(), overlay.origin);
         if (asJson) json(info);
         else out(infoLines(info));
         return 0;

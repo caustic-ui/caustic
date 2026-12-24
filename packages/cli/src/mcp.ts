@@ -35,10 +35,15 @@ import { grammarChanges, grammarForApp } from './app-theme/grammar.ts';
 import { loadAppTheme } from './app-theme/index.ts';
 import { closest, UsageError } from './args.ts';
 import {
+  ArchetypeOverlayError,
+  archetypesData,
+  composeData,
+  loadOverlayForCli,
   queryOptionsFromArgs,
   runArchetypesQuery,
   runCompose,
   sanitizeNodeForMcp,
+  type ArchetypeOverlay,
 } from './archetypes.ts';
 import { AUDIT_THEMES, AuditError, runAudit } from './audit/index.ts';
 import { component, DEPTHS, showData, type Depth } from './show.ts';
@@ -57,7 +62,6 @@ import {
   contextFile,
   grammarDomainMarkdown,
   grammarDomainNames,
-  graphForCatalog,
   readGrammarJson,
   readGrammarMarkdown,
   resolveGrammarDomain,
@@ -349,7 +353,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'plan',
     description:
-      'Compositional screen planner: matches primary/complementary Grammar Archetypes and category-grouped components for a requirement, plus install commands and prompts.',
+      'Compositional screen planner: matches primary/complementary Grammar Archetypes and category-grouped components for a requirement, plus install commands and prompts. When no archetype covers the requirement, archetypes is empty and near lists up to three that only share words with it.',
     inputSchema: {
       type: 'object',
       properties: { requirement: { type: 'string' } },
@@ -576,9 +580,29 @@ function parseScopeArg(raw: string | undefined): ScopeFilter | undefined {
   return hit;
 }
 
+/** The archetypes the server answers from. Throws ArchetypeOverlayError when a pack could not be merged. */
+type ReadOverlay = () => ArchetypeOverlay;
+
+/** Reads the packs once. A pack that cannot be merged fails only the tools that answer from archetypes, as in the CLI. */
+function overlayOnce(catalog: Catalog): { read: ReadOverlay; problem?: string } {
+  try {
+    const overlay = loadOverlayForCli(catalog);
+    return { read: () => overlay };
+  } catch (e) {
+    if (!(e instanceof ArchetypeOverlayError)) throw e;
+    return {
+      read: () => {
+        throw e;
+      },
+      problem: e.message,
+    };
+  }
+}
+
 /** Runs one tool and returns the data to send back. Throws UsageError or InputError for the caller to report. */
-export async function callTool(
+async function callTool(
   catalog: Catalog,
+  readOverlay: ReadOverlay,
   name: string,
   a: Args,
   cwd: string,
@@ -594,20 +618,18 @@ export async function callTool(
       const category = optStr(a, 'category');
       if (category && !categories.includes(category))
         throw new UsageError(`unknown category "${category}"`, closest(category, categories));
-      return discover(catalog, { scope, ...(category ? { category } : {}) });
+      const { catalog: merged, graph, origin } = readOverlay();
+      return discover(merged, { scope, ...(category ? { category } : {}) }, graph, origin);
     }
     case 'list_archetypes': {
-      const graph = graphForCatalog(catalog);
-      const res = runArchetypesQuery(graph, queryOptionsFromArgs(a));
+      const { graph, origin } = readOverlay();
+      const res = archetypesData(runArchetypesQuery(graph, queryOptionsFromArgs(a)), origin);
       return {
-        total: res.total,
-        returned: res.returned,
-        limit: res.limit,
-        hasMore: res.hasMore,
-        matches: res.matches.map((m) =>
-          m.edge
-            ? { node: sanitizeNodeForMcp(m.node), edge: m.edge }
-            : { node: sanitizeNodeForMcp(m.node) },
+        ...res,
+        matches: res.matches.map(({ node, origin: from, edge }) =>
+          edge
+            ? { node: sanitizeNodeForMcp(node), origin: from, edge }
+            : { node: sanitizeNodeForMcp(node), origin: from },
         ),
       };
     }
@@ -657,13 +679,14 @@ export async function callTool(
           }
         }
       }
-      const graph = graphForCatalog(catalog);
-      return runCompose(catalog, graph, {
+      const overlay = readOverlay();
+      const composed = runCompose(overlay.catalog, overlay.graph, {
         ...(ids ? { ids } : {}),
         ...(root ? { root } : {}),
         ...(slots ? { slots } : {}),
         ...(sequence ? { sequence } : {}),
       });
+      return composeData(composed, overlay.origin);
     }
     case 'list_components': {
       const scope = parseScopeArg(optStr(a, 'scope'));
@@ -906,9 +929,11 @@ export async function callTool(
       return { summary, findings };
     }
     case 'plan': {
-      return planFor(catalog, need(a, 'requirement'), {
+      const overlay = readOverlay();
+      return planFor(overlay.catalog, need(a, 'requirement'), {
         mode: 'mcp',
-        graph: graphForCatalog(catalog),
+        graph: overlay.graph,
+        origin: overlay.origin,
       });
     }
     case 'grammar': {
@@ -960,8 +985,10 @@ export async function callTool(
       }
       return { ...compact, ...appData };
     }
-    case 'info':
-      return collectInfo(catalog, catalogFile(), cwd);
+    case 'info': {
+      const overlay = readOverlay();
+      return collectInfo(overlay.catalog, catalogFile(), cwd, overlay.origin);
+    }
     case 'docs': {
       const docName = need(a, 'name');
       const entry = DOC_TOOL_FILES[docName];
@@ -988,7 +1015,7 @@ const MCP_INSTRUCTIONS = [
   'Icons (@caustic-ui/react/icons): 330 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
 ].join('\n');
 
-export function createServer(catalog: Catalog, cwd: string): Server {
+function createServer(catalog: Catalog, readOverlay: ReadOverlay, cwd: string): Server {
   const server = new Server(
     { name: 'caustic', version: catalog.version },
     {
@@ -1096,7 +1123,13 @@ export function createServer(catalog: Catalog, cwd: string): Server {
   });
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     try {
-      const data = await callTool(catalog, req.params.name, req.params.arguments ?? {}, cwd);
+      const data = await callTool(
+        catalog,
+        readOverlay,
+        req.params.name,
+        req.params.arguments ?? {},
+        cwd,
+      );
       return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
     } catch (e) {
       if (e instanceof UsageError || e instanceof InputError || e instanceof AuditError) {
@@ -1109,6 +1142,8 @@ export function createServer(catalog: Catalog, cwd: string): Server {
           content: [{ type: 'text', text: `${e.message}.${hint}`.replace(/\.\.$/, '.') }],
         };
       }
+      if (e instanceof ArchetypeOverlayError)
+        return { isError: true, content: [{ type: 'text', text: e.message }] };
       throw e;
     }
   });
@@ -1117,6 +1152,8 @@ export function createServer(catalog: Catalog, cwd: string): Server {
 
 /** Starts serving on stdio. The process stays alive while stdin is open and exits when the client disconnects. */
 export async function startMcp(catalog: Catalog, cwd: string): Promise<void> {
-  const server = createServer(catalog, cwd);
+  const overlay = overlayOnce(catalog);
+  if (overlay.problem) process.stderr.write(`caustic: ${overlay.problem}\n`);
+  const server = createServer(catalog, overlay.read, cwd);
   await server.connect(new StdioServerTransport());
 }

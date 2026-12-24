@@ -38,6 +38,7 @@ import {
 } from '@caustic-ui/catalog';
 import { closest, str, UsageError, type Parsed } from './args.ts';
 import { graphForCatalog } from './info.ts';
+import { CORE_ARCHETYPE_ORIGIN, originLabel, type ArchetypeOrigins } from './origin.ts';
 import { run } from './run.ts';
 
 function parseEnum<T extends string>(
@@ -232,7 +233,10 @@ export function macroMapLines(map: ArchetypeMacroMap): string[] {
   return lines;
 }
 
-export function archetypesLines(res: ArchetypeQueryResult, graph: ArchetypeGraph): string[] {
+export function archetypesLines(
+  res: ArchetypeQueryResult,
+  { graph, origin }: Pick<ArchetypeOverlay, 'graph' | 'origin'>,
+): string[] {
   if (!res.matches.length) {
     return [
       `0 matching archetypes (out of ${graph.totalArchetypes}).`,
@@ -247,7 +251,7 @@ export function archetypesLines(res: ArchetypeQueryResult, graph: ArchetypeGraph
     const n = hit.node;
     const rel = hit.edge ? ` [${hit.edge.kind}:${hit.edge.boundary}, ${hit.edge.source}]` : '';
     lines.push(
-      `  ${n.id.padEnd(w)}  [${n.tier} | ${n.family} | ${n.topologyKind} | ${n.surfaceMode} | ${n.pageWidth}]${rel}  zones: ${n.zoneSlots.join(' + ')}`,
+      `  ${n.id.padEnd(w)}  [${n.tier} | ${n.family} | ${n.topologyKind} | ${n.surfaceMode} | ${n.pageWidth}${originLabel(' | ', origin[n.id])}]${rel}  zones: ${n.zoneSlots.join(' + ')}`,
     );
   }
   const sections = res.matches.filter((m) => m.node.tier === 'section');
@@ -347,9 +351,12 @@ export function runCompose(
   return composeArchetypes(catalog, graph, input);
 }
 
-function formatArchetypeBlock(a: ComposeResult['sequence'][number]): string[] {
+function formatArchetypeBlock(
+  a: ComposeResult['sequence'][number],
+  origin: ArchetypeOrigins,
+): string[] {
   return [
-    `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel})`,
+    `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel}${originLabel(', ', origin[a.id])})`,
     `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
     `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow.value}px)` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
     `      typography: ${a.typographyPairings.join(', ')}`,
@@ -357,13 +364,14 @@ function formatArchetypeBlock(a: ComposeResult['sequence'][number]): string[] {
   ];
 }
 
-export function composeLines(res: ComposeResult): string[] {
+export function composeLines(res: ComposeResult, origin: ArchetypeOrigins): string[] {
   const lines: string[] = [];
+  const block = (a: ComposeResult['sequence'][number]) => formatArchetypeBlock(a, origin);
   if (res.root) {
-    lines.push('root frame:', ...formatArchetypeBlock(res.root));
+    lines.push('root frame:', ...block(res.root));
   }
   if (res.sequence.length) {
-    lines.push('sequence:', ...res.sequence.flatMap(formatArchetypeBlock));
+    lines.push('sequence:', ...res.sequence.flatMap(block));
   }
   if (res.transitions.length) {
     lines.push('', 'transitions:');
@@ -377,7 +385,7 @@ export function composeLines(res: ComposeResult): string[] {
     lines.push(
       '',
       `slot "${s.slot}"${s.host && !s.slot.includes('.') ? ` (on ${s.host})` : ''}:`,
-      ...s.archetypes.flatMap(formatArchetypeBlock),
+      ...s.archetypes.flatMap(block),
     );
     for (const t of s.transitions) {
       lines.push(
@@ -417,8 +425,7 @@ export interface ArchetypeOverlay {
   /** The catalog with `archetypes` = core archetypes followed by every pack's archetypes. */
   catalog: Catalog;
   graph: ArchetypeGraph;
-  /** Archetype id -> `core` or the name of the pack that supplied it. */
-  origin: Record<string, string>;
+  origin: ArchetypeOrigins;
 }
 
 export class ArchetypeOverlayError extends Error {
@@ -429,8 +436,6 @@ export class ArchetypeOverlayError extends Error {
     this.problems = problems;
   }
 }
-
-export const CORE_ARCHETYPE_ORIGIN = 'core';
 
 /**
  * Merges archetype packs over the catalog's core archetypes and rebuilds the graph with
@@ -627,7 +632,15 @@ export function loadArchetypePacksFromEnv(): ArchetypePack[] {
     .map((p) => p.trim())
     .filter(Boolean);
   return files.map((file, idx) => {
-    const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(readFileSync(file, 'utf8'));
+    } catch (e) {
+      throw new ArchetypeOverlayError(
+        [e instanceof Error ? e.message : String(e)],
+        `archetype pack ${file} (from ${ARCHETYPE_PACKS_ENV}) cannot be read`,
+      );
+    }
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
       throw new ArchetypeOverlayError(
         ['expected { name, archetypes }'],
@@ -655,7 +668,40 @@ export function loadArchetypePacksFromEnv(): ArchetypePack[] {
   });
 }
 
-/** The catalog and graph the CLI answers from: core, plus the packs named in the environment. */
+type SourcedArchetypes = Omit<ArchetypeQueryResult, 'matches'> & {
+  matches: (ArchetypeQueryResult['matches'][number] & { origin: string })[];
+};
+type SourcedComposition = ComposeResult & { origin: ArchetypeOrigins };
+
+/** The answer of `archetypes --json`, and of `list_archetypes` without signatures: every match names its source. */
+export function archetypesData(
+  res: ArchetypeQueryResult,
+  origin: ArchetypeOrigins,
+): SourcedArchetypes {
+  return {
+    ...res,
+    matches: res.matches.map(({ node, edge }) => ({
+      node,
+      origin: origin[node.id] ?? CORE_ARCHETYPE_ORIGIN,
+      ...(edge ? { edge } : {}),
+    })),
+  };
+}
+
+/** The answer of `compose --json` and `compose_archetypes`, with the source of every archetype it contains. */
+export function composeData(res: ComposeResult, origin: ArchetypeOrigins): SourcedComposition {
+  const used = [
+    ...(res.root ? [res.root] : []),
+    ...res.sequence,
+    ...res.slots.flatMap((s) => s.archetypes),
+  ];
+  return {
+    ...res,
+    origin: Object.fromEntries(used.map((a) => [a.id, origin[a.id] ?? CORE_ARCHETYPE_ORIGIN])),
+  };
+}
+
+/** The catalog and graph the CLI and the MCP server answer from: core, plus the packs named in the environment. */
 export function loadOverlayForCli(catalog: Catalog): ArchetypeOverlay {
   return overlayArchetypePacks(catalog, loadArchetypePacksFromEnv());
 }

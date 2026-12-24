@@ -2,6 +2,8 @@
 //   pnpm -s test:check
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -368,6 +370,107 @@ void describe('caustic mcp', () => {
       ).isError,
       true,
     );
+  });
+});
+
+const runCli = (env: Record<string, string>, ...args: string[]) =>
+  spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
+    encoding: 'utf8',
+    cwd: repo,
+    env,
+  });
+
+void describe('caustic mcp with an archetype pack', () => {
+  const metricWell = testCatalog().archetypes.find((a) => a.id === 'recessed-metric-well');
+  assert.ok(metricWell, 'fixture archetype recessed-metric-well exists');
+  const packed = { ...metricWell, id: 'pack-metric-well', name: 'Pack metric well', mixes: [] };
+  let dir = '';
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'caustic-mcp-pack-'));
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  /** Runs `ask` against a server started with the pack, and gives it the environment to run the CLI the same way. */
+  async function withPack(
+    archetypes: unknown[],
+    ask: (
+      tool: (name: string, args: Json) => Promise<{ isError: boolean; body: string }>,
+      env: Record<string, string>,
+    ) => Promise<void>,
+  ): Promise<void> {
+    const file = join(dir, 'pack.json');
+    writeFileSync(file, JSON.stringify({ name: 'test-pack', archetypes }));
+    const inherited = Object.entries(process.env).flatMap(([k, v]) =>
+      v === undefined ? [] : [[k, v]],
+    );
+    const env = { ...Object.fromEntries(inherited), CAUSTIC_ARCHETYPE_PACKS: file };
+    const own = new Client({ name: 'test', version: '0.0.0' });
+    await own.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: ['--import', 'tsx', bin, 'mcp'],
+        cwd: repo,
+        env,
+        stderr: 'ignore',
+      }),
+    );
+    try {
+      await ask(async (name, args) => {
+        const r = await own.callTool({ name, arguments: args });
+        const first = Array.isArray(r.content) ? r.content[0] : undefined;
+        return {
+          isError: r.isError === true,
+          body: first && first.type === 'text' ? first.text : '',
+        };
+      }, env);
+    } finally {
+      await own.close();
+    }
+  }
+  void it('answers every archetype tool from the merged set, with the same data as the CLI', async () => {
+    await withPack([packed], async (tool, env) => {
+      const requirement = 'pack metric well dashboard';
+      const planned: unknown = JSON.parse((await tool('plan', { requirement })).body);
+      const first = list(field(planned, 'archetypes'))[0];
+      assert.equal(field(first, 'id'), 'pack-metric-well');
+      assert.equal(field(first, 'origin'), 'test-pack');
+      const fromCli: unknown = JSON.parse(runCli(env, 'plan', requirement, '--json').stdout);
+      assert.deepEqual(field(planned, 'archetypes'), field(fromCli, 'archetypes'));
+
+      const disc: unknown = JSON.parse((await tool('discover_components', {})).body);
+      assert.deepEqual(field(disc, 'archetypeSources'), [
+        { name: 'core', archetypes: expectedArchetypeCount },
+        { name: 'test-pack', archetypes: 1 },
+      ]);
+      const listed: unknown = JSON.parse((await tool('list_archetypes', { q: 'pack' })).body);
+      const match = list(field(listed, 'matches'))[0];
+      assert.equal(field(field(match, 'node'), 'id'), 'pack-metric-well');
+      assert.equal(field(match, 'origin'), 'test-pack');
+      const composed: unknown = JSON.parse(
+        (await tool('compose_archetypes', { ids: ['pack-metric-well'] })).body,
+      );
+      assert.deepEqual(field(composed, 'origin'), { 'pack-metric-well': 'test-pack' });
+    });
+  });
+
+  void it('reports a broken pack in the words of the CLI and keeps the other tools working', async () => {
+    await withPack([{ ...packed, keywords: ['one'] }], async (tool, env) => {
+      const failed = runCli(env, 'plan', 'settings');
+      assert.equal(failed.status, 2);
+      const calls: [string, Json][] = [
+        ['plan', { requirement: 'settings' }],
+        ['discover_components', {}],
+        ['list_archetypes', {}],
+        ['compose_archetypes', { ids: ['recessed-metric-well'] }],
+        ['info', {}],
+      ];
+      const results = await Promise.all(calls.map(([name, args]) => tool(name, args)));
+      for (const [i, res] of results.entries()) {
+        assert.equal(res.isError, true, calls[i]?.[0] ?? '');
+        assert.equal(`caustic: ${res.body}`, failed.stderr.trim(), calls[i]?.[0] ?? '');
+      }
+      assert.equal((await tool('tokens', { group: 'radius' })).isError, false);
+    });
   });
 });
 
