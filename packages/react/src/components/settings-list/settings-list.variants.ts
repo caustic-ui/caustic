@@ -299,7 +299,10 @@ export const settingsNoteIconVariants: VariantFn<SettingsNoteIconVariantAxes> = 
   },
 );
 
-/** The actions line: indented to the text start (icon box 16 + gap 8). */
+/** The actions line: indented to the text start (the icon box and the gap, which follow the text scale and the density). */
 export const settingsNoteActionVariants: StaticVariantFn = cva(
-  'flex flex-wrap items-center gap-buttons ps-24',
+  'flex flex-wrap items-center gap-buttons ps-icon-text',
 );
+
+/** The icon column under the icon of a note. The actions line adds the gap. */
+export const settingsNoteUnderVariants: StaticVariantFn = cva('min-w-0 ps-icon-body');

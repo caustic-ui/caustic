@@ -14,6 +14,7 @@ import {
   settingsNoteActionVariants,
   settingsNoteIconVariants,
   settingsNoteTextVariants,
+  settingsNoteUnderVariants,
   settingsNoteVariants,
   settingsRowBadgesVariants,
   settingsRowControlVariants,
@@ -333,8 +334,10 @@ export function SettingsNote({
         <span className="min-w-0 text-text-secondary">{children}</span>
       </div>
       {present(actions) ? (
-        <div data-slot="settings-list-note-actions" className={settingsNoteActionVariants()}>
-          {actions}
+        <div className={settingsNoteUnderVariants()}>
+          <div data-slot="settings-list-note-actions" className={settingsNoteActionVariants()}>
+            {actions}
+          </div>
         </div>
       ) : null}
     </div>

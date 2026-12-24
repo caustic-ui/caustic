@@ -25,6 +25,7 @@ import {
   toolCallTagsVariants,
   toolCallTargetVariants,
   toolCallTextVariants,
+  toolCallUnderVariants,
   toolCallVariants,
   toolCallVerbVariants,
 } from './tool-call.variants.ts';
@@ -282,14 +283,18 @@ export function ToolCall({
         </div>
       )}
       {hasBelow && !shown && (
-        <div data-slot="tool-call-below" className={toolCallBelowVariants()}>
-          {below}
+        <div className={toolCallUnderVariants()}>
+          <div data-slot="tool-call-below" className={toolCallBelowVariants()}>
+            {below}
+          </div>
         </div>
       )}
       {hasDetail && (
         <Collapse open={shown}>
-          <div id={detailId} data-slot="tool-call-detail" className={toolCallDetailVariants()}>
-            {children}
+          <div className={toolCallUnderVariants()}>
+            <div id={detailId} data-slot="tool-call-detail" className={toolCallDetailVariants()}>
+              {children}
+            </div>
           </div>
         </Collapse>
       )}
