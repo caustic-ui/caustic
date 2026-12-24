@@ -6,7 +6,10 @@ Start with `plan` for a screen or a part of one. For a place it does not cover, 
 
 ## Reading `plan`, `discover`, `archetypes`, and `compose`
 
-- `npx @caustic-ui/cli plan "<requirement>" [--json]`: a frame when the request needs one, the sections, or one module.
+- `npx @caustic-ui/cli plan "<requirement>" [--use id1,id2] [--json]`: a frame when the request needs one, the sections, or one module.
+  It matches words and prints what each pick is best for. When its words pick nothing it prints `id: what it is best for` for
+  every archetype instead: choose by meaning, also when the request comes from another trade, and give the ids to `--use`
+  in reading order. What does not fit together comes back as a diagnostic, as in `compose`.
   A line that starts with `-` is a slot:
   `- <slot> (leads): <count> <first pick> (<why>), or <others>. <what the place is for> {<its box>}`.
   A line without `-` is a group: its kind (`stack` one under the other, `row` side by side, `split` in proportions, `grid`
@@ -15,7 +18,9 @@ Start with `plan` for a screen or a part of one. For a place it does not cover, 
 - `npx @caustic-ui/cli discover [--scope core|studio|all] [--category c]`: every frame, section and module, then the
   components grouped by `category` (`--scope core` by default, with the hidden studio count noted).
 - `npx @caustic-ui/cli archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family f] [--surface m] [--after id] [--before id] [--inside id] [--slot s] [--q text]`:
-  one line per matching archetype. `--inside <id> --slot <s>` lists what can stand there.
+  one line per matching archetype. Without filters, or with only `--unit` and `--family`, it is the list to choose from; a
+  large library shows how many each family has, and `--unit <u> --family <f>` opens one. `--inside <id> --slot <s>` lists
+  what can stand there.
 - `npx @caustic-ui/cli compose <id…> [--slot name=id1,id2]`: puts your own choice together. A slot takes a section, a
   module or a component (`--slot data-grid=table`); slots you leave open keep their recommendation. Diagnostics name what
   does not fit and what to do; an error exits with 1.
