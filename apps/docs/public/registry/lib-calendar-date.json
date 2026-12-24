@@ -3,7 +3,7 @@
   "id": "lib-calendar-date",
   "kind": "lib",
   "title": "lib/calendar-date.ts",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "lib/calendar-date.ts",

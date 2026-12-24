@@ -1,6 +1,6 @@
 ---
 name: caustic
-version: 2.0.0-alpha.2
+version: 2.0.0-alpha.3
 description: "Use when building or editing UI with the Caustic design system (@caustic-ui/react): product apps, workspaces, agent sessions, dashboards, settings, forms, or editorial pages. Finds the right Caustic components and Composition Archetypes with the `caustic` CLI, expands their API only as needed, styles with Caustic tokens, and checks the result with `npx @caustic-ui/cli check` and `audit`. Not for UI that does not use Caustic."
 ---
 

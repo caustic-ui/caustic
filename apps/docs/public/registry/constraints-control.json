@@ -3,7 +3,7 @@
   "id": "constraints-control",
   "kind": "component",
   "title": "constraints-control",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "components/constraints-control/constraints-control.tsx",

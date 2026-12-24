@@ -3,7 +3,7 @@
   "id": "branch-graph",
   "kind": "component",
   "title": "branch-graph",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0-alpha.3",
   "files": [
     {
       "path": "components/branch-graph/branch-graph.tsx",
