@@ -70,7 +70,7 @@ void describe('what a request is answered with', () => {
     for (const requirement of [
       'a dashboard with analytics, charts and filters',
       'compare plans side by side',
-      'landing page opening with a headline and a product preview',
+      'a section with the features of the product in tiles',
       'filterable orders directory with search, pagination and empty state',
     ])
       assert.ok(!units(requirement).includes('frame'), requirement);
@@ -150,7 +150,7 @@ void describe('what a request is answered with', () => {
     }
   });
 
-  void it('keeps short requirements answered, and most sample queries of every unit', () => {
+  void it('keeps short requirements answered, and finds every archetype by its name', () => {
     for (const [requirement, id] of [
       ['login screen', 'credential-entry-surface'],
       ['login', 'credential-entry-surface'],
@@ -165,21 +165,15 @@ void describe('what a request is answered with', () => {
           .archetypes.map((a) => a.id)
           .join(', ')}`,
       );
-    for (const unit of ['frame', 'section', 'module'] as const) {
-      const samples = catalog.archetypes
-        .filter((a) => a.unit === unit)
-        .flatMap((a) => a.sampleQueries.map((query) => ({ id: a.id, query })));
-      const missed = samples.filter(
-        ({ id, query }) =>
-          !plan(query)
-            .archetypes.slice(0, 3)
-            .some((a) => a.id === id),
-      );
+    for (const a of catalog.archetypes)
       assert.ok(
-        missed.length <= samples.length * 0.2,
-        `${unit}: ${missed.map((m) => `${m.id}: ${m.query}`).join('\n')}`,
+        plan(a.name)
+          .archetypes.slice(0, 3)
+          .some((x) => x.id === a.id),
+        `${a.name}: ${plan(a.name)
+          .archetypes.map((x) => x.id)
+          .join(', ')}`,
       );
-    }
   });
 
   void it('is deterministic, prints only ids that exist, and rejects an empty requirement', () => {

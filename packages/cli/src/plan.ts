@@ -84,6 +84,11 @@ const ITEM_WORDS = /\b(one|single|row|card|tile|item|entry|header|reply|figure)\
 const WHOLE_WORDS =
   /\b(app|page|pages|screen|screens|section|sections|site|dashboard|window|view|list|grid|index|flow|inbox)\b/i;
 
+/** The request says itself that it is about a part: "a pricing section", with no page or app around it. */
+const saysSection = (request: string): boolean =>
+  /\bsections?\b/i.test(request) &&
+  !/\b(app|shell|page|pages|site|website|screen|window|workspace)\b/i.test(request);
+
 type Scored = { a: UnitArchetype; score: number };
 
 /** Orders sections by the `follows` pairs of the graph; the better match first where the graph says nothing. */
@@ -216,7 +221,9 @@ export function planFor(
     .filter((s) => s.score > 0)
     .map(({ archetype, score }) => ({ a: archetype, score }));
   // A frame is only asked for by words that say what it is: its keywords also name what people put in it.
-  const byItself = ({ a }: Scored) => a.unit !== 'frame' || words.describedBy(a.id).length > 0;
+  const part = saysSection(text);
+  const byItself = ({ a }: Scored) =>
+    a.unit !== 'frame' || (!part && words.describedBy(a.id).length > 0);
   let { roots, modules } = pick(set, scored.filter(byItself), text, stems);
   const best = Math.max(0, ...[...roots, ...modules].map((s) => s.score));
   let near: NearArchetype[] = [];
