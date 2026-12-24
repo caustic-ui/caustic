@@ -135,14 +135,6 @@ const WITHOUT_JOBS: readonly { why: string; ids: readonly string[] }[] = [
       'theme-gallery',
     ],
   },
-  {
-    why: 'sets a number, and COMPONENT_JOBS has no job for that',
-    ids: ['number-field', 'number-stepper', 'slider'],
-  },
-  {
-    why: 'shows the reasoning of an agent, and COMPONENT_JOBS has no job for that',
-    ids: ['thinking'],
-  },
 ];
 
 void describe('component jobs', () => {

@@ -14231,7 +14231,9 @@
         "useNumericField"
       ],
       "el": "div",
-      "jobs": [],
+      "jobs": [
+        "enter-number"
+      ],
       "intent": "The value field for numbers: scrub the label, step with arrows, commit on Enter, with empty, locked, read-only and invalid states.",
       "keywords": [
         "numeric input",
@@ -14433,7 +14435,9 @@
         "parsePercent"
       ],
       "el": "div",
-      "jobs": [],
+      "jobs": [
+        "enter-number"
+      ],
       "intent": "A numeric field with − and + buttons around a centred value, such as a form quantity or a zoom level. step sets what each press changes.",
       "keywords": [
         "stepper",
@@ -19042,7 +19046,9 @@
         "sliderThumb"
       ],
       "el": "div",
-      "jobs": [],
+      "jobs": [
+        "enter-number"
+      ],
       "intent": "Set a number on a range by dragging, or step through a few named levels.",
       "keywords": [
         "range slider",
@@ -21809,7 +21815,9 @@
         "Thinking"
       ],
       "el": "div",
-      "jobs": [],
+      "jobs": [
+        "show-thinking"
+      ],
       "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
       "keywords": [
         "reasoning",

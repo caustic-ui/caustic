@@ -15,6 +15,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Leave the open state alone when the thought ends: a thought the person opened stays open.',
   ],
   category: 'agent',
+  jobs: ['show-thinking'],
   props: {
     open: 'Controlled open state.',
     defaultOpen: 'Uncontrolled initial state.',
