@@ -506,7 +506,16 @@ const speaks = (a: UnitArchetype | undefined): boolean =>
   a !== undefined && JSON.stringify(a.layout).includes('"show-message"');
 
 function Part({ pick, slot, scene }: { pick: Pick; slot: SlotNode; scene: Scene }) {
-  if (pick.kind === 'text') return TEXT[pick.id]();
+  if (pick.kind === 'text') {
+    // Text that repeats in text rows is a list of short lines with a mark each, not paragraphs.
+    if (pick.id !== 'body' || slot.count?.gap !== 'text-rows') return TEXT[pick.id]();
+    return (
+      <span className="flex w-full items-center gap-8">
+        <Bar w={6} ink="mid" />
+        <Bar w={widthAt(scene.item)} />
+      </span>
+    );
+  }
   if (pick.kind === 'component' || pick.kind === 'none') {
     const job = pick.kind === 'none' ? pick.id : pick.job;
     const alone =
@@ -565,8 +574,6 @@ function SlotView({ host, slot, gap, scene }: NodeProps & { slot: SlotNode }): J
           chosen ? 'rounded-sm bg-fill-selected' : '',
           slot.span === 2 ? '@min-[36rem]/fig:col-span-2' : '',
           scene.parent === 'grid' ? 'h-full' : '',
-          // In one column the option that leads comes first.
-          scene.parent === 'grid' && i === leading ? '@max-[36rem]/fig:order-first' : '',
           isPane(slot) && host.unit === 'frame' ? 'h-full' : '',
         ].join(' ')}
         style={{
