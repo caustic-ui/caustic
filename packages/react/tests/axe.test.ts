@@ -525,9 +525,10 @@ const TOGGLES = ['aria-pressed', 'aria-checked', 'aria-selected', 'aria-expanded
 
 /** Cases the examples of a fixture do not show: the selected forms by variant and by the way a choice is marked. */
 const FACE_PROPS: Record<string, Record<string, unknown>[]> = {
-  chip: ['soft', 'outline'].flatMap((variant) =>
-    [{}, { count: 12 }].map((more) => ({ variant, defaultPressed: true, ...more })),
-  ),
+  chip: ['soft', 'outline'].flatMap((variant) => [
+    { variant, defaultPressed: true },
+    { variant, defaultPressed: true, count: 12 },
+  ]),
   'choice-group': ['answer', 'card'].flatMap((layout) =>
     ['surface', 'outline'].flatMap((variant) =>
       ['invert', 'tint'].map((selection) => ({ layout, variant, selection })),
@@ -546,42 +547,48 @@ interface FaceProblem {
 
 /** Marks the elements with a strong face that were not measured yet (data-face="0", "1"…) and returns their keys. */
 async function markFaces(page: Page, seen: string[]): Promise<string[]> {
-  return page.evaluate((known) => {
+  return page.evaluate((measured) => {
     const canvas = document.createElement('canvas');
     canvas.width = 1;
     canvas.height = 1;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('no 2d context');
-    const rgba = (colour: string) => {
+    /** Relative luminance and alpha of a CSS colour, as the canvas draws it. */
+    const look = (colour: string) => {
       ctx.clearRect(0, 0, 1, 1);
       ctx.fillStyle = colour;
       ctx.fillRect(0, 0, 1, 1);
-      return [...ctx.getImageData(0, 0, 1, 1).data];
+      const [r = 0, g = 0, b = 0, alpha = 0] = ctx.getImageData(0, 0, 1, 1).data;
+      const [lr = 0, lg = 0, lb = 0] = [r, g, b].map((v) =>
+        v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+      );
+      return { alpha, light: 0.2126 * lr + 0.7152 * lg + 0.0722 * lb };
     };
-    const light = (c: number[]) => {
-      const [r = 0, g = 0, b = 0] = c.map((v) => {
-        const x = v / 255;
-        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const pageLight = light(rgba(getComputedStyle(document.body).backgroundColor));
+    const pageLight = look(getComputedStyle(document.body).backgroundColor).light;
     const keys: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>('[data-face]')) delete el.dataset.face;
     for (const el of document.querySelectorAll<HTMLElement>('body *')) {
-      const face = rgba(getComputedStyle(el).backgroundColor);
-      if (face[3] !== 255) continue;
-      const own = light(face);
+      const { alpha, light: own } = look(getComputedStyle(el).backgroundColor);
+      if (alpha !== 255) continue;
       const ratio = (Math.max(own, pageLight) + 0.05) / (Math.min(own, pageLight) + 0.05);
       if (ratio < 3 || el.closest(':disabled, [aria-disabled="true"], [data-disabled]')) continue;
       if (el.textContent.trim() === '' && !el.querySelector('svg')) continue;
       const key = `${el.dataset.slot ?? el.tagName} ${el.className}`;
-      if (known.includes(key) || keys.includes(key)) continue;
+      if (measured.includes(key) || keys.includes(key)) continue;
       el.dataset.face = String(keys.length);
       keys.push(key);
     }
     return keys;
   }, seen);
+}
+
+/** WCAG contrast of two 8-bit sRGB colours. */
+function contrastOf(one: number[], two: number[]): number {
+  const [a = 0, b = 0] = [one, two].map(
+    ([red = 0, green = 0, blue = 0]) =>
+      0.2126 * dec(red) + 0.7152 * dec(green) + 0.0722 * dec(blue),
+  );
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
 /** Contrast of every text and glyph of a marked face as it is drawn now. The face is read from the screenshot, so an
@@ -596,7 +603,7 @@ async function faceProblems(page: Page, index: number, state: string): Promise<F
     height: Math.ceil(box.height) + 8,
   };
   const png = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
-  return page.evaluate(
+  const measured = await page.evaluate(
     async ([data, at, nth, name, textMin, glyphMin]) => {
       const img = new Image();
       img.src = `data:image/png;base64,${data}`;
@@ -617,13 +624,6 @@ async function faceProblems(page: Page, index: number, state: string): Promise<F
         dot.fillStyle = colour;
         dot.fillRect(0, 0, 1, 1);
         return [...dot.getImageData(0, 0, 1, 1).data];
-      };
-      const light = (c: number[]) => {
-        const [r = 0, g = 0, b = 0] = c.map((v) => {
-          const x = v / 255;
-          return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
       const root = document.querySelector<HTMLElement>(`[data-face="${nth}"]`);
       if (!root) return [];
@@ -646,7 +646,7 @@ async function faceProblems(page: Page, index: number, state: string): Promise<F
       }
       for (const svg of root.querySelectorAll('svg'))
         parts.push({ el: svg, box: svg.getBoundingClientRect(), min: glyphMin, what: 'glyph' });
-      const problems: { what: string; ratio: number; min: number }[] = [];
+      const found: { what: string; min: number; own: number[]; face: number[] }[] = [];
       for (const part of parts) {
         if (part.box.width <= 1 || part.box.height <= 1) continue;
         if (!part.el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
@@ -681,14 +681,16 @@ async function faceProblems(page: Page, index: number, state: string): Promise<F
           const inkShare = (ink[i] ?? 0) * alpha;
           return Math.min(255, inkShare + under + (f - under) * (1 - alpha / opacity));
         });
-        const [a, b] = [light(own), light(face.slice(0, 3))];
-        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-        if (ratio < part.min) problems.push({ what: `${name} ${part.what}`, ratio, min: part.min });
+        found.push({ what: `${name} ${part.what}`, min: part.min, own, face: face.slice(0, 3) });
       }
-      return problems;
+      return found;
     },
     [png.toString('base64'), clip, index, state, TEXT_MIN, GLYPH_MIN] as const,
   );
+  return measured.flatMap(({ what, min, own, face }) => {
+    const ratio = contrastOf(own, face);
+    return ratio < min ? [{ what, ratio, min }] : [];
+  });
 }
 
 /** Measures the faces marked on the page, one after the other: rest, hover, pressed. The pointer leaves before the button
