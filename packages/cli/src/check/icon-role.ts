@@ -150,7 +150,9 @@ export function iconRoleMismatch(
     if (children.length === 1) {
       // A box around the icon alone. One with a background is the face of an object and sizes its glyph itself.
       if (classes.value.some((t) => HAS_BACKGROUND.test(t.utility))) return undefined;
-      ownBox ||= classes.value.some((t) => t.variants.length === 0 && /^size-/.test(t.utility));
+      ownBox ||= classes.value.some(
+        (t) => t.variants.length === 0 && t.utility.startsWith('size-'),
+      );
       node = row;
       continue;
     }

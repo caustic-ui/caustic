@@ -3,7 +3,7 @@ import { Card } from '@caustic-ui/react';
 const PANE = 'flex min-h-0 flex-1 flex-col border-t bg-bg';
 const FOOT = { sm: 'px-12 py-8', md: 'px-16' } as const;
 
-export function Caught({ size }: { size: 'sm' | 'md' }) {
+export function Caught() {
   const shared = 'border-t border-border-subtle';
   return (
     <Card>

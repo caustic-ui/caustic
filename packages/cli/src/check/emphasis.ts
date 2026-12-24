@@ -135,6 +135,20 @@ interface Box {
   floating: boolean;
 }
 
+/** The variants an element can show: its literals, or the default when unset; undefined when unknown. */
+const variantsOf = (o: Opening, unset: string | undefined): string[] | undefined => {
+  const attr = attrOf(o, 'variant');
+  // A spread after the attribute may replace it.
+  if (attr && attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a) && a.pos > attr.pos))
+    return undefined;
+  if (attr) return literalValues(attr.initializer)?.map((v) => v.text);
+  return hasSpread(o) || unset === undefined ? undefined : [unset];
+};
+
+/** The roles of a component with the value each one takes: `"solid" (primary-action), "soft" (secondary-action)`. */
+const rolesText = (spec: ComponentEmphasis, roles: readonly EmphasisRole[]): string =>
+  roles.map((r) => `"${rungValue(spec, EMPHASIS_ROLES[r].rung)}" (${r})`).join(', ');
+
 /** Whether the conditions around an element can hold together at all. */
 const canRender = (node: ts.Node): boolean => {
   const guard = pathGuard(node);
@@ -144,16 +158,6 @@ const canRender = (node: ts.Node): boolean => {
 export function checkEmphasis(host: EmphasisHost): void {
   const { sf, resolveTag, report } = host;
   const firstLine = (o: Opening): string => o.getText(sf).split('\n')[0] ?? '';
-
-  /** The variants an element can show: its literals, or the default when unset; undefined when unknown. */
-  const variantsOf = (o: Opening, unset: string | undefined): string[] | undefined => {
-    const attr = attrOf(o, 'variant');
-    // A spread after the attribute may replace it.
-    if (attr && attrsOf(o).some((a) => ts.isJsxSpreadAttribute(a) && a.pos > attr.pos))
-      return undefined;
-    if (attr) return literalValues(attr.initializer)?.map((v) => v.text);
-    return hasSpread(o) || unset === undefined ? undefined : [unset];
-  };
 
   const plainBox = (o: Opening): Pick<Box, 'encloses' | 'lined' | 'band'> => {
     const none = { encloses: false, lined: false };
@@ -252,10 +256,6 @@ export function checkEmphasis(host: EmphasisHost): void {
     }
     return out;
   };
-
-  /** The roles of a component with the value each one takes: `"solid" (primary-action), "soft" (secondary-action)`. */
-  const rolesText = (spec: ComponentEmphasis, roles: readonly EmphasisRole[]): string =>
-    roles.map((r) => `"${rungValue(spec, EMPHASIS_ROLES[r].rung)}" (${r})`).join(', ');
 
   const checkRole = (o: Opening, exp: string, inSurface: boolean): void => {
     const spec = COMPONENT_EMPHASIS[exp];

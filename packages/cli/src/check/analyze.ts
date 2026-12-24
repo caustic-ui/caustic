@@ -46,7 +46,7 @@ import {
   splitVariants,
 } from './classes.ts';
 import { htmlAttributes, isPassThrough } from './html.ts';
-import type { RuleId, Severity } from './rules.ts';
+import type { RawFinding, RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
 import { guardOf, heaviestCompatible, isEmptyBranch } from './exclusive.ts';
@@ -63,16 +63,6 @@ import { checkEmphasis } from './emphasis.ts';
 import { checkComposition } from './composition.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
-
-export type RawFinding = {
-  rule: RuleId;
-  severity: Severity;
-  line: number;
-  column: number;
-  snippet: string;
-  message: string;
-  fix: string;
-};
 
 export type BarrelResolution = {
   named: ReadonlyMap<string, string>;
@@ -698,6 +688,19 @@ const isDefaultExported = (n: ts.Node): boolean => {
   }
   const owner = componentOwnerNode(n);
   return ts.isExportAssignment(owner) && !owner.isExportEquals;
+};
+
+/**
+ * A top line that needs no top padding: a row of a fixed height that centres its content, the outline of a box (the line
+ * goes on along another side), or the edge of a pane that fills the space left and scrolls its own content.
+ */
+const isRowOrPaneEdge = (branch: ClassToken[]): boolean => {
+  const has = (re: RegExp) => branch.some((t) => t.variants.length === 0 && re.test(t.utility));
+  return (
+    (has(/^h-(?!auto$|full$|fit$|min$|max$)/) && has(/^(?:place-)?items-center$/)) ||
+    has(/^border-[selrx]$/) ||
+    (has(/^flex-1$/) && has(/^min-h-0$/))
+  );
 };
 
 /** `copied` matches the module specifiers of components copied into the app by `caustic add` (see check/index.ts). */
@@ -1680,18 +1683,6 @@ export function analyzeFile(
       ts.isObjectLiteralExpression(e) ||
       e.kind === ts.SyntaxKind.NullKeyword ||
       e.kind === ts.SyntaxKind.FalseKeyword
-    );
-  };
-  /**
-   * A top line that needs no top padding: a row of a fixed height that centres its content, the outline of a box (the line
-   * goes on along another side), or the edge of a pane that fills the space left and scrolls its own content.
-   */
-  const isRowOrPaneEdge = (branch: ClassToken[]): boolean => {
-    const has = (re: RegExp) => branch.some((t) => t.variants.length === 0 && re.test(t.utility));
-    return (
-      (has(/^h-(?!auto$|full$|fit$|min$|max$)/) && has(/^(?:place-)?items-center$/)) ||
-      has(/^border-[selrx]$/) ||
-      (has(/^flex-1$/) && has(/^min-h-0$/))
     );
   };
   /**

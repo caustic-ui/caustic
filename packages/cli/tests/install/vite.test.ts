@@ -195,6 +195,8 @@ void describe('empty Vite app', () => {
     const audit = spawnSync(binPath, ['audit', 'http://localhost:1'], {
       cwd: app,
       encoding: 'utf8',
+      // The pnpm shim that runs this test puts the packages of this repository on NODE_PATH, playwright among them.
+      env: { ...process.env, NODE_PATH: '' },
     });
     assert.equal(audit.status, 2, audit.stderr);
     assert.equal(audit.stdout, '');

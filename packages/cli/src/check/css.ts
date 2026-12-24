@@ -4,8 +4,7 @@
 import { LITERAL_COLOR_RE } from '@caustic-ui/catalog';
 import { isMaskProperty } from './classes.ts';
 import { ruleById } from './rules.ts';
-import type { RawFinding } from './analyze.ts';
-import type { RuleId, Severity } from './rules.ts';
+import type { RawFinding, RuleId, Severity } from './rules.ts';
 import { defined, oneLine } from './text.ts';
 
 const MEDIA_BP_RE = /@media\b[^{]*\b(?:min-width|max-width|width)\s*:/i;
@@ -112,7 +111,7 @@ export function internalVariant(
   if (/^\[(?:--|(?:-webkit-)?app-region:)/.test(utility)) return undefined;
   const children = variants.some((v) => v === '*' || v === '**');
   return variants.find((v) => {
-    if (children && /^data-\[slot/.test(v))
+    if (children && v.startsWith('data-[slot'))
       return targetsCausticInternals(`[data-${v.slice('data-['.length)}`, isCausticSlot);
     if (!v.startsWith('[') || !v.includes('&')) return false;
     return targetsCausticInternals(v.slice(1, -1).replaceAll('_', ' '), isCausticSlot, '&');

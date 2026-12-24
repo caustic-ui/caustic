@@ -12,10 +12,17 @@ import {
   type BarrelResolution,
   type BarrelResolver,
   type CatalogIndex,
-  type RawFinding,
 } from './analyze.ts';
 import { analyzeCssFile, slotTest } from './css.ts';
-import { docsFor, isRuleId, ruleIds, rules, type RuleId, type Severity } from './rules.ts';
+import {
+  docsFor,
+  isRuleId,
+  ruleIds,
+  rules,
+  type RawFinding,
+  type RuleId,
+  type Severity,
+} from './rules.ts';
 import { readConfig as readCausticJson } from '../registry/config.ts';
 import { loadTheme, type Theme } from './theme.ts';
 import { defined } from './text.ts';
