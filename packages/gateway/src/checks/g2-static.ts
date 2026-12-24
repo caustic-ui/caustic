@@ -934,19 +934,44 @@ function knownCssVars(): Set<string> {
   return cssVars;
 }
 
+const EXPORT_OPTIONS: ts.CompilerOptions = {
+  jsx: ts.JsxEmit.ReactJSX,
+  strict: true,
+  skipLibCheck: true,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  module: ts.ModuleKind.ESNext,
+  target: ts.ScriptTarget.ES2022,
+  allowImportingTsExtensions: true,
+  noEmit: true,
+};
+let exportHost: ts.CompilerHost | null = null;
+/**
+ * The compiler host of checkExport. Every component has a program of its own, but the programs share nearly all of their
+ * files (the TypeScript library, React, the shared modules), so a parsed file is kept while its text stays the same.
+ */
+function sharedHost(): ts.CompilerHost {
+  if (exportHost) return exportHost;
+  const host = ts.createCompilerHost(EXPORT_OPTIONS);
+  const parsed = new Map<string, ts.SourceFile>();
+  exportHost = {
+    ...host,
+    getSourceFile(fileName, languageVersionOrOptions, onError) {
+      const kept = parsed.get(fileName);
+      // A dependency does not change during a run; a file of the repository is compared by text.
+      if (kept && (fileName.includes('/node_modules/') || host.readFile(fileName) === kept.text))
+        return kept;
+      const file = host.getSourceFile(fileName, languageVersionOrOptions, onError);
+      if (file) parsed.set(fileName, file);
+      return file;
+    },
+  };
+  return exportHost;
+}
+
 /** The export: the component module exports PascalCase(id) as a callable. */
 function checkExport(c: Collector, id: string, main: string) {
   const exportName = pascal(id);
-  const program = ts.createProgram([main], {
-    jsx: ts.JsxEmit.ReactJSX,
-    strict: true,
-    skipLibCheck: true,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    module: ts.ModuleKind.ESNext,
-    target: ts.ScriptTarget.ES2022,
-    allowImportingTsExtensions: true,
-    noEmit: true,
-  });
+  const program = ts.createProgram([main], EXPORT_OPTIONS, sharedHost());
   const checker = program.getTypeChecker();
   const sf = program.getSourceFile(main);
   const mod = sf ? checker.getSymbolAtLocation(sf) : undefined;

@@ -1,4 +1,4 @@
-import { Button, Card, CardBody, CardHeader, CardTitle, IconButton, Input } from '@caustic-ui/react';
+import { Button, Card, CardBody, CardHeader, CardTitle, IconButton, Input, Textarea } from '@caustic-ui/react';
 
 export function Overrides({ active }: { active: boolean }) {
   return (
@@ -16,6 +16,9 @@ export function Overrides({ active }: { active: boolean }) {
       <IconButton label="Close" />
       <Card className="before:bg-surface-muted [&_svg]:rounded-sm">Pseudo and descendant</Card>
       <Button variant="ghost" className="border-dashed bg-cover">Style only</Button>
+      <Textarea variant="bare" aria-label="Message" className="px-12 pt-12 min-h-48" />
+      <Textarea variant="bare" aria-label="Filled" className="px-12 bg-surface-muted" />
+      <Textarea aria-label="Padded" className="px-20" />
     </div>
   );
 }

@@ -39,3 +39,15 @@ button:not([data-slot]) {
 [data-slot="side-panel-header"] {
   --band-bleed-top: 0px;
 }
+[data-slot$="-orb"] {
+  animation: none;
+}
+.app [data-slot*="nav-list"] {
+  gap: 0;
+}
+[data-slot$="convo-meta"] {
+  gap: 4px;
+}
+:root[data-window] :is(.app-header, [data-slot="side-panel-header"]) {
+  -webkit-app-region: drag;
+}

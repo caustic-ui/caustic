@@ -47,3 +47,25 @@ export function NotExclusive({ step }: { step: 'a' | 'b' | 'c' }) {
     </div>
   );
 }
+
+export function PicksOne({ steps }: { steps: { id: string; main: boolean }[] }) {
+  return (
+    <div className="flex gap-8">
+      {steps.map((step) => {
+        if (!step.main) return <Button key={step.id} variant="soft">Remove</Button>;
+        return <Button key={step.id}>Fix</Button>;
+      })}
+    </div>
+  );
+}
+
+export function OnePerRow({ rows }: { rows: { id: string; open: boolean }[] }) {
+  return (
+    <ul>
+      {rows.map((row) => {
+        if (!row.open) return null;
+        return <li key={row.id}><Button>Connect</Button></li>;
+      })}
+    </ul>
+  );
+}

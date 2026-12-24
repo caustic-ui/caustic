@@ -91,6 +91,26 @@ export function Passes({ big, name }: { big: boolean; name: string }) {
       <button type="button" aria-label="Search" className="text-body">
         <Search className="size-icon-only-body" />
       </button>
+      <header className="flex items-start gap-media-text">
+        <span className="inline-flex size-24 items-center justify-center">
+          <Folder className="size-icon-xl" />
+        </span>
+        <div className="grid gap-title-desc">
+          <h3 className="text-body">The media slot of a block</h3>
+          <p className="text-small">Description</p>
+        </div>
+      </header>
     </Card>
+  );
+}
+
+export function SlotBesideOneLine() {
+  return (
+    <div className="flex items-center gap-icon-text">
+      <span className="inline-flex size-24 items-center justify-center">
+        <Folder className="size-icon-xl" />
+      </span>
+      <span className="text-body">One line is a label</span>
+    </div>
   );
 }

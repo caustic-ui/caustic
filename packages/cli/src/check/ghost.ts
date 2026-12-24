@@ -32,6 +32,34 @@ export function negativeMarginSide(utility: string): InsetSide | undefined {
   return side === undefined ? undefined : SIDE[side];
 }
 
+type Utility = { variants: readonly string[]; utility: string };
+
+/**
+ * Whether a negative margin is exactly the padding the same class list gives the control on every side it moves (`-mx-6`
+ * with `px-6`). The label then sits on the edge, which is the distance AL1 asks for.
+ */
+export function bleedsByOwnPadding(margin: Utility, branch: readonly Utility[]): boolean {
+  const m = NEGATIVE_RE.exec(margin.utility);
+  const side = m?.[1] === undefined ? undefined : SIDE[m[1]];
+  if (side === undefined) return false;
+  const pads = new Map<string, string>();
+  for (const t of branch) {
+    const p = /^p([xselr]?)-(.+)$/.exec(t.utility);
+    if (p?.[2] !== undefined && t.variants.join(':') === margin.variants.join(':'))
+      pads.set(p[1] ?? '', p[2]);
+  }
+  const padOf = (own: readonly string[]): string | undefined =>
+    [...own, 'x', ''].map((k) => pads.get(k)).find((v) => v !== undefined);
+  const sides =
+    side === 'both'
+      ? [
+          ['s', 'l'],
+          ['e', 'r'],
+        ]
+      : [side === 'start' ? ['s', 'l'] : ['e', 'r']];
+  return sides.every((own) => padOf(own) === m?.[2]);
+}
+
 /** The same for a style key with its value as text (`-12`, `'-12px'`). A shorthand counts when any part is negative. */
 export function negativeMarginStyleSide(key: string, value: string): InsetSide | undefined {
   return /(?:^|[\s(*])-\s*(?:\d*\.)?\d*[1-9]/.test(value) ? STYLE_SIDE[key] : undefined;

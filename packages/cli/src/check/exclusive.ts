@@ -1,7 +1,7 @@
 // Which sibling JSX branches can render at the same time.
 //
 // Each sibling gets a guard: the conditions that must all hold for it to render (`{a && b && <X/>}`,
-// `{a ? <X/> : null}`, `{a ? null : <X/>}`). Two guards exclude each other when one condition in the first contradicts
+// `{a ? <X/> : null}`, `{a ? null : <X/>}`). A condition can be a choice (`{(a || b) && <X/>}`). Two guards exclude each other when one condition in the first contradicts
 // one in the second (`step === 'a'` with `step === 'b'`, `step === 'a'` with `step !== 'a'`, `ready` with `!ready`).
 // The siblings that can render together are the ones whose guards are pairwise compatible, so the count for a set of
 // siblings is the heaviest such group. A condition the analysis does not understand is dropped, which only makes a
@@ -15,7 +15,10 @@ type Atom =
   | { kind: 'truthy'; key: string }
   | { kind: 'falsy'; key: string };
 
-export type Guard = readonly Atom[];
+/** Alternatives of which at least one holds: `a || b`, or `!(a && b)`. */
+type AnyOf = { kind: 'any'; of: readonly Guard[] };
+
+export type Guard = readonly (Atom | AnyOf)[];
 
 const unwrap = (e: ts.Expression): ts.Expression => {
   let cur = e;
@@ -131,16 +134,28 @@ const atomOf = (e: ts.Expression): Atom | undefined => {
   return key === undefined ? undefined : { kind: 'truthy', key };
 };
 
-/** Conditions joined by `&&`; parts it does not understand are left out. */
-const conjunctionOf = (e: ts.Expression): Atom[] => {
+/**
+ * What holds when `e` is true, or when it is false (`holds` false). Parts it does not understand are left out of a
+ * conjunction; a choice with such a part says nothing, because that part may be the one that holds.
+ */
+const conditionsOf = (e: ts.Expression, holds = true): Guard => {
   const x = unwrap(e);
-  if (ts.isBinaryExpression(x) && x.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken)
-    return [...conjunctionOf(x.left), ...conjunctionOf(x.right)];
+  if (ts.isPrefixUnaryExpression(x) && x.operator === ts.SyntaxKind.ExclamationToken)
+    return conditionsOf(x.operand, !holds);
+  const op = ts.isBinaryExpression(x) ? x.operatorToken.kind : undefined;
+  const and = op === ts.SyntaxKind.AmpersandAmpersandToken;
+  if (ts.isBinaryExpression(x) && (and || op === ts.SyntaxKind.BarBarToken)) {
+    const sides = [conditionsOf(x.left, holds), conditionsOf(x.right, holds)];
+    if (and === holds) return sides.flat();
+    return sides.every((side) => side.length > 0) ? [{ kind: 'any', of: sides }] : [];
+  }
   const atom = atomOf(x);
-  return atom ? [atom] : [];
+  if (!atom) return [];
+  return [holds ? atom : negateAtom(atom)];
 };
 
-const isEmptyBranch = (e: ts.Expression): boolean => {
+/** Whether a branch draws nothing: `null`, `false` or `undefined`. */
+export const isEmptyBranch = (e: ts.Expression): boolean => {
   const x = unwrap(e);
   return (
     x.kind === ts.SyntaxKind.NullKeyword ||
@@ -173,10 +188,8 @@ export const guardOf = (child: ts.Node): { guard: Guard; target: ts.Node } => {
     negated = true;
   }
   if (!cond || hasSideEffects(cond)) return { guard: [], target };
-  if (!negated) return { guard: conjunctionOf(cond), target };
-  // `a ? null : X` renders X when `a` is false. Only a single condition has a single negation; `!(a && b)` is a choice.
-  const single = atomOf(cond);
-  return { guard: single ? [negateAtom(single)] : [], target };
+  // `a ? null : X` renders X when `a` is false.
+  return { guard: conditionsOf(cond, !negated), target };
 };
 
 const atomsExclude = (a: Atom, b: Atom): boolean => {
@@ -191,8 +204,17 @@ const atomsExclude = (a: Atom, b: Atom): boolean => {
   return false;
 };
 
+/** A choice excludes a guard when every one of its alternatives does. */
 const guardsExclude = (a: Guard, b: Guard): boolean =>
-  a.some((x) => b.some((y) => atomsExclude(x, y)));
+  a.some((x) =>
+    x.kind === 'any'
+      ? x.of.every((alternative) => guardsExclude(alternative, b))
+      : b.some((y) =>
+          y.kind === 'any'
+            ? y.of.every((alternative) => guardsExclude([x], alternative))
+            : atomsExclude(x, y),
+        ),
+  );
 
 /** Whether two guards can hold at the same time. */
 export const guardsCompatible = (a: Guard, b: Guard): boolean => !guardsExclude(a, b);
@@ -202,7 +224,7 @@ export const guardsCompatible = (a: Guard, b: Guard): boolean => !guardsExclude(
  * own, so its two sides exclude each other even when the test is not understood; the returns of one callback do too.
  */
 export const pathGuard = (node: ts.Node, stop?: ts.Node): Guard => {
-  const atoms: Atom[] = [];
+  const atoms: (Atom | AnyOf)[] = [];
   let prev = node;
   for (let n: ts.Node | undefined = node.parent; n && n !== stop; prev = n, n = n.parent) {
     if (
@@ -211,7 +233,7 @@ export const pathGuard = (node: ts.Node, stop?: ts.Node): Guard => {
       n.right === prev &&
       !hasSideEffects(n.left)
     )
-      atoms.push(...conjunctionOf(n.left));
+      atoms.push(...conditionsOf(n.left));
     if (ts.isConditionalExpression(n) && n.condition !== prev) {
       const taken = n.whenTrue === prev;
       atoms.push({
@@ -220,11 +242,7 @@ export const pathGuard = (node: ts.Node, stop?: ts.Node): Guard => {
         value: taken ? 'b:true' : 'b:false',
         strict: true,
       });
-      if (!hasSideEffects(n.condition)) {
-        const single = atomOf(n.condition);
-        if (taken) atoms.push(...conjunctionOf(n.condition));
-        else if (single) atoms.push(negateAtom(single));
-      }
+      if (!hasSideEffects(n.condition)) atoms.push(...conditionsOf(n.condition, taken));
     }
     if (ts.isReturnStatement(n)) {
       let fn: ts.Node = n.parent;

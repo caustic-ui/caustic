@@ -130,3 +130,35 @@ export function Branches({ step, ready, next }: { step: 'a' | 'b' | 'c'; ready: 
     </Dialog>
   );
 }
+
+export function Choices({ step, count }: { step: 'source' | 'previewing' | 'confirm'; count: number }) {
+  return (
+    <Dialog open>
+      <section>
+        {step === 'confirm' && <Button>Allow</Button>}
+        {(step === 'source' || step === 'previewing') && <Button>Preview</Button>}
+      </section>
+      <section>
+        {step === 'source' || step === 'previewing' ? null : <Button>Allow</Button>}
+        {step === 'source' && <Button>Preview</Button>}
+      </section>
+      <section>
+        {step === 'confirm' && <Button>Allow</Button>}
+        {(step === 'source' || step === 'confirm') && <Button>Preview</Button>}
+      </section>
+      <section>
+        {step === 'confirm' && <Button>Allow</Button>}
+        {(step === 'source' || count > 0) && <Button>Preview</Button>}
+      </section>
+    </Dialog>
+  );
+}
+
+export function Lists({ items }: { items: { id: string; main: boolean }[] }) {
+  return (
+    <Dialog open>
+      <footer>{items.map((i) => (i.main ? <Button key={i.id}>Apply</Button> : <Button key={i.id} variant="soft">Skip</Button>))}</footer>
+      <footer>{items.map((i) => (i.main ? <Button key={i.id}>Apply</Button> : <Button key={i.id}>Skip</Button>))}</footer>
+    </Dialog>
+  );
+}

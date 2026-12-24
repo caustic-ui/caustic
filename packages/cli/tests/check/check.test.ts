@@ -120,6 +120,8 @@ void describe('caustic check', () => {
         '9:error:rounded-[28px]',
         '9:warning:max-w-[42rem]',
         '9:error:fontSize: 13',
+        // Colours in a mask are opacity (line 10); the same gradient as a fill is a colour.
+        '11:error:bg-[linear-gradient(#000,transparent)]',
       ],
     );
   });
@@ -149,6 +151,9 @@ void describe('caustic check', () => {
         `${rule}:6:warning:bg-accent-solid px-8 rounded-full`,
         `${rule}:7:warning:shadow-md border border-border-subtle`,
         `${rule}:13:warning:hover:bg-surface-muted ring-2`,
+        // A bare Textarea has no padding of its own, so padding passes; a fill does not.
+        `${rule}:20:warning:bg-surface-muted`,
+        `${rule}:21:warning:px-20`,
       ],
     );
   });
@@ -165,10 +170,22 @@ void describe('caustic check', () => {
         '11:warning:-ms-4 -me-4',
         '12:warning:ms-[-12px]',
         "13:warning:marginLeft: '-1rem'",
+        '40:warning:-mx-8',
+        '41:warning:-mx-6',
       ],
     );
     const insets = fs.map((f) => /inset="(\w+)"/.exec(f.fix)?.[1]);
-    assert.deepEqual(insets, ['start', 'start', 'end', 'start', 'both', 'start', 'start']);
+    assert.deepEqual(insets, [
+      'start',
+      'start',
+      'end',
+      'start',
+      'both',
+      'start',
+      'start',
+      'both',
+      'both',
+    ]);
   });
 
   void it('inline-svg: a hand-written svg in a Caustic file, once per outer svg; suppressed illustrations and plain files pass', async () => {
@@ -201,6 +218,8 @@ void describe('caustic check', () => {
         '18:warning:[&_svg]:size-icon-md',
         '24:warning:size-icon-lg',
         '32:warning:size-icon-only-body',
+        // A square slot beside a title and its description passes; beside one line it is a label.
+        '111:warning:size-icon-xl',
       ],
     );
     assert.match(fs[1]?.fix ?? '', /size-icon-prose/);
@@ -217,10 +236,27 @@ void describe('caustic check', () => {
         `${rule}:5:warning:.panel [data-slot=card]`,
         `${rule}:9:warning:.inspector [data-slot='input']`,
         `${rule}:21:warning:.sidebar [data-slot="nav-list"]`,
+        // An ending or a piece of a slot reaches the parts of Caustic too; a piece only the app uses passes, and so does
+        // a rule that only marks the drag region of a desktop window.
+        `${rule}:42:warning:[data-slot$="-orb"]`,
+        `${rule}:45:warning:.app [data-slot*="nav-list"]`,
       ],
     );
     assert.match(fs[2]?.message ?? '', /!important/);
     assert.doesNotMatch(fs[0]?.message ?? '', /!important/);
+  });
+
+  void it('css-component-override: a class variant that selects a Caustic part, once per part of a class string', async () => {
+    const fs = await findings('css-component-override.tsx', { rules: ['css-component-override'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '3:warning:[&_[data-slot=table-cell]]:text-body [&_[data-slot=table-cell]:last-child]:pe-0',
+        '9:warning:[&>[data-slot=menu-icon]]:mt-2 hover:[&>[data-slot=menu-icon]_svg]:size-14',
+        '10:warning:*:data-[slot=card-header]:items-start',
+        '10:warning:[&_.cs-caption]:uppercase',
+      ],
+    );
   });
 
   void it('token-literal: exempts CSS grid track templates while still flagging padding, gaps and non-grid widths', async () => {
@@ -414,14 +450,36 @@ void describe('caustic check', () => {
     );
   });
 
-  void it('compose-outside-parent: error in a complete tree, advisory when the parent may be elsewhere', async () => {
+  void it('compose-outside-parent: error in a complete tree, silent when the parent may be elsewhere', async () => {
     const fs = await findings('compose-outside-parent.tsx');
     assert.deepEqual(
       fs.filter((f) => f.rule === 'compose-outside-parent').map((f) => `${f.line}:${f.severity}`),
-      ['10:error', '15:error', '22:advisory'],
+      ['10:error', '15:error'],
     );
-    const hidden = await findings('compose-outside-parent.tsx', { advisory: false });
-    assert.equal(hidden.length, 2);
+  });
+
+  void it('layout-hairline-padding: a line against its content, once per class string; rows, outlines, panes and unknown padding pass', async () => {
+    const fs = await findings('layout-hairline-padding.tsx', {
+      rules: ['layout-hairline-padding'],
+    });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [7, 10, 13, 14, 15].map((line) => `${line}:advisory:border-t`),
+    );
+  });
+
+  void it('typo-heading-balance: headings and title text; figures, codes and monograms pass', async () => {
+    const fs = await findings('typo-heading-balance.tsx', { rules: ['typo-heading-balance'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '6:advisory:text-title-sm',
+        '7:advisory:text-title',
+        '8:advisory:text-title-sm',
+        '9:advisory:text-title',
+        '10:advisory:text-title',
+      ],
+    );
   });
 
   void it('compose-reinvented: raw controls in a file that uses Caustic, with real components to use', async () => {
@@ -451,6 +509,7 @@ void describe('caustic check', () => {
         '8:warning:space-y-16',
         '9:warning:mt-24',
         '10:warning:mt-24',
+        '17:warning:[&>p]:mt-8',
       ],
     );
   });
@@ -481,8 +540,13 @@ void describe('caustic check', () => {
         '7:warning:variant="surface"',
         '8:advisory:variant="outline"',
         '9:advisory:variant="outline"',
+        '10:advisory:variant="outline"',
       ],
     );
+    // The advice for an outline names the roles of the component: a second button is not sent to "solid".
+    assert.match(fs[4]?.message ?? '', /"solid" \(primary-action\), "soft" \(secondary-action\)/);
+    assert.match(fs[4]?.fix ?? '', /\(Cancel, Back\) takes "soft"/);
+    assert.match(fs[2]?.fix ?? '', /Otherwise leave variant unset/);
     assert.match(fs[0]?.message ?? '', /nested-container rests on "ghost"/);
   });
 
@@ -493,8 +557,13 @@ void describe('caustic check', () => {
       [
         '9:warning:<Button variant="ghost">',
         '14:warning:<Input variant="ghost" aria-label="Note" />',
+        // An action counts in its own row: a footer slot, a box and a child of a column are apart (lines 57-76).
+        '77:warning:<Button>',
+        '84:warning:<Button>',
+        '90:warning:<Input variant="ghost" aria-label="Fields keep one role over all rows" />',
       ],
     );
+    assert.match(fs[2]?.message ?? '', /in the same footer of <Dialog>/);
     assert.match(fs[0]?.message ?? '', /"solid", "soft", "ghost" in the same <footer>/);
   });
 
@@ -583,6 +652,12 @@ void describe('caustic check', () => {
         '119:warning:<Button>',
         '124:warning:<Button>',
         '128:warning:<Button>',
+        // `a || b` excludes a sibling only when both sides do: `source || previewing` with `confirm` passes (line 139),
+        // and so does its negation; `a || b` with `b`, and a choice with a part that is not understood, still compete.
+        '147:warning:<Button>',
+        '151:warning:<Button>',
+        // A list whose items are solid either way still competes; one that picks passes (the line before it).
+        '161:warning:<Button key={i.id}>',
       ],
     );
     assert.match(fs.find((f) => f.line === 124)?.message ?? '', /actions \(2\)/);
@@ -600,6 +675,8 @@ void describe('caustic check', () => {
         '15:advisory:<Button tone="danger">',
         // `Steps` passes: `step === 'a'` and `step !== 'a'` never render together. `NotExclusive` can show both.
         '46:advisory:<Button>',
+        // A list that picks which item is solid passes (`PicksOne`); one solid button in every row competes.
+        '67:advisory:<Button>',
       ],
     );
   });
@@ -1068,6 +1145,8 @@ void describe('caustic check', () => {
           '  --custom: #abcdef;',
           '}',
           '#dead { mask-image: url(#clip0); }',
+          '.fade { -webkit-mask: linear-gradient(#000, transparent); mask-image: linear-gradient(rgb(0 0 0 / 0.5), #000 24px); }',
+          '.scrim { background: linear-gradient(#000, transparent); }',
           '.split { grid-template-columns: minmax(0, 1fr) 240px; }',
           '.auto { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }',
         ].join('\n'),
@@ -1107,7 +1186,11 @@ void describe('caustic check', () => {
       );
       assert.deepEqual(
         r.findings.map((f) => `${f.file}:${f.rule}:${f.snippet}`),
-        ['Screen.tsx:typo-semibold-banned:font-bold'],
+        [
+          // The colours of a mask are opacity (.fade); the same gradient as a background is a colour (.scrim).
+          'app.css:token-literal:#000',
+          'Screen.tsx:typo-semibold-banned:font-bold',
+        ],
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });

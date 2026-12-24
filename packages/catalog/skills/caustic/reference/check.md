@@ -68,7 +68,7 @@ Severity: `error`.
 
 Severity: `error` for colours and for lengths where a token exists; `warning` for other lengths.
 
-**Catches** a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`). A literal stacking order is an error: `z-[999]`, `style={{ zIndex: 50 }}`; `0`, `1` and `-1` pass, and so do the layer tokens (`z-(--cs-z-popover)`, `zIndex: 'var(--cs-z-dialog)'`).
+**Catches** a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. The colours of a mask (`mask-image`, `mask`) are opacity and pass. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`). A literal stacking order is an error: `z-[999]`, `style={{ zIndex: 50 }}`; `0`, `1` and `-1` pass, and so do the layer tokens (`z-(--cs-z-popover)`, `zIndex: 'var(--cs-z-dialog)'`).
 
 | Literal | Severity | Examples |
 |---|---|---|
@@ -161,7 +161,7 @@ Severity: `warning`.
 
 Severity: `error`.
 
-**Catches** a compound part rendered outside its parent: `TabsTrigger` without `TabsList`, `DialogFooter` outside `Dialog`, `MenuItem` outside `Menu`.
+**Catches** a compound part rendered outside its parent: `TabsTrigger` without `TabsList`, `DialogFooter` outside `Dialog`, `MenuItem` outside `Menu`. It reports only when the file shows the whole tree above the part. An exported component that returns the part, or another component around it, may have the parent elsewhere and passes.
 
 **Why.** Parts read their parent's context; outside it they lose state, keyboard handling or layout.
 
@@ -185,7 +185,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`, or sibling conditions that cannot hold together such as `step === "a" && …` beside `step !== "a" && …`) pass; a set of siblings counts by the most buttons that can render at the same time.
+**Catches** two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`, or sibling conditions that cannot hold together such as `step === "a" && …` beside `step !== "a" && …` or `(step === "b" || step === "c") && …`) pass; a set of siblings counts by the most buttons that can render at the same time.
 
 **Why.** Every viewport band needs one clear primary action. Multiple solid ink buttons compete for attention and flatten the hierarchy of the screen.
 
@@ -197,7 +197,7 @@ Severity: `warning`.
 
 Severity: `advisory` (shown with `--advisory`).
 
-**Catches** two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`, sibling conditions that cannot hold together such as `ready && …` beside `!ready && …`) pass.
+**Catches** two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`, sibling conditions that cannot hold together such as `ready && …` beside `!ready && …`) pass. A list with one such button in every item counts as two; a list whose items pick between looks counts as one.
 
 **Why.** CG Emphasis Budget reserves solid emphasis for a single primary CTA per resting render scope so primary actions do not compete with secondary or destructive triggers.
 
@@ -221,7 +221,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** positive sibling margin utilities (`mt-*`, `mb-*`, `ml-*`, `mr-*`, `ms-*`, `me-*`, `m-*`, `mx-*`, `my-*`, `space-x-*`, `space-y-*`) on JSX elements in files that use Caustic. Zero resets (`m-0`, `mx-0`, `my-0`), auto alignment (`mt-auto`, `ms-auto`, `mx-auto`), negative optical or divider bleeds (`-mx-*`, `-mb-*`, `-mt-*`, `-mr-*`, `-ms-*`), and symmetric divider bands (`border-t` paired with matching `pt-X` and `mt-X` on the same element) pass.
+**Catches** positive sibling margin utilities (`mt-*`, `mb-*`, `ml-*`, `mr-*`, `ms-*`, `me-*`, `m-*`, `mx-*`, `my-*`, `space-x-*`, `space-y-*`) on JSX elements in files that use Caustic. Zero resets (`m-0`, `mx-0`, `my-0`), auto alignment (`mt-auto`, `ms-auto`, `mx-auto`), negative optical or divider bleeds (`-mx-*`, `-mb-*`, `-mt-*`, `-mr-*`, `-ms-*`), and symmetric divider bands (`border-t` paired with matching `pt-X` and `mt-X` on the same element) pass. A margin put on a component part (`[&>[data-slot=menu-icon]]:mt-2`) is `css-component-override`.
 
 **Why.** Sibling spacing belongs to the parent container's flex or grid `gap-*` so every child stays reusable across layouts and hierarchy steps stay consistent.
 
@@ -273,7 +273,7 @@ Severity: `warning` for a rung the role table does not give; `advisory` for `out
 
 **Why.** The role decides the rung, the same in light and dark. A fill on a fill of the same lightness is invisible in light and a stray box in dark, and an outline used for emphasis competes with the fills that carry it.
 
-**Fix.** Leave `variant` unset, because the default is the rung of the role, or pick the rung the finding names. Keep `outline` only when the element sits on a surface of the same lightness and a fill would not show; then suppress the line with that reason.
+**Fix.** Leave `variant` unset, because the default is the rung of the role, or pick the rung of the role the finding names: a second button is `soft` or `ghost`, not `solid`. Keep `outline` only when the element sits on a surface of the same lightness and a fill would not show; then suppress the line with that reason.
 
 <a id="variant-drift"></a>
 ## variant-drift
@@ -281,7 +281,7 @@ Severity: `warning` for a rung the role table does not give; `advisory` for `out
 
 Severity: `warning`.
 
-**Catches** three different variants of one component with a role in the same band (`<section>`, `<header>`, `<footer>`, `<form>`, a header or footer part, `Card`, or a floating layer), counting an unset variant as its default. Only elements that can render at the same time count: the sides of a ternary and conditions that exclude each other (`ready && …` beside `!ready && …`) do not add up. Nested bands count on their own, and a variant from a variable, a prop or a spread is left out.
+**Catches** three different variants of one component with a role in the same band (`<section>`, `<header>`, `<footer>`, `<form>`, a header or footer part, `Card`, or a floating layer), counting an unset variant as its default. Only elements that can render at the same time count: the sides of a ternary and conditions that exclude each other (`ready && …` beside `!ready && …`) do not add up. The `footer` slot of a layer counts on its own. Buttons count per row: a box with its own fill or line, or one child of a column, is apart from the rows around it. Fields, notices and containers have the same role in every row and count over the whole band. Nested bands count on their own, and a variant from a variable, a prop or a spread is left out.
 
 **Why.** Inside one band the same role takes the same rung. With three looks of one component no look carries a meaning, and the next screen picks a fourth.
 
@@ -377,7 +377,7 @@ Severity: `warning`.
 
 Severity: `advisory`.
 
-**Catches** a bare `border-t` divider without `pt-*`, `py-*`, or `p-*` top padding.
+**Catches** a bare `border-t` divider without `pt-*`, `py-*`, or `p-*` top padding. A table row (its cells hold the padding), a row of a fixed height that centres its content, the outline of a box (`border-s border-t`), a pane that fills the space left (`flex-1 min-h-0`) and a class list with a part from another file pass.
 
 **Why.** Content pressed directly against a top hairline loses breathing room.
 
@@ -413,7 +413,7 @@ Severity: `warning`.
 
 Severity: `advisory`.
 
-**Catches** `text-title*` or `text-display*` headings that omit `text-balance`, `truncate`, or `whitespace-nowrap`.
+**Catches** `text-title*` or `text-display*` headings that omit `text-balance`, `truncate`, or `whitespace-nowrap`. A figure, a code or a monogram in that size passes: inline text (`<span>`, `<code>`) outside a heading, and a square of a fixed size.
 
 **Why.** Multi-line display headings wrap unevenly without `text-balance`.
 
@@ -509,7 +509,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, and components without `className` pass.
+**Catches** a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, components without `className`, and padding on `<Textarea variant="bare">`, which has none of its own, pass.
 
 **Why.** The variant prop sets the fill, edge, radius and inner space together so the component keeps its contrast, its hit area and its place on the emphasis ladder. A class on top wins over one of those values, the others stay, and the component no longer matches any variant in either theme.
 
@@ -569,7 +569,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** an icon with a stated size (`size-icon-*`, `size-16`, `size={14}`, or `[&_svg]:size-*` on the element around it) in the same row as text whose role is stated in the file (`text-body` on the text, the row or an element around it), when the size is not the one that role takes. It is silent when either one cannot be read for certain: a conditional or built class list, a size or role per state or breakpoint, text inside a component, or an icon in a component slot. An icon in a box with a background, above its text, or without a label passes.
+**Catches** an icon with a stated size (`size-icon-*`, `size-16`, `size={14}`, or `[&_svg]:size-*` on the element around it) in the same row as text whose role is stated in the file (`text-body` on the text, the row or an element around it), when the size is not the one that role takes. It is silent when either one cannot be read for certain: a conditional or built class list, a size or role per state or breakpoint, text inside a component, or an icon in a component slot. An icon in a box with a background, in a square slot beside a title and its description, above its text, or without a label passes.
 
 **Why.** An icon that is too small beside its label reads as a speck, and one that is too large pulls the row apart. The pair comes from the size of the text, so a theme that changes the type scale moves both only when the icon is named by the role.
 
@@ -593,7 +593,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** a rule in an app `.css` file whose selector styles a Caustic element, through a `data-slot` that is a Caustic component id or starts with one (`[data-slot="button"]`, `.toolbar [data-slot=nav-list-item]:hover`, `[data-slot=card] > *`) or through a `.cs-` class (`.cs-caption`), when the rule sets a property or uses `!important`. Rules on the app's own classes and slots pass, and so do `:not([data-slot])` and `:has(...)` filters, a selector whose element is the app's own (`[data-slot=nav-list-item]:hover .row-menu`), and rules that only set custom properties (`--cs-*` theme values), inside `@layer` or not.
+**Catches** a rule in an app `.css` file whose selector styles a Caustic element, through a `data-slot` that is a Caustic component id or starts with one (`[data-slot="button"]`, `.toolbar [data-slot=nav-list-item]:hover`, `[data-slot=card] > *`) or through a `.cs-` class (`.cs-caption`), when the rule sets a property or uses `!important`. The ending of a slot (`[data-slot$="-row"]`) counts, because it matches that part of every component. So does a class variant that selects a part (`[&_[data-slot=table-cell]]:text-body`, `*:data-[slot=card-header]:items-start`), once per part of a class string. Rules on the app's own classes and slots pass, and so do `:not([data-slot])` and `:has(...)` filters, a selector whose element is the app's own (`[data-slot=nav-list-item]:hover .row-menu`), and rules that only set custom properties (`--cs-*` theme values) or the drag region of a desktop window (`-webkit-app-region`), inside `@layer` or not.
 
 **Why.** Slot names and `.cs-` classes are internal structure, not API. A selector that reaches them breaks when a component changes its markup, beats the variant styles on specificity, and stops following the theme; `!important` also blocks the state styles (hover, focus, disabled) from applying.
 
@@ -689,7 +689,7 @@ Severity: `error`.
 
 Severity: `warning`.
 
-**Catches** a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.
+**Catches** a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, toggles (`pressed`, `defaultPressed`), and a margin equal to the padding on the same element (`-mx-card px-card`) pass.
 
 **Why.** A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.
 

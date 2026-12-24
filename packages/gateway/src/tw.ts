@@ -15,26 +15,30 @@ export async function twCompiler(): Promise<Awaited<ReturnType<typeof compile>>>
   return compiler;
 }
 
-const escapeClass = (c: string) => c.replace(/[^a-zA-Z0-9_-]/g, (m) => '\\' + m);
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Every class name a stylesheet selects, unescaped (`.hover\:p-16:hover` gives `hover:p-16`). */
+function* classNamesIn(css: string): Generator<string> {
+  for (const [, name = ''] of css.matchAll(
+    /\.((?:\\[0-9a-f]{1,6}\s?|\\[^\n]|[\w-]|[^\0-\x7f])+)/gi,
+  ))
+    yield name.replace(/\\(?:([0-9a-f]{1,6})\s?|(.))/gi, (_m, hex?: string, char?: string) =>
+      hex === undefined ? (char ?? '') : String.fromCodePoint(Number.parseInt(hex, 16)),
+    );
+}
+
+/** Whether the theme generates a class. The answer never changes in a run, so each class is asked once. */
+const generated = new Map<string, boolean>();
 
 /** Returns the classes that produce no CSS (not backed by the Caustic theme). */
 export async function unknownClasses(candidates: string[]): Promise<string[]> {
-  const c = await twCompiler();
-  const unknown: string[] = [];
-  for (const cand of new Set(candidates)) {
-    // Marker classes emit no CSS of their own: group, peer and their named forms (group/card).
-    if (/^(group|peer)(\/[a-z0-9-]+)?$/.test(cand)) continue;
-    const out = c.build([cand]);
-    // split() always returns at least one part, so the fallback is never used.
-    const bare = (cand.split(':').pop() ?? cand).replace(/^!/, '');
-    // The bare class as a whole selector token (after "." or an escaped colon): --cs-duration-base does not count.
-    const selector = new RegExp(
-      `(?:\\.|\\\\:)${escapeRe(escapeClass(bare))}(?![a-zA-Z0-9_-]|\\\\)`,
-    );
-    if (!out.includes('.' + escapeClass(cand)) && !selector.test(out)) unknown.push(cand);
+  const all = [...new Set(candidates)];
+  const asked = all.filter((c) => !generated.has(c));
+  if (asked.length > 0) {
+    // build() returns the CSS of every class asked for so far, so one call and one read answer for the whole list.
+    const names = new Set(classNamesIn((await twCompiler()).build(asked)));
+    for (const c of asked) generated.set(c, names.has(c));
   }
-  return unknown;
+  // Marker classes emit no CSS of their own: group, peer and their named forms (group/card).
+  return all.filter((c) => !generated.get(c) && !/^(group|peer)(\/[a-z0-9-]+)?$/.test(c));
 }
 
 /** CSS generated for one class, for rule checks (e.g. literal values inside arbitrary utilities). */

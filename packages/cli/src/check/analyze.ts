@@ -38,6 +38,7 @@ import {
 } from '@caustic-ui/catalog';
 import {
   arbitraryValue,
+  isMaskProperty,
   literalsIn,
   LENGTH_PROPS,
   looksLikeUtility,
@@ -48,10 +49,16 @@ import { htmlAttributes, isPassThrough } from './html.ts';
 import type { RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
-import { guardOf, heaviestCompatible } from './exclusive.ts';
-import { insetFor, negativeMarginSide, negativeMarginStyleSide } from './ghost.ts';
+import { guardOf, heaviestCompatible, isEmptyBranch } from './exclusive.ts';
+import {
+  bleedsByOwnPadding,
+  insetFor,
+  negativeMarginSide,
+  negativeMarginStyleSide,
+} from './ghost.ts';
 import { iconRoleMismatch } from './icon-role.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
+import { internalVariant, type SlotTest } from './css.ts';
 import { checkEmphasis } from './emphasis.ts';
 import { checkComposition } from './composition.ts';
 import type { Theme } from './theme.ts';
@@ -190,6 +197,20 @@ const VARIANT_OWNED_RE =
   /^(?:bg-|shadow(?:-|$)|(?:inset-)?ring(?:-|$)|border(?:-|$)|rounded(?:-|$)|p[xytrblse]?-)/;
 const NOT_VARIANT_OWNED_RE =
   /^(?:bg-(?:fixed|local|scroll|clip-|origin-|repeat|no-repeat|blend-|center|top|bottom|left|right|cover|contain|auto|size-|position-|none)|border-(?:solid|dashed|dotted|double|hidden|none|collapse|separate|spacing))/;
+/** Tags of inline text, where text-title* also sizes figures, codes and glyphs. */
+const INLINE_TEXT_TAGS = new Set([
+  'span',
+  'strong',
+  'b',
+  'em',
+  'code',
+  'kbd',
+  'time',
+  'data',
+  'output',
+]);
+/** Components whose variant="bare" has no padding, because the box around them sets it. */
+const BARE_WITHOUT_PADDING = new Set(['Textarea', 'PickerTrigger']);
 const PSEUDO_ELEMENT_VARIANTS = new Set([
   'before',
   'after',
@@ -686,6 +707,7 @@ export function analyzeFile(
   idx: CatalogIndex,
   theme: Theme | undefined,
   enabled: Set<RuleId>,
+  isCausticSlot: SlotTest,
   copied?: RegExp,
   resolveBarrel?: BarrelResolver,
 ): RawFinding[] {
@@ -1152,7 +1174,10 @@ export function analyzeFile(
             /^(content|font-family|grid-template-areas|grid-area|transition-property|will-change|(?:-webkit-)?mask-image)$/.test(
               arb.property,
             ));
-        const lits = literalsIn(arb.value, { namedColors: !textual });
+        const lits = literalsIn(arb.value, {
+          namedColors: !textual,
+          mask: isMaskProperty(arb.property ?? root),
+        });
         const tokenised = arb.property
           ? TOKENISED_PROPERTY.test(arb.property)
           : TOKENISED_ROOT.test(root);
@@ -1304,6 +1329,36 @@ export function analyzeFile(
       if (m.index + m[0].length === s.length && !wholeEnd) continue; // glued to a ${…} after it
       checkClassToken(m[0], base + m.index, inDisabledCtx, disabledOnly);
     }
+  };
+  /**
+   * css-component-override in classes: a variant that selects a Caustic part (`[&_[data-slot=table-cell]]:px-0`). Only a class
+   * list can hold such a variant, so every string of the file is read, also one that is exported or passed on. The classes
+   * of one string that restyle the same part are one finding.
+   */
+  const checkInternalVariants = (
+    s: string,
+    base: number,
+    wholeStart: boolean,
+    wholeEnd: boolean,
+  ) => {
+    if (!enabled.has('css-component-override') || !/data-\[?slot|\.cs-/.test(s)) return;
+    const parts = new Map<string, { at: number; selector: string; classes: string[] }>();
+    for (const t of parseClassTokens(s, base, wholeStart, wholeEnd)) {
+      const selector = internalVariant(t.variants, t.utility, isCausticSlot);
+      if (selector === undefined) continue;
+      const part = /slot[~|^$*]?=["']?([\w-]+)/.exec(selector)?.[1] ?? selector;
+      const hit = parts.get(part) ?? { at: t.at, selector, classes: [] };
+      hit.classes.push(t.cls);
+      parts.set(part, hit);
+    }
+    for (const { at, selector, classes } of parts.values())
+      report(
+        'css-component-override',
+        at,
+        classes.join(' '),
+        `The variant "${selector}" reaches into Caustic component internals.`,
+        'Use a component prop (variant, tone, size, radius) or the className of the part itself. If the component has neither, the look is not its API: ask for it upstream instead of selecting the part.',
+      );
   };
   const visitClassExpr = (
     e: ts.Node | undefined,
@@ -1583,9 +1638,91 @@ export function analyzeFile(
     return [[]];
   };
 
+  /** Whether every part of a class list can be read in this file, so that a class it does not have is really missing. */
+  const classesComplete = (e: ts.Node | undefined, seenIds: Set<string> = new Set()): boolean => {
+    if (!e) return true;
+    if (ts.isStringLiteralLike(e)) return true;
+    if (ts.isTemplateExpression(e))
+      return e.templateSpans.every((span) => classesComplete(span.expression, seenIds));
+    if (
+      ts.isJsxExpression(e) ||
+      ts.isParenthesizedExpression(e) ||
+      ts.isAsExpression(e) ||
+      ts.isSatisfiesExpression(e) ||
+      ts.isNonNullExpression(e)
+    )
+      return classesComplete(e.expression, seenIds);
+    if (ts.isIdentifier(e)) {
+      if (e.text === 'undefined') return true;
+      const resolved = seenIds.has(e.text) ? undefined : constExprs.get(e.text);
+      return resolved !== undefined && classesComplete(resolved, new Set(seenIds).add(e.text));
+    }
+    if (ts.isElementAccessExpression(e) || ts.isPropertyAccessExpression(e)) {
+      const hit = lookupObjectProps(e.expression, accessKeyOf(e), seenIds);
+      return !!hit?.props.length && hit.props.every((x) => classesComplete(x, hit.nextSeen));
+    }
+    if (ts.isConditionalExpression(e))
+      return classesComplete(e.whenTrue, seenIds) && classesComplete(e.whenFalse, seenIds);
+    if (ts.isBinaryExpression(e))
+      return (
+        (e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
+          classesComplete(e.left, seenIds)) &&
+        classesComplete(e.right, seenIds)
+      );
+    if (ts.isArrayLiteralExpression(e)) return e.elements.every((x) => classesComplete(x, seenIds));
+    if (ts.isCallExpression(e))
+      return (
+        ts.isIdentifier(e.expression) &&
+        CLASS_FNS.has(e.expression.text) &&
+        e.arguments.every((x) => classesComplete(x, seenIds))
+      );
+    return (
+      ts.isObjectLiteralExpression(e) ||
+      e.kind === ts.SyntaxKind.NullKeyword ||
+      e.kind === ts.SyntaxKind.FalseKeyword
+    );
+  };
+  /**
+   * A top line that needs no top padding: a row of a fixed height that centres its content, the outline of a box (the line
+   * goes on along another side), or the edge of a pane that fills the space left and scrolls its own content.
+   */
+  const isRowOrPaneEdge = (branch: ClassToken[]): boolean => {
+    const has = (re: RegExp) => branch.some((t) => t.variants.length === 0 && re.test(t.utility));
+    return (
+      (has(/^h-(?!auto$|full$|fit$|min$|max$)/) && has(/^(?:place-)?items-center$/)) ||
+      has(/^border-[selrx]$/) ||
+      (has(/^flex-1$/) && has(/^min-h-0$/))
+    );
+  };
+  /**
+   * A title size on something that is no heading: a square of a fixed size (a monogram), or inline text such as a figure or
+   * a code. Balancing changes nothing in an inline box. A span in a heading, with a block display, or with a written-out
+   * phrase still counts as one.
+   */
+  const isFigure = (owner: { tag?: string | undefined; o: Opening }, branch: ClassToken[]) => {
+    const has = (re: RegExp) => branch.some((t) => t.variants.length === 0 && re.test(t.utility));
+    if (has(/^size-/)) return true;
+    if (owner.tag === undefined || !INLINE_TEXT_TAGS.has(owner.tag)) return false;
+    if (has(/^(?:block|inline-block|flex|inline-flex|grid|inline-grid)$/)) return false;
+    const el = elementOf(owner.o);
+    if (ts.isJsxElement(el)) {
+      if (el.children.some((c) => ts.isJsxText(c) && /\S\s+\S/.test(c.text))) return false;
+    }
+    for (let n: ts.Node | undefined = el.parent; n; n = n.parent)
+      if (ts.isJsxElement(n) && /^h[1-6]$/.test(tagText(n.openingElement.tagName))) return false;
+    return true;
+  };
+  // A class string shared through a const, or read again in another branch, is one place: it is reported once per rule.
+  const reportedAt = new Set<string>();
+  const reportOnce = (...args: Parameters<typeof report>) => {
+    const key = `${args[0]}:${args[1]}`;
+    if (reportedAt.has(key)) return;
+    reportedAt.add(key);
+    report(...args);
+  };
   const checkElementClasses = (
     init: ts.JsxAttributeValue,
-    owner: { tag?: string | undefined; exp?: string | undefined },
+    owner: { tag?: string | undefined; exp?: string | undefined; o: Opening },
   ) => {
     const needMargin = usesCaustic && enabled.has('layout-sibling-margin');
     const needDepth = enabled.has('geometry-depth-double');
@@ -1633,12 +1770,14 @@ export function analyzeFile(
           if (reported.has(key)) continue;
           if (t.variants.some((v) => v === 'before' || v === 'after')) continue;
           if (t.utility.startsWith('-')) continue;
+          // A margin put on a Caustic part from outside is css-component-override, not the space of this element's siblings.
+          if (internalVariant(t.variants, t.utility, isCausticSlot) !== undefined) continue;
           const spaceMatch = t.utility.match(/^space-[xy]-(.+)$/);
           if (spaceMatch) {
             const val = spaceMatch[1] ?? '';
             if (isPositiveSpaceValue(val, false)) {
               reported.add(key);
-              report(
+              reportOnce(
                 'layout-sibling-margin',
                 t.at,
                 t.cls,
@@ -1665,7 +1804,7 @@ export function analyzeFile(
             continue;
           }
           reported.add(key);
-          report(
+          reportOnce(
             'layout-sibling-margin',
             t.at,
             t.cls,
@@ -1682,7 +1821,7 @@ export function analyzeFile(
         const edge = unprefixed.find((t) => RESTING_EDGE_RE.test(t.utility));
         const elevation = unprefixed.find((t) => FLOATING_SHADOW_RE.test(t.utility));
         if (edge && elevation) {
-          report(
+          reportOnce(
             'geometry-depth-double',
             elevation.at,
             `${edge.cls} ${elevation.cls}`,
@@ -1703,7 +1842,7 @@ export function analyzeFile(
           (t) => t.utility === 'border-0' || t.utility === 'border-none',
         );
         if (surface && borderCue && !(borderReset && borderReset.at > borderCue.at)) {
-          report(
+          reportOnce(
             'geometry-boundary-double',
             Math.max(surface.at, borderCue.at),
             `${surface.cls} ${borderCue.cls}`,
@@ -1731,7 +1870,7 @@ export function analyzeFile(
           if (p !== null && p > 0 && (minPad === null || p < minPad.px)) minPad = { px: p, t };
         }
         if (maxGap && minPad && maxGap.px > minPad.px && !negBleeds.has(minPad.px)) {
-          report(
+          reportOnce(
             'layout-proximity',
             maxGap.t.at,
             `${maxGap.t.cls} ${minPad.t.cls}`,
@@ -1752,7 +1891,7 @@ export function analyzeFile(
         const sizes = mismatch.at
           .map((m) => `${m.density} inset ${m.insetPx}px, padding ${m.padPx}px`)
           .join('; ');
-        report(
+        reportOnce(
           'space-surface-inset',
           stated.at,
           `${stated.cls} ${mismatch.pad}`,
@@ -1763,7 +1902,8 @@ export function analyzeFile(
       }
     }
 
-    if (needHairline && owner.exp !== 'Separator') {
+    // The cells of a table row hold its padding, and a class list with a part this file does not state may hold it too.
+    if (needHairline && owner.exp !== 'Separator' && owner.tag !== 'tr' && classesComplete(init)) {
       for (const branch of branches) {
         const bareBorderT = branch.find((t) => t.utility === 'border-t' && t.variants.length === 0);
         if (!bareBorderT) continue;
@@ -1771,8 +1911,8 @@ export function analyzeFile(
           (t) => t.utility === 'h-px' || t.utility === 'h-0' || t.utility === 'h-[1px]',
         );
         const hasPad = branch.some((t) => hasTopPadding(t.utility));
-        if (!isHairlinePrimitive && !hasPad) {
-          report(
+        if (!isHairlinePrimitive && !hasPad && !isRowOrPaneEdge(branch)) {
+          reportOnce(
             'layout-hairline-padding',
             bareBorderT.at,
             bareBorderT.cls,
@@ -1796,7 +1936,7 @@ export function analyzeFile(
             !t.variants.some((v) => v === 'before' || v === 'after'),
         );
         if (full) {
-          report(
+          reportOnce(
             'geometry-container-full-radius',
             full.at,
             full.cls,
@@ -1811,8 +1951,12 @@ export function analyzeFile(
     if (needHeadingBal) {
       for (const branch of branches) {
         const heading = branch.find((t) => HEADING_ROLE_RE.test(t.utility));
-        if (heading && !branch.some((t) => HEADING_BALANCE_UTILS.has(t.utility))) {
-          report(
+        if (
+          heading &&
+          !branch.some((t) => HEADING_BALANCE_UTILS.has(t.utility)) &&
+          !isFigure(owner, branch)
+        ) {
+          reportOnce(
             'typo-heading-balance',
             heading.at,
             heading.cls,
@@ -1828,7 +1972,7 @@ export function analyzeFile(
       for (const branch of branches) {
         const upper = branch.find((t) => t.utility === 'uppercase');
         if (upper && !branch.some((t) => KICKER_TRACKING_UTILS.has(t.utility))) {
-          report(
+          reportOnce(
             'typo-kicker-tracking',
             upper.at,
             upper.cls,
@@ -1849,7 +1993,7 @@ export function analyzeFile(
           (owner.tag !== undefined && EMPHASIS_HEADING_TAGS.has(owner.tag)) ||
           owner.exp === 'Button';
         if (!heading && !control) continue;
-        report(
+        reportOnce(
           'typo-semibold-banned',
           strong.at,
           strong.cls,
@@ -1864,7 +2008,7 @@ export function analyzeFile(
       for (const branch of branches) {
         const stat = branch.find((t) => t.utility === 'text-stat');
         if (stat && !branch.some((t) => STAT_TABULAR_UTILS.has(t.utility))) {
-          report(
+          reportOnce(
             'typo-stat-tabular',
             stat.at,
             stat.cls,
@@ -1936,10 +2080,13 @@ export function analyzeFile(
       }
       let lits: string[] = [];
       if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))
-        lits = literalsIn(v.text, { namedColors: !NON_COLOR_PROPS.has(key) });
+        lits = literalsIn(v.text, {
+          namedColors: !NON_COLOR_PROPS.has(key),
+          mask: isMaskProperty(key),
+        });
       else if (ts.isTemplateExpression(v))
         lits = [v.head.text, ...v.templateSpans.map((s) => s.literal.text)].flatMap((t) =>
-          literalsIn(t, { namedColors: false }),
+          literalsIn(t, { namedColors: false, mask: isMaskProperty(key) }),
         );
       else if (LENGTH_PROPS.has(key)) {
         const num = ts.isNumericLiteral(v)
@@ -2094,16 +2241,15 @@ export function analyzeFile(
         parentTest(comp, allowed),
         importsParent ? 'no' : 'unknown',
       );
-      if (ctx !== 'yes') {
+      // Unknown context stays silent. The parent is then in another file, or a component in between may take the part; the
+      // finding could name neither, so there is nothing to act on.
+      if (ctx === 'no') {
         report(
           'compose-outside-parent',
           o.getStart(),
           firstLine(o.getText(sf)),
-          ctx === 'no'
-            ? `<${exp}> is rendered outside <${comp.name}>.`
-            : `<${exp}> has no <${comp.name}> around it in this file; it may be composed in another file or by another component.`,
+          `<${exp}> is rendered outside <${comp.name}>.`,
           `Render it inside <${comp.name}>${part.parent !== comp.name ? ` (in <${part.parent}>)` : ''}. See \`${run(`show ${comp.id}`)}\` for the parts.`,
-          ctx === 'no' ? undefined : 'advisory',
         );
       }
     }
@@ -2412,6 +2558,37 @@ export function analyzeFile(
     }
     ts.forEachChild(node, (ch) => collectReturnExprs(ch, out));
   };
+  /**
+   * Whether every item a list callback draws has a primary button. `false` when an item can also be drawn without one
+   * (`item.main ? <Button> : <Button variant="soft">`): the list then picks the item that gets it, and how many it picks is
+   * in the data. An item that draws nothing on the other side does not count as a choice.
+   */
+  const everyItemPrimary = (n: ts.Node, hasPrimary: (n: ts.Node) => boolean): boolean => {
+    const every = (branches: readonly ts.Expression[]) =>
+      branches.filter((e) => !isEmptyBranch(e)).every((e) => everyItemPrimary(e, hasPrimary));
+    if (ts.isBlock(n)) {
+      const returned: ts.Expression[] = [];
+      collectReturnExprs(n, returned);
+      return every(returned);
+    }
+    if (ts.isConditionalExpression(n)) return every([n.whenTrue, n.whenFalse]);
+    if (ts.isParenthesizedExpression(n)) return everyItemPrimary(n.expression, hasPrimary);
+    if (!hasPrimary(n)) return false;
+    if (ts.isJsxExpression(n)) return !!n.expression && everyItemPrimary(n.expression, hasPrimary);
+    if (ts.isJsxFragment(n)) return n.children.some((c) => everyItemPrimary(c, hasPrimary));
+    if (ts.isJsxElement(n) && n.children.some(hasPrimary))
+      return n.children.some((c) => everyItemPrimary(c, hasPrimary));
+    return true;
+  };
+  /** A list repeats the primary buttons of its item, so one per item is already two. */
+  const perItem = (
+    inner: PrimaryCount,
+    body: ts.Node | undefined,
+    hasPrimary: (n: ts.Node) => boolean,
+  ): PrimaryCount =>
+    inner.maxCount > 0 && body && everyItemPrimary(body, hasPrimary)
+      ? { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons }
+      : inner;
   // Siblings whose conditions exclude each other (`{step === 'a' && …}{step !== 'a' && …}`, `{ready && …}{!ready && …}`)
   // never render together, so a set of siblings counts by the largest group that can render at the same time.
   const countSiblings = (children: readonly ts.Node[], scopeRoot: ts.Node): PrimaryCount =>
@@ -2489,9 +2666,9 @@ export function analyzeFile(
         node.arguments[0] &&
         (ts.isArrowFunction(node.arguments[0]) || ts.isFunctionExpression(node.arguments[0]))
       ) {
-        const inner = countPrimaryButtons(node.arguments[0].body, scopeRoot);
-        if (inner.maxCount > 0)
-          return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+        const { body } = node.arguments[0];
+        const inner = countPrimaryButtons(body, scopeRoot);
+        return perItem(inner, body, (n) => countPrimaryButtons(n, scopeRoot).maxCount > 0);
       }
       return EMPTY_PRIMARY;
     }
@@ -2721,9 +2898,14 @@ export function analyzeFile(
           const nextSeenFns = ts.isIdentifier(rawArg)
             ? new Set(state.seenFns).add(rawArg.text)
             : state.seenFns;
-          const inner = evalFnBody(cbFn, { ...state, seenFns: nextSeenFns }, bindings);
-          if (inner.maxCount > 0)
-            return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+          const itemState = { ...state, seenFns: nextSeenFns };
+          const inner = evalFnBody(cbFn, itemState, bindings);
+          const itemBindings = collectScopeBindings(cbFn, bindings);
+          return perItem(
+            inner,
+            cbFn.body,
+            (n) => evalCompExpr(n, itemState, itemBindings).maxCount > 0,
+          );
         }
         return EMPTY_PRIMARY;
       }
@@ -3029,11 +3211,16 @@ export function analyzeFile(
   const variantOverrideAt = new Set<number>();
   const checkVariantOverride = (init: ts.JsxAttributeValue, o: Opening, exp: string) => {
     if (!enabled.has('class-variant-override') || !idx.variantExports.has(exp)) return;
+    const variantAttr = attrNamed(o, 'variant');
+    const looks = variantAttr ? stringValues(variantAttr).map((v) => v.value) : [];
+    const padsItself =
+      BARE_WITHOUT_PADDING.has(exp) && looks.length > 0 && looks.every((v) => v === 'bare');
     const seen = new Set<number>();
     const owned: ClassToken[] = [];
     for (const branch of collectClassBranches(init, false))
       for (const t of branch)
-        if (!seen.has(t.at) && isVariantOwnedClass(t)) {
+        if (padsItself && /^p[xytrblse]?-/.test(t.utility)) continue;
+        else if (!seen.has(t.at) && isVariantOwnedClass(t)) {
           seen.add(t.at);
           owned.push(t);
         }
@@ -3075,6 +3262,7 @@ export function analyzeFile(
         for (const t of branch) {
           if (t.variants.some((v) => v === 'before' || v === 'after')) continue;
           const side = negativeMarginSide(t.utility);
+          if (side && bleedsByOwnPadding(t, branch)) continue;
           if (side) moved.set(t.at, { text: t.cls, side });
         }
     const styleInit = attrNamed(o, 'style')?.initializer;
@@ -3138,6 +3326,14 @@ export function analyzeFile(
 
   // ---- walk ----
   const visit = (n: ts.Node) => {
+    if (ts.isStringLiteralLike(n)) checkInternalVariants(n.text, n.getStart() + 1, true, true);
+    else if (ts.isTemplateExpression(n)) {
+      checkInternalVariants(n.head.text, n.head.getStart() + 1, true, false);
+      n.templateSpans.forEach(({ literal }, i) => {
+        const last = i === n.templateSpans.length - 1;
+        checkInternalVariants(literal.text, literal.getStart() + 1, false, last);
+      });
+    }
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
       const tagName = ts.isIdentifier(n.tagName) ? n.tagName.text : undefined;
       const exp = resolveTag(n.tagName);
@@ -3165,6 +3361,7 @@ export function analyzeFile(
           checkElementClasses(a.initializer, {
             tag: isIntrinsic(n.tagName) ? tagName : undefined,
             exp,
+            o: n,
           });
           if (exp && /^(className|class)$/.test(attrName))
             checkVariantOverride(a.initializer, n, exp);

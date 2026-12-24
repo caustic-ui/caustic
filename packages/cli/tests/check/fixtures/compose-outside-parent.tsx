@@ -17,7 +17,7 @@ export function Bad() {
   );
 }
 
-// Exported and returned at its root: it may be rendered inside <Tabs> in another file (advisory only).
+// Exported and returned at its root: it may be rendered inside <Tabs> in another file, which this file cannot tell.
 export function Trigger() {
   return <TabsTrigger value="a">A</TabsTrigger>;
 }

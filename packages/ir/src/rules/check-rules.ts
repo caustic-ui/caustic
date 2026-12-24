@@ -111,7 +111,7 @@ export const CHECK_RULES: CheckRule[] = [
     severityNote:
       '`error` for colours and for lengths where a token exists; `warning` for other lengths.',
     catches:
-      "a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`). A literal stacking order is an error: `z-[999]`, `style={{ zIndex: 50 }}`; `0`, `1` and `-1` pass, and so do the layer tokens (`z-(--cs-z-popover)`, `zIndex: 'var(--cs-z-dialog)'`).",
+      "a literal colour or px/rem length in an arbitrary value or in `style`: `bg-[#0a84ff]`, `w-[312px]`, `style={{ color: 'rgb(0 0 0)' }}`. Hairlines (`0.5px`, `1px`, `1.5px`, `2px`), `var(--cs-*)` and CSS custom properties are allowed. The colours of a mask (`mask-image`, `mask`) are opacity and pass. A numeric `duration-200` or `delay-150` is a warning: use `duration-quick`, `swift`, `base`, `gentle`, `slow` or a spring pair (`ease-spring duration-spring`). A literal stacking order is an error: `z-[999]`, `style={{ zIndex: 50 }}`; `0`, `1` and `-1` pass, and so do the layer tokens (`z-(--cs-z-popover)`, `zIndex: 'var(--cs-z-dialog)'`).",
     extra: [
       '| Literal | Severity | Examples |',
       '|---|---|---|',
@@ -193,7 +193,7 @@ export const CHECK_RULES: CheckRule[] = [
     scope: 'component-api',
     description: 'A compound part rendered outside its parent component.',
     catches:
-      'a compound part rendered outside its parent: `TabsTrigger` without `TabsList`, `DialogFooter` outside `Dialog`, `MenuItem` outside `Menu`.',
+      'a compound part rendered outside its parent: `TabsTrigger` without `TabsList`, `DialogFooter` outside `Dialog`, `MenuItem` outside `Menu`. It reports only when the file shows the whole tree above the part. An exported component that returns the part, or another component around it, may have the parent elsewhere and passes.',
     why: "Parts read their parent's context; outside it they lose state, keyboard handling or layout.",
     fix: "Move the part inside its parent (the finding names it; `npx @caustic-ui/cli show <id> --depth api` lists every part's `parent`). If you only wanted the look, use a component meant to stand alone, such as `SectionHeader` instead of a `CardHeader` without a `Card`.",
   },
@@ -214,7 +214,7 @@ export const CHECK_RULES: CheckRule[] = [
     description:
       'Two or more non-danger solid <Button> elements inside the same <section>, <header>, <footer>, <SectionHeader>, <CardHeader>, <CardFooter>, or <DialogFooter> scope.',
     catches:
-      'two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`, or sibling conditions that cannot hold together such as `step === "a" && …` beside `step !== "a" && …`) pass; a set of siblings counts by the most buttons that can render at the same time.',
+      'two or more non-danger `solid` `<Button>` elements inside the same band scope (`<section>`, `<header>`, `<footer>`, `<SectionHeader>`, `<CardHeader>`, `<CardFooter>`, or `<DialogFooter>`). `<Button>` defaults to `variant="solid"` and `tone="neutral"`, so an unqualified `<Button>` counts as primary. Destructive `tone="danger"` buttons, `variant="soft"` / `variant="outline"` / `variant="ghost"` buttons, nested scopes, and mutually exclusive branches (`cond ? <Button>Save</Button> : <Button>Edit</Button>`, or sibling conditions that cannot hold together such as `step === "a" && …` beside `step !== "a" && …` or `(step === "b" || step === "c") && …`) pass; a set of siblings counts by the most buttons that can render at the same time.',
     why: 'Every viewport band needs one clear primary action. Multiple solid ink buttons compete for attention and flatten the hierarchy of the screen.',
     fix: 'Keep at most one non-danger `solid` `<Button>` per band and step secondary actions down to `variant="soft"` and quiet ones to `variant="ghost"`. A floating layer (dialog, sheet, popover, side panel) is a band of its own and may have one more.',
   },
@@ -226,7 +226,7 @@ export const CHECK_RULES: CheckRule[] = [
       'CG Emphasis Budget: two or more simultaneous solid <Button> or <IconButton> CTAs in the same React component render scope.',
     severityNote: '`advisory` (shown with `--advisory`).',
     catches:
-      'two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`, sibling conditions that cannot hold together such as `ready && …` beside `!ready && …`) pass.',
+      'two or more simultaneously rendered `<Button variant="solid">` (or default `<Button>`) / `<IconButton variant="solid">` elements within the same React component function or render scope. Buttons nested inside overlay/modal components (`Dialog`, `AlertDialog`, `Drawer`, `Sheet`, `Popover`, `DropdownMenu`, `CommandDialog`, `Modal`) and mutually exclusive conditional branches (ternary `? :`, `if (...) return ...; return ...;`, sibling conditions that cannot hold together such as `ready && …` beside `!ready && …`) pass. A list with one such button in every item counts as two; a list whose items pick between looks counts as one.',
     why: 'CG Emphasis Budget reserves solid emphasis for a single primary CTA per resting render scope so primary actions do not compete with secondary or destructive triggers.',
     fix: 'Keep at most one simultaneous solid primary CTA per component render scope and step secondary or destructive triggers down to `variant="soft"` or `variant="ghost"`.',
   },
@@ -248,7 +248,7 @@ export const CHECK_RULES: CheckRule[] = [
     description:
       'A positive sibling margin (mt-*, mb-*, ml-*, mr-*, ms-*, me-*, space-x-*, space-y-*) on a JSX element; space siblings with parent flex/grid gap-* instead.',
     catches:
-      'positive sibling margin utilities (`mt-*`, `mb-*`, `ml-*`, `mr-*`, `ms-*`, `me-*`, `m-*`, `mx-*`, `my-*`, `space-x-*`, `space-y-*`) on JSX elements in files that use Caustic. Zero resets (`m-0`, `mx-0`, `my-0`), auto alignment (`mt-auto`, `ms-auto`, `mx-auto`), negative optical or divider bleeds (`-mx-*`, `-mb-*`, `-mt-*`, `-mr-*`, `-ms-*`), and symmetric divider bands (`border-t` paired with matching `pt-X` and `mt-X` on the same element) pass.',
+      'positive sibling margin utilities (`mt-*`, `mb-*`, `ml-*`, `mr-*`, `ms-*`, `me-*`, `m-*`, `mx-*`, `my-*`, `space-x-*`, `space-y-*`) on JSX elements in files that use Caustic. Zero resets (`m-0`, `mx-0`, `my-0`), auto alignment (`mt-auto`, `ms-auto`, `mx-auto`), negative optical or divider bleeds (`-mx-*`, `-mb-*`, `-mt-*`, `-mr-*`, `-ms-*`), and symmetric divider bands (`border-t` paired with matching `pt-X` and `mt-X` on the same element) pass. A margin put on a component part (`[&>[data-slot=menu-icon]]:mt-2`) is `css-component-override`.',
     why: "Sibling spacing belongs to the parent container's flex or grid `gap-*` so every child stays reusable across layouts and hierarchy steps stay consistent.",
     fix: 'Remove the margin or `space-*` class and set `gap-*` on the enclosing flex or grid container named by its space role (for example `flex flex-col gap-blocks` or `grid gap-cards`).',
   },
@@ -294,7 +294,7 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'a literal `variant` outside the role table (`npx @caustic-ui/cli grammar emphasis`): a container that keeps its fill inside another surface (`<Card variant="surface">` in a `Dialog` or a `SettingsList`), and `variant="outline"` on any component with a role, as an advisory to confirm. Both sides of a conditional value are read. A variable, a prop and a spread pass, and so do components whose variant is not an emphasis (`Tabs`, `Toast`, `Badge`).',
     why: 'The role decides the rung, the same in light and dark. A fill on a fill of the same lightness is invisible in light and a stray box in dark, and an outline used for emphasis competes with the fills that carry it.',
-    fix: 'Leave `variant` unset, because the default is the rung of the role, or pick the rung the finding names. Keep `outline` only when the element sits on a surface of the same lightness and a fill would not show; then suppress the line with that reason.',
+    fix: 'Leave `variant` unset, because the default is the rung of the role, or pick the rung of the role the finding names: a second button is `soft` or `ghost`, not `solid`. Keep `outline` only when the element sits on a surface of the same lightness and a fill would not show; then suppress the line with that reason.',
   },
   {
     id: 'variant-drift',
@@ -302,7 +302,7 @@ export const CHECK_RULES: CheckRule[] = [
     scope: 'design-system',
     description: 'Three or more variants of one component inside the same band.',
     catches:
-      'three different variants of one component with a role in the same band (`<section>`, `<header>`, `<footer>`, `<form>`, a header or footer part, `Card`, or a floating layer), counting an unset variant as its default. Only elements that can render at the same time count: the sides of a ternary and conditions that exclude each other (`ready && …` beside `!ready && …`) do not add up. Nested bands count on their own, and a variant from a variable, a prop or a spread is left out.',
+      'three different variants of one component with a role in the same band (`<section>`, `<header>`, `<footer>`, `<form>`, a header or footer part, `Card`, or a floating layer), counting an unset variant as its default. Only elements that can render at the same time count: the sides of a ternary and conditions that exclude each other (`ready && …` beside `!ready && …`) do not add up. The `footer` slot of a layer counts on its own. Buttons count per row: a box with its own fill or line, or one child of a column, is apart from the rows around it. Fields, notices and containers have the same role in every row and count over the whole band. Nested bands count on their own, and a variant from a variable, a prop or a spread is left out.',
     why: 'Inside one band the same role takes the same rung. With three looks of one component no look carries a meaning, and the next screen picks a fourth.',
     fix: 'Decide the role of each element and use its rung: one `solid` action, the others `soft` or `ghost`, and every field and notice on its default.',
   },
@@ -388,7 +388,8 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'advisory',
     scope: 'design-system',
     description: 'border-t hairline divider without pt-*, py-*, or p-* top padding.',
-    catches: 'a bare `border-t` divider without `pt-*`, `py-*`, or `p-*` top padding.',
+    catches:
+      'a bare `border-t` divider without `pt-*`, `py-*`, or `p-*` top padding. A table row (its cells hold the padding), a row of a fixed height that centres its content, the outline of a box (`border-s border-t`), a pane that fills the space left (`flex-1 min-h-0`) and a class list with a part from another file pass.',
     why: 'Content pressed directly against a top hairline loses breathing room.',
     fix: 'Pair `border-t` with matching `pt-*`, `py-*`, or `p-*` padding.',
   },
@@ -421,7 +422,7 @@ export const CHECK_RULES: CheckRule[] = [
     description:
       'A text-title* or text-display* heading omitting text-balance, truncate, or whitespace-nowrap.',
     catches:
-      '`text-title*` or `text-display*` headings that omit `text-balance`, `truncate`, or `whitespace-nowrap`.',
+      '`text-title*` or `text-display*` headings that omit `text-balance`, `truncate`, or `whitespace-nowrap`. A figure, a code or a monogram in that size passes: inline text (`<span>`, `<code>`) outside a heading, and a square of a fixed size.',
     why: 'Multi-line display headings wrap unevenly without `text-balance`.',
     fix: 'Add `text-balance` (or `truncate` / `whitespace-nowrap` for single-line headings).',
   },
@@ -505,7 +506,7 @@ export const CHECK_RULES: CheckRule[] = [
     description:
       'Fill, shadow, ring, border, radius or padding classes on a Caustic component that has a variant prop.',
     catches:
-      'a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, and components without `className` pass.',
+      'a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, components without `className`, and padding on `<Textarea variant="bare">`, which has none of its own, pass.',
     why: 'The variant prop sets the fill, edge, radius and inner space together so the component keeps its contrast, its hit area and its place on the emphasis ladder. A class on top wins over one of those values, the others stay, and the component no longer matches any variant in either theme.',
     fix: 'Pick the variant, tone, size or radius prop that gives the look (`npx @caustic-ui/cli show <id> --depth api`). Keep `className` for placement in the parent (`w-full`, `self-start`, `col-span-2`). If no variant fits, compose a plain element from tokens instead of reshaping the component.',
   },
@@ -558,7 +559,7 @@ export const CHECK_RULES: CheckRule[] = [
     description:
       'An icon beside text whose size is not the one of that text role: size-icon-xs next to text-body.',
     catches:
-      'an icon with a stated size (`size-icon-*`, `size-16`, `size={14}`, or `[&_svg]:size-*` on the element around it) in the same row as text whose role is stated in the file (`text-body` on the text, the row or an element around it), when the size is not the one that role takes. It is silent when either one cannot be read for certain: a conditional or built class list, a size or role per state or breakpoint, text inside a component, or an icon in a component slot. An icon in a box with a background, above its text, or without a label passes.',
+      'an icon with a stated size (`size-icon-*`, `size-16`, `size={14}`, or `[&_svg]:size-*` on the element around it) in the same row as text whose role is stated in the file (`text-body` on the text, the row or an element around it), when the size is not the one that role takes. It is silent when either one cannot be read for certain: a conditional or built class list, a size or role per state or breakpoint, text inside a component, or an icon in a component slot. An icon in a box with a background, in a square slot beside a title and its description, above its text, or without a label passes.',
     why: 'An icon that is too small beside its label reads as a speck, and one that is too large pulls the row apart. The pair comes from the size of the text, so a theme that changes the type scale moves both only when the icon is named by the role.',
     fix: 'Name the icon by the role of the text beside it: `size-icon-body` with `text-body`, `size-icon-small` with `text-small`. In a button without a label use `size-icon-only-<role>`, or `IconButton`, which does it for you.',
   },
@@ -578,9 +579,9 @@ export const CHECK_RULES: CheckRule[] = [
     severity: 'warning',
     scope: 'component-adoption',
     description:
-      'An app CSS rule that restyles a Caustic component through its data-slot or a .cs-* class, or uses !important there.',
+      'An app CSS rule or a class variant that restyles a Caustic component through its data-slot or a .cs-* class, or a rule that uses !important there.',
     catches:
-      'a rule in an app `.css` file whose selector styles a Caustic element, through a `data-slot` that is a Caustic component id or starts with one (`[data-slot="button"]`, `.toolbar [data-slot=nav-list-item]:hover`, `[data-slot=card] > *`) or through a `.cs-` class (`.cs-caption`), when the rule sets a property or uses `!important`. Rules on the app\'s own classes and slots pass, and so do `:not([data-slot])` and `:has(...)` filters, a selector whose element is the app\'s own (`[data-slot=nav-list-item]:hover .row-menu`), and rules that only set custom properties (`--cs-*` theme values), inside `@layer` or not.',
+      'a rule in an app `.css` file whose selector styles a Caustic element, through a `data-slot` that is a Caustic component id or starts with one (`[data-slot="button"]`, `.toolbar [data-slot=nav-list-item]:hover`, `[data-slot=card] > *`) or through a `.cs-` class (`.cs-caption`), when the rule sets a property or uses `!important`. The ending of a slot (`[data-slot$="-row"]`) counts, because it matches that part of every component. So does a class variant that selects a part (`[&_[data-slot=table-cell]]:text-body`, `*:data-[slot=card-header]:items-start`), once per part of a class string. Rules on the app\'s own classes and slots pass, and so do `:not([data-slot])` and `:has(...)` filters, a selector whose element is the app\'s own (`[data-slot=nav-list-item]:hover .row-menu`), and rules that only set custom properties (`--cs-*` theme values) or the drag region of a desktop window (`-webkit-app-region`), inside `@layer` or not.',
     why: 'Slot names and `.cs-` classes are internal structure, not API. A selector that reaches them breaks when a component changes its markup, beats the variant styles on specificity, and stops following the theme; `!important` also blocks the state styles (hover, focus, disabled) from applying.',
     fix: 'Use a component prop (`variant`, `tone`, `size`, `radius`) or a part with its own `className`. To retheme, set the `--cs-*` custom properties in a theme rule (`:root`, `[data-theme]`, or the same selector with only `--cs-*` declarations). Style your own wrapper class for placement.',
   },
@@ -664,7 +665,7 @@ export const CHECK_RULES: CheckRule[] = [
     scope: 'design-system',
     description: 'A ghost <Button> or <IconButton> moved sideways with a raw negative margin.',
     catches:
-      'a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, and toggles (`pressed`, `defaultPressed`) pass.',
+      'a negative inline margin on a ghost control: `-ms-*`, `-me-*`, `-ml-*`, `-mr-*`, `-mx-*`, `-m-*`, an arbitrary negative value (`ms-[calc(var(--pad)*-1)]`), or a negative `margin`, `marginLeft`, `marginInlineStart` (and the other inline sides) in `style`. Ghost means `<Button variant="ghost">`, and `<IconButton>` with `variant="ghost"` or no variant. Vertical margins, zero, solid, soft and outline controls, a variant that is not a literal, toggles (`pressed`, `defaultPressed`), and a margin equal to the padding on the same element (`-mx-card px-card`) pass.',
     why: 'A ghost control has no face at rest, so its label looks pushed in by its own side padding. A hand-picked margin hides that at one size only: the padding changes with the size of the control and the box of an icon button with the density, so the label leaves the edge again.',
     fix: 'Remove the margin and set `inset="start"`, `inset="end"` or `inset="both"`. The label or glyph then sits on the edge of the parent and the hover plate reaches outward by exactly the padding of the control.',
   },
