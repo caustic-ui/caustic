@@ -1283,6 +1283,51 @@ void describe('frames, sections and modules', () => {
     assert.throws(() => placementProblems([{ host: shell, slot: 'gone' }], card), /no slot "gone"/);
   });
 
+  void it('lets the panes of an inner frame take over the scroll of the pane it fills', () => {
+    const at = (layout: FrameArchetype['layout'], ...inner: UnitArchetype[]) => {
+      const shell = { ...frame('shell'), layout };
+      const [child] = inner;
+      assert.ok(child);
+      return placementProblems([{ host: shell, slot: 'stage' }], child).map((c) => c.code);
+    };
+    const stage: FrameSlot = {
+      kind: 'slot',
+      id: 'stage',
+      role: 'The work.',
+      emphasis: 'focal',
+      takes: [{ take: 'frame' }, { take: 'section', place: 'page' }],
+    };
+    const tools: FrameSlot = {
+      ...stage,
+      id: 'tools',
+      emphasis: 'chrome',
+      takes: [{ take: 'component', job: 'pick-view' }],
+    };
+    const panes = frame('panes', { ownScroll: true });
+    const scrolling = sec('scrolling', { ...price, ownScroll: true });
+    const pane = { kind: 'stack', gap: 'none', ownScroll: true } as const;
+    assert.deepEqual(at({ ...stage, ownScroll: true }, panes), []);
+    assert.deepEqual(at({ ...pane, children: [stage] }, panes), []);
+    // Something else scrolls in that pane, so it cannot give up its scroll.
+    assert.deepEqual(at({ ...pane, children: [tools, stage] }, panes), [
+      'compose-nested-scroll-panes',
+    ]);
+    assert.deepEqual(at({ ...pane, children: [stage] }, scrolling), [
+      'compose-nested-scroll-panes',
+    ]);
+    // A frame without panes of its own scrolls with the pane, so what scrolls inside it still clashes.
+    const plain = frame('plain');
+    const shell = { ...frame('shell'), layout: { ...stage, ownScroll: true } };
+    const path = [
+      { host: shell, slot: 'stage' },
+      { host: plain, slot: 'stage' },
+    ];
+    assert.deepEqual(
+      placementProblems(path, scrolling).map((c) => c.code),
+      ['compose-nested-scroll-panes'],
+    );
+  });
+
   void it('leaves out of a slot what the archetype may not hold', () => {
     const anyModule: AnyFill = { take: 'module', families: ['comparison'] };
     const leaf = mod('leaf', price);

@@ -128,6 +128,23 @@ export interface PlacementStep {
   slot: string;
 }
 
+const holdsOnly = (node: UnitLayout<AnyFill>, slot: string): boolean =>
+  node.kind === 'slot'
+    ? node.id === slot
+    : node.children.length === 1 && node.children.every((c) => holdsOnly(c, slot));
+
+/**
+ * A frame with scrolling panes divides the pane it stands in again, so that pane no longer scrolls. Only a pane with
+ * nothing else in it can give up its scroll.
+ */
+function givesUpScroll({ host, slot }: PlacementStep, child: UnitArchetype): boolean {
+  return (
+    child.unit === 'frame' &&
+    boxesOf(child).some(({ node }) => node.ownScroll) &&
+    boxesOf(host).some(({ node }) => node.ownScroll && holdsOnly(node, slot))
+  );
+}
+
 /**
  * What goes wrong when `child` stands at the end of `path`, the outermost slot first. Every box around each slot counts,
  * so a module sees the pane of the frame that holds its section. Clashes inside `child` itself are left to unitProblems.
@@ -137,11 +154,13 @@ export function placementProblems(
   child: UnitArchetype,
 ): BoxClash[] {
   let around = NOTHING_AROUND;
-  for (const { host, slot } of path) {
+  for (const [i, { host, slot }] of path.entries()) {
     const seen = boxesOf(host, around).find((b) => b.node.kind === 'slot' && b.node.id === slot);
     if (!seen)
       throw new Error(`"${host.id}" has no slot "${slot}"; use one of the slot ids in its layout`);
-    around = inside(seen.around, seen.node, host.id);
+    const { scroll, ...rest } = inside(seen.around, seen.node, host.id);
+    const yields = givesUpScroll({ host, slot }, path[i + 1]?.host ?? child);
+    around = { ...rest, ...(scroll && !yields && { scroll }) };
   }
   return boxesOf(child, around)
     .flatMap((box) => boxClashes(child.id, box))

@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "58c677fb0332",
+  "dsFingerprint": "6a9385d5463b",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -37,7 +37,7 @@
     "packages/ir/src/grammar/grammar-values.ts": "67c55219ff1942375f0f1e672d307c609afb1bd1c6722b6e65468671e64510a9",
     "packages/ir/src/grammar/grammar.ts": "cddd55813243d04bf3fcefe9df93bcf5cc02ccad67cbce7aba8f7a88889113cc",
     "packages/ir/src/grammar/units/archetypes.ts": "f45c7b15d3bc5f9a5bb899b062d8d8f4ea1104fb37dedeef252596b10b4270ea",
-    "packages/ir/src/grammar/units/boxes.ts": "5aa2894a7ce04566249d9097404dc1f5b0b66a572473d3c7af744b5e4a7256c2",
+    "packages/ir/src/grammar/units/boxes.ts": "33ac0a157af7e195ecd24b99d7ce1b90955a81b88d5668db63caf54f4fd4238d",
     "packages/ir/src/grammar/units/frames/centered-focus-stage.ts": "1ad1d90adf2efe22e9d677eadf8af2fd35218f6ae9a952a5e91f77445a8ffc39",
     "packages/ir/src/grammar/units/frames/contextual-product-shell.ts": "25963f1748ca79f3e3111a5f3db99aaad2df2738debcbaa7b8ddc4349b0a9d75",
     "packages/ir/src/grammar/units/frames/index.ts": "01a6ddddbf3c011e1adfb3d6815c0caf6b5ca6f0ccb61a0a4de09d508a451259",
