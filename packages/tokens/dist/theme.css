@@ -579,7 +579,6 @@
   --shadow-thumb: var(--cs-elevation-thumb);
   --shadow-thumb-sm: var(--cs-elevation-thumb-sm);
   --shadow-thumb-swatch: var(--cs-elevation-thumb-swatch);
-  --shadow-focus: var(--cs-focus);
   --shadow-focus-field: var(--cs-focus-field);
   --blur-control: var(--cs-blur-control);
   --blur-ultrathin: var(--cs-blur-ultrathin);
@@ -774,6 +773,10 @@
 /* The focus band of a control: one 2px line on the edge of the element, half inside and half outside. An outline paints over
    a border and an inset edge, so the two never show as two lines, and it survives forced colours. */
 @utility focus-ring { outline: 2px solid var(--cs-color-focus-ring); outline-offset: -1px; }
+/* The same band under the shadow name. It is an outline too, because a shadow cannot cover a border: the border would split the
+   band into two lines. The style is important, so outline-none on the same element (the usual partner of a focus shadow)
+   does not take the band away whatever the order of the classes. The shadow of the element itself stays. */
+@utility shadow-focus { outline: 2px solid var(--cs-color-focus-ring); outline-style: solid !important; outline-offset: -1px; }
 @utility focus-field { box-shadow: var(--cs-focus-field); }
 @utility checker {
   background-color: var(--cs-color-surface);

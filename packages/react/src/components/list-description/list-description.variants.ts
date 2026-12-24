@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { alignedRowsClass } from '../../lib/surface-scope.ts';
 
 // The inline surface: borderless matte surface container (surface) or bare rows (ghost).
 // size grows the whole row (minimum height and the padding above and below its separator), not only the text.
@@ -12,6 +13,7 @@ type ListDescriptionVariantAxes = {
   variant?: ListDescriptionVariant;
   termWidth?: 'auto' | 'xs' | 'sm' | 'md' | 'lg';
   flush?: boolean;
+  aligned?: boolean;
 };
 
 /** The surface. surface = borderless matte bg-surface container; ghost = bare key-value rows. */
@@ -33,8 +35,15 @@ export const listDescriptionVariants: VariantFn<ListDescriptionVariantAxes> = cv
       },
       // flush: the rows lose their inline padding so the term lines up with the surrounding page content (settings screens).
       flush: { true: '[&_[data-slot=list-description-row]]:px-0', false: '' },
+      // aligned: bare rows inside another surface (useAlignedRows).
+      aligned: { true: alignedRowsClass, false: '' },
     },
-    defaultVariants: { variant: emphasisDefault.ListDescription, termWidth: 'auto', flush: false },
+    defaultVariants: {
+      variant: emphasisDefault.ListDescription,
+      termWidth: 'auto',
+      flush: false,
+      aligned: false,
+    },
   },
 );
 
@@ -49,6 +58,7 @@ export const listDescriptionFrameVariants: VariantFn<ListDescriptionFrameVariant
 type ListDescriptionRowVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   valueWrap?: boolean;
+  aligned?: boolean;
 };
 
 /** One term/value group; size steps the minimum height, the padding around the separator and the type (md = 44px / body). A hovered row
@@ -71,8 +81,13 @@ export const listDescriptionRow: VariantFn<ListDescriptionRowVariantAxes> = cva(
         md: 'min-h-field-lg px-16 py-12 text-body',
         lg: 'min-h-list-row px-24 py-16 text-body font-medium',
       },
+      // aligned: the text and the separator start on the line of the surface around the list; only the fill reaches past it.
+      aligned: {
+        true: 'relative px-8 not-first:border-transparent not-first:before:absolute not-first:before:inset-x-8 not-first:before:-top-px not-first:before:h-px not-first:before:bg-border-subtle',
+        false: '',
+      },
     },
-    defaultVariants: { size: 'md', valueWrap: false },
+    defaultVariants: { size: 'md', valueWrap: false, aligned: false },
   },
 );
 

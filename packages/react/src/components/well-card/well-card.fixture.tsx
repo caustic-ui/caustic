@@ -71,6 +71,27 @@ export const fixture: Fixture = defineFixture({
   frame: (children) => <div className="w-320 max-w-full">{children}</div>,
   render: (props) => <Usage {...props} />,
   examples: {
+    // An app's own focus stop on a box with a border: shadow-focus covers the border, so the focus is one line.
+    'focus-shadow': () => (
+      <div className={gridTwo}>
+        <Usage tabIndex={0} className="outline-none focus-visible:shadow-focus" />
+        <button
+          type="button"
+          className="rounded-md border border-border bg-surface p-12 text-start text-text focus-visible:shadow-focus focus-visible:outline-none"
+        >
+          Border
+        </button>
+        <button
+          type="button"
+          className="rounded-md bg-surface p-12 text-start text-text shadow-edge outline-none focus-visible:shadow-focus"
+        >
+          Inset edge
+        </button>
+        <button type="button" className="rounded-md border border-border p-12 text-start text-text">
+          No focus class
+        </button>
+      </div>
+    ),
     // The two nested shell variants: recessed bg-bg-sunken surface or transparent outline framing the matte inner panel.
     'well-card-variants': () => (
       <div className={gridTwo}>

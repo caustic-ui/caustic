@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { alignedRowsClass } from '../../lib/surface-scope.ts';
 
 /** Outer wrapper: stacks an outside heading, lists and a footer note. */
 export const listGroupVariants: StaticVariantFn = cva('grid w-full gap-8');
@@ -19,6 +20,7 @@ export const listGroupFooterVariants: StaticVariantFn = cva(
 type ListVariantAxes = {
   variant?: 'grouped' | 'ghost';
   radius?: Radius;
+  aligned?: boolean;
 };
 
 /**
@@ -46,8 +48,17 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
         ghost: 'bg-transparent',
       },
       radius: radiusClass,
+      // aligned: bare rows inside another surface (useAlignedRows). The cell inset is 8 here, so the rows, the heading and the
+      // separators start on the line of that surface; the separators end on it too.
+      aligned: {
+        true: [
+          alignedRowsClass,
+          '[--cs-space-cell-x:calc(var(--spacing)*8)] [&_[data-slot=list-row]]:before:end-8 [&_[data-slot=list-heading]]:border-transparent [&_[data-slot=list-heading]]:after:absolute [&_[data-slot=list-heading]]:after:inset-x-8 [&_[data-slot=list-heading]]:after:-bottom-px [&_[data-slot=list-heading]]:after:h-px [&_[data-slot=list-heading]]:after:bg-border-subtle',
+        ],
+        false: '',
+      },
     },
-    defaultVariants: { variant: emphasisDefault.List, radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.List, radius: 'md', aligned: false },
   },
 );
 

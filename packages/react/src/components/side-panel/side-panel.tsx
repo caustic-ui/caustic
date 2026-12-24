@@ -271,7 +271,7 @@ export function SidePanel({
           footer !== null && footer !== undefined && 'rounded-b-none',
         )}
       >
-        <SurfaceScopeContext value={true}>{children}</SurfaceScopeContext>
+        <SurfaceScopeContext value="edge">{children}</SurfaceScopeContext>
       </ScrollArea>
       {footer !== null && footer !== undefined && (
         <div

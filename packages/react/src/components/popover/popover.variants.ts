@@ -47,11 +47,11 @@ export function popoverVariants(props: PopoverSurfaceProps = {}): string {
 }
 
 /**
- * The body: scrolls, with 4px of padding bled out again so a focus ring is not clipped. Its blocks follow the inset; xs keeps
+ * The body: scrolls, with 4px of padding (8 at the sides) bled out again so a focus ring or the fill of aligned rows is not clipped. Its blocks follow the inset; xs keeps
  * 12 (not the 8 of its inset), because a label sits 8 above its field and equal spaces would not show which field it names.
  */
 export const popoverBody: VariantFn<{ size?: PopoverSize }> = cva(
-  '-m-4 grid min-h-0 overflow-y-auto p-4',
+  '-mx-8 -my-4 grid min-h-0 overflow-y-auto px-8 py-4',
   {
     variants: {
       size: { xs: 'gap-step-12', sm: 'gap-blocks', md: 'gap-blocks', lg: 'gap-blocks' },

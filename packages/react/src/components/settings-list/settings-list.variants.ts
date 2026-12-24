@@ -9,6 +9,7 @@ import {
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { alignedRowsClass } from '../../lib/surface-scope.ts';
 
 // Settings list. A section is a header over a surface; the surface holds rows (label on the left, control on the right)
 // and notes. Axes on the list:
@@ -64,6 +65,7 @@ type SettingsListSurfaceVariantAxes = {
   radius?: Radius;
   gap?: Gap;
   size?: Size;
+  aligned?: boolean;
 };
 
 /**
@@ -83,6 +85,11 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
       radius: radiusClass,
       gap: gapClass,
       size: sizeNoneClass,
+      // aligned: bare rows inside another surface (useAlignedRows); children that are not rows take the same 8.
+      aligned: {
+        true: [alignedRowsClass, '[&>:not([data-slot=settings-list-row])]:px-8'],
+        false: '',
+      },
     },
     compoundVariants: [
       // gap: auto keeps the rows flush and divides them with the hairline; a token replaces the dividers with space
@@ -116,12 +123,20 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
         className:
           '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-step-16',
       },
+      // The divider of an aligned row runs over the text only; the fill reaches past it.
+      {
+        gap: 'auto',
+        aligned: true,
+        className:
+          '[&>*+[data-slot=settings-list-row]]:relative [&>*+[data-slot=settings-list-row]]:border-transparent [&>*+[data-slot=settings-list-row]]:before:absolute [&>*+[data-slot=settings-list-row]]:before:inset-x-8 [&>*+[data-slot=settings-list-row]]:before:-top-px [&>*+[data-slot=settings-list-row]]:before:h-px [&>*+[data-slot=settings-list-row]]:before:bg-border-subtle',
+      },
     ],
     defaultVariants: {
       variant: emphasisDefault.SettingsList,
       radius: 'md',
       gap: 'auto',
       size: 'md',
+      aligned: false,
     },
   },
 );
@@ -130,6 +145,7 @@ type SettingsRowVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   layout?: 'inline' | 'stacked';
   interactive?: boolean;
+  aligned?: boolean;
 };
 
 /**
@@ -151,6 +167,8 @@ export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
       },
       layout: { inline: 'gap-step-8', stacked: '' },
       interactive: { true: `${OVERLAY_HOVER} ${OVERLAY_FOCUS}`, false: '' },
+      // aligned: the label starts on the line of the surface around the list.
+      aligned: { true: 'px-8', false: '' },
     },
     compoundVariants: [
       { layout: 'inline', size: 'xs', className: 'py-step-8' },
@@ -162,7 +180,7 @@ export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
       { layout: 'stacked', size: 'md', className: 'gap-step-16 py-step-16' },
       { layout: 'stacked', size: 'lg', className: 'gap-step-16 py-step-24' },
     ],
-    defaultVariants: { size: 'md', layout: 'inline', interactive: true },
+    defaultVariants: { size: 'md', layout: 'inline', interactive: true, aligned: false },
   },
 );
 

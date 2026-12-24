@@ -77,6 +77,8 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
       { flush: false, size: ['xs', 'sm'], className: dividedSpace.inset },
       { flush: false, size: 'md', className: dividedSpace.md },
       { variant: 'ghost', className: 'p-0' },
+      // No face to clip to, so the hover fill of aligned rows inside may reach past the content.
+      { variant: 'ghost', flush: false, className: 'overflow-x-visible' },
     ],
     defaultVariants: {
       size: 'md',

@@ -14286,6 +14286,7 @@
           "name": "DialogBody",
           "slot": "body",
           "el": "div",
+          "parent": "Dialog",
           "required": false,
           "description": "Scrolling body between the header and the footer."
         },
@@ -28519,7 +28520,6 @@
       "thumb",
       "thumb-sm",
       "thumb-swatch",
-      "focus",
       "focus-field"
     ],
     "text": [
@@ -28660,6 +28660,7 @@
       "spectrum-fill",
       "spectrum-line",
       "focus-ring",
+      "shadow-focus",
       "focus-field",
       "checker",
       "canvas-grid",

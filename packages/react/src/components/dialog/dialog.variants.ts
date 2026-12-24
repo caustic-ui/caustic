@@ -187,8 +187,8 @@ type DialogBodyVariantAxes = {
 };
 
 /**
- * Body: scrolls. Its blocks are gap-blocks apart in both frames. Compact: 4px of padding bled out again, so the scroll box does
- * not clip a focus ring. Sectioned: the band between the header and the footer (see the bands above); an edge body fills
+ * Body: scrolls. Its blocks are gap-blocks apart in both frames. Compact: 4px of padding (8 at the
+ * sides) bled out again, so the scroll box does not clip a focus ring or the fill of aligned rows. Sectioned: the band between the header and the footer (see the bands above); an edge body fills
  * the height, and a body with no footer keeps the inset under it.
  */
 export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
@@ -201,7 +201,7 @@ export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
         left: 'flex-1 content-start',
         bottom: 'flex-1 content-start',
       },
-      frame: { compact: '-m-4 p-4', sectioned: '' },
+      frame: { compact: '-mx-8 -my-4 px-8 py-4', sectioned: '' },
       dividers: { true: '', false: '' },
       size: { xs: '', sm: '', md: '', lg: '' },
       pad: { '10': '', '12': '', '14': '', '16': '', '20': '' },
