@@ -213,12 +213,13 @@ export function Stepper({
   useLayoutEffect(() => {
     const el = rowRef.current;
     if (vertical || !el || typeof ResizeObserver === 'undefined') return undefined;
-    // Layout px (clientWidth), so the count does not follow the app zoom. Each rail is measured: in a narrow row the
-    // current column is wider than the others.
+    // Layout px (clientWidth), so the count does not follow the app zoom. Each rail is measured and watched: in a narrow
+    // row the current column is wider than the others.
+    const rails = [...el.querySelectorAll<HTMLElement>('[data-slot="stepper-rail"]')];
     const measure = () => {
       const count = Math.max(1, steps.length);
       const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
-      const next = [...el.querySelectorAll<HTMLElement>('[data-slot="stepper-rail"]')].map((rail) =>
+      const next = rails.map((rail) =>
         grooveCount(rail.clientWidth + (gap * (count - 1)) / count, rail.clientWidth),
       );
       setRailGrooves((was) =>
@@ -227,9 +228,9 @@ export function Stepper({
     };
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    for (const rail of rails) ro.observe(rail);
     return () => ro.disconnect();
-  }, [vertical, steps.length, rowRef, compact]);
+  }, [vertical, steps.length, rowRef]);
   const liveMark = (moving: boolean) => (live ? live(moving) : <Particles moving={moving} />);
 
   return (
