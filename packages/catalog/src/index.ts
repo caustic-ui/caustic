@@ -13,6 +13,14 @@ export * from './generated/foundation/space-role-grammar.ts';
 export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
 export { jobsByComponent } from './specs/component-jobs.ts';
+export { toIndexArchetype } from './specs/agent-index.ts';
+export {
+  JOB_CHOICES,
+  JOB_WITHOUT_COMPONENT,
+  componentChoices,
+  layoutComponent,
+  type JobChoice,
+} from './specs/component-choices.ts';
 export * from './generated/rules/predicates.ts';
 export * from './generated/rules/check-rules.ts';
 export * from './generated/rules/audit-rules.ts';
@@ -28,7 +36,6 @@ export {
   validateArchetypeSpaceRoles,
   zoneRung,
   validateSl2Rhythm,
-  type ArchetypeRoutingInput,
   type ArchetypeSpaceInput,
   type CanonicalSignatureInput,
   type ScoredArchetypeEntry,
@@ -38,7 +45,10 @@ export {
   COMPONENT_JOBS,
   METHOD_CASES,
   UNIT_ARCHETYPES,
+  SECTION_PLACES,
+  UNITS,
   UnitArchetypeSchema,
+  asksForArchetype,
   componentsFor,
   placementProblems,
   placesFor,
@@ -52,9 +62,15 @@ export {
   type FrameArchetype,
   type JobsByComponent,
   type ModuleArchetype,
+  type PlacementStep,
   type SectionArchetype,
+  type SectionPlace,
+  type SlotCount,
+  type Unit,
   type UnitArchetype,
+  type UnitLayout,
   type UnitLibrary,
+  type UnitSlot,
 } from './generated/grammar/units/index.ts';
 export {
   ARCHETYPE_DENSITIES,
@@ -98,27 +114,30 @@ export {
   type ZoneSurface,
 } from './generated/grammar/archetypes/index.ts';
 export {
+  bestSlot,
+  composeArchetypes,
   getMacroMap,
   queryArchetypes,
-  composeArchetypes,
-  type ArchetypeCatalogSource,
   type ArchetypeMacroMap,
   type ArchetypeQueryHit,
   type ArchetypeQueryOptions,
   type ArchetypeQueryResult,
   type ComposeDiagnostic,
   type ComposeInput,
+  type ComposePlacement,
   type ComposeResult,
-  type ComposeSlotPlacement,
   type ComposeTransition,
 } from './generated/rules/archetype-graph.ts';
 export {
   buildArchetypeGraph,
   type ArchetypeDuplicateGroup,
+  type ArchetypeFamilyNode,
   type ArchetypeGraph,
   type ArchetypeGraphEdge,
   type ArchetypeGraphNode,
-  type ArchetypeSlotCompat,
+  type ArchetypeSlotEntry,
+  type ArchetypeSlotFit,
+  type ArchetypeUnit,
 } from './generated/rules/archetype-graph-builder.ts';
 export {
   DesignGrammar,
@@ -312,10 +331,10 @@ const archetypeGraphKeys = [
   'generatedFrom',
   'totalArchetypes',
   'nodes',
-  'facets',
-  'superGraph',
   'adj',
-  'slotCompat',
+  'slots',
+  'standsIn',
+  'families',
 ] as const;
 
 const catalogKeys = [

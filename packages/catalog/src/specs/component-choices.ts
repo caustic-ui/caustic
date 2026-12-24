@@ -1,0 +1,219 @@
+// Which component to try first for a job, and which one builds a group of a layout. Archetypes never name a component, so
+// this file and the `jobs` of the entries are the only two places that connect the two.
+import type {
+  AnyFill,
+  ComponentJob,
+  UnitArchetype,
+  UnitLayout,
+} from '../generated/grammar/units/types.ts';
+
+export interface JobChoice {
+  id: string;
+  /** When it is the right one, as the end of "take it when it is ...". */
+  when: string;
+  /** One of it holds several of the thing: a row of actions, a column of places, a run with its calls. */
+  several?: true;
+}
+
+/**
+ * The components of every job, in the order to try them for a place that holds one thing: the plain one first, then the
+ * ones for a special case, then the ones that hold several, then studio components. A job with no component is empty.
+ */
+export const JOB_CHOICES: Readonly<Record<ComponentJob, readonly JobChoice[]>> = {
+  'main-action': [{ id: 'button', when: 'the one solid action of its place' }],
+  'quiet-action': [
+    { id: 'button', when: 'a short label says what happens' },
+    { id: 'icon-button', when: 'the icon alone is clear, in a toolbar or a row' },
+    { id: 'text-link', when: 'the action sits inside a sentence' },
+    { id: 'list-row-button', when: 'a whole row is the action' },
+    { id: 'button-group', when: 'related actions share one track', several: true },
+    { id: 'floating-bar', when: 'the actions float over a canvas', several: true },
+  ],
+  'more-actions': [{ id: 'menu', when: 'the rest of the actions wait behind one button' }],
+  'pick-view': [
+    { id: 'segmented-control', when: 'two to five short views of the same content' },
+    { id: 'tabs', when: 'each view swaps a whole panel' },
+  ],
+  'pick-one': [
+    { id: 'select', when: 'about seven short options in a field' },
+    { id: 'combobox', when: 'a long list that people type to search' },
+    { id: 'radio-group', when: 'a few plain options that stay in view' },
+    { id: 'choice-group', when: 'each option needs a sentence or a price' },
+    { id: 'choice-tiles', when: 'a few short options as equal tiles' },
+    { id: 'segmented-control', when: 'two to five short modes' },
+    { id: 'toggle-group', when: 'options shown as icons, such as alignment' },
+    { id: 'menu', when: 'the entries are commands, not a value to keep' },
+  ],
+  'pick-many': [
+    { id: 'checkbox', when: 'plain options in a form that is saved' },
+    { id: 'choice-group', when: 'each option needs a sentence or a price' },
+    { id: 'choice-tiles', when: 'a few short options as equal tiles' },
+    { id: 'chip', when: 'short quick options in a row' },
+    { id: 'toggle-group', when: 'options shown as icons, such as text formatting' },
+  ],
+  'switch-on-off': [
+    { id: 'switch', when: 'the change applies at once' },
+    { id: 'checkbox', when: 'the change waits for the form to be saved' },
+  ],
+  'enter-text': [
+    { id: 'input', when: 'one line of text' },
+    { id: 'tag-input', when: 'a list of short values, such as email addresses' },
+  ],
+  'enter-long-text': [{ id: 'textarea', when: 'several lines of text' }],
+  'enter-code': [{ id: 'otp-input', when: 'a code that was sent to the person' }],
+  'enter-number': [
+    { id: 'number-field', when: 'an exact value that is typed' },
+    { id: 'number-stepper', when: 'a small quantity' },
+    { id: 'slider', when: 'a range, where the position says enough' },
+  ],
+  'pick-date': [
+    { id: 'date-picker', when: 'a date in a field that opens a calendar' },
+    { id: 'calendar', when: 'the month stays open on the page' },
+  ],
+  'add-file': [{ id: 'file-upload', when: 'files are dropped or chosen' }],
+  search: [
+    { id: 'input', when: 'it narrows what is on this screen' },
+    { id: 'command-palette', when: 'it finds anything in the whole product' },
+  ],
+  filter: [
+    { id: 'chip', when: 'a filter that is on or off, or can be removed' },
+    { id: 'select', when: 'one value from a short list' },
+    { id: 'segmented-control', when: 'two to five values that stay in view' },
+    { id: 'combobox', when: 'one value from a long list' },
+    { id: 'date-picker', when: 'a period of time' },
+  ],
+  'write-prompt': [{ id: 'composer', when: 'a message to an agent or a person' }],
+  'go-to-place': [
+    { id: 'nav-list', when: 'a column of places in named groups', several: true },
+    { id: 'tree', when: 'places that open into more places', several: true },
+    { id: 'text-link', when: 'one place, named inside text' },
+    { id: 'list-row-button', when: 'one place on a row of its own' },
+    { id: 'app-tile', when: 'one app or plugin with its mark' },
+  ],
+  'go-to-page': [
+    { id: 'pagination', when: 'a long result with page numbers' },
+    { id: 'page-indicator', when: 'a few items shown one at a time' },
+  ],
+  'show-path': [{ id: 'breadcrumb', when: 'the way back up from this place' }],
+  'show-steps': [
+    { id: 'stepper', when: 'a known number of steps' },
+    { id: 'activity-tree', when: 'the live steps of an agent', several: true },
+  ],
+  'show-status': [{ id: 'badge', when: 'a state or a mark in one or two words' }],
+  'show-person': [{ id: 'avatar', when: 'a person, a team or an account' }],
+  'show-progress': [
+    { id: 'progress', when: 'a known amount, or a share of a limit' },
+    { id: 'loading-indicator', when: 'the amount is not known' },
+    { id: 'shimmer-text', when: 'the live verb beside running work' },
+  ],
+  'show-notice': [
+    { id: 'alert', when: 'it stays until the situation changes' },
+    { id: 'toast', when: 'it confirms an action and leaves by itself' },
+    { id: 'system-row', when: 'a quiet line inside a conversation' },
+  ],
+  'show-nothing-yet': [{ id: 'empty-state', when: 'it says what to do first' }],
+  'list-records': [
+    { id: 'list', when: 'rows without columns' },
+    { id: 'table', when: 'several facts per record to compare or sort' },
+    { id: 'tree', when: 'records that hold other records' },
+  ],
+  'compare-records': [{ id: 'table', when: 'several facts per record to compare or sort' }],
+  'list-facts': [
+    { id: 'list-description', when: 'the facts of one thing, a name and a value each' },
+  ],
+  'list-events': [
+    { id: 'timeline', when: 'one line of events' },
+    { id: 'branch-graph', when: 'branches that run side by side' },
+  ],
+  'show-message': [{ id: 'message', when: 'one message of a conversation' }],
+  'show-tool-run': [
+    { id: 'tool-call', when: 'one call on a line of its own' },
+    { id: 'activity-tree', when: 'many calls under the steps that made them', several: true },
+  ],
+  'show-thinking': [{ id: 'thinking', when: 'the reasoning of an agent, folded' }],
+  'ask-approval': [{ id: 'agent-request', when: 'the agent waits for a yes or a no' }],
+  'show-diff': [
+    { id: 'code-diff', when: 'changed lines of code' },
+    { id: 'change-detail', when: 'what changed in a design revision' },
+    { id: 'token-diff', when: 'old and new values of tokens' },
+  ],
+  'show-code-output': [
+    { id: 'copy-line', when: 'a command or code to copy' },
+    { id: 'terminal', when: 'a live terminal' },
+  ],
+  'show-picture': [{ id: 'aspect-frame', when: 'a picture that keeps its proportions' }],
+  'show-chart': [],
+  'move-cards': [],
+  'edit-document': [],
+  'show-map': [],
+};
+
+/** What to do for a job that no component can do yet. */
+export const JOB_WITHOUT_COMPONENT: Readonly<Partial<Record<ComponentJob, string>>> = {
+  'show-chart': 'draw the chart yourself, with the category-* colours for its series',
+  'move-cards': 'build the columns yourself, with drag and keyboard moves',
+  'edit-document': 'bring an editor and style it with the tokens',
+  'show-map': 'bring a map and style its controls with the tokens',
+};
+
+/** Jobs whose place holds the whole set, unless the place repeats: one place for navigation is all the links, not one. */
+const WHOLE_SET: ReadonlySet<ComponentJob> = new Set<ComponentJob>(['go-to-place']);
+
+/**
+ * The components for a job at a place, the first choice first. A component that holds several things comes last at a place
+ * for one thing. Where the place repeats it moves up to second: the layout already spaces the repeats, so one component
+ * each stays first. A component with the job that JOB_CHOICES does not know (from a newer catalog) stands at the end.
+ */
+export function componentChoices(
+  job: ComponentJob,
+  known: readonly string[],
+  { repeats }: { repeats: boolean },
+): { id: string; when?: string }[] {
+  const listed = JOB_CHOICES[job].filter((c) => known.includes(c.id));
+  const each = listed.filter((c) => !c.several);
+  const several = listed.filter((c) => c.several);
+  const ordered = WHOLE_SET.has(job)
+    ? repeats
+      ? [...each, ...several]
+      : [...several, ...each]
+    : repeats
+      ? [...each.slice(0, 1), ...several, ...each.slice(1)]
+      : [...each, ...several];
+  return [
+    ...ordered.map(({ id, when }) => ({ id, when })),
+    ...known.filter((id) => !listed.some((c) => c.id === id)).map((id) => ({ id })),
+  ];
+}
+
+/**
+ * The layout component that builds a group or a scrolling place, or undefined when plain flex or grid does it. `outer`:
+ * the outermost box of the archetype. `inside`: the layout component around it, which may already do its part.
+ */
+export function layoutComponent(
+  a: UnitArchetype,
+  node: UnitLayout<AnyFill>,
+  { outer, inside }: { outer: boolean; inside?: string | undefined },
+): string | undefined {
+  // The shell brings its bar, its panes and their scrolling.
+  if (inside === 'app-shell') return undefined;
+  if (outer && a.unit === 'frame' && node.kind !== 'split') {
+    if (a.scrollModel === 'viewport-stage') return 'cover';
+    // A frame that scrolls as a document is a page: its sections bring their own width.
+    return a.scrollModel === 'independent-panes' ? 'app-shell' : undefined;
+  }
+  // It holds two regions; three panes are a grid of their own.
+  if (node.kind === 'split') return node.children.length === 2 ? 'split-layout' : undefined;
+  if (node.kind === 'grid') {
+    if (node.flow === 'masonry') return 'masonry-grid';
+    return node.flow === 'bento' || node.border === 'concentric-tray' ? 'bento-grid' : 'auto-grid';
+  }
+  if (node.ownScroll) return 'scroll-area';
+  const titled =
+    a.unit === 'section' &&
+    node.kind === 'stack' &&
+    node.children.every((c) => c.kind === 'slot' && c.takes.every((f) => f.take === 'text')) &&
+    node.children.some(
+      (c) => c.kind === 'slot' && c.takes.some((f) => f.take === 'text' && f.job === 'title'),
+    );
+  return titled ? 'section-header' : undefined;
+}

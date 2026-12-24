@@ -1,909 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Caustic CompositionArchetype IR Schema",
-  "version": "2.0.0-alpha.3",
-  "archetype": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "type": "object",
-    "properties": {
-      "id": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*$"
-      },
-      "name": {
-        "type": "string"
-      },
-      "tier": {
-        "type": "string",
-        "enum": [
-          "app-frame",
-          "solo-screen",
-          "section",
-          "panel"
-        ]
-      },
-      "alsoFitsTiers": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "enum": [
-            "app-frame",
-            "solo-screen",
-            "section",
-            "panel"
-          ]
-        }
-      },
-      "family": {
-        "type": "string",
-        "enum": [
-          "navigation-frame",
-          "messaging",
-          "authoring",
-          "collection",
-          "pipeline",
-          "record-detail",
-          "review-triage",
-          "ledger",
-          "analytics",
-          "configuration",
-          "reading-viewer",
-          "narrative",
-          "showcase",
-          "comparison",
-          "proof",
-          "conversion",
-          "entry",
-          "state"
-        ]
-      },
-      "secondaryFamilies": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "enum": [
-            "navigation-frame",
-            "messaging",
-            "authoring",
-            "collection",
-            "pipeline",
-            "record-detail",
-            "review-triage",
-            "ledger",
-            "analytics",
-            "configuration",
-            "reading-viewer",
-            "narrative",
-            "showcase",
-            "comparison",
-            "proof",
-            "conversion",
-            "entry",
-            "state"
-          ]
-        }
-      },
-      "flowAxis": {
-        "type": "string",
-        "enum": [
-          "vertical",
-          "horizontal",
-          "both",
-          "fixed"
-        ]
-      },
-      "surfaceMode": {
-        "type": "string",
-        "enum": [
-          "M1",
-          "M2",
-          "M3",
-          "M1/M2",
-          "M2/M3"
-        ]
-      },
-      "density": {
-        "type": "string",
-        "enum": [
-          "default",
-          "spacious",
-          "compact"
-        ]
-      },
-      "pageWidth": {
-        "type": "string",
-        "enum": [
-          "page-narrow",
-          "page-md",
-          "page-lg",
-          "page-xl",
-          "full"
-        ]
-      },
-      "measure": {
-        "type": "string",
-        "enum": [
-          "measure-narrow",
-          "measure-body",
-          "measure-prose",
-          "none"
-        ]
-      },
-      "scrollModel": {
-        "type": "string",
-        "enum": [
-          "document",
-          "independent-panes",
-          "sticky-companion",
-          "viewport-stage"
-        ]
-      },
-      "rhythm": {
-        "type": "object",
-        "properties": {
-          "sectionGap": {
-            "type": "string",
-            "enum": [
-              "none",
-              "chip",
-              "option",
-              "cell",
-              "bubble",
-              "tooltip",
-              "alert",
-              "popover",
-              "card-sm",
-              "card",
-              "dialog",
-              "panel",
-              "bar",
-              "tray",
-              "section",
-              "page",
-              "divider",
-              "title-desc",
-              "display-desc",
-              "display-desc-sm",
-              "label-field",
-              "label-field-side",
-              "label-value",
-              "field-help",
-              "icon-text",
-              "icon-text-sm",
-              "media-text",
-              "chips",
-              "buttons",
-              "buttons-sm",
-              "button-groups",
-              "icon-buttons",
-              "rows",
-              "text-rows",
-              "options",
-              "row-groups",
-              "fields",
-              "fieldsets",
-              "header-items",
-              "footer-items",
-              "header-body",
-              "blocks",
-              "body-footer",
-              "bento-tiles",
-              "tiles",
-              "cards",
-              "columns",
-              "heading-content",
-              "sections",
-              "page-sections",
-              "turns",
-              "turn-items",
-              "tool-rows"
-            ]
-          },
-          "blockGap": {
-            "type": "string",
-            "enum": [
-              "none",
-              "chip",
-              "option",
-              "cell",
-              "bubble",
-              "tooltip",
-              "alert",
-              "popover",
-              "card-sm",
-              "card",
-              "dialog",
-              "panel",
-              "bar",
-              "tray",
-              "section",
-              "page",
-              "divider",
-              "title-desc",
-              "display-desc",
-              "display-desc-sm",
-              "label-field",
-              "label-field-side",
-              "label-value",
-              "field-help",
-              "icon-text",
-              "icon-text-sm",
-              "media-text",
-              "chips",
-              "buttons",
-              "buttons-sm",
-              "button-groups",
-              "icon-buttons",
-              "rows",
-              "text-rows",
-              "options",
-              "row-groups",
-              "fields",
-              "fieldsets",
-              "header-items",
-              "footer-items",
-              "header-body",
-              "blocks",
-              "body-footer",
-              "bento-tiles",
-              "tiles",
-              "cards",
-              "columns",
-              "heading-content",
-              "sections",
-              "page-sections",
-              "turns",
-              "turn-items",
-              "tool-rows"
-            ]
-          },
-          "lockupGap": {
-            "type": "string",
-            "enum": [
-              "none",
-              "chip",
-              "option",
-              "cell",
-              "bubble",
-              "tooltip",
-              "alert",
-              "popover",
-              "card-sm",
-              "card",
-              "dialog",
-              "panel",
-              "bar",
-              "tray",
-              "section",
-              "page",
-              "divider",
-              "title-desc",
-              "display-desc",
-              "display-desc-sm",
-              "label-field",
-              "label-field-side",
-              "label-value",
-              "field-help",
-              "icon-text",
-              "icon-text-sm",
-              "media-text",
-              "chips",
-              "buttons",
-              "buttons-sm",
-              "button-groups",
-              "icon-buttons",
-              "rows",
-              "text-rows",
-              "options",
-              "row-groups",
-              "fields",
-              "fieldsets",
-              "header-items",
-              "footer-items",
-              "header-body",
-              "blocks",
-              "body-footer",
-              "bento-tiles",
-              "tiles",
-              "cards",
-              "columns",
-              "heading-content",
-              "sections",
-              "page-sections",
-              "turns",
-              "turn-items",
-              "tool-rows"
-            ]
-          },
-          "containerPad": {
-            "type": "string",
-            "enum": [
-              "none",
-              "chip",
-              "option",
-              "cell",
-              "bubble",
-              "tooltip",
-              "alert",
-              "popover",
-              "card-sm",
-              "card",
-              "dialog",
-              "panel",
-              "bar",
-              "tray",
-              "section",
-              "page",
-              "divider",
-              "title-desc",
-              "display-desc",
-              "display-desc-sm",
-              "label-field",
-              "label-field-side",
-              "label-value",
-              "field-help",
-              "icon-text",
-              "icon-text-sm",
-              "media-text",
-              "chips",
-              "buttons",
-              "buttons-sm",
-              "button-groups",
-              "icon-buttons",
-              "rows",
-              "text-rows",
-              "options",
-              "row-groups",
-              "fields",
-              "fieldsets",
-              "header-items",
-              "footer-items",
-              "header-body",
-              "blocks",
-              "body-footer",
-              "bento-tiles",
-              "tiles",
-              "cards",
-              "columns",
-              "heading-content",
-              "sections",
-              "page-sections",
-              "turns",
-              "turn-items",
-              "tool-rows"
-            ]
-          },
-          "dividerRule": {
-            "type": "string",
-            "enum": [
-              "gap-divider + border-t border-border-subtle pt-divider",
-              "none"
-            ]
-          }
-        },
-        "required": [
-          "sectionGap",
-          "blockGap",
-          "lockupGap",
-          "containerPad",
-          "dividerRule"
-        ],
-        "additionalProperties": false
-      },
-      "typographyPairings": {
-        "minItems": 1,
-        "type": "array",
-        "items": {
-          "type": "string",
-          "pattern": "^TL3-\\d+$"
-        }
-      },
-      "topology": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "vertical-stack",
-              "horizontal-columns",
-              "dual-even",
-              "dual-weighted",
-              "sticky-sidebar",
-              "tri-pane",
-              "header-canvas-footer",
-              "gutter-track",
-              "uniform-grid",
-              "bento-grid",
-              "masonry",
-              "horizontal-strip",
-              "centered-focus"
-            ]
-          },
-          "tracks": {
-            "type": "string",
-            "minLength": 1
-          },
-          "gap": {
-            "type": "string",
-            "enum": [
-              "none",
-              "chip",
-              "option",
-              "cell",
-              "bubble",
-              "tooltip",
-              "alert",
-              "popover",
-              "card-sm",
-              "card",
-              "dialog",
-              "panel",
-              "bar",
-              "tray",
-              "section",
-              "page",
-              "divider",
-              "title-desc",
-              "display-desc",
-              "display-desc-sm",
-              "label-field",
-              "label-field-side",
-              "label-value",
-              "field-help",
-              "icon-text",
-              "icon-text-sm",
-              "media-text",
-              "chips",
-              "buttons",
-              "buttons-sm",
-              "button-groups",
-              "icon-buttons",
-              "rows",
-              "text-rows",
-              "options",
-              "row-groups",
-              "fields",
-              "fieldsets",
-              "header-items",
-              "footer-items",
-              "header-body",
-              "blocks",
-              "body-footer",
-              "bento-tiles",
-              "tiles",
-              "cards",
-              "columns",
-              "heading-content",
-              "sections",
-              "page-sections",
-              "turns",
-              "turn-items",
-              "tool-rows"
-            ]
-          },
-          "align": {
-            "type": "string",
-            "enum": [
-              "items-start",
-              "items-center",
-              "items-stretch"
-            ]
-          },
-          "collapseBelow": {
-            "type": "object",
-            "properties": {
-              "value": {
-                "type": "number"
-              },
-              "unit": {
-                "type": "string",
-                "enum": [
-                  "px",
-                  "count",
-                  "ratio",
-                  "levels"
-                ]
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": [
-              "value",
-              "unit",
-              "reason"
-            ],
-            "additionalProperties": false
-          },
-          "stickyOffset": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "kind",
-          "tracks",
-          "gap",
-          "align"
-        ],
-        "additionalProperties": false
-      },
-      "zones": {
-        "minItems": 1,
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "slot": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]*$"
-            },
-            "surface": {
-              "type": "string",
-              "enum": [
-                "bg-bg",
-                "bg-bg-sunken",
-                "bg-surface",
-                "bg-surface-raised"
-              ]
-            },
-            "emphasis": {
-              "type": "string",
-              "enum": [
-                "focal",
-                "primary",
-                "supporting",
-                "chrome"
-              ]
-            },
-            "rung": {
-              "type": "string",
-              "enum": [
-                "ghost",
-                "soft"
-              ]
-            },
-            "pad": {
-              "type": "string",
-              "enum": [
-                "none",
-                "chip",
-                "option",
-                "cell",
-                "bubble",
-                "tooltip",
-                "alert",
-                "popover",
-                "card-sm",
-                "card",
-                "dialog",
-                "panel",
-                "bar",
-                "tray",
-                "section",
-                "page",
-                "divider",
-                "title-desc",
-                "display-desc",
-                "display-desc-sm",
-                "label-field",
-                "label-field-side",
-                "label-value",
-                "field-help",
-                "icon-text",
-                "icon-text-sm",
-                "media-text",
-                "chips",
-                "buttons",
-                "buttons-sm",
-                "button-groups",
-                "icon-buttons",
-                "rows",
-                "text-rows",
-                "options",
-                "row-groups",
-                "fields",
-                "fieldsets",
-                "header-items",
-                "footer-items",
-                "header-body",
-                "blocks",
-                "body-footer",
-                "bento-tiles",
-                "tiles",
-                "cards",
-                "columns",
-                "heading-content",
-                "sections",
-                "page-sections",
-                "turns",
-                "turn-items",
-                "tool-rows"
-              ]
-            },
-            "measure": {
-              "type": "string",
-              "enum": [
-                "measure-narrow",
-                "measure-body",
-                "measure-prose",
-                "none"
-              ]
-            },
-            "radius": {
-              "type": "string",
-              "enum": [
-                "none",
-                "xs",
-                "sm",
-                "md",
-                "lg",
-                "xl",
-                "full"
-              ]
-            },
-            "typography": {
-              "type": "string",
-              "pattern": "^TL3-\\d+$"
-            },
-            "border": {
-              "type": "string",
-              "enum": [
-                "none",
-                "hairline",
-                "divider-top",
-                "divider-bottom",
-                "concentric-tray"
-              ]
-            },
-            "span": {
-              "type": "string"
-            },
-            "accepts": {
-              "type": "object",
-              "properties": {
-                "tiers": {
-                  "minItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "app-frame",
-                      "solo-screen",
-                      "section",
-                      "panel"
-                    ]
-                  }
-                },
-                "families": {
-                  "minItems": 1,
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "enum": [
-                      "navigation-frame",
-                      "messaging",
-                      "authoring",
-                      "collection",
-                      "pipeline",
-                      "record-detail",
-                      "review-triage",
-                      "ledger",
-                      "analytics",
-                      "configuration",
-                      "reading-viewer",
-                      "narrative",
-                      "showcase",
-                      "comparison",
-                      "proof",
-                      "conversion",
-                      "entry",
-                      "state"
-                    ]
-                  }
-                }
-              },
-              "additionalProperties": false
-            },
-            "role": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "slot",
-            "surface",
-            "emphasis",
-            "pad",
-            "role"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "summary": {
-        "type": "string"
-      },
-      "spatialSignature": {
-        "type": "string"
-      },
-      "bestFor": {
-        "type": "string"
-      },
-      "keywords": {
-        "minItems": 3,
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "mixes": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "with": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]*$"
-            },
-            "withFamily": {
-              "type": "string",
-              "enum": [
-                "navigation-frame",
-                "messaging",
-                "authoring",
-                "collection",
-                "pipeline",
-                "record-detail",
-                "review-triage",
-                "ledger",
-                "analytics",
-                "configuration",
-                "reading-viewer",
-                "narrative",
-                "showcase",
-                "comparison",
-                "proof",
-                "conversion",
-                "entry",
-                "state"
-              ]
-            },
-            "slot": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]*$"
-            },
-            "relation": {
-              "type": "string",
-              "enum": [
-                "stack-band",
-                "contains",
-                "nest-inside",
-                "companion-pane"
-              ]
-            },
-            "boundary": {
-              "type": "string",
-              "enum": [
-                "space-only",
-                "surface-shift",
-                "symmetric-hairline",
-                "pane-hairline"
-              ]
-            },
-            "gap": {
-              "type": "string",
-              "enum": [
-                "none",
-                "chip",
-                "option",
-                "cell",
-                "bubble",
-                "tooltip",
-                "alert",
-                "popover",
-                "card-sm",
-                "card",
-                "dialog",
-                "panel",
-                "bar",
-                "tray",
-                "section",
-                "page",
-                "divider",
-                "title-desc",
-                "display-desc",
-                "display-desc-sm",
-                "label-field",
-                "label-field-side",
-                "label-value",
-                "field-help",
-                "icon-text",
-                "icon-text-sm",
-                "media-text",
-                "chips",
-                "buttons",
-                "buttons-sm",
-                "button-groups",
-                "icon-buttons",
-                "rows",
-                "text-rows",
-                "options",
-                "row-groups",
-                "fields",
-                "fieldsets",
-                "header-items",
-                "footer-items",
-                "header-body",
-                "blocks",
-                "body-footer",
-                "bento-tiles",
-                "tiles",
-                "cards",
-                "columns",
-                "heading-content",
-                "sections",
-                "page-sections",
-                "turns",
-                "turn-items",
-                "tool-rows"
-              ]
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-          "required": [
-            "relation",
-            "boundary",
-            "note"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "avoid": {
-        "minItems": 1,
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "sampleQueries": {
-        "type": "array",
-        "items": {
-          "type": "string",
-          "minLength": 4
-        }
-      }
-    },
-    "required": [
-      "id",
-      "name",
-      "tier",
-      "family",
-      "surfaceMode",
-      "density",
-      "pageWidth",
-      "measure",
-      "scrollModel",
-      "rhythm",
-      "typographyPairings",
-      "topology",
-      "zones",
-      "summary",
-      "spatialSignature",
-      "bestFor",
-      "keywords",
-      "mixes",
-      "avoid"
-    ],
-    "additionalProperties": false
-  },
-  "archetypeList": {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "minItems": 1,
-    "type": "array",
-    "items": {
+  "oneOf": [
+    {
       "type": "object",
       "properties": {
         "id": {
@@ -911,28 +9,8 @@
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "name": {
-          "type": "string"
-        },
-        "tier": {
           "type": "string",
-          "enum": [
-            "app-frame",
-            "solo-screen",
-            "section",
-            "panel"
-          ]
-        },
-        "alsoFitsTiers": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "enum": [
-              "app-frame",
-              "solo-screen",
-              "section",
-              "panel"
-            ]
-          }
+          "minLength": 1
         },
         "family": {
           "type": "string",
@@ -983,13 +61,56 @@
             ]
           }
         },
-        "flowAxis": {
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bestFor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "avoid": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "keywords": {
+          "minItems": 3,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sampleQueries": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "density": {
           "type": "string",
           "enum": [
-            "vertical",
-            "horizontal",
-            "both",
-            "fixed"
+            "default",
+            "spacious",
+            "compact"
           ]
         },
         "surfaceMode": {
@@ -1002,638 +123,12 @@
             "M2/M3"
           ]
         },
-        "density": {
-          "type": "string",
-          "enum": [
-            "default",
-            "spacious",
-            "compact"
-          ]
-        },
-        "pageWidth": {
-          "type": "string",
-          "enum": [
-            "page-narrow",
-            "page-md",
-            "page-lg",
-            "page-xl",
-            "full"
-          ]
-        },
-        "measure": {
-          "type": "string",
-          "enum": [
-            "measure-narrow",
-            "measure-body",
-            "measure-prose",
-            "none"
-          ]
-        },
-        "scrollModel": {
-          "type": "string",
-          "enum": [
-            "document",
-            "independent-panes",
-            "sticky-companion",
-            "viewport-stage"
-          ]
-        },
-        "rhythm": {
-          "type": "object",
-          "properties": {
-            "sectionGap": {
-              "type": "string",
-              "enum": [
-                "none",
-                "chip",
-                "option",
-                "cell",
-                "bubble",
-                "tooltip",
-                "alert",
-                "popover",
-                "card-sm",
-                "card",
-                "dialog",
-                "panel",
-                "bar",
-                "tray",
-                "section",
-                "page",
-                "divider",
-                "title-desc",
-                "display-desc",
-                "display-desc-sm",
-                "label-field",
-                "label-field-side",
-                "label-value",
-                "field-help",
-                "icon-text",
-                "icon-text-sm",
-                "media-text",
-                "chips",
-                "buttons",
-                "buttons-sm",
-                "button-groups",
-                "icon-buttons",
-                "rows",
-                "text-rows",
-                "options",
-                "row-groups",
-                "fields",
-                "fieldsets",
-                "header-items",
-                "footer-items",
-                "header-body",
-                "blocks",
-                "body-footer",
-                "bento-tiles",
-                "tiles",
-                "cards",
-                "columns",
-                "heading-content",
-                "sections",
-                "page-sections",
-                "turns",
-                "turn-items",
-                "tool-rows"
-              ]
-            },
-            "blockGap": {
-              "type": "string",
-              "enum": [
-                "none",
-                "chip",
-                "option",
-                "cell",
-                "bubble",
-                "tooltip",
-                "alert",
-                "popover",
-                "card-sm",
-                "card",
-                "dialog",
-                "panel",
-                "bar",
-                "tray",
-                "section",
-                "page",
-                "divider",
-                "title-desc",
-                "display-desc",
-                "display-desc-sm",
-                "label-field",
-                "label-field-side",
-                "label-value",
-                "field-help",
-                "icon-text",
-                "icon-text-sm",
-                "media-text",
-                "chips",
-                "buttons",
-                "buttons-sm",
-                "button-groups",
-                "icon-buttons",
-                "rows",
-                "text-rows",
-                "options",
-                "row-groups",
-                "fields",
-                "fieldsets",
-                "header-items",
-                "footer-items",
-                "header-body",
-                "blocks",
-                "body-footer",
-                "bento-tiles",
-                "tiles",
-                "cards",
-                "columns",
-                "heading-content",
-                "sections",
-                "page-sections",
-                "turns",
-                "turn-items",
-                "tool-rows"
-              ]
-            },
-            "lockupGap": {
-              "type": "string",
-              "enum": [
-                "none",
-                "chip",
-                "option",
-                "cell",
-                "bubble",
-                "tooltip",
-                "alert",
-                "popover",
-                "card-sm",
-                "card",
-                "dialog",
-                "panel",
-                "bar",
-                "tray",
-                "section",
-                "page",
-                "divider",
-                "title-desc",
-                "display-desc",
-                "display-desc-sm",
-                "label-field",
-                "label-field-side",
-                "label-value",
-                "field-help",
-                "icon-text",
-                "icon-text-sm",
-                "media-text",
-                "chips",
-                "buttons",
-                "buttons-sm",
-                "button-groups",
-                "icon-buttons",
-                "rows",
-                "text-rows",
-                "options",
-                "row-groups",
-                "fields",
-                "fieldsets",
-                "header-items",
-                "footer-items",
-                "header-body",
-                "blocks",
-                "body-footer",
-                "bento-tiles",
-                "tiles",
-                "cards",
-                "columns",
-                "heading-content",
-                "sections",
-                "page-sections",
-                "turns",
-                "turn-items",
-                "tool-rows"
-              ]
-            },
-            "containerPad": {
-              "type": "string",
-              "enum": [
-                "none",
-                "chip",
-                "option",
-                "cell",
-                "bubble",
-                "tooltip",
-                "alert",
-                "popover",
-                "card-sm",
-                "card",
-                "dialog",
-                "panel",
-                "bar",
-                "tray",
-                "section",
-                "page",
-                "divider",
-                "title-desc",
-                "display-desc",
-                "display-desc-sm",
-                "label-field",
-                "label-field-side",
-                "label-value",
-                "field-help",
-                "icon-text",
-                "icon-text-sm",
-                "media-text",
-                "chips",
-                "buttons",
-                "buttons-sm",
-                "button-groups",
-                "icon-buttons",
-                "rows",
-                "text-rows",
-                "options",
-                "row-groups",
-                "fields",
-                "fieldsets",
-                "header-items",
-                "footer-items",
-                "header-body",
-                "blocks",
-                "body-footer",
-                "bento-tiles",
-                "tiles",
-                "cards",
-                "columns",
-                "heading-content",
-                "sections",
-                "page-sections",
-                "turns",
-                "turn-items",
-                "tool-rows"
-              ]
-            },
-            "dividerRule": {
-              "type": "string",
-              "enum": [
-                "gap-divider + border-t border-border-subtle pt-divider",
-                "none"
-              ]
-            }
-          },
-          "required": [
-            "sectionGap",
-            "blockGap",
-            "lockupGap",
-            "containerPad",
-            "dividerRule"
-          ],
-          "additionalProperties": false
-        },
         "typographyPairings": {
           "minItems": 1,
           "type": "array",
           "items": {
             "type": "string",
             "pattern": "^TL3-\\d+$"
-          }
-        },
-        "topology": {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "enum": [
-                "vertical-stack",
-                "horizontal-columns",
-                "dual-even",
-                "dual-weighted",
-                "sticky-sidebar",
-                "tri-pane",
-                "header-canvas-footer",
-                "gutter-track",
-                "uniform-grid",
-                "bento-grid",
-                "masonry",
-                "horizontal-strip",
-                "centered-focus"
-              ]
-            },
-            "tracks": {
-              "type": "string",
-              "minLength": 1
-            },
-            "gap": {
-              "type": "string",
-              "enum": [
-                "none",
-                "chip",
-                "option",
-                "cell",
-                "bubble",
-                "tooltip",
-                "alert",
-                "popover",
-                "card-sm",
-                "card",
-                "dialog",
-                "panel",
-                "bar",
-                "tray",
-                "section",
-                "page",
-                "divider",
-                "title-desc",
-                "display-desc",
-                "display-desc-sm",
-                "label-field",
-                "label-field-side",
-                "label-value",
-                "field-help",
-                "icon-text",
-                "icon-text-sm",
-                "media-text",
-                "chips",
-                "buttons",
-                "buttons-sm",
-                "button-groups",
-                "icon-buttons",
-                "rows",
-                "text-rows",
-                "options",
-                "row-groups",
-                "fields",
-                "fieldsets",
-                "header-items",
-                "footer-items",
-                "header-body",
-                "blocks",
-                "body-footer",
-                "bento-tiles",
-                "tiles",
-                "cards",
-                "columns",
-                "heading-content",
-                "sections",
-                "page-sections",
-                "turns",
-                "turn-items",
-                "tool-rows"
-              ]
-            },
-            "align": {
-              "type": "string",
-              "enum": [
-                "items-start",
-                "items-center",
-                "items-stretch"
-              ]
-            },
-            "collapseBelow": {
-              "type": "object",
-              "properties": {
-                "value": {
-                  "type": "number"
-                },
-                "unit": {
-                  "type": "string",
-                  "enum": [
-                    "px",
-                    "count",
-                    "ratio",
-                    "levels"
-                  ]
-                },
-                "reason": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              },
-              "required": [
-                "value",
-                "unit",
-                "reason"
-              ],
-              "additionalProperties": false
-            },
-            "stickyOffset": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "kind",
-            "tracks",
-            "gap",
-            "align"
-          ],
-          "additionalProperties": false
-        },
-        "zones": {
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "slot": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9-]*$"
-              },
-              "surface": {
-                "type": "string",
-                "enum": [
-                  "bg-bg",
-                  "bg-bg-sunken",
-                  "bg-surface",
-                  "bg-surface-raised"
-                ]
-              },
-              "emphasis": {
-                "type": "string",
-                "enum": [
-                  "focal",
-                  "primary",
-                  "supporting",
-                  "chrome"
-                ]
-              },
-              "rung": {
-                "type": "string",
-                "enum": [
-                  "ghost",
-                  "soft"
-                ]
-              },
-              "pad": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "chip",
-                  "option",
-                  "cell",
-                  "bubble",
-                  "tooltip",
-                  "alert",
-                  "popover",
-                  "card-sm",
-                  "card",
-                  "dialog",
-                  "panel",
-                  "bar",
-                  "tray",
-                  "section",
-                  "page",
-                  "divider",
-                  "title-desc",
-                  "display-desc",
-                  "display-desc-sm",
-                  "label-field",
-                  "label-field-side",
-                  "label-value",
-                  "field-help",
-                  "icon-text",
-                  "icon-text-sm",
-                  "media-text",
-                  "chips",
-                  "buttons",
-                  "buttons-sm",
-                  "button-groups",
-                  "icon-buttons",
-                  "rows",
-                  "text-rows",
-                  "options",
-                  "row-groups",
-                  "fields",
-                  "fieldsets",
-                  "header-items",
-                  "footer-items",
-                  "header-body",
-                  "blocks",
-                  "body-footer",
-                  "bento-tiles",
-                  "tiles",
-                  "cards",
-                  "columns",
-                  "heading-content",
-                  "sections",
-                  "page-sections",
-                  "turns",
-                  "turn-items",
-                  "tool-rows"
-                ]
-              },
-              "measure": {
-                "type": "string",
-                "enum": [
-                  "measure-narrow",
-                  "measure-body",
-                  "measure-prose",
-                  "none"
-                ]
-              },
-              "radius": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "xs",
-                  "sm",
-                  "md",
-                  "lg",
-                  "xl",
-                  "full"
-                ]
-              },
-              "typography": {
-                "type": "string",
-                "pattern": "^TL3-\\d+$"
-              },
-              "border": {
-                "type": "string",
-                "enum": [
-                  "none",
-                  "hairline",
-                  "divider-top",
-                  "divider-bottom",
-                  "concentric-tray"
-                ]
-              },
-              "span": {
-                "type": "string"
-              },
-              "accepts": {
-                "type": "object",
-                "properties": {
-                  "tiers": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "app-frame",
-                        "solo-screen",
-                        "section",
-                        "panel"
-                      ]
-                    }
-                  },
-                  "families": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "navigation-frame",
-                        "messaging",
-                        "authoring",
-                        "collection",
-                        "pipeline",
-                        "record-detail",
-                        "review-triage",
-                        "ledger",
-                        "analytics",
-                        "configuration",
-                        "reading-viewer",
-                        "narrative",
-                        "showcase",
-                        "comparison",
-                        "proof",
-                        "conversion",
-                        "entry",
-                        "state"
-                      ]
-                    }
-                  }
-                },
-                "additionalProperties": false
-              },
-              "role": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "required": [
-              "slot",
-              "surface",
-              "emphasis",
-              "pad",
-              "role"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "summary": {
-          "type": "string"
-        },
-        "spatialSignature": {
-          "type": "string"
-        },
-        "bestFor": {
-          "type": "string"
-        },
-        "keywords": {
-          "minItems": 3,
-          "type": "array",
-          "items": {
-            "type": "string"
           }
         },
         "mixes": {
@@ -1761,43 +256,4129 @@
             "additionalProperties": false
           }
         },
-        "avoid": {
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+        "method": {
+          "type": "object",
+          "properties": {
+            "why": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keep": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ],
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "vary": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "options": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "when": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "what",
+                  "options",
+                  "when"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cases": {
+              "type": "object",
+              "properties": {
+                "few": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "many": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "long-text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "empty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "narrow": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "few",
+                "many",
+                "long-text",
+                "empty",
+                "narrow"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "why",
+            "keep",
+            "vary",
+            "cases"
+          ],
+          "additionalProperties": false
         },
-        "sampleQueries": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 4
-          }
+        "unit": {
+          "type": "string",
+          "const": "frame"
+        },
+        "scrollModel": {
+          "type": "string",
+          "enum": [
+            "document",
+            "independent-panes",
+            "sticky-companion",
+            "viewport-stage"
+          ]
+        },
+        "pageWidth": {
+          "type": "string",
+          "enum": [
+            "page-narrow",
+            "page-md",
+            "page-lg",
+            "page-xl",
+            "full"
+          ]
+        },
+        "layout": {
+          "$ref": "#/$defs/__schema0"
         }
       },
       "required": [
         "id",
         "name",
-        "tier",
         "family",
-        "surfaceMode",
-        "density",
-        "pageWidth",
-        "measure",
-        "scrollModel",
-        "rhythm",
-        "typographyPairings",
-        "topology",
-        "zones",
         "summary",
-        "spatialSignature",
         "bestFor",
+        "avoid",
         "keywords",
+        "sampleQueries",
+        "density",
+        "surfaceMode",
+        "typographyPairings",
         "mixes",
-        "avoid"
+        "method",
+        "unit",
+        "scrollModel",
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "navigation-frame",
+            "messaging",
+            "authoring",
+            "collection",
+            "pipeline",
+            "record-detail",
+            "review-triage",
+            "ledger",
+            "analytics",
+            "configuration",
+            "reading-viewer",
+            "narrative",
+            "showcase",
+            "comparison",
+            "proof",
+            "conversion",
+            "entry",
+            "state"
+          ]
+        },
+        "secondaryFamilies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "navigation-frame",
+              "messaging",
+              "authoring",
+              "collection",
+              "pipeline",
+              "record-detail",
+              "review-triage",
+              "ledger",
+              "analytics",
+              "configuration",
+              "reading-viewer",
+              "narrative",
+              "showcase",
+              "comparison",
+              "proof",
+              "conversion",
+              "entry",
+              "state"
+            ]
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bestFor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "avoid": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "keywords": {
+          "minItems": 3,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sampleQueries": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "density": {
+          "type": "string",
+          "enum": [
+            "default",
+            "spacious",
+            "compact"
+          ]
+        },
+        "surfaceMode": {
+          "type": "string",
+          "enum": [
+            "M1",
+            "M2",
+            "M3",
+            "M1/M2",
+            "M2/M3"
+          ]
+        },
+        "typographyPairings": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^TL3-\\d+$"
+          }
+        },
+        "mixes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "with": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "withFamily": {
+                "type": "string",
+                "enum": [
+                  "navigation-frame",
+                  "messaging",
+                  "authoring",
+                  "collection",
+                  "pipeline",
+                  "record-detail",
+                  "review-triage",
+                  "ledger",
+                  "analytics",
+                  "configuration",
+                  "reading-viewer",
+                  "narrative",
+                  "showcase",
+                  "comparison",
+                  "proof",
+                  "conversion",
+                  "entry",
+                  "state"
+                ]
+              },
+              "slot": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "stack-band",
+                  "contains",
+                  "nest-inside",
+                  "companion-pane"
+                ]
+              },
+              "boundary": {
+                "type": "string",
+                "enum": [
+                  "space-only",
+                  "surface-shift",
+                  "symmetric-hairline",
+                  "pane-hairline"
+                ]
+              },
+              "gap": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "chip",
+                  "option",
+                  "cell",
+                  "bubble",
+                  "tooltip",
+                  "alert",
+                  "popover",
+                  "card-sm",
+                  "card",
+                  "dialog",
+                  "panel",
+                  "bar",
+                  "tray",
+                  "section",
+                  "page",
+                  "divider",
+                  "title-desc",
+                  "display-desc",
+                  "display-desc-sm",
+                  "label-field",
+                  "label-field-side",
+                  "label-value",
+                  "field-help",
+                  "icon-text",
+                  "icon-text-sm",
+                  "media-text",
+                  "chips",
+                  "buttons",
+                  "buttons-sm",
+                  "button-groups",
+                  "icon-buttons",
+                  "rows",
+                  "text-rows",
+                  "options",
+                  "row-groups",
+                  "fields",
+                  "fieldsets",
+                  "header-items",
+                  "footer-items",
+                  "header-body",
+                  "blocks",
+                  "body-footer",
+                  "bento-tiles",
+                  "tiles",
+                  "cards",
+                  "columns",
+                  "heading-content",
+                  "sections",
+                  "page-sections",
+                  "turns",
+                  "turn-items",
+                  "tool-rows"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "relation",
+              "boundary",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "method": {
+          "type": "object",
+          "properties": {
+            "why": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keep": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ],
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "vary": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "options": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "when": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "what",
+                  "options",
+                  "when"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cases": {
+              "type": "object",
+              "properties": {
+                "few": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "many": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "long-text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "empty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "narrow": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "few",
+                "many",
+                "long-text",
+                "empty",
+                "narrow"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "why",
+            "keep",
+            "vary",
+            "cases"
+          ],
+          "additionalProperties": false
+        },
+        "unit": {
+          "type": "string",
+          "const": "section"
+        },
+        "places": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "enum": [
+                "page",
+                "pane",
+                "overlay"
+              ]
+            }
+          ],
+          "items": {
+            "type": "string",
+            "enum": [
+              "page",
+              "pane",
+              "overlay"
+            ]
+          },
+          "minItems": 1
+        },
+        "pageWidth": {
+          "type": "string",
+          "enum": [
+            "page-narrow",
+            "page-md",
+            "page-lg",
+            "page-xl",
+            "full"
+          ]
+        },
+        "layout": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "family",
+        "summary",
+        "bestFor",
+        "avoid",
+        "keywords",
+        "sampleQueries",
+        "density",
+        "surfaceMode",
+        "typographyPairings",
+        "mixes",
+        "method",
+        "unit",
+        "places",
+        "pageWidth",
+        "layout"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "navigation-frame",
+            "messaging",
+            "authoring",
+            "collection",
+            "pipeline",
+            "record-detail",
+            "review-triage",
+            "ledger",
+            "analytics",
+            "configuration",
+            "reading-viewer",
+            "narrative",
+            "showcase",
+            "comparison",
+            "proof",
+            "conversion",
+            "entry",
+            "state"
+          ]
+        },
+        "secondaryFamilies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "navigation-frame",
+              "messaging",
+              "authoring",
+              "collection",
+              "pipeline",
+              "record-detail",
+              "review-triage",
+              "ledger",
+              "analytics",
+              "configuration",
+              "reading-viewer",
+              "narrative",
+              "showcase",
+              "comparison",
+              "proof",
+              "conversion",
+              "entry",
+              "state"
+            ]
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bestFor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "avoid": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "keywords": {
+          "minItems": 3,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sampleQueries": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "density": {
+          "type": "string",
+          "enum": [
+            "default",
+            "spacious",
+            "compact"
+          ]
+        },
+        "surfaceMode": {
+          "type": "string",
+          "enum": [
+            "M1",
+            "M2",
+            "M3",
+            "M1/M2",
+            "M2/M3"
+          ]
+        },
+        "typographyPairings": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^TL3-\\d+$"
+          }
+        },
+        "mixes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "with": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "withFamily": {
+                "type": "string",
+                "enum": [
+                  "navigation-frame",
+                  "messaging",
+                  "authoring",
+                  "collection",
+                  "pipeline",
+                  "record-detail",
+                  "review-triage",
+                  "ledger",
+                  "analytics",
+                  "configuration",
+                  "reading-viewer",
+                  "narrative",
+                  "showcase",
+                  "comparison",
+                  "proof",
+                  "conversion",
+                  "entry",
+                  "state"
+                ]
+              },
+              "slot": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "stack-band",
+                  "contains",
+                  "nest-inside",
+                  "companion-pane"
+                ]
+              },
+              "boundary": {
+                "type": "string",
+                "enum": [
+                  "space-only",
+                  "surface-shift",
+                  "symmetric-hairline",
+                  "pane-hairline"
+                ]
+              },
+              "gap": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "chip",
+                  "option",
+                  "cell",
+                  "bubble",
+                  "tooltip",
+                  "alert",
+                  "popover",
+                  "card-sm",
+                  "card",
+                  "dialog",
+                  "panel",
+                  "bar",
+                  "tray",
+                  "section",
+                  "page",
+                  "divider",
+                  "title-desc",
+                  "display-desc",
+                  "display-desc-sm",
+                  "label-field",
+                  "label-field-side",
+                  "label-value",
+                  "field-help",
+                  "icon-text",
+                  "icon-text-sm",
+                  "media-text",
+                  "chips",
+                  "buttons",
+                  "buttons-sm",
+                  "button-groups",
+                  "icon-buttons",
+                  "rows",
+                  "text-rows",
+                  "options",
+                  "row-groups",
+                  "fields",
+                  "fieldsets",
+                  "header-items",
+                  "footer-items",
+                  "header-body",
+                  "blocks",
+                  "body-footer",
+                  "bento-tiles",
+                  "tiles",
+                  "cards",
+                  "columns",
+                  "heading-content",
+                  "sections",
+                  "page-sections",
+                  "turns",
+                  "turn-items",
+                  "tool-rows"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "relation",
+              "boundary",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "method": {
+          "type": "object",
+          "properties": {
+            "why": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keep": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ],
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "vary": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "what": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "options": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "when": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "what",
+                  "options",
+                  "when"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cases": {
+              "type": "object",
+              "properties": {
+                "few": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "many": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "long-text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "empty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "narrow": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "few",
+                "many",
+                "long-text",
+                "empty",
+                "narrow"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "why",
+            "keep",
+            "vary",
+            "cases"
+          ],
+          "additionalProperties": false
+        },
+        "unit": {
+          "type": "string",
+          "const": "module"
+        },
+        "layout": {
+          "$ref": "#/$defs/__schema1"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "family",
+        "summary",
+        "bestFor",
+        "avoid",
+        "keywords",
+        "sampleQueries",
+        "density",
+        "surfaceMode",
+        "typographyPairings",
+        "mixes",
+        "method",
+        "unit",
+        "layout"
       ],
       "additionalProperties": false
     }
-  }
+  ],
+  "$defs": {
+    "__schema0": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "kind": {
+              "type": "string",
+              "const": "slot"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1
+            },
+            "emphasis": {
+              "type": "string",
+              "enum": [
+                "focal",
+                "primary",
+                "supporting",
+                "chrome"
+              ]
+            },
+            "takes": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "take": {
+                          "type": "string",
+                          "const": "frame"
+                        },
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "families": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "navigation-frame",
+                              "messaging",
+                              "authoring",
+                              "collection",
+                              "pipeline",
+                              "record-detail",
+                              "review-triage",
+                              "ledger",
+                              "analytics",
+                              "configuration",
+                              "reading-viewer",
+                              "narrative",
+                              "showcase",
+                              "comparison",
+                              "proof",
+                              "conversion",
+                              "entry",
+                              "state"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "take"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "take": {
+                          "type": "string",
+                          "const": "section"
+                        },
+                        "place": {
+                          "type": "string",
+                          "enum": [
+                            "page",
+                            "pane",
+                            "overlay"
+                          ]
+                        },
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "families": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "navigation-frame",
+                              "messaging",
+                              "authoring",
+                              "collection",
+                              "pipeline",
+                              "record-detail",
+                              "review-triage",
+                              "ledger",
+                              "analytics",
+                              "configuration",
+                              "reading-viewer",
+                              "narrative",
+                              "showcase",
+                              "comparison",
+                              "proof",
+                              "conversion",
+                              "entry",
+                              "state"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "take",
+                        "place"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "take": {
+                          "type": "string",
+                          "const": "module"
+                        },
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "families": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "navigation-frame",
+                              "messaging",
+                              "authoring",
+                              "collection",
+                              "pipeline",
+                              "record-detail",
+                              "review-triage",
+                              "ledger",
+                              "analytics",
+                              "configuration",
+                              "reading-viewer",
+                              "narrative",
+                              "showcase",
+                              "comparison",
+                              "proof",
+                              "conversion",
+                              "entry",
+                              "state"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "take"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "take": {
+                          "type": "string",
+                          "const": "component"
+                        },
+                        "job": {
+                          "type": "string",
+                          "enum": [
+                            "main-action",
+                            "quiet-action",
+                            "more-actions",
+                            "pick-view",
+                            "pick-one",
+                            "pick-many",
+                            "switch-on-off",
+                            "enter-text",
+                            "enter-long-text",
+                            "enter-code",
+                            "enter-number",
+                            "pick-date",
+                            "add-file",
+                            "search",
+                            "filter",
+                            "write-prompt",
+                            "go-to-place",
+                            "go-to-page",
+                            "show-path",
+                            "show-steps",
+                            "show-status",
+                            "show-person",
+                            "show-progress",
+                            "show-notice",
+                            "show-nothing-yet",
+                            "list-records",
+                            "compare-records",
+                            "list-facts",
+                            "list-events",
+                            "show-message",
+                            "show-tool-run",
+                            "show-thinking",
+                            "ask-approval",
+                            "show-diff",
+                            "show-code-output",
+                            "show-picture",
+                            "show-chart",
+                            "move-cards",
+                            "edit-document",
+                            "show-map"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "take",
+                        "job"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              ],
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "take": {
+                        "type": "string",
+                        "const": "frame"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$"
+                      },
+                      "families": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "navigation-frame",
+                            "messaging",
+                            "authoring",
+                            "collection",
+                            "pipeline",
+                            "record-detail",
+                            "review-triage",
+                            "ledger",
+                            "analytics",
+                            "configuration",
+                            "reading-viewer",
+                            "narrative",
+                            "showcase",
+                            "comparison",
+                            "proof",
+                            "conversion",
+                            "entry",
+                            "state"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "take"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "take": {
+                        "type": "string",
+                        "const": "section"
+                      },
+                      "place": {
+                        "type": "string",
+                        "enum": [
+                          "page",
+                          "pane",
+                          "overlay"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$"
+                      },
+                      "families": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "navigation-frame",
+                            "messaging",
+                            "authoring",
+                            "collection",
+                            "pipeline",
+                            "record-detail",
+                            "review-triage",
+                            "ledger",
+                            "analytics",
+                            "configuration",
+                            "reading-viewer",
+                            "narrative",
+                            "showcase",
+                            "comparison",
+                            "proof",
+                            "conversion",
+                            "entry",
+                            "state"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "take",
+                      "place"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "take": {
+                        "type": "string",
+                        "const": "module"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$"
+                      },
+                      "families": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "navigation-frame",
+                            "messaging",
+                            "authoring",
+                            "collection",
+                            "pipeline",
+                            "record-detail",
+                            "review-triage",
+                            "ledger",
+                            "analytics",
+                            "configuration",
+                            "reading-viewer",
+                            "narrative",
+                            "showcase",
+                            "comparison",
+                            "proof",
+                            "conversion",
+                            "entry",
+                            "state"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "take"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "take": {
+                        "type": "string",
+                        "const": "component"
+                      },
+                      "job": {
+                        "type": "string",
+                        "enum": [
+                          "main-action",
+                          "quiet-action",
+                          "more-actions",
+                          "pick-view",
+                          "pick-one",
+                          "pick-many",
+                          "switch-on-off",
+                          "enter-text",
+                          "enter-long-text",
+                          "enter-code",
+                          "enter-number",
+                          "pick-date",
+                          "add-file",
+                          "search",
+                          "filter",
+                          "write-prompt",
+                          "go-to-place",
+                          "go-to-page",
+                          "show-path",
+                          "show-steps",
+                          "show-status",
+                          "show-person",
+                          "show-progress",
+                          "show-notice",
+                          "show-nothing-yet",
+                          "list-records",
+                          "compare-records",
+                          "list-facts",
+                          "list-events",
+                          "show-message",
+                          "show-tool-run",
+                          "show-thinking",
+                          "ask-approval",
+                          "show-diff",
+                          "show-code-output",
+                          "show-picture",
+                          "show-chart",
+                          "move-cards",
+                          "edit-document",
+                          "show-map"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "take",
+                      "job"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "count": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "typical": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "lead": {
+                  "type": "string",
+                  "enum": [
+                    "first",
+                    "center",
+                    "chosen"
+                  ]
+                },
+                "gap": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "chip",
+                    "option",
+                    "cell",
+                    "bubble",
+                    "tooltip",
+                    "alert",
+                    "popover",
+                    "card-sm",
+                    "card",
+                    "dialog",
+                    "panel",
+                    "bar",
+                    "tray",
+                    "section",
+                    "page",
+                    "divider",
+                    "title-desc",
+                    "display-desc",
+                    "display-desc-sm",
+                    "label-field",
+                    "label-field-side",
+                    "label-value",
+                    "field-help",
+                    "icon-text",
+                    "icon-text-sm",
+                    "media-text",
+                    "chips",
+                    "buttons",
+                    "buttons-sm",
+                    "button-groups",
+                    "icon-buttons",
+                    "rows",
+                    "text-rows",
+                    "options",
+                    "row-groups",
+                    "fields",
+                    "fieldsets",
+                    "header-items",
+                    "footer-items",
+                    "header-body",
+                    "blocks",
+                    "body-footer",
+                    "bento-tiles",
+                    "tiles",
+                    "cards",
+                    "columns",
+                    "heading-content",
+                    "sections",
+                    "page-sections",
+                    "turns",
+                    "turn-items",
+                    "tool-rows"
+                  ]
+                }
+              },
+              "required": [
+                "min",
+                "typical"
+              ],
+              "additionalProperties": false
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "whenEmpty": {
+              "type": "string",
+              "enum": [
+                "hide",
+                "message",
+                "keep-space"
+              ]
+            },
+            "span": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "atEnd": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "role",
+            "emphasis",
+            "takes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema0"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "stack"
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema0"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "row"
+            },
+            "spread": {
+              "type": "string",
+              "enum": [
+                "start",
+                "between",
+                "center",
+                "end"
+              ]
+            },
+            "wrap": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema0"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "split"
+            },
+            "tracks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collapseBelow": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "px",
+                    "count",
+                    "ratio",
+                    "levels"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "whenNarrow": {
+              "type": "string",
+              "enum": [
+                "stack",
+                "stack-reversed",
+                "keep-focal"
+              ]
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind",
+            "tracks"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema0"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "grid"
+            },
+            "flow": {
+              "type": "string",
+              "enum": [
+                "even",
+                "bento",
+                "masonry"
+              ]
+            },
+            "columns": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "minWidth": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "minWidth"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "collapseBelow": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "px",
+                    "count",
+                    "ratio",
+                    "levels"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind",
+            "flow",
+            "columns"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "__schema1": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "kind": {
+              "type": "string",
+              "const": "slot"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1
+            },
+            "emphasis": {
+              "type": "string",
+              "enum": [
+                "focal",
+                "primary",
+                "supporting",
+                "chrome"
+              ]
+            },
+            "takes": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "take": {
+                          "type": "string",
+                          "const": "module"
+                        },
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "families": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "navigation-frame",
+                              "messaging",
+                              "authoring",
+                              "collection",
+                              "pipeline",
+                              "record-detail",
+                              "review-triage",
+                              "ledger",
+                              "analytics",
+                              "configuration",
+                              "reading-viewer",
+                              "narrative",
+                              "showcase",
+                              "comparison",
+                              "proof",
+                              "conversion",
+                              "entry",
+                              "state"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "take"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "take": {
+                          "type": "string",
+                          "const": "component"
+                        },
+                        "job": {
+                          "type": "string",
+                          "enum": [
+                            "main-action",
+                            "quiet-action",
+                            "more-actions",
+                            "pick-view",
+                            "pick-one",
+                            "pick-many",
+                            "switch-on-off",
+                            "enter-text",
+                            "enter-long-text",
+                            "enter-code",
+                            "enter-number",
+                            "pick-date",
+                            "add-file",
+                            "search",
+                            "filter",
+                            "write-prompt",
+                            "go-to-place",
+                            "go-to-page",
+                            "show-path",
+                            "show-steps",
+                            "show-status",
+                            "show-person",
+                            "show-progress",
+                            "show-notice",
+                            "show-nothing-yet",
+                            "list-records",
+                            "compare-records",
+                            "list-facts",
+                            "list-events",
+                            "show-message",
+                            "show-tool-run",
+                            "show-thinking",
+                            "ask-approval",
+                            "show-diff",
+                            "show-code-output",
+                            "show-picture",
+                            "show-chart",
+                            "move-cards",
+                            "edit-document",
+                            "show-map"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "take",
+                        "job"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "take": {
+                          "type": "string",
+                          "const": "text"
+                        },
+                        "job": {
+                          "type": "string",
+                          "enum": [
+                            "title",
+                            "label",
+                            "description",
+                            "eyebrow",
+                            "body",
+                            "figure",
+                            "caption",
+                            "note"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "take",
+                        "job"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              ],
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "take": {
+                        "type": "string",
+                        "const": "module"
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$"
+                      },
+                      "families": {
+                        "minItems": 1,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "navigation-frame",
+                            "messaging",
+                            "authoring",
+                            "collection",
+                            "pipeline",
+                            "record-detail",
+                            "review-triage",
+                            "ledger",
+                            "analytics",
+                            "configuration",
+                            "reading-viewer",
+                            "narrative",
+                            "showcase",
+                            "comparison",
+                            "proof",
+                            "conversion",
+                            "entry",
+                            "state"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "take"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "take": {
+                        "type": "string",
+                        "const": "component"
+                      },
+                      "job": {
+                        "type": "string",
+                        "enum": [
+                          "main-action",
+                          "quiet-action",
+                          "more-actions",
+                          "pick-view",
+                          "pick-one",
+                          "pick-many",
+                          "switch-on-off",
+                          "enter-text",
+                          "enter-long-text",
+                          "enter-code",
+                          "enter-number",
+                          "pick-date",
+                          "add-file",
+                          "search",
+                          "filter",
+                          "write-prompt",
+                          "go-to-place",
+                          "go-to-page",
+                          "show-path",
+                          "show-steps",
+                          "show-status",
+                          "show-person",
+                          "show-progress",
+                          "show-notice",
+                          "show-nothing-yet",
+                          "list-records",
+                          "compare-records",
+                          "list-facts",
+                          "list-events",
+                          "show-message",
+                          "show-tool-run",
+                          "show-thinking",
+                          "ask-approval",
+                          "show-diff",
+                          "show-code-output",
+                          "show-picture",
+                          "show-chart",
+                          "move-cards",
+                          "edit-document",
+                          "show-map"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "take",
+                      "job"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "take": {
+                        "type": "string",
+                        "const": "text"
+                      },
+                      "job": {
+                        "type": "string",
+                        "enum": [
+                          "title",
+                          "label",
+                          "description",
+                          "eyebrow",
+                          "body",
+                          "figure",
+                          "caption",
+                          "note"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "take",
+                      "job"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "count": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "typical": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "lead": {
+                  "type": "string",
+                  "enum": [
+                    "first",
+                    "center",
+                    "chosen"
+                  ]
+                },
+                "gap": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "chip",
+                    "option",
+                    "cell",
+                    "bubble",
+                    "tooltip",
+                    "alert",
+                    "popover",
+                    "card-sm",
+                    "card",
+                    "dialog",
+                    "panel",
+                    "bar",
+                    "tray",
+                    "section",
+                    "page",
+                    "divider",
+                    "title-desc",
+                    "display-desc",
+                    "display-desc-sm",
+                    "label-field",
+                    "label-field-side",
+                    "label-value",
+                    "field-help",
+                    "icon-text",
+                    "icon-text-sm",
+                    "media-text",
+                    "chips",
+                    "buttons",
+                    "buttons-sm",
+                    "button-groups",
+                    "icon-buttons",
+                    "rows",
+                    "text-rows",
+                    "options",
+                    "row-groups",
+                    "fields",
+                    "fieldsets",
+                    "header-items",
+                    "footer-items",
+                    "header-body",
+                    "blocks",
+                    "body-footer",
+                    "bento-tiles",
+                    "tiles",
+                    "cards",
+                    "columns",
+                    "heading-content",
+                    "sections",
+                    "page-sections",
+                    "turns",
+                    "turn-items",
+                    "tool-rows"
+                  ]
+                }
+              },
+              "required": [
+                "min",
+                "typical"
+              ],
+              "additionalProperties": false
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "whenEmpty": {
+              "type": "string",
+              "enum": [
+                "hide",
+                "message",
+                "keep-space"
+              ]
+            },
+            "span": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "atEnd": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "role",
+            "emphasis",
+            "takes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema1"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "stack"
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema1"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "row"
+            },
+            "spread": {
+              "type": "string",
+              "enum": [
+                "start",
+                "between",
+                "center",
+                "end"
+              ]
+            },
+            "wrap": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema1"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "split"
+            },
+            "tracks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "collapseBelow": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "px",
+                    "count",
+                    "ratio",
+                    "levels"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "whenNarrow": {
+              "type": "string",
+              "enum": [
+                "stack",
+                "stack-reversed",
+                "keep-focal"
+              ]
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind",
+            "tracks"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "surface": {
+              "type": "string",
+              "enum": [
+                "bg-bg",
+                "bg-bg-sunken",
+                "bg-surface",
+                "bg-surface-raised"
+              ]
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "ghost",
+                "soft"
+              ]
+            },
+            "pad": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "xs",
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "full"
+              ]
+            },
+            "border": {
+              "type": "string",
+              "enum": [
+                "none",
+                "hairline",
+                "divider-top",
+                "divider-bottom",
+                "concentric-tray"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "measure-narrow",
+                "measure-body",
+                "measure-prose",
+                "none"
+              ]
+            },
+            "typography": {
+              "type": "string",
+              "pattern": "^TL3-\\d+$"
+            },
+            "grow": {
+              "type": "boolean"
+            },
+            "ownScroll": {
+              "type": "boolean"
+            },
+            "sticky": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gap": {
+              "type": "string",
+              "enum": [
+                "none",
+                "chip",
+                "option",
+                "cell",
+                "bubble",
+                "tooltip",
+                "alert",
+                "popover",
+                "card-sm",
+                "card",
+                "dialog",
+                "panel",
+                "bar",
+                "tray",
+                "section",
+                "page",
+                "divider",
+                "title-desc",
+                "display-desc",
+                "display-desc-sm",
+                "label-field",
+                "label-field-side",
+                "label-value",
+                "field-help",
+                "icon-text",
+                "icon-text-sm",
+                "media-text",
+                "chips",
+                "buttons",
+                "buttons-sm",
+                "button-groups",
+                "icon-buttons",
+                "rows",
+                "text-rows",
+                "options",
+                "row-groups",
+                "fields",
+                "fieldsets",
+                "header-items",
+                "footer-items",
+                "header-body",
+                "blocks",
+                "body-footer",
+                "bento-tiles",
+                "tiles",
+                "cards",
+                "columns",
+                "heading-content",
+                "sections",
+                "page-sections",
+                "turns",
+                "turn-items",
+                "tool-rows"
+              ]
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end",
+                "stretch",
+                "baseline"
+              ]
+            },
+            "children": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/__schema1"
+                }
+              ],
+              "items": {
+                "$ref": "#/$defs/__schema1"
+              },
+              "minItems": 1
+            },
+            "kind": {
+              "type": "string",
+              "const": "grid"
+            },
+            "flow": {
+              "type": "string",
+              "enum": [
+                "even",
+                "bento",
+                "masonry"
+              ]
+            },
+            "columns": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "minWidth": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "minWidth"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "collapseBelow": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "px",
+                    "count",
+                    "ratio",
+                    "levels"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "gap",
+            "children",
+            "kind",
+            "flow",
+            "columns"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "title": "Caustic archetype: one frame, section or module",
+  "version": "2.0.0-alpha.3"
 }

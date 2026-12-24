@@ -284,7 +284,29 @@ const hasSlot = (a: UnitArchetype, id: string): boolean =>
   slotsOf(a.layout).some(({ slot }) => slot.id === id);
 const slotIds = (a: UnitArchetype): string => orList(slotsOf(a.layout).map(({ slot }) => slot.id));
 
+/** What a slot takes, in the words of its fills: `section at page (analytics)`, `module choice-offer`, `main-action`. */
+const fillText = (fill: AnyFill): string => {
+  if (!asksForArchetype(fill)) return fill.job;
+  const unit = fill.take === 'section' ? `section at ${fill.place}` : fill.take;
+  if (fill.id !== undefined) return `${unit} ${fill.id}`;
+  return fill.families ? `${unit} (${fill.families.join(', ')})` : `any ${unit}`;
+};
+
+/** A mix that puts one archetype in a slot of another only holds when that slot takes it. */
+function notTaken(
+  lib: UnitLibrary,
+  host: UnitArchetype,
+  slotId: string,
+  child: UnitArchetype,
+): string | undefined {
+  const slot = slotsOf(host.layout).find((s) => s.slot.id === slotId)?.slot;
+  if (!slot || slot.takes.some((f) => slotCandidates(lib, f, host).includes(child.id)))
+    return undefined;
+  return `"${host.id}.${slotId}" does not take "${child.id}"; it takes ${orList(slot.takes.map(fillText))}, so add a fill for it or drop the mix`;
+}
+
 function mixProblems(
+  lib: UnitLibrary,
   a: UnitArchetype,
   mix: ArchetypeMixRule,
   byId: ReadonlyMap<string, UnitArchetype>,
@@ -310,10 +332,14 @@ function mixProblems(
   if (mix.relation === 'contains') {
     if (!hasSlot(a, slot))
       out.push(`"${a.id}" has no slot "${slot}" to contain it; use ${slotIds(a)}`);
+    const problem = target && target.id !== a.id ? notTaken(lib, a, slot, target) : undefined;
+    if (problem) out.push(problem);
   } else if (mix.relation === 'nest-inside') {
     const { withFamily } = mix;
     if (target && !hasSlot(target, slot))
       out.push(`"${target.id}" has no slot "${slot}" to stand in; use ${slotIds(target)}`);
+    const problem = target && target.id !== a.id ? notTaken(lib, target, slot, a) : undefined;
+    if (problem) out.push(problem);
     if (
       withFamily !== undefined &&
       ![...byId.values()].some(
@@ -437,7 +463,7 @@ export function unitProblems(lib: UnitLibrary): string[] {
       at('secondaryFamilies', [`"${f}" is listed twice or is the main family; remove it`]);
     for (const k of repeated(a.keywords.map((word) => word.trim().toLowerCase())))
       at('keywords', [`"${k}" is listed twice; remove one`]);
-    for (const [i, mix] of a.mixes.entries()) at(`mixes[${i}]`, mixProblems(a, mix, byId));
+    for (const [i, mix] of a.mixes.entries()) at(`mixes[${i}]`, mixProblems(lib, a, mix, byId));
     const mixKeys = a.mixes.map(
       (m) => `${m.with ?? m.withFamily ?? ''} (${[m.relation, m.slot].filter(Boolean).join(', ')})`,
     );

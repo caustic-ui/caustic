@@ -21,16 +21,16 @@ Every command takes `--json`, which writes structured output to stdout. Text out
 | Command | What it does |
 |---|---|
 | `npx @caustic-ui/cli` | Catalog status and the next commands to run. |
-| `npx @caustic-ui/cli discover [--scope core\|studio\|all] [--category c]` | Compact map of components grouped by category plus Hop 0 Archetype Super-Graph. |
-| `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--surface m] [--density d] [--scroll s] [--after id] [--before id] [--inside id] [--slot s] [--q text] [--limit n]` | Hop 1 faceted filter and graph-neighbor walk across the Archetype Knowledge Graph. |
-| `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Hop 2 assemble multi-band or slot-nested Zone Blueprints with transition boundaries, rhythm checks, and layout primitives. |
+| `npx @caustic-ui/cli discover [--scope core\|studio\|all] [--category c]` | Every frame, section and module, and the components by category, one line each. |
+| `npx @caustic-ui/cli archetypes [--unit frame\|section\|module] [--place page\|pane\|overlay] [--family f] [--surface m] [--density d] [--scroll s] [--after id] [--before id] [--inside id] [--slot s] [--q text] [--limit n]` | Finds archetypes by unit, by the place a section may stand, by family or words, by what follows or precedes them, or by the slot they can stand in (`--inside contextual-product-shell --slot inspector-pane`). What clashes there comes last and says why. |
+| `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Puts archetypes and components together: the layout, what parts neighbours, and what does not fit. A slot takes a section, a module or a component (`--slot data-grid=table`); slots left open keep their recommendation. Exits 1 on an error. |
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | All components, one line each. `--tree` groups them by category. |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c] [--limit n]` | Ranks components for a need written in plain words, each with its category, and lists alternatives under "also consider". `--category` filters results strictly to that category. |
 | `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid] [--limit n]` | Searches the 330 MIT icons exported from `@caustic-ui/react/icons` (by name, kebab slug, tags, category, domain, or Optical Solid support), or prints the category/domain summary when bare. |
-| `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Component detail. `brief` gives the intent, category, import line and parts. `api` adds props, sub-part props, defaults, flags, pairs, consider, guidance and the label requirement. `full` adds prop descriptions and part anatomy. Takes ids (`segmented-control`) or export names (`SegmentedControlItem`). |
+| `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | For an archetype: its layout with a pick for every slot, where it can stand, and its method (why it has this shape, what to keep, what may vary, and what happens with little, much, long or no content and in a narrow window). For a component: `brief` gives the intent, category, import line and parts. `api` adds props, sub-part props, defaults, flags, pairs, consider, guidance and the label requirement. `full` adds prop descriptions and part anatomy. Takes ids (`segmented-control`) or export names (`SegmentedControlItem`). |
 | `npx @caustic-ui/cli tokens [group] [--values [--theme light\|dark]]` | Token utilities by group (`color`, `size`, `spacing`, `radius`, `shadow`, `text`, `font`, `motion`, `tracking`, `blur`, `breakpoint`, `z`, `opacity`, `material`). `--values` lists semantic color, elevation (shadow), motion (UI durations + springs), and IR numeric scales (`--values scales`), with every space role and `surface-inset-*` in compact, default and spacious density. Values your app's theme changes are printed with the default (see [Your theme](#your-theme)). |
 | `npx @caustic-ui/cli prompt <id> [--no-source] [--registry dir]` | One prompt that installs and fits a component. It includes the component's source when copied into the app via `add` or read from `--registry`; `--no-source` leaves the source out. |
-| `npx @caustic-ui/cli plan "<requirement>"` | A compositional screen plan for a requirement: Grammar Archetypes, category-grouped components, install commands and prompts. When no archetype covers the requirement it says so and lists up to three similar ones apart. |
+| `npx @caustic-ui/cli plan "<requirement>"` | What to build for a requirement: a frame when it needs one, the sections, and for every slot the first pick with the reason, what else fits, how many, and what stays when it is empty; modules are laid out inside. A request about one item gets the module alone. When no archetype covers the requirement it says so and lists up to three similar ones apart. |
 | `npx @caustic-ui/cli info` | Installed versions, catalog digest, IR fingerprint, token count and the installed skill. |
 | `npx @caustic-ui/cli docs guide` | The bundled guide document as plain text. |
 | `npx @caustic-ui/cli grammar [domain]` | Prints machine-readable Design Grammar v2, all of it or one domain (`npx @caustic-ui/cli --help` lists the domains), with the sizes of your app's theme beside the defaults (see [Your theme](#your-theme)). |
@@ -137,7 +137,7 @@ a11y: needs an accessible name (aria-label, aria-labelledby or label)
 
 $ npx @caustic-ui/cli info
 ...
-catalog: 2.0.0-alpha.3, 118 components, 14 archetypes
+catalog: 2.0.0-alpha.3, 118 components, 28 archetypes
   built from @caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3
 ...
 tokens: Caustic 2.0.0-alpha.3, 126 semantic tokens, package 2.0.0-alpha.3
@@ -155,12 +155,15 @@ The `audit` tool uses the Playwright installed in the project the server runs in
 
 `npx @caustic-ui/cli docs guide` prints the bundled agent guide as plain text.
 `npx @caustic-ui/cli init --client <client>` writes the Caustic block and the MCP entry for an agent client (see the table
-above). The installed skill covers the sequence: route a need with `find`, read the details with `show --depth api`,
+above). The installed skill covers the sequence: plan the screen with `plan`, route a single need with `find`, read the details with `show --depth api`,
 write the code with the token utilities from `tokens`, then run `check` on the code and `audit` on the running app.
 
 ## Environment variables
 
 - `CAUSTIC_CATALOG`: path to another `catalog.json` build. The default is the catalog that `@caustic-ui/catalog` ships.
+- `CAUSTIC_ARCHETYPE_PACKS`: archetype pack files merged over the core archetypes, separated like `PATH`. A pack is
+  `{ "name": "...", "archetypes": [...] }`; each archetype follows `@caustic-ui/catalog/archetype.schema.json` and the
+  rules of the core ones. Every answer names the pack an archetype comes from.
 - `CAUSTIC_REGISTRY`: registry location for `add`, `diff` and `update`, in place of the one in `caustic.json`. `prompt`
   reads component source from it too.
 - `CAUSTIC_REGISTRY_TOKEN`: token for a registry that needs one. `add`, `diff` and `update` send it as

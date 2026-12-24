@@ -39,8 +39,8 @@ Read a reference only when the step below sends you to it.
 
 ## Workflow
 
-1. **Discover & Navigate (3-Hop Archetype Graph).** Run `npx @caustic-ui/cli discover` for a zero-blindspot map of core components by category and the Hop 0 Archetype Super-Graph (14 functional families across `app-frame`, `solo-screen`, `section`, `panel` tiers). Then run `npx @caustic-ui/cli archetypes --family <f> [--tier t] [--after id] [--inside id]` (Hop 1) to pick exact archetype IDs, and `npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id1,id2]` (Hop 2) to get multi-band / nested Zone Blueprints, transition boundaries, rhythm checks, and derived layout primitives (or `npx @caustic-ui/cli plan "<requirement>"` for single-pass lexical matching). Inspect `npx @caustic-ui/cli grammar` (M1/M2/M3 surface modes, Ink-first, role-named spacing, Card Soup ban).
-2. **Route.** For any need inside a region, `npx @caustic-ui/cli find "<need>"` ranks fitting components;
+1. **Plan.** Run `npx @caustic-ui/cli plan "<requirement>"` with the request in plain English words. It returns a frame only when the request needs one, the sections, and for every slot the first pick with the reason, what else fits, how many, and what stays when it is empty; modules are laid out inside. Ask for one section or one item and you get only that. Build the layout as printed: the group kinds, the `gap-*` and `p-*` names, and the component in `[ ]` that builds a group. `npx @caustic-ui/cli show <archetype id>` adds the method: why it has this shape, what to keep, what may vary, and what happens with little, much, long or no content and in a narrow window. To change a pick, run `npx @caustic-ui/cli compose <id…> --slot <slot>=<id>` and fix what its diagnostics say. When `plan` says that nothing covers the request, build from components (step 2) and `npx @caustic-ui/cli grammar` (M1/M2/M3 surface modes, Ink-first, role-named spacing, Card Soup ban); do not force a similar archetype on it.
+2. **Route.** For a need no slot of the plan covers, `npx @caustic-ui/cli find "<need>"` ranks fitting components;
    `npx @caustic-ui/cli list --tree` shows the set by category.
    Narrow with `--scope core|studio|all`, `--category`. → [reference/routing.md](reference/routing.md)
 3. **Expand.** Run `npx @caustic-ui/cli show <id…> --depth api` for all chosen components to get full Root **and Compound Sub-part** props, defaults, `labelRequired`, guidance, and `consider` alternatives before writing JSX.
@@ -62,7 +62,7 @@ Read a reference only when the step below sends you to it.
 
 **Panes.** Panes of a workspace touch and share one hairline, their headers have the height of the application header, and each pane has one entry. At desktop widths the main navigation and the search stay visible (`npx @caustic-ui/cli grammar page-layout`).
 
-**Units.** A screen has four units. Ask in order, and the first yes names the unit: cannot be split further, or its parts work as one body (component); divides the whole window into places (frame); a purpose of the screen is gone without it (section); one item less without it (module). A pane or an overlay is a place, not a unit. Archetypes still carry a `tier`: `app-frame` and `solo-screen` are frames, `section` and `panel` are sections. The `jobs` line of `npx @caustic-ui/cli show <id>` says what a component can do at a place, the main job first.
+**Units.** A screen has four units. Ask in order, and the first yes names the unit: cannot be split further, or its parts work as one body (component); divides the whole window into places (frame); a purpose of the screen is gone without it (section); one item less without it (module). A pane or an overlay is a place, not a unit. Filter archetypes with `npx @caustic-ui/cli archetypes --unit <unit>`. The `jobs` line of `npx @caustic-ui/cli show <id>` says what a component can do at a place, the main job first.
 
 Keep the loop small: route and expand only what the current region needs, and check before you critique.
 
@@ -71,14 +71,14 @@ Keep the loop small: route and expand only what the current region needs, and ch
 | Command | What it gives | Read |
 |---|---|---|
 | `npx @caustic-ui/cli info [--json]` | Installed packages and versions, catalog digest, IR fingerprint, tokens version, skill version. Run it first | this file |
-| `npx @caustic-ui/cli discover [--scope core\|studio\|all] [--category c]` | Ultra-compact map of components by category + Hop 0 Archetype Super-Graph | [routing](reference/routing.md) |
-| `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--surface m] [--density d] [--scroll s] [--after id] [--inside id] [--limit n]` | Hop 1 faceted filter & graph-neighbor walk over archetypes | [routing](reference/routing.md) |
-| `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Hop 2 assemble multi-band or nested blueprints with transition boundaries and diagnostics | [routing](reference/routing.md) |
-| `npx @caustic-ui/cli plan "<requirement>" [--json]` | Legacy single-pass lexical planner: Grammar Archetypes and category-grouped components | this file |
+| `npx @caustic-ui/cli plan "<requirement>" [--json]` | What to build: a frame when needed, the sections, and a pick for every slot with the reason. Start here | this file |
+| `npx @caustic-ui/cli discover [--scope core\|studio\|all] [--category c]` | Every frame, section, module and component in one line each | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli archetypes [--unit frame\|section\|module] [--place page\|pane\|overlay] [--family f] [--surface m] [--density d] [--scroll s] [--after id] [--inside id] [--limit n]` | Archetypes by what they are, what they follow, or the slot they can stand in | [routing](reference/routing.md) |
+| `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Your own choice of archetypes, modules and components put together, and what does not fit | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | Every component, one line each (id, category, intent) | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c]` | Ranked fits for a need, plus "also consider" siblings | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]` | Search 330 MIT icons exported from `@caustic-ui/react/icons` (never hand-code `<svg>`) | [composition](reference/composition.md) |
-| `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent and jobs -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
+| `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | A component: intent and jobs -> Root & Compound Sub-part props -> full descriptions & anatomy. An archetype: its layout, a pick for every slot, and its method | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli grammar [domain]` | design grammar by domain (run it without a domain for the list) | this file |
 | `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli tokens --values [group\|scales]` | Semantic colors (light/dark), elevation/shadow, motion (UI durations + springs), and IR numeric scales with every space role in compact, default and spacious density. Sizes and colours your app's theme changes show both values, as `grammar` does | [tokens](reference/tokens.md) |
@@ -123,5 +123,5 @@ If the brief asks for one of these, build it and keep it. If it does not, pick d
 
 ## Output
 
-When you finish, say which Composition Archetypes you used, any component you adapted beyond its usual intent and why, and the
+When you finish, say which archetypes you used, any component you adapted beyond its usual intent and why, and the
 last `npx @caustic-ui/cli check` and `npx @caustic-ui/cli audit` summaries (or say that the app was not running).

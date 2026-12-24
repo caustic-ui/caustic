@@ -132,7 +132,7 @@ export function renderConstitution(g: DesignGrammar): readonly string[] {
     spacingRule(g),
     typographyRule(g),
     'Layout primitives (prefer Caustic primitives and `@container` queries over custom `.grid-cols-*` or `md:` viewport breakpoints; reserve hand-written grids for fixed-track UI or PL6 bespoke compositions): `AppShell`, `PageContainer`, `SplitLayout`, `ResizableSplit`, `AutoGrid`, `BentoGrid`, `MasonryGrid`, `Switcher`, `Cover`, `AspectFrame`, `ScrollRail`, `OverflowCluster`.',
-    'Workflow (Progressive Disclosure): Discover families/categories (`discover`) -> traverse archetypes (`archetypes` / `compose`) or plan (`plan`) -> inspect full Root + Sub-part props (`show`) -> consult Grammar details (`grammar`) -> verify the code (`check`) and the running screen (`audit`).',
+    'Workflow (Progressive Disclosure): Plan the screen (`plan`: a frame when it needs one, its sections, a pick for every slot), or look around (`discover`, `archetypes`, `find`) -> change a pick and see what does not fit (`compose`) -> read an archetype in full or the Root + Sub-part props of a component (`show`) -> consult Grammar details (`grammar`) -> verify the code (`check`) and the running screen (`audit`).',
   ];
 }
 

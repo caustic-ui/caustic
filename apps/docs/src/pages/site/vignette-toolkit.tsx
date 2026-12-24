@@ -36,11 +36,11 @@ const STEPS: readonly StoryStep[] = [
   },
   {
     title: 'Archetypes',
-    note: `It filters the ${SITE_META.archetypeCount} screen archetypes for the layout that fits, instead of guessing one.`,
+    note: `It filters the ${SITE_META.archetypeCount} archetypes for the layout that fits, instead of guessing one.`,
   },
   {
     title: 'Compose',
-    note: 'Zones, rhythm and the seams between bands are laid down from the archetypes.',
+    note: 'Slots, spacing and the seams between sections are laid down from the archetypes.',
   },
   {
     title: 'Components',

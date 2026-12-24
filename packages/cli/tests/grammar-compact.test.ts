@@ -155,7 +155,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     return JSON.parse(body);
   }
 
-  void it('keeps grammar.md complete with Domains A-K, Mood Invariants (6), 3-Hop pointers, and Creative Anti-Patterns (25)', () => {
+  void it('keeps grammar.md complete with Domains A-K, Mood Invariants (6), pointers to the archetype commands, and Creative Anti-Patterns (25)', () => {
     const md = readFileSync(grammarMdPath, 'utf8');
     const bytes = Buffer.byteLength(md, 'utf8');
     const data = asRecord(JSON.parse(readFileSync(grammarJsonPath, 'utf8')), 'grammar.json');
@@ -196,16 +196,16 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
       '## Domain J: Disclosure Law (DL1-DL3)',
       '## Domain K: Page Layout & Shell Policies (PL1-PL9)',
       '### Mood Invariants (6)',
-      `### Generative Composition Archetypes (${archetypeCount})`,
+      `### Archetypes (${archetypeCount})`,
       '### Creative Anti-Patterns (25)',
     ]) {
       assert.ok(md.includes(heading), `grammar.md missing heading: ${heading}`);
     }
 
-    assert.match(md, /Hop 0 \(Super-Graph\)/);
-    assert.match(md, /Hop 1 \(Filter & Graph Walk\)/);
-    assert.match(md, /Hop 2 \(Compose & Slot Tree\)/);
-    assert.match(md, /\| Family \| Count \| Primary Tiers \| Archetype IDs \|/);
+    for (const command of ['plan', 'archetypes', 'show', 'compose'])
+      assert.ok(md.includes(`npx @caustic-ui/cli ${command} `), command);
+    assert.match(md, /\| Family \| Frames \| Sections \| Modules \|/);
+    assert.doesNotMatch(md, /\bHop \d|app-frame|solo-screen/);
     assert.match(md, /\*\*Monochrome ink first\*\* \(`monochrome-ink-first`\)\./);
     assert.match(md, /\*\*Decorative Chromaticity\*\* \(`decorative-chromaticity`\)/);
 
@@ -214,12 +214,6 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
       /^#### /m,
       'grammar.md must not emit full inline archetype subsections',
     );
-    assert.doesNotMatch(
-      md,
-      /\| Archetype \| Tier \| Family \| Mode \| Width \| Topology \| Pairings \|/,
-    );
-    assert.doesNotMatch(md, /- \*\*Spatial signature:\*\*/);
-    assert.doesNotMatch(md, /- \*\*Zones:\*\*/);
     assert.doesNotMatch(md, /- \*\*Mixes:\*\*/);
 
     // Completeness. Table cells escape `|`, so compare against the unescaped text.
@@ -235,7 +229,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
       if (path.startsWith('clauseChecks.') || UNPRINTED_KEYS.some((k) => k.test(path))) continue;
       need(String(leaf), path);
     }
-    // Every archetype and its family (the roster itself stays behind the 3-hop lookup).
+    // Every archetype and its family (the roster itself stays behind the commands).
     for (const item of archetypes) {
       const a = asRecord(item, 'archetype');
       need(`\`${String(a.id)}\``, 'archetype id');
@@ -371,7 +365,10 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.equal('archetypes' in fullComp, false);
     assert.equal(fullComp.archetypeCount, rawArchetypes.length);
     assert.deepEqual(fullComp.archetypeFamilyCounts, expectedFamilies);
-    assert.equal(fullComp.archetypeLookup, 'npx @caustic-ui/cli archetypes --family <f>');
+    assert.equal(
+      fullComp.archetypeLookup,
+      'npx @caustic-ui/cli archetypes --unit frame|section|module',
+    );
     assert.deepEqual(fullComp.moodInvariants, rawComp.moodInvariants);
     assert.deepEqual(fullComp.antiPatterns, rawComp.antiPatterns);
     assert.equal(asArray(fullComp.moodInvariants, 'moodInvariants').length, 6);
@@ -413,7 +410,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
         asRecord(asRecord(mcpFullJson, 'mcpFullJson').domains, 'domains').composition,
         'comp',
       ).archetypeLookup,
-      'list_archetypes / compose_archetypes',
+      'plan / list_archetypes / component_info',
     );
     assert.deepEqual(normalizeLookup(cliFullJson), normalizeLookup(mcpFullJson));
 
@@ -445,7 +442,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
           false,
           'MCP grammar(composition) must omit archetypes',
         );
-        assert.equal(mcpComp.archetypeLookup, 'list_archetypes / compose_archetypes');
+        assert.equal(mcpComp.archetypeLookup, 'plan / list_archetypes / component_info');
         assert.equal(asArray(mcpComp.moodInvariants, 'moodInvariants').length, 6);
         assert.equal(asArray(mcpComp.antiPatterns, 'antiPatterns').length, 25);
       }
@@ -466,8 +463,11 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
 
     assert.equal('archetypes' in cliComp, false);
     assert.equal('archetypes' in mcpComp, false);
-    assert.equal(cliComp.archetypeLookup, 'npx @caustic-ui/cli archetypes --family <f>');
-    assert.equal(mcpComp.archetypeLookup, 'list_archetypes / compose_archetypes');
+    assert.equal(
+      cliComp.archetypeLookup,
+      'npx @caustic-ui/cli archetypes --unit frame|section|module',
+    );
+    assert.equal(mcpComp.archetypeLookup, 'plan / list_archetypes / component_info');
     assert.deepEqual(compactGrammar(cliCompact, 'cli'), cliCompact);
     assert.deepEqual(compactGrammar(mcpCompact, 'mcp'), mcpCompact);
   });

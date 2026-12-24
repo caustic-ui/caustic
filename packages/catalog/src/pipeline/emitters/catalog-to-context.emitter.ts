@@ -18,7 +18,7 @@ export const AGENT_HEADER: string[] = [
   '',
   'Read this before you write code with Caustic.',
   '',
-  `1. **Discover and route first.** Start with ${code('npx @caustic-ui/cli discover')} (Hop 0) -> ${code('npx @caustic-ui/cli archetypes --family <f>')} (Hop 1) -> ${code('npx @caustic-ui/cli compose <id…>')} (Hop 2), or ${code('npx @caustic-ui/cli find "<need>"')} / ${code('npx @caustic-ui/cli plan "<requirement>"')}. Run ${code('npx @caustic-ui/cli info')} once at the start of a session for installed versions.`,
+  `1. **Plan first.** Start with ${code('npx @caustic-ui/cli plan "<requirement>"')}: a frame when the request needs one, the sections, and for every slot what to put there and why. ${code('npx @caustic-ui/cli find "<need>"')} ranks components for one place, and ${code('npx @caustic-ui/cli discover')} lists everything. Run ${code('npx @caustic-ui/cli info')} once at the start of a session for installed versions.`,
   `2. **Inspect full component + sub-part contracts.** Run ${code('npx @caustic-ui/cli show <id> --depth api')} before writing JSX so every root and compound part prop, variant, and default is verified.`,
   `3. **Describe the need as a task, not as a widget name**, then compare candidates using "When not to use" (${code('consider')}). See ${link('Choosing', 'guide.md#choosing')}.`,
   `4. **Follow the Design Constitution & token utilities only** (never literal colors/lengths or ${code('dark:')} variants; token values are via ${code('npx @caustic-ui/cli tokens --values')} and ${link('grammar.md', 'grammar.md')}):`,

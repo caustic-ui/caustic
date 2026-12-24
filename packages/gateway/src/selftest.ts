@@ -24,8 +24,10 @@ import {
   componentNameProblems,
   designGrammar,
   emphasisTableProblems,
-  validateArchetypeSpaceRoles,
-  type ArchetypeZone,
+  jobsByComponent,
+  loadCatalog,
+  unitProblems,
+  type UnitArchetype,
 } from '@caustic-ui/catalog';
 import { twCompiler } from './tw.ts';
 import { RULES as EMPHASIS_RULES } from './checks/emphasis-language.ts';
@@ -1455,14 +1457,16 @@ const values = (compact: number, def: number, spacious: number) => ({
   spacious,
 });
 const ARCHETYPES = designGrammar.domains.composition.archetypes;
-/** The G-6 problems of the first core archetype with its first zone changed. */
-const withFirstZone = (change: Pick<ArchetypeZone, 'pad' | 'border'>): string[] =>
-  ARCHETYPES.slice(0, 1).flatMap((a) =>
-    validateArchetypeSpaceRoles({
-      ...a,
-      zones: a.zones.map((zone, i) => (i === 0 ? { ...zone, ...change } : zone)),
-    }),
-  );
+/** The space and emphasis problems of a set, without what the text of an archetype may get wrong. */
+const unitGate = (archetypes: readonly UnitArchetype[]): string[] =>
+  unitProblems({ archetypes, jobs: jobsByComponent(loadCatalog()) });
+/** The G-6 problems of the first module that holds no other, with the box around it changed. */
+const withOuterBox = (change: Pick<UnitArchetype['layout'], 'pad' | 'border'>): string[] =>
+  ARCHETYPES.flatMap((a): UnitArchetype[] =>
+    a.unit === 'module' ? [{ ...a, mixes: [], layout: { ...a.layout, ...change } }] : [],
+  )
+    .slice(0, 1)
+    .flatMap((a) => unitGate([a]).filter((p) => p.includes(': pad is ')));
 const gateCases: { gate: string; name: string; problems: string[]; expect: 'catch' | 'pass' }[] = [
   {
     gate: 'G-9',
@@ -1580,31 +1584,31 @@ const gateCases: { gate: string; name: string; problems: string[]; expect: 'catc
   {
     gate: 'G-6',
     name: `${ARCHETYPES.length} core archetypes take the space role of each relationship`,
-    problems: ARCHETYPES.flatMap(validateArchetypeSpaceRoles),
+    problems: unitGate(ARCHETYPES),
     expect: 'pass',
   },
   {
     gate: 'G-6',
     name: 'a region padded with the inset of a chip',
-    problems: withFirstZone({ pad: 'chip', border: 'none' }),
+    problems: withOuterBox({ pad: 'chip', border: 'none' }),
     expect: 'catch',
   },
   {
     gate: 'G-6',
     name: 'a tray padded like a card',
-    problems: withFirstZone({ pad: 'card', border: 'concentric-tray' }),
+    problems: withOuterBox({ pad: 'card', border: 'concentric-tray' }),
     expect: 'catch',
   },
   {
     gate: 'G-6',
     name: 'a bar inset on a region without a rule',
-    problems: withFirstZone({ pad: 'bar', border: 'none' }),
+    problems: withOuterBox({ pad: 'bar', border: 'none' }),
     expect: 'catch',
   },
   {
     gate: 'G-6',
     name: 'the same bar inset on a ruled band',
-    problems: withFirstZone({ pad: 'bar', border: 'divider-bottom' }),
+    problems: withOuterBox({ pad: 'bar', border: 'divider-bottom' }),
     expect: 'pass',
   },
   {

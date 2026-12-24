@@ -1,8 +1,8 @@
-// Top-Down Faceted Archetype Knowledge Graph: build IR integrity, 3-Hop engine, and CLI commands.
+// Frames, sections and modules: the compiled graph, the queries, composing, showing, packs, and the rules of a set.
 //   pnpm -s test:catalog
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -13,6 +13,7 @@ import {
   METHOD_CASES,
   UnitArchetypeSchema,
   UNIT_ARCHETYPES,
+  buildArchetypeGraph,
   checkRuleIdsByScopes,
   componentNameProblems,
   composeArchetypes,
@@ -37,13 +38,14 @@ import {
 } from '@caustic-ui/catalog';
 import {
   ArchetypeOverlayError,
+  coreArchetypes,
   overlayArchetypePacks,
   runCompose,
   type ArchetypePack,
 } from '../src/archetypes.ts';
 import { discover, discoverLines } from '../src/discover.ts';
-import { graphForCatalog } from '../src/info.ts';
 import { testCatalog } from './check/cli.ts';
+import { PACK_ARCHETYPES } from './support/pack.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '../../..');
@@ -58,487 +60,347 @@ const runCli = (...args: string[]) =>
     cwd: repo,
   });
 
-void describe('compiled archetype-graph.json integrity', () => {
-  void it('indexes every catalog archetype with zero duplicate signatures', () => {
+const setOf = (archetypes: readonly UnitArchetype[], jobs: UnitLibrary['jobs']) => {
+  const lib: UnitLibrary = { archetypes, jobs };
+  return { lib, graph: buildArchetypeGraph(lib, '0', 'test') };
+};
+const core = coreArchetypes(catalog);
+const ids = (opts: Parameters<typeof queryArchetypes>[1]) =>
+  queryArchetypes(graph, { limit: 100, ...opts }).matches.map((m) => m.node.id);
+/** The archetypes of a bundle, or the whole of it when it is about nothing else. */
+const inBundle = (name: string): unknown[] => {
+  const bundle: unknown = JSON.parse(readFileSync(join(dirname(graphPath), name), 'utf8'));
+  return typeof bundle === 'object' && bundle !== null
+    ? [Reflect.get(bundle, 'archetypes') ?? bundle]
+    : [];
+};
+/** The problems that keep packs from being merged. */
+const rejected = (packs: ArchetypePack[], from = catalog): string[] => {
+  try {
+    overlayArchetypePacks(from, packs);
+  } catch (e) {
+    if (e instanceof ArchetypeOverlayError) return [...e.problems];
+    throw e;
+  }
+  return [];
+};
+const inside = (id: string) =>
+  ({
+    with: id,
+    slot: 'price',
+    relation: 'contains',
+    boundary: 'space-only',
+    note: 'In.',
+  }) as const;
+
+void describe('compiled archetype-graph.json', () => {
+  void it('has one node per archetype and no two with one family and one layout', () => {
     assert.equal(graph.totalArchetypes, catalog.archetypes.length);
-    assert.equal(Object.keys(graph.nodes).length, catalog.archetypes.length);
     assert.deepEqual(graph.duplicateSignatures, []);
     for (const a of catalog.archetypes) {
       const node = graph.nodes[a.id];
       assert.ok(node, `missing graph node for ${a.id}`);
-      assert.equal(node.tier, a.tier);
+      assert.equal(node.unit, a.unit);
       assert.equal(node.family, a.family);
-      assert.equal(node.topologyKind, a.topology.kind);
+      assert.deepEqual(node.places, a.unit === 'section' ? a.places : []);
+      assert.deepEqual(
+        node.slots,
+        slotsOf(a.layout).map(({ slot }) => slot.id),
+      );
+    }
+    assert.deepEqual(graph, core.graph, 'the CLI builds the same graph from catalog.json');
+  });
+
+  void it('says what stands where from what the slots take, in both directions', () => {
+    const lib = { archetypes: catalog.archetypes, jobs: jobsByComponent(catalog) };
+    for (const host of catalog.archetypes) {
+      const fits = slotFits(lib, host).filter((f) => f.take !== 'text');
+      const listed = Object.entries(graph.slots[host.id] ?? {}).flatMap(([slot, entry]) =>
+        entry.fits.map((f) => ({ slot, id: f.id, clashes: f.clashes ?? [] })),
+      );
+      assert.deepEqual(
+        listed,
+        fits.map((f) => ({ slot: f.slot, id: f.id, clashes: f.clashes.map((c) => c.message) })),
+        host.id,
+      );
+      for (const { slot, id } of listed)
+        assert.ok(
+          graph.standsIn[id]?.includes(`${host.id}.${slot}`),
+          `${id} in ${host.id}.${slot}`,
+        );
     }
   });
 
-  void it('normalizes contains vs nest-inside directionality without mutual cyclic contains edges', () => {
-    const shellOut = graph.adj.out['contextual-product-shell'] ?? [];
-    assert.ok(
-      shellOut.some(
-        (e) =>
-          e.target === 'recessed-metric-well' && e.kind === 'contains' && e.slot === 'work-stage',
-      ),
-      'app-frame contains section in work-stage',
+  void it('sees a contains pair from both sides, never as a circle', () => {
+    const contains = Object.entries(graph.adj.out).flatMap(([host, edges]) =>
+      edges
+        .filter((e) => e.kind === 'contains')
+        .map(({ target, slot }) => ({ host, target, slot })),
     );
-    const metricIn = graph.adj.in['recessed-metric-well'] ?? [];
-    assert.ok(
-      metricIn.some((e) => e.target === 'contextual-product-shell' && e.kind === 'nested-in'),
-      'section sees host app-frame in adj.in as nested-in',
-    );
-    for (const [hostId, edges] of Object.entries(graph.adj.out)) {
-      for (const e of edges) {
-        if (e.kind !== 'contains') continue;
-        const rev = (graph.adj.out[e.target] ?? []).some(
-          (re) => re.kind === 'contains' && re.target === hostId,
-        );
-        assert.equal(rev, false, `unexpected cyclic contains between ${hostId} and ${e.target}`);
-      }
+    assert.ok(contains.length > 0);
+    for (const { host, target, slot } of contains) {
+      assert.ok(graph.adj.in[target]?.some((e) => e.target === host && e.kind === 'nested-in'));
+      assert.ok(
+        !graph.adj.out[target]?.some((e) => e.kind === 'contains' && e.target === host),
+        `${host} and ${target} contain each other`,
+      );
+      if (slot) assert.ok(graph.slots[host]?.[slot]?.fits.some((f) => f.id === target));
+    }
+  });
+
+  void it('leaves nothing of the old form in any bundle', () => {
+    const keys = (v: unknown): string[] =>
+      Array.isArray(v)
+        ? v.flatMap(keys)
+        : typeof v === 'object' && v !== null
+          ? Object.keys(v).concat(Object.values(v).flatMap(keys))
+          : [];
+    for (const name of [
+      'catalog.json',
+      'docs-catalog.json',
+      'agent-index.json',
+      'archetype-graph.json',
+      'archetype.schema.json',
+    ]) {
+      const found = new Set(keys(inBundle(name)));
+      for (const old of ['tier', 'alsoFitsTiers', 'zones', 'zoneSlots', 'topology', 'topologyKind'])
+        assert.ok(!found.has(old), `${name} has ${old}`);
     }
   });
 });
 
-void describe('3-Hop Knowledge Graph Engine', () => {
-  void it('Hop 0: getMacroMap summarizes all archetypes by tier and Super-Graph family', () => {
-    const map = getMacroMap(graph);
-    assert.equal(map.totalArchetypes, catalog.archetypes.length);
-    assert.ok(map.tierCounts['app-frame'] >= 2);
-    assert.ok(map.tierCounts.section >= 8);
-    assert.ok(map.families.some((f) => f.family === 'narrative' && f.count >= 1));
-    assert.ok(map.families.some((f) => f.family === 'navigation-frame' && f.contains.length > 0));
-  });
-
-  void it('Hop 1: queryArchetypes intersects facets and walks graph edges cleanly', () => {
-    const byFam = queryArchetypes(graph, { family: 'narrative' });
-    assert.ok(byFam.matches.some((m) => m.node.id === 'asymmetric-narrative-chapter'));
-
-    const byTopology = queryArchetypes(graph, { topology: 'bento-grid', surface: 'M3' });
-    assert.deepEqual(
-      byTopology.matches.map((m) => m.node.id),
-      ['concentric-bento-tray'],
-    );
-
-    const afterHero = queryArchetypes(graph, { after: 'asymmetric-narrative-chapter' });
-    assert.ok(afterHero.matches.some((m) => m.node.id === 'concentric-bento-tray'));
-
-    const insideInspector = queryArchetypes(graph, {
-      inside: 'contextual-product-shell',
-      slot: 'inspector-pane',
-    });
-    assert.ok(insideInspector.matches.some((m) => m.node.id === 'chronological-activity-spine'));
-    assert.ok(
-      !insideInspector.matches.some((m) => m.node.id === 'recessed-metric-well'),
-      'inside+slot must not leak incompatible stage edges',
-    );
-
-    const byKeywordAndStem = queryArchetypes(graph, { q: 'pricing invoice' });
-    assert.ok(
-      queryArchetypes(graph, { q: 'pricing' }).matches.some(
-        (m) => m.node.id === 'pinned-footer-comparison-grid',
-      ),
-      'q searches keywords',
-    );
-    assert.equal(byKeywordAndStem.total, 0);
-    const multiTerm = queryArchetypes(graph, { q: 'dashboard telemetry' });
-    assert.ok(multiTerm.matches.some((m) => m.node.id === 'recessed-metric-well'));
-  });
-
-  void it('Hop 2: composeArchetypes assembles 4-band landing page with derived layoutPrimitives', () => {
-    const res = composeArchetypes(catalog, graph, {
-      ids: [
-        'asymmetric-narrative-chapter',
-        'concentric-bento-tray',
-        'pinned-footer-comparison-grid',
-        'borderless-ruled-flow',
-      ],
-    });
-    assert.equal(res.sequence.length, 4);
-    assert.equal(res.transitions.length, 3);
-    assert.equal(res.diagnostics.filter((d) => d.severity === 'error').length, 0);
-    for (const expectedPrimitive of [
-      'page-container',
-      'split-layout',
-      'bento-grid',
-      'auto-grid',
-      'separator',
-    ]) {
-      assert.ok(res.layoutPrimitives.includes(expectedPrimitive), expectedPrimitive);
+void describe('archetypes: filters and graph walks', () => {
+  void it('counts the archetypes by unit', () => {
+    const { unitCounts, families } = getMacroMap(graph);
+    for (const unit of ['frame', 'section', 'module'] as const) {
+      const own = catalog.archetypes.filter((a) => a.unit === unit).map((a) => a.id);
+      assert.equal(unitCounts[unit], own.length);
+      assert.deepEqual(ids({ unit }).toSorted(), own.toSorted());
+      assert.equal(families.flatMap((f) => f.units[unit]).length, own.length);
     }
   });
 
-  void it('Hop 2: validates app-frame slot compatibility and emits rhythm fatigue warnings', () => {
-    const nested = composeArchetypes(catalog, graph, {
-      root: 'contextual-product-shell',
-      slots: {
-        'work-stage': ['recessed-metric-well', 'filterable-collection-index'],
-        'inspector-pane': ['chronological-activity-spine'],
-      },
-    });
-    assert.equal(nested.root?.id, 'contextual-product-shell');
-    assert.equal(nested.slots.length, 2);
-    assert.equal(nested.diagnostics.filter((d) => d.severity === 'error').length, 0);
-    assert.ok(nested.layoutPrimitives.includes('app-shell'));
-
-    const badSlot = composeArchetypes(catalog, graph, {
-      root: 'contextual-product-shell',
-      slots: { 'inspector-pane': ['asymmetric-narrative-chapter'] },
-    });
-    assert.ok(
-      badSlot.diagnostics.some(
-        (d) => d.severity === 'error' && d.code === 'compose-slot-incompatible',
-      ),
-    );
-
-    const fatigued = composeArchetypes(catalog, graph, {
-      ids: [
-        'pinned-footer-comparison-grid',
-        'pinned-footer-comparison-grid',
-        'pinned-footer-comparison-grid',
-      ],
-    });
-    assert.ok(fatigued.diagnostics.some((d) => d.code === 'compose-surface-fatigue'));
-    assert.ok(fatigued.diagnostics.some((d) => d.code === 'compose-topology-fatigue'));
+  void it('filters by place and family, and matches every word of a query', () => {
+    const pane = ids({ place: 'pane' });
+    assert.ok(pane.length > 0);
+    for (const id of pane) assert.ok(graph.nodes[id]?.places.includes('pane'), id);
+    assert.ok(ids({ family: 'comparison' }).includes('pinned-footer-comparison-grid'));
+    assert.ok(ids({ q: 'pricing' }).includes('pinned-footer-comparison-grid'));
+    assert.deepEqual(ids({ q: 'pricing zebra' }), []);
+    assert.deepEqual(ids({ q: '-' }), []);
   });
 
-  void it('supports multi-slot repeatable CLI flags, 2-level dotted slots, section slots without yanking transitions, and exit 1 on errors', () => {
-    const multiFlagRes = runCli(
-      'compose',
-      '--root',
-      'contextual-product-shell',
-      '--slot',
-      'work-stage=recessed-metric-well,filterable-collection-index',
-      '--slot',
-      'inspector-pane=chronological-activity-spine',
-      '--json',
-    );
-    assert.equal(multiFlagRes.status, 0, multiFlagRes.stderr);
-    const multiData: {
-      ok: boolean;
-      root?: { id: string };
-      slots: { slot: string }[];
-    } = JSON.parse(multiFlagRes.stdout);
-    assert.equal(multiData.ok, true);
-    assert.equal(multiData.root?.id, 'contextual-product-shell');
-    assert.equal(multiData.slots.length, 2);
+  void it('walks to what follows and into the slots of a host', () => {
+    const [from, edge] =
+      Object.entries(graph.adj.out).flatMap(([id, edges]) => {
+        const follows = edges.find((e) => e.kind === 'follows');
+        return follows ? [[id, follows] as const] : [];
+      })[0] ?? [];
+    assert.ok(from && edge);
+    assert.ok(ids({ after: from }).includes(edge.target));
+    assert.ok(ids({ before: edge.target }).includes(from));
 
-    const dottedRes = composeArchetypes(catalog, graph, {
-      root: 'contextual-product-shell',
-      slots: {
-        'work-stage': ['recessed-metric-well'],
-        'recessed-metric-well.data-grid': ['filterable-collection-index'],
-      },
-    });
-    assert.equal(dottedRes.slots.length, 2);
-    assert.equal(dottedRes.slots[1]?.host, 'recessed-metric-well');
-
-    const sectionSlotRes = composeArchetypes(catalog, graph, {
-      ids: ['concentric-bento-tray', 'pinned-footer-comparison-grid'],
-      slots: { 'focal-tile': ['recessed-metric-well'] },
-    });
-    assert.equal(sectionSlotRes.sequence.length, 2);
-    assert.equal(sectionSlotRes.transitions.length, 1);
-
-    const badSlotCli = runCli(
-      'compose',
-      '--root',
-      'contextual-product-shell',
-      '--slot',
-      'nope-slot=recessed-metric-well',
-    );
-    assert.equal(badSlotCli.status, 1);
-
-    const colorValCli = runCli('tokens', 'color', '--values', '--theme', 'light', '--json');
-    assert.equal(colorValCli.status, 0, colorValCli.stderr);
-    const colorValData: { tokens: Record<string, unknown> } = JSON.parse(colorValCli.stdout);
-    assert.ok(colorValData.tokens.surface);
-
-    const firstArch = catalog.archetypes[0];
-    assert.ok(firstArch);
-    const bigCatalog = {
-      ...catalog,
-      archetypes: Array.from({ length: 25 }, (_, i) => ({
-        ...firstArch,
-        id: `synth-${i}`,
-      })),
-    };
-    const bigDisc = discover(bigCatalog);
-    assert.equal(bigDisc.totalArchetypes, 25);
-    assert.equal(bigDisc.archetypes, undefined);
-    assert.equal(bigDisc.archetypeMap?.totalArchetypes, 25);
-
-    const selfNest = composeArchetypes(catalog, graph, {
-      ids: ['concentric-bento-tray'],
-      slots: { 'focal-tile': ['concentric-bento-tray'] },
-    });
-    assert.equal(selfNest.ok, false);
-    assert.ok(selfNest.diagnostics.some((d) => d.code === 'compose-slot-cycle'));
-
-    const twoLevelCycle = composeArchetypes(catalog, graph, {
-      root: 'contextual-product-shell',
-      slots: {
-        'work-stage': ['sticky-rail-workspace'],
-        'sticky-rail-workspace.primary-flow': ['master-detail-split'],
-        'master-detail-split.detail-canvas': ['sticky-rail-workspace'],
-      },
-    });
-    assert.equal(twoLevelCycle.ok, false);
-    assert.ok(twoLevelCycle.diagnostics.some((d) => d.code === 'compose-slot-cycle'));
-
-    const callerSlots: Record<string, string[]> = {};
-    composeArchetypes(catalog, graph, {
-      ids: ['contextual-product-shell', 'recessed-metric-well'],
-      slots: callerSlots,
-    });
-    assert.deepEqual(callerSlots, {}, 'composeArchetypes must not mutate input.slots');
-
-    const hyphenQ = queryArchetypes(graph, { q: 'bento-grids' });
-    assert.ok(hyphenQ.matches.some((m) => m.node.id === 'concentric-bento-tray'));
-    assert.equal(queryArchetypes(graph, { q: '-' }).total, 0);
-
-    const frameInSeq = composeArchetypes(catalog, graph, {
-      ids: ['recessed-metric-well', 'contextual-product-shell'],
-    });
-    assert.ok(frameInSeq.diagnostics.some((d) => d.code === 'compose-app-frame-in-sequence'));
-
-    const emptySlotCli = runCli('compose', 'contextual-product-shell', '--slot', ';');
-    assert.equal(emptySlotCli.status, 1);
-  });
-
-  void it('discover includes Hop 0 archetypeMap and CLI archetypes/compose commands work', () => {
-    const disc = discover(catalog, {}, graph);
-    assert.ok(disc.archetypeMap);
-    const lines = discoverLines(disc).join('\n');
-    assert.match(lines, /Archetype Knowledge Graph/);
-
-    const qRes = runCli('archetypes', '--family', 'showcase', '--json');
-    assert.equal(qRes.status, 0, qRes.stderr);
-    const qData: { matches: { node: { id: string } }[] } = JSON.parse(qRes.stdout);
-    assert.ok(qData.matches.some((m) => m.node.id === 'concentric-bento-tray'));
-
-    const cRes = runCli(
-      'compose',
-      'contextual-product-shell',
-      '--slot',
-      'work-stage=recessed-metric-well;inspector-pane=chronological-activity-spine',
-      '--json',
-    );
-    assert.equal(cRes.status, 0, cRes.stderr);
-    const cData: { root?: { id: string }; slots: { slot: string }[] } = JSON.parse(cRes.stdout);
-    assert.equal(cData.root?.id, 'contextual-product-shell');
-    assert.equal(cData.slots.length, 2);
-
-    assert.throws(
-      () => runCompose(catalog, graph, { ids: ['nope-archetype'] }),
-      /unknown archetype/,
-    );
-  });
-
-  void it('deduplicates dotted/un-dotted slots, defers level-2 slots, flags ids+sequence conflict, emits 1 fatigue warning per streak, warns on [X,X], supports dotted-host-only slots, and checks graph freshness', () => {
-    const dedup = composeArchetypes(catalog, graph, {
-      root: 'contextual-product-shell',
-      slots: {
-        'work-stage': ['recessed-metric-well'],
-        'contextual-product-shell.work-stage': ['filterable-collection-index'],
-      },
-    });
-    assert.equal(dedup.ok, true);
-    assert.equal(dedup.slots.length, 1);
-    assert.equal(dedup.slots[0]?.archetypes.length, 2);
-    assert.equal(dedup.slots[0]?.transitions.length, 1);
-
-    const deferred = composeArchetypes(catalog, graph, {
-      root: 'contextual-product-shell',
-      slots: {
-        'data-grid': ['filterable-collection-index'],
-        'work-stage': ['recessed-metric-well'],
-      },
-    });
-    assert.equal(deferred.ok, true);
-    assert.equal(deferred.slots.length, 2);
-    assert.equal(deferred.slots[1]?.host, 'recessed-metric-well');
-
-    const conflict = composeArchetypes(catalog, graph, {
-      ids: ['asymmetric-narrative-chapter'],
-      sequence: ['concentric-bento-tray'],
-    });
-    assert.ok(conflict.diagnostics.some((d) => d.code === 'compose-ids-sequence-conflict'));
-
-    const streak4 = composeArchetypes(catalog, graph, {
-      ids: [
-        'pinned-footer-comparison-grid',
-        'pinned-footer-comparison-grid',
-        'pinned-footer-comparison-grid',
-        'pinned-footer-comparison-grid',
-      ],
-    });
-    assert.equal(streak4.diagnostics.filter((d) => d.code === 'compose-surface-fatigue').length, 1);
-    assert.equal(
-      streak4.diagnostics.filter((d) => d.code === 'compose-topology-fatigue').length,
-      1,
-    );
-    assert.equal(
-      streak4.diagnostics.filter((d) => d.code === 'compose-duplicate-archetype').length,
-      1,
-    );
-
-    const dottedOnly = composeArchetypes(catalog, graph, {
-      slots: { 'contextual-product-shell.work-stage': ['recessed-metric-well'] },
-    });
-    assert.equal(dottedOnly.ok, true);
-    assert.equal(dottedOnly.root?.id, 'contextual-product-shell');
-    assert.equal(dottedOnly.slots.length, 1);
-
-    // graphForCatalog memoizes and detects stale properties even when IDs match
-    assert.equal(graphForCatalog(catalog), graphForCatalog(catalog));
-    const mutatedArchs = [...catalog.archetypes];
-    const targetIdx = mutatedArchs.findIndex((a) => a.id === 'recessed-metric-well');
-    const targetArch = mutatedArchs[targetIdx];
-    assert.ok(targetArch);
-    mutatedArchs[targetIdx] = { ...targetArch, surfaceMode: 'M1' as const };
-    const mutated = { ...catalog, archetypes: mutatedArchs };
-    const rebuilt = graphForCatalog(mutated);
-    assert.equal(rebuilt.nodes['recessed-metric-well']?.surfaceMode, 'M1');
-
-    // Every CheckRule belongs to a scope and every shipped archetype carries sampleQueries
-    const scopedRuleUnion = checkRuleIdsByScopes(CHECK_RULE_SCOPES);
-    assert.equal(scopedRuleUnion.length, CHECK_RULE_IDS.length);
-    for (const arch of catalog.archetypes) {
-      assert.ok(
-        arch.sampleQueries && arch.sampleQueries.length > 0,
-        `Archetype "${arch.id}" must declare at least one sampleQueries entry`,
+    for (const [slot, { fits }] of Object.entries(graph.slots['contextual-product-shell'] ?? {})) {
+      const within = { inside: 'contextual-product-shell', slot };
+      const archetypes = fits.filter((f) => f.take !== 'component');
+      assert.deepEqual(ids(within).toSorted(), archetypes.map((f) => f.id).toSorted(), slot);
+      const { matches } = queryArchetypes(graph, within);
+      const clash = matches.map((m) => m.clash !== undefined);
+      assert.deepEqual(
+        clash,
+        clash.toSorted((a, b) => Number(a) - Number(b)),
+        'clashes come last',
       );
     }
   });
+
+  void it('says what replaced a filter that is gone, and lists the values of a wrong one', () => {
+    const tier = runCli('archetypes', '--tier', 'section');
+    assert.equal(tier.status, 1);
+    assert.match(tier.stderr, /--tier is gone: use unit frame, section or module/);
+    assert.match(runCli('archetypes', '--topology', 'x').stderr, /--topology is gone/);
+    assert.match(
+      runCli('archetypes', '--unit', 'panel').stderr,
+      /unknown unit "panel"; use one of frame, section, module/,
+    );
+  });
 });
 
-void describe('archetype pack overlay', () => {
-  const metricWell = catalog.archetypes.find((a) => a.id === 'recessed-metric-well');
-  assert.ok(metricWell, 'fixture archetype recessed-metric-well exists');
-  const packArchetype = {
-    ...metricWell,
-    id: 'pack-metric-well',
-    name: 'Pack metric well',
-    density: 'compact' as const,
-    mixes: [
-      {
-        with: 'recessed-metric-well',
-        relation: 'stack-band' as const,
-        boundary: 'space-only' as const,
-        note: 'Follows the core metric well.',
-      },
-    ],
-  };
-  const pack: ArchetypePack = { name: 'test-pack', archetypes: [packArchetype] };
+void describe('compose and show on the command line', () => {
+  void it('puts a component in a slot, and a section in a frame', () => {
+    const table = runCli('compose', 'recessed-metric-well', '--slot', 'data-grid=table', '--json');
+    assert.equal(table.status, 0, table.stderr);
+    const data = JSON.parse(table.stdout);
+    assert.deepEqual(data.sequence, ['recessed-metric-well']);
+    assert.deepEqual(data.slots[0].items, [{ id: 'table', unit: 'component' }]);
+    assert.deepEqual(data.diagnostics, []);
 
-  void it('returns the core graph unchanged when no pack is given', () => {
-    const overlay = overlayArchetypePacks(catalog, []);
-    assert.equal(overlay.catalog, catalog);
-    assert.equal(overlay.graph, graphForCatalog(catalog));
-    assert.ok(Object.values(overlay.origin).every((o) => o === 'core'));
+    const nested = runCli(
+      'compose',
+      'contextual-product-shell',
+      'recessed-metric-well',
+      '--slot',
+      'inspector-pane=chronological-activity-spine;data-grid=list',
+      '--json',
+    );
+    assert.equal(nested.status, 0, nested.stdout);
+    const placed: { host: string; slot: string; items: { id: string }[] }[] = JSON.parse(
+      nested.stdout,
+    ).slots;
+    assert.deepEqual(
+      placed.map((p) => `${p.host}.${p.slot}=${p.items.map((i) => i.id).join()}`).toSorted(),
+      [
+        'contextual-product-shell.inspector-pane=chronological-activity-spine',
+        'contextual-product-shell.work-stage=recessed-metric-well',
+        'recessed-metric-well.data-grid=list',
+      ],
+    );
   });
 
-  void it('merges pack archetypes into one graph built by buildArchetypeGraph', () => {
-    const overlay = overlayArchetypePacks(catalog, [pack]);
-    assert.equal(overlay.graph.totalArchetypes, catalog.archetypes.length + 1);
-    assert.equal(overlay.origin['pack-metric-well'], 'test-pack');
-    assert.equal(overlay.origin['recessed-metric-well'], 'core');
-    assert.ok(overlay.graph.nodes['pack-metric-well']);
+  void it('exits 1 for an id, a slot or a fill that does not work, and says which one does', () => {
+    const wrong = runCli('compose', 'recessed-metric-well', '--slot', 'data-grid=button');
+    assert.equal(wrong.status, 1);
+    assert.match(
+      wrong.stdout,
+      /"recessed-metric-well\.data-grid" does not take "button"; it takes component:.*such as "table"/,
+    );
+    assert.match(
+      runCli('compose', 'table').stderr,
+      /"table" is a component; put it in a slot of an archetype/,
+    );
+    assert.match(runCli('compose', 'recessed-metric-wel').stderr, /closest: recessed-metric-well/);
+    for (const slot of [';', 'a.b.c=table', 'data-grid=nope-nope'])
+      assert.equal(runCli('compose', 'recessed-metric-well', '--slot', slot).status, 1, slot);
+  });
+
+  void it('shows an archetype with its layout and its method, next to a component', () => {
+    const a = catalog.archetypes.find((x) => x.id === 'choice-offer');
+    assert.ok(a);
+    const text = runCli('show', a.id).stdout;
+    for (const { slot } of slotsOf(a.layout)) assert.ok(text.includes(`- ${slot.id}`), slot.id);
+    for (const line of [a.method.why, ...a.method.keep, ...Object.values(a.method.cases)])
+      assert.ok(text.includes(line), line);
+    const both = JSON.parse(runCli('show', a.id, 'button', '--json').stdout);
+    assert.deepEqual(
+      both.map((x: { id: string }) => x.id),
+      ['choice-offer', 'button'],
+    );
+    assert.deepEqual(both[0].standsIn, graph.standsIn[a.id]);
+  });
+
+  void it('discover starts with the archetypes by unit, and with the map alone in a large library', () => {
+    const text = discoverLines(discover(core)).join('\n');
+    for (const unit of ['frames', 'sections', 'modules'])
+      assert.match(text, new RegExp(`^${unit} \\(\\d+\\):`, 'm'));
+    const [first] = catalog.archetypes;
+    assert.ok(first);
+    const many = coreArchetypes({
+      ...catalog,
+      archetypes: Array.from({ length: 80 }, (_, i) => ({ ...first, id: `synth-${i}`, mixes: [] })),
+    });
+    const big = discover(many);
+    assert.equal(big.archetypes, undefined);
+    assert.equal(big.archetypeMap.totalArchetypes, 80);
+    assert.match(discoverLines(big).join('\n'), /archetypes by family:\n.* 80 frames/);
+  });
+
+  void it('gives every check rule a scope and every archetype a request that should find it', () => {
+    assert.equal(checkRuleIdsByScopes(CHECK_RULE_SCOPES).length, CHECK_RULE_IDS.length);
+    for (const a of catalog.archetypes) assert.ok(a.sampleQueries.length > 0, a.id);
+  });
+});
+
+void describe('archetype packs', () => {
+  const pack: ArchetypePack = { name: 'test-pack', archetypes: PACK_ARCHETYPES };
+  const [packSection, packModule] = PACK_ARCHETYPES;
+  assert.ok(packSection && packModule);
+
+  void it('returns the core set unchanged when no pack is given', () => {
+    assert.equal(overlayArchetypePacks(catalog, []), core);
+    assert.ok(Object.values(core.origin).every((o) => o === 'core'));
+  });
+
+  void it('merges pack archetypes into one graph with the core ones', () => {
+    const set = overlayArchetypePacks(catalog, [pack]);
+    assert.equal(set.graph.totalArchetypes, catalog.archetypes.length + PACK_ARCHETYPES.length);
+    assert.equal(set.origin[packSection.id], 'test-pack');
+    assert.equal(set.origin['recessed-metric-well'], 'core');
     assert.ok(
-      (overlay.graph.adj.out['pack-metric-well'] ?? []).some(
+      set.graph.adj.out[packSection.id]?.some(
         (e) => e.target === 'recessed-metric-well' && e.kind === 'follows',
       ),
-      'pack archetype may mix with a core archetype',
+      'a pack archetype may mix with a core one',
     );
-    assert.equal(overlay.graph.generatedFrom, `${catalog.generatedFrom}+test-pack`);
-    const composed = runCompose(overlay.catalog, overlay.graph, {
-      ids: ['recessed-metric-well', 'pack-metric-well'],
+    assert.ok(
+      set.graph.standsIn[packSection.id]?.includes('contextual-product-shell.work-stage'),
+      'a core slot takes a pack section by family',
+    );
+    assert.equal(set.graph.generatedFrom, `${catalog.generatedFrom}+test-pack`);
+    assert.deepEqual(runCompose(set, { ids: [packSection.id, 'recessed-metric-well'] }).origin, {
+      [packSection.id]: 'test-pack',
+      'recessed-metric-well': 'core',
     });
-    assert.deepEqual(
-      composed.sequence.map((a) => a.id),
-      ['recessed-metric-well', 'pack-metric-well'],
-    );
-    assert.equal(catalog.archetypes.length, graph.totalArchetypes, 'core catalog is not mutated');
   });
 
-  void it('rejects an id that core or another pack already defines', () => {
-    assert.throws(
-      () =>
-        overlayArchetypePacks(catalog, [
-          { name: 'dup', archetypes: [{ ...metricWell }] },
-          pack,
-          { name: 'dup-2', archetypes: [packArchetype] },
-        ]),
-      (err: unknown) =>
-        err instanceof ArchetypeOverlayError &&
-        err.problems.length === 2 &&
-        err.problems.some((p) => p.includes('"recessed-metric-well"') && p.includes('core')) &&
-        err.problems.some((p) => p.includes('"pack-metric-well"') && p.includes('"test-pack"')),
-    );
+  void it('rejects an id that core, another pack or a component has, and the name core', () => {
+    const well = catalog.archetypes.find((a) => a.id === 'recessed-metric-well');
+    assert.ok(well);
+    const problems = rejected([
+      { name: 'dup', archetypes: [well, { ...packModule, id: 'button' }] },
+      pack,
+      { name: 'dup-2', archetypes: [packModule] },
+    ]);
+    assert.deepEqual(problems, [
+      'archetype "recessed-metric-well" from pack "dup" is already defined by the core archetypes; rename it',
+      'archetype "button" from pack "dup" is the id of a component; rename it',
+      `archetype "${packModule.id}" from pack "dup-2" is already defined by pack "test-pack"; rename it`,
+    ]);
+    assert.match(rejected([{ ...pack, name: 'core' }])[0] ?? '', /pack name "core" is reserved/);
   });
 
-  void it('rejects a core archetype that names a pack archetype in mixes[].with', () => {
-    const coreWithPackMix = {
+  void it('rejects a core archetype that names a pack archetype', () => {
+    const mix = {
+      with: packSection.id,
+      relation: 'stack-band',
+      boundary: 'space-only',
+      note: 'Core stands without a pack.',
+    } as const;
+    const leaning = {
       ...catalog,
       archetypes: catalog.archetypes.map((a) =>
-        a.id === 'recessed-metric-well'
-          ? {
-              ...a,
-              mixes: [
-                ...a.mixes,
-                {
-                  with: 'pack-metric-well',
-                  relation: 'stack-band' as const,
-                  boundary: 'space-only' as const,
-                  note: 'Core must not depend on a pack id.',
-                },
-              ],
-            }
-          : a,
+        a.id === 'recessed-metric-well' ? { ...a, mixes: [...a.mixes, mix] } : a,
       ),
     };
-    assert.throws(
-      () => overlayArchetypePacks(coreWithPackMix, [pack]),
-      (err: unknown) =>
-        err instanceof ArchetypeOverlayError &&
-        err.problems.length === 1 &&
-        (err.problems[0] ?? '').includes(
-          'core archetype "recessed-metric-well" mixes with "pack-metric-well"',
-        ),
-    );
+    const problems = rejected([pack], leaning);
+    assert.equal(problems.length, 1);
+    assert.match(problems[0] ?? '', /core archetype "recessed-metric-well" mixes with "pack-/);
   });
 
-  void it('rejects the reserved pack name', () => {
-    assert.throws(
-      () => overlayArchetypePacks(catalog, [{ name: 'core', archetypes: [packArchetype] }]),
-      ArchetypeOverlayError,
-    );
+  void it('holds a pack to the rules of the core archetypes', () => {
+    // fields and blocks can be equal in size; what the children are to each other is not.
+    const problems = rejected([
+      {
+        name: 'test-pack',
+        archetypes: [
+          { ...packModule, layout: { ...packModule.layout, pad: 'chip' } },
+          { ...packSection, summary: 'Three AppShell panes.' },
+        ],
+      },
+    ]);
+    assert.equal(problems.length, 2, problems.join('\n'));
+    assert.ok(problems.every((p) => p.startsWith('pack "test-pack": pack-')));
+    assert.ok(problems.some((p) => p.includes('pad is chip')));
+    assert.ok(problems.some((p) => p.includes('names the component "AppShell"')));
   });
 
-  void it('rejects a role that exists but does not fit the relationship', () => {
-    const wrongRole = {
-      ...packArchetype,
-      // fields and cards are both 16px: the size matches, the relationship does not.
-      topology: { ...metricWell.topology, gap: 'fields' as const },
-    };
-    assert.throws(
-      () => overlayArchetypePacks(catalog, [{ name: 'test-pack', archetypes: [wrongRole] }]),
-      (err: unknown) =>
-        err instanceof ArchetypeOverlayError &&
-        err.problems.length === 1 &&
-        ['"test-pack"', 'pack-metric-well', 'topology.gap is fields', 'sections or divider'].every(
-          (part) => (err.problems[0] ?? '').includes(part),
-        ),
-    );
-  });
-
-  void describe('loaded by the CLI from CAUSTIC_ARCHETYPE_PACKS', () => {
+  void describe('from CAUSTIC_ARCHETYPE_PACKS', () => {
     let dir = '';
     before(() => {
       dir = mkdtempSync(join(tmpdir(), 'caustic-pack-'));
     });
     after(() => rmSync(dir, { recursive: true, force: true }));
 
-    const runWithPack = (archetypes: unknown[], ...args: string[]) => {
+    const runWithPack = (archetypes: readonly unknown[], ...args: string[]) => {
       const file = join(dir, 'pack.json');
       writeFileSync(file, JSON.stringify({ name: 'test-pack', archetypes }));
       return spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
@@ -548,93 +410,65 @@ void describe('archetype pack overlay', () => {
       });
     };
 
-    void it('answers archetypes and compose with the pack merged in', () => {
-      const listed = runWithPack([packArchetype], 'archetypes', '--family', 'analytics');
-      assert.equal(listed.status, 0, listed.stderr);
-      assert.match(listed.stdout, /pack-metric-well/);
-      const composed = runWithPack([packArchetype], 'compose', 'pack-metric-well');
-      assert.equal(composed.status, 0, composed.stderr);
-      assert.match(composed.stdout, /pack-metric-well \(Pack metric well/);
-    });
-
-    void it('names the pack in discover, plan, archetypes, compose, info and the status page', () => {
+    void it('names the pack in every command that prints an archetype', () => {
       const listed = JSON.parse(
-        runWithPack([packArchetype], 'archetypes', '--family', 'analytics', '--json').stdout,
+        runWithPack(PACK_ARCHETYPES, 'archetypes', '--q', 'tide', '--json').stdout,
       );
-      const origins = new Map(
-        listed.matches.map((m: { node: { id: string }; origin: string }) => [m.node.id, m.origin]),
+      assert.deepEqual(
+        listed.matches
+          .map((m: { node: { id: string }; origin: string }) => `${m.node.id} ${m.origin}`)
+          .toSorted(),
+        PACK_ARCHETYPES.map((a) => `${a.id} test-pack`).toSorted(),
       );
-      assert.equal(origins.get('pack-metric-well'), 'test-pack');
-      assert.equal(origins.get('recessed-metric-well'), 'core');
-      const composed = JSON.parse(
-        runWithPack([packArchetype], 'compose', 'pack-metric-well', '--json').stdout,
-      );
-      assert.deepEqual(composed.origin, { 'pack-metric-well': 'test-pack' });
       const planned = JSON.parse(
-        runWithPack([packArchetype], 'plan', 'pack metric well dashboard', '--json').stdout,
+        runWithPack(PACK_ARCHETYPES, 'plan', 'tide levels of a harbour', '--json').stdout,
       );
-      assert.equal(planned.archetypes[0].id, 'pack-metric-well');
+      assert.equal(planned.archetypes[0].id, packSection.id);
       assert.equal(planned.archetypes[0].origin, 'test-pack');
-      for (const args of [['discover'], ['plan', 'pack metric well dashboard']])
+      for (const args of [
+        ['discover'],
+        ['plan', 'tide levels of a harbour'],
+        ['compose', packSection.id],
+        ['show', packSection.id],
+      ])
         assert.match(
-          runWithPack([packArchetype], ...args).stdout,
-          /pack-metric-well +.*from test-pack[\])]/,
+          runWithPack(PACK_ARCHETYPES, ...args).stdout,
+          new RegExp(`${packSection.id}.*from test-pack`),
           args.join(' '),
         );
-      const sources = new RegExp(
-        `${catalog.archetypes.length + 1} archetypes \\(${catalog.archetypes.length} core \\+ 1 test-pack\\)`,
-      );
-      assert.match(runWithPack([packArchetype], 'info').stdout, sources);
-      assert.match(runWithPack([packArchetype]).stdout, sources);
+      const total = catalog.archetypes.length + PACK_ARCHETYPES.length;
+      const sources = `${total} archetypes (${catalog.archetypes.length} core + ${PACK_ARCHETYPES.length} test-pack)`;
+      for (const args of [['info'], []])
+        assert.ok(runWithPack(PACK_ARCHETYPES, ...args).stdout.includes(sources), args.join(' '));
     });
 
-    void it('reports a pack file that is missing or is not JSON without a stack trace', () => {
+    void it('refuses a pack in the old form and says in one line what changed', () => {
+      const old = { id: 'old-one', tier: 'section', topology: { kind: 'uniform-grid' }, zones: [] };
+      const res = runWithPack([old, packModule], 'archetypes');
+      assert.equal(res.status, 2);
+      const lines = res.stderr.trim().split('\n');
+      assert.equal(lines.length, 2, res.stderr);
+      assert.match(lines[0] ?? '', /pack\.json was written for an earlier version:$/);
+      assert.match(
+        lines[1] ?? '',
+        /1 of 2 archetypes are in the old form: tier is now unit .*layout.*method is required.*archetype\.schema\.json/,
+      );
+    });
+
+    void it('names the archetype and the field for any other problem of a file', () => {
+      const res = runWithPack([{ ...packModule, keywords: ['one'] }], 'plan', 'settings');
+      assert.equal(res.status, 2);
+      assert.match(res.stderr, /archetype "pack-tide-level": keywords: write at least three/);
       for (const file of [join(dir, 'missing.json'), bin]) {
-        const res = spawnSync(process.execPath, ['--import', 'tsx', bin, 'archetypes'], {
+        const broken = spawnSync(process.execPath, ['--import', 'tsx', bin, 'archetypes'], {
           encoding: 'utf8',
           cwd: repo,
           env: { ...process.env, CAUSTIC_ARCHETYPE_PACKS: file },
         });
-        assert.equal(res.status, 2, res.stderr);
-        assert.ok(res.stderr.startsWith(`caustic: archetype pack ${file} `), res.stderr);
-        assert.doesNotMatch(res.stderr, /\n {4}at /);
+        assert.equal(broken.status, 2, broken.stderr);
+        assert.ok(broken.stderr.startsWith(`caustic: archetype pack ${file} `), broken.stderr);
+        assert.doesNotMatch(broken.stderr, /\n {4}at /);
       }
-    });
-
-    void it('says what to write when a pack still uses raw steps', () => {
-      const raw = {
-        ...packArchetype,
-        rhythm: {
-          sectionGap: 'gap-32',
-          blockGap: 'gap-24',
-          lockupGap: 'lockup',
-          containerPad: 'p-card',
-          dividerRule: 'gap-24 + border-t border-border-subtle pt-24',
-        },
-        topology: { ...metricWell.topology, gap: 'gap-24', collapseBelow: '1024px' },
-        mixes: packArchetype.mixes.map((mix) => ({ ...mix, gap: 'gap-48' })),
-      };
-      const res = runWithPack([raw], 'compose', 'pack-metric-well');
-      assert.equal(res.status, 2);
-      for (const line of [
-        'archetype "pack-metric-well": rhythm.sectionGap is "gap-32"; write sections, divider or turns',
-        'rhythm.blockGap is "gap-24"; write blocks',
-        'rhythm.lockupGap is "lockup"; write none, title-desc, display-desc, display-desc-sm or turn-items',
-        'rhythm.containerPad is "p-card"; write card',
-        'topology.gap is "gap-24"; write sections, divider, cards or turns',
-        'mixes[0].gap is "gap-48"; write page-sections',
-        'rhythm.dividerRule is "gap-24 + border-t border-border-subtle pt-24"; write "gap-divider',
-        'topology.collapseBelow is "1024px"; write { value: 1024',
-      ]) {
-        assert.ok(res.stderr.includes(line), `${line}\n---\n${res.stderr}`);
-      }
-      assert.doesNotMatch(res.stderr, /Invalid option|ZodError|\n {4}at /);
-    });
-
-    void it('names the archetype and the field for any other schema problem', () => {
-      const res = runWithPack([{ ...packArchetype, keywords: ['one'] }], 'archetypes');
-      assert.equal(res.status, 2);
-      assert.match(res.stderr, /archetype "pack-metric-well": keywords: /);
     });
   });
 });
@@ -1019,15 +853,36 @@ void describe('frames, sections and modules', () => {
     ],
     [
       'a mix names a slot that exists',
-      mixing(
-        { with: 'b', slot: 'price', relation: 'contains', boundary: 'space-only', note: 'In.' },
-        mod('b', price),
-      ),
+      lib(sec('plans', holding('b'), { mixes: [inside('b')] }), mod('b', price)),
       mixing(
         { with: 'b', slot: 'gone', relation: 'contains', boundary: 'space-only', note: 'In.' },
         mod('b', price),
       ),
       /"plans" has no slot "gone" to contain it; use price or choose/,
+    ],
+    [
+      'a slot takes what a mix puts in it',
+      lib(sec('plans', holding('b'), { mixes: [inside('b')] }), mod('b', price)),
+      lib(sec('plans', price, { mixes: [inside('b')] }), mod('b', price)),
+      /plans\.mixes\[0\]: "plans\.price" does not take "b"; it takes figure, so add a fill/,
+    ],
+    [
+      'a host takes what a mix nests in it',
+      lib(
+        sec('plans', price, {
+          mixes: [{ ...inside('b'), slot: 'stage', relation: 'nest-inside' }],
+        }),
+        frame('b'),
+      ),
+      lib(
+        sec('plans', price, {
+          places: ['pane'],
+          mixes: [{ ...inside('b'), slot: 'stage', relation: 'nest-inside' }],
+        }),
+        sec('other', price),
+        frame('b'),
+      ),
+      /"b\.stage" does not take "plans"; it takes any section at page/,
     ],
     [
       'a mix gap follows the relation',
@@ -1328,6 +1183,117 @@ void describe('frames, sections and modules', () => {
     );
   });
 
+  void describe('compose', () => {
+    const plans = sec('plans', {
+      kind: 'grid',
+      flow: 'even',
+      columns: { count: 2 },
+      gap: 'cards',
+      children: [
+        {
+          ...price,
+          id: 'cards',
+          count: { min: 1, typical: 2, max: 2 },
+          takes: [{ take: 'module', families: ['comparison'] }],
+        },
+        { ...action, id: 'period', takes: [{ take: 'component', job: 'pick-view' }] },
+      ],
+    });
+    const { lib: set, graph: g } = setOf(
+      [
+        plans,
+        mod('plan-card', { ...price, ...sheet }),
+        mod('plain-card', price),
+        mod('third-card', price),
+        sec('unframed', price, { surfaceMode: 'M1', pageWidth: 'page-narrow' }),
+        sec('side', price, { places: ['pane'] }),
+        frame('shell', { count: { min: 1, typical: 1 } }),
+        frame('filled', { ...sheet, count: { min: 1, typical: 1 } }),
+      ],
+      jobs,
+    );
+    const compose = (input: Parameters<typeof composeArchetypes>[2]) =>
+      composeArchetypes(set, g, input);
+    const codes = (input: Parameters<typeof composeArchetypes>[2]) =>
+      compose(input).diagnostics.map((d) => d.code);
+    const at = (input: Parameters<typeof composeArchetypes>[2]) =>
+      compose(input).slots.map((p) => `${p.host}.${p.slot}=${p.items.map((i) => i.id).join()}`);
+
+    void it('places sections, modules and components, in any order of the slots', () => {
+      const input = {
+        ids: ['shell', 'plans'],
+        slots: { period: ['tabs'], 'plans.cards': ['plan-card', 'plain-card'] },
+      };
+      assert.deepEqual(at(input).toSorted(), [
+        'plans.cards=plan-card,plain-card',
+        'plans.period=tabs',
+        'shell.stage=plans',
+      ]);
+      assert.deepEqual(codes(input), []);
+      // The same slot written with and without its host is one slot, and a host nobody holds is the start.
+      assert.deepEqual(at({ slots: { 'shell.stage': ['plans'], stage: ['unframed'] } }), [
+        'shell.stage=plans,unframed',
+      ]);
+      assert.equal(compose({ slots: { 'shell.stage': ['plans'] } }).root, 'shell');
+    });
+
+    void it('says what a slot does not take, and what is missing around it', () => {
+      const wrong: [string, Parameters<typeof composeArchetypes>[2]][] = [
+        ['compose-slot-incompatible', { ids: ['plans'], slots: { period: ['button'] } }],
+        ['compose-slot-incompatible', { ids: ['plans'], slots: { period: ['plan-card'] } }],
+        [
+          'compose-slot-count',
+          { ids: ['plans'], slots: { period: ['tabs', 'segmented-control'] } },
+        ],
+        [
+          'compose-slot-count',
+          { ids: ['plans'], slots: { cards: ['plan-card', 'plain-card', 'third-card'] } },
+        ],
+        ['compose-unknown-slot', { ids: ['plans'], slots: { nowhere: ['tabs'] } }],
+        ['compose-unknown-slot', { ids: ['plans'], slots: { 'plans.nowhere': ['tabs'] } }],
+        ['compose-unknown-slot-host', { ids: ['plans'], slots: { 'shell.stage': ['unframed'] } }],
+        ['compose-unplaced', { ids: ['shell', 'side'] }],
+        ['compose-frame-in-sequence', { ids: ['plans', 'shell'] }],
+        ['compose-module-in-sequence', { ids: ['plans', 'plan-card'] }],
+        ['compose-ids-sequence-conflict', { ids: ['plans'], sequence: ['unframed'] }],
+        ['compose-duplicate-archetype', { ids: ['plans', 'plans'] }],
+        ['compose-width-necking', { ids: ['plans', 'unframed', 'plans'] }],
+      ];
+      for (const [code, input] of wrong)
+        assert.deepEqual(codes(input), [code], JSON.stringify(input));
+      assert.deepEqual(codes({ ids: ['plans', 'plans', 'plans'] }), [
+        'compose-duplicate-archetype',
+        'compose-surface-fatigue',
+        'compose-grid-fatigue',
+      ]);
+      assert.ok(
+        codes({ slots: { 'shell.stage': ['plans'], cards: ['plans'] } }).includes(
+          'compose-slot-cycle',
+        ),
+      );
+      const waiting = compose({ ids: ['shell'], slots: { period: ['tabs'] } }).diagnostics[0];
+      assert.match(
+        waiting?.message ?? '',
+        /"period" is a slot of "plans".*add --slot shell\.stage=plans/,
+      );
+    });
+
+    void it('sees a clash through every box around a slot', () => {
+      const clash = { ids: ['filled', 'plans'], slots: { cards: ['plan-card'] } };
+      assert.deepEqual(codes(clash), ['compose-m2-in-m2']);
+      assert.equal(compose(clash).ok, true, 'a clash is a warning');
+    });
+
+    void it('parts neighbours by their surfaces when no mix says how', () => {
+      const between = (sequence: string[]) =>
+        compose({ sequence }).transitions.map((t) => `${t.boundary} ${t.gap ?? ''}`);
+      assert.deepEqual(between(['plans', 'unframed']), ['space-only page-sections']);
+      assert.deepEqual(between(['unframed', 'unframed']), ['symmetric-hairline divider']);
+      const [stage] = compose({ ids: ['shell', 'plans', 'unframed'] }).slots;
+      assert.equal(stage?.transitions.length, 1);
+    });
+  });
+
   void it('leaves out of a slot what the archetype may not hold', () => {
     const anyModule: AnyFill = { take: 'module', families: ['comparison'] };
     const leaf = mod('leaf', price);
@@ -1352,28 +1318,6 @@ void describe('the shipped frames, sections and modules', () => {
 
   void it('breaks no rule, against components that exist', () => {
     assert.deepEqual(unitProblems(lib), []);
-  });
-
-  void it('keeps every id of the zone blueprints, four of them as frames, and adds one frame', () => {
-    const missing = catalog.archetypes.filter((a) => !byId.has(a.id)).map((a) => a.id);
-    assert.deepEqual(missing, []);
-    assert.deepEqual(
-      UNIT_ARCHETYPES.filter((a) => a.unit === 'frame').map((a) => a.id),
-      [
-        'contextual-product-shell',
-        'master-detail-split',
-        'sticky-rail-workspace',
-        'centered-focus-stage',
-        'stacked-section-page',
-      ],
-    );
-    const oldIds = new Set(catalog.archetypes.map((a) => a.id));
-    assert.deepEqual(
-      UNIT_ARCHETYPES.filter((a) => a.unit !== 'module' && !oldIds.has(a.id)).map((a) => a.id),
-      ['stacked-section-page'],
-    );
-    for (const a of UNIT_ARCHETYPES)
-      if (a.unit === 'module') assert.ok(!oldIds.has(a.id), `${a.id} was a zone blueprint`);
   });
 
   void it('stacks sections in a public page that scrolls as a document, and work in a product shell', () => {
@@ -1427,6 +1371,18 @@ void describe('the shipped frames, sections and modules', () => {
     for (const a of UNIT_ARCHETYPES) assert.equal(new Set(a.sampleQueries).size, 3, a.id);
   });
 
+  void it('is what the catalog ships', () => {
+    assert.deepEqual(
+      catalog.archetypes.map((a) => a.id),
+      UNIT_ARCHETYPES.map((a) => a.id),
+    );
+    for (const unit of ['frame', 'section', 'module'] as const)
+      assert.ok(
+        UNIT_ARCHETYPES.some((a) => a.unit === unit),
+        unit,
+      );
+  });
+
   void it('names every module in a slot, so none is written for nothing', () => {
     const named = new Set(
       UNIT_ARCHETYPES.flatMap((a) =>
@@ -1441,22 +1397,6 @@ void describe('the shipped frames, sections and modules', () => {
     );
   });
 
-  void it('mixes only with archetypes that exist, in slots that take them', () => {
-    for (const a of UNIT_ARCHETYPES)
-      for (const mix of a.mixes) {
-        const other = byId.get(mix.with ?? '');
-        assert.ok(other, `${a.id} mixes with ${mix.with ?? 'a family'}`);
-        if (mix.relation !== 'contains' && mix.relation !== 'nest-inside') continue;
-        const [host, child] = mix.relation === 'contains' ? [a, other] : [other, a];
-        const seen = slotsOf(host.layout).find(({ slot }) => slot.id === mix.slot);
-        assert.ok(seen, `${host.id} has a slot ${mix.slot ?? ''}`);
-        assert.ok(
-          seen.slot.takes.some((fill) => slotCandidates(lib, fill).includes(child.id)),
-          `${host.id}.${seen.slot.id} takes ${child.id}`,
-        );
-      }
-  });
-
   void it('describes regions in plain words, without component names or internal codes', () => {
     const names = Object.values(catalog.components).flatMap((c) => c.exports);
     assert.deepEqual(
@@ -1468,15 +1408,14 @@ void describe('the shipped frames, sections and modules', () => {
     );
   });
 
-  void it('waits for a missing component in one slot only, which has a second choice', () => {
+  void it('has a second choice wherever it asks for a component that does not exist yet', () => {
     const done = new Set(Object.values(jobs).flat());
-    const waiting = UNIT_ARCHETYPES.flatMap((a) =>
-      slotsOf(a.layout).flatMap(({ slot }) =>
-        slot.takes.some((f) => f.take === 'component' && !done.has(f.job))
-          ? [`${a.id}.${slot.id}`]
-          : [],
-      ),
-    );
-    assert.deepEqual(waiting, ['chart-panel.chart']);
+    for (const a of UNIT_ARCHETYPES)
+      for (const { slot } of slotsOf(a.layout))
+        if (slot.takes.some((f) => f.take === 'component' && !done.has(f.job)))
+          assert.ok(
+            slot.takes.some((f) => slotCandidates(lib, f, a).length > 0),
+            `${a.id}.${slot.id}`,
+          );
   });
 });

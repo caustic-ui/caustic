@@ -1,45 +1,67 @@
-// Hop 1 (`caustic archetypes`) & Hop 2 (`caustic compose`) CLI/MCP handlers over the compiled Archetype Knowledge Graph.
+// `caustic archetypes`, `caustic compose` and `caustic show <archetype>`, for the CLI and the MCP server, and the archetype
+// packs that are merged over the core archetypes.
 import { readFileSync } from 'node:fs';
 import { delimiter } from 'node:path';
 import {
   ARCHETYPE_DENSITIES,
-  ARCHETYPE_DIVIDER_RULES,
   ARCHETYPE_FAMILIES,
-  ARCHETYPE_TIERS,
   SCROLL_MODELS,
-  SPACE_ROLE_SCALE,
-  SPACE_ROLES,
+  SECTION_PLACES,
   SURFACE_MODES,
-  TOPOLOGY_KINDS,
-  archetypeSpaceRoleRules,
+  UNITS,
+  UnitArchetypeSchema,
   buildArchetypeGraph,
-  CompositionArchetype,
   composeArchetypes,
-  getMacroMap,
+  jobsByComponent,
   queryArchetypes,
-  validateArchetypeRungs,
-  validateArchetypeSpaceRoles,
-  zoneRung,
-  type ArchetypeDensity,
-  type ArchetypeFamily,
-  type ArchetypeGraph,
+  unitProblems,
   type ArchetypeGraphNode,
   type ArchetypeMacroMap,
   type ArchetypeQueryOptions,
   type ArchetypeQueryResult,
-  type ArchetypeTier,
+  type ArchetypeUnit,
   type Catalog,
-  type CompositionArchetypeGrammar,
   type ComposeInput,
   type ComposeResult,
-  type ScrollModel,
-  type SurfaceMode,
-  type TopologyKind,
+  type PlacementStep,
+  type UnitArchetype,
 } from '@caustic-ui/catalog';
 import { closest, str, UsageError, type Parsed } from './args.ts';
-import { graphForCatalog } from './info.ts';
+import {
+  blueprintLines,
+  blueprintOf,
+  transitionLine,
+  type ArchetypeSet,
+  type Blueprint,
+  type BlueprintNode,
+} from './blueprint.ts';
 import { CORE_ARCHETYPE_ORIGIN, originLabel, type ArchetypeOrigins } from './origin.ts';
 import { run } from './run.ts';
+
+export const ARCHETYPE_UNITS: readonly ArchetypeUnit[] = UNITS.filter((u) => u !== 'component');
+
+// ---- archetypes: filter and walk the graph ----
+
+const QUERY_KEYS = [
+  'unit',
+  'place',
+  'family',
+  'surface',
+  'density',
+  'scroll',
+  'after',
+  'before',
+  'inside',
+  'slot',
+  'q',
+  'limit',
+] as const;
+
+/** Filters that are gone, with what to write instead. */
+export const GONE_FILTERS: Readonly<Record<string, string>> = {
+  tier: 'tier is gone: use unit frame, section or module; what was a panel is a section with place pane',
+  topology: 'topology is gone: filter by unit, family or place, and read the layout with show <id>',
+};
 
 function parseEnum<T extends string>(
   label: string,
@@ -48,237 +70,153 @@ function parseEnum<T extends string>(
 ): T | undefined {
   if (value === undefined) return undefined;
   const hit = allowed.find((x) => x === value);
-  if (!hit) throw new UsageError(`unknown ${label} "${value}"`, closest(value, [...allowed]));
+  if (!hit)
+    throw new UsageError(
+      `unknown ${label} "${value}"; use one of ${allowed.join(', ')}`,
+      closest(value, allowed),
+    );
   return hit;
 }
 
-function checkNodeExists(graph: ArchetypeGraph, flag: string, id: string | undefined): void {
-  if (!id) return;
-  if (!graph.nodes[id]) {
-    throw new UsageError(
-      `unknown archetype "${id}" for ${flag}`,
-      closest(id, Object.keys(graph.nodes)),
-    );
-  }
+function queryOptions(
+  get: (key: (typeof QUERY_KEYS)[number]) => string | undefined,
+  limit: number | undefined,
+): ArchetypeQueryOptions {
+  return {
+    unit: parseEnum('unit', get('unit'), ARCHETYPE_UNITS),
+    place: parseEnum('place', get('place'), SECTION_PLACES),
+    family: parseEnum('family', get('family'), ARCHETYPE_FAMILIES),
+    surface: parseEnum('surface', get('surface'), SURFACE_MODES),
+    density: parseEnum('density', get('density'), ARCHETYPE_DENSITIES),
+    scroll: parseEnum('scroll', get('scroll'), SCROLL_MODELS),
+    after: get('after'),
+    before: get('before'),
+    inside: get('inside'),
+    slot: get('slot'),
+    q: get('q'),
+    limit,
+  };
+}
+
+export function queryOptionsFromParsed(p: Parsed): ArchetypeQueryOptions {
+  const raw = str(p.flags.limit);
+  const limit = raw === undefined ? undefined : Number(raw);
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1))
+    throw new UsageError(`--limit must be a positive integer (got "${raw}")`);
+  return queryOptions(
+    (key) =>
+      str(p.flags[key]) ??
+      (key === 'q' && p.positionals.length ? p.positionals.join(' ') : undefined),
+    limit,
+  );
+}
+
+export function queryOptionsFromArgs(a: Record<string, unknown>): ArchetypeQueryOptions {
+  const { limit } = a;
+  if (limit !== undefined && (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1))
+    throw new UsageError('limit must be a positive integer');
+  return queryOptions((key) => {
+    const v = a[key];
+    if (v === undefined) return undefined;
+    if (typeof v !== 'string') throw new UsageError(`${key} must be a string`);
+    return v.trim() || undefined;
+  }, limit);
 }
 
 export function runArchetypesQuery(
-  graph: ArchetypeGraph,
+  { graph }: ArchetypeSet,
   opts: ArchetypeQueryOptions,
 ): ArchetypeQueryResult {
-  checkNodeExists(graph, '--after', opts.after);
-  checkNodeExists(graph, '--before', opts.before);
-  checkNodeExists(graph, '--inside', opts.inside);
-  if (opts.inside && opts.slot) {
-    const slots = graph.nodes[opts.inside]?.zoneSlots ?? [];
-    if (!slots.includes(opts.slot)) {
+  const ids = Object.keys(graph.nodes);
+  for (const flag of ['after', 'before', 'inside'] as const) {
+    const id = opts[flag];
+    if (id && !graph.nodes[id])
+      throw new UsageError(`unknown archetype "${id}" for ${flag}`, closest(id, ids));
+  }
+  if (opts.slot) {
+    const host = opts.inside === undefined ? undefined : graph.nodes[opts.inside];
+    const slots = host
+      ? host.slots
+      : [...new Set(Object.values(graph.nodes).flatMap((n) => n.slots))];
+    if (!slots.includes(opts.slot))
       throw new UsageError(
-        `unknown slot "${opts.slot}" on archetype "${opts.inside}"`,
+        `unknown slot "${opts.slot}"${host ? ` on "${host.id}"; it has ${host.slots.join(', ')}` : ''}`,
         closest(opts.slot, slots),
       );
-    }
-  } else if (opts.slot) {
-    const allSlots = [
-      ...new Set(Object.values(graph.nodes).flatMap((n) => n.zoneSlots)),
-    ].toSorted();
-    if (!allSlots.includes(opts.slot)) {
-      throw new UsageError(
-        `unknown slot "${opts.slot}" across archetypes`,
-        closest(opts.slot, allSlots),
-      );
-    }
   }
   return queryArchetypes(graph, opts);
 }
 
-const ALLOWED_MCP_QUERY_KEYS = new Set([
-  'tier',
-  'family',
-  'topology',
-  'surface',
-  'density',
-  'scroll',
-  'scrollModel',
-  'after',
-  'before',
-  'inside',
-  'slot',
-  'q',
-  'limit',
-]);
-
-export function sanitizeNodeForMcp(
-  node: ArchetypeGraphNode,
-): Omit<ArchetypeGraphNode, 'signature'> {
-  const { signature: _ignored, ...rest } = node;
-  return rest;
-}
-
-function parseLimit(v: string | undefined): number | undefined {
-  if (v === undefined) return undefined;
-  const n = Number(v);
-  if (!Number.isInteger(n) || n < 1) {
-    throw new UsageError(`--limit must be a positive integer (got "${v}")`);
-  }
-  return n;
-}
-
-export function queryOptionsFromParsed(p: Parsed): ArchetypeQueryOptions {
-  const tier = parseEnum<ArchetypeTier>('tier', str(p.flags.tier), ARCHETYPE_TIERS);
-  const family = parseEnum<ArchetypeFamily>('family', str(p.flags.family), ARCHETYPE_FAMILIES);
-  const topology = parseEnum<TopologyKind>('topology', str(p.flags.topology), TOPOLOGY_KINDS);
-  const surface = parseEnum<SurfaceMode>('surfaceMode', str(p.flags.surface), SURFACE_MODES);
-  const density = parseEnum<ArchetypeDensity>('density', str(p.flags.density), ARCHETYPE_DENSITIES);
-  const scroll = parseEnum<ScrollModel>('scrollModel', str(p.flags.scroll), SCROLL_MODELS);
-  const after = str(p.flags.after);
-  const before = str(p.flags.before);
-  const inside = str(p.flags.inside);
-  const slot = str(p.flags.slot);
-  const q = str(p.flags.q) ?? (p.positionals.length ? p.positionals.join(' ') : undefined);
-  const limit = parseLimit(str(p.flags.limit));
-  return {
-    ...(tier ? { tier } : {}),
-    ...(family ? { family } : {}),
-    ...(topology ? { topology } : {}),
-    ...(surface ? { surface } : {}),
-    ...(density ? { density } : {}),
-    ...(scroll ? { scroll } : {}),
-    ...(after ? { after } : {}),
-    ...(before ? { before } : {}),
-    ...(inside ? { inside } : {}),
-    ...(slot ? { slot } : {}),
-    ...(q ? { q } : {}),
-    ...(limit !== undefined ? { limit } : {}),
-  };
-}
-
-export function queryOptionsFromArgs(a: Record<string, unknown>): ArchetypeQueryOptions {
-  for (const key of Object.keys(a)) {
-    if (!ALLOWED_MCP_QUERY_KEYS.has(key)) {
-      throw new UsageError(
-        `unknown list_archetypes parameter "${key}"`,
-        closest(key, [...ALLOWED_MCP_QUERY_KEYS]),
-      );
-    }
-  }
-  const get = (k: string): string | undefined => {
-    if (!(k in a) || a[k] === undefined) return undefined;
-    if (typeof a[k] !== 'string') throw new UsageError(`${k} must be a string`);
-    return a[k].trim() ? a[k].trim() : undefined;
-  };
-  const tier = parseEnum<ArchetypeTier>('tier', get('tier'), ARCHETYPE_TIERS);
-  const family = parseEnum<ArchetypeFamily>('family', get('family'), ARCHETYPE_FAMILIES);
-  const topology = parseEnum<TopologyKind>('topology', get('topology'), TOPOLOGY_KINDS);
-  const surface = parseEnum<SurfaceMode>('surfaceMode', get('surface'), SURFACE_MODES);
-  const density = parseEnum<ArchetypeDensity>('density', get('density'), ARCHETYPE_DENSITIES);
-  const rawScroll = get('scroll');
-  const rawScrollModel = get('scrollModel');
-  if (rawScroll && rawScrollModel && rawScroll !== rawScrollModel) {
-    throw new UsageError(
-      `conflicting scroll ("${rawScroll}") and scrollModel ("${rawScrollModel}"); pass only scroll`,
-    );
-  }
-  const scroll = parseEnum<ScrollModel>('scroll', rawScroll ?? rawScrollModel, SCROLL_MODELS);
-  const after = get('after');
-  const before = get('before');
-  const inside = get('inside');
-  const slot = get('slot');
-  const q = get('q');
-  let limit: number | undefined;
-  if ('limit' in a && a.limit !== undefined) {
-    if (typeof a.limit !== 'number' || !Number.isInteger(a.limit) || a.limit < 1) {
-      throw new UsageError('limit must be a positive integer');
-    }
-    limit = a.limit;
-  }
-  return {
-    ...(tier ? { tier } : {}),
-    ...(family ? { family } : {}),
-    ...(topology ? { topology } : {}),
-    ...(surface ? { surface } : {}),
-    ...(density ? { density } : {}),
-    ...(scroll ? { scroll } : {}),
-    ...(after ? { after } : {}),
-    ...(before ? { before } : {}),
-    ...(inside ? { inside } : {}),
-    ...(slot ? { slot } : {}),
-    ...(q ? { q } : {}),
-    ...(limit !== undefined ? { limit } : {}),
-  };
-}
-
-function fmtEdgeList(label: string, items: readonly string[]): string[] {
-  if (items.length === 0) return [];
-  const head = items.slice(0, 4).join(',');
-  return [`${label}:[${head}${items.length > 4 ? `,+${items.length - 4}` : ''}]`];
-}
+/** `section at page`, `module`, `frame`. */
+const unitText = (n: Pick<ArchetypeGraphNode, 'unit' | 'places'>): string =>
+  n.places.length ? `${n.unit} at ${n.places.join('/')}` : n.unit;
 
 export function macroMapLines(map: ArchetypeMacroMap): string[] {
-  const tierSummary = ARCHETYPE_TIERS.map((tier) => `${tier}=${map.tierCounts[tier]}`).join(', ');
-  const lines = [`Archetype Knowledge Graph (${map.totalArchetypes} total: ${tierSummary})`];
   const w = Math.max(0, ...map.families.map((f) => f.family.length));
-  for (const f of map.families) {
-    const tiers = f.primaryTiers.join('/');
-    const countLabel =
-      f.totalMatches > f.count
-        ? `${String(f.count).padStart(2)} (${f.totalMatches} total)`
-        : String(f.count).padStart(2);
-    const edges = [
-      ...fmtEdgeList('follows', f.follows),
-      ...fmtEdgeList('contains', f.contains),
-      ...fmtEdgeList('companions', f.companions),
-    ].join(' ');
-    lines.push(`  ${f.family.padEnd(w)}  ${countLabel} [${tiers}]${edges ? `  ${edges}` : ''}`);
-  }
-  return lines;
+  return map.families
+    .filter((f) => Object.values(f.units).some((ids) => ids.length > 0))
+    .map((f) => {
+      const counts = ARCHETYPE_UNITS.flatMap((u) => {
+        const n = f.units[u].length;
+        return n ? [`${n} ${u}${n === 1 ? '' : 's'}`] : [];
+      });
+      return `  ${f.family.padEnd(w)}  ${counts.join(', ')}`;
+    });
 }
 
 export function archetypesLines(
   res: ArchetypeQueryResult,
-  { graph, origin }: Pick<ArchetypeOverlay, 'graph' | 'origin'>,
+  { graph, origin }: ArchetypeSet,
 ): string[] {
-  if (!res.matches.length) {
+  const [first] = res.matches;
+  if (!first)
     return [
-      `0 matching archetypes (out of ${graph.totalArchetypes}).`,
-      `next: ${run('archetypes')}; ${run('discover')}`,
+      `0 matching archetypes (out of ${graph.totalArchetypes}). Drop a filter, or describe the screen: ${run('plan "<requirement>"')}`,
     ];
-  }
-  const w = Math.max(0, ...res.matches.map((m) => m.node.id.length));
-  const lines = [
-    `${res.matches.length} archetypes (${res.total} total matching${res.hasMore ? `; showing first ${res.returned} — narrow filters or pass --limit ${res.total}` : ''}):`,
+  const w = Math.max(...res.matches.map((m) => m.node.id.length));
+  return [
+    `${res.total} archetypes${res.hasMore ? `; the first ${res.returned}, all with --limit ${res.total}` : ''}`,
+    ...res.matches.map(({ node, edge, slots, clash }) => {
+      const facts = [
+        unitText(node),
+        node.family,
+        ...(slots ? [`in ${slots.join(', ')}`] : []),
+        ...(edge && edge.kind !== 'contains'
+          ? [`${edge.kind}${edge.gap && edge.gap !== 'none' ? ` at gap-${edge.gap}` : ''}`]
+          : []),
+      ].join(' | ');
+      return `  ${node.id.padEnd(w)}  [${facts}${originLabel(' | ', origin[node.id])}]  ${node.summary}${clash ? ` Clashes there: ${clash}.` : ''}`;
+    }),
+    `next: ${run(`show ${first.node.id}`)}; ${run(first.node.unit === 'frame' ? `archetypes --inside ${first.node.id}` : `compose ${first.node.id}`)}`,
   ];
-  for (const hit of res.matches) {
-    const n = hit.node;
-    const rel = hit.edge ? ` [${hit.edge.kind}:${hit.edge.boundary}, ${hit.edge.source}]` : '';
-    lines.push(
-      `  ${n.id.padEnd(w)}  [${n.tier} | ${n.family} | ${n.topologyKind} | ${n.surfaceMode} | ${n.pageWidth}${originLabel(' | ', origin[n.id])}]${rel}  zones: ${n.zoneSlots.join(' + ')}`,
-    );
-  }
-  const sections = res.matches.filter((m) => m.node.tier === 'section');
-  const firstFrame = res.matches.find((m) => m.node.tier === 'app-frame');
-  const first = res.matches[0];
-  let nextHint: string;
-  if (sections.length >= 2) {
-    nextHint = run(
-      `compose ${sections
-        .slice(0, 3)
-        .map((m) => m.node.id)
-        .join(' ')}`,
-    );
-  } else if (firstFrame) {
-    const slot =
-      firstFrame.node.zoneSlots.find((s) => !s.includes('chrome')) ??
-      firstFrame.node.zoneSlots[0] ??
-      'work-stage';
-    nextHint = `${run(`archetypes --inside ${firstFrame.node.id}`)}; ${run(`compose --root ${firstFrame.node.id} --slot ${slot}=<archetype-id>`)}`;
-  } else if (first) {
-    nextHint = run(`compose ${first.node.id}`);
-  } else {
-    nextHint = run('discover');
-  }
-  lines.push('', `next: ${nextHint}`);
-  return lines;
 }
+
+type SourcedArchetypes = Omit<ArchetypeQueryResult, 'matches'> & {
+  matches: (Omit<ArchetypeQueryResult['matches'][number], 'node'> & {
+    node: Omit<ArchetypeGraphNode, 'signature'>;
+    origin: string;
+  })[];
+};
+
+/** The answer of `archetypes --json` and `list_archetypes`: every match names its source. */
+export function archetypesData(
+  res: ArchetypeQueryResult,
+  origin: ArchetypeOrigins,
+): SourcedArchetypes {
+  return {
+    ...res,
+    matches: res.matches.map(({ node: { signature: _signature, ...node }, ...rest }) => ({
+      node,
+      origin: origin[node.id] ?? CORE_ARCHETYPE_ORIGIN,
+      ...rest,
+    })),
+  };
+}
+
+// ---- compose ----
+
+const slotFlagError = (raw: string): UsageError =>
+  new UsageError(`--slot expects "<slot>=<id1,id2>", got "${raw}"`);
 
 export function parseSlotFlags(values: string[]): Record<string, string[]> {
   const slots: Record<string, string[]> = {};
@@ -287,129 +225,177 @@ export function parseSlotFlags(values: string[]): Record<string, string[]> {
       .split(';')
       .map((s) => s.trim())
       .filter(Boolean);
-    if (entries.length === 0) {
-      throw new UsageError(`--slot expects "<slotName>=<id1,id2>", got "${chunk}"`);
-    }
+    if (entries.length === 0) throw slotFlagError(chunk);
     for (const raw of entries) {
       const eq = raw.indexOf('=');
-      if (eq <= 0 || eq === raw.length - 1) {
-        throw new UsageError(`--slot expects "<slotName>=<id1,id2>", got "${raw}"`);
-      }
-      const slotName = raw.slice(0, eq).trim();
+      const slot = raw.slice(0, Math.max(eq, 0)).trim();
       const ids = raw
         .slice(eq + 1)
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
-      if (!slotName || !ids.length) {
-        throw new UsageError(`--slot expects "<slotName>=<id1,id2>", got "${raw}"`);
-      }
-      slots[slotName] = [...(slots[slotName] ?? []), ...ids];
+      if (!slot || !ids.length) throw slotFlagError(raw);
+      slots[slot] = [...(slots[slot] ?? []), ...ids];
     }
   }
   return slots;
 }
 
-export function runCompose(
-  catalog: Catalog,
-  graph: ArchetypeGraph,
-  input: ComposeInput,
-): ComposeResult {
-  const allKnown = catalog.archetypes.map((a) => a.id);
-  const check = (id: string) => {
-    if (!allKnown.includes(id)) {
-      throw new UsageError(`unknown archetype "${id}"`, closest(id, allKnown));
-    }
-  };
-  if (input.root) check(input.root);
-  for (const id of input.ids ?? []) check(id);
-  for (const id of input.sequence ?? []) check(id);
-  const slotEntries = Object.entries(input.slots ?? {});
-  for (const [slotKey, ids] of slotEntries) {
-    if (!slotKey.trim()) {
-      throw new UsageError('slot name cannot be empty');
-    }
-    const dot = slotKey.indexOf('.');
-    if (
-      dot === 0 ||
-      dot === slotKey.length - 1 ||
-      (dot >= 0 && slotKey.indexOf('.', dot + 1) !== -1)
-    ) {
+/** What was composed, with the source of every archetype in it and the whole of it as something to build. */
+export type Composed = ComposeResult & { origin: ArchetypeOrigins; layout: Blueprint[] };
+
+export function runCompose(set: ArchetypeSet, input: ComposeInput): Composed {
+  const { lib, graph, catalog, origin } = set;
+  const byId = new Map(lib.archetypes.map((a) => [a.id, a]));
+  const archetypeIds = [...byId.keys()];
+  const checkArchetype = (id: string) => {
+    if (byId.has(id)) return;
+    if (catalog.components[id])
       throw new UsageError(
-        `malformed slot key "${slotKey}"; expected "<slotName>" or "<hostId>.<slotName>"`,
+        `"${id}" is a component; put it in a slot of an archetype: --slot <slot>=${id}`,
       );
-    }
-    if (dot > 0) check(slotKey.slice(0, dot));
-    for (const id of ids) check(id);
+    throw new UsageError(`unknown archetype "${id}"`, closest(id, archetypeIds));
+  };
+  if (input.root) checkArchetype(input.root);
+  for (const id of [...(input.ids ?? []), ...(input.sequence ?? [])]) checkArchetype(id);
+  const slotEntries = Object.entries(input.slots ?? {});
+  for (const [key, ids] of slotEntries) {
+    const parts = key.split('.');
+    if (parts.length > 2 || parts.some((part) => !part.trim()))
+      throw new UsageError(`malformed slot "${key}"; write <slot> or <archetype>.<slot>`);
+    if (parts.length === 2) checkArchetype(parts[0] ?? '');
+    for (const id of ids)
+      if (!byId.has(id) && !catalog.components[id])
+        throw new UsageError(
+          `unknown archetype or component "${id}" for slot "${key}"`,
+          closest(id, [...archetypeIds, ...Object.keys(catalog.components)]),
+        );
   }
-  const hasDottedHost = slotEntries.some(([k]) => k.indexOf('.') > 0);
-  if (!input.root && !(input.ids?.length || input.sequence?.length || hasDottedHost)) {
+  if (
+    !input.root &&
+    !input.ids?.length &&
+    !input.sequence?.length &&
+    !slotEntries.some(([key]) => key.includes('.'))
+  )
     throw new UsageError(
-      `compose needs one or more archetype ids: ${run('compose asymmetric-narrative-chapter concentric-bento-tray')}`,
+      `compose needs an archetype: ${run('compose recessed-metric-well --slot data-grid=table')}`,
     );
-  }
-  return composeArchetypes(catalog, graph, input);
+
+  const result = composeArchetypes(lib, graph, input);
+  const placed = new Map(
+    result.slots.map((p) => [`${p.host}.${p.slot}`, p.items.map((i) => i.id)]),
+  );
+  const pathOf = (id: string, below: readonly string[] = []): PlacementStep[] => {
+    const at = result.slots.find(
+      (p) => !below.includes(p.host) && p.items.some((i) => i.id === id),
+    );
+    const host = at && byId.get(at.host);
+    return at && host ? [...pathOf(host.id, [...below, id]), { host, slot: at.slot }] : [];
+  };
+  // Frames and sections get a block each; a module and a component are printed in their slot.
+  const blocks = [
+    ...(result.root ? [result.root] : []),
+    ...result.sequence,
+    ...result.slots.flatMap((p) =>
+      p.items.filter((i) => i.unit === 'frame' || i.unit === 'section').map((i) => i.id),
+    ),
+  ];
+  const all = [...blocks, ...result.slots.flatMap((p) => p.items.map((i) => i.id))];
+  return {
+    ...result,
+    origin: Object.fromEntries(
+      [...new Set(all)]
+        .filter((id) => byId.has(id))
+        .map((id) => [id, origin[id] ?? CORE_ARCHETYPE_ORIGIN]),
+    ),
+    layout: [...new Set(blocks)].flatMap((id) => {
+      const a = byId.get(id);
+      return a ? [blueprintOf(set, a, pathOf(id), { placed, expand: true })] : [];
+    }),
+  };
 }
 
-function formatArchetypeBlock(
-  a: ComposeResult['sequence'][number],
-  origin: ArchetypeOrigins,
-): string[] {
+export function composeLines(res: Composed): string[] {
+  const laidOut = new Set<string>();
+  const transitions = [...res.transitions, ...res.slots.flatMap((s) => s.transitions)];
+  const lines = res.layout.flatMap((b, i) => [...(i ? [''] : []), ...blueprintLines(b, laidOut)]);
+  if (transitions.length)
+    lines.push('', 'between:', ...transitions.map((t) => `  ${transitionLine(t)}`));
+  if (res.diagnostics.length)
+    lines.push(
+      '',
+      'diagnostics:',
+      ...res.diagnostics.map((d) => `  [${d.severity.toUpperCase()}] ${d.code}: ${d.message}`),
+    );
+  const [first] = res.layout;
+  lines.push(
+    '',
+    `next: ${first ? `${run(`show ${first.id}`)}; ` : ''}${run('show <component-ids> --depth api')}; ${run('check <files>')}`,
+  );
+  return lines;
+}
+
+// ---- show one archetype ----
+
+/** The archetype whole, a pick for every slot, and every slot it can stand in itself. */
+type ShownArchetype = UnitArchetype & {
+  origin: string;
+  blueprint: BlueprintNode;
+  standsIn: string[];
+};
+
+export function archetypeData(set: ArchetypeSet, a: UnitArchetype): ShownArchetype {
+  return {
+    ...a,
+    origin: set.origin[a.id] ?? CORE_ARCHETYPE_ORIGIN,
+    blueprint: blueprintOf(set, a).layout,
+    standsIn: set.graph.standsIn[a.id] ?? [],
+  };
+}
+
+const CASE_LABEL = {
+  few: 'little content',
+  many: 'a lot of content',
+  'long-text': 'long text',
+  empty: 'no content',
+  narrow: 'a narrow window',
+} as const;
+
+export function archetypeLines(set: ArchetypeSet, a: UnitArchetype): string[] {
+  const { method } = a;
+  const standsIn = set.graph.standsIn[a.id] ?? [];
+  const cases = (['few', 'many', 'long-text', 'empty', 'narrow'] as const).map(
+    (c) => `  ${CASE_LABEL[c]}: ${method.cases[c]}`,
+  );
   return [
-    `  - ${a.id} (${a.name}, ${a.tier}/${a.family}, ${a.surfaceMode}, density: ${a.density}, pageWidth: ${a.pageWidth}, measure: ${a.measure}, scroll: ${a.scrollModel}${originLabel(', ', origin[a.id])})`,
-    `      rhythm: section=${a.rhythm.sectionGap}, block=${a.rhythm.blockGap}, lockup=${a.rhythm.lockupGap}, pad=${a.rhythm.containerPad}, divider=${a.rhythm.dividerRule}`,
-    `      topology: ${a.topology.kind} [${a.topology.tracks}] ${a.topology.gap} ${a.topology.align}${a.topology.collapseBelow ? ` (collapse <${a.topology.collapseBelow.value}px)` : ''}${a.topology.stickyOffset ? ` (sticky ${a.topology.stickyOffset})` : ''}`,
-    `      typography: ${a.typographyPairings.join(', ')}`,
-    `      zones: ${a.zones.map((z) => `${z.slot}(${z.surface}/${z.emphasis}, rung=${zoneRung(z)}, pad=${z.pad}${z.accepts ? `, accepts=${[...(z.accepts.tiers ?? []), ...(z.accepts.families ?? [])].join('/')}` : ''})`).join(' | ')}`,
+    ...blueprintLines(blueprintOf(set, a), new Set()),
+    `  best for: ${a.bestFor}`,
+    ...(standsIn.length ? [`  stands in: ${standsIn.join(', ')}`] : []),
+    '',
+    `why: ${method.why}`,
+    'keep, or it is another archetype:',
+    ...method.keep.map((k) => `  - ${k}`),
+    ...(method.vary.length
+      ? [
+          'may vary:',
+          ...method.vary.map((v) => `  - ${v.what}: ${v.options.join(' | ')}. ${v.when}`),
+        ]
+      : []),
+    'with:',
+    ...cases,
+    ...(a.mixes.length
+      ? [
+          'goes with:',
+          ...a.mixes.map(
+            (m) =>
+              `  - ${m.with ?? `any ${m.withFamily ?? ''} archetype`} (${m.relation}${m.slot ? ` ${m.slot}` : ''}${m.gap && m.gap !== 'none' ? `, gap-${m.gap}` : ''}): ${m.note}`,
+          ),
+        ]
+      : []),
   ];
 }
 
-export function composeLines(res: ComposeResult, origin: ArchetypeOrigins): string[] {
-  const lines: string[] = [];
-  const block = (a: ComposeResult['sequence'][number]) => formatArchetypeBlock(a, origin);
-  if (res.root) {
-    lines.push('root frame:', ...block(res.root));
-  }
-  if (res.sequence.length) {
-    lines.push('sequence:', ...res.sequence.flatMap(block));
-  }
-  if (res.transitions.length) {
-    lines.push('', 'transitions:');
-    for (const t of res.transitions) {
-      lines.push(
-        `  - ${t.from} -> ${t.to} [${t.relation}, boundary: ${t.boundary}${t.gap ? `, gap: ${t.gap}` : ''}, ${t.source}]: ${t.note}`,
-      );
-    }
-  }
-  for (const s of res.slots) {
-    lines.push(
-      '',
-      `slot "${s.slot}"${s.host && !s.slot.includes('.') ? ` (on ${s.host})` : ''}:`,
-      ...s.archetypes.flatMap(block),
-    );
-    for (const t of s.transitions) {
-      lines.push(
-        `  transition: ${t.from} -> ${t.to} [${t.relation}, boundary: ${t.boundary}${t.gap ? `, gap: ${t.gap}` : ''}, ${t.source}]: ${t.note}`,
-      );
-    }
-  }
-  if (res.diagnostics.length) {
-    lines.push('', 'diagnostics:');
-    for (const d of res.diagnostics) {
-      lines.push(
-        `  [${d.severity.toUpperCase()}] ${d.code} (${d.archetypes.join(', ')}): ${d.message}`,
-      );
-    }
-  }
-  if (res.layoutPrimitives.length) {
-    lines.push('', `layout primitives: ${res.layoutPrimitives.join(', ')}`);
-  }
-  if (res.avoid.length) {
-    lines.push('', 'avoid:', ...res.avoid.map((a) => `  - ${a}`));
-  }
-  lines.push('', `next: ${run('show <component-ids> --depth api')}; ${run('check <files>')}`);
-  return lines;
-}
+// ---- packs ----
 
 /**
  * An archetype pack that is merged over the public (core) archetypes.
@@ -418,14 +404,7 @@ export function composeLines(res: ComposeResult, origin: ArchetypeOrigins): stri
 export interface ArchetypePack {
   /** Shown in error messages and in the merged graph's `generatedFrom`. */
   name: string;
-  archetypes: readonly CompositionArchetypeGrammar[];
-}
-
-export interface ArchetypeOverlay {
-  /** The catalog with `archetypes` = core archetypes followed by every pack's archetypes. */
-  catalog: Catalog;
-  graph: ArchetypeGraph;
-  origin: ArchetypeOrigins;
+  archetypes: readonly UnitArchetype[];
 }
 
 export class ArchetypeOverlayError extends Error {
@@ -437,69 +416,91 @@ export class ArchetypeOverlayError extends Error {
   }
 }
 
+const coreSets = new WeakMap<Catalog, ArchetypeSet>();
+
+/** The core archetypes of a catalog with their graph, built once per catalog. */
+export function coreArchetypes(catalog: Catalog): ArchetypeSet {
+  const known = coreSets.get(catalog);
+  if (known) return known;
+  const lib = {
+    archetypes: catalog.archetypes,
+    jobs: jobsByComponent(catalog),
+    componentNames: Object.values(catalog.components).flatMap((c) => c.exports),
+  };
+  const set: ArchetypeSet = {
+    catalog,
+    lib,
+    graph: buildArchetypeGraph(lib, catalog.version, catalog.generatedFrom),
+    origin: Object.fromEntries(catalog.archetypes.map((a) => [a.id, CORE_ARCHETYPE_ORIGIN])),
+  };
+  coreSets.set(catalog, set);
+  return set;
+}
+
 /**
- * Merges archetype packs over the catalog's core archetypes and rebuilds the graph with
- * `buildArchetypeGraph`. Rules:
- * - an archetype id appears once across core and all packs;
- * - every spacing field of a pack archetype takes a role its relationship allows, the check
- *   that `pnpm catalog:check` runs on the core archetypes;
- * - a pack zone that states a rung keeps the emphasis law; one without it takes the default of its surface;
- * - a core archetype must not name a pack archetype in `mixes[].with`, because core
- *   archetypes ship on their own and cannot depend on an id that only a pack provides.
- *   Family rules (`mixes[].withFamily`) may still reach pack archetypes in the merged graph.
- * With no packs the core graph is returned unchanged.
+ * Merges archetype packs over the core archetypes and rebuilds the graph. Rules:
+ * - an id appears once across core, all packs and the components;
+ * - the merged set passes `unitProblems`, the check `pnpm catalog` runs on the core archetypes;
+ * - a core archetype does not name a pack archetype in `mixes[].with`, because core archetypes ship on their own.
+ *   Family rules (`mixes[].withFamily`) may still reach pack archetypes.
  */
 export function overlayArchetypePacks(
   catalog: Catalog,
   packs: readonly ArchetypePack[],
-): ArchetypeOverlay {
-  const core = catalog.archetypes;
-  const origin: Record<string, string> = {};
-  for (const a of core) origin[a.id] = CORE_ARCHETYPE_ORIGIN;
-  if (packs.length === 0) return { catalog, graph: graphForCatalog(catalog), origin };
+): ArchetypeSet {
+  const core = coreArchetypes(catalog);
+  if (packs.length === 0) return core;
 
   const problems: string[] = [];
-  const merged: CompositionArchetypeGrammar[] = [...core];
+  const origin: Record<string, string> = { ...core.origin };
+  const merged: UnitArchetype[] = [...catalog.archetypes];
   for (const pack of packs) {
     if (!pack.name.trim()) problems.push('a pack has an empty name');
-    if (pack.name === CORE_ARCHETYPE_ORIGIN) {
+    if (pack.name === CORE_ARCHETYPE_ORIGIN)
       problems.push(`pack name "${CORE_ARCHETYPE_ORIGIN}" is reserved for the public archetypes`);
-    }
     for (const a of pack.archetypes) {
       const owner = origin[a.id];
-      if (owner !== undefined) {
-        problems.push(
-          `archetype "${a.id}" from pack "${pack.name}" is already defined by ${owner === CORE_ARCHETYPE_ORIGIN ? 'the core archetypes' : `pack "${owner}"`}`,
-        );
+      const taken =
+        owner === CORE_ARCHETYPE_ORIGIN
+          ? 'already defined by the core archetypes'
+          : owner !== undefined
+            ? `already defined by pack "${owner}"`
+            : catalog.components[a.id]
+              ? 'the id of a component'
+              : undefined;
+      if (taken) {
+        problems.push(`archetype "${a.id}" from pack "${pack.name}" is ${taken}; rename it`);
         continue;
       }
-      problems.push(
-        ...[
-          ...validateArchetypeSpaceRoles(a),
-          ...validateArchetypeRungs(a, { required: false }),
-        ].map((p) => `pack "${pack.name}": ${p}`),
-      );
       origin[a.id] = pack.name;
       merged.push(a);
     }
   }
-  for (const a of core) {
+  for (const a of catalog.archetypes)
     for (const mix of a.mixes) {
-      if (!mix.with) continue;
-      const owner = origin[mix.with];
-      if (owner !== undefined && owner !== CORE_ARCHETYPE_ORIGIN) {
+      const owner = mix.with === undefined ? undefined : origin[mix.with];
+      if (owner !== undefined && owner !== CORE_ARCHETYPE_ORIGIN)
         problems.push(
           `core archetype "${a.id}" mixes with "${mix.with}" from pack "${owner}"; core archetypes may only name core archetypes in mixes[].with`,
         );
-      }
     }
-  }
+  const lib = { ...core.lib, archetypes: merged };
+  problems.push(
+    ...unitProblems(lib).map((p) => {
+      const owner = origin[/^[a-z0-9-]+/.exec(p)?.[0] ?? ''];
+      return owner === undefined || owner === CORE_ARCHETYPE_ORIGIN ? p : `pack "${owner}": ${p}`;
+    }),
+  );
   if (problems.length) throw new ArchetypeOverlayError(problems);
 
-  const generatedFrom = `${catalog.generatedFrom}+${packs.map((p) => p.name).join('+')}`;
   return {
     catalog: { ...catalog, archetypes: merged },
-    graph: buildArchetypeGraph(merged, catalog.version, generatedFrom),
+    lib,
+    graph: buildArchetypeGraph(
+      lib,
+      catalog.version,
+      `${catalog.generatedFrom}+${packs.map((p) => p.name).join('+')}`,
+    ),
     origin,
   };
 }
@@ -507,203 +508,66 @@ export function overlayArchetypePacks(
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const orList = (names: readonly string[]): string =>
-  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1) ?? ''}`;
+/** An archetype as it was written before frames, sections and modules: a tier and a flat list of zones. */
+const isOldForm = (v: unknown): boolean =>
+  isRecord(v) && !('unit' in v) && ('tier' in v || 'zones' in v || 'topology' in v);
 
-type SpaceSide = 'gap' | 'inset';
-
-function isRoleFor(value: unknown, side: SpaceSide): boolean {
-  if (value === 'none') return true;
-  const role = SPACE_ROLES.find((r) => r === value);
-  if (!role) return false;
-  const { kind } = SPACE_ROLE_SCALE[role];
-  return kind === side || kind === 'both';
-}
-
-/** Every spacing field of an archetype that has not been through the schema yet. */
-function spaceFieldsOf(
-  item: Record<string, unknown>,
-): { field: string; owner: Record<string, unknown>; key: string; side: SpaceSide }[] {
-  const { rhythm, topology, zones, mixes } = item;
-  const list = (v: unknown, name: string, key: string, side: SpaceSide) =>
-    Array.isArray(v)
-      ? v.flatMap((owner: unknown, i) =>
-          isRecord(owner) ? [{ field: `${name}[${i}].${key}`, owner, key, side }] : [],
-        )
-      : [];
-  return [
-    ...(isRecord(rhythm)
-      ? [
-          ...['sectionGap', 'blockGap', 'lockupGap'].map((key) => ({
-            field: `rhythm.${key}`,
-            owner: rhythm,
-            key,
-            side: 'gap' as const,
-          })),
-          {
-            field: 'rhythm.containerPad',
-            owner: rhythm,
-            key: 'containerPad',
-            side: 'inset' as const,
-          },
-        ]
-      : []),
-    ...(isRecord(topology)
-      ? [{ field: 'topology.gap', owner: topology, key: 'gap', side: 'gap' as const }]
-      : []),
-    ...list(zones, 'zones', 'pad', 'inset'),
-    ...list(mixes, 'mixes', 'gap', 'gap'),
-  ];
-}
-
-/**
- * Parses one pack archetype. A pack written before space roles (`gap-24`, `p-16`, `collapseBelow: '1024px'`) gets one
- * line per field with what to write instead; the schema alone would answer with every role name it knows.
- */
-function parsePackArchetype(
-  item: unknown,
-  index: number,
-): { archetype?: CompositionArchetypeGrammar; problems: string[] } {
-  if (!isRecord(item)) return { problems: [`archetypes[${index}] is not an object`] };
-  const label = `archetype "${typeof item.id === 'string' ? item.id : `#${index}`}"`;
-  const draft = structuredClone(item);
-
-  const renamed: { field: string; value: string; side: SpaceSide }[] = [];
-  for (const { field, owner, key, side } of spaceFieldsOf(draft)) {
-    const value = owner[key];
-    if (typeof value !== 'string' || isRoleFor(value, side)) continue;
-    renamed.push({ field, value, side });
-    owner[key] = 'none';
-  }
-  const problems: string[] = [];
-  if (isRecord(draft.rhythm)) {
-    const rule = draft.rhythm.dividerRule;
-    if (typeof rule === 'string' && !ARCHETYPE_DIVIDER_RULES.some((r) => r === rule)) {
-      problems.push(
-        `${label}: rhythm.dividerRule is "${rule}"; write ${orList(ARCHETYPE_DIVIDER_RULES.map((r) => `"${r}"`))}`,
-      );
-      draft.rhythm.dividerRule = 'none';
-    }
-  }
-  if (isRecord(draft.topology) && typeof draft.topology.collapseBelow === 'string') {
-    const text = draft.topology.collapseBelow;
-    const px = /^(\d+)px$/.exec(text)?.[1] ?? '<width>';
-    problems.push(
-      `${label}: topology.collapseBelow is "${text}"; write { value: ${px}, unit: 'px', reason: '<why it collapses there>' }`,
-    );
-    delete draft.topology.collapseBelow;
-  }
-
-  const parsed = CompositionArchetype.safeParse(draft);
-  const allowed = new Map(
-    parsed.success ? archetypeSpaceRoleRules(parsed.data).map((r) => [r.field, r.allowed]) : [],
-  );
-  for (const { field, value, side } of renamed) {
-    const roles = allowed.get(field);
-    const bare = value.replace(side === 'gap' ? /^gap-/ : /^p-/, '');
-    const fix = roles
-      ? roles.includes(bare)
-        ? bare
-        : orList(roles)
-      : bare !== value && isRoleFor(bare, side)
-        ? bare
-        : side === 'gap'
-          ? 'the gap role for what it separates'
-          : 'the inset role for what it is the inside of (card, card-sm, panel, tray, section, ...) or none';
-    problems.push(`${label}: ${field} is "${value}"; write ${fix}`);
-  }
-  if (!parsed.success) {
-    problems.push(
-      ...parsed.error.issues.map((i) => `${label}: ${i.path.join('.') || '(root)'}: ${i.message}`),
-    );
-  }
-  return parsed.success && problems.length === 0
-    ? { archetype: parsed.data, problems }
-    : { problems };
-}
+const OLD_FORM =
+  'tier is now unit (frame, section or module), zones and topology are one nested layout whose slots say what they take, and method is required; archetype.schema.json in @caustic-ui/catalog has every field';
 
 export const ARCHETYPE_PACKS_ENV = 'CAUSTIC_ARCHETYPE_PACKS';
 
-export function loadArchetypePacksFromEnv(): ArchetypePack[] {
-  const raw = process.env[ARCHETYPE_PACKS_ENV]?.trim();
-  if (!raw) return [];
-  const files = raw
+function readPack(file: string, index: number): ArchetypePack {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    throw new ArchetypeOverlayError(
+      [e instanceof Error ? e.message : String(e)],
+      `archetype pack ${file} (from ${ARCHETYPE_PACKS_ENV}) cannot be read`,
+    );
+  }
+  const items = isRecord(parsed) ? parsed.archetypes : undefined;
+  if (!isRecord(parsed) || !Array.isArray(items))
+    throw new ArchetypeOverlayError(
+      ['expected { name, archetypes: [...] }'],
+      `archetype pack ${file} has the wrong shape`,
+    );
+  const old = items.filter(isOldForm).length;
+  if (old > 0)
+    throw new ArchetypeOverlayError(
+      [`${old} of ${items.length} archetypes are in the old form: ${OLD_FORM}`],
+      `archetype pack ${file} was written for an earlier version`,
+    );
+  const problems: string[] = [];
+  const archetypes = items.flatMap((item: unknown, i) => {
+    const result = UnitArchetypeSchema.safeParse(item);
+    if (result.success) return [result.data];
+    const id = isRecord(item) && typeof item.id === 'string' ? item.id : `#${i}`;
+    problems.push(
+      ...result.error.issues.map(
+        (issue) => `archetype "${id}": ${issue.path.join('.') || '(root)'}: ${issue.message}`,
+      ),
+    );
+    return [];
+  });
+  if (problems.length)
+    throw new ArchetypeOverlayError(
+      problems,
+      `archetype pack ${file} does not match archetype.schema.json`,
+    );
+  const { name } = parsed;
+  return {
+    name: typeof name === 'string' && name.trim() ? name.trim() : `pack-${index + 1}`,
+    archetypes,
+  };
+}
+
+/** The set the CLI and the MCP server answer from: core, plus the packs named in the environment. */
+export function loadArchetypesForCli(catalog: Catalog): ArchetypeSet {
+  const files = (process.env[ARCHETYPE_PACKS_ENV] ?? '')
     .split(delimiter)
     .map((p) => p.trim())
     .filter(Boolean);
-  return files.map((file, idx) => {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(readFileSync(file, 'utf8'));
-    } catch (e) {
-      throw new ArchetypeOverlayError(
-        [e instanceof Error ? e.message : String(e)],
-        `archetype pack ${file} (from ${ARCHETYPE_PACKS_ENV}) cannot be read`,
-      );
-    }
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      throw new ArchetypeOverlayError(
-        ['expected { name, archetypes }'],
-        `invalid archetype pack JSON at ${file}`,
-      );
-    }
-    const nameRaw = Reflect.get(parsed, 'name');
-    const archetypesRaw = Reflect.get(parsed, 'archetypes');
-    const name = typeof nameRaw === 'string' && nameRaw.trim() ? nameRaw.trim() : `pack-${idx + 1}`;
-    if (!Array.isArray(archetypesRaw)) {
-      throw new ArchetypeOverlayError(
-        ['archetypes must be an array'],
-        `invalid archetype pack at ${file}`,
-      );
-    }
-    const parsedItems = archetypesRaw.map(parsePackArchetype);
-    const problems = parsedItems.flatMap((r) => r.problems);
-    if (problems.length) {
-      throw new ArchetypeOverlayError(
-        problems,
-        `archetype pack ${file} does not match this version of the grammar. Spacing is named by the relationship it separates, never by the role with the same size (${run('grammar spatial')} lists the roles)`,
-      );
-    }
-    return { name, archetypes: parsedItems.flatMap((r) => (r.archetype ? [r.archetype] : [])) };
-  });
+  return overlayArchetypePacks(catalog, files.map(readPack));
 }
-
-type SourcedArchetypes = Omit<ArchetypeQueryResult, 'matches'> & {
-  matches: (ArchetypeQueryResult['matches'][number] & { origin: string })[];
-};
-type SourcedComposition = ComposeResult & { origin: ArchetypeOrigins };
-
-/** The answer of `archetypes --json`, and of `list_archetypes` without signatures: every match names its source. */
-export function archetypesData(
-  res: ArchetypeQueryResult,
-  origin: ArchetypeOrigins,
-): SourcedArchetypes {
-  return {
-    ...res,
-    matches: res.matches.map(({ node, edge }) => ({
-      node,
-      origin: origin[node.id] ?? CORE_ARCHETYPE_ORIGIN,
-      ...(edge ? { edge } : {}),
-    })),
-  };
-}
-
-/** The answer of `compose --json` and `compose_archetypes`, with the source of every archetype it contains. */
-export function composeData(res: ComposeResult, origin: ArchetypeOrigins): SourcedComposition {
-  const used = [
-    ...(res.root ? [res.root] : []),
-    ...res.sequence,
-    ...res.slots.flatMap((s) => s.archetypes),
-  ];
-  return {
-    ...res,
-    origin: Object.fromEntries(used.map((a) => [a.id, origin[a.id] ?? CORE_ARCHETYPE_ORIGIN])),
-  };
-}
-
-/** The catalog and graph the CLI and the MCP server answer from: core, plus the packs named in the environment. */
-export function loadOverlayForCli(catalog: Catalog): ArchetypeOverlay {
-  return overlayArchetypePacks(catalog, loadArchetypePacksFromEnv());
-}
-
-export { getMacroMap };

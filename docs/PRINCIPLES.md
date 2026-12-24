@@ -8,8 +8,8 @@ Design rationale (why monochrome ink-first, why opaque matte, why Polar rhythm) 
 
 | What you want to do | Where to go |
 |---|---|
-| Orient yourself and inspect available components, categories, and Hop 0 Archetype Super-Graph | `npx @caustic-ui/cli info`, `npx @caustic-ui/cli discover`, `@caustic-ui/catalog/agent-index.json` (section 1) |
-| Navigate Composition Archetypes (3-Hop Graph) and design grammar | `npx @caustic-ui/cli archetypes`, `npx @caustic-ui/cli compose`, `npx @caustic-ui/cli plan "<screen>"`, `npx @caustic-ui/cli grammar` |
+| See what there is: frames, sections, modules and components | `npx @caustic-ui/cli info`, `npx @caustic-ui/cli discover`, `@caustic-ui/catalog/agent-index.json` (section 1) |
+| Plan a screen or a part of one, and look up archetypes and the design grammar | `npx @caustic-ui/cli plan "<screen>"`, `npx @caustic-ui/cli archetypes`, `npx @caustic-ui/cli compose`, `npx @caustic-ui/cli grammar` |
 | Choose the component that fits what you need | `npx @caustic-ui/cli find "<need>"`, section 2 and section 3 |
 | Learn the props, style axes, and examples of a component | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `npx @caustic-ui/cli prompt <id>`, section 4 |
 | Configure fonts, copy editable source, or run the local MCP server | `npx @caustic-ui/cli fonts`, `npx @caustic-ui/cli add <id…> --install`, `npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp` |
@@ -23,10 +23,10 @@ Caustic's agent and developer context is served through `@caustic-ui/catalog` an
 
 | Order | Source | What it tells you | How to open it |
 |---|---|---|---|
-| 1 | Catalog, Agent Index & IR Bundles | Structured component index (`agent-index.json`), Archetype Knowledge Graph (`archetype-graph.json`), full metadata (`catalog.json`), numeric IR scales (`token-scales.json`), IR fingerprint (`ir-fingerprint.json`), exports manifest (`exports-manifest.json`), archetype JSON schema (`archetype.schema.json`), and usage guide (`guide.md`). | `@caustic-ui/catalog/{agent-index.json,archetype-graph.json,catalog.json,token-scales.json,ir-fingerprint.json,guide.md}` |
-| 2 | Info, Discover & 3-Hop Archetype Graph | `info` checks installed versions and IR fingerprint; `discover` prints Hop 0 Archetype Super-Graph + categories; `archetypes` (Hop 1) and `compose` (Hop 2) assemble multi-band/nested Zone Blueprints (`plan` offers single-pass lexical matching). | `npx @caustic-ui/cli info`, `discover`, `archetypes`, `compose`, `plan "<screen>"` |
+| 1 | Catalog, Agent Index & IR Bundles | Structured component index (`agent-index.json`), what can stand in every slot (`archetype-graph.json`), full metadata (`catalog.json`), numeric IR scales (`token-scales.json`), IR fingerprint (`ir-fingerprint.json`), exports manifest (`exports-manifest.json`), archetype JSON schema (`archetype.schema.json`), and usage guide (`guide.md`). | `@caustic-ui/catalog/{agent-index.json,archetype-graph.json,catalog.json,token-scales.json,ir-fingerprint.json,guide.md}` |
+| 2 | Info, Plan & Discover | `info` checks installed versions and IR fingerprint; `plan` gives a frame when the screen needs one, the sections, and for every slot what to put there and why; `discover` lists every frame, section, module and component; `archetypes` filters them; `compose` puts your own choice together and says what does not fit. | `npx @caustic-ui/cli info`, `plan "<screen>"`, `discover`, `archetypes`, `compose` |
 | 3 | Find | Describe a need in words to get ranked component matches and sibling alternatives. | `npx @caustic-ui/cli find "<need>"` |
-| 4 | Component details & Prompts | `brief` shows usage and parts; `api` shows props, sub-part props, style axis values, `consider`, `guidance`, and whether a label is required; `full` adds prop descriptions and part anatomy; `prompt` emits an actionable integration brief. | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `prompt <id>` |
+| 4 | Component and archetype details & Prompts | For a component, `brief` shows usage and parts; `api` shows props, sub-part props, style axis values, `consider`, `guidance`, and whether a label is required; `full` adds prop descriptions and part anatomy. For an archetype, `show` prints its layout, a pick for every slot, and its method. `prompt` emits an actionable integration brief. | `npx @caustic-ui/cli show <id…> --depth brief\|api\|full`, `prompt <id>` |
 | 5 | Grammar, Tokens, Fonts & MCP | Compiled Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / EL / AL / IL / DL / PL`), live token values & IR numeric scales, runtime font setup (`cdn`/`next`/`local`/`system`), and the stdio MCP server. | `npx @caustic-ui/cli grammar`, `tokens --values [scales]`, `fonts`, `mcp` |
 | 6 | Registry & Static Check | Copy/diff/update editable source (`add`/`diff`/`update`) and verify every token, API, composition, layout, typography, geometry, CSS, motion, and accessibility rule (`check`). | `npx @caustic-ui/cli add <id…> --install`, `check <files…>` |
 | 7 | Documentation & Source | Live component playground, interactive token swatches, and component APIs. | `/c/<id>` and `/foundation/*` on the docs site |
@@ -70,7 +70,7 @@ A composite is not a module (section 2.3). If the parts work as one body, it is 
 
 ### 2.3 Four units
 
-A screen is built from four units. A component is React code. A frame, a section and a module are arrangements, described by Composition Archetypes.
+A screen is built from four units. A component is React code. A frame, a section and a module are arrangements, described by archetypes.
 
 | Unit | Meaning | What it holds | Example |
 |---|---|---|---|
@@ -89,7 +89,7 @@ Ask these four questions in order. The first "yes" names the unit.
 - **Split what mixes behavior and arrangement.** On a board, dragging a card is a component, the board is a section, and what stands on one card is a module.
 - **A pane and an overlay are places, not units.** The same section can stand on the page, in a pane or in an overlay.
 - **`jobs` link components to archetypes.** An archetype never names a component; it names the job a place needs, such as `pick-view` or `show-status`. Each catalog entry lists the `jobs` its component can do, the main one first, and `npx @caustic-ui/cli show <id>` prints them. A component that only gives a surface, a layout or a place has no jobs.
-- **The archetypes in the catalog still carry a `tier`, not a unit.** `app-frame` and `solo-screen` are frames, `section` is a section, and `panel` is a section that stands in a pane. Filter with `npx @caustic-ui/cli archetypes --tier <t>`.
+- **Every slot has a first choice and the others in order.** `npx @caustic-ui/cli plan "<screen>"` and `npx @caustic-ui/cli show <archetype>` print them with the case each is right for. A component that holds several things comes first only where one place holds the whole set, and what clashes with the boxes around the slot comes last. Filter archetypes with `npx @caustic-ui/cli archetypes --unit frame|section|module` and `--place page|pane|overlay`.
 
 ## 3. Choosing a component
 
@@ -234,14 +234,14 @@ Run `npx @caustic-ui/cli audit <url>` on the running app. It measures what code 
 
 ### 6.2 Layout & Creative Composition (Design Grammar v2)
 
-Caustic avoids generic `Box`/`Stack` wrappers and composes screens in two layers governed by **Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / EL / AL / IL / DL / PL`)** (`npx @caustic-ui/cli discover`, `archetypes`, `compose`, `grammar`, `plan "<screen>"`, `@caustic-ui/catalog/grammar.md`, `@caustic-ui/catalog/archetype-graph.json`):
+Caustic avoids generic `Box`/`Stack` wrappers and composes screens in two layers governed by **Design Grammar v2 (`BL / SL / SZ / TL / GL / CG / EL / AL / IL / DL / PL`)** (`npx @caustic-ui/cli plan "<screen>"`, `archetypes`, `compose`, `grammar`, `@caustic-ui/catalog/grammar.md`, `@caustic-ui/catalog/archetype-graph.json`):
 
 1. **Frame the viewport with `AppShell`** (`flat`, `inset`, or `connected` chrome, `AppShellRail`, `AppShellSidebar`, `AppShellAside`, responsive mobile `Sheet` below `900px`).
 2. **Arrange domain-agnostic geometry with the Core Layout Primitives** (`page-container`, `bento-grid`, `split-layout`, `auto-grid`, `resizable-split`, `scroll-rail`, `cover`, `aspect-frame`, `masonry-grid`, `overflow-cluster`, `switcher`).
 
 **Mood Invariants vs. Creative Degrees of Freedom (`CG`):**
 - **Never violate the 6 Mood Invariants:** (1) monochrome ink first, (2) at most one solid button per viewport band, (3) opaque 4-step matte surfaces (`bg-sunken -> bg -> surface -> surface-raised`), (4) 1px hairline diagram grammar, (5) calm typography: `400`/`500`, and the emphasis weight only inside body text, and (6) identity hues: objects told apart by colour take category hues in a fixed order, keep their hue everywhere, and are never more than the hues there are.
-- **Vary freely across screens:** choose and pace the vendorless Composition Archetypes (`npx @caustic-ui/cli archetypes` lists them), alternate `M1 Unframed` / `M2 Standalone Matte` / `M3 Framed Bento Shell` bands, pick Product Default / Spacious / `data-density="compact"` density, and use the 9 category hues wherever classification aids scanning.
+- **Vary freely across screens:** choose and pace the sections (`npx @caustic-ui/cli archetypes --unit section` lists them), alternate `M1 Unframed` / `M2 Standalone Matte` / `M3 Framed Bento Shell` bands, pick Product Default / Spacious / `data-density="compact"` density, and use the 9 category hues wherever classification aids scanning.
 
 ### 6.3 Adapting a component
 

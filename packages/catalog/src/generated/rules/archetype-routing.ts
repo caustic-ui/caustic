@@ -1,12 +1,14 @@
 // Generated from @caustic-ui/ir — do not edit by hand.
-// Shared canonical routing, structural signature, and SL2 rhythm validation functions
-// used across @caustic-ui/catalog, @caustic-ui/cli, and downstream catalog consumers.
+// Word routing over the archetypes, shared by @caustic-ui/catalog and @caustic-ui/cli. The checks below it read the old
+// zone blueprints and leave together with them.
 import { SPACE_DENSITIES, SPACE_ROLE_SCALE } from '../foundation/token-scales.generated.ts';
 import type {
   ArchetypeZone,
   CompositionArchetypeGrammar,
   ZoneRung,
 } from '../grammar/archetypes/_schema.ts';
+import { slotsOf } from '../grammar/units/rules.ts';
+import type { UnitArchetype } from '../grammar/units/types.ts';
 
 export const ROUTING_STOP_WORDS: ReadonlySet<string> = new Set([
   'a',
@@ -90,60 +92,32 @@ export function tokenizeWords(text: string): string[] {
 
 const wordSet = (...texts: string[]): Set<string> => new Set(texts.flatMap(tokenizeWords));
 
-export type ArchetypeRoutingInput = Pick<
-  CompositionArchetypeGrammar,
-  | 'id'
-  | 'name'
-  | 'tier'
-  | 'alsoFitsTiers'
-  | 'family'
-  | 'secondaryFamilies'
-  | 'flowAxis'
-  | 'surfaceMode'
-  | 'density'
-  | 'pageWidth'
-  | 'measure'
-  | 'scrollModel'
-  | 'rhythm'
-  | 'typographyPairings'
-  | 'topology'
-  | 'zones'
-  | 'bestFor'
-  | 'summary'
-  | 'spatialSignature'
-  | 'keywords'
-  | 'mixes'
-  | 'avoid'
->;
-
-export interface ScoredArchetypeEntry<T extends ArchetypeRoutingInput = ArchetypeRoutingInput> {
-  readonly archetype: T;
+export interface ScoredArchetypeEntry {
+  readonly archetype: UnitArchetype;
   readonly score: number;
 }
 
-/** Deterministic IDF-weighted lexical router over vendorless Zone Blueprints. */
-export function scoreArchetypes<T extends ArchetypeRoutingInput>(
-  archetypes: readonly T[],
+/** Scores every archetype for a request in plain words: rare words count more, and a name counts more than a sentence. */
+export function scoreArchetypes(
+  archetypes: readonly UnitArchetype[],
   query: string,
-): ScoredArchetypeEntry<T>[] {
+): ScoredArchetypeEntry[] {
   if (archetypes.length === 0) return [];
   const q = [...new Set(tokenizeWords(query))];
-  const fields = archetypes.map((a) => ({
-    a,
-    head: wordSet(a.id, a.name),
-    strong: wordSet(
-      ...a.keywords,
-      a.tier,
-      ...(a.alsoFitsTiers ?? []),
-      a.family,
-      ...(a.secondaryFamilies ?? []),
-      ...(a.flowAxis ? [a.flowAxis] : []),
-      a.topology.kind,
-      a.scrollModel,
-      ...a.zones.map((z) => z.slot),
-    ),
-    body: wordSet(a.bestFor, a.summary, ...a.zones.map((z) => z.role)),
-  }));
+  const fields = archetypes.map((a) => {
+    const slots = slotsOf(a.layout).map(({ slot }) => slot);
+    return {
+      a,
+      head: wordSet(a.id, a.name),
+      strong: wordSet(
+        ...a.keywords,
+        a.family,
+        ...(a.secondaryFamilies ?? []),
+        ...(a.unit === 'frame' ? [a.scrollModel] : []),
+      ),
+      body: wordSet(a.bestFor, a.summary, ...slots.map((s) => s.role)),
+    };
+  });
   const idf = new Map(
     q.map((w) => {
       const df = fields.filter((f) => f.head.has(w) || f.strong.has(w) || f.body.has(w)).length;
@@ -151,18 +125,14 @@ export function scoreArchetypes<T extends ArchetypeRoutingInput>(
     }),
   );
   return fields
-    .map((f): ScoredArchetypeEntry<T> => {
-      const score =
-        Math.round(
-          q.reduce(
-            (s, w) =>
-              s +
-              (f.head.has(w) ? 4 : f.strong.has(w) ? 3 : f.body.has(w) ? 1.5 : 0) *
-                (idf.get(w) ?? 0),
-            0,
-          ) * 10,
-        ) / 10;
-      return { archetype: f.a, score };
+    .map((f): ScoredArchetypeEntry => {
+      const total = q.reduce(
+        (s, w) =>
+          s +
+          (f.head.has(w) ? 4 : f.strong.has(w) ? 3 : f.body.has(w) ? 1.5 : 0) * (idf.get(w) ?? 0),
+        0,
+      );
+      return { archetype: f.a, score: Math.round(total * 10) / 10 };
     })
     .toSorted((a, b) => b.score - a.score || a.archetype.id.localeCompare(b.archetype.id));
 }

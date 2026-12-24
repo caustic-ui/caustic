@@ -17,7 +17,6 @@ import {
   type SurfaceRatioRole,
   type ThemeToken,
 } from '../../generated/foundation/token-scales.generated.ts';
-import { ARCHETYPE_FAMILIES, ARCHETYPE_TIERS } from '../../generated/grammar/archetypes/_schema.ts';
 import { clauseChecksText, type ClauseId } from '../../generated/grammar/clause-checks.ts';
 import { GRAMMAR_DOMAIN_IDS, type DesignGrammar } from '../../generated/grammar/grammar.ts';
 import type { InvariantGrammar, SpaceRoleOrNone } from '../../generated/grammar/grammar-values.ts';
@@ -358,20 +357,24 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
         `${i + 1}. **${m.title}** (${code(m.id)}). ${m.rule} ${clauseChecksText(`mood:${m.id}`)}`,
     ),
     '',
-    `### Generative Composition Archetypes (${composition.archetypes.length})`,
+    `### Archetypes (${composition.archetypes.length})`,
     '',
-    `This catalog defines **${composition.archetypes.length}** Composition Archetypes in ${new Set(composition.archetypes.map((a) => a.family)).size} of the ${ARCHETYPE_FAMILIES.length} families and ${new Set(composition.archetypes.map((a) => a.tier)).size} of the ${ARCHETYPE_TIERS.length} tiers (${ARCHETYPE_TIERS.map(code).join(', ')}). Navigate progressively via the 3-Hop Archetype Knowledge Graph instead of loading the full roster inline:`,
+    `An archetype is a frame, a section or a module, described without components: a nested layout, what each of its slots takes, how many, and what stays when it is empty. The ${composition.archetypes.length} archetypes are not printed here. Look them up:`,
     '',
-    `- **Hop 0 (Super-Graph):** ${code('npx @caustic-ui/cli discover')} / MCP ${code('discover_components')}`,
-    `- **Hop 1 (Filter & Graph Walk):** ${code('npx @caustic-ui/cli archetypes --family <f> [--tier t] [--inside id --slot s] [--q terms]')} / MCP ${code('list_archetypes')}`,
-    `- **Hop 2 (Compose & Slot Tree):** ${code('npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id]')} / MCP ${code('compose_archetypes')}`,
+    `- **From a requirement:** ${code('npx @caustic-ui/cli plan "<requirement>"')} / MCP ${code('plan')} picks a frame when the request needs one, the sections for it, and a component or module for every slot.`,
+    `- **By what you need:** ${code('npx @caustic-ui/cli archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family <f>] [--inside <id> --slot <s>]')} / MCP ${code('list_archetypes')}`,
+    `- **One in full:** ${code('npx @caustic-ui/cli show <id>')} / MCP ${code('component_info')} prints the layout, the picks for each slot, why it has this shape, what to keep, what may vary and the five content cases.`,
+    `- **Your own choice:** ${code('npx @caustic-ui/cli compose <id…> [--slot <slot>=<archetype or component id>]')} / MCP ${code('compose_archetypes')} puts them together and says what does not fit.`,
     '',
-    '| Family | Count | Primary Tiers | Archetype IDs |',
-    '|---|---:|---|---|',
+    '| Family | Frames | Sections | Modules |',
+    '|---|---|---|---|',
     ...[...new Set(composition.archetypes.map((a) => a.family))].toSorted().map((fam) => {
-      const items = composition.archetypes.filter((a) => a.family === fam);
-      const tiers = [...new Set(items.map((a) => a.tier))].join(', ');
-      return `| ${code(fam)} | ${items.length} | ${tiers} | ${items.map((a) => code(a.id)).join(', ')} |`;
+      const ids = (unit: 'frame' | 'section' | 'module') =>
+        composition.archetypes
+          .filter((a) => a.family === fam && a.unit === unit)
+          .map((a) => code(a.id))
+          .join(', ') || '-';
+      return `| ${code(fam)} | ${ids('frame')} | ${ids('section')} | ${ids('module')} |`;
     }),
     '',
     `**Units:** a screen is built from ${UNITS.length} units. Ask in this order; the first yes names the unit.`,
@@ -380,7 +383,7 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
       (u, i) => `${i + 1}. ${UNIT_TEXT[u].question} **${u}**: ${UNIT_TEXT[u].meaning}`,
     ),
     '',
-    `The archetypes above still carry a tier: ${code('app-frame')} and ${code('solo-screen')} are frames, ${code('section')} is a section, and ${code('panel')} is a section in a pane. ${code('npx @caustic-ui/cli show <id>')} prints the jobs a component can do at a place.`,
+    `A slot names the job a component does there, never the component. ${code('npx @caustic-ui/cli show <component>')} prints the jobs a component can do.`,
     '',
     `### Creative Anti-Patterns (${composition.antiPatterns.length})`,
     '',

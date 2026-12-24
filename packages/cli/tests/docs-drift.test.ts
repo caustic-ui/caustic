@@ -13,6 +13,7 @@ import {
   POLAR_CANONICAL_STEPS_PX,
   designGrammar,
   SEMANTIC_GAP_PX,
+  UnitArchetypeSchema,
   loadArchetypeGraph,
   type AgentIndex,
   type DocsCatalog,
@@ -220,28 +221,13 @@ void describe('docs and CLI drift guard', () => {
     assert.equal('roles' in agentIndex, false);
     assert.ok(catalog.archetypes.length >= 12);
     assert.equal(agentIndex.archetypes.length, catalog.archetypes.length);
-    for (const arch of [...catalog.archetypes, ...agentIndex.archetypes]) {
-      assert.ok(arch.tier, `${arch.id} missing tier`);
-      assert.ok(arch.family, `${arch.id} missing family`);
-      assert.ok(arch.topology.kind, `${arch.id} missing topology.kind`);
-      assert.ok(arch.pageWidth, `${arch.id} missing pageWidth`);
-      assert.ok(arch.density, `${arch.id} missing density`);
-      assert.ok(arch.measure, `${arch.id} missing measure`);
-      assert.ok(arch.rhythm.sectionGap, `${arch.id} missing rhythm.sectionGap`);
-      assert.ok(arch.rhythm.blockGap, `${arch.id} missing rhythm.blockGap`);
-      assert.ok(arch.rhythm.lockupGap, `${arch.id} missing rhythm.lockupGap`);
-      assert.ok(arch.rhythm.containerPad, `${arch.id} missing rhythm.containerPad`);
-      assert.ok(arch.rhythm.dividerRule, `${arch.id} missing rhythm.dividerRule`);
-      assert.ok(arch.scrollModel, `${arch.id} missing scrollModel`);
-      assert.ok(arch.topology.tracks, `${arch.id} missing topology.tracks`);
-      assert.ok(arch.zones.length >= 1, `${arch.id} missing zones`);
-      assert.ok(Array.isArray(arch.mixes), `${arch.id} missing mixes`);
-      assert.equal(
-        Object.hasOwn(arch, 'layoutPrimitives'),
-        false,
-        `${arch.id} must be vendorless (no layoutPrimitives)`,
-      );
-      assert.ok(arch.typographyPairings.length > 0, `${arch.id} missing typographyPairings`);
+    assert.deepEqual(docsCatalog.archetypes, catalog.archetypes);
+    for (const a of catalog.archetypes) {
+      assert.deepEqual(UnitArchetypeSchema.parse(a), a);
+      const short = agentIndex.archetypes.find((x) => x.id === a.id);
+      assert.equal(short?.unit, a.unit, a.id);
+      for (const whole of ['layout', 'method', 'mixes'])
+        assert.equal(Object.hasOwn(short ?? {}, whole), false, `${a.id}: ${whole} in agent-index`);
     }
 
     for (const comp of Object.values(catalog.components)) {
