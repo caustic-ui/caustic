@@ -3,7 +3,9 @@ import { Fragment } from 'react';
 import { Table, type TableColumn, type TableRow } from '@caustic-ui/react';
 import { catalog, componentIds } from '../data.ts';
 import { assetHref, hrefFor } from '../router.ts';
+import { SITE_META } from '../site-meta.ts';
 import { Bullets, Mono, Page, PageHeader, Section, SpecActions } from '../ui.tsx';
+import { GrammarLaws } from './grammar-laws.tsx';
 
 // "For agents": how a coding agent builds with Caustic. Consumer-facing; it describes the CLI and the skill, never
 // the internal authoring process.
@@ -60,8 +62,7 @@ const commandRows: TableRow[] = [
   {
     id: 'icons',
     command: 'npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]',
-    gives:
-      'Search 330 MIT icons exported from @caustic-ui/react/icons (omit query for category/domain summary).',
+    gives: `Search ${SITE_META.iconCount} MIT icons exported from @caustic-ui/react/icons (omit query for category/domain summary).`,
   },
   {
     id: 'show',
@@ -111,8 +112,7 @@ const commandRows: TableRow[] = [
   {
     id: 'mcp',
     command: 'npx -y -p @caustic-ui/cli -p @modelcontextprotocol/sdk@1.32.2 caustic mcp',
-    gives:
-      'A local MCP server on stdio with 16 tools: discover_components, list_archetypes, compose_archetypes, list_components, find_components, find_icons, component_info, prompt, tokens, grammar, check, audit, docs, info, plan and fonts.',
+    gives: `A local MCP server on stdio with ${SITE_META.mcpTools.length} tools: ${SITE_META.mcpTools.join(', ')}.`,
   },
   {
     id: 'client',
@@ -328,6 +328,14 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
             </span>
           </a>
         </div>
+      </Section>
+
+      <Section
+        id="laws"
+        title="Grammar by domain"
+        description="Each domain holds a few numbered laws. They name tokens and roles instead of pixels, so a theme or a density can change every size; a fixed number carries its reason."
+      >
+        <GrammarLaws />
       </Section>
 
       <Section id="cli" title="The CLI" description="Every command also prints JSON with --json.">

@@ -55,6 +55,11 @@ declare module '@caustic-ui/tokens/tokens' {
     inset: Record<string, [number, number]>;
     radius: Record<string, number>;
     size: Record<string, Record<string, number>>;
+    /** Text role → icon step beside it, and in a button without a label. */
+    textIconPair: Record<string, string>;
+    iconOnlyPair: Record<string, string>;
+    /** Font weights a theme may set: emphasis. */
+    weight: Record<string, number>;
     type: Record<string, Role>;
     font: Record<string, string>;
     fontHref: string;
