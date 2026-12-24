@@ -688,6 +688,54 @@ void describe('caustic check', () => {
     );
   });
 
+  void it('fold-threshold: advises on a fold around short written-out content; data, long text and unknown parts pass', async () => {
+    const fs = await findings('fold-threshold.tsx', { rules: ['fold-threshold'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['16:advisory', '17:advisory', '24:advisory', '30:advisory'],
+    );
+    assert.match(fs[1]?.message ?? '', /folds 3 items/);
+    assert.match(fs[3]?.message ?? '', /folds 2 sections/);
+  });
+
+  void it('signal-budget: advises on the third signal of one group; actions, exclusive states, grids, lists and an overflow cluster pass', async () => {
+    const fs = await findings('signal-budget.tsx', { rules: ['signal-budget'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['9:advisory', '15:advisory'],
+    );
+  });
+
+  void it('type-role-count: warns on the fifth text role of a region; nested regions, exclusive sides, code and runtime classes pass', async () => {
+    const fs = await findings('type-role-count.tsx', { rules: ['type-role-count'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}`),
+      ['11:warning'],
+    );
+    assert.match(fs[0]?.message ?? '', /<section> shows 5 text roles/);
+  });
+
+  void it('rules about an element and the one around it: each reports its fault and passes the intended case beside it', async () => {
+    const cases: Readonly<Record<string, readonly string[]>> = {
+      'raised-active-row': ['7:warning', '8:warning', '9:warning'],
+      'hairline-asymmetry': ['24:warning', '28:warning'],
+      'layout-tier-jump': ['42:warning'],
+      'control-size-mixed': ['70:warning'],
+      'typo-multiline-centered': ['82:advisory'],
+      'typo-mono-prose': ['94:advisory', '95:advisory'],
+      'geometry-nested-radius': ['106:warning'],
+      'layout-nested-scroll': ['118:warning', '119:warning'],
+    };
+    const fs = await findings('layout-around.tsx', { rules: Object.keys(cases) });
+    const got = Object.fromEntries(
+      Object.keys(cases).map((rule) => [
+        rule,
+        fs.filter((f) => f.rule === rule).map((f) => `${f.line}:${f.severity}`),
+      ]),
+    );
+    assert.deepEqual(got, cases);
+  });
+
   void it('every rule has a case in this file (G-3)', () => {
     const own = readFileSync(fileURLToPath(import.meta.url), 'utf8');
     // A rule may wait for a case only with a reason. Remove the entry when the case lands.

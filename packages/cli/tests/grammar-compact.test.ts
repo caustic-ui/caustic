@@ -1,5 +1,5 @@
 // Compact grammar contract: ensures `grammar.md`, CLI `grammar`, and MCP `grammar`
-// omit inline archetype specs while preserving Domains A-J, Mood Invariants, and Anti-Patterns.
+// omit inline archetype specs while preserving Domains A-K, Mood Invariants, and Anti-Patterns.
 // grammar.md is complete rather than small: every fact in the grammar data must reach it. The only size bound is a guard
 // against accidental duplication, computed from the data.
 import assert from 'node:assert/strict';
@@ -155,7 +155,7 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     return JSON.parse(body);
   }
 
-  void it('keeps grammar.md complete with Domains A-J, Mood Invariants (5), 3-Hop pointers, and Creative Anti-Patterns (18)', () => {
+  void it('keeps grammar.md complete with Domains A-K, Mood Invariants (6), 3-Hop pointers, and Creative Anti-Patterns (25)', () => {
     const md = readFileSync(grammarMdPath, 'utf8');
     const bytes = Buffer.byteLength(md, 'utf8');
     const data = asRecord(JSON.parse(readFileSync(grammarJsonPath, 'utf8')), 'grammar.json');
@@ -193,10 +193,11 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
       '## Domain G: Emphasis Law (EL1-EL3)',
       '## Domain H: Alignment Law (AL1-AL3)',
       '## Domain I: Focus Law (IL1)',
-      '## Domain J: Page Layout & Shell Policies (PL1-PL6)',
-      '### Mood Invariants (5)',
+      '## Domain J: Disclosure Law (DL1-DL3)',
+      '## Domain K: Page Layout & Shell Policies (PL1-PL9)',
+      '### Mood Invariants (6)',
       `### Generative Composition Archetypes (${archetypeCount})`,
-      '### Creative Anti-Patterns (18)',
+      '### Creative Anti-Patterns (25)',
     ]) {
       assert.ok(md.includes(heading), `grammar.md missing heading: ${heading}`);
     }
@@ -324,14 +325,14 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
         [`${THEME_TOKEN_DEFAULT[d.token]} by default`, `\`${d.cssVar}\``, d.role],
         'shell',
       );
-    // Every clause, and on its own line every check rule (live severity), component gate, gap note and review reason.
+    // Every clause, and on its own line every check and audit rule (live severity), component gate, gap note and review reason.
     const checks = asRecord(data.clauseChecks, 'grammar.json clauseChecks');
     for (const id of grammarClauseIds(designGrammar)) {
       const line = clauseCheckLine(lines, id);
       const check = asRecord(checks[id], `clauseChecks.${id}`);
       const parts: string[] = [];
       if (typeof check.review === 'string') parts.push(`Review: ${check.review}`);
-      for (const rule of Array.isArray(check.rules) ? check.rules : []) {
+      for (const rule of [check.rules, check.audits].flatMap((r) => (Array.isArray(r) ? r : []))) {
         const r = asRecord(rule, `${id} rule`);
         parts.push(`\`${String(r.id)}\` ${String(r.severity)}`);
       }
@@ -373,8 +374,8 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
     assert.equal(fullComp.archetypeLookup, 'npx @caustic-ui/cli archetypes --family <f>');
     assert.deepEqual(fullComp.moodInvariants, rawComp.moodInvariants);
     assert.deepEqual(fullComp.antiPatterns, rawComp.antiPatterns);
-    assert.equal(asArray(fullComp.moodInvariants, 'moodInvariants').length, 5);
-    assert.equal(asArray(fullComp.antiPatterns, 'antiPatterns').length, 18);
+    assert.equal(asArray(fullComp.moodInvariants, 'moodInvariants').length, 6);
+    assert.equal(asArray(fullComp.antiPatterns, 'antiPatterns').length, 25);
 
     const compOnly: unknown = JSON.parse(runCli('grammar', 'composition', '--json'));
     assert.deepEqual(compOnly, fullComp);
@@ -445,8 +446,8 @@ void describe('compact grammar across Markdown, CLI, and MCP', () => {
           'MCP grammar(composition) must omit archetypes',
         );
         assert.equal(mcpComp.archetypeLookup, 'list_archetypes / compose_archetypes');
-        assert.equal(asArray(mcpComp.moodInvariants, 'moodInvariants').length, 5);
-        assert.equal(asArray(mcpComp.antiPatterns, 'antiPatterns').length, 18);
+        assert.equal(asArray(mcpComp.moodInvariants, 'moodInvariants').length, 6);
+        assert.equal(asArray(mcpComp.antiPatterns, 'antiPatterns').length, 25);
       }
       assert.deepEqual(
         normalizeLookup(cliDomainJson),

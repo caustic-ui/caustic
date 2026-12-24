@@ -4,13 +4,13 @@
 
 This file is generated from `@caustic-ui/catalog` (`generated/bundles/grammar.json`). Run `npx @caustic-ui/cli tokens --values` for semantic color, elevation, and motion values.
 
-One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `emphasis`, `alignment`, `focus`, `page-layout`.
+One domain at a time: `npx @caustic-ui/cli grammar <domain>` or MCP `grammar` with `domain`, where the domain is `boundary`, `spatial`, `sizing`, `typography`, `geometry`, `composition`, `emphasis`, `alignment`, `focus`, `disclosure`, `page-layout`.
 
 ## Domain A: Boundary & Surface Law (BL1-BL3)
 
 ### BL1: Boundary Escalation
 
-> Checks: `geometry-boundary-double` advisory, `layout-card-in-card` error, `enclosure-depth` error, `nested-outline` warning. Not caught, review by eye: Choosing space before surface before hairline for a new grouping.
+> Checks: `geometry-boundary-double` advisory, `layout-card-in-card` error, `enclosure-depth` error, `nested-outline` warning, `raised-active-row` warning. Not caught, review by eye: Choosing space before surface before hairline for a new grouping.
 
 - **Escalation order:** `space` -> `surface` -> `hairline`
 - **Hairline:** 1px. Same in every theme and density (border, divide-y); thicker lines read as frames.
@@ -40,7 +40,7 @@ Higher framing tightness inverts external gaps: unframed content breathes with w
 
 ### BL3: Hairline Governance
 
-> Checks: `layout-hairline-padding` advisory. Component gates (Caustic source): `space.hairline-rule`. Not caught, review by eye: Equal space on both sides of the rule.
+> Checks: `layout-hairline-padding` advisory, `hairline-asymmetry` warning. Component gates (Caustic source): `space.hairline-rule`. Not caught, review by eye: A rule whose parent gap or surface inset is set in another file, card borders and table headers.
 
 - **Symmetric band divider:** Separate equal vertical bands with the divider role above the rule (gap) and below it (top padding): a line has no inside, so the space is the same on both of its sides. Role `divider` (24px by default): `gap-divider + border-t border-border-subtle pt-divider`.
 - **Resting card borders:** Resting bg-surface cards on bg-bg carry no default outline border; apply shadow-edge only when a resting sheet sits on a same-luminance surface.
@@ -63,7 +63,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 
 ### SL2: Minimum Jump Ratio
 
-> Checks: `layout-proximity` warning. Component gates (Caustic source): `space.proximity`. Not caught, review by eye: The 2x jump between nested tiers outside archetype rhythm.
+> Checks: `layout-proximity` warning, `layout-tier-jump` warning. Component gates (Caustic source): `space.proximity`. Not caught, review by eye: The jump between two space roles, and between tiers that sit in different files.
 
 - **Minimum tier jump:** >= 2x across adjacent hierarchy tiers.
 - **Lockup-to-control jump:** 4x (gap-title-desc (title + description) -> gap-blocks (stacked control); `title-desc` (4px by default) -> `blocks` (16px by default)).
@@ -192,7 +192,7 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 
 ### SZ1: 4-Family Screen Sizing & Density Scale
 
-> Checks: no app-code rule in `npx @caustic-ui/cli check`. Component gates (Caustic source): `geometry.size-family-coupling`. Not caught, review by eye: Mixed control sizes on one line in app code.
+> Checks: `control-size-mixed` warning. Component gates (Caustic source): `geometry.size-family-coupling`. Not caught, review by eye: Controls on one line that sit in different wrappers or take their size at run time, and two buttons of different sizes.
 
 Each component family scales height, horizontal padding, text role, and icon size together so sizes stay visually proportional.
 
@@ -205,7 +205,7 @@ Each component family scales height, horizontal padding, text role, and icon siz
 
 ### SZ2: Icon Box Alignment, Stroke Scaling, Hit Target Floor & Box-Sizing
 
-> Review: Icon boxes, stroke scaling, multi-line alignment, the hit target floor and box sizing depend on the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing.
+> Checks: `typo-multiline-centered` advisory. Not caught, review by eye: Icon boxes, stroke scaling, the hit target floor and box sizing, and a text that wraps without a class that says so. In Caustic components the browser geometry suite of the Caustic repository measures the hit target floor and border-box sizing.
 
 - **Icon scale:** `icon-xs` (12px by default), `icon-sm` (14px by default), `icon-md` (16px by default), `icon-lg` (20px by default), `icon-xl` (24px by default)
 - **Icon box:** Wrap leading and trailing icons next to text in a 1lh box (h-[1lh]) so the glyph centers optically on the text cap height. Scale 24x24 icon strokes proportionally (1.5 for default and muted, a one-pixel line at icon-md; 1.85 or Optical Solid for selected; never non-scaling-stroke) so dense glyphs stay crisp without merging at icon-xs to icon-md.
@@ -276,9 +276,11 @@ Minimum size floor: 12px. Smaller text stops being legible. Below the responsive
 
 ### TL3: 4 Canonical Typographic Pairing Formulas
 
-> Review: Which pairing a block uses is a composition choice no static rule can judge, so it is reviewed by eye. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules.
+> Checks: `type-role-count` warning. Not caught, review by eye: Which pairing a block uses, and the roles that components inside a region bring along. The type roles and inks inside each pairing are checked by the TL1 and TL2 rules.
 
-Pair hierarchy through size and ink contrast rather than heavy weights.
+Pair hierarchy through size and ink contrast rather than heavy weights. A region combines one pairing for its title with one for its content; tell further levels apart by ink, not by another size.
+
+**Text roles in one region:** at most 4 count. The richest pairing needs three text roles (cells, headers and sub-labels of a data table), and the title above it adds one. A role beyond that is a size without a level of its own; code roles name a voice and do not count.
 
 | Code | Pairing | Primary Slot | Secondary / Supporting | Gap Rule | Notes |
 |---|---|---|---|---|---|
@@ -289,7 +291,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 
 ### TL4: Wrapping, Ligatures, Measure, Tracking & Hangul
 
-> Checks: `typo-heading-balance` advisory, `typo-kicker-tracking` warning, `typo-stat-tabular` warning, `typo-raw-measure` warning. Component gates (Caustic source): `type.heading-balance`, `type.kicker-tracking`, `type.stat-tabular-nums`, `type.semantic-measure`.
+> Checks: `typo-heading-balance` advisory, `typo-kicker-tracking` warning, `typo-stat-tabular` warning, `typo-raw-measure` warning, `typo-mono-prose` advisory. Component gates (Caustic source): `type.heading-balance`, `type.kicker-tracking`, `type.stat-tabular-nums`, `type.semantic-measure`.
 
 - **Headings:** Apply text-balance to multi-word headings and titles (title-sm through display-lg).
 - **Ligature suppression (`text-title-lg` and up):** `title-lg`, `stat`, `display`, `display-lg` apply `font-variant-ligatures: none; font-feature-settings: "liga" 0, "ss01";`
@@ -329,7 +331,7 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 
 ### GL2: Concentric Inner Radius & Nesting
 
-> Review: Inner radii resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures that a nested radius never exceeds its parent radius.
+> Checks: `geometry-nested-radius` warning. Not caught, review by eye: A radius set by a component or in another file, and layers more than one step apart. In Caustic components the browser geometry suite of the Caustic repository measures that a nested radius never exceeds its parent radius.
 
 - **Formula:** innerRadius = outerRadius - bezel (step down one radius token per padded nesting layer)
 - **Concentric inner radius map:** `none` -> `none`, `xs` -> `xs`, `sm` -> `xs`, `md` -> `sm`, `lg` -> `md`, `xl` -> `lg`, `full` -> `full`
@@ -345,13 +347,14 @@ Pair hierarchy through size and ink contrast rather than heavy weights.
 
 ## Domain F: Creative Composition Grammar (CG)
 
-### Mood Invariants (5)
+### Mood Invariants (6)
 
-1. **Monochrome ink first** (`monochrome-ink-first`). Chrome is neutral gray and emphasis is inverse ink (surface-inverse + text-inverse). Chromatic hues appear only for status or category meaning. Checks: `compose-decorative-button-tone` warning, `token-unknown-class` error. Component gates (Caustic source): `color.slot-only`, `color.literal-color`.
+1. **Monochrome ink first** (`monochrome-ink-first`). Chrome is neutral gray and emphasis is inverse ink (surface-inverse + text-inverse). Chromatic hues appear only for status or category meaning. Checks: `compose-decorative-button-tone` warning, `token-unknown-class` error. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-chroma-area` advisory. Component gates (Caustic source): `color.slot-only`, `color.literal-color`.
 2. **Emphasis budget** (`emphasis-budget`). At most one Button solid ink action per viewport band, and one more in each open floating layer (dialog, sheet, popover, side panel), because a layer is a band of its own. Reserve variant="solid" for primary CTAs (Button, IconButton), Toast surface, and ColorPicker popup surface; non-CTA display and inspector primitives (including AgentRequest with soft, outline, or ghost) use soft, outline, or ghost, while single-design components (FloatingBar, Calendar, SidePanel, Timeline, Progress, Separator, and solid-track Slider) expose no variant prop. The role of an action picks its rung (EL2): solid for the primary action, soft for a secondary one, ghost for a quiet one; never combine border and fill emphasis on one control. Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory.
 3. **Opaque 4-step matte surfaces** (`opaque-matte-surfaces`). Layer surfaces cleanly across bg-sunken -> bg -> surface -> surface-raised without backdrop blur or translucent chrome noise. Selected or active sidebar and navigation list rows use the muted bg-fill-selected state layer (never pure white bg-surface or bg-surface-raised) across light and dark themes. Checks: `token-unknown-class` error. Not caught, review by eye: Translucent fills built from allowed tokens.
 4. **Hairline diagram grammar** (`hairline-diagram-language`). Structural diagrams use hairline strokes with vector-effect="non-scaling-stroke", 0.1 4 dotted guides with round caps, and hollow junction nodes filled with their parent surface. Review: Diagram strokes, dotted guides and junction nodes are drawn by hand in SVG, so no static rule checks them; they are reviewed by eye.
 5. **Calm typography** (`calm-typography`). Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold. Checks: `typo-semibold-banned` warning. Component gates (Caustic source): `type.no-semibold-arbitrary`.
+6. **Identity hues** (`identity-hues`). Colour may tell objects of one kind apart (people, branches, series), and only with category hues. Give them out in the fixed order of the category numbers, starting at the first. An object keeps its hue on every screen, also when the objects around it are filtered, sorted or removed, so store the hue with the object and never derive it from its place in a list. Tell apart no more objects by colour than there are category hues: past that, use a name, an avatar or a position, never a repeated or a mixed hue. Review: Which object a hue belongs to, and whether it is the same object on another screen, is known only from the data, so no rule can tell; compare the same object on two screens and with a filter on.
 
 ### Generative Composition Archetypes (14)
 
@@ -376,7 +379,7 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | `review-triage` | 1 | app-frame | `master-detail-split` |
 | `showcase` | 1 | section | `concentric-bento-tray` |
 
-### Creative Anti-Patterns (18)
+### Creative Anti-Patterns (25)
 
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
 |---|---|---|---|---|
@@ -386,24 +389,31 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | **Margin Drift** (`margin-drift`) | `SL1` | Pushing siblings apart with ad-hoc mt-*, mb-*, ml-*, or space-y-* classes. | Move sibling spacing to parent flex/grid gap-* and keep margins strictly to the four legal exemptions. | Checks: `layout-sibling-margin` warning. Component gates (Caustic source): `space.sibling-margin`. |
 | **Flat Size Scaling** (`flat-size-scaling`) | `SZ1` | Growing control height from sm to lg while leaving font size, icon size, or padding static. | Couple height, padding, text role, and icon size across every step of the sizing family. | Checks: no app-code rule in `npx @caustic-ui/cli check`. Component gates (Caustic source): `geometry.size-family-coupling`. |
 | **Tiled Glyph** (`tiled-glyph`) | `SZ3` | Putting every icon of a list, a menu or a feature row on its own coloured tile, so the tiles are seen before the words. | Set the icon bare beside its label at the size of the text role; keep a tile only for the face of an object. | Review: A tile is right when the icon is the face of an object and wrong when it decorates a label, and only the meaning of the row tells them apart, so it is reviewed by eye. |
-| **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Review: Whether text can wrap depends on the content and the container width, so no static rule can tell; it is reviewed by eye. |
+| **Multi-Line Centering** (`multi-line-centering`) | `SZ2` | Using items-center on a row whose text wraps, leaving the leading icon floating between lines. | Use items-start and place the icon in a 1lh box aligned to the first line of text. | Checks: `typo-multiline-centered` advisory. Not caught, review by eye: A text that wraps without a class that says so. |
 | **Multi-Primary Competition** (`multi-primary-competition`) | `CG` | Rendering two or more Button variant="solid" ink actions inside the same viewport band. | Keep one solid primary action per band and per open floating layer, and step the others down to soft or ghost. | Checks: `compose-multi-primary` warning, `multi-primary-competition` advisory. |
-| **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. | Review: Which row is selected or active is set by state at runtime, so no static rule sees the highlighted row; it is reviewed by eye. |
+| **Raised Active Nav Row** (`raised-active-nav-row`) | `BL1` | Highlighting selected or active sidebar and navigation list rows with pure white bg-surface or bg-surface-raised instead of the muted state layer. | Apply the muted bg-fill-selected state layer for active sidebar and navigation list rows across both light and dark themes. | Checks: `raised-active-row` warning. Not caught, review by eye: A row whose selected class is built in another file. |
 | **Stroke Escalation** (`stroke-escalation`) | `EL1` | Adding a border to a control or a container to make it stand out, or picking outline as a step between soft and solid. | Raise emphasis by fill: move one rung up (ghost, soft, solid), and keep outline for a boundary on a surface of the same lightness. | Checks: `variant-role-mismatch` warning, `geometry-boundary-double` advisory. |
-| **Nested Outline** (`nested-outline`) | `EL1` | Two containers one level apart that both draw a line, which reads as a wireframe. | Keep one line per nesting chain: when the parent has a line, separate the child by fill or space. | Checks: `nested-outline` warning. |
+| **Nested Outline** (`nested-outline`) | `EL1` | Two containers one level apart that both draw a line, which reads as a wireframe. | Keep one line per nesting chain: when the parent has a line, separate the child by fill or space. | Checks: `nested-outline` warning. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-nested-outline` warning. |
 | **Variant Drift** (`variant-drift`) | `EL3` | The same notice or the same field shown in a different variant from screen to screen or band to band. | Pick the variant by role (EL2) and leave it unset where the default fits, so equal roles look equal. | Checks: `variant-drift` warning. Not caught, review by eye: The same role drawn differently on two screens. |
-| **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). | Checks: `compose-decorative-button-tone` warning. |
+| **Decorative Chromaticity** (`decorative-chromaticity`) | `CG` | Applying status or category hues to decorative banners, brand tints, or neutral chrome. | Keep chrome neutral monochrome ink; reserve color exclusively for state (status) and classification (category). | Checks: `compose-decorative-button-tone` warning. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-chroma-area` advisory. Not caught, review by eye: A small decorative area of colour; the audit measures only the share of the first screen. |
 | **Ghost Offset** (`ghost-offset`) | `AL1` | A control without a face sits on the edge with its box, so its label or glyph floats inward by its own side padding. | Put the label or glyph on the edge with inset and let the hover plate reach outward; never hide the offset with a margin picked by eye. | Checks: `ghost-negative-margin` warning. Not caught, review by eye: A ghost control on the edge with neither a margin nor inset. |
-| **Axis Drift** (`axis-drift`) | `AL3` | Stacked regions with different widths or centre lines, or rows of one list with different heights or side padding. | Give stacked siblings one width and one centre line, and set row height and side padding once on the list. | Review: Different widths, centre lines and row heights show only in the rendered layout, so no static rule sees them; they are reviewed by eye. |
-| **Region Focus** (`region-focus`) | `IL1` | A focus ring around a whole pane or scroll region that holds controls of its own. | Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable. | Review: A ring around a region shows only with the keyboard on the rendered screen, so no static rule sees it; it is reviewed by eye. |
+| **Axis Drift** (`axis-drift`) | `AL3` | Stacked regions with different widths or centre lines, or rows of one list with different heights or side padding. | Give stacked siblings one width and one centre line, and set row height and side padding once on the list. | Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-axis-drift` warning. Not caught, review by eye: Stacked regions with different widths or centre lines. |
+| **Region Focus** (`region-focus`) | `IL1` | A focus ring around a whole pane or scroll region that holds controls of its own. | Send focus straight to the controls inside; leave a region in the tab order only while it overflows and holds nothing operable. | Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-region-focus` error. |
 | **Weight-only Emphasis** (`weight-only-emphasis`) | `TL5` | Marking a phrase in secondary body text with a heavier weight alone, or with font-medium, so it hardly stands out, least of all in Hangul. | Give the phrase the emphasis weight and primary ink together: font-emphasis text-text. | Review: Whether the text around a phrase is secondary ink depends on what it inherits when rendered, so no static rule can tell; it is reviewed by eye. Weights outside the scale are caught by the TL2 rules. |
 | **Railed Nesting** (`railed-nesting`) | `TL5` | Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above. | Indent the nested block and leave out the line. | Review: A vertical line can also be a divider, a quote mark or a tree guide, so no static rule can tell it from a nesting rail; it is reviewed by eye. |
+| **Hidden Navigation** (`hidden-navigation`) | `PL3` | A desktop screen that shows a menu button where its main navigation or its search should be. | Show the main destinations and the search from the split breakpoint up, and collapse them into a sheet only below the shell breakpoint. | Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-hidden-nav` warning. |
+| **Floating Columns** (`floating-columns`) | `PL7` | Panes of one workspace set apart by a gap, each with its own frame or corners, so they float like separate cards. | Let the panes touch and draw one hairline on the edge they share. | Review: A gap between two columns is right for page content and wrong between panes, and nothing in the code says which of the two a column is, so it is reviewed by eye. |
+| **Duplicate Entry** (`duplicate-entry`) | `PL9` | Two or more buttons on one screen that open the same pane, such as one in the header and one in the sidebar. | Keep the entry closest to where the pane opens and remove the others. | Review: What a button opens is decided in its handler, so no rule can count the entries of a pane; it is reviewed by eye. |
+| **Hollow Accordion** (`hollow-accordion`) | `DL1` | Folding a few lines or a handful of items, which leaves a stack of closed rows with next to nothing behind them. | Show the content under a plain heading, and fold only what is long. | Checks: `fold-threshold` advisory. |
+| **Auto-Collapse Flicker** (`auto-collapse-flicker`) | `DL2` | A row that is open while it runs and folds by itself when it is done, so the page jumps under the reader. | Leave the open state alone when the status changes, and open with revealOn only when the person is needed. | Review: A fold that closes by itself shows only while the status changes on the running screen, so no static rule sees it; it is reviewed by eye. |
+| **Signal Noise** (`signal-noise`) | `DL3` | Rows or headers with several dots, chips and badges side by side. | Keep the signal that changes what the reader does next, and move the others into an overflow control or plain text. | Checks: `signal-budget` advisory. |
+| **Narrated Chrome** (`narrated-chrome`) | `DL3` | A header or a sidebar that describes its state in sentences, or announces that there is nothing to show. | Say it with a count or an icon, and show nothing when there is nothing to report. | Review: Whether a text in a header is a title or a sentence about its state is a matter of meaning, so no rule can tell; it is reviewed by eye. |
 
 ## Domain G: Emphasis Law (EL1-EL3)
 
 ### EL1: Emphasis Ladder
 
-> Checks: `variant-role-mismatch` warning, `nested-outline` warning, `geometry-boundary-double` advisory. Not caught, review by eye: Whether an outline sits on a surface of the same lightness.
+> Checks: `variant-role-mismatch` warning, `nested-outline` warning, `geometry-boundary-double` advisory. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-nested-outline` warning. Not caught, review by eye: Whether an outline sits on a surface of the same lightness.
 
 - **Ladder:** `ghost` -> `soft` -> `solid`
 - **Rule:** Emphasis rises by fill: ghost has none, soft lays a quiet fill, solid inverts to ink. A theme changes how a rung is drawn, never which rung a role takes.
@@ -462,7 +472,7 @@ Pick the variant by the role the element plays, not by the component or the look
 
 ### AL3: Shared Axis
 
-> Review: Widths, row heights and centre lines resolve only in the rendered layout, so no static rule checks them in app code; they are reviewed by eye. In Caustic components the browser geometry suite of the Caustic repository measures the row height and side padding of a list and that a resize handle is centred on its line.
+> Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-axis-drift` warning, `audit-handle-offset` warning. Not caught, review by eye: The width and centre line of stacked regions, a list with fewer than four rows, and controls from different owners on one line. In Caustic components the browser geometry suite of the Caustic repository measures the row height and side padding of a list and that a resize handle is centred on its line.
 
 - **Stacked regions:** Sibling regions stacked in one flow share one width and one centre line.
 - **List rows:** Rows of one list share one height and one side padding; the heading row of a group is no exception.
@@ -473,24 +483,58 @@ Pick the variant by the role the element plays, not by the component or the look
 
 ### IL1: Focus Lands on Operables
 
-> Review: Whether a region overflows and what it holds is known only at run time, so no static rule checks it in app code; move through the screen with Tab and look for a ring around a region. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.
+> Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-region-focus` error. Not caught, review by eye: A small container that takes focus, and whether the ring shares the corner centre of its control. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.
 
 - **Rule:** Keyboard focus goes only to what can be operated.
 - **Containers:** A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.
 - **Focus ring:** A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.
 
-## Domain J: Page Layout & Shell Policies (PL1-PL6)
+## Domain J: Disclosure Law (DL1-DL3)
+
+### DL1: Fold Threshold
+
+> Checks: `fold-threshold` advisory. Not caught, review by eye: Folded content that comes from data or from another component, and whether a long text is worth folding.
+
+- **Rule:** Fold only what saves the reader time. A short list or a short text stays open on the page, because a closed row costs a press and says less than the content it hides.
+- **Items that stay open:** up to 5 count. Items up to this number are read in one look, so they are never folded; a count does not change with the theme.
+- **Lines that stay open:** up to 2 count. Lines of text at the body measure up to this number take about the room of the closed row that would hide them.
+
+### DL2: State Ownership & Lifecycle Invariance
+
+> Review: Whether a fold closes by itself shows only while the status changes on the running screen, so no static rule checks it; watch one item go from waiting to done and see that nothing opens, closes or moves. In Caustic components the behaviour scenarios of the Caustic repository check the open state and the place of an element from running to done.
+
+- **Rule:** The system may open a fold; only the person closes it.
+- **When the system opens:** The system opens a fold in two cases: something in it waits for the person (an approval, a failure to look at), or a link or a search result leads into it, which opens every fold above the target.
+- **Ownership:** Once open, a fold belongs to the person. It stays open when the cause is gone, and a fold the person closed stays closed while the cause lasts. Restoring the state after a reload gives back the last choice of the person, so it is not an exception.
+- **Status:** A plain change of status (waiting, running, done) never opens or closes anything.
+- **Place and height:** An element keeps its place and its height while it waits, runs, finishes or fails. Only the inside of its status slot changes.
+- **How:** Pass revealOn="attention" or revealOn="navigate" to the folding component: it opens, and has no way to close. Do not derive open from a status.
+
+### DL3: Signal Budget
+
+> Checks: `signal-budget` advisory. Not caught, review by eye: Two signals in one group, signals drawn from a list, sentences in chrome, and regions without a job.
+
+- **Rule:** A dot, a chip and a badge are signals without a sentence. One group carries one of them; the rest go into an overflow control (OverflowCluster) or become plain text.
+- **Signals in one group:** 1 count. With several signals side by side none of them says where to look first; no theme changes that.
+- **Chrome:** Chrome such as a header or a sidebar speaks in numbers and icons, never in sentences. When it has nothing to report, it shows nothing.
+- **Purpose:** Every region has a job. Leave out a band or a head that has none.
+- **Choices:** Offer one default and one alternative. Further choices go behind one control.
+
+## Domain K: Page Layout & Shell Policies (PL1-PL9)
 
 App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.
 
-### Page Layout & Shell Policies (PL1-PL6)
+### Page Layout & Shell Policies (PL1-PL9)
 
 - **PL1 Page Width 4-Tier Tokens:** Constrain centered page content with PageContainer or the four semantic max-w-page-* tokens or full for full-bleed workspaces; never write ad-hoc max-w-[Nrem] page wrappers. Checks: `token-literal` error, `typo-raw-measure` warning. Not caught, review by eye: Picking the width tier for the page.
 - **PL2 Shell Chrome Proportions:** Size persistent shell chrome from the shell-* tokens below so landmarks remain stable across routes. Review: AppShell, AppShellAside and SplitLayout take their chrome sizes from the shell tokens. No static rule checks custom shell chrome in app code, so it is reviewed by eye.
-- **PL3 Responsive Collapse & Gutters:** Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views. Breakpoints: `type` 720px, `shell` 900px, `split` 1024px, `aside` 1280px. Viewport widths where the layout components switch; a theme changes sizes, not these switch points. Gutters: product `px-lg` (16px by default) to `px-2xl` (32px by default), editorial `px-xl` (24px by default) to `px-3xl` (48px by default). Checks: `css-custom-layout` warning. Not caught, review by eye: Collapse order of shell regions at each breakpoint.
-- **PL4 Single Scroll Owner & Sticky Offset Contract:** Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h). Review: Nested scroll owners and sticky offsets show only in the rendered layout, so no static rule checks them; they are reviewed by eye.
+- **PL3 Responsive Collapse & Gutters:** Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views. Collapsing is for narrow screens: from the split breakpoint up, the main navigation and the search stay on the screen and are never only behind a button. Breakpoints: `type` 720px, `shell` 900px, `split` 1024px, `aside` 1280px. Viewport widths where the layout components switch; a theme changes sizes, not these switch points. Gutters: product `px-lg` (16px by default) to `px-2xl` (32px by default), editorial `px-xl` (24px by default) to `px-3xl` (48px by default). Checks: `css-custom-layout` warning. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-hidden-nav` warning. Not caught, review by eye: Collapse order of shell regions at each breakpoint.
+- **PL4 Single Scroll Owner & Sticky Offset Contract:** Give each independent vertical or horizontal region inside a workspace shell a single scroll owner (min-h-0 flex-1 overflow-y-auto, or AppShell with contained=true) to avoid nested double scrollbars. Offset sticky inner headers, rails, and SplitLayout columns by var(--cs-shell-header-h). Checks: `layout-nested-scroll` warning. Not caught, review by eye: Scroll owners in different files, and the offset of sticky headers and rails.
 - **PL5 Core Structure vs. Product Composition:** Core @caustic-ui/react ships domain-agnostic Layout Primitives (11) and the unified AppShell. Compose domain-specific workspace shells and page templates in product code from these primitives rather than adding custom shell wrappers. Checks: `compose-reinvented` warning. Not caught, review by eye: Whether a product shell belongs in the core library.
 - **PL6 Grid-Track vs Token Policy:** Custom CSS Grid track templates (grid-cols-[...] and grid-rows-[...]) are legitimate for proportional pane splits and asymmetric columns, while container max-widths, paddings, and gaps must use PageContainer and semantic tokens (max-w-page-*, p-*, gap-*). Checks: `css-custom-layout` warning, `token-literal` error.
+- **PL7 Adjacent Panes:** The panes of a workspace are the tightest framing there is, so BL2 taken to its end leaves no space between them: neighbouring panes touch, and one hairline on the shared edge, drawn by one of the two, is all that separates them. Review: A gap between two columns is right for page content and wrong between panes, and nothing in the code says which of the two a column is, so it is reviewed by eye.
+- **PL8 Chrome Baseline Continuity:** A pane may have a header and a footer of its own. Its header takes the height of the application header (shell-header-h) and the same text baseline, so the bars of all panes read as one line. A pane adds a frame and not a mood: the tone of its surface stays that of the region around it. Review: The height of a pane header is set by its content and by the pane component, often in another file, so no static rule compares it with the application header; it is reviewed by eye. AppShellHeader and AppShellSidebarHeader take their height from the shell token.
+- **PL9 Pane Tiers:** A pane is one of three kinds: always present, called up and docked, or a floating window, which follows the shadow rule of GL3. One entry opens a pane, never two. The minimum width of a pane is a shell token, and the main pane takes the space that is left. Review: What a button opens is decided in its handler, so no rule can count the entries of a pane; it is reviewed by eye.
 
 ### Page Width Tokens
 

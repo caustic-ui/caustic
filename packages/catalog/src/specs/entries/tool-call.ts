@@ -12,6 +12,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Put the elapsed time in statusLabel while running. Each status has its own bare icon (spinner, clock, check, stop bars), no chip.',
+    'A change of status never opens or closes the row. Set revealOn="attention" when the call waits for approval or failed; it only opens, and the person closes.',
     'Put the result (a diff, ToolCallOutput, the failure detail) in children to make the row open.',
   ],
   category: 'agent',

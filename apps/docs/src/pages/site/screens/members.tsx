@@ -184,7 +184,7 @@ export function MembersScreen(): JSX.Element {
           rowLabel={(row) => MEMBER_BY_ID.get(row.id)?.name ?? row.id}
         />
 
-        <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-24">
+        <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-32">
           <span className="text-caption text-text-tertiary">
             7 of 12 members shown, 2 invites pending
           </span>

@@ -22,7 +22,10 @@ import {
   surfaceRatioSpace,
   type SpaceRoleSpecLike,
   componentNameProblems,
+  designGrammar,
   emphasisTableProblems,
+  validateArchetypeSpaceRoles,
+  type ArchetypeZone,
 } from '@caustic-ui/catalog';
 import { twCompiler } from './tw.ts';
 import { RULES as EMPHASIS_RULES } from './checks/emphasis-language.ts';
@@ -1426,7 +1429,7 @@ const cssVarFailed = cssVarCase.join() !== 'x.ts: --spacing-bezel';
 console.log(`${cssVarFailed ? 'MISS ' : 'CATCH'} G0-S3 only the undeclared --spacing-bezel`);
 
 // ── G-8 to G-11: the space role gates of `pnpm ir`, each caught on a bad table and clean on today's roles ──
-// G-12 is the archetype text gate of `pnpm catalog`; G-5, the last cases, compares the role table with the component defaults.
+// G-6 (archetype space roles) and G-12 (archetype text) are gates of `pnpm catalog`; G-5, the last cases, compares the role table with the component defaults.
 // Today's roles as a source table, read back from the generated scale: an alias or a ratio carries nothing else.
 const isRatioRole = (r: string): r is keyof typeof SURFACE_RATIOS =>
   Object.hasOwn(SURFACE_RATIOS, r);
@@ -1451,6 +1454,15 @@ const values = (compact: number, def: number, spacious: number) => ({
   default: def,
   spacious,
 });
+const ARCHETYPES = designGrammar.domains.composition.archetypes;
+/** The G-6 problems of the first core archetype with its first zone changed. */
+const withFirstZone = (change: Pick<ArchetypeZone, 'pad' | 'border'>): string[] =>
+  ARCHETYPES.slice(0, 1).flatMap((a) =>
+    validateArchetypeSpaceRoles({
+      ...a,
+      zones: a.zones.map((zone, i) => (i === 0 ? { ...zone, ...change } : zone)),
+    }),
+  );
 const gateCases: { gate: string; name: string; problems: string[]; expect: 'catch' | 'pass' }[] = [
   {
     gate: 'G-9',
@@ -1564,6 +1576,36 @@ const gateCases: { gate: string; name: string; problems: string[]; expect: 'catc
       role === 'header-body' ? ratioSpace('body-footer', inset) : ratioSpace(role, inset),
     ),
     expect: 'catch',
+  },
+  {
+    gate: 'G-6',
+    name: `${ARCHETYPES.length} core archetypes take the space role of each relationship`,
+    problems: ARCHETYPES.flatMap(validateArchetypeSpaceRoles),
+    expect: 'pass',
+  },
+  {
+    gate: 'G-6',
+    name: 'a region padded with the inset of a chip',
+    problems: withFirstZone({ pad: 'chip', border: 'none' }),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-6',
+    name: 'a tray padded like a card',
+    problems: withFirstZone({ pad: 'card', border: 'concentric-tray' }),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-6',
+    name: 'a bar inset on a region without a rule',
+    problems: withFirstZone({ pad: 'bar', border: 'none' }),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-6',
+    name: 'the same bar inset on a ruled band',
+    problems: withFirstZone({ pad: 'bar', border: 'divider-bottom' }),
+    expect: 'pass',
   },
   {
     gate: 'G-12',

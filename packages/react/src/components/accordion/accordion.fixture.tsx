@@ -1,12 +1,13 @@
 import { Ruler, SwatchBook, Type } from '../../icons/index.ts';
-import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { defineFixture, revealOnOf, type Fixture } from '../../lib/fixture.ts';
 import { Badge } from '../badge/badge.tsx';
 import { Disclosure } from './disclosure.tsx';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion.tsx';
 
 export const fixture: Fixture = defineFixture({
   id: 'accordion',
-  render: (props) => (
+  // revealOn goes to the second item.
+  render: ({ revealOn, ...props }) => (
     <div className="w-384">
       <Accordion {...props}>
         <AccordionItem value="agent">
@@ -18,7 +19,7 @@ export const fixture: Fixture = defineFixture({
             always ask first.
           </AccordionContent>
         </AccordionItem>
-        <AccordionItem value="themes">
+        <AccordionItem value="themes" revealOn={revealOnOf(revealOn)}>
           <AccordionTrigger>How are themes kept accessible?</AccordionTrigger>
           <AccordionContent>
             Every color pairing is checked at build time in light and dark.

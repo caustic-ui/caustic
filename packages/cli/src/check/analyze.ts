@@ -53,6 +53,7 @@ import { insetFor, negativeMarginSide, negativeMarginStyleSide } from './ghost.t
 import { iconRoleMismatch } from './icon-role.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
 import { checkEmphasis } from './emphasis.ts';
+import { checkComposition } from './composition.ts';
 import type { Theme } from './theme.ts';
 import { run } from '../run.ts';
 
@@ -3242,6 +3243,19 @@ export function analyzeFile(
       isBand: (exp) => idx.primaryScopeExports.has(exp),
       isFloating: (exp) => idx.floatingScopeExports.has(exp),
       report,
+    });
+  if (usesCaustic)
+    checkComposition({
+      sf,
+      resolveTag,
+      isIcon: isIconElement,
+      isFloating: (exp) => idx.floatingScopeExports.has(exp) || exp === 'AlertDialog',
+      defaultSizeOf: (exp) => {
+        const size = idx.byExport.get(exp)?.exportProps?.[exp]?.size?.default;
+        return typeof size === 'string' ? size : undefined;
+      },
+      report: (rule, at, snippet, message, fix) =>
+        report(rule, at, firstLine(snippet), message, fix),
     });
   return findings;
 }

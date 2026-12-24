@@ -128,7 +128,7 @@ const pagePoliciesData = (v: unknown): PagePoliciesData | null => {
 };
 
 const FALLBACK_PAGE_POLICIES: PagePoliciesData = {
-  title: 'Page Layouts & Shells (PL1-PL6)',
+  title: 'Page Layouts & Shells (PL1-PL9)',
   summary:
     'App shells, purpose-built page layouts, and core structural primitives share semantic page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
   pageWidths: [
@@ -1674,7 +1674,7 @@ function SpacePage() {
       </Section>
 
       <GovernanceSpec
-        badge="BL1–BL3 · SL1–SL4 · PL1–PL6"
+        badge="BL1–BL3 · SL1–SL4 · PL1–PL9"
         summary="Boundary, spacing, layout, and composition rules"
       >
         <div className="grid gap-12">
@@ -1888,7 +1888,9 @@ function SpacePage() {
             Creative Composition Playbook (CG)
           </h3>
           <div className="grid gap-8">
-            <span className="font-ui text-small font-medium text-text">Five Mood Invariants</span>
+            <span className="font-ui text-small font-medium text-text">
+              {moodInvariants.length} Mood Invariants
+            </span>
             {moodInvariants.map((inv, index) => (
               <div
                 key={inv.id}

@@ -13,6 +13,8 @@ export interface RenderOptions {
   props?: Record<string, unknown>;
   /** Provide PortalContainerContext with an element `[data-portal-container]` inside #root. */
   portalContainer?: boolean;
+  /** Renders into the tree that is already there instead of a new one, so the components keep their state (a prop change). */
+  update?: boolean;
 }
 
 /** The part of an axe-core result the tests read. */

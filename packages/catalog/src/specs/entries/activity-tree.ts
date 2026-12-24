@@ -16,13 +16,14 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Pass nodes in run order; a call that matches no step stays where it ran and reads as unassigned.',
+    'A step keeps its open state from pending to done. Set revealOn on the step when a call in it needs the person or a link leads to it; it only opens.',
     'Only live work shimmers, so a finished run shows no active step and no worker line.',
   ],
   category: 'agent',
   props: {
     bare: 'Drops the box whatever variant says (the ghost look), for use inside a well or panel that already draws one.',
     nodes:
-      'In order: { id; kind: "step" | "call"; label: ReactNode (step text, or call "name: argument"); meta?: ReactNode; status?: "done" | "active" | "failed" | "pending" | "skipped" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void (steps: fold the calls that follow); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others.',
+      'In order: { id; kind: "step" | "call"; label: ReactNode (step text, or call "name: argument"); meta?: ReactNode; status?: "done" | "active" | "failed" | "pending" | "skipped" (steps); collapsible?: boolean, defaultOpen?: boolean (default true), onOpenChange?: (open: boolean) => void, revealOn?: "attention" | "navigate" (steps: fold the calls that follow; revealOn only opens); running?: boolean (calls); failed?: boolean (calls); unassigned?: boolean (calls) }. Calls follow the step they belong to; an unassigned call sits in run order with the others.',
     pendingLabel: 'Visually hidden status word before a pending step.',
     skippedLabel: 'Visually hidden status word before a skipped step.',
     failedLabel: 'Visually hidden status word before a failed step or call.',

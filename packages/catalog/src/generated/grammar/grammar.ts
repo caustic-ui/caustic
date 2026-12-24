@@ -11,7 +11,11 @@ import {
   EMPHASIS_ROLE_IDS,
   EMPHASIS_ROLES,
   EMPHASIS_RUNGS,
+  FOLD_ITEM_LIMIT,
+  FOLD_LINE_LIMIT,
+  SIGNALS_PER_GROUP,
   SURFACE_SCOPES,
+  TYPE_ROLES_PER_REGION,
   type EmphasisRole,
   type EmphasisRung,
 } from '../foundation/style-vocab.ts';
@@ -296,6 +300,7 @@ const TypographyDomain = z.object({
   TL3: clause({
     title: z.string(),
     rule: z.string(),
+    maxRolesPerRegion: Invariant,
     pairings: uniqueBy(TypographicPairing, (p) => p.code, 'typographic pairing'),
   }),
   TL4: clause({
@@ -468,7 +473,37 @@ const FocusDomain = z.object({
   }),
 });
 
-// ---- Domain J: Page Layout & Shell Policies (PL1-PL6) ----
+// ---- Domain J: Disclosure Law (DL1-DL3) ----
+
+const DisclosureDomain = z.object({
+  id: z.literal('disclosure'),
+  title: z.string(),
+  DL1: clause({
+    title: z.string(),
+    rule: z.string(),
+    openItems: Invariant,
+    openLines: Invariant,
+  }),
+  DL2: clause({
+    title: z.string(),
+    rule: z.string(),
+    openRule: z.string(),
+    ownerRule: z.string(),
+    statusRule: z.string(),
+    placeRule: z.string(),
+    applyRule: z.string(),
+  }),
+  DL3: clause({
+    title: z.string(),
+    rule: z.string(),
+    signalsPerGroup: Invariant,
+    chromeRule: z.string(),
+    purposeRule: z.string(),
+    choiceRule: z.string(),
+  }),
+});
+
+// ---- Domain K: Page Layout & Shell Policies (PL1-PL9) ----
 
 const PageWidthTier = z.object({
   token: z.enum(PAGE_WIDTH_TOKENS),
@@ -674,6 +709,8 @@ export interface TypographyDomainGrammar {
   TL3: ClauseGrammar & {
     title: string;
     rule: string;
+    /** Text roles one region may show; code roles do not count. */
+    maxRolesPerRegion: InvariantGrammar;
     pairings: {
       code: string;
       id: string;
@@ -833,6 +870,38 @@ export interface FocusDomainGrammar {
   };
 }
 
+export interface DisclosureDomainGrammar {
+  id: 'disclosure';
+  title: string;
+  DL1: ClauseGrammar & {
+    title: string;
+    rule: string;
+    /** Items up to this count stay on the page. */
+    openItems: InvariantGrammar;
+    /** Lines of text up to this count stay on the page. */
+    openLines: InvariantGrammar;
+  };
+  DL2: ClauseGrammar & {
+    title: string;
+    rule: string;
+    /** The two cases in which the system may open a fold. */
+    openRule: string;
+    ownerRule: string;
+    statusRule: string;
+    /** An element keeps its place and height through its states. */
+    placeRule: string;
+    applyRule: string;
+  };
+  DL3: ClauseGrammar & {
+    title: string;
+    rule: string;
+    signalsPerGroup: InvariantGrammar;
+    chromeRule: string;
+    purposeRule: string;
+    choiceRule: string;
+  };
+}
+
 export interface PageWidthTierGrammar {
   token: PageWidthToken;
   useCase: string;
@@ -876,6 +945,7 @@ export interface DesignGrammar {
     emphasis: EmphasisDomainGrammar;
     alignment: AlignmentDomainGrammar;
     focus: FocusDomainGrammar;
+    disclosure: DisclosureDomainGrammar;
   };
   pagePolicies: PagePoliciesGrammar;
 }
@@ -894,6 +964,7 @@ export const DesignGrammar: z.ZodType<DesignGrammar> = z.object({
     emphasis: EmphasisDomain,
     alignment: AlignmentDomain,
     focus: FocusDomain,
+    disclosure: DisclosureDomain,
   }),
   pagePolicies: PagePolicies,
 });
@@ -1488,7 +1559,13 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       },
       TL3: {
         title: '4 Canonical Typographic Pairing Formulas',
-        rule: 'Pair hierarchy through size and ink contrast rather than heavy weights.',
+        rule: 'Pair hierarchy through size and ink contrast rather than heavy weights. A region combines one pairing for its title with one for its content; tell further levels apart by ink, not by another size.',
+        maxRolesPerRegion: {
+          value: TYPE_ROLES_PER_REGION,
+          unit: 'count',
+          reason:
+            'The richest pairing needs three text roles (cells, headers and sub-labels of a data table), and the title above it adds one. A role beyond that is a size without a level of its own; code roles name a voice and do not count.',
+        },
         pairings: [
           {
             code: 'TL3-1',
@@ -1661,6 +1738,11 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           title: 'Calm typography',
           rule: 'Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold.',
         },
+        {
+          id: 'identity-hues',
+          title: 'Identity hues',
+          rule: 'Colour may tell objects of one kind apart (people, branches, series), and only with category hues. Give them out in the fixed order of the category numbers, starting at the first. An object keeps its hue on every screen, also when the objects around it are filtered, sorted or removed, so store the hue with the object and never derive it from its place in a list. Tell apart no more objects by colour than there are category hues: past that, use a name, an avatar or a position, never a repeated or a mixed hue.',
+        },
       ],
       archetypes: compositionArchetypes,
       antiPatterns: [
@@ -1823,6 +1905,65 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
             'Drawing a vertical line beside a nested reply, thought or list to show that it belongs to the text above.',
           remedy: 'Indent the nested block and leave out the line.',
         },
+        {
+          id: 'hidden-navigation',
+          name: 'Hidden Navigation',
+          violates: 'PL3',
+          symptom:
+            'A desktop screen that shows a menu button where its main navigation or its search should be.',
+          remedy:
+            'Show the main destinations and the search from the split breakpoint up, and collapse them into a sheet only below the shell breakpoint.',
+        },
+        {
+          id: 'floating-columns',
+          name: 'Floating Columns',
+          violates: 'PL7',
+          symptom:
+            'Panes of one workspace set apart by a gap, each with its own frame or corners, so they float like separate cards.',
+          remedy: 'Let the panes touch and draw one hairline on the edge they share.',
+        },
+        {
+          id: 'duplicate-entry',
+          name: 'Duplicate Entry',
+          violates: 'PL9',
+          symptom:
+            'Two or more buttons on one screen that open the same pane, such as one in the header and one in the sidebar.',
+          remedy: 'Keep the entry closest to where the pane opens and remove the others.',
+        },
+        {
+          id: 'hollow-accordion',
+          name: 'Hollow Accordion',
+          violates: 'DL1',
+          symptom:
+            'Folding a few lines or a handful of items, which leaves a stack of closed rows with next to nothing behind them.',
+          remedy: 'Show the content under a plain heading, and fold only what is long.',
+        },
+        {
+          id: 'auto-collapse-flicker',
+          name: 'Auto-Collapse Flicker',
+          violates: 'DL2',
+          symptom:
+            'A row that is open while it runs and folds by itself when it is done, so the page jumps under the reader.',
+          remedy:
+            'Leave the open state alone when the status changes, and open with revealOn only when the person is needed.',
+        },
+        {
+          id: 'signal-noise',
+          name: 'Signal Noise',
+          violates: 'DL3',
+          symptom: 'Rows or headers with several dots, chips and badges side by side.',
+          remedy:
+            'Keep the signal that changes what the reader does next, and move the others into an overflow control or plain text.',
+        },
+        {
+          id: 'narrated-chrome',
+          name: 'Narrated Chrome',
+          violates: 'DL3',
+          symptom:
+            'A header or a sidebar that describes its state in sentences, or announces that there is nothing to show.',
+          remedy:
+            'Say it with a count or an icon, and show nothing when there is nothing to report.',
+        },
       ],
     },
 
@@ -1920,9 +2061,58 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           'A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.',
       },
     },
+
+    disclosure: {
+      id: 'disclosure',
+      title: 'Disclosure Law (DL1-DL3)',
+      DL1: {
+        title: 'Fold Threshold',
+        rule: 'Fold only what saves the reader time. A short list or a short text stays open on the page, because a closed row costs a press and says less than the content it hides.',
+        openItems: {
+          value: FOLD_ITEM_LIMIT,
+          unit: 'count',
+          reason:
+            'Items up to this number are read in one look, so they are never folded; a count does not change with the theme.',
+        },
+        openLines: {
+          value: FOLD_LINE_LIMIT,
+          unit: 'count',
+          reason:
+            'Lines of text at the body measure up to this number take about the room of the closed row that would hide them.',
+        },
+      },
+      DL2: {
+        title: 'State Ownership & Lifecycle Invariance',
+        rule: 'The system may open a fold; only the person closes it.',
+        openRule:
+          'The system opens a fold in two cases: something in it waits for the person (an approval, a failure to look at), or a link or a search result leads into it, which opens every fold above the target.',
+        ownerRule:
+          'Once open, a fold belongs to the person. It stays open when the cause is gone, and a fold the person closed stays closed while the cause lasts. Restoring the state after a reload gives back the last choice of the person, so it is not an exception.',
+        statusRule:
+          'A plain change of status (waiting, running, done) never opens or closes anything.',
+        placeRule:
+          'An element keeps its place and its height while it waits, runs, finishes or fails. Only the inside of its status slot changes.',
+        applyRule:
+          'Pass revealOn="attention" or revealOn="navigate" to the folding component: it opens, and has no way to close. Do not derive open from a status.',
+      },
+      DL3: {
+        title: 'Signal Budget',
+        rule: 'A dot, a chip and a badge are signals without a sentence. One group carries one of them; the rest go into an overflow control (OverflowCluster) or become plain text.',
+        signalsPerGroup: {
+          value: SIGNALS_PER_GROUP,
+          unit: 'count',
+          reason:
+            'With several signals side by side none of them says where to look first; no theme changes that.',
+        },
+        chromeRule:
+          'Chrome such as a header or a sidebar speaks in numbers and icons, never in sentences. When it has nothing to report, it shows nothing.',
+        purposeRule: 'Every region has a job. Leave out a band or a head that has none.',
+        choiceRule: 'Offer one default and one alternative. Further choices go behind one control.',
+      },
+    },
   },
   pagePolicies: {
-    title: 'Domain J: Page Layout & Shell Policies (PL1-PL6)',
+    title: 'Domain K: Page Layout & Shell Policies (PL1-PL9)',
     summary:
       'App shells, purpose-built page layouts, and core structural primitives share four page-width tokens, fixed shell chrome dimensions, predictable responsive collapse breakpoints, and single-scroll-owner panes.',
     pageWidths: [
@@ -2005,7 +2195,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
       {
         id: 'PL3',
         title: 'Responsive Collapse & Gutters',
-        rule: 'Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views.',
+        rule: 'Collapse layout chrome progressively across four breakpoints: below type display typography steps down one tier, below shell AppShell sidebars collapse into a Sheet and SplitLayout / ResizableSplit stack vertically, below split inspector splits stack when stackBelow="lg", and below aside AppShellAside rails hide. Scale horizontal gutters from px-lg to px-2xl in product views and from px-xl to px-3xl in editorial views. Collapsing is for narrow screens: from the split breakpoint up, the main navigation and the search stay on the screen and are never only behind a button.',
         breakpoints: {
           type: { value: 720, unit: 'px', reason: BREAKPOINT_REASON },
           shell: { value: 900, unit: 'px', reason: BREAKPOINT_REASON },
@@ -2028,6 +2218,21 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
         id: 'PL6',
         title: 'Grid-Track vs Token Policy',
         rule: 'Custom CSS Grid track templates (grid-cols-[...] and grid-rows-[...]) are legitimate for proportional pane splits and asymmetric columns, while container max-widths, paddings, and gaps must use PageContainer and semantic tokens (max-w-page-*, p-*, gap-*).',
+      },
+      {
+        id: 'PL7',
+        title: 'Adjacent Panes',
+        rule: 'The panes of a workspace are the tightest framing there is, so BL2 taken to its end leaves no space between them: neighbouring panes touch, and one hairline on the shared edge, drawn by one of the two, is all that separates them.',
+      },
+      {
+        id: 'PL8',
+        title: 'Chrome Baseline Continuity',
+        rule: 'A pane may have a header and a footer of its own. Its header takes the height of the application header (shell-header-h) and the same text baseline, so the bars of all panes read as one line. A pane adds a frame and not a mood: the tone of its surface stays that of the region around it.',
+      },
+      {
+        id: 'PL9',
+        title: 'Pane Tiers',
+        rule: 'A pane is one of three kinds: always present, called up and docked, or a floating window, which follows the shadow rule of GL3. One entry opens a pane, never two. The minimum width of a pane is a shell token, and the main pane takes the space that is left.',
       },
     ],
   },

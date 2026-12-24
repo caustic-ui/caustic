@@ -12,6 +12,7 @@ import {
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Gap, Shadow, Size } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveal, useRevealQueue, type RevealOn } from '../../hooks/use-reveal.ts';
 import { Collapse } from '../../lib/motion-presets.tsx';
 import {
   accordionContentVariants,
@@ -36,8 +37,14 @@ interface AccordionLook {
   shadow?: Shadow | undefined;
   /** Open item values. The accordion keeps them (controlled or not) so each item and body knows its own state. */
   open: string[];
+  /** An item asks to be opened (its revealOn was set). */
+  reveal: (value: string, reason: RevealOn) => void;
 }
-const LookCtx = createContext<AccordionLook>({ variant: 'flush', open: [] });
+const LookCtx = createContext<AccordionLook>({
+  variant: 'flush',
+  open: [],
+  reveal: () => {},
+});
 const ItemCtx = createContext<{ open: boolean }>({ open: false });
 
 /** A single value, a list, or undefined, as one list of open items (an empty string means none open). */
@@ -97,9 +104,22 @@ export function Accordion({
     defaultValue: toOpenList(defaultValue),
     onChange: (next) => onValueChange?.(type === 'multiple' ? next : (next[0] ?? '')),
   });
+  const reveal = useRevealQueue((reveals) =>
+    setOpen((prev) => {
+      const closed = reveals.filter((r) => !prev.includes(r.id));
+      if (type === 'multiple')
+        return closed.length === 0 ? prev : [...prev, ...closed.map((r) => r.id)];
+      // One item at a time. Following a link is the person's own move, so it takes the place of the open item as a press
+      // does. A call for attention is not, so it never closes what the person has open.
+      const next =
+        closed.findLast((r) => r.reason === 'navigate') ??
+        (prev.length === 0 ? closed[0] : undefined);
+      return next === undefined ? prev : [next.id];
+    }),
+  );
   const look = useMemo<AccordionLook>(
-    () => ({ variant: v, size, radius, shadow, open }),
-    [v, size, radius, shadow, open],
+    () => ({ variant: v, size, radius, shadow, open, reveal }),
+    [v, size, radius, shadow, open, reveal],
   );
   const root = cn(accordionVariants({ variant: v, gap }), className);
   return (
@@ -136,10 +156,19 @@ export function Accordion({
   );
 }
 
-export interface AccordionItemProps extends ComponentProps<typeof A.Item> {}
+export interface AccordionItemProps extends ComponentProps<typeof A.Item> {
+  /** Opens the item when it is set: `attention` for something that waits for the person or failed, `navigate` for a link or a search result inside. It never closes it. In an accordion that keeps one item open, `attention` leaves an item that is already open alone. */
+  revealOn?: RevealOn | undefined;
+}
 
-export function AccordionItem({ value, className, ...props }: AccordionItemProps): JSX.Element {
-  const { variant, radius, shadow, open } = useContext(LookCtx);
+export function AccordionItem({
+  value,
+  revealOn,
+  className,
+  ...props
+}: AccordionItemProps): JSX.Element {
+  const { variant, radius, shadow, open, reveal } = useContext(LookCtx);
+  useReveal(props.disabled ? undefined : revealOn, (reason) => reveal(value, reason));
   const isOpen = open.includes(value);
   const itemCtx = useMemo(() => ({ open: isOpen }), [isOpen]);
   return (

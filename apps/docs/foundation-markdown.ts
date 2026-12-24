@@ -393,7 +393,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Space & Layout Governance — Caustic (${version})`,
         '',
-        'Spacing scale, semantic surface paddings, page width tiers, and Design Grammar v2 spatial/boundary/layout governance (BL1–BL3, SL1–SL4, PL1–PL6).',
+        'Spacing scale, semantic surface paddings, page width tiers, and Design Grammar v2 spatial/boundary/layout governance (BL1–BL3, SL1–SL4, PL1–PL9).',
         '',
         '## Numeric Scale & Semantic Spacing',
         '',
@@ -443,7 +443,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           : []),
         renderRuleSection('BL3', getProp(boundary, 'BL3')),
         '',
-        '## Page Widths & Shell Policies (PL1–PL6)',
+        '## Page Widths & Shell Policies (PL1–PL9)',
         '',
         ...(pageWidths.length > 0
           ? [mdTable(['Token', 'rem', 'px', 'Use case'], pageWidths), '']

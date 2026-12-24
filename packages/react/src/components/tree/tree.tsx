@@ -16,6 +16,7 @@ import {
 } from 'react';
 import { ChevronRight } from '../../icons/index.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useReveal, useRevealQueue, type RevealOn } from '../../hooks/use-reveal.ts';
 import { cn } from '../../lib/cn.ts';
 import { type Gap } from '../../lib/common-props.ts';
 import { LoadingIndicator } from '../loading-indicator/loading-indicator.tsx';
@@ -43,6 +44,8 @@ interface TreeContextValue {
   tabStop: string | null;
   isExpanded: (value: string) => boolean;
   toggle: (value: string) => void;
+  /** A branch asks to be opened (its revealOn was set). */
+  reveal: (value: string, reason: RevealOn) => void;
   select: (value: string) => void;
   setTabStop: (value: string) => void;
   /** A row leaves the DOM: when it was the tab stop, the tree itself takes Tab again. */
@@ -60,6 +63,7 @@ const TreeContext = createContext<TreeContextValue>({
   tabStop: null,
   isExpanded: () => false,
   toggle: noop,
+  reveal: noop,
   select: noop,
   setTabStop: noop,
   release: noop,
@@ -211,6 +215,12 @@ export function Tree({
       setOpen((prev) => (prev.includes(item) ? prev.filter((v) => v !== item) : [...prev, item])),
     [setOpen],
   );
+  const reveal = useRevealQueue((reveals) =>
+    setOpen((prev) => {
+      const closed = reveals.map((r) => r.id).filter((id) => !prev.includes(id));
+      return closed.length === 0 ? prev : [...prev, ...closed];
+    }),
+  );
 
   const ctx = useMemo<TreeContextValue>(
     () => ({
@@ -220,13 +230,26 @@ export function Tree({
       tabStop,
       isExpanded: (item) => open.includes(item),
       toggle,
+      reveal,
       select: setSelected,
       setTabStop,
       release,
       loadingLabel,
       emptyLabel,
     }),
-    [size, guides, selected, tabStop, open, toggle, setSelected, release, loadingLabel, emptyLabel],
+    [
+      size,
+      guides,
+      selected,
+      tabStop,
+      open,
+      toggle,
+      reveal,
+      setSelected,
+      release,
+      loadingLabel,
+      emptyLabel,
+    ],
   );
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
@@ -341,6 +364,8 @@ export interface TreeItemProps extends Omit<ComponentProps<'div'>, 'children' | 
   branch?: boolean;
   /** The children are loading: the item is a branch and, when open, shows the busy line. */
   loading?: boolean;
+  /** Opens the branch when it is set: `navigate` on every branch above an item a link or a search leads to, `attention` when an item inside needs the person. It never closes it. */
+  revealOn?: RevealOn | undefined;
   /** Quiet row text (text-tertiary), for an item that is gone or ignored. Still selectable. */
   muted?: boolean;
   /** Cannot be selected or opened; it still takes focus so it can be read. */
@@ -358,6 +383,7 @@ export function TreeItem({
   children,
   branch = false,
   loading = false,
+  revealOn,
   muted = false,
   disabled = false,
   className,
@@ -370,6 +396,7 @@ export function TreeItem({
   const hasChildren = itemsOf(children).length > 0;
   const isBranch = branch || loading || hasChildren;
   const open = isBranch && tree.isExpanded(value);
+  useReveal(isBranch && !disabled ? revealOn : undefined, (reason) => tree.reveal(value, reason));
   const text = textValue ?? (typeof label === 'string' ? label : undefined);
   const busy = open && loading;
   const glyph = open && openIcon ? openIcon : icon;

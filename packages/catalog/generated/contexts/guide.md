@@ -46,6 +46,7 @@ After you draw the screen, measure it first: `npx @caustic-ui/cli audit <url>` o
 - **Text inside a fixed-height control**: The text centers cleanly inside the control height and line height does not stretch the box.
 - **Mixed text sizes on one line**: Baselines align cleanly across adjacent labels, controls, and badges.
 - **Rows of the same kind**: `audit` measures start edges and heights; check that baselines and end edges align too.
+- **An item that runs and finishes**: Nothing opens, closes or moves when its status changes.
 - **Interactive states**: Hover, pressed, keyboard focus rings, and disabled states respond cleanly without custom overrides.
 - **Primary action**: Each viewport band has at most one solid neutral primary button.
 - **Empty, loading, and error states**: Every data-backed area handles all three states with a single loading signal per area.
@@ -61,6 +62,8 @@ After you write code, run `npx @caustic-ui/cli check <files...>`. Fix every erro
 - `component-unknown`, `prop-unknown`, `prop-invalid-value`, `prop-deprecated`, `prop-missing-label`: unknown components or props, invalid literal values, deprecated props, or missing accessible names.
 - `compose-outside-parent`, `compose-reinvented`, `compose-multi-primary`, `compose-decorative-button-tone`: parts outside their parent, hand-rebuilt primitives, competing primary CTAs, or decorative button tones.
 - `layout-*`, `typo-*`, `geometry-*`, `color-*`: spacing ladder, sibling margins, proximity, card nesting, weight, balance, measure, depth cue, and disabled-opacity checks.
+- `fold-threshold`, `signal-budget` (advisory), `type-role-count`: a fold around short content, three or more badges, chips or dots in one group, and more than four text roles in one region.
+- `raised-active-row`, `hairline-asymmetry`, `layout-tier-jump`, `control-size-mixed`, `geometry-nested-radius`, `layout-nested-scroll`: an element that does not fit the one around it.
 - `navlist-mixed-leading`, `media-unconstrained-img`, `css-custom-layout`, `cli-version-mismatch`: NavList leading consistency, constrained `<img>` sizing, custom CSS grid/`@media` checks, and package/CLI version alignment.
 - `motion-literal`, `motion-overshoot`, `a11y-*`: hard-coded motion, unapproved overshoot curves, and static-element click/tabIndex/alt/aria-hidden issues.
 

@@ -116,7 +116,7 @@ export function SettingsDriftScreen(): JSX.Element {
           </SettingsList>
         </div>
 
-        <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-24">
+        <footer className="flex items-center justify-between gap-16 border-t border-border-subtle pt-32">
           <span className="text-caption text-text-tertiary">
             Last changed by Mina Park, 3 days ago
           </span>

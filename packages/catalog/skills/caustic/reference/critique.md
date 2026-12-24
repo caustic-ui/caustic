@@ -19,6 +19,10 @@ For each question, note one line: pass, or what you changed. Do not score.
 
 - Caustic targets calm, high-density product UI: controls default to compact product heights (`md` (`field-md`) by default; `Input` and field family use `sm | md | lg` (`field-sm` to `field-lg`), while `Button` and `IconButton` also offer `xs` in dense toolbars and inspectors, and static `Badge` defaults to `xs`), not marketing-scale chrome.
 - Space is named by role, and the theme sets each size: tight inside a group (`gap-title-desc`, `gap-label-field`, `gap-chips`), at least `2x` wider between groups (`gap-blocks`, `gap-header-body`, `gap-sections`, `gap-page-sections`). Pick the role by relationship, never by an equal size. Cards, dialogs and panels use inset roles (`p-card`, `p-card-sm`, `p-dialog`, `p-panel`).
+- Is anything folded that would fit on the page (Hollow Accordion)? Five items or fewer, or a line or two of text, stay open.
+- Does one row or header carry several badges, chips or dots (Signal Noise)? Keep one, and put the others into `OverflowCluster` or plain text.
+- Do headers and sidebars talk in sentences (Narrated Chrome)? Use a count or an icon, and nothing when there is nothing to report.
+- Do panes of one workspace touch with one hairline between them, or do they float apart like cards (Floating Columns)? Is there one entry for each pane?
 - No container without a reason. A section with a `SectionHeader` and plain content often reads better than the same
   content wrapped in a card. Never a card inside a card.
 
@@ -37,6 +41,7 @@ For each question, note one line: pass, or what you changed. Do not score.
   most two variants in a band.
 - Look in light and in dark: the rungs are the same, only a soft field adds one faint line in dark.
 - Emphasis is ink, not a hue. If a colour fill is decoration, remove it.
+- Where colour tells objects apart (people, branches, series), does the same object keep its hue on every screen and with a filter on? Give hues out in the order of the category numbers, and never repeat one.
 - Status colours (success, warning, danger, info) appear only where they mean status, and `tone` is used only on the
   components that have it (see [composition.md](composition.md#the-style-props)).
 
@@ -54,6 +59,7 @@ For each question, note one line: pass, or what you changed. Do not score.
 
 - Everything readable is one sans family (`Message` and `Thinking` set agent replies in the `prose` style). Mono is
   only for real code: a diff, a copy line, inline code, a command line.
+- Follow one item from running to done. Nothing opens, closes or moves by itself; only an approval, a failure or a link may open a row (`revealOn`), and only the person closes it.
 - Approvals and questions from the agent use `agent-request` (`AgentRequest`) components in the flow, not a generic modal.
 
 ## 6. Focus and access
