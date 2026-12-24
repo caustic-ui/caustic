@@ -144,6 +144,7 @@ export interface UnitBox {
   sticky?: boolean;
 }
 
+/** One place. When it repeats, its box is the box of each item; a surface around all of them belongs to a group. */
 export interface UnitSlot<Fill> extends UnitBox {
   kind: 'slot';
   id: string;
