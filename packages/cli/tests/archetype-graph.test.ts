@@ -973,7 +973,7 @@ void describe('frames, sections and modules', () => {
     [
       'text holds no raw spacing step',
       one(price, method({ narrow: 'The gap narrows.' })),
-      one(price, method({ narrow: 'Use gap-24 there.' })),
+      one(price, method({ narrow: 'The space is gap-24.' })),
       /"gap-24" -> use the space role/,
     ],
     // Lists and mixes.

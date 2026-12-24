@@ -58,7 +58,7 @@ const NUMBER_KEY = /(?:Ratio|Em)$|^(?:squircleMultiplier|fallbackScale|tier|weig
 const PX_TEXT = /\b\d+(?:\.\d+)?px\b/g;
 /** A raw spacing step (gap-24, p-16, -mx-4): its name is its value, so no theme can change it. Zero (m-0) is allowed. */
 const RAW_SPACING =
-  /(?<![\w-])-?(gap(?:-[xy])?|p[xytrblse]?|m[xytrblse]?|space-[xy])-(\d+)(?![\w.[])/g;
+  /(?<![\w-])-?(gap(?:-[xy])?|p[xytrblse]?|m[xytrblse]?|space-[xy])-(\d+)(?![\w[]|\.\d)/g;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);

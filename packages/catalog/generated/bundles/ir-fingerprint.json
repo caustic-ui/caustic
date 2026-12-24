@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "9884a6db3bc2",
+  "dsFingerprint": "649815d9ea2c",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -34,7 +34,7 @@
     "packages/ir/src/grammar/archetypes/threaded-prompt-stream.ts": "bebcc486080d7ca9d725405880fae05229ac2c1bfb3c498a05a2d2be4a56c736",
     "packages/ir/src/grammar/clause-checks.ts": "b68e0f79731f081ed2dd3516d731163dcd45774388dd6435e9bf3dbf69dee091",
     "packages/ir/src/grammar/constitution.ts": "0ed5d46e1599f04b2d0e4969fdad08d23a856d0ad8ac47587c4c1902aef4dbf6",
-    "packages/ir/src/grammar/grammar-values.ts": "d57c92f52c3088218fd837b537bcca5505e5890bc78895af1a99d4ef987532be",
+    "packages/ir/src/grammar/grammar-values.ts": "67c55219ff1942375f0f1e672d307c609afb1bd1c6722b6e65468671e64510a9",
     "packages/ir/src/grammar/grammar.ts": "cddd55813243d04bf3fcefe9df93bcf5cc02ccad67cbce7aba8f7a88889113cc",
     "packages/ir/src/grammar/units/boxes.ts": "5aa2894a7ce04566249d9097404dc1f5b0b66a572473d3c7af744b5e4a7256c2",
     "packages/ir/src/grammar/units/index.ts": "a27ca25877a0e877be3ac790a56f75705b0b091c31a54f7d9a453341b61a4b41",
