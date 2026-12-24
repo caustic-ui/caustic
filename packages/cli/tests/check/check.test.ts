@@ -219,10 +219,27 @@ void describe('caustic check', () => {
         `${rule}:5:warning:.panel [data-slot=card]`,
         `${rule}:9:warning:.inspector [data-slot='input']`,
         `${rule}:21:warning:.sidebar [data-slot="nav-list"]`,
+        // An ending or a piece of a slot reaches the parts of Caustic too; a piece only the app uses passes, and so does
+        // a rule that only marks the drag region of a desktop window.
+        `${rule}:42:warning:[data-slot$="-orb"]`,
+        `${rule}:45:warning:.app [data-slot*="nav-list"]`,
       ],
     );
     assert.match(fs[2]?.message ?? '', /!important/);
     assert.doesNotMatch(fs[0]?.message ?? '', /!important/);
+  });
+
+  void it('css-component-override: a class variant that selects a Caustic part, once per part of a class string', async () => {
+    const fs = await findings('css-component-override.tsx', { rules: ['css-component-override'] });
+    assert.deepEqual(
+      fs.map((f) => `${f.line}:${f.severity}:${f.snippet}`),
+      [
+        '3:warning:[&_[data-slot=table-cell]]:text-body [&_[data-slot=table-cell]:last-child]:pe-0',
+        '9:warning:[&>[data-slot=menu-icon]]:mt-2 hover:[&>[data-slot=menu-icon]_svg]:size-14',
+        '10:warning:*:data-[slot=card-header]:items-start',
+        '10:warning:[&_.cs-caption]:uppercase',
+      ],
+    );
   });
 
   void it('token-literal: exempts CSS grid track templates while still flagging padding, gaps and non-grid widths', async () => {
@@ -453,6 +470,7 @@ void describe('caustic check', () => {
         '8:warning:space-y-16',
         '9:warning:mt-24',
         '10:warning:mt-24',
+        '17:warning:[&>p]:mt-8',
       ],
     );
   });

@@ -10,7 +10,28 @@ import { defined, oneLine } from './text.ts';
 
 const MEDIA_BP_RE = /@media\b[^{]*\b(?:min-width|max-width|width)\s*:/i;
 const DATA_SLOT_RE =
-  /\[\s*data-slot\s*(?:([~|^]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\]\s]*)))?[^\]]*\]/g;
+  /\[\s*data-slot\s*(?:([~|^$*]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\]\s]*)))?[^\]]*\]/g;
+
+/** Whether `[data-slot<op>"<value>"]` can match the slot of a Caustic element. */
+export type SlotTest = (value: string, op: string) => boolean;
+
+/**
+ * Slots are named `<component id>` or `<component id>-<part>`; anything else is the app's own slot. An exact value and the
+ * start of one (`^=`, `|=`) name the component. An ending names no owner: `$="-orb"` matches
+ * that part of any component, and `$="button"` the component itself. A piece (`*=`) counts when it is in a component id.
+ */
+export function slotTest(componentIds: readonly string[]): SlotTest {
+  const names = (slot: string): boolean =>
+    componentIds.some((id) => slot === id || slot.startsWith(`${id}-`));
+  return (value, op) => {
+    if (value === '') return false;
+    if (names(value)) return true;
+    if (op === '^=') return componentIds.some((id) => id.startsWith(value));
+    if (op === '|=') return componentIds.some((id) => id.startsWith(`${value}-`));
+    if (op === '$=') return value.startsWith('-') || componentIds.some((id) => id.endsWith(value));
+    return op === '*=' && componentIds.some((id) => id.includes(value));
+  };
+}
 
 /** Drops the arguments of :not() and :has(): they filter the element, they do not style what they name. */
 function stripFilterArguments(selector: string): string {
@@ -54,17 +75,16 @@ function compoundsOf(selector: string): string[] {
 /**
  * Whether a selector styles a Caustic element: the element it selects (or, when that is only a type or `*`, the nearest
  * enclosing compound with a hook) carries a Caustic data-slot or a `.cs-` class. A slot is Caustic when it is a
- * component id or starts with one (`nav-list-meta`); an app's own slots (`convo-group-meta`) pass.
+ * component id or starts with one (`nav-list-meta`); an app's own slots (`convo-group-meta`) pass. `self` is the text that
+ * stands for the element that carries the selector (the `&` of a Tailwind variant), which is the app's to style.
  */
-function targetsCausticInternals(
-  prelude: string,
-  isCausticSlot: (slot: string) => boolean,
-): boolean {
+function targetsCausticInternals(prelude: string, isCausticSlot: SlotTest, self?: string): boolean {
   const hookOf = (compound: string): 'caustic' | 'app' | 'none' => {
+    if (self !== undefined && compound.includes(self)) return 'app';
     let caustic = /\.cs-[a-zA-Z0-9_-]/.test(compound);
     const rest = compound.replace(DATA_SLOT_RE, (_m, op, dq, sq, bare) => {
       const value = dq ?? sq ?? bare;
-      if (op && value !== undefined && isCausticSlot(value)) caustic = true;
+      if (op && value !== undefined && isCausticSlot(value, op)) caustic = true;
       return op ? ' ' : '';
     });
     if (caustic) return 'caustic';
@@ -77,6 +97,25 @@ function targetsCausticInternals(
       if (hook !== 'none') return hook === 'caustic';
     }
     return false;
+  });
+}
+
+/** Which part of a desktop window moves it when dragged: window behaviour that no component prop covers, not a look. */
+const APP_REGION_RE = /^(?:-webkit-)?app-region$/i;
+
+/** The variants of a class that select a Caustic part inside the element (`[&_[data-slot=table-cell]]`, `*:data-[slot=card-header]`). */
+export function internalVariant(
+  variants: readonly string[],
+  utility: string,
+  isCausticSlot: SlotTest,
+): string | undefined {
+  if (/^\[(?:--|(?:-webkit-)?app-region:)/.test(utility)) return undefined;
+  const children = variants.some((v) => v === '*' || v === '**');
+  return variants.find((v) => {
+    if (children && /^data-\[slot/.test(v))
+      return targetsCausticInternals(`[data-${v.slice('data-['.length)}`, isCausticSlot);
+    if (!v.startsWith('[') || !v.includes('&')) return false;
+    return targetsCausticInternals(v.slice(1, -1).replaceAll('_', ' '), isCausticSlot, '&');
   });
 }
 
@@ -213,7 +252,7 @@ export function analyzeCssFile(
   fileName: string,
   text: string,
   enabled: Set<RuleId>,
-  isCausticSlot: (slot: string) => boolean = anySlot,
+  isCausticSlot: SlotTest = anySlot,
 ): RawFinding[] {
   // Generated or vendored Caustic token stylesheets are not consumer layout overrides.
   if (
@@ -294,7 +333,7 @@ export function analyzeCssFile(
     const frame = frames.at(-1);
     if (frame?.internal) {
       // A custom property restyles nothing by itself; Caustic reads only --cs-*, its theme API.
-      if (!prop.startsWith('--')) frame.restyles = true;
+      if (!prop.startsWith('--') && !APP_REGION_RE.test(prop)) frame.restyles = true;
       if (/!\s*important\s*$/i.test(val)) frame.important = true;
     }
 

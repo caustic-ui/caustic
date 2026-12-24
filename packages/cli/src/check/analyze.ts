@@ -53,6 +53,7 @@ import { guardOf, heaviestCompatible } from './exclusive.ts';
 import { insetFor, negativeMarginSide, negativeMarginStyleSide } from './ghost.ts';
 import { iconRoleMismatch } from './icon-role.ts';
 import { spaceRawStep, spaceRoleMisuse } from './space.ts';
+import { internalVariant, type SlotTest } from './css.ts';
 import { checkEmphasis } from './emphasis.ts';
 import { checkComposition } from './composition.ts';
 import type { Theme } from './theme.ts';
@@ -687,6 +688,7 @@ export function analyzeFile(
   idx: CatalogIndex,
   theme: Theme | undefined,
   enabled: Set<RuleId>,
+  isCausticSlot: SlotTest,
   copied?: RegExp,
   resolveBarrel?: BarrelResolver,
 ): RawFinding[] {
@@ -1309,6 +1311,36 @@ export function analyzeFile(
       checkClassToken(m[0], base + m.index, inDisabledCtx, disabledOnly);
     }
   };
+  /**
+   * css-component-override in classes: a variant that selects a Caustic part (`[&_[data-slot=table-cell]]:px-0`). Only a class
+   * list can hold such a variant, so every string of the file is read, also one that is exported or passed on. The classes
+   * of one string that restyle the same part are one finding.
+   */
+  const checkInternalVariants = (
+    s: string,
+    base: number,
+    wholeStart: boolean,
+    wholeEnd: boolean,
+  ) => {
+    if (!enabled.has('css-component-override') || !/data-\[?slot|\.cs-/.test(s)) return;
+    const parts = new Map<string, { at: number; selector: string; classes: string[] }>();
+    for (const t of parseClassTokens(s, base, wholeStart, wholeEnd)) {
+      const selector = internalVariant(t.variants, t.utility, isCausticSlot);
+      if (selector === undefined) continue;
+      const part = /slot[~|^$*]?=["']?([\w-]+)/.exec(selector)?.[1] ?? selector;
+      const hit = parts.get(part) ?? { at: t.at, selector, classes: [] };
+      hit.classes.push(t.cls);
+      parts.set(part, hit);
+    }
+    for (const { at, selector, classes } of parts.values())
+      report(
+        'css-component-override',
+        at,
+        classes.join(' '),
+        `The variant "${selector}" reaches into Caustic component internals.`,
+        'Use a component prop (variant, tone, size, radius) or the className of the part itself. If the component has neither, the look is not its API: ask for it upstream instead of selecting the part.',
+      );
+  };
   const visitClassExpr = (
     e: ts.Node | undefined,
     inFn: boolean,
@@ -1637,6 +1669,8 @@ export function analyzeFile(
           if (reported.has(key)) continue;
           if (t.variants.some((v) => v === 'before' || v === 'after')) continue;
           if (t.utility.startsWith('-')) continue;
+          // A margin put on a Caustic part from outside is css-component-override, not the space of this element's siblings.
+          if (internalVariant(t.variants, t.utility, isCausticSlot) !== undefined) continue;
           const spaceMatch = t.utility.match(/^space-[xy]-(.+)$/);
           if (spaceMatch) {
             const val = spaceMatch[1] ?? '';
@@ -3145,6 +3179,14 @@ export function analyzeFile(
 
   // ---- walk ----
   const visit = (n: ts.Node) => {
+    if (ts.isStringLiteralLike(n)) checkInternalVariants(n.text, n.getStart() + 1, true, true);
+    else if (ts.isTemplateExpression(n)) {
+      checkInternalVariants(n.head.text, n.head.getStart() + 1, true, false);
+      n.templateSpans.forEach(({ literal }, i) => {
+        const last = i === n.templateSpans.length - 1;
+        checkInternalVariants(literal.text, literal.getStart() + 1, false, last);
+      });
+    }
     if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) {
       const tagName = ts.isIdentifier(n.tagName) ? n.tagName.text : undefined;
       const exp = resolveTag(n.tagName);
