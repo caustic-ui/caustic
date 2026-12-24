@@ -26,9 +26,9 @@ export default {
     "fill-hover": "Surface-composited opaque hover fill adapted to the parent surface. Never define a separate hover color.",
     "fill-pressed": "Surface-composited opaque pressed fill adapted to the parent surface.",
     "fill-selected": "Surface-composited opaque selection fill for a selected row, item or tab adapted to the parent surface.",
-    "focus-ring": "Outer ring of a keyboard-focused control.",
-    "focus-field-border": "Crisp mid-neutral hairline edge of a focused input field.",
-    "focus-field-halo": "Soft translucent outer halo around a focused input field.",
+    "focus-ring": "The 2px band that hugs a keyboard-focused control.",
+    "focus-field-border": "Quiet 1px edge a text field keeps while it has focus.",
+    "focus-field-halo": "Soft halo outside the edge of a focused text field.",
     "syntax-keyword": "Language keywords in code, such as `if` and `return`.",
     "syntax-string": "String and template literals in code.",
     "syntax-property": "Property names and attributes in code.",
@@ -281,6 +281,7 @@ export default {
     "300": 0.94,
     "400": 0.87,
     "500": 0.68,
+    "550": 0.6,
     "600": 0.508,
     "700": 0.425,
     "800": 0.4,
@@ -295,6 +296,7 @@ export default {
     "400": 0.248,
     "500": 0.4,
     "600": 0.52,
+    "650": 0.58,
     "700": 0.65,
     "800": 0.76,
     "900": 0.835,
@@ -622,6 +624,11 @@ export default {
       0,
       0
     ],
+    "gray-light-550": [
+      0.6,
+      0,
+      0
+    ],
     "gray-light-600": [
       0.508,
       0,
@@ -679,6 +686,11 @@ export default {
     ],
     "gray-dark-600": [
       0.52,
+      0,
+      0
+    ],
+    "gray-dark-650": [
+      0.58,
       0,
       0
     ],
@@ -1015,6 +1027,7 @@ export default {
     "gray-light-300": "#ebebeb",
     "gray-light-400": "#d4d4d4",
     "gray-light-500": "#989898",
+    "gray-light-550": "#808080",
     "gray-light-600": "#656565",
     "gray-light-700": "#4e4e4e",
     "gray-light-800": "#484848",
@@ -1027,6 +1040,7 @@ export default {
     "gray-dark-400": "#212121",
     "gray-dark-500": "#484848",
     "gray-dark-600": "#696969",
+    "gray-dark-650": "#7a7a7a",
     "gray-dark-700": "#8f8f8f",
     "gray-dark-800": "#b1b1b1",
     "gray-dark-900": "#c9c9c9",
@@ -1199,12 +1213,12 @@ export default {
       "white/0.1"
     ],
     "focus-ring": [
-      "gray-light-950",
-      "gray-dark-950"
+      "gray-light-550",
+      "gray-dark-650"
     ],
     "focus-field-border": [
-      "gray-light-600",
-      "gray-dark-600"
+      "gray-light-950/0.08",
+      "white/0.07"
     ],
     "focus-field-halo": [
       "gray-light-950/0.07",
@@ -1635,8 +1649,8 @@ export default {
       "fill-hover": "gray-light-950/0.05",
       "fill-pressed": "gray-light-950/0.08",
       "fill-selected": "gray-light-950/0.09",
-      "focus-ring": "gray-light-950",
-      "focus-field-border": "gray-light-600",
+      "focus-ring": "gray-light-550",
+      "focus-field-border": "gray-light-950/0.08",
       "focus-field-halo": "gray-light-950/0.07",
       "success": "green-400",
       "success-text": "green-500",
@@ -1765,8 +1779,8 @@ export default {
       "fill-hover": "white/0.05",
       "fill-pressed": "white/0.08",
       "fill-selected": "white/0.1",
-      "focus-ring": "gray-dark-950",
-      "focus-field-border": "gray-dark-600",
+      "focus-ring": "gray-dark-650",
+      "focus-field-border": "white/0.07",
       "focus-field-halo": "white/0.09",
       "success": "green-300",
       "success-text": "green-200",
@@ -1976,12 +1990,12 @@ export default {
         "alpha": 0.09
       },
       "focus-ring": {
-        "hex": "#121212",
+        "hex": "#808080",
         "alpha": 1
       },
       "focus-field-border": {
-        "hex": "#656565",
-        "alpha": 1
+        "hex": "#121212",
+        "alpha": 0.08
       },
       "focus-field-halo": {
         "hex": "#121212",
@@ -2490,12 +2504,12 @@ export default {
         "alpha": 0.1
       },
       "focus-ring": {
-        "hex": "#fefefe",
+        "hex": "#7a7a7a",
         "alpha": 1
       },
       "focus-field-border": {
-        "hex": "#696969",
-        "alpha": 1
+        "hex": "#ffffff",
+        "alpha": 0.07
       },
       "focus-field-halo": {
         "hex": "#ffffff",
@@ -5781,10 +5795,33 @@ export default {
     ],
     [
       "focus-ring",
+      "bg",
+      3,
+      "focus band on bg"
+    ],
+    [
+      "focus-ring",
+      "bg-sunken",
+      3,
+      "focus band on bg-sunken"
+    ],
+    [
+      "focus-ring",
       "surface",
       3,
-      "focus indicator",
-      "warn"
+      "focus band on surface"
+    ],
+    [
+      "focus-ring",
+      "surface-raised",
+      3,
+      "focus band on surface-raised"
+    ],
+    [
+      "focus-ring",
+      "surface-muted",
+      3,
+      "focus band on surface-muted"
     ],
     [
       "field-edge",
@@ -5829,13 +5866,6 @@ export default {
       "track-thumb",
       4.5,
       "active label on control thumb"
-    ],
-    [
-      "focus-field-border",
-      "surface",
-      3,
-      "focused field border",
-      "warn"
     ]
   ]
 };

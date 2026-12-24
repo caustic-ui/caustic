@@ -12,12 +12,12 @@ type OtpCellVariantAxes = {
 };
 
 /**
- * Each cell is its own field box: the native input draws the fill, edge and focus ring. OtpInput draws no shadow of its own.
+ * Each cell is its own field box: the native input draws the fill, edge and focus halo. OtpInput draws no shadow of its own.
  * Every state is one box-shadow built from two slots, so the variants compose with focus and invalid:
- * --otp-edge is the edge the variant rests on, --otp-ring the focus ring (none at rest).
+ * --otp-edge is the edge the variant rests on, --otp-ring the focus halo (none at rest).
  *   variant soft (default): recessed bg-bg-sunken cells; a faint edge in dark, none in light.
  *   variant outline: matte surface fill, a quiet 1px border edge.
- * Invalid keeps the face of the variant and swaps only the edge to the danger one; focus on top adds the ring.
+ * Invalid keeps the face of the variant and swaps only the edge to the danger one; focus on top adds the halo.
  * A filled cell inverts (ink fill, paper text); invalid keeps the ink and draws a 1.5px danger edge over it.
  * Disabled is a colour: the disabled fill, text and edge.
  * The next-character caret is a separate bar (OtpInput draws it), not part of this file.
@@ -27,8 +27,9 @@ export const otpCellVariants: VariantFn<OtpCellVariantAxes> = cva(
     'peer min-w-0 border-0 bg-surface p-0 text-center tabular-nums text-text outline-none caret-surface-inverse',
     'transition-[background-color,box-shadow,color] duration-swift ease-out motion-reduce:transition-none',
     '[--otp-ring:0_0_0_0_transparent]',
-    '[box-shadow:var(--otp-edge),var(--otp-ring)] focus:[--otp-ring:var(--cs-focus)]',
-    // A filled cell: ink inversion with no edge; the ring still shows on focus.
+    '[box-shadow:var(--otp-edge),var(--otp-ring)] focus:[--otp-ring:var(--cs-focus-field-halo)] focus:[--otp-edge:inset_0_0_0_1px_var(--cs-color-focus-field-border)]',
+    'forced-colors:focus:outline-2 forced-colors:focus:outline-solid forced-colors:focus:outline-[Highlight]',
+    // A filled cell: ink inversion with no edge; the halo still shows on focus.
     'data-[inverted]:selected data-[inverted]:[--otp-edge:0_0_0_0_transparent]',
     // Disabled drops the inversion and the invalid edge.
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:[--otp-edge:inset_0_0_0_1px_var(--cs-color-field-edge)] disabled:[--otp-ring:0_0_0_0_transparent]',
@@ -38,7 +39,7 @@ export const otpCellVariants: VariantFn<OtpCellVariantAxes> = cva(
       variant: {
         outline:
           '[--otp-edge:inset_0_0_0_1px_var(--cs-color-border-subtle)] hover:[--otp-edge:inset_0_0_0_1px_var(--cs-color-border)] data-[invalid]:[--otp-edge:inset_0_0_0_1px_var(--cs-color-danger-edge)]',
-        soft: 'bg-bg-sunken [--otp-edge:inset_0_0_0_1px_var(--cs-color-field-edge)] data-[invalid]:[--otp-edge:inset_0_0_0_1px_var(--cs-color-danger-edge)]',
+        soft: 'bg-bg-sunken focus:bg-surface [--otp-edge:inset_0_0_0_1px_var(--cs-color-field-edge)] data-[invalid]:[--otp-edge:inset_0_0_0_1px_var(--cs-color-danger-edge)]',
       },
       radius: radiusClass,
       size: {

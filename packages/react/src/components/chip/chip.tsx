@@ -156,7 +156,7 @@ export function Chip({
           type="button"
           data-slot="chip-action"
           disabled={props.disabled}
-          className="inline-flex min-w-0 cursor-pointer items-center gap-[inherit] rounded-[inherit] outline-none focus-visible:shadow-focus disabled:pointer-events-none"
+          className="inline-flex min-w-0 cursor-pointer items-center gap-[inherit] rounded-[inherit] outline-none focus-visible:focus-ring disabled:pointer-events-none"
           onClick={onClick}
         >
           {body}

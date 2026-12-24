@@ -50,7 +50,7 @@ export const entry: CatalogEntryInput = defineEntry({
     ],
     a11yNotes: [
       'A scrollable region must be reachable by keyboard (axe scrollable-region-focusable): the viewport takes tabIndex 0 only while its content overflows and holds nothing operable. With a control inside, Tab goes straight to that control and the browser scrolls the area from there. It follows content that changes at run time, and keeps focus it already has until it blurs.',
-      'The focus ring of the viewport is drawn inside its own edge, so a parent that clips never cuts it.',
+      'The focus band of the viewport is drawn inside its own edge, so a parent that clips never cuts it.',
       'role="region" needs an accessible name; it is applied only when label is given. Areas that already sit inside a labelled landmark (a SidePanel body) and are not the main reading surface can omit label, in which case the viewport has no region role.',
       'Native scrollbars keep platform behaviour for drag, click-to-page and assistive input; the component paints only colour and width through tokens.',
       'The edge fade is decorative and must not hide the last item: the faded band is 24px and the content keeps its own end padding.',

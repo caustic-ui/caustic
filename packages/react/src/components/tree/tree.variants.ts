@@ -33,7 +33,7 @@ export const treeRow: VariantFn<TreeRowVariantAxes> = cva(
     'group/tree-row relative flex min-w-0 cursor-default select-none items-center gap-icon-text-sm rounded-sm px-8 font-ui text-text outline-none',
     'transition-control hover:bg-fill-hover',
     'aria-selected:bg-fill-selected aria-selected:hover:bg-fill-selected',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
     'data-[muted]:text-text-tertiary',
     'aria-disabled:cursor-default aria-disabled:text-text-disabled aria-disabled:hover:bg-transparent',
   ],

@@ -40,15 +40,16 @@ body {
 b, strong { font-weight: var(--cs-weight-emphasis); }
 button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
-:where(button, [role="button"], a, input, textarea, select, [tabindex]):focus-visible { outline: none; box-shadow: 0 0 0 1px var(--cs-focus-offset, var(--cs-color-surface)), 0 0 0 3px var(--cs-color-focus-ring); }
-/* The focus gap takes the colour of the surface the element sits on: set --cs-focus-offset on the element or a container
-   (e.g. var(--cs-color-surface-raised)); it defaults to --cs-color-surface. Resolved here, per element. */
-/* --cs-focus is composed into other shadows (selection edge + focus); re-declared on the focused element so its gap
-   reads that element's --cs-focus-offset rather than the root's. */
-:where(:focus-visible, :focus-within) { --cs-focus: 0 0 0 1px var(--cs-focus-offset, var(--cs-color-surface)), 0 0 0 3px var(--cs-color-focus-ring); }
+:where(button, [role="button"], a, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--cs-color-focus-ring); outline-offset: -1px; }
+/* Focus is one line. A control wears a 2px band on its own edge, half inside and half outside, with no gap, so an edge the
+   control already has is covered. The shadow below draws the same band for an element whose own class removes the outline.
+   An element with the focus-ring utility never takes it: it may move the band, and the two would add up to a thicker line. */
+:where(button, [role="button"], a, input, textarea, select, [tabindex]):where(:not([class*="focus-ring"])):focus-visible { box-shadow: var(--cs-focus); }
+/* A bare link is text with no face, so the band sits outside its box and never on a letter. */
+:where(a:not([class*="focus-ring"])):focus-visible { outline-offset: 0; box-shadow: 0 0 0 2px var(--cs-color-focus-ring); }
 /* Field focus policy: a text field owns its focus. The field container shows
-   --cs-focus-field (a mid-neutral 1px hairline plus a soft outer halo) and adjusts its
-   surface when needed; the inner control draws nothing, and no outer keyboard ring is added. */
+   --cs-focus-field (its quiet 1px edge plus a soft outer halo) and adjusts its
+   surface when needed; the inner control draws nothing, and no band is added. */
 :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, select):focus-visible { box-shadow: none; outline: none; }
 ::selection { background: var(--cs-color-fill-selected); }
 ::placeholder { color: var(--cs-color-text-placeholder); opacity: 1; }
@@ -106,6 +107,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   position: relative;
   background: var(--cs-material);
   box-shadow: var(--cs-shadow, var(--cs-elevation-md));
+  /* The surface behind the content: the ring of an avatar presence dot takes it. */
   --cs-focus-offset: var(--cs-material);
 }
 .cs-glass.cs-ultrathin { --cs-material: var(--cs-color-surface-raised); }

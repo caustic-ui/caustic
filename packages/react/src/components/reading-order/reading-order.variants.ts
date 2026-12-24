@@ -28,7 +28,7 @@ type ReadingOrderRowVariantAxes = {
 export const readingOrderRowVariants: VariantFn<ReadingOrderRowVariantAxes> = cva(
   [
     'group grid w-full cursor-grab touch-none select-none grid-cols-[var(--cs-icon-lg)_1fr_auto] items-center gap-8 rounded-sm border-0 px-8 text-left font-ui text-text outline-none',
-    'transition-[background-color,opacity] duration-quick ease-out focus-visible:shadow-focus',
+    'transition-[background-color,opacity] duration-quick ease-out focus-visible:focus-ring',
     'data-[dragging]:bg-fill-pressed data-[dragging]:opacity-42 data-[dragging]:hover:bg-fill-pressed',
   ],
   {

@@ -303,7 +303,9 @@ const stepRole: Record<string, string> = {
   300: 'Marks: dots, icons, charts',
   400: 'Fill that carries white text, and state marks in the light theme',
   500: 'Text on light backgrounds',
+  550: 'Focus band in the light theme (neutral only)',
   600: 'Edge in the dark theme',
+  650: 'Focus band in the dark theme (neutral only)',
   800: 'Wash in the dark theme',
   900: 'Ink on surfaces',
 };
@@ -334,7 +336,7 @@ function ColorPage() {
       <Section
         id="gray"
         title="Neutrals"
-        description="11-step monochrome ladders in OKLCH lightness for Light and Dark themes."
+        description="12-step monochrome ladders in OKLCH lightness for Light and Dark themes."
       >
         <div className="grid gap-24">
           <div className="grid gap-8">
@@ -421,9 +423,9 @@ const COMPACT_SEMANTIC_USE: Record<string, string> = {
   'fill-hover': 'Pointer hover overlay',
   'fill-pressed': 'Active press overlay',
   'fill-selected': 'Selected row overlay',
-  'focus-ring': 'Keyboard focus ring',
-  'focus-field-border': 'Focused field hairline',
-  'focus-field-halo': 'Focused field outer halo',
+  'focus-ring': 'Keyboard focus band',
+  'focus-field-border': 'Quiet edge of a focused field',
+  'focus-field-halo': 'Soft halo of a focused field',
 };
 
 function compactSemanticUse(name: string, raw: string | undefined): string {
@@ -2644,7 +2646,7 @@ function ElevationPage() {
         </div>
       </Section>
 
-      <GovernanceSpec badge="Depth rules" summary="Edge vs shadow pairing and focus ring tokens">
+      <GovernanceSpec badge="Depth rules" summary="Edge vs shadow pairing and focus tokens">
         <div className="grid gap-8">
           <h3 className="m-0 font-ui text-title-sm font-medium text-text">
             Component geometry shadows
@@ -2660,7 +2662,7 @@ function ElevationPage() {
           <Bullets
             items={[
               'Resting elements use shadow-edge. Floating elements use one elevation shadow. Never both on one element.',
-              'Keyboard focus uses shadow-focus. Fields show their own focus with focus-field.',
+              'Focus is one line. Controls wear a 2px band over their own edge with focus-ring. Text fields keep a quiet edge and add a soft halo with focus-field.',
               'thumb, thumb-sm and thumb-swatch are component geometry shadows for slider and color drag thumbs.',
             ]}
           />

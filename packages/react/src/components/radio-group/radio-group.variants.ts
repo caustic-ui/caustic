@@ -41,7 +41,7 @@ export const radioItemVariants: VariantFn<RadioItemVariantAxes> = cva(
   [
     'inline-grid shrink-0 place-items-center rounded-full bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)] transition-control press',
     'data-[state=checked]:shadow-none',
-    'outline-none focus-visible:shadow-focus data-[state=checked]:focus-visible:shadow-focus',
+    'outline-none focus-visible:focus-ring',
     // Disabled is a colour, not opacity: the tone drops out and the dot takes text-disabled.
     'disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] disabled:data-[state=checked]:bg-surface-muted',
   ],

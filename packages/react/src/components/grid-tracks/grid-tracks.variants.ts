@@ -114,9 +114,8 @@ type GridTracksUnitItemVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 export const gridTracksUnitItem: VariantFn<GridTracksUnitItemVariantAxes> = cva(
   [
     'cursor-pointer whitespace-nowrap bg-transparent px-8 font-ui font-medium text-text-tertiary outline-none',
-    'transition-control hover:text-text focus-visible:shadow-focus',
+    'transition-control hover:text-text focus-visible:focus-ring',
     'aria-checked:bg-surface-raised aria-checked:text-text aria-checked:shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
-    'aria-checked:focus-visible:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus)]',
     'disabled:pointer-events-none disabled:text-text-disabled disabled:aria-checked:text-text-disabled',
   ],
   {

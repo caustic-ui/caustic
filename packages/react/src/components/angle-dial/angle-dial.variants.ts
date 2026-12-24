@@ -18,7 +18,7 @@ type AngleDialVariantAxes = {
 export const angleDialVariants: VariantFn<AngleDialVariantAxes> = cva(
   [
     'group/dial relative inline-block shrink-0 cursor-grab touch-none select-none rounded-full bg-bg-sunken align-middle outline-none',
-    'active:cursor-grabbing focus-visible:shadow-focus transition-control',
+    'active:cursor-grabbing focus-visible:focus-ring transition-control',
     'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:inset-ring data-[disabled]:inset-ring-border-subtle',
   ],
   {

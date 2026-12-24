@@ -54,7 +54,7 @@ type ConstraintsPinVariantAxes = {
 // read as on. Hover steps to text-secondary; focus adds the ring. Disabled drops the on colour.
 export const constraintsPinVariants: VariantFn<ConstraintsPinVariantAxes> = cva(
   [
-    'absolute cursor-pointer rounded-xs bg-border-strong outline-none transition-control before:absolute hover:bg-text-secondary focus-visible:shadow-focus aria-pressed:bg-surface-inverse aria-pressed:hover:bg-surface-inverse',
+    'absolute cursor-pointer rounded-xs bg-border-strong outline-none transition-control before:absolute hover:bg-text-secondary focus-visible:focus-ring aria-pressed:bg-surface-inverse aria-pressed:hover:bg-surface-inverse',
     'disabled:pointer-events-none disabled:bg-border-subtle disabled:aria-pressed:bg-text-disabled',
   ],
   {
@@ -92,7 +92,7 @@ export const constraintsListboxVariants: StaticVariantFn = cva(
 
 /** One option; the selected one inverts (selected utility). */
 export const constraintsOptionVariants: StaticVariantFn = cva(
-  'flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none hover:bg-fill-hover focus-visible:shadow-focus aria-selected:not-disabled:selected aria-selected:not-disabled:hover:bg-surface-inverse transition-control press',
+  'flex h-control-md cursor-pointer items-center justify-between gap-8 rounded-sm bg-transparent px-8 text-left outline-none hover:bg-fill-hover focus-visible:focus-ring aria-selected:not-disabled:selected aria-selected:not-disabled:hover:bg-surface-inverse transition-control press',
 );
 
 export const constraintsColumnVariants: StaticVariantFn = cva('grid gap-8');

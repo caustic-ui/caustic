@@ -34,7 +34,7 @@ export const easingCurveEndpointVariants: StaticVariantFn = cva('fill-current te
 
 // The handles are ink like the curve and the ball (owner 2026-10-27, proposal A): accent reads as a selection elsewhere.
 export const easingCurveHandleVariants: StaticVariantFn = cva(
-  'cursor-grab fill-control-thumb stroke-surface-inverse outline-none focus-visible:stroke-focus-ring focus-visible:shadow-focus active:cursor-grabbing aria-disabled:cursor-default',
+  'cursor-grab fill-control-thumb stroke-surface-inverse outline-none focus-visible:stroke-focus-ring forced-colors:focus-visible:focus-ring active:cursor-grabbing aria-disabled:cursor-default',
 );
 
 /** The four control point fields (x1, y1, x2, y2) in one row under the graph: equal columns, 6px apart. The scrub label is the point's name. */

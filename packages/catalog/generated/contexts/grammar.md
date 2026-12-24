@@ -483,11 +483,11 @@ Pick the variant by the role the element plays, not by the component or the look
 
 ### IL1: Focus Lands on Operables
 
-> Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-region-focus` error. Not caught, review by eye: A small container that takes focus, and whether the ring shares the corner centre of its control. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.
+> Checks: no app-code rule in `npx @caustic-ui/cli check`. On the running app (`npx @caustic-ui/cli audit <url>`): `audit-region-focus` error. Not caught, review by eye: A small container that takes focus, and the look of the focus mark. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and fail on a gap, a second line or a focus mark that a parent cuts.
 
 - **Rule:** Keyboard focus goes only to what can be operated.
 - **Containers:** A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.
-- **Focus ring:** A focus ring marks one control: it follows the box of that control and shares its corner centre (GL2). A scroll region that takes focus draws the ring inside its own edge.
+- **Focus ring:** Focus is one line on one element, never two. A control wears one band in a mid neutral (focus-ring) that hugs its own edge without a gap, covers that edge, and keeps 3:1 against the surface it sits on. A text field has a caret, so it keeps its quiet edge and adds only a soft halo outside it (focus-field); a trigger that opens a list has no caret and takes the band. The band follows the box of one control and shares its corner centre (GL2). A scroll region that takes focus, or a control inside a parent that clips, draws the band inside its own edge.
 
 ## Domain J: Disclosure Law (DL1-DL3)
 

@@ -77,7 +77,7 @@ type SliderThumbVariantAxes = {
  * bubble. The face inside it is what scales, so hover and press never move the bubble or the hit area.
  */
 export const sliderThumb: VariantFn<SliderThumbVariantAxes> = cva(
-  'group/thumb relative block shrink-0 rounded-full outline-none before:absolute before:-inset-6 before:content-[""]',
+  'group/thumb relative block shrink-0 rounded-full outline-none focus-visible:shadow-none before:absolute before:-inset-6 before:content-[""]',
   {
     variants: {
       size: { xs: 'size-10', sm: 'size-12', md: 'size-16', lg: 'size-20' },
@@ -94,7 +94,7 @@ export const sliderThumb: VariantFn<SliderThumbVariantAxes> = cva(
 export const sliderFace: StaticVariantFn = cva([
   'pointer-events-none absolute inset-0 rounded-full bg-control-thumb shadow-edge-strong',
   'transition-[scale,box-shadow] duration-quick ease-out motion-reduce:transition-none',
-  'group-active:scale-150 group-active:duration-gentle group-active:ease-spring-soft group-focus-visible/thumb:shadow-focus',
+  'group-active:scale-150 group-active:duration-gentle group-active:ease-spring-soft group-focus-visible/thumb:focus-ring',
 ]);
 
 /** The value bubble above the thumb: ink pill with the current value, shown while the slider is pressed or the thumb has keyboard focus. */
@@ -174,7 +174,7 @@ type SliderControlVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /** Levels strip: the interactive area (role slider), as high as the continuous root at each size. */
 export const sliderControlVariants: VariantFn<SliderControlVariantAxes> = cva(
-  'group relative grid cursor-pointer touch-none items-center rounded-xs outline-none focus-visible:shadow-focus aria-disabled:cursor-not-allowed',
+  'group relative grid cursor-pointer touch-none items-center rounded-xs outline-none focus-visible:focus-ring aria-disabled:cursor-not-allowed',
   {
     variants: { size: { xs: 'h-12', sm: 'h-16', md: 'h-20', lg: 'h-control-inline' } },
     defaultVariants: { size: 'md' },

@@ -1,14 +1,16 @@
 import { cva } from 'class-variance-authority';
 import type { StaticVariantFn } from '../../lib/cva-types.ts';
+import { fieldForcedFocusClass } from '../../lib/field-face.ts';
 
-// The chat input: a raised box with a 20px corner and a resting 1px edge kept under the focus ring (focus adds
-// the ring only, with zero resting drop shadow). The text starts 48px high and grows with its content up
+// The chat input: a raised box with a 20px corner and a resting 1px edge. Focus keeps that edge and adds the
+// soft halo outside it, as every text field does; there is no drop shadow. The text starts 48px high and grows with its content up
 // to 240px (about eleven lines), then scrolls inside. The footer is one 36px row under the text: attach and the left chips at
 // the start, the right chips, stop and send at the end. A disabled box takes the disabled fill and edge.
 export const composerVariants: StaticVariantFn = cva([
   'grid min-w-0 cursor-text rounded-xl bg-surface-raised transition-control',
   'shadow-[inset_0_0_0_1px_var(--cs-color-border)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
-  'focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus)] hover:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus)]',
+  'focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus-field-halo)] hover:focus-within:shadow-[inset_0_0_0_1px_var(--cs-color-border),var(--cs-focus-field-halo)]',
+  fieldForcedFocusClass,
   'data-[disabled]:pointer-events-none data-[disabled]:bg-surface-muted data-[disabled]:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
 ]);
 
@@ -56,7 +58,7 @@ export const composerImageVariants: StaticVariantFn = cva(
 );
 export const composerImageImgVariants: StaticVariantFn = cva('size-full object-cover');
 export const composerImageRemoveVariants: StaticVariantFn = cva(
-  'absolute end-4 top-4 inline-grid size-20 place-items-center rounded-full bg-surface-inverse text-text-inverse outline-none transition-control hover:opacity-64 focus-visible:shadow-focus [&_svg]:size-icon-only-caption',
+  'absolute end-4 top-4 inline-grid size-20 place-items-center rounded-full bg-surface-inverse text-text-inverse outline-none transition-control hover:opacity-64 focus-visible:focus-ring [&_svg]:size-icon-only-caption',
 );
 
 /** The chips of the footer (a ghost sm Button): 13px normal weight tertiary, 8px sides, hover only fills. */

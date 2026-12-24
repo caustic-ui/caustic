@@ -241,13 +241,21 @@
   "focus": {
     "ring": {
       "$type": "color",
-      "$value": "{color.gray-dark.950}",
-      "$description": "Outer ring of a keyboard-focused control."
+      "$value": "{color.gray-dark.650}",
+      "$description": "The 2px band that hugs a keyboard-focused control."
     },
     "field-border": {
       "$type": "color",
-      "$value": "{color.gray-dark.600}",
-      "$description": "Crisp mid-neutral hairline edge of a focused input field."
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          0
+        ],
+        "alpha": 0.07
+      },
+      "$description": "Quiet 1px edge a text field keeps while it has focus."
     },
     "field-halo": {
       "$type": "color",
@@ -260,7 +268,7 @@
         ],
         "alpha": 0.09
       },
-      "$description": "Soft translucent outer halo around a focused input field."
+      "$description": "Soft halo outside the edge of a focused text field."
     }
   },
   "success": {

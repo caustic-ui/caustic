@@ -233,7 +233,7 @@ export const CLAUSE_CHECKS: Readonly<Record<ClauseId, ClauseCheck>> = {
   IL1: {
     rules: [],
     audits: ['audit-region-focus'],
-    gap: 'A small container that takes focus, and whether the ring shares the corner centre of its control. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and the size of the focus ring.',
+    gap: 'A small container that takes focus, and the look of the focus mark. In Caustic components the browser suites of the Caustic repository check the tab stop of a scroll region and fail on a gap, a second line or a focus mark that a parent cuts.',
   },
   'anti:ghost-offset': {
     rules: ['ghost-negative-margin'],

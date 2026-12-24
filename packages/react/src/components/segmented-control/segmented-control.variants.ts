@@ -56,11 +56,11 @@ export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
     // relative: the sliding thumb sits under the segments (it comes first in the track).
     'relative inline-flex shrink-0 items-center gap-icon-text whitespace-nowrap font-ui font-normal text-text-secondary',
     'transition-control press outline-none',
-    'hover:text-text focus-visible:shadow-focus',
-    'data-[state=checked]:text-text data-[state=checked]:focus-visible:shadow-focus',
+    'hover:text-text focus-visible:focus-ring',
+    'data-[state=checked]:text-text',
     // Forced colours (Windows high contrast): the checked segment is the system highlight with an outline, and its label and
     // descendants take the highlight text. forced-color-adjust none keeps the highlight the browser would otherwise drop.
-    'forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText] forced-colors:data-[state=checked]:[forced-color-adjust:none] forced-colors:data-[state=checked]:outline-2 forced-colors:data-[state=checked]:-outline-offset-2 forced-colors:data-[state=checked]:outline-[CanvasText] forced-colors:data-[state=checked]:[&_*]:text-[HighlightText]',
+    'forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText] forced-colors:data-[state=checked]:[forced-color-adjust:none] forced-colors:data-[state=checked]:outline-2 forced-colors:data-[state=checked]:-outline-offset-2 forced-colors:data-[state=checked]:outline-[CanvasText] forced-colors:data-[state=checked]:focus-visible:outline-offset-1 forced-colors:data-[state=checked]:[&_*]:text-[HighlightText]',
     // Disabled is a colour, not opacity: the label takes text-disabled and a checked segment flattens to surface-muted.
     'disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=checked]:bg-surface-muted disabled:data-[state=checked]:text-text-disabled disabled:data-[state=checked]:shadow-none disabled:data-[state=checked]:inset-ring-0',
     // While the thumb slides (data-moving on the track) the checked segment has no fill of its own and nothing transitions.

@@ -29,8 +29,8 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
   [
     'relative inline-grid shrink-0 place-items-center select-none font-ui',
     'transition-control',
-    'outline-none focus-visible:shadow-focus',
-    'aria-pressed:not-disabled:selected aria-pressed:not-disabled:shadow-none aria-pressed:not-disabled:inset-ring-0 aria-pressed:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] aria-pressed:not-disabled:focus-visible:shadow-focus',
+    'outline-none focus-visible:focus-ring',
+    'aria-pressed:not-disabled:selected aria-pressed:not-disabled:shadow-none aria-pressed:not-disabled:inset-ring-0 aria-pressed:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
     'disabled:pointer-events-none disabled:inset-ring-0 disabled:text-text-disabled disabled:aria-pressed:bg-surface-muted disabled:aria-pressed:text-text-disabled disabled:aria-pressed:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
   ],
   {

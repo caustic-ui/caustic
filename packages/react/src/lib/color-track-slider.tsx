@@ -53,7 +53,7 @@ const colorTrackBarVariants: VariantFn<ColorTrackBarAxes> = cva(
 );
 
 const colorTrackThumbVariants: VariantFn<ColorTrackThumbAxes> = cva(
-  'group/thumb relative block shrink-0 rounded-full outline-none before:absolute before:-inset-6 before:content-[""]',
+  'group/thumb relative block shrink-0 rounded-full outline-none focus-visible:shadow-none before:absolute before:-inset-6 before:content-[""]',
   {
     variants: {
       size: { xs: 'size-16', sm: 'size-20', md: 'size-20', lg: 'size-24' },
@@ -65,7 +65,7 @@ const colorTrackThumbVariants: VariantFn<ColorTrackThumbAxes> = cva(
 const colorTrackFaceVariants: StaticVariantFn = cva([
   'pointer-events-none absolute inset-0 rounded-full bg-(color:--swatch) shadow-thumb-swatch',
   'transition-[scale,box-shadow] duration-quick ease-out motion-reduce:transition-none',
-  'group-active:scale-150 group-active:duration-gentle group-active:ease-spring-soft group-focus-visible/thumb:shadow-focus',
+  'group-active:scale-150 group-active:duration-gentle group-active:ease-spring-soft group-focus-visible/thumb:shadow-none group-focus-visible/thumb:focus-ring',
   'group-data-[disabled]/thumb:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle),var(--cs-elevation-thumb-sm)]',
 ]);
 

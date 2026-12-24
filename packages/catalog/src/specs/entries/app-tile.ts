@@ -55,7 +55,7 @@ export const entry: CatalogEntryInput = defineEntry({
     ],
     a11yNotes: [
       'The tile is a button whose name is its title and description. A Menu in trailing is a separate sibling with its own labelled trigger, so no interactive element is nested.',
-      'Focus draws the focus ring on the face and on a trigger in trailing; the ring is never the only state cue. Whatever the caller puts in trailing or meta must carry its state in text as well as colour.',
+      'Focus draws the focus band on the face and on a trigger in trailing; the band is never the only state cue. Whatever the caller puts in trailing or meta must carry its state in text as well as colour.',
     ],
   },
 });

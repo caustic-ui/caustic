@@ -21,7 +21,7 @@ export const dropzoneVariants: StaticVariantFn = cva([
   'transition-control',
   'hover:bg-fill-hover hover:outline-border-strong',
   'data-[dragging]:bg-surface-muted data-[dragging]:outline-border-strong',
-  'focus-visible:shadow-focus',
+  'focus-visible:focus-ring',
   'data-[disabled]:pointer-events-none data-[disabled]:bg-transparent data-[disabled]:text-text-disabled data-[disabled]:outline-border-subtle',
   'data-[disabled]:[&_[data-slot^=file-upload-dropzone-]]:text-text-disabled',
 ]);

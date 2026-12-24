@@ -18,7 +18,7 @@ type TagInputVariantAxes = {
 
 // The field family: the look of Input, with the tags in a wrapping row.
 // variant is the field face: soft (default, recessed matte fill), outline (matte field with a quiet edge), or ghost (bare inline field).
-// Focus keeps the edge (or lifts soft to surface) and adds the focus ring. Invalid is the danger edge, kept under focus with the focus ring added.
+// Focus keeps a quiet edge (and lifts soft to surface) and adds the halo. Invalid is the danger edge, kept under focus with the halo added.
 // Disabled is a colour, not opacity: the face, text and edge take the disabled colours, and the invalid edge is dropped.
 // The tags are Chips (tag scale, sm) with their remove button.
 export const tagInputVariants: VariantFn<TagInputVariantAxes> = cva(

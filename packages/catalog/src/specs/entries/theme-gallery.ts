@@ -71,7 +71,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'A radio group of buttons: role radiogroup > role radio with aria-checked and roving tabindex. The accessible name of a card is the theme name (aria-labelledby the name); the caption is its description (aria-describedby).',
       'The mini app and the color dots are decorative (aria-hidden): the colors are not described, so do not rely on them to tell themes apart; the name does.',
-      'Selection is the 2px selection-ink outline plus a check badge and aria-checked, never the focus ring and not only a shadow.',
+      'Selection is the 2px selection-ink outline plus a check badge and aria-checked, never the focus band and not only a shadow. On a focused card the band takes the place of the outline and the check badge stays.',
       'Selection is shown by the 2px outline, check badge, and aria-checked; the press scale is removed under reduced motion.',
     ],
   },

@@ -37,7 +37,7 @@ export const entry: CatalogEntryInput = defineEntry({
     series:
       'Segment / legend item series colour (fixture convention: applied to the first segment and legend item).',
     selected:
-      'Round prop (fixture convention: applied to the first round). A 2px ring in ink (surface.inverse) outside a 1px surface gap; the column fill is data and does not invert. Focus keeps its own ring on the cell.',
+      'Round prop (fixture convention: applied to the first round). A 2px ring in ink (surface.inverse) outside a 1px surface gap; the column fill is data and does not invert. Focus draws the focus band on the column; on the selected round the band is twice as wide and takes the place of the ink ring.',
     summary: 'Left summary text.',
     roundsLabel:
       'aria-label of the rounds group. Pass the translated name; the English default is kept for existing callers.',

@@ -1025,7 +1025,7 @@ export interface ListAddRowProps extends Omit<ComponentProps<'button'>, 'onClick
 export function ListAddRow({ onAdd, className, children, ...props }: ListAddRowProps): JSX.Element {
   const list = useContext(ListContext);
   return (
-    <li data-slot="list-add-row" data-flip-id="add">
+    <li data-slot="list-add-row" data-flip-id="add" className="rounded-b-[inherit]">
       <button
         type="button"
         data-slot="list-add"

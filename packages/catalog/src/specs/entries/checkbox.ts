@@ -22,7 +22,8 @@ export const entry: CatalogEntryInput = defineEntry({
     tone: 'Colour of the checked and mixed box. neutral is ink.',
     size: 'Box and mark: xs 14 / 10, sm 16 / 12, md 18 / 14 (size-check, the radio size), lg 20 / 16 (default).',
     disabled: 'Disables the box.',
-    invalid: 'Danger edge, shown together with the focus ring; sets aria-invalid.',
+    invalid:
+      'Danger edge; while focused the focus band takes the danger colour, so one line shows both. Sets aria-invalid.',
   },
   events: {
     onCheckedChange: "the user toggles it; 'indeterminate' (mixed) becomes true (checked)",

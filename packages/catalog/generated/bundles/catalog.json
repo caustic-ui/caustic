@@ -6175,7 +6175,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Danger edge, shown together with the focus ring; sets aria-invalid."
+            "description": "Danger edge; while focused the focus band takes the danger colour, so one line shows both. Sets aria-invalid."
           },
           "onCheckedChange": {
             "type": "(checked: boolean | 'indeterminate') => void (type CheckedState)",
@@ -7969,7 +7969,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts."
+            "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus band; on a focused selected swatch a band twice as wide takes the place of the outline and its gap, so one line shows. The paint is the content, so the swatch never inverts."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -24503,35 +24503,35 @@
       },
       "focus-ring": {
         "group": "line",
-        "use": "Outer ring of a keyboard-focused control.",
+        "use": "The 2px band that hugs a keyboard-focused control.",
         "light": {
-          "hex": "#121212",
+          "hex": "#808080",
           "alpha": 1,
-          "css": "#121212"
+          "css": "#808080"
         },
         "dark": {
-          "hex": "#fefefe",
+          "hex": "#7a7a7a",
           "alpha": 1,
-          "css": "#fefefe"
+          "css": "#7a7a7a"
         }
       },
       "focus-field-border": {
         "group": "line",
-        "use": "Crisp mid-neutral hairline edge of a focused input field.",
+        "use": "Quiet 1px edge a text field keeps while it has focus.",
         "light": {
-          "hex": "#656565",
-          "alpha": 1,
-          "css": "#656565"
+          "hex": "#121212",
+          "alpha": 0.08,
+          "css": "#12121214"
         },
         "dark": {
-          "hex": "#696969",
-          "alpha": 1,
-          "css": "#696969"
+          "hex": "#ffffff",
+          "alpha": 0.07,
+          "css": "#ffffff12"
         }
       },
       "focus-field-halo": {
         "group": "line",
-        "use": "Soft translucent outer halo around a focused input field.",
+        "use": "Soft halo outside the edge of a focused text field.",
         "light": {
           "hex": "#121212",
           "alpha": 0.07,

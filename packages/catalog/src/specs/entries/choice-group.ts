@@ -80,7 +80,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'The group needs a name: aria-label ("Plan", "Export format") or the question, which names it through aria-labelledby.',
       'The item is the radio or checkbox; the indicator and icon are decorative (aria-hidden).',
-      'Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); card and answer items also keep the indicator. Focus is the ring, never the selection.',
+      'Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); card and answer items also keep the indicator. Focus is the band around the item, never the selection.',
       'Under selection tint the chosen face is a tone wash with a 1px edge, not an inversion: aria-checked and the indicator carry the state.',
     ],
   },

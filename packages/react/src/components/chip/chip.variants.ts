@@ -10,6 +10,7 @@ export type ChipVariant = 'soft' | 'outline';
 // On (aria-pressed): a neutral chip inverts to ink and drops its edge, like a selected item.
 // A hued chip keeps its hue: soft takes the wash and tone edge, outline takes the wash and a 1.5px mark edge.
 // Every on chip also draws a leading check (chip.tsx).
+// Focus is the band alone: it covers a 1px edge, and the 1.5px on edge steps back while focused, so one line shows.
 // Category (tone category, a plugin kind or group, never a status): takes categoryTagClass plus chipCategoryClass.
 // A category chip never inverts to ink, on or off. block is neutral: chip.tsx gives it the neutral tone.
 // Hover and press on a neutral chip use fill-hover and fill-pressed, drawn as a background image over the face.
@@ -21,7 +22,7 @@ export type ChipVariant = 'soft' | 'outline';
 
 // Neutral on: the ink inversion. The count inherits the on text colour.
 const inverted =
-  'aria-pressed:not-disabled:bg-surface-inverse aria-pressed:not-disabled:text-text-inverse aria-pressed:not-disabled:shadow-none aria-pressed:not-disabled:outline-transparent aria-pressed:not-disabled:[&_[data-slot=chip-count]]:text-inherit aria-pressed:not-disabled:focus-visible:shadow-focus';
+  'aria-pressed:not-disabled:bg-surface-inverse aria-pressed:not-disabled:text-text-inverse aria-pressed:not-disabled:shadow-none aria-pressed:not-disabled:[&_[data-slot=chip-count]]:text-inherit';
 
 type ChipVariantAxes = {
   variant?: ChipVariant;
@@ -35,14 +36,14 @@ type ChipVariantAxes = {
 export const chipVariants: VariantFn<ChipVariantAxes> = cva(
   [
     'inline-flex shrink-0 items-center justify-center whitespace-nowrap align-middle select-none font-ui transition-control',
-    'outline-none focus-visible:shadow-focus disabled:pointer-events-none disabled:text-text-disabled',
+    'outline-none focus-visible:focus-ring disabled:pointer-events-none disabled:text-text-disabled',
   ],
   {
     variants: {
       variant: {
         soft: 'bg-surface-muted text-text-secondary disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-none disabled:inset-ring-transparent',
         outline:
-          'bg-transparent text-text-secondary shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-border),var(--cs-focus)] disabled:bg-transparent disabled:shadow-[inset_0_0_0_1px_var(--color-border-subtle)]',
+          'bg-transparent text-text-secondary shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] disabled:bg-transparent disabled:shadow-[inset_0_0_0_1px_var(--color-border-subtle)]',
       },
       // category: its classes come from chipCategoryClass (chip.tsx adds them after this), so the variant itself has none.
       tone: { neutral: '', success: '', warning: '', danger: '', info: '', category: '' },
@@ -75,25 +76,25 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
         variant: 'soft',
         tone: 'success',
         className:
-          'bg-success-wash text-success-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-success-edge)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1px_var(--color-success-edge),var(--cs-focus)]',
+          'bg-success-wash text-success-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-success-edge)]',
       },
       {
         variant: 'soft',
         tone: 'warning',
         className:
-          'bg-warning-wash text-warning-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-warning-edge)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1px_var(--color-warning-edge),var(--cs-focus)]',
+          'bg-warning-wash text-warning-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-warning-edge)]',
       },
       {
         variant: 'soft',
         tone: 'danger',
         className:
-          'bg-danger-wash text-danger-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-danger-edge)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1px_var(--color-danger-edge),var(--cs-focus)]',
+          'bg-danger-wash text-danger-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-danger-edge)]',
       },
       {
         variant: 'soft',
         tone: 'info',
         className:
-          'bg-info-wash text-info-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-info-edge)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1px_var(--color-info-edge),var(--cs-focus)]',
+          'bg-info-wash text-info-text aria-pressed:not-disabled:shadow-[inset_0_0_0_1px_var(--color-info-edge)]',
       },
 
       // outline × tone: the tone's edge at rest; on takes the wash and a 1.5px mark edge.
@@ -101,25 +102,25 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
         variant: 'outline',
         tone: 'success',
         className:
-          'text-success-text shadow-[inset_0_0_0_1px_var(--color-success-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-success-edge),var(--cs-focus)] aria-pressed:not-disabled:bg-success-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-success)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-success),var(--cs-focus)]',
+          'text-success-text shadow-[inset_0_0_0_1px_var(--color-success-edge)] aria-pressed:not-disabled:bg-success-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-success)] aria-pressed:not-disabled:focus-visible:shadow-none',
       },
       {
         variant: 'outline',
         tone: 'warning',
         className:
-          'text-warning-text shadow-[inset_0_0_0_1px_var(--color-warning-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-warning-edge),var(--cs-focus)] aria-pressed:not-disabled:bg-warning-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-warning)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-warning),var(--cs-focus)]',
+          'text-warning-text shadow-[inset_0_0_0_1px_var(--color-warning-edge)] aria-pressed:not-disabled:bg-warning-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-warning)] aria-pressed:not-disabled:focus-visible:shadow-none',
       },
       {
         variant: 'outline',
         tone: 'danger',
         className:
-          'text-danger-text shadow-[inset_0_0_0_1px_var(--color-danger-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-danger-edge),var(--cs-focus)] aria-pressed:not-disabled:bg-danger-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-danger)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-danger),var(--cs-focus)]',
+          'text-danger-text shadow-[inset_0_0_0_1px_var(--color-danger-edge)] aria-pressed:not-disabled:bg-danger-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-danger)] aria-pressed:not-disabled:focus-visible:shadow-none',
       },
       {
         variant: 'outline',
         tone: 'info',
         className:
-          'text-info-text shadow-[inset_0_0_0_1px_var(--color-info-edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--color-info-edge),var(--cs-focus)] aria-pressed:not-disabled:bg-info-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-info)] aria-pressed:not-disabled:focus-visible:shadow-[inset_0_0_0_1.5px_var(--color-info),var(--cs-focus)]',
+          'text-info-text shadow-[inset_0_0_0_1px_var(--color-info-edge)] aria-pressed:not-disabled:bg-info-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-info)] aria-pressed:not-disabled:focus-visible:shadow-none',
       },
 
       // Hover and press exist only on interactive chips (buttons). A neutral chip takes the neutral fills as background
@@ -230,7 +231,7 @@ export const chipRemoveVariants: VariantFn<ChipRemoveVariantAxes> = cva(
   [
     'inline-grid shrink-0 place-items-center text-current opacity-64 outline-none transition-control press-sm',
     'hover:opacity-100 hover:bg-tint-hover active:bg-tint-pressed',
-    'focus-visible:opacity-100 focus-visible:shadow-focus in-disabled:opacity-100',
+    'focus-visible:opacity-100 focus-visible:focus-ring in-disabled:opacity-100',
   ],
   {
     variants: {
@@ -334,7 +335,8 @@ const HUE_CLASSES: Record<
 };
 
 /** The on ring of an outline category chip is 1.5px, like the hued outline on (the same width, in the mark). */
-const OUTLINE_ON_WIDTH = 'aria-pressed:not-disabled:inset-ring-[1.5px]';
+const OUTLINE_ON_WIDTH =
+  'aria-pressed:not-disabled:inset-ring-[1.5px] aria-pressed:not-disabled:focus-visible:inset-ring-0';
 
 /**
  * Hover and press of an outline category chip: the tint of its own text colour (currentColor) drawn as a background image,
@@ -358,9 +360,9 @@ export function chipCategoryClass(
     case 'soft':
       return `${categoryTagClass('soft', key)} ${h.onEdge}${interactive ? ` ${h.faceStates}` : ''}`;
     case 'outline':
-      // The category edge is an inset ring, so the neutral shadow-edge is cleared, and the focus and disabled edges are
-      // restated: the focus ring keeps the ring, and the disabled edge is the neutral border-subtle.
-      return `${categoryTagClass('outline', key)} shadow-none focus-visible:shadow-focus disabled:shadow-none disabled:inset-ring-border-subtle ${h.onFace} ${OUTLINE_ON_WIDTH} ${h.onRing}${interactive ? ` ${OUTLINE_STATES}` : ''}`;
+      // The category edge is an inset ring, so the neutral shadow-edge is cleared, and the disabled edge is
+      // restated as the neutral border-subtle.
+      return `${categoryTagClass('outline', key)} shadow-none disabled:shadow-none disabled:inset-ring-border-subtle ${h.onFace} ${OUTLINE_ON_WIDTH} ${h.onRing}${interactive ? ` ${OUTLINE_STATES}` : ''}`;
     default:
       // A value outside the variant type draws no hue class.
       return '';

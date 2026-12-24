@@ -58,7 +58,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Wrap in Field so the label, hint and error are wired (aria-labelledby / aria-describedby).',
       'The trailing slot and a leading icon are aria-hidden.',
-      'The focus ring is the standard one (--cs-focus) on the box, as Input and Textarea, with the edge the box rests on.',
+      'A trigger has no caret, so keyboard focus draws the 2px focus band over the edge of the box, as on a button. While its panel is open the box shows the quiet edge and halo of a field.',
     ],
   },
 });

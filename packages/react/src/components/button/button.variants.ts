@@ -31,7 +31,7 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
   [
     'relative inline-flex items-center justify-center whitespace-nowrap select-none',
     'font-ui transition-control press',
-    'outline-none focus-visible:shadow-focus',
+    'outline-none focus-visible:focus-ring',
     // Disabled is a colour, not opacity: the tone drops out.
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:bg-none disabled:text-text-disabled disabled:shadow-none disabled:inset-ring-0',
     'aria-disabled:pointer-events-none aria-disabled:bg-surface-muted aria-disabled:bg-none aria-disabled:text-text-disabled aria-disabled:shadow-none aria-disabled:inset-ring-0',

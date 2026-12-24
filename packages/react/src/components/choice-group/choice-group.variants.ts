@@ -72,9 +72,9 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
     'cursor-pointer text-left no-underline outline-none transition-[box-shadow,background-color,color] duration-quick ease-out',
     'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
     'active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',
-    'focus-visible:shadow-focus',
+    'focus-visible:focus-ring',
     // Chosen: no elevation and no edge of its own (the selection sets the edge it wants); the focus ring stays.
-    'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:inset-ring-0 data-[state=checked]:not-disabled:focus-visible:shadow-focus',
+    'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:inset-ring-0',
     // Disabled is a colour, not opacity, and drops the inversion. A checked disabled card keeps a 1.5px edge.
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'data-[state=checked]:disabled:shadow-[inset_0_0_0_1.5px_var(--cs-color-border-subtle)]',
@@ -262,9 +262,9 @@ type ChoiceGroupAnswerVariantAxes = {
 export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> = cva(
   [
     'group grid grid-cols-[var(--cs-icon-lg)_1fr] items-start gap-8 text-left font-ui text-text',
-    'outline-none transition-control focus-visible:shadow-focus',
+    'outline-none transition-control focus-visible:focus-ring',
     // Chosen: no elevation of the row's own; the selection sets its edge. The focus ring stays in both.
-    'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:focus-visible:shadow-focus',
+    'data-[state=checked]:not-disabled:shadow-none',
     // Disabled is a colour: the text and edge drop to the disabled text colour; a chosen disabled row keeps a 1.5px edge.
     'disabled:pointer-events-none disabled:text-text-disabled disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
     'data-[state=checked]:disabled:shadow-[inset_0_0_0_1.5px_var(--cs-color-border-subtle)]',

@@ -15,7 +15,7 @@
       0.12,
       0.16
     ],
-    "pairs": 364,
+    "pairs": 386,
     "below": [
       {
         "theme": "light-more",
@@ -148,6 +148,36 @@
           "ratio": 4.16,
           "paperHue": 0,
           "paperChroma": 0,
+          "inkHue": 195,
+          "inkChroma": 0.16
+        }
+      },
+      {
+        "theme": "light",
+        "fg": "focus-ring",
+        "bg": "bg-sunken",
+        "min": 3,
+        "warn": false,
+        "ratio": 3.46,
+        "worst": {
+          "ratio": 2.91,
+          "paperHue": 15,
+          "paperChroma": 0.03,
+          "inkHue": 195,
+          "inkChroma": 0.16
+        }
+      },
+      {
+        "theme": "light",
+        "fg": "focus-ring",
+        "bg": "surface-muted",
+        "min": 3,
+        "warn": false,
+        "ratio": 3.31,
+        "worst": {
+          "ratio": 2.81,
+          "paperHue": 0,
+          "paperChroma": 0.03,
           "inkHue": 195,
           "inkChroma": 0.16
         }
@@ -524,6 +554,150 @@
       "pass": true,
       "warn": false,
       "note": "field-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.34,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-border",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 4.81,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 4.43,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-border",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 4.71,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 4.36,
+        "paperHue": 255,
+        "paperChroma": 0.03,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-border",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 4.92,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 4.57,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-border",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 4.92,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 4.57,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-halo",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 3.48,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.27,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-halo",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 3.43,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.23,
+        "paperHue": 255,
+        "paperChroma": 0.03,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-halo",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 3.53,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.34,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 180,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "focus-field-halo",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 3.53,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against surface-raised",
       "sweep": true,
       "worstHue": {
         "ratio": 3.34,
@@ -1028,6 +1202,150 @@
       "pass": true,
       "warn": false,
       "note": "field-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.19,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-border",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 7.31,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 7.29,
+        "paperHue": 30,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-border",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 7.34,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 7.33,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-border",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 7.22,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 7.16,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-border",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 7.01,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-border against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 6.93,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-halo",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.32,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.3,
+        "paperHue": 30,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-halo",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.3,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.29,
+        "paperHue": 285,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-halo",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.33,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.29,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "focus-field-halo",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.25,
+      "pass": true,
+      "warn": false,
+      "note": "focus-field-halo against surface-raised",
       "sweep": true,
       "worstHue": {
         "ratio": 5.19,
@@ -3158,18 +3476,90 @@
     {
       "theme": "light",
       "fg": "focus-ring",
-      "bg": "surface",
+      "bg": "bg",
       "min": 3,
-      "ratio": 18.81,
+      "ratio": 3.68,
       "pass": true,
-      "warn": true,
-      "note": "focus indicator",
+      "warn": false,
+      "note": "focus band on bg",
       "sweep": true,
       "worstHue": {
-        "ratio": 17.06,
+        "ratio": 3.05,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 195,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "focus-ring",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 3.46,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 2.91,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 195,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "focus-ring",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 3.95,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.39,
         "paperHue": 0,
         "paperChroma": 0,
-        "inkHue": 180,
+        "inkHue": 195,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "focus-ring",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 3.95,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.39,
+        "paperHue": 0,
+        "paperChroma": 0,
+        "inkHue": 195,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "light",
+      "fg": "focus-ring",
+      "bg": "surface-muted",
+      "min": 3,
+      "ratio": 3.31,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on surface-muted",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 2.81,
+        "paperHue": 0,
+        "paperChroma": 0.03,
+        "inkHue": 195,
         "inkChroma": 0.16
       }
     },
@@ -3296,24 +3686,6 @@
         "paperHue": 0,
         "paperChroma": 0,
         "inkHue": 180,
-        "inkChroma": 0.16
-      }
-    },
-    {
-      "theme": "light",
-      "fg": "focus-field-border",
-      "bg": "surface",
-      "min": 3,
-      "ratio": 5.8,
-      "pass": true,
-      "warn": true,
-      "note": "focused field border",
-      "sweep": true,
-      "worstHue": {
-        "ratio": 4.84,
-        "paperHue": 0,
-        "paperChroma": 0,
-        "inkHue": 195,
         "inkChroma": 0.16
       }
     },
@@ -5546,19 +5918,91 @@
     {
       "theme": "dark",
       "fg": "focus-ring",
-      "bg": "surface",
+      "bg": "bg",
       "min": 3,
-      "ratio": 18.75,
+      "ratio": 4.65,
       "pass": true,
-      "warn": true,
-      "note": "focus indicator",
+      "warn": false,
+      "note": "focus band on bg",
       "sweep": true,
       "worstHue": {
-        "ratio": 18.63,
+        "ratio": 4.23,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 345,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "focus-ring",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 4.79,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 4.36,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 345,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "focus-ring",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 4.43,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 4.03,
         "paperHue": 180,
         "paperChroma": 0.03,
-        "inkHue": 0,
-        "inkChroma": 0
+        "inkHue": 345,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "focus-ring",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 4.15,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.77,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 345,
+        "inkChroma": 0.16
+      }
+    },
+    {
+      "theme": "dark",
+      "fg": "focus-ring",
+      "bg": "surface-muted",
+      "min": 3,
+      "ratio": 3.76,
+      "pass": true,
+      "warn": false,
+      "note": "focus band on surface-muted",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.4,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 345,
+        "inkChroma": 0.16
       }
     },
     {
@@ -5685,24 +6129,6 @@
         "paperChroma": 0.03,
         "inkHue": 0,
         "inkChroma": 0
-      }
-    },
-    {
-      "theme": "dark",
-      "fg": "focus-field-border",
-      "bg": "surface",
-      "min": 3,
-      "ratio": 3.44,
-      "pass": true,
-      "warn": true,
-      "note": "focused field border",
-      "sweep": true,
-      "worstHue": {
-        "ratio": 3.12,
-        "paperHue": 180,
-        "paperChroma": 0.03,
-        "inkHue": 345,
-        "inkChroma": 0.16
       }
     }
   ],

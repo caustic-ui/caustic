@@ -130,7 +130,7 @@ export function SectionHeaderLink({
     <a
       data-slot="section-header-link"
       className={cn(
-        'inline-flex items-center gap-icon-text-sm whitespace-nowrap font-ui text-body font-medium text-text no-underline underline-offset-2 outline-none transition-control hover:underline focus-visible:shadow-focus',
+        'inline-flex items-center gap-icon-text-sm whitespace-nowrap rounded-xs font-ui text-body font-medium text-text no-underline underline-offset-2 outline-none transition-control hover:underline focus-visible:focus-ring focus-visible:shadow-none focus-visible:outline-offset-0',
         className,
       )}
       {...props}

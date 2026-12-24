@@ -11,11 +11,12 @@ export const meta = {
 };
 
 /* ── Colour (FOUNDATION.md) ─────────────────────────────
-   Primitives are OKLCH values named in 50/100 steps. Dedicated 11-step Light and Dark neutral ladders (grayLight,
+   Primitives are OKLCH values named in 50/100 steps. Dedicated 12-step Light and Dark neutral ladders (grayLight,
    grayDark) both run from background/surface (50..300) to primary ink (950), giving each theme crisp Polar-grade
    separation without squeezing midtones. In both themes bg-sunken is the step one past bg (light 200 after 100, dark 50
    below 100), so the four surface steps stay strictly ordered. Alpha primitives are written in place: black-aN is gray-light-950/0.0N,
-   white-aN is white/0.0N, black-a50 is black/0.5. */
+   white-aN is white/0.0N, black-a50 is black/0.5. Light 550 and dark 650 are the focus band: the mid neutral that keeps 3:1
+   on every surface and still separates from an ink fill. */
 export const grayLight = {
   50: 1.0,
   100: 0.976,
@@ -23,6 +24,7 @@ export const grayLight = {
   300: 0.94,
   400: 0.87,
   500: 0.68,
+  550: 0.6,
   600: 0.508,
   700: 0.425,
   800: 0.4,
@@ -39,6 +41,7 @@ export const grayDark = {
   400: 0.248,
   500: 0.4,
   600: 0.52,
+  650: 0.58,
   700: 0.65,
   800: 0.76,
   900: 0.835,
@@ -135,7 +138,7 @@ export const hues = {
    an app turns hue and chroma only, so the contrast the ladders were built for holds. The gray ladders are split by role:
    steps up to paperMaxStep are paper (backgrounds), the steps above are ink (text and emphasis). A step at or above
    neutralMaxL lightness cannot carry chroma in sRGB and stays neutral: light gray-light-50 (surfaces) and dark
-   gray-dark-950 (dark text and the dark focus ring). shadowStrength is the default multiplier of every depth shadow. */
+   gray-dark-950 (dark text). shadowStrength is the default multiplier of every depth shadow. */
 export const tintInputs = { paperMaxStep: 400, neutralMaxL: 0.99, shadowStrength: 1 };
 
 /** name → [L, C, h] for every primitive (gray-light-*, gray-dark-*, <hue>-*) */
@@ -196,8 +199,10 @@ export const semantic = {
   'fill-hover': ['gray-light-950/0.05', 'white/0.05'],
   'fill-pressed': ['gray-light-950/0.08', 'white/0.08'],
   'fill-selected': ['gray-light-950/0.09', 'white/0.1'],
-  'focus-ring': ['gray-light-950', 'gray-dark-950'],
-  'focus-field-border': ['gray-light-600', 'gray-dark-600'],
+  // Focus (IL1): one mark per element. A control wears a 2px band in this mid neutral; a text field keeps a quiet edge (the
+  // value of border) and adds the halo, because its caret already says where the typing goes.
+  'focus-ring': ['gray-light-550', 'gray-dark-650'],
+  'focus-field-border': ['gray-light-950/0.08', 'white/0.07'],
   'focus-field-halo': ['gray-light-950/0.07', 'white/0.09'],
   ...Object.fromEntries(
     Object.entries(statusTones).flatMap(([tone, h]) => [
@@ -312,6 +317,9 @@ export const contrastMore = {
     'text-secondary': 'gray-light-900',
     'text-tertiary': 'gray-light-800',
     'text-placeholder': 'gray-light-700',
+    'focus-ring': 'gray-light-950',
+    'focus-field-border': 'gray-light-950/0.6',
+    'focus-field-halo': 'gray-light-950/0.5',
   },
   dark: {
     'border-subtle': 'white/0.5',
@@ -322,11 +330,21 @@ export const contrastMore = {
     'text-secondary': 'gray-dark-900',
     'text-tertiary': 'gray-dark-800',
     'text-placeholder': 'gray-dark-700',
+    'focus-ring': 'gray-dark-950',
+    'focus-field-border': 'white/0.6',
+    'focus-field-halo': 'white/0.5',
   },
 };
 /** Rules for the increased-contrast branch: [foreground, background, minimum ratio, note]. A failure fails the token build. */
 export const contrastMoreRules = [
-  ...['border-subtle', 'border', 'border-strong', 'field-edge'].flatMap((b) =>
+  ...[
+    'border-subtle',
+    'border',
+    'border-strong',
+    'field-edge',
+    'focus-field-border',
+    'focus-field-halo',
+  ].flatMap((b) =>
     ['bg', 'bg-sunken', 'surface', 'surface-raised'].map((s) => [b, s, 3, `${b} against ${s}`]),
   ),
   ...['text-secondary', 'text-tertiary'].flatMap((t) =>
@@ -445,7 +463,13 @@ export const contrastRules = [
     'bright-cyan',
   ].map((c) => [`terminal-${c}`, 'surface', 4.5, 'terminal ANSI color on surface']),
   ['text', 'terminal-selection', 7, 'terminal text on selection fill'],
-  ['focus-ring', 'surface', 3, 'focus indicator', 'warn'],
+  // The focus band has no caret beside it, so it carries 3:1 on every surface a control sits on.
+  ...['bg', 'bg-sunken', 'surface', 'surface-raised', 'surface-muted'].map((s) => [
+    'focus-ring',
+    s,
+    3,
+    `focus band on ${s}`,
+  ]),
   // The dark field edge has to read as a line from both of its sides: against the field fill, and against the page, where
   // the fill alone is 1.03:1. On surface and surface-raised the fill step (1.08 and 1.15) carries the field. Light has no edge.
   ['field-edge', 'bg-sunken', 1.1, 'field edge on the field fill', 'warn:light'],
@@ -455,7 +479,6 @@ export const contrastRules = [
   ['text', 'track-surface', 4.5, 'text on control track'],
   ['text-secondary', 'track-surface', 4.5, 'secondary text on control track'],
   ['text', 'track-thumb', 4.5, 'active label on control thumb'],
-  ['focus-field-border', 'surface', 3, 'focused field border', 'warn'],
 ];
 
 /* ── Dimension & effect scales ───────────────────────────────────── */

@@ -668,7 +668,7 @@
   position: relative;
   background: var(--cs-material, var(--cs-color-surface-raised));
   box-shadow: var(--cs-shadow, var(--cs-elevation-md));
-  /* Focus gaps and avatar rings inside take the material, not the page surface. */
+  /* The ring of an avatar presence dot inside takes the material, not the page surface. */
   --cs-focus-offset: var(--cs-material, var(--cs-color-surface-raised));
 }
 @utility glass-ultrathin { --cs-material: var(--cs-color-surface); }
@@ -771,7 +771,9 @@
 }
 @utility spectrum-fill { background: var(--cs-spectrum-conic); }
 @utility spectrum-line { background: var(--cs-spectrum-linear); background-size: 200% 100%; }
-@utility focus-ring { outline: none; box-shadow: 0 0 0 1px var(--cs-focus-offset, var(--cs-color-surface)), 0 0 0 3px var(--cs-color-focus-ring); }
+/* The focus band of a control: one 2px line on the edge of the element, half inside and half outside. An outline paints over
+   a border and an inset edge, so the two never show as two lines, and it survives forced colours. */
+@utility focus-ring { outline: 2px solid var(--cs-color-focus-ring); outline-offset: -1px; }
 @utility focus-field { box-shadow: var(--cs-focus-field); }
 @utility checker {
   background-color: var(--cs-color-surface);

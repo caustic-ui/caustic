@@ -54,7 +54,7 @@ export const colorPickerTypesVariants: StaticVariantFn = cva([
 export const colorPickerTypeVariants: StaticVariantFn = cva([
   'grid size-control-md shrink-0 cursor-pointer place-items-center rounded-sm text-text-tertiary outline-none',
   'transition-control press-sm',
-  'hover:bg-fill-hover hover:text-text focus-visible:shadow-focus',
+  'hover:bg-fill-hover hover:text-text focus-visible:focus-ring',
   // Checked inverts (selected utility: ink fill, paper glyph, no edge); disabled drops the inversion to disabled colour.
   'aria-checked:not-disabled:selected aria-checked:not-disabled:hover:bg-surface-inverse',
   'disabled:cursor-default disabled:text-text-disabled disabled:hover:bg-transparent disabled:aria-checked:bg-surface-muted',
@@ -122,7 +122,7 @@ export const colorPickerFieldsVariants: StaticVariantFn = cva(
 // An inline select (owner 2026-10-27, proposal C): label and chevron only, no well until hover, so it does not read as a text field.
 export const colorPickerFormatVariants: StaticVariantFn = cva([
   'flex h-control-lg w-picker-format-w cursor-pointer items-center justify-between rounded-sm bg-transparent pr-6 pl-8 text-small font-normal text-text outline-none',
-  'transition-control hover:bg-fill-hover focus-visible:shadow-focus',
+  'transition-control hover:bg-fill-hover focus-visible:focus-ring',
   '[&_svg]:size-icon-small [&_svg]:text-text-tertiary',
 ]);
 

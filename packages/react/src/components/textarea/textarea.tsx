@@ -26,7 +26,7 @@ export interface TextareaProps extends Omit<
   containerClassName?: string;
 }
 
-/** Multi-line text entry for forms. The container owns the fill, edge and focus ring. Enter inserts a line break. A chat prompt box with send, attach and mode controls is Composer. */
+/** Multi-line text entry for forms. The container owns the fill, edge and focus halo. Enter inserts a line break. A chat prompt box with send, attach and mode controls is Composer. */
 export function Textarea({
   variant: variantProp,
   size: sizeProp,

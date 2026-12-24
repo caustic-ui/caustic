@@ -40,7 +40,7 @@ export const alignmentPadVariants: VariantFn<AlignmentPadVariantAxes> = cva(
 // segmented thumb, so the bars do not have to carry the selection alone at small sizes. Focus keeps the edge (the focus
 // ring composes with the inset edge); a disabled pad drops the thumb.
 export const alignmentPadCell: StaticVariantFn = cva([
-  'group grid cursor-pointer place-items-center rounded-xs bg-transparent outline-none focus-visible:shadow-focus transition-control',
+  'group grid cursor-pointer place-items-center rounded-xs bg-transparent outline-none focus-visible:focus-ring transition-control',
   'aria-checked:bg-surface-raised aria-checked:inset-ring aria-checked:inset-ring-border',
   'group-aria-disabled/pad:aria-checked:bg-transparent group-aria-disabled/pad:aria-checked:inset-ring-0',
 ]);

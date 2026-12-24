@@ -19,7 +19,7 @@ export interface CheckboxProps extends Omit<
   tone?: Tone;
   /** Box size: xs 14, sm 16, md 18, lg 20 (default). */
   size?: 'xs' | 'sm' | 'md' | 'lg';
-  /** Danger edge (shown together with the focus ring); sets aria-invalid. */
+  /** Danger edge; while focused the focus band takes the danger colour. Sets aria-invalid. */
   invalid?: boolean;
 }
 

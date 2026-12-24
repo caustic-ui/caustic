@@ -1,7 +1,7 @@
 // The face of a field control (input, number field, select, combobox trigger, picker trigger, textarea, tag input, number
 // stepper). soft is the default (EL2: a field rests on the soft rung), ghost is the inline field and outline the exception on a
 // surface of the same lightness. A field imports these and adds only what differs (hover, readonly, padding, type size).
-// Focus lifts soft onto surface and adds the focus ring (--cs-focus).
+// Focus is the quiet edge plus the soft halo (--cs-focus-field), never a second or a darker line. It lifts soft onto surface.
 
 import type { FieldSize, FieldVariant } from './common-props.ts';
 
@@ -14,20 +14,26 @@ const EDGE =
 const EDGE_FOCUS =
   'focus-within:shadow-[var(--cs-focus-field)] hover:focus-within:shadow-[var(--cs-focus-field)]';
 
-/** The edge ring of an outline field: the resting edge, and the calm focus edge + halo while focused. */
-const fieldEdgeClass: string = `${EDGE} ${EDGE_FOCUS}`;
+/**
+ * Forced colours (Windows high contrast) drop the shadows that draw the edge and the halo, so a focused field takes a system
+ * outline there.
+ */
+export const fieldForcedFocusClass =
+  'forced-colors:focus-within:outline-2 forced-colors:focus-within:outline-offset-1 forced-colors:focus-within:outline-[Highlight] forced-colors:focus-within:outline-solid';
+
+/** The edge of an outline field: the resting edge, and the same quiet edge + halo while focused. */
+const fieldEdgeClass: string = `${EDGE} ${EDGE_FOCUS} ${fieldForcedFocusClass}`;
 
 /** Faces by emphasis. outline = surface and border-subtle edge crispening on hover/focus, soft = recessed matte fill (a faint edge in dark) lifting to surface on focus, ghost = no face or edge. */
 export const fieldFaceClass: Readonly<Record<FieldVariant, string>> = {
   outline: `bg-surface ${fieldEdgeClass}`,
-  soft: 'bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)] hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-within:bg-surface focus-within:shadow-[var(--cs-focus-field)] hover:focus-within:bg-surface',
-  ghost: 'bg-transparent focus-within:shadow-[var(--cs-focus-field)]',
+  soft: `bg-bg-sunken shadow-[inset_0_0_0_1px_var(--cs-color-field-edge)] hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))] focus-within:bg-surface focus-within:shadow-[var(--cs-focus-field)] hover:focus-within:bg-surface ${fieldForcedFocusClass}`,
+  ghost: `bg-transparent focus-within:shadow-[var(--cs-focus-field)] ${fieldForcedFocusClass}`,
 } as const;
 
 /** The same faces drawn from the --field-edge custom property, for fields whose root sets it (tag input, number stepper). */
 export const fieldFaceVarClass: Readonly<Record<FieldVariant, string>> = {
-  outline:
-    'bg-surface shadow-[inset_0_0_0_1px_var(--field-edge)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border)] focus-within:shadow-[var(--cs-focus-field)]',
+  outline: `bg-surface shadow-[inset_0_0_0_1px_var(--field-edge)] hover:shadow-[inset_0_0_0_1px_var(--cs-color-border)] focus-within:shadow-[var(--cs-focus-field)] ${fieldForcedFocusClass}`,
   soft: fieldFaceClass.soft,
   ghost: fieldFaceClass.ghost,
 } as const;

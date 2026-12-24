@@ -1,4 +1,5 @@
 import { cva } from 'class-variance-authority';
+import { regionFocusFrameClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 /** Horizontal scroll-snap alignment for items inside ScrollRail. */
@@ -16,7 +17,11 @@ type ScrollRailVariantAxes = {
 
 /** Outer container for ScrollRail holding the scrolling track and optional floating navigation controls. */
 export const scrollRailVariants: VariantFn<ScrollRailVariantAxes> = cva(
-  'relative w-full min-w-0 font-ui text-text [--scroll-rail-fade:var(--cs-space-32)]',
+  // The fade masks a band on the track, so the frame draws it.
+  [
+    regionFocusFrameClass,
+    'w-full min-w-0 font-ui text-text [--scroll-rail-fade:var(--cs-space-32)]',
+  ],
   {
     variants: {
       fadeEdges: {
@@ -37,7 +42,7 @@ type ScrollRailTrackVariantAxes = {
 
 /** Horizontal scrolling viewport with optional scroll-snap and directional overflow fade masks. */
 export const scrollRailTrackVariants: VariantFn<ScrollRailTrackVariantAxes> = cva(
-  'w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none outline-none focus-visible:shadow-focus',
+  'w-full min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none outline-none focus-visible:shadow-none',
   {
     variants: {
       snap: {

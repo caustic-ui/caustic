@@ -5647,7 +5647,7 @@
         "labelRequired": true,
         "notes": [
           "The tile is a button whose name is its title and description. A Menu in trailing is a separate sibling with its own labelled trigger, so no interactive element is nested.",
-          "Focus draws the focus ring on the face and on a trigger in trailing; the ring is never the only state cue. Whatever the caller puts in trailing or meta must carry its state in text as well as colour."
+          "Focus draws the focus band on the face and on a trigger in trailing; the band is never the only state cue. Whatever the caller puts in trailing or meta must carry its state in text as well as colour."
         ]
       },
       "flags": {
@@ -11173,7 +11173,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "description": "Danger edge, shown together with the focus ring; sets aria-invalid."
+          "description": "Danger edge; while focused the focus band takes the danger colour, so one line shows both. Sets aria-invalid."
         },
         "size": {
           "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -11223,7 +11223,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Danger edge, shown together with the focus ring; sets aria-invalid."
+            "description": "Danger edge; while focused the focus band takes the danger colour, so one line shows both. Sets aria-invalid."
           },
           "onCheckedChange": {
             "type": "(checked: boolean | 'indeterminate') => void (type CheckedState)",
@@ -12297,7 +12297,7 @@
         "notes": [
           "The group needs a name: aria-label (\"Plan\", \"Export format\") or the question, which names it through aria-labelledby.",
           "The item is the radio or checkbox; the indicator and icon are decorative (aria-hidden).",
-          "Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); card and answer items also keep the indicator. Focus is the ring, never the selection.",
+          "Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); card and answer items also keep the indicator. Focus is the band around the item, never the selection.",
           "Under selection tint the chosen face is a tone wash with a 1px edge, not an inversion: aria-checked and the indicator carry the state."
         ]
       },
@@ -12812,7 +12812,7 @@
         "labelRequired": true,
         "notes": [
           "The group needs a name: aria-label (\"Export format\"). A tile is named by its title plus description (\"PNG 2×\").",
-          "The tile is the radio or checkbox; the icon and check are decorative (aria-hidden). Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); a chosen disabled tile keeps a check because it loses the inversion. Focus is the ring, never the selection.",
+          "The tile is the radio or checkbox; the icon and check are decorative (aria-hidden). Selection is aria-checked plus the inverted face (ink and paper swap, a luminance change, not hue alone); a chosen disabled tile keeps a check because it loses the inversion. Focus is the band around the tile, never the selection.",
           "Under selection tint the chosen face is a wash with a 1px edge, not an inversion: aria-checked carries the state. A tint tile has no check unless check is on, so its wash and edge are the only mark."
         ]
       },
@@ -14958,7 +14958,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts."
+          "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus band; on a focused selected swatch a band twice as wide takes the place of the outline and its gap, so one line shows. The paint is the content, so the swatch never inverts."
         },
         "size": {
           "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -15019,7 +15019,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus ring; a focused selected swatch shows the focus ring on the swatch inside the outline. The paint is the content, so the swatch never inverts."
+            "description": "This swatch is the active one: a 2px surface-inverse (ink) outline set 2px off the swatch (the gap is transparent, so it reads on any surface and follows the corner). As a button it reports aria-pressed. Never the focus band; on a focused selected swatch a band twice as wide takes the place of the outline and its gap, so one line shows. The paint is the content, so the swatch never inverts."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -16780,7 +16780,7 @@
         "notes": [
           "Every accessible name is a prop (inputLabel, sendLabel, stopLabel, attachLabel); there is no English default.",
           "The placeholder is not a label.",
-          "Focus: the Composer is a control shell, so focus inside it draws the 2px focus ring around the whole box; text fields (Input, Textarea) draw the field halo instead.",
+          "Focus: the Composer is a text field, so the box keeps its quiet 1px edge and adds the soft halo outside it, as Input and Textarea do. A button inside it wears the focus band.",
           "The stop control is aria-busy while stopping.",
           "A disabled composer disables the textarea and every footer control and makes the context row inert."
         ]
@@ -24712,7 +24712,7 @@
         {
           "id": "input-group-addons",
           "title": "Input group addons",
-          "code": "const col = 'grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] gap-16';\n\n<div className={col}>\n  <Field label=\"Custom domain\">\n    <Input addons prefix=\"https://\" suffix=\".co\" defaultValue=\"design-team\" />\n  </Field>\n  <Field label=\"URL\">\n    <Input addons prefix=\"example.com/\" defaultValue=\"team\" />\n  </Field>\n  <Field label=\"Link\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"example.com/\"\n      defaultValue=\"team/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-body\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n  </Field>\n  <Field label=\"Version\" necessity=\"required\" error=\"0.4.0 is already published.\">\n    <Input addons prefix=\"v\" defaultValue=\"0.4.0\" />\n  </Field>\n  <div className=\"grid grid-cols-2 gap-16\">\n    <Field label=\"Small\">\n      <Input addons size=\"sm\" prefix=\"https://\" defaultValue=\"design-team.co\" />\n    </Field>\n    <Field label=\"Disabled\">\n      <Input addons disabled prefix=\"https://\" suffix=\".co\" defaultValue=\"team\" />\n    </Field>\n  </div>\n</div>"
+          "code": "const col = 'grid w-full max-w-[calc(var(--cs-size-dialog-md)-var(--spacing-control-xl))] gap-16';\n\n<div className={col}>\n  <Field label=\"Custom domain\">\n    <Input addons prefix=\"https://\" suffix=\".co\" defaultValue=\"design-team\" />\n  </Field>\n  <Field label=\"URL\">\n    <Input addons prefix=\"example.com/\" defaultValue=\"team\" />\n  </Field>\n  <Field label=\"Link\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"example.com/\"\n      defaultValue=\"team/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 rounded-xs text-body font-medium text-text focus-visible:focus-ring focus-visible:outline-offset-0 [&_svg]:size-icon-body\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n  </Field>\n  <Field label=\"Version\" necessity=\"required\" error=\"0.4.0 is already published.\">\n    <Input addons prefix=\"v\" defaultValue=\"0.4.0\" />\n  </Field>\n  <div className=\"grid grid-cols-2 gap-16\">\n    <Field label=\"Small\">\n      <Input addons size=\"sm\" prefix=\"https://\" defaultValue=\"design-team.co\" />\n    </Field>\n    <Field label=\"Disabled\">\n      <Input addons disabled prefix=\"https://\" suffix=\".co\" defaultValue=\"team\" />\n    </Field>\n  </div>\n</div>"
         }
       ]
     },
@@ -30351,7 +30351,7 @@
             "soft"
           ],
           "default": "soft",
-          "description": "Cell face (OtpInput passes it to every cell). soft (default) = recessed bg-bg-sunken cells, with one faint edge in dark; outline = matte surface fill with a quiet 1px border edge. A filled cell inverts to ink. Invalid adds a danger edge; focus adds the ring on top.",
+          "description": "Cell face (OtpInput passes it to every cell). soft (default) = recessed bg-bg-sunken cells, with one faint edge in dark; outline = matte surface fill with a quiet 1px border edge. A filled cell inverts to ink. Invalid adds a danger edge; focus keeps a quiet edge and adds the soft halo outside it.",
           "owner": "root"
         },
         "radius": {
@@ -32344,7 +32344,7 @@
         "notes": [
           "Wrap in Field so the label, hint and error are wired (aria-labelledby / aria-describedby).",
           "The trailing slot and a leading icon are aria-hidden.",
-          "The focus ring is the standard one (--cs-focus) on the box, as Input and Textarea, with the edge the box rests on."
+          "A trigger has no caret, so keyboard focus draws the 2px focus band over the edge of the box, as on a button. While its panel is open the box shows the quiet edge and halo of a field."
         ]
       },
       "flags": {
@@ -36096,7 +36096,7 @@
         {
           "id": "edges",
           "title": "Edges",
-          "code": "const toFormatter = (f: Props['formatValueText']): ResizeHandleProps['formatValueText'] =>\n  typeof f === 'string' ? (value: number) => f.replaceAll('{value}', String(value)) : f;\n\nfunction Stage({ frameClass, ...p }: Props & { frameClass?: string }) {\n  const horizontal = p.orientation === 'horizontal';\n  const min = p.min ?? (horizontal ? 120 : 240);\n  const max = p.max ?? (horizontal ? 400 : 480);\n  const [size, setSize] = useState(p.value ?? p.defaultValue ?? min);\n  const shown = Math.min(max, Math.max(min, p.value ?? size));\n  const { formatValueText, className: handleClass, onValueChange, ...rest } = p;\n  const reverse = p.reverse === true;\n  const panel = horizontal\n    ? `absolute inset-x-0 ${reverse ? 'bottom-0' : 'top-0'} bg-surface`\n    : `absolute inset-y-0 ${reverse ? 'right-0' : 'left-0'} bg-surface`;\n  const panelSize: CSSProperties = horizontal ? { height: shown } : { width: shown };\n  const handleStyle: CSSProperties = horizontal\n    ? {\n        [reverse ? 'bottom' : 'top']: shown,\n        marginTop: reverse ? 0 : -4,\n        marginBottom: reverse ? -4 : 0,\n      }\n    : {\n        [reverse ? 'right' : 'left']: shown,\n        marginLeft: reverse ? 0 : -4,\n        marginRight: reverse ? -4 : 0,\n      };\n  return (\n    <div\n      className={`relative overflow-hidden rounded-md bg-bg-sunken max-w-full ${horizontal ? 'h-224 w-320' : 'h-200 w-512'} ${frameClass ?? ''}`}\n    >\n      <div className={panel} style={panelSize} />\n      <ResizeHandle\n        min={min}\n        max={max}\n        label={horizontal ? 'Panel height' : 'Panel width'}\n        {...rest}\n        value={shown}\n        onValueChange={(v) => {\n          setSize(v);\n          onValueChange?.(v);\n        }}\n        formatValueText={toFormatter(formatValueText)}\n        className={`absolute ${horizontal ? 'inset-x-0' : 'inset-y-0'} ${handleClass ?? ''}`}\n        style={handleStyle}\n      />\n    </div>\n  );\n}\n\n<div className=\"flex flex-wrap items-start gap-24\">\n  <Stage defaultValue={320} className=\"*:bg-surface-inverse\" />\n  <Stage\n    orientation=\"horizontal\"\n    min={80}\n    max={180}\n    defaultValue={120}\n    className=\"shadow-focus\"\n  />\n</div>"
+          "code": "const toFormatter = (f: Props['formatValueText']): ResizeHandleProps['formatValueText'] =>\n  typeof f === 'string' ? (value: number) => f.replaceAll('{value}', String(value)) : f;\n\nfunction Stage({ frameClass, ...p }: Props & { frameClass?: string }) {\n  const horizontal = p.orientation === 'horizontal';\n  const min = p.min ?? (horizontal ? 120 : 240);\n  const max = p.max ?? (horizontal ? 400 : 480);\n  const [size, setSize] = useState(p.value ?? p.defaultValue ?? min);\n  const shown = Math.min(max, Math.max(min, p.value ?? size));\n  const { formatValueText, className: handleClass, onValueChange, ...rest } = p;\n  const reverse = p.reverse === true;\n  const panel = horizontal\n    ? `absolute inset-x-0 ${reverse ? 'bottom-0' : 'top-0'} bg-surface`\n    : `absolute inset-y-0 ${reverse ? 'right-0' : 'left-0'} bg-surface`;\n  const panelSize: CSSProperties = horizontal ? { height: shown } : { width: shown };\n  const handleStyle: CSSProperties = horizontal\n    ? {\n        [reverse ? 'bottom' : 'top']: shown,\n        marginTop: reverse ? 0 : -4,\n        marginBottom: reverse ? -4 : 0,\n      }\n    : {\n        [reverse ? 'right' : 'left']: shown,\n        marginLeft: reverse ? 0 : -4,\n        marginRight: reverse ? -4 : 0,\n      };\n  return (\n    <div\n      className={`relative overflow-hidden rounded-md bg-bg-sunken max-w-full ${horizontal ? 'h-224 w-320' : 'h-200 w-512'} ${frameClass ?? ''}`}\n    >\n      <div className={panel} style={panelSize} />\n      <ResizeHandle\n        min={min}\n        max={max}\n        label={horizontal ? 'Panel height' : 'Panel width'}\n        {...rest}\n        value={shown}\n        onValueChange={(v) => {\n          setSize(v);\n          onValueChange?.(v);\n        }}\n        formatValueText={toFormatter(formatValueText)}\n        className={`absolute ${horizontal ? 'inset-x-0' : 'inset-y-0'} ${handleClass ?? ''}`}\n        style={handleStyle}\n      />\n    </div>\n  );\n}\n\n<div className=\"flex flex-wrap items-start gap-24\">\n  <Stage defaultValue={320} className=\"*:bg-surface-inverse\" />\n  <Stage\n    orientation=\"horizontal\"\n    min={80}\n    max={180}\n    defaultValue={120}\n    className=\"*:bg-focus-ring\"\n  />\n</div>"
         }
       ]
     },
@@ -36310,7 +36310,7 @@
         "labelRequired": false,
         "notes": [
           "A scrollable region must be reachable by keyboard (axe scrollable-region-focusable): the viewport takes tabIndex 0 only while its content overflows and holds nothing operable. With a control inside, Tab goes straight to that control and the browser scrolls the area from there. It follows content that changes at run time, and keeps focus it already has until it blurs.",
-          "The focus ring of the viewport is drawn inside its own edge, so a parent that clips never cuts it.",
+          "The focus band of the viewport is drawn inside its own edge, so a parent that clips never cuts it.",
           "role=\"region\" needs an accessible name; it is applied only when label is given. Areas that already sit inside a labelled landmark (a SidePanel body) and are not the main reading surface can omit label, in which case the viewport has no region role.",
           "Native scrollbars keep platform behaviour for drag, click-to-page and assistive input; the component paints only colour and width through tokens.",
           "The edge fade is decorative and must not hide the last item: the faded band is 24px and the content keeps its own end padding."
@@ -39162,7 +39162,7 @@
         {
           "id": "bottom",
           "title": "Bottom",
-          "code": "const bottomStage =\n  'relative mx-auto h-[var(--cs-size-popover-md)] w-[calc(var(--cs-size-sheet-md)-var(--cs-space-20))] max-w-full overflow-hidden rounded-md bg-bg-sunken canvas-grid [background-size:var(--cs-space-16)_var(--cs-space-16)]';\n\nconst scrim = <div aria-hidden className=\"absolute inset-0 bg-scrim\" />;\n\nconst Row = ({ children }: { children: ReactNode }) => (\n  <div className=\"flex min-h-28 items-center gap-10\">{children}</div>\n);\n\n<div className={bottomStage}>\n  {scrim}\n  <Sheet inline defaultOpen placement=\"bottom\" title=\"Share “Pricing refresh”\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"caustic.app/\"\n      defaultValue=\"orbit/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 text-body font-medium text-text [&_svg]:size-icon-body\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n    <Row>\n      <span className=\"min-w-0 flex-1\">Anyone with the link can view</span>\n      <Switch size=\"sm\" aria-label=\"Public link\" />\n    </Row>\n  </Sheet>\n</div>"
+          "code": "const bottomStage =\n  'relative mx-auto h-[var(--cs-size-popover-md)] w-[calc(var(--cs-size-sheet-md)-var(--cs-space-20))] max-w-full overflow-hidden rounded-md bg-bg-sunken canvas-grid [background-size:var(--cs-space-16)_var(--cs-space-16)]';\n\nconst scrim = <div aria-hidden className=\"absolute inset-0 bg-scrim\" />;\n\nconst Row = ({ children }: { children: ReactNode }) => (\n  <div className=\"flex min-h-28 items-center gap-10\">{children}</div>\n);\n\n<div className={bottomStage}>\n  {scrim}\n  <Sheet inline defaultOpen placement=\"bottom\" title=\"Share “Pricing refresh”\">\n    <Input\n      addons\n      aria-label=\"Link\"\n      prefix=\"caustic.app/\"\n      defaultValue=\"orbit/pricing\"\n      suffix={\n        <button\n          type=\"button\"\n          className=\"inline-flex items-center gap-6 rounded-xs text-body font-medium text-text focus-visible:focus-ring focus-visible:outline-offset-0 [&_svg]:size-icon-body\"\n        >\n          <Copy />\n          Copy\n        </button>\n      }\n    />\n    <Row>\n      <span className=\"min-w-0 flex-1\">Anyone with the link can view</span>\n      <Switch size=\"sm\" aria-label=\"Public link\" />\n    </Row>\n  </Sheet>\n</div>"
         }
       ]
     },
@@ -45222,7 +45222,7 @@
         "labelRequired": false,
         "notes": [
           "A button by default, so a press runs an action and Space and Enter work. Use asChild with an anchor for navigation so the link role and href stay.",
-          "The focus ring is the system ring. The hit target is the line of text: inline links in a sentence are exempt from the 24px floor."
+          "Focus draws the 2px focus band just outside the text, so it never sits on a letter. The hit target is the line of text: inline links in a sentence are exempt from the 24px floor."
         ]
       },
       "flags": {
@@ -46080,7 +46080,7 @@
             "bare"
           ],
           "default": "soft",
-          "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface fill with a quiet 1px border-subtle edge; ghost = bare inline field with fill-hover. Focus keeps the face and adds the focus ring. bare = nothing of its own in any state: the surrounding box draws the face, the focus treatment and the disabled, invalid and forced-colors looks, so two boxes or rings never stack.",
+          "description": "soft (default) = recessed fill, with one faint edge in dark; outline = matte surface fill with a quiet 1px border-subtle edge; ghost = bare inline field with fill-hover. Focus keeps a quiet edge and adds the soft halo outside it. bare = nothing of its own in any state: the surrounding box draws the face, the focus treatment and the disabled, invalid and forced-colors looks, so two boxes or rings never stack.",
           "owner": "root"
         }
       },
@@ -46128,7 +46128,7 @@
         "notes": [
           "Wrap in Field for the label, hint, count and error wiring (htmlFor, aria-describedby).",
           "A character count is not live-announced on every keystroke; announce only on reaching the limit.",
-          "Focus rule: text fields (Input, Textarea) show focus across the field with the focus halo; interactive controls and the Composer shell show the 2px focus ring. Inside another focusable box use variant=\"bare\" so only the box draws focus.",
+          "Focus rule: text fields (Input, Textarea, Composer) keep a quiet edge and add the soft focus halo; interactive controls wear the 2px focus band. Inside another focusable box use variant=\"bare\" so only the box draws focus.",
           "Forced colours (Windows high contrast): the field gets a CanvasText border and, on focus, a Highlight outline, since the browser drops the box-shadow edges there."
         ]
       },
@@ -46146,7 +46146,7 @@
         {
           "id": "bare",
           "title": "Bare",
-          "code": "<div className=\"w-full max-w-320 rounded-md bg-surface p-12 focus-within:shadow-focus\">\n  <Textarea variant=\"bare\" aria-label=\"Note\" rows={2} placeholder=\"Add a note\" />\n</div>"
+          "code": "<div className=\"w-full max-w-320 rounded-md bg-surface p-12 shadow-edge focus-within:focus-field\">\n  <Textarea variant=\"bare\" aria-label=\"Note\" rows={2} placeholder=\"Add a note\" />\n</div>"
         },
         {
           "id": "textarea",
@@ -46561,7 +46561,7 @@
         "notes": [
           "A radio group of buttons: role radiogroup > role radio with aria-checked and roving tabindex. The accessible name of a card is the theme name (aria-labelledby the name); the caption is its description (aria-describedby).",
           "The mini app and the color dots are decorative (aria-hidden): the colors are not described, so do not rely on them to tell themes apart; the name does.",
-          "Selection is the 2px selection-ink outline plus a check badge and aria-checked, never the focus ring and not only a shadow.",
+          "Selection is the 2px selection-ink outline plus a check badge and aria-checked, never the focus band and not only a shadow. On a focused card the band takes the place of the outline and the check badge stays.",
           "Selection is shown by the 2px outline, check badge, and aria-checked; the press scale is removed under reduced motion."
         ]
       },
@@ -51250,35 +51250,35 @@
       },
       "focus-ring": {
         "group": "line",
-        "use": "Outer ring of a keyboard-focused control.",
+        "use": "The 2px band that hugs a keyboard-focused control.",
         "light": {
-          "hex": "#121212",
+          "hex": "#808080",
           "alpha": 1,
-          "css": "#121212"
+          "css": "#808080"
         },
         "dark": {
-          "hex": "#fefefe",
+          "hex": "#7a7a7a",
           "alpha": 1,
-          "css": "#fefefe"
+          "css": "#7a7a7a"
         }
       },
       "focus-field-border": {
         "group": "line",
-        "use": "Crisp mid-neutral hairline edge of a focused input field.",
+        "use": "Quiet 1px edge a text field keeps while it has focus.",
         "light": {
-          "hex": "#656565",
-          "alpha": 1,
-          "css": "#656565"
+          "hex": "#121212",
+          "alpha": 0.08,
+          "css": "#12121214"
         },
         "dark": {
-          "hex": "#696969",
-          "alpha": 1,
-          "css": "#696969"
+          "hex": "#ffffff",
+          "alpha": 0.07,
+          "css": "#ffffff12"
         }
       },
       "focus-field-halo": {
         "group": "line",
-        "use": "Soft translucent outer halo around a focused input field.",
+        "use": "Soft halo outside the edge of a focused text field.",
         "light": {
           "hex": "#121212",
           "alpha": 0.07,

@@ -13,7 +13,7 @@ export const switchVariants: VariantFn<SwitchVariantAxes> = cva(
   [
     'group relative inline-flex shrink-0 items-center rounded-full bg-surface-muted p-2 shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-control',
     'data-[state=checked]:bg-(--tone-solid)',
-    'outline-none focus-visible:shadow-focus data-[state=checked]:shadow-none data-[state=checked]:focus-visible:shadow-focus',
+    'outline-none focus-visible:focus-ring data-[state=checked]:shadow-none',
     // Disabled is a colour, not opacity: the track drops to surface-muted on and off; the thumb position still says which.
     'disabled:pointer-events-none disabled:bg-surface-muted disabled:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] disabled:data-[state=checked]:bg-surface-muted',
   ],
