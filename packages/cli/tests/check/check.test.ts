@@ -120,6 +120,8 @@ void describe('caustic check', () => {
         '9:error:rounded-[28px]',
         '9:warning:max-w-[42rem]',
         '9:error:fontSize: 13',
+        // Colours in a mask are opacity (line 10); the same gradient as a fill is a colour.
+        '11:error:bg-[linear-gradient(#000,transparent)]',
       ],
     );
   });
@@ -583,6 +585,10 @@ void describe('caustic check', () => {
         '119:warning:<Button>',
         '124:warning:<Button>',
         '128:warning:<Button>',
+        // `a || b` excludes a sibling only when both sides do: `source || previewing` with `confirm` passes (line 139),
+        // and so does its negation; `a || b` with `b`, and a choice with a part that is not understood, still compete.
+        '147:warning:<Button>',
+        '151:warning:<Button>',
       ],
     );
     assert.match(fs.find((f) => f.line === 124)?.message ?? '', /actions \(2\)/);
@@ -1068,6 +1074,8 @@ void describe('caustic check', () => {
           '  --custom: #abcdef;',
           '}',
           '#dead { mask-image: url(#clip0); }',
+          '.fade { -webkit-mask: linear-gradient(#000, transparent); mask-image: linear-gradient(rgb(0 0 0 / 0.5), #000 24px); }',
+          '.scrim { background: linear-gradient(#000, transparent); }',
           '.split { grid-template-columns: minmax(0, 1fr) 240px; }',
           '.auto { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }',
         ].join('\n'),
@@ -1107,7 +1115,11 @@ void describe('caustic check', () => {
       );
       assert.deepEqual(
         r.findings.map((f) => `${f.file}:${f.rule}:${f.snippet}`),
-        ['Screen.tsx:typo-semibold-banned:font-bold'],
+        [
+          // The colours of a mask are opacity (.fade); the same gradient as a background is a colour (.scrim).
+          'app.css:token-literal:#000',
+          'Screen.tsx:typo-semibold-banned:font-bold',
+        ],
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });

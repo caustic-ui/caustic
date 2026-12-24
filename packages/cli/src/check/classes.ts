@@ -385,10 +385,13 @@ const COLOR_FN = LITERAL_COLOR_RE;
 const stripVars = (v: string) => v.replace(/var\(--[a-zA-Z0-9-]+\)/g, ' ');
 
 /** Literal colours and non-hairline px/rem/em lengths in a CSS value; `words` splits identifiers for named colours. */
-export function literalsIn(value: string, opts: { namedColors: boolean }): string[] {
+export function literalsIn(
+  value: string,
+  opts: { namedColors: boolean; mask?: boolean },
+): string[] {
   const v = stripVars(value).replace(/_/g, ' ');
   const out: string[] = [];
-  const fn = v.match(new RegExp(COLOR_FN.source, 'g'));
+  const fn = opts.mask ? null : v.match(new RegExp(COLOR_FN.source, 'g'));
   if (fn) out.push(...fn.map((f) => (f.startsWith('#') ? f : f + '…)')));
   for (const m of v.matchAll(/(^|[^\w.#-])(-?\d*\.?\d+)(px|rem|em)\b/g)) {
     const num = defined(m[2], 'number of a length');
@@ -397,10 +400,14 @@ export function literalsIn(value: string, opts: { namedColors: boolean }): strin
     if (Number(num) === 0 || (unit === 'px' && HAIRLINE_LENGTHS.has(len))) continue;
     out.push(num + unit);
   }
-  if (opts.namedColors)
+  if (opts.namedColors && !opts.mask)
     for (const w of v.toLowerCase().split(/[^a-z]+/)) if (NAMED.has(w)) out.push(w);
   return [...new Set(out)];
 }
+
+/** A mask property as CSS, as a class root or as a React style key. Its colours only say how opaque it is; none is painted. */
+export const isMaskProperty = (name: string): boolean =>
+  /^(?:-?webkit-?)?mask(?:-?image|-?border(?:-?source)?|-?box-?image(?:-?source)?)?$/i.test(name);
 
 /** Properties whose numeric React style values are lengths (React appends px). */
 export const LENGTH_PROPS: Set<string> = new Set([

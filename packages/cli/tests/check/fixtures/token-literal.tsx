@@ -7,6 +7,8 @@ export function Bad() {
       <div style={style}>b</div>
       <div className="[--gap:12px] content-['white'] bg-[linear-gradient(to_right,white,var(--cs-color-surface-inverse))]">c</div>
       <div className="text-[16px] rounded-[28px] max-w-[42rem]" style={{ fontSize: 13 }}>d</div>
+      <div className="mask-[linear-gradient(#000,transparent)] [mask-image:linear-gradient(#000,transparent)]" style={{ WebkitMaskImage: 'linear-gradient(#000, transparent)' }}>e</div>
+      <div className="bg-[linear-gradient(#000,transparent)]">f</div>
     </Card>
   );
 }

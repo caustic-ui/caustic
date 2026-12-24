@@ -2,6 +2,7 @@
 // @media viewport layout breakpoints, literal colors outside custom-property token declarations, and rules that reach
 // into Caustic component internals ([data-slot], .cs-* classes).
 import { LITERAL_COLOR_RE } from '@caustic-ui/catalog';
+import { isMaskProperty } from './classes.ts';
 import { ruleById } from './rules.ts';
 import type { RawFinding } from './analyze.ts';
 import type { RuleId, Severity } from './rules.ts';
@@ -310,7 +311,7 @@ export function analyzeCssFile(
       }
     }
 
-    if (tokenBlockDepth === null && !prop.startsWith('--')) {
+    if (tokenBlockDepth === null && !prop.startsWith('--') && !isMaskProperty(prop)) {
       const scrubbed = stripUrlsAndCsVarsPreserveLength(val);
       const colorMatch = LITERAL_COLOR_RE.exec(scrubbed);
       if (colorMatch && colorMatch.index !== undefined) {

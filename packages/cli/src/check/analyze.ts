@@ -38,6 +38,7 @@ import {
 } from '@caustic-ui/catalog';
 import {
   arbitraryValue,
+  isMaskProperty,
   literalsIn,
   LENGTH_PROPS,
   looksLikeUtility,
@@ -1152,7 +1153,10 @@ export function analyzeFile(
             /^(content|font-family|grid-template-areas|grid-area|transition-property|will-change|(?:-webkit-)?mask-image)$/.test(
               arb.property,
             ));
-        const lits = literalsIn(arb.value, { namedColors: !textual });
+        const lits = literalsIn(arb.value, {
+          namedColors: !textual,
+          mask: isMaskProperty(arb.property ?? root),
+        });
         const tokenised = arb.property
           ? TOKENISED_PROPERTY.test(arb.property)
           : TOKENISED_ROOT.test(root);
@@ -1936,10 +1940,13 @@ export function analyzeFile(
       }
       let lits: string[] = [];
       if (ts.isStringLiteral(v) || ts.isNoSubstitutionTemplateLiteral(v))
-        lits = literalsIn(v.text, { namedColors: !NON_COLOR_PROPS.has(key) });
+        lits = literalsIn(v.text, {
+          namedColors: !NON_COLOR_PROPS.has(key),
+          mask: isMaskProperty(key),
+        });
       else if (ts.isTemplateExpression(v))
         lits = [v.head.text, ...v.templateSpans.map((s) => s.literal.text)].flatMap((t) =>
-          literalsIn(t, { namedColors: false }),
+          literalsIn(t, { namedColors: false, mask: isMaskProperty(key) }),
         );
       else if (LENGTH_PROPS.has(key)) {
         const num = ts.isNumericLiteral(v)
