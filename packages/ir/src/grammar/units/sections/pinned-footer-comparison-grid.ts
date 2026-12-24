@@ -120,7 +120,7 @@ export const archetype: SectionArchetype = {
       {
         kind: 'grid',
         flow: 'even',
-        columns: { minWidth: '17.5rem' },
+        columns: { minWidth: '16rem' },
         gap: 'cards',
         align: 'stretch',
         children: [

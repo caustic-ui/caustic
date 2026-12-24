@@ -122,6 +122,7 @@ export const archetype: SectionArchetype = {
             takes: [
               { take: 'module', id: 'conversation-turn' },
               { take: 'module', id: 'approval-request' },
+              { take: 'module', families: ['review-triage'] },
             ],
             count: { min: 0, typical: 6 },
             whenEmpty: 'message',
