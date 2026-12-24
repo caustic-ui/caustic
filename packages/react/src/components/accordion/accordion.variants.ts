@@ -25,8 +25,10 @@ type AccordionVariantAxes = {
   gap?: Gap;
 };
 
-/** The list. Gap: auto gives separated cards 8 between items; flush rows share their hairlines and take no gap. */
-export const accordionVariants: VariantFn<AccordionVariantAxes> = cva('grid w-full', {
+/** The list. Gap: auto gives separated cards 8 between items; flush rows share their hairlines and take no gap.
+ *  The one column may be narrower than its content (minmax 0), so a wide child (a code block) scrolls inside the item instead
+ *  of widening the list past its parent. */
+export const accordionVariants: VariantFn<AccordionVariantAxes> = cva('grid w-full grid-cols-1', {
   variants: {
     variant: { flush: '', separated: '' },
     gap: gapClass,
