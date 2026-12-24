@@ -7696,7 +7696,7 @@
         "color": {
           "type": "string",
           "required": false,
-          "description": "BranchGraphLane prop. CategoryHue or \"auto\" (status hues last)."
+          "description": "BranchGraphLane prop. CategoryHue or \"auto\" (default): the first free hue, status-like hues last, kept with the lane id while the graph is mounted. Past nine lanes a new lane is neutral. Store a hue with the branch and pass it here to keep it across screens and reloads."
         },
         "defaultExpanded": {
           "type": "readonly string[]",
@@ -7760,7 +7760,7 @@
           "color": {
             "type": "string",
             "required": false,
-            "description": "BranchGraphLane prop. CategoryHue or \"auto\" (status hues last)."
+            "description": "BranchGraphLane prop. CategoryHue or \"auto\" (default): the first free hue, status-like hues last, kept with the lane id while the graph is mounted. Past nine lanes a new lane is neutral. Store a hue with the branch and pass it here to keep it across screens and reloads."
           },
           "defaultExpanded": {
             "type": "readonly string[]",
@@ -7859,7 +7859,7 @@
           "color": {
             "type": "'auto' | 'coral' | 'green' | 'yellow' | 'blue' | 'purple' | 'cobalt' | 'teal' | 'orange' | 'pink'",
             "required": false,
-            "description": "Lane color from Caustic category hues, or \"auto\" (default) following BRANCH_GRAPH_LANE_COLORS.",
+            "description": "Lane color from Caustic category hues, or \"auto\" (default): the first free hue of BRANCH_GRAPH_LANE_COLORS. The graph\nkeeps an automatic hue with the lane id while it is mounted. Pass a hue you store with the branch to keep it everywhere.",
             "values": [
               "auto",
               "coral",

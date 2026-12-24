@@ -6,7 +6,7 @@ export type BranchGraphSize = 'sm' | 'md';
 export type BranchGraphLayout = 'grouped' | 'interleaved';
 export type BranchGraphCommitKind = 'commit' | 'working';
 
-/** Default lane color order: status-like hues (green, yellow, coral) appear last. */
+/** The order in which lanes take their automatic hue: status-like hues (green, yellow, coral) come last. */
 export const BRANCH_GRAPH_LANE_COLORS: readonly CategoryHue[] = [
   'blue',
   'purple',
