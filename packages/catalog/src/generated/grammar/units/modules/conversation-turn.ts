@@ -8,7 +8,7 @@ export const archetype: ModuleArchetype = {
   family: 'messaging',
   summary:
     'One turn of a conversation: the thinking and the work that led to it in quiet lines, what was said, and the sources it rests on.',
-  bestFor: 'A question or an answer in a thread with an agent, a copilot or a person.',
+  bestFor: 'One turn of a thread: a question or an answer of an agent or a person.',
   avoid: [
     'A box around every paragraph of an answer',
     'Work and answer in the same weight, so the answer has to be searched for',

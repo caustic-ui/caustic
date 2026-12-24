@@ -7,7 +7,7 @@ export const archetype: ModuleArchetype = {
   family: 'reading-viewer',
   secondaryFamilies: ['ledger'],
   summary: 'A date, a release or a phase as a small heading, and the events that belong to it.',
-  bestFor: 'One day of a log, one release of a changelog, one phase of a run.',
+  bestFor: 'One heading of a history with its events: a day, a release, a phase of a run.',
   avoid: ['A surface around the group, when the heading and the space already hold it together'],
   keywords: ['day', 'date group', 'release', 'version', 'phase', 'history group', 'log'],
   sampleQueries: [

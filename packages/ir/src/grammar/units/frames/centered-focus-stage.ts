@@ -9,7 +9,7 @@ export const archetype: FrameArchetype = {
   summary:
     'A calm empty window with one narrow task a little above its middle and nothing beside it.',
   bestFor:
-    'One thing to finish before anything else: sign-in, a verification code, setup steps, an invitation, a first empty workspace.',
+    'The whole window for one thing to finish first: sign-in, a verification code, setup steps, an empty workspace.',
   avoid: [
     'Fields wider than the narrow measure',
     'A second solid action beside the one that finishes the step',

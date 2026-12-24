@@ -9,7 +9,7 @@ export const archetype: FrameArchetype = {
   summary:
     'A top bar over three panes that touch: places at the start, the open work stage in the middle, and details of the selection at the end.',
   bestFor:
-    'Products people keep open all day: design editors, code review studios, visual builders and consoles.',
+    'The frame around the work in a product people keep open all day, with places beside it: a clinic, a warehouse, a design editor.',
   avoid: [
     'A second scrollbar inside a pane that already scrolls',
     'Large controls and wide insets in the inspector, where many values have to fit',

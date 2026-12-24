@@ -10,7 +10,8 @@ export const archetype: SectionArchetype = {
   pageWidth: 'page-md',
   summary:
     'A history open on the page: events along one thin vertical line, grouped by date, with the time of each on the end edge.',
-  bestFor: 'Audit logs, deployments, incident pages, release feeds and the steps an agent took.',
+  bestFor:
+    'A whole history in order: audit logs, visits, incidents, releases, the steps an agent took.',
   avoid: [
     'A box around every event instead of one quiet line that joins them',
     'Times in numerals of different widths, or colour on events that went as expected',

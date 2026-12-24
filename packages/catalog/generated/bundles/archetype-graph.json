@@ -165,7 +165,7 @@
         "empty"
       ],
       "summary": "A calm empty window with one narrow task a little above its middle and nothing beside it.",
-      "bestFor": "One thing to finish before anything else: sign-in, a verification code, setup steps, an invitation, a first empty workspace.",
+      "bestFor": "The whole window for one thing to finish first: sign-in, a verification code, setup steps, an empty workspace.",
       "signature": "frame|configuration|M1/M2|stack:bg-bg(module:focused-step+section:credential-entry-surface@page+section:borderless-ruled-flow@page+section:entry/state@page)"
     },
     "centered-reading-rail": {
@@ -243,7 +243,7 @@
         "telemetry"
       ],
       "summary": "A title that says what the data shows, a switch for the period, the chart, and a note on where the data comes from.",
-      "bestFor": "One question answered by one chart: a trend, a share, a comparison over time.",
+      "bestFor": "One question about numbers answered by a curve or bars: a trend, a share. Not a hierarchy or a map.",
       "signature": "module|analytics|M2|stack:bg-surface(row(stack(text:title,text:description),component:pick-view+component:pick-date),component:show-chart+component:compare-records,text:note)"
     },
     "choice-offer": {
@@ -323,7 +323,7 @@
         "runs"
       ],
       "summary": "A history open on the page: events along one thin vertical line, grouped by date, with the time of each on the end edge.",
-      "bestFor": "Audit logs, deployments, incident pages, release feeds and the steps an agent took.",
+      "bestFor": "A whole history in order: audit logs, visits, incidents, releases, the steps an agent took.",
       "signature": "section|reading-viewer|M1|stack:bg-bg(component:filter+component:pick-date,module:event-group+component:list-events*)"
     },
     "closing-invitation": {
@@ -445,7 +445,7 @@
         "admin"
       ],
       "summary": "A top bar over three panes that touch: places at the start, the open work stage in the middle, and details of the selection at the end.",
-      "bestFor": "Products people keep open all day: design editors, code review studios, visual builders and consoles.",
+      "bestFor": "The frame around the work in a product people keep open all day, with places beside it: a clinic, a warehouse, a design editor.",
       "signature": "frame|navigation-frame|M1|stack(row:bg-bg(component:show-path+component:pick-one,component:search,component:main-action),split(component:go-to-place+section:navigation-frame/collection@pane:bg-bg,stack:bg-bg(section:collection/messaging/authoring@page+frame:master-detail-split+frame:sticky-rail-workspace+section:analytics/configuration/ledger/record-detail/reading-viewer@page+section:any@page*),section:borderless-ruled-flow@pane+section:record-detail/review-triage/messaging/reading-viewer@pane:bg-bg))"
     },
     "conversation-turn": {
@@ -479,7 +479,7 @@
         "sources"
       ],
       "summary": "One turn of a conversation: the thinking and the work that led to it in quiet lines, what was said, and the sources it rests on.",
-      "bestFor": "A question or an answer in a thread with an agent, a copilot or a person.",
+      "bestFor": "One turn of a thread: a question or an answer of an agent or a person.",
       "signature": "module|messaging|M1|stack(stack(component:show-thinking,component:show-tool-run*),component:show-message,row(component:go-to-place+component:quiet-action*))"
     },
     "credential-entry-surface": {
@@ -604,7 +604,7 @@
         "change"
       ],
       "summary": "One thing that happened: a marker on the start edge, who did what, and the time at the end of the line.",
-      "bestFor": "A line of an audit log, a deployment step, a status change or an agent step.",
+      "bestFor": "One thing that happened: a line of an audit log, a visit, a delivery scan, an agent step.",
       "signature": "module|reading-viewer|M1|row(row(component:show-status+component:show-person,stack(text:body,text:description+component:show-diff+component:show-code-output)),text:caption)"
     },
     "event-group": {
@@ -636,7 +636,7 @@
         "log"
       ],
       "summary": "A date, a release or a phase as a small heading, and the events that belong to it.",
-      "bestFor": "One day of a log, one release of a changelog, one phase of a run.",
+      "bestFor": "One heading of a history with its events: a day, a release, a phase of a run.",
       "signature": "module|reading-viewer|M1|stack(text:title,module:event-entry*)"
     },
     "feature-tile": {
@@ -761,7 +761,7 @@
         "question"
       ],
       "summary": "One question on a narrow surface: how far along it is, what is asked and why, the answer, and one action forward.",
-      "bestFor": "A step of a setup, a verification code, an invitation to accept, or the first action in an empty workspace.",
+      "bestFor": "The one question in a focused window, with its answer: an amount to give, a code, an invitation.",
       "signature": "module|entry|M2|stack:bg-surface(component:show-steps,stack(text:title,text:description),component:enter-text+component:enter-code+component:pick-one+component:enter-number+component:add-file*,row(component:quiet-action,component:main-action))"
     },
     "legal-line": {
@@ -1267,7 +1267,7 @@
         "stream"
       ],
       "summary": "Turns of a conversation open on the page in one reading column, between a slim bar with the title and a writing box that stays at the bottom.",
-      "bestFor": "Talking to an assistant or a copilot: questions with sources, investigations, troubleshooting with work shown between the turns.",
+      "bestFor": "A whole conversation and the box to write in: questions with sources, investigations, troubleshooting.",
       "signature": "section|messaging|M1/M2|stack(row:bg-bg(text:label,component:pick-one+component:show-status,component:more-actions),stack:bg-bg(module:conversation-turn+module:approval-request+module:review-triage*),component:write-prompt:bg-surface)"
     }
   },

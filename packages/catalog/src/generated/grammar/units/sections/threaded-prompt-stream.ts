@@ -12,7 +12,7 @@ export const archetype: SectionArchetype = {
   summary:
     'Turns of a conversation open on the page in one reading column, between a slim bar with the title and a writing box that stays at the bottom.',
   bestFor:
-    'Talking to an assistant or a copilot: questions with sources, investigations, troubleshooting with work shown between the turns.',
+    'A whole conversation and the box to write in: questions with sources, investigations, troubleshooting.',
   avoid: [
     'A box around every paragraph of an answer',
     'More than one solid action in the writing box',

@@ -124,7 +124,7 @@
         "empty"
       ],
       "summary": "A calm empty window with one narrow task a little above its middle and nothing beside it.",
-      "bestFor": "One thing to finish before anything else: sign-in, a verification code, setup steps, an invitation, a first empty workspace."
+      "bestFor": "The whole window for one thing to finish first: sign-in, a verification code, setup steps, an empty workspace."
     },
     {
       "id": "centered-reading-rail",
@@ -184,7 +184,7 @@
         "telemetry"
       ],
       "summary": "A title that says what the data shows, a switch for the period, the chart, and a note on where the data comes from.",
-      "bestFor": "One question answered by one chart: a trend, a share, a comparison over time."
+      "bestFor": "One question about numbers answered by a curve or bars: a trend, a share. Not a hierarchy or a map."
     },
     {
       "id": "choice-offer",
@@ -242,7 +242,7 @@
         "runs"
       ],
       "summary": "A history open on the page: events along one thin vertical line, grouped by date, with the time of each on the end edge.",
-      "bestFor": "Audit logs, deployments, incident pages, release feeds and the steps an agent took."
+      "bestFor": "A whole history in order: audit logs, visits, incidents, releases, the steps an agent took."
     },
     {
       "id": "closing-invitation",
@@ -333,7 +333,7 @@
         "admin"
       ],
       "summary": "A top bar over three panes that touch: places at the start, the open work stage in the middle, and details of the selection at the end.",
-      "bestFor": "Products people keep open all day: design editors, code review studios, visual builders and consoles."
+      "bestFor": "The frame around the work in a product people keep open all day, with places beside it: a clinic, a warehouse, a design editor."
     },
     {
       "id": "conversation-turn",
@@ -359,7 +359,7 @@
         "sources"
       ],
       "summary": "One turn of a conversation: the thinking and the work that led to it in quiet lines, what was said, and the sources it rests on.",
-      "bestFor": "A question or an answer in a thread with an agent, a copilot or a person."
+      "bestFor": "One turn of a thread: a question or an answer of an agent or a person."
     },
     {
       "id": "credential-entry-surface",
@@ -454,7 +454,7 @@
         "change"
       ],
       "summary": "One thing that happened: a marker on the start edge, who did what, and the time at the end of the line.",
-      "bestFor": "A line of an audit log, a deployment step, a status change or an agent step."
+      "bestFor": "One thing that happened: a line of an audit log, a visit, a delivery scan, an agent step."
     },
     {
       "id": "event-group",
@@ -476,7 +476,7 @@
         "log"
       ],
       "summary": "A date, a release or a phase as a small heading, and the events that belong to it.",
-      "bestFor": "One day of a log, one release of a changelog, one phase of a run."
+      "bestFor": "One heading of a history with its events: a day, a release, a phase of a run."
     },
     {
       "id": "feature-tile",
@@ -569,7 +569,7 @@
         "question"
       ],
       "summary": "One question on a narrow surface: how far along it is, what is asked and why, the answer, and one action forward.",
-      "bestFor": "A step of a setup, a verification code, an invitation to accept, or the first action in an empty workspace."
+      "bestFor": "The one question in a focused window, with its answer: an amount to give, a code, an invitation."
     },
     {
       "id": "legal-line",
@@ -944,7 +944,7 @@
         "stream"
       ],
       "summary": "Turns of a conversation open on the page in one reading column, between a slim bar with the title and a writing box that stays at the bottom.",
-      "bestFor": "Talking to an assistant or a copilot: questions with sources, investigations, troubleshooting with work shown between the turns."
+      "bestFor": "A whole conversation and the box to write in: questions with sources, investigations, troubleshooting."
     }
   ],
   "components": {

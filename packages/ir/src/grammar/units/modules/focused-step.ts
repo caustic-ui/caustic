@@ -9,7 +9,7 @@ export const archetype: ModuleArchetype = {
   summary:
     'One question on a narrow surface: how far along it is, what is asked and why, the answer, and one action forward.',
   bestFor:
-    'A step of a setup, a verification code, an invitation to accept, or the first action in an empty workspace.',
+    'The one question in a focused window, with its answer: an amount to give, a code, an invitation.',
   avoid: [
     'Two questions that do not depend on each other in one step',
     'A solid action for going back or skipping',

@@ -9,7 +9,8 @@ export const archetype: ModuleArchetype = {
   secondaryFamilies: ['review-triage', 'ledger'],
   summary:
     'One thing that happened: a marker on the start edge, who did what, and the time at the end of the line.',
-  bestFor: 'A line of an audit log, a deployment step, a status change or an agent step.',
+  bestFor:
+    'One thing that happened: a line of an audit log, a visit, a delivery scan, an agent step.',
   avoid: ['A bordered box around each event', 'A status colour on an event that went as expected'],
   keywords: ['event', 'log entry', 'audit', 'step', 'activity', 'timestamp', 'actor', 'change'],
   sampleQueries: [

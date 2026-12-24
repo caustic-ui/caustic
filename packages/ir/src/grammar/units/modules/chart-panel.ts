@@ -7,7 +7,8 @@ export const archetype: ModuleArchetype = {
   family: 'analytics',
   summary:
     'A title that says what the data shows, a switch for the period, the chart, and a note on where the data comes from.',
-  bestFor: 'One question answered by one chart: a trend, a share, a comparison over time.',
+  bestFor:
+    'One question about numbers answered by a curve or bars: a trend, a share. Not a hierarchy or a map.',
   avoid: [
     'Category colours on anything but the series of the chart',
     'Two charts with different scales on one surface',
