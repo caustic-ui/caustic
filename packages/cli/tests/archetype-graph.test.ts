@@ -748,6 +748,15 @@ void describe('frames, sections and modules', () => {
     note: 'Near.',
   } as const;
 
+  const inside = (id: string) =>
+    ({
+      with: id,
+      slot: 'price',
+      relation: 'contains',
+      boundary: 'space-only',
+      note: 'In.',
+    }) as const;
+
   // [rule, a set that passes, a set with exactly one problem, what that problem says]
   const cases: [string, UnitLibrary, UnitLibrary, RegExp][] = [
     [
@@ -1019,15 +1028,36 @@ void describe('frames, sections and modules', () => {
     ],
     [
       'a mix names a slot that exists',
-      mixing(
-        { with: 'b', slot: 'price', relation: 'contains', boundary: 'space-only', note: 'In.' },
-        mod('b', price),
-      ),
+      lib(sec('plans', holding('b'), { mixes: [inside('b')] }), mod('b', price)),
       mixing(
         { with: 'b', slot: 'gone', relation: 'contains', boundary: 'space-only', note: 'In.' },
         mod('b', price),
       ),
       /"plans" has no slot "gone" to contain it; use price or choose/,
+    ],
+    [
+      'a slot takes what a mix puts in it',
+      lib(sec('plans', holding('b'), { mixes: [inside('b')] }), mod('b', price)),
+      lib(sec('plans', price, { mixes: [inside('b')] }), mod('b', price)),
+      /plans\.mixes\[0\]: "plans\.price" does not take "b"; it takes figure, so add a fill/,
+    ],
+    [
+      'a host takes what a mix nests in it',
+      lib(
+        sec('plans', price, {
+          mixes: [{ ...inside('b'), slot: 'stage', relation: 'nest-inside' }],
+        }),
+        frame('b'),
+      ),
+      lib(
+        sec('plans', price, {
+          places: ['pane'],
+          mixes: [{ ...inside('b'), slot: 'stage', relation: 'nest-inside' }],
+        }),
+        sec('other', price),
+        frame('b'),
+      ),
+      /"b\.stage" does not take "plans"; it takes any section at page/,
     ],
     [
       'a mix gap follows the relation',

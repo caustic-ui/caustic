@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "58c677fb0332",
+  "dsFingerprint": "8e1ded537f7f",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -59,7 +59,7 @@
     "packages/ir/src/grammar/units/modules/setting-row.ts": "b50c6e37aaabf4425dd3b2715f89cf6c71f7413fb10f85810ce25dd7174adb2a",
     "packages/ir/src/grammar/units/modules/summary-ledger.ts": "0365809054205267449fdbcb7e11b466e2826d6e6f35aaa03d6187d089c8fc07",
     "packages/ir/src/grammar/units/relations.ts": "708c73464a36ed63598138fef041d57881d2f0e0b0e215267c9327f159b4850a",
-    "packages/ir/src/grammar/units/rules.ts": "a3689e0967b2cdc65c591c9cac25a64b759fce496723a293ace478b9dce89d5d",
+    "packages/ir/src/grammar/units/rules.ts": "6145ca48007738198e648a516fc944a7b1c291e7f0dfc95568b7fee0d8a667ab",
     "packages/ir/src/grammar/units/schema.ts": "6629fe21b6ae1de68f2c5d7e4499206a6fa38bc7b76e1d32a5fe0444a83c0ace",
     "packages/ir/src/grammar/units/sections/asymmetric-narrative-chapter.ts": "050f24ba2bd6f9547ae51e6d9a0b7ad7188ab9e1d7d0b4113ffd7d0731766274",
     "packages/ir/src/grammar/units/sections/borderless-ruled-flow.ts": "4d6ec251a340a36691aaba99bfa9ccd055f39c0b59afbabc7f6982c8d9cbc865",
