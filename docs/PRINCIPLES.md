@@ -130,6 +130,13 @@ Style axes are props that control a component's visual appearance consistently a
 
 Structural choices (`placement`, `orientation`, `layout`, `kind`, `status`) have their own dedicated prop names rather than overloading `variant`.
 
+**Spacing, alignment, icons and weight.** Name these by what they do. The name stays when a theme or a density changes the size.
+- **Space (`SL3`, `SL4`):** Pick the space role that names the relationship: `gap-title-desc` under a title, `gap-display-desc` under the largest display title, `gap-fields` between fields, `gap-cards` between cards, `p-card` inside one. Never pick a role because it has the size you want. `npx @caustic-ui/cli grammar spatial` lists every role.
+- **Density:** Set `data-density` once, on the root element. `compact` narrows heights, insets and gaps together. `spacious` widens only the space between surfaces.
+- **Alignment (`AL1`–`AL3`):** A region has one start edge. A `ghost` button puts its label or glyph on that edge with `inset="start"`, content under a title with a leading icon starts on the text column of the title, and rows of one list share one height and side padding.
+- **Icons (`SZ3`):** An icon takes its size from the text beside it (`size-icon-body` with `text-body`). A button without a label takes one step more (`size-icon-only-body`), and `IconButton` does this for you. Icons have no background.
+- **Weight (`TL2`, `TL5`):** Headings, labels and buttons use `font-normal` (400) and `font-medium` (500). Emphasised words inside body text use `font-emphasis` (600 by default) with `text-text`.
+
 ### 4.2 Which axes each tier carries
 
 | Axis | Single primitive | Container primitive | Composite |
@@ -162,7 +169,8 @@ After building a screen, run `npx @caustic-ui/cli audit <url>` on it (section 5.
 
 - **Monochrome ink first & emphasis budget:** Neutral gray chrome, inverse ink for primary emphasis, at most one `Button variant="solid"` per viewport band, one more per open floating layer, every other element on the rung of its role (`EL2`), and chromatic color strictly for status or category meaning.
 - **Boundary escalation (`BL1`–`BL3`) & overlay-only default shadow:** Escalate strictly `Space -> Surface -> 1px Hairline` without redundant borders (no outline border on a resting `bg-surface` sheet over `bg-bg`, no card inside a card, no resting `shadow-edge` combined with floating `shadow-sm/md/lg`, zero shadow or ring on `SegmentedControl` thumbs, and muted `bg-fill-selected` on active sidebar/nav rows rather than `bg-surface` or `bg-surface-raised`). Only overlay/floating components (`Toast`, `Popover`, `Menu`, `Dialog`, `Sheet`, `Tooltip`, `FloatingBar`, `DatePicker`/`ColorPicker` popups, `AgentRequest` review) default to `shadow >= sm`; inline shadow-surface components with a `shadow` prop (`Card`, `WellCard`, `SidePanel`, standalone `Calendar`, `ThemeGallery`, `Accordion`, `ChoiceTiles`, `PropertyStack`, `StackRow`) default to `shadow="none"`, while `Composer` and `ScrollRail` carry no resting drop shadow and expose no `shadow` prop (color/canvas drag thumbs keep `--cs-elevation-thumb`).
-- **Spacing & hierarchy (`SL1`–`SL4`):** Siblings space via parent `gap-*` (no sibling margins), hierarchy steps jump at least `2x` (`4x` from a `gap-title-desc` lockup to `gap-blocks` before a stacked control), and values stay on the 12-step Polar canonical ladder.
+- **Spacing & hierarchy (`SL1`–`SL4`):** Siblings space via parent `gap-*` (no sibling margins), hierarchy steps jump at least `2x` (`4x` from a `gap-title-desc` lockup to `gap-blocks` before a stacked control), and layout gaps and paddings are named by role (`gap-sections`, `p-card`), not by size. A raw step stays on the 12-step canonical ladder.
+- **Alignment (`AL1`–`AL3`):** Labels and glyphs of `ghost` controls sit on the start edge, stacked regions share one width and centre line, and a handle sits on the line it moves.
 - **Calm typography & optical alignment (`TL1`–`TL5`, `SZ2`–`SZ3`):** `12px` floor, `400`/`500` weights for headings, labels and buttons, `font-emphasis` with primary ink for emphasised words inside body text (never `font-semibold`/`font-bold`/`font-extrabold`/`font-black`), 5-tier ink hierarchy, `text-balance` on titles and `text-pretty` on descriptions, `max-w-measure-*` line lengths, and icons wrapped in `1lh` boxes (`items-start` when text can wrap, `items-center` only for single-line controls) at the size of the text role beside them (`size-icon-body` with `text-body`).
 - **Empty, loading, error, and theme parity:** Every data region handles empty/loading/error states, and light/dark themes work automatically via semantic tokens with zero `dark:` overrides.
 

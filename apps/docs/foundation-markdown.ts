@@ -116,6 +116,11 @@ function renderRuleDetails(id: string, ruleObj: Record<string, unknown>): string
       )
       .join(', ');
     if (ratioRule) bullets.push(`- **Surface ratios (${ratios}):** ${ratioRule}`);
+    const density = getString(ruleObj, 'densityNote');
+    if (density) bullets.push(`- **Density:** ${density}`);
+  } else if (id === 'BL1') {
+    for (const rule of getArray(ruleObj, 'neverDuplicate'))
+      if (typeof rule === 'string') bullets.push(`- ${rule}`);
   } else if (id === 'GL1') {
     const mult = getNumber(ruleObj, 'squircleMultiplier');
     if (mult) bullets.push(`- **Squircle corner multiplier:** ${mult}× continuous curvature.`);
@@ -301,7 +306,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Typography — Caustic (${version})`,
         '',
-        '12px-floor scale, 400/500 weights with one emphasis weight for words inside body text, five ink contrast tiers, and semantic line-length measures (TL1–TL5).',
+        `12px-floor scale, 400/500 weights with one emphasis weight (${String(getNumber(getRecord(tokens, 'weight'), 'emphasis'))}) for words inside body text, five ink contrast tiers, and semantic line-length measures (TL1–TL5).`,
         '',
         '## Type Scale',
         '',
@@ -348,6 +353,21 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       typeof role === 'string' && role !== 'none'
         ? `${rolePx(role, 'default')} (\`p-${role}\`)`
         : 'none';
+
+    const roleRows = Object.entries(spaceRoles).map(([role, spec]) => {
+      const y = getRecord(spec, 'y');
+      const cell = (density: string): string =>
+        'default' in y
+          ? `${String(getNumber(spec, density))} × ${String(getNumber(y, density))}px`
+          : rolePx(role, density);
+      return [
+        `\`${role}\``,
+        getString(spec, 'kind'),
+        cell('compact'),
+        cell('default'),
+        cell('spacious'),
+      ];
+    });
 
     const sl3 = getRecord(spatial, 'SL3');
     const sl3Rows = getArray(sl3, 'matrix').map((m) => {
@@ -426,6 +446,8 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
           : []),
         renderRuleSection('SL4', getProp(spatial, 'SL4')),
         '',
+        mdTable(['Role', 'Kind', 'Compact', 'Default', 'Spacious'], roleRows),
+        '',
         '## Governance: Boundary Escalation (BL1–BL3)',
         '',
         renderRuleSection('BL1', getProp(boundary, 'BL1')),
@@ -469,7 +491,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
       [
         `# Radius — Caustic (${version})`,
         '',
-        'Squircle corner radii and concentric inner radius rules (GL1–GL2).',
+        'Squircle corner radii and concentric inner radius rules, with one depth cue per element (GL1–GL3).',
         '',
         mdTable(
           ['Token', 'Value (px)'],
@@ -485,11 +507,13 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
             .map(([k, v]) => [`\`${k}\``, `${String(v)}px`]),
         ),
         '',
-        '## Governance (GL1–GL2)',
+        '## Governance (GL1–GL3)',
         '',
         renderRuleSection('GL1', getProp(geom, 'GL1')),
         '',
         renderRuleSection('GL2', getProp(geom, 'GL2')),
+        '',
+        renderRuleSection('GL3', getProp(geom, 'GL3')),
         '',
       ].join('\n'),
     );
@@ -673,16 +697,23 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
 
   // 11. foundation/icons.md
   {
+    const iconCount = getNumber(
+      readJson(join(repoRoot, 'packages/catalog/generated/bundles/site-meta.json')),
+      'iconCount',
+    );
+    const iconSteps = Object.entries(getRecord(getRecord(tokens, 'size'), 'icon'))
+      .map(([step, px]) => `\`size-icon-${step}\` ${String(px)}px`)
+      .join(', ');
     files.set(
       'foundation/icons.md',
       [
         `# Icons & Status Orbs — Caustic (${version})`,
         '',
-        '330 MIT-licensed icons (`@caustic-ui/icons`) in outline and solid variants, plus animated agent orbs (`@caustic-ui/react/orbs`) and stateful glyphs (`@caustic-ui/react/icons`).',
+        `${String(iconCount)} MIT-licensed icons (\`@caustic-ui/icons\`) in outline and solid variants, plus animated agent orbs (\`@caustic-ui/react/orbs\`) and stateful glyphs (\`@caustic-ui/react/icons\`).`,
         '',
         '## Usage Rules',
         '',
-        '- Size an icon by the text beside it (`size-icon-body` with `text-body`) and one step more without a label (`size-icon-only-body`); the steps are `size-icon-xs` 12px, `sm` 14px, `md` 16px, `lg` 20px, `xl` 24px.',
+        `- Size an icon by the text beside it (\`size-icon-body\` with \`text-body\`) and one step more without a label (\`size-icon-only-body\`); the steps are ${iconSteps}.`,
         '- Always pair `DotOrb` / `ProgressOrb` with visible status copy.',
         '- All motion honors `prefers-reduced-motion: reduce`.',
         '',

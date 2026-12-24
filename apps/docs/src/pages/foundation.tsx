@@ -1341,6 +1341,10 @@ const SPACE_ROLE_ROWS: TableRow[] = [
 
 const SPACE_ROLE_USE = new Map(G.spatial.SL3.matrix.map((r) => [r.role, r.relationship] as const));
 
+/** "small buttons" for buttons-sm: the words of a role that has no row of its own in SL3. */
+const roleWords = (role: string): string =>
+  (role.endsWith('-sm') ? `small ${role.slice(0, -3)}` : role).replaceAll('-', ' ');
+
 function renderSpaceRoleCell(row: TableRow, col: TableColumn): ReactNode {
   const spec = T.spaceRoleScale[row.id];
   if (!spec) return null;
@@ -1356,7 +1360,7 @@ function renderSpaceRoleCell(row: TableRow, col: TableColumn): ReactNode {
     return (
       <span className="font-ui text-small text-text-secondary text-pretty">
         {SPACE_ROLE_USE.get(row.id) ??
-          (spec.kind === 'inset' ? `Inside: ${row.id}` : `Between: ${row.id.replaceAll('-', ' ')}`)}
+          `${spec.kind === 'inset' ? 'Inside' : 'Between'}: ${roleWords(row.id)}`}
       </span>
     );
   const density = col.key === 'compact' || col.key === 'spacious' ? col.key : 'default';
@@ -1556,7 +1560,7 @@ function SpacePage() {
       >
         <div className="grid gap-16 min-[900px]:grid-cols-3">
           <div className={`${card} grid content-between gap-12`}>
-            <div className="flex items-center justify-between gap-8">
+            <div className="grid justify-items-start gap-8">
               <span className="font-ui text-body font-medium text-text">Unframed</span>
               <Badge size="xs" variant="soft" className="tabular-nums">
                 {modeSpaceLabel('unframed')}
@@ -1574,7 +1578,7 @@ function SpacePage() {
           </div>
 
           <div className={`${card} grid content-between gap-12`}>
-            <div className="flex items-center justify-between gap-8">
+            <div className="grid justify-items-start gap-8">
               <span className="font-ui text-body font-medium text-text">Standalone matte</span>
               <Badge size="xs" variant="soft" className="tabular-nums">
                 {modeSpaceLabel('standalone-matte')}
@@ -1594,7 +1598,7 @@ function SpacePage() {
           </div>
 
           <div className={`${card} grid content-between gap-12`}>
-            <div className="flex items-center justify-between gap-8">
+            <div className="grid justify-items-start gap-8">
               <span className="font-ui text-body font-medium text-text">Framed bento</span>
               <Badge size="xs" variant="soft" className="tabular-nums">
                 {modeSpaceLabel('framed-bento-shell')}

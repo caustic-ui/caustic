@@ -80,7 +80,7 @@ function renderDomainCell(row: TableRow, col: TableColumn): ReactNode {
 function lawPoints(law: Record<string, unknown>): string[] {
   return Object.entries(law).flatMap(([key, value]): string[] => {
     if (key === 'title' || key === 'rule') return [];
-    if (typeof value === 'string') return [value];
+    if (typeof value === 'string') return [key === 'formula' ? `Formula: ${value}.` : value];
     if (Array.isArray(value)) {
       const texts = value.filter((v): v is string => typeof v === 'string');
       return key === 'ladder' ? [`Order: ${texts.join(', ')}.`] : texts;
