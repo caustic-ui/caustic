@@ -17,6 +17,8 @@ import { guardsCompatible, pathGuard, type Guard } from './exclusive.ts';
 import type { RuleId, Severity } from './rules.ts';
 
 type Opening = ts.JsxOpeningElement | ts.JsxSelfClosingElement;
+type ComponentEmphasis = (typeof COMPONENT_EMPHASIS)[string];
+type EmphasisRole = ComponentEmphasis['roles'][number];
 
 export interface EmphasisHost {
   sf: ts.SourceFile;
@@ -69,6 +71,12 @@ const isContainer = (exp: string): boolean =>
   COMPONENT_EMPHASIS[exp]?.roles.some(
     (r) => r === 'section-container' || r === 'nested-container',
   ) === true && COMPONENT_EMPHASIS[exp].roles[0] !== 'notice';
+
+/** A component whose variant tells actions apart (Button, IconButton): the only ones with more than one role in a row. */
+const isAction = (spec: ComponentEmphasis): boolean =>
+  spec.roles.some((r) => r.endsWith('-action'));
+const isBlank = (c: ts.JsxChild): boolean =>
+  ts.isJsxText(c) ? c.text.trim() === '' : ts.isJsxExpression(c) && c.expression === undefined;
 
 const attrsOf = (o: Opening) => o.attributes.properties;
 const attrOf = (o: Opening, name: string): ts.JsxAttribute | undefined =>
@@ -245,6 +253,10 @@ export function checkEmphasis(host: EmphasisHost): void {
     return out;
   };
 
+  /** The roles of a component with the value each one takes: `"solid" (primary-action), "soft" (secondary-action)`. */
+  const rolesText = (spec: ComponentEmphasis, roles: readonly EmphasisRole[]): string =>
+    roles.map((r) => `"${rungValue(spec, EMPHASIS_ROLES[r].rung)}" (${r})`).join(', ');
+
   const checkRole = (o: Opening, exp: string, inSurface: boolean): void => {
     const spec = COMPONENT_EMPHASIS[exp];
     if (!spec) return;
@@ -257,8 +269,12 @@ export function checkEmphasis(host: EmphasisHost): void {
           'variant-role-mismatch',
           value.getStart(sf),
           `variant="outline"`,
-          `<${exp} variant="outline"> is not a step of emphasis; the role ${roles[0]} rests on "${allowed[0]}".`,
-          'Confirm that it sits on a surface of the same lightness, where a fill would not show its boundary. Otherwise leave variant unset.',
+          `<${exp} variant="outline"> is not a step of emphasis; its ${roles.length === 1 ? 'role rests' : 'roles rest'} on ${rolesText(spec, roles)}.`,
+          `Confirm that it sits on a surface of the same lightness, where a fill would not show its boundary. Otherwise ${
+            isAction(spec)
+              ? 'pick the role: an action beside the main one (Cancel, Back) takes "soft", or "ghost" when it is quieter; only the one main action of the band takes "solid"'
+              : 'leave variant unset'
+          }.`,
           'advisory',
         );
         continue;
@@ -318,12 +334,43 @@ export function checkEmphasis(host: EmphasisHost): void {
     if (exp !== undefined) return exp === 'Card' || host.isBand(exp) || host.isFloating(exp);
     return ts.isIdentifier(o.tagName) && BAND_TAGS.has(o.tagName.text);
   };
+  /** Whether an element lays its children out in a column at every width, so each child is a row of its own. */
+  const stacks = (el: ts.JsxElement): boolean => {
+    const o = el.openingElement;
+    if (!ts.isIdentifier(o.tagName) || !BOX_TAGS.has(o.tagName.text) || hasSpread(o)) return false;
+    const init = attrOf(o, 'className')?.initializer;
+    if (!init) return true;
+    if (/:(?:flex|grid)-(?:row|cols)/.test(init.getText(sf))) return false;
+    return host.classBranches(init).every((b) => {
+      if (b.includes('flex') || b.includes('inline-flex')) return b.includes('flex-col');
+      return !b.some((c) => /^grid-(?:cols-(?!1$)|flow-col)/.test(c));
+    });
+  };
+  /**
+   * The part of a band an element shares with the elements beside it. The footer slot of a layer is a band of its own. An
+   * action also belongs to one row only: a box with its own fill or line, or one child of a column. A field, a notice or a
+   * container has the same role in every row, so it counts over the whole band.
+   */
+  const stripOf = (element: ts.Node, band: Opening, action: boolean): ts.Node => {
+    let prev: ts.Node = element;
+    let branch: ts.JsxElement | ts.JsxSelfClosingElement | undefined;
+    for (let n: ts.Node = element.parent; n !== band.parent.parent; prev = n, n = n.parent) {
+      if (ts.isJsxAttribute(n) && /^footer$/i.test(n.name.getText(sf))) return n;
+      if (ts.isJsxSelfClosingElement(n)) branch = n;
+      if (!ts.isJsxElement(n) || prev === n.openingElement) continue;
+      if (action && branch && stacks(n) && n.children.filter((c) => !isBlank(c)).length > 1)
+        return branch;
+      if (action && n.openingElement !== band && plainBox(n.openingElement).encloses) return n;
+      branch = n;
+    }
+    return band;
+  };
   interface Use {
     o: Opening;
     variant: string;
     guard: Guard;
   }
-  const bands = new Map<Opening, Map<string, Use[]>>();
+  const bands = new Map<ts.Node, Map<string, Use[]>>();
   const collectDrift = (o: Opening, exp: string, element: ts.Node, chain: Opening[]): void => {
     const spec = COMPONENT_EMPHASIS[exp];
     const band = chain.find(isBand);
@@ -342,9 +389,10 @@ export function checkEmphasis(host: EmphasisHost): void {
       : hasSpread(o)
         ? []
         : [{ o, variant: unset, guard }];
-    const byExport = bands.get(band) ?? new Map<string, Use[]>();
+    const strip = stripOf(element, band, isAction(spec));
+    const byExport = bands.get(strip) ?? new Map<string, Use[]>();
     byExport.set(exp, [...(byExport.get(exp) ?? []), ...uses]);
-    bands.set(band, byExport);
+    bands.set(strip, byExport);
   };
   /** Three uses with three variants that can render together, the last one in source order last. */
   const drifting = (uses: readonly Use[]): Use[] | undefined => {
@@ -384,7 +432,15 @@ export function checkEmphasis(host: EmphasisHost): void {
   };
   visit(sf);
 
-  for (const [band, byExport] of bands)
+  const stripName = (n: ts.Node): string => {
+    if (ts.isJsxAttribute(n))
+      return `${n.name.getText(sf)} of <${n.parent.parent.tagName.getText(sf)}>`;
+    const o = ts.isJsxElement(n) ? n.openingElement : n;
+    return ts.isJsxOpeningElement(o) || ts.isJsxSelfClosingElement(o)
+      ? `<${o.tagName.getText(sf)}>`
+      : 'band';
+  };
+  for (const [strip, byExport] of bands)
     for (const [exp, uses] of byExport) {
       const found = drifting(uses);
       const last = found?.at(-1);
@@ -393,7 +449,7 @@ export function checkEmphasis(host: EmphasisHost): void {
         'variant-drift',
         last.o.getStart(sf),
         firstLine(last.o),
-        `<${exp}> shows ${found.map((u) => `"${u.variant}"`).join(', ')} in the same <${band.tagName.getText(sf)}>.`,
+        `<${exp}> shows ${found.map((u) => `"${u.variant}"`).join(', ')} in the same ${stripName(strip)}.`,
         'Use at most two variants of one component in a band: decide the role of each element and take its rung (npx @caustic-ui/cli grammar emphasis).',
       );
     }

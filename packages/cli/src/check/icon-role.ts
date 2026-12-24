@@ -134,6 +134,7 @@ export function iconRoleMismatch(
   let size = byClass.value ?? byProp.value;
 
   let node: ts.Node = ts.isJsxOpeningElement(icon) ? icon.parent : icon;
+  let ownBox = false;
   for (let depth = 0; depth < 3; depth++) {
     const row = jsxParent(node);
     // A component sizes the icons in its slots itself.
@@ -149,6 +150,7 @@ export function iconRoleMismatch(
     if (children.length === 1) {
       // A box around the icon alone. One with a background is the face of an object and sizes its glyph itself.
       if (classes.value.some((t) => HAS_BACKGROUND.test(t.utility))) return undefined;
+      ownBox ||= classes.value.some((t) => t.variants.length === 0 && /^size-/.test(t.utility));
       node = row;
       continue;
     }
@@ -160,6 +162,9 @@ export function iconRoleMismatch(
     };
     const beside = [children[holder + 1], children[holder - 1]].find(notIcon);
     if (beside === undefined) return undefined;
+    // A square slot beside a block of several lines (a title and its description) is the media of the block (AL2): the
+    // icon follows its slot, not one of the lines.
+    if (ownBox && ts.isJsxElement(beside) && drawn(beside).length > 1) return undefined;
     const role = textRole(beside, row);
     if (!role.known) return undefined;
     const fits = (r: string): boolean => {
