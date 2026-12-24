@@ -21,6 +21,7 @@ import { ARCHETYPE_FAMILIES, ARCHETYPE_TIERS } from '../../generated/grammar/arc
 import { clauseChecksText, type ClauseId } from '../../generated/grammar/clause-checks.ts';
 import { GRAMMAR_DOMAIN_IDS, type DesignGrammar } from '../../generated/grammar/grammar.ts';
 import type { InvariantGrammar, SpaceRoleOrNone } from '../../generated/grammar/grammar-values.ts';
+import { UNITS, type Unit } from '../../generated/grammar/units/types.ts';
 
 const code = (s: string) => `\`${s}\``;
 const esc = (s: string) => s.replace(/\|/g, '\\|');
@@ -83,6 +84,28 @@ const formatHeights = (heights: Record<string, ThemeToken | InvariantGrammar>): 
   const reason = values.find((v): v is InvariantGrammar => typeof v !== 'string')?.reason;
   return `${fixed.join(', ')}, fixed${reason === undefined ? '' : `: ${reason}`}`;
 };
+
+/** What each unit is, and the question that finds it. */
+const UNIT_TEXT: Readonly<Record<Unit, { meaning: string; question: string }>> = {
+  component: {
+    meaning: 'React code that cannot be split further, or whose parts work as one body.',
+    question: 'Can it not be split further, or do its parts work as one body?',
+  },
+  frame: {
+    meaning: 'Gives the whole window its places and says what scrolls.',
+    question: 'Does it divide the whole window into places?',
+  },
+  section: {
+    meaning: 'Finishes one purpose of a screen, on the page, in a pane or in an overlay.',
+    question: 'If you take it away, is a purpose of the screen gone?',
+  },
+  module: {
+    meaning: 'One item made of components and text in a set arrangement.',
+    question: 'If you take it away, is there only one item less?',
+  },
+};
+/** The order to ask in: the first yes names the unit. */
+const UNIT_QUESTION_ORDER: readonly Unit[] = ['component', 'frame', 'section', 'module'];
 
 export function renderGrammarMarkdown(g: DesignGrammar): string {
   const { boundary, spatial, sizing, typography, geometry, composition } = g.domains;
@@ -350,6 +373,14 @@ export function renderGrammarMarkdown(g: DesignGrammar): string {
       const tiers = [...new Set(items.map((a) => a.tier))].join(', ');
       return `| ${code(fam)} | ${items.length} | ${tiers} | ${items.map((a) => code(a.id)).join(', ')} |`;
     }),
+    '',
+    `**Units:** a screen is built from ${UNITS.length} units. Ask in this order; the first yes names the unit.`,
+    '',
+    ...UNIT_QUESTION_ORDER.map(
+      (u, i) => `${i + 1}. ${UNIT_TEXT[u].question} **${u}**: ${UNIT_TEXT[u].meaning}`,
+    ),
+    '',
+    `The archetypes above still carry a tier: ${code('app-frame')} and ${code('solo-screen')} are frames, ${code('section')} is a section, and ${code('panel')} is a section in a pane. ${code('npx @caustic-ui/cli show <id>')} prints the jobs a component can do at a place.`,
     '',
     `### Creative Anti-Patterns (${composition.antiPatterns.length})`,
     '',

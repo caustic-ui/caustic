@@ -62,9 +62,34 @@ Components are divided along two orthogonal dimensions: **functional category** 
 | Tier | Meaning | How to adapt it |
 |---|---|---|
 | **Primitive** | A general-purpose part usable in any product or screen—either a single control/label (`button`, `input`, `badge`) or a container implementing one interaction pattern (`dialog`, `menu`, `tabs`, `list`, `table`). Caller decides what goes inside. | Choose emphasis and density via the shared style axes (`variant`, `size`, `radius`) in section 4. |
-| **Composite** | A component whose layout, type scale, and spacing are fixed for a specific situation (`card`, `composer`, `date-picker`, property editors). Usually assembles several primitives. | Use its default design as is; supply content through props and slots rather than restyling internals. |
+| **Composite** | A component made for one situation whose parts work as one body: they share state, focus and keys (`composer`, `date-picker`, property editors), or one surface and its insets (`card`). Its layout, type scale, and spacing are fixed. | Use its default design as is; supply content through props and slots rather than restyling internals. |
 
 One question separates the tiers: **"Can you picture, from the name alone, the screen this component goes on?"** If yes (a conversation composer, a date picker, a stroke editor), it is a composite. If it fits anywhere and the caller decides the content, it is a primitive.
+
+A composite is not a module (section 2.3). If the parts work as one body, it is a component, and here a composite. If separate components and text only stand in a set arrangement as one item, it is a module. `card` is the surface; the arrangement of a price, a feature list and a button on it is a module.
+
+### 2.3 Four units
+
+A screen is built from four units. A component is React code. A frame, a section and a module are arrangements, described by Composition Archetypes.
+
+| Unit | Meaning | What it holds | Example |
+|---|---|---|---|
+| **Frame** (`frame`) | Gives the whole window its places and says what scrolls. | Sections, modules, components | An app shell; a sign-in screen with one block in the center |
+| **Section** (`section`) | Finishes one purpose of a screen. | Modules, components, text | A pricing comparison; the activity history in a side pane |
+| **Module** (`module`) | One item made of components and text in a set arrangement. | Components, text, and other modules one level deep | One plan of a pricing table; one approval in a conversation |
+| **Component** (`component`) | Cannot be split further, or its parts work as one body. | Its own parts | `badge`, `composer` |
+
+Ask these four questions in order. The first "yes" names the unit.
+
+1. **Can it not be split further, or do its parts work as one body?** It is a component. A composer is large and still a component. A badge does nothing when pressed and is still a component.
+2. **Does it divide the whole window into places?** It is a frame.
+3. **If you take it away, is a purpose of the screen gone?** It is a section.
+4. **If you take it away, is there only one item less?** It is a module.
+
+- **Split what mixes behavior and arrangement.** On a board, dragging a card is a component, the board is a section, and what stands on one card is a module.
+- **A pane and an overlay are places, not units.** The same section can stand on the page, in a pane or in an overlay.
+- **`jobs` link components to archetypes.** An archetype never names a component; it names the job a place needs, such as `pick-view` or `show-status`. Each catalog entry lists the `jobs` its component can do, the main one first, and `npx @caustic-ui/cli show <id>` prints them. A component that only gives a surface, a layout or a place has no jobs.
+- **The archetypes in the catalog still carry a `tier`, not a unit.** `app-frame` and `solo-screen` are frames, `section` is a section, and `panel` is a section that stands in a pane. Filter with `npx @caustic-ui/cli archetypes --tier <t>`.
 
 ## 3. Choosing a component
 

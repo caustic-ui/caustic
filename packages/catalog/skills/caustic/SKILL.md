@@ -62,6 +62,8 @@ Read a reference only when the step below sends you to it.
 
 **Panes.** Panes of a workspace touch and share one hairline, their headers have the height of the application header, and each pane has one entry. At desktop widths the main navigation and the search stay visible (`npx @caustic-ui/cli grammar page-layout`).
 
+**Units.** A screen has four units. Ask in order, and the first yes names the unit: cannot be split further, or its parts work as one body (component); divides the whole window into places (frame); a purpose of the screen is gone without it (section); one item less without it (module). A pane or an overlay is a place, not a unit. Archetypes still carry a `tier`: `app-frame` and `solo-screen` are frames, `section` and `panel` are sections. The `jobs` line of `npx @caustic-ui/cli show <id>` says what a component can do at a place, the main job first.
+
 Keep the loop small: route and expand only what the current region needs, and check before you critique.
 
 ## Commands
@@ -76,7 +78,7 @@ Keep the loop small: route and expand only what the current region needs, and ch
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | Every component, one line each (id, category, intent) | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c]` | Ranked fits for a need, plus "also consider" siblings | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]` | Search 330 MIT icons exported from `@caustic-ui/react/icons` (never hand-code `<svg>`) | [composition](reference/composition.md) |
-| `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
+| `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | Progressive detail: intent and jobs -> Root & Compound Sub-part props -> full descriptions & anatomy | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli grammar [domain]` | design grammar by domain (run it without a domain for the list) | this file |
 | `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |
 | `npx @caustic-ui/cli tokens --values [group\|scales]` | Semantic colors (light/dark), elevation/shadow, motion (UI durations + springs), and IR numeric scales with every space role in compact, default and spacious density. Sizes and colours your app's theme changes show both values, as `grammar` does | [tokens](reference/tokens.md) |

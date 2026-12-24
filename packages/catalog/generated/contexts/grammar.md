@@ -385,6 +385,15 @@ This catalog defines **14** Composition Archetypes in 12 of the 18 families and 
 | `review-triage` | 1 | app-frame | `master-detail-split` |
 | `showcase` | 1 | section | `concentric-bento-tray` |
 
+**Units:** a screen is built from 4 units. Ask in this order; the first yes names the unit.
+
+1. Can it not be split further, or do its parts work as one body? **component**: React code that cannot be split further, or whose parts work as one body.
+2. Does it divide the whole window into places? **frame**: Gives the whole window its places and says what scrolls.
+3. If you take it away, is a purpose of the screen gone? **section**: Finishes one purpose of a screen, on the page, in a pane or in an overlay.
+4. If you take it away, is there only one item less? **module**: One item made of components and text in a set arrangement.
+
+The archetypes above still carry a tier: `app-frame` and `solo-screen` are frames, `section` is a section, and `panel` is a section in a pane. `npx @caustic-ui/cli show <id>` prints the jobs a component can do at a place.
+
 ### Creative Anti-Patterns (25)
 
 | Anti-Pattern | Violates | Symptom | Remedy | Checks |
