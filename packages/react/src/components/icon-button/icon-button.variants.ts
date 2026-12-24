@@ -38,7 +38,7 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       variant: {
         solid:
-          'bg-surface-inverse text-text-inverse disabled:bg-surface-muted disabled:bg-none disabled:opacity-100',
+          'bg-surface-inverse text-text-inverse focus-visible:outline-offset-0 disabled:bg-surface-muted disabled:bg-none disabled:opacity-100',
         soft: 'bg-surface-muted text-text disabled:bg-surface-muted disabled:bg-none',
         outline:
           'bg-surface text-text inset-ring inset-ring-border disabled:bg-surface-muted disabled:bg-none',

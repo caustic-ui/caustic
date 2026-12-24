@@ -58,7 +58,7 @@ export const composerImageVariants: StaticVariantFn = cva(
 );
 export const composerImageImgVariants: StaticVariantFn = cva('size-full object-cover');
 export const composerImageRemoveVariants: StaticVariantFn = cva(
-  'absolute end-4 top-4 inline-grid size-20 place-items-center rounded-full bg-surface-inverse text-text-inverse outline-none transition-control hover:opacity-64 focus-visible:focus-ring [&_svg]:size-icon-only-caption',
+  'absolute end-4 top-4 inline-grid size-20 place-items-center rounded-full bg-surface-inverse text-text-inverse outline-none transition-control hover:opacity-64 focus-visible:focus-ring focus-visible:outline-offset-0 [&_svg]:size-icon-only-caption',
 );
 
 /** The chips of the footer (a ghost sm Button): 13px normal weight tertiary, 8px sides, hover only fills. */

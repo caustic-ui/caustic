@@ -41,7 +41,8 @@ export const buttonVariants: VariantFn<ButtonVariantAxes> = cva(
     variants: {
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       variant: {
-        solid: 'font-medium',
+        // The focus band stands wholly outside a filled button: half of it on the ink would not show.
+        solid: 'font-medium focus-visible:outline-offset-0',
         soft: 'font-normal',
         outline: 'font-normal',
         ghost: 'font-normal',
