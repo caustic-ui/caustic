@@ -91,9 +91,13 @@ export const archetype: ModuleArchetype = {
           {
             kind: 'slot',
             id: 'offer-facts',
-            role: 'What the option includes, in the same order in every option.',
+            role: 'What the option includes, one short line each with a small check before it, in the same order in every option.',
             emphasis: 'supporting',
-            takes: [{ take: 'component', job: 'list-facts' }],
+            takes: [
+              { take: 'text', job: 'body' },
+              { take: 'component', job: 'list-facts' },
+            ],
+            count: { min: 1, typical: 5, max: 8, gap: 'text-rows' },
           },
         ],
       },
@@ -119,6 +123,7 @@ export const archetype: ModuleArchetype = {
       'The parts come in the same order in every option of the group',
       'The figure keeps tabular numerals, and its unit follows it on the same line in the quieter ink',
       'The action spans the width of the option',
+      'Checks are small and in the quieter ink, on the first line of their text',
     ],
     vary: [
       {
@@ -130,6 +135,11 @@ export const archetype: ModuleArchetype = {
         what: 'what stands for the figure',
         options: ['a number with its unit', 'a short phrase'],
         when: 'A phrase such as "Contact us" when the number depends on the customer',
+      },
+      {
+        what: 'what it includes',
+        options: ['short lines with a check', 'limits as names and values'],
+        when: 'Names and values when every option has the same few facts and only the amounts differ, such as machine sizes',
       },
     ],
     cases: {

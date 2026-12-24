@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "12b18a0bfb14",
+  "dsFingerprint": "fe6249d2633d",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -47,7 +47,7 @@
     "packages/ir/src/grammar/units/index.ts": "80ceb06365d36c89b512c3835d37b5ba181a6d71b1bebe5a6946f5c352d3249e",
     "packages/ir/src/grammar/units/modules/approval-request.ts": "921102afeadf1cca7899c910346ec0d9748ad4b63e7aaa3c702c65df02a09380",
     "packages/ir/src/grammar/units/modules/chart-panel.ts": "f808c826681775a4a6c75ff75b27388c8548bf3d65147105561e65538b3974fc",
-    "packages/ir/src/grammar/units/modules/choice-offer.ts": "bc73b7291970fb834f0367f6105b6644c8588443078e2e7879101daee24635e7",
+    "packages/ir/src/grammar/units/modules/choice-offer.ts": "fbea0a29f1b6e9355ce222a3c692b1051d9204077c37473898c61e35d3724e50",
     "packages/ir/src/grammar/units/modules/closing-invitation.ts": "eb121168ce40729570f312202eaac0855d7d492b0256f7af92142920c68811ba",
     "packages/ir/src/grammar/units/modules/conversation-turn.ts": "caea083934741fe0fd935e3762012a67605f1818b57ba7ae553fd6fae6c09ccc",
     "packages/ir/src/grammar/units/modules/detail-band.ts": "4bcdf2ecd3bb599170f8f7ee709bd39d134924167763e4cea59d957dd45b837f",
@@ -74,7 +74,7 @@
     "packages/ir/src/grammar/units/sections/credential-entry-surface.ts": "8e7b2bc28ed6cf9744cfa7a1404669f40804b29a53176cab91cfba7cd1e25ea9",
     "packages/ir/src/grammar/units/sections/filterable-collection-index.ts": "12ce2e6eeadb837d2c32f7a0c31c049d90221ad33fa421a18218a9c559fc0b23",
     "packages/ir/src/grammar/units/sections/index.ts": "ff7ee944683a289122ebed5e164f2b97af1aeb7f4b25727fd7f18f3af6fcd61a",
-    "packages/ir/src/grammar/units/sections/pinned-footer-comparison-grid.ts": "0f4561e0bf54743ce32240c12caa1750cc5df8f841ca7fc5fb5b81be57dc2ac6",
+    "packages/ir/src/grammar/units/sections/pinned-footer-comparison-grid.ts": "8fee9e97d85a6d2e37fcbb996ab636ff9170a14ac9afa68404136a089d6041f1",
     "packages/ir/src/grammar/units/sections/recessed-metric-well.ts": "f03b2e54013590cee4918d6a4bd41fdaf7a9bb9ee7e0a815c2fb32eabcb0ab34",
     "packages/ir/src/grammar/units/sections/threaded-prompt-stream.ts": "f948546e693b1da9f54910809c3aa508187331a3802d1ef14b77c64788ee6c8c",
     "packages/ir/src/grammar/units/types.ts": "2c7ebefd6c5883d12018ea75e730f172b20b2c5bd2f35f0483c12cfb49066092",

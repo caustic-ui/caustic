@@ -73,7 +73,7 @@ export const archetype: SectionArchetype = {
   ],
   layout: {
     kind: 'stack',
-    gap: 'heading-content',
+    gap: 'sections',
     align: 'stretch',
     children: [
       {
