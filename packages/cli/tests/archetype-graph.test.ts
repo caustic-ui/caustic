@@ -12,9 +12,12 @@ import {
   CHECK_RULE_SCOPES,
   METHOD_CASES,
   UnitArchetypeSchema,
+  UNIT_ARCHETYPES,
   checkRuleIdsByScopes,
+  componentNameProblems,
   composeArchetypes,
   getMacroMap,
+  jobsByComponent,
   loadArchetypeGraph,
   placementProblems,
   placesFor,
@@ -23,6 +26,8 @@ import {
   slotFits,
   slotPicks,
   unitProblems,
+  slotsOf,
+  wordingProblems,
   type AnyFill,
   type FrameArchetype,
   type ModuleArchetype,
@@ -798,7 +803,18 @@ void describe('frames, sections and modules', () => {
       'a module inside a module holds no third one',
       lib(mod('a', price), mod('b', holding('a'))),
       lib(mod('a', price), mod('b', holding('a')), mod('c', holding('b'))),
-      /c\.price: "b" holds modules itself/,
+      /c\.price: "b" holds a module itself/,
+    ],
+    [
+      'a frame inside a frame holds no third one',
+      lib(frame('a'), frame('b', { takes: [{ take: 'frame', id: 'a' }] }), sec('s', price)),
+      lib(
+        frame('a'),
+        frame('b', { takes: [{ take: 'frame', id: 'a' }] }),
+        frame('c', { takes: [{ take: 'frame', id: 'b' }] }),
+        sec('s', price),
+      ),
+      /c\.stage: "b" holds a frame itself/,
     ],
     // Space (SL2, SL3).
     [
@@ -1276,5 +1292,79 @@ void describe('frames, sections and modules', () => {
     assert.deepEqual(slotCandidates(set, anyModule, outer), ['leaf']);
     // Without the host this would pick `outer` inside itself for ever.
     assert.equal(slotPicks(set, outer)[0]?.first, 'leaf');
+  });
+});
+
+void describe('the shipped frames, sections and modules', () => {
+  const jobs = jobsByComponent(catalog);
+  const lib = { archetypes: UNIT_ARCHETYPES, jobs };
+  const byId = new Map(UNIT_ARCHETYPES.map((a) => [a.id, a]));
+
+  void it('breaks no rule, against components that exist', () => {
+    assert.deepEqual(unitProblems(lib), []);
+  });
+
+  void it('keeps every id of the zone blueprints, three of them as frames', () => {
+    const missing = catalog.archetypes.filter((a) => !byId.has(a.id)).map((a) => a.id);
+    assert.deepEqual(missing, []);
+    assert.deepEqual(
+      UNIT_ARCHETYPES.filter((a) => a.unit === 'frame').map((a) => a.id),
+      ['contextual-product-shell', 'master-detail-split', 'centered-focus-stage'],
+    );
+    const oldIds = new Set(catalog.archetypes.map((a) => a.id));
+    for (const a of UNIT_ARCHETYPES) assert.equal(a.unit === 'module', !oldIds.has(a.id), a.id);
+  });
+
+  void it('names every module in a slot, so none is written for nothing', () => {
+    const named = new Set(
+      UNIT_ARCHETYPES.flatMap((a) =>
+        slotsOf(a.layout).flatMap(({ slot }) =>
+          slot.takes.flatMap((f) => (f.take === 'module' && f.id !== undefined ? [f.id] : [])),
+        ),
+      ),
+    );
+    assert.deepEqual(
+      UNIT_ARCHETYPES.filter((a) => a.unit === 'module' && !named.has(a.id)).map((a) => a.id),
+      [],
+    );
+  });
+
+  void it('mixes only with archetypes that exist, in slots that take them', () => {
+    for (const a of UNIT_ARCHETYPES)
+      for (const mix of a.mixes) {
+        const other = byId.get(mix.with ?? '');
+        assert.ok(other, `${a.id} mixes with ${mix.with ?? 'a family'}`);
+        if (mix.relation !== 'contains' && mix.relation !== 'nest-inside') continue;
+        const [host, child] = mix.relation === 'contains' ? [a, other] : [other, a];
+        const seen = slotsOf(host.layout).find(({ slot }) => slot.id === mix.slot);
+        assert.ok(seen, `${host.id} has a slot ${mix.slot ?? ''}`);
+        assert.ok(
+          seen.slot.takes.some((fill) => slotCandidates(lib, fill).includes(child.id)),
+          `${host.id}.${seen.slot.id} takes ${child.id}`,
+        );
+      }
+  });
+
+  void it('describes regions in plain words, without component names or internal codes', () => {
+    const names = Object.values(catalog.components).flatMap((c) => c.exports);
+    assert.deepEqual(
+      UNIT_ARCHETYPES.flatMap((a) => [
+        ...componentNameProblems(a.id, a, names),
+        ...wordingProblems(a.id, a),
+      ]),
+      [],
+    );
+  });
+
+  void it('waits for a missing component in one slot only, which has a second choice', () => {
+    const done = new Set(Object.values(jobs).flat());
+    const waiting = UNIT_ARCHETYPES.flatMap((a) =>
+      slotsOf(a.layout).flatMap(({ slot }) =>
+        slot.takes.some((f) => f.take === 'component' && !done.has(f.job))
+          ? [`${a.id}.${slot.id}`]
+          : [],
+      ),
+    );
+    assert.deepEqual(waiting, ['chart-panel.chart']);
   });
 });

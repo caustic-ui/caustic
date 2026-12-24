@@ -29,6 +29,7 @@ export type SectionPlace = (typeof SECTION_PLACES)[number];
 /** What a piece of text is for. */
 export const TEXT_JOBS = [
   'title',
+  'label',
   'description',
   'eyebrow',
   'body',
@@ -85,6 +86,12 @@ export type ComponentJob = (typeof COMPONENT_JOBS)[number];
 
 // ---- what a slot takes ----
 
+/** A frame in the place of a page: its panes divide that place again. The inner frame holds no third one. */
+export interface FrameFill {
+  take: 'frame';
+  id?: string;
+  families?: readonly ArchetypeFamily[];
+}
 export interface TextFill {
   take: 'text';
   job: TextJob;
@@ -110,11 +117,17 @@ export interface SectionFill {
 export interface SlotCount {
   min: number;
   typical: number;
-  max: number;
+  /** Unset, there is no limit: turns of a conversation, records of a list. */
+  max?: number;
   lead?: 'first' | 'center' | 'chosen';
+  /** Between one and the next, when it is not the gap of the group around the slot. */
+  gap?: SpaceRoleOrNone;
 }
 
-/** The look of a box. Every value is a token or a space role, so a theme can change it. */
+/**
+ * The look of a box. Every value is a token or a space role, so a theme can change it. A divider on a slot that repeats
+ * stands between the items: the first one has none.
+ */
 export interface UnitBox {
   surface?: ZoneSurface;
   rung?: ZoneRung;
@@ -122,6 +135,10 @@ export interface UnitBox {
   radius?: RadiusTokenId;
   border?: ZoneBorder;
   measure?: MeasureToken;
+  /** The type pairing of this part (TL3), when the archetype uses more than one. */
+  typography?: string;
+  /** Takes the width that is left in its row. */
+  grow?: boolean;
   /** This box scrolls by itself instead of with the page. */
   ownScroll?: boolean;
   /** Stays in view while its neighbour scrolls. */
@@ -169,15 +186,17 @@ export interface RowNode<Fill> extends Group<Fill> {
 export interface SplitNode<Fill> extends Group<Fill> {
   kind: 'split';
   tracks: string;
-  /** Below this width the parts stand one under the other, or the ones after the first close. */
+  /** Below this width the parts stand one under the other, or only the part with the focal slot stays open. */
   collapseBelow?: InvariantGrammar;
-  whenNarrow?: 'stack' | 'stack-reversed' | 'close-sides';
+  whenNarrow?: 'stack' | 'stack-reversed' | 'keep-focal';
 }
 /** Equal cells. */
 export interface GridNode<Fill> extends Group<Fill> {
   kind: 'grid';
   flow: 'even' | 'bento' | 'masonry';
   columns: { count: number } | { minWidth: string };
+  /** Below this width there is one column. */
+  collapseBelow?: InvariantGrammar;
 }
 export type UnitLayout<Fill> =
   | UnitSlot<Fill>
@@ -225,7 +244,9 @@ interface UnitArchetypeHead {
 export interface FrameArchetype extends UnitArchetypeHead {
   unit: 'frame';
   scrollModel: ScrollModel;
-  layout: UnitLayout<SectionFill | ModuleFill | ComponentFill>;
+  /** Unset, the frame takes the whole window. */
+  pageWidth?: PageWidthToken;
+  layout: UnitLayout<FrameFill | SectionFill | ModuleFill | ComponentFill>;
 }
 /** Finishes one purpose of a screen. Take it away and that purpose is gone. */
 export interface SectionArchetype extends UnitArchetypeHead {
@@ -240,7 +261,7 @@ export interface ModuleArchetype extends UnitArchetypeHead {
   layout: UnitLayout<ModuleFill | ComponentFill | TextFill>;
 }
 export type UnitArchetype = FrameArchetype | SectionArchetype | ModuleArchetype;
-export type AnyFill = SectionFill | ModuleFill | ComponentFill | TextFill;
+export type AnyFill = FrameFill | SectionFill | ModuleFill | ComponentFill | TextFill;
 
 /** `CatalogEntry` gains this one field. It is the only link between archetypes and component ids. */
 export type JobsByComponent = Readonly<Record<string, readonly ComponentJob[]>>;

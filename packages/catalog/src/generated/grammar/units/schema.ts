@@ -27,6 +27,7 @@ import {
   type ArchetypeMethod,
   type ComponentFill,
   type FrameArchetype,
+  type FrameFill,
   type GridNode,
   type MethodCase,
   type ModuleArchetype,
@@ -82,6 +83,13 @@ const moduleFill = z
     families,
   } satisfies Shape<ModuleFill>)
   .refine(oneWay, ONE_WAY);
+const frameFill = z
+  .strictObject({
+    take: z.literal('frame'),
+    id: kebabId.exactOptional(),
+    families,
+  } satisfies Shape<FrameFill>)
+  .refine(oneWay, ONE_WAY);
 const sectionFill = z
   .strictObject({
     take: z.literal('section'),
@@ -95,8 +103,9 @@ const slotCount: z.ZodType<SlotCount> = z
   .strictObject({
     min: z.number().int().min(0),
     typical: z.number().int().min(0),
-    max: count,
+    max: count.exactOptional(),
     lead: z.enum(['first', 'center', 'chosen']).exactOptional(),
+    gap: GapRoleRef.exactOptional(),
   } satisfies Shape<SlotCount>)
   .superRefine((c, ctx) => {
     const problem = slotCountProblem(c);
@@ -109,6 +118,7 @@ const NO_FILL = missing(
 
 // ---- how slots stand together ----
 
+const pairing = z.string().regex(/^TL3-\d+$/, { error: 'write a type pairing id, such as TL3-1' });
 const box = {
   surface: z.enum(ZONE_SURFACES).exactOptional(),
   rung: z.enum(ZONE_RUNGS).exactOptional(),
@@ -116,6 +126,8 @@ const box = {
   radius: z.enum(RADIUS_TOKENS).exactOptional(),
   border: z.enum(ZONE_BORDERS).exactOptional(),
   measure: z.enum(MEASURE_TOKENS).exactOptional(),
+  typography: pairing.exactOptional(),
+  grow: flag,
   ownScroll: flag,
   sticky: flag,
 } satisfies Shape<UnitBox>;
@@ -157,7 +169,7 @@ function layoutOf<Fill>(fill: z.ZodType<Fill>): z.ZodType<UnitLayout<Fill>> {
     kind: z.literal('split'),
     tracks: text('write the grid tracks, such as minmax(0, 2fr) minmax(0, 1fr)'),
     collapseBelow: Invariant.exactOptional(),
-    whenNarrow: z.enum(['stack', 'stack-reversed', 'close-sides']).exactOptional(),
+    whenNarrow: z.enum(['stack', 'stack-reversed', 'keep-focal']).exactOptional(),
   } satisfies Shape<SplitNode<Fill>>);
   const grid = z.strictObject({
     ...group,
@@ -167,6 +179,7 @@ function layoutOf<Fill>(fill: z.ZodType<Fill>): z.ZodType<UnitLayout<Fill>> {
       z.strictObject({ count }),
       z.strictObject({ minWidth: text('write the narrowest column, such as 17.5rem') }),
     ]),
+    collapseBelow: Invariant.exactOptional(),
   } satisfies Shape<GridNode<Fill>>);
   const node = z.discriminatedUnion(
     'kind',
@@ -215,9 +228,7 @@ const head = {
   sampleQueries: someTexts('write at least one request that should find this archetype'),
   density: z.enum(ARCHETYPE_DENSITIES),
   surfaceMode: z.enum(SURFACE_MODES),
-  typographyPairings: z
-    .array(z.string().regex(/^TL3-\d+$/, { error: 'write a type pairing id, such as TL3-1' }))
-    .min(1),
+  typographyPairings: z.array(pairing).min(1),
   mixes: z.array(ArchetypeMixRuleSchema),
   method,
 } satisfies Shape<Head>;
@@ -230,7 +241,10 @@ const frame = z.strictObject({
   ...head,
   unit: z.literal('frame'),
   scrollModel: z.enum(SCROLL_MODELS),
-  layout: layoutOf(z.discriminatedUnion('take', [sectionFill, moduleFill, componentFill], NO_FILL)),
+  pageWidth: z.enum(PAGE_WIDTH_TOKENS).exactOptional(),
+  layout: layoutOf(
+    z.discriminatedUnion('take', [frameFill, sectionFill, moduleFill, componentFill], NO_FILL),
+  ),
 } satisfies Shape<FrameArchetype>);
 const section = z.strictObject({
   ...head,

@@ -22,6 +22,8 @@ import type {
   UnitArchetype,
   UnitBox,
   ComponentJob,
+  FrameArchetype,
+  FrameFill,
   JobsByComponent,
   UnitLayout,
   ModuleArchetype,
@@ -44,21 +46,28 @@ export interface UnitLibrary {
 const px = (role: SpaceRoleOrNone, density: SpaceDensity): number =>
   role === 'none' ? 0 : SPACE_ROLE_SCALE[role][density];
 const isModule = (a: UnitArchetype): a is ModuleArchetype => a.unit === 'module';
+const isFrame = (a: UnitArchetype): a is FrameArchetype => a.unit === 'frame';
 const isSection = (a: UnitArchetype): a is SectionArchetype => a.unit === 'section';
 
-const fits = (a: UnitArchetype, fill: ModuleFill | SectionFill): boolean =>
+type ArchetypeFill = FrameFill | SectionFill | ModuleFill;
+/** The fill asks for an archetype, not for a component or text. */
+export const asksForArchetype = (fill: AnyFill): fill is ArchetypeFill =>
+  fill.take !== 'text' && fill.take !== 'component';
+
+const fits = (a: UnitArchetype, fill: ArchetypeFill): boolean =>
   fill.id !== undefined
     ? a.id === fill.id
     : !fill.families ||
       fill.families.includes(a.family) ||
       Boolean(a.secondaryFamilies?.some((f) => fill.families?.includes(f)));
 
-const holdsModule = (a: UnitArchetype): boolean =>
-  slotsOf(a.layout).some(({ slot }) => slot.takes.some((f) => f.take === 'module'));
+const holds = (a: UnitArchetype, unit: 'frame' | 'module'): boolean =>
+  slotsOf(a.layout).some(({ slot }) => slot.takes.some((f) => f.take === unit));
 
-/** Nothing holds itself, and a module inside a module holds no third one. */
+/** Nothing holds itself. A frame inside a frame holds no third one, and neither does a module inside a module. */
 const mayHold = (host: UnitArchetype | undefined, a: UnitArchetype): boolean =>
-  !host || (a.id !== host.id && !(host.unit === 'module' && holdsModule(a)));
+  !host ||
+  (a.id !== host.id && !(a.unit === host.unit && a.unit !== 'section' && holds(a, a.unit)));
 
 /**
  * Everything in the library that can stand in a slot, in the order the slot prefers. With the archetype the slot belongs
@@ -70,6 +79,11 @@ export function slotCandidates(lib: UnitLibrary, fill: AnyFill, host?: UnitArche
   if (fill.take === 'module')
     return lib.archetypes
       .filter(isModule)
+      .filter((a) => fits(a, fill) && mayHold(host, a))
+      .map((a) => a.id);
+  if (fill.take === 'frame')
+    return lib.archetypes
+      .filter(isFrame)
       .filter((a) => fits(a, fill) && mayHold(host, a))
       .map((a) => a.id);
   return lib.archetypes
@@ -98,9 +112,9 @@ export function slotsOf(layout: UnitLayout<AnyFill>, depth = 0): SeenSlot[] {
 
 /** What is wrong with the numbers of a count, or undefined. */
 export const slotCountProblem = (c: SlotCount): string | undefined =>
-  c.min <= c.typical && c.typical <= c.max
+  c.min <= c.typical && c.typical <= (c.max ?? c.typical)
     ? undefined
-    : `count is min ${c.min}, typical ${c.typical}, max ${c.max}; order them min <= typical <= max`;
+    : `count is min ${c.min}, typical ${c.typical}, max ${c.max ?? 'open'}; order them min <= typical <= max`;
 
 const orList = (names: readonly string[]): string =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1) ?? ''}`;
@@ -323,7 +337,7 @@ const namedIn = (
   byId: ReadonlyMap<string, UnitArchetype>,
 ): UnitArchetype[] =>
   slot.takes.flatMap((fill) => {
-    if ((fill.take !== 'module' && fill.take !== 'section') || fill.id === undefined) return [];
+    if (!asksForArchetype(fill) || fill.id === undefined) return [];
     const target = byId.get(fill.id);
     return target?.unit === fill.take ? [target] : [];
   });
@@ -360,7 +374,7 @@ function slotProblems(
   if (order) out.push(order);
   let wrongId = false;
   for (const fill of slot.takes) {
-    if ((fill.take !== 'module' && fill.take !== 'section') || fill.id === undefined) continue;
+    if (!asksForArchetype(fill) || fill.id === undefined) continue;
     const target = byId.get(fill.id);
     const problem = !target
       ? `no archetype "${fill.id}"; name one that exists, or take a family`
@@ -370,7 +384,7 @@ function slotProblems(
           ? 'an archetype cannot hold itself; name another one'
           : mayHold(a, target)
             ? undefined
-            : `"${fill.id}" holds modules itself, and a module inside a module holds no third one; take its components and text here instead`;
+            : `"${fill.id}" holds a ${fill.take} itself, and a ${fill.take} inside a ${fill.take} holds no third one; take what stands in it here instead`;
     if (!problem) continue;
     wrongId = true;
     out.push(problem);
@@ -451,7 +465,7 @@ export function slotPicks(lib: UnitLibrary, a: UnitArchetype): SlotPick[] {
     return {
       slot: slot.id,
       count: c
-        ? `${c.min}-${c.max}, usually ${c.typical}${c.lead ? `, ${c.lead} leads` : ''}`
+        ? `${c.max === undefined ? `${c.min} or more` : `${c.min}-${c.max}`}, usually ${c.typical}${c.lead ? `, ${c.lead} leads` : ''}`
         : '1',
       first,
       also: all.slice(1, 4),

@@ -13,12 +13,6 @@ export * from './generated/foundation/space-role-grammar.ts';
 export * from './generated/grammar/constitution.ts';
 export * from './specs/catalog-scope.ts';
 export { jobsByComponent } from './specs/component-jobs.ts';
-export {
-  COMPONENT_JOBS,
-  componentsFor,
-  type ComponentJob,
-  type JobsByComponent,
-} from './generated/grammar/units/index.ts';
 export * from './generated/rules/predicates.ts';
 export * from './generated/rules/check-rules.ts';
 export * from './generated/rules/audit-rules.ts';
@@ -41,16 +35,22 @@ export {
   type Sl2RhythmInput,
 } from './generated/rules/archetype-routing.ts';
 export {
+  COMPONENT_JOBS,
   METHOD_CASES,
+  UNIT_ARCHETYPES,
   UnitArchetypeSchema,
+  componentsFor,
   placementProblems,
   placesFor,
   slotCandidates,
   slotFits,
   slotPicks,
+  slotsOf,
   unitProblems,
   type AnyFill,
+  type ComponentJob,
   type FrameArchetype,
+  type JobsByComponent,
   type ModuleArchetype,
   type SectionArchetype,
   type UnitArchetype,
