@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "66fe8af05c50",
+  "dsFingerprint": "61a4919119d5",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -36,6 +36,9 @@
     "packages/ir/src/grammar/constitution.ts": "0ed5d46e1599f04b2d0e4969fdad08d23a856d0ad8ac47587c4c1902aef4dbf6",
     "packages/ir/src/grammar/grammar-values.ts": "d57c92f52c3088218fd837b537bcca5505e5890bc78895af1a99d4ef987532be",
     "packages/ir/src/grammar/grammar.ts": "cddd55813243d04bf3fcefe9df93bcf5cc02ccad67cbce7aba8f7a88889113cc",
+    "packages/ir/src/grammar/units/index.ts": "8b691e6e59853939e6b544ed0a2792601c5501c571ae71fbe2e547e98fdbbd1b",
+    "packages/ir/src/grammar/units/rules.ts": "207db8689b2efa0f98dcb18858d1af2e7a8c39f654718cc23a39a98af93e97f4",
+    "packages/ir/src/grammar/units/types.ts": "cd115f8ac98c85a24d00700b392f949280315534419676174950e9a3a1adbe73",
     "packages/ir/src/rules/archetype-graph-builder.ts": "460acfe7567371b24a4b5d8d76aa8a6a3e017c96d7773c2150aed9107ef072bc",
     "packages/ir/src/rules/archetype-graph.ts": "773e7bb758493e43c6de2209526a3533994c71c1463ba3a88788c520140a9501",
     "packages/ir/src/rules/archetype-routing.ts": "6353c9ec23d8b90f072447b33e000c718e345998931746a79a80ccb3c74caf23",
