@@ -6,9 +6,13 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   COMPONENT_JOBS,
+  JOB_CHOICES,
+  JOB_WITHOUT_COMPONENT,
+  componentChoices,
   componentsFor,
   jobsByComponent,
   loadAgentIndex,
+  type ComponentJob,
   type DocsCatalog,
 } from '@caustic-ui/catalog';
 import { showText } from '../src/show.ts';
@@ -137,9 +141,11 @@ const WITHOUT_JOBS: readonly { why: string; ids: readonly string[] }[] = [
   },
 ];
 
-void describe('component jobs', () => {
-  const jobs = jobsByComponent(catalog);
+const jobs = jobsByComponent(catalog);
+const order = (job: ComponentJob, repeats: boolean): string[] =>
+  componentChoices(job, componentsFor(jobs, job), { repeats }).map((c) => c.id);
 
+void describe('component jobs', () => {
   void it('has a component for every job except the ones still to build', () => {
     assert.deepEqual(
       COMPONENT_JOBS.filter((job) => componentsFor(jobs, job).length === 0),
@@ -160,6 +166,39 @@ void describe('component jobs', () => {
       'change-detail',
       'token-diff',
     ]);
+  });
+
+  void it('orders every component of a job once, with when to take it', () => {
+    for (const job of COMPONENT_JOBS) {
+      const known = componentsFor(jobs, job);
+      const listed = JOB_CHOICES[job];
+      assert.deepEqual(listed.map((c) => c.id).toSorted(), known.toSorted(), job);
+      for (const c of listed)
+        assert.ok(c.when.length > 0 && c.when.length <= 60, `${job}: ${c.when}`);
+      const studio = listed.map((c) => component(c.id).scope === 'studio');
+      assert.deepEqual(
+        studio,
+        studio.toSorted((a, b) => Number(a) - Number(b)),
+        `${job}: core first`,
+      );
+      assert.equal(JOB_WITHOUT_COMPONENT[job] === undefined, known.length > 0, job);
+    }
+  });
+
+  void it('puts a component that holds several last at a place for one, and second where the place repeats', () => {
+    const one = order('quiet-action', false);
+    assert.equal(one[0], 'button');
+    assert.ok(one.indexOf('button-group') > one.indexOf('icon-button'));
+    assert.deepEqual(order('quiet-action', true).slice(0, 2), ['button', 'button-group']);
+    assert.deepEqual(order('show-tool-run', true), ['tool-call', 'activity-tree']);
+    // One place for navigation holds all the links; a place that repeats holds one each.
+    assert.equal(order('go-to-place', false)[0], 'nav-list');
+    assert.equal(order('go-to-place', true)[0], 'text-link');
+    // A component from a newer catalog stands at the end.
+    assert.deepEqual(
+      componentChoices('write-prompt', ['new-box', 'composer'], { repeats: false }),
+      [{ id: 'composer', when: 'a message to an agent or a person' }, { id: 'new-box' }],
+    );
   });
 
   void it('reaches agent-index.json and `show`', () => {
