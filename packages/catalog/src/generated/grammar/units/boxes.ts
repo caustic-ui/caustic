@@ -1,8 +1,8 @@
 // Generated from @caustic-ui/ir — do not edit by hand.
 // How the boxes of a layout stand inside each other, within one archetype and across the slot that holds another one.
 import type { SpaceRoleOrNone } from '../grammar-values.ts';
-import type { ZoneRung } from '../archetypes/_schema.ts';
 import type { AnyFill, UnitArchetype, UnitBox, UnitLayout } from './types.ts';
+import type { ZoneRung } from './vocab.ts';
 
 /** The rung of a box: the one it states, else ghost on the page background and soft on any other surface. */
 export const boxRung = (b: UnitBox): ZoneRung =>

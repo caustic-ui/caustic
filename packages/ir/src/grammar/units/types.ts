@@ -16,7 +16,7 @@ import type {
   ZoneEmphasis,
   ZoneRung,
   ZoneSurface,
-} from '../archetypes/_schema.ts';
+} from './vocab.ts';
 
 export const UNITS = ['frame', 'section', 'module', 'component'] as const;
 export type Unit = (typeof UNITS)[number];

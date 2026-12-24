@@ -12,7 +12,7 @@ Exact token values, contrast rules, and the **Design Grammar v2** (`npx @caustic
 | `packages/ir/src/foundation/base.css` | Hand-written base layer: `border-box` reset, typography styles, contextual `SettingsRow` inline scaling, and squircle fallbacks |
 | `npx @caustic-ui/cli tokens --values` (`packages/catalog/generated/bundles/catalog.json`) | Live semantic color, elevation/shadow, and motion values derived from `tokens.mjs` |
 | `packages/ir/src/grammar/grammar.ts` | Typed single source for Design Grammar v2: every domain and its numbered laws |
-| `packages/ir/src/grammar/archetypes/` & `packages/ir/src/rules/` | Composition Archetypes (`archetype-graph.json`), static check rules (`check-rules.ts`), and shared token predicates (`predicates.ts`) |
+| `packages/ir/src/grammar/units/` & `packages/ir/src/rules/` | Frames, sections and modules (`archetype-graph.json`), static check rules (`check-rules.ts`), and shared token predicates (`predicates.ts`) |
 | `packages/catalog/generated/contexts/grammar.md` (`bundles/grammar.json`, `npx @caustic-ui/cli grammar`) | Compiled Design Grammar v2 reference tables and rules |
 | `apps/docs/public/registry/` (`npx @caustic-ui/cli add`) | Copy-paste source registry items with SHA-256 verification and automatic import rewriting |
 | Docs UI (`/foundation/*`, `/c/<id>`) | Live rendered token swatches, contrast reports, type scales, spacing/radius/motion visualizations, and component APIs |

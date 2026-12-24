@@ -11,14 +11,16 @@ import { GapRoleRef, InsetRoleRef, Invariant } from '../grammar-values.ts';
 import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
-  ArchetypeMixRuleSchema,
+  MIX_BOUNDARIES,
+  MIX_RELATIONS,
   SCROLL_MODELS,
   SURFACE_MODES,
   ZONE_BORDERS,
   ZONE_EMPHASES,
   ZONE_RUNGS,
   ZONE_SURFACES,
-} from '../archetypes/_schema.ts';
+  type ArchetypeMixRule,
+} from './vocab.ts';
 import { slotCountProblem } from './rules.ts';
 import {
   COMPONENT_JOBS,
@@ -213,6 +215,35 @@ const method: z.ZodType<ArchetypeMethod> = z.strictObject({
   } satisfies Record<MethodCase, z.ZodType>),
 } satisfies Shape<ArchetypeMethod>);
 
+// ---- how two archetypes meet ----
+
+const mixRule: z.ZodType<ArchetypeMixRule> = z
+  .object({
+    with: kebabId.optional(),
+    withFamily: z.enum(ARCHETYPE_FAMILIES).optional(),
+    slot: kebabId.optional(),
+    relation: z.enum(MIX_RELATIONS),
+    boundary: z.enum(MIX_BOUNDARIES),
+    gap: GapRoleRef.optional(),
+    note: z.string().min(1),
+  })
+  .superRefine((mix, ctx) => {
+    if (!mix.with && !mix.withFamily) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['with'],
+        message: 'mix rule requires either "with" archetype id or "withFamily"',
+      });
+    }
+    if (mix.with && mix.withFamily) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['withFamily'],
+        message: 'mix rule cannot specify both "with" and "withFamily"',
+      });
+    }
+  });
+
 // ---- the three archetype units ----
 
 type Head = Omit<ModuleArchetype, 'unit' | 'layout'>;
@@ -229,7 +260,7 @@ const head = {
   density: z.enum(ARCHETYPE_DENSITIES),
   surfaceMode: z.enum(SURFACE_MODES),
   typographyPairings: z.array(pairing).min(1),
-  mixes: z.array(ArchetypeMixRuleSchema),
+  mixes: z.array(mixRule),
   method,
 } satisfies Shape<Head>;
 
