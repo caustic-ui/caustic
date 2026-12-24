@@ -28,6 +28,17 @@ export function Passes({ look, ...rest }: { look: 'ghost' | 'soft' }) {
       <IconButton label="Bold" defaultPressed className="-ms-8" />
       <IconButton label="Spread" {...rest} className="-ms-8" />
       <Button variant="ghost" style={{ marginLeft: 0, marginTop: -4 }}>Zero</Button>
+      <Button variant="ghost" className="-mx-6 px-6">Exactly the padding it states</Button>
+      <Button variant="ghost" className="-ms-row-x px-row-x">The same by role</Button>
+    </div>
+  );
+}
+
+export function OtherDistance() {
+  return (
+    <div>
+      <Button variant="ghost" className="-mx-8 px-6">Further than its padding</Button>
+      <Button variant="ghost" className="-mx-6 ps-6 pe-12">On one side only</Button>
     </div>
   );
 }

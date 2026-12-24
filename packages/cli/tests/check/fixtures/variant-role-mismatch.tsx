@@ -1,4 +1,4 @@
-import { Alert, Card, Dialog, IconButton, Input, SettingsList, Tabs } from '@caustic-ui/react';
+import { Alert, Button, Card, Dialog, IconButton, Input, SettingsList, Tabs } from '@caustic-ui/react';
 
 export function Bad({ quiet }: { quiet: boolean }) {
   return (
@@ -7,6 +7,7 @@ export function Bad({ quiet }: { quiet: boolean }) {
       <SettingsList variant={quiet ? 'ghost' : 'surface'}>one side keeps its fill</SettingsList>
       <Input variant="outline" aria-label="Path" />
       <Alert variant="outline">Saved</Alert>
+      <Button variant="outline">Cancel</Button>
     </Dialog>
   );
 }

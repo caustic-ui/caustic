@@ -154,7 +154,8 @@ const conditionsOf = (e: ts.Expression, holds = true): Guard => {
   return [holds ? atom : negateAtom(atom)];
 };
 
-const isEmptyBranch = (e: ts.Expression): boolean => {
+/** Whether a branch draws nothing: `null`, `false` or `undefined`. */
+export const isEmptyBranch = (e: ts.Expression): boolean => {
   const x = unwrap(e);
   return (
     x.kind === ts.SyntaxKind.NullKeyword ||

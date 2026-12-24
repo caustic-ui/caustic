@@ -1,4 +1,4 @@
-import { Alert, Button, Card, CardFooter, Input } from '@caustic-ui/react';
+import { Alert, Button, Card, CardFooter, Dialog, Input } from '@caustic-ui/react';
 
 export function Bad({ busy }: { busy: boolean }) {
   return (
@@ -48,6 +48,46 @@ export function Good({ step, look, ready }: { step: 'a' | 'b'; look: 'soft'; rea
           </CardFooter>
         </Card>
         <Alert variant="outline">another component</Alert>
+      </section>
+    </div>
+  );
+}
+
+export function Rows({ picked }: { picked: boolean }) {
+  return (
+    <div>
+      <Dialog open title="Copy" footer={<><Button variant="outline">Copy</Button><Button>Close</Button></>}>
+        <Button variant="ghost">Show all, in the body and not in the footer</Button>
+      </Dialog>
+      <section className="grid gap-8">
+        <div className="flex gap-4">
+          <Button variant={picked ? 'soft' : 'ghost'}>a row of choices</Button>
+        </div>
+        <div className="flex gap-4">
+          <Button>Send, a row of its own</Button>
+        </div>
+      </section>
+      <section>
+        <div className="rounded-lg border p-24">
+          <Button>Start</Button>
+          <Button variant="outline">Connect</Button>
+        </div>
+        <Alert action={<Button variant="soft">Retry</Button>}>outside the box</Alert>
+      </section>
+      <Dialog open title="Request" footer={<><Button variant="ghost">Later</Button><Button variant="soft">Deny</Button><Button>Approve</Button></>} />
+      <footer className="flex justify-between">
+        <div className="flex gap-8">
+          <Button variant="soft">Check again</Button>
+        </div>
+        <div className="flex gap-8">
+          <Button variant="ghost">Cancel</Button>
+          <Button>Sign in</Button>
+        </div>
+      </footer>
+      <section className="grid gap-8">
+        <div><Input aria-label="Name" /></div>
+        <div><Input variant="outline" aria-label="Path" /></div>
+        <div><Input variant="ghost" aria-label="Fields keep one role over all rows" /></div>
       </section>
     </div>
   );

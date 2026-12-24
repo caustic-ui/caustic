@@ -153,3 +153,12 @@ export function Choices({ step, count }: { step: 'source' | 'previewing' | 'conf
     </Dialog>
   );
 }
+
+export function Lists({ items }: { items: { id: string; main: boolean }[] }) {
+  return (
+    <Dialog open>
+      <footer>{items.map((i) => (i.main ? <Button key={i.id}>Apply</Button> : <Button key={i.id} variant="soft">Skip</Button>))}</footer>
+      <footer>{items.map((i) => (i.main ? <Button key={i.id}>Apply</Button> : <Button key={i.id}>Skip</Button>))}</footer>
+    </Dialog>
+  );
+}

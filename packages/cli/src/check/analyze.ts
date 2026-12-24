@@ -49,7 +49,7 @@ import { htmlAttributes, isPassThrough } from './html.ts';
 import type { RuleId, Severity } from './rules.ts';
 import { ruleById } from './rules.ts';
 import { closest, defined, oneLine } from './text.ts';
-import { guardOf, heaviestCompatible } from './exclusive.ts';
+import { guardOf, heaviestCompatible, isEmptyBranch } from './exclusive.ts';
 import {
   bleedsByOwnPadding,
   insetFor,
@@ -2241,16 +2241,15 @@ export function analyzeFile(
         parentTest(comp, allowed),
         importsParent ? 'no' : 'unknown',
       );
-      if (ctx !== 'yes') {
+      // Unknown context stays silent. The parent is then in another file, or a component in between may take the part; the
+      // finding could name neither, so there is nothing to act on.
+      if (ctx === 'no') {
         report(
           'compose-outside-parent',
           o.getStart(),
           firstLine(o.getText(sf)),
-          ctx === 'no'
-            ? `<${exp}> is rendered outside <${comp.name}>.`
-            : `<${exp}> has no <${comp.name}> around it in this file; it may be composed in another file or by another component.`,
+          `<${exp}> is rendered outside <${comp.name}>.`,
           `Render it inside <${comp.name}>${part.parent !== comp.name ? ` (in <${part.parent}>)` : ''}. See \`${run(`show ${comp.id}`)}\` for the parts.`,
-          ctx === 'no' ? undefined : 'advisory',
         );
       }
     }
@@ -2559,6 +2558,37 @@ export function analyzeFile(
     }
     ts.forEachChild(node, (ch) => collectReturnExprs(ch, out));
   };
+  /**
+   * Whether every item a list callback draws has a primary button. `false` when an item can also be drawn without one
+   * (`item.main ? <Button> : <Button variant="soft">`): the list then picks the item that gets it, and how many it picks is
+   * in the data. An item that draws nothing on the other side does not count as a choice.
+   */
+  const everyItemPrimary = (n: ts.Node, hasPrimary: (n: ts.Node) => boolean): boolean => {
+    const every = (branches: readonly ts.Expression[]) =>
+      branches.filter((e) => !isEmptyBranch(e)).every((e) => everyItemPrimary(e, hasPrimary));
+    if (ts.isBlock(n)) {
+      const returned: ts.Expression[] = [];
+      collectReturnExprs(n, returned);
+      return every(returned);
+    }
+    if (ts.isConditionalExpression(n)) return every([n.whenTrue, n.whenFalse]);
+    if (ts.isParenthesizedExpression(n)) return everyItemPrimary(n.expression, hasPrimary);
+    if (!hasPrimary(n)) return false;
+    if (ts.isJsxExpression(n)) return !!n.expression && everyItemPrimary(n.expression, hasPrimary);
+    if (ts.isJsxFragment(n)) return n.children.some((c) => everyItemPrimary(c, hasPrimary));
+    if (ts.isJsxElement(n) && n.children.some(hasPrimary))
+      return n.children.some((c) => everyItemPrimary(c, hasPrimary));
+    return true;
+  };
+  /** A list repeats the primary buttons of its item, so one per item is already two. */
+  const perItem = (
+    inner: PrimaryCount,
+    body: ts.Node | undefined,
+    hasPrimary: (n: ts.Node) => boolean,
+  ): PrimaryCount =>
+    inner.maxCount > 0 && body && everyItemPrimary(body, hasPrimary)
+      ? { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons }
+      : inner;
   // Siblings whose conditions exclude each other (`{step === 'a' && …}{step !== 'a' && …}`, `{ready && …}{!ready && …}`)
   // never render together, so a set of siblings counts by the largest group that can render at the same time.
   const countSiblings = (children: readonly ts.Node[], scopeRoot: ts.Node): PrimaryCount =>
@@ -2636,9 +2666,9 @@ export function analyzeFile(
         node.arguments[0] &&
         (ts.isArrowFunction(node.arguments[0]) || ts.isFunctionExpression(node.arguments[0]))
       ) {
-        const inner = countPrimaryButtons(node.arguments[0].body, scopeRoot);
-        if (inner.maxCount > 0)
-          return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+        const { body } = node.arguments[0];
+        const inner = countPrimaryButtons(body, scopeRoot);
+        return perItem(inner, body, (n) => countPrimaryButtons(n, scopeRoot).maxCount > 0);
       }
       return EMPTY_PRIMARY;
     }
@@ -2868,9 +2898,14 @@ export function analyzeFile(
           const nextSeenFns = ts.isIdentifier(rawArg)
             ? new Set(state.seenFns).add(rawArg.text)
             : state.seenFns;
-          const inner = evalFnBody(cbFn, { ...state, seenFns: nextSeenFns }, bindings);
-          if (inner.maxCount > 0)
-            return { maxCount: Math.max(2, inner.maxCount), buttons: inner.buttons };
+          const itemState = { ...state, seenFns: nextSeenFns };
+          const inner = evalFnBody(cbFn, itemState, bindings);
+          const itemBindings = collectScopeBindings(cbFn, bindings);
+          return perItem(
+            inner,
+            cbFn.body,
+            (n) => evalCompExpr(n, itemState, itemBindings).maxCount > 0,
+          );
         }
         return EMPTY_PRIMARY;
       }
