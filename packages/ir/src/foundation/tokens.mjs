@@ -889,7 +889,6 @@ export const size = {
     'popover-arrow': 12,
     calendar: 284,
     'calendar-day': 36,
-    'icon-send': 16,
     // tree-pad = the check column (18) plus 6 per depth.
     // Fixed geometry that sits off the spacing scale (G2 space-scale: a box dimension is a scale step or a named size).
     'dial-tick': 3,
@@ -915,9 +914,6 @@ export const size = {
     'pin-stroke-lg': 5,
     'gradient-track-md': 26,
     'stop-handle': 18,
-    'kbd-icon-xs': 12,
-    'kbd-icon-md': 14,
-    'kbd-icon-lg': 16,
     'list-badge-w': 72,
     'otp-caret-sm': 18,
     'otp-caret-md': 22,

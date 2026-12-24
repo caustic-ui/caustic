@@ -52,9 +52,10 @@ export const toolCallTagsVariants: StaticVariantFn = cva(
   'pointer-events-auto relative flex shrink-0 items-center gap-4',
 );
 
-/** The always-visible strip under a collapsed row (a last output line, a block reason, source chips), aligned under the verb. */
+/** The always-visible strip under a collapsed row (a last output line, a block reason, source chips), aligned under the verb: its inset is the row's icon and gap, so
+ *  it follows the text scale and the density as they do. */
 export const toolCallBelowVariants: StaticVariantFn = cva(
-  'min-w-0 ps-24 pb-4 text-small text-text-tertiary [overflow-wrap:anywhere]',
+  'min-w-0 ps-icon-text pb-4 text-small text-text-tertiary [overflow-wrap:anywhere]',
 );
 export const toolCallTargetVariants: StaticVariantFn = cva(
   'flex min-w-0 flex-1 items-center gap-chips overflow-clip [overflow-clip-margin:var(--cs-space-2)]',
@@ -100,10 +101,13 @@ export const toolCallStatusVariants: VariantFn<ToolCallStatusVariantAxes> = cva(
   },
 );
 
-/** The result under the row: padded 24px in (aligned under the verb), 8px between parts, no sibling margins. */
+/** The result under the row: padded in by the row's icon and gap (aligned under the verb at every text scale), 8px between parts, no sibling margins. */
 export const toolCallDetailVariants: StaticVariantFn = cva(
-  'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 bg-transparent ps-24 pt-4 pb-8 text-pretty [overflow-wrap:anywhere]',
+  'grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 bg-transparent ps-icon-text pt-4 pb-8 text-pretty [overflow-wrap:anywhere]',
 );
+
+/** The icon column of what sits under the row (the strip and the result). They add the gap, so their text starts at the verb. */
+export const toolCallUnderVariants: StaticVariantFn = cva('min-w-0 ps-icon-body');
 
 type ToolCallOutputVariantAxes = { failed?: boolean };
 

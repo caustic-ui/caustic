@@ -70,8 +70,8 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
   [
     'group/choice relative grid min-w-0 grid-cols-[1fr_auto] content-start items-start font-ui text-text',
     'cursor-pointer text-left no-underline outline-none transition-[box-shadow,background-color,color] duration-quick ease-out',
-    'hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
-    'active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',
+    // Only an unchosen card takes the neutral fills: they are opaque and would cover the ink or the wash of a chosen one.
+    'data-[state=unchecked]:not-disabled:active:bg-[image:linear-gradient(var(--cs-color-fill-pressed),var(--cs-color-fill-pressed))]',
     'focus-visible:focus-ring',
     // Chosen: no elevation and no edge of its own (the selection sets the edge it wants); the focus ring stays.
     'data-[state=checked]:not-disabled:shadow-none data-[state=checked]:not-disabled:inset-ring-0',
@@ -112,8 +112,7 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
       {
         selection: 'tint',
         variant: 'outline',
-        className:
-          'data-[state=unchecked]:not-disabled:hover:bg-none data-[state=unchecked]:not-disabled:hover:inset-ring-border-strong',
+        className: 'data-[state=unchecked]:not-disabled:hover:inset-ring-border-strong',
       },
     ],
     defaultVariants: {

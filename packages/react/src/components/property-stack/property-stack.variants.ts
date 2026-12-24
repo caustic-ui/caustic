@@ -88,9 +88,10 @@ export const propertyStackTitleVariants: StaticVariantFn = cva(
 
 /** The item being edited (aria-current): the selected inversion (ink fill, paper text; the utility re-points the text
  *  tokens so the name, meta and actions invert with it), and the icon tile drops its track fill so it does not sit as a
- *  pale square on the ink. Owner 2026-10-27: the preview filled the row in the text colour; the text must invert. */
+ *  pale square on the ink. Owner 2026-10-27: the preview filled the row in the text colour; the text must invert.
+ *  Hover names the raw token: inside selected, bg-surface-inverse is re-pointed to paper for the checks and ticks on the ink. */
 export const propertyStackRowSelectedVariants: StaticVariantFn = cva(
-  'selected hover:bg-surface-inverse [&_[data-slot=stack-row-icon]]:bg-transparent',
+  'selected hover:bg-(--cs-color-surface-inverse) [&_[data-slot=stack-row-icon]]:bg-transparent',
 );
 
 type PropertyStackRowMotionVariantAxes = { enter?: boolean; leaving?: boolean };

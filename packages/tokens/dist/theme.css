@@ -450,7 +450,6 @@
   --spacing-popover-arrow: var(--cs-size-popover-arrow);
   --spacing-calendar: var(--cs-size-calendar);
   --spacing-calendar-day: var(--cs-size-calendar-day);
-  --spacing-icon-send: var(--cs-size-icon-send);
   --spacing-dial-tick: var(--cs-size-dial-tick);
   --spacing-app-tile-min: var(--cs-size-app-tile-min);
   --spacing-auto-layout-h-c: var(--cs-size-auto-layout-h-c);
@@ -474,9 +473,6 @@
   --spacing-pin-stroke-lg: var(--cs-size-pin-stroke-lg);
   --spacing-gradient-track-md: var(--cs-size-gradient-track-md);
   --spacing-stop-handle: var(--cs-size-stop-handle);
-  --spacing-kbd-icon-xs: var(--cs-size-kbd-icon-xs);
-  --spacing-kbd-icon-md: var(--cs-size-kbd-icon-md);
-  --spacing-kbd-icon-lg: var(--cs-size-kbd-icon-lg);
   --spacing-list-badge-w: var(--cs-size-list-badge-w);
   --spacing-otp-caret-sm: var(--cs-size-otp-caret-sm);
   --spacing-otp-caret-md: var(--cs-size-otp-caret-md);
@@ -684,8 +680,8 @@
   --color-text: var(--cs-color-text-inverse);
   --cs-color-text-secondary: color-mix(in oklab, var(--cs-color-text-inverse) 72%, var(--cs-color-surface-inverse));
   --color-text-secondary: color-mix(in oklab, var(--cs-color-text-inverse) 72%, var(--cs-color-surface-inverse));
-  --cs-color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 56%, var(--cs-color-surface-inverse));
-  --color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 56%, var(--cs-color-surface-inverse));
+  --cs-color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
+  --color-text-tertiary: color-mix(in oklab, var(--cs-color-text-inverse) 64%, var(--cs-color-surface-inverse));
   /* controls inside (checks, ticks, boxes) read the Tailwind twins; the raw --cs-color-* stay, so a swatch that shows a
      token's colour as content keeps the real colour */
   --color-surface-inverse: var(--cs-color-text-inverse);

@@ -25,8 +25,8 @@ type TimelineRowVariantAxes = {
 export const timelineRowVariants: VariantFn<TimelineRowVariantAxes> = cva(
   [
     'transition-control press group relative grid w-full cursor-pointer grid-cols-[calc(var(--spacing)*22)_1fr_auto_auto] items-center gap-8 rounded-sm px-8 text-left font-ui text-text outline-none',
-    '[--row-sub:var(--cs-color-text-tertiary)] hover:bg-fill-hover',
-    'aria-selected:selected aria-selected:hover:bg-surface-inverse aria-selected:[--row-sub:var(--cs-color-text-inverse-secondary)]',
+    '[--row-sub:var(--cs-color-text-tertiary)] not-aria-selected:hover:bg-fill-hover',
+    'aria-selected:selected aria-selected:[--row-sub:var(--cs-color-text-inverse-secondary)]',
     'focus-visible:focus-ring',
   ],
   {

@@ -13,8 +13,9 @@ export type ChipVariant = 'soft' | 'outline';
 // Focus is the band alone: it covers a 1px edge, and the 1.5px on edge steps back while focused, so one line shows.
 // Category (tone category, a plugin kind or group, never a status): takes categoryTagClass plus chipCategoryClass.
 // A category chip never inverts to ink, on or off. block is neutral: chip.tsx gives it the neutral tone.
-// Hover and press on a neutral chip use fill-hover and fill-pressed, drawn as a background image over the face.
-// These are opaque colours mixed over the neutral surface below, not see-through layers. A status or category chip never
+// Hover and press on a neutral chip that is off use fill-hover and fill-pressed, drawn as a background image over the face.
+// These are opaque colours mixed over the neutral surface below, not see-through layers, so an on chip never takes them: they
+// would cover the ink under its paper text. It keeps its ink, like every selected item. A status or category chip never
 // takes them (they would hide the hue): a status chip shows the tone's wash-hover and wash-pressed faces, a soft category
 // chip its face-hover and face-pressed (toneStates in the token source: the face mixed toward its ink, so the hue stays),
 // an outline category chip the tint of its own text. Only interactive chips (buttons) react to the pointer.
@@ -123,20 +124,20 @@ export const chipVariants: VariantFn<ChipVariantAxes> = cva(
           'text-info-text shadow-[inset_0_0_0_1px_var(--color-info-edge)] aria-pressed:not-disabled:bg-info-wash aria-pressed:not-disabled:shadow-[inset_0_0_0_1.5px_var(--color-info)] aria-pressed:not-disabled:focus-visible:shadow-none',
       },
 
-      // Hover and press exist only on interactive chips (buttons). A neutral chip takes the neutral fills as background
-      // images, so an on chip keeps its ink under them; a status chip takes its tone's wash states; a category chip takes
+      // Hover and press exist only on interactive chips (buttons). A neutral chip that is off takes the neutral fills
+      // as background images; on, it keeps its ink (the fills are opaque and would cover it); a status chip takes its tone's wash states; a category chip takes
       // its face states from chipCategoryClass.
       {
         interactive: true,
         tone: 'neutral',
         className:
-          'hover:bg-[linear-gradient(var(--color-fill-hover),var(--color-fill-hover))] active:bg-[linear-gradient(var(--color-fill-pressed),var(--color-fill-pressed))]',
+          'not-aria-pressed:hover:bg-[linear-gradient(var(--color-fill-hover),var(--color-fill-hover))] not-aria-pressed:active:bg-[linear-gradient(var(--color-fill-pressed),var(--color-fill-pressed))]',
       },
       {
         interactive: true,
         variant: ['soft', 'outline'],
         tone: 'neutral',
-        className: 'hover:text-text',
+        className: 'not-aria-pressed:hover:text-text',
       },
       {
         interactive: true,
