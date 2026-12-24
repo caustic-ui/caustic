@@ -47311,6 +47311,12 @@
             "center"
           ]
         },
+        "alignParts": {
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "description": "Lines up the parts of the items across the row, so a description that wraps in one Card moves the next part in all of them. The items are the direct children and have the same 2 to 6 parts in the same order; use asChild on a Card for an li or an article instead of a wrapper. Columns share the width and align does not apply. Stacked items look the same as without it."
+        },
         "children": {
           "type": "ReactNode",
           "required": false,
@@ -47359,6 +47365,12 @@
               "start",
               "center"
             ]
+          },
+          "alignParts": {
+            "type": "boolean",
+            "default": false,
+            "required": false,
+            "description": "Lines up the parts of the items across the row, so a description that wraps in one Card moves the next part in all of them. The items are the direct children and have the same 2 to 6 parts in the same order; use asChild on a Card for an li or an article instead of a wrapper. Columns share the width and align does not apply. Stacked items look the same as without it."
           },
           "children": {
             "type": "ReactNode",
@@ -47438,6 +47450,15 @@
           "default": "true",
           "description": "Toggles equal flex sharing across direct children.",
           "owner": "root"
+        },
+        "alignParts": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "description": "Puts the parts of all items on shared rows.",
+          "owner": "root"
         }
       },
       "parts": [],
@@ -47478,6 +47499,11 @@
           "id": "containerAware",
           "title": "ContainerAware",
           "code": "<div className=\"flex w-full flex-col gap-24\">\n  <div className=\"w-full max-w-dialog-lg rounded-lg border border-border-subtle bg-bg-sunken p-12\">\n    <Switcher threshold=\"sm\" gap=\"md\">\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Wide container</CardTitle>\n            <CardDescription>\n              Container exceeds 480px so items align in a row.\n            </CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Companion pane</CardTitle>\n            <CardDescription>Shares width equally with its sibling.</CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n    </Switcher>\n  </div>\n  <div className=\"w-full max-w-popover-md rounded-lg border border-border-subtle bg-bg-sunken p-12\">\n    <Switcher threshold=\"sm\" gap=\"md\">\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Narrow container</CardTitle>\n            <CardDescription>Same Switcher stacks automatically below 480px.</CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n      <Card>\n        <CardHeader>\n          <CardHeading>\n            <CardTitle>Stacked pane</CardTitle>\n            <CardDescription>No viewport media query required.</CardDescription>\n          </CardHeading>\n        </CardHeader>\n      </Card>\n    </Switcher>\n  </div>\n</div>"
+        },
+        {
+          "id": "alignedParts",
+          "title": "AlignedParts",
+          "code": "<Switcher threshold=\"sm\" alignParts>\n  {[\n    { name: 'Solo', about: 'For one person.', price: '$0', items: ['1 project'] },\n    {\n      name: 'Team',\n      about: 'For a group that ships together and needs shared projects and roles.',\n      price: '$12',\n      items: ['20 projects', 'Shared roles', 'Logs kept for 30 days'],\n    },\n    {\n      name: 'Company',\n      about: 'For several teams under one account.',\n      price: '$30',\n      items: ['Any number of projects', 'Single sign-on'],\n    },\n  ].map((plan) => (\n    <Card key={plan.name}>\n      <CardHeader>\n        <CardHeading>\n          <CardTitle as=\"h3\">{plan.name}</CardTitle>\n          <CardDescription>{plan.about}</CardDescription>\n        </CardHeading>\n      </CardHeader>\n      <p className=\"text-stat tabular-nums text-text\">{plan.price}</p>\n      <CardBody>\n        <ul className=\"grid gap-text-rows\">\n          {plan.items.map((item) => (\n            <li key={item}>{item}</li>\n          ))}\n        </ul>\n      </CardBody>\n      <CardFooter footer=\"divided\">\n        <Button variant=\"soft\">Choose {plan.name}</Button>\n      </CardFooter>\n    </Card>\n  ))}\n</Switcher>"
         }
       ]
     },
