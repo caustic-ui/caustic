@@ -63,6 +63,13 @@ export const archetype: SectionArchetype = {
       gap: 'page-sections',
       note: 'What the product can do stands above what each plan includes.',
     },
+    {
+      with: 'stacked-section-page',
+      slot: 'body-sections',
+      relation: 'nest-inside',
+      boundary: 'surface-shift',
+      note: 'On a landing page the tray stands between the proof and the plans.',
+    },
   ],
   layout: {
     kind: 'grid',

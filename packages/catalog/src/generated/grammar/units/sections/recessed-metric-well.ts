@@ -71,6 +71,13 @@ export const archetype: SectionArchetype = {
       boundary: 'pane-hairline',
       note: 'The figures fill the stage of a product shell when its metrics are open.',
     },
+    {
+      with: 'stacked-section-page',
+      slot: 'body-sections',
+      relation: 'nest-inside',
+      boundary: 'surface-shift',
+      note: 'On a public page the row of figures alone stands after the opening, as proof of its claim.',
+    },
   ],
   layout: {
     kind: 'stack',

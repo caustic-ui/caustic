@@ -65,6 +65,13 @@ export const archetype: SectionArchetype = {
       gap: 'page-sections',
       note: 'The chapter names the problem, and the options that solve it stand below.',
     },
+    {
+      with: 'stacked-section-page',
+      slot: 'opening',
+      relation: 'nest-inside',
+      boundary: 'space-only',
+      note: 'The chapter opens a public page with its claim and its one solid action. Later chapters of the same page explain one feature each.',
+    },
   ],
   layout: {
     kind: 'split',

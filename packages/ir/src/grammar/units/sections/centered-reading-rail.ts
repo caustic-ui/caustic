@@ -69,6 +69,13 @@ export const archetype: SectionArchetype = {
       gap: 'divider',
       note: 'A few settings follow a long brief below one hairline.',
     },
+    {
+      with: 'stacked-section-page',
+      slot: 'body-sections',
+      relation: 'nest-inside',
+      boundary: 'space-only',
+      note: 'On an about page the story reads as prose after the opening.',
+    },
   ],
   layout: {
     kind: 'stack',

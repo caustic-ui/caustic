@@ -1345,11 +1345,16 @@ void describe('the shipped frames, sections and modules', () => {
   const lib = { archetypes: UNIT_ARCHETYPES, jobs };
   const byId = new Map(UNIT_ARCHETYPES.map((a) => [a.id, a]));
 
+  const idsIn = (host: UnitArchetype, slot: string) =>
+    slotFits(lib, host)
+      .filter((f) => f.slot === slot)
+      .map((f) => f.id);
+
   void it('breaks no rule, against components that exist', () => {
     assert.deepEqual(unitProblems(lib), []);
   });
 
-  void it('keeps every id of the zone blueprints, four of them as frames', () => {
+  void it('keeps every id of the zone blueprints, four of them as frames, and adds one frame', () => {
     const missing = catalog.archetypes.filter((a) => !byId.has(a.id)).map((a) => a.id);
     assert.deepEqual(missing, []);
     assert.deepEqual(
@@ -1359,10 +1364,41 @@ void describe('the shipped frames, sections and modules', () => {
         'master-detail-split',
         'sticky-rail-workspace',
         'centered-focus-stage',
+        'stacked-section-page',
       ],
     );
     const oldIds = new Set(catalog.archetypes.map((a) => a.id));
-    for (const a of UNIT_ARCHETYPES) assert.equal(a.unit === 'module', !oldIds.has(a.id), a.id);
+    assert.deepEqual(
+      UNIT_ARCHETYPES.filter((a) => a.unit !== 'module' && !oldIds.has(a.id)).map((a) => a.id),
+      ['stacked-section-page'],
+    );
+    for (const a of UNIT_ARCHETYPES)
+      if (a.unit === 'module') assert.ok(!oldIds.has(a.id), `${a.id} was a zone blueprint`);
+  });
+
+  void it('stacks sections in a public page that scrolls as a document, and work in a product shell', () => {
+    const page = byId.get('stacked-section-page');
+    const shell = byId.get('contextual-product-shell');
+    assert.ok(page?.unit === 'frame' && shell?.unit === 'frame');
+    assert.equal(page.scrollModel, 'document');
+    assert.equal(idsIn(page, 'opening')[0], 'asymmetric-narrative-chapter');
+    assert.deepEqual(idsIn(page, 'closing'), ['closing-invitation', 'credential-entry-surface']);
+    const body = idsIn(page, 'body-sections');
+    // Settings and figures also stack on the stage of the shell; a collection to manage and a chat stand only there.
+    for (const id of ['filterable-collection-index', 'threaded-prompt-stream']) {
+      assert.ok(!body.includes(id), `${id} is work, not a part of a public page`);
+      assert.ok(idsIn(shell, 'work-stage').includes(id));
+    }
+    // Sections that name each other as neighbours can both stand on the page, so the order in their notes can be used.
+    const onPage = new Set([...idsIn(page, 'opening'), ...body]);
+    for (const id of [
+      'asymmetric-narrative-chapter',
+      'concentric-bento-tray',
+      'pinned-footer-comparison-grid',
+    ])
+      for (const mix of byId.get(id)?.mixes ?? [])
+        if (mix.relation === 'stack-band')
+          assert.ok(onPage.has(mix.with ?? ''), `${id}: ${mix.with ?? ''}`);
   });
 
   void it('has no slot that takes an archetype whose boxes clash with the ones around it', () => {

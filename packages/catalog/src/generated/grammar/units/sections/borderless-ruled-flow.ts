@@ -71,6 +71,13 @@ export const archetype: SectionArchetype = {
       gap: 'divider',
       note: 'The form fills the main column while a summary stays in view beside it.',
     },
+    {
+      with: 'stacked-section-page',
+      slot: 'body-sections',
+      relation: 'nest-inside',
+      boundary: 'space-only',
+      note: 'On a public page the topics answer what people still ask after the plans.',
+    },
   ],
   layout: {
     kind: 'stack',

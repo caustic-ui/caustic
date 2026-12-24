@@ -54,7 +54,7 @@ export const archetype: SectionArchetype = {
       relation: 'stack-band',
       boundary: 'surface-shift',
       gap: 'page-sections',
-      note: 'A tray of features follows for people who want to know more before they choose.',
+      note: 'On a pricing page the plans come first, and a tray of features follows for people who want to know more. On a landing page the tray comes first.',
     },
     {
       with: 'recessed-metric-well',
@@ -62,6 +62,13 @@ export const archetype: SectionArchetype = {
       boundary: 'surface-shift',
       gap: 'page-sections',
       note: 'What the person uses now stands above the plans that would hold it.',
+    },
+    {
+      with: 'stacked-section-page',
+      slot: 'body-sections',
+      relation: 'nest-inside',
+      boundary: 'space-only',
+      note: 'On a landing page the plans come after the features and before the last invitation.',
     },
   ],
   layout: {
