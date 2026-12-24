@@ -196,8 +196,11 @@ export function layoutComponent(
 ): string | undefined {
   // The shell brings its bar, its panes and their scrolling.
   if (inside === 'app-shell') return undefined;
-  if (outer && a.unit === 'frame' && node.kind !== 'split')
-    return a.scrollModel === 'viewport-stage' ? 'cover' : 'app-shell';
+  if (outer && a.unit === 'frame' && node.kind !== 'split') {
+    if (a.scrollModel === 'viewport-stage') return 'cover';
+    // A frame that scrolls as a document is a page: its sections bring their own width.
+    return a.scrollModel === 'independent-panes' ? 'app-shell' : undefined;
+  }
   // It holds two regions; three panes are a grid of their own.
   if (node.kind === 'split') return node.children.length === 2 ? 'split-layout' : undefined;
   if (node.kind === 'grid') {

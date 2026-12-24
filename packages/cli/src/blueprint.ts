@@ -414,7 +414,7 @@ function slotLine(s: BlueprintSlot): string {
   const facts = [
     s.optional ? 'optional' : '',
     s.whenEmpty ? WHEN_EMPTY[s.whenEmpty] : '',
-    s.classes,
+    s.classes && s.count && s.count.typical > 1 ? `each ${s.classes}` : s.classes,
     ...s.notes,
     s.use ? `[${s.use}]` : '',
   ].filter(Boolean);
