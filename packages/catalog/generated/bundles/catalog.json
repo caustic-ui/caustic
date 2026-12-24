@@ -22040,7 +22040,8 @@
       "consider": [],
       "guidance": [
         "lg opens a page, md a section, sm a list group; pick headingLevel from the page outline, not the size.",
-        "Keep to one action on the right, such as See all, Add or a filter."
+        "Keep to one action on the right, such as See all, Add or a filter.",
+        "Leave the narrow layout to the header: an action that does not fit beside the title goes under the description."
       ],
       "labelRequired": false,
       "flags": {
@@ -22063,7 +22064,7 @@
           "action": {
             "type": "ReactNode",
             "required": false,
-            "description": "One action on the right, on the title baseline."
+            "description": "One action on the right of the title. When it does not fit beside a 160px title it goes under the description."
           },
           "count": {
             "type": "ReactNode",
@@ -22073,7 +22074,7 @@
           "description": {
             "type": "ReactNode",
             "required": false,
-            "description": "One sentence under the title row."
+            "description": "One sentence under the title."
           },
           "divided": {
             "type": "boolean",

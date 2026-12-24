@@ -51,5 +51,19 @@ export const fixture: Fixture = defineFixture({
         />
       </div>
     ),
+    narrow: () => (
+      <div className="w-full max-w-popover-md">
+        <SectionHeader
+          size="md"
+          title="Projects"
+          description="Everything your team is designing, newest first."
+          action={
+            <Button size="sm" iconStart={<Plus />}>
+              New project
+            </Button>
+          }
+        />
+      </div>
+    ),
   },
 });

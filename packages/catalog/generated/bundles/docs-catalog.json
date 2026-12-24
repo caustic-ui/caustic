@@ -40933,7 +40933,8 @@
       "consider": [],
       "guidance": [
         "lg opens a page, md a section, sm a list group; pick headingLevel from the page outline, not the size.",
-        "Keep to one action on the right, such as See all, Add or a filter."
+        "Keep to one action on the right, such as See all, Add or a filter.",
+        "Leave the narrow layout to the header: an action that does not fit beside the title goes under the description."
       ],
       "labelRequired": false,
       "import": "import { SectionHeader, SectionHeaderLink } from '@caustic-ui/react';",
@@ -40950,7 +40951,7 @@
         "action": {
           "type": "ReactNode",
           "required": false,
-          "description": "One action on the right, on the title baseline."
+          "description": "One action on the right of the title. When it does not fit beside a 160px title it goes under the description."
         },
         "count": {
           "type": "ReactNode",
@@ -40960,7 +40961,7 @@
         "description": {
           "type": "ReactNode",
           "required": false,
-          "description": "One sentence under the title row."
+          "description": "One sentence under the title."
         },
         "divided": {
           "type": "boolean",
@@ -41006,7 +41007,7 @@
           "action": {
             "type": "ReactNode",
             "required": false,
-            "description": "One action on the right, on the title baseline."
+            "description": "One action on the right of the title. When it does not fit beside a 160px title it goes under the description."
           },
           "count": {
             "type": "ReactNode",
@@ -41016,7 +41017,7 @@
           "description": {
             "type": "ReactNode",
             "required": false,
-            "description": "One sentence under the title row."
+            "description": "One sentence under the title."
           },
           "divided": {
             "type": "boolean",
@@ -41102,10 +41103,17 @@
           "optional": false
         },
         {
+          "slot": "row",
+          "dataSlot": "section-header-row",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
           "slot": "text",
           "dataSlot": "section-header-text",
           "el": "div",
-          "parent": "root",
+          "parent": "row",
           "optional": false
         },
         {
@@ -41116,17 +41124,10 @@
           "optional": true
         },
         {
-          "slot": "row",
-          "dataSlot": "section-header-row",
-          "el": "div",
-          "parent": "text",
-          "optional": false
-        },
-        {
           "slot": "heading",
           "dataSlot": "section-header-heading",
           "el": "div",
-          "parent": "row",
+          "parent": "text",
           "optional": false
         },
         {
@@ -41151,17 +41152,17 @@
           "optional": true
         },
         {
-          "slot": "action",
-          "dataSlot": "section-header-action",
-          "el": "div",
-          "parent": "row",
-          "optional": true
-        },
-        {
           "slot": "description",
           "dataSlot": "section-header-description",
           "el": "span",
           "parent": "text",
+          "optional": true
+        },
+        {
+          "slot": "action",
+          "dataSlot": "section-header-action",
+          "el": "div",
+          "parent": "row",
           "optional": true
         },
         {
@@ -41185,7 +41186,8 @@
         "labelRequired": false,
         "notes": [
           "The title is a real heading; pick headingLevel from the page outline, not from size.",
-          "The action must keep its own accessible name."
+          "The action must keep its own accessible name.",
+          "The action comes after the description in the DOM, so Tab and screen readers meet title, description, action at every width."
         ]
       },
       "flags": {
@@ -41200,6 +41202,11 @@
           "id": "sizes",
           "title": "Sizes",
           "code": "<div className=\"grid w-full gap-28\">\n  <SectionHeader\n    size=\"lg\"\n    title=\"Projects\"\n    headingLevel={1}\n    description=\"Everything your team is designing, newest first.\"\n    action={\n      <Button size=\"sm\" iconStart={<Plus />}>\n        New project\n      </Button>\n    }\n  />\n  <SectionHeader\n    size=\"md\"\n    eyebrow=\"Recommended\"\n    title=\"Start from a theme\"\n    description=\"Prebuilt themes pass AA in light and dark.\"\n    action={<SectionHeaderLink href=\"#\">See all</SectionHeaderLink>}\n  />\n  <SectionHeader\n    divided\n    title=\"Recent sessions\"\n    headingLevel={3}\n    description=\"Agent work from the last 7 days.\"\n    action={\n      <SegmentedControl size=\"xs\" aria-label=\"Sessions\" defaultValue=\"all\">\n        <SegmentedControlItem value=\"all\">All</SegmentedControlItem>\n        <SegmentedControlItem value=\"mine\">Mine</SegmentedControlItem>\n      </SegmentedControl>\n    }\n  />\n</div>"
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow",
+          "code": "<div className=\"w-full max-w-popover-md\">\n  <SectionHeader\n    size=\"md\"\n    title=\"Projects\"\n    description=\"Everything your team is designing, newest first.\"\n    action={\n      <Button size=\"sm\" iconStart={<Plus />}>\n        New project\n      </Button>\n    }\n  />\n</div>"
         }
       ]
     },
