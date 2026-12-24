@@ -99,7 +99,7 @@ const TEXT: Readonly<Record<TextJob, () => JSX.Element>> = {
 
 const pill = (solid: boolean, w = 36) => (
   <span
-    className={`inline-flex h-24 w-fit shrink-0 items-center justify-center rounded-full px-12 ${solid ? 'bg-text' : 'shadow-edge-strong'}`}
+    className={`inline-flex h-24 w-fit max-w-full min-w-0 items-center justify-center rounded-full px-12 ${solid ? 'bg-text' : 'shadow-edge-strong'}`}
   >
     <Bar w={w} ink={solid ? 'inverse' : 'mid'} h={5} />
   </span>
@@ -476,14 +476,13 @@ const leadIndex = (slot: SlotNode, n: number): number | undefined => {
 };
 
 /** `×3, 2–4`, as the caption of a slot that repeats. */
-const countMark = ({ count }: SlotNode): string => {
+export const countMark = ({ count }: SlotNode): string => {
   if (!count) return '';
   const { min, typical, max } = count;
   return `×${typical}, ${max === undefined ? `${min}+` : `${min}–${max}`}`;
 };
 
-function Caption({ slot, item, leads }: { slot: SlotNode; item: number; leads: boolean }) {
-  const first = item === 0;
+function Caption({ slot, first, leads }: { slot: SlotNode; first: boolean; leads: boolean }) {
   const focal = slot.emphasis === 'focal';
   return (
     <span className="flex h-16 max-w-full min-w-0 shrink-0 items-center gap-8 font-ui text-caption whitespace-nowrap">
@@ -566,6 +565,8 @@ function SlotView({ host, slot, gap, scene }: NodeProps & { slot: SlotNode }): J
           chosen ? 'rounded-sm bg-fill-selected' : '',
           slot.span === 2 ? '@min-[36rem]/fig:col-span-2' : '',
           scene.parent === 'grid' ? 'h-full' : '',
+          // In one column the option that leads comes first.
+          scene.parent === 'grid' && i === leading ? '@max-[36rem]/fig:order-first' : '',
           isPane(slot) && host.unit === 'frame' ? 'h-full' : '',
         ].join(' ')}
         style={{
@@ -577,7 +578,7 @@ function SlotView({ host, slot, gap, scene }: NodeProps & { slot: SlotNode }): J
         {caption ? <Outline slot={slot} /> : null}
         {caption ? (
           <span className="mb-8 flex min-w-0">
-            <Caption slot={slot} item={i} leads={i === leading} />
+            <Caption slot={slot} first={i === (leading ?? 0)} leads={i === leading} />
           </span>
         ) : null}
         <Part
@@ -599,7 +600,7 @@ function SlotView({ host, slot, gap, scene }: NodeProps & { slot: SlotNode }): J
       {named ? (
         <>
           <Outline slot={slot} />
-          <Caption slot={slot} item={0} leads={false} />
+          <Caption slot={slot} first leads={false} />
         </>
       ) : null}
       <div
@@ -616,7 +617,7 @@ function Outline({ slot }: { slot: SlotNode }): JSX.Element {
   return (
     <span
       aria-hidden
-      className={`pointer-events-none absolute rounded-sm border ${isPane(slot) ? 'inset-4' : '-inset-6'} ${slot.optional ? 'border-dashed' : ''} ${slot.emphasis === 'focal' ? 'border-text-tertiary' : 'border-border-strong'}`}
+      className={`pointer-events-none absolute rounded-sm border ${isPane(slot) ? 'inset-2' : '-inset-6'} ${slot.optional ? 'border-dashed' : ''} ${slot.emphasis === 'focal' ? 'border-text-tertiary' : 'border-border-strong'}`}
     />
   );
 }
@@ -677,6 +678,7 @@ function Node({
         tracks && !fixed ? 'grid-cols-[var(--tracks)]' : '',
         box.className,
         root ? 'w-full flex-1' : '',
+        root && scene.path.length === 1 ? 'mx-auto' : '',
         stage ? 'before:flex-[2] after:flex-[3]' : '',
         node.kind === 'split' && host.unit === 'frame' ? 'min-h-0 flex-1' : '',
       ].join(' ')}
@@ -775,7 +777,8 @@ export function ArchetypeFigure({
 
 /** The same drawing without names, as a small picture: the layout of a wide window, scaled to the width it is given. */
 export function ArchetypeThumbnail({ archetype: a }: { archetype: UnitArchetype }): JSX.Element {
-  const wide = a.unit === 'module' ? 520 : 960;
+  // A frame is drawn 35rem high, which is its width over 1.6.
+  const wide = { frame: 896, section: 960, module: 520 }[a.unit];
   return (
     <span aria-hidden className="@container/thumb relative block aspect-[16/10] overflow-hidden">
       <span

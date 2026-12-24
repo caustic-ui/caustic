@@ -32,7 +32,7 @@ import {
   type SlotNode,
   type UnitArchetype,
 } from '../archetype-data.ts';
-import { ArchetypeFigure, ArchetypeThumbnail } from '../archetype-figure.tsx';
+import { ArchetypeFigure, ArchetypeThumbnail, countMark } from '../archetype-figure.tsx';
 import { componentIds, isPublicComponent } from '../data.ts';
 import { hrefFor } from '../router.ts';
 import { Bullets, Page, PageHeader, Section } from '../ui.tsx';
@@ -95,7 +95,7 @@ function ArchetypeLink({ archetype: a }: { archetype: UnitArchetype }): JSX.Elem
       href={hrefFor.archetype(a.id)}
       className="group grid min-w-0 content-start gap-12 rounded-lg no-underline"
     >
-      <span className="block overflow-hidden rounded-lg bg-bg shadow-edge-strong transition-shadow duration-quick group-hover:shadow-md">
+      <span className="relative block overflow-hidden rounded-lg bg-bg after:absolute after:inset-0 after:rounded-lg after:shadow-edge-strong after:transition-colors after:duration-quick group-hover:after:bg-fill-inverse">
         <ArchetypeThumbnail archetype={a} />
       </span>
       <span className="grid gap-4">
@@ -140,7 +140,13 @@ export function ArchetypesPage(): JSX.Element {
               </SegmentedControlItem>
             ))}
           </SegmentedControl>
-          <Select size="sm" aria-label="Family" value={family} onValueChange={setFamily}>
+          <Select
+            size="sm"
+            aria-label="Family"
+            className="w-200"
+            value={family}
+            onValueChange={setFamily}
+          >
             <SelectOption value="all">All families</SelectOption>
             {FAMILIES.map((f) => (
               <SelectOption key={f} value={f}>
@@ -175,7 +181,7 @@ export function ArchetypesPage(): JSX.Element {
           {units.map((u) => {
             const items = shown.filter((a) => a.unit === u);
             return items.length > 0 ? (
-              <Section key={u} id={u} title={PLURAL[u]} description={UNIT_TEXT[u].meaning}>
+              <Section key={u} id={u} title={PLURAL[u]}>
                 <div className="grid gap-x-columns gap-y-sections min-[600px]:grid-cols-2 min-[1100px]:grid-cols-3">
                   {items.map((a) => (
                     <ArchetypeLink key={a.id} archetype={a} />
@@ -193,8 +199,8 @@ export function ArchetypesPage(): JSX.Element {
 // ───────────────────────── One archetype
 
 function PickName({ pick }: { pick: Pick }): JSX.Element {
-  if (pick.kind === 'text') return <>{pick.id} text</>;
-  if (pick.kind === 'none') return <>{words(pick.id)}</>;
+  if (pick.kind === 'text') return <>{capital(pick.id)} text</>;
+  if (pick.kind === 'none') return <>{capital(words(pick.id))}</>;
   if (pick.kind === 'component')
     return isPublicComponent(pick.id) ? (
       <a href={hrefFor.component(pick.id)} className={LINK}>
@@ -458,8 +464,8 @@ function Legend({ archetype: a }: { archetype: UnitArchetype }): JSX.Element {
       ) : null}
       {sample ? (
         <li className="flex items-center gap-8">
-          <span className="tabular-nums text-text-tertiary">×3, 2–4</span>
-          usually three, from two to four
+          <span className="tabular-nums text-text-tertiary">{countMark(sample)}</span>
+          {countWords(sample)}
         </li>
       ) : null}
     </ul>
@@ -513,12 +519,13 @@ export function ArchetypePage({ id }: { id: string }): JSX.Element | null {
         <PageHeader
           eyebrow={
             <>
-              <Button asChild size="xs" variant="ghost">
-                <a href={hrefFor.archetypes}>
-                  <ArrowLeft />
-                  Archetypes
-                </a>
-              </Button>
+              <a
+                href={hrefFor.archetypes}
+                className="inline-flex items-center gap-icon-text text-text-secondary no-underline hover:text-text"
+              >
+                <ArrowLeft className="size-icon-small" />
+                Archetypes
+              </a>
               <Badge>{a.unit}</Badge>
               <span>{words(a.family)}</span>
             </>
