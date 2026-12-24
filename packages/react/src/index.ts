@@ -49,7 +49,6 @@ export * from './components/combobox/index.ts';
 export * from './components/command-palette/index.ts';
 export * from './components/composer/index.ts';
 export * from './components/constraints-control/index.ts';
-export * from './components/context-analytics/index.ts';
 export * from './components/copy-line/index.ts';
 export * from './components/corner-radius/index.ts';
 export * from './components/cover/index.ts';

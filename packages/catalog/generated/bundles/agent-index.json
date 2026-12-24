@@ -2881,7 +2881,6 @@
         "message",
         "menu",
         "popover",
-        "context-analytics",
         "chip"
       ],
       "consider": [
@@ -2921,32 +2920,6 @@
         {
           "id": "position-size",
           "when": "editing the frame position and size themselves"
-        }
-      ]
-    },
-    "context-analytics": {
-      "id": "context-analytics",
-      "name": "ContextAnalytics",
-      "scope": "core",
-      "category": "agent",
-      "intent": "Show how much of the model context window a session uses, per round and by what fills it.",
-      "keywords": [
-        "token usage",
-        "context window",
-        "token budget",
-        "usage chart",
-        "quota",
-        "context breakdown"
-      ],
-      "pairs": [
-        "composer",
-        "popover",
-        "card"
-      ],
-      "consider": [
-        {
-          "id": "progress",
-          "when": "a single bar of how full the window is will do"
         }
       ]
     },

@@ -36,7 +36,6 @@ import { fixture as combobox } from './components/combobox/combobox.fixture.tsx'
 import { fixture as commandPalette } from './components/command-palette/command-palette.fixture.tsx';
 import { fixture as composer } from './components/composer/composer.fixture.tsx';
 import { fixture as constraintsControl } from './components/constraints-control/constraints-control.fixture.tsx';
-import { fixture as contextAnalytics } from './components/context-analytics/context-analytics.fixture.tsx';
 import { fixture as copyLine } from './components/copy-line/copy-line.fixture.tsx';
 import { fixture as cornerRadius } from './components/corner-radius/corner-radius.fixture.tsx';
 import { fixture as cover } from './components/cover/cover.fixture.tsx';
@@ -157,7 +156,6 @@ export const fixtures: Record<string, Fixture> = {
   'command-palette': commandPalette,
   composer: composer,
   'constraints-control': constraintsControl,
-  'context-analytics': contextAnalytics,
   'copy-line': copyLine,
   'corner-radius': cornerRadius,
   cover: cover,

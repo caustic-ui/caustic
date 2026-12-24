@@ -232,7 +232,6 @@ const TAXONOMY_DEFS: readonly TaxonomyDef[] = [
       'agent-request',
       'activity-tree',
       'code-diff',
-      'context-analytics',
       'system-row',
     ],
   },

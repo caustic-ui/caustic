@@ -13,7 +13,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'omnibox',
     'chat box',
   ],
-  pairs: ['message', 'menu', 'popover', 'context-analytics', 'chip'],
+  pairs: ['message', 'menu', 'popover', 'chip'],
   consider: [
     { id: 'textarea', when: 'the text is a plain multi-line form field with no agent around it' },
     { id: 'input', when: 'a single-line question or search is enough' },
