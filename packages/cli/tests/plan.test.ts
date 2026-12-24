@@ -100,6 +100,62 @@ void describe('planFor', () => {
     assert.equal(mixed.transitions[0]?.relation, 'stack-band');
   });
 
+  void it('says that no archetype covers a requirement and lists similar ones apart', () => {
+    for (const requirement of [
+      'kanban board for issues',
+      'map with store locations',
+      'rich text document editor',
+      'candlestick trading chart',
+      'drag and drop calendar',
+      '칸반 보드',
+    ]) {
+      const plan = planFor(catalog, requirement);
+      assert.deepEqual(plan.archetypes, [], requirement);
+      assert.deepEqual(plan.transitions, [], requirement);
+      assert.ok(plan.near.length <= 3, requirement);
+      assert.ok(
+        plan.near.every((a) => a.mentions.length > 0),
+        requirement,
+      );
+      assert.ok(!plan.next.some((n) => n.includes('compose')), requirement);
+      const printed = planLines(plan).join('\n');
+      assert.match(printed, /archetypes: none covers this requirement/);
+      assert.equal(
+        printed.includes('similar, but does not cover this requirement:'),
+        plan.near.length > 0,
+        requirement,
+      );
+    }
+    const kanban = planFor(catalog, 'kanban board for issues');
+    const shell = kanban.near.find((a) => a.id === 'contextual-product-shell');
+    assert.deepEqual(shell?.mentions, ['kanban', 'board']);
+    assert.deepEqual(shell?.lacks, ['issues']);
+  });
+
+  void it('keeps short requirements and the sample queries of every archetype answered', () => {
+    for (const [requirement, id] of [
+      ['login screen', 'credential-entry-surface'],
+      ['login', 'credential-entry-surface'],
+      ['billing history table', 'filterable-collection-index'],
+      ['settings', 'borderless-ruled-flow'],
+    ] as const) {
+      const plan = planFor(catalog, requirement);
+      assert.ok(
+        plan.archetypes.slice(0, 3).some((a) => a.id === id),
+        `${requirement}: ${plan.archetypes.map((a) => a.id).join(', ') || 'none'}`,
+      );
+      assert.deepEqual(plan.near, [], requirement);
+    }
+    for (const a of catalog.archetypes)
+      for (const query of a.sampleQueries ?? [])
+        assert.ok(
+          planFor(catalog, query)
+            .archetypes.slice(0, 3)
+            .some((p) => p.id === a.id),
+          `${a.id}: ${query}`,
+        );
+  });
+
   void it('find avoids role-boost noise and scopes studio queries without hardcoded synonym dictionaries', () => {
     const queue = find(catalog, 'review approval stage queue', { limit: 8 });
     assert.ok(!queue.results.slice(0, 5).some((r) => r.id === 'cover'));

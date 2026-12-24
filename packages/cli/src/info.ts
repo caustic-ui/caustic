@@ -19,6 +19,12 @@ import {
   type ArchetypeGraph,
   type Catalog,
 } from '@caustic-ui/catalog';
+import {
+  archetypeSources,
+  sourcesText,
+  type ArchetypeOrigins,
+  type ArchetypeSource,
+} from './origin.ts';
 import { run } from './run.ts';
 
 /** The catalog file the CLI reads: CAUSTIC_CATALOG, else the one @caustic-ui/catalog ships. */
@@ -429,6 +435,8 @@ export type Info = {
     generatedFrom: string;
     components: number;
     archetypes: number;
+    /** Where the archetypes come from, when packs are merged over the core ones. */
+    archetypeSources?: ArchetypeSource[];
     digest: string;
     path: string | undefined;
   };
@@ -455,7 +463,13 @@ export type Info = {
   } | null;
 };
 
-export function collectInfo(catalog: Catalog, catalogPath: string | undefined, cwd: string): Info {
+export function collectInfo(
+  catalog: Catalog,
+  catalogPath: string | undefined,
+  cwd: string,
+  origin: ArchetypeOrigins = {},
+): Info {
+  const sources = archetypeSources(origin);
   const packages: Info['packages'] = {};
   for (const name of PACKAGES) {
     const found = findPackage(name, cwd);
@@ -545,6 +559,7 @@ export function collectInfo(catalog: Catalog, catalogPath: string | undefined, c
       generatedFrom: catalog.generatedFrom,
       components: Object.keys(catalog.components).length,
       archetypes: catalog.archetypes?.length ?? 0,
+      ...(sources.length > 1 ? { archetypeSources: sources } : {}),
       digest:
         catalogPath && existsSync(catalogPath)
           ? `sha256:${sha256(readFileSync(catalogPath))}`
@@ -571,7 +586,7 @@ export function infoLines(i: Info): string[] {
     );
   lines.push(
     '',
-    `catalog: ${i.catalog.version}, ${i.catalog.components} components, ${i.catalog.archetypes} archetypes`,
+    `catalog: ${i.catalog.version}, ${i.catalog.components} components, ${i.catalog.archetypes} archetypes${i.catalog.archetypeSources ? ` (${sourcesText(i.catalog.archetypeSources)})` : ''}`,
     `  built from ${i.catalog.generatedFrom}`,
     `  digest ${i.catalog.digest.slice(0, 19)}${i.ir ? `, ir ${i.ir.dsFingerprint}` : ''}`,
   );

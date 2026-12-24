@@ -10,6 +10,14 @@ import {
 import { getMacroMap, macroMapLines } from './archetypes.ts';
 import { tryReadIconsBundle } from './icons.ts';
 import { graphForCatalog } from './info.ts';
+import {
+  CORE_ARCHETYPE_ORIGIN,
+  archetypeSources,
+  originLabel,
+  sourcesText,
+  type ArchetypeOrigins,
+  type ArchetypeSource,
+} from './origin.ts';
 import { run } from './run.ts';
 
 export const SCOPES: readonly (Scope | 'all')[] = [...scopes, 'all'];
@@ -36,6 +44,8 @@ export type DiscoverResult = {
   hiddenStudio: number;
   groups: DiscoverGroup[];
   totalArchetypes: number;
+  /** Where the archetypes come from, when packs are merged over the core ones. */
+  archetypeSources?: ArchetypeSource[];
   archetypeMap?: ArchetypeMacroMap | undefined;
   archetypes?: {
     id: string;
@@ -48,6 +58,7 @@ export type DiscoverResult = {
     topologyKind: string;
     zones: string[];
     bestFor: string;
+    origin: string;
   }[];
   icons?: {
     count: number;
@@ -64,6 +75,7 @@ export function discover(
   catalog: Catalog,
   opts: DiscoverOptions = {},
   graph?: ArchetypeGraph,
+  origin: ArchetypeOrigins = {},
 ): DiscoverResult {
   const scope: ScopeFilter = opts.scope ?? 'core';
   const all = Object.values(catalog.components);
@@ -111,8 +123,11 @@ export function discover(
           topologyKind: a.topology.kind,
           zones: a.zones.map((z) => z.slot),
           bestFor: a.bestFor,
+          origin: origin[a.id] ?? CORE_ARCHETYPE_ORIGIN,
         }))
       : undefined;
+
+  const sources = archetypeSources(origin);
 
   const iconsBundle = tryReadIconsBundle();
   const icons = iconsBundle
@@ -133,6 +148,7 @@ export function discover(
     hiddenStudio,
     groups,
     totalArchetypes,
+    ...(sources.length > 1 ? { archetypeSources: sources } : {}),
     ...(archetypeMap ? { archetypeMap } : {}),
     ...(archetypes ? { archetypes } : {}),
     ...(icons ? { icons } : {}),
@@ -152,6 +168,7 @@ export function discoverLines(res: DiscoverResult): string[] {
   }
   if (res.archetypeMap) {
     lines.push('', ...macroMapLines(res.archetypeMap));
+    if (res.archetypeSources) lines.push(`  from: ${sourcesText(res.archetypeSources)}`);
   }
   if (res.archetypes?.length && res.archetypes.length <= 20) {
     lines.push(
@@ -161,7 +178,7 @@ export function discoverLines(res: DiscoverResult): string[] {
     const aw = Math.max(0, ...res.archetypes.map((a) => a.id.length));
     for (const a of res.archetypes) {
       lines.push(
-        `  ${a.id.padEnd(aw)}  [${a.tier} | ${a.family} | ${a.topologyKind} | ${a.surfaceMode} | ${a.pageWidth}]  zones: ${a.zones.join(' + ')}`,
+        `  ${a.id.padEnd(aw)}  [${a.tier} | ${a.family} | ${a.topologyKind} | ${a.surfaceMode} | ${a.pageWidth}${originLabel(' | ', a.origin)}]  zones: ${a.zones.join(' + ')}`,
       );
     }
   }
