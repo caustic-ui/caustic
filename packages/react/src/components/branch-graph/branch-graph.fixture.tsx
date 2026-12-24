@@ -1,4 +1,4 @@
-import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { defineFixture, revealOnOf, type Fixture } from '../../lib/fixture.ts';
 import { Badge } from '../badge/badge.tsx';
 import {
   BranchGraph,
@@ -8,7 +8,12 @@ import {
   BranchGraphTrunk,
 } from './branch-graph.tsx';
 
-function Sample(props: Record<string, unknown>) {
+// revealOn goes to the feat/menu lane, onExpand to its folded range.
+function Sample({
+  revealOn,
+  onExpand,
+  ...props
+}: Record<string, unknown> & { onExpand?: (() => void) | undefined }) {
   return (
     <BranchGraph aria-label="Repository branches" defaultValue="a1" {...props}>
       <BranchGraphTrunk name="main" end="2 commits">
@@ -19,6 +24,7 @@ function Sample(props: Record<string, unknown>) {
         id="feat/menu"
         name="feat/menu"
         current
+        revealOn={revealOnOf(revealOn)}
         forkFrom="3c9e1f2"
         badges={
           <Badge size="xs" tone="info">
@@ -30,7 +36,7 @@ function Sample(props: Record<string, unknown>) {
       >
         <BranchGraphCommit id="wip" kind="working" title="Uncommitted changes" end="3 files" />
         <BranchGraphCommit id="a1" title="Add menu" hash="a1b2c3d" time="47m ago" />
-        <BranchGraphFold count={31} />
+        <BranchGraphFold count={31} {...(onExpand ? { onExpand } : {})} />
       </BranchGraphLane>
       <BranchGraphLane id="review" name="review" forkFrom="3c9e1f2" mergedInto="9f2a1c0" muted />
     </BranchGraph>
@@ -39,9 +45,9 @@ function Sample(props: Record<string, unknown>) {
 
 export const fixture: Fixture = defineFixture({
   id: 'branch-graph',
-  render: (props) => (
+  render: (props, parts) => (
     <div className="w-420">
-      <Sample {...props} />
+      <Sample {...props} onExpand={parts?.onExpand} />
     </div>
   ),
   examples: {
