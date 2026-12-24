@@ -61,9 +61,10 @@ const FAMILIES = [
   ...new Set(archetypes.flatMap((a) => [a.family, ...(a.secondaryFamilies ?? [])])),
 ].toSorted();
 
+const countOf = (unit: keyof typeof UNIT_TEXT): number =>
+  unit === 'component' ? componentIds.length : archetypes.filter((a) => a.unit === unit).length;
+
 function UnitGuide(): JSX.Element {
-  const count = (unit: string) =>
-    unit === 'component' ? componentIds.length : archetypes.filter((a) => a.unit === unit).length;
   const order = [...ARCHETYPE_UNITS, 'component'] as const;
   return (
     <dl className="m-0 grid gap-x-columns gap-y-sections min-[640px]:grid-cols-2 min-[1100px]:grid-cols-4">
@@ -72,7 +73,7 @@ function UnitGuide(): JSX.Element {
           <dt className="flex items-baseline justify-between gap-8 font-ui text-title-sm font-medium text-text">
             {capital(unit)}
             <span className="text-small font-normal tabular-nums text-text-tertiary">
-              {count(unit)}
+              {countOf(unit)}
             </span>
           </dt>
           <dd className="m-0 font-ui text-small text-text-secondary text-pretty">

@@ -537,10 +537,10 @@ function SlotView({ host, slot, gap, scene }: NodeProps & { slot: SlotNode }): J
   const [first] = all;
   if (!first) return null;
   // Several sections in a row are different ones, and none that stands elsewhere; items of a list are the same thing again.
-  const elsewhere = slotsIn(host.layout).flatMap((s) =>
-    s.id === slot.id ? [] : (picksOf(host, s)[0]?.id ?? []),
+  const elsewhere = new Set(
+    slotsIn(host.layout).flatMap((s) => (s.id === slot.id ? [] : (picksOf(host, s)[0]?.id ?? []))),
   );
-  const others = all.filter((p) => p.kind === 'section' && !elsewhere.includes(p.id));
+  const others = all.filter((p) => p.kind === 'section' && !elsewhere.has(p.id));
   const kinds = first.kind === 'section' && n > 1 && others.length > 0 ? others : [first];
   const chat = n > 1 && speaks(archetypeById(first.id));
   const leading = leadIndex(slot, n);

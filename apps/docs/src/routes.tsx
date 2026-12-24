@@ -145,17 +145,17 @@ const LOADERS: Readonly<Record<string, () => Promise<LoadedPage>>> = {
   },
   archetypes: () => import('./pages/archetypes.tsx').then((m) => ({ Page: m.ArchetypesPage })),
   archetype: async () => {
-    const [page, data, missing] = await Promise.all([
-      import('./pages/archetypes.tsx'),
+    const [ArchetypePage, data, DocsNotFoundPage] = await Promise.all([
+      import('./pages/archetypes.tsx').then((m) => m.ArchetypePage),
       import('./archetype-data.ts'),
-      import('./pages/not-found.tsx'),
+      import('./pages/not-found.tsx').then((m) => m.DocsNotFoundPage),
     ]);
     return {
       Page: ({ params }) =>
         data.archetypeById(params.id ?? '') ? (
-          <page.ArchetypePage key={params.id ?? ''} id={params.id ?? ''} />
+          <ArchetypePage key={params.id ?? ''} id={params.id ?? ''} />
         ) : (
-          <missing.DocsNotFoundPage />
+          <DocsNotFoundPage />
         ),
       meta: (params) => {
         const found = data.archetypeById(params.id ?? '');
