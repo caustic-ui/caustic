@@ -3227,7 +3227,7 @@
               "many": "From five options on, put them in columns of one comparison with the facts as rows.",
               "long-text": "Facts wrap, every option grows to the tallest one, and the free space stands above the actions.",
               "empty": "An option that cannot be chosen now stays in its place, with the reason where its action was.",
-              "narrow": "One column with the leading option first; the switch for all options stays above them."
+              "narrow": "One column in the same order, so the eye and the Tab key take one path. The switch for all options stays above them."
             }
           },
           "unit": "section",

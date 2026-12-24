@@ -181,7 +181,7 @@ export const archetype: SectionArchetype = {
       empty:
         'An option that cannot be chosen now stays in its place, with the reason where its action was.',
       narrow:
-        'One column with the leading option first; the switch for all options stays above them.',
+        'One column in the same order, so the eye and the Tab key take one path. The switch for all options stays above them.',
     },
   },
 };
