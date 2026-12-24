@@ -240,7 +240,7 @@ const ArchetypeZoneSchema: z.ZodType<ArchetypeZone> = z.object({
   role: z.string().min(1),
 });
 
-const ArchetypeMixRuleSchema: z.ZodType<ArchetypeMixRule> = z
+export const ArchetypeMixRuleSchema: z.ZodType<ArchetypeMixRule> = z
   .object({
     with: kebabId.optional(),
     withFamily: z.enum(ARCHETYPE_FAMILIES).optional(),
