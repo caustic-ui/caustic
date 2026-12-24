@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promptFor } from '@caustic-ui/catalog';
+import { coreArchetypes } from '../src/archetypes.ts';
 import { causticBlock } from '../src/client.ts';
 import { compactGrammar, readGrammarJson } from '../src/info.ts';
 import { planFor, planLines } from '../src/plan.ts';
@@ -101,7 +102,7 @@ void describe('generated text', () => {
     const texts = [
       promptFor(catalog, 'button')?.text ?? '',
       promptFor(catalog, 'dialog')?.text ?? '',
-      planLines(planFor(catalog, 'an analytics dashboard with filters')).join('\n'),
+      planLines(planFor(coreArchetypes(catalog), 'an analytics dashboard with filters')).join('\n'),
       causticBlock('files'),
       causticBlock('commands'),
     ];

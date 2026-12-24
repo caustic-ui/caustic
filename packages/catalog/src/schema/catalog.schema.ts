@@ -1,11 +1,15 @@
 // Catalog authoring contract and generated bundle schemas:
 // - L0: CORE_DESIGN_CONSTITUTION injected into CLAUDE.md / MCP instructions
-// - L1: agent-index.json (ultra-compact routing directory + Composition Archetypes)
-// - L2: catalog.json (routing + guidance + full exportProps for Root and Compound Sub-parts + tokens)
+// - L1: agent-index.json (one short entry per component, frame, section and module)
+// - L2: catalog.json (routing + guidance + full exportProps for Root and Compound Sub-parts + tokens + whole archetypes)
 // - Docs: docs-catalog.json (full human documentation bundle: examples, slots, keyboard, pointer, a11y notes)
 import { z } from 'zod';
-import type { CompositionDomainGrammar } from '../generated/grammar/grammar.ts';
-import { COMPONENT_JOBS, type ComponentJob } from '../generated/grammar/units/types.ts';
+import type { ArchetypeGraphNode } from '../generated/rules/archetype-graph-builder.ts';
+import {
+  COMPONENT_JOBS,
+  type ComponentJob,
+  type UnitArchetype,
+} from '../generated/grammar/units/types.ts';
 
 export const categories = [
   'primitive',
@@ -150,7 +154,14 @@ export const defineEntry = (entry: CatalogEntryInput): CatalogEntryInput => entr
 
 // ---- Generated bundles (generated/bundles/agent-index.json, catalog.json, docs-catalog.json) ----
 
-export type CatalogArchetype = CompositionDomainGrammar['archetypes'][number];
+/** A frame, a section or a module, whole: its layout, what its slots take, its mixes and its method. */
+export type CatalogArchetype = UnitArchetype;
+
+/** An archetype in short. The whole of it is in catalog.json; `caustic show <id>` prints it. */
+export type AgentIndexArchetype = Pick<
+  ArchetypeGraphNode,
+  'id' | 'name' | 'unit' | 'family' | 'places' | 'slots' | 'keywords' | 'summary' | 'bestFor'
+>;
 
 /** `values`: the string literals the type accepts; `deprecated`: the TSDoc has @deprecated or the entry note starts with
  *  "Deprecated"; `deprecatedValues`: literal values whose entry note or TSDoc says deprecated (optional). */
@@ -202,7 +213,7 @@ export type AgentIndexComponent = {
 export type AgentIndex = {
   version: string;
   generatedFrom: string;
-  archetypes: CatalogArchetype[];
+  archetypes: AgentIndexArchetype[];
   components: Record<string, AgentIndexComponent>;
 };
 

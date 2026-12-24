@@ -1984,7 +1984,7 @@ function SpacePage() {
 
           <div className="grid gap-12">
             <span className="font-ui text-small font-medium text-text">
-              {archetypes.length} Generative Composition Archetypes
+              {archetypes.length} Archetypes: frames, sections and modules
             </span>
             <div className="grid gap-12 min-[760px]:grid-cols-2">
               {archetypes.map((arch) => (
@@ -1996,7 +1996,7 @@ function SpacePage() {
                     <span className="font-ui text-body font-medium text-text">{arch.name}</span>
                     <div className="flex flex-wrap items-center gap-8">
                       <Badge size="xs" variant="outline">
-                        {arch.tier}
+                        {arch.unit}
                       </Badge>
                       <Badge size="xs" variant="outline">
                         {arch.family}
@@ -2007,58 +2007,19 @@ function SpacePage() {
                       <Badge size="xs" variant="soft">
                         {arch.density}
                       </Badge>
-                      <Badge size="xs" variant="soft">
-                        {arch.pageWidth}
-                      </Badge>
                     </div>
                   </div>
                   <p className="m-0 font-ui text-small text-text-secondary text-pretty">
                     {arch.summary}
                   </p>
                   <div className="grid gap-8 border-t border-border-subtle pt-10">
-                    <div className="flex flex-wrap gap-8">
-                      <Chip>scroll: {arch.scrollModel}</Chip>
-                      <Chip>topology: {arch.topology.kind}</Chip>
-                      <Chip>measure: {arch.measure}</Chip>
-                      <Chip>section: {arch.rhythm.sectionGap}</Chip>
-                      <Chip>block: {arch.rhythm.blockGap}</Chip>
-                      <Chip>lockup: {arch.rhythm.lockupGap}</Chip>
-                      <Chip>pad: {arch.rhythm.containerPad}</Chip>
-                      <Chip>type: {arch.typographyPairings.join(', ')}</Chip>
-                    </div>
-                    <Mono>{arch.topology.tracks}</Mono>
-                    <div className="grid gap-4">
-                      {arch.zones.map((z) => (
-                        <div key={z.slot} className="flex flex-wrap items-center gap-8">
-                          <span className="font-ui text-caption font-medium text-text">
-                            {z.slot}
-                          </span>
-                          <Chip>{z.surface}</Chip>
-                          <Chip>{z.emphasis}</Chip>
-                          <Chip>rung: {z.rung}</Chip>
-                          <Chip>pad: {z.pad}</Chip>
-                        </div>
-                      ))}
-                    </div>
-                    {arch.mixes.length > 0 && (
-                      <span className="font-ui text-caption text-text-secondary text-pretty">
-                        Mixes:{' '}
-                        {arch.mixes
-                          .map(
-                            (m: {
-                              with?: string;
-                              withFamily?: string;
-                              relation: string;
-                              boundary: string;
-                            }) =>
-                              `${m.with ?? `family:${m.withFamily ?? ''}`} (${m.relation}, ${m.boundary})`,
-                          )
-                          .join(' · ')}
-                      </span>
-                    )}
+                    <span className="font-ui text-caption text-text-secondary text-pretty">
+                      Why: {arch.method.why}
+                    </span>
                     <span className="font-ui text-caption text-text-tertiary text-pretty">
                       Best for: {arch.bestFor}
                     </span>
+                    <Mono>npx @caustic-ui/cli show {arch.id}</Mono>
                   </div>
                 </div>
               ))}

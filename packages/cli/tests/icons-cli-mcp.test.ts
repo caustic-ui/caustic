@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { iconsPath, loadIcons, type IconsBundle } from '@caustic-ui/catalog';
+import { coreArchetypes } from '../src/archetypes.ts';
 import { causticBlock } from '../src/client.ts';
 import { discover, discoverLines } from '../src/discover.ts';
 import { DEFAULT_ICON_LIMIT, queryIcons } from '../src/icons.ts';
@@ -286,7 +287,7 @@ void describe('icons surfacing across status, discover, info, and client instruc
   });
 
   void it('surfaces @caustic-ui/react/icons in discover (unit, CLI, and --json)', () => {
-    const disc = discover(catalog);
+    const disc = discover(coreArchetypes(catalog));
     assert.ok(disc.icons);
     assert.equal(disc.icons.count, 330);
     assert.equal(disc.icons.importPath, '@caustic-ui/react/icons');

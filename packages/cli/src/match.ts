@@ -1,8 +1,6 @@
 // Decides whether the archetypes picked for a request answer it, so that `plan` can say that nothing does.
-// Reads only the text every archetype has (id, name, summary, bestFor, keywords), never its zones or topology.
-import { tokenizeWords, type CatalogArchetype } from '@caustic-ui/catalog';
-
-type ArchetypeText = Pick<CatalogArchetype, 'id' | 'name' | 'summary' | 'bestFor' | 'keywords'>;
+// Reads the same text as the scores: id, name, summary, bestFor, keywords and what each slot is for.
+import { slotsOf, tokenizeWords, type UnitArchetype } from '@caustic-ui/catalog';
 
 /**
  * The share of the request, rare words counting more, that the picked archetypes have to mention together: one of three
@@ -23,7 +21,7 @@ export type RequestWords = {
   readonly all: readonly string[];
   /** The words an archetype mentions in its text. */
   mentionedBy: (id: string) => string[];
-  /** The words an archetype mentions in what it says it is (name, summary, bestFor), leaving out its keywords. */
+  /** The words an archetype mentions in what it says it is (name, summary, bestFor), leaving out its keywords and slots. */
   describedBy: (id: string) => string[];
   /** Whether archetypes that were picked for the request, the best of them with `score`, answer it. */
   answeredBy: (ids: readonly string[], score: number) => boolean;
@@ -31,7 +29,7 @@ export type RequestWords = {
 
 const stemsOf = (...texts: string[]): Set<string> => new Set(texts.flatMap(tokenizeWords));
 
-export function requestWords(archetypes: readonly ArchetypeText[], request: string): RequestWords {
+export function requestWords(archetypes: readonly UnitArchetype[], request: string): RequestWords {
   const written = new Map<string, string>();
   for (const word of request.toLowerCase().split(/[^a-z0-9]+/))
     for (const stem of tokenizeWords(word)) if (!written.has(stem)) written.set(stem, word);
@@ -39,7 +37,11 @@ export function requestWords(archetypes: readonly ArchetypeText[], request: stri
   const text = new Map(
     archetypes.map((a) => {
       const described = stemsOf(a.id, a.name, a.summary, a.bestFor);
-      return [a.id, { described, all: new Set([...described, ...stemsOf(...a.keywords)]) }];
+      const roles = slotsOf(a.layout).map(({ slot }) => slot.role);
+      return [
+        a.id,
+        { described, all: new Set([...described, ...stemsOf(...a.keywords, ...roles)]) },
+      ];
     }),
   );
   const rarity = (stem: string) => {

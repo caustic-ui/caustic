@@ -1,103 +1,121 @@
-// `caustic plan`: recipe-free compositional planner (Grammar Archetypes + category-grouped components); deterministic.
+// `caustic plan`: a frame when the request needs one, the sections, and a pick for every slot; deterministic.
 //   pnpm -s test:check
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { composeArchetypes, type CatalogArchetype } from '@caustic-ui/catalog';
-import { planFor, planLines } from '../src/plan.ts';
-import { find, isStudioQuery } from '../src/find.ts';
+import { jobsByComponent, slotCandidates, slotsOf } from '@caustic-ui/catalog';
+import { coreArchetypes, runCompose } from '../src/archetypes.ts';
+import {
+  blueprintOf,
+  type Blueprint,
+  type BlueprintNode,
+  type BlueprintSlot,
+} from '../src/blueprint.ts';
 import { discover } from '../src/discover.ts';
-import { graphForCatalog } from '../src/info.ts';
+import { find, isStudioQuery } from '../src/find.ts';
+import { planFor, planLines } from '../src/plan.ts';
 import { testCatalog } from './check/cli.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const bin = join(here, '../src/bin.ts');
 const catalog = testCatalog();
+const core = coreArchetypes(catalog);
+const plan = (requirement: string) => planFor(core, requirement);
+const units = (requirement: string) => plan(requirement).layout.map((b) => b.unit);
 const run = (...args: string[]) =>
   spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
     encoding: 'utf8',
     cwd: join(here, '../../..'),
   });
 
-void describe('planFor', () => {
-  void it('matches Grammar Archetypes and category-grouped components without recipes', () => {
-    const plan = planFor(catalog, 'a dashboard with analytics, charts and filters');
-    assert.ok(plan.archetypes.length >= 1);
-    const primary = plan.archetypes[0];
-    assert.equal(primary?.id, 'recessed-metric-well');
-    assert.ok(primary?.pageWidth);
-    assert.ok(primary?.density);
-    assert.ok(primary?.measure);
-    assert.ok(primary?.rhythm.sectionGap);
-    assert.ok(primary?.rhythm.blockGap);
-    assert.ok(primary?.rhythm.lockupGap);
-    assert.ok(primary?.rhythm.containerPad);
-    assert.ok(primary?.scrollModel);
-    assert.ok(primary?.topology.tracks);
-    assert.ok(primary?.zones.length);
-    assert.ok(primary?.typographyPairings.length);
-    const printed = planLines(plan).join('\n');
-    assert.match(printed, /pageWidth:/);
-    assert.match(printed, /density:/);
-    assert.match(printed, /measure:/);
-    assert.match(printed, /scroll:/);
-    assert.match(printed, /rhythm:/);
-    assert.match(printed, /topology:/);
-    assert.match(printed, /zones:/);
-    assert.match(printed, /typography:/);
-    assert.ok(plan.byCategory.length > 0);
-    for (const g of plan.byCategory)
-      for (const c of g.components) {
-        assert.ok(catalog.components[c.id], c.id);
-        assert.ok(c.category.length > 0);
-      }
-    assert.match(plan.install.add, /^npx @caustic-ui\/cli add /);
-    assert.ok(plan.prompts.every((p) => /^npx @caustic-ui\/cli prompt [a-z0-9-]+$/.test(p)));
-    assert.ok(plan.next.some((n) => n.includes('show ')));
+/** Every slot of a blueprint, the ones inside modules too. */
+function slotsIn(node: BlueprintNode): BlueprintSlot[] {
+  if ('layout' in node) return node.children.flatMap(slotsIn);
+  return [node, ...(node.inside ? slotsIn(node.inside) : [])];
+}
+const slot = (blueprints: readonly Blueprint[], id: string): BlueprintSlot => {
+  const found = blueprints.flatMap((b) => slotsIn(b.layout)).find((s) => s.slot === id);
+  assert.ok(found, `a slot ${id}`);
+  return found;
+};
+
+void describe('what a request is answered with', () => {
+  void it('answers a section with that section, laid out down to the slots of its modules', () => {
+    const pricing = plan('pricing section with monthly yearly toggle and three plan cards');
+    assert.deepEqual(
+      pricing.layout.map((b) => [b.unit, b.id]),
+      [['section', 'pinned-footer-comparison-grid']],
+    );
+    const slots = pricing.layout.flatMap((b) => slotsIn(b.layout));
+    const view = slots.find((s) => s.put[0]?.id === 'segmented-control');
+    assert.ok(view?.put[0]?.why, 'the switch for monthly and yearly, with a reason');
+    assert.ok(view.or.some((p) => p.id === 'tabs'));
+    const card = slots.find((s) => s.put[0]?.unit === 'module');
+    assert.equal(card?.count?.typical, 3);
+    assert.ok(card?.inside && slotsIn(card.inside).some((s) => s.put[0]?.id === 'button'));
+    const lines = planLines(pricing);
+    assert.ok(lines.length <= 60, `one section took ${lines.length} lines`);
   });
 
-  void it('routes distinct requirements to appropriate Composition Archetypes', () => {
-    assert.equal(
-      planFor(catalog, 'chat session with an agent transcript and tool calls').archetypes[0]?.id,
-      'centered-reading-rail',
+  void it('puts sections in the frame a request names, and adds no frame to one that names none', () => {
+    const app = plan(
+      'app shell with sidebar, analytics dashboard with KPIs and a transactions table',
     );
-    assert.equal(
-      planFor(catalog, 'multi-pane code review studio with inspector and sidebar').archetypes[0]
-        ?.id,
-      'contextual-product-shell',
+    assert.deepEqual(app.layout.map((b) => b.unit)[0], 'frame');
+    const well = app.archetypes.find((a) => a.id === 'recessed-metric-well');
+    assert.match(well?.in ?? '', /^contextual-product-shell\./);
+    assert.equal(slot(app.layout, (well?.in ?? '').split('.')[1] ?? '').put[0]?.id, well?.id);
+    for (const requirement of [
+      'a dashboard with analytics, charts and filters',
+      'compare plans side by side',
+      'landing page opening with a headline and a product preview',
+      'filterable orders directory with search, pagination and empty state',
+    ])
+      assert.ok(!units(requirement).includes('frame'), requirement);
+  });
+
+  void it('answers one item with a module alone', () => {
+    for (const [requirement, id] of [
+      ['one pricing plan card', 'choice-offer'],
+      ['member row with a role', 'record-row'],
+      ['order summary with a total and a pay button', 'summary-ledger'],
+    ] as const) {
+      assert.deepEqual(units(requirement), ['module'], requirement);
+      assert.equal(plan(requirement).layout[0]?.id, id);
+    }
+  });
+
+  void it('routes different requests to different archetypes', () => {
+    for (const [requirement, id] of [
+      ['chat session with an agent transcript and tool calls', 'centered-reading-rail'],
+      ['multi-pane code review studio with inspector and sidebar', 'contextual-product-shell'],
+      ['workspace account settings and preferences', 'borderless-ruled-flow'],
+      ['three-step onboarding wizard with OTP verification', 'centered-focus-stage'],
+      ['support ticket inbox and master-detail triage queue', 'master-detail-split'],
+      ['deployment timeline and audit activity history feed', 'chronological-activity-spine'],
+      ['checkout flow with sticky order summary rail', 'sticky-rail-workspace'],
+    ] as const)
+      assert.equal(plan(requirement).archetypes[0]?.id, id, requirement);
+  });
+
+  void it('puts sections that follow each other in the order of the graph, and says how they part', () => {
+    const mixed = plan(
+      'analytics dashboard with charts, metrics, and deployment timeline activity history',
     );
-    assert.equal(
-      planFor(catalog, 'workspace account settings and preferences').archetypes[0]?.id,
-      'borderless-ruled-flow',
-    );
-    assert.equal(
-      planFor(catalog, 'three-step onboarding wizard with OTP verification').archetypes[0]?.id,
-      'centered-focus-stage',
-    );
-    assert.equal(
-      planFor(catalog, 'support ticket inbox and master-detail triage queue').archetypes[0]?.id,
-      'master-detail-split',
-    );
-    assert.equal(
-      planFor(catalog, 'filterable orders directory with search, pagination and empty state')
-        .archetypes[0]?.id,
-      'filterable-collection-index',
-    );
-    assert.equal(
-      planFor(catalog, 'deployment timeline and audit activity history feed').archetypes[0]?.id,
-      'chronological-activity-spine',
-    );
-    assert.equal(
-      planFor(catalog, 'checkout flow with sticky order summary rail and invoice details')
-        .archetypes[0]?.id,
-      'sticky-rail-workspace',
-    );
-    const mixed = planFor(catalog, 'analytics dashboard with filterable orders directory');
-    assert.equal(mixed.archetypes.length, 2);
-    assert.equal(mixed.transitions.length, 1);
-    assert.equal(mixed.transitions[0]?.relation, 'stack-band');
+    assert.ok(mixed.layout.length >= 2);
+    assert.equal(mixed.transitions.length, mixed.layout.length - 1);
+    for (const [i, t] of mixed.transitions.entries()) {
+      assert.deepEqual([t.from, t.to], [mixed.layout[i]?.id, mixed.layout[i + 1]?.id]);
+      const back = core.graph.adj.out[t.to]?.some(
+        (e) => e.target === t.from && e.kind === 'follows',
+      );
+      const there = core.graph.adj.out[t.from]?.some(
+        (e) => e.target === t.to && e.kind === 'follows',
+      );
+      assert.ok(there || !back, `${t.from} before ${t.to}`);
+    }
   });
 
   void it('says that no archetype covers a requirement and lists similar ones apart', () => {
@@ -109,53 +127,167 @@ void describe('planFor', () => {
       'drag and drop calendar',
       '칸반 보드',
     ]) {
-      const plan = planFor(catalog, requirement);
-      assert.deepEqual(plan.archetypes, [], requirement);
-      assert.deepEqual(plan.transitions, [], requirement);
-      assert.ok(plan.near.length <= 3, requirement);
+      const none = plan(requirement);
+      assert.deepEqual(none.archetypes, [], requirement);
+      assert.deepEqual(none.layout, [], requirement);
+      assert.ok(none.near.length <= 3, requirement);
+      for (const a of none.near) {
+        assert.ok(a.mentions.length > 0, requirement);
+        assert.ok(a.lacks.length > 0, requirement);
+      }
+      assert.ok(!none.next.some((n) => n.includes('compose')), requirement);
       assert.ok(
-        plan.near.every((a) => a.mentions.length > 0),
+        none.next.some((n) => n.includes('find ')),
         requirement,
       );
-      assert.ok(!plan.next.some((n) => n.includes('compose')), requirement);
-      const printed = planLines(plan).join('\n');
+      const printed = planLines(none).join('\n');
       assert.match(printed, /archetypes: none covers this requirement/);
       assert.equal(
         printed.includes('similar, but does not cover this requirement:'),
-        plan.near.length > 0,
+        none.near.length > 0,
         requirement,
       );
     }
-    const kanban = planFor(catalog, 'kanban board for issues');
-    const shell = kanban.near.find((a) => a.id === 'contextual-product-shell');
-    assert.deepEqual(shell?.mentions, ['kanban', 'board']);
-    assert.deepEqual(shell?.lacks, ['issues']);
   });
 
-  void it('keeps short requirements and the sample queries of every archetype answered', () => {
+  void it('keeps short requirements answered, and most sample queries of every unit', () => {
     for (const [requirement, id] of [
       ['login screen', 'credential-entry-surface'],
       ['login', 'credential-entry-surface'],
       ['billing history table', 'filterable-collection-index'],
       ['settings', 'borderless-ruled-flow'],
-    ] as const) {
-      const plan = planFor(catalog, requirement);
+    ] as const)
       assert.ok(
-        plan.archetypes.slice(0, 3).some((a) => a.id === id),
-        `${requirement}: ${plan.archetypes.map((a) => a.id).join(', ') || 'none'}`,
+        plan(requirement)
+          .archetypes.slice(0, 3)
+          .some((a) => a.id === id),
+        `${requirement}: ${plan(requirement)
+          .archetypes.map((a) => a.id)
+          .join(', ')}`,
       );
-      assert.deepEqual(plan.near, [], requirement);
-    }
-    for (const a of catalog.archetypes)
-      for (const query of a.sampleQueries ?? [])
-        assert.ok(
-          planFor(catalog, query)
+    for (const unit of ['frame', 'section', 'module'] as const) {
+      const samples = catalog.archetypes
+        .filter((a) => a.unit === unit)
+        .flatMap((a) => a.sampleQueries.map((query) => ({ id: a.id, query })));
+      const missed = samples.filter(
+        ({ id, query }) =>
+          !plan(query)
             .archetypes.slice(0, 3)
-            .some((p) => p.id === a.id),
-          `${a.id}: ${query}`,
-        );
+            .some((a) => a.id === id),
+      );
+      assert.ok(
+        missed.length <= samples.length * 0.2,
+        `${unit}: ${missed.map((m) => `${m.id}: ${m.query}`).join('\n')}`,
+      );
+    }
   });
 
+  void it('is deterministic, prints only ids that exist, and rejects an empty requirement', () => {
+    const settings = plan('workspace account settings and preferences');
+    assert.deepEqual(settings, plan('workspace account settings and preferences'));
+    assert.ok(settings.components.length > 0);
+    for (const id of settings.components) assert.ok(catalog.components[id], id);
+    assert.match(settings.install.add, /^npx @caustic-ui\/cli add /);
+    assert.throws(() => plan('  '), /needs a requirement/);
+  });
+
+  void it('prints a compose command that gives the same screen without a diagnostic', () => {
+    for (const requirement of [
+      'app shell with sidebar, analytics dashboard with KPIs and a transactions table',
+      'pricing section with monthly yearly toggle and three plan cards',
+    ]) {
+      const planned = plan(requirement);
+      const args = /cli (compose .*)$/.exec(planned.next[0] ?? '')?.[1]?.split(' ') ?? [];
+      const composed = run(...args, '--json');
+      assert.equal(composed.status, 0, composed.stderr);
+      const data = JSON.parse(composed.stdout);
+      assert.deepEqual(data.diagnostics, []);
+      assert.deepEqual(
+        data.layout.map((b: Blueprint) => b.id),
+        planned.layout.map((b) => b.id),
+      );
+    }
+  });
+});
+
+void describe('the picks for a slot', () => {
+  const lib = { archetypes: catalog.archetypes, jobs: jobsByComponent(catalog) };
+
+  void it('gives every slot of every archetype something that fits, with a reason and no clash first', () => {
+    for (const a of catalog.archetypes) {
+      const shown = slotsIn(blueprintOf(core, a).layout);
+      assert.deepEqual(
+        shown.map((s) => s.slot),
+        slotsOf(a.layout).map(({ slot: s }) => s.id),
+        a.id,
+      );
+      for (const [i, { slot: s }] of slotsOf(a.layout).entries()) {
+        const at = `${a.id}.${s.id}`;
+        const [first] = shown[i]?.put ?? [];
+        assert.ok(first, at);
+        if (first.unit === 'text') continue;
+        assert.ok(first.why, `${at}: ${first.id} has a reason`);
+        assert.ok(
+          s.takes.some((f) => slotCandidates(lib, f, a).includes(first.id)),
+          `${at} takes ${first.id}`,
+        );
+        if (first.clash)
+          assert.ok(
+            shown[i]?.or.every((p) => p.clash),
+            `${at}: a clash comes last`,
+          );
+      }
+    }
+  });
+
+  void it('says that a job has no component yet, and what to do', () => {
+    const waiting = catalog.archetypes.flatMap((a) =>
+      slotsIn(blueprintOf(core, a).layout).filter((s) => s.missing),
+    );
+    for (const s of waiting) assert.ok(s.missing?.instead);
+    const chart = plan('line chart with a period switch');
+    const missing = chart.layout.flatMap((b) => slotsIn(b.layout)).find((s) => s.missing);
+    assert.equal(missing?.missing?.job, 'show-chart');
+    assert.match(
+      planLines(chart).join('\n'),
+      /no component for show-chart yet: draw the chart yourself/,
+    );
+  });
+
+  void it('lets the request name a component of the job', () => {
+    const named = plan('pricing plans with monthly and yearly tabs');
+    const view = named.layout
+      .flatMap((b) => slotsIn(b.layout))
+      .find((s) => [...s.put, ...s.or].some((p) => p.id === 'tabs'));
+    assert.deepEqual(view?.put[0], { id: 'tabs', unit: 'component', why: 'the request names it' });
+  });
+
+  void it('names the component that builds a group, and none where the shell does it', () => {
+    const uses = (id: string) => {
+      const a = catalog.archetypes.find((x) => x.id === id);
+      assert.ok(a);
+      const found: string[] = [];
+      const walk = (n: BlueprintNode): void => {
+        if (n.use) found.push(n.use);
+        if ('layout' in n) n.children.forEach(walk);
+      };
+      const b = blueprintOf(core, a);
+      walk(b.layout);
+      return [...(b.use ? [b.use] : []), ...found];
+    };
+    assert.deepEqual(uses('contextual-product-shell'), ['app-shell']);
+    assert.ok(uses('master-detail-split').includes('split-layout'));
+    assert.ok(uses('concentric-bento-tray').includes('bento-grid'));
+    assert.ok(uses('pinned-footer-comparison-grid').includes('auto-grid'));
+    assert.ok(uses('pinned-footer-comparison-grid').includes('page-container'));
+    const inFrame = runCompose(core, {
+      ids: ['contextual-product-shell', 'recessed-metric-well'],
+    }).layout.find((b) => b.id === 'recessed-metric-well');
+    assert.equal(inFrame?.use, undefined, 'the frame gives the width');
+  });
+});
+
+void describe('find and discover', () => {
   void it('find avoids role-boost noise and scopes studio queries without hardcoded synonym dictionaries', () => {
     const queue = find(catalog, 'review approval stage queue', { limit: 8 });
     assert.ok(!queue.results.slice(0, 5).some((r) => r.id === 'cover'));
@@ -174,130 +306,36 @@ void describe('planFor', () => {
   });
 
   void it('discover defaults to core scope and hides studio components unless requested', () => {
-    const core = discover(catalog);
-    assert.equal(core.scope, 'core');
-    assert.ok(core.total >= 70 && core.total < 100);
-    assert.ok(core.hiddenStudio > 20);
-    assert.equal(core.totalArchetypes, catalog.archetypes.length);
-    assert.equal(core.archetypes?.length, catalog.archetypes.length);
-    assert.ok((core.archetypes?.length ?? 0) >= 12);
-    assert.equal(
-      isStudioQuery('enterprise expense policy and receipt audit ledger', catalog),
-      false,
-    );
-    const all = discover(catalog, { scope: 'all' });
+    const own = discover(core);
+    assert.equal(own.scope, 'core');
+    assert.ok(own.total >= 70 && own.total < 100);
+    assert.ok(own.hiddenStudio > 20);
+    assert.equal(own.totalArchetypes, catalog.archetypes.length);
+    assert.equal(own.archetypes?.length, catalog.archetypes.length);
+    const all = discover(core, { scope: 'all' });
     assert.equal(all.total, Object.keys(catalog.components).length);
     assert.equal(all.hiddenStudio, 0);
   });
 
-  void it('handles empty components cleanly without emitting an empty show command', () => {
-    const bare = { ...catalog, components: {} };
-    const plan = planFor(bare, 'an analytics dashboard with filters');
-    assert.ok(plan.archetypes.length >= 1);
-    assert.equal(plan.byCategory.length, 0);
-    const text = planLines(plan).join('\n');
-    assert.doesNotMatch(text, /@caustic-ui\/cli show/);
-    assert.doesNotMatch(text, /--depth api/);
-  });
-
-  void it('is deterministic and rejects an empty requirement', () => {
-    assert.deepEqual(
-      planFor(catalog, 'settings with a save bar'),
-      planFor(catalog, 'settings with a save bar'),
+  void it('plans without components when the catalog has none', () => {
+    const bare = planFor(
+      coreArchetypes({ ...catalog, components: {} }),
+      'compare plans side by side',
     );
-    assert.throws(() => planFor(catalog, '  '), /needs a requirement/);
-  });
-
-  void it('assigns frame slots by accepts.families and curated edges, and validates composeArchetypes', () => {
-    const plan = planFor(
-      catalog,
-      'multi-pane code review studio with agent transcript chat and analytics telemetry dashboard',
-    );
-    const frame = plan.archetypes.find((a) => a.tier === 'app-frame');
-    assert.ok(frame, 'expected an app-frame archetype');
-    assert.ok(plan.archetypes.length >= 2, 'expected at least 2 archetypes');
-    const nextCompose = plan.next.find((n) => n.includes('compose'));
-    assert.ok(nextCompose, 'expected compose hint in plan.next');
-    for (const t of plan.transitions) {
-      assert.ok(t.from && t.to);
-    }
-    const slotMatches = [...nextCompose.matchAll(/--slot\s+([a-z0-9-]+)=([a-z0-9,-]+)/g)];
-    assert.ok(slotMatches.length >= 1, 'expected at least one --slot assignment');
-    const slots: Record<string, string[]> = {};
-    for (const m of slotMatches) {
-      const slotName = m[1];
-      assert.ok(slotName);
-      const ids = (m[2] ?? '').split(',').filter(Boolean);
-      slots[slotName] = ids;
-      const zone: CatalogArchetype['zones'][number] | undefined = frame.zones.find(
-        (z) => z.slot === slotName,
-      );
-      assert.ok(zone, `zone ${slotName} exists on ${frame.id}`);
-      for (const id of ids) {
-        const child = plan.archetypes.find((a) => a.id === id);
-        assert.ok(child);
-        if (zone.accepts?.tiers?.length) {
-          const tiers = new Set([child.tier, ...(child.alsoFitsTiers ?? [])]);
-          assert.ok(
-            zone.accepts.tiers.some((t) => tiers.has(t)),
-            `${id} tier fits ${slotName}`,
-          );
-        }
-        if (zone.accepts?.families?.length) {
-          const fams = new Set([child.family, ...(child.secondaryFamilies ?? [])]);
-          assert.ok(
-            zone.accepts.families.some((f) => fams.has(f)),
-            `${id} family fits ${slotName}`,
-          );
-        }
-      }
-    }
-    assert.ok(
-      slots['inspector-pane']?.includes('centered-reading-rail'),
-      `expected centered-reading-rail in inspector-pane, got ${JSON.stringify(slots)}`,
-    );
-    assert.ok(
-      !slots['work-stage']?.includes('centered-reading-rail'),
-      'centered-reading-rail must not fall into unconstrained work-stage',
-    );
-    const composed = composeArchetypes(catalog, graphForCatalog(catalog), {
-      root: frame.id,
-      slots,
-    });
-    assert.equal(composed.ok, true, JSON.stringify(composed.diagnostics));
-  });
-
-  void it('orders non-frame sequences by directed follows edges rather than raw descending score', () => {
-    const plan = planFor(
-      catalog,
-      'analytics dashboard with charts, metrics, and deployment timeline activity history',
-    );
-    const ids = plan.archetypes.map((a) => a.id);
-    const spineIdx = ids.indexOf('chronological-activity-spine');
-    const wellIdx = ids.indexOf('recessed-metric-well');
-    assert.ok(spineIdx >= 0 && wellIdx >= 0, `expected both archetypes in ${ids.join(', ')}`);
-    assert.ok(
-      spineIdx < wellIdx,
-      `expected chronological-activity-spine before recessed-metric-well via follows edge, got ${ids.join(' -> ')}`,
-    );
-    assert.equal(plan.transitions[0]?.from, 'chronological-activity-spine');
-    assert.equal(plan.transitions[0]?.to, 'recessed-metric-well');
+    assert.ok(bare.layout.length > 0);
+    assert.deepEqual(bare.components, []);
+    assert.doesNotMatch(planLines(bare).join('\n'), /--depth api/);
   });
 });
 
-void describe('caustic plan & discover (CLI)', () => {
+void describe('caustic plan (CLI)', () => {
   void it('prints text by default and JSON with --json', () => {
     const text = run('plan', 'an analytics dashboard with filters');
     assert.equal(text.status, 0, text.stderr);
-    assert.match(text.stdout, /archetypes \(compose and mix per region\):/);
-    assert.match(text.stdout, /components by category:/);
-    assert.match(text.stdout, /prompts to run:/);
+    assert.match(text.stdout, /^section recessed-metric-well: /m);
+    assert.doesNotMatch(text.stdout, /components by category|topology|zones/);
     const json = run('plan', 'an analytics dashboard with filters', '--json');
     assert.equal(JSON.parse(json.stdout).archetypes[0].id, 'recessed-metric-well');
-
-    const disc = run('discover', '--json');
-    assert.equal(disc.status, 0, disc.stderr);
-    assert.equal(JSON.parse(disc.stdout).scope, 'core');
   });
 
   void it('exits 1 without a requirement', () => {

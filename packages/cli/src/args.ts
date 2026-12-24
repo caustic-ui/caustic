@@ -15,11 +15,12 @@ export type Parsed = {
   multiFlags?: Record<string, string[]> | undefined;
 };
 
-/** `bools` take no value; `values` take one. Anything else is a usage error. */
+/** `bools` take no value; `values` take one; `gone` are former options with what to write instead. Else a usage error. */
 export function parseArgs(
   argv: string[],
   bools: readonly string[],
   values: readonly string[],
+  gone: Readonly<Record<string, string>> = {},
 ): Parsed {
   const positionals: string[] = [];
   const flags: Record<string, string | true> = {};
@@ -51,6 +52,8 @@ export function parseArgs(
       flags[key] = value;
       multiFlags[key] = [...(multiFlags[key] ?? []), value];
     } else {
+      const instead = gone[key];
+      if (instead !== undefined) throw new UsageError(`--${instead}`);
       throw new UsageError(
         `unknown option --${key}`,
         closest(key, [...bools, ...values]).map((k) => `--${k}`),

@@ -37,11 +37,6 @@ import {
   type ThemeToken,
 } from '../foundation/token-scales.generated.ts';
 import {
-  CompositionArchetypesSchema,
-  compositionArchetypes,
-  type CompositionArchetypeGrammar,
-} from './archetypes/index.ts';
-import {
   ClauseExpression,
   GapRoleRef,
   InsetRoleRef,
@@ -52,8 +47,9 @@ import {
   type InvariantGrammar,
   type SpaceRoleOrNone,
 } from './grammar-values.ts';
+import { UNIT_ARCHETYPES, UnitArchetypeSchema, type UnitArchetype } from './units/index.ts';
 
-export { RADIUS_TOKENS, type CompositionArchetypeGrammar, type RadiusTokenId };
+export { RADIUS_TOKENS, type RadiusTokenId };
 
 function uniqueBy<T>(itemSchema: z.ZodType<T>, keyOf: (item: T) => string, label: string) {
   return z
@@ -428,7 +424,7 @@ const CompositionDomain = z.object({
   id: z.literal('composition'),
   title: z.string(),
   moodInvariants: uniqueBy(MoodInvariant, (m) => m.id, 'mood invariant'),
-  archetypes: CompositionArchetypesSchema,
+  archetypes: uniqueBy(UnitArchetypeSchema, (a) => a.id, 'archetype'),
   antiPatterns: uniqueBy(AntiPattern, (a) => a.id, 'anti-pattern'),
 });
 
@@ -822,7 +818,7 @@ export interface CompositionDomainGrammar {
   id: 'composition';
   title: string;
   moodInvariants: (ClauseGrammar & { id: string; title: string; rule: string })[];
-  archetypes: CompositionArchetypeGrammar[];
+  archetypes: UnitArchetype[];
   antiPatterns: (ClauseGrammar & {
     id: string;
     name: string;
@@ -1763,7 +1759,7 @@ export const designGrammar: DesignGrammar = DesignGrammar.parse({
           rule: 'Colour may tell objects of one kind apart (people, branches, series), and only with category hues. Give them out in one fixed order: the category numbers from the first, or, where status colours stand beside them, with green, yellow and coral last. An object keeps its hue on every screen, also when the objects around it are filtered, sorted or removed, so store the hue with the object and never derive it from its place in a list. Tell apart no more objects by colour than there are category hues: past that, use a name, an avatar or a position, never a repeated or a mixed hue.',
         },
       ],
-      archetypes: compositionArchetypes,
+      archetypes: [...UNIT_ARCHETYPES],
       antiPatterns: [
         {
           id: 'card-soup',
