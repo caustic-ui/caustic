@@ -44,11 +44,29 @@ export const fixture: Fixture = defineFixture({
             A longer value that wraps over several lines inside a narrow column instead of being cut
             off.
           </ListDescriptionRow>
+          <ListDescriptionRow term="Path" code copyValue="/Users/mina/projects/shared/notes.md">
+            /Users/mina/projects/shared/notes.md
+          </ListDescriptionRow>
           <ListDescriptionRow term="Tags">
             <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
               <li>alpha</li>
               <li>beta</li>
             </ul>
+          </ListDescriptionRow>
+        </ListDescription>
+      </div>
+    ),
+    // copyLabel on the list names every copy button, for a page in another language.
+    'copy-label': () => (
+      <div className="mx-auto w-full max-w-[calc(var(--spacing)*480)]">
+        <ListDescription
+          copyLabel={(term) => (typeof term === 'string' ? `${term} kopieren` : 'Kopieren')}
+        >
+          <ListDescriptionRow term="Projekt" code copyValue="ws_8f2a91c4">
+            ws_8f2a91c4
+          </ListDescriptionRow>
+          <ListDescriptionRow term="Schlüssel" code copyValue="key_27b0">
+            key_27b0
           </ListDescriptionRow>
         </ListDescription>
       </div>

@@ -73,8 +73,9 @@ export const listDescriptionRow: VariantFn<ListDescriptionRowVariantAxes> = cva(
   ],
   {
     variants: {
-      // valueWrap: the value may take several lines, so the term and the value align to the first line box.
-      valueWrap: { true: 'items-start', false: '' },
+      // valueWrap: the value may take several lines, so the term shares the baseline of its first line. Code has a taller line than
+      // the term, so the tops of the two boxes would not do.
+      valueWrap: { true: 'items-baseline', false: '' },
       size: {
         xs: 'min-h-control-lg px-12 py-8 text-small font-medium',
         sm: 'min-h-field-sm px-16 py-8 text-body',
@@ -112,13 +113,20 @@ type ListDescriptionValueTextVariantAxes = { valueWrap?: boolean };
 
 /** The value: one truncated line by default; with valueWrap it wraps anywhere over as many lines as it needs. */
 export const listDescriptionValueText: VariantFn<ListDescriptionValueTextVariantAxes> = cva(
-  'block min-w-0 flex-1 text-pretty',
+  'block min-w-0 flex-1',
   {
-    variants: { valueWrap: { true: '[overflow-wrap:anywhere]', false: 'truncate' } },
+    variants: { valueWrap: { true: 'text-pretty [overflow-wrap:anywhere]', false: 'truncate' } },
     defaultVariants: { valueWrap: false },
   },
 );
 
-export const listDescriptionAction: StaticVariantFn = cva(
+type ListDescriptionActionVariantAxes = { valueWrap?: boolean };
+
+/** The copy button. With valueWrap its box is one line high, so the button is centred on the first line and adds no height. */
+export const listDescriptionAction: VariantFn<ListDescriptionActionVariantAxes> = cva(
   'flex flex-none items-center opacity-0 transition-control group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
+  {
+    variants: { valueWrap: { true: 'h-lh', false: '' } },
+    defaultVariants: { valueWrap: false },
+  },
 );
