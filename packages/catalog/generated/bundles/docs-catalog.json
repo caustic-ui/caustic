@@ -8053,7 +8053,7 @@
         "action": {
           "type": "ReactNode",
           "required": false,
-          "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone. Popover, Menu and Dialog content opened from it reset the scope."
+          "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone, and a soft one on a soft alert rests one step off the wash, here and in the message. Popover, Menu and Dialog content opened from it reset the scope."
         },
         "actions": {
           "type": "AlertAction[]",
@@ -8122,7 +8122,7 @@
           "action": {
             "type": "ReactNode",
             "required": false,
-            "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone. Popover, Menu and Dialog content opened from it reset the scope."
+            "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone, and a soft one on a soft alert rests one step off the wash, here and in the message. Popover, Menu and Dialog content opened from it reset the scope."
           },
           "actions": {
             "type": "AlertAction[]",
@@ -8315,6 +8315,11 @@
           "id": "alert-soft",
           "title": "Alert soft",
           "code": "<>\n  <Alert variant=\"soft\" tone=\"success\">\n    Saved to 3 devices.\n  </Alert>\n  <Alert variant=\"soft\" tone=\"danger\" actions={[{ label: 'Retry' }]}>\n    Could not reach the computer.\n  </Alert>\n  <Alert variant=\"soft\" tone=\"warning\" size=\"sm\">\n    Key expires in 3 days.\n  </Alert>\n  <Alert variant=\"soft\" tone=\"neutral\" size=\"xs\">\n    Nothing to review yet.\n  </Alert>\n</>"
+        },
+        {
+          "id": "alert-soft-button",
+          "title": "Alert soft button",
+          "code": "<>\n  {(['neutral', 'success', 'warning', 'danger', 'info'] as const).map((tone) => (\n    <Alert key={tone} tone={tone}>\n      <div className=\"grid justify-items-start gap-8\">\n        Three files were left out of the import.\n        <Button variant=\"soft\" size=\"xs\">\n          Show files\n        </Button>\n      </div>\n    </Alert>\n  ))}\n</>"
         },
         {
           "id": "alert-dismissible",
@@ -30792,7 +30797,8 @@
         }
       ],
       "guidance": [
-        "Use code for IDs and other machine values; copyValue adds the copy button on hover."
+        "Use code for IDs and other machine values; copyValue adds the copy button on hover.",
+        "On a page that is not in English, set copyLabel on the list: every copy button is named \"Copy <term>\" otherwise."
       ],
       "labelRequired": false,
       "import": "import { ListDescription, ListDescriptionRow } from '@caustic-ui/react';",
@@ -30816,6 +30822,11 @@
           "type": "ReactNode",
           "required": false,
           "description": "ListDescriptionRow prop. The value content."
+        },
+        "copyLabel": {
+          "type": "CopyLabel",
+          "required": false,
+          "description": "Accessible name of the copy buttons: a string or (term) => string; default \"Copy <term>\" (\"Copy\" when the term is not a string). Set it once on the list to translate; a ListDescriptionRow can override it."
         },
         "flush": {
           "type": "boolean",
@@ -30866,7 +30877,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
+          "description": "Values wrap over several lines instead of truncating to one, and each term shares the baseline of the first line of its value. A row can override it."
         },
         "variant": {
           "type": "'surface' | 'ghost'",
@@ -30890,6 +30901,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "ListDescriptionRow prop. The value content."
+          },
+          "copyLabel": {
+            "type": "CopyLabel",
+            "required": false,
+            "description": "Accessible name of the copy buttons: a string or (term) => string; default \"Copy <term>\" (\"Copy\" when the term is not a string). Set it once on the list to translate; a ListDescriptionRow can override it."
           },
           "flush": {
             "type": "boolean",
@@ -30945,7 +30961,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
+            "description": "Values wrap over several lines instead of truncating to one, and each term shares the baseline of the first line of its value. A row can override it."
           },
           "variant": {
             "type": "'surface' | 'ghost'",
@@ -30971,9 +30987,9 @@
             "description": "Set the value with tabular digits at the code size (ids, hashes, counts)."
           },
           "copyLabel": {
-            "type": "string | ((term: ReactNode) => string)",
+            "type": "CopyLabel",
             "required": false,
-            "description": "Accessible name of the copy button: a string, or a function of the term. Unset is \"Copy <term>\" (\"Copy\" when the term is not a string); set it to translate."
+            "description": "Accessible name of the copy button: a string, or a function of the term (overrides the list). Unset is \"Copy <term>\" (\"Copy\" when the term is not a string)."
           },
           "copyValue": {
             "type": "string",
@@ -31148,7 +31164,12 @@
         {
           "id": "value-wrap",
           "title": "Value wrap",
-          "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+          "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Path\" code copyValue=\"/Users/mina/projects/shared/notes.md\">\n      /Users/mina/projects/shared/notes.md\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+        },
+        {
+          "id": "copy-label",
+          "title": "Copy label",
+          "code": "<div className=\"mx-auto w-full max-w-[calc(var(--spacing)*480)]\">\n  <ListDescription\n    copyLabel={(term) => (typeof term === 'string' ? `${term} kopieren` : 'Kopieren')}\n  >\n    <ListDescriptionRow term=\"Projekt\" code copyValue=\"ws_8f2a91c4\">\n      ws_8f2a91c4\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Schlüssel\" code copyValue=\"key_27b0\">\n      key_27b0\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
         },
         {
           "id": "description-list",
@@ -31257,7 +31278,7 @@
         "meta": {
           "type": "ReactNode",
           "required": false,
-          "description": "Small text after the title, tertiary."
+          "description": "Small text after the title, tertiary. One line; it truncates too."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -31351,7 +31372,7 @@
           "meta": {
             "type": "ReactNode",
             "required": false,
-            "description": "Small text after the title, tertiary."
+            "description": "Small text after the title, tertiary. One line; it truncates too."
           },
           "onClick": {
             "type": "MouseEventHandler<HTMLButtonElement>",
@@ -31543,6 +31564,11 @@
           "id": "list-row-button",
           "title": "List row button",
           "code": "<div className=\"grid w-full max-w-[calc(var(--spacing)*320)] gap-4\">\n  <ListRowButton icon={<Folder />}>Files</ListRowButton>\n  <ListRowButton icon={<Package />} meta=\"12 packages\" chevron>\n    Dependencies\n  </ListRowButton>\n  <ListRowButton icon={<FileText />} value=\"v2.1\">\n    Changelog\n  </ListRowButton>\n  <ListRowButton icon={<Settings />} selected chevron>\n    Plugins\n  </ListRowButton>\n</div>"
+        },
+        {
+          "id": "long-text",
+          "title": "Long text",
+          "code": "<div className=\"grid w-full max-w-[calc(var(--spacing)*320)] gap-4\">\n  <ListRowButton icon={<FileText />}>\n    Notes from the review of the import screen and its empty states\n  </ListRowButton>\n  <ListRowButton\n    icon={<FileText />}\n    meta=\"Edited in the workspace settings by three people\"\n    chevron\n  >\n    Import screen\n  </ListRowButton>\n</div>"
         },
         {
           "id": "list-row-button-danger",

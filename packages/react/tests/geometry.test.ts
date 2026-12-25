@@ -1015,6 +1015,87 @@ void describe('geometry', () => {
       });
     });
 
+  void test('alignment: the term of a wrapping ListDescription shares the baseline of its value, and its copy button the first line', async () => {
+    await onPage('default', async (page) => {
+      await renderFixture(page, 'list-description', { ex: 'value-wrap' });
+      const rows = await page.evaluate(() => {
+        const measure = {
+          baseline(el: Element): number {
+            const mark = document.createElement('span');
+            mark.style.display = 'inline-block';
+            el.prepend(mark);
+            const { bottom } = mark.getBoundingClientRect();
+            mark.remove();
+            return bottom;
+          },
+        };
+        return [...document.querySelectorAll('#root [data-slot="list-description-row"]')].flatMap(
+          (row) => {
+            const term = row.querySelector('[data-slot="list-description-term"]');
+            const value = row.querySelector('[data-slot="list-description-value-text"]');
+            if (!term || !value || value.querySelector('ul')) return [];
+            const button = row.querySelector('button')?.getBoundingClientRect();
+            const line = Number.parseFloat(getComputedStyle(value).lineHeight);
+            const middle = value.getBoundingClientRect().top + line / 2;
+            return [
+              {
+                apart: measure.baseline(term) - measure.baseline(value),
+                button: button ? (button.top + button.bottom) / 2 - middle : 0,
+              },
+            ];
+          },
+        );
+      });
+      assert.equal(rows.length, 2);
+      for (const row of rows) {
+        assert.ok(Math.abs(row.apart) <= 0.5, `term ${row.apart}px off the value`);
+        assert.ok(Math.abs(row.button) <= 0.5, `copy button ${row.button}px off the first line`);
+      }
+    });
+  });
+
+  void test('type: a text with truncate keeps one line', async () => {
+    await onPage('default', async (page) => {
+      // text-balance and text-pretty set text-wrap, which takes back the nowrap of truncate.
+      const found = await mapInSequence(fixtureIds(), async (id) =>
+        mapInSequence([undefined, ...(await exampleKeys(page, id))], async (ex) => {
+          await renderFixture(page, id, ex === undefined ? {} : { ex });
+          const wrapped = await page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>('#root [class~="truncate"]')]
+              .filter((el) => getComputedStyle(el).whiteSpace !== 'nowrap')
+              .map((el) => el.dataset.slot ?? el.className),
+          );
+          return [...new Set(wrapped)].map((name) => `${id} (${ex ?? 'default'}): ${name}`);
+        }),
+      );
+      assert.deepEqual(found.flat(2), []);
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const)
+    void test(`face: a soft button in a soft Alert is apart from the wash under it [${theme}]`, async () => {
+      if (!harness) throw new Error('harness is not started');
+      const page = await harness.newPage({ theme, reducedMotion: true });
+      try {
+        await renderFixture(page, 'alert', { ex: 'alert-soft-button' });
+        const same = await page.evaluate(() => {
+          const alerts = [...document.querySelectorAll<HTMLElement>('#root [data-slot="alert"]')];
+          return alerts
+            .filter((alert) => {
+              const button = alert.querySelector('[data-slot="button"]');
+              return (
+                !button ||
+                getComputedStyle(button).backgroundColor === getComputedStyle(alert).backgroundColor
+              );
+            })
+            .map((alert) => alert.dataset.tone);
+        });
+        assert.deepEqual(same, []);
+      } finally {
+        await page.close();
+      }
+    });
+
   void test('alignment: a control with a visible face ignores inset', async () => {
     await onPage('default', async (page) => {
       const cases = [

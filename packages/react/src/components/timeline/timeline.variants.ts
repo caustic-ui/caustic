@@ -56,7 +56,7 @@ export const timelineRowNodeVariants: StaticVariantFn = cva('grid h-full place-i
 type TimelineRowTitleVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 export const timelineRowTitleVariants: VariantFn<TimelineRowTitleVariantAxes> = cva(
-  'block truncate font-ui font-medium text-balance text-text',
+  'block truncate font-ui font-medium text-text',
   {
     variants: { size: { xs: 'text-caption', sm: 'text-small', md: 'text-body', lg: 'text-prose' } },
     defaultVariants: { size: 'md' },

@@ -207,7 +207,7 @@ type StepperLabelVariantAxes = {
 // Titles stay primary across states: done and current take crisp medium ink; upcoming steps step down to text-secondary
 // so titles always clearly lead their subordinate descriptions.
 export const stepperLabel: VariantFn<StepperLabelVariantAxes> = cva(
-  'block font-ui font-medium text-balance',
+  'block font-ui font-medium',
   {
     variants: {
       status: {
@@ -223,7 +223,7 @@ export const stepperLabel: VariantFn<StepperLabelVariantAxes> = cva(
         md: 'text-body leading-20',
         lg: 'text-prose leading-24',
       },
-      orientation: { horizontal: 'truncate', vertical: '' },
+      orientation: { horizontal: 'truncate', vertical: 'text-balance' },
     },
     defaultVariants: { status: 'done', size: 'md', orientation: 'horizontal' },
   },
@@ -240,10 +240,10 @@ type StepperDescriptionVariantAxes = {
 
 /** Description under the title: unmistakably subordinate regular tertiary copy spaced via parent gap. */
 export const stepperDescription: VariantFn<StepperDescriptionVariantAxes> = cva(
-  'font-ui font-normal text-pretty text-text-tertiary',
+  'font-ui font-normal text-text-tertiary',
   {
     variants: {
-      orientation: { horizontal: 'block truncate', vertical: '' },
+      orientation: { horizontal: 'block truncate', vertical: 'text-pretty' },
       size: { xs: 'text-caption', sm: 'text-caption', md: 'text-small', lg: 'text-body' },
     },
     defaultVariants: { orientation: 'horizontal', size: 'md' },

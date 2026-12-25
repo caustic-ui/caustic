@@ -51,7 +51,7 @@ export const codeDiffIcon: StaticVariantFn = cva(
 );
 
 export const codeDiffFilename: StaticVariantFn = cva(
-  'min-w-0 truncate font-mono text-small text-balance text-text',
+  'min-w-0 truncate font-mono text-small text-text',
 );
 
 export const codeDiffStatAdd: StaticVariantFn = cva(
