@@ -70,7 +70,7 @@ void describe('caustic icons CLI', () => {
     assert.ok(isRecord(parsed));
     assert.equal(parsed.mode, 'summary');
     assert.equal(parsed.count, 331);
-    assert.equal(parsed.solidCount, 206);
+    assert.equal(parsed.solidCount, 207);
     assert.equal(parsed.importPath, '@caustic-ui/react/icons');
     assert.ok(Array.isArray(parsed.categories) && parsed.categories.length === 12);
     assert.ok(Array.isArray(parsed.domains) && parsed.domains.length === 8);
