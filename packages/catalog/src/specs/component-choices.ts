@@ -7,6 +7,7 @@ import type {
   UnitLayout,
   UnitSlot,
 } from '../generated/grammar/units/types.ts';
+import { slotsOf } from '../generated/grammar/units/rules.ts';
 
 export interface JobChoice {
   id: string;
@@ -203,13 +204,14 @@ const comparesPeers = (a: UnitArchetype, children: readonly UnitLayout<AnyFill>[
   );
 };
 
+const takesTitle = (node: UnitLayout<AnyFill>): boolean =>
+  node.kind === 'slot' && node.takes.some((f) => f.take === 'text' && f.job === 'title');
+
 /** A stack of text alone that starts with a title: the heading of what it stands in. */
 const isHeading = (node: UnitLayout<AnyFill>): boolean =>
   node.kind === 'stack' &&
   node.children.every((c) => c.kind === 'slot' && c.takes.every((f) => f.take === 'text')) &&
-  node.children.some(
-    (c) => c.kind === 'slot' && c.takes.some((f) => f.take === 'text' && f.job === 'title'),
-  );
+  node.children.some(takesTitle);
 
 /** A public page: a frame that scrolls as one document. */
 export const isPublicPage = (a: UnitArchetype): boolean =>
@@ -222,20 +224,49 @@ export const isPublicPage = (a: UnitArchetype): boolean =>
 const isPageBand = (a: UnitArchetype, node: UnitLayout<AnyFill>): boolean =>
   isPublicPage(a) && node.kind !== 'slot' && (node.pad === 'page' || node.pad === 'bar');
 
+/** The place of a public page whose section the reader sees first. */
+const openingOf = (page: UnitArchetype): string | undefined =>
+  slotsOf(page.layout).find(({ slot }) => slot.takes.some((f) => f.take === 'section'))?.slot.id;
+
+/** The group that holds the first title of a public page: the first title in the section that opens it. */
+export const holdsPageTitle = (
+  page: UnitArchetype,
+  place: string,
+  section: UnitArchetype,
+  node: UnitLayout<AnyFill>,
+): boolean =>
+  isPublicPage(page) &&
+  place === openingOf(page) &&
+  node.kind !== 'slot' &&
+  node.children.some(
+    (c) =>
+      c.kind === 'slot' &&
+      c.id === slotsOf(section.layout).find(({ slot }) => takesTitle(slot))?.slot.id,
+  );
+
+const PAGE_TITLE_HOW =
+  'the first title of the page, and the only one of its size: text-display-lg font-normal text-balance, which gets smaller by itself in a narrow window. Up to three lines; what does not fit goes into the text that follows';
+
 /**
- * How the heading of a section looks on a public page, where it is larger than in a product. Undefined for any other box,
- * and for a heading beside something else: the archetype says itself how large that one is.
+ * How the heading of a section looks on a public page, where it is larger than in a product. The first title of the page is
+ * the largest one, wherever it stands in its section (`first`). Undefined for any other box, and for a later heading beside
+ * something else: the archetype says itself how large that one is.
  */
 export const publicPageHeading = (
   node: UnitLayout<AnyFill>,
-  { beside }: { beside: boolean },
-): { gap: 'display-desc-sm'; how: string } | undefined =>
-  isHeading(node) && !beside
+  { beside, first = false }: { beside: boolean; first?: boolean },
+): { gap?: 'display-desc' | 'display-desc-sm'; how: string } | undefined => {
+  if (first)
+    return isHeading(node)
+      ? { gap: 'display-desc', how: `${PAGE_TITLE_HOW}, in text-prose` }
+      : { how: PAGE_TITLE_HOW };
+  return isHeading(node) && !beside
     ? {
         gap: 'display-desc-sm',
         how: 'on a public page the title is text-display font-normal text-balance and the line below it text-prose',
       }
     : undefined;
+};
 
 /** How to set a layout component that its id alone does not say. */
 export const LAYOUT_COMPONENT_HOW: Readonly<Record<string, string>> = {

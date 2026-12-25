@@ -546,14 +546,46 @@ void describe('the title of a section', () => {
       assert.match(heading.classes, /gap-display-desc-sm/, title);
       assert.equal(heading.use, undefined, 'the header component stops at text-title-lg');
     }
-    // The name of an option is no title of a section, and a chapter says itself how large its headline is.
-    for (const title of ['offer-name', 'headline'])
-      assert.doesNotMatch(around(page, title).notes.join('; '), /text-display/, title);
-    assert.equal(around(page, 'headline').use, undefined);
-    assert.match(
-      planLines(use('stacked-section-page', 'asymmetric-narrative-chapter')).join('\n'),
-      /text-display in the opening chapter of a page, text-title-lg in every later one/,
-    );
+    // The name of an option is no title of a section.
+    assert.doesNotMatch(around(page, 'offer-name').notes.join('; '), /text-display/);
+  });
+
+  void it('is text-display-lg for the first title of a public page alone, whichever section opens it', () => {
+    const frame = 'stacked-section-page';
+    const openings = {
+      'asymmetric-narrative-chapter': 'headline',
+      'pinned-footer-comparison-grid': 'comparison-title',
+      'centered-reading-rail': 'reading-title',
+    };
+    for (const [section, title] of Object.entries(openings)) {
+      const compose = runCompose(core, {
+        root: frame,
+        slots: {
+          [`${frame}.opening`]: [section],
+          [`${frame}.body-sections`]: [
+            section === id ? 'asymmetric-narrative-chapter' : id,
+            'concentric-bento-tray',
+          ],
+        },
+      });
+      const heading = around(compose.layout, title);
+      assert.match(heading.notes.join('; '), /first title of the page.*text-display-lg/, section);
+      assert.match(heading.classes, /gap-display-desc( |$)/, section);
+      const large = compose.layout.flatMap((b) =>
+        JSON.stringify(b.layout).includes('text-display-lg') ? [b.id] : [],
+      );
+      assert.deepEqual(large, [section], 'no other title has this size');
+    }
+    // Further down the page a chapter says itself how large its headline is.
+    const later = runCompose(core, {
+      root: frame,
+      slots: {
+        [`${frame}.opening`]: [id],
+        [`${frame}.body-sections`]: ['asymmetric-narrative-chapter'],
+      },
+    });
+    assert.doesNotMatch(around(later.layout, 'headline').notes.join('; '), /text-display/);
+    assert.match(around(later.layout, 'headline').classes, /gap-0/);
   });
 
   void it('keeps the size of a product inside a product and on its own', () => {
@@ -563,6 +595,9 @@ void describe('the title of a section', () => {
       assert.match(heading.classes, /gap-title-desc/);
       assert.doesNotMatch(heading.notes.join('; '), /text-display/);
     }
+    const chapter = around(use('asymmetric-narrative-chapter').layout, 'headline');
+    assert.doesNotMatch(chapter.notes.join('; '), /text-display/);
+    assert.match(chapter.classes, /gap-0/);
     assert.match(planLines(use(id)).join('\n'), /text-title-lg inside a product/);
   });
 });

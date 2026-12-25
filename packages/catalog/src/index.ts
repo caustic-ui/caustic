@@ -23,6 +23,7 @@ export {
   layoutComponent,
   layoutComponentHow,
   layoutComponents,
+  holdsPageTitle,
   isPublicPage,
   publicPageHeading,
   standsInPageContainer,

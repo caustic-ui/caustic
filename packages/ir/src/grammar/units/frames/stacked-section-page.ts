@@ -263,6 +263,7 @@ export const archetype: FrameArchetype = {
       'The page scrolls as one document, and only the header stays in view',
       'Sections stand page-sections apart, wider than any space inside one, unless one hairline parts them',
       'Each section has one purpose, and a reader who stops after any of them has a complete answer',
+      'The first title is the largest one of the page, so the first window leads in every window size',
       'One solid action in view at a time; the opening and the closing offer the same one',
       'Header, sections and footer share one middle line, and the content of the header and the footer is as wide as the widest section',
       'The page alone keeps the space at its sides, the same in header, body and footer, and a section adds none of its own',
@@ -280,8 +281,8 @@ export const archetype: FrameArchetype = {
       },
       {
         what: 'size of a title',
-        options: ['text-display', 'text-title-lg'],
-        when: 'text-display for every title that stands over a whole section, in the opening, in the body and in the closing. text-title-lg for a chapter after the opening, whose title stands beside a visual',
+        options: ['text-display-lg', 'text-display', 'text-title-lg'],
+        when: 'text-display-lg for the first title of the page alone, whichever section opens it. text-display for every later title that stands over a whole section, in the body and in the closing. text-title-lg for a chapter after the opening, whose title stands beside a visual',
       },
       {
         what: 'boundary between two sections',

@@ -5,6 +5,7 @@ import {
   componentChoices,
   componentsFor,
   givesUpScroll,
+  holdsPageTitle,
   layoutAround,
   isPublicPage,
   layoutComponent,
@@ -311,14 +312,17 @@ function buildNode(
 ): BlueprintNode {
   const known = (id: string | undefined) => (id && set.catalog.components[id] ? id : undefined);
   // What stands directly on the page, not in a section of it.
-  const page = path.at(-1)?.host;
-  const onPage = page !== undefined && isPublicPage(page);
+  const place = path.at(-1);
+  const onPage = place !== undefined && isPublicPage(place.host);
   const use = known(
     layoutComponent(host, node, { outer: within.outer ?? false, inside: within.use, onPage }),
   );
   if (node.kind !== 'slot') {
     const heading = onPage
-      ? publicPageHeading(node, { beside: within.beside ?? false })
+      ? publicPageHeading(node, {
+          beside: within.beside ?? false,
+          first: holdsPageTitle(place.host, place.slot, host, node),
+        })
       : undefined;
     const [only, ...more] = node.children;
     const [child, ...rest] =

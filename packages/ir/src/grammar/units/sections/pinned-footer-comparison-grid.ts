@@ -174,8 +174,8 @@ export const archetype: SectionArchetype = {
       },
       {
         what: 'size of the title',
-        options: ['text-title-lg', 'text-display'],
-        when: 'text-display with gap-display-desc-sm on a public page, such as a landing page; text-title-lg inside a product',
+        options: ['text-title-lg', 'text-display', 'text-display-lg'],
+        when: 'text-title-lg inside a product; text-display with gap-display-desc-sm on a public page, such as a landing page; text-display-lg with gap-display-desc when the options open that page',
       },
       {
         what: 'which option leads',

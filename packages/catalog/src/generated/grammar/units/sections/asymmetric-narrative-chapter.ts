@@ -153,15 +153,15 @@ export const archetype: SectionArchetype = {
     keep: [
       'The surface side is wider than the text side',
       'The text stands open on the page, and only the visual has a surface',
-      'Headline and lead read as one statement: no space between them, and only the ink tells them apart',
+      'Headline and lead read as one statement: in one size without a space between them, or, under the first title of a page, as a short text below it',
       'The surface keeps a ratio of 16 to 10 or 4 to 3, so it does not change height with its content',
       'One action at most',
     ],
     vary: [
       {
         what: 'size of the headline',
-        options: ['text-display', 'text-title-lg'],
-        when: 'text-display in the opening chapter of a page, text-title-lg in every later one',
+        options: ['text-display-lg', 'text-display', 'text-title-lg'],
+        when: 'text-display-lg in the chapter that opens a public page, with the lead in text-prose gap-display-desc below it. text-display in the first chapter inside a product, such as a guide. text-title-lg in every later one. In the last two the lead has the size of the headline',
       },
       {
         what: 'side of the text',
@@ -178,7 +178,7 @@ export const archetype: SectionArchetype = {
       few: 'A headline alone holds the text side, centred on the height of the surface.',
       many: 'A chapter makes one point. A second point becomes a second chapter, page-sections apart.',
       'long-text':
-        'The headline wraps in balanced lines, up to three. When the text grows taller than the surface, both start at the top.',
+        'The headline wraps in balanced lines, up to three, and what does not fit goes into the lead. When the text grows taller than the surface, both start at the top.',
       empty: 'Without something to show, this is the wrong layout: use a reading column.',
       narrow: 'The text comes first and the surface follows at full width with the same ratio.',
     },
