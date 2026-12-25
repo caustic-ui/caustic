@@ -101,8 +101,12 @@ export interface AskedPage {
 }
 
 const PAGE = /\b(?:(\w+)[ -])?(?:pages?|homepage|site|website|app|shell|screen|workspace)\b/i;
-/** Where a request starts to list what is on the page: "a landing page for a bakery with ...", "a page: ...". */
-const LIST_START = /\b(with|including|includes|contains|showing|shows|lists|has|having)\b|:/i;
+/**
+ * Where a request starts to list what is on the page: "a landing page for a bakery with ...", "a page: ...", or a sentence of
+ * its own, "Show ...".
+ */
+const LIST_START =
+  /\b(with|including|includes|contains|showing|shows|lists|has|having)\b|(?<=[.;\n]\s{0,3})show\b|:/i;
 const LIST_BREAK = /[,;.\n]|\b(?:and|then|plus|followed by)\b/i;
 const LEAD_IN =
   /^(?:(?:shows?|lists?|has|with|(?:ends?|starts?|opens?|begins?|closes?) with)\s+)?(?:(?:an?|the|our|its|their|some)\s+)?/i;
@@ -111,13 +115,37 @@ const CLAUSE = /^(?:what|who|how|when|where|why|if|that|it|they|people)\b/i;
 const REST_OF_PART =
   /\s(?:of|to|for|from|with|in|on|at|by|about|behind|below|above|under|per|up|that|which|who|where)\s.*$/i;
 
+/** What a colon may follow to list parts: the page, or a word for its parts. After any other thing it lists what that thing holds. */
+const HOLDS_PARTS = new RegExp(`${PAGE.source}|\\b(?:sections?|parts?|blocks?)\\b`, 'i');
+const BEFORE_COLON = new RegExp(`${LIST_BREAK.source}|${LIST_START.source}`, 'i');
+
+/**
+ * Takes out what only describes a thing the request names: "the price: Free ($0), Team ($24)" asks for prices, and neither
+ * for a section called Free nor for one called Team.
+ */
+function withoutDetails(request: string): { text: string; details: string } {
+  const details: string[] = [];
+  const drop = (found: string): string => {
+    details.push(found);
+    return ' ';
+  };
+  const text = request
+    .replace(/\([^()]*\)/g, drop)
+    .replace(/:[^:.;\n]*/g, (found, at: number, all: string) => {
+      const thing = all.slice(0, at).split(BEFORE_COLON).at(-1) ?? '';
+      return HOLDS_PARTS.test(thing) ? found : drop(found);
+    });
+  return { text, details: details.join(' ') };
+}
+
 const partOf = (text: string): AskedPart => ({ text, stems: tokenizeWords(text) });
 
 /**
  * What a request says about the page it asks for. Only a page has parts of its own: "a plan with its price" lists facts of the
  * plan. What the page is for asks for no part: a landing page for a pricing tool has no plans on it.
  */
-export function askedPage(request: string): AskedPage {
+export function askedPage(asked: string): AskedPage {
+  const { text: request, details } = withoutDetails(asked);
   const start = LIST_START.exec(request);
   const subject = start ? request.slice(0, start.index) : request;
   const page = PAGE.exec(subject);
@@ -125,7 +153,12 @@ export function askedPage(request: string): AskedPage {
   const kind = partOf(page[1] ?? '');
   const listed = start ? request.slice(start.index + start[0].length).split(LIST_BREAK) : [];
   const parts = listed
-    .map((text) => text.trim().replace(LEAD_IN, ''))
+    .map((text) =>
+      text
+        .replace(/^[^:]*:/, '')
+        .trim()
+        .replace(LEAD_IN, ''),
+    )
     .filter((text) => !CLAUSE.test(text))
     .map((text) => partOf(text.replace(REST_OF_PART, '')))
     .filter((p) => p.stems.length > 0);
@@ -133,7 +166,7 @@ export function askedPage(request: string): AskedPage {
   return {
     ...(kind.stems.length ? { kind } : {}),
     parts,
-    aside: new Set(listed.flatMap(tokenizeWords).filter((w) => !said.has(w))),
+    aside: new Set([...listed, details].flatMap(tokenizeWords).filter((w) => !said.has(w))),
   };
 }
 

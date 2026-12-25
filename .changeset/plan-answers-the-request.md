@@ -13,3 +13,5 @@
 - A chart inside a section that already switches the period no longer gets a switch of its own: the slot says which one around it does this. `plan --json` and `compose --json` have it in `doneBy`.
 
 `@caustic-ui/catalog` exports `fillsForRequest`.
+
+What follows a colon or stands in brackets describes the thing before it: "the price: Free ($0), Team ($24)" asks for a pricing section, not for sections called Free and Team.

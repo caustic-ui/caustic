@@ -237,6 +237,22 @@ void describe('what a request is answered with', () => {
     assert.match(long, /--use stacked-section-page,pinned-footer-comparison-grid/);
   });
 
+  void it('reads what follows a colon or stands in brackets as facts of the thing before it, not as parts of the page', () => {
+    for (const requirement of [
+      'The public landing page of a hosting service. Show what it does (previews, rollbacks, alerts), what customers say about it, and the price: Free ($0), Team ($24 per member a month) and Business ($64 per member a month), paid by month or by year. End with an invitation to start for free.',
+      'landing page with features and pricing: free, team and business',
+    ]) {
+      assert.ok(sections(requirement).includes('pinned-footer-comparison-grid'), requirement);
+      assert.equal(notes(requirement), '', requirement);
+    }
+    // After the page itself, or a word for its parts, a colon starts the list of its parts.
+    assert.match(notes('landing page: a hero, pricing, testimonials'), /"testimonials"\./);
+    assert.match(
+      notes('The landing page has these sections: testimonials, pricing'),
+      /"testimonials"\./,
+    );
+  });
+
   void it('names another archetype for the same work, which may be made for the special case', () => {
     const base = catalog.archetypes.find((a) => a.id === 'approval-request');
     assert.ok(base);
