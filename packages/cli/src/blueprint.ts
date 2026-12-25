@@ -4,6 +4,7 @@ import {
   JOB_WITHOUT_COMPONENT,
   componentChoices,
   componentsFor,
+  fillsForRequest,
   givesUpScroll,
   holdsPageTitle,
   layoutAround,
@@ -13,11 +14,13 @@ import {
   placementProblems,
   publicPageHeading,
   slotCandidates,
+  slotsOf,
   standsInPageContainer,
   tokenizeWords,
   type AnyFill,
   type ArchetypeGraph,
   type Catalog,
+  type ComponentJob,
   type ComposeDiagnostic,
   type ComposeTransition,
   type PlacementStep,
@@ -28,6 +31,7 @@ import {
   type UnitLibrary,
   type UnitSlot,
 } from '@caustic-ui/catalog';
+import { namesPart, type AskedCount } from './match.ts';
 import { CORE_ARCHETYPE_ORIGIN, originLabel, type ArchetypeOrigins } from './origin.ts';
 
 /** Everything the archetype commands answer from: the catalog with the packs merged in, and what is computed from it. */
@@ -52,7 +56,10 @@ export interface BlueprintSlot {
   role: string;
   /** The one slot that leads. */
   leads?: true;
+  /** With the number the request asks for as the typical one, when the slot can hold that many. */
   count?: SlotCount;
+  /** The request asks for a number the slot does not hold, and what its archetype does then. */
+  asked?: { n: number; instead: string };
   optional?: true;
   whenEmpty?: NonNullable<UnitSlot<AnyFill>['whenEmpty']>;
   /** Utility classes of the box around the slot. */
@@ -66,6 +73,8 @@ export interface BlueprintSlot {
   or: SlotPick[];
   /** How many more fit beyond `or`. */
   more?: number;
+  /** The slot around it that already does this for the whole, as `<archetype>.<slot>`: this one is left out. */
+  doneBy?: string;
   /** A job no component can do yet, and what to do instead. */
   missing?: { job: string; instead: string };
   /** The insides of the first module in `put`. */
@@ -104,10 +113,12 @@ export interface Blueprint {
 
 /** What a request says about the things that could stand in a slot. */
 export interface RequestHint {
-  /** The stems of its words. A component whose whole name is in them goes first among the ones for its job. */
-  stems: ReadonlySet<string>;
+  /** The stems of its words in its order, with the word as written. A component whose whole name is in them goes first. */
+  stems: ReadonlyMap<string, string>;
   /** Scores of the archetypes, to order what a slot takes by family. */
   score: ReadonlyMap<string, number>;
+  /** How many of what it asks for. */
+  counts: readonly AskedCount[];
 }
 
 export interface BlueprintOptions {
@@ -250,6 +261,29 @@ const isNamed = (id: string, hint: RequestHint | undefined): boolean => {
   return hint !== undefined && own.length > 0 && own.every((w) => hint.stems.has(w));
 };
 
+/** The components for a job. `says`: the words of the request that ask for this job before the others of the slot. */
+function componentPicks(
+  lib: UnitLibrary,
+  job: ComponentJob,
+  repeats: boolean,
+  hint: RequestHint | undefined,
+  says: string | undefined,
+): SlotPick[] {
+  const choices = componentChoices(job, componentsFor(lib.jobs, job), { repeats }).map(
+    ({ id, when }, i): SlotPick => {
+      const why = says && i === 0 ? `the request says "${says}"` : when;
+      return why === undefined ? { id, unit: 'component' } : { id, unit: 'component', why };
+    },
+  );
+  const named = choices.filter((c) => isNamed(c.id, hint));
+  return [
+    ...named.flatMap((c): SlotPick[] =>
+      c === choices[0] ? [c] : [{ id: c.id, unit: c.unit, why: 'the request names it' }],
+    ),
+    ...choices.filter((c) => !named.includes(c)),
+  ];
+}
+
 function picksFor(
   set: ArchetypeSet,
   host: UnitArchetype,
@@ -261,22 +295,11 @@ function picksFor(
   const byId = new Map(lib.archetypes.map((a) => [a.id, a]));
   const steps = [...path, { host, slot: slot.id }];
   const seen = new Set<string>();
-  const picks = slot.takes.flatMap((fill): SlotPick[] => {
+  const fills = fillsForRequest(slot.takes, hint?.stems ?? new Map<string, string>());
+  const picks = fills.flatMap(({ fill, says }): SlotPick[] => {
     if (fill.take === 'text') return [{ id: fill.job, unit: 'text' }];
-    if (fill.take === 'component') {
-      const choices = componentChoices(fill.job, componentsFor(lib.jobs, fill.job), {
-        repeats: (slot.count?.typical ?? 1) > 1,
-      }).map(({ id, when }): SlotPick =>
-        when === undefined ? { id, unit: 'component' } : { id, unit: 'component', why: when },
-      );
-      const named = choices.filter((c) => isNamed(c.id, hint));
-      return [
-        ...named.flatMap((c): SlotPick[] =>
-          c === choices[0] ? [c] : [{ id: c.id, unit: c.unit, why: 'the request names it' }],
-        ),
-        ...choices.filter((c) => !named.includes(c)),
-      ];
-    }
+    if (fill.take === 'component')
+      return componentPicks(lib, fill.job, (slot.count?.typical ?? 1) > 1, hint, says);
     const why = (id: string) =>
       hint?.score.get(id)
         ? 'closest to the request'
@@ -300,6 +323,63 @@ function picksFor(
   });
   // What clashes still fits by its kind, so it stays in the list, after everything that fits as it is.
   return [...unique.filter((p) => !p.clash), ...unique.filter((p) => p.clash)];
+}
+
+/** Controls that change what other slots show. Two of one kind with the same reach leave a person to guess which one counts. */
+const VIEW_JOBS: ReadonlySet<ComponentJob> = new Set<ComponentJob>([
+  'pick-view',
+  'pick-date',
+  'filter',
+  'search',
+]);
+/** Roles that share this many words speak of the same change, such as "changes the period". */
+const SAME_CHANGE = 2;
+
+const viewJob = (slot: UnitSlot<AnyFill>): ComponentJob | undefined => {
+  const [first] = slot.takes;
+  return first.take === 'component' && VIEW_JOBS.has(first.job) ? first.job : undefined;
+};
+
+/** The slot of an archetype around this one that does the same for all of it. Only a slot that may be left out gives way. */
+function doneOutside(slot: UnitSlot<AnyFill>, path: readonly PlacementStep[]): string | undefined {
+  const job = viewJob(slot);
+  if (!job || !slot.optional) return undefined;
+  const own = new Set(tokenizeWords(slot.role));
+  for (const { host, slot: around } of path)
+    for (const { slot: outer } of slotsOf(host.layout)) {
+      const shared = new Set(tokenizeWords(outer.role).filter((w) => own.has(w)));
+      if (outer.id !== around && viewJob(outer) === job && shared.size >= SAME_CHANGE)
+        return `${host.id}.${outer.id}`;
+    }
+  return undefined;
+}
+
+/** The number a request asks for of what stands in a slot: by the name of the slot, or of the module in it. */
+function askedFor(
+  slot: UnitSlot<AnyFill>,
+  module: UnitArchetype | undefined,
+  hint: RequestHint | undefined,
+): number | undefined {
+  const id = tokenizeWords(slot.id);
+  return hint?.counts.find(
+    ({ stems }) =>
+      (id.length > 0 && id.every((w) => stems.includes(w))) ||
+      (module && namesPart(module, { stems })),
+  )?.n;
+}
+
+function countFor(
+  host: UnitArchetype,
+  count: SlotCount,
+  n: number | undefined,
+): Pick<BlueprintSlot, 'count' | 'asked'> {
+  if (n === undefined || count.max === undefined) return { count };
+  const typical = Math.min(Math.max(n, count.min), count.max);
+  const { few, many } = host.method.cases;
+  return {
+    count: { ...count, typical },
+    ...(n === typical ? {} : { asked: { n, instead: n > typical ? many : few } }),
+  };
 }
 
 function buildNode(
@@ -371,11 +451,12 @@ function buildNode(
   const module = put.find((p) => p.unit === 'module');
   const child = module && set.lib.archetypes.find((a) => a.id === module.id);
   const look = boxLook(node, use, within);
+  const doneBy = placed.length ? undefined : doneOutside(node, path);
   return {
     slot: node.id,
     role: node.role,
     ...(node.emphasis === 'focal' ? { leads: true } : {}),
-    ...(node.count ? { count: node.count } : {}),
+    ...(node.count ? countFor(host, node.count, askedFor(node, child, opts.hint)) : {}),
     ...(node.optional ? { optional: true } : {}),
     ...(node.whenEmpty ? { whenEmpty: node.whenEmpty } : {}),
     classes: look.classes.join(' '),
@@ -384,6 +465,7 @@ function buildNode(
     put,
     or: others.slice(0, MAX_OTHER),
     ...(others.length > MAX_OTHER ? { more: others.length - MAX_OTHER } : {}),
+    ...(doneBy ? { doneBy } : {}),
     ...(missing && !placed.length ? { missing } : {}),
     ...(child && opts.expand
       ? {
@@ -426,6 +508,15 @@ export function blueprintOf(
   };
 }
 
+/** The archetypes that stand in the slots of a layout, the insides of modules too. */
+export function archetypesIn(node: BlueprintNode): string[] {
+  if ('layout' in node) return node.children.flatMap(archetypesIn);
+  return [
+    ...node.put.flatMap((p) => (p.unit === 'text' || p.unit === 'component' ? [] : [p.id])),
+    ...(node.inside ? archetypesIn(node.inside) : []),
+  ];
+}
+
 /** The components a set of blueprints puts to use: the first pick of each slot and the layout components, no repeats. */
 export function componentsIn(blueprints: readonly Blueprint[]): string[] {
   const ids = new Set<string>();
@@ -435,6 +526,7 @@ export function componentsIn(blueprints: readonly Blueprint[]): string[] {
       node.children.forEach(walk);
       return;
     }
+    if (node.doneBy) return;
     for (const p of node.put) if (p.unit === 'component') ids.add(p.id);
     if (node.use) ids.add(node.use);
     if (node.inside) walk(node.inside);
@@ -464,13 +556,18 @@ export function countText(c: SlotCount | undefined): string {
   if (!c) return '';
   const range =
     c.max === undefined ? `${c.min} or more` : c.min === c.max ? '' : `${c.min} to ${c.max}`;
-  const facts = [range, c.lead ? LEAD[c.lead] : '', c.gap ? `gap-${c.gap}` : ''].filter(Boolean);
+  // Of two or four no one stands in the middle.
+  const lead =
+    c.lead === 'center' && c.typical % 2 === 0 ? 'the second one leads' : c.lead && LEAD[c.lead];
+  const facts = [range, lead, c.gap ? `gap-${c.gap}` : ''].filter(Boolean);
   return `${c.typical}${facts.length ? ` (${facts.join(', ')})` : ''}`;
 }
 
 const pickText = (p: SlotPick): string => (p.unit === 'text' ? `${p.id} text` : p.id);
 
 function slotLine(s: BlueprintSlot): string {
+  if (s.doneBy)
+    return `- ${s.slot}: leave it out, ${s.doneBy.split('.')[1] ?? s.doneBy} does this for all of it.`;
   const [first] = s.put;
   const count = countText(s.count);
   const archetype = first !== undefined && first.unit !== 'text' && first.unit !== 'component';
@@ -493,6 +590,7 @@ function slotLine(s: BlueprintSlot): string {
   return [
     `- ${s.slot}${s.leads ? ' (leads)' : ''}: ${what}${fine.length ? `, or ${fine.map(pickText).join(', ')}` : ''}.`,
     s.role,
+    ...(s.asked ? [`The request asks for ${s.asked.n}: ${s.asked.instead}`] : []),
     ...(facts.length ? [`{${facts.join('; ')}}`] : []),
     ...clashing.map((p) => `Last choice ${p.id}: ${p.clash ?? ''}.`),
   ].join(' ');
@@ -521,10 +619,19 @@ export function layoutLines(node: BlueprintNode, indent: string, laidOut: Set<st
 export const varyLines = (vary: UnitArchetype['method']['vary'], indent: string): string[] =>
   vary.map((v) => `${indent}- ${v.what}: ${v.options.join(' | ')}. ${v.when}`);
 
+/** What the page width may change to, and when. It stands beside the width, where the choice is made. */
+const widthVary = (b: Blueprint) =>
+  b.vary?.find((v) => b.pageWidth !== undefined && v.options.includes(b.pageWidth));
+
 /** One line on what it is, one on how it sits, then the layout. */
 export function blueprintLines(b: Blueprint, laidOut: Set<string>): string[] {
+  const width = widthVary(b);
+  const wider = width?.options.filter((o) => o !== b.pageWidth).join(' or ');
+  const vary = b.vary?.filter((v) => v !== width) ?? [];
   const facts = [
-    b.pageWidth ? `width ${b.pageWidth}${b.use ? ` [${b.use}]` : ''}` : '',
+    b.pageWidth
+      ? `width ${b.pageWidth}${width && wider ? `, or ${wider} (${width.when})` : ''}${b.use ? ` [${b.use}]` : ''}`
+      : '',
     b.scroll ? `scroll ${b.scroll}` : '',
     `density ${b.density}`,
     `surface ${b.surfaceMode}`,
@@ -535,7 +642,7 @@ export function blueprintLines(b: Blueprint, laidOut: Set<string>): string[] {
     `  ${facts.join('; ')}`,
     ...layoutLines(b.layout, '  ', laidOut),
     `  avoid: ${b.avoid.join('; ')}`,
-    ...(b.vary?.length ? ['  may vary:', ...varyLines(b.vary, '    ')] : []),
+    ...(vary.length ? ['  may vary:', ...varyLines(vary, '    ')] : []),
   ];
 }
 

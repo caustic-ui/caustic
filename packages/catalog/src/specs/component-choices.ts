@@ -8,6 +8,7 @@ import type {
   UnitSlot,
 } from '../generated/grammar/units/types.ts';
 import { slotsOf } from '../generated/grammar/units/rules.ts';
+import { tokenizeWords } from '../generated/rules/archetype-routing.ts';
 
 export interface JobChoice {
   id: string;
@@ -157,6 +158,63 @@ export const JOB_WITHOUT_COMPONENT: Readonly<Partial<Record<ComponentJob, string
   'edit-document': 'bring an editor and style it with the tokens',
   'show-map': 'bring a map and style its controls with the tokens',
 };
+
+/**
+ * The words of a request for the content a job shows. A place that takes several of these jobs, such as the evidence of a
+ * request for approval, tries first the one whose content the request speaks of. A phrase counts when all its words are there.
+ */
+const JOB_CONTENT: Readonly<Partial<Record<ComponentJob, readonly string[]>>> = {
+  'list-facts': ['amount', 'payment', 'transfer', 'refund', 'price', 'dose', 'limit'],
+  'list-records': ['file', 'folder', 'record', 'row', 'member', 'environment', 'message', 'item'],
+  'compare-records': [
+    'file',
+    'folder',
+    'record',
+    'row',
+    'member',
+    'environment',
+    'message',
+    'item',
+  ],
+  'show-code-output': ['command', 'script', 'shell', 'terminal', 'query', 'sql', 'code', 'snippet'],
+  'show-diff': ['diff', 'patch', 'commit', 'merge', 'code change', 'code edit', 'pull request'],
+};
+
+/**
+ * What a place takes, in the order to try it for a request. `said`: the stems of the request, in its order, with the word as
+ * written. Only jobs with content of their own change places, and only with each other: a text or a picture that comes first
+ * stays first. The longest phrase wins, then what the request says first, then the order of the place. `says`: the words
+ * that moved a job forward.
+ */
+export function fillsForRequest(
+  takes: readonly AnyFill[],
+  said: ReadonlyMap<string, string>,
+): { fill: AnyFill; says?: string }[] {
+  const order = [...said.keys()];
+  const seen = takes.map((fill, at) => {
+    const phrases = fill.take === 'component' ? JOB_CONTENT[fill.job] : undefined;
+    const [best] = (phrases ?? [])
+      .map(tokenizeWords)
+      .filter((stems) => stems.every((w) => said.has(w)))
+      .map((stems) => ({ stems, first: Math.min(...stems.map((w) => order.indexOf(w))) }))
+      .toSorted((a, b) => b.stems.length - a.stems.length || a.first - b.first);
+    return { fill, at, best, moves: phrases !== undefined };
+  });
+  const moving = seen
+    .filter((s) => s.moves)
+    .toSorted(
+      (a, b) =>
+        (b.best?.stems.length ?? 0) - (a.best?.stems.length ?? 0) ||
+        (a.best?.first ?? 0) - (b.best?.first ?? 0) ||
+        a.at - b.at,
+    );
+  return seen
+    .map((s) => (s.moves ? (moving.shift() ?? s) : s))
+    .map(({ fill, best, at }, i) => {
+      const says = i < at ? best?.stems.flatMap((w) => said.get(w) ?? []).join(' ') : undefined;
+      return says ? { fill, says } : { fill };
+    });
+}
 
 /** Jobs whose place holds the whole set, unless the place repeats: one place for navigation is all the links, not one. */
 const WHOLE_SET: ReadonlySet<ComponentJob> = new Set<ComponentJob>(['go-to-place']);

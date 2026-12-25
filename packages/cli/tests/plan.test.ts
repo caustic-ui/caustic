@@ -31,6 +31,16 @@ const sections = (requirement: string) =>
     .archetypes.filter((a) => a.unit === 'section')
     .map((a) => a.id);
 const use = (...ids: string[]) => planFor(core, 'three gym memberships', { use: ids });
+/** What is laid out, each with the slot it stands in. */
+const places = (requirement: string) =>
+  plan(requirement).layout.map((b) => [b.id, b.in?.split('.')[1]]);
+const notes = (requirement: string) => plan(requirement).notes.join('\n');
+/** The slot for the evidence of a request for approval. */
+const evidence = (requirement: string) =>
+  slot(planFor(core, requirement, { use: ['approval-request'] }).layout, 'request-evidence');
+/** The slot for the options of a comparison. */
+const optionsFor = (requirement: string) =>
+  slot(planFor(core, requirement, { use: ['pinned-footer-comparison-grid'] }).layout, 'peer-sheet');
 const size = (lines: string[]) => lines.join('\n').length;
 const run = (...args: string[]) =>
   spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
@@ -182,6 +192,75 @@ void describe('what a request is answered with', () => {
     assert.match(printed, /choose from the list \(npx @caustic-ui\/cli archetypes\)/);
     assert.equal(picked.choices, undefined);
     assert.equal(picked.parts, undefined);
+  });
+
+  void it('lays out the sections a page is asked to have, in the order of the request', () => {
+    const page = 'stacked-section-page';
+    const landing = [
+      [page, undefined],
+      ['asymmetric-narrative-chapter', 'opening'],
+      ['concentric-bento-tray', 'body-sections'],
+      ['pinned-footer-comparison-grid', 'body-sections'],
+    ];
+    assert.deepEqual(
+      places('landing page for a host with a hero, features and three pricing plans'),
+      landing,
+    );
+    assert.deepEqual(places('landing page for a bakery: hero, features and pricing'), landing);
+    // The plans open the page that is named after them.
+    for (const requirement of ['pricing page', 'pricing page with an overview'])
+      assert.deepEqual(
+        places(requirement).find(([, slotId]) => slotId === 'opening'),
+        ['pinned-footer-comparison-grid', 'opening'],
+        requirement,
+      );
+  });
+
+  void it('adds no section for what a page is for, for a clause, or for the facts of one thing', () => {
+    for (const [requirement, id] of [
+      ['landing page for a pricing tool with a hero', 'pinned-footer-comparison-grid'],
+      ['landing page with a hero and a button to sign up', 'credential-entry-surface'],
+      ['the name of our company with the year and links to the terms', 'borderless-ruled-flow'],
+      ['landing page', 'concentric-bento-tray'],
+    ] as const)
+      assert.ok(!sections(requirement).includes(id), `${requirement}: no ${id}`);
+  });
+
+  void it('says which part of a page has no section, and which ones are more than it lays out', () => {
+    const none = notes('landing page with a hero, pricing, testimonials and FAQ');
+    assert.match(none, /no section here is for "testimonials", "FAQ"\./);
+    assert.match(none, /build it from modules and components/);
+    assert.match(notes('landing page with a hero and customer reviews'), /"customer reviews"/);
+    assert.equal(notes('landing page with a hero, features and a button'), '');
+    const long = notes('homepage with a hero, a changelog, features and pricing');
+    assert.match(long, /more than is laid out here: pinned-footer-comparison-grid\./);
+    assert.match(long, /--use stacked-section-page,pinned-footer-comparison-grid/);
+  });
+
+  void it('names another archetype for the same work, which may be made for the special case', () => {
+    const base = catalog.archetypes.find((a) => a.id === 'approval-request');
+    assert.ok(base);
+    const special = {
+      ...base,
+      id: 'final-step-checkpoint',
+      name: 'Final Step Checkpoint',
+      bestFor: 'A step with no way back.',
+      keywords: ['approval', 'irreversible'],
+    };
+    const set = coreArchetypes({ ...catalog, archetypes: [...catalog.archetypes, special] });
+    const risky = planFor(set, 'approval request before the agent runs a risky command');
+    assert.equal(risky.archetypes[0]?.id, base.id);
+    assert.deepEqual(
+      risky.others?.map((o) => [o.id, o.insteadOf]),
+      [[special.id, base.id]],
+    );
+    assert.match(
+      planLines(risky).join('\n'),
+      /or, in its place, final-step-checkpoint: A step with no way back\./,
+    );
+    const irreversible = planFor(set, 'approval of an irreversible command');
+    assert.equal(irreversible.archetypes[0]?.id, special.id);
+    assert.equal(planFor(set, 'x', { use: [base.id] }).others, undefined);
   });
 
   void it('adds a second section only for a part of the request the first leaves open', () => {
@@ -369,6 +448,88 @@ void describe('the picks for a slot', () => {
     assert.deepEqual(view?.put[0], { id: 'tabs', unit: 'component', why: 'the request names it' });
   });
 
+  void it('shows the content the request speaks of first, and keeps the order of the slot without one', () => {
+    for (const [requirement, id] of [
+      ['approval before the agent runs a risky command', 'copy-line'],
+      ['approve the migration script', 'copy-line'],
+      ['approve the code changes before they are merged', 'code-diff'],
+      ['let me say no before these files are deleted', 'list'],
+      ['approve a payment to a vendor', 'list-description'],
+      ['a refund that is sent with a command', 'list-description'],
+      ['a nurse confirms the dose', 'list-description'],
+      ['approve a change of the opening hours', 'list-description'],
+      ['approve or deny', 'list-description'],
+    ] as const)
+      assert.equal(evidence(requirement).put[0]?.id, id, requirement);
+    assert.equal(
+      evidence('approval before a risky command').put[0]?.why,
+      'the request says "command"',
+    );
+    // A picture or a table that comes first in its slot stays there.
+    const words = 'the commands, the code changes and the files';
+    const first = (id: string, at: string) =>
+      slot(planFor(core, words, { use: [id] }).layout, at).put[0]?.id;
+    assert.equal(first('asymmetric-narrative-chapter', 'visual-stage'), 'aspect-frame');
+    assert.equal(first('filterable-collection-index', 'collection-grid'), 'table');
+  });
+
+  void it('counts what the request counts, and says what to do with more than a slot holds', () => {
+    const cases = catalog.archetypes.find((a) => a.id === 'pinned-footer-comparison-grid')?.method
+      .cases;
+    assert.ok(cases);
+    for (const [requirement, typical] of [
+      ['four pricing plans', 4],
+      ['2 plans', 2],
+      ['three-tier pricing', 3],
+      ['pricing plans with a 30 day trial', 3],
+      ['plans from 4,000 a year', 3],
+    ] as const) {
+      assert.equal(optionsFor(requirement).count?.typical, typical, requirement);
+      assert.equal(optionsFor(requirement).asked, undefined, requirement);
+    }
+    assert.deepEqual(optionsFor('five plans with one for companies').asked, {
+      n: 5,
+      instead: cases.many,
+    });
+    const five = planLines(plan('compare five plans')).join('\n');
+    assert.ok(five.includes(`The request asks for 5: ${cases.many}`));
+    assert.match(planLines(plan('compare four plans')).join('\n'), /the second one leads/);
+    assert.ok(!planLines(plan('compare plans')).join('\n').includes(cases.many));
+  });
+
+  void it('leaves out a control that a slot around it already is for the whole', () => {
+    const well = catalog.archetypes.find((a) => a.id === 'recessed-metric-well');
+    const chart = catalog.archetypes.find((a) => a.id === 'chart-panel');
+    assert.ok(well?.unit === 'section' && well.layout.kind === 'stack' && chart);
+    const range = (role: string | undefined) => {
+      const [first, ...rest] = well.layout.kind === 'stack' ? well.layout.children : [well.layout];
+      const period = {
+        kind: 'slot',
+        id: 'well-period',
+        role: role ?? '',
+        emphasis: 'supporting',
+        takes: [{ take: 'component', job: 'pick-view' }],
+      } as const;
+      const host: typeof well = role
+        ? {
+            ...well,
+            layout: { kind: 'stack', gap: 'sections', children: [period, first, ...rest] },
+          }
+        : well;
+      return slot(
+        [blueprintOf(core, chart, [{ host, slot: 'chart-sheet' }], { expand: true })],
+        'chart-range',
+      );
+    };
+    assert.equal(
+      range('Changes the period of the figures and the charts together.').doneBy,
+      'recessed-metric-well.well-period',
+    );
+    // Without one outside, or with one for something else, the chart keeps its own.
+    assert.equal(range(undefined).doneBy, undefined);
+    assert.equal(range('Shows the figures of one team or of all.').doneBy, undefined);
+  });
+
   void it('names the component that builds a group, and none where the shell does it', () => {
     const uses = (id: string) => {
       const a = catalog.archetypes.find((x) => x.id === id);
@@ -473,6 +634,15 @@ void describe('what may vary', () => {
       assert.deepEqual(b.vary, vary);
       for (const v of vary ?? []) assert.ok(text.includes(v.when), `${b.id}: ${v.what}`);
     }
+  });
+
+  void it('says beside the page width what else it may be, once', () => {
+    const rail = catalog.archetypes.find((a) => a.id === 'sticky-rail-workspace');
+    const width = rail?.method.vary.find((v) => v.what === 'page width');
+    assert.ok(width);
+    const text = planLines(use('sticky-rail-workspace')).join('\n');
+    assert.ok(text.includes(`width page-md, or page-xl (${width.when})`));
+    assert.equal(text.split(width.when).length, 2);
   });
 
   void it('gives the options one tray with the leading one raised, down to the actions on it', () => {

@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "c0a05ff88a26",
+  "dsFingerprint": "9d30110266c9",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -52,7 +52,7 @@
     "packages/ir/src/grammar/units/schema.ts": "d2ec1a6236b55ce03f7607c5aac8a33999cd8ab7ce218f31910707b1b412fb39",
     "packages/ir/src/grammar/units/sections/asymmetric-narrative-chapter.ts": "fe0b436e84b12800f15576f60745e31beef157868c819074dc1d93539217dd5d",
     "packages/ir/src/grammar/units/sections/borderless-ruled-flow.ts": "00e7b47a91f7acb22eadc565f171d25e8bf19b3845fc3efd5eff4942425a595b",
-    "packages/ir/src/grammar/units/sections/centered-reading-rail.ts": "8231b23d62a23535cd9972268d87d999b0655ec5bf623a4f54e9922ff0e62b49",
+    "packages/ir/src/grammar/units/sections/centered-reading-rail.ts": "8240432c872555b060972775d2b3d2366993c178ff2d0ba6a8f948c280a02e47",
     "packages/ir/src/grammar/units/sections/chronological-activity-spine.ts": "8ebc04bb1dbf0e61614252e75fac69e533e8268b56f28e3788e36b82356aa53e",
     "packages/ir/src/grammar/units/sections/concentric-bento-tray.ts": "0e8f2604a685ec22f9830341da14823c737ca806ea7cd97fe3a8aa925a05e765",
     "packages/ir/src/grammar/units/sections/credential-entry-surface.ts": "8e7b2bc28ed6cf9744cfa7a1404669f40804b29a53176cab91cfba7cd1e25ea9",

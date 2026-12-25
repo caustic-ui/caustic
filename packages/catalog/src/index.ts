@@ -19,6 +19,7 @@ export {
   JOB_WITHOUT_COMPONENT,
   LAYOUT_COMPONENT_HOW,
   componentChoices,
+  fillsForRequest,
   layoutAround,
   layoutComponent,
   layoutComponentHow,
