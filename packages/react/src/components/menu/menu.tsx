@@ -15,6 +15,7 @@ import {
   type SetStateAction,
   type JSX,
 } from 'react';
+import { markAutomaticFocus } from '../../lib/automatic-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
@@ -196,6 +197,7 @@ export function Menu({
                   align={align}
                   sideOffset={6}
                   collisionPadding={EDGE_GAP}
+                  onCloseAutoFocus={markAutomaticFocus}
                   {...props}
                 >
                   <motion.div

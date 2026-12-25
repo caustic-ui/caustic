@@ -1,5 +1,5 @@
 import { useRef, useState, type JSX } from 'react';
-import { Link, Maximize2, Trash2 } from '../../icons/index.ts';
+import { Info, Link, Maximize2, Trash2 } from '../../icons/index.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Button } from '../button/button.tsx';
 import { Card, CardBody, CardHeader, CardTitle } from '../card/card.tsx';
@@ -9,6 +9,8 @@ import { List, ListRow } from '../list/list.tsx';
 import { ListDescription, ListDescriptionRow } from '../list-description/list-description.tsx';
 import { Menu, MenuItem } from '../menu/menu.tsx';
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.tsx';
+import { IconButton } from '../icon-button/icon-button.tsx';
+import { Tooltip } from '../tooltip/tooltip.tsx';
 import { TagInput } from '../tag-input/tag-input.tsx';
 import {
   Dialog,
@@ -29,17 +31,18 @@ const caseOverlay =
 const stage =
   'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';
 
+interface OpenedByStateProps {
+  from: 'button' | 'row' | 'menu';
+  sendsFocus: boolean;
+  marks: boolean;
+}
+
 /**
  * State opens the dialog and no trigger is given, as in most apps. from: what opens it. "button" stays, "row" is deleted
  * while the dialog is open, "menu" is an item of a menu that closes. sendsFocus: onCloseAutoFocus puts focus on the search.
+ * The first control is a help mark with a Tooltip. marks: the name field has data-autofocus.
  */
-function OpenedByState({
-  from,
-  sendsFocus,
-}: {
-  from: 'button' | 'row' | 'menu';
-  sendsFocus: boolean;
-}): JSX.Element {
+function OpenedByState({ from, sendsFocus, marks }: OpenedByStateProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
   const search = useRef<HTMLInputElement>(null);
@@ -89,7 +92,22 @@ function OpenedByState({
               },
             }
           : {})}
-      />
+      >
+        <div className="flex items-center gap-4">
+          Name
+          <Tooltip content="Shown in the list of themes." data-slot="dialog-tip">
+            <IconButton data-slot="dialog-help" size="xs" label="About the name">
+              <Info />
+            </IconButton>
+          </Tooltip>
+        </div>
+        <Input
+          aria-label="Name"
+          data-slot="dialog-name"
+          defaultValue="Lagoon"
+          {...(marks ? { 'data-autofocus': '' } : {})}
+        />
+      </Dialog>
     </div>
   );
 }
@@ -102,9 +120,10 @@ export const fixture: Fixture = defineFixture({
   render: ({
     from,
     sendsFocus = false,
+    marks = false,
     ...props
-  }: Partial<DialogProps> & { from?: 'button' | 'row' | 'menu'; sendsFocus?: boolean }) => {
-    if (from) return <OpenedByState from={from} sendsFocus={sendsFocus} />;
+  }: Partial<DialogProps> & Partial<OpenedByStateProps>) => {
+    if (from) return <OpenedByState from={from} sendsFocus={sendsFocus} marks={marks} />;
     if (props.title !== undefined && props.title !== null)
       return (
         <div data-slot="dialog-overlay" className={caseOverlay}>

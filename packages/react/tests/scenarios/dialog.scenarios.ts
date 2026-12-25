@@ -94,4 +94,26 @@ export const scenarios = [
     steps: [...openAndClose],
     expect: [{ hidden: 'root' }, { focused: 'search' }],
   },
+  {
+    name: 'the first focus on a help mark does not open its tooltip',
+    props: { from: 'button' },
+    steps: openAndClose.slice(0, 2),
+    expect: [{ focused: 'help' }, { hidden: 'tip' }],
+  },
+  {
+    name: 'Tab back to the help mark opens its tooltip',
+    props: { from: 'button' },
+    steps: [
+      ...openAndClose.slice(0, 2),
+      { do: 'press', key: 'Tab' },
+      { do: 'press', key: 'Shift+Tab' },
+    ],
+    expect: [{ focused: 'help' }, { visible: 'tip' }],
+  },
+  {
+    name: 'data-autofocus takes the first focus',
+    props: { from: 'button', marks: true },
+    steps: openAndClose.slice(0, 2),
+    expect: [{ focused: 'name' }, { hidden: 'tip' }],
+  },
 ] satisfies Scenario[];

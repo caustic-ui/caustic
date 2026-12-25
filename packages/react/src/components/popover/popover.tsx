@@ -17,6 +17,7 @@ import {
 } from 'react';
 import { X } from '../../icons/index.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
+import { markAutomaticFocus } from '../../lib/automatic-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
@@ -209,6 +210,8 @@ export function Popover({
           sideOffset={GAP}
           collisionPadding={EDGE_GAP}
           onKeyDown={onKeyDown}
+          onOpenAutoFocus={markAutomaticFocus}
+          onCloseAutoFocus={markAutomaticFocus}
           {...common}
         >
           <ToneScopeContext value={null}>

@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-automatic-focus",
+  "kind": "lib",
+  "title": "lib/automatic-focus.ts",
+  "version": "2.0.0-alpha.3",
+  "files": [
+    {
+      "path": "lib/automatic-focus.ts",
+      "content": "let automatic = false;\n\n/**\n * Says that the focus is about to move on its own, because a layer opens or closes. Call it in the handler that runs just\n * before the move; it holds until the running code ends. A Tooltip does not open for such a focus: nobody pointed at its\n * trigger, and the bubble would cover the title of the layer.\n */\nexport function markAutomaticFocus(): void {\n  automatic = true;\n  queueMicrotask(() => {\n    automatic = false;\n  });\n}\n\n/** Whether the focus that moves now moves on its own (markAutomaticFocus). */\nexport function isAutomaticFocus(): boolean {\n  return automatic;\n}\n",
+      "sha256": "472f98ae8f337a8075ce3c814a50ff6f70fe1736b839b38f0c6c55c889d6817b"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

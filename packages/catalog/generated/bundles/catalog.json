@@ -14339,6 +14339,7 @@
         }
       ],
       "guidance": [
+        "In a form, put data-autofocus on the first field. Unset, focus starts on the first control, often a help mark or the close button.",
         "A destructive confirm (title, description and footer buttons) says in its description how to undo.",
         "The compact form fits a two-line decision; pass title for a form with a header, body and several actions."
       ],

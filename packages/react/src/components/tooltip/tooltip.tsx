@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { isAutomaticFocus } from '../../lib/automatic-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { Size } from '../../lib/common-props.ts';
@@ -187,7 +188,14 @@ export function Tooltip({
       onOpenChange={handleOpenChange}
       delayDuration={effectiveDelay}
     >
-      <T.Trigger asChild data-slot="tooltip-trigger">
+      <T.Trigger
+        asChild
+        data-slot="tooltip-trigger"
+        onFocus={(e) => {
+          // Radix opens on every focus that is not prevented here. The focus itself still moves.
+          if (isAutomaticFocus()) e.preventDefault();
+        }}
+      >
         {children}
       </T.Trigger>
       {inline ? bubble : <T.Portal container={portalContainer}>{bubble}</T.Portal>}
