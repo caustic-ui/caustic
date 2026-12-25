@@ -7,6 +7,8 @@
 // A second block checks the alignment and focus laws (AL1, AL3, IL1): the label or glyph of an inset ghost control sits on the
 // parent's edge, rows of a list share a height, side padding and separator column, resize handles are centred on the line
 // they move, rows inside another surface start on the line of its title, a focus ring hugs one control and never a region that holds controls, and focus is one line (measureFocusLines).
+// A third block renders every fixture and example in forced colours and in increased contrast and asks that no boundary, choice,
+// focus, text or icon is lost there (measureContrastMode).
 // Documented non-fixable micro-widget exceptions live in geometry-known.json (with rule + reason).
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
@@ -17,6 +19,7 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { exampleKeys, renderFixture, startHarness, type Harness } from './support/browser.ts';
+import { markFaces, measureContrastMode } from './support/contrast-modes.ts';
 import { fixtureIds } from './support/ids.ts';
 import { geometryKnownPath, repoRoot, testsDir } from './support/paths.ts';
 import { errorLine, isRecord, mapInSequence } from './support/values.ts';
@@ -724,6 +727,20 @@ function printTable(rows: Row[]): void {
   for (const cells of body) console.log(line(cells));
 }
 
+/** What the contrast sweeps may miss, as they name it, and why. */
+const CONTRAST_EXCEPTIONS: Readonly<Record<string, string>> = {
+  '[app-shell]': 'the page itself; its areas are divided by lines',
+  '[app-shell-main]': 'a narrow shell shows one area at a time',
+  '[gradient-editor-handle-': 'a white mark on the paint, with a shadow for a light one',
+  '[gradient-editor-strip-stop]': 'the row of the stop marks the choice, in the theme as well',
+  '[list-duration]': 'a label on a picture; the browser lays a plate behind its text',
+  '[stroke-editor-preview-line]': 'a drawing of the stroke',
+  '[theme-gallery-': 'the drawing of a theme inside its framed preview',
+  '[token-diff-key]': 'a stripe that only helps the eye along the row',
+  '[token-diff-leader]': 'the dots between a name and its value',
+  ' in [well-card-panel]': 'the placeholder drawing of the examples',
+};
+
 const PUBLIC_IDS = publicFixtureIds();
 
 void describe('geometry', () => {
@@ -1175,6 +1192,69 @@ void describe('geometry', () => {
         return bare.map((name) => `${id}: ${name}`);
       });
       assert.deepEqual(found.flat(), []);
+    });
+  });
+
+  for (const [mode, theme] of [
+    ['forced', 'light'],
+    ['forced', 'dark'],
+    ['more', 'light'],
+    ['more', 'dark'],
+  ] as const)
+    void test(`contrast: nothing is lost in ${mode === 'forced' ? 'forced colours' : 'increased contrast'} [${theme}]`, async () => {
+      if (!harness) throw new Error('harness is not started');
+      const page = await harness.newPage({ theme, reducedMotion: true });
+      const plain = {
+        colorScheme: theme,
+        forcedColors: 'none',
+        contrast: 'no-preference',
+      } as const;
+      const active =
+        mode === 'forced' ? ({ forcedColors: 'active' } as const) : ({ contrast: 'more' } as const);
+      try {
+        const found = await mapInSequence(fixtureIds(), async (id) =>
+          mapInSequence([undefined, ...(await exampleKeys(page, id))], async (ex) => {
+            await page.emulateMedia(plain);
+            await renderFixture(page, id, ex === undefined ? {} : { ex });
+            await page.evaluate(markFaces);
+            await page.emulateMedia({ ...plain, ...active });
+            const problems = await page.evaluate(measureContrastMode, mode);
+            return problems
+              .filter(
+                (problem) =>
+                  !Object.keys(CONTRAST_EXCEPTIONS).some((name) => problem.includes(name)),
+              )
+              .map((problem) => `${id} (${ex ?? 'default'}): ${problem}`);
+          }),
+        );
+        assert.deepEqual(found.flat(2), []);
+      } finally {
+        await page.close();
+      }
+    });
+
+  void test('focus ring: an app that draws var(--cs-focus) as a shadow keeps an outline in forced colours', async () => {
+    await onPage('default', async (page) => {
+      await renderFixture(page, 'button');
+      await page.addStyleTag({
+        content: '.app-row:focus-visible { outline: none; box-shadow: var(--cs-focus); }',
+      });
+      const measure = () =>
+        page.evaluate(() => {
+          const row = document.createElement('button');
+          row.className = 'app-row';
+          document.getElementById('root')?.append(row);
+          const asKeyboard = { preventScroll: true, focusVisible: true };
+          row.focus(asKeyboard);
+          const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(row);
+          row.remove();
+          return { outline: `${outlineStyle} ${outlineWidth}`, shadow: boxShadow !== 'none' };
+        });
+      const themed = await measure();
+      assert.match(themed.outline, /^none/);
+      assert.equal(themed.shadow, true);
+      await page.emulateMedia({ forcedColors: 'active' });
+      assert.deepEqual(await measure(), { outline: 'solid 2px', shadow: false });
     });
   });
 
