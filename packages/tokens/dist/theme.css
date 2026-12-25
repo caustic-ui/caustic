@@ -699,17 +699,28 @@
   --color-fill-pressed: var(--cs-color-fill-pressed--on-surface-inverse);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-surface-inverse);
   --color-fill-selected: var(--cs-color-fill-selected--on-surface-inverse);
-  @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } }
-}
-/* Forced colours, the part a token cannot carry (the tokens themselves are system colours there, caustic.css). Outside forced
-   colours none of these rules exists. A fill says what is chosen, a line says where the keyboard is.
-   forced-selected: a chosen item is the system highlight. The quiet fill of the theme is not a colour the user has, so the item
-   inverts with everything inside it, and a focus line lies inside the highlight. bg-fill-selected carries it; the class is
-   for an item whose choice is drawn another way. */
-@utility forced-selected {
+  /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. */
   @media (forced-colors: active) {
     &, & * { forced-color-adjust: none; }
-    background-color: Highlight; background-image: none; color: HighlightText; --cs-forced-focus-offset: -4px;
+    &:focus-visible { outline-offset: 2px; }
+    & * { --cs-color-focus-ring: Canvas; --color-focus-ring: Canvas; }
+  }
+}
+/* High contrast, the part a token cannot carry (in forced colours the tokens themselves are system colours, caustic.css). Outside
+   forced colours and increased contrast none of these rules exists. In forced colours a fill says what is chosen and a line
+   says where the keyboard is; in increased contrast the fills of the theme stay and each takes a line inside its edge.
+   contrast-selected: a chosen item is the system highlight. The quiet fill of the theme is not a colour the user has, so the item
+   inverts with everything inside it, and a focus line lies inside the highlight. bg-fill-selected carries it; the class is
+   for an item whose choice is drawn another way. */
+@utility contrast-selected {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &, & * { forced-color-adjust: none; }
+    & * { --cs-forced-focus-offset: initial; }
+    background-color: Highlight !important; background-image: none !important; color: HighlightText !important; --cs-forced-focus-offset: -4px;
     --cs-color-bg: Highlight;
     --color-bg: Highlight;
     --cs-color-bg-sunken: Highlight;
@@ -802,7 +813,7 @@
     --color-info-solid: HighlightText;
     --cs-color-swatch-edge: HighlightText;
     --color-swatch-edge: HighlightText;
-    &:focus-visible { outline: 2px solid HighlightText; outline-offset: -4px; }
+    &:focus-visible { outline: 2px solid HighlightText !important; outline-offset: -4px !important; }
   }
 }
 @utility bg-fill-selected {
@@ -812,7 +823,8 @@
   }
   @media (forced-colors: active) {
     &, & * { forced-color-adjust: none; }
-    background-color: Highlight; background-image: none; color: HighlightText; --cs-forced-focus-offset: -4px;
+    & * { --cs-forced-focus-offset: initial; }
+    background-color: Highlight !important; background-image: none !important; color: HighlightText !important; --cs-forced-focus-offset: -4px;
     --cs-color-bg: Highlight;
     --color-bg: Highlight;
     --cs-color-bg-sunken: Highlight;
@@ -905,16 +917,25 @@
     --color-info-solid: HighlightText;
     --cs-color-swatch-edge: HighlightText;
     --color-swatch-edge: HighlightText;
-    &:focus-visible { outline: 2px solid HighlightText; outline-offset: -4px; }
+    &:focus-visible { outline: 2px solid HighlightText !important; outline-offset: -4px !important; }
   }
 }
-/* forced-cursor: the item the arrow keys stand on, when its hover fill is the only mark. */
-@utility forced-cursor {
-  @media (forced-colors: active) { outline: 2px solid var(--cs-color-focus-ring); outline-offset: var(--cs-forced-focus-offset, -2px); }
+/* contrast-cursor: the item the arrow keys stand on, when its hover fill is the only mark. It wins over the edge
+   that the fill of the item draws (a danger wash). */
+@utility contrast-cursor {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { & { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) & { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) { outline: 2px solid var(--cs-color-focus-ring) !important; outline-offset: var(--cs-forced-focus-offset, -2px) !important; }
 }
-/* forced-edge: a face that stands apart only by its fill draws its edge. The pale fills carry it themselves (below), so a class
+/* contrast-edge: a face that stands apart only by its fill draws its edge. The pale fills carry it themselves (below), so a class
    is needed only for another fill. A bar too thin for a line inside sets --cs-forced-edge-offset: 0px. */
-@utility forced-edge {
+@utility contrast-edge {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
   @media (forced-colors: active) {
     &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
     &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
@@ -1060,6 +1081,35 @@
     &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
   }
 }
+/* A status fill is a face with its own label, but yellow and green are under 3:1 on a light page. */
+@utility bg-success-solid {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+}
+@utility bg-warning-solid {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+}
+@utility bg-danger-solid {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+}
+@utility bg-info-solid {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+}
+/* contrast-keep: a colour that is the content (a preview of a theme, a sample of a stroke) is shown as it is. */
+@utility contrast-keep { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } } }
+/* A mark filled with the text colour (a dot, a stop glyph) keeps its fill. */
+@utility bg-current { @media (forced-colors: active) { forced-color-adjust: none; } }
 /* Text on ink: the browser lays a plate of the page colour behind forced text, and paper text on that plate is gone. The focus
    band of an ink control stands off it, because the highlight can be as dark as the ink. */
 @utility text-text-inverse { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } } }
@@ -1073,6 +1123,7 @@
   width: var(--orb); height: var(--orb); border-radius: var(--cs-radius-full); flex: none; background: var(--cs-spectrum-conic); animation: cs-spin var(--cs-duration-orb) linear infinite;
   -webkit-mask: radial-gradient(circle, transparent var(--orb-hole), #000 calc(var(--orb-hole) + .5px));
   mask: radial-gradient(circle, transparent var(--orb-hole), #000 calc(var(--orb-hole) + .5px));
+  @media (forced-colors: active) { forced-color-adjust: none; background: currentColor; }
 }
 @utility orb-sm { --orb: 12px; --orb-hole: 2.8px; }
 @utility orb-lg { --orb: 28px; --orb-hole: 9px; }
@@ -1136,7 +1187,7 @@
   &:is([data-state=open], [data-open=true]) { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
   & > * { min-height: 0; overflow: hidden; }
 }
-@utility spectrum-fill { background: var(--cs-spectrum-conic); }
+@utility spectrum-fill { background: var(--cs-spectrum-conic); @media (forced-colors: active) { forced-color-adjust: none; background: currentColor; } }
 @utility spectrum-line { background: var(--cs-spectrum-linear); background-size: 200% 100%; }
 /* The focus band of a control: one 2px line on the edge of the element, half inside and half outside. An outline paints over
    a border and an inset edge, so the two never show as two lines, and it survives forced colours. */

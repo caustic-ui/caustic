@@ -602,9 +602,10 @@ const shadowRef = (key, shadow) => {
  */
 const TEXT_FIELD =
   'input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, select';
-const DRAWS_SHADOW = '[class*="shadow-"], [class*="ring-"], [class~="glass"], .cs-glass';
+const DRAWS_SHADOW =
+  '[class*="shadow-"], [class*="box-shadow:"], [class*="ring-"], [class~="glass"], .cs-glass';
+const important = (name, value) => `    --${name}: ${value} !important;`;
 const forcedBlock = () => {
-  const important = (name, value) => `    --${name}: ${value} !important;`;
   const out = Object.entries(T.forcedColors).map(([name, value]) =>
     important(`${P}-color-${kebab(name)}`, value),
   );
@@ -624,7 +625,7 @@ ${out.join('\n')}
   :where(${DRAWS_SHADOW}) > :where(:not(svg, ${DRAWS_SHADOW})) { forced-color-adjust: auto; }
   /* An app that draws focus with box-shadow: var(--${P}-focus) and no outline would show nothing. Its elements take the outline
      the shadow stands for. The parts of Caustic (data-slot) mark focus themselves, and a text field leaves it to its box. */
-  :focus-visible:not([data-slot], ${TEXT_FIELD}) { outline: 2px solid var(--${P}-color-focus-ring) !important; outline-offset: -1px !important; }
+  :focus-visible:not([data-slot], ${TEXT_FIELD}) { outline: 2px solid var(--${P}-color-focus-ring) !important; outline-offset: var(--${P}-forced-focus-offset, -1px) !important; }
   ::selection { background: Highlight; color: HighlightText; }
 }
 `;
@@ -1324,8 +1325,9 @@ const FORCED_EDGE = `  @media (forced-colors: active) {
  * Increased contrast (prefers-contrast: more, or data-contrast="more"): a pale fill is close to 1.2:1 against the page, so what
  * must be seen by its fill alone, a control or a chosen item, draws a line inside its edge (border-strong is 3:1 there).
  */
-const moreEdge = (which) => {
-  const at = `${which}:not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled])`;
+const CONTROL = ':is(button, a, [role="button"])';
+const RESTING = ':not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled])';
+const moreEdge = (at) => {
   const line = `outline: 1px solid var(--${P}-color-border-strong); outline-offset: -1px;`;
   return `  @media (forced-colors: none) {
     @media (prefers-contrast: more) { &${at} { ${line} } }
@@ -1350,9 +1352,10 @@ const forcedSelectedDecls = Object.entries(T.forcedColors)
   .join('\n');
 const FORCED_SELECTED = `  @media (forced-colors: active) {
     &, & * { forced-color-adjust: none; }
-    background-color: Highlight; background-image: none; color: HighlightText; --${P}-forced-focus-offset: -4px;
+    & * { --${P}-forced-focus-offset: initial; }
+    background-color: Highlight !important; background-image: none !important; color: HighlightText !important; --${P}-forced-focus-offset: -4px;
 ${forcedSelectedDecls}
-    &:focus-visible { outline: 2px solid HighlightText; outline-offset: -4px; }
+    &:focus-visible { outline: 2px solid HighlightText !important; outline-offset: -4px !important; }
   }`;
 
 function tailwindTheme() {
@@ -1586,30 +1589,46 @@ ${[
   .join('\n')}
   /* fields and wells inside a selected item read the fills composited over the ink */
 ${fillDecls('surface-inverse').join('\n')}
-  @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } }
+  /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. */
+  @media (forced-colors: active) {
+    &, & * { forced-color-adjust: none; }
+    &:focus-visible { outline-offset: 2px; }
+    & * { --${P}-color-focus-ring: Canvas; --color-focus-ring: Canvas; }
+  }
 }
-/* Forced colours, the part a token cannot carry (the tokens themselves are system colours there, caustic.css). Outside forced
-   colours none of these rules exists. A fill says what is chosen, a line says where the keyboard is.
-   forced-selected: a chosen item is the system highlight. The quiet fill of the theme is not a colour the user has, so the item
+/* High contrast, the part a token cannot carry (in forced colours the tokens themselves are system colours, caustic.css). Outside
+   forced colours and increased contrast none of these rules exists. In forced colours a fill says what is chosen and a line
+   says where the keyboard is; in increased contrast the fills of the theme stay and each takes a line inside its edge.
+   contrast-selected: a chosen item is the system highlight. The quiet fill of the theme is not a colour the user has, so the item
    inverts with everything inside it, and a focus line lies inside the highlight. bg-fill-selected carries it; the class is
    for an item whose choice is drawn another way. */
-@utility forced-selected {
+@utility contrast-selected {
+${moreEdge(RESTING)}
 ${FORCED_SELECTED}
 }
 @utility bg-fill-selected {
-${moreEdge('')}
+${moreEdge(RESTING)}
 ${FORCED_SELECTED}
 }
-/* forced-cursor: the item the arrow keys stand on, when its hover fill is the only mark. */
-@utility forced-cursor {
-  @media (forced-colors: active) { outline: 2px solid var(--${P}-color-focus-ring); outline-offset: var(--${P}-forced-focus-offset, -2px); }
+/* contrast-cursor: the item the arrow keys stand on, when its hover fill is the only mark. It wins over the edge
+   that the fill of the item draws (a danger wash). */
+@utility contrast-cursor {
+${moreEdge('')}
+  @media (forced-colors: active) { outline: 2px solid var(--${P}-color-focus-ring) !important; outline-offset: var(--${P}-forced-focus-offset, -2px) !important; }
 }
-/* forced-edge: a face that stands apart only by its fill draws its edge. The pale fills carry it themselves (below), so a class
+/* contrast-edge: a face that stands apart only by its fill draws its edge. The pale fills carry it themselves (below), so a class
    is needed only for another fill. A bar too thin for a line inside sets --${P}-forced-edge-offset: 0px. */
-@utility forced-edge {
+@utility contrast-edge {
+${moreEdge(CONTROL + RESTING)}
 ${FORCED_EDGE}
 }
-${FORCED_FACES.map((name) => `@utility bg-${name} {\n${moreEdge(':is(button, a, [role="button"])')}\n${FORCED_EDGE}\n}`).join('\n')}
+${FORCED_FACES.map((name) => `@utility bg-${name} {\n${moreEdge(CONTROL + RESTING)}\n${FORCED_EDGE}\n}`).join('\n')}
+/* A status fill is a face with its own label, but yellow and green are under 3:1 on a light page. */
+${TONE_NAMES.map((tone) => `@utility bg-${tone}-solid {\n${moreEdge(CONTROL + RESTING)}\n}`).join('\n')}
+/* contrast-keep: a colour that is the content (a preview of a theme, a sample of a stroke) is shown as it is. */
+@utility contrast-keep { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } } }
+/* A mark filled with the text colour (a dot, a stop glyph) keeps its fill. */
+@utility bg-current { @media (forced-colors: active) { forced-color-adjust: none; } }
 /* Text on ink: the browser lays a plate of the page colour behind forced text, and paper text on that plate is gone. The focus
    band of an ink control stands off it, because the highlight can be as dark as the ink. */
 ${FORCED_ON_INK.map(
@@ -1621,6 +1640,7 @@ ${FORCED_ON_INK.map(
   width: var(--orb); height: var(--orb); border-radius: var(--${P}-radius-full); flex: none; background: var(--${P}-spectrum-conic); animation: cs-spin var(--${P}-duration-orb) linear infinite;
   -webkit-mask: radial-gradient(circle, transparent var(--orb-hole), #000 calc(var(--orb-hole) + .5px));
   mask: radial-gradient(circle, transparent var(--orb-hole), #000 calc(var(--orb-hole) + .5px));
+  @media (forced-colors: active) { forced-color-adjust: none; background: currentColor; }
 }
 @utility orb-sm { --orb: 12px; --orb-hole: 2.8px; }
 @utility orb-lg { --orb: 28px; --orb-hole: 9px; }
@@ -1684,7 +1704,7 @@ ${FORCED_ON_INK.map(
   &:is([data-state=open], [data-open=true]) { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
   & > * { min-height: 0; overflow: hidden; }
 }
-@utility spectrum-fill { background: var(--${P}-spectrum-conic); }
+@utility spectrum-fill { background: var(--${P}-spectrum-conic); @media (forced-colors: active) { forced-color-adjust: none; background: currentColor; } }
 @utility spectrum-line { background: var(--${P}-spectrum-linear); background-size: 200% 100%; }
 /* The focus band of a control: one 2px line on the edge of the element, half inside and half outside. An outline paints over
    a border and an inset edge, so the two never show as two lines, and it survives forced colours. */

@@ -304,7 +304,7 @@ export const toneStates = Object.fromEntries([
 ]);
 /**
  * The increased-contrast branch (`prefers-contrast: more`, or `data-contrast="more"` as a manual override): the tokens
- * that carry hairlines and quiet text (secondary, tertiary and placeholder) are raised, everything else keeps its theme value. Borders reach 3:1 against the
+ * that carry hairlines, status edges and quiet text (secondary, tertiary and placeholder) are raised, everything else keeps its theme value. Borders reach 3:1 against the
  * adjacent surface (WCAG 1.4.11), secondary and tertiary text reach 7:1, and placeholder text reaches 4.5:1.
  */
 export const contrastMore = {
@@ -314,6 +314,9 @@ export const contrastMore = {
     'border-strong': 'gray-light-950/0.7',
     'field-edge': 'gray-light-950/0.5',
     'tray-edge': 'gray-light-950/0.5',
+    'swatch-edge': 'black/0.5',
+    // The edge of a status (an invalid field) takes the step of its text.
+    ...Object.fromEntries(Object.entries(statusTones).map(([t, h]) => [`${t}-edge`, `${h}-500`])),
     'text-secondary': 'gray-light-900',
     'text-tertiary': 'gray-light-800',
     'text-placeholder': 'gray-light-700',
@@ -327,6 +330,8 @@ export const contrastMore = {
     'border-strong': 'white/0.7',
     'field-edge': 'white/0.5',
     'tray-edge': 'white/0.5',
+    'swatch-edge': 'white/0.5',
+    ...Object.fromEntries(Object.entries(statusTones).map(([t, h]) => [`${t}-edge`, `${h}-200`])),
     'text-secondary': 'gray-dark-900',
     'text-tertiary': 'gray-dark-800',
     'text-placeholder': 'gray-dark-700',
@@ -371,6 +376,8 @@ export const contrastMoreRules = [
     'border',
     'border-strong',
     'field-edge',
+    'swatch-edge',
+    ...tone4.map((t) => `${t}-edge`),
     'focus-field-border',
     'focus-field-halo',
   ].flatMap((b) =>

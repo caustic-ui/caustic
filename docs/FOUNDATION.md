@@ -29,10 +29,13 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 - **Color means state or category—never decoration.** State colors (`success`, `warning`, `danger`, `info`) signal system state; category hues (`category-*`) distinguish taxonomy items, charts, and dots (adjacent labels stay in neutral `text`). Neither is used for decorative chrome, and agents have no separate color group.
 - **Contrast verified at build time.** `packages/ir/src/emitters/token-engine.mjs` verifies every pair in `contrastRules` across both light and dark themes. Only `text-placeholder` and `text-disabled` intentionally sit below body contrast floors so empty placeholders and unavailable controls read quietly beside entered values.
 
-- **Forced colours are a palette, not a theme.** Under `forced-colors: active` (Windows high contrast) every semantic color becomes a system color by its role (`forcedColors` in `tokens.mjs`): paper is `Canvas`, ink and every edge `CanvasText`, what is not available `GrayText`, and what is chosen or focused `Highlight`. A part that reads tokens needs no rule of its own. Three things a token cannot say are utilities, and they do nothing outside forced colors:
-  - A pale face (`bg-surface-muted`, a status wash, a category face) draws its edge. `forced-edge` does the same for another fill.
-  - A chosen item inverts to the system highlight with everything inside it. `bg-fill-selected` carries this; `forced-selected` is for an item whose choice is drawn another way. A fill says what is chosen and a line says where the keyboard is (`forced-cursor`).
-  - A shadow that draws an edge or a ring is kept, although the browser drops shadows. An app that draws focus with `box-shadow: var(--cs-focus)` gets the outline the shadow stands for.
+- **High contrast is two modes with one set of rules.** Under `forced-colors: active` (Windows high contrast) every semantic color becomes a system color by its role (`forcedColors` in `tokens.mjs`): paper is `Canvas`, ink and every edge `CanvasText`, what is not available `GrayText`, and what is chosen or focused `Highlight`. Under `prefers-contrast: more` the theme stays and its hairlines, status edges and quiet text are raised. A part that reads tokens needs no rule of its own. What a token cannot say is a utility, and it does nothing outside the two modes:
+  - `contrast-edge`: a face that shows only by its fill draws its edge. `bg-surface-muted`, the status washes and the category faces carry it.
+  - `contrast-selected`: a chosen item inverts to the system highlight with everything inside it, and takes a line inside its edge in increased contrast. `bg-fill-selected` carries it.
+  - `contrast-cursor`: the item under the arrow keys takes a line, so it stays apart from the chosen one, which is a fill.
+  - `contrast-keep`: a color that is the content (a preview, a sample) is shown as it is.
+  - The browser drops shadows in forced colors. A shadow that draws an edge or a ring is kept, and an element without a `data-slot` that draws focus with `box-shadow: var(--cs-focus)` gets the outline the shadow stands for.
+  - The `contrast:` tests in `geometry.test.ts` render every example in both modes and fail when an edge, a choice, a focus mark or a text is lost.
 
 ### 2. Why opaque matte & single depth cue
 
@@ -83,5 +86,5 @@ The radius tokens are scaled for the squircle, so plain CSS must pair them with 
 ## Not covered
 
 - Terminal colors (`ansi-*`) and extended syntax highlighting.
-- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines and quiet text, and `tokens:check` verifies those pairs. A control or a chosen item that shows only by a pale fill also draws a line inside its edge there.
+- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines, status edges and quiet text, and `tokens:check` verifies those pairs. A control or a chosen item that shows only by a pale fill also draws a line inside its edge there.
 - Design canvas tokens (artboard selection, guides, rulers).
