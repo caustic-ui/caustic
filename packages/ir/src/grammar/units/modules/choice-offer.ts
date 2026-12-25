@@ -122,8 +122,8 @@ export const archetype: ModuleArchetype = {
     vary: [
       {
         what: 'weight of the action',
-        options: ['solid', 'soft', 'a plain line that says it is the current one'],
-        when: 'Solid on the leading option, soft on the others, the line on the one the person has',
+        options: ['solid', 'soft', 'outline', 'a plain line that says it is the current one'],
+        when: 'Solid on the leading option, soft on the others, outline on the others when they lie on a recessed tray, the line on the one the person has',
       },
       {
         what: 'what stands for the figure',

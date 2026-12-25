@@ -32,6 +32,7 @@ import {
   blueprintOf,
   diagnosticLines,
   transitionLine,
+  varyLines,
   type ArchetypeSet,
   type Blueprint,
   type BlueprintNode,
@@ -377,12 +378,7 @@ export function archetypeLines(set: ArchetypeSet, a: UnitArchetype): string[] {
     `why: ${method.why}`,
     'keep, or it is another archetype:',
     ...method.keep.map((k) => `  - ${k}`),
-    ...(method.vary.length
-      ? [
-          'may vary:',
-          ...method.vary.map((v) => `  - ${v.what}: ${v.options.join(' | ')}. ${v.when}`),
-        ]
-      : []),
+    ...(method.vary.length ? ['may vary:', ...varyLines(method.vary, '  ')] : []),
     'with:',
     ...cases,
     ...(a.mixes.length

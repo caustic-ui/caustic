@@ -22,6 +22,8 @@ export {
   layoutAround,
   layoutComponent,
   layoutComponents,
+  isPublicPage,
+  publicPageHeading,
   type JobChoice,
 } from './specs/component-choices.ts';
 export * from './generated/rules/predicates.ts';

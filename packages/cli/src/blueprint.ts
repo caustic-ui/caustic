@@ -6,8 +6,10 @@ import {
   componentChoices,
   componentsFor,
   layoutAround,
+  isPublicPage,
   layoutComponent,
   placementProblems,
+  publicPageHeading,
   slotCandidates,
   tokenizeWords,
   type AnyFill,
@@ -92,6 +94,8 @@ export interface Blueprint {
   /** The layout component around the whole of it. */
   use?: string;
   avoid: string[];
+  /** What may change, to what, and when. With `expand` only: `show` prints the whole method. */
+  vary?: UnitArchetype['method']['vary'];
   layout: BlueprintNode;
 }
 
@@ -107,7 +111,7 @@ export interface BlueprintOptions {
   /** `<archetype>.<slot>` -> ids that stand there, in order. */
   placed?: ReadonlyMap<string, readonly string[]>;
   hint?: RequestHint;
-  /** Print the insides of modules. */
+  /** Everything needed to build from it: the insides of modules, and what may vary. */
   expand?: boolean;
 }
 
@@ -136,6 +140,8 @@ interface Within {
   use?: string | undefined;
   /** The gap of the stack it stands in. */
   gap?: NonNullable<UnitLayout<AnyFill>['pad']>;
+  /** Side by side with something else. */
+  beside?: boolean;
 }
 
 function boxLook(
@@ -176,6 +182,7 @@ function groupLook(
   node: Exclude<UnitLayout<AnyFill>, { kind: 'slot' }>,
   use: string | undefined,
   within: Within,
+  heading: ReturnType<typeof publicPageHeading>,
 ) {
   const how = use === undefined ? undefined : LAYOUT_COMPONENT_HOW[use];
   const box = boxLook(node, within);
@@ -190,7 +197,7 @@ function groupLook(
       : 'one column';
   return {
     classes: [
-      `gap-${node.gap === 'none' ? '0' : node.gap}`,
+      `gap-${heading?.gap ?? (node.gap === 'none' ? '0' : node.gap)}`,
       ...(node.align && node.align !== 'stretch' ? [ALIGN[node.align]] : []),
       ...(node.kind === 'row' && node.spread && node.spread !== 'start'
         ? [SPREAD[node.spread]]
@@ -202,6 +209,7 @@ function groupLook(
       ...(node.kind === 'split' ? [`columns ${node.tracks}`] : []),
       // What the component is told replaces the widths of the columns, which it does not take.
       ...(how ? [how] : []),
+      ...(heading ? [heading.how] : []),
       ...(node.kind === 'grid' && !how
         ? [
             'count' in node.columns
@@ -284,14 +292,21 @@ function buildNode(
   within: Within,
 ): BlueprintNode {
   const known = (id: string | undefined) => (id && set.catalog.components[id] ? id : undefined);
+  // What stands directly on the page, not in a section of it.
+  const page = path.at(-1)?.host;
+  const onPage = page !== undefined && isPublicPage(page);
   const use = known(
-    layoutComponent(host, node, { outer: within.outer ?? false, inside: within.use }),
+    layoutComponent(host, node, { outer: within.outer ?? false, inside: within.use, onPage }),
   );
   if (node.kind !== 'slot') {
-    const look = groupLook(node, use, within);
+    const heading = onPage
+      ? publicPageHeading(node, { beside: within.beside ?? false })
+      : undefined;
+    const look = groupLook(node, use, within, heading);
     const inside: Within = {
       use: layoutAround(use, within.use),
       ...(node.kind === 'stack' ? { gap: node.gap } : {}),
+      beside: within.beside || node.kind === 'split',
     };
     return {
       layout: node.kind,
@@ -374,6 +389,7 @@ export function blueprintOf(
     ...(a.unit === 'frame' ? { scroll: a.scrollModel } : {}),
     ...(inPage ? { use: 'page-container' } : {}),
     avoid: [...a.avoid],
+    ...(opts.expand ? { vary: a.method.vary } : {}),
     layout,
   };
 }
@@ -470,6 +486,9 @@ export function layoutLines(node: BlueprintNode, indent: string, laidOut: Set<st
   return [line, ...layoutLines(node.inside, `${indent}    `, laidOut)];
 }
 
+export const varyLines = (vary: UnitArchetype['method']['vary'], indent: string): string[] =>
+  vary.map((v) => `${indent}- ${v.what}: ${v.options.join(' | ')}. ${v.when}`);
+
 /** One line on what it is, one on how it sits, then the layout. */
 export function blueprintLines(b: Blueprint, laidOut: Set<string>): string[] {
   const facts = [
@@ -484,6 +503,7 @@ export function blueprintLines(b: Blueprint, laidOut: Set<string>): string[] {
     `  ${facts.join('; ')}`,
     ...layoutLines(b.layout, '  ', laidOut),
     `  avoid: ${b.avoid.join('; ')}`,
+    ...(b.vary?.length ? ['  may vary:', ...varyLines(b.vary, '    ')] : []),
   ];
 }
 

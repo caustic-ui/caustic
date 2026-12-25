@@ -203,20 +203,52 @@ const comparesPeers = (a: UnitArchetype, children: readonly UnitLayout<AnyFill>[
   );
 };
 
+/** A stack of text alone that starts with a title: the heading of what it stands in. */
+const isHeading = (node: UnitLayout<AnyFill>): boolean =>
+  node.kind === 'stack' &&
+  node.children.every((c) => c.kind === 'slot' && c.takes.every((f) => f.take === 'text')) &&
+  node.children.some(
+    (c) => c.kind === 'slot' && c.takes.some((f) => f.take === 'text' && f.job === 'title'),
+  );
+
+/** A public page: a frame that scrolls as one document. */
+export const isPublicPage = (a: UnitArchetype): boolean =>
+  a.unit === 'frame' && a.scrollModel === 'document';
+
+/**
+ * How the heading of a section looks on a public page, where it is larger than in a product. Undefined for any other box,
+ * and for a heading beside something else: the archetype says itself how large that one is.
+ */
+export const publicPageHeading = (
+  node: UnitLayout<AnyFill>,
+  { beside }: { beside: boolean },
+): { gap: 'display-desc-sm'; how: string } | undefined =>
+  isHeading(node) && !beside
+    ? {
+        gap: 'display-desc-sm',
+        how: 'on a public page the title is text-display font-normal text-balance and the line below it text-prose',
+      }
+    : undefined;
+
 /** How to set a layout component that its id alone does not say. */
 export const LAYOUT_COMPONENT_HOW: Readonly<Record<string, string>> = {
   switcher:
-    'alignParts and threshold="lg": one row, one column when narrow; the items are its direct children, and every item has the same 2 to 6 parts as direct children, in the same order',
+    'alignParts and threshold="lg": one row, one column when narrow; the items are its direct children, and every item has the same 2 to 6 parts as direct children, in the same order; gap="sm" when they share a tray',
 };
 
 /**
  * The layout component that builds a group or a scrolling place, or undefined when plain flex or grid does it. `outer`:
- * the outermost box of the archetype. `inside`: the layout component around it, which may already do its part.
+ * the outermost box of the archetype. `inside`: the layout component around it, which may already do its part. `onPage`: the
+ * archetype stands on a public page.
  */
 export function layoutComponent(
   a: UnitArchetype,
   node: UnitLayout<AnyFill>,
-  { outer, inside }: { outer: boolean; inside?: string | undefined },
+  {
+    outer,
+    inside,
+    onPage = false,
+  }: { outer: boolean; inside?: string | undefined; onPage?: boolean },
 ): string | undefined {
   // The shell brings its bar, its panes and their scrolling.
   if (inside === 'app-shell') return undefined;
@@ -233,14 +265,8 @@ export function layoutComponent(
     return comparesPeers(a, node.children) ? 'switcher' : 'auto-grid';
   }
   if (node.ownScroll) return 'scroll-area';
-  const titled =
-    a.unit === 'section' &&
-    node.kind === 'stack' &&
-    node.children.every((c) => c.kind === 'slot' && c.takes.every((f) => f.take === 'text')) &&
-    node.children.some(
-      (c) => c.kind === 'slot' && c.takes.some((f) => f.take === 'text' && f.job === 'title'),
-    );
-  return titled ? 'section-header' : undefined;
+  // Its largest title is text-title-lg, which is too small for a public page.
+  return a.unit === 'section' && isHeading(node) && !onPage ? 'section-header' : undefined;
 }
 
 /** What is around the parts of a group: the shell does the work of everything in it, any other component only its own. */

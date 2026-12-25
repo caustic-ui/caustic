@@ -158,6 +158,26 @@ export const archetype: SectionArchetype = {
     ],
     vary: [
       {
+        what: 'surface of the options',
+        options: ['a surface for each', 'one recessed tray with only the leading option raised'],
+        when: 'The tray when the page pushes one option, such as the plan most people should take; a surface for each in every other case. The tray is bg-bg-sunken with a border-tray-edge line, rounded-lg and p-tray, and in a narrow window it goes around the column. The leading option keeps its surface. The others have none and keep the same inset p-card, so every part still starts on its shared line',
+      },
+      {
+        what: 'edge above the actions',
+        options: ['a hairline', 'space alone'],
+        when: 'Space alone on the tray, as wide as the divider space: options without a surface have no edges for a line to run to',
+      },
+      {
+        what: 'weight of the other actions',
+        options: ['soft', 'outline'],
+        when: 'Outline on the tray, where a soft fill has almost the lightness of the tray and does not show; soft on a surface',
+      },
+      {
+        what: 'size of the title',
+        options: ['text-title-lg', 'text-display'],
+        when: 'text-display with gap-display-desc-sm on a public page, such as a landing page; text-title-lg inside a product',
+      },
+      {
         what: 'which option leads',
         options: [
           'the middle one, or the second of two or four',
@@ -180,7 +200,7 @@ export const archetype: SectionArchetype = {
       empty:
         'An option that cannot be chosen now stays in its place, with the reason where its action was.',
       narrow:
-        'One column in the same order, so the eye and the Tab key take one path. The switch for all options stays above them.',
+        'One column in the same order, so the eye and the Tab key take one path. The switch for all options stays above them. A tray goes around the whole column.',
     },
   },
 };

@@ -279,6 +279,11 @@ export const archetype: FrameArchetype = {
         when: 'The first on a landing page, the second on a pricing page, the third on the first page of documentation, the fourth on an about page. A step without content is left out and the others keep their order',
       },
       {
+        what: 'size of a title',
+        options: ['text-display', 'text-title-lg'],
+        when: 'text-display for every title that stands over a whole section, in the opening, in the body and in the closing. text-title-lg for a chapter after the opening, whose title stands beside a visual',
+      },
+      {
         what: 'boundary between two sections',
         options: ['space alone', 'one hairline'],
         when: 'A hairline, with the divider space above and below it, only when both sections are open text on one subject, such as a chapter and its details',

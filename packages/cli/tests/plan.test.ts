@@ -450,6 +450,78 @@ void describe('options that are compared part by part', () => {
   });
 });
 
+void describe('what may vary', () => {
+  const id = 'pinned-footer-comparison-grid';
+
+  void it('is in the plan of every archetype laid out, so a plan alone is enough to choose a shape', () => {
+    const page = plan('landing page with a hero and three pricing plans');
+    const text = planLines(page).join('\n');
+    assert.ok(page.layout.length >= 2);
+    for (const b of page.layout) {
+      const vary = catalog.archetypes.find((a) => a.id === b.id)?.method.vary;
+      assert.deepEqual(b.vary, vary);
+      for (const v of vary ?? []) assert.ok(text.includes(v.when), `${b.id}: ${v.what}`);
+    }
+  });
+
+  void it('gives the options one tray with the leading one raised, down to the actions on it', () => {
+    const text = planLines(use(id)).join('\n');
+    for (const token of ['bg-bg-sunken', 'border-tray-edge', 'rounded-lg', 'p-tray', 'p-card'])
+      assert.match(text, new RegExp(`surface of the options: .*${token}`), token);
+    assert.match(text, /weight of the other actions: soft \| outline\. Outline on the tray/);
+    assert.match(
+      text,
+      /edge above the actions: a hairline \| space alone\. Space alone on the tray/,
+    );
+    // Without a choice it stays a surface for each: the layout itself does not change.
+    assert.equal(slot(use(id).layout, 'peer-sheet').put[0]?.id, 'choice-offer');
+    assert.match(text, /stack peer-sheet: .*bg-surface p-card rounded-md/);
+  });
+});
+
+void describe('the title of a section', () => {
+  const id = 'pinned-footer-comparison-grid';
+  /** The group around a slot of text, with what is said about it. */
+  const around = (blueprints: readonly Blueprint[], title: string): BlueprintGroup => {
+    const walk = (n: BlueprintNode): BlueprintGroup[] => {
+      if (!('layout' in n)) return n.inside ? walk(n.inside) : [];
+      const own = n.children.some((c) => 'slot' in c && c.slot === title);
+      return [...(own ? [n] : []), ...n.children.flatMap(walk)];
+    };
+    const [found] = blueprints.flatMap((b) => walk(b.layout));
+    assert.ok(found, `a group around ${title}`);
+    return found;
+  };
+
+  void it('is text-display on a public page, for the plans as for the closing', () => {
+    const page = use('stacked-section-page', 'asymmetric-narrative-chapter', id).layout;
+    for (const title of ['comparison-title', 'invitation-claim']) {
+      const heading = around(page, title);
+      assert.match(heading.notes.join('; '), /the title is text-display/, title);
+      assert.match(heading.classes, /gap-display-desc-sm/, title);
+      assert.equal(heading.use, undefined, 'the header component stops at text-title-lg');
+    }
+    // The name of an option is no title of a section, and a chapter says itself how large its headline is.
+    for (const title of ['offer-name', 'headline'])
+      assert.doesNotMatch(around(page, title).notes.join('; '), /text-display/, title);
+    assert.equal(around(page, 'headline').use, undefined);
+    assert.match(
+      planLines(use('stacked-section-page', 'asymmetric-narrative-chapter')).join('\n'),
+      /text-display in the opening chapter of a page, text-title-lg in every later one/,
+    );
+  });
+
+  void it('keeps the size of a product inside a product and on its own', () => {
+    for (const ids of [['contextual-product-shell', id], [id]]) {
+      const heading = around(use(...ids).layout, 'comparison-title');
+      assert.equal(heading.use, 'section-header');
+      assert.match(heading.classes, /gap-title-desc/);
+      assert.doesNotMatch(heading.notes.join('; '), /text-display/);
+    }
+    assert.match(planLines(use(id)).join('\n'), /text-title-lg inside a product/);
+  });
+});
+
 void describe('find and discover', () => {
   void it('find avoids role-boost noise and scopes studio queries without hardcoded synonym dictionaries', () => {
     const queue = find(catalog, 'review approval stage queue', { limit: 8 });
