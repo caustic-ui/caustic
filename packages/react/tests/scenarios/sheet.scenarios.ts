@@ -25,4 +25,14 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'opened by a button that leaves the page in that moment, focus returns to its place',
+    props: { inline: false, defaultOpen: false },
+    steps: [
+      { do: 'focus', slot: 'opener' },
+      { do: 'press', key: 'Enter' },
+      { do: 'press', key: 'Escape' },
+    ],
+    expect: [{ hidden: 'root' }, { focused: 'opener' }],
+  },
 ] satisfies Scenario[];

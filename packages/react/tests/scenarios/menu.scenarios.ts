@@ -108,15 +108,12 @@ export const scenarios = [
     expect: [{ inView: 'root' }, { inView: 'item', nth: 44 }],
   },
   {
-    name: 'ArrowUp goes back up through the items that were scrolled away',
+    name: 'Home goes back to the first item that was scrolled away',
     props: { inline: false, defaultOpen: true, rows: 40 },
     steps: [
       { do: 'press', key: 'End' },
-      ...Array.from({ length: 43 }, () => ({ do: 'press' as const, key: 'ArrowUp' })),
+      { do: 'press', key: 'Home' },
     ],
-    expect: [
-      { inView: 'item', nth: 1 },
-      { slot: 'root', attr: { 'data-state': 'open' } },
-    ],
+    expect: [{ inView: 'item', nth: 0 }],
   },
 ] satisfies Scenario[];

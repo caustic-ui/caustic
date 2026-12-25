@@ -14569,7 +14569,7 @@
           "trigger": {
             "type": "ReactNode",
             "required": false,
-            "description": "Element that opens the dialog (rendered with asChild)."
+            "description": "Element that opens the dialog (rendered with asChild). Optional: a dialog opened with open alone also gives the focus back when it closes."
           }
         },
         "DialogBody": {},

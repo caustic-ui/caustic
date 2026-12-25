@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-focusable",
+  "kind": "lib",
+  "title": "lib/focusable.ts",
+  "version": "2.0.0-alpha.3",
+  "files": [
+    {
+      "path": "lib/focusable.ts",
+      "content": "const FOCUSABLE_SELECTOR =\n  'a[href], area[href], button:not(:disabled), input:not(:disabled):not([type=\"hidden\"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex=\"-1\"]), [contenteditable=\"true\"]';\n\n/** The elements inside root that Tab can reach, in document order. */\nexport function getFocusableElements(root: HTMLElement): HTMLElement[] {\n  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(\n    (el) => !el.closest('[hidden], [inert]'),\n  );\n}\n\n/** Focuses the element and tells whether it took the focus (a hidden or disabled one does not). */\nexport function takesFocus(el: HTMLElement): boolean {\n  el.focus();\n  return document.activeElement === el;\n}\n",
+      "sha256": "9c30cef491992c6892ec848ec28ba1c2a1eeaaecd9b7046765b43bcd01abab38"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

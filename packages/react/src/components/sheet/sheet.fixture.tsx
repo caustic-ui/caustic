@@ -37,7 +37,7 @@ function SheetDemo(props: Partial<SheetProps>) {
       {isOpen && isInline ? scrim : null}
       {!isOpen ? (
         <div className="grid h-full w-full place-items-center">
-          <Button variant="soft" size="sm" onClick={() => setIsOpen(true)}>
+          <Button data-slot="sheet-opener" variant="soft" size="sm" onClick={() => setIsOpen(true)}>
             Open sheet
           </Button>
         </div>

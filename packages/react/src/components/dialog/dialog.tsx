@@ -15,8 +15,11 @@ import {
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useFocusReturn } from '../../hooks/use-focus-return.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
+import { getFocusableElements } from '../../lib/focusable.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { ToneScopeContext } from '../../lib/tone-scope.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import {
@@ -121,15 +124,6 @@ const overlayClass =
 const scopedOverlayClass =
   'absolute inset-0 z-60 bg-scrim data-[state=open]:animate-enter-dialog data-[state=closed]:animate-exit';
 
-const FOCUSABLE_SELECTOR =
-  'a[href], area[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-
-function getFocusableElements(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (el) => !el.closest('[hidden], [inert]'),
-  );
-}
-
 function lockScopedContainer(container: HTMLElement, layer: HTMLElement | null): () => void {
   const prevPosition = container.style.position;
   let changedPosition = false;
@@ -138,7 +132,6 @@ function lockScopedContainer(container: HTMLElement, layer: HTMLElement | null):
     changedPosition = true;
   }
 
-  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const savedSiblings: Array<{
     el: HTMLElement;
     prevInert: boolean;
@@ -164,15 +157,6 @@ function lockScopedContainer(container: HTMLElement, layer: HTMLElement | null):
       else el.setAttribute('aria-hidden', prevAriaHidden);
     }
     if (changedPosition) container.style.position = prevPosition;
-    if (
-      opener &&
-      opener.isConnected &&
-      (document.activeElement === document.body ||
-        document.activeElement === null ||
-        (layer !== null && layer.contains(document.activeElement)))
-    ) {
-      opener.focus();
-    }
   };
 }
 
@@ -230,9 +214,11 @@ export function DialogSurface({
   children,
   onKeyDown,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   onFocusOutside,
   onInteractOutside,
   onPointerDownOutside,
+  ref,
   ...props
 }: DialogSurfaceProps): JSX.Element {
   const portalContainer = usePortalContainer();
@@ -247,6 +233,9 @@ export function DialogSurface({
     defaultValue: defaultOpen ?? (inline && open === undefined),
     onChange: onOpenChange,
   });
+
+  const { layerRef, returnFocus } = useFocusReturn(isOpen);
+  const contentRef = useMergedRefs(layerRef, ref);
 
   useEffect(() => {
     if (!isScopedModal || !isOpen || !container) return undefined;
@@ -374,8 +363,14 @@ export function DialogSurface({
   const alert = props.role === 'alertdialog';
   const body = (
     <D.Content
+      ref={contentRef}
       data-slot="dialog"
       onKeyDown={handleContentKeyDown}
+      onCloseAutoFocus={(e) => {
+        onCloseAutoFocus?.(e);
+        // Radix returns focus to a trigger only, and most dialogs are opened by state.
+        if (!e.defaultPrevented && returnFocus()) e.preventDefault();
+      }}
       {...defined({
         onOpenAutoFocus: onOpenAutoFocus ?? (inline ? keep : alert ? focusSafeAction : undefined),
         onFocusOutside: isScopedModal

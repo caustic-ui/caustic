@@ -909,12 +909,15 @@
       },
       "registryDependencies": [
         "hook-use-controllable-state",
+        "hook-use-focus-return",
         "icon-button",
         "icons",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-focusable",
+        "lib-merge-refs",
         "lib-portal-container",
         "lib-surface-scope",
         "lib-tone-scope"
@@ -1201,6 +1204,18 @@
       ],
       "dependencies": {},
       "registryDependencies": []
+    },
+    {
+      "id": "hook-use-focus-return",
+      "kind": "lib",
+      "title": "hooks/use-focus-return.ts",
+      "files": [
+        "hooks/use-focus-return.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": [
+        "lib-focusable"
+      ]
     },
     {
       "id": "hook-use-hex-input",
@@ -1632,6 +1647,16 @@
       "title": "lib/floating.ts",
       "files": [
         "lib/floating.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
+      "id": "lib-focusable",
+      "kind": "lib",
+      "title": "lib/focusable.ts",
+      "files": [
+        "lib/focusable.ts"
       ],
       "dependencies": {},
       "registryDependencies": []

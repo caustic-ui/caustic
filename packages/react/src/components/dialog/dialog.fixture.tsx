@@ -1,3 +1,4 @@
+import { useRef, useState, type JSX } from 'react';
 import { Link, Maximize2, Trash2 } from '../../icons/index.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Button } from '../button/button.tsx';
@@ -6,6 +7,7 @@ import { Field } from '../field/field.tsx';
 import { Input } from '../input/input.tsx';
 import { List, ListRow } from '../list/list.tsx';
 import { ListDescription, ListDescriptionRow } from '../list-description/list-description.tsx';
+import { Menu, MenuItem } from '../menu/menu.tsx';
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.tsx';
 import { TagInput } from '../tag-input/tag-input.tsx';
 import {
@@ -27,11 +29,82 @@ const caseOverlay =
 const stage =
   'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';
 
+/**
+ * State opens the dialog and no trigger is given, as in most apps. from: what opens it. "button" stays, "row" is deleted
+ * while the dialog is open, "menu" is an item of a menu that closes. sendsFocus: onCloseAutoFocus puts focus on the search.
+ */
+function OpenedByState({
+  from,
+  sendsFocus,
+}: {
+  from: 'button' | 'row' | 'menu';
+  sendsFocus: boolean;
+}): JSX.Element {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isDeleted, setIsDeleted] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  const open = () => setIsOpen(true);
+  return (
+    <div className="grid justify-items-start gap-8">
+      <input ref={search} data-slot="dialog-search" aria-label="Search" />
+      <div>
+        {!isDeleted && from !== 'menu' && (
+          <Button data-slot="dialog-opener" size="sm" onClick={open}>
+            Delete theme
+          </Button>
+        )}
+        <Button data-slot="dialog-next" size="sm" variant="ghost">
+          Next theme
+        </Button>
+      </div>
+      {from === 'menu' && (
+        <Menu
+          aria-label="Theme"
+          trigger={
+            <Button data-slot="dialog-opener" size="sm">
+              Theme
+            </Button>
+          }
+        >
+          <MenuItem onSelect={open}>Delete theme</MenuItem>
+        </Menu>
+      )}
+      <Dialog
+        open={isOpen}
+        onOpenChange={(next) => {
+          setIsOpen(next);
+          if (!next && from === 'row') setIsDeleted(true);
+        }}
+        title="Delete theme?"
+        footer={
+          <DialogClose asChild>
+            <Button size="sm">Keep theme</Button>
+          </DialogClose>
+        }
+        {...(sendsFocus
+          ? {
+              onCloseAutoFocus: (e: Event) => {
+                e.preventDefault();
+                search.current?.focus();
+              },
+            }
+          : {})}
+      />
+    </div>
+  );
+}
+
 export const fixture: Fixture = defineFixture({
   id: 'dialog',
   playgroundDefaults: { inline: true, open: true },
   // Two renders by frame: the title prop (the sectioned centre) and the compact parts-only dialog (the default case).
-  render: (props: Partial<DialogProps>) => {
+  // from renders the dialog that state opens (OpenedByState).
+  render: ({
+    from,
+    sendsFocus = false,
+    ...props
+  }: Partial<DialogProps> & { from?: 'button' | 'row' | 'menu'; sendsFocus?: boolean }) => {
+    if (from) return <OpenedByState from={from} sendsFocus={sendsFocus} />;
     if (props.title !== undefined && props.title !== null)
       return (
         <div data-slot="dialog-overlay" className={caseOverlay}>

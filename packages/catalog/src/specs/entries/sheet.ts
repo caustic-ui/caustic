@@ -56,7 +56,7 @@ export const entry: CatalogEntryInput = defineEntry({
     ],
     a11yNotes: [
       'Title is always rendered. The grabber is decorative and does not drag.',
-      'Focus returns to the trigger on close.',
+      'On close, focus returns to the element that had it when the sheet opened, with or without a trigger, by the rules of Dialog.',
     ],
   },
 });
