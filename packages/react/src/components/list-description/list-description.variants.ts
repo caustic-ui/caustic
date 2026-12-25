@@ -22,7 +22,7 @@ export const listDescriptionVariants: VariantFn<ListDescriptionVariantAxes> = cv
   {
     variants: {
       variant: {
-        surface: 'bg-surface',
+        surface: 'bg-surface contrast-edge',
         ghost: 'bg-transparent',
       },
       // The term column width (--cs-size-list-term, 140 by default). xs 64, sm 96, md 128, lg 160, built from the space tokens.

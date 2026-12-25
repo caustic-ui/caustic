@@ -21,7 +21,7 @@ export const avatarVariants: VariantFn<AvatarVariantAxes> = cva(
   'relative inline-grid shrink-0 select-none place-items-center font-ui',
   {
     variants: {
-      kind: { person: '', agent: 'bg-surface' },
+      kind: { person: '', agent: 'bg-surface contrast-edge' },
       // Identity family: muted soft face with its accessible ink.
       color: {
         coral: 'bg-category-coral-face text-category-coral-ink',

@@ -78,7 +78,7 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
   {
     variants: {
       variant: {
-        surface: 'overflow-hidden bg-surface',
+        surface: 'overflow-hidden bg-surface contrast-edge',
         ghost: 'overflow-hidden bg-transparent',
         bare: 'bg-transparent',
       },

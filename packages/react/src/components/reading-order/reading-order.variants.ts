@@ -53,7 +53,7 @@ export const readingOrderRowVariants: VariantFn<ReadingOrderRowVariantAxes> = cv
 
 /** Position badge: an 18px circle in mono; the warning tint flags a row that reads out of visual order. */
 export const readingOrderIndexVariants: StaticVariantFn = cva(
-  'grid size-control-compact-xs place-items-center rounded-full bg-fill-pressed text-caption font-medium tabular-nums text-text group-data-[warning]:bg-warning-wash group-data-[warning]:text-warning-text',
+  'grid size-control-compact-xs place-items-center rounded-full bg-fill-pressed contrast-edge text-caption font-medium tabular-nums text-text group-data-[warning]:bg-warning-wash group-data-[warning]:text-warning-text',
 );
 
 export const readingOrderLabelVariants: StaticVariantFn = cva('min-w-0 truncate text-text');

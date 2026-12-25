@@ -44,7 +44,7 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
   {
     variants: {
       variant: {
-        grouped: 'bg-surface',
+        grouped: 'bg-surface contrast-edge',
         ghost: 'bg-transparent',
       },
       radius: radiusClass,
@@ -234,7 +234,7 @@ type ListTileVariantAxes = { tint?: 'coral' | 'iris' | 'mint' | 'amber' | 'slate
 
 /** Icon tile: an identity colour (solid 9 per mode) with its own on colour for the glyph. */
 export const listTileVariants: VariantFn<ListTileVariantAxes> = cva(
-  'grid size-list-tile flex-none place-items-center rounded-sm [&_svg]:size-icon-md',
+  'grid size-list-tile flex-none place-items-center rounded-sm forced-colors:text-text-inverse [&_svg]:size-icon-md',
   {
     variants: {
       tint: {

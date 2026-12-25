@@ -29,7 +29,7 @@ export const composerContextRowVariants: StaticVariantFn = cva(
 
 /** A notice above the box: a sunken band, 56px at least, the text one medium body line. */
 export const composerNoticeVariants: StaticVariantFn = cva(
-  'flex min-h-56 items-center gap-12 rounded-xl bg-bg-sunken px-16 py-12 text-body font-medium text-pretty text-text',
+  'flex min-h-56 items-center gap-12 rounded-xl bg-bg-sunken contrast-edge px-16 py-12 text-body font-medium text-pretty text-text',
 );
 
 /** The footer row: 8px sides and bottom, 4px top breathing room under the text. */

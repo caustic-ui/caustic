@@ -126,11 +126,11 @@ export const alertBody =
  * rests on the hover step of that face and goes one step deeper under the pointer.
  */
 export const alertSoftAction: Readonly<Record<Tone, string>> = {
-  neutral: 'bg-fill-hover hover:bg-fill-pressed',
-  success: 'bg-success-wash-hover hover:bg-success-wash-pressed',
-  warning: 'bg-warning-wash-hover hover:bg-warning-wash-pressed',
-  danger: 'bg-danger-wash-hover hover:bg-danger-wash-pressed',
-  info: 'bg-info-wash-hover hover:bg-info-wash-pressed',
+  neutral: 'bg-fill-hover contrast-edge hover:bg-fill-pressed',
+  success: 'bg-success-wash-hover contrast-edge hover:bg-success-wash-pressed',
+  warning: 'bg-warning-wash-hover contrast-edge hover:bg-warning-wash-pressed',
+  danger: 'bg-danger-wash-hover contrast-edge hover:bg-danger-wash-pressed',
+  info: 'bg-info-wash-hover contrast-edge hover:bg-info-wash-pressed',
 };
 
 /**

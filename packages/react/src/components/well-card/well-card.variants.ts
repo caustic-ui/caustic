@@ -74,7 +74,7 @@ type WellCardPanelVariantAxes = { flush?: boolean };
  */
 export const wellCardPanelVariants: VariantFn<WellCardPanelVariantAxes> = cva(
   [
-    'grid min-w-0 rounded-[max(0px,calc(var(--well-r)-var(--well-b)))] bg-surface font-ui text-body text-pretty text-text-secondary [&_p]:m-0 [&>p_:is(b,strong)]:text-text',
+    'grid min-w-0 rounded-[max(0px,calc(var(--well-r)-var(--well-b)))] bg-surface contrast-edge font-ui text-body text-pretty text-text-secondary [&_p]:m-0 [&>p_:is(b,strong)]:text-text',
     'group-data-[size=xs]/well:text-caption group-data-[size=sm]/well:text-small group-data-[size=lg]/well:text-prose',
   ],
   {

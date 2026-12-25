@@ -333,7 +333,7 @@ export function DialogSurface({
         <span
           data-slot="dialog-grabber"
           aria-hidden
-          className="mx-auto h-4 w-grabber-w shrink-0 rounded-xs bg-fill-pressed"
+          className="mx-auto h-4 w-grabber-w shrink-0 rounded-xs bg-fill-pressed forced-colors:bg-text"
         />
       )}
       {title !== null && title !== undefined && (

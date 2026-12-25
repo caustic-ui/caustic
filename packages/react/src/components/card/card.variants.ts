@@ -62,7 +62,7 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
         lg: 'surface-inset-32 gap-blocks p-surface',
       },
       variant: {
-        surface: 'bg-surface',
+        surface: 'bg-surface contrast-edge',
         outline:
           'bg-transparent transition-[box-shadow] duration-quick ease-out inset-ring inset-ring-border hover:inset-ring-border-strong',
         ghost: 'bg-transparent',
