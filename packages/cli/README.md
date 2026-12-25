@@ -140,7 +140,7 @@ $ npx @caustic-ui/cli info
 catalog: 2.0.0-alpha.4, 118 components, 32 archetypes
   built from @caustic-ui/react 2.0.0-alpha.4, @caustic-ui/tokens 2.0.0-alpha.4
 ...
-tokens: Caustic 2.0.0-alpha.4, 126 semantic tokens, package 2.0.0-alpha.4
+tokens: Caustic 2.0.0-alpha.4, 128 semantic tokens, package 2.0.0-alpha.4
 ```
 
 ## For agents
