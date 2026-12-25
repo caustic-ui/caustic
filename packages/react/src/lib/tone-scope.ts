@@ -15,6 +15,29 @@ export interface ToneScope {
 
 export const ToneScopeContext: Context<ToneScope | null> = createContext<ToneScope | null>(null);
 
+/**
+ * The face of a soft control on a soft container of the same tone. Both would be the same wash, so the control would read as plain
+ * text; it rests on the hover step of that face and goes one step deeper under the pointer.
+ */
+const SOFT_ON_SOFT: Readonly<Record<Tone, string>> = {
+  neutral: 'bg-fill-hover contrast-edge hover:bg-fill-pressed',
+  success: 'bg-success-wash-hover contrast-edge hover:bg-success-wash-pressed',
+  warning: 'bg-warning-wash-hover contrast-edge hover:bg-warning-wash-pressed',
+  danger: 'bg-danger-wash-hover contrast-edge hover:bg-danger-wash-pressed',
+  info: 'bg-info-wash-hover contrast-edge hover:bg-info-wash-pressed',
+};
+
+/** The face a control adds to its own classes in a scope: SOFT_ON_SOFT where its fill would be the fill under it. */
+export function scopedFace(
+  scope: ToneScope | null,
+  tone: Tone,
+  variant: Variant | undefined,
+): string | undefined {
+  return scope?.variant === 'soft' && variant === 'soft' && scope.tone === tone
+    ? SOFT_ON_SOFT[tone]
+    : undefined;
+}
+
 /** The scope a control sits in, or null outside any coloured container. */
 export function useToneScope(): ToneScope | null {
   return useContext(ToneScopeContext);

@@ -3,7 +3,7 @@ import type { ComponentProps, MouseEvent, ReactNode, JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
 import type { Radius, Size, Tone } from '../../lib/common-props.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
-import { scopedTone, useToneScope } from '../../lib/tone-scope.ts';
+import { scopedFace, scopedTone, useToneScope } from '../../lib/tone-scope.ts';
 import {
   iconButtonFrameVariants,
   iconButtonIconVariants,
@@ -93,6 +93,7 @@ export function IconButton({
         toggle && iconButtonToggleVariants({ variant }),
         iconButtonFrameVariants({ radius }),
         iconButtonInsetVariants({ inset, size: sized }),
+        scopedFace(scope, tone ?? 'neutral', variant),
         className,
       )}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
