@@ -29,6 +29,11 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 - **Color means state or category—never decoration.** State colors (`success`, `warning`, `danger`, `info`) signal system state; category hues (`category-*`) distinguish taxonomy items, charts, and dots (adjacent labels stay in neutral `text`). Neither is used for decorative chrome, and agents have no separate color group.
 - **Contrast verified at build time.** `packages/ir/src/emitters/token-engine.mjs` verifies every pair in `contrastRules` across both light and dark themes. Only `text-placeholder` and `text-disabled` intentionally sit below body contrast floors so empty placeholders and unavailable controls read quietly beside entered values.
 
+- **Forced colours are a palette, not a theme.** Under `forced-colors: active` (Windows high contrast) every semantic color becomes a system color by its role (`forcedColors` in `tokens.mjs`): paper is `Canvas`, ink and every edge `CanvasText`, what is not available `GrayText`, and what is chosen or focused `Highlight`. A part that reads tokens needs no rule of its own. Three things a token cannot say are utilities, and they do nothing outside forced colors:
+  - A pale face (`bg-surface-muted`, a status wash, a category face) draws its edge. `forced-edge` does the same for another fill.
+  - A chosen item inverts to the system highlight with everything inside it. `bg-fill-selected` carries this; `forced-selected` is for an item whose choice is drawn another way. A fill says what is chosen and a line says where the keyboard is (`forced-cursor`).
+  - A shadow that draws an edge or a ring is kept, although the browser drops shadows. An app that draws focus with `box-shadow: var(--cs-focus)` gets the outline the shadow stands for.
+
 ### 2. Why opaque matte & single depth cue
 
 - **Opaque four-step matte surfaces.** Caustic layers surfaces strictly across four opaque steps (`bg-sunken < bg < surface <= surface-raised`) without translucent surfaces or `backdrop-filter`. Avoiding blur and translucency keeps text contrast predictable over any background and eliminates composite rendering noise. (`glass`, `glass-ultrathin`, `glass-thin`, and `glass-thick` are kept only as legacy aliases for opaque floating surfaces; do not add new uses.)
@@ -78,5 +83,5 @@ The radius tokens are scaled for the squircle, so plain CSS must pair them with 
 ## Not covered
 
 - Terminal colors (`ansi-*`) and extended syntax highlighting.
-- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines and quiet text, and `tokens:check` verifies those pairs.
+- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines and quiet text, and `tokens:check` verifies those pairs. A control or a chosen item that shows only by a pale fill also draws a line inside its edge there.
 - Design canvas tokens (artboard selection, guides, rulers).

@@ -335,6 +335,35 @@ export const contrastMore = {
     'focus-field-halo': 'white/0.5',
   },
 };
+/**
+ * Forced colours (Windows high contrast, `forced-colors: active`): every semantic colour becomes a system colour, so a part
+ * that reads tokens needs no rule of its own. Four roles, and nothing else is chosen here:
+ *   Canvas      paper: every surface, wash and face, and what is written on ink
+ *   CanvasText  ink: text, every edge, the ink face, and each status or category mark (the hue goes, the shape stays)
+ *   GrayText    what is not available, and a placeholder
+ *   Highlight   what is selected, and focus
+ * A hover or pressed layer paints nothing: the pointer already says where it is. Colours that are content (media, scrim, the
+ * handle on a colour plane) keep their value.
+ */
+const forcedRoles = {
+  Canvas:
+    /^(bg|bg-sunken|surface|surface-raised|surface-muted|text-inverse|text-inverse-secondary|control-thumb|track-.*|.*-(wash|on|face))$/,
+  GrayText: /^(text-disabled|text-placeholder)$/,
+  Highlight: /^(fill-selected|focus-.*|terminal-selection)$/,
+  transparent: /^(fill-hover|fill-pressed|fill-inverse)$/,
+};
+const forcedContent = /^(media-.*|scrim|canvas-handle)$/;
+export const forcedColors = Object.fromEntries(
+  Object.keys(semantic)
+    .filter((name) => !forcedContent.test(name))
+    .map((name) => [
+      name,
+      Object.keys(forcedRoles).find((role) => forcedRoles[role].test(name)) ?? 'CanvasText',
+    ]),
+);
+/** The depth shadows and thumbs in forced colours: a blur in a system colour says nothing, so each is one line around the shape. */
+export const forcedDepth = '0 0 0 1px CanvasText';
+
 /** Rules for the increased-contrast branch: [foreground, background, minimum ratio, note]. A failure fails the token build. */
 export const contrastMoreRules = [
   ...[

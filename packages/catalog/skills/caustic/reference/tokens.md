@@ -64,6 +64,10 @@ in the sans family.
   and controls: one band over the edge of the element, so do not add a gap or restate the edge) or
   `focus-within:focus-field` (a text field box: a quiet 1px edge plus a soft halo), never both. `focus-ring` is an outline:
   inside a parent that clips add `focus-visible:-outline-offset-2`, and on bare text `focus-visible:outline-offset-0`.
+- **High contrast is built in.** Under forced colours (Windows high contrast) the colour tokens become system colours, so an
+  element drawn with tokens keeps its edge, its selection and its focus. `bg-fill-selected` inverts to the system highlight. Give
+  an element that shows only by a fill of your own `forced-edge`, a choice drawn without `bg-fill-selected` `forced-selected`
+  (`aria-pressed:forced-selected`), and the item under the arrow keys `forced-cursor`. Outside forced colours these do nothing.
 
 ## Motion
 

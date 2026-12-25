@@ -699,7 +699,375 @@
   --color-fill-pressed: var(--cs-color-fill-pressed--on-surface-inverse);
   --cs-color-fill-selected: var(--cs-color-fill-selected--on-surface-inverse);
   --color-fill-selected: var(--cs-color-fill-selected--on-surface-inverse);
+  @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } }
 }
+/* Forced colours, the part a token cannot carry (the tokens themselves are system colours there, caustic.css). Outside forced
+   colours none of these rules exists. A fill says what is chosen, a line says where the keyboard is.
+   forced-selected: a chosen item is the system highlight. The quiet fill of the theme is not a colour the user has, so the item
+   inverts with everything inside it, and a focus line lies inside the highlight. bg-fill-selected carries it; the class is
+   for an item whose choice is drawn another way. */
+@utility forced-selected {
+  @media (forced-colors: active) {
+    &, & * { forced-color-adjust: none; }
+    background-color: Highlight; background-image: none; color: HighlightText; --cs-forced-focus-offset: -4px;
+    --cs-color-bg: Highlight;
+    --color-bg: Highlight;
+    --cs-color-bg-sunken: Highlight;
+    --color-bg-sunken: Highlight;
+    --cs-color-surface: Highlight;
+    --color-surface: Highlight;
+    --cs-color-surface-raised: Highlight;
+    --color-surface-raised: Highlight;
+    --cs-color-surface-muted: Highlight;
+    --color-surface-muted: Highlight;
+    --cs-color-surface-inverse: HighlightText;
+    --color-surface-inverse: HighlightText;
+    --cs-color-text: HighlightText;
+    --color-text: HighlightText;
+    --cs-color-text-secondary: HighlightText;
+    --color-text-secondary: HighlightText;
+    --cs-color-text-tertiary: HighlightText;
+    --color-text-tertiary: HighlightText;
+    --cs-color-text-placeholder: HighlightText;
+    --color-text-placeholder: HighlightText;
+    --cs-color-text-disabled: HighlightText;
+    --color-text-disabled: HighlightText;
+    --cs-color-text-inverse: Highlight;
+    --color-text-inverse: Highlight;
+    --cs-color-text-inverse-secondary: Highlight;
+    --color-text-inverse-secondary: Highlight;
+    --cs-color-fill-inverse: transparent;
+    --color-fill-inverse: transparent;
+    --cs-color-border-subtle: HighlightText;
+    --color-border-subtle: HighlightText;
+    --cs-color-border: HighlightText;
+    --color-border: HighlightText;
+    --cs-color-border-strong: HighlightText;
+    --color-border-strong: HighlightText;
+    --cs-color-field-edge: HighlightText;
+    --color-field-edge: HighlightText;
+    --cs-color-tray-edge: HighlightText;
+    --color-tray-edge: HighlightText;
+    --cs-color-fill-hover: transparent;
+    --color-fill-hover: transparent;
+    --cs-color-fill-pressed: transparent;
+    --color-fill-pressed: transparent;
+    --cs-color-fill-selected: Highlight;
+    --color-fill-selected: Highlight;
+    --cs-color-focus-ring: HighlightText;
+    --color-focus-ring: HighlightText;
+    --cs-color-focus-field-border: HighlightText;
+    --color-focus-field-border: HighlightText;
+    --cs-color-focus-field-halo: HighlightText;
+    --color-focus-field-halo: HighlightText;
+    --cs-color-success: HighlightText;
+    --color-success: HighlightText;
+    --cs-color-success-text: HighlightText;
+    --color-success-text: HighlightText;
+    --cs-color-success-wash: Highlight;
+    --color-success-wash: Highlight;
+    --cs-color-success-edge: HighlightText;
+    --color-success-edge: HighlightText;
+    --cs-color-success-solid: HighlightText;
+    --color-success-solid: HighlightText;
+    --cs-color-warning: HighlightText;
+    --color-warning: HighlightText;
+    --cs-color-warning-text: HighlightText;
+    --color-warning-text: HighlightText;
+    --cs-color-warning-wash: Highlight;
+    --color-warning-wash: Highlight;
+    --cs-color-warning-edge: HighlightText;
+    --color-warning-edge: HighlightText;
+    --cs-color-warning-solid: HighlightText;
+    --color-warning-solid: HighlightText;
+    --cs-color-danger: HighlightText;
+    --color-danger: HighlightText;
+    --cs-color-danger-text: HighlightText;
+    --color-danger-text: HighlightText;
+    --cs-color-danger-wash: Highlight;
+    --color-danger-wash: Highlight;
+    --cs-color-danger-edge: HighlightText;
+    --color-danger-edge: HighlightText;
+    --cs-color-danger-solid: HighlightText;
+    --color-danger-solid: HighlightText;
+    --cs-color-info: HighlightText;
+    --color-info: HighlightText;
+    --cs-color-info-text: HighlightText;
+    --color-info-text: HighlightText;
+    --cs-color-info-wash: Highlight;
+    --color-info-wash: Highlight;
+    --cs-color-info-edge: HighlightText;
+    --color-info-edge: HighlightText;
+    --cs-color-info-solid: HighlightText;
+    --color-info-solid: HighlightText;
+    --cs-color-swatch-edge: HighlightText;
+    --color-swatch-edge: HighlightText;
+    &:focus-visible { outline: 2px solid HighlightText; outline-offset: -4px; }
+  }
+}
+@utility bg-fill-selected {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &, & * { forced-color-adjust: none; }
+    background-color: Highlight; background-image: none; color: HighlightText; --cs-forced-focus-offset: -4px;
+    --cs-color-bg: Highlight;
+    --color-bg: Highlight;
+    --cs-color-bg-sunken: Highlight;
+    --color-bg-sunken: Highlight;
+    --cs-color-surface: Highlight;
+    --color-surface: Highlight;
+    --cs-color-surface-raised: Highlight;
+    --color-surface-raised: Highlight;
+    --cs-color-surface-muted: Highlight;
+    --color-surface-muted: Highlight;
+    --cs-color-surface-inverse: HighlightText;
+    --color-surface-inverse: HighlightText;
+    --cs-color-text: HighlightText;
+    --color-text: HighlightText;
+    --cs-color-text-secondary: HighlightText;
+    --color-text-secondary: HighlightText;
+    --cs-color-text-tertiary: HighlightText;
+    --color-text-tertiary: HighlightText;
+    --cs-color-text-placeholder: HighlightText;
+    --color-text-placeholder: HighlightText;
+    --cs-color-text-disabled: HighlightText;
+    --color-text-disabled: HighlightText;
+    --cs-color-text-inverse: Highlight;
+    --color-text-inverse: Highlight;
+    --cs-color-text-inverse-secondary: Highlight;
+    --color-text-inverse-secondary: Highlight;
+    --cs-color-fill-inverse: transparent;
+    --color-fill-inverse: transparent;
+    --cs-color-border-subtle: HighlightText;
+    --color-border-subtle: HighlightText;
+    --cs-color-border: HighlightText;
+    --color-border: HighlightText;
+    --cs-color-border-strong: HighlightText;
+    --color-border-strong: HighlightText;
+    --cs-color-field-edge: HighlightText;
+    --color-field-edge: HighlightText;
+    --cs-color-tray-edge: HighlightText;
+    --color-tray-edge: HighlightText;
+    --cs-color-fill-hover: transparent;
+    --color-fill-hover: transparent;
+    --cs-color-fill-pressed: transparent;
+    --color-fill-pressed: transparent;
+    --cs-color-fill-selected: Highlight;
+    --color-fill-selected: Highlight;
+    --cs-color-focus-ring: HighlightText;
+    --color-focus-ring: HighlightText;
+    --cs-color-focus-field-border: HighlightText;
+    --color-focus-field-border: HighlightText;
+    --cs-color-focus-field-halo: HighlightText;
+    --color-focus-field-halo: HighlightText;
+    --cs-color-success: HighlightText;
+    --color-success: HighlightText;
+    --cs-color-success-text: HighlightText;
+    --color-success-text: HighlightText;
+    --cs-color-success-wash: Highlight;
+    --color-success-wash: Highlight;
+    --cs-color-success-edge: HighlightText;
+    --color-success-edge: HighlightText;
+    --cs-color-success-solid: HighlightText;
+    --color-success-solid: HighlightText;
+    --cs-color-warning: HighlightText;
+    --color-warning: HighlightText;
+    --cs-color-warning-text: HighlightText;
+    --color-warning-text: HighlightText;
+    --cs-color-warning-wash: Highlight;
+    --color-warning-wash: Highlight;
+    --cs-color-warning-edge: HighlightText;
+    --color-warning-edge: HighlightText;
+    --cs-color-warning-solid: HighlightText;
+    --color-warning-solid: HighlightText;
+    --cs-color-danger: HighlightText;
+    --color-danger: HighlightText;
+    --cs-color-danger-text: HighlightText;
+    --color-danger-text: HighlightText;
+    --cs-color-danger-wash: Highlight;
+    --color-danger-wash: Highlight;
+    --cs-color-danger-edge: HighlightText;
+    --color-danger-edge: HighlightText;
+    --cs-color-danger-solid: HighlightText;
+    --color-danger-solid: HighlightText;
+    --cs-color-info: HighlightText;
+    --color-info: HighlightText;
+    --cs-color-info-text: HighlightText;
+    --color-info-text: HighlightText;
+    --cs-color-info-wash: Highlight;
+    --color-info-wash: Highlight;
+    --cs-color-info-edge: HighlightText;
+    --color-info-edge: HighlightText;
+    --cs-color-info-solid: HighlightText;
+    --color-info-solid: HighlightText;
+    --cs-color-swatch-edge: HighlightText;
+    --color-swatch-edge: HighlightText;
+    &:focus-visible { outline: 2px solid HighlightText; outline-offset: -4px; }
+  }
+}
+/* forced-cursor: the item the arrow keys stand on, when its hover fill is the only mark. */
+@utility forced-cursor {
+  @media (forced-colors: active) { outline: 2px solid var(--cs-color-focus-ring); outline-offset: var(--cs-forced-focus-offset, -2px); }
+}
+/* forced-edge: a face that stands apart only by its fill draws its edge. The pale fills carry it themselves (below), so a class
+   is needed only for another fill. A bar too thin for a line inside sets --cs-forced-edge-offset: 0px. */
+@utility forced-edge {
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-surface-muted {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-success-wash {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-warning-wash {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-danger-wash {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-info-wash {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-green-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-yellow-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-coral-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-blue-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-purple-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-cobalt-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-teal-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-orange-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+@utility bg-category-pink-face {
+  @media (forced-colors: none) {
+    @media (prefers-contrast: more) { &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; } }
+    :where(:root[data-contrast="more"]) &:is(button, a, [role="button"]):not(:focus-visible, :disabled, [aria-disabled="true"], [data-disabled]) { outline: 1px solid var(--cs-color-border-strong); outline-offset: -1px; }
+  }
+  @media (forced-colors: active) {
+    &:not(:focus-visible) { outline: 1px solid var(--cs-color-border-strong); outline-offset: var(--cs-forced-edge-offset, -1px); }
+    &:is(:disabled, [aria-disabled="true"], [data-disabled]) { outline-color: var(--cs-color-text-disabled); }
+  }
+}
+/* Text on ink: the browser lays a plate of the page colour behind forced text, and paper text on that plate is gone. The focus
+   band of an ink control stands off it, because the highlight can be as dark as the ink. */
+@utility text-text-inverse { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } } }
+@utility text-text-inverse-secondary { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } } }
+@utility text-success-on { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } } }
+@utility text-warning-on { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } } }
+@utility text-danger-on { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } } }
+@utility text-info-on { @media (forced-colors: active) { &, & * { forced-color-adjust: none; } &:focus-visible { outline-offset: 2px; } } }
 @utility orb {
   --orb: 14px; --orb-hole: 3.4px;
   width: var(--orb); height: var(--orb); border-radius: var(--cs-radius-full); flex: none; background: var(--cs-spectrum-conic); animation: cs-spin var(--cs-duration-orb) linear infinite;
