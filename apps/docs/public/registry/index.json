@@ -89,6 +89,7 @@
       },
       "registryDependencies": [
         "button",
+        "hook-use-stacked-action",
         "icon-button",
         "icons",
         "lib-cn",
@@ -1316,6 +1317,16 @@
       "registryDependencies": []
     },
     {
+      "id": "hook-use-stacked-action",
+      "kind": "lib",
+      "title": "hooks/use-stacked-action.ts",
+      "files": [
+        "hooks/use-stacked-action.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "icon-button",
       "kind": "component",
       "title": "icon-button",
@@ -2442,6 +2453,7 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-stacked-action",
         "icons",
         "lib-cn",
         "lib-css-vars",
@@ -2536,6 +2548,7 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-stacked-action",
         "icons",
         "lib-cn",
         "lib-common-props",

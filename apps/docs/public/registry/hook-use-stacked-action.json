@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "hook-use-stacked-action",
+  "kind": "lib",
+  "title": "hooks/use-stacked-action.ts",
+  "version": "2.0.0-alpha.3",
+  "files": [
+    {
+      "path": "hooks/use-stacked-action.ts",
+      "content": "'use client';\nimport { useLayoutEffect, useRef, useState, type RefObject } from 'react';\n\ninterface StackedAction {\n  /** Ref of the box that holds the text and the action. */\n  rowRef: RefObject<HTMLDivElement | null>;\n  /** Ref of the text beside the action. Its min-width in the layout beside the action is the least width it keeps. */\n  textRef: RefObject<HTMLDivElement | null>;\n  /** Ref of the action. It keeps its own width (w-max) in both layouts, so the answer does not depend on the current one. */\n  actionRef: RefObject<HTMLDivElement | null>;\n  /** The width of the action when it does not fit beside the text; undefined when it fits. */\n  actionWidth: number | undefined;\n}\n\n/** Tells when an action no longer fits beside a text that keeps a least width, so the component can put it under the text. */\nexport function useStackedAction(enabled: boolean): StackedAction {\n  const rowRef = useRef<HTMLDivElement>(null);\n  const textRef = useRef<HTMLDivElement>(null);\n  const actionRef = useRef<HTMLDivElement>(null);\n  const [actionWidth, setActionWidth] = useState<number>();\n  useLayoutEffect(() => {\n    const row = rowRef.current;\n    const text = textRef.current;\n    const action = actionRef.current;\n    if (!enabled || !row || !text || !action || typeof ResizeObserver === 'undefined')\n      return undefined;\n    let textMin = 0;\n    let gap = 0;\n    const fit = () => {\n      // A text may give up its least width once the action is under it, and the gap may change: the last ones count.\n      textMin = Number.parseFloat(getComputedStyle(text).minWidth) || textMin;\n      gap = Number.parseFloat(getComputedStyle(row).columnGap) || gap;\n      // Layout px (clientWidth, offsetWidth), so the answer does not follow the app zoom. Both are rounded: a row one\n      // pixel short still fits, or one that is as wide as its content could go back and forth.\n      const width = action.offsetWidth;\n      setActionWidth(row.clientWidth + 1 < textMin + gap + width ? width : undefined);\n    };\n    fit();\n    const ro = new ResizeObserver(fit);\n    ro.observe(row);\n    ro.observe(action);\n    return () => ro.disconnect();\n  }, [enabled]);\n  return { rowRef, textRef, actionRef, actionWidth: enabled ? actionWidth : undefined };\n}\n",
+      "sha256": "490eaf6d932bf2f3072c88622309b742b165ea1ed4706ce13d2a386c74aef653"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

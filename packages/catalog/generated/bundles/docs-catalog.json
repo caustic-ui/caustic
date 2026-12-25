@@ -8058,7 +8058,7 @@
         "actions": {
           "type": "AlertAction[]",
           "required": false,
-          "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link."
+          "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link. In an alert too narrow for both, the actions go under the message (data-stacked)."
         },
         "children": {
           "type": "ReactNode",
@@ -8127,7 +8127,7 @@
           "actions": {
             "type": "AlertAction[]",
             "required": false,
-            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link."
+            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link. In an alert too narrow for both, the actions go under the message (data-stacked)."
           },
           "children": {
             "type": "ReactNode",
@@ -8213,6 +8213,14 @@
           "default": "info",
           "description": "Status. Sets the edge (-edge), the icon colour, and on soft the wash fill and -text ink. neutral uses border-strong, text-tertiary and surface-muted.",
           "owner": "root"
+        },
+        "dismissible": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
         }
       },
       "sizes": {
@@ -8240,17 +8248,24 @@
           "optional": false
         },
         {
+          "slot": "row",
+          "dataSlot": "alert-row",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
           "slot": "body",
           "dataSlot": "alert-body",
           "el": "div",
-          "parent": "root",
+          "parent": "row",
           "optional": false
         },
         {
           "slot": "action",
           "dataSlot": "alert-action",
           "el": "div",
-          "parent": "root",
+          "parent": "row",
           "optional": true
         },
         {
@@ -8310,6 +8325,11 @@
           "id": "alert-notice",
           "title": "Alert notice",
           "code": "<>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\" actions={[{ label: 'Open review' }]}>\n    <b>2 plugins are waiting for review.</b> They do not run until you approve them.{' '}\n    <IconButton size=\"xs\" variant=\"ghost\" label=\"Why do they wait?\">\n      <Info aria-hidden />\n    </IconButton>\n  </Alert>\n  <Alert\n    tone=\"warning\"\n    actions={[{ label: 'Try again' }, { label: 'Start in safe mode', primary: true }]}\n  >\n    <b>The app failed to start 3 times.</b> Start in safe mode to turn plugins off and find\n    the cause.\n  </Alert>\n</>"
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow",
+          "code": "<div className=\"grid w-full max-w-popover-md gap-16\">\n  <Alert\n    tone=\"warning\"\n    actions={[{ label: 'Try again' }, { label: 'Safe mode', primary: true }]}\n  >\n    <b>The app failed to start 3 times.</b> Safe mode turns plugins off.\n  </Alert>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\" actions={[{ label: 'Open review' }]}>\n    <b>2 plugins are waiting.</b> They do not run until you approve them.\n  </Alert>\n</div>"
         },
         {
           "id": "alert-soft",
@@ -42477,7 +42497,7 @@
         "end": {
           "type": "ReactNode",
           "required": false,
-          "description": "Right end of the title row: a ghost Button sm or a link."
+          "description": "Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description."
         },
         "gap": {
           "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -42563,7 +42583,7 @@
           "end": {
             "type": "ReactNode",
             "required": false,
-            "description": "Right end of the title row: a ghost Button sm or a link."
+            "description": "Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description."
           },
           "gap": {
             "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -42861,15 +42881,15 @@
           "optional": true
         },
         {
-          "slot": "end",
-          "dataSlot": "settings-list-end",
+          "slot": "description",
+          "dataSlot": "settings-list-description",
           "el": "div",
-          "parent": "title-row",
+          "parent": "header",
           "optional": true
         },
         {
-          "slot": "description",
-          "dataSlot": "settings-list-description",
+          "slot": "end",
+          "dataSlot": "settings-list-end",
           "el": "div",
           "parent": "header",
           "optional": true
@@ -43001,6 +43021,11 @@
           "id": "default",
           "title": "Default",
           "code": "<SettingsList title=\"Preferences\" description=\"Application defaults.\">\n  <SettingsRow label=\"Auto-save\" labelId=\"auto-save-ex\">\n    <Switch aria-labelledby=\"auto-save-ex\" size=\"sm\" defaultChecked />\n  </SettingsRow>\n</SettingsList>"
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow",
+          "code": "<div className=\"w-full max-w-popover-md\">\n  <SettingsList\n    title=\"Connected accounts\"\n    description=\"Used to sign in and to import projects.\"\n    end={\n      <Button variant=\"ghost\" size=\"sm\">\n        Add an account\n      </Button>\n    }\n  >\n    <SettingsRow label=\"Sync\" labelId=\"narrow-sync-ex\">\n      <Switch aria-labelledby=\"narrow-sync-ex\" size=\"sm\" />\n    </SettingsRow>\n  </SettingsList>\n</div>"
         },
         {
           "id": "readOnly",

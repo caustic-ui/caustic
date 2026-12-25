@@ -30,9 +30,10 @@ export const fixture: Fixture = defineFixture({
       <SettingsList
         title="General"
         description="Window, theme and motion for this app."
+        className={typeof props.className === 'string' ? props.className : undefined}
         end={
           <Button variant="ghost" size="sm">
-            Reset
+            {typeof props.endLabel === 'string' ? props.endLabel : 'Reset'}
           </Button>
         }
         variant={pick(props.variant, SETTINGS_VARIANTS, 'surface')}
@@ -139,6 +140,24 @@ export const fixture: Fixture = defineFixture({
           <Switch aria-labelledby="auto-save-ex" size="sm" defaultChecked />
         </SettingsRow>
       </SettingsList>
+    ),
+    // The end action does not fit beside the title, so it follows the description.
+    narrow: () => (
+      <div className="w-full max-w-popover-md">
+        <SettingsList
+          title="Connected accounts"
+          description="Used to sign in and to import projects."
+          end={
+            <Button variant="ghost" size="sm">
+              Add an account
+            </Button>
+          }
+        >
+          <SettingsRow label="Sync" labelId="narrow-sync-ex">
+            <Switch aria-labelledby="narrow-sync-ex" size="sm" />
+          </SettingsRow>
+        </SettingsList>
+      </div>
     ),
     readOnly: () => (
       <SettingsList title="Connection">

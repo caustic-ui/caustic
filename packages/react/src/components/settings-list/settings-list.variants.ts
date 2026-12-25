@@ -41,24 +41,60 @@ export const settingsListSectionVariants: StaticVariantFn = cva(
   'grid min-w-0 gap-heading-content font-ui text-text',
 );
 
-/** Header: the title row over the description. */
-export const settingsListHeaderVariants: StaticVariantFn = cva(
-  'grid min-w-0 gap-title-desc empty:hidden',
+type SettingsListHeaderVariantAxes = { layout?: 'beside' | 'stacked' };
+
+/**
+ * Header: title, description and the end action, in this order in the DOM. beside: the action is on the row of the title and
+ * the description runs under both. stacked: the action does not fit beside the title, so it follows the description, as in
+ * SectionHeader.
+ */
+export const settingsListHeaderVariants: VariantFn<SettingsListHeaderVariantAxes> = cva(
+  'grid min-w-0 gap-x-header-items gap-y-title-desc empty:hidden',
+  {
+    variants: {
+      layout: {
+        // The action column has no least width, so the header never holds its parent open and always gets to stack.
+        beside: 'grid-cols-[1fr_minmax(0,max-content)]',
+        stacked: 'grid-cols-[minmax(0,1fr)]',
+      },
+    },
+    defaultVariants: { layout: 'beside' },
+  },
 );
 
-/** Title row: at least 28 high, the title takes the free width and the end action sits at the right. */
-export const settingsListTitleRowVariants: StaticVariantFn = cva(
-  'flex min-h-28 min-w-0 items-center gap-header-items',
+/** Title row: at least 28 high. Beside an action the title keeps a least width. */
+export const settingsListTitleRowVariants: VariantFn<SettingsListHeaderVariantAxes> = cva(
+  'flex min-h-28 items-center',
+  {
+    variants: { layout: { beside: 'min-w-section-text-min', stacked: 'min-w-0' } },
+    defaultVariants: { layout: 'beside' },
+  },
 );
 
 export const settingsListTitleVariants: StaticVariantFn = cva(
   'm-0 min-w-0 flex-1 font-ui text-title-sm font-medium text-balance text-text',
 );
 
-export const settingsListEndVariants: StaticVariantFn = cva('ms-auto flex flex-none items-center');
+/** The end action. Stacked, it is one header gap under the text above it, on the start line. */
+export const settingsListEndVariants: VariantFn<SettingsListHeaderVariantAxes> = cva(
+  'flex w-max items-center',
+  {
+    variants: {
+      layout: {
+        beside: 'col-start-2 row-start-1 self-center',
+        stacked: [
+          'mt-[calc(var(--spacing-header-items)-var(--spacing-title-desc))]',
+          // The label of a ghost button starts on the line of the title, not its invisible box (AL1).
+          '[&>[data-slot=button][data-variant=ghost]:is([data-size=sm],[data-size=md])]:-ms-16',
+        ],
+      },
+    },
+    defaultVariants: { layout: 'beside' },
+  },
+);
 
 export const settingsListDescriptionVariants: StaticVariantFn = cva(
-  'm-0 min-w-0 max-w-measure-body font-ui text-body text-pretty text-text-tertiary',
+  'col-span-full m-0 min-w-0 max-w-measure-body font-ui text-body text-pretty text-text-tertiary',
 );
 
 type SettingsListSurfaceVariantAxes = {

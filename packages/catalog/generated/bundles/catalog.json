@@ -7144,7 +7144,7 @@
           "actions": {
             "type": "AlertAction[]",
             "required": false,
-            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link."
+            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link. In an alert too narrow for both, the actions go under the message (data-stacked)."
           },
           "children": {
             "type": "ReactNode",
@@ -22803,7 +22803,7 @@
           "end": {
             "type": "ReactNode",
             "required": false,
-            "description": "Right end of the title row: a ghost Button sm or a link."
+            "description": "Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description."
           },
           "gap": {
             "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
