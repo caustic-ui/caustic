@@ -77,7 +77,7 @@ Keep the loop small: route and expand only what the current region needs, and ch
 | `npx @caustic-ui/cli compose [--root id] <id…> [--slot name=id1,id2 \| --slot host.name=id]` | Your own choice of archetypes, modules and components put together, and what does not fit | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli list [--tree] [--scope core\|studio\|all] [--category c]` | Every component, one line each (id, category, intent) | [routing](reference/routing.md) |
 | `npx @caustic-ui/cli find "<need>" [--scope core\|studio\|all] [--category c]` | Ranked fits for a need, plus "also consider" siblings | [routing](reference/routing.md) |
-| `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]` | Search 330 MIT icons exported from `@caustic-ui/react/icons` (never hand-code `<svg>`) | [composition](reference/composition.md) |
+| `npx @caustic-ui/cli icons [query] [--category c] [--domain d] [--solid]` | Search 331 MIT icons exported from `@caustic-ui/react/icons` (never hand-code `<svg>`) | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli show <id…> [--depth brief\|api\|full]` | A component: intent and jobs -> Root & Compound Sub-part props -> full descriptions & anatomy. An archetype: its layout, a pick for every slot, and its method | [composition](reference/composition.md) |
 | `npx @caustic-ui/cli grammar [domain]` | design grammar by domain (run it without a domain for the list) | this file |
 | `npx @caustic-ui/cli tokens [group]` | The token utilities you may use, by group | [tokens](reference/tokens.md) |

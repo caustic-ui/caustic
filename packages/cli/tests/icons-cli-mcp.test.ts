@@ -40,8 +40,8 @@ void describe('@caustic-ui/catalog icons bundle', () => {
     );
     const loaded: IconsBundle = loadIcons(resolved);
     assert.deepEqual(loaded, raw);
-    assert.equal(loaded.count, 330);
-    assert.equal(loaded.icons.length, 330);
+    assert.equal(loaded.count, 331);
+    assert.equal(loaded.icons.length, 331);
     assert.equal(loaded.importPath, '@caustic-ui/react/icons');
     assert.equal(loaded.categories.length, 12);
     assert.equal(loaded.domains.length, 8);
@@ -54,7 +54,7 @@ void describe('caustic icons CLI', () => {
   void it('prints compact summary when invoked bare and structured summary with --json', () => {
     const bare = runCli('icons');
     assert.equal(bare.status, 0, bare.stderr);
-    assert.match(bare.stdout, /330 MIT icons/);
+    assert.match(bare.stdout, /331 MIT icons/);
     assert.match(bare.stdout, /import \{ IconName \} from '@caustic-ui\/react\/icons'/);
     assert.match(bare.stdout, /categories \(12\):/);
     assert.match(bare.stdout, /actions \(34\)/);
@@ -69,7 +69,7 @@ void describe('caustic icons CLI', () => {
     const parsed: unknown = JSON.parse(bareJson.stdout);
     assert.ok(isRecord(parsed));
     assert.equal(parsed.mode, 'summary');
-    assert.equal(parsed.count, 330);
+    assert.equal(parsed.count, 331);
     assert.equal(parsed.solidCount, 206);
     assert.equal(parsed.importPath, '@caustic-ui/react/icons');
     assert.ok(Array.isArray(parsed.categories) && parsed.categories.length === 12);
@@ -206,7 +206,7 @@ void describe('caustic icons MCP tool and resource', () => {
     const summary: unknown = JSON.parse(summaryText);
     assert.ok(isRecord(summary));
     assert.equal(summary.mode, 'summary');
-    assert.equal(summary.count, 330);
+    assert.equal(summary.count, 331);
     assert.equal(summary.importPath, '@caustic-ui/react/icons');
 
     const queryRes = await client.callTool({
@@ -265,16 +265,16 @@ void describe('caustic icons MCP tool and resource', () => {
     assert.ok(first && 'text' in first);
     const bundle: unknown = JSON.parse(first.text);
     assert.ok(isRecord(bundle));
-    assert.equal(bundle.count, 330);
+    assert.equal(bundle.count, 331);
     assert.equal(bundle.importPath, '@caustic-ui/react/icons');
   });
 });
 
 void describe('icons surfacing across status, discover, info, and client instructions', () => {
-  void it('surfaces @caustic-ui/react/icons and 330 MIT icons in startup status (text and --json)', () => {
+  void it('surfaces @caustic-ui/react/icons and 331 MIT icons in startup status (text and --json)', () => {
     const statusText = runCli();
     assert.equal(statusText.status, 0, statusText.stderr);
-    assert.match(statusText.stdout, /330 MIT icons/);
+    assert.match(statusText.stdout, /331 MIT icons/);
     assert.match(statusText.stdout, /@caustic-ui\/react\/icons/);
     assert.match(statusText.stdout, /icons \[query\]/);
 
@@ -282,18 +282,18 @@ void describe('icons surfacing across status, discover, info, and client instruc
     assert.equal(statusJson.status, 0, statusJson.stderr);
     const data: unknown = JSON.parse(statusJson.stdout);
     assert.ok(isRecord(data) && isRecord(data.icons));
-    assert.equal(data.icons.count, 330);
+    assert.equal(data.icons.count, 331);
     assert.equal(data.icons.importPath, '@caustic-ui/react/icons');
   });
 
   void it('surfaces @caustic-ui/react/icons in discover (unit, CLI, and --json)', () => {
     const disc = discover(coreArchetypes(catalog));
     assert.ok(disc.icons);
-    assert.equal(disc.icons.count, 330);
+    assert.equal(disc.icons.count, 331);
     assert.equal(disc.icons.importPath, '@caustic-ui/react/icons');
     assert.equal(disc.icons.mcpTool, 'find_icons');
     const discText = discoverLines(disc).join('\n');
-    assert.match(discText, /330 MIT icons/);
+    assert.match(discText, /331 MIT icons/);
     assert.match(discText, /@caustic-ui\/react\/icons/);
     assert.match(discText, /icons <query>/);
 
@@ -301,7 +301,7 @@ void describe('icons surfacing across status, discover, info, and client instruc
     assert.equal(cliDisc.status, 0, cliDisc.stderr);
     const cliData: unknown = JSON.parse(cliDisc.stdout);
     assert.ok(isRecord(cliData) && isRecord(cliData.icons));
-    assert.equal(cliData.icons.count, 330);
+    assert.equal(cliData.icons.count, 331);
   });
 
   void it('surfaces @caustic-ui/react/icons in info (unit, CLI, and --json)', () => {
@@ -311,10 +311,10 @@ void describe('icons surfacing across status, discover, info, and client instruc
       repo,
     );
     assert.ok(info.icons);
-    assert.equal(info.icons.count, 330);
+    assert.equal(info.icons.count, 331);
     assert.equal(info.icons.importPath, '@caustic-ui/react/icons');
     const text = infoLines(info).join('\n');
-    assert.match(text, /330 MIT icons/);
+    assert.match(text, /331 MIT icons/);
     assert.match(text, /@caustic-ui\/react\/icons/);
     assert.match(text, /never hand-code inline <svg>/);
 
@@ -322,13 +322,13 @@ void describe('icons surfacing across status, discover, info, and client instruc
     assert.equal(cliInfo.status, 0, cliInfo.stderr);
     const cliData: unknown = JSON.parse(cliInfo.stdout);
     assert.ok(isRecord(cliData) && isRecord(cliData.icons));
-    assert.equal(cliData.icons.count, 330);
+    assert.equal(cliData.icons.count, 331);
   });
 
   void it('surfaces @caustic-ui/react/icons and find_icons in client.ts causticBlock', () => {
     const plain = causticBlock('files', false);
     assert.match(plain, /@caustic-ui\/react\/icons/);
-    assert.match(plain, /330 MIT icons/);
+    assert.match(plain, /331 MIT icons/);
     assert.match(plain, /never hand-code inline `<svg>`/);
     assert.match(plain, /npx @caustic-ui\/cli icons/);
 

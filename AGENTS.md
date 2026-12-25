@@ -9,7 +9,7 @@ Node and pnpm versions come from `package.json` (`engines`, `packageManager`). T
 - `pnpm install --frozen-lockfile`: install.
 - `pnpm typecheck`: TypeScript check.
 - `pnpm tokens` / `pnpm tokens:check`: build the design tokens, or check the contrast rules and that the committed `packages/tokens/dist` matches a fresh build (run `pnpm tokens` after a token or version change).
-- `pnpm icons` / `pnpm icons:check`: generate or verify the committed `@caustic-ui/icons` SVG/TS/JSON metadata (330 glyphs).
+- `pnpm icons` / `pnpm icons:check`: generate or verify the committed `@caustic-ui/icons` SVG/TS/JSON metadata (331 glyphs).
 - `pnpm registry:build` / `pnpm registry:check`, `pnpm catalog` / `pnpm catalog:check`: regenerate or verify the component registry (`apps/docs/public/registry/`) and the agent catalog (`packages/catalog/generated/`).
 - `pnpm check`: the full check, in order: G0 (foundation), G2 (static rules, `pnpm check:static [id…]`) and the system-wide E2E / invariant suites. `pnpm check:selftest` tests the rules themselves.
 - `pnpm test`: the full React browser E2E & structural sweep suite (axe, geometry, scenarios, reduced motion, portal container, catalog size drift) plus CLI `check` contract suite. Run at the end of cross-package or pre-merge changes.
