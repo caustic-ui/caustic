@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "hook-use-key-reveal",
+  "kind": "lib",
+  "title": "hooks/use-key-reveal.ts",
+  "version": "2.0.0-alpha.4",
+  "files": [
+    {
+      "path": "hooks/use-key-reveal.ts",
+      "content": "'use client';\nimport { useCallback, useMemo, useRef } from 'react';\n\ninterface KeyReveal {\n  /** Call before a key moves the active option. */\n  byKey: () => void;\n  /** Call when the pointer moves it: the list must not scroll under the pointer. */\n  byPointer: () => void;\n  /** Ref of the active option only. */\n  activeRef: (option: HTMLElement | null) => void;\n}\n\n/**\n * Keeps the active option of a list in view while the arrow keys move it. For a list that marks the active option with\n * aria-activedescendant: focus stays in the text field, so the browser does not scroll to the option on its own.\n */\nexport function useKeyReveal(): KeyReveal {\n  const keyed = useRef(false);\n  // The ref runs in the commit that makes the option the active one.\n  const activeRef = useCallback((option: HTMLElement | null) => {\n    if (!option || !keyed.current) return;\n    keyed.current = false;\n    option.scrollIntoView({ block: 'nearest' });\n  }, []);\n  return useMemo(\n    () => ({\n      byKey: () => {\n        keyed.current = true;\n      },\n      byPointer: () => {\n        keyed.current = false;\n      },\n      activeRef,\n    }),\n    [activeRef],\n  );\n}\n",
+      "sha256": "83546cf2895c0a1714671617957725e0925103334ef4301ceed80de5a1e5428f"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

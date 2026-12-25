@@ -16,32 +16,39 @@ import {
 import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
-  ARCHETYPE_TIERS,
   AUDIT_RULES,
   AUDIT_RULE_IDS,
   CHECK_RULES,
   CHECK_RULE_IDS,
   CORE_DESIGN_CONSTITUTION,
   SCROLL_MODELS,
+  SECTION_PLACES,
   SURFACE_MODES,
-  TOPOLOGY_KINDS,
   checkRuleDocsFor,
   GRAMMAR_DOMAIN_IDS,
   grammarDomainsLine,
   promptFor,
+  toIndexArchetype,
   type Catalog,
 } from '@caustic-ui/catalog';
 import { grammarChanges, grammarForApp } from './app-theme/grammar.ts';
 import { loadAppTheme } from './app-theme/index.ts';
 import { closest, UsageError } from './args.ts';
 import {
+  ARCHETYPE_UNITS,
+  ArchetypeOverlayError,
+  GONE_FILTERS,
+  archetypeData,
+  archetypesData,
+  loadArchetypesForCli,
   queryOptionsFromArgs,
   runArchetypesQuery,
   runCompose,
-  sanitizeNodeForMcp,
 } from './archetypes.ts';
+import type { ArchetypeSet } from './blueprint.ts';
+import { CORE_ARCHETYPE_ORIGIN } from './origin.ts';
 import { AUDIT_THEMES, AuditError, runAudit } from './audit/index.ts';
-import { component, DEPTHS, showData, type Depth } from './show.ts';
+import { component, componentOrArchetype, DEPTHS, showData, type Depth } from './show.ts';
 import { InputError, run as runCheck } from './check/index.ts';
 import { discover, SCOPES, type ScopeFilter } from './discover.ts';
 import { find } from './find.ts';
@@ -57,11 +64,11 @@ import {
   contextFile,
   grammarDomainMarkdown,
   grammarDomainNames,
-  graphForCatalog,
   readGrammarJson,
   readGrammarMarkdown,
   resolveGrammarDomain,
 } from './info.ts';
+import { choicesOf, opensChoices } from './choose.ts';
 import { planFor } from './plan.ts';
 import { readComponentSource } from './prompt.ts';
 import { assertTheme, semanticValuesData } from './values.ts';
@@ -71,11 +78,6 @@ type Tool = {
   name: string;
   description: string;
   inputSchema: { type: 'object'; properties: Record<string, unknown>; required?: string[] };
-};
-
-const id = {
-  type: 'string',
-  description: 'Component id (for example "button"); the name or an export name also works.',
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -97,6 +99,8 @@ const DOC_NAMES = [
 function assertAllowedKeys(args: Args, toolName: string, allowed: ReadonlySet<string>): void {
   for (const k of Object.keys(args)) {
     if (!allowed.has(k)) {
+      const instead = toolName === 'list_archetypes' ? GONE_FILTERS[k] : undefined;
+      if (instead !== undefined) throw new UsageError(instead);
       throw new UsageError(`unknown ${toolName} parameter "${k}"`, closest(k, [...allowed]));
     }
   }
@@ -106,7 +110,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'discover_components',
     description:
-      'Ultra-compact directory of components grouped by category plus Hop 0 Archetype Super-Graph. Defaults to scope="core" (general SaaS/agent); pass scope="studio" or "all" for inspector tools.',
+      'Every frame, section and module, and the components by category, one line each. Defaults to scope="core" (general SaaS/agent); pass scope="studio" or "all" for inspector tools.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -118,34 +122,44 @@ export const TOOLS: Tool[] = [
   {
     name: 'list_archetypes',
     description:
-      'Hop 1 faceted filter & graph traversal across Composition Archetypes (by tier, family, topology, surface, density, scroll, or graph edges after/before/inside/slot). Returns compact candidate summaries (excludes full zones/mixes/avoid).',
+      'Find archetypes by unit (a frame divides the window, a section finishes one purpose, a module is one item), by the place a section may stand, by family or words, by what follows or precedes them, or by the slot they can stand in. Returns short entries; component_info gives one in full.',
     inputSchema: {
       type: 'object',
       properties: {
-        tier: { type: 'string', enum: [...ARCHETYPE_TIERS] },
+        unit: { type: 'string', enum: [...ARCHETYPE_UNITS] },
+        place: {
+          type: 'string',
+          enum: [...SECTION_PLACES],
+          description: 'Sections that may stand on a page, in a pane or in an overlay.',
+        },
         family: { type: 'string', enum: [...ARCHETYPE_FAMILIES] },
-        topology: { type: 'string', enum: [...TOPOLOGY_KINDS] },
         surface: { type: 'string', enum: [...SURFACE_MODES] },
         density: { type: 'string', enum: [...ARCHETYPE_DENSITIES] },
         scroll: {
           type: 'string',
           enum: [...SCROLL_MODELS],
-          description: 'Scroll model filter (preferred over alias scrollModel).',
-        },
-        scrollModel: {
-          type: 'string',
-          enum: [...SCROLL_MODELS],
-          description: 'Alias for scroll (prefer scroll).',
+          description: 'What scrolls in a frame.',
         },
         after: { type: 'string', description: 'Upstream archetype id to follow.' },
         before: { type: 'string', description: 'Downstream archetype id to precede.' },
-        inside: { type: 'string', description: 'Host archetype id to nest inside.' },
-        slot: { type: 'string', description: 'Host slot name when nesting.' },
+        inside: {
+          type: 'string',
+          description: 'Archetype to stand in; each match says in which slots.',
+        },
+        slot: {
+          type: 'string',
+          description: 'One slot of it, or of any archetype without inside.',
+        },
         q: { type: 'string', description: 'Optional keyword/term filter.' },
         limit: {
           type: 'integer',
           minimum: 1,
           description: 'Max candidates returned (default 20).',
+        },
+        brief: {
+          type: 'boolean',
+          description:
+            'Only id and what each is best for, to choose by meaning. Goes with unit and family.',
         },
       },
     },
@@ -153,7 +167,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'compose_archetypes',
     description:
-      'Hop 2 multi-band or nested slot-tree archetype assembler: returns full Zone Blueprints, transitions, structural/rhythm diagnostics, and derived layout primitives. Supports 2-level slots via "<archetypeId>.<slotName>".',
+      'Put archetypes and components together. Returns the layout with a pick for every slot left open, how neighbours part, and diagnostics that say what does not fit and what to do. A slot takes sections, modules or components, as list_archetypes and component_info say.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -161,13 +175,13 @@ export const TOOLS: Tool[] = [
           type: 'array',
           items: { type: 'string' },
           description:
-            'Ordered archetype ids (auto-nests sections under an app-frame first item when slots is omitted).',
+            'Archetype ids in reading order. When the first is a frame, the others go to the slots of it that take them.',
         },
-        root: { type: 'string', description: 'Explicit root frame archetype id.' },
+        root: { type: 'string', description: 'The frame around everything.' },
         slots: {
           type: 'object',
           description:
-            'Slot map: { "<slotName>": ["<archetypeId>", ...] } or nested { "<archetypeId>.<slotName>": ["<archetypeId>", ...] }.',
+            'What stands in which slot: { "<slot>": ["<archetype or component id>", ...] }, or "<archetype>.<slot>" when two archetypes have a slot of that name.',
           additionalProperties: {
             oneOf: [{ type: 'array', items: { type: 'string' } }, { type: 'string' }],
           },
@@ -175,7 +189,7 @@ export const TOOLS: Tool[] = [
         sequence: {
           type: 'array',
           items: { type: 'string' },
-          description: 'Ordered sequence of section archetypes.',
+          description: 'Sections in reading order; the same as ids.',
         },
       },
     },
@@ -210,7 +224,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'find_icons',
     description:
-      'Search or summarize the 330 MIT icons exported from @caustic-ui/react/icons (Lucide-compatible props + Optical Solid emphasis; never hand-code inline <svg>). Omit query and filters for a category/domain summary; pass query/category/domain/solid for matched export names and a ready import line.',
+      'Search or summarize the 331 MIT icons exported from @caustic-ui/react/icons (Lucide-compatible props + Optical Solid emphasis; never hand-code inline <svg>). Omit query and filters for a category/domain summary; pass query/category/domain/solid for matched export names and a ready import line.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -245,10 +259,17 @@ export const TOOLS: Tool[] = [
   {
     name: 'component_info',
     description:
-      'Root and Compound Sub-part props, guidance, and alternatives for a component. depth: brief, api (default) or full.',
+      'A component: Root and Compound Sub-part props, guidance, and alternatives (depth: brief, api (default) or full). Or a frame, section or module: its layout, a pick for every slot, where it can stand, and its method (why, what to keep, what may vary, five content cases).',
     inputSchema: {
       type: 'object',
-      properties: { id, depth: { type: 'string', enum: [...DEPTHS] } },
+      properties: {
+        id: {
+          type: 'string',
+          description:
+            'Component id (for example "button"; an export name also works) or archetype id (for example "choice-offer").',
+        },
+        depth: { type: 'string', enum: [...DEPTHS] },
+      },
       required: ['id'],
     },
   },
@@ -349,10 +370,18 @@ export const TOOLS: Tool[] = [
   {
     name: 'plan',
     description:
-      'Compositional screen planner: matches primary/complementary Grammar Archetypes and category-grouped components for a requirement, plus install commands and prompts.',
+      'Start here for a screen or a part of one. Returns what to build: a frame when the request needs one, the sections, and for every slot the first pick with the reason, what else fits, how many, and what stays when it is empty; modules are laid out inside. Ask for a section or a module alone and only that comes back. The picks come from the words of the requirement: compare their bestFor with what is meant. When the words pick nothing, archetypes is empty and choices lists what each archetype is best for: choose by meaning and call again with use.',
     inputSchema: {
       type: 'object',
-      properties: { requirement: { type: 'string' } },
+      properties: {
+        requirement: { type: 'string' },
+        use: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Archetype ids you chose, in reading order: a frame and sections, sections, or a module. Returns their layout and says what does not fit.',
+        },
+      },
       required: ['requirement'],
     },
   },
@@ -487,20 +516,21 @@ export const RESOURCES: Resource[] = [
     uri: 'caustic://agent-index.json',
     name: 'Caustic Agent Index (L1 JSON)',
     description:
-      'Ultra-lightweight routing index of Composition Archetypes and component summaries.',
+      'One short entry per frame, section, module and component. Includes the archetype packs of this server.',
     mimeType: 'application/json',
   },
   {
     uri: 'caustic://archetype-graph.json',
-    name: 'Caustic Archetype Knowledge Graph (JSON IR)',
+    name: 'Caustic Archetype Graph (JSON IR)',
     description:
-      'Compiled facet index, family Super-Graph, normalized bidirectional adjacency lists, and slot compatibility map.',
+      'What each slot takes and everything that fits it, every slot an archetype or component can stand in, and the pairs archetypes are made for. Includes the archetype packs of this server.',
     mimeType: 'application/json',
   },
   {
     uri: 'caustic://archetype.schema.json',
-    name: 'Caustic CompositionArchetype JSON Schema',
-    description: 'JSON Schema Draft 2020-12 for CompositionArchetype definitions.',
+    name: 'Caustic Archetype JSON Schema',
+    description:
+      'JSON Schema Draft 2020-12 for one frame, section or module, for example in a pack.',
     mimeType: 'application/json',
   },
   {
@@ -513,7 +543,7 @@ export const RESOURCES: Resource[] = [
     uri: 'caustic://icons.json',
     name: 'Caustic Icons Metadata (JSON)',
     description:
-      'Metadata for all 330 MIT icons exported from @caustic-ui/react/icons (export names, kebab slugs, categories, domains, tags, Optical Solid support).',
+      'Metadata for all 331 MIT icons exported from @caustic-ui/react/icons (export names, kebab slugs, categories, domains, tags, Optical Solid support).',
     mimeType: 'application/json',
   },
   {
@@ -576,9 +606,29 @@ function parseScopeArg(raw: string | undefined): ScopeFilter | undefined {
   return hit;
 }
 
+/** The archetypes the server answers from. Throws ArchetypeOverlayError when a pack could not be merged. */
+type ReadArchetypes = () => ArchetypeSet;
+
+/** Reads the packs once. A pack that cannot be merged fails only the tools that answer from archetypes, as in the CLI. */
+function archetypesOnce(catalog: Catalog): { read: ReadArchetypes; problem?: string } {
+  try {
+    const set = loadArchetypesForCli(catalog);
+    return { read: () => set };
+  } catch (e) {
+    if (!(e instanceof ArchetypeOverlayError)) throw e;
+    return {
+      read: () => {
+        throw e;
+      },
+      problem: e.message,
+    };
+  }
+}
+
 /** Runs one tool and returns the data to send back. Throws UsageError or InputError for the caller to report. */
-export async function callTool(
+async function callTool(
   catalog: Catalog,
+  readArchetypes: ReadArchetypes,
   name: string,
   a: Args,
   cwd: string,
@@ -594,22 +644,17 @@ export async function callTool(
       const category = optStr(a, 'category');
       if (category && !categories.includes(category))
         throw new UsageError(`unknown category "${category}"`, closest(category, categories));
-      return discover(catalog, { scope, ...(category ? { category } : {}) });
+      return discover(readArchetypes(), { scope, ...(category ? { category } : {}) });
     }
     case 'list_archetypes': {
-      const graph = graphForCatalog(catalog);
-      const res = runArchetypesQuery(graph, queryOptionsFromArgs(a));
-      return {
-        total: res.total,
-        returned: res.returned,
-        limit: res.limit,
-        hasMore: res.hasMore,
-        matches: res.matches.map((m) =>
-          m.edge
-            ? { node: sanitizeNodeForMcp(m.node), edge: m.edge }
-            : { node: sanitizeNodeForMcp(m.node) },
-        ),
-      };
+      const set = readArchetypes();
+      const { brief: _brief, ...filters } = a;
+      const opts = queryOptionsFromArgs(filters);
+      if (optBool(a, 'brief')) {
+        if (!opensChoices(opts)) throw new UsageError('brief goes with unit and family only');
+        return choicesOf(set, opts);
+      }
+      return archetypesData(runArchetypesQuery(set, opts), set.origin);
     }
     case 'compose_archetypes': {
       const parseIdList = (key: 'ids' | 'sequence'): string[] | undefined => {
@@ -632,7 +677,9 @@ export async function callTool(
       let slots: Record<string, string[]> | undefined;
       if ('slots' in a && a.slots !== undefined) {
         if (typeof a.slots !== 'object' || a.slots === null || Array.isArray(a.slots)) {
-          throw new UsageError('slots must be an object mapping slot names to archetype id arrays');
+          throw new UsageError(
+            'slots must be an object mapping slot names to arrays of archetype or component ids',
+          );
         }
         slots = {};
         for (const [k, v] of Object.entries(a.slots)) {
@@ -652,13 +699,12 @@ export async function callTool(
             slots[slotKey] = v.map((x: string) => x.trim());
           } else {
             throw new UsageError(
-              `slots["${slotKey}"] must be a non-empty string or array of archetype id strings`,
+              `slots["${slotKey}"] must be a non-empty string or array of archetype or component id strings`,
             );
           }
         }
       }
-      const graph = graphForCatalog(catalog);
-      return runCompose(catalog, graph, {
+      return runCompose(readArchetypes(), {
         ...(ids ? { ids } : {}),
         ...(root ? { root } : {}),
         ...(slots ? { slots } : {}),
@@ -737,7 +783,13 @@ export async function callTool(
       if (!picked) throw new UsageError(`depth must be brief, api or full, got "${depth}"`);
       const targetId = need(a, 'id');
       try {
-        return showData(component(catalog, targetId), picked);
+        const known = Object.hasOwn(catalog.components, targetId);
+        if (known) return showData(component(catalog, targetId), picked);
+        const set = readArchetypes();
+        const found = componentOrArchetype(set.catalog, targetId);
+        return 'archetype' in found
+          ? archetypeData(set, found.archetype)
+          : showData(found.component, picked);
       } catch (e) {
         if (e instanceof UsageError) {
           throw new UsageError(
@@ -906,9 +958,14 @@ export async function callTool(
       return { summary, findings };
     }
     case 'plan': {
-      return planFor(catalog, need(a, 'requirement'), {
+      if (
+        a.use !== undefined &&
+        !(Array.isArray(a.use) && a.use.every((x) => typeof x === 'string'))
+      )
+        throw new UsageError('use must be an array of archetype id strings');
+      return planFor(readArchetypes(), need(a, 'requirement'), {
         mode: 'mcp',
-        graph: graphForCatalog(catalog),
+        use: a.use === undefined ? undefined : strings(a.use),
       });
     }
     case 'grammar': {
@@ -960,8 +1017,10 @@ export async function callTool(
       }
       return { ...compact, ...appData };
     }
-    case 'info':
-      return collectInfo(catalog, catalogFile(), cwd);
+    case 'info': {
+      const set = readArchetypes();
+      return collectInfo(set.catalog, catalogFile(), cwd, set.origin);
+    }
     case 'docs': {
       const docName = need(a, 'name');
       const entry = DOC_TOOL_FILES[docName];
@@ -982,13 +1041,13 @@ export async function callTool(
 const MCP_INSTRUCTIONS = [
   ...CORE_DESIGN_CONSTITUTION.map((line) =>
     line.startsWith('Workflow (Progressive Disclosure):')
-      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> discover families/categories (`discover_components`) -> traverse archetypes (`list_archetypes` / `compose_archetypes`) or `find_components`/`plan` -> inspect full Root + Sub-part props (`component_info`) & search 330 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify the code (`check`) and the running screen (`audit`).'
+      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> plan the screen: frame, sections and a pick for every slot (`plan`), or look around (`discover_components`, `list_archetypes`, `find_components`) -> change a pick and see what does not fit (`compose_archetypes`) -> read an archetype in full or the Root + Sub-part props of a component (`component_info`) & search 331 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify the code (`check`) and the running screen (`audit`).'
       : line,
   ),
-  'Icons (@caustic-ui/react/icons): 330 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
+  'Icons (@caustic-ui/react/icons): 331 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
 ].join('\n');
 
-export function createServer(catalog: Catalog, cwd: string): Server {
+function createServer(catalog: Catalog, readArchetypes: ReadArchetypes, cwd: string): Server {
   const server = new Server(
     { name: 'caustic', version: catalog.version },
     {
@@ -1003,50 +1062,25 @@ export function createServer(catalog: Catalog, cwd: string): Server {
     try {
       if (uri === 'caustic://agent-index.json') {
         const raw: unknown = JSON.parse(readCatalogDoc('agent-index.json', 'bundle'));
-        const archs = isRecord(raw) && Array.isArray(raw.archetypes) ? raw.archetypes : [];
-        if (isRecord(raw) && archs.length > 20) {
-          const compact = {
-            ...raw,
-            archetypeCount: archs.length,
-            archetypes: archs.map((a: unknown) =>
-              isRecord(a)
-                ? {
-                    id: a.id,
-                    name: a.name,
-                    tier: a.tier,
-                    family: a.family,
-                    topologyKind:
-                      isRecord(a.topology) && typeof a.topology.kind === 'string'
-                        ? a.topology.kind
-                        : undefined,
-                    surfaceMode: a.surfaceMode,
-                    pageWidth: a.pageWidth,
-                    zoneSlots: Array.isArray(a.zones)
-                      ? a.zones
-                          .map((z: unknown) => (isRecord(z) ? z.slot : undefined))
-                          .filter(Boolean)
-                      : [],
-                    summary: a.summary,
-                  }
-                : a,
-            ),
-          };
-          return {
-            contents: [
-              {
-                uri,
-                mimeType: 'application/json',
-                text: JSON.stringify(compact, null, 2),
-              },
-            ],
-          };
-        }
+        const { graph, origin } = readArchetypes();
+        const index = {
+          ...(isRecord(raw) ? raw : {}),
+          archetypes: Object.values(graph.nodes).flatMap((n) => [
+            { ...toIndexArchetype(n), origin: origin[n.id] ?? CORE_ARCHETYPE_ORIGIN },
+          ]),
+        };
+        return {
+          contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(index, null, 2) }],
+        };
+      }
+      if (uri === 'caustic://archetype-graph.json') {
+        const { graph, origin } = readArchetypes();
         return {
           contents: [
             {
               uri,
               mimeType: 'application/json',
-              text: JSON.stringify(raw, null, 2),
+              text: JSON.stringify({ ...graph, origin }, null, 2),
             },
           ],
         };
@@ -1088,7 +1122,7 @@ export function createServer(catalog: Catalog, cwd: string): Server {
       throw new McpError(ErrorCode.InvalidParams, `unknown resource "${uri}"`);
     } catch (e) {
       if (e instanceof McpError) throw e;
-      if (e instanceof UsageError) {
+      if (e instanceof UsageError || e instanceof ArchetypeOverlayError) {
         throw new McpError(ErrorCode.InvalidParams, e.message);
       }
       throw new McpError(ErrorCode.InternalError, e instanceof Error ? e.message : String(e));
@@ -1096,7 +1130,13 @@ export function createServer(catalog: Catalog, cwd: string): Server {
   });
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     try {
-      const data = await callTool(catalog, req.params.name, req.params.arguments ?? {}, cwd);
+      const data = await callTool(
+        catalog,
+        readArchetypes,
+        req.params.name,
+        req.params.arguments ?? {},
+        cwd,
+      );
       return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
     } catch (e) {
       if (e instanceof UsageError || e instanceof InputError || e instanceof AuditError) {
@@ -1109,6 +1149,8 @@ export function createServer(catalog: Catalog, cwd: string): Server {
           content: [{ type: 'text', text: `${e.message}.${hint}`.replace(/\.\.$/, '.') }],
         };
       }
+      if (e instanceof ArchetypeOverlayError)
+        return { isError: true, content: [{ type: 'text', text: e.message }] };
       throw e;
     }
   });
@@ -1117,6 +1159,8 @@ export function createServer(catalog: Catalog, cwd: string): Server {
 
 /** Starts serving on stdio. The process stays alive while stdin is open and exits when the client disconnects. */
 export async function startMcp(catalog: Catalog, cwd: string): Promise<void> {
-  const server = createServer(catalog, cwd);
+  const archetypes = archetypesOnce(catalog);
+  if (archetypes.problem) process.stderr.write(`caustic: ${archetypes.problem}\n`);
+  const server = createServer(catalog, archetypes.read, cwd);
   await server.connect(new StdioServerTransport());
 }

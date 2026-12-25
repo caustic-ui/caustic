@@ -12,7 +12,7 @@ Exact token values, contrast rules, and the **Design Grammar v2** (`npx @caustic
 | `packages/ir/src/foundation/base.css` | Hand-written base layer: `border-box` reset, typography styles, contextual `SettingsRow` inline scaling, and squircle fallbacks |
 | `npx @caustic-ui/cli tokens --values` (`packages/catalog/generated/bundles/catalog.json`) | Live semantic color, elevation/shadow, and motion values derived from `tokens.mjs` |
 | `packages/ir/src/grammar/grammar.ts` | Typed single source for Design Grammar v2: every domain and its numbered laws |
-| `packages/ir/src/grammar/archetypes/` & `packages/ir/src/rules/` | Composition Archetypes (`archetype-graph.json`), static check rules (`check-rules.ts`), and shared token predicates (`predicates.ts`) |
+| `packages/ir/src/grammar/units/` & `packages/ir/src/rules/` | Frames, sections and modules (`archetype-graph.json`), static check rules (`check-rules.ts`), and shared token predicates (`predicates.ts`) |
 | `packages/catalog/generated/contexts/grammar.md` (`bundles/grammar.json`, `npx @caustic-ui/cli grammar`) | Compiled Design Grammar v2 reference tables and rules |
 | `apps/docs/public/registry/` (`npx @caustic-ui/cli add`) | Copy-paste source registry items with SHA-256 verification and automatic import rewriting |
 | Docs UI (`/foundation/*`, `/c/<id>`) | Live rendered token swatches, contrast reports, type scales, spacing/radius/motion visualizations, and component APIs |
@@ -29,6 +29,14 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 - **Color means state or category—never decoration.** State colors (`success`, `warning`, `danger`, `info`) signal system state; category hues (`category-*`) distinguish taxonomy items, charts, and dots (adjacent labels stay in neutral `text`). Neither is used for decorative chrome, and agents have no separate color group.
 - **Contrast verified at build time.** `packages/ir/src/emitters/token-engine.mjs` verifies every pair in `contrastRules` across both light and dark themes. Only `text-placeholder` and `text-disabled` intentionally sit below body contrast floors so empty placeholders and unavailable controls read quietly beside entered values.
 
+- **High contrast is two modes with one set of rules.** Under `forced-colors: active` (Windows high contrast) every semantic color becomes a system color by its role (`forcedColors` in `tokens.mjs`): paper is `Canvas`, ink and every edge `CanvasText`, what is not available `GrayText`, and what is chosen or focused `Highlight`. Under `prefers-contrast: more` the theme stays and its hairlines, status edges and quiet text are raised. A part that reads tokens needs no rule of its own. What a token cannot say is a utility, and it does nothing outside the two modes:
+  - `contrast-edge`: a face that shows only by its fill draws its edge. `bg-surface-muted`, the status washes and the category faces carry it.
+  - `contrast-selected`: a chosen item inverts to the system highlight with everything inside it, and takes a line inside its edge in increased contrast. `bg-fill-selected` carries it.
+  - `contrast-cursor`: the item under the arrow keys takes a line, so it stays apart from the chosen one, which is a fill.
+  - `contrast-keep`: a color that is the content (a preview, a sample) is shown as it is.
+  - The browser drops shadows in forced colors. A shadow that draws an edge or a ring is kept, and an element without a `data-slot` that draws focus with `box-shadow: var(--cs-focus)` gets the outline the shadow stands for.
+  - The `contrast:` tests in `geometry.test.ts` render every example in both modes and fail when an edge, a choice, a focus mark or a text is lost.
+
 ### 2. Why opaque matte & single depth cue
 
 - **Opaque four-step matte surfaces.** Caustic layers surfaces strictly across four opaque steps (`bg-sunken < bg < surface <= surface-raised`) without translucent surfaces or `backdrop-filter`. Avoiding blur and translucency keeps text contrast predictable over any background and eliminates composite rendering noise. (`glass`, `glass-ultrathin`, `glass-thin`, and `glass-thick` are kept only as legacy aliases for opaque floating surfaces; do not add new uses.)
@@ -39,7 +47,7 @@ Do not edit `packages/tokens/dist/` or `packages/catalog/generated/` by hand.
 - **Focus is one line (`IL1`).** An edge, a gap and a ring beside each other read as a double border, so focus never adds a line next to another one.
   - A control wears a 2px band on its own edge (`focus-ring`, half inside and half outside). It is an outline, so it covers a border or an inset edge and stays visible in forced colours. Its colour is a mid neutral (`gray-light-550`, `gray-dark-650`): at least 3:1 on every surface, and still apart from an ink fill, where full ink would only make the button look bigger. `pnpm tokens:check` holds the 3:1.
   - A text field has a caret, so it stays quiet: the 1px edge it has at rest plus a soft 3px halo outside it (`focus-field`). A soft field has no edge in light, and gains one with the halo because it lifts to the surface colour and would lose its outline on a white card. An invalid field keeps its danger edge. Select and picker triggers have no caret and take the band.
-  - A region, or a control whose parent clips, draws the band inside its edge. Bare text draws it just outside, so it never sits on a letter. A mark on a picture or a gradient, where no single gray is sure to show, grows instead.
+  - A region, or a control whose parent clips, draws the band inside its edge. A row as wide as its list always does (`rowFocusClass`), because it cannot know whether the box around it scrolls. A component that clips or scrolls what it holds sets `clippedFocusClass`, and every button in it (`controlFocusClass`) follows. A solid button, a switch and a checkbox keep the band outside their fill, so give them room. Bare text draws it just outside, so it never sits on a letter. A mark on a picture or a gradient, where no single gray is sure to show, grows instead.
   - `--cs-focus` is the same band as a box shadow, for an element that cannot take an outline.
 
 ### 3. Why Polar rhythm, calm typography, and squircle geometry
@@ -78,5 +86,5 @@ The radius tokens are scaled for the squircle, so plain CSS must pair them with 
 ## Not covered
 
 - Terminal colors (`ansi-*`) and extended syntax highlighting.
-- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines and quiet text, and `tokens:check` verifies those pairs.
+- A separate high-contrast theme. Increased contrast is a branch of each theme instead: `@media (prefers-contrast: more)` or `data-contrast="more"` on the root raises the hairlines, status edges and quiet text, and `tokens:check` verifies those pairs. A control or a chosen item that shows only by a pale fill also draws a line inside its edge there.
 - Design canvas tokens (artboard selection, guides, rulers).

@@ -43,7 +43,7 @@ export const appTileText = 'grid min-w-0 gap-title-desc';
 type AppTileTitleVariantAxes = { muted?: boolean };
 
 export const appTileTitle: VariantFn<AppTileTitleVariantAxes> = cva(
-  'block truncate font-ui text-title-sm font-medium text-balance',
+  'block truncate font-ui text-title-sm font-medium',
   {
     variants: { muted: { true: 'text-text-secondary', false: 'text-text' } },
     defaultVariants: { muted: false },

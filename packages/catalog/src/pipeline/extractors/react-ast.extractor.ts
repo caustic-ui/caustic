@@ -1475,6 +1475,7 @@ export function deriveComponent(
       name,
       scope: entry.scope,
       category: entry.category,
+      jobs: entry.jobs,
       intent: entry.intent,
       keywords: entry.keywords,
       pairs: entry.pairs,

@@ -12,11 +12,15 @@ import {
   type ReactNode,
   type JSX,
 } from 'react';
+import { markAutomaticFocus } from '../../lib/automatic-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useFocusReturn } from '../../hooks/use-focus-return.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
+import { getFocusableElements, takesFocus } from '../../lib/focusable.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { ToneScopeContext } from '../../lib/tone-scope.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import {
@@ -121,15 +125,6 @@ const overlayClass =
 const scopedOverlayClass =
   'absolute inset-0 z-60 bg-scrim data-[state=open]:animate-enter-dialog data-[state=closed]:animate-exit';
 
-const FOCUSABLE_SELECTOR =
-  'a[href], area[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-
-function getFocusableElements(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (el) => !el.closest('[hidden], [inert]'),
-  );
-}
-
 function lockScopedContainer(container: HTMLElement, layer: HTMLElement | null): () => void {
   const prevPosition = container.style.position;
   let changedPosition = false;
@@ -138,7 +133,6 @@ function lockScopedContainer(container: HTMLElement, layer: HTMLElement | null):
     changedPosition = true;
   }
 
-  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const savedSiblings: Array<{
     el: HTMLElement;
     prevInert: boolean;
@@ -164,15 +158,6 @@ function lockScopedContainer(container: HTMLElement, layer: HTMLElement | null):
       else el.setAttribute('aria-hidden', prevAriaHidden);
     }
     if (changedPosition) container.style.position = prevPosition;
-    if (
-      opener &&
-      opener.isConnected &&
-      (document.activeElement === document.body ||
-        document.activeElement === null ||
-        (layer !== null && layer.contains(document.activeElement)))
-    ) {
-      opener.focus();
-    }
   };
 }
 
@@ -190,19 +175,26 @@ export interface DialogSurfaceProps extends DialogProps {
 
 const keep = (e: Event) => e.preventDefault();
 
+/** Focuses the element marked data-autofocus, or the first control inside it. The text of an input is selected. */
+function focusMarked(root: HTMLElement): boolean {
+  const marked = root.querySelector<HTMLElement>('[data-autofocus]');
+  if (!marked || !(takesFocus(marked) || getFocusableElements(marked).some(takesFocus)))
+    return false;
+  if (document.activeElement instanceof HTMLInputElement) document.activeElement.select();
+  return true;
+}
+
 /**
- * Initial focus of an alert dialog: the element marked data-autofocus, else the first enabled footer button (the safe,
- * cancelling action by convention). Disabled candidates are skipped; with none left, Radix's default focus applies.
+ * Initial focus: the element marked data-autofocus. Without one, an alert dialog starts on the first enabled footer button
+ * (the safe, cancelling action by convention), and any other dialog on its first control (the default of Radix).
  */
-function focusSafeAction(e: Event): void {
+function focusStart(e: Event, alert: boolean): void {
   const root = e.target;
   if (!(root instanceof HTMLElement)) return;
-  const target = root.querySelector<HTMLElement>(
-    '[data-autofocus]:not(:disabled), [data-slot="dialog-footer"] button:not(:disabled)',
-  );
-  if (!target) return;
-  e.preventDefault();
-  target.focus();
+  const safe = alert
+    ? root.querySelector<HTMLElement>('[data-slot="dialog-footer"] button:not(:disabled)')
+    : null;
+  if (focusMarked(root) || (safe && takesFocus(safe))) e.preventDefault();
 }
 
 /** The shared surface behind Dialog (centre) and Sheet (right, left, bottom). Not part of the public API: use Dialog or Sheet. */
@@ -230,9 +222,11 @@ export function DialogSurface({
   children,
   onKeyDown,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   onFocusOutside,
   onInteractOutside,
   onPointerDownOutside,
+  ref,
   ...props
 }: DialogSurfaceProps): JSX.Element {
   const portalContainer = usePortalContainer();
@@ -247,6 +241,9 @@ export function DialogSurface({
     defaultValue: defaultOpen ?? (inline && open === undefined),
     onChange: onOpenChange,
   });
+
+  const { layerRef, returnFocus } = useFocusReturn(isOpen);
+  const contentRef = useMergedRefs(layerRef, ref);
 
   useEffect(() => {
     if (!isScopedModal || !isOpen || !container) return undefined;
@@ -333,7 +330,7 @@ export function DialogSurface({
         <span
           data-slot="dialog-grabber"
           aria-hidden
-          className="mx-auto h-4 w-grabber-w shrink-0 rounded-xs bg-fill-pressed"
+          className="mx-auto h-4 w-grabber-w shrink-0 rounded-xs bg-fill-pressed forced-colors:bg-text"
         />
       )}
       {title !== null && title !== undefined && (
@@ -374,10 +371,22 @@ export function DialogSurface({
   const alert = props.role === 'alertdialog';
   const body = (
     <D.Content
+      ref={contentRef}
       data-slot="dialog"
       onKeyDown={handleContentKeyDown}
+      onOpenAutoFocus={(e) => {
+        markAutomaticFocus();
+        if (onOpenAutoFocus) onOpenAutoFocus(e);
+        else if (inline) keep(e);
+        else focusStart(e, alert);
+      }}
+      onCloseAutoFocus={(e) => {
+        markAutomaticFocus();
+        onCloseAutoFocus?.(e);
+        // Radix returns focus to a trigger only, and most dialogs are opened by state.
+        if (!e.defaultPrevented && returnFocus()) e.preventDefault();
+      }}
       {...defined({
-        onOpenAutoFocus: onOpenAutoFocus ?? (inline ? keep : alert ? focusSafeAction : undefined),
         onFocusOutside: isScopedModal
           ? (e: Parameters<NonNullable<DialogProps['onFocusOutside']>>[0]) => {
               onFocusOutside?.(e);
@@ -412,7 +421,7 @@ export function DialogSurface({
       {...surface}
     >
       <ToneScopeContext value={null}>
-        <SurfaceScopeContext value={true}>{content}</SurfaceScopeContext>
+        <SurfaceScopeContext value="inset">{content}</SurfaceScopeContext>
       </ToneScopeContext>
     </D.Content>
   );

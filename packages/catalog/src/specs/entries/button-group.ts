@@ -22,6 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Only direct Button and IconButton children take the group size; a wrapped item keeps its own.',
   ],
   category: 'primitive',
+  jobs: ['quiet-action'],
   labelRequired: true,
   props: {
     variant: 'Track emphasis.',

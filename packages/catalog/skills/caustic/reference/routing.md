@@ -2,20 +2,28 @@
 
 Load this in step 2 (Route) of the workflow, or whenever you are unsure which Caustic component fits.
 
-Routing follows `discover` (categories + Hop 0 Super-Graph) → `archetypes` (Hop 1 facet/graph walk) → `compose` (Hop 2 multi-band / slot-tree assembly) → `find` (keywords + intent) → `show` (`consider`).
+Start with `plan` for a screen or a part of one. For a place it does not cover, use `find` (keywords + intent) → `show` (`consider`).
 
-## Reading `discover`, `archetypes`, `compose`, and `plan`
+## Reading `plan`, `discover`, `archetypes`, and `compose`
 
-- `npx @caustic-ui/cli discover [--scope core|studio|all] [--category c]`: prints a compact directory of components
-  grouped by `category` (`id` and `intent`, defaulting to `--scope core` with the hidden studio count noted) plus the
-  Hop 0 Archetype Super-Graph (14 functional families, tier distribution, and inter-family connections).
-- `npx @caustic-ui/cli archetypes [--tier t] [--family f] [--topology k] [--surface m] [--after id] [--before id] [--inside id] [--slot s] [--q text]`:
-  Hop 1 graph/facet walker returning compact 1-line summaries of matching archetypes without loading full definitions.
-- `npx @caustic-ui/cli compose <id…> [--slot name=id1,id2]`: Hop 2 multi-band or nested assembler returning full
-  Zone Blueprints, pairwise transition boundaries (curated or Grammar-derived), conflict & rhythm diagnostics, and
-  derived Core Layout Primitives.
-- `npx @caustic-ui/cli plan "<requirement>" [--json]`: single-pass lexical planner returning candidate archetypes and
-  category-grouped component candidates.
+- `npx @caustic-ui/cli plan "<requirement>" [--use id1,id2] [--json]`: a frame when the request needs one, the sections, or one module.
+  It matches words and prints what each pick is best for. When its words pick nothing it prints `id: what it is best for` for
+  every archetype instead: choose by meaning, also when the request comes from another trade, and give the ids to `--use`
+  in reading order. What does not fit together comes back as a diagnostic, as in `compose`.
+  A line that starts with `-` is a slot:
+  `- <slot> (leads): <count> <first pick> (<why>), or <others>. <what the place is for> {<its box>}`.
+  A line without `-` is a group: its kind (`stack` one under the other, `row` side by side, `split` in proportions, `grid`
+  in cells), its utilities, and in `[ ]` the component that builds it. "no component for … yet" says what to draw yourself.
+  "Last choice" names something that fits by its kind but clashes with the boxes around the slot.
+- `npx @caustic-ui/cli discover [--scope core|studio|all] [--category c]`: every frame, section and module, then the
+  components grouped by `category` (`--scope core` by default, with the hidden studio count noted).
+- `npx @caustic-ui/cli archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family f] [--surface m] [--after id] [--before id] [--inside id] [--slot s] [--q text]`:
+  one line per matching archetype. Without filters, or with only `--unit` and `--family`, it is the list to choose from; a
+  large library shows how many each family has, and `--unit <u> --family <f>` opens one. `--inside <id> --slot <s>` lists
+  what can stand there.
+- `npx @caustic-ui/cli compose <id…> [--slot name=id1,id2]`: puts your own choice together. A slot takes a section, a
+  module or a component (`--slot data-grid=table`); slots you leave open keep their recommendation. Diagnostics name what
+  does not fit and what to do; an error exits with 1.
 - `npx @caustic-ui/cli list [--tree] [--scope core|studio|all] [--category c]`: lists every component (`id`, `name`,
   `category`, `intent`), or `--tree` grouped by `category`.
 
@@ -34,7 +42,7 @@ fit is weak, inspect a category directly with `npx @caustic-ui/cli list --catego
 
 ## Reading `show`
 
-`npx @caustic-ui/cli show <id…> [--depth brief|api|full]` expands one or more components in three depths. Ask for the least you need.
+`npx @caustic-ui/cli show <id…> [--depth brief|api|full]` expands one or more components in three depths. Ask for the least you need. With the id of an archetype it prints the layout and the method instead, and `--depth` changes nothing.
 
 | Depth | Contains | Use it to |
 |---|---|---|

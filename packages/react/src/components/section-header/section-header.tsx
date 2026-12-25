@@ -1,11 +1,15 @@
 'use client';
 import { ChevronRight } from '../../icons/index.ts';
-import type { ComponentProps, ReactNode, JSX } from 'react';
+import type { ComponentProps, JSX, ReactNode } from 'react';
+import { useStackedAction } from '../../hooks/use-stacked-action.ts';
 import { cn } from '../../lib/cn.ts';
+import { cssVars } from '../../lib/css-vars.ts';
 import {
   sectionHeaderCount,
   sectionHeaderDescription,
   sectionHeaderEyebrow,
+  sectionHeaderRow,
+  sectionHeaderText,
   sectionHeaderTitle,
   sectionHeaderVariants,
 } from './section-header.variants.ts';
@@ -25,7 +29,7 @@ export interface SectionHeaderProps extends Omit<ComponentProps<'div'>, 'title'>
   count?: ReactNode;
   /** Slot right after the title (and count) for an InfoTip or any small help control. */
   info?: ReactNode;
-  /** One action on the right of the title, on its baseline: a Button, a SegmentedControl, a Badge or a SectionHeaderLink. */
+  /** One action on the right of the title: a Button, a SegmentedControl, a Badge or a SectionHeaderLink. In a header too narrow for both it goes under the description. */
   action?: ReactNode;
   /** Bottom hairline (shadow-divider), 24px under the text. */
   divided?: boolean;
@@ -50,27 +54,36 @@ export function SectionHeader({
   ...props
 }: SectionHeaderProps): JSX.Element {
   const Heading = headingTags[headingLevel];
+  const hasEyebrow = eyebrow !== null && eyebrow !== undefined;
+  const hasAction = action !== null && action !== undefined;
+  const { rowRef, textRef, actionRef, actionWidth } = useStackedAction(hasAction);
+  const stacked = actionWidth !== undefined;
+  const layout = hasAction && !stacked ? 'beside' : 'stacked';
   return (
     <div
       data-slot="section-header"
       data-size={size ?? 'sm'}
       data-divided={divided || undefined}
+      data-stacked={stacked || undefined}
       className={cn(sectionHeaderVariants({ divided }), className)}
       {...props}
     >
-      <div data-slot="section-header-text" className="flex min-w-0 flex-1 flex-col gap-title-desc">
-        {eyebrow !== null && eyebrow !== undefined && (
-          <span data-slot="section-header-eyebrow" className={sectionHeaderEyebrow()}>
-            {eyebrow}
-          </span>
-        )}
-        <div
-          data-slot="section-header-row"
-          className="flex flex-wrap items-center gap-x-header-items gap-y-4"
-        >
+      <div
+        ref={rowRef}
+        data-slot="section-header-row"
+        className={sectionHeaderRow({ layout })}
+        style={stacked ? cssVars({ '--section-header-action': `${actionWidth}px` }) : undefined}
+      >
+        <div data-slot="section-header-text" className={sectionHeaderText({ layout })}>
+          {hasEyebrow && (
+            <span data-slot="section-header-eyebrow" className={sectionHeaderEyebrow()}>
+              {eyebrow}
+            </span>
+          )}
           <div
+            ref={textRef}
             data-slot="section-header-heading"
-            className="flex min-w-section-text-min flex-1 items-baseline gap-x-chips"
+            className="flex min-w-section-text-min items-baseline gap-x-chips"
           >
             <Heading
               data-slot="section-header-title"
@@ -92,22 +105,27 @@ export function SectionHeader({
               </span>
             )}
           </div>
-          {action !== null && action !== undefined && (
-            <div
-              data-slot="section-header-action"
-              className="flex flex-none items-center self-center"
+          {description !== null && description !== undefined && (
+            <span
+              data-slot="section-header-description"
+              className={sectionHeaderDescription({ size })}
             >
-              {action}
-            </div>
+              {description}
+            </span>
           )}
         </div>
-        {description !== null && description !== undefined && (
-          <span
-            data-slot="section-header-description"
-            className={sectionHeaderDescription({ size })}
+        {hasAction && (
+          <div
+            ref={actionRef}
+            data-slot="section-header-action"
+            className={cn(
+              'flex w-max items-center',
+              stacked ? 'col-span-full' : 'col-start-2 self-center',
+              !stacked && (hasEyebrow ? 'row-start-2' : 'row-start-1'),
+            )}
           >
-            {description}
-          </span>
+            {action}
+          </div>
         )}
       </div>
     </div>

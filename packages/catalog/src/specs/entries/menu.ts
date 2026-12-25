@@ -11,8 +11,12 @@ export const entry: CatalogEntryInput = defineEntry({
     { id: 'combobox', when: 'the list is long enough that people need to search it' },
     { id: 'popover', when: 'the floating panel holds controls rather than a list' },
   ],
-  guidance: ['Destructive items sit last, below a separator, and name the outcome (Delete theme).'],
+  guidance: [
+    'Destructive items sit last, below a separator, and name the outcome (Delete theme).',
+    'A menu longer than the window scrolls inside it. When people must scroll to find an item, group the items or use a searchable list.',
+  ],
   category: 'overlay',
+  jobs: ['more-actions', 'pick-one'],
   parts: {
     MenuGroup: 'Groups related items under one heading.',
     MenuSeparator: 'Thin line between groups of items.',
@@ -25,7 +29,7 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultOpen: 'Uncontrolled initial state.',
     trigger:
       'Element that opens the menu (rendered with asChild). A field-looking trigger is a PickerTrigger.',
-    side: 'Side of the trigger. Flips when there is no room.',
+    side: 'Side of the trigger. Flips when there is no room. A menu longer than the room on that side stays 8px inside the window and scrolls.',
     align: 'Alignment against the trigger.',
     inline:
       'Render the surface in place, open, without portal, positioning or dismissal on outside press. For documentation pages.',
@@ -49,7 +53,7 @@ export const entry: CatalogEntryInput = defineEntry({
     keyboard: {
       ArrowDown: 'highlight the next item (wraps)',
       ArrowUp: 'highlight the previous item (wraps)',
-      Home: 'highlight the first item',
+      Home: 'highlight the first item (the list scrolls to the highlighted item)',
       End: 'highlight the last item',
       'a–z': 'typeahead: highlight the next item whose label starts with the typed text',
       Enter: 'activate the highlighted item',

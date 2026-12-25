@@ -61,7 +61,7 @@ export const themeGalleryItemVariants: VariantFn<ThemeGalleryItemVariantAxes> = 
 );
 
 export const themeGalleryPreviewVariants: StaticVariantFn = cva(
-  'm-8 grid h-theme-preview-h grid-cols-[calc(var(--spacing)*32)_1fr] gap-8 overflow-hidden rounded-sm bg-(--m-bg) p-8 shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]',
+  'm-8 grid h-theme-preview-h grid-cols-[calc(var(--spacing)*32)_1fr] gap-8 overflow-hidden rounded-sm bg-(--m-bg) contrast-keep p-8 shadow-[inset_0_0_0_1px_var(--cs-color-swatch-edge)]',
 );
 export const themeGallerySidebarVariants: StaticVariantFn = cva(
   'grid content-start gap-4 rounded-xs bg-(--m-surf) p-6',

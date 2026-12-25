@@ -26,6 +26,8 @@ import {
   type Variant,
 } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
+import { EDGE_GAP } from '../../lib/floating.ts';
+import { markAutomaticFocus } from '../../lib/automatic-focus.ts';
 import { cssColor, hsvToHex, parseHex, rgbToHsv } from '../../lib/color-math.ts';
 import { resolveCssColor } from '../../lib/color-resolve.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -976,6 +978,7 @@ export function ColorPickerPopover({
   side = 'bottom',
   align = 'start',
   onClose,
+  className,
   ...props
 }: ColorPickerPopoverProps): JSX.Element {
   const portalContainer = usePortalContainer();
@@ -988,9 +991,21 @@ export function ColorPickerPopover({
     <P.Root open={isOpen} onOpenChange={setIsOpen}>
       <P.Trigger asChild>{anchor}</P.Trigger>
       <P.Portal container={portalContainer}>
-        <P.Content asChild side={side} align={align} sideOffset={10}>
+        <P.Content
+          asChild
+          side={side}
+          align={align}
+          sideOffset={10}
+          collisionPadding={EDGE_GAP}
+          onOpenAutoFocus={markAutomaticFocus}
+          onCloseAutoFocus={markAutomaticFocus}
+        >
           <ColorPicker
             {...props}
+            className={cn(
+              'max-h-(--radix-popover-content-available-height) overflow-y-auto overscroll-contain',
+              className,
+            )}
             onClose={() => {
               onClose?.();
               setIsOpen(false);

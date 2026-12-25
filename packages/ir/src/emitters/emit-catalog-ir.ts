@@ -7,10 +7,7 @@ import {
   LUMINANCE_SUNKEN_DELTA,
   OPTION_ROW_SIZES,
 } from '../foundation/style-vocab.ts';
-import {
-  CompositionArchetype,
-  CompositionArchetypesSchema,
-} from '../grammar/archetypes/_schema.ts';
+import { UnitArchetypeSchema } from '../grammar/units/schema.ts';
 import {
   spaceRoleAliasProblems,
   spaceRoleNameProblems,
@@ -737,14 +734,10 @@ function readPackageExportsManifest(repoRoot: string): Record<
 }
 
 function buildArchetypeJsonSchema(version: string): Record<string, unknown> {
-  const single = z.toJSONSchema(CompositionArchetype, { unrepresentable: 'any' });
-  const list = z.toJSONSchema(CompositionArchetypesSchema, { unrepresentable: 'any' });
   return {
-    $schema: 'https://json-schema.org/draft/2020-12/schema',
-    title: 'Caustic CompositionArchetype IR Schema',
+    ...z.toJSONSchema(UnitArchetypeSchema, { unrepresentable: 'any' }),
+    title: 'Caustic archetype: one frame, section or module',
     version,
-    archetype: single,
-    archetypeList: list,
   };
 }
 

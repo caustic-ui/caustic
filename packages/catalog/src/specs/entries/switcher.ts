@@ -8,6 +8,10 @@ export const entry: CatalogEntryInput = defineEntry({
   pairs: ['card', 'well-card', 'field', 'button', 'aspect-frame'],
   consider: [
     {
+      id: 'auto-grid',
+      when: 'the cards are a gallery that wraps to more rows, and nobody compares them part by part',
+    },
+    {
       id: 'split-layout',
       when: 'arranging two asymmetric page columns with sticky behaviour keyed to viewport breakpoints',
     },
@@ -18,8 +22,8 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Use Switcher inside reusable panels, sidebars or cards where available width depends on the enclosing container rather than the window.',
-    'Keep equalWidth enabled for balanced peer cards or summary metrics, and disable it when items keep intrinsic widths such as a label beside an action.',
-    'Choose threshold="xs" or "sm" for compact pairs inside drawers and "md" or "lg" for three-item groups.',
+    'Add alignParts when people compare two to four cards part by part, such as plans. Turn equalWidth off for a label beside an action.',
+    'Choose threshold="xs" or "sm" for compact pairs inside drawers, "md" for three items, and "lg" for three or four cards with a price or a list.',
   ],
   category: 'structure',
   props: {
@@ -30,6 +34,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'Cross-axis alignment of children inside the flex track: stretch (default), start or center.',
     equalWidth:
       'Gives every direct child flex-1 and min-w-0 so columns share width equally. Defaults to true.',
+    alignParts:
+      'Lines up the parts of the items across the row, so a description that wraps in one Card moves the next part in all of them. The items are the direct children and have the same 2 to 6 parts in the same order; use asChild on a Card for an li or an article instead of a wrapper. Columns share the width and align does not apply. Stacked items look the same as without it.',
     children:
       'Direct sibling elements that switch together between vertical and horizontal layout.',
   },
@@ -38,6 +44,7 @@ export const entry: CatalogEntryInput = defineEntry({
     gap: 'Gap between children on the canonical spacing ladder.',
     align: 'Cross-axis alignment applied to sibling items.',
     equalWidth: 'Toggles equal flex sharing across direct children.',
+    alignParts: 'Puts the parts of all items on shared rows.',
   },
   docs: {
     a11yNotes: [

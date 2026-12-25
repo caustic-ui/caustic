@@ -1,6 +1,12 @@
 // What `caustic show` and the MCP `component_info` tool return for one component, shared by cli.ts and mcp.ts.
 // Exposes Root AND all Compound Sub-part props from `exportProps` so sub-part APIs are never hidden.
-import type { Catalog, CatalogComponent, CatalogPart, CatalogProp } from '@caustic-ui/catalog';
+import type {
+  Catalog,
+  CatalogComponent,
+  CatalogPart,
+  CatalogProp,
+  UnitArchetype,
+} from '@caustic-ui/catalog';
 import { closest, UsageError } from './args.ts';
 import { run } from './run.ts';
 
@@ -38,6 +44,7 @@ export function formatPropEntry(k: string, v: CatalogProp, full: boolean): strin
 
 export function showText(c: CatalogComponent, depth: Depth): string[] {
   const lines = [`${c.name} (${c.id}), ${c.category}, scope: ${c.scope}`, c.intent, c.import];
+  if (c.jobs.length) lines.push(`jobs: ${c.jobs.join(', ')}`);
   const parts = c.parts.filter((p) => p.slot);
   const extra = c.parts.filter((p) => !p.slot);
   if (parts.length)
@@ -105,6 +112,29 @@ export function showText(c: CatalogComponent, depth: Depth): string[] {
   return lines;
 }
 
+/** What an id names: an archetype, or a component by id or by the name of an export. */
+export function componentOrArchetype(
+  catalog: Catalog,
+  id: string,
+): { component: CatalogComponent } | { archetype: UnitArchetype } {
+  const archetype = catalog.archetypes.find((a) => a.id === id);
+  if (archetype) return { archetype };
+  try {
+    return { component: component(catalog, id) };
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e;
+    const near = closest(
+      id,
+      catalog.archetypes.map((a) => a.id),
+      2,
+    );
+    throw new UsageError(e.message.replace('unknown component', 'unknown component or archetype'), [
+      ...e.suggestions,
+      ...near,
+    ]);
+  }
+}
+
 export function component(catalog: Catalog, idOrName: string): CatalogComponent {
   const byId = catalog.components[idOrName];
   if (byId) return byId;
@@ -129,7 +159,7 @@ export function component(catalog: Catalog, idOrName: string): CatalogComponent 
 
 type ComponentBrief = Pick<
   CatalogComponent,
-  'id' | 'name' | 'scope' | 'category' | 'intent' | 'import'
+  'id' | 'name' | 'scope' | 'category' | 'jobs' | 'intent' | 'import'
 > & {
   parts: Pick<CatalogPart, 'name' | 'slot' | 'el' | 'parent' | 'required' | 'description'>[];
 };
@@ -140,6 +170,7 @@ export function showData(c: CatalogComponent, depth: Depth): ComponentBrief {
     name: c.name,
     scope: c.scope,
     category: c.category,
+    jobs: c.jobs,
     intent: c.intent,
     import: c.import,
     parts: c.parts.map((p) => ({

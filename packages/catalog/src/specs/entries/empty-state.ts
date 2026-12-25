@@ -15,6 +15,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'In an empty workspace, pair the icon mark with a short prompt that asks what to make.',
   ],
   category: 'structure',
+  jobs: ['show-nothing-yet'],
   props: {
     tone: 'Colour of the icon glyph (text-secondary when neutral, the tone text otherwise).',
     variant: 'Outline of the region: plain (default, none) or dashed.',

@@ -16,6 +16,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Put the result (a diff, ToolCallOutput, the failure detail) in children to make the row open.',
   ],
   category: 'agent',
+  jobs: ['show-tool-run'],
   props: {
     icon: 'The tool glyph, sized by the body text beside it.',
     verb: 'What the tool does, one word.',

@@ -240,7 +240,13 @@ export function CodeDiff({
             <Button data-slot="code-diff-reject" variant="ghost" size="xs" onClick={onReject}>
               {resolvedLabels.reject}
             </Button>
-            <Button data-slot="code-diff-accept" size="xs" onClick={onAccept}>
+            {/* The header leaves 1.5px around the button and the frame clips, so the focus band stays on the edge here. */}
+            <Button
+              data-slot="code-diff-accept"
+              size="xs"
+              className="focus-visible:-outline-offset-1"
+              onClick={onAccept}
+            >
               {resolvedLabels.accept}
             </Button>
           </span>

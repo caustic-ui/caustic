@@ -29,6 +29,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'For a selection whose values differ pass value null and a placeholder; for a write in flight pass readOnly.',
   ],
   category: 'inspector',
+  jobs: ['enter-number'],
   labelRequired: true,
   props: {
     variant:

@@ -24,6 +24,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'With selectionMode="single", the rows are options of a listbox: put no buttons inside a row.',
   ],
   category: 'agent',
+  jobs: ['list-events'],
   labelRequired: true,
   parts: {
     TimelineItem: 'One entry; its look follows the layout (node, row or marker).',

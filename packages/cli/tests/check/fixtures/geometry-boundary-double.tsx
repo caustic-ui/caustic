@@ -10,6 +10,8 @@ export function Boundaries({ open }: { open?: boolean }) {
       <div className="rounded-md bg-surface hover:border p-16">state-prefixed ok</div>
       <div className="rounded-md border p-16">border alone ok</div>
       <div className={cn('rounded-md bg-surface p-16', open && 'shadow-edge')}>edge ok</div>
+      <div className="rounded-lg border border-tray-edge bg-bg-sunken p-tray">bento tray ok</div>
+      <div className="rounded-lg border border-border bg-bg-sunken p-tray">another border on a tray</div>
     </div>
   );
 }

@@ -8,6 +8,10 @@ export const entry: CatalogEntryInput = defineEntry({
   pairs: ['card', 'well-card', 'page-container', 'section-header'],
   consider: [
     {
+      id: 'switcher',
+      when: 'people compare two to four cards part by part, such as plans, so the parts have to line up',
+    },
+    {
       id: 'bento-grid',
       when: 'cells span multiple columns or rows in an asymmetric dashboard tray',
     },

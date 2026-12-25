@@ -18,6 +18,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Place badges, duration pills or action triggers inside AspectFrameOverlay so they anchor cleanly inside the media bounds.',
   ],
   category: 'structure',
+  jobs: ['show-picture'],
   props: {
     ratio: 'Locked width-to-height proportion: 16/9 (default), 4/3, 1/1, 3/2 or 21/9.',
     fit: 'Object-fit behaviour applied to direct img, video, svg and canvas children: cover (default) or contain.',

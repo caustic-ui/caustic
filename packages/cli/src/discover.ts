@@ -1,15 +1,22 @@
-// `caustic discover`: ultra-compact category-grouped directory of components + Hop 0 Archetype Knowledge Graph map
-// so agents start from a zero-blindspot map without paying full API token costs upfront.
+// `caustic discover`: the frames, sections and modules by unit, and the components by category, one line each, so an agent
+// starts from the whole map without the cost of every API.
 import {
+  getMacroMap,
   scopes,
-  type ArchetypeGraph,
+  type ArchetypeGraphNode,
   type ArchetypeMacroMap,
-  type Catalog,
   type Scope,
 } from '@caustic-ui/catalog';
-import { getMacroMap, macroMapLines } from './archetypes.ts';
+import { ARCHETYPE_UNITS, macroMapLines } from './archetypes.ts';
+import type { ArchetypeSet } from './blueprint.ts';
 import { tryReadIconsBundle } from './icons.ts';
-import { graphForCatalog } from './info.ts';
+import {
+  CORE_ARCHETYPE_ORIGIN,
+  archetypeSources,
+  originLabel,
+  sourcesText,
+  type ArchetypeSource,
+} from './origin.ts';
 import { run } from './run.ts';
 
 export const SCOPES: readonly (Scope | 'all')[] = [...scopes, 'all'];
@@ -36,19 +43,17 @@ export type DiscoverResult = {
   hiddenStudio: number;
   groups: DiscoverGroup[];
   totalArchetypes: number;
-  archetypeMap?: ArchetypeMacroMap | undefined;
-  archetypes?: {
-    id: string;
-    name: string;
-    tier: string;
-    family: string;
-    surfaceMode: string;
-    pageWidth: string;
-    scrollModel: string;
-    topologyKind: string;
-    zones: string[];
-    bestFor: string;
-  }[];
+  /** Where the archetypes come from, when packs are merged over the core ones. */
+  archetypeSources?: ArchetypeSource[];
+  /** How many frames, sections and modules there are, and the families they belong to. */
+  archetypeMap: ArchetypeMacroMap;
+  /** Every archetype in one line. Left out of a library too large to print; the map stays. */
+  archetypes?: (Pick<
+    ArchetypeGraphNode,
+    'id' | 'name' | 'unit' | 'family' | 'places' | 'bestFor'
+  > & {
+    origin: string;
+  })[];
   icons?: {
     count: number;
     solidCount: number;
@@ -60,10 +65,12 @@ export type DiscoverResult = {
   };
 };
 
+/** The largest library `discover` prints line by line. */
+const MAX_INLINE_ARCHETYPES = 60;
+
 export function discover(
-  catalog: Catalog,
+  { catalog, graph, origin }: ArchetypeSet,
   opts: DiscoverOptions = {},
-  graph?: ArchetypeGraph,
 ): DiscoverResult {
   const scope: ScopeFilter = opts.scope ?? 'core';
   const all = Object.values(catalog.components);
@@ -93,26 +100,21 @@ export function discover(
     .toSorted(([a], [b]) => a.localeCompare(b))
     .map(([category, components]) => ({ category, components }));
 
-  const resolvedGraph = graph ?? graphForCatalog(catalog);
-  const archetypeMap = resolvedGraph.totalArchetypes > 0 ? getMacroMap(resolvedGraph) : undefined;
-
-  const rawArchetypes = catalog.archetypes ?? [];
-  const totalArchetypes = rawArchetypes.length || (resolvedGraph?.totalArchetypes ?? 0);
+  const { totalArchetypes } = graph;
   const archetypes =
-    rawArchetypes.length <= 20
-      ? rawArchetypes.map((a) => ({
-          id: a.id,
-          name: a.name,
-          tier: a.tier,
-          family: a.family,
-          surfaceMode: a.surfaceMode,
-          pageWidth: a.pageWidth,
-          scrollModel: a.scrollModel,
-          topologyKind: a.topology.kind,
-          zones: a.zones.map((z) => z.slot),
-          bestFor: a.bestFor,
+    totalArchetypes <= MAX_INLINE_ARCHETYPES
+      ? Object.values(graph.nodes).map(({ id, name, unit, family, places, bestFor }) => ({
+          id,
+          name,
+          unit,
+          family,
+          places,
+          bestFor,
+          origin: origin[id] ?? CORE_ARCHETYPE_ORIGIN,
         }))
       : undefined;
+
+  const sources = archetypeSources(origin);
 
   const iconsBundle = tryReadIconsBundle();
   const icons = iconsBundle
@@ -133,36 +135,40 @@ export function discover(
     hiddenStudio,
     groups,
     totalArchetypes,
-    ...(archetypeMap ? { archetypeMap } : {}),
+    ...(sources.length > 1 ? { archetypeSources: sources } : {}),
+    archetypeMap: getMacroMap(graph),
     ...(archetypes ? { archetypes } : {}),
     ...(icons ? { icons } : {}),
   };
 }
 
+const UNIT_USE = {
+  frame: 'divides the window; take one when the request is about a whole app or window',
+  section: 'finishes one purpose of a screen',
+  module: 'one item inside a section',
+} as const;
+
 export function discoverLines(res: DiscoverResult): string[] {
+  const { unitCounts } = res.archetypeMap;
   const lines = [
-    `${res.total} components (scope: ${res.scope}${res.hiddenStudio ? `; +${res.hiddenStudio} studio/inspector via --scope studio` : ''})`,
+    `${res.totalArchetypes} archetypes${res.archetypeSources ? ` (${sourcesText(res.archetypeSources)})` : ''} and ${res.total} components (scope: ${res.scope}${res.hiddenStudio ? `; +${res.hiddenStudio} studio/inspector via --scope studio` : ''})`,
   ];
+  for (const unit of ARCHETYPE_UNITS) {
+    const own = res.archetypes?.filter((a) => a.unit === unit);
+    lines.push('', `${unit}s (${unitCounts[unit]}): ${UNIT_USE[unit]}`);
+    const w = Math.max(0, ...(own ?? []).map((a) => a.id.length));
+    for (const a of own ?? []) {
+      const places =
+        a.places.length && a.places.join() !== 'page' ? ` [${a.places.join(', ')}]` : '';
+      lines.push(`  ${a.id.padEnd(w)}  ${a.bestFor}${places}${originLabel(' ', a.origin)}`);
+    }
+  }
+  if (!res.archetypes) lines.push('', 'archetypes by family:', ...macroMapLines(res.archetypeMap));
   for (const g of res.groups) {
     lines.push('', `${g.category} (${g.components.length}):`);
     const w = Math.max(0, ...g.components.map((c) => c.id.length));
     for (const c of g.components) {
       lines.push(`  ${c.id.padEnd(w)}  ${c.intent}`);
-    }
-  }
-  if (res.archetypeMap) {
-    lines.push('', ...macroMapLines(res.archetypeMap));
-  }
-  if (res.archetypes?.length && res.archetypes.length <= 20) {
-    lines.push(
-      '',
-      'Composition Archetypes (inline index — use archetypes/compose as library grows):',
-    );
-    const aw = Math.max(0, ...res.archetypes.map((a) => a.id.length));
-    for (const a of res.archetypes) {
-      lines.push(
-        `  ${a.id.padEnd(aw)}  [${a.tier} | ${a.family} | ${a.topologyKind} | ${a.surfaceMode} | ${a.pageWidth}]  zones: ${a.zones.join(' + ')}`,
-      );
     }
   }
   if (res.icons) {
@@ -174,7 +180,7 @@ export function discoverLines(res: DiscoverResult): string[] {
   }
   lines.push(
     '',
-    `next: ${run('archetypes --family <f>')}; ${run('compose <ids...>')}; ${run('plan "<requirement>"')}; ${run('show <ids...> --depth api')}; ${run('icons <query>')}`,
+    `next: ${run('plan "<requirement>"')}; ${run('show <ids...> --depth api')}; ${run('icons <query>')}`,
   );
   return lines;
 }

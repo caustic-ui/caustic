@@ -12,6 +12,16 @@ export const fixture: Fixture = defineFixture({
     </ListRowButton>
   ),
   examples: {
+    // The rows touch the sides of the scroll box, so their focus band is inside their edge.
+    'in-scroll': () => (
+      <div className="grid h-160 w-260 content-start overflow-y-auto">
+        {['Downloads', 'Documents', 'Pictures', 'Projects', 'Website'].map((name) => (
+          <ListRowButton key={name} icon={<Folder />}>
+            {name}
+          </ListRowButton>
+        ))}
+      </div>
+    ),
     // A lead wider than an icon keeps the reading order: chip first, then the title.
     lead: () => (
       <div className="grid w-full max-w-[calc(var(--spacing)*320)] gap-4">
@@ -29,6 +39,21 @@ export const fixture: Fixture = defineFixture({
         </ListRowButton>
         <ListRowButton icon={<Settings />} selected chevron>
           Plugins
+        </ListRowButton>
+      </div>
+    ),
+    // The title and the meta each stay on one line and truncate.
+    'long-text': () => (
+      <div className="grid w-full max-w-[calc(var(--spacing)*320)] gap-4">
+        <ListRowButton icon={<FileText />}>
+          Notes from the review of the import screen and its empty states
+        </ListRowButton>
+        <ListRowButton
+          icon={<FileText />}
+          meta="Edited in the workspace settings by three people"
+          chevron
+        >
+          Import screen
         </ListRowButton>
       </div>
     ),

@@ -2,6 +2,8 @@
 //   pnpm -s test:check
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { MCP_CLI_PACKAGE, MCP_SDK_VERSION } from '../src/client.ts';
 import { testCatalog } from './check/cli.ts';
+import { PACK_ARCHETYPES } from './support/pack.ts';
 
 const expectedArchetypeCount = testCatalog().archetypes.length;
 
@@ -132,10 +135,24 @@ void describe('caustic mcp', () => {
     assert.ok(Array.isArray(field(info.data, 'guidance')));
     assert.ok(Array.isArray(field(info.data, 'consider')));
     assert.ok(Array.isArray(field(info.data, 'pairs')));
+    assert.deepEqual(field(info.data, 'jobs'), []);
+    const tabs = await call('component_info', { id: 'tabs', depth: 'brief' });
+    assert.deepEqual(field(tabs.data, 'jobs'), ['pick-view']);
+
+    const offer = await call('component_info', { id: 'choice-offer' });
+    assert.equal(field(offer.data, 'unit'), 'module');
+    for (const key of ['layout', 'blueprint', 'method', 'standsIn'])
+      assert.ok(field(offer.data, key), key);
+    assert.doesNotMatch(offer.body, /sampleQueries/);
+    const options = await call('component_info', { id: 'pinned-footer-comparison-grid' });
+    const composed = await call('compose_archetypes', { ids: ['pinned-footer-comparison-grid'] });
+    const planned = await call('plan', { requirement: 'compare plans side by side' });
+    for (const { body } of [options, composed, planned])
+      assert.match(body, /alignParts and threshold=[\s\S]*"use":\s*"switcher"/);
 
     const bad = await call('component_info', { id: 'nope-nope' });
     assert.equal(bad.isError, true);
-    assert.match(text(bad.body), /unknown component/);
+    assert.match(text(bad.body), /unknown component or archetype/);
   });
 
   void it('builds a component prompt, tokens, and a compositional plan', async () => {
@@ -190,8 +207,8 @@ void describe('caustic mcp', () => {
     assert.ok(isRecord(field(allValues.data, 'motion')));
     const plan = await call('plan', { requirement: 'an analytics dashboard with filters' });
     const archetypes = list(field(plan.data, 'archetypes'));
-    assert.ok(archetypes.length >= 1);
     assert.equal(field(archetypes[0], 'id'), 'recessed-metric-well');
+    assert.equal(field(list(field(plan.data, 'layout'))[0], 'id'), 'recessed-metric-well');
   });
 
   void it('checks files', async () => {
@@ -209,7 +226,7 @@ void describe('caustic mcp', () => {
     const compDomain = record(field(field(full.data, 'domains'), 'composition'));
     assert.equal(compDomain.archetypeCount, expectedArchetypeCount);
     assert.ok(isRecord(compDomain.archetypeFamilyCounts));
-    assert.equal(compDomain.archetypeLookup, 'list_archetypes / compose_archetypes');
+    assert.equal(compDomain.archetypeLookup, 'plan / list_archetypes / component_info');
     assert.equal('archetypes' in compDomain, false);
 
     const domain = await call('grammar', { domain: 'typography' });
@@ -260,6 +277,9 @@ void describe('caustic mcp', () => {
     const badQueryKey = await call('list_archetypes', { bogusKey: 'x' });
     assert.equal(badQueryKey.isError, true);
 
+    const goneKey = await call('list_archetypes', { tier: 'section' });
+    assert.match(goneKey.body, /tier is gone: use unit frame, section or module/);
+
     const badLimit = await call('list_archetypes', { limit: 0 });
     assert.equal(badLimit.isError, true);
 
@@ -269,6 +289,11 @@ void describe('caustic mcp', () => {
     });
     assert.equal(strSlotCompose.isError, false);
     assert.equal(list(field(strSlotCompose.data, 'slots')).length, 1);
+    const withComponent = await call('compose_archetypes', {
+      ids: ['recessed-metric-well'],
+      slots: { 'data-grid': ['table'] },
+    });
+    assert.deepEqual(field(withComponent.data, 'diagnostics'), []);
 
     const badComposeKey = await call('compose_archetypes', { slot: 'work-stage' });
     assert.equal(badComposeKey.isError, true);
@@ -281,8 +306,18 @@ void describe('caustic mcp', () => {
     assert.ok(
       list(field(mcpPlan.data, 'next')).some((n) => text(n).includes('compose_archetypes')),
     );
-    assert.ok(list(field(mcpPlan.data, 'prompts')).every((p) => text(p).startsWith('prompt(')));
+    assert.ok(list(field(mcpPlan.data, 'next')).every((n) => !text(n).startsWith('npx')));
     assert.match(client.getInstructions() ?? '', /discover_components/);
+
+    const none = await call('plan', { requirement: 'kanban board for issues' });
+    assert.match(text(field(none.data, 'choose')), /use/);
+    assert.match(none.body, /"choice-offer": "A plan/);
+    const listed = await call('list_archetypes', { brief: true });
+    assert.deepEqual(field(none.data, 'choices'), listed.data);
+    assert.equal((await call('list_archetypes', { brief: true, q: 'x' })).isError, true);
+    const chosen = await call('plan', { requirement: 'gym', use: ['choice-offer'] });
+    assert.equal(field(list(field(chosen.data, 'layout'))[0], 'id'), 'choice-offer');
+    assert.equal((await call('plan', { requirement: 'gym', use: 'choice-offer' })).isError, true);
 
     const badPlanKey = await call('plan', { bogus: 'x' });
     assert.equal(badPlanKey.isError, true);
@@ -349,15 +384,6 @@ void describe('caustic mcp', () => {
     assert.equal((await call('list_archetypes', { family: 123 })).isError, true);
     assert.equal(
       (
-        await call('list_archetypes', {
-          scroll: 'document',
-          scrollModel: 'independent-panes',
-        })
-      ).isError,
-      true,
-    );
-    assert.equal(
-      (
         await call('compose_archetypes', {
           root: 'contextual-product-shell',
           slots: {
@@ -368,6 +394,127 @@ void describe('caustic mcp', () => {
       ).isError,
       true,
     );
+  });
+});
+
+const runCli = (env: Record<string, string>, ...args: string[]) =>
+  spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
+    encoding: 'utf8',
+    cwd: repo,
+    env,
+  });
+
+void describe('caustic mcp with an archetype pack', () => {
+  const [packSection] = PACK_ARCHETYPES;
+  let dir = '';
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'caustic-mcp-pack-'));
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  /** Runs `ask` against a server started with the pack, and gives it the environment to run the CLI the same way. */
+  async function withPack(
+    archetypes: readonly unknown[],
+    ask: (
+      tool: (name: string, args: Json) => Promise<{ isError: boolean; body: string }>,
+      env: Record<string, string>,
+      read: (uri: string) => Promise<unknown>,
+    ) => Promise<void>,
+  ): Promise<void> {
+    const file = join(dir, 'pack.json');
+    writeFileSync(file, JSON.stringify({ name: 'test-pack', archetypes }));
+    const inherited = Object.entries(process.env).flatMap(([k, v]) =>
+      v === undefined ? [] : [[k, v]],
+    );
+    const env = { ...Object.fromEntries(inherited), CAUSTIC_ARCHETYPE_PACKS: file };
+    const own = new Client({ name: 'test', version: '0.0.0' });
+    await own.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: ['--import', 'tsx', bin, 'mcp'],
+        cwd: repo,
+        env,
+        stderr: 'ignore',
+      }),
+    );
+    try {
+      await ask(
+        async (name, args) => {
+          const r = await own.callTool({ name, arguments: args });
+          const first = Array.isArray(r.content) ? r.content[0] : undefined;
+          return {
+            isError: r.isError === true,
+            body: first && first.type === 'text' ? first.text : '',
+          };
+        },
+        env,
+        async (uri) => {
+          const [entry] = (await own.readResource({ uri })).contents;
+          return entry && 'text' in entry ? JSON.parse(entry.text) : undefined;
+        },
+      );
+    } finally {
+      await own.close();
+    }
+  }
+  void it('answers every archetype tool from the merged set, with the same data as the CLI', async () => {
+    await withPack(PACK_ARCHETYPES, async (tool, env, read) => {
+      const requirement = 'tide levels of a harbour';
+      const planned: unknown = JSON.parse((await tool('plan', { requirement })).body);
+      const first = list(field(planned, 'archetypes'))[0];
+      assert.equal(field(first, 'id'), packSection.id);
+      assert.equal(field(first, 'origin'), 'test-pack');
+      const fromCli: unknown = JSON.parse(runCli(env, 'plan', requirement, '--json').stdout);
+      for (const key of ['archetypes', 'layout', 'components'])
+        assert.deepEqual(field(planned, key), field(fromCli, key), key);
+
+      const requirementNone = 'kanban board for issues';
+      const none: unknown = JSON.parse((await tool('plan', { requirement: requirementNone })).body);
+      assert.deepEqual(field(none, 'archetypes'), []);
+      const noneCli: unknown = JSON.parse(runCli(env, 'plan', requirementNone, '--json').stdout);
+      assert.deepEqual(field(none, 'choices'), field(noneCli, 'choices'));
+
+      const disc: unknown = JSON.parse((await tool('discover_components', {})).body);
+      assert.deepEqual(field(disc, 'archetypeSources'), [
+        { name: 'core', archetypes: expectedArchetypeCount },
+        { name: 'test-pack', archetypes: PACK_ARCHETYPES.length },
+      ]);
+      const listed: unknown = JSON.parse((await tool('list_archetypes', { q: 'harbour' })).body);
+      const match = list(field(listed, 'matches'))[0];
+      assert.equal(field(field(match, 'node'), 'id'), packSection.id);
+      assert.equal(field(match, 'origin'), 'test-pack');
+      const composed: unknown = JSON.parse(
+        (await tool('compose_archetypes', { ids: [packSection.id] })).body,
+      );
+      assert.equal(field(field(composed, 'origin'), packSection.id), 'test-pack');
+
+      const index = await read('caustic://agent-index.json');
+      const short = list(field(index, 'archetypes')).find((a) => field(a, 'id') === packSection.id);
+      assert.equal(field(short, 'origin'), 'test-pack');
+      const graph = await read('caustic://archetype-graph.json');
+      assert.ok(record(field(graph, 'nodes'))[packSection.id], 'the graph resource has the pack');
+      assert.equal(record(field(graph, 'origin'))[packSection.id], 'test-pack');
+    });
+  });
+
+  void it('reports a broken pack in the words of the CLI and keeps the other tools working', async () => {
+    await withPack([{ ...packSection, keywords: ['one'] }], async (tool, env) => {
+      const failed = runCli(env, 'plan', 'settings');
+      assert.equal(failed.status, 2);
+      const calls: [string, Json][] = [
+        ['plan', { requirement: 'settings' }],
+        ['discover_components', {}],
+        ['list_archetypes', {}],
+        ['compose_archetypes', { ids: ['recessed-metric-well'] }],
+        ['info', {}],
+      ];
+      const results = await Promise.all(calls.map(([name, args]) => tool(name, args)));
+      for (const [i, res] of results.entries()) {
+        assert.equal(res.isError, true, calls[i]?.[0] ?? '');
+        assert.equal(`caustic: ${res.body}`, failed.stderr.trim(), calls[i]?.[0] ?? '');
+      }
+      assert.equal((await tool('tokens', { group: 'radius' })).isError, false);
+    });
   });
 });
 

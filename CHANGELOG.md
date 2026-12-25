@@ -2,7 +2,20 @@
 
 Each package keeps its own CHANGELOG.md; the five published packages ([@caustic-ui/react](packages/react/CHANGELOG.md), [@caustic-ui/tokens](packages/tokens/CHANGELOG.md), [@caustic-ui/icons](packages/icons/CHANGELOG.md), [@caustic-ui/catalog](packages/catalog/CHANGELOG.md), [@caustic-ui/cli](packages/cli/CHANGELOG.md)) share one version.
 
-## 2.0.0-alpha.3 (next)
+## 2.0.0-alpha.4 (next)
+
+Archetypes are frames, sections and modules, and `caustic plan` says what to put in every slot.
+
+- **32 archetypes in one form:** 5 frames, 10 sections and 17 modules. Each has a nested layout and a method: why it has this shape, what to keep and what may vary.
+- **`caustic plan`** lays out the parts a request lists, with a first pick and the reason for every slot. When words are not enough, it lists what each archetype is best for, and `--use <id,...>` lays out your choice.
+- **High contrast:** in forced colours and with `prefers-contrast: more`, every control keeps its edge, its chosen state and its focus.
+- **Focus:** `Dialog` and `Sheet` give the focus back without a `trigger`, `data-autofocus` sets the first focus, and a parent that clips no longer cuts the focus band.
+- **Small windows:** a long `Menu` stays inside the window and scrolls, and the actions of `SectionHeader`, `Alert` and `SettingsList` go under the text when there is no room beside it.
+- **New:** `NavListItem rowActions`, `Switcher alignParts`, `ListDescription copyLabel` and the icon `FolderGit`.
+
+Breaking: the archetype data, the arguments of `archetypes`, and the JSON of `plan` and `compose` changed with the new form, and archetype packs in the old form are refused. Rows inside another surface now start on the line of its title. The package CHANGELOGs say what to write instead.
+
+## 2.0.0-alpha.3
 
 Design Grammar 2.1. This release changes how most screens look.
 

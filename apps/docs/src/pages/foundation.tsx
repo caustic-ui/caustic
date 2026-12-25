@@ -1982,88 +1982,13 @@ function SpacePage() {
             ))}
           </div>
 
-          <div className="grid gap-12">
-            <span className="font-ui text-small font-medium text-text">
-              {archetypes.length} Generative Composition Archetypes
-            </span>
-            <div className="grid gap-12 min-[760px]:grid-cols-2">
-              {archetypes.map((arch) => (
-                <div
-                  key={arch.id}
-                  className="grid content-start gap-12 rounded-md bg-bg p-16 shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-8">
-                    <span className="font-ui text-body font-medium text-text">{arch.name}</span>
-                    <div className="flex flex-wrap items-center gap-8">
-                      <Badge size="xs" variant="outline">
-                        {arch.tier}
-                      </Badge>
-                      <Badge size="xs" variant="outline">
-                        {arch.family}
-                      </Badge>
-                      <Badge size="xs" variant="soft">
-                        {arch.surfaceMode}
-                      </Badge>
-                      <Badge size="xs" variant="soft">
-                        {arch.density}
-                      </Badge>
-                      <Badge size="xs" variant="soft">
-                        {arch.pageWidth}
-                      </Badge>
-                    </div>
-                  </div>
-                  <p className="m-0 font-ui text-small text-text-secondary text-pretty">
-                    {arch.summary}
-                  </p>
-                  <div className="grid gap-8 border-t border-border-subtle pt-10">
-                    <div className="flex flex-wrap gap-8">
-                      <Chip>scroll: {arch.scrollModel}</Chip>
-                      <Chip>topology: {arch.topology.kind}</Chip>
-                      <Chip>measure: {arch.measure}</Chip>
-                      <Chip>section: {arch.rhythm.sectionGap}</Chip>
-                      <Chip>block: {arch.rhythm.blockGap}</Chip>
-                      <Chip>lockup: {arch.rhythm.lockupGap}</Chip>
-                      <Chip>pad: {arch.rhythm.containerPad}</Chip>
-                      <Chip>type: {arch.typographyPairings.join(', ')}</Chip>
-                    </div>
-                    <Mono>{arch.topology.tracks}</Mono>
-                    <div className="grid gap-4">
-                      {arch.zones.map((z) => (
-                        <div key={z.slot} className="flex flex-wrap items-center gap-8">
-                          <span className="font-ui text-caption font-medium text-text">
-                            {z.slot}
-                          </span>
-                          <Chip>{z.surface}</Chip>
-                          <Chip>{z.emphasis}</Chip>
-                          <Chip>rung: {z.rung}</Chip>
-                          <Chip>pad: {z.pad}</Chip>
-                        </div>
-                      ))}
-                    </div>
-                    {arch.mixes.length > 0 && (
-                      <span className="font-ui text-caption text-text-secondary text-pretty">
-                        Mixes:{' '}
-                        {arch.mixes
-                          .map(
-                            (m: {
-                              with?: string;
-                              withFamily?: string;
-                              relation: string;
-                              boundary: string;
-                            }) =>
-                              `${m.with ?? `family:${m.withFamily ?? ''}`} (${m.relation}, ${m.boundary})`,
-                          )
-                          .join(' · ')}
-                      </span>
-                    )}
-                    <span className="font-ui text-caption text-text-tertiary text-pretty">
-                      Best for: {arch.bestFor}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="m-0 max-w-measure-body font-ui text-small text-text-secondary text-pretty">
+            {archetypes.length} archetypes put these rules together as frames, sections and modules.{' '}
+            <a href={hrefFor.archetypes} className="text-text underline underline-offset-2">
+              See each one drawn, with its slots and its method
+            </a>
+            .
+          </p>
 
           <div className="grid gap-12">
             <span className="font-ui text-small font-medium text-text">

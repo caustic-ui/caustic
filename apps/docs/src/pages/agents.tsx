@@ -36,18 +36,20 @@ const commandRows: TableRow[] = [
   {
     id: 'discover',
     command: 'npx @caustic-ui/cli discover [--scope core|studio|all]',
-    gives: 'Ultra-compact map of components by category plus the Hop 0 Archetype Super-Graph.',
+    gives: 'Every frame, section, module and component in one line each.',
   },
   {
     id: 'archetypes',
-    command: 'npx @caustic-ui/cli archetypes [--family f] [--tier t] [--after id] [--inside id]',
-    gives: 'Hop 1 faceted filter and graph traversal across Composition Archetypes.',
+    command:
+      'npx @caustic-ui/cli archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family f] [--after id] [--inside id]',
+    gives:
+      'Archetypes by what they are, by what goes before or after them, or by the slot they can stand in.',
   },
   {
     id: 'compose',
     command: 'npx @caustic-ui/cli compose <id1> <id2…> [--slot name=id1,id2]',
     gives:
-      'Hop 2 multi-band or nested Zone Blueprint assembler with transition boundaries, diagnostics, and layout primitives.',
+      'Your own choice of archetypes and components put together: the layout, what parts neighbours, and what does not fit.',
   },
   {
     id: 'list',
@@ -68,7 +70,7 @@ const commandRows: TableRow[] = [
     id: 'show',
     command: 'npx @caustic-ui/cli show <ids> --depth brief|api|full',
     gives:
-      'Progressive detail: intent and fit, then Root and Compound Sub-part props, guidance, and consider alternatives.',
+      'An archetype with its layout, the picks for its slots and its method; or a component, from intent and fit to the props of every part, guidance and alternatives.',
   },
   {
     id: 'grammar',
@@ -107,7 +109,13 @@ const commandRows: TableRow[] = [
     id: 'plan',
     command: 'npx @caustic-ui/cli plan "<requirement>"',
     gives:
-      'Compositional screen planner: primary/complementary Grammar Archetypes, category-grouped components, install commands and prompts.',
+      'What to build for a requirement: a frame when it needs one, the sections, and for every slot the first pick with the reason and what else fits.',
+  },
+  {
+    id: 'plan-use',
+    command: 'npx @caustic-ui/cli plan "<requirement>" --use <ids>',
+    gives:
+      'The same for archetypes you chose yourself. When its words pick nothing, plan lists what every archetype is best for, so that you can choose by meaning.',
   },
   {
     id: 'mcp',
@@ -150,10 +158,10 @@ const renderCommand = (row: TableRow, column: TableColumn): ReactNode =>
 const session = `$ npx @caustic-ui/cli
 Caustic catalog ${catalog.version}, ${Object.keys(catalog.components).length} components (${componentIds.length} core, ${Object.keys(catalog.components).length - componentIds.length} studio), ${catalog.archetypes.length} archetypes
 next:
-  npx @caustic-ui/cli discover                 compact directory of core components + Hop 0 Archetype Super-Graph
-  npx @caustic-ui/cli archetypes --family <f>  Hop 1 filter & graph traversal across archetypes
-  npx @caustic-ui/cli compose <id1> <id2…>     Hop 2 multi-band / slot-tree blueprint + transition rules
-  npx @caustic-ui/cli plan "<requirement>"     compose Grammar Archetypes + category-grouped components for a screen
+  npx @caustic-ui/cli plan "<requirement>"     the frame, the sections and what to put in every slot of them, for a requirement
+  npx @caustic-ui/cli discover                 every frame, section, module and core component in one line each
+  npx @caustic-ui/cli show <id…>               an archetype in full with its method, or a component
+  npx @caustic-ui/cli compose <id…>            your own choice of archetypes and components, and what does not fit
   npx @caustic-ui/cli find "<need>"            route a need to fitting components
   npx @caustic-ui/cli show <id…> --depth api   full Root + Compound Sub-part props, variants, and guidance
   npx @caustic-ui/cli tokens | grammar         the tokens and the design grammar
@@ -162,9 +170,9 @@ next:
   npx @caustic-ui/cli check <files…>           check code against the tokens and the component API
   npx @caustic-ui/cli audit <url>              measure the running app in a browser: alignment, focus, outlines
 
-$ npx @caustic-ui/cli plan "a workspace settings page with billing quota and danger zone"
-archetypes:
-  - borderless-ruled-flow (M1): Unframed vertical sections separated by symmetric 1:1 hairlines
+$ npx @caustic-ui/cli plan "workspace account settings and preferences"
+section borderless-ruled-flow: Topics down one column, open on the page, with one hairline between them …
+…the layout, and for every slot what to put there, why, and what else fits…
 
 $ npx @caustic-ui/cli find "mode switch in the titlebar" --limit 2
 find "mode switch in the titlebar"
@@ -192,7 +200,7 @@ src/editor.tsx
 const workflow: { name: string; text: ReactNode }[] = [
   {
     name: 'Discover & Shape',
-    text: 'Run discover or plan to select primary/complementary Grammar Archetypes and layout primitives without locking into rigid templates.',
+    text: 'Run plan for a frame, its sections and a pick for every slot, or discover to look around first.',
   },
   {
     name: 'Route',
@@ -299,7 +307,7 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
         title="Design grammar & principles"
         description="Authoritative specifications for tokens, composition rules, and live scale specimens."
       >
-        <div className="grid grid-cols-1 gap-12 min-[640px]:grid-cols-3">
+        <div className="grid grid-cols-1 gap-12 min-[640px]:grid-cols-2">
           <a
             href={hrefFor.designLanguage}
             className="grid gap-8 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
@@ -316,6 +324,15 @@ npx @caustic-ui/cli init   # install skill and write caustic.json`}</Code>
             <span className="font-ui text-title-sm font-medium text-text">Principles</span>
             <span className="font-ui text-small text-text-secondary">
               Component composition rules, variant contracts, and review checks.
+            </span>
+          </a>
+          <a
+            href={hrefFor.archetypes}
+            className="grid gap-8 rounded-lg bg-surface p-16 no-underline transition-colors duration-quick hover:bg-surface-raised"
+          >
+            <span className="font-ui text-title-sm font-medium text-text">Archetypes</span>
+            <span className="font-ui text-small text-text-secondary">
+              Frames, sections and modules, drawn with their slots and explained.
             </span>
           </a>
           <a

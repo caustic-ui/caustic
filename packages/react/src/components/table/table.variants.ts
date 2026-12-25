@@ -12,6 +12,12 @@ export type TableVariant = (typeof TABLE_VARIANTS)[number];
 const TABLE_SIZES = ['sm', 'md', 'lg', 'xl'] as const;
 export type TableSize = (typeof TABLE_SIZES)[number];
 
+/**
+ * Bare rows inside another surface (useAlignedRows): the table is 8 wider than the content on each side and its outer cells pad
+ * 8, so the first and the last column sit on the lines of that surface. The space between the columns stays.
+ */
+const alignedCells = 'first:ps-8 last:pe-8';
+
 type TableVariantAxes = { variant?: TableVariant; radius?: Radius };
 
 // The container. variant picks the face:
@@ -24,7 +30,7 @@ export const tableVariants: VariantFn<TableVariantAxes> = cva(
   {
     variants: {
       variant: {
-        surface: 'bg-surface',
+        surface: 'bg-surface contrast-edge',
         outline: 'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
         ghost: 'bg-transparent',
       },
@@ -38,6 +44,7 @@ type TableHeadingVariantAxes = {
   variant?: TableVariant;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   dividers?: boolean;
+  aligned?: boolean;
 };
 
 /** Column header cell. Sticky at the top of the scroll area, separated only by a crisp 1px border-subtle bottom hairline
@@ -62,15 +69,25 @@ export const tableHeadingVariants: VariantFn<TableHeadingVariantAxes> = cva(
         xl: 'h-row-lg px-cell py-cell',
       },
       dividers: { true: '', false: '' },
+      // aligned: see alignedCells.
+      aligned: { true: alignedCells, false: '' },
     },
     compoundVariants: [
       {
         variant: ['surface', 'outline', 'ghost'],
         dividers: true,
+        aligned: false,
         className: 'shadow-[inset_0_-1px_0_var(--cs-color-border-subtle)]',
       },
+      // The same hairline, from the text of the first column to the text of the last one.
+      {
+        dividers: true,
+        aligned: true,
+        className:
+          'after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-subtle first:after:start-8 last:after:end-8',
+      },
     ],
-    defaultVariants: { variant: emphasisDefault.Table, size: 'md', dividers: true },
+    defaultVariants: { variant: emphasisDefault.Table, size: 'md', dividers: true, aligned: false },
   },
 );
 
@@ -79,6 +96,7 @@ type TableRowVariantAxes = {
   selection?: 'multiple' | 'single';
   dividers?: boolean;
   pickable?: boolean;
+  aligned?: boolean;
 };
 
 /** Body row: sleek proportions (sm 36, md 44, lg 48, xl 56; sm to lg are 4 lower in compact density), whisper-quiet border-subtle dividers, and a soft
@@ -96,9 +114,10 @@ export const tableRowVariants: VariantFn<TableRowVariantAxes> = cva(
       // multiple (default, with or without checkboxes): soft fill-hover tint on the selected row.
       // single: the same soft tint on the cells, rounded at the row ends (a row cannot round its own corners).
       selection: {
-        multiple: 'aria-selected:bg-fill-hover aria-selected:hover:bg-fill-hover',
+        multiple:
+          'aria-selected:contrast-selected aria-selected:bg-fill-hover aria-selected:hover:bg-fill-hover',
         single: [
-          'aria-selected:[&>td]:bg-fill-hover',
+          'aria-selected:contrast-selected aria-selected:[&>td]:bg-fill-hover',
           'aria-selected:[&>td:first-child]:rounded-s-md',
           'aria-selected:[&>td:last-child]:rounded-e-md',
         ],
@@ -111,12 +130,28 @@ export const tableRowVariants: VariantFn<TableRowVariantAxes> = cva(
       },
       // The table scrolls sideways inside its frame, which would clip a band outside the row.
       pickable: { true: `cursor-pointer ${regionFocusClass}`, false: '' },
+      aligned: { true: '', false: '' },
     },
-    defaultVariants: { size: 'md', selection: 'multiple', dividers: true, pickable: false },
+    compoundVariants: [
+      // The hairline runs over the text only; the fill of the row reaches past it.
+      {
+        dividers: true,
+        aligned: true,
+        className:
+          'relative border-transparent after:absolute after:inset-x-8 after:-bottom-px after:h-px after:bg-border-subtle last:after:hidden',
+      },
+    ],
+    defaultVariants: {
+      size: 'md',
+      selection: 'multiple',
+      dividers: true,
+      pickable: false,
+      aligned: false,
+    },
   },
 );
 
-type TableCellVariantAxes = { size?: 'sm' | 'md' | 'lg' | 'xl' };
+type TableCellVariantAxes = { size?: 'sm' | 'md' | 'lg' | 'xl'; aligned?: boolean };
 
 /** Data cell: canonical horizontal padding (12/16) and crisp vertical rhythm (8/12) so single-line and two-line cells
  *  stay sleek and balanced. Cells are vertically centred; regular weight in every size. */
@@ -130,7 +165,8 @@ export const tableCellVariants: VariantFn<TableCellVariantAxes> = cva(
         lg: 'h-row-2xl px-cell py-cell text-body',
         xl: 'h-56 px-cell py-step-12 text-body',
       },
+      aligned: { true: alignedCells, false: '' },
     },
-    defaultVariants: { size: 'md' },
+    defaultVariants: { size: 'md', aligned: false },
   },
 );

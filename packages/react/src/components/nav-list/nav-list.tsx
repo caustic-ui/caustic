@@ -4,6 +4,7 @@ import {
   Children,
   cloneElement,
   createContext,
+  Fragment,
   isValidElement,
   useCallback,
   useContext,
@@ -11,6 +12,7 @@ import {
   useMemo,
   type ButtonHTMLAttributes,
   type ComponentProps,
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
   type Ref,
@@ -35,14 +37,17 @@ import {
   navListHeadingEnd,
   navListIcon,
   navListFrameVariants,
+  navListItemVariants,
   navListLabel,
   navListLeading,
   navListLink,
   navListMeta,
   navListOrb,
+  navListRowActions,
   navListStatus,
   navListSub,
   navListSubLink,
+  navListTail,
   navListVariants,
   type NavListVariant,
 } from './nav-list.variants.ts';
@@ -132,6 +137,11 @@ export interface NavListItemProps extends Omit<
   count?: ReactNode;
   /** Renders the count as a pill in the landmark's variant, in ink. */
   hot?: boolean;
+  /**
+   * Actions at the end of the row: IconButton xs, or a Menu with one as its trigger. They sit beside the link, not in it, and take
+   * the place of meta and count while the row is hovered, has keyboard focus or has its menu open; on touch they always show.
+   */
+  rowActions?: ReactNode;
   /** Marks the current page: aria-current="page" and the selected fill. */
   current?: boolean;
   /** Link target; without it the item renders a button. */
@@ -171,6 +181,18 @@ export interface NavListSubItemProps extends Omit<ComponentProps<'a'>, 'ref' | '
   onExpandedChange?: (expanded: boolean) => void;
   /** With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it. */
   revealOn?: RevealOn | undefined;
+}
+
+/** The number of nodes a slot holds; those in a fragment count one by one. */
+function countNodes(node: ReactNode): number {
+  return Children.toArray(node).reduce<number>(
+    (sum, one) =>
+      sum +
+      (isValidElement<{ children?: ReactNode }>(one) && one.type === Fragment
+        ? countNodes(one.props.children)
+        : 1),
+    0,
+  );
 }
 
 type ClickHandler = (e: MouseEvent<HTMLElement>) => void;
@@ -359,6 +381,7 @@ export function NavListItem({
   meta,
   count,
   hot = false,
+  rowActions,
   current = false,
   href,
   sub,
@@ -430,15 +453,12 @@ export function NavListItem({
         className={navListIcon({ kind, size })}
       />
     );
-  const inner = (
+  const actionCount = countNodes(rowActions);
+  const itemStyle: CSSProperties & Record<'--nav-actions', number> = {
+    '--nav-actions': actionCount,
+  };
+  const tail = (
     <>
-      {lead}
-      <span data-slot="nav-list-label" className={navListLabel({ status })}>
-        {status !== null && status !== undefined && (
-          <span className="sr-only">{statusLabels?.[status] ?? STATUS_WORD[status]}: </span>
-        )}
-        {children}
-      </span>
       {meta !== null && meta !== undefined && (
         <span data-slot="nav-list-meta" className={navListMeta()}>
           <IconEmphasisProvider value="muted">{meta}</IconEmphasisProvider>
@@ -452,6 +472,24 @@ export function NavListItem({
         >
           {count}
         </span>
+      )}
+    </>
+  );
+  const inner = (
+    <>
+      {lead}
+      <span data-slot="nav-list-label" className={navListLabel({ status })}>
+        {status !== null && status !== undefined && (
+          <span className="sr-only">{statusLabels?.[status] ?? STATUS_WORD[status]}: </span>
+        )}
+        {children}
+      </span>
+      {actionCount > 0 ? (
+        <span data-slot="nav-list-tail" className={navListTail()}>
+          {tail}
+        </span>
+      ) : (
+        tail
       )}
       {disclosure && (
         <ChevronRight
@@ -482,8 +520,17 @@ export function NavListItem({
       </button>
     );
   return (
-    <li data-slot="nav-list-item" className="grid">
+    <li
+      data-slot="nav-list-item"
+      className={navListItemVariants({ actions: actionCount > 0, disclosure })}
+      style={actionCount > 0 ? itemStyle : undefined}
+    >
       {link}
+      {actionCount > 0 && (
+        <div data-slot="nav-list-row-actions" className={navListRowActions()}>
+          {rowActions}
+        </div>
+      )}
       {disclosure && (
         <NavReveal open={open}>
           <DepthContext.Provider value={2}>
@@ -578,7 +625,7 @@ export function NavListSubItem({
       </button>
     );
   return (
-    <li data-slot="nav-list-sub-item" className="grid">
+    <li data-slot="nav-list-sub-item" className={navListItemVariants()}>
       {link}
       {disclosure && (
         <NavReveal open={open}>

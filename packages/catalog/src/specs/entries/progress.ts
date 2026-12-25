@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'The tone colours the bar only; keep the label and value as neutral text.',
   ],
   category: 'data',
+  jobs: ['show-progress'],
   labelRequired: true,
   props: {
     value:

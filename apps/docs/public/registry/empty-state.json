@@ -3,7 +3,7 @@
   "id": "empty-state",
   "kind": "component",
   "title": "empty-state",
-  "version": "2.0.0-alpha.3",
+  "version": "2.0.0-alpha.4",
   "files": [
     {
       "path": "components/empty-state/empty-state.tsx",

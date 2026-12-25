@@ -24,6 +24,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Rests inline with shadow="none" by default; DatePicker passes shadow="lg" when rendering Calendar inside a popup.',
   ],
   category: 'form',
+  jobs: ['pick-date'],
   props: {
     mode: 'One date or a start–end range.',
     value:

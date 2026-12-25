@@ -22,6 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: ['Keep it to one line; the detail belongs in what the single action opens.'],
   category: 'agent',
+  jobs: ['show-notice'],
   props: {
     icon: 'The glyph before the text (an icon element); drawn muted.',
     children: 'The one line of text.',

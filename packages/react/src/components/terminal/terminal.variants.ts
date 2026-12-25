@@ -14,7 +14,7 @@ export const terminalVariants: VariantFn<{
 }> = cva('flex min-h-0 min-w-0 flex-col overflow-hidden font-ui text-text', {
   variants: {
     variant: {
-      framed: 'bg-surface',
+      framed: 'bg-surface contrast-edge',
       bare: 'bg-transparent',
     },
     radius: blockRadiusClass,

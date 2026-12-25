@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import {
   GRAMMAR_DOMAIN_IDS,
   HAIRLINE_LENGTHS_LIST,
+  getMacroMap,
   loadCatalog as loadCatalogFromFile,
   type Catalog,
 } from '@caustic-ui/catalog';
@@ -13,14 +14,19 @@ import { loadAppTheme } from './app-theme/index.ts';
 import { closest, parseArgs, str, UsageError, type Parsed } from './args.ts';
 import {
   ArchetypeOverlayError,
+  GONE_FILTERS,
+  archetypeData,
+  archetypeLines,
+  archetypesData,
   archetypesLines,
   composeLines,
-  loadOverlayForCli,
+  loadArchetypesForCli,
   parseSlotFlags,
   queryOptionsFromParsed,
   runArchetypesQuery,
   runCompose,
 } from './archetypes.ts';
+import type { ArchetypeSet } from './blueprint.ts';
 import { discover, discoverLines, SCOPES, type ScopeFilter } from './discover.ts';
 import { find } from './find.ts';
 import {
@@ -37,10 +43,12 @@ import {
   readGrammarMarkdown,
   resolveGrammarDomain,
 } from './info.ts';
+import { archetypeSources, sourcesText } from './origin.ts';
 import { promptCommand } from './prompt.ts';
+import { choiceLines, choicesOf, opensChoices } from './choose.ts';
 import { planFor, planLines } from './plan.ts';
 import { run } from './run.ts';
-import { component, DEPTHS, showData, showText, type Depth } from './show.ts';
+import { componentOrArchetype, DEPTHS, showData, showText, type Depth } from './show.ts';
 import { MCP_RUN, detectClients, parseClient, writeClient, type ClientResult } from './client.ts';
 import {
   FONT_MODES,
@@ -68,15 +76,18 @@ import {
 class CatalogError extends Error {}
 
 const NEXT: readonly (readonly [string, string])[] = [
-  [run('discover'), 'compact directory of core components + Hop 0 Archetype Super-Graph'],
-  [run('archetypes --family <f>'), 'Hop 1 filter & graph traversal across archetypes'],
-  [run('compose <id1> <id2…>'), 'Hop 2 multi-band / slot-tree blueprint + transition rules'],
   [
     run('plan "<requirement>"'),
-    'compose Grammar Archetypes + category-grouped components for a screen',
+    'the frame, the sections and what to put in every slot of them, for a requirement',
+  ],
+  [run('discover'), 'every frame, section, module and core component in one line each'],
+  [run('show <id…>'), 'an archetype in full with its method, or a component'],
+  [
+    run('compose <id…> --slot <slot>=<id>'),
+    'your own choice of archetypes and components, and what does not fit',
   ],
   [run('find "<need>"'), 'route a need to fitting components'],
-  [run('icons [query]'), 'search 330 MIT icons in @caustic-ui/react/icons (never hand-code <svg>)'],
+  [run('icons [query]'), 'search 331 MIT icons in @caustic-ui/react/icons (never hand-code <svg>)'],
   [run('show <id…> --depth api'), 'full Root + Compound Sub-part props, variants, and guidance'],
   [run('tokens | grammar'), `the tokens and ${GRAMMAR_DOMAIN_IDS.length}-domain design grammar`],
   [run('prompt <id>'), 'a ready prompt that installs and fits a component'],
@@ -90,25 +101,25 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ['', 'status and next commands'],
   [
     'discover [--scope core|studio|all] [--category c]',
-    'compact map of components and Hop 0 Archetype Super-Graph',
+    'every frame, section, module and component in one line each',
   ],
   [
-    'archetypes [--tier t] [--family f] [--topology k] [--surface m] [--density d] [--scroll s] [--after id] [--before id] [--inside id] [--slot s] [--q text] [--limit n]',
-    'Hop 1 faceted filter and graph-neighbor walk over the Archetype Knowledge Graph',
+    'archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family f] [--surface m] [--density d] [--scroll s] [--after id] [--before id] [--inside id] [--slot s] [--q text] [--limit n]',
+    'every archetype by what it is best for, or the ones that match: by what they are, by what goes before or after them, or by the slot they can stand in',
   ],
   [
     'compose [--root id] <id…> [--slot name=id1,id2 | --slot host.name=id] (repeatable or `;`-separated)',
-    'Hop 2 assemble multi-band or nested archetypes with transitions, rhythm checks, and layout primitives',
+    'put archetypes and components together: the layout, what parts neighbours, and what does not fit (a slot takes a section, a module or a component: --slot data-grid=table)',
   ],
   ['list [--tree] [--scope core|studio|all] [--category c]'],
   ['find "<need>" [--scope core|studio|all] [--category c] [--limit n]'],
   [
     'icons [query] [--category c] [--domain d] [--solid] [--limit n]',
-    'search 330 MIT icons in @caustic-ui/react/icons (omit query for category/domain summary)',
+    'search 331 MIT icons in @caustic-ui/react/icons (omit query for category/domain summary)',
   ],
   [
     'show <id…> [--depth brief|api|full]',
-    'Root and Compound Sub-part props, guidance, and consider',
+    'a component (Root and Compound Sub-part props, guidance, and consider), or an archetype (layout, picks for its slots, why it has this shape, what to keep and vary)',
   ],
   [
     'tokens [group] [--values [--theme light|dark]]',
@@ -123,8 +134,8 @@ const USAGE: readonly (readonly [string, string?])[] = [
     'one prompt that installs and fits a component with its source',
   ],
   [
-    'plan "<requirement>"',
-    'match Grammar Archetypes + category-grouped components and install commands',
+    'plan "<requirement>" [--use id1,id2]',
+    'a frame when the request needs one, the sections, and for every slot what to put there, why, and what else fits; when its words pick nothing, the list to choose from by meaning. --use plans the archetypes you chose',
   ],
   [
     'mcp',
@@ -210,7 +221,8 @@ function parseScope(value: string): ScopeFilter {
   return hit;
 }
 
-function status(catalog: Catalog, asJson: boolean) {
+function status({ catalog, origin, graph }: ArchetypeSet, asJson: boolean) {
+  const sources = archetypeSources(origin);
   const comps = Object.values(catalog.components);
   const coreCount = comps.filter((c) => c.scope === 'core').length;
   const iconsBundle = tryReadIconsBundle();
@@ -231,7 +243,8 @@ function status(catalog: Catalog, asJson: boolean) {
     coreComponents: coreCount,
     studioComponents: comps.length - coreCount,
     categories: [...new Set(comps.map((c) => c.category))].toSorted(),
-    archetypes: catalog.archetypes?.length ?? 0,
+    archetypes: graph.totalArchetypes,
+    archetypeUnits: getMacroMap(graph).unitCounts,
     ...(icons ? { icons } : {}),
     tokens: Object.fromEntries(
       Object.entries(catalog.tokens).map(([g, names]) => [g, names.length]),
@@ -241,7 +254,7 @@ function status(catalog: Catalog, asJson: boolean) {
   if (asJson) return json(data);
   const w = width(NEXT.map((n) => n[0]));
   return out([
-    `Caustic catalog ${data.version}, ${data.components} components (${data.coreComponents} core, ${data.studioComponents} studio), ${data.archetypes} archetypes${icons ? `, ${icons.count} MIT icons` : ''}`,
+    `Caustic catalog ${data.version}, ${data.components} components (${data.coreComponents} core, ${data.studioComponents} studio), ${data.archetypes} archetypes${sources.length > 1 ? ` (${sourcesText(sources)})` : ''}${icons ? `, ${icons.count} MIT icons` : ''}`,
     `import { … } from '@caustic-ui/react'   (${data.generatedFrom})`,
     ...(icons
       ? [
@@ -254,7 +267,8 @@ function status(catalog: Catalog, asJson: boolean) {
   ]);
 }
 
-function discoverCmd(catalog: Catalog, p: Parsed, asJson: boolean) {
+function discoverCmd(set: ArchetypeSet, p: Parsed, asJson: boolean) {
+  const { catalog } = set;
   const scopeArg = str(p.flags.scope);
   const scope: ScopeFilter = scopeArg ? parseScope(scopeArg) : 'core';
   const categories = [
@@ -262,7 +276,7 @@ function discoverCmd(catalog: Catalog, p: Parsed, asJson: boolean) {
   ].toSorted();
   const categoryArg = str(p.flags.category);
   const category = categoryArg && oneOf('category', categoryArg, categories);
-  const res = discover(catalog, { scope, ...(category ? { category } : {}) });
+  const res = discover(set, { scope, ...(category ? { category } : {}) });
   if (asJson) return json(res);
   return out(discoverLines(res));
 }
@@ -462,7 +476,7 @@ function grammarCmd(p: Parsed, asJson: boolean): void {
   }
 }
 
-function show(catalog: Catalog, p: Parsed, asJson: boolean) {
+function show(set: ArchetypeSet, p: Parsed, asJson: boolean) {
   if (!p.positionals.length)
     throw new UsageError(`show needs at least one id: ${run('show button tabs --depth api')}`);
   const depthArg = str(p.flags.depth) ?? 'brief';
@@ -472,16 +486,22 @@ function show(catalog: Catalog, p: Parsed, asJson: boolean) {
       `--depth must be brief, api or full, got "${depthArg}"`,
       closest(depthArg, DEPTHS),
     );
-  const comps = p.positionals.map((id) => component(catalog, id));
-  const [first] = comps;
-  if (asJson)
-    return json(
-      comps.length === 1 && first ? showData(first, depth) : comps.map((c) => showData(c, depth)),
+  const found = p.positionals.map((id) => componentOrArchetype(set.catalog, id));
+  if (asJson) {
+    const data = found.map((f) =>
+      'archetype' in f ? archetypeData(set, f.archetype) : showData(f.component, depth),
     );
-  const blocks = comps.map((c) => showText(c, depth).join('\n'));
-  const next =
-    depth === 'brief'
-      ? `next: ${run(`show ${comps.map((c) => c.id).join(' ')} --depth api`)}`
+    return json(data.length === 1 ? data[0] : data);
+  }
+  const blocks = found.map((f) =>
+    ('archetype' in f ? archetypeLines(set, f.archetype) : showText(f.component, depth)).join('\n'),
+  );
+  const comps = found.flatMap((f) => ('component' in f ? [f.component.id] : []));
+  const [archetype] = found.flatMap((f) => ('archetype' in f ? [f.archetype.id] : []));
+  const next = !comps.length
+    ? `next: ${run(`compose ${archetype ?? ''}`)}; ${run('show <component> --depth api')} for each pick`
+    : depth === 'brief'
+      ? `next: ${run(`show ${comps.join(' ')} --depth api`)}`
       : depth === 'api'
         ? `next: --depth full for prop descriptions and part anatomy`
         : `next: ${run('check <file>')} after writing the code`;
@@ -734,14 +754,17 @@ async function mcpCommand(catalog: Catalog): Promise<number> {
   return 0;
 }
 
-const COMMANDS: Record<string, { bools: string[]; values: string[] }> = {
+const COMMANDS: Record<
+  string,
+  { bools: string[]; values: string[]; gone?: Readonly<Record<string, string>> }
+> = {
   discover: { bools: [], values: ['scope', 'category'] },
   archetypes: {
     bools: [],
     values: [
-      'tier',
+      'unit',
+      'place',
       'family',
-      'topology',
       'surface',
       'density',
       'scroll',
@@ -752,6 +775,7 @@ const COMMANDS: Record<string, { bools: string[]; values: string[] }> = {
       'q',
       'limit',
     ],
+    gone: GONE_FILTERS,
   },
   compose: { bools: [], values: ['root', 'slot'] },
   list: { bools: ['tree'], values: ['scope', 'category'] },
@@ -761,7 +785,7 @@ const COMMANDS: Record<string, { bools: string[]; values: string[] }> = {
   tokens: { bools: ['values'], values: ['theme'] },
   grammar: { bools: [], values: [] },
   prompt: { bools: ['no-source'], values: ['registry'] },
-  plan: { bools: [], values: [] },
+  plan: { bools: [], values: ['use'] },
   mcp: { bools: [], values: [] },
   fonts: { bools: ['force'], values: ['dir', 'cwd'] },
   docs: { bools: [], values: [] },
@@ -794,6 +818,7 @@ export async function main(argv: string[]): Promise<number> {
       isCommand ? argv.slice(1) : argv,
       ['json', 'help', ...spec.bools],
       spec.values,
+      spec.gone,
     );
     asJson = Boolean(p.flags.json);
     if (p.flags.help || name === 'help') {
@@ -838,24 +863,29 @@ export async function main(argv: string[]): Promise<number> {
     switch (name) {
       case '':
         if (p.positionals.length) throw new UsageError(`unexpected "${p.positionals[0]}"`);
-        status(catalog, asJson);
+        status(loadArchetypesForCli(catalog), asJson);
         return 0;
       case 'discover':
-        discoverCmd(catalog, p, asJson);
+        discoverCmd(loadArchetypesForCli(catalog), p, asJson);
         return 0;
       case 'archetypes': {
-        const { graph } = loadOverlayForCli(catalog);
-        const res = runArchetypesQuery(graph, queryOptionsFromParsed(p));
-        if (asJson) json(res);
-        else out(archetypesLines(res, graph));
+        const set = loadArchetypesForCli(catalog);
+        const opts = queryOptionsFromParsed(p);
+        const res = runArchetypesQuery(set, opts);
+        if (asJson) json(archetypesData(res, set.origin));
+        else if (res.total > 0 && opensChoices(opts))
+          out([
+            ...choiceLines(choicesOf(set, opts)),
+            `next: ${run('plan "<requirement>" --use <id,...>')}; ${run('show <id>')}`,
+          ]);
+        else out(archetypesLines(res, set));
         return 0;
       }
       case 'compose': {
-        const overlay = loadOverlayForCli(catalog);
         const slotFlags = p.multiFlags?.slot ?? [];
         const slots = slotFlags.length ? parseSlotFlags(slotFlags) : undefined;
         const rootArg = str(p.flags.root);
-        const result = runCompose(overlay.catalog, overlay.graph, {
+        const result = runCompose(loadArchetypesForCli(catalog), {
           ...(rootArg ? { root: rootArg } : {}),
           ...(p.positionals.length ? { ids: p.positionals } : {}),
           ...(slots && Object.keys(slots).length > 0 ? { slots } : {}),
@@ -871,7 +901,7 @@ export async function main(argv: string[]): Promise<number> {
         findCmd(catalog, p, asJson);
         return 0;
       case 'show':
-        show(catalog, p, asJson);
+        show(loadArchetypesForCli(catalog), p, asJson);
         return 0;
       case 'tokens':
         if (p.flags.values) valuesCommand(catalog, p, asJson);
@@ -883,13 +913,16 @@ export async function main(argv: string[]): Promise<number> {
       case 'mcp':
         return await mcpCommand(catalog);
       case 'plan': {
-        const plan = planFor(catalog, p.positionals.join(' '));
+        const plan = planFor(loadArchetypesForCli(catalog), p.positionals.join(' '), {
+          use: p.multiFlags?.use?.flatMap((ids) => ids.split(',')),
+        });
         if (asJson) json(plan);
         else out(planLines(plan));
-        return 0;
+        return plan.diagnostics.some((d) => d.severity === 'error') ? 1 : 0;
       }
       case 'info': {
-        const info = collectInfo(catalog, catalogFile(), process.cwd());
+        const set = loadArchetypesForCli(catalog);
+        const info = collectInfo(set.catalog, catalogFile(), process.cwd(), set.origin);
         if (asJson) json(info);
         else out(infoLines(info));
         return 0;

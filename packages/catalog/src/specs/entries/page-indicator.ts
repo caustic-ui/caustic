@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Name each page with labels (for example the question text) so a bar has an accessible name.',
   ],
   category: 'navigation',
+  jobs: ['go-to-page'],
   props: {
     count: 'Number of pages.',
     value: 'Controlled current page, 0-based.',

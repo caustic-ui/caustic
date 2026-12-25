@@ -59,14 +59,14 @@ You get proof that the interface held together — not optimism that an LLM reme
 `@caustic-ui/cli` treats coding agents as first-class operators inside your repository rather than pasting prompt snippets from a browser:
 
 - **One-command repo wiring**: `npx @caustic-ui/cli init --client claude` (also supports `cursor`, `vscode`, `agents`, or generic `.mcp.json` + skills) configures rules, workflows, and local catalog access in one step.
-- **Built-in MCP server (`npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp`)**: Exposes **14 structured tools** (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `component_info`, `docs`, `tokens`, `fonts`, `plan`, `prompt`, `check`, `grammar`, `info`) plus **9 live `caustic://` grammar, IR, and knowledge-graph resources** over stdio — so agents traverse multi-band archetypes and query exact props, tokens, and static rules before writing a line of JSX.
-- **Intent-to-layout planner (`caustic plan`)**: Maps a natural-language brief to vendorless Zone Blueprints, transitions, and category-grouped components instead of fixed screen recipes.
+- **Built-in MCP server (`npx -y -p @caustic-ui/cli@next -p @modelcontextprotocol/sdk@1.32.2 caustic mcp`)**: Exposes **16 structured tools** (`discover_components`, `list_archetypes`, `compose_archetypes`, `list_components`, `find_components`, `find_icons`, `component_info`, `docs`, `tokens`, `fonts`, `plan`, `prompt`, `check`, `audit`, `grammar`, `info`) plus **9 live `caustic://` grammar, IR, and knowledge-graph resources** over stdio — so agents look up frames, sections and modules and query exact props, tokens, and static rules before writing a line of JSX.
+- **Intent-to-layout planner (`caustic plan`)**: Turns a brief into what to build: a frame when the screen needs one, its sections, and for every slot a component or module with the reason, what else fits, and what stays when it is empty.
 - **Diffable source ownership (`caustic add / diff / update`)**: Install components as packages or pull editable source directly into your app with hash tracking so upstream fixes merge cleanly without clobbering local adaptations.
 
 ```bash
 npx @caustic-ui/cli@next init --client claude
 npx @caustic-ui/cli@next discover
-npx @caustic-ui/cli@next archetypes --family workspace-settings
+npx @caustic-ui/cli@next plan "workspace account settings and preferences"
 npx @caustic-ui/cli@next compose contextual-product-shell --slot work-stage=borderless-ruled-flow
 npx @caustic-ui/cli@next check src/
 ```
@@ -83,7 +83,7 @@ Inspect the system interactively before installing anything:
 | **SaaS Showcase** | Multi-screen workflows (Overview, Billing, Onboarding, Team) in light & dark | [Explore Showcase](https://caustic-ui.github.io/caustic/showcase) |
 | **Design Language** | Orthogonal grammar rules (`BL` / `SL` / `SZ` / `TL` / `GL` / `CG` / `PL`), boundaries, and layout archetypes | [Read Design Language](https://caustic-ui.github.io/caustic/design-language) |
 | **Agent Grammar & Principles** | Component selection rules, compiled markdown grammar, and CLI + MCP workflow | [Explore Agents Guide](https://caustic-ui.github.io/caustic/agents) |
-| **Caustic Icons** | 330 dedicated MIT icons with optical weight states and SVG / JSX copy | [Browse 330 Icons](https://caustic-ui.github.io/caustic/icons) |
+| **Caustic Icons** | 331 dedicated MIT icons with optical weight states and SVG / JSX copy | [Browse 331 Icons](https://caustic-ui.github.io/caustic/icons) |
 
 ---
 
@@ -91,7 +91,7 @@ Inspect the system interactively before installing anything:
 
 Requirements: **React 19** (`^19`), **Tailwind CSS 4** (`^4`), and **Node.js ≥ 20.10** (Node 20+ for CLI).
 
-> **v2.0.0-alpha.3 (`@next`)**: During the 2.0 alpha prerelease, append `@next` to install or run v2 packages (`npm install @caustic-ui/react@next`, `npx @caustic-ui/cli@next …`). Stable v1 remains on `@latest`.
+> **v2.0.0-alpha.4 (`@next`)**: During the 2.0 alpha prerelease, append `@next` to install or run v2 packages (`npm install @caustic-ui/react@next`, `npx @caustic-ui/cli@next …`). Stable v1 remains on `@latest`.
 
 ### Option A — Install packages
 
@@ -156,7 +156,7 @@ Five lockstep-versioned MIT packages, auditable line by line:
 | Package | Role | Install |
 |---|---|---|
 | [`@caustic-ui/react`](./packages/react/README.md) | React 19 UI primitives, layout primitives, unified `AppShell`, and Agent UI | `npm install @caustic-ui/react` |
-| [`@caustic-ui/icons`](./packages/icons/README.md) | 330 dedicated MIT icons with `muted` / `default` / `selected` emphasis | `npm install @caustic-ui/icons` |
+| [`@caustic-ui/icons`](./packages/icons/README.md) | 331 dedicated MIT icons with `muted` / `default` / `selected` emphasis | `npm install @caustic-ui/icons` |
 | [`@caustic-ui/tokens`](./packages/tokens/README.md) | Semantic light/dark/compact tokens, Tailwind v4 `@theme`, Hangul tracking & font URLs | `npm install @caustic-ui/tokens` |
 | [`@caustic-ui/catalog`](./packages/catalog/README.md) | Compiled catalog JSON, Design Grammar v2, and compiled context docs | `npm install @caustic-ui/catalog` |
 | [`@caustic-ui/cli`](./packages/cli/README.md) | Registry CLI (`add`/`diff`/`update`), font helper (`fonts`), planner (`plan`), linter (`check`), MCP server | `npx @caustic-ui/cli init` |

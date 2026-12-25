@@ -12,6 +12,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: ['A dismissible alert needs dismissLabel; the dismiss button has no name otherwise.'],
   category: 'structure',
+  jobs: ['show-notice'],
   props: {
     tone: 'Status; also selects the default icon (info for neutral) and the live-region role.',
     variant:
@@ -20,9 +21,9 @@ export const entry: CatalogEntryInput = defineEntry({
     icon: 'Replaces the default tone icon.',
     children: 'The message.',
     actions:
-      'AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link.',
+      'AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link. In an alert too narrow for both, the actions go under the message (data-stacked).',
     action:
-      'Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone. Popover, Menu and Dialog content opened from it reset the scope.',
+      'Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone, and a soft one on a soft alert rests one step off the wash, here and in the message. Popover, Menu and Dialog content opened from it reset the scope.',
     dismissible:
       'Shows the dismiss button. The alert does not hide itself; your code removes it in onDismiss.',
     dismissLabel:

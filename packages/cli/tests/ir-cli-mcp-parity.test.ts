@@ -15,15 +15,14 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import {
   ARCHETYPE_DENSITIES,
   ARCHETYPE_FAMILIES,
-  ARCHETYPE_TIERS,
   AUDIT_RULE_IDS,
   AUDIT_RULES,
   CANONICAL_ELEVATION_KEYS,
   CHECK_RULE_IDS,
   FONT_SETUP,
   SCROLL_MODELS,
+  SECTION_PLACES,
   SURFACE_MODES,
-  TOPOLOGY_KINDS,
   designGrammar,
   gapPx,
   hasTopPadding,
@@ -33,6 +32,7 @@ import { AUDIT_THEMES } from '../src/audit/index.ts';
 import { analyzeCssFile } from '../src/check/css.ts';
 import { run as runCheck } from '../src/check/index.ts';
 import { loadTheme } from '../src/check/theme.ts';
+import { ARCHETYPE_UNITS } from '../src/archetypes.ts';
 import { SCOPES } from '../src/discover.ts';
 import { FONT_MODES, fontSetupGuidance } from '../src/fonts.ts';
 import { iconsBundleFacetEnums } from '../src/icons.ts';
@@ -96,9 +96,9 @@ void describe('IR -> Catalog -> CLI -> MCP automated parity contracts', () => {
     const { tools } = await client.listTools();
     const byName = new Map(tools.map((t) => [t.name, t.inputSchema]));
 
-    assert.deepEqual(propEnum(byName.get('list_archetypes'), 'tier'), [...ARCHETYPE_TIERS]);
+    assert.deepEqual(propEnum(byName.get('list_archetypes'), 'unit'), [...ARCHETYPE_UNITS]);
+    assert.deepEqual(propEnum(byName.get('list_archetypes'), 'place'), [...SECTION_PLACES]);
     assert.deepEqual(propEnum(byName.get('list_archetypes'), 'family'), [...ARCHETYPE_FAMILIES]);
-    assert.deepEqual(propEnum(byName.get('list_archetypes'), 'topology'), [...TOPOLOGY_KINDS]);
     assert.deepEqual(propEnum(byName.get('list_archetypes'), 'surface'), [...SURFACE_MODES]);
     assert.deepEqual(propEnum(byName.get('list_archetypes'), 'density'), [...ARCHETYPE_DENSITIES]);
     assert.deepEqual(propEnum(byName.get('list_archetypes'), 'scroll'), [...SCROLL_MODELS]);

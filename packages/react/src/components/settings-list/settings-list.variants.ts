@@ -9,6 +9,8 @@ import {
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { clippedFocusClass } from '../../lib/region-focus.ts';
+import { alignedRowsClass } from '../../lib/surface-scope.ts';
 
 // Settings list. A section is a header over a surface; the surface holds rows (label on the left, control on the right)
 // and notes. Axes on the list:
@@ -39,24 +41,60 @@ export const settingsListSectionVariants: StaticVariantFn = cva(
   'grid min-w-0 gap-heading-content font-ui text-text',
 );
 
-/** Header: the title row over the description. */
-export const settingsListHeaderVariants: StaticVariantFn = cva(
-  'grid min-w-0 gap-title-desc empty:hidden',
+type SettingsListHeaderVariantAxes = { layout?: 'beside' | 'stacked' };
+
+/**
+ * Header: title, description and the end action, in this order in the DOM. beside: the action is on the row of the title and
+ * the description runs under both. stacked: the action does not fit beside the title, so it follows the description, as in
+ * SectionHeader.
+ */
+export const settingsListHeaderVariants: VariantFn<SettingsListHeaderVariantAxes> = cva(
+  'grid min-w-0 gap-x-header-items gap-y-title-desc empty:hidden',
+  {
+    variants: {
+      layout: {
+        // The action column has no least width, so the header never holds its parent open and always gets to stack.
+        beside: 'grid-cols-[1fr_minmax(0,max-content)]',
+        stacked: 'grid-cols-[minmax(0,1fr)]',
+      },
+    },
+    defaultVariants: { layout: 'beside' },
+  },
 );
 
-/** Title row: at least 28 high, the title takes the free width and the end action sits at the right. */
-export const settingsListTitleRowVariants: StaticVariantFn = cva(
-  'flex min-h-28 min-w-0 items-center gap-header-items',
+/** Title row: at least 28 high. Beside an action the title keeps a least width. */
+export const settingsListTitleRowVariants: VariantFn<SettingsListHeaderVariantAxes> = cva(
+  'flex min-h-28 items-center',
+  {
+    variants: { layout: { beside: 'min-w-section-text-min', stacked: 'min-w-0' } },
+    defaultVariants: { layout: 'beside' },
+  },
 );
 
 export const settingsListTitleVariants: StaticVariantFn = cva(
   'm-0 min-w-0 flex-1 font-ui text-title-sm font-medium text-balance text-text',
 );
 
-export const settingsListEndVariants: StaticVariantFn = cva('ms-auto flex flex-none items-center');
+/** The end action. Stacked, it is one header gap under the text above it, on the start line. */
+export const settingsListEndVariants: VariantFn<SettingsListHeaderVariantAxes> = cva(
+  'flex w-max items-center',
+  {
+    variants: {
+      layout: {
+        beside: 'col-start-2 row-start-1 self-center',
+        stacked: [
+          'mt-[calc(var(--spacing-header-items)-var(--spacing-title-desc))]',
+          // The label of a ghost button starts on the line of the title, not its invisible box (AL1).
+          '[&>[data-slot=button][data-variant=ghost]:is([data-size=sm],[data-size=md])]:-ms-16',
+        ],
+      },
+    },
+    defaultVariants: { layout: 'beside' },
+  },
+);
 
 export const settingsListDescriptionVariants: StaticVariantFn = cva(
-  'm-0 min-w-0 max-w-measure-body font-ui text-body text-pretty text-text-tertiary',
+  'col-span-full m-0 min-w-0 max-w-measure-body font-ui text-body text-pretty text-text-tertiary',
 );
 
 type SettingsListSurfaceVariantAxes = {
@@ -64,6 +102,7 @@ type SettingsListSurfaceVariantAxes = {
   radius?: Radius;
   gap?: Gap;
   size?: Size;
+  aligned?: boolean;
 };
 
 /**
@@ -76,13 +115,18 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
   {
     variants: {
       variant: {
-        surface: 'overflow-hidden bg-surface',
-        ghost: 'overflow-hidden bg-transparent',
+        surface: ['overflow-hidden bg-surface contrast-edge', clippedFocusClass],
+        ghost: ['overflow-hidden bg-transparent', clippedFocusClass],
         bare: 'bg-transparent',
       },
       radius: radiusClass,
       gap: gapClass,
       size: sizeNoneClass,
+      // aligned: bare rows inside another surface (useAlignedRows); children that are not rows take the same 8.
+      aligned: {
+        true: [alignedRowsClass, '[&>:not([data-slot=settings-list-row])]:px-8'],
+        false: '',
+      },
     },
     compoundVariants: [
       // gap: auto keeps the rows flush and divides them with the hairline; a token replaces the dividers with space
@@ -116,12 +160,20 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
         className:
           '[&>:not([data-slot=settings-list-row])]:px-card [&>:not([data-slot=settings-list-row])]:py-step-16',
       },
+      // The divider of an aligned row runs over the text only; the fill reaches past it.
+      {
+        gap: 'auto',
+        aligned: true,
+        className:
+          '[&>*+[data-slot=settings-list-row]]:relative [&>*+[data-slot=settings-list-row]]:border-transparent [&>*+[data-slot=settings-list-row]]:before:absolute [&>*+[data-slot=settings-list-row]]:before:inset-x-8 [&>*+[data-slot=settings-list-row]]:before:-top-px [&>*+[data-slot=settings-list-row]]:before:h-px [&>*+[data-slot=settings-list-row]]:before:bg-border-subtle',
+      },
     ],
     defaultVariants: {
       variant: emphasisDefault.SettingsList,
       radius: 'md',
       gap: 'auto',
       size: 'md',
+      aligned: false,
     },
   },
 );
@@ -130,6 +182,7 @@ type SettingsRowVariantAxes = {
   size?: 'xs' | 'sm' | 'md' | 'lg';
   layout?: 'inline' | 'stacked';
   interactive?: boolean;
+  aligned?: boolean;
 };
 
 /**
@@ -151,6 +204,8 @@ export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
       },
       layout: { inline: 'gap-step-8', stacked: '' },
       interactive: { true: `${OVERLAY_HOVER} ${OVERLAY_FOCUS}`, false: '' },
+      // aligned: the label starts on the line of the surface around the list.
+      aligned: { true: 'px-8', false: '' },
     },
     compoundVariants: [
       { layout: 'inline', size: 'xs', className: 'py-step-8' },
@@ -162,7 +217,7 @@ export const settingsRowVariants: VariantFn<SettingsRowVariantAxes> = cva(
       { layout: 'stacked', size: 'md', className: 'gap-step-16 py-step-16' },
       { layout: 'stacked', size: 'lg', className: 'gap-step-16 py-step-24' },
     ],
-    defaultVariants: { size: 'md', layout: 'inline', interactive: true },
+    defaultVariants: { size: 'md', layout: 'inline', interactive: true, aligned: false },
   },
 );
 

@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Render the children of a branch only when it is open, or pass loading while they are fetched; for thousands of rows, show the open part only.',
   ],
   category: 'list',
+  jobs: ['go-to-place', 'list-records'],
   labelRequired: true,
   parts: {
     TreeItem:

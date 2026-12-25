@@ -27,6 +27,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'The answer layout applies on selection; there is no submit step.',
   ],
   category: 'form',
+  jobs: ['pick-one', 'pick-many'],
   labelRequired: true,
   parts: {
     ChoiceGroupItem:

@@ -28,7 +28,7 @@ import {
 } from './table.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
-import { useContainerVariant } from '../../lib/surface-scope.ts';
+import { alignedRowsClass, useAlignedRows, useContainerVariant } from '../../lib/surface-scope.ts';
 
 export interface TableColumn {
   key: string;
@@ -94,7 +94,7 @@ const pageButton =
   'inline-flex h-control-md min-w-control-md items-center justify-center gap-icon-text-sm rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:focus-ring disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-only-small';
 /** The current page is a calm matte raised thumb with a subtle edge; the focus band covers the edge. */
 const pageCurrent =
-  'bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
+  'contrast-selected bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
 const noSelectedKeys: string[] = [];
 const colWidth = (w?: number): CSSProperties | undefined =>
   w === null || w === undefined ? undefined : cssVars({ '--col-w': `${w}px` });
@@ -210,20 +210,29 @@ export function Table({
   const look = useContainerVariant('Table', variant, emphasisDefault.Table);
   // Only a capped scroll area scrolls rows under the header.
   const capped = maxHeight !== null && maxHeight !== undefined;
-  const heading = tableHeadingVariants({ variant: look, size: sizeOf, dividers });
-  const cell = tableCellVariants({ size: sizeOf });
+  const aligned = useAlignedRows(look);
+  // cn: the padding of the outer cells and the clear border of an aligned row replace the plain ones.
+  const heading = cn(tableHeadingVariants({ variant: look, size: sizeOf, dividers, aligned }));
+  const cell = cn(tableCellVariants({ size: sizeOf, aligned }));
 
   return (
     <div
       data-slot="table"
       data-size={sizeOf}
-      className={cn(tableVariants({ variant: look, radius }), className)}
+      className={cn(
+        tableVariants({ variant: look, radius }),
+        aligned && alignedRowsClass,
+        className,
+      )}
       {...props}
     >
       {toolbar !== null && toolbar !== undefined && (
         <div
           data-slot="table-toolbar"
-          className="flex flex-wrap items-center gap-buttons border-b border-border-subtle px-16 py-12"
+          className={cn(
+            'flex flex-wrap items-center gap-buttons border-b border-border-subtle px-16 py-12',
+            aligned && 'px-8',
+          )}
         >
           {toolbar}
         </div>
@@ -325,12 +334,15 @@ export function Table({
                   tabIndex={pickable ? (row.id === stopId ? 0 : -1) : undefined}
                   onClick={pickable ? rowClick(row) : undefined}
                   onKeyDown={pickable ? rowKey(row) : undefined}
-                  className={tableRowVariants({
-                    size: sizeOf,
-                    selection: single ? 'single' : 'multiple',
-                    dividers,
-                    pickable,
-                  })}
+                  className={cn(
+                    tableRowVariants({
+                      size: sizeOf,
+                      selection: single ? 'single' : 'multiple',
+                      dividers,
+                      pickable,
+                      aligned,
+                    }),
+                  )}
                 >
                   {selectable && (
                     <td data-slot="table-cell" className={cell}>
@@ -369,7 +381,10 @@ export function Table({
       {hasFooter && (
         <div
           data-slot="table-footer"
-          className="flex flex-wrap items-center justify-between gap-8 border-t border-border-subtle px-16 py-12 text-small font-normal text-text-tertiary"
+          className={cn(
+            'flex flex-wrap items-center justify-between gap-8 border-t border-border-subtle px-16 py-12 text-small font-normal text-text-tertiary',
+            aligned && 'px-8',
+          )}
         >
           {footerSummary !== null && footerSummary !== undefined ? (
             <span data-slot="table-summary">{footerSummary}</span>

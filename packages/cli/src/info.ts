@@ -8,17 +8,20 @@ import { fileURLToPath } from 'node:url';
 import {
   BANNED_WEIGHT_UTILS,
   SPACE_CANONICAL_PX,
-  buildArchetypeGraph,
   bundlesDir,
   catalogPath as catalogBundlePath,
   contextsDir,
-  loadArchetypeGraph,
   loadIcons,
   loadIrFingerprint,
   skillsDir,
-  type ArchetypeGraph,
   type Catalog,
 } from '@caustic-ui/catalog';
+import {
+  archetypeSources,
+  sourcesText,
+  type ArchetypeOrigins,
+  type ArchetypeSource,
+} from './origin.ts';
 import { run } from './run.ts';
 
 /** The catalog file the CLI reads: CAUSTIC_CATALOG, else the one @caustic-ui/catalog ships. */
@@ -108,7 +111,7 @@ export function resolveGrammarDomain(
 
 /**
  * Compacts `grammar.json` by replacing the inline `domains.composition.archetypes`
- * array with summary counts and Hop 1/2 lookup guidance while keeping `moodInvariants`,
+ * array with summary counts and where to look them up, while keeping `moodInvariants`,
  * `antiPatterns`, and all other domains intact.
  */
 export function compactGrammar(grammar: GrammarDoc, mode: 'cli' | 'mcp' = 'cli'): GrammarDoc {
@@ -130,7 +133,9 @@ export function compactGrammar(grammar: GrammarDoc, mode: 'cli' | 'mcp' = 'cli')
         archetypeCount: comp.archetypes.length,
         archetypeFamilyCounts,
         archetypeLookup:
-          mode === 'mcp' ? 'list_archetypes / compose_archetypes' : run('archetypes --family <f>'),
+          mode === 'mcp'
+            ? 'plan / list_archetypes / component_info'
+            : run('archetypes --unit frame|section|module'),
       },
     },
   };
@@ -154,106 +159,6 @@ function isGrammarDoc(v: unknown): v is GrammarDoc {
 /** The compiled grammar file (grammar.json in bundles/ or grammar.md in contexts/) shipped by @caustic-ui/catalog. */
 export function grammarFile(format: 'json' | 'md'): string | undefined {
   return format === 'json' ? bundleFile('grammar.json') : contextFile('grammar.md');
-}
-
-function archetypeGraphFile(): string | undefined {
-  return bundleFile('archetype-graph.json');
-}
-
-const graphByCatalog = new WeakMap<Catalog, { key: string; graph: ArchetypeGraph }>();
-const graphByDigest = new Map<string, ArchetypeGraph>();
-
-function sameStringList(a: readonly string[], b: readonly string[]): boolean {
-  return a.length === b.length && a.every((v, i) => v === b[i]);
-}
-
-function isGraphSynchronized(loaded: ArchetypeGraph, catalog: Catalog): boolean {
-  const archs = catalog.archetypes ?? [];
-  if (
-    loaded.version !== catalog.version ||
-    loaded.generatedFrom !== catalog.generatedFrom ||
-    loaded.totalArchetypes !== archs.length ||
-    Object.keys(loaded.nodes).length !== archs.length
-  ) {
-    return false;
-  }
-  return archs.every((a) => {
-    const n = loaded.nodes[a.id];
-    if (!n) return false;
-    return (
-      n.name === a.name &&
-      n.tier === a.tier &&
-      sameStringList(n.alsoFitsTiers, a.alsoFitsTiers ?? []) &&
-      n.family === a.family &&
-      sameStringList(n.secondaryFamilies, a.secondaryFamilies ?? []) &&
-      n.surfaceMode === a.surfaceMode &&
-      n.density === a.density &&
-      n.pageWidth === a.pageWidth &&
-      n.measure === a.measure &&
-      n.scrollModel === a.scrollModel &&
-      n.flowAxis === a.flowAxis &&
-      n.topologyKind === a.topology.kind &&
-      n.tracks === a.topology.tracks &&
-      sameStringList(n.typographyPairings, a.typographyPairings) &&
-      sameStringList(n.keywords, a.keywords ?? []) &&
-      sameStringList(
-        n.zoneSlots,
-        a.zones.map((z) => z.slot),
-      ) &&
-      n.summary === a.summary &&
-      n.bestFor === a.bestFor &&
-      a.mixes.every(
-        (m) =>
-          (loaded.adj.out[a.id]?.some((e) => e.target === m.with && e.relation === m.relation) ??
-            false) ||
-          (loaded.adj.in[a.id]?.some((e) => e.target === m.with && e.relation === m.relation) ??
-            false),
-      )
-    );
-  });
-}
-
-/**
- * Returns the archetype graph synchronized with `catalog`: memoized by catalog reference and digest,
- * reading a co-located `archetype-graph.json` when fresh across all node/version fields,
- * otherwise compiling a fresh graph in-memory.
- */
-export function graphForCatalog(catalog: Catalog): ArchetypeGraph {
-  const archs = catalog.archetypes ?? [];
-  const custom = process.env.CAUSTIC_CATALOG ?? '';
-  const digest = sha256(
-    `${custom}\0${catalog.version}\0${catalog.generatedFrom}\0${JSON.stringify(archs)}`,
-  );
-  const refHit = graphByCatalog.get(catalog);
-  if (refHit && refHit.key === digest) return refHit.graph;
-  const digestHit = graphByDigest.get(digest);
-  if (digestHit) {
-    graphByCatalog.set(catalog, { key: digest, graph: digestHit });
-    return digestHit;
-  }
-
-  let graph: ArchetypeGraph | undefined;
-  const colocated = custom ? join(dirname(custom), 'archetype-graph.json') : undefined;
-  const path =
-    colocated && existsSync(colocated) ? colocated : custom ? undefined : archetypeGraphFile();
-  if (path) {
-    try {
-      const loaded = loadArchetypeGraph(path);
-      if (isGraphSynchronized(loaded, catalog)) {
-        graph = loaded;
-      }
-    } catch {
-      /* rebuild from catalog */
-    }
-  }
-  graph ??= buildArchetypeGraph(archs, catalog.version, catalog.generatedFrom);
-  graphByCatalog.set(catalog, { key: digest, graph });
-  if (graphByDigest.size >= 8) {
-    const oldest = graphByDigest.keys().next().value;
-    if (oldest !== undefined) graphByDigest.delete(oldest);
-  }
-  graphByDigest.set(digest, graph);
-  return graph;
 }
 
 /** Reads and validates the compiled grammar.json shipped by @caustic-ui/catalog. */
@@ -429,6 +334,8 @@ export type Info = {
     generatedFrom: string;
     components: number;
     archetypes: number;
+    /** Where the archetypes come from, when packs are merged over the core ones. */
+    archetypeSources?: ArchetypeSource[];
     digest: string;
     path: string | undefined;
   };
@@ -455,7 +362,13 @@ export type Info = {
   } | null;
 };
 
-export function collectInfo(catalog: Catalog, catalogPath: string | undefined, cwd: string): Info {
+export function collectInfo(
+  catalog: Catalog,
+  catalogPath: string | undefined,
+  cwd: string,
+  origin: ArchetypeOrigins = {},
+): Info {
+  const sources = archetypeSources(origin);
   const packages: Info['packages'] = {};
   for (const name of PACKAGES) {
     const found = findPackage(name, cwd);
@@ -545,6 +458,7 @@ export function collectInfo(catalog: Catalog, catalogPath: string | undefined, c
       generatedFrom: catalog.generatedFrom,
       components: Object.keys(catalog.components).length,
       archetypes: catalog.archetypes?.length ?? 0,
+      ...(sources.length > 1 ? { archetypeSources: sources } : {}),
       digest:
         catalogPath && existsSync(catalogPath)
           ? `sha256:${sha256(readFileSync(catalogPath))}`
@@ -571,7 +485,7 @@ export function infoLines(i: Info): string[] {
     );
   lines.push(
     '',
-    `catalog: ${i.catalog.version}, ${i.catalog.components} components, ${i.catalog.archetypes} archetypes`,
+    `catalog: ${i.catalog.version}, ${i.catalog.components} components, ${i.catalog.archetypes} archetypes${i.catalog.archetypeSources ? ` (${sourcesText(i.catalog.archetypeSources)})` : ''}`,
     `  built from ${i.catalog.generatedFrom}`,
     `  digest ${i.catalog.digest.slice(0, 19)}${i.ir ? `, ir ${i.ir.dsFingerprint}` : ''}`,
   );
@@ -594,7 +508,7 @@ export function infoLines(i: Info): string[] {
   else lines.push('', `skill: not installed (${run('init')} installs it)`);
   lines.push(
     '',
-    `next: ${run('discover')}; ${run('archetypes --family <f>')}; ${run('find "<need>"')}; ${run('icons <query>')}`,
+    `next: ${run('discover')}; ${run('plan "<requirement>"')}; ${run('find "<need>"')}; ${run('icons <query>')}`,
   );
   return lines;
 }

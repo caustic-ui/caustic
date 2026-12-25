@@ -61,6 +61,29 @@ export const scenarios = [
     ],
   },
   {
+    name: 'Tab enters a list whose chosen row is not in it',
+    props: {
+      selectionMode: 'single',
+      defaultValue: 'filtered-out',
+    },
+    steps: [
+      {
+        do: 'press',
+        key: 'Tab',
+      },
+      {
+        do: 'press',
+        key: 'Space',
+      },
+    ],
+    expect: [
+      {
+        event: 'onValueChange',
+        args: ['first'],
+      },
+    ],
+  },
+  {
     name: 'ArrowDown moves the selection',
     props: {
       selectionMode: 'single',

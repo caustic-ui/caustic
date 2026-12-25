@@ -21,9 +21,9 @@ type SegmentedControlVariantAxes = {
 // The checked label is ink (text) on the fill. On the soft thumb the thumb stays track-thumb.
 // radius sets the track (md by default, accepts full for pill tracks); segments step down one concentric notch inside
 // the segment-pad inset via concentricInnerRadiusClass. The track has no elevation.
-// Forced colours (Windows high contrast): the browser drops the box-shadow edge, so the track gets a system border there.
+// Forced colours (Windows high contrast): the fill of the track is the page there, so every track draws its edge.
 export const segmentedControlVariants: VariantFn<SegmentedControlVariantAxes> = cva(
-  'inline-flex gap-2 p-segment-pad forced-colors:border forced-colors:border-[ButtonBorder]',
+  'inline-flex gap-2 p-segment-pad forced-colors:inset-ring forced-colors:inset-ring-border-strong',
   {
     variants: {
       variant: {
@@ -58,9 +58,7 @@ export const segmentedItemVariants: VariantFn<SegmentedItemVariantAxes> = cva(
     'transition-control press outline-none',
     'hover:text-text focus-visible:focus-ring',
     'data-[state=checked]:text-text',
-    // Forced colours (Windows high contrast): the checked segment is the system highlight with an outline, and its label and
-    // descendants take the highlight text. forced-color-adjust none keeps the highlight the browser would otherwise drop.
-    'forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText] forced-colors:data-[state=checked]:[forced-color-adjust:none] forced-colors:data-[state=checked]:outline-2 forced-colors:data-[state=checked]:-outline-offset-2 forced-colors:data-[state=checked]:outline-[CanvasText] forced-colors:data-[state=checked]:focus-visible:outline-offset-1 forced-colors:data-[state=checked]:[&_*]:text-[HighlightText]',
+    'data-[state=checked]:not-disabled:contrast-selected',
     // Disabled is a colour, not opacity: the label takes text-disabled and a checked segment flattens to surface-muted.
     'disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=checked]:bg-surface-muted disabled:data-[state=checked]:text-text-disabled disabled:data-[state=checked]:shadow-none disabled:data-[state=checked]:inset-ring-0',
     // While the thumb slides (data-moving on the track) the checked segment has no fill of its own and nothing transitions.

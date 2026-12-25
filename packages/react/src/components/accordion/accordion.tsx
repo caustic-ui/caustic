@@ -284,7 +284,7 @@ export function AccordionContent({
 }: AccordionContentProps): JSX.Element {
   const { variant } = useContext(LookCtx);
   const { open } = useContext(ItemCtx);
-  const inSurface = useContext(SurfaceScopeContext);
+  const outer = useContext(SurfaceScopeContext);
   return (
     <A.Content forceMount {...props}>
       <Collapse open={open}>
@@ -292,7 +292,7 @@ export function AccordionContent({
           data-slot="accordion-content"
           className={cn(accordionContentVariants({ variant }), className)}
         >
-          <SurfaceScopeContext value={inSurface || variant === 'separated'}>
+          <SurfaceScopeContext value={variant === 'separated' ? 'inset' : outer}>
             {children}
           </SurfaceScopeContext>
         </div>

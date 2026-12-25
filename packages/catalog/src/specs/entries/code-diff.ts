@@ -21,6 +21,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Inside a hunk put removed lines before added ones; removed lines carry the old number, others the new one.',
   ],
   category: 'agent',
+  jobs: ['show-diff'],
   labelRequired: true,
   props: {
     variant: 'Card emphasis: surface (default), ghost (default inside another surface) or outline.',

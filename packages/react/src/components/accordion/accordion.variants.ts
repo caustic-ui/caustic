@@ -59,7 +59,7 @@ export const accordionItemVariants: VariantFn<AccordionItemVariantAxes> = cva(
     variants: {
       variant: {
         flush: 'border-b border-border-subtle text-text',
-        separated: 'bg-surface text-text',
+        separated: 'bg-surface contrast-edge text-text',
       },
       radius: blockRadiusClass,
       shadow: shadowFlatClass,

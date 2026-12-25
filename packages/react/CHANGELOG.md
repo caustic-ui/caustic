@@ -1,5 +1,87 @@
 # @caustic-ui/react
 
+## 2.0.0-alpha.4
+
+### Minor Changes
+
+- 8f9c6a4: New icon `FolderGit`: a folder with a branch in it, for a Git worktree or a checked-out repository. `GitBranch` stays the mark of a branch that has no folder of its own. It has the body of the other folder icons and a solid form, and `caustic icons worktree` finds it.
+- 3b23ae0: High contrast has one set of rules for every part. In forced colours (Windows high contrast) the colour tokens become system colours: paper is `Canvas`, text and every edge `CanvasText`, what is not available `GrayText`, and what is chosen or focused `Highlight`. Edges and rings drawn as a shadow are kept. This brings back what was lost there: the current `NavList` row, the chosen `ListRowButton`, the highlighted `Menu` item, a pressed `IconButton`, the `Switch`, the bar of `Progress`, radio circles, the edge of `Button`, `Input`, `Select` and number fields, and the edge of cards, lists and tables.
+  
+  With `prefers-contrast: more` (or `data-contrast="more"`), a control, a chosen item or a highlighted item that showed only by a pale fill draws a line inside its edge, and the edge of an invalid field is as dark as its text. Nothing changes outside these two modes.
+  
+  New utilities for your own elements: `contrast-edge` (a fill without an edge), `contrast-selected` (a choice drawn without `bg-fill-selected`), `contrast-cursor` (the item under the arrow keys) and `contrast-keep` (a colour that is the content).
+  
+  **What to change in your code.** Nothing. An element of yours that draws focus with `box-shadow: var(--cs-focus)` now takes the matching outline in forced colours, so a rule you added for that can go. So can a rule that repairs one of the parts above.
+- 162dca9: `ListDescription` takes `copyLabel`, so a page in another language names all its copy buttons once: `copyLabel={(term) => ...}`. A `ListDescriptionRow` can still set its own. Unset, the name stays "Copy <term>".
+  
+  With `valueWrap`, the term shares the baseline of the first line of its value. Beside a `code` value it stood 2px above. The copy button is centred on that first line and no longer makes the row taller.
+- 244a948: `NavListItem` has `rowActions`: a place at the end of the row for an `IconButton` xs, or a `Menu` with one as its trigger. The actions sit beside the link, not in it. They take the place of `meta` and `count` while the row is hovered, has keyboard focus or has its menu open, and on touch they always show after them. The row keeps its height, its spacing and the width of its label, and the glyph ends where the tail text ends.
+  
+  A long `NavListItem` name now truncates. It used to widen the list past its container.
+  
+  **What to change in your code.** Nothing. If you laid a button over a row from a second list item, or pulled rows together with negative margins, pass the button as `rowActions` and remove both.
+- 6d90985: Rows inside another surface start on the line of its title. `ListDescription`, `List`, `SettingsList` and `Table` already lose their fill inside a `Card`, `WellCardPanel`, `Dialog`, `Sheet`, `Popover`, `FloatingPanel` or a separated `Accordion` item, but they kept the side padding of the rows, so the text stood up to 16px inside the title. Now the text and the hairlines line up with the title, and the hover and selection fill reaches 8px past them. The same holds when you set `variant="ghost"` yourself in one of these surfaces.
+  
+  - `flush` on `ListDescription` is unchanged: the same start line, and a fill as wide as the text.
+  - In a flush `Card` or `WellCardPanel` and in a `SidePanel`, which have no inset of their own, the rows keep their padding.
+  - `CodeDiff` is unchanged: its header band and changed lines are a visible face, and that face stays on the line.
+  
+  **What to change in your code.** Remove a negative margin or a `px-0` you added to line these rows up. If you removed the padding of a surface with a class (`<Card className="p-0">`), use `flush` instead, or the text touches the edge.
+- 423ce9e: `Switcher` takes `alignParts`: the parts of the items line up across the row. Give three `Card`s the same parts, and the prices, lists and footers start on one line, whatever the descriptions above them wrap to. It replaces a subgrid or a `min-h` written by hand.
+  
+  The items are the direct children of the `Switcher` (use `asChild` on a `Card` for an `li` or an `article`) and have the same 2 to 6 parts in the same order. With more parts the items keep their own layout. Columns share the width, and `align` and `equalWidth` do not apply. The default is off, and nothing changes without it.
+
+### Patch Changes
+
+- cf77523: `Dialog` and `Sheet` give the focus back when they close, also without a `trigger`. A dialog opened with `open` alone left the focus on the page body, so a keyboard user started again from the top.
+  
+  Focus returns to the element that had it when the dialog opened. If that element is gone (a deleted row, a menu item), focus goes to the control that opened its menu or popover, else to the first control of the nearest element around it that is left.
+  
+  **What to change in your code.** Nothing. `onCloseAutoFocus` with `preventDefault()` still decides, and focus that already moved out of the dialog stays there. You can remove code that stored the opener and focused it on close.
+- 3ffec88: A `Tooltip` no longer opens for focus that moved on its own. When a `Dialog`, `Sheet` or `Popover` opened and its first control was a help mark, the bubble came up at once and covered the title. The same happened on the trigger when a `Dialog`, `Popover` or `Menu` closed. Tab to the control or point at it, and the tooltip opens as before.
+  
+  `data-autofocus` now sets the first focus of every `Dialog` and `Sheet`, not only of an alert dialog. Put it on a control, or on a box around it. The text of an input is selected.
+  
+  **What to change in your code.** Nothing. In a form, put `data-autofocus` on the first field: without it focus starts on the first control, which is often a help mark or the close button.
+- 2cb18ed: The focus band is no longer cut at the edge of a box that clips or scrolls. It was 1px short on these: a `NavList` item or a `ListRowButton` as wide as its scroll box, an `inset="end"` button at the end of a `SettingsList` row, the copy button of a `flush` `ListDescription`, and a help mark in the first or last line of a `Dialog`, `Sheet` or `Popover` body.
+  
+  `NavList` items and `ListRowButton` now draw the band inside their own edge everywhere. `Button`, `IconButton` and `InfoTip` do so inside `SettingsList`, `ListDescription`, `ScrollArea` and the bodies of `Dialog`, `Sheet` and `Popover`. A solid button keeps the band outside its fill.
+  
+  **What to change in your code.** Nothing. You can remove classes that moved the band inside by hand.
+- 90f5a23: The focus band of a `solid` `Button` or `IconButton`, and of the remove button on a `Composer` image, stands wholly outside the edge. Half of it used to lie on the dark fill, where it did not show. It is still one 2px line without a gap, and every other control keeps the band on its edge. So does the accept button of `CodeDiff`, whose header has no room outside it.
+- 6d90985: `shadow-focus` is one line on an element with a border. It was a box shadow, and a shadow cannot paint on a border, so the border split the band into two lines (a focused `WellCard`, for example). The utility is now the same 2px outline as `focus-ring`: it covers a border and an inset edge alike, keeps the shadow the element already has, and shows in forced colours. It also wins over `outline-none` on the same element. An element with a border class and no focus class of its own no longer shows a 3px band.
+  
+  **What to change in your code.** Nothing if you use `shadow-focus` or `focus-ring`. `var(--shadow-focus)` is gone: use the utility. `var(--cs-focus)` is still a box shadow, so use it only on an element without a border.
+- ab453db: A disabled `InfoTip` with `buttonSize="inline"` takes the disabled text colour. Its class did not exist in the theme, so it looked the same as an enabled one.
+- ae5826b: A single-choice `List` can always be reached with Tab. When the chosen row is filtered out, on another page or disabled, the first enabled row is the tab stop. Before, no row was. Custom rows that use `itemProps` of `useListSelection` still say themselves which row is `first`.
+- c2384f2: A floating `Menu` that is longer than the window stays 8px inside it and scrolls (#147). It used to run past the edge, most often when it opened upward near the bottom, and the items outside could not be reached.
+  
+  The other floating panels follow the same rule. `Popover`, `Combobox`, `DatePicker` and `ColorPickerPopover` keep 8px to the edge of the window. `DatePicker` and `ColorPickerPopover` scroll when the window is shorter than they are. The popup `Combobox` scrolls only its list, so the search and the footer stay in view.
+  
+  The arrow keys, Home and End now keep the active option of `Combobox` and `SuggestionList` in view in a list that scrolls.
+- 112109a: `Alert` and the header of `SettingsList` keep their text readable in a narrow place, as `SectionHeader` does.
+  
+  - `Alert`: actions that leave the message less than 160px go under it, on its start line, and wrap if they need to. They used to squeeze the message to one word per line and then cover it. The dismiss button stays on the first line.
+  - `SettingsList`: an `end` that does not fit beside the title goes under the description. It used to overlap the title. It now comes after the description in the DOM at every width.
+  
+  With room for both, they look the same as before.
+  
+  **What to change in your code.** Nothing, unless you select the inner parts or call `alertVariants`. In `Alert`, `alert-body` and `alert-action` are now inside `alert-row`. In `SettingsList`, `settings-list-end` is now a child of `settings-list-header`. The `both` axis of `alertVariants` is now `dismissible`.
+- 622f6e5: Text that should stay on one line does. The title and meta of `ListRowButton` wrapped instead of truncating, because a balance or pretty wrap on the same element takes back the `nowrap`. The same fault is fixed in `ListDescription` values, `Stepper` labels, `List` headings, titles and descriptions, `Timeline` titles, `AppTile`, `SidePanel` and `CodeDiff` titles, `SystemRow` and the `AgentRequest` subtitle.
+  
+  **What to change in your code.** Nothing. If you wrapped such a text in your own `truncate` element, you can remove it. Where you want several lines in a `ListDescription`, set `valueWrap`.
+- 00c3e78: `SectionHeader` keeps its text together in a narrow place. An action that did not fit beside the title used to land between the title and the description. It now goes under the description, 12px below it, and the root has `data-stacked`. A header with room for both looks the same as before.
+  
+  The action now comes after the description in the DOM at every width, so Tab and screen readers meet the title, the description and then the action.
+  
+  **What to change in your code.** Nothing, unless you select the inner parts. `section-header-row` is now the box around the text and the action, and `section-header-text` is inside it with the eyebrow, title and description.
+- c648789: A `soft` `Button` or `IconButton` in the message or the `action` of a soft `Alert` shows its fill. It had the same wash as the alert and read as plain text. It now rests one step off that wash, as the buttons from `actions` do.
+- Updated dependencies [6d90985]
+- Updated dependencies [8f9c6a4]
+- Updated dependencies [3b23ae0]
+  - @caustic-ui/tokens@2.0.0-alpha.4
+  - @caustic-ui/icons@2.0.0-alpha.4
+
 ## 2.0.0-alpha.3
 
 ### Minor Changes

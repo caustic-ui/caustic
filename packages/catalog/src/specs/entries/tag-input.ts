@@ -20,6 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: ['Say in the Field hint what the tags are used for.'],
   category: 'form',
+  jobs: ['enter-text'],
   labelRequired: true,
   props: {
     value: 'Controlled tags.',

@@ -24,7 +24,7 @@ export const buttonGroupVariants: VariantFn<ButtonGroupVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'bg-bg-sunken',
+        soft: 'bg-bg-sunken contrast-edge',
         ghost: 'bg-transparent',
       },
       radius: radiusClass,

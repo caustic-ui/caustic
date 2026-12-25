@@ -10,11 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { AUDIT_RULES } from '../generated/rules/audit-rules.ts';
 import { CHECK_RULES } from '../generated/rules/check-rules.ts';
-import {
-  componentNameProblems,
-  wordingProblems,
-  wordingSelfCheck,
-} from '../generated/rules/wording-linter.ts';
+import { wordingProblems, wordingSelfCheck } from '../generated/rules/wording-linter.ts';
 import {
   CatalogEntry,
   type AgentIndex,
@@ -25,9 +21,13 @@ import {
   type DocsCatalogComponent,
 } from '../schema/catalog.schema.ts';
 import {
-  CompositionArchetype,
-  type CompositionArchetypeGrammar,
-} from '../generated/grammar/archetypes/_schema.ts';
+  UnitArchetypeSchema,
+  boxesOf,
+  unitProblems,
+  type UnitArchetype,
+} from '../generated/grammar/units/index.ts';
+import { jobsByComponent } from '../specs/component-jobs.ts';
+import { toIndexArchetype } from '../specs/agent-index.ts';
 import { isExcludedFromCatalog } from '../specs/catalog-scope.ts';
 import { CORE_DESIGN_CONSTITUTION } from '../generated/grammar/constitution.ts';
 import { DesignGrammar, designGrammar } from '../generated/grammar/grammar.ts';
@@ -40,11 +40,6 @@ import { grammarNumberProblems } from '../generated/grammar/grammar-values.ts';
 import { catalogGuide } from '../specs/guide.ts';
 import { markdownFiles } from './emitters/catalog-to-context.emitter.ts';
 import { buildArchetypeGraph } from '../generated/rules/archetype-graph-builder.ts';
-import {
-  validateArchetypeRungs,
-  validateArchetypeSpaceRoles,
-  validateSl2Rhythm,
-} from '../generated/rules/archetype-routing.ts';
 import { renderGrammarMarkdown } from './emitters/grammar-to-md.emitter.ts';
 import { renderCheckMarkdown } from './emitters/rules-to-check-md.emitter.ts';
 import {
@@ -71,7 +66,7 @@ const tokensDist = join(root, 'packages/tokens/dist');
 const iconsMetaFile = join(root, 'packages/icons/src/meta.ts');
 const principlesFile = join(root, 'packages/ir/src/foundation/principles.json');
 const entriesDir = join(srcDir, 'specs/entries');
-const archetypesDir = join(root, 'packages/ir/src/grammar/archetypes');
+const unitsDir = join(root, 'packages/ir/src/grammar/units');
 const checkMdFile = join(pkgDir, 'skills/caustic/reference/check.md');
 const bundlesDir = join(pkgDir, 'generated/bundles');
 const contextsDir = join(pkgDir, 'generated/contexts');
@@ -180,6 +175,7 @@ function toAgentCatalogComponent(c: DocsCatalogComponent): CatalogComponent {
     import: c.import,
     exports: c.exports,
     el: c.el,
+    jobs: c.jobs,
     intent: c.intent,
     keywords: c.keywords,
     pairs: c.pairs,
@@ -199,6 +195,7 @@ function toAgentIndexComponent(c: DocsCatalogComponent): AgentIndexComponent {
     name: c.name,
     scope: c.scope,
     category: c.category,
+    jobs: c.jobs,
     intent: c.intent,
     keywords: c.keywords,
     pairs: c.pairs,
@@ -226,12 +223,26 @@ async function build() {
       problems.invalid.push(`entry ${id}: refers to itself`);
   }
 
-  const authoredArchetypes = await loadAuthored<CompositionArchetypeGrammar>(
-    archetypesDir,
-    CompositionArchetype,
-    'archetype',
-    true,
-  );
+  const authoredArchetypes = new Map<string, UnitArchetype>();
+  for (const [unit, authored] of await Promise.all(
+    (['frame', 'section', 'module'] as const).map(
+      async (u) =>
+        [
+          u,
+          await loadAuthored<UnitArchetype>(
+            join(unitsDir, `${u}s`),
+            UnitArchetypeSchema,
+            'archetype',
+            true,
+          ),
+        ] as const,
+    ),
+  ))
+    for (const [id, a] of authored) {
+      if (a.unit !== unit)
+        problems.invalid.push(`archetype ${id}: a ${a.unit} in ${unit}s/; move it to ${a.unit}s/`);
+      authoredArchetypes.set(id, a);
+    }
   const parsedGrammar = DesignGrammar.safeParse(designGrammar);
   if (!parsedGrammar.success) {
     problems.invalid.push(
@@ -243,60 +254,32 @@ async function build() {
   for (const problem of clauseCheckProblems(grammar))
     problems.invalid.push(`clause checks: ${problem}`);
   // G-2: the grammar names theme tokens, space roles and invariants, never a pixel value a theme could change.
-  for (const problem of grammarNumberProblems(grammar))
+  // The archetypes hold counts and invariants; unitProblems reads their text for sizes.
+  const { composition, ...otherDomains } = grammar.domains;
+  const withoutArchetypes = {
+    ...grammar,
+    domains: { ...otherDomains, composition: { ...composition, archetypes: [] } },
+  };
+  for (const problem of grammarNumberProblems(withoutArchetypes))
     problems.invalid.push(`grammar value: ${problem}`);
   process.stderr.write(`grammar ${clauseCoverageLine(grammar)}\n`);
-  const grammarArchetypeIds = new Set(grammar.domains.composition.archetypes.map((a) => a.id));
-  for (const id of authoredArchetypes.keys()) {
-    if (!grammarArchetypeIds.has(id)) {
-      problems.invalid.push(
-        `archetype ${id}: file exists in packages/ir/src/grammar/archetypes/${id}.ts but is missing from index.ts`,
-      );
-    }
-  }
-  for (const id of grammarArchetypeIds) {
-    if (!authoredArchetypes.has(id)) {
-      problems.invalid.push(
-        `archetype ${id}: registered in index.ts but packages/ir/src/grammar/archetypes/${id}.ts is missing`,
-      );
-    }
-  }
+  const archetypes = grammar.domains.composition.archetypes;
+  const registered = new Set(archetypes.map((a) => a.id));
+  for (const [id, a] of authoredArchetypes)
+    if (!registered.has(id))
+      problems.invalid.push(`archetype ${id}: add it to units/${a.unit}s/index.ts`);
+  for (const a of archetypes)
+    if (!authoredArchetypes.has(a.id))
+      problems.invalid.push(`archetype ${a.id}: units/${a.unit}s/${a.id}.ts is missing`);
   const pairingCodes = new Set(grammar.domains.typography.TL3.pairings.map((p) => p.code));
-  const pageWidthTokens = new Set<string>([
-    ...grammar.pagePolicies.pageWidths.map((w) => w.token),
-    'full',
-  ]);
-  const measureKeys = new Set(Object.keys(grammar.domains.typography.TL4.measureTokens));
-  for (const a of grammar.domains.composition.archetypes) {
-    const badPairings = a.typographyPairings.filter((code) => !pairingCodes.has(code));
-    if (badPairings.length)
-      problems.invalid.push(
-        `archetype ${a.id}: unknown typographyPairings ${badPairings.join(', ')}`,
-      );
-    if (!pageWidthTokens.has(a.pageWidth))
-      problems.invalid.push(`archetype ${a.id}: unknown pageWidth "${a.pageWidth}"`);
-    if (a.measure !== 'none' && !measureKeys.has(a.measure.replace(/^measure-/, '')))
-      problems.invalid.push(`archetype ${a.id}: unknown measure "${a.measure}"`);
-    for (const zone of a.zones) {
-      if (zone.typography && !pairingCodes.has(zone.typography))
-        problems.invalid.push(
-          `archetype ${a.id}: zone "${zone.slot}" uses unknown typography "${zone.typography}"`,
-        );
-      if (
-        zone.measure &&
-        zone.measure !== 'none' &&
-        !measureKeys.has(zone.measure.replace(/^measure-/, ''))
-      )
-        problems.invalid.push(
-          `archetype ${a.id}: zone "${zone.slot}" uses unknown measure "${zone.measure}"`,
-        );
-    }
-    for (const slErr of validateSl2Rhythm(a)) {
-      problems.invalid.push(slErr);
-    }
-    // G-6: every spacing field takes the role of its relationship (SL3).
-    problems.invalid.push(...validateArchetypeSpaceRoles(a));
-    problems.invalid.push(...validateArchetypeRungs(a, { required: true }));
+  for (const a of archetypes) {
+    const used = [
+      ...a.typographyPairings,
+      ...boxesOf(a).flatMap(({ node }) => node.typography ?? []),
+    ];
+    for (const code of new Set(used))
+      if (!pairingCodes.has(code))
+        problems.invalid.push(`archetype ${a.id}: unknown type pairing ${code}`);
   }
 
   const principles = PrinciplesFile.parse(readJsonFile(principlesFile));
@@ -338,10 +321,14 @@ async function build() {
       }),
     );
   }
-  // G-12: archetype text describes regions of a layout, never a component.
-  const componentNames = [...apis.values()].flatMap((exported) => Array.from(exported.keys()));
-  for (const a of grammar.domains.composition.archetypes)
-    problems.invalid.push(...componentNameProblems(`archetype ${a.id}`, a, componentNames));
+  // G-6 and G-12: the space role follows the relationship, text names no component, and every slot has something for it.
+  const jobs = jobsByComponent({ components: docsComponents });
+  const lib = {
+    archetypes,
+    jobs,
+    componentNames: [...apis.values()].flatMap((exported) => Array.from(exported.keys())),
+  };
+  problems.invalid.push(...unitProblems(lib).map((p) => `archetype ${p}`));
   for (const c of Object.values(docsComponents))
     for (const dep of c.uses) docsComponents[dep]?.usedBy.push(c.id);
   for (const c of Object.values(docsComponents)) c.usedBy = c.usedBy.toSorted();
@@ -360,7 +347,6 @@ async function build() {
   const tokens = deriveTokens(tokensDist);
   const { semantic, errors: semanticErrors } = deriveSemantic(tokensSource);
   problems.invalid.push(...semanticErrors);
-  const archetypes = grammar.domains.composition.archetypes;
   const iconsMeta = IconsMetaModule.parse(await import(pathToFileURL(iconsMetaFile).href));
   if (iconsMeta.iconCount !== iconsMeta.iconMeta.length) {
     problems.invalid.push(
@@ -384,10 +370,11 @@ async function build() {
     semantic,
     guide,
   };
+  const archetypeGraph = buildArchetypeGraph(lib, pkg.version, generatedFrom);
   const agentIndex: AgentIndex = {
     version: pkg.version,
     generatedFrom,
-    archetypes,
+    archetypes: Object.values(archetypeGraph.nodes).map(toIndexArchetype),
     components: indexComponents,
   };
   const docsCatalog: DocsCatalog = {
@@ -419,50 +406,10 @@ async function build() {
     ...wordingProblems('markdown', Object.fromEntries(contextFiles)),
   );
 
-  const archetypeGraph = buildArchetypeGraph(archetypes, pkg.version, generatedFrom);
-  if (archetypeGraph.duplicateSignatures.length > 0) {
-    for (const dup of archetypeGraph.duplicateSignatures) {
-      problems.invalid.push(
-        `archetype duplicate structural signature (${dup.signature}): ${dup.ids.join(', ')}`,
-      );
-    }
-  }
-  {
-    const state = new Map<string, 1 | 2>();
-    const stack: string[] = [];
-    const seenCycles = new Set<string>();
-    const dfs = (nodeId: string): void => {
-      state.set(nodeId, 1);
-      stack.push(nodeId);
-      for (const edge of archetypeGraph.adj.out[nodeId] ?? []) {
-        if (edge.kind !== 'contains') continue;
-        const next = edge.target;
-        const nextState = state.get(next);
-        if (nextState === 1) {
-          const cycleNodes = stack.slice(stack.indexOf(next));
-          const minIdx = cycleNodes.reduce(
-            (best, id, idx) => (id < (cycleNodes[best] ?? '') ? idx : best),
-            0,
-          );
-          const canonical = [...cycleNodes.slice(minIdx), ...cycleNodes.slice(0, minIdx)];
-          const key = canonical.join('->');
-          if (!seenCycles.has(key)) {
-            seenCycles.add(key);
-            problems.invalid.push(
-              `archetype cyclic contains relation: ${[...canonical, canonical[0]].join(' -> ')}`,
-            );
-          }
-        } else if (nextState === undefined) {
-          dfs(next);
-        }
-      }
-      stack.pop();
-      state.set(nodeId, 2);
-    };
-    for (const nodeId of Object.keys(archetypeGraph.adj.out)) {
-      if (state.get(nodeId) === undefined) dfs(nodeId);
-    }
-  }
+  for (const { ids: same } of archetypeGraph.duplicateSignatures)
+    problems.invalid.push(
+      `archetypes ${same.join(', ')} have one family and one layout; merge them, or let their slots differ`,
+    );
 
   const bundleFiles = new Map<string, string>([
     ['agent-index.json', `${JSON.stringify(agentIndex, null, 2)}\n`],

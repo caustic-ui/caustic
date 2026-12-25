@@ -20,8 +20,8 @@ export const messageVariants: VariantFn<MessageVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'bg-fill-pressed text-text',
-        subtle: 'bg-fill-pressed text-text',
+        soft: 'bg-fill-pressed contrast-edge text-text',
+        subtle: 'bg-fill-pressed contrast-edge text-text',
         outline: 'bg-transparent text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-strong)]',
         ghost: 'bg-transparent text-text',
       },

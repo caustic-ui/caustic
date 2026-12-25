@@ -15,6 +15,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Keep each tab label concise (one or two words) and give TabsList an aria-label.',
   ],
   category: 'navigation',
+  jobs: ['pick-view'],
   labelRequired: true,
   parts: {
     TabsList: 'Row of triggers; give it an aria-label when a page has more than one tab list.',

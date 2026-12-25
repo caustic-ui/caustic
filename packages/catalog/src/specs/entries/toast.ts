@@ -13,6 +13,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'One title, one line of detail and at most one action.',
   ],
   category: 'overlay',
+  jobs: ['show-notice'],
   props: {
     variant: 'Look of the panel: solid (matte raised, default) or soft (muted status wash).',
     tone: 'Status glyph colour. Danger also sets the detail to danger-text and the role to alert. neutral shows plain text with no glyph.',

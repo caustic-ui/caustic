@@ -62,7 +62,7 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
         lg: 'surface-inset-32 gap-blocks p-surface',
       },
       variant: {
-        surface: 'bg-surface',
+        surface: 'bg-surface contrast-edge',
         outline:
           'bg-transparent transition-[box-shadow] duration-quick ease-out inset-ring inset-ring-border hover:inset-ring-border-strong',
         ghost: 'bg-transparent',
@@ -77,6 +77,8 @@ export const cardVariants: VariantFn<CardVariantAxes> = cva(
       { flush: false, size: ['xs', 'sm'], className: dividedSpace.inset },
       { flush: false, size: 'md', className: dividedSpace.md },
       { variant: 'ghost', className: 'p-0' },
+      // No face to clip to, so the hover fill of aligned rows inside may reach past the content.
+      { variant: 'ghost', flush: false, className: 'overflow-x-visible' },
     ],
     defaultVariants: {
       size: 'md',

@@ -362,28 +362,40 @@ Pair hierarchy through size and ink contrast rather than heavy weights. A region
 5. **Calm typography** (`calm-typography`). Establish hierarchy through scale, measure, and five-tier ink contrast with regular (400) headings/body and medium (500) labels. Emphasised words inside body text take the emphasis weight; never shout with semibold or bold. Checks: `typo-semibold-banned` warning. Component gates (Caustic source): `type.no-semibold-arbitrary`.
 6. **Identity hues** (`identity-hues`). Colour may tell objects of one kind apart (people, branches, series), and only with category hues. Give them out in one fixed order: the category numbers from the first, or, where status colours stand beside them, with green, yellow and coral last. An object keeps its hue on every screen, also when the objects around it are filtered, sorted or removed, so store the hue with the object and never derive it from its place in a list. Tell apart no more objects by colour than there are category hues: past that, use a name, an avatar or a position, never a repeated or a mixed hue. Review: Which object a hue belongs to, and whether it is the same object on another screen, is known only from the data, so no rule can tell; compare the same object on two screens and with a filter on.
 
-### Generative Composition Archetypes (14)
+### Archetypes (32)
 
-This catalog defines **14** Composition Archetypes in 12 of the 18 families and 3 of the 4 tiers (`app-frame`, `solo-screen`, `section`, `panel`). Navigate progressively via the 3-Hop Archetype Knowledge Graph instead of loading the full roster inline:
+An archetype is a frame, a section or a module, described without components: a nested layout, what each of its slots takes, how many, and what stays when it is empty. The 32 archetypes are not printed here. Look them up:
 
-- **Hop 0 (Super-Graph):** `npx @caustic-ui/cli discover` / MCP `discover_components`
-- **Hop 1 (Filter & Graph Walk):** `npx @caustic-ui/cli archetypes --family <f> [--tier t] [--inside id --slot s] [--q terms]` / MCP `list_archetypes`
-- **Hop 2 (Compose & Slot Tree):** `npx @caustic-ui/cli compose <id1> <id2…> [--slot s=id]` / MCP `compose_archetypes`
+- **From a requirement:** `npx @caustic-ui/cli plan "<requirement>"` / MCP `plan` picks a frame when the request needs one, the sections for it, and a component or module for every slot. When its words pick nothing, it lists what each archetype is best for: choose by meaning and give the ids to `--use` (MCP `use`).
+- **By what you need:** `npx @caustic-ui/cli archetypes [--unit frame|section|module] [--place page|pane|overlay] [--family <f>] [--inside <id> --slot <s>]` / MCP `list_archetypes`
+- **One in full:** `npx @caustic-ui/cli show <id>` / MCP `component_info` prints the layout, the picks for each slot, why it has this shape, what to keep, what may vary and the five content cases.
+- **Your own choice:** `npx @caustic-ui/cli compose <id…> [--slot <slot>=<archetype or component id>]` / MCP `compose_archetypes` puts them together and says what does not fit.
 
-| Family | Count | Primary Tiers | Archetype IDs |
-|---|---:|---|---|
-| `analytics` | 1 | section | `recessed-metric-well` |
-| `collection` | 1 | section | `filterable-collection-index` |
-| `comparison` | 1 | section | `pinned-footer-comparison-grid` |
-| `configuration` | 2 | section, solo-screen | `borderless-ruled-flow`, `centered-focus-stage` |
-| `entry` | 1 | solo-screen | `credential-entry-surface` |
-| `ledger` | 1 | section | `sticky-rail-workspace` |
-| `messaging` | 1 | section | `threaded-prompt-stream` |
-| `narrative` | 1 | section | `asymmetric-narrative-chapter` |
-| `navigation-frame` | 1 | app-frame | `contextual-product-shell` |
-| `reading-viewer` | 2 | section | `centered-reading-rail`, `chronological-activity-spine` |
-| `review-triage` | 1 | app-frame | `master-detail-split` |
-| `showcase` | 1 | section | `concentric-bento-tray` |
+| Family | Frames | Sections | Modules |
+|---|---|---|---|
+| `analytics` | - | `recessed-metric-well` | `metric-figure`, `chart-panel` |
+| `collection` | - | `filterable-collection-index` | `record-row` |
+| `comparison` | - | `pinned-footer-comparison-grid` | `choice-offer` |
+| `configuration` | `centered-focus-stage` | `borderless-ruled-flow` | `setting-row` |
+| `conversion` | - | - | `closing-invitation` |
+| `entry` | - | `credential-entry-surface` | `focused-step` |
+| `ledger` | `sticky-rail-workspace` | - | `summary-ledger` |
+| `messaging` | - | `threaded-prompt-stream` | `conversation-turn` |
+| `narrative` | `stacked-section-page` | `asymmetric-narrative-chapter` | - |
+| `navigation-frame` | `contextual-product-shell` | - | `link-group`, `legal-line` |
+| `reading-viewer` | - | `centered-reading-rail`, `chronological-activity-spine` | `event-group`, `event-entry` |
+| `record-detail` | - | - | `record-header`, `detail-band` |
+| `review-triage` | `master-detail-split` | - | `approval-request` |
+| `showcase` | - | `concentric-bento-tray` | `feature-tile` |
+
+**Units:** a screen is built from 4 units. Ask in this order; the first yes names the unit.
+
+1. Can it not be split further, or do its parts work as one body? **component**: React code that cannot be split further, or whose parts work as one body.
+2. Does it divide the whole window into places? **frame**: Gives the whole window its places and says what scrolls.
+3. If you take it away, is a purpose of the screen gone? **section**: Finishes one purpose of a screen, on the page, in a pane or in an overlay.
+4. If you take it away, is there only one item less? **module**: One item made of components and text in a set arrangement.
+
+A slot names the job a component does there, never the component. `npx @caustic-ui/cli show <component>` prints the jobs a component can do.
 
 ### Creative Anti-Patterns (25)
 
@@ -493,7 +505,7 @@ Pick the variant by the role the element plays, not by the component or the look
 
 - **Rule:** Keyboard focus goes only to what can be operated.
 - **Containers:** A container such as a scroll region or a pane takes focus only while its content overflows and holds nothing operable, so a keyboard can still scroll it. Once a control appears inside, the control is the tab stop.
-- **Focus ring:** Focus is one line on one element, never two. A control wears one band in a mid neutral (focus-ring) that hugs its own edge without a gap, covers that edge, and keeps 3:1 against the surface it sits on. A text field has a caret, so it keeps its quiet edge and adds only a soft halo outside it (focus-field); a trigger that opens a list has no caret and takes the band. The band follows the box of one control and shares its corner centre (GL2). A scroll region that takes focus, or a control inside a parent that clips, draws the band inside its own edge.
+- **Focus ring:** Focus is one line on one element, never two. A control wears one band in a mid neutral (focus-ring) that hugs its own edge without a gap, covers that edge, and keeps 3:1 against the surface it sits on. On a button filled with ink or a solid tone the band stands wholly outside the edge, still without a gap, because the fill would hide the half that covers it. A text field has a caret, so it keeps its quiet edge and adds only a soft halo outside it (focus-field); a trigger that opens a list has no caret and takes the band. The band follows the box of one control and shares its corner centre (GL2). A scroll region that takes focus, or a control inside a parent that clips, draws the band inside its own edge.
 
 ## Domain J: Disclosure Law (DL1-DL3)
 

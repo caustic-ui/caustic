@@ -14,6 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Label the set with a Field with multiControl so the question reads above the radios.',
   ],
   category: 'form',
+  jobs: ['pick-one'],
   labelRequired: true,
   parts: {
     RadioGroupItem: 'One radio option, keyed by its value.',

@@ -1,9 +1,9 @@
 {
-  "version": "2.0.0-alpha.3",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
+  "version": "2.0.0-alpha.4",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.4, @caustic-ui/tokens 2.0.0-alpha.4",
   "packages": {
     "@caustic-ui/tokens": {
-      "version": "2.0.0-alpha.3",
+      "version": "2.0.0-alpha.4",
       "exports": {
         "./caustic.css": "./dist/caustic.css",
         "./theme.css": "./dist/theme.css",
@@ -40,7 +40,7 @@
       }
     },
     "@caustic-ui/icons": {
-      "version": "2.0.0-alpha.3",
+      "version": "2.0.0-alpha.4",
       "exports": {
         ".": "./src/index.ts",
         "./icons": "./src/icons.ts",
@@ -68,7 +68,7 @@
       }
     },
     "@caustic-ui/react": {
-      "version": "2.0.0-alpha.3",
+      "version": "2.0.0-alpha.4",
       "exports": {
         ".": "./src/index.ts",
         "./styles.css": "./src/styles.css",
@@ -96,7 +96,7 @@
       }
     },
     "@caustic-ui/catalog": {
-      "version": "2.0.0-alpha.3",
+      "version": "2.0.0-alpha.4",
       "exports": {
         ".": "./src/index.ts",
         "./agent-index.json": "./generated/bundles/agent-index.json",
@@ -136,7 +136,7 @@
       }
     },
     "@caustic-ui/cli": {
-      "version": "2.0.0-alpha.3",
+      "version": "2.0.0-alpha.4",
       "exports": {
         "./check": "./src/check/index.ts",
         "./mcp": "./src/mcp.ts",

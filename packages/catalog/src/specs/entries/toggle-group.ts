@@ -20,6 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: ['Give every item a label; it becomes the aria-label and a tooltip.'],
   category: 'form',
+  jobs: ['pick-many', 'pick-one'],
   labelRequired: true,
   parts: {
     ToggleGroupItem: 'One icon toggle; give it a name with label or aria-label.',

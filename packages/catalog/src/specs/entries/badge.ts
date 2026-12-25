@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'It is not interactive; wrap it in a button when it must be clickable.',
   ],
   category: 'primitive',
+  jobs: ['show-status'],
   props: {
     tone: 'Colour family. category takes one of the nine category hues, chosen with category, for a plugin kind or group; never for a status.',
     category:

@@ -136,7 +136,7 @@ export const choiceTilesItemVariants: VariantFn<ChoiceTilesItemVariantAxes> = cv
         className:
           'min-h-80 gap-icon-text px-step-24 py-step-16 [&_[data-slot=choice-tiles-title]]:text-title',
       },
-      { variant: 'surface', className: 'bg-surface' },
+      { variant: 'surface', className: 'bg-surface contrast-edge' },
       { variant: 'outline', className: 'inset-ring inset-ring-border-subtle' },
       // Tint, chosen: the fill-selected wash and a 1px edge one step stronger (border-strong).
       {

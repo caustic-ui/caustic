@@ -19,7 +19,7 @@ export const codeDiffVariants: VariantFn<CodeDiffVariantAxes> = cva(
   {
     variants: {
       variant: {
-        surface: 'bg-surface [--code-diff-edge:transparent]',
+        surface: 'bg-surface contrast-edge [--code-diff-edge:transparent]',
         outline:
           'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)] [--code-diff-edge:var(--cs-color-border-subtle)]',
         ghost: 'bg-transparent [--code-diff-edge:transparent]',
@@ -51,7 +51,7 @@ export const codeDiffIcon: StaticVariantFn = cva(
 );
 
 export const codeDiffFilename: StaticVariantFn = cva(
-  'min-w-0 truncate font-mono text-small text-balance text-text',
+  'min-w-0 truncate font-mono text-small text-text',
 );
 
 export const codeDiffStatAdd: StaticVariantFn = cva(

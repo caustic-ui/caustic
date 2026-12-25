@@ -22,6 +22,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Pass label and field for an inspector row with a synced number field. Without them, the slider is the control alone.',
   ],
   category: 'form',
+  jobs: ['enter-number'],
   labelRequired: true,
   props: {
     tone: 'Colour of the chosen amount: range and level marks (neutral, the ink, by default).',

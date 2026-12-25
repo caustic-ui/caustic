@@ -7,7 +7,7 @@ import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 export type AlertVariant = 'soft' | 'outline';
 
 // Foundation 2.0 (D6): Alert is the only inline notice. Axes: tone (status), variant, size. One layout: the card / form notice
-// (rounded box, grid of icon, body, action and dismiss columns).
+// (rounded box, grid of icon, text with its actions, and dismiss).
 //   variant  outline = the surface with the status -edge border, text ink and the status icon;
 //            soft (default) = the -wash fill with -text ink (neutral: surface-muted and text), no edge; buttons inside are soft buttons.
 //   size     steps height, padding, type and icon: xs 32, sm 36, md 40, lg 48.
@@ -32,7 +32,7 @@ type AlertVariantAxes = {
   variant?: AlertVariant;
   tone?: Tone;
   trailing?: boolean;
-  both?: boolean;
+  dismissible?: boolean;
   size?: 'xs' | 'sm' | 'md' | 'lg';
 };
 
@@ -47,8 +47,7 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       // A trailing xs control (action or dismiss) sits concentric with the corner, so the end padding tightens
       // only when one is present (handled in compoundVariants per size).
       trailing: { true: '', false: '' },
-      // With both an action and a dismiss button the grid needs a fourth column (without an action the third holds the dismiss).
-      both: { true: 'grid-cols-[auto_minmax(0,1fr)_auto_auto]', false: '' },
+      dismissible: { true: '', false: '' },
       // md is the alert role (12); the sizes beside it are density steps, so the ladder keeps its order in compact density.
       size: {
         xs: 'min-h-32 gap-icon-text py-step-8 pl-alert text-small',
@@ -60,6 +59,8 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
     compoundVariants: [
       ...TONES.map((tone) => ({ variant: 'soft' as const, tone, className: SOFT[tone] })),
       ...TONES.map((tone) => ({ variant: 'outline' as const, tone, className: EDGE_ALL[tone] })),
+      // Actions without a dismiss button end on the end padding: no third column, or its gap would stay.
+      { trailing: true, dismissible: false, className: 'grid-cols-[auto_minmax(0,1fr)]' },
       { size: 'xs', trailing: false, className: 'pr-alert' },
       { size: 'xs', trailing: true, className: 'pr-8' },
       { size: 'sm', trailing: false, className: 'pr-alert' },
@@ -77,7 +78,7 @@ export const alertVariants: VariantFn<AlertVariantAxes> = cva(
       variant: emphasisDefault.Alert,
       tone: 'info',
       trailing: false,
-      both: false,
+      dismissible: false,
       size: 'md',
     },
   },
@@ -116,26 +117,41 @@ export const alertIcon: VariantFn<AlertIconVariantAxes> = cva(
   },
 );
 
+type AlertRowVariantAxes = { stacked?: boolean };
+
+/**
+ * The message and its actions. The actions stand beside the message, centred on it, while the message keeps its least width
+ * (section-text-min); in a narrower alert they go under it, on its start line, and wrap.
+ */
+export const alertRow: VariantFn<AlertRowVariantAxes> = cva('flex min-w-0', {
+  variants: { stacked: { true: 'flex-col items-start gap-8', false: 'items-start [gap:inherit]' } },
+  defaultVariants: { stacked: false },
+});
+
+/** The actions. Beside the message the box is one text line high, so the taller buttons never add height to the row. */
+export const alertActions: VariantFn<AlertRowVariantAxes> = cva(
+  'flex w-max flex-none items-center gap-buttons-sm',
+  {
+    variants: { stacked: { true: 'max-w-full flex-wrap', false: 'ms-auto h-lh self-center' } },
+    defaultVariants: { stacked: false },
+  },
+);
+
 /** The message: a <b> or <strong> is emphasis inside the message (TL5): the emphasis weight in the ink of the message, which a soft
  *  alert tints. A <b> lead-in is balanced if block; body copy wraps cleanly at body measure. */
 export const alertBody =
   'max-w-measure-body text-pretty [&_b]:font-emphasis [&_b]:text-balance [&_strong]:font-emphasis';
 
 /**
- * A quiet action on a soft alert. The soft face of a button is the face of the alert, so it would read as plain text; it
- * rests on the hover step of that face and goes one step deeper under the pointer.
- */
-export const alertSoftAction: Readonly<Record<Tone, string>> = {
-  neutral: 'bg-fill-hover hover:bg-fill-pressed',
-  success: 'bg-success-wash-hover hover:bg-success-wash-pressed',
-  warning: 'bg-warning-wash-hover hover:bg-warning-wash-pressed',
-  danger: 'bg-danger-wash-hover hover:bg-danger-wash-pressed',
-  info: 'bg-info-wash-hover hover:bg-info-wash-pressed',
-};
-
-/**
  * The dismiss slot: centred on the whole alert (align-self center), not on the first text line. With one line of text the
  * button lines up with it; with a title and a description it sits at the middle of the content block. The box is one text
- * line high so the taller xs button overflows into the padding and never adds height to the row (the text stays centred).
+ * line high so the taller xs button overflows into the padding and never adds height to the row (the text stays centred). With the
+ * actions under the message it stays on the first line.
  */
-export const alertDismiss = 'inline-flex h-lh flex-none items-center justify-center self-center';
+export const alertDismiss: VariantFn<AlertRowVariantAxes> = cva(
+  'inline-flex h-lh flex-none items-center justify-center',
+  {
+    variants: { stacked: { true: 'self-start', false: 'self-center' } },
+    defaultVariants: { stacked: false },
+  },
+);

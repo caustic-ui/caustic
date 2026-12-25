@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { alignedRowsClass } from '../../lib/surface-scope.ts';
 
 /** Outer wrapper: stacks an outside heading, lists and a footer note. */
 export const listGroupVariants: StaticVariantFn = cva('grid w-full gap-8');
@@ -19,6 +20,7 @@ export const listGroupFooterVariants: StaticVariantFn = cva(
 type ListVariantAxes = {
   variant?: 'grouped' | 'ghost';
   radius?: Radius;
+  aligned?: boolean;
 };
 
 /**
@@ -42,12 +44,21 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
   {
     variants: {
       variant: {
-        grouped: 'bg-surface',
+        grouped: 'bg-surface contrast-edge',
         ghost: 'bg-transparent',
       },
       radius: radiusClass,
+      // aligned: bare rows inside another surface (useAlignedRows). The cell inset is 8 here, so the rows, the heading and the
+      // separators start on the line of that surface; the separators end on it too.
+      aligned: {
+        true: [
+          alignedRowsClass,
+          '[--cs-space-cell-x:calc(var(--spacing)*8)] [&_[data-slot=list-row]]:before:end-8 [&_[data-slot=list-heading]]:border-transparent [&_[data-slot=list-heading]]:after:absolute [&_[data-slot=list-heading]]:after:inset-x-8 [&_[data-slot=list-heading]]:after:-bottom-px [&_[data-slot=list-heading]]:after:h-px [&_[data-slot=list-heading]]:after:bg-border-subtle',
+        ],
+        false: '',
+      },
     },
-    defaultVariants: { variant: emphasisDefault.List, radius: 'md' },
+    defaultVariants: { variant: emphasisDefault.List, radius: 'md', aligned: false },
   },
 );
 
@@ -86,7 +97,7 @@ export const listHeadingVariants: VariantFn<ListHeadingVariantAxes> = cva(
 );
 
 /** The heading text; truncates so a long title never pushes the end content out. */
-export const listHeadingTitleVariants: StaticVariantFn = cva('min-w-0 truncate text-balance');
+export const listHeadingTitleVariants: StaticVariantFn = cva('min-w-0 truncate');
 
 export const listHeadingEndVariants: StaticVariantFn = cva('flex flex-none items-center');
 
@@ -223,7 +234,7 @@ type ListTileVariantAxes = { tint?: 'coral' | 'iris' | 'mint' | 'amber' | 'slate
 
 /** Icon tile: an identity colour (solid 9 per mode) with its own on colour for the glyph. */
 export const listTileVariants: VariantFn<ListTileVariantAxes> = cva(
-  'grid size-list-tile flex-none place-items-center rounded-sm [&_svg]:size-icon-md',
+  'grid size-list-tile flex-none place-items-center rounded-sm forced-colors:text-text-inverse [&_svg]:size-icon-md',
   {
     variants: {
       tint: {
@@ -253,7 +264,7 @@ type ListTitleVariantAxes = { off?: boolean };
 /** Title > value > meta: the title is ui-md medium, the value and the end cluster drop to ui-sm. A disabled
  *  choice drops to disabled.text. */
 export const listTitleVariants: VariantFn<ListTitleVariantAxes> = cva(
-  'truncate text-body font-medium text-balance',
+  'truncate text-body font-medium',
   {
     variants: { off: { true: 'text-text-disabled', false: 'text-text' } },
     defaultVariants: { off: false },
@@ -263,7 +274,7 @@ export const listTitleVariants: VariantFn<ListTitleVariantAxes> = cva(
 type ListDescriptionVariantAxes = { off?: boolean };
 
 export const listDescriptionVariants: VariantFn<ListDescriptionVariantAxes> = cva(
-  'truncate text-small font-normal text-pretty',
+  'truncate text-small font-normal',
   {
     variants: { off: { true: 'text-text-disabled', false: 'text-text-tertiary' } },
     defaultVariants: { off: false },

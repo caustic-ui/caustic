@@ -62,7 +62,7 @@ export const strokeEditorExtraRowVariants: StaticVariantFn = cva(
 
 /** Section 2: the preview line in its own neutral.well, 32px high, inset 12px. */
 export const strokeEditorPreviewVariants: StaticVariantFn = cva(
-  'grid h-control-lg items-center rounded-sm bg-bg-sunken px-12',
+  'grid h-control-lg items-center rounded-sm bg-bg-sunken contrast-edge px-12',
 );
 
 /** Section 3: the side widths, under a divider.line rule. */
@@ -72,7 +72,7 @@ export const strokeEditorWidthsVariants: StaticVariantFn = cva(
 
 /** The dash and gap (px) arrive as runtime variables: --dash and --period (dash + gap). */
 export const strokeEditorPreviewLineVariants: StaticVariantFn = cva(
-  'block h-2 rounded-xs [background:repeating-linear-gradient(90deg,var(--stroke-ink)_0_var(--dash),transparent_var(--dash)_var(--period))]',
+  'block h-2 rounded-xs contrast-keep [background:repeating-linear-gradient(90deg,var(--stroke-ink)_0_var(--dash),transparent_var(--dash)_var(--period))]',
 );
 
 export const strokeEditorIndependentVariants: StaticVariantFn = cva(

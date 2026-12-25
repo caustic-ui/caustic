@@ -3,6 +3,7 @@ import { categoryFaceClass, categoryInkClass } from '../../lib/category.ts';
 import { radiusClass, type Tone, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { controlFocusClass } from '../../lib/region-focus.ts';
 
 /** IconButton emphasis tiers: solid (primary fill), soft (secondary matte fill), outline (bordered surface), ghost (default quiet action). */
 export type IconButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost';
@@ -29,7 +30,8 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
   [
     'relative inline-grid shrink-0 place-items-center select-none font-ui',
     'transition-control',
-    'outline-none focus-visible:focus-ring',
+    'outline-none',
+    controlFocusClass,
     'aria-pressed:not-disabled:selected aria-pressed:not-disabled:shadow-none aria-pressed:not-disabled:inset-ring-0 aria-pressed:not-disabled:hover:bg-[image:linear-gradient(var(--cs-color-fill-hover),var(--cs-color-fill-hover))]',
     'disabled:pointer-events-none disabled:inset-ring-0 disabled:text-text-disabled disabled:aria-pressed:bg-surface-muted disabled:aria-pressed:text-text-disabled disabled:aria-pressed:shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
   ],
@@ -38,7 +40,7 @@ export const iconButtonVariants: VariantFn<IconButtonVariantAxes> = cva(
       tone: { neutral: '', success: '', warning: '', danger: '', info: '' },
       variant: {
         solid:
-          'bg-surface-inverse text-text-inverse disabled:bg-surface-muted disabled:bg-none disabled:opacity-100',
+          'bg-surface-inverse text-text-inverse focus-visible:outline-offset-0 disabled:bg-surface-muted disabled:bg-none disabled:opacity-100',
         soft: 'bg-surface-muted text-text disabled:bg-surface-muted disabled:bg-none',
         outline:
           'bg-surface text-text inset-ring inset-ring-border disabled:bg-surface-muted disabled:bg-none',
@@ -199,7 +201,7 @@ export const iconButtonToggleVariants: VariantFn<IconButtonToggleVariantAxes> = 
       solid: '',
       soft: '',
       outline: '',
-      ghost: 'bg-bg-sunken disabled:bg-transparent',
+      ghost: 'bg-bg-sunken contrast-edge disabled:bg-transparent',
     },
   },
   defaultVariants: { variant: emphasisDefault.IconButton },

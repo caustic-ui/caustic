@@ -1,5 +1,5 @@
 import { cva } from 'class-variance-authority';
-import { regionFocusFrameClass } from '../../lib/region-focus.ts';
+import { clippedFocusClass, regionFocusFrameClass } from '../../lib/region-focus.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 
 type ScrollAreaVariantAxes = { scrollbar?: 'hover' | 'always' };
@@ -36,6 +36,7 @@ export const scrollAreaViewportVariants: VariantFn<ScrollAreaViewportVariantAxes
   [
     'min-h-0 min-w-0 overscroll-contain scroll-auto rounded-[inherit] outline-none focus-visible:shadow-none transition-[scrollbar-color] duration-quick ease-standard',
     WIDEN,
+    clippedFocusClass,
   ],
   {
     variants: {

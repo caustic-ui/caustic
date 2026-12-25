@@ -27,6 +27,11 @@ import { Input } from '../input/input.tsx';
 import { Progress } from '../progress/progress.tsx';
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.tsx';
 import { Switch } from '../switch/switch.tsx';
+import { CodeDiff, CodeDiffLine } from '../code-diff/code-diff.tsx';
+import { List, ListRow } from '../list/list.tsx';
+import { ListDescription, ListDescriptionRow } from '../list-description/list-description.tsx';
+import { SettingsList, SettingsRow } from '../settings-list/settings-list.tsx';
+import { Table } from '../table/table.tsx';
 import {
   Card,
   CardBody,
@@ -137,11 +142,71 @@ function CaseCard(props: CaseProps) {
   );
 }
 
+// Rows inside a surface: their text starts where the title starts, and the hover and selection fill reaches past it.
+const nestedRows = (flush = false) => (
+  <>
+    <ListDescription aria-label="Release">
+      <ListDescriptionRow term="Branch" copyValue="main">
+        main
+      </ListDescriptionRow>
+      <ListDescriptionRow term="Owner">Mina Kang</ListDescriptionRow>
+    </ListDescription>
+    <List aria-label="Region" selectionMode="single" defaultValue="seoul" rowSize="sm">
+      <ListRow itemValue="seoul" title="Seoul" />
+      <ListRow itemValue="tokyo" title="Tokyo" />
+    </List>
+    {!flush && (
+      <>
+        <SettingsList label="Alerts" size="sm">
+          <SettingsRow label="Weekly report">On</SettingsRow>
+          <SettingsRow label="Incidents">Off</SettingsRow>
+        </SettingsList>
+        <Table
+          fit="content"
+          size="sm"
+          columns={[
+            { key: 'name', header: 'Name' },
+            { key: 'runs', header: 'Runs', align: 'end' },
+          ]}
+          rows={[
+            { id: '1', name: 'Build', runs: '12' },
+            { id: '2', name: 'Test', runs: '48' },
+          ]}
+        />
+        <CodeDiff aria-label="Changes to run.ts" filename="run.ts">
+          <CodeDiffLine number={1}>const limit = 4;</CodeDiffLine>
+          <CodeDiffLine number={2} kind="add">
+            const retry = 2;
+          </CodeDiffLine>
+        </CodeDiff>
+      </>
+    )}
+  </>
+);
+
 export const fixture: Fixture = defineFixture({
   id: 'card',
   frame: (children) => <div className="w-320 max-w-full">{children}</div>,
   render: (props: CaseProps) => <CaseCard {...props} />,
   examples: {
+    'nested-rows': () => (
+      <div className="w-480 max-w-full">
+        <Card>
+          <CardHeader>
+            <CardHeading>
+              <CardTitle>Release</CardTitle>
+            </CardHeading>
+          </CardHeader>
+          <CardBody>{nestedRows()}</CardBody>
+        </Card>
+      </div>
+    ),
+    // A flush card has no inset, so its rows keep their own padding.
+    'nested-rows-flush': () => (
+      <div className="w-480 max-w-full">
+        <Card flush>{nestedRows(true)}</Card>
+      </div>
+    ),
     // A card in a list is the li itself: no wrapper element.
     'as-child': () => (
       <ul className="m-0 grid list-none gap-12 p-0">

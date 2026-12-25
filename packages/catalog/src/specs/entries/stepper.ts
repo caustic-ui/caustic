@@ -26,6 +26,7 @@ export const entry: CatalogEntryInput = defineEntry({
     "Pass live to show the app's own working mark on the current step; that mark moves only while the step is busy.",
   ],
   category: 'navigation',
+  jobs: ['show-steps'],
   props: {
     onStepClick:
       'Makes steps pressable, e.g. to reopen a finished step: each step (except those with clickable false) becomes a button. Without it steps stay read-only.',

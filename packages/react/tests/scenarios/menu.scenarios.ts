@@ -95,4 +95,25 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'a menu longer than the window stays inside it',
+    props: { inline: false, defaultOpen: true, rows: 40 },
+    steps: [],
+    expect: [{ inView: 'root' }, { inView: 'item', nth: 0 }],
+  },
+  {
+    name: 'End shows the last item of a menu longer than the window',
+    props: { inline: false, defaultOpen: true, rows: 40 },
+    steps: [{ do: 'press', key: 'End' }],
+    expect: [{ inView: 'root' }, { inView: 'item', nth: 44 }],
+  },
+  {
+    name: 'Home goes back to the first item that was scrolled away',
+    props: { inline: false, defaultOpen: true, rows: 40 },
+    steps: [
+      { do: 'press', key: 'End' },
+      { do: 'press', key: 'Home' },
+    ],
+    expect: [{ inView: 'item', nth: 0 }],
+  },
 ] satisfies Scenario[];

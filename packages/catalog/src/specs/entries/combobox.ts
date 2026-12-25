@@ -24,6 +24,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Options can carry a leading swatch, icon or tile, a description and a badge before you reach for renderOption.',
   ],
   category: 'form',
+  jobs: ['pick-one', 'filter'],
   labelRequired: true,
   props: {
     variant:

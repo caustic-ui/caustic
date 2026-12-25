@@ -20,6 +20,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Write the allowed formats and size limit inside the drop zone; a failed row says why and offers Remove.',
   ],
   category: 'form',
+  jobs: ['add-file'],
   labelRequired: true,
   props: {
     gap: 'Space between the dropzone and the list: auto 16, none 0, xs 4, sm 8, md 12, lg 16, xl 24.',

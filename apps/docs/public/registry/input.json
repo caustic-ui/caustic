@@ -3,7 +3,7 @@
   "id": "input",
   "kind": "component",
   "title": "input",
-  "version": "2.0.0-alpha.3",
+  "version": "2.0.0-alpha.4",
   "files": [
     {
       "path": "components/input/index.ts",

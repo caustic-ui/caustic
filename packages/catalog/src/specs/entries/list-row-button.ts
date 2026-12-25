@@ -32,11 +32,12 @@ export const entry: CatalogEntryInput = defineEntry({
     'Mark the current row with selected: it sets aria-current and keeps its fill under the pointer.',
   ],
   category: 'list',
+  jobs: ['go-to-place', 'quiet-action'],
   props: {
     icon: 'Lead icon or tile, in a 16px box.',
     lead: 'Lead content wider than an icon (a Badge, a kind chip): auto width, before the title and after any icon. Read by assistive tech.',
     children: 'The title. One line; a long title truncates with an ellipsis.',
-    meta: 'Small text after the title, tertiary.',
+    meta: 'Small text after the title, tertiary. One line; it truncates too.',
     value: 'Trailing value text, tertiary; does not shrink.',
     chevron: 'Trailing ChevronRight for a row that opens a deeper view.',
     selected:

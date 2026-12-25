@@ -30,9 +30,10 @@ export const fixture: Fixture = defineFixture({
       <SettingsList
         title="General"
         description="Window, theme and motion for this app."
+        className={typeof props.className === 'string' ? props.className : undefined}
         end={
           <Button variant="ghost" size="sm">
-            Reset
+            {typeof props.endLabel === 'string' ? props.endLabel : 'Reset'}
           </Button>
         }
         variant={pick(props.variant, SETTINGS_VARIANTS, 'surface')}
@@ -123,12 +124,40 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // The box of an inset button ends on the edge of the surface, which clips it: its focus band is inside its edge.
+    'inset-end': () => (
+      <SettingsList title="Account" size="sm">
+        <SettingsRow label="Password" description="Changed in May">
+          <Button variant="ghost" size="sm" inset="end">
+            Change
+          </Button>
+        </SettingsRow>
+      </SettingsList>
+    ),
     default: () => (
       <SettingsList title="Preferences" description="Application defaults.">
         <SettingsRow label="Auto-save" labelId="auto-save-ex">
           <Switch aria-labelledby="auto-save-ex" size="sm" defaultChecked />
         </SettingsRow>
       </SettingsList>
+    ),
+    // The end action does not fit beside the title, so it follows the description.
+    narrow: () => (
+      <div className="w-full max-w-popover-md">
+        <SettingsList
+          title="Connected accounts"
+          description="Used to sign in and to import projects."
+          end={
+            <Button variant="ghost" size="sm">
+              Add an account
+            </Button>
+          }
+        >
+          <SettingsRow label="Sync" labelId="narrow-sync-ex">
+            <Switch aria-labelledby="narrow-sync-ex" size="sm" />
+          </SettingsRow>
+        </SettingsList>
+      </div>
     ),
     readOnly: () => (
       <SettingsList title="Connection">

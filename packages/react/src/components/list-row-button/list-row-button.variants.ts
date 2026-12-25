@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { optionRowSize, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { rowFocusClass } from '../../lib/region-focus.ts';
 
 // ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 28, sm 32,
 // md 36, lg 40) and stays one line: the title truncates and the row never wraps.
@@ -23,7 +24,7 @@ const HOVER_IMAGE =
 const SELECTED =
   'data-[selected]:bg-fill-selected data-[selected]:hover:bg-fill-selected data-[selected]:active:bg-fill-selected';
 const SELECTED_IMAGE =
-  'data-[selected]:bg-[image:linear-gradient(var(--cs-color-fill-selected),var(--cs-color-fill-selected))] data-[selected]:hover:bg-[image:linear-gradient(var(--cs-color-fill-selected),var(--cs-color-fill-selected))] data-[selected]:active:bg-[image:linear-gradient(var(--cs-color-fill-selected),var(--cs-color-fill-selected))]';
+  'data-[selected]:contrast-selected data-[selected]:bg-[image:linear-gradient(var(--cs-color-fill-selected),var(--cs-color-fill-selected))] data-[selected]:hover:bg-[image:linear-gradient(var(--cs-color-fill-selected),var(--cs-color-fill-selected))] data-[selected]:active:bg-[image:linear-gradient(var(--cs-color-fill-selected),var(--cs-color-fill-selected))]';
 
 type ListRowButtonVariantAxes = {
   danger?: boolean;
@@ -36,7 +37,7 @@ type ListRowButtonVariantAxes = {
 export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
   [
     'group flex w-full min-w-0 cursor-pointer items-center text-start text-body outline-none transition-control',
-    'focus-visible:focus-ring',
+    rowFocusClass,
     'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled',
     '[&_svg]:shrink-0',
   ],
@@ -96,9 +97,9 @@ export const listRowIconVariants: VariantFn<ListRowIconVariantAxes> = cva(
 /** The title inherits the row ink. The trailing parts are tertiary and drop to text-disabled with the row. */
 export const listRowPartVariants = {
   lead: 'inline-flex shrink-0 items-center',
-  title: 'min-w-0 truncate font-medium text-balance',
-  titleFill: 'min-w-0 flex-1 truncate font-medium text-balance',
-  meta: 'min-w-0 flex-1 truncate text-small text-pretty text-text-tertiary group-data-[disabled]:text-text-disabled',
+  title: 'min-w-0 truncate font-medium',
+  titleFill: 'min-w-0 flex-1 truncate font-medium',
+  meta: 'min-w-0 flex-1 truncate text-small text-text-tertiary group-data-[disabled]:text-text-disabled',
   value: 'shrink-0 text-body text-text-tertiary group-data-[disabled]:text-text-disabled',
   chevron:
     'inline-flex size-icon-body shrink-0 items-center justify-center text-text-tertiary group-data-[disabled]:text-text-disabled [&_svg]:size-icon-body',

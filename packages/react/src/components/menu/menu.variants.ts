@@ -42,6 +42,13 @@ export function menuSurfaceVariants(props: MenuSurfaceProps = {}): string {
   });
 }
 
+/**
+ * The height of a floating Menu: never past the room the window leaves (Radix measures it), and the rest scrolls. The rows
+ * keep their height, and the row the keys move to stops at the surface padding (scroll-py-4), not on the edge.
+ */
+export const menuFloatingBound =
+  'max-h-(--radix-dropdown-menu-content-available-height) scroll-py-4 overflow-y-auto overscroll-contain *:shrink-0';
+
 type MenuHeadingVariantAxes = { caps?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /**
@@ -84,10 +91,10 @@ export const menuItemVariants: VariantFn<MenuItemVariantAxes> = cva(
   [
     // Item corner sm (8): concentric inside the md (14) surface with its 4px padding.
     'flex w-full min-w-0 cursor-pointer items-center rounded-sm text-left text-body outline-none transition-control',
-    'hover:bg-fill-hover data-[highlighted]:bg-fill-hover',
+    'hover:bg-fill-hover data-[highlighted]:bg-fill-hover data-[highlighted]:contrast-cursor',
     // No focus ring on items: focus follows the pointer, and the highlight fill already marks the active
     // item for keyboard users, so the ring is suppressed. Select options inherit this.
-    'focus-visible:bg-fill-hover focus-visible:shadow-none',
+    'focus-visible:bg-fill-hover focus-visible:contrast-cursor focus-visible:shadow-none',
     'data-[danger]:hover:bg-danger-wash data-[danger]:data-[highlighted]:bg-danger-wash data-[danger]:focus-visible:bg-danger-wash',
     'data-[selected]:not-data-[disabled]:bg-fill-selected data-[selected]:not-data-[disabled]:hover:bg-fill-selected data-[selected]:not-data-[disabled]:data-[highlighted]:bg-fill-selected',
     'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled data-[disabled]:data-[selected]:bg-surface-muted',

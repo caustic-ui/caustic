@@ -30,6 +30,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Localize forkLabel, mergeLabel, and BranchGraphFold label when translating the UI.',
   ],
   category: 'data',
+  jobs: ['list-events'],
   labelRequired: true,
   props: {
     'aria-label': 'Accessible name of the branch graph. Required.',

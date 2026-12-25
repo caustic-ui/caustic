@@ -44,7 +44,16 @@ export class Boundary extends Component<
   }
 }
 
-export function Page({ aside, children }: { aside?: ReactNode; children: ReactNode }): JSX.Element {
+export function Page({
+  aside,
+  wide = false,
+  children,
+}: {
+  aside?: ReactNode;
+  /** The whole page width, for drawings and grids of cards. */
+  wide?: boolean;
+  children: ReactNode;
+}): JSX.Element {
   if (aside) {
     return (
       <div className="mx-auto grid w-full min-w-0 max-w-page-lg grid-cols-[minmax(0,1fr)] items-start gap-section px-24 py-36 min-[900px]:px-page min-[900px]:py-48 min-[1280px]:grid-cols-[minmax(0,var(--cs-page-narrow))_var(--cs-shell-toc)] min-[1280px]:justify-between">
@@ -58,7 +67,9 @@ export function Page({ aside, children }: { aside?: ReactNode; children: ReactNo
     );
   }
   return (
-    <article className="mx-auto grid w-full min-w-0 max-w-page-narrow grid-cols-[minmax(0,1fr)] content-start gap-section px-24 py-36 min-[900px]:px-page min-[900px]:py-48">
+    <article
+      className={`mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-section px-24 py-36 min-[900px]:px-page min-[900px]:py-48 ${wide ? 'max-w-page-lg' : 'max-w-page-narrow'}`}
+    >
       {children}
     </article>
   );

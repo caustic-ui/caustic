@@ -23,6 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'Keep every tile of one grid the same kind: all with an icon or all with a caption.',
   ],
   category: 'form',
+  jobs: ['pick-one', 'pick-many'],
   labelRequired: true,
   parts: {
     ChoiceTilesItem:

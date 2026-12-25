@@ -11,6 +11,41 @@ export const sectionHeaderVariants: VariantFn<SectionHeaderVariantAxes> = cva('f
   defaultVariants: { divided: false },
 });
 
+type SectionHeaderLayoutAxes = { layout?: 'beside' | 'stacked' };
+
+/**
+ * The text and the action. The DOM order is always title, description, action.
+ * - beside: a grid that puts the action on the row of the title; the description runs under both.
+ * - stacked: the action follows the description. Also the layout of a header without an action. The second column holds
+ *   nothing: it counts the width of the action into the widest size of the header, so a parent as wide as its content can
+ *   grow back to the width where the action fits.
+ */
+export const sectionHeaderRow: VariantFn<SectionHeaderLayoutAxes> = cva(
+  'grid min-w-0 flex-1 gap-x-header-items',
+  {
+    variants: {
+      layout: {
+        // The action column has no least width, so a header never holds its parent open and always gets to stack.
+        beside: 'grid-cols-[1fr_minmax(0,max-content)] gap-y-title-desc',
+        stacked: 'grid-cols-[1fr_minmax(0,var(--section-header-action,0px))] gap-y-header-items',
+      },
+    },
+    defaultVariants: { layout: 'stacked' },
+  },
+);
+
+/** Eyebrow, title and description. Beside the action they are cells of the row's grid; only the title shares its row. */
+export const sectionHeaderText: VariantFn<SectionHeaderLayoutAxes> = cva('', {
+  variants: {
+    layout: {
+      beside:
+        'contents [&>*]:col-span-full [&>[data-slot=section-header-heading]]:col-span-1 [&>[data-slot=section-header-heading]]:col-start-1 [&>[data-slot=section-header-heading]]:self-center',
+      stacked: 'col-span-full flex min-w-0 flex-col gap-title-desc',
+    },
+  },
+  defaultVariants: { layout: 'stacked' },
+});
+
 /** The kicker: always muted (text-tertiary), uppercase caption type with widened Latin tracking (0em in Korean via tracking-kicker / .cs-caption). */
 export const sectionHeaderEyebrow: StaticVariantFn = cva(
   'cs-caption font-medium tracking-kicker text-text-tertiary',

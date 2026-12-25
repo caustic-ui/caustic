@@ -30,7 +30,7 @@ void describe('init --client', () => {
     for (const c of [
       'npx @caustic-ui/cli discover',
       'npx @caustic-ui/cli plan',
-      'Grammar Archetypes + category-grouped components',
+      'a pick for every slot',
       'npx @caustic-ui/cli prompt',
       'npx @caustic-ui/cli info',
       'npx @caustic-ui/cli find',

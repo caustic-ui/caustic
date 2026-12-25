@@ -25,6 +25,7 @@ export const entry: CatalogEntryInput = defineEntry({
     'A ghost icon button at the edge of a panel or header takes inset, so its glyph lines up with the content; never correct the offset with a negative margin.',
   ],
   category: 'primitive',
+  jobs: ['quiet-action'],
   labelRequired: true,
   props: {
     label: 'Accessible name; rendered as aria-label.',

@@ -1,7 +1,7 @@
 'use client';
 
 import { Slot } from '@radix-ui/react-slot';
-import { createElement, type ComponentProps, type ReactNode, type JSX } from 'react';
+import { createElement, useContext, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import {
@@ -51,6 +51,9 @@ export function Card({
   ...props
 }: CardProps): JSX.Element {
   const v = useContainerVariant('Card', variant, emphasisDefault.Card);
+  const outer = useContext(SurfaceScopeContext);
+  // A ghost card has no inset of its own, so its content keeps the one of the surface around it.
+  const scope = v === 'ghost' ? (outer ?? 'inset') : flush ? 'edge' : 'inset';
   const s = size ?? 'md';
   const cls = cardVariants({
     variant: v,
@@ -62,7 +65,7 @@ export function Card({
   });
   const Root = asChild ? Slot : 'div';
   return (
-    <SurfaceScopeContext value={true}>
+    <SurfaceScopeContext value={scope}>
       <Root
         data-slot="card"
         data-variant={v}

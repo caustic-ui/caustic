@@ -143,6 +143,29 @@ const LOADERS: Readonly<Record<string, () => Promise<LoadedPage>>> = {
       staticParams: () => data.componentIds.map((id) => ({ id })),
     };
   },
+  archetypes: () => import('./pages/archetypes.tsx').then((m) => ({ Page: m.ArchetypesPage })),
+  archetype: async () => {
+    const [ArchetypePage, data, DocsNotFoundPage] = await Promise.all([
+      import('./pages/archetypes.tsx').then((m) => m.ArchetypePage),
+      import('./archetype-data.ts'),
+      import('./pages/not-found.tsx').then((m) => m.DocsNotFoundPage),
+    ]);
+    return {
+      Page: ({ params }) =>
+        data.archetypeById(params.id ?? '') ? (
+          <ArchetypePage key={params.id ?? ''} id={params.id ?? ''} />
+        ) : (
+          <DocsNotFoundPage />
+        ),
+      meta: (params) => {
+        const found = data.archetypeById(params.id ?? '');
+        return found
+          ? { title: `${found.name} | Caustic`, description: found.summary }
+          : MISSING_META;
+      },
+      staticParams: () => data.archetypes.map((a) => ({ id: a.id })),
+    };
+  },
   'not-found': () => import('./pages/site/not-found.tsx').then((m) => ({ Page: m.NotFound })),
   'docs-not-found': () =>
     import('./pages/not-found.tsx').then((m) => ({ Page: m.DocsNotFoundPage })),

@@ -16,58 +16,64 @@ const recorder = (value: unknown) => {
   };
 };
 
+const themeNames = (count: number) => Array.from({ length: count }, (_, i) => `Theme ${i + 1}`);
+
 export const fixture: Fixture = defineFixture({
   id: 'menu',
   playgroundDefaults: { inline: true, open: true },
-  // Item-level props (selected, danger, disabled, onSelect) apply to the first MenuItem.
-  render: withParts(({ selected, danger, disabled, onSelect, icon: _i, end: _e, ...menu }) => (
-    <Menu
-      aria-label="Themes"
-      inline
-      defaultOpen
-      {...(menu.inline === false
-        ? {
-            trigger: (
-              <Button variant="soft" size="sm">
-                Themes
-              </Button>
-            ),
-          }
-        : {})}
-      {...menu}
-    >
-      <MenuGroup>
-        <MenuHeading>Themes</MenuHeading>
-        <MenuItem
-          selected={selected === true}
-          danger={danger === true}
-          disabled={disabled === true}
-          {...defined({ onSelect: recorder(onSelect) })}
-          icon={<Check />}
-          end="default"
-        >
-          Lagoon
+  // Item-level props (selected, danger, disabled, onSelect) apply to the first MenuItem. rows adds that many plain items.
+  render: withParts(
+    ({ selected, danger, disabled, onSelect, icon: _i, end: _e, rows, ...menu }) => (
+      <Menu
+        aria-label="Themes"
+        inline
+        defaultOpen
+        {...(menu.inline === false
+          ? {
+              trigger: (
+                <Button variant="soft" size="sm">
+                  Themes
+                </Button>
+              ),
+            }
+          : {})}
+        {...menu}
+      >
+        <MenuGroup>
+          <MenuHeading>Themes</MenuHeading>
+          <MenuItem
+            selected={selected === true}
+            danger={danger === true}
+            disabled={disabled === true}
+            {...defined({ onSelect: recorder(onSelect) })}
+            icon={<Check />}
+            end="default"
+          >
+            Lagoon
+          </MenuItem>
+          <MenuItem icon={<Moon />}>Lagoon Dark</MenuItem>
+          <MenuItem
+            icon={<Palette />}
+            end={
+              <>
+                <Kbd>⌘</Kbd>
+                <Kbd>3</Kbd>
+              </>
+            }
+          >
+            Orbit Brand
+          </MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuItem icon={<WandSparkles />}>Generate from prompt…</MenuItem>
+        <MenuItem danger icon={<Trash2 />}>
+          Delete theme
         </MenuItem>
-        <MenuItem icon={<Moon />}>Lagoon Dark</MenuItem>
-        <MenuItem
-          icon={<Palette />}
-          end={
-            <>
-              <Kbd>⌘</Kbd>
-              <Kbd>3</Kbd>
-            </>
-          }
-        >
-          Orbit Brand
-        </MenuItem>
-      </MenuGroup>
-      <MenuSeparator />
-      <MenuItem icon={<WandSparkles />}>Generate from prompt…</MenuItem>
-      <MenuItem danger icon={<Trash2 />}>
-        Delete theme
-      </MenuItem>
-    </Menu>
-  )),
+        {typeof rows === 'number' &&
+          themeNames(rows).map((name) => <MenuItem key={name}>{name}</MenuItem>)}
+      </Menu>
+    ),
+  ),
   examples: {
     // Radio and checkbox items draw their own trailing check; an unchosen item keeps an empty box.
     checkable: () => (
@@ -125,6 +131,21 @@ export const fixture: Fixture = defineFixture({
           </MenuItem>
         </Menu>
       </>
+    ),
+    // Longer than most windows: the surface stays 8px inside the window and scrolls, and the keys keep the active item in view.
+    long: () => (
+      <Menu
+        aria-label="Themes"
+        trigger={
+          <Button variant="soft" size="sm">
+            All themes
+          </Button>
+        }
+      >
+        {themeNames(40).map((name) => (
+          <MenuItem key={name}>{name}</MenuItem>
+        ))}
+      </Menu>
     ),
     description: () => (
       <Menu aria-label="Permission mode" inline defaultOpen>

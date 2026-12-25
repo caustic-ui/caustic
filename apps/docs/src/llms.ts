@@ -15,7 +15,15 @@ export interface LlmsPage {
 }
 
 /** The section of each page, in the order the sections are written. Markdown is the list of markdown endpoints. */
-const SECTIONS = ['Start', 'Markdown', 'Docs', 'Foundations', 'Components', 'Site'] as const;
+const SECTIONS = [
+  'Start',
+  'Markdown',
+  'Docs',
+  'Foundations',
+  'Archetypes',
+  'Components',
+  'Site',
+] as const;
 type Section = (typeof SECTIONS)[number];
 
 /** Route ids with a section of their own. Any other docs page is listed under Docs, any other page under Site. */
@@ -23,6 +31,8 @@ const SECTION_OF: Readonly<Record<string, Section>> = {
   install: 'Start',
   agents: 'Start',
   foundation: 'Foundations',
+  archetypes: 'Archetypes',
+  archetype: 'Archetypes',
   component: 'Components',
 };
 
