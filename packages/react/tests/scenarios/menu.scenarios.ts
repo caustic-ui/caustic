@@ -95,4 +95,28 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'a menu longer than the window stays inside it',
+    props: { inline: false, defaultOpen: true, rows: 40 },
+    steps: [],
+    expect: [{ inView: 'root' }, { inView: 'item', nth: 0 }],
+  },
+  {
+    name: 'End shows the last item of a menu longer than the window',
+    props: { inline: false, defaultOpen: true, rows: 40 },
+    steps: [{ do: 'press', key: 'End' }],
+    expect: [{ inView: 'root' }, { inView: 'item', nth: 44 }],
+  },
+  {
+    name: 'ArrowUp goes back up through the items that were scrolled away',
+    props: { inline: false, defaultOpen: true, rows: 40 },
+    steps: [
+      { do: 'press', key: 'End' },
+      ...Array.from({ length: 43 }, () => ({ do: 'press' as const, key: 'ArrowUp' })),
+    ],
+    expect: [
+      { inView: 'item', nth: 1 },
+      { slot: 'root', attr: { 'data-state': 'open' } },
+    ],
+  },
 ] satisfies Scenario[];

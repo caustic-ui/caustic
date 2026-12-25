@@ -657,6 +657,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-floating",
         "lib-merge-refs",
         "lib-portal-container",
         "number-field",
@@ -719,6 +720,7 @@
       "registryDependencies": [
         "field",
         "hook-use-controllable-state",
+        "hook-use-key-reveal",
         "icons",
         "input",
         "lib-cn",
@@ -726,6 +728,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-field-face",
+        "lib-floating",
         "lib-merge-refs",
         "lib-portal-container",
         "menu",
@@ -886,6 +889,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-field-face",
+        "lib-floating",
         "lib-portal-container",
         "picker-trigger"
       ]
@@ -1216,6 +1220,16 @@
       "title": "hooks/use-indicator.ts",
       "files": [
         "hooks/use-indicator.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
+      "id": "hook-use-key-reveal",
+      "kind": "lib",
+      "title": "hooks/use-key-reveal.ts",
+      "files": [
+        "hooks/use-key-reveal.ts"
       ],
       "dependencies": {},
       "registryDependencies": []
@@ -1613,6 +1627,16 @@
       ]
     },
     {
+      "id": "lib-floating",
+      "kind": "lib",
+      "title": "lib/floating.ts",
+      "files": [
+        "lib/floating.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "lib-gradient-math",
       "kind": "lib",
       "title": "lib/gradient-math.ts",
@@ -1857,6 +1881,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-floating",
         "lib-motion",
         "lib-motion-presets",
         "lib-portal-container",
@@ -2151,6 +2176,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-floating",
         "lib-portal-container",
         "lib-surface-scope",
         "lib-tone-scope"
@@ -2678,7 +2704,9 @@
       },
       "registryDependencies": [
         "combobox",
+        "hook-use-key-reveal",
         "lib-cn",
+        "lib-floating",
         "lib-portal-container",
         "menu"
       ]

@@ -31975,7 +31975,8 @@
         }
       ],
       "guidance": [
-        "Destructive items sit last, below a separator, and name the outcome (Delete theme)."
+        "Destructive items sit last, below a separator, and name the outcome (Delete theme).",
+        "A menu longer than the window scrolls inside it. When people must scroll to find an item, group the items or use a searchable list."
       ],
       "labelRequired": false,
       "import": "import { Menu, MenuItem, MenuHeading, MenuGroup, MenuSeparator } from '@caustic-ui/react';",
@@ -32051,7 +32052,7 @@
           "type": "'top' | 'bottom'",
           "default": "bottom",
           "required": false,
-          "description": "Side of the trigger. Flips when there is no room.",
+          "description": "Side of the trigger. Flips when there is no room. A menu longer than the room on that side stays 8px inside the window and scrolls.",
           "values": [
             "top",
             "bottom"
@@ -32139,7 +32140,7 @@
             "type": "'top' | 'bottom'",
             "default": "bottom",
             "required": false,
-            "description": "Side of the trigger. Flips when there is no room.",
+            "description": "Side of the trigger. Flips when there is no room. A menu longer than the room on that side stays 8px inside the window and scrolls.",
             "values": [
               "top",
               "bottom"
@@ -32374,7 +32375,7 @@
       "keyboard": {
         "ArrowDown": "highlight the next item (wraps)",
         "ArrowUp": "highlight the previous item (wraps)",
-        "Home": "highlight the first item",
+        "Home": "highlight the first item (the list scrolls to the highlighted item)",
         "End": "highlight the last item",
         "a–z": "typeahead: highlight the next item whose label starts with the typed text",
         "Enter": "activate the highlighted item",
@@ -32420,6 +32421,11 @@
           "id": "select-and-menu",
           "title": "Select and menu",
           "code": "<>\n  <PickerTrigger\n    open\n    aria-haspopup=\"menu\"\n    trailing={<PickerTriggerChevron />}\n    leading={\n      <Badge token size=\"sm\" swatch=\"var(--cs-color-category-blue)\">\n        lagoon\n      </Badge>\n    }\n  >\n    Theme\n  </PickerTrigger>\n  <Menu aria-label=\"Themes\" inline defaultOpen>\n    <MenuGroup>\n      <MenuHeading>Themes</MenuHeading>\n      <MenuItem selected icon={<Check />} end=\"default\">\n        Lagoon\n      </MenuItem>\n      <MenuItem icon={<Moon />}>Lagoon Dark</MenuItem>\n      <MenuItem\n        data-highlighted=\"\"\n        icon={<Palette />}\n        end={\n          <>\n            <Kbd>⌘</Kbd>\n            <Kbd>3</Kbd>\n          </>\n        }\n      >\n        Orbit Brand\n      </MenuItem>\n    </MenuGroup>\n    <MenuSeparator />\n    <MenuItem icon={<WandSparkles />}>Generate from prompt…</MenuItem>\n    <MenuItem danger icon={<Trash2 />}>\n      Delete theme\n    </MenuItem>\n  </Menu>\n</>"
+        },
+        {
+          "id": "long",
+          "title": "Long",
+          "code": "const themeNames = (count: number) => Array.from({ length: count }, (_, i) => `Theme ${i + 1}`);\n\n<Menu\n  aria-label=\"Themes\"\n  trigger={\n    <Button variant=\"soft\" size=\"sm\">\n      All themes\n    </Button>\n  }\n>\n  {themeNames(40).map((name) => (\n    <MenuItem key={name}>{name}</MenuItem>\n  ))}\n</Menu>"
         },
         {
           "id": "description",

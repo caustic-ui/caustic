@@ -18064,7 +18064,8 @@
         }
       ],
       "guidance": [
-        "Destructive items sit last, below a separator, and name the outcome (Delete theme)."
+        "Destructive items sit last, below a separator, and name the outcome (Delete theme).",
+        "A menu longer than the window scrolls inside it. When people must scroll to find an item, group the items or use a searchable list."
       ],
       "labelRequired": false,
       "flags": {
@@ -18170,7 +18171,7 @@
             "type": "'top' | 'bottom'",
             "default": "bottom",
             "required": false,
-            "description": "Side of the trigger. Flips when there is no room.",
+            "description": "Side of the trigger. Flips when there is no room. A menu longer than the room on that side stays 8px inside the window and scrolls.",
             "values": [
               "top",
               "bottom"

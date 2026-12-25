@@ -12,6 +12,8 @@ import {
 } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
+import { useKeyReveal } from '../../hooks/use-key-reveal.ts';
+import { EDGE_GAP } from '../../lib/floating.ts';
 import {
   comboboxBadgeVariants,
   comboboxDescriptionVariants,
@@ -170,6 +172,7 @@ export function SuggestionList({
   const shown = open && (!empty || hasEmpty || hasNotice || hasFooter);
 
   // Latest values for the native key listener, so it is attached once per field and never stale.
+  const { byKey, byPointer, activeRef } = useKeyReveal();
   const live = useRef({
     flatOptions,
     activeIndex,
@@ -217,10 +220,12 @@ export function SuggestionList({
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (now.flatOptions.length === 0) return;
         swallow();
+        byKey();
         now.onActiveIndexChange(step(now.activeIndex, e.key === 'ArrowDown' ? 1 : -1));
       } else if (e.key === 'Home' || e.key === 'End') {
         if (now.flatOptions.length === 0) return;
         swallow();
+        byKey();
         now.onActiveIndexChange(firstEnabled(e.key === 'End'));
       } else if (e.key === 'Enter' || e.key === 'Tab') {
         // Shift+Enter (new line), Meta/Ctrl+Enter (send) and Shift+Tab (focus back) belong to the field.
@@ -238,7 +243,7 @@ export function SuggestionList({
     // handlers (a Composer's Enter to send).
     field.addEventListener('keydown', onKey);
     return () => field.removeEventListener('keydown', onKey);
-  }, [anchor]);
+  }, [anchor, byKey]);
 
   if (!shown) return null;
 
@@ -248,6 +253,7 @@ export function SuggestionList({
     return (
       <button
         key={o.value}
+        ref={active ? activeRef : undefined}
         id={`${listId}-option-${i}`}
         type="button"
         role="option"
@@ -260,6 +266,7 @@ export function SuggestionList({
         className={cn('group', menuItemVariants({ size: 'md' }), comboboxOptionVariants())}
         onMouseDown={(e) => e.preventDefault()}
         onMouseMove={() => {
+          byPointer();
           if (!off && !active) onActiveIndexChange(i);
         }}
         onClick={() => {
@@ -298,7 +305,7 @@ export function SuggestionList({
           side={side}
           align="start"
           sideOffset={8}
-          collisionPadding={8}
+          collisionPadding={EDGE_GAP}
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
           onInteractOutside={(e) => {
@@ -307,7 +314,7 @@ export function SuggestionList({
           }}
           className={cn(
             menuSurfaceVariants(),
-            'z-60 max-h-(--radix-popover-content-available-height) w-[var(--radix-popover-trigger-width)] origin-(--radix-popover-content-transform-origin) overflow-y-auto',
+            'z-60 max-h-(--radix-popover-content-available-height) w-[var(--radix-popover-trigger-width)] origin-(--radix-popover-content-transform-origin) scroll-py-4 overflow-y-auto overscroll-contain',
             className,
           )}
         >

@@ -42,6 +42,13 @@ export function menuSurfaceVariants(props: MenuSurfaceProps = {}): string {
   });
 }
 
+/**
+ * The height of a floating Menu: never past the room the window leaves (Radix measures it), and the rest scrolls. The rows
+ * keep their height, and the row the keys move to stops at the surface padding (scroll-py-4), not on the edge.
+ */
+export const menuFloatingBound =
+  'max-h-(--radix-dropdown-menu-content-available-height) scroll-py-4 overflow-y-auto overscroll-contain *:shrink-0';
+
 type MenuHeadingVariantAxes = { caps?: boolean; size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 /**

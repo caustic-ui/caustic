@@ -19,6 +19,7 @@ import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { defined } from '../../lib/defined.ts';
+import { EDGE_GAP } from '../../lib/floating.ts';
 import { AnimatePresence, motion, motionStyle, useIsPresent } from '../../lib/motion.ts';
 import {
   surfaceItemVariantsOf,
@@ -32,6 +33,7 @@ import {
   menuCheckVariants,
   menuDescriptionVariants,
   menuEndVariants,
+  menuFloatingBound,
   menuHeadingVariants,
   menuIconVariants,
   menuTextVariants,
@@ -193,6 +195,7 @@ export function Menu({
                   side={side}
                   align={align}
                   sideOffset={6}
+                  collisionPadding={EDGE_GAP}
                   {...props}
                 >
                   <motion.div
@@ -203,6 +206,7 @@ export function Menu({
                     exit="gone"
                     className={cn(
                       surface,
+                      menuFloatingBound,
                       'z-60 flex flex-col gap-4 origin-(--radix-dropdown-menu-content-transform-origin)',
                       className,
                     )}
