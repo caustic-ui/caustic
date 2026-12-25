@@ -1300,6 +1300,10 @@
       ],
       "consider": [
         {
+          "id": "switcher",
+          "when": "people compare two to four cards part by part, such as plans, so the parts have to line up"
+        },
+        {
           "id": "bento-grid",
           "when": "cells span multiple columns or rows in an asymmetric dashboard tray"
         },
@@ -4264,6 +4268,10 @@
         "aspect-frame"
       ],
       "consider": [
+        {
+          "id": "auto-grid",
+          "when": "the cards are a gallery that wraps to more rows, and nobody compares them part by part"
+        },
         {
           "id": "split-layout",
           "when": "arranging two asymmetric page columns with sticky behaviour keyed to viewport breakpoints"

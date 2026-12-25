@@ -144,6 +144,11 @@ void describe('caustic mcp', () => {
     for (const key of ['layout', 'blueprint', 'method', 'standsIn'])
       assert.ok(field(offer.data, key), key);
     assert.doesNotMatch(offer.body, /sampleQueries/);
+    const options = await call('component_info', { id: 'pinned-footer-comparison-grid' });
+    const composed = await call('compose_archetypes', { ids: ['pinned-footer-comparison-grid'] });
+    const planned = await call('plan', { requirement: 'compare plans side by side' });
+    for (const { body } of [options, composed, planned])
+      assert.match(body, /alignParts and threshold=[\s\S]*"use":\s*"switcher"/);
 
     const bad = await call('component_info', { id: 'nope-nope' });
     assert.equal(bad.isError, true);

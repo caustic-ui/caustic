@@ -17,8 +17,11 @@ export { toIndexArchetype } from './specs/agent-index.ts';
 export {
   JOB_CHOICES,
   JOB_WITHOUT_COMPONENT,
+  LAYOUT_COMPONENT_HOW,
   componentChoices,
+  layoutAround,
   layoutComponent,
+  layoutComponents,
   type JobChoice,
 } from './specs/component-choices.ts';
 export * from './generated/rules/predicates.ts';

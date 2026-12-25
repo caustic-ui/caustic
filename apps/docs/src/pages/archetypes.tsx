@@ -23,6 +23,7 @@ import {
   archetypeById,
   archetypes,
   countWords,
+  groupsOf,
   picksOf,
   placesOf,
   slotsIn,
@@ -334,6 +335,34 @@ function SlotTable({ archetype: a }: { archetype: UnitArchetype }): JSX.Element 
   );
 }
 
+/** What builds the groups around the slots; the rest is plain flex or grid. */
+function BuiltWith({ archetype: a }: { archetype: UnitArchetype }): JSX.Element | null {
+  const groups = groupsOf(a);
+  if (groups.length === 0) return null;
+  return (
+    <div className="grid gap-8 font-ui text-body text-text-secondary">
+      <p className="m-0">
+        <span className="font-medium text-text">Built with</span>{' '}
+        {groups.map(({ id, name }, i) => (
+          <span key={id}>
+            {i > 0 ? ', ' : ''}
+            <a href={hrefFor.component(id)} className={LINK}>
+              {name}
+            </a>
+          </span>
+        ))}
+      </p>
+      {groups.map(({ id, name, how }) =>
+        how ? (
+          <p key={id} className="m-0 max-w-measure-prose text-small text-pretty">
+            {name} with {how}.
+          </p>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
 const CASE_NAMES = {
   few: 'Little content',
   many: 'A lot of content',
@@ -544,6 +573,7 @@ export function ArchetypePage({ id }: { id: string }): JSX.Element | null {
         </div>
       </div>
       <Drawing archetype={a} />
+      <BuiltWith archetype={a} />
       <Section
         id="slots"
         title="Slots"

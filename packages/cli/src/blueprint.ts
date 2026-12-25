@@ -2,8 +2,10 @@
 // to put there, why, what else fits, and what stays when it is empty. `plan`, `compose` and `show` print the same tree.
 import {
   JOB_WITHOUT_COMPONENT,
+  LAYOUT_COMPONENT_HOW,
   componentChoices,
   componentsFor,
+  layoutAround,
   layoutComponent,
   placementProblems,
   slotCandidates,
@@ -153,7 +155,8 @@ function boxLook(node: UnitLayout<AnyFill>): { classes: string[]; notes: string[
   };
 }
 
-function groupLook(node: Exclude<UnitLayout<AnyFill>, { kind: 'slot' }>) {
+function groupLook(node: Exclude<UnitLayout<AnyFill>, { kind: 'slot' }>, use: string | undefined) {
+  const how = use === undefined ? undefined : LAYOUT_COMPONENT_HOW[use];
   const box = boxLook(node);
   const collapse = node.kind === 'split' || node.kind === 'grid' ? node.collapseBelow : undefined;
   const narrow =
@@ -176,7 +179,9 @@ function groupLook(node: Exclude<UnitLayout<AnyFill>, { kind: 'slot' }>) {
     ],
     notes: [
       ...(node.kind === 'split' ? [`columns ${node.tracks}`] : []),
-      ...(node.kind === 'grid'
+      // What the component is told replaces the widths of the columns, which it does not take.
+      ...(how ? [how] : []),
+      ...(node.kind === 'grid' && !how
         ? [
             'count' in node.columns
               ? `${node.columns.count} columns`
@@ -261,9 +266,8 @@ function buildNode(
   const known = (id: string | undefined) => (id && set.catalog.components[id] ? id : undefined);
   const use = known(layoutComponent(host, node, { outer, inside: around }));
   if (node.kind !== 'slot') {
-    const look = groupLook(node);
-    // Only the shell does the work of the groups in it.
-    const inside = use === 'app-shell' || around === 'app-shell' ? 'app-shell' : undefined;
+    const look = groupLook(node, use);
+    const inside = layoutAround(use, around);
     return {
       layout: node.kind,
       ...(node.id === undefined ? {} : { id: node.id }),

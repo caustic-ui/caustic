@@ -5,11 +5,12 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { jobsByComponent, slotCandidates, slotsOf } from '@caustic-ui/catalog';
+import { jobsByComponent, layoutComponents, slotCandidates, slotsOf } from '@caustic-ui/catalog';
 import { ARCHETYPE_UNITS, coreArchetypes, runCompose } from '../src/archetypes.ts';
 import {
   blueprintOf,
   type Blueprint,
+  type BlueprintGroup,
   type BlueprintNode,
   type BlueprintSlot,
 } from '../src/blueprint.ts';
@@ -42,6 +43,16 @@ function slotsIn(node: BlueprintNode): BlueprintSlot[] {
   if ('layout' in node) return node.children.flatMap(slotsIn);
   return [node, ...(node.inside ? slotsIn(node.inside) : [])];
 }
+/** The groups a component builds, with what is said about them. */
+const groups = (blueprints: readonly Blueprint[], component: string) => {
+  const walk = (n: BlueprintNode): BlueprintGroup[] =>
+    'layout' in n
+      ? [...(n.use === component ? [n] : []), ...n.children.flatMap(walk)]
+      : n.inside
+        ? walk(n.inside)
+        : [];
+  return blueprints.flatMap((b) => walk(b.layout));
+};
 const slot = (blueprints: readonly Blueprint[], id: string): BlueprintSlot => {
   const found = blueprints.flatMap((b) => slotsIn(b.layout)).find((s) => s.slot === id);
   assert.ok(found, `a slot ${id}`);
@@ -363,12 +374,61 @@ void describe('the picks for a slot', () => {
     assert.deepEqual(uses('contextual-product-shell'), ['app-shell']);
     assert.ok(uses('master-detail-split').includes('split-layout'));
     assert.ok(uses('concentric-bento-tray').includes('bento-grid'));
-    assert.ok(uses('pinned-footer-comparison-grid').includes('auto-grid'));
+    assert.ok(uses('recessed-metric-well').includes('auto-grid'));
     assert.ok(uses('pinned-footer-comparison-grid').includes('page-container'));
+    for (const a of catalog.archetypes)
+      assert.deepEqual(
+        [...new Set(uses(a.id))],
+        layoutComponents(a),
+        `${a.id}: the docs name the same`,
+      );
     const inFrame = runCompose(core, {
       ids: ['contextual-product-shell', 'recessed-metric-well'],
     }).layout.find((b) => b.id === 'recessed-metric-well');
     assert.equal(inFrame?.use, undefined, 'the frame gives the width');
+  });
+});
+
+void describe('options that are compared part by part', () => {
+  const id = 'pinned-footer-comparison-grid';
+
+  void it('stand in a Switcher that lines up their parts, in plan, show and compose', () => {
+    const a = catalog.archetypes.find((x) => x.id === id);
+    assert.ok(a);
+    const answers = [
+      plan('compare plans side by side').layout,
+      runCompose(core, { ids: [id] }).layout,
+      [blueprintOf(core, a)],
+    ];
+    for (const layout of answers) {
+      const [group, ...others] = groups(layout, 'switcher');
+      assert.ok(group);
+      assert.equal(others.length, 0);
+      assert.match(group.notes.join('; '), /alignParts and threshold="lg"/);
+      assert.doesNotMatch(group.notes.join('; '), /columns at least/);
+      assert.equal(groups(layout, 'auto-grid').length, 0);
+    }
+    assert.ok(plan('compare plans side by side').components.includes('switcher'));
+  });
+
+  void it('are the only grids that change: figures, tiles and links keep theirs', () => {
+    const changed = catalog.archetypes.filter((a) => layoutComponents(a).includes('switcher'));
+    assert.deepEqual(
+      changed.map((a) => a.id),
+      [id],
+    );
+    // One more thing in the grid, or a fifth option, and it is a grid again.
+    const a = catalog.archetypes.find((x) => x.id === id);
+    assert.ok(a?.unit === 'section' && a.layout.kind === 'stack');
+    const grid = a.layout.children.find((c) => c.kind === 'grid');
+    assert.ok(grid?.kind === 'grid');
+    const [peers] = grid.children;
+    assert.ok(peers.kind === 'slot' && peers.count);
+    const builtWith = (children: typeof grid.children) =>
+      layoutComponents({ ...a, layout: { ...grid, children } }).at(-1);
+    assert.equal(builtWith([peers]), 'switcher');
+    assert.equal(builtWith([{ ...peers, count: { ...peers.count, max: 5 } }]), 'auto-grid');
+    assert.equal(builtWith([peers, { ...peers, id: 'one-more', span: 3 }]), 'auto-grid');
   });
 });
 

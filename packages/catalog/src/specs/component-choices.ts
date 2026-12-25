@@ -5,6 +5,7 @@ import type {
   ComponentJob,
   UnitArchetype,
   UnitLayout,
+  UnitSlot,
 } from '../generated/grammar/units/types.ts';
 
 export interface JobChoice {
@@ -186,6 +187,29 @@ export function componentChoices(
 }
 
 /**
+ * Two to four of the same module in one row, held against each other part by part: the options of a comparison. A gallery,
+ * a row of figures or a grid with something else in it is not one, and neither is a place that may hold five.
+ */
+const comparesPeers = (a: UnitArchetype, children: readonly UnitLayout<AnyFill>[]): boolean => {
+  const [peers, ...others] = children;
+  if (a.family !== 'comparison' || others.length > 0 || peers?.kind !== 'slot') return false;
+  const { count, takes }: UnitSlot<AnyFill> = peers;
+  return (
+    takes.every((f) => f.take === 'module') &&
+    count !== undefined &&
+    count.min >= 2 &&
+    count.max !== undefined &&
+    count.max <= 4
+  );
+};
+
+/** How to set a layout component that its id alone does not say. */
+export const LAYOUT_COMPONENT_HOW: Readonly<Record<string, string>> = {
+  switcher:
+    'alignParts and threshold="lg": one row, one column when narrow; the items are its direct children, and every item has the same 2 to 6 parts as direct children, in the same order',
+};
+
+/**
  * The layout component that builds a group or a scrolling place, or undefined when plain flex or grid does it. `outer`:
  * the outermost box of the archetype. `inside`: the layout component around it, which may already do its part.
  */
@@ -205,7 +229,8 @@ export function layoutComponent(
   if (node.kind === 'split') return node.children.length === 2 ? 'split-layout' : undefined;
   if (node.kind === 'grid') {
     if (node.flow === 'masonry') return 'masonry-grid';
-    return node.flow === 'bento' || node.border === 'concentric-tray' ? 'bento-grid' : 'auto-grid';
+    if (node.flow === 'bento' || node.border === 'concentric-tray') return 'bento-grid';
+    return comparesPeers(a, node.children) ? 'switcher' : 'auto-grid';
   }
   if (node.ownScroll) return 'scroll-area';
   const titled =
@@ -216,4 +241,29 @@ export function layoutComponent(
       (c) => c.kind === 'slot' && c.takes.some((f) => f.take === 'text' && f.job === 'title'),
     );
   return titled ? 'section-header' : undefined;
+}
+
+/** What is around the parts of a group: the shell does the work of everything in it, any other component only its own. */
+export const layoutAround = (
+  use: string | undefined,
+  around: string | undefined,
+): string | undefined => (use === 'app-shell' || around === 'app-shell' ? 'app-shell' : undefined);
+
+/** Every layout component of an archetype that stands on its own, from the outermost box in, no repeats. */
+export function layoutComponents(a: UnitArchetype): string[] {
+  const walk = (
+    node: UnitLayout<AnyFill>,
+    outer: boolean,
+    around: string | undefined,
+  ): string[] => {
+    const use = layoutComponent(a, node, { outer, inside: around });
+    const inner = node.kind === 'slot' ? [] : node.children;
+    return [
+      ...(use ? [use] : []),
+      ...inner.flatMap((c) => walk(c, false, layoutAround(use, around))),
+    ];
+  };
+  // A section on a page of its own gets its width there; in a frame the frame gives it.
+  const page = a.unit === 'section' && a.pageWidth !== 'full' ? ['page-container'] : [];
+  return [...new Set([...page, ...walk(a.layout, true, undefined)])];
 }
