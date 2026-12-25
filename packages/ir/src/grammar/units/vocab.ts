@@ -47,6 +47,10 @@ export type SlotEmphasis = (typeof SLOT_EMPHASES)[number];
 export const BOX_RUNGS = ['ghost', 'soft'] as const;
 export type BoxRung = (typeof BOX_RUNGS)[number];
 
+/**
+ * What draws the edge of a box. A divider on a box without an inset of its own has the divider space on both sides of its
+ * line, whatever the gap of the stack around it (BL3).
+ */
 export const BOX_BORDERS = [
   'none',
   'hairline',

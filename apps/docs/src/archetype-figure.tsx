@@ -640,6 +640,14 @@ interface NodeProps {
 const holdsFocal = (node: LayoutNode): boolean =>
   node.kind === 'slot' ? node.emphasis === 'focal' : node.children.some(holdsFocal);
 
+/** The space on each side of the line of a box without an inset of its own, whatever the gap of its stack. */
+const ruleSpace = (named: boolean): string => `max(${space('divider')}, ${named ? '16px' : '7px'})`;
+const needsRuleSpace = (node: GroupNode, child: LayoutNode): boolean =>
+  node.kind === 'stack' &&
+  node.gap !== 'divider' &&
+  child.border === 'divider-top' &&
+  child.pad === undefined;
+
 /** Ink bars have no line height and captions need room, so parts that stand apart never touch. */
 function gapOf(node: GroupNode, named: boolean): string {
   const loose = node.kind === 'stack' && node.children.every((c) => c.kind === 'slot');
@@ -692,15 +700,27 @@ function Node({
       style={{ ...box.style, gap: inner, ...(tracks && { '--tracks': tracks }) }}
     >
       {node.children.map((child, i) => {
+        const key = child.id ?? `${child.kind}-${String(i)}`;
+        const ruled = needsRuleSpace(node, child);
         const part = (
           <Node
-            key={child.id ?? `${child.kind}-${String(i)}`}
+            key={key}
             host={host}
             node={child}
-            gap={inner}
+            gap={ruled ? ruleSpace(scene.named) : inner}
             scene={{ ...scene, parent: node.kind }}
           />
         );
+        if (ruled)
+          return (
+            <div
+              key={key}
+              className={`flex min-w-0 flex-col ${child.kind === 'slot' && child.atEnd ? 'mt-auto' : ''}`}
+              style={{ paddingTop: `calc(${ruleSpace(scene.named)} - ${inner})` }}
+            >
+              {part}
+            </div>
+          );
         if (node.kind !== 'split') return part;
         // A pane draws its line on the edge it shares with the part that leads.
         const leads = holdsFocal(child);
@@ -711,7 +731,7 @@ function Node({
           : '';
         return (
           <div
-            key={child.id ?? `${child.kind}-${String(i)}`}
+            key={key}
             className={`grid min-h-0 min-w-0 border-border ${line} ${focalOnly && !leads ? '@max-[36rem]/fig:hidden' : ''}`}
           >
             {part}

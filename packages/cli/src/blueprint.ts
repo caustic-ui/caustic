@@ -128,10 +128,25 @@ const BORDER = {
   'divider-bottom': 'border-b border-border-subtle',
 };
 
-function boxLook(node: UnitLayout<AnyFill>): { classes: string[]; notes: string[] } {
+/** What stands around a node inside its archetype. */
+interface Within {
+  /** The outermost box of the archetype. */
+  outer?: boolean;
+  /** The layout component around it. */
+  use?: string | undefined;
+  /** The gap of the stack it stands in. */
+  gap?: NonNullable<UnitLayout<AnyFill>['pad']>;
+}
+
+function boxLook(
+  node: UnitLayout<AnyFill>,
+  { gap }: Within,
+): { classes: string[]; notes: string[] } {
   const { surface, border } = node;
   const repeats = node.kind === 'slot' && node.count !== undefined && node.count.typical > 1;
   const ruled = border === 'divider-top' || border === 'divider-bottom';
+  // A line has no inside: the divider space stands on both sides of it (BL3), also in a stack with a narrower gap.
+  const spaced = border === 'divider-top' && !repeats && gap !== undefined && !node.pad;
   return {
     classes: [
       ...(surface && surface !== 'bg-bg' && node.rung !== 'ghost' ? [surface] : []),
@@ -140,6 +155,7 @@ function boxLook(node: UnitLayout<AnyFill>): { classes: string[]; notes: string[
       ...(border && border !== 'none' && border !== 'concentric-tray' && !(ruled && repeats)
         ? [BORDER[border]]
         : []),
+      ...(spaced ? ['pt-divider'] : []),
       ...(node.measure && node.measure !== 'none' ? [`max-w-${node.measure}`] : []),
       ...(node.grow ? ['flex-1'] : []),
       ...(node.sticky ? ['sticky'] : []),
@@ -148,6 +164,7 @@ function boxLook(node: UnitLayout<AnyFill>): { classes: string[]; notes: string[
     ],
     notes: [
       ...(ruled && repeats ? ['a hairline between the items'] : []),
+      ...(spaced && gap !== 'divider' ? ['the same divider space above its hairline'] : []),
       ...(border === 'concentric-tray' ? ['a tray that hugs its tiles'] : []),
       ...(node.ownScroll ? ['scrolls by itself'] : []),
       ...(node.typography ? [`type ${node.typography}`] : []),
@@ -155,9 +172,13 @@ function boxLook(node: UnitLayout<AnyFill>): { classes: string[]; notes: string[
   };
 }
 
-function groupLook(node: Exclude<UnitLayout<AnyFill>, { kind: 'slot' }>, use: string | undefined) {
+function groupLook(
+  node: Exclude<UnitLayout<AnyFill>, { kind: 'slot' }>,
+  use: string | undefined,
+  within: Within,
+) {
   const how = use === undefined ? undefined : LAYOUT_COMPONENT_HOW[use];
-  const box = boxLook(node);
+  const box = boxLook(node, within);
   const collapse = node.kind === 'split' || node.kind === 'grid' ? node.collapseBelow : undefined;
   const narrow =
     node.kind === 'split' && node.whenNarrow
@@ -260,21 +281,25 @@ function buildNode(
   node: UnitLayout<AnyFill>,
   path: readonly PlacementStep[],
   opts: BlueprintOptions,
-  around: string | undefined,
-  outer: boolean,
+  within: Within,
 ): BlueprintNode {
   const known = (id: string | undefined) => (id && set.catalog.components[id] ? id : undefined);
-  const use = known(layoutComponent(host, node, { outer, inside: around }));
+  const use = known(
+    layoutComponent(host, node, { outer: within.outer ?? false, inside: within.use }),
+  );
   if (node.kind !== 'slot') {
-    const look = groupLook(node, use);
-    const inside = layoutAround(use, around);
+    const look = groupLook(node, use, within);
+    const inside: Within = {
+      use: layoutAround(use, within.use),
+      ...(node.kind === 'stack' ? { gap: node.gap } : {}),
+    };
     return {
       layout: node.kind,
       ...(node.id === undefined ? {} : { id: node.id }),
       classes: look.classes.join(' '),
       notes: look.notes,
       ...(use ? { use } : {}),
-      children: node.children.map((c) => buildNode(set, host, c, path, opts, inside, false)),
+      children: node.children.map((c) => buildNode(set, host, c, path, opts, inside)),
     };
   }
 
@@ -295,7 +320,7 @@ function buildNode(
   )[0];
   const module = put.find((p) => p.unit === 'module');
   const child = module && set.lib.archetypes.find((a) => a.id === module.id);
-  const look = boxLook(node);
+  const look = boxLook(node, within);
   return {
     slot: node.id,
     role: node.role,
@@ -312,15 +337,9 @@ function buildNode(
     ...(missing && !placed.length ? { missing } : {}),
     ...(child && opts.expand
       ? {
-          inside: buildNode(
-            set,
-            child,
-            child.layout,
-            [...path, { host, slot: node.id }],
-            opts,
-            undefined,
-            true,
-          ),
+          inside: buildNode(set, child, child.layout, [...path, { host, slot: node.id }], opts, {
+            outer: true,
+          }),
         }
       : {}),
   };
@@ -335,7 +354,7 @@ export function blueprintOf(
 ): Blueprint {
   const last = path.at(-1);
   const pageWidth = a.unit === 'module' ? undefined : a.pageWidth;
-  const layout = buildNode(set, a, a.layout, path, opts, undefined, true);
+  const layout = buildNode(set, a, a.layout, path, opts, { outer: true });
   const inPage =
     a.unit === 'section' &&
     !last &&

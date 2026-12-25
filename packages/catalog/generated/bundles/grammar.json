@@ -4732,111 +4732,105 @@
             "radius": "md",
             "measure": "measure-narrow",
             "id": "peer-sheet",
-            "gap": "divider",
+            "gap": "blocks",
             "align": "stretch",
             "children": [
               {
-                "gap": "blocks",
+                "gap": "header-items",
+                "align": "start",
                 "children": [
                   {
-                    "gap": "header-items",
-                    "align": "start",
+                    "typography": "TL3-1",
+                    "grow": true,
+                    "gap": "title-desc",
                     "children": [
                       {
-                        "typography": "TL3-1",
-                        "grow": true,
-                        "gap": "title-desc",
-                        "children": [
+                        "kind": "slot",
+                        "id": "offer-name",
+                        "role": "The name people will use for this option.",
+                        "emphasis": "primary",
+                        "takes": [
                           {
-                            "kind": "slot",
-                            "id": "offer-name",
-                            "role": "The name people will use for this option.",
-                            "emphasis": "primary",
-                            "takes": [
-                              {
-                                "take": "text",
-                                "job": "title"
-                              }
-                            ]
-                          },
-                          {
-                            "kind": "slot",
-                            "id": "offer-audience",
-                            "role": "Who this option is for, in one line.",
-                            "emphasis": "supporting",
-                            "takes": [
-                              {
-                                "take": "text",
-                                "job": "description"
-                              }
-                            ],
-                            "optional": true,
-                            "whenEmpty": "hide"
+                            "take": "text",
+                            "job": "title"
                           }
-                        ],
-                        "kind": "stack"
+                        ]
                       },
                       {
                         "kind": "slot",
-                        "id": "offer-mark",
-                        "role": "Marks the recommended option or the one the person already has.",
+                        "id": "offer-audience",
+                        "role": "Who this option is for, in one line.",
                         "emphasis": "supporting",
                         "takes": [
                           {
-                            "take": "component",
-                            "job": "show-status"
+                            "take": "text",
+                            "job": "description"
                           }
                         ],
                         "optional": true,
                         "whenEmpty": "hide"
                       }
                     ],
-                    "kind": "row",
-                    "spread": "between"
-                  },
-                  {
-                    "typography": "TL3-3",
-                    "kind": "slot",
-                    "id": "offer-figure",
-                    "role": "The figure that decides, with its unit: a price per month, a context size, a speed.",
-                    "emphasis": "primary",
-                    "takes": [
-                      {
-                        "take": "text",
-                        "job": "figure"
-                      }
-                    ]
+                    "kind": "stack"
                   },
                   {
                     "kind": "slot",
-                    "id": "offer-facts",
-                    "role": "What the option includes, one short line each with a small check before it, in the same order in every option.",
+                    "id": "offer-mark",
+                    "role": "Marks the recommended option or the one the person already has.",
                     "emphasis": "supporting",
                     "takes": [
                       {
-                        "take": "text",
-                        "job": "body"
-                      },
-                      {
                         "take": "component",
-                        "job": "list-facts"
+                        "job": "show-status"
                       }
                     ],
-                    "count": {
-                      "min": 1,
-                      "typical": 5,
-                      "max": 8,
-                      "gap": "text-rows"
-                    }
+                    "optional": true,
+                    "whenEmpty": "hide"
                   }
                 ],
-                "kind": "stack"
+                "kind": "row",
+                "spread": "between"
+              },
+              {
+                "typography": "TL3-3",
+                "kind": "slot",
+                "id": "offer-figure",
+                "role": "The figure that decides, with its unit: a price per month, a context size, a speed.",
+                "emphasis": "primary",
+                "takes": [
+                  {
+                    "take": "text",
+                    "job": "figure"
+                  }
+                ]
+              },
+              {
+                "kind": "slot",
+                "id": "offer-facts",
+                "role": "What the option includes, one short line each with a small check before it, in the same order in every option.",
+                "emphasis": "supporting",
+                "takes": [
+                  {
+                    "take": "text",
+                    "job": "body"
+                  },
+                  {
+                    "take": "component",
+                    "job": "list-facts"
+                  }
+                ],
+                "count": {
+                  "min": 1,
+                  "typical": 5,
+                  "max": 8,
+                  "gap": "text-rows"
+                }
               },
               {
                 "border": "divider-top",
                 "kind": "slot",
                 "id": "pinned-footer",
-                "role": "Chooses this option. Solid on the leading option only.",
+                "role": "Chooses this option, as wide as the option. Solid on the leading option, soft on the others.",
                 "emphasis": "focal",
                 "takes": [
                   {

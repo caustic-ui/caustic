@@ -411,6 +411,24 @@ void describe('options that are compared part by part', () => {
     assert.ok(plan('compare plans side by side').components.includes('switcher'));
   });
 
+  void it('have name, figure, facts and action as direct children, which is what alignParts lines up', () => {
+    const peers = slot(plan('compare plans side by side').layout, 'peer-sheet');
+    const { inside } = peers;
+    assert.ok(inside && 'layout' in inside && inside.layout === 'stack');
+    const holds = inside.children.map((c) => slotsIn(c).map((s) => s.slot));
+    assert.deepEqual(holds, [
+      ['offer-name', 'offer-audience', 'offer-mark'],
+      ['offer-figure'],
+      ['offer-facts'],
+      ['pinned-footer'],
+    ]);
+    // The gap of the option is narrower than the space around its hairline, so plan says both sides of it.
+    assert.match(inside.classes, /gap-blocks/);
+    const action = slot(plan('compare plans side by side').layout, 'pinned-footer');
+    assert.match(action.classes, /border-t border-border-subtle pt-divider/);
+    assert.match(action.notes.join('; '), /the same divider space above its hairline/);
+  });
+
   void it('are the only grids that change: figures, tiles and links keep theirs', () => {
     const changed = catalog.archetypes.filter((a) => layoutComponents(a).includes('switcher'));
     assert.deepEqual(
