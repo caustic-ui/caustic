@@ -12,6 +12,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Keep icons consistent: every top-level item has one, or none does.',
+    'Put a row menu in rowActions, never inside the item text: a link must not hold a button.',
     'In sessions, only running shows the agent orb; review means a person must act.',
   ],
   category: 'list',
@@ -40,6 +41,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'NavListItem prop. Session status: running = 12px spectrum orb (the agent is working, label medium); review = info dot (needs a person); failed = danger dot; done = check. Replaces the icon; a visually hidden word ("Running: ") starts the label.',
     meta: 'NavListItem prop. Trailing text before the count (session time or status word).',
     count: 'NavListItem prop. Count at the end.',
+    rowActions:
+      'NavListItem prop. Actions at the end of the row, beside the link and not in it: IconButton xs, or a Menu with one as its trigger. They take the place of meta and count while the row is hovered, has keyboard focus or has its menu open; without hover (touch) they always show, after the tail. The row keeps its height, spacing and label width.',
     hot: 'NavListItem prop. Renders the count as a pill in the landmark tone and variant.',
     sub: 'NavListItem and NavListSubItem prop. Nested NavListSubItem entries; makes the entry a disclosure. Three levels at most: on a third-level sub-item it is ignored (not rendered, no disclosure), and a development build logs a console.warn naming the depth.',
     current:
@@ -67,17 +70,19 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   docs: {
     keyboard: {
-      Tab: 'moves through the links and disclosure buttons in DOM order; nested links are skipped while collapsed',
+      Tab: 'moves through the links, disclosure buttons and row actions in DOM order (the actions of a row come after its link and show while focused); nested links are skipped while collapsed',
       'Enter / Space':
         'activates the focused item: a link navigates, a disclosure toggles its children',
     },
     pointer: [
       'hovering an item fills it with fill-hover and darkens its text',
+      'hovering an item with rowActions shows them where its meta and count were',
       'pressing a disclosure item toggles its children; the chevron rotates',
     ],
     a11yNotes: [
       'A nav landmark with ul / li groups. The current page uses aria-current="page"; do not rely on the selected fill alone.',
       'A disclosure item is a button with aria-expanded and aria-controls pointing to its sub list; the chevron is decorative. A level-2 sub-item with children works the same way; nested lists are ul inside the parent li, so the levels are exposed by the list structure.',
+      'Row actions are siblings of the link, so each keeps its own name and Tab stop. Name the row in the label ("Actions for Pricing"), because every row has the same button.',
       'The nesting guide is decorative (a pseudo-element).',
       'The hot count is a pill with the number as text; give the link a name that includes the meaning when it matters ("Sessions, 3 need attention") with aria-label or visually hidden text.',
       'Section headings label the group that follows (aria-labelledby on the ul).',

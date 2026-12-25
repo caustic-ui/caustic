@@ -946,6 +946,75 @@ void describe('geometry', () => {
     });
   }
 
+  for (const density of ['default', 'compact'] as const)
+    void test(`alignment: the actions of a NavListItem add no height, sit on its middle and end where the tail text ends [${density}]`, async () => {
+      await onPage(density, async (page) => {
+        await renderFixture(page, 'nav-list', { ex: 'row-actions' });
+        const measure = () =>
+          page.evaluate(() =>
+            [...document.querySelectorAll('#root [data-slot="nav-list-item"]')].map((item) => {
+              const box = (selector: string) =>
+                [...item.querySelectorAll(selector)].at(-1)?.getBoundingClientRect();
+              const slot = (name: string) => item.querySelector(`[data-slot="nav-list-${name}"]`);
+              const shown = (name: string) => {
+                const el = slot(name);
+                return el ? getComputedStyle(el).opacity : undefined;
+              };
+              const row = item.getBoundingClientRect();
+              const glyph = box('[data-slot="nav-list-row-actions"] svg');
+              return {
+                top: row.top,
+                height: row.height,
+                off: glyph ? (glyph.top + glyph.bottom - row.top - row.bottom) / 2 : 0,
+                glyphEnd: glyph?.right,
+                tailEnd: box('[data-slot="nav-list-meta"], [data-slot="nav-list-count"]')?.right,
+                labelEnd: box('[data-slot="nav-list-label"]')?.right ?? 0,
+                actionStart: item
+                  .querySelector('[data-slot="nav-list-row-actions"] button')
+                  ?.getBoundingClientRect().left,
+                actions: shown('row-actions'),
+                tail: shown('tail'),
+                nested: slot('link')?.querySelector('button, a') !== null,
+              };
+            }),
+          );
+        const rest = await measure();
+        assert.equal(rest.length, 5);
+        const steps = rest.slice(1).map((row, k) => row.top - (rest[k]?.top ?? 0));
+        assert.equal(new Set(steps).size, 1, `one step from row to row: ${steps.join(', ')}`);
+        assert.equal(new Set(rest.map((row) => row.height)).size, 1);
+        for (const row of rest) {
+          assert.equal(row.nested, false, 'no control inside the link');
+          assert.ok(Math.abs(row.off) <= 0.5, `glyph ${row.off}px off the middle`);
+          if (row.glyphEnd !== undefined && row.tailEnd !== undefined)
+            assert.ok(Math.abs(row.glyphEnd - row.tailEnd) <= 0.5, 'glyph and tail end together');
+          if (row.actionStart !== undefined)
+            assert.ok(row.labelEnd <= row.actionStart, 'the label ends before the actions');
+        }
+        assert.deepEqual([rest[1]?.actions, rest[1]?.tail], ['0', '1'], 'at rest');
+        const second = page.locator('#root [data-slot="nav-list-item"]').nth(1);
+        const action = second.locator('[data-slot="nav-list-row-actions"] button');
+        const says = async (when: string) => {
+          const rows = await measure();
+          assert.deepEqual([rows[1]?.actions, rows[1]?.tail], ['1', '0'], when);
+          assert.deepEqual(
+            rows.map((row) => [row.top, row.height, row.labelEnd]),
+            rest.map((row) => [row.top, row.height, row.labelEnd]),
+            `nothing moves ${when}`,
+          );
+        };
+        await second.locator('[data-slot="nav-list-link"]').hover({ position: { x: 20, y: 10 } });
+        await says('under the pointer');
+        await page.mouse.move(1, 1);
+        await second.locator('[data-slot="nav-list-link"]').focus();
+        await page.keyboard.press('Tab');
+        await says('with keyboard focus on the action');
+        await action.click();
+        await page.mouse.move(1, 1);
+        await says('while its menu is open');
+      });
+    });
+
   void test('alignment: a control with a visible face ignores inset', async () => {
     await onPage('default', async (page) => {
       const cases = [

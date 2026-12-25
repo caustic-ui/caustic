@@ -22,22 +22,26 @@ type NavListVariantAxes = {
  * variant: ghost (default, bare Polar sidebar list with bg-fill-selected active item) or soft (subtle matte bg-surface container).
  * size sets the row scale and publishes the item icon width and inline padding (--nav-icon, --nav-pad, --nav-gap).
  */
-export const navListVariants: VariantFn<NavListVariantAxes> = cva('grid w-full gap-options', {
-  variants: {
-    kind: { navigation: '', pages: '', sessions: '' },
-    variant: {
-      ghost: '',
-      soft: 'bg-surface p-tray',
+export const navListVariants: VariantFn<NavListVariantAxes> = cva(
+  // The one column is as wide as the list and not as its longest name, here and in the parts, so a name truncates.
+  'grid w-full grid-cols-[minmax(0,1fr)] gap-options',
+  {
+    variants: {
+      kind: { navigation: '', pages: '', sessions: '' },
+      variant: {
+        ghost: '',
+        soft: 'bg-surface p-tray',
+      },
+      size: {
+        xs: '[--nav-icon:var(--cs-icon-small)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
+        sm: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
+        md: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
+        lg: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*16)] [--nav-gap:calc(var(--spacing)*12)]',
+      },
     },
-    size: {
-      xs: '[--nav-icon:var(--cs-icon-small)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
-      sm: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
-      md: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*12)] [--nav-gap:calc(var(--spacing)*8)]',
-      lg: '[--nav-icon:var(--cs-icon-body)] [--nav-pad:calc(var(--spacing)*16)] [--nav-gap:calc(var(--spacing)*12)]',
-    },
+    defaultVariants: { kind: 'navigation', variant: emphasisDefault.NavList, size: 'md' },
   },
-  defaultVariants: { kind: 'navigation', variant: emphasisDefault.NavList, size: 'md' },
-});
+);
 
 type NavListFrameVariantAxes = { radius?: Radius };
 
@@ -102,14 +106,74 @@ export const navListHeadingAction: VariantFn<NavListHeadingActionVariantAxes> = 
 type NavListGroupVariantAxes = { kind?: 'navigation' | 'pages' | 'sessions'; gap?: Gap };
 
 /** A run of items. gap sets the space between them; auto is the options role (4px) for every kind. */
-export const navListGroup: VariantFn<NavListGroupVariantAxes> = cva('m-0 grid list-none p-0', {
-  variants: {
-    kind: { navigation: '', pages: '', sessions: '' },
-    gap: gapClass,
+export const navListGroup: VariantFn<NavListGroupVariantAxes> = cva(
+  'm-0 grid list-none grid-cols-[minmax(0,1fr)] p-0',
+  {
+    variants: {
+      kind: { navigation: '', pages: '', sessions: '' },
+      gap: gapClass,
+    },
+    compoundVariants: [{ gap: 'auto', className: 'gap-options' }],
+    defaultVariants: { kind: 'navigation', gap: 'auto' },
   },
-  compoundVariants: [{ gap: 'auto', className: 'gap-options' }],
-  defaultVariants: { kind: 'navigation', gap: 'auto' },
-});
+);
+
+type NavListItemVariantAxes = { actions?: boolean; disclosure?: boolean };
+
+/**
+ * One entry: the row, and the nested list under it. With row actions the row holds two layers in one grid cell, the link and the
+ * actions beside it (a button never sits inside a link), so neither adds height. The item says which layer shows its end:
+ * --nav-actions-on and --nav-tail-on are 1 or 0. The actions show while the pointer is on the row or on them, while the
+ * keyboard is on either, and while a menu they opened is open; without hover (touch) they always show, beside the tail.
+ *   --nav-actions-w    first button edge to last glyph edge; --nav-actions (the number of buttons) comes from the component
+ *   --nav-actions-end  where the tail text ends: the row's end padding, and the chevron before it on a disclosure
+ */
+export const navListItemVariants: VariantFn<NavListItemVariantAxes> = cva(
+  'grid grid-cols-[minmax(0,1fr)]',
+  {
+    variants: {
+      actions: {
+        true: [
+          '[&>[data-slot=nav-list-link]]:[grid-area:1/1]',
+          '[--nav-actions-w:calc(var(--nav-actions)*var(--cs-control-md)+(var(--nav-actions)-1)*var(--cs-space-icon-buttons)-(var(--cs-control-md)-var(--cs-icon-only-small))/2)]',
+          '[--nav-actions-on:0] [--nav-tail-on:1] [@media(hover:none)]:[--nav-actions-on:1]',
+          '[@media(hover:hover)]:has-[>:is([data-slot=nav-list-link],[data-slot=nav-list-row-actions]):hover]:[--nav-actions-on:1] [@media(hover:hover)]:has-[>:is([data-slot=nav-list-link],[data-slot=nav-list-row-actions]):hover]:[--nav-tail-on:0]',
+          '[@media(hover:hover)]:has-[>[data-slot=nav-list-link]:focus-visible]:[--nav-actions-on:1] [@media(hover:hover)]:has-[>[data-slot=nav-list-link]:focus-visible]:[--nav-tail-on:0]',
+          '[@media(hover:hover)]:has-[>[data-slot=nav-list-row-actions]_:is(:focus-visible,[aria-expanded=true])]:[--nav-actions-on:1] [@media(hover:hover)]:has-[>[data-slot=nav-list-row-actions]_:is(:focus-visible,[aria-expanded=true])]:[--nav-tail-on:0]',
+          // The row keeps its hover fill under the pointer on an action, and while the menu of the action is open.
+          'has-[>[data-slot=nav-list-row-actions]:hover]:[&>[data-slot=nav-list-link]:not([aria-current=page])]:bg-fill-hover has-[>[data-slot=nav-list-row-actions]_[aria-expanded=true]]:[&>[data-slot=nav-list-link]:not([aria-current=page])]:bg-fill-hover',
+        ],
+        false: '',
+      },
+      disclosure: { true: '', false: '' },
+    },
+    compoundVariants: [
+      { actions: true, disclosure: false, className: '[--nav-actions-end:var(--nav-pad)]' },
+      {
+        actions: true,
+        disclosure: true,
+        className: '[--nav-actions-end:calc(var(--nav-pad)+var(--nav-icon)+var(--nav-gap))]',
+      },
+    ],
+    defaultVariants: { actions: false, disclosure: false },
+  },
+);
+
+/**
+ * The actions of a row: centred on it, over the place of the tail. The glyph of the last IconButton xs, not its box, ends where the
+ * tail text ends. The box has no height of its own, so a row is as tall with actions as without.
+ */
+export const navListRowActions: StaticVariantFn = cva(
+  'z-10 me-[calc(var(--nav-actions-end)-(var(--cs-control-md)-var(--cs-icon-only-small))/2)] flex h-0 items-center gap-icon-buttons self-center justify-self-end opacity-(--nav-actions-on) transition-control [grid-area:1/1] forced-colors:peer-aria-[current=page]/nav-link:contrast-selected',
+);
+
+/**
+ * The end of a row that has actions: the meta and the count. It is never narrower than the actions that take its place, so the label
+ * ends before them and does not move when they show. Without hover both show, the tail before the actions.
+ */
+export const navListTail: StaticVariantFn = cva(
+  'flex min-w-(--nav-actions-w) shrink-0 items-center justify-end gap-(--nav-gap) opacity-(--nav-tail-on) transition-control [@media(hover:none)]:me-[calc(var(--nav-actions-w)+var(--nav-gap))] [@media(hover:none)]:min-w-0',
+);
 
 type NavListLinkVariantAxes = {
   kind?: 'navigation' | 'pages' | 'sessions';
@@ -123,7 +187,7 @@ type NavListLinkVariantAxes = {
  */
 export const navListLink: VariantFn<NavListLinkVariantAxes> = cva(
   [
-    'group flex w-full cursor-pointer items-center text-start font-ui no-underline outline-none ease-out',
+    'group peer/nav-link flex w-full cursor-pointer items-center text-start font-ui no-underline outline-none ease-out',
     'hover:bg-fill-hover',
     'aria-[current=page]:font-medium aria-[current=page]:text-text',
     'focus-visible:focus-ring',
@@ -296,7 +360,7 @@ type NavListSubVariantAxes = { depth?: 2 | 3 };
  * indent further.
  */
 export const navListSub: VariantFn<NavListSubVariantAxes> = cva(
-  'relative m-0 grid list-none gap-options pb-0 pe-0 pt-options',
+  'relative m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-options pb-0 pe-0 pt-options',
   {
     variants: {
       depth: {

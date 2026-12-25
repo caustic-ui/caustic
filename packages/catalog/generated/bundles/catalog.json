@@ -18461,6 +18461,7 @@
       ],
       "guidance": [
         "Keep icons consistent: every top-level item has one, or none does.",
+        "Put a row menu in rowActions, never inside the item text: a link must not hold a button.",
         "In sessions, only running shows the agent orb; review means a person must act."
       ],
       "labelRequired": true,
@@ -18700,6 +18701,11 @@
               "attention",
               "navigate"
             ]
+          },
+          "rowActions": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Actions at the end of the row: IconButton xs, or a Menu with one as its trigger. They sit beside the link, not in it, and take\nthe place of meta and count while the row is hovered, has keyboard focus or has its menu open; on touch they always show."
           },
           "status": {
             "type": "'running' | 'review' | 'failed' | 'done'",

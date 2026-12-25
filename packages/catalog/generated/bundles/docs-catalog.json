@@ -32825,6 +32825,7 @@
       ],
       "guidance": [
         "Keep icons consistent: every top-level item has one, or none does.",
+        "Put a row menu in rowActions, never inside the item text: a link must not hold a button.",
         "In sessions, only running shows the agent orb; review means a person must act."
       ],
       "labelRequired": true,
@@ -33137,6 +33138,11 @@
               "navigate"
             ]
           },
+          "rowActions": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Actions at the end of the row: IconButton xs, or a Menu with one as its trigger. They sit beside the link, not in it, and take\nthe place of meta and count while the row is hovered, has keyboard focus or has its menu open; on touch they always show."
+          },
           "status": {
             "type": "'running' | 'review' | 'failed' | 'done'",
             "required": false,
@@ -33398,12 +33404,6 @@
           "optional": true
         },
         {
-          "slot": "label",
-          "dataSlot": "nav-list-label",
-          "el": "span",
-          "optional": false
-        },
-        {
           "slot": "meta",
           "dataSlot": "nav-list-meta",
           "el": "span",
@@ -33412,6 +33412,18 @@
         {
           "slot": "count",
           "dataSlot": "nav-list-count",
+          "el": "span",
+          "optional": true
+        },
+        {
+          "slot": "label",
+          "dataSlot": "nav-list-label",
+          "el": "span",
+          "optional": false
+        },
+        {
+          "slot": "tail",
+          "dataSlot": "nav-list-tail",
           "el": "span",
           "optional": true
         },
@@ -33432,6 +33444,13 @@
           "dataSlot": "nav-list-item",
           "el": "li",
           "optional": false
+        },
+        {
+          "slot": "row-actions",
+          "dataSlot": "nav-list-row-actions",
+          "el": "div",
+          "parent": "item",
+          "optional": true
         },
         {
           "slot": "sub",
@@ -33482,11 +33501,12 @@
         }
       },
       "keyboard": {
-        "Tab": "moves through the links and disclosure buttons in DOM order; nested links are skipped while collapsed",
+        "Tab": "moves through the links, disclosure buttons and row actions in DOM order (the actions of a row come after its link and show while focused); nested links are skipped while collapsed",
         "Enter / Space": "activates the focused item: a link navigates, a disclosure toggles its children"
       },
       "pointer": [
         "hovering an item fills it with fill-hover and darkens its text",
+        "hovering an item with rowActions shows them where its meta and count were",
         "pressing a disclosure item toggles its children; the chevron rotates"
       ],
       "a11y": {
@@ -33494,6 +33514,7 @@
         "notes": [
           "A nav landmark with ul / li groups. The current page uses aria-current=\"page\"; do not rely on the selected fill alone.",
           "A disclosure item is a button with aria-expanded and aria-controls pointing to its sub list; the chevron is decorative. A level-2 sub-item with children works the same way; nested lists are ul inside the parent li, so the levels are exposed by the list structure.",
+          "Row actions are siblings of the link, so each keeps its own name and Tab stop. Name the row in the label (\"Actions for Pricing\"), because every row has the same button.",
           "The nesting guide is decorative (a pseudo-element).",
           "The hot count is a pill with the number as text; give the link a name that includes the meaning when it matters (\"Sessions, 3 need attention\") with aria-label or visually hidden text.",
           "Section headings label the group that follows (aria-labelledby on the ul).",
@@ -33518,6 +33539,11 @@
           "id": "navigation-list",
           "title": "Navigation list",
           "code": "const projectsSub = (\n  <>\n    <NavListSubItem href=\"#orbit-pay\">Orbit Pay</NavListSubItem>\n    <NavListSubItem href=\"#field-notes\">Field Notes</NavListSubItem>\n  </>\n);\n\n<div className=\"mx-auto w-full max-w-[calc(var(--spacing)*260)]\">\n  <NavList aria-label=\"Workspace\">\n    <NavListGroup>\n      <NavListItem icon={<House />} current>\n        Home\n      </NavListItem>\n      <NavListItem icon={<MessageSquare />} count={3} hot>\n        Sessions\n      </NavListItem>\n      <NavListItem icon={<Folder />} defaultExpanded sub={projectsSub}>\n        Projects\n      </NavListItem>\n      <NavListItem icon={<SwatchBook />} count={128}>\n        Themes\n      </NavListItem>\n    </NavListGroup>\n    <NavListGroup\n      heading=\"Library\"\n      headingAction={\n        <IconButton size=\"xs\" label=\"Add\">\n          <Plus />\n        </IconButton>\n      }\n    >\n      <NavListItem icon={<Component />} count={42}>\n        Components\n      </NavListItem>\n      <NavListItem icon={<Image />} count={310}>\n        Assets\n      </NavListItem>\n    </NavListGroup>\n  </NavList>\n</div>"
+        },
+        {
+          "id": "row-actions",
+          "title": "Row actions",
+          "code": "const projectsSub = (\n  <>\n    <NavListSubItem href=\"#orbit-pay\">Orbit Pay</NavListSubItem>\n    <NavListSubItem href=\"#field-notes\">Field Notes</NavListSubItem>\n  </>\n);\n\n<div className=\"mx-auto w-full max-w-[calc(var(--spacing)*260)]\">\n  <NavList aria-label=\"Threads\">\n    <NavListGroup>\n      <NavListItem meta=\"Mon\">Onboarding</NavListItem>\n      {[\n        { name: 'Pricing', meta: 'now', current: true },\n        { name: 'Checkout with a name that is longer than the row', meta: '2h' },\n        { name: 'Empty states for every list in the app' },\n      ].map(({ name, ...row }) => (\n        <NavListItem\n          key={name}\n          {...row}\n          rowActions={\n            <Menu\n              trigger={\n                <IconButton size=\"xs\" label={`Actions for ${name}`}>\n                  <Ellipsis />\n                </IconButton>\n              }\n            >\n              <MenuItem>Rename</MenuItem>\n              <MenuItem danger>Delete</MenuItem>\n            </Menu>\n          }\n        >\n          {name}\n        </NavListItem>\n      ))}\n      <NavListItem\n        count={12}\n        rowActions={\n          <>\n            <IconButton size=\"xs\" label=\"Add to Research\">\n              <Plus />\n            </IconButton>\n            <IconButton size=\"xs\" label=\"Actions for Research\">\n              <Ellipsis />\n            </IconButton>\n          </>\n        }\n        sub={projectsSub}\n      >\n        Research\n      </NavListItem>\n    </NavListGroup>\n  </NavList>\n</div>"
         },
         {
           "id": "nested",
