@@ -27,6 +27,7 @@ import {
 import { choiceLines, choicesOf, type Choices } from './choose.ts';
 import { find } from './find.ts';
 import {
+  askedCounts,
   askedPage,
   mentionsPart,
   namesPart,
@@ -451,7 +452,11 @@ export function planFor(
     const host = at && lib.archetypes.find((a) => a.id === at.host);
     return at && host ? [{ host, slot: at.slot }] : [];
   };
-  const hint = { stems, score: new Map(scored.map((s) => [s.a.id, s.score])) };
+  const hint = {
+    stems,
+    score: new Map(scored.map((s) => [s.a.id, s.score])),
+    counts: askedCounts(text),
+  };
   const shown = roots.length
     ? [...(frame ? [frame] : []), ...inFrame, ...alone, ...(opts.use ? loose : [])]
     : modules;

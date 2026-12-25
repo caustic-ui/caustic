@@ -141,7 +141,7 @@ export function askedPage(request: string): AskedPage {
  * Whether an archetype is called what the part is called: a word of its id or name, or a whole keyword. Half a keyword names
  * something else: "code review" is not what a page with reviews asks for.
  */
-export function namesPart(a: UnitArchetype, { stems }: AskedPart): boolean {
+export function namesPart(a: UnitArchetype, { stems }: Pick<AskedPart, 'stems'>): boolean {
   const words = [...a.id.split('-'), ...a.name.split(/[ -]/), ...a.keywords];
   return words
     .filter((w) => !LAYOUT_WORDS.test(w.toLowerCase()))
@@ -152,3 +152,31 @@ export function namesPart(a: UnitArchetype, { stems }: AskedPart): boolean {
 /** Whether any text of an archetype mentions a part. */
 export const mentionsPart = (a: UnitArchetype, { text }: AskedPart): boolean =>
   requestWords([a], text).mentionedBy(a.id).length > 0;
+
+const NUMBERS = 'two three four five six seven eight nine ten eleven twelve'.split(' ');
+const COUNTED_WORDS = 3;
+
+/** How many of a thing a request asks for: "five pricing plans" is 5 with the stems of "pricing" and "plans". */
+export interface AskedCount {
+  n: number;
+  stems: string[];
+}
+
+export function askedCounts(request: string): AskedCount[] {
+  const written = request
+    .toLowerCase()
+    .replace(/([a-z])-(?=[a-z])/g, '$1 ')
+    .split(/\s+/);
+  return written.flatMap((word, i): AskedCount[] => {
+    const n = /^\d{1,2}$/.test(word) ? Number(word) : NUMBERS.indexOf(word) + 2;
+    if (n < 2) return [];
+    const stems: string[] = [];
+    // The thing ends at the first filler word or comma: "five plans with one for companies".
+    for (const next of written.slice(i + 1, i + 1 + COUNTED_WORDS)) {
+      const own = tokenizeWords(next);
+      stems.push(...own);
+      if (!own.length || /[^a-z0-9]$/.test(next)) break;
+    }
+    return stems.length ? [{ n, stems }] : [];
+  });
+}

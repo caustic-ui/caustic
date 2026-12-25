@@ -32,12 +32,15 @@ const sections = (requirement: string) =>
     .map((a) => a.id);
 const use = (...ids: string[]) => planFor(core, 'three gym memberships', { use: ids });
 /** What is laid out, each with the slot it stands in. */
-const at = (requirement: string) =>
+const places = (requirement: string) =>
   plan(requirement).layout.map((b) => [b.id, b.in?.split('.')[1]]);
 const notes = (requirement: string) => plan(requirement).notes.join('\n');
 /** The slot for the evidence of a request for approval. */
 const evidence = (requirement: string) =>
   slot(planFor(core, requirement, { use: ['approval-request'] }).layout, 'request-evidence');
+/** The slot for the options of a comparison. */
+const peers = (requirement: string) =>
+  slot(planFor(core, requirement, { use: ['pinned-footer-comparison-grid'] }).layout, 'peer-sheet');
 const size = (lines: string[]) => lines.join('\n').length;
 const run = (...args: string[]) =>
   spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
@@ -200,14 +203,14 @@ void describe('what a request is answered with', () => {
       ['pinned-footer-comparison-grid', 'body-sections'],
     ];
     assert.deepEqual(
-      at('landing page for a host with a hero, features and three pricing plans'),
+      places('landing page for a host with a hero, features and three pricing plans'),
       landing,
     );
-    assert.deepEqual(at('landing page for a bakery: hero, features and pricing'), landing);
+    assert.deepEqual(places('landing page for a bakery: hero, features and pricing'), landing);
     // The plans open the page that is named after them.
     for (const requirement of ['pricing page', 'pricing page with an overview'])
       assert.deepEqual(
-        at(requirement).find(([, slotId]) => slotId === 'opening'),
+        places(requirement).find(([, slotId]) => slotId === 'opening'),
         ['pinned-footer-comparison-grid', 'opening'],
         requirement,
       );
@@ -470,6 +473,30 @@ void describe('the picks for a slot', () => {
     assert.equal(first('filterable-collection-index', 'collection-grid'), 'table');
   });
 
+  void it('counts what the request counts, and says what to do with more than a slot holds', () => {
+    const cases = catalog.archetypes.find((a) => a.id === 'pinned-footer-comparison-grid')?.method
+      .cases;
+    assert.ok(cases);
+    for (const [requirement, typical] of [
+      ['four pricing plans', 4],
+      ['2 plans', 2],
+      ['three-tier pricing', 3],
+      ['pricing plans with a 30 day trial', 3],
+      ['plans from 4,000 a year', 3],
+    ] as const) {
+      assert.equal(peers(requirement).count?.typical, typical, requirement);
+      assert.equal(peers(requirement).asked, undefined, requirement);
+    }
+    assert.deepEqual(peers('five plans with one for companies').asked, {
+      n: 5,
+      instead: cases.many,
+    });
+    const five = planLines(plan('compare five plans')).join('\n');
+    assert.ok(five.includes(`The request asks for 5: ${cases.many}`));
+    assert.match(planLines(plan('compare four plans')).join('\n'), /the second one leads/);
+    assert.ok(!planLines(plan('compare plans')).join('\n').includes(cases.many));
+  });
+
   void it('names the component that builds a group, and none where the shell does it', () => {
     const uses = (id: string) => {
       const a = catalog.archetypes.find((x) => x.id === id);
@@ -574,6 +601,15 @@ void describe('what may vary', () => {
       assert.deepEqual(b.vary, vary);
       for (const v of vary ?? []) assert.ok(text.includes(v.when), `${b.id}: ${v.what}`);
     }
+  });
+
+  void it('says beside the page width what else it may be, once', () => {
+    const rail = catalog.archetypes.find((a) => a.id === 'sticky-rail-workspace');
+    const width = rail?.method.vary.find((v) => v.what === 'page width');
+    assert.ok(width);
+    const text = planLines(use('sticky-rail-workspace')).join('\n');
+    assert.ok(text.includes(`width page-md, or page-xl (${width.when})`));
+    assert.equal(text.split(width.when).length, 2);
   });
 
   void it('gives the options one tray with the leading one raised, down to the actions on it', () => {
