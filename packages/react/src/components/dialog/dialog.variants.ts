@@ -1,6 +1,7 @@
 import { cva } from 'class-variance-authority';
 import { radiusClass, shadowClass, type Radius, type Shadow } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
+import { clippedFocusClass } from '../../lib/region-focus.ts';
 
 type DialogVariantAxes = {
   placement?: 'center' | 'right' | 'left' | 'bottom';
@@ -192,7 +193,7 @@ type DialogBodyVariantAxes = {
  * the height, and a body with no footer keeps the inset under it.
  */
 export const dialogBodyVariants: VariantFn<DialogBodyVariantAxes> = cva(
-  'grid min-h-0 gap-blocks overflow-y-auto text-pretty',
+  ['grid min-h-0 gap-blocks overflow-y-auto text-pretty', clippedFocusClass],
   {
     variants: {
       placement: {

@@ -173,6 +173,28 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // A help mark in the first or the last line is taller than the line and reaches the edge of the scrolling body.
+    'help-in-body': () => (
+      <div className={stage}>
+        <Dialog
+          inline
+          defaultOpen
+          title="New server"
+          footer={<Button size="sm">Add server</Button>}
+        >
+          {['Address', 'Access'].map((name) => (
+            <div key={name} className="flex items-center gap-4">
+              {name}
+              <span className="inline-flex h-lh items-center">
+                <IconButton size="xs" radius="full" label={`About ${name}`}>
+                  <Info />
+                </IconButton>
+              </span>
+            </div>
+          ))}
+        </Dialog>
+      </div>
+    ),
     // Rows inside a dialog line up with its title, also in a group (a Card) inside it. flush keeps the same start without a fill.
     'nested-rows': () => (
       <div className={stage}>

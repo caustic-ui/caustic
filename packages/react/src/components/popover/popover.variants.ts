@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import type { BlockRadius, Shadow } from '../../lib/common-props.ts';
 import { blockRadiusClass, shadowClass } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
+import { clippedFocusClass } from '../../lib/region-focus.ts';
 
 /** Panel width and inset: xs 240 with 12px padding and small type, sm 240 with 16px padding, md 280 with 16px padding, lg 320 (dialog-sm) with 24px padding. The space between blocks follows the inset: 12, 12, 12, 16. */
 export type PopoverSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -51,7 +52,7 @@ export function popoverVariants(props: PopoverSurfaceProps = {}): string {
  * 12 (not the 8 of its inset), because a label sits 8 above its field and equal spaces would not show which field it names.
  */
 export const popoverBody: VariantFn<{ size?: PopoverSize }> = cva(
-  '-mx-8 -my-4 grid min-h-0 overflow-y-auto px-8 py-4',
+  ['-mx-8 -my-4 grid min-h-0 overflow-y-auto px-8 py-4', clippedFocusClass],
   {
     variants: {
       size: { xs: 'gap-step-12', sm: 'gap-blocks', md: 'gap-blocks', lg: 'gap-blocks' },

@@ -117,6 +117,20 @@ export const fixture: Fixture = defineFixture({
   frame,
   render: withParts((raw) => <Cases {...raw} />),
   examples: {
+    // The rows touch the sides of the scroll box, so their focus band is inside their edge.
+    'in-scroll': () => (
+      <div className="h-160 w-260 overflow-y-auto">
+        <NavList aria-label="Pages">
+          <NavListGroup>
+            {['Home', 'Sessions', 'Projects', 'Files', 'Members', 'Billing'].map((page) => (
+              <NavListItem key={page} current={page === 'Home'}>
+                {page}
+              </NavListItem>
+            ))}
+          </NavListGroup>
+        </NavList>
+      </div>
+    ),
     'navigation-list': () => (
       <div className="mx-auto w-full max-w-[calc(var(--spacing)*260)]">
         <NavList aria-label="Workspace">

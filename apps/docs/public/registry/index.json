@@ -380,6 +380,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-tone-scope"
       ]
     },
@@ -921,6 +922,7 @@
         "lib-focusable",
         "lib-merge-refs",
         "lib-portal-container",
+        "lib-region-focus",
         "lib-surface-scope",
         "lib-tone-scope"
       ]
@@ -1332,6 +1334,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-tone-scope"
       ]
     },
@@ -1397,6 +1400,7 @@
         "icon-button",
         "icons",
         "lib-cn",
+        "lib-region-focus",
         "popover"
       ]
     },
@@ -1836,6 +1840,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-surface-scope"
       ]
     },
@@ -1858,6 +1863,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "menu"
       ]
     },
@@ -1969,6 +1975,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "menu"
       ]
     },
@@ -2217,6 +2224,7 @@
         "lib-defined",
         "lib-floating",
         "lib-portal-container",
+        "lib-region-focus",
         "lib-surface-scope",
         "lib-tone-scope"
       ]
@@ -2533,6 +2541,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-surface-scope"
       ]
     },

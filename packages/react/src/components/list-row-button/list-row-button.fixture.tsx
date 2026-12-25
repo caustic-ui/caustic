@@ -12,6 +12,16 @@ export const fixture: Fixture = defineFixture({
     </ListRowButton>
   ),
   examples: {
+    // The rows touch the sides of the scroll box, so their focus band is inside their edge.
+    'in-scroll': () => (
+      <div className="grid h-160 w-260 content-start overflow-y-auto">
+        {['Downloads', 'Documents', 'Pictures', 'Projects', 'Website'].map((name) => (
+          <ListRowButton key={name} icon={<Folder />}>
+            {name}
+          </ListRowButton>
+        ))}
+      </div>
+    ),
     // A lead wider than an icon keeps the reading order: chip first, then the title.
     lead: () => (
       <div className="grid w-full max-w-[calc(var(--spacing)*320)] gap-4">

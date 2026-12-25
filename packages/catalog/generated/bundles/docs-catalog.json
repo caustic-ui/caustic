@@ -24007,6 +24007,11 @@
       ],
       "examples": [
         {
+          "id": "help-in-body",
+          "title": "Help in body",
+          "code": "const stage =\n  'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';\n\n<div className={stage}>\n  <Dialog\n    inline\n    defaultOpen\n    title=\"New server\"\n    footer={<Button size=\"sm\">Add server</Button>}\n  >\n    {['Address', 'Access'].map((name) => (\n      <div key={name} className=\"flex items-center gap-4\">\n        {name}\n        <span className=\"inline-flex h-lh items-center\">\n          <IconButton size=\"xs\" radius=\"full\" label={`About ${name}`}>\n            <Info />\n          </IconButton>\n        </span>\n      </div>\n    ))}\n  </Dialog>\n</div>"
+        },
+        {
           "id": "nested-rows",
           "title": "Nested rows",
           "code": "const stage =\n  'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';\n\n<div className={stage}>\n  <Dialog\n    inline\n    defaultOpen\n    title=\"New project\"\n    description=\"Set the name and the folder of the project.\"\n    showClose\n    closeLabel=\"Close\"\n    footer={<Button size=\"sm\">Create project</Button>}\n  >\n    <ListDescription>\n      <ListDescriptionRow term=\"Name\" valueWrap>\n        <Input size=\"sm\" aria-label=\"Name\" placeholder=\"Website\" />\n      </ListDescriptionRow>\n      <ListDescriptionRow term=\"Folder\">None yet</ListDescriptionRow>\n      <ListDescriptionRow term=\"Profile\">Last used</ListDescriptionRow>\n    </ListDescription>\n    <ListDescription flush aria-label=\"Limits\">\n      <ListDescriptionRow term=\"Members\">12</ListDescriptionRow>\n      <ListDescriptionRow term=\"Storage\">4 GB</ListDescriptionRow>\n    </ListDescription>\n    <Card>\n      <CardHeader>\n        <CardTitle>Region</CardTitle>\n      </CardHeader>\n      <CardBody>\n        <List aria-label=\"Region\" selectionMode=\"single\" defaultValue=\"seoul\" rowSize=\"sm\">\n          <ListRow itemValue=\"seoul\" title=\"Seoul\" />\n          <ListRow itemValue=\"tokyo\" title=\"Tokyo\" />\n        </List>\n      </CardBody>\n    </Card>\n  </Dialog>\n</div>"
@@ -31150,6 +31155,11 @@
       "usedBy": [],
       "examples": [
         {
+          "id": "flush-copy",
+          "title": "Flush copy",
+          "code": "<div className=\"w-[320px]\">\n  <ListDescription flush aria-label=\"Server\">\n    <ListDescriptionRow term=\"Address\" copyValue=\"10.0.0.4\" copyLabel=\"Copy address\">\n      10.0.0.4\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+        },
+        {
           "id": "value-wrap",
           "title": "Value wrap",
           "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
@@ -31538,6 +31548,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "in-scroll",
+          "title": "In scroll",
+          "code": "<div className=\"grid h-160 w-260 content-start overflow-y-auto\">\n  {['Downloads', 'Documents', 'Pictures', 'Projects', 'Website'].map((name) => (\n    <ListRowButton key={name} icon={<Folder />}>\n      {name}\n    </ListRowButton>\n  ))}\n</div>"
+        },
         {
           "id": "lead",
           "title": "Lead",
@@ -33524,6 +33539,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "in-scroll",
+          "title": "In scroll",
+          "code": "<div className=\"h-160 w-260 overflow-y-auto\">\n  <NavList aria-label=\"Pages\">\n    <NavListGroup>\n      {['Home', 'Sessions', 'Projects', 'Files', 'Members', 'Billing'].map((page) => (\n        <NavListItem key={page} current={page === 'Home'}>\n          {page}\n        </NavListItem>\n      ))}\n    </NavListGroup>\n  </NavList>\n</div>"
+        },
         {
           "id": "navigation-list",
           "title": "Navigation list",
@@ -37343,6 +37363,11 @@
         "property-stack"
       ],
       "examples": [
+        {
+          "id": "help",
+          "title": "Help",
+          "code": "<Popover inline title=\"Sharing\">\n  <div className=\"flex items-center gap-4\">\n    Link access\n    <span className=\"inline-flex h-lh items-center\">\n      <IconButton size=\"xs\" radius=\"full\" label=\"About link access\">\n        <Info />\n      </IconButton>\n    </span>\n  </div>\n</Popover>"
+        },
         {
           "id": "anchored",
           "title": "Anchored",
@@ -42967,6 +42992,11 @@
       "uses": [],
       "usedBy": [],
       "examples": [
+        {
+          "id": "inset-end",
+          "title": "Inset end",
+          "code": "<SettingsList title=\"Account\" size=\"sm\">\n  <SettingsRow label=\"Password\" description=\"Changed in May\">\n    <Button variant=\"ghost\" size=\"sm\" inset=\"end\">\n      Change\n    </Button>\n  </SettingsRow>\n</SettingsList>"
+        },
         {
           "id": "default",
           "title": "Default",

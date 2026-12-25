@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { optionRowSize, radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { rowFocusClass } from '../../lib/region-focus.ts';
 
 // ListRowButton: one list line that is a whole button. It takes the option-row scale (optionRowSize: xs 28, sm 32,
 // md 36, lg 40) and stays one line: the title truncates and the row never wraps.
@@ -36,7 +37,7 @@ type ListRowButtonVariantAxes = {
 export const listRowButtonVariants: VariantFn<ListRowButtonVariantAxes> = cva(
   [
     'group flex w-full min-w-0 cursor-pointer items-center text-start text-body outline-none transition-control',
-    'focus-visible:focus-ring',
+    rowFocusClass,
     'data-[disabled]:pointer-events-none data-[disabled]:text-text-disabled',
     '[&_svg]:shrink-0',
   ],

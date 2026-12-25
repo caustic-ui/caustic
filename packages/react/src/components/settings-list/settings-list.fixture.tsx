@@ -123,6 +123,16 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // The box of an inset button ends on the edge of the surface, which clips it: its focus band is inside its edge.
+    'inset-end': () => (
+      <SettingsList title="Account" size="sm">
+        <SettingsRow label="Password" description="Changed in May">
+          <Button variant="ghost" size="sm" inset="end">
+            Change
+          </Button>
+        </SettingsRow>
+      </SettingsList>
+    ),
     default: () => (
       <SettingsList title="Preferences" description="Application defaults.">
         <SettingsRow label="Auto-save" labelId="auto-save-ex">

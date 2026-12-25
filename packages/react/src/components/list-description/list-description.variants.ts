@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority';
 import { radiusClass, type Radius } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { clippedFocusClass } from '../../lib/region-focus.ts';
 import { alignedRowsClass } from '../../lib/surface-scope.ts';
 
 // The inline surface: borderless matte surface container (surface) or bare rows (ghost).
@@ -18,7 +19,7 @@ type ListDescriptionVariantAxes = {
 
 /** The surface. surface = borderless matte bg-surface container; ghost = bare key-value rows. */
 export const listDescriptionVariants: VariantFn<ListDescriptionVariantAxes> = cva(
-  'm-0 grid w-full overflow-hidden font-ui text-text',
+  ['m-0 grid w-full overflow-hidden font-ui text-text', clippedFocusClass],
   {
     variants: {
       variant: {

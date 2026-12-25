@@ -9,6 +9,7 @@ import {
 } from '../../lib/common-props.ts';
 import type { StaticVariantFn, VariantFn } from '../../lib/cva-types.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
+import { clippedFocusClass } from '../../lib/region-focus.ts';
 import { alignedRowsClass } from '../../lib/surface-scope.ts';
 
 // Settings list. A section is a header over a surface; the surface holds rows (label on the left, control on the right)
@@ -78,8 +79,8 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
   {
     variants: {
       variant: {
-        surface: 'overflow-hidden bg-surface',
-        ghost: 'overflow-hidden bg-transparent',
+        surface: ['overflow-hidden bg-surface', clippedFocusClass],
+        ghost: ['overflow-hidden bg-transparent', clippedFocusClass],
         bare: 'bg-transparent',
       },
       radius: radiusClass,
