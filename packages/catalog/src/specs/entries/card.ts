@@ -37,7 +37,7 @@ export const entry: CatalogEntryInput = defineEntry({
   },
   variants: {
     variant:
-      'Emphasis: surface (default on the page) is a borderless matte bg-surface container separated by luminance; ghost (default inside a Dialog, Sheet, Popover, SidePanel, FloatingPanel, SettingsList or WellCard panel) has no fill, edge or inset, so its content lines up with the surface around it; outline is a transparent schematic container with a crisp 1px border (hover:border-strong).',
+      'Emphasis: surface (default on the page) is a borderless matte bg-surface container separated by luminance; ghost (default inside a Dialog, Sheet, Popover, SidePanel, FloatingPanel, SettingsList or WellCard panel) has no fill, edge or inset, so its content lines up with the surface around it (add p-card where it lines up with a surface card beside it instead); outline is a transparent schematic container with a crisp 1px border (hover:border-strong).',
     radius:
       'Root corner radius by radius token. md (14) is the card default. Cards take no full corner.',
     shadow: 'Root elevation for a floating card. none keeps the flat matte surface.',

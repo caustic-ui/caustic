@@ -33,19 +33,18 @@ export const archetype: ModuleArchetype = {
     rung: 'soft',
     pad: 'card',
     radius: 'md',
-    measure: 'measure-narrow',
     children: [
       {
-        kind: 'row',
-        gap: 'header-items',
-        spread: 'between',
-        align: 'start',
+        kind: 'stack',
+        gap: 'title-desc',
+        typography: 'TL3-1',
         children: [
           {
-            kind: 'stack',
-            gap: 'title-desc',
-            typography: 'TL3-1',
-            grow: true,
+            // The mark shares the line of the name only, so the text below it is as wide as in the options without one.
+            kind: 'row',
+            gap: 'header-items',
+            spread: 'between',
+            align: 'center',
             children: [
               {
                 kind: 'slot',
@@ -56,10 +55,10 @@ export const archetype: ModuleArchetype = {
               },
               {
                 kind: 'slot',
-                id: 'offer-audience',
-                role: 'Who this option is for, in one line.',
+                id: 'offer-mark',
+                role: 'Marks the recommended option or the one the person already has, on the line of the name.',
                 emphasis: 'supporting',
-                takes: [{ take: 'text', job: 'description' }],
+                takes: [{ take: 'component', job: 'show-status' }],
                 optional: true,
                 whenEmpty: 'hide',
               },
@@ -67,10 +66,10 @@ export const archetype: ModuleArchetype = {
           },
           {
             kind: 'slot',
-            id: 'offer-mark',
-            role: 'Marks the recommended option or the one the person already has.',
+            id: 'offer-audience',
+            role: 'Who this option is for, in one line.',
             emphasis: 'supporting',
-            takes: [{ take: 'component', job: 'show-status' }],
+            takes: [{ take: 'text', job: 'description' }],
             optional: true,
             whenEmpty: 'hide',
           },

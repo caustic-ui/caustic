@@ -259,8 +259,8 @@
       "surfaceMode": "M2",
       "slots": [
         "offer-name",
-        "offer-audience",
         "offer-mark",
+        "offer-audience",
         "offer-figure",
         "offer-facts",
         "pinned-footer"
@@ -281,7 +281,7 @@
       ],
       "summary": "One of several options to choose from: its name, the figure that sets it apart, what it includes, and its action below a hairline at the end.",
       "bestFor": "A plan, a model, a template or a machine size that stands beside others of its kind.",
-      "signature": "module|comparison|M2|stack:bg-surface(row(stack(text:title,text:description),component:show-status),text:figure,text:body+component:list-facts*,component:main-action+component:quiet-action)"
+      "signature": "module|comparison|M2|stack:bg-surface(stack(row(text:title,component:show-status),text:description),text:figure,text:body+component:list-facts*,component:main-action+component:quiet-action)"
     },
     "chronological-activity-spine": {
       "id": "chronological-activity-spine",
@@ -2448,12 +2448,6 @@
         ],
         "fits": []
       },
-      "offer-audience": {
-        "takes": [
-          "text:description"
-        ],
-        "fits": []
-      },
       "offer-mark": {
         "takes": [
           "component:show-status"
@@ -2464,6 +2458,12 @@
             "take": "component"
           }
         ]
+      },
+      "offer-audience": {
+        "takes": [
+          "text:description"
+        ],
+        "fits": []
       },
       "offer-figure": {
         "takes": [

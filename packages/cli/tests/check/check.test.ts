@@ -156,6 +156,12 @@ void describe('caustic check', () => {
         `${rule}:21:warning:px-20`,
       ],
     );
+    // Neither has a ghost Card, such as a plan that shares a tray with the one raised plan.
+    const tray = await findings('class-variant-override-tray.tsx', { rules: [rule] });
+    assert.deepEqual(
+      tray.map((f) => `${f.line}:${f.snippet}`),
+      ['7:bg-surface-muted', '8:p-card-sm'],
+    );
   });
 
   void it('ghost-negative-margin: a ghost control pulled sideways by class or style; inset, vertical, faced and toggle controls pass', async () => {

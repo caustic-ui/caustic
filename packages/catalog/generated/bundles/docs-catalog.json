@@ -3806,19 +3806,17 @@
         "rung": "soft",
         "pad": "card",
         "radius": "md",
-        "measure": "measure-narrow",
         "id": "peer-sheet",
         "gap": "blocks",
         "align": "stretch",
         "children": [
           {
-            "gap": "header-items",
-            "align": "start",
+            "typography": "TL3-1",
+            "gap": "title-desc",
             "children": [
               {
-                "typography": "TL3-1",
-                "grow": true,
-                "gap": "title-desc",
+                "gap": "header-items",
+                "align": "center",
                 "children": [
                   {
                     "kind": "slot",
@@ -3834,38 +3832,38 @@
                   },
                   {
                     "kind": "slot",
-                    "id": "offer-audience",
-                    "role": "Who this option is for, in one line.",
+                    "id": "offer-mark",
+                    "role": "Marks the recommended option or the one the person already has, on the line of the name.",
                     "emphasis": "supporting",
                     "takes": [
                       {
-                        "take": "text",
-                        "job": "description"
+                        "take": "component",
+                        "job": "show-status"
                       }
                     ],
                     "optional": true,
                     "whenEmpty": "hide"
                   }
                 ],
-                "kind": "stack"
+                "kind": "row",
+                "spread": "between"
               },
               {
                 "kind": "slot",
-                "id": "offer-mark",
-                "role": "Marks the recommended option or the one the person already has.",
+                "id": "offer-audience",
+                "role": "Who this option is for, in one line.",
                 "emphasis": "supporting",
                 "takes": [
                   {
-                    "take": "component",
-                    "job": "show-status"
+                    "take": "text",
+                    "job": "description"
                   }
                 ],
                 "optional": true,
                 "whenEmpty": "hide"
               }
             ],
-            "kind": "row",
-            "spread": "between"
+            "kind": "stack"
           },
           {
             "typography": "TL3-3",
@@ -14755,7 +14753,7 @@
             "ghost"
           ],
           "default": "surface",
-          "description": "Emphasis: surface (default on the page) is a borderless matte bg-surface container separated by luminance; ghost (default inside a Dialog, Sheet, Popover, SidePanel, FloatingPanel, SettingsList or WellCard panel) has no fill, edge or inset, so its content lines up with the surface around it; outline is a transparent schematic container with a crisp 1px border (hover:border-strong).",
+          "description": "Emphasis: surface (default on the page) is a borderless matte bg-surface container separated by luminance; ghost (default inside a Dialog, Sheet, Popover, SidePanel, FloatingPanel, SettingsList or WellCard panel) has no fill, edge or inset, so its content lines up with the surface around it (add p-card where it lines up with a surface card beside it instead); outline is a transparent schematic container with a crisp 1px border (hover:border-strong).",
           "owner": "root"
         },
         "radius": {

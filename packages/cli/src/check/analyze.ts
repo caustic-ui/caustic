@@ -199,8 +199,12 @@ const INLINE_TEXT_TAGS = new Set([
   'data',
   'output',
 ]);
-/** Components whose variant="bare" has no padding, because the box around them sets it. */
-const BARE_WITHOUT_PADDING = new Set(['Textarea', 'PickerTrigger']);
+/** The variant of a component that has no padding of its own, so padding on it restyles nothing. */
+const WITHOUT_PADDING: ReadonlyMap<string, string> = new Map([
+  ['Textarea', 'bare'],
+  ['PickerTrigger', 'bare'],
+  ['Card', 'ghost'],
+]);
 const PSEUDO_ELEMENT_VARIANTS = new Set([
   'before',
   'after',
@@ -3208,8 +3212,9 @@ export function analyzeFile(
     if (!enabled.has('class-variant-override') || !idx.variantExports.has(exp)) return;
     const variantAttr = attrNamed(o, 'variant');
     const looks = variantAttr ? stringValues(variantAttr).map((v) => v.value) : [];
-    const padsItself =
-      BARE_WITHOUT_PADDING.has(exp) && looks.length > 0 && looks.every((v) => v === 'bare');
+    // One option of several on a tray is a surface and the others are not: a variant that depends on the option counts.
+    const unpadded = WITHOUT_PADDING.get(exp);
+    const padsItself = unpadded !== undefined && looks.includes(unpadded);
     const seen = new Set<number>();
     const owned: ClassToken[] = [];
     for (const branch of collectClassBranches(init, false))

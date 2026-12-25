@@ -509,7 +509,7 @@ Severity: `warning`.
 
 Severity: `warning`.
 
-**Catches** a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, components without `className`, and padding on `<Textarea variant="bare">`, which has none of its own, pass.
+**Catches** a `className` on a Caustic component or part whose catalog entry has a `variant` prop, when it sets what the variant owns: `bg-*`, `shadow-*`, `ring-*`, `inset-ring-*`, border width or colour (`border`, `border-2`, `border-border-subtle`), `rounded-*`, or padding (`p-*`, `px-*`, `py-*`, `pt-*`, `ps-*` and the other sides). State variants count (`hover:bg-*`). Layout classes (`w-*`, `min-w-*`, `max-w-*`, `flex-*`, `self-*`, `col-*`, `row-*`, `order-*`), focus utilities (`focus-visible:ring-*`), classes on parts without a `variant` prop, components without `className`, and padding on `<Textarea variant="bare">` or `<Card variant="ghost">`, which have none of their own, pass.
 
 **Why.** The variant prop sets the fill, edge, radius and inner space together so the component keeps its contrast, its hit area and its place on the emphasis ladder. A class on top wins over one of those values, the others stay, and the component no longer matches any variant in either theme.
 

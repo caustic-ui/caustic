@@ -417,7 +417,7 @@ void describe('options that are compared part by part', () => {
     assert.ok(inside && 'layout' in inside && inside.layout === 'stack');
     const holds = inside.children.map((c) => slotsIn(c).map((s) => s.slot));
     assert.deepEqual(holds, [
-      ['offer-name', 'offer-audience', 'offer-mark'],
+      ['offer-name', 'offer-mark', 'offer-audience'],
       ['offer-figure'],
       ['offer-facts'],
       ['pinned-footer'],

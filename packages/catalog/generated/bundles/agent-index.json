@@ -194,8 +194,8 @@
       "places": [],
       "slots": [
         "offer-name",
-        "offer-audience",
         "offer-mark",
+        "offer-audience",
         "offer-figure",
         "offer-facts",
         "pinned-footer"
