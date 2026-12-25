@@ -58,6 +58,17 @@ const slot = (blueprints: readonly Blueprint[], id: string): BlueprintSlot => {
   assert.ok(found, `a slot ${id}`);
   return found;
 };
+/** The group around a slot of text, with what is said about it. */
+const around = (blueprints: readonly Blueprint[], title: string): BlueprintGroup => {
+  const walk = (n: BlueprintNode): BlueprintGroup[] => {
+    if (!('layout' in n)) return n.inside ? walk(n.inside) : [];
+    const own = n.children.some((c) => 'slot' in c && c.slot === title);
+    return [...(own ? [n] : []), ...n.children.flatMap(walk)];
+  };
+  const [found] = blueprints.flatMap((b) => walk(b.layout));
+  assert.ok(found, `a group around ${title}`);
+  return found;
+};
 
 void describe('what a request is answered with', () => {
   void it('answers a section with that section, laid out down to the slots of its modules', () => {
@@ -481,18 +492,6 @@ void describe('what may vary', () => {
 
 void describe('the title of a section', () => {
   const id = 'pinned-footer-comparison-grid';
-  /** The group around a slot of text, with what is said about it. */
-  const around = (blueprints: readonly Blueprint[], title: string): BlueprintGroup => {
-    const walk = (n: BlueprintNode): BlueprintGroup[] => {
-      if (!('layout' in n)) return n.inside ? walk(n.inside) : [];
-      const own = n.children.some((c) => 'slot' in c && c.slot === title);
-      return [...(own ? [n] : []), ...n.children.flatMap(walk)];
-    };
-    const [found] = blueprints.flatMap((b) => walk(b.layout));
-    assert.ok(found, `a group around ${title}`);
-    return found;
-  };
-
   void it('is text-display on a public page, for the plans as for the closing', () => {
     const page = use('stacked-section-page', 'asymmetric-narrative-chapter', id).layout;
     for (const title of ['comparison-title', 'invitation-claim']) {
