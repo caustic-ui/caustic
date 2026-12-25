@@ -31,6 +31,9 @@ const sections = (requirement: string) =>
     .archetypes.filter((a) => a.unit === 'section')
     .map((a) => a.id);
 const use = (...ids: string[]) => planFor(core, 'three gym memberships', { use: ids });
+/** The slot for the evidence of a request for approval. */
+const evidence = (requirement: string) =>
+  slot(planFor(core, requirement, { use: ['approval-request'] }).layout, 'request-evidence');
 const size = (lines: string[]) => lines.join('\n').length;
 const run = (...args: string[]) =>
   spawnSync(process.execPath, ['--import', 'tsx', bin, ...args], {
@@ -182,6 +185,32 @@ void describe('what a request is answered with', () => {
     assert.match(printed, /choose from the list \(npx @caustic-ui\/cli archetypes\)/);
     assert.equal(picked.choices, undefined);
     assert.equal(picked.parts, undefined);
+  });
+
+  void it('names another archetype for the same work, which may be made for the special case', () => {
+    const base = catalog.archetypes.find((a) => a.id === 'approval-request');
+    assert.ok(base);
+    const special = {
+      ...base,
+      id: 'final-step-checkpoint',
+      name: 'Final Step Checkpoint',
+      bestFor: 'A step with no way back.',
+      keywords: ['approval', 'irreversible'],
+    };
+    const set = coreArchetypes({ ...catalog, archetypes: [...catalog.archetypes, special] });
+    const risky = planFor(set, 'approval request before the agent runs a risky command');
+    assert.equal(risky.archetypes[0]?.id, base.id);
+    assert.deepEqual(
+      risky.others?.map((o) => [o.id, o.insteadOf]),
+      [[special.id, base.id]],
+    );
+    assert.match(
+      planLines(risky).join('\n'),
+      /or, in its place, final-step-checkpoint: A step with no way back\./,
+    );
+    const irreversible = planFor(set, 'approval of an irreversible command');
+    assert.equal(irreversible.archetypes[0]?.id, special.id);
+    assert.equal(planFor(set, 'x', { use: [base.id] }).others, undefined);
   });
 
   void it('adds a second section only for a part of the request the first leaves open', () => {
@@ -367,6 +396,31 @@ void describe('the picks for a slot', () => {
       .flatMap((b) => slotsIn(b.layout))
       .find((s) => [...s.put, ...s.or].some((p) => p.id === 'tabs'));
     assert.deepEqual(view?.put[0], { id: 'tabs', unit: 'component', why: 'the request names it' });
+  });
+
+  void it('shows the content the request speaks of first, and keeps the order of the slot without one', () => {
+    for (const [requirement, id] of [
+      ['approval before the agent runs a risky command', 'copy-line'],
+      ['approve the migration script', 'copy-line'],
+      ['approve the code changes before they are merged', 'code-diff'],
+      ['let me say no before these files are deleted', 'list'],
+      ['approve a payment to a vendor', 'list-description'],
+      ['a refund that is sent with a command', 'list-description'],
+      ['a nurse confirms the dose', 'list-description'],
+      ['approve a change of the opening hours', 'list-description'],
+      ['approve or deny', 'list-description'],
+    ] as const)
+      assert.equal(evidence(requirement).put[0]?.id, id, requirement);
+    assert.equal(
+      evidence('approval before a risky command').put[0]?.why,
+      'the request says "command"',
+    );
+    // A picture or a table that comes first in its slot stays there.
+    const words = 'the commands, the code changes and the files';
+    const first = (id: string, at: string) =>
+      slot(planFor(core, words, { use: [id] }).layout, at).put[0]?.id;
+    assert.equal(first('asymmetric-narrative-chapter', 'visual-stage'), 'aspect-frame');
+    assert.equal(first('filterable-collection-index', 'collection-grid'), 'table');
   });
 
   void it('names the component that builds a group, and none where the shell does it', () => {

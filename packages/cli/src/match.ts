@@ -35,10 +35,16 @@ const LAYOUT_WORDS =
 
 const stemsOf = (...texts: string[]): Set<string> => new Set(texts.flatMap(tokenizeWords));
 
-export function requestWords(archetypes: readonly UnitArchetype[], request: string): RequestWords {
+/** The stems of a request in its order, each with the word as first written. Filler words are left out. */
+export function writtenStems(request: string): Map<string, string> {
   const written = new Map<string, string>();
   for (const word of request.toLowerCase().split(/[^a-z0-9]+/))
     for (const stem of tokenizeWords(word)) if (!written.has(stem)) written.set(stem, word);
+  return written;
+}
+
+export function requestWords(archetypes: readonly UnitArchetype[], request: string): RequestWords {
+  const written = writtenStems(request);
 
   const text = new Map(
     archetypes.map((a) => {

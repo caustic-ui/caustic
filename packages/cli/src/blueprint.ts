@@ -4,6 +4,7 @@ import {
   JOB_WITHOUT_COMPONENT,
   componentChoices,
   componentsFor,
+  fillsForRequest,
   givesUpScroll,
   holdsPageTitle,
   layoutAround,
@@ -18,6 +19,7 @@ import {
   type AnyFill,
   type ArchetypeGraph,
   type Catalog,
+  type ComponentJob,
   type ComposeDiagnostic,
   type ComposeTransition,
   type PlacementStep,
@@ -104,8 +106,8 @@ export interface Blueprint {
 
 /** What a request says about the things that could stand in a slot. */
 export interface RequestHint {
-  /** The stems of its words. A component whose whole name is in them goes first among the ones for its job. */
-  stems: ReadonlySet<string>;
+  /** The stems of its words in its order, with the word as written. A component whose whole name is in them goes first. */
+  stems: ReadonlyMap<string, string>;
   /** Scores of the archetypes, to order what a slot takes by family. */
   score: ReadonlyMap<string, number>;
 }
@@ -250,6 +252,29 @@ const isNamed = (id: string, hint: RequestHint | undefined): boolean => {
   return hint !== undefined && own.length > 0 && own.every((w) => hint.stems.has(w));
 };
 
+/** The components for a job. `says`: the words of the request that ask for this job before the others of the slot. */
+function componentPicks(
+  lib: UnitLibrary,
+  job: ComponentJob,
+  repeats: boolean,
+  hint: RequestHint | undefined,
+  says: string | undefined,
+): SlotPick[] {
+  const choices = componentChoices(job, componentsFor(lib.jobs, job), { repeats }).map(
+    ({ id, when }, i): SlotPick => {
+      const why = says && i === 0 ? `the request says "${says}"` : when;
+      return why === undefined ? { id, unit: 'component' } : { id, unit: 'component', why };
+    },
+  );
+  const named = choices.filter((c) => isNamed(c.id, hint));
+  return [
+    ...named.flatMap((c): SlotPick[] =>
+      c === choices[0] ? [c] : [{ id: c.id, unit: c.unit, why: 'the request names it' }],
+    ),
+    ...choices.filter((c) => !named.includes(c)),
+  ];
+}
+
 function picksFor(
   set: ArchetypeSet,
   host: UnitArchetype,
@@ -261,22 +286,11 @@ function picksFor(
   const byId = new Map(lib.archetypes.map((a) => [a.id, a]));
   const steps = [...path, { host, slot: slot.id }];
   const seen = new Set<string>();
-  const picks = slot.takes.flatMap((fill): SlotPick[] => {
+  const fills = fillsForRequest(slot.takes, hint?.stems ?? new Map<string, string>());
+  const picks = fills.flatMap(({ fill, says }): SlotPick[] => {
     if (fill.take === 'text') return [{ id: fill.job, unit: 'text' }];
-    if (fill.take === 'component') {
-      const choices = componentChoices(fill.job, componentsFor(lib.jobs, fill.job), {
-        repeats: (slot.count?.typical ?? 1) > 1,
-      }).map(({ id, when }): SlotPick =>
-        when === undefined ? { id, unit: 'component' } : { id, unit: 'component', why: when },
-      );
-      const named = choices.filter((c) => isNamed(c.id, hint));
-      return [
-        ...named.flatMap((c): SlotPick[] =>
-          c === choices[0] ? [c] : [{ id: c.id, unit: c.unit, why: 'the request names it' }],
-        ),
-        ...choices.filter((c) => !named.includes(c)),
-      ];
-    }
+    if (fill.take === 'component')
+      return componentPicks(lib, fill.job, (slot.count?.typical ?? 1) > 1, hint, says);
     const why = (id: string) =>
       hint?.score.get(id)
         ? 'closest to the request'

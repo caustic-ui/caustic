@@ -24,7 +24,7 @@ import {
 } from './blueprint.ts';
 import { choiceLines, choicesOf, type Choices } from './choose.ts';
 import { find } from './find.ts';
-import { requestWords, type RequestWords } from './match.ts';
+import { requestWords, writtenStems, type RequestWords } from './match.ts';
 import { CORE_ARCHETYPE_ORIGIN } from './origin.ts';
 import { run } from './run.ts';
 
@@ -43,6 +43,9 @@ export type PlannedArchetype = {
   in?: string;
 };
 
+/** Another archetype for the same work as a pick, for the agent to choose by what each is best for. */
+export type OtherArchetype = NearArchetype & { insteadOf: string };
+
 /** An archetype that shares words with a request it does not cover. */
 export type NearArchetype = Pick<UnitArchetype, 'id' | 'unit' | 'bestFor'>;
 
@@ -52,6 +55,8 @@ export type Plan = {
   choose?: string;
   /** What the request asks for: the best match first, or as given in `use`. Empty when its words pick nothing. */
   archetypes: PlannedArchetype[];
+  /** Archetypes of the same unit and family as a pick that match almost as well: one may be made for the special case. */
+  others?: OtherArchetype[];
   /** When its words pick nothing: every archetype by what it is best for, to choose from by meaning. */
   choices?: Choices;
   /** With `choices` that are too many to list: up to three that share words with the request. */
@@ -86,6 +91,9 @@ const SECOND_UNITS = 2;
 const HOLDER_SHARE = 0.6;
 /** Two matches this close are both possible answers. */
 const CLOSE_SHARE = 0.85;
+
+/** How many archetypes are named as another way to do the work of a pick. */
+const MAX_OTHERS = 2;
 
 /** Words for one item of a screen, and words for a whole screen or a part of it with its own purpose. */
 const ITEM_WORDS = /\b(one|single|row|card|tile|item|entry|header|reply|figure)\b/i;
@@ -140,7 +148,7 @@ function pick(
   set: ArchetypeSet,
   ranked: readonly Scored[],
   request: string,
-  stems: ReadonlySet<string>,
+  stems: ReadonlyMap<string, string>,
   words: RequestWords,
 ): { roots: Scored[]; modules: Scored[] } {
   const { graph } = set;
@@ -205,6 +213,36 @@ const nearOf = (scored: readonly Scored[], words: RequestWords): NearArchetype[]
     .slice(0, MAX_NEAR)
     .map(({ a }) => ({ id: a.id, unit: a.unit, bestFor: a.bestFor }));
 
+/**
+ * For each pick the best match among the others of its unit and family that the same word of the request names. The two do
+ * the same work, one of them often for a special case, such as a step that cannot be undone, and words alone do not tell
+ * which case it is.
+ */
+function othersOf(
+  picked: readonly Scored[],
+  scored: readonly Scored[],
+  words: RequestWords,
+): OtherArchetype[] {
+  const taken = new Set(picked.map((p) => p.a.id));
+  return picked
+    .flatMap((p) => {
+      const names = new Set(words.namedBy(p.a.id));
+      const other = scored.find(
+        (s) =>
+          !taken.has(s.a.id) &&
+          s.a.unit === p.a.unit &&
+          s.a.family === p.a.family &&
+          s.score >= SECOND_SHARE * p.score &&
+          words.namedBy(s.a.id).some((w) => names.has(w)),
+      );
+      if (!other) return [];
+      taken.add(other.a.id);
+      const { id, unit, bestFor } = other.a;
+      return [{ id, unit, bestFor, insteadOf: p.a.id }];
+    })
+    .slice(0, MAX_OTHERS);
+}
+
 /** The archetypes an agent chose, in the order given. */
 function chosen(
   set: ArchetypeSet,
@@ -257,7 +295,7 @@ export function planFor(
   const { catalog, graph, lib } = set;
   const isMcp = opts.mode === 'mcp';
   const words = requestWords(lib.archetypes, text);
-  const stems = new Set(tokenizeWords(text));
+  const stems = writtenStems(text);
   const scored: Scored[] = scoreArchetypes(lib.archetypes, text)
     .filter((s) => s.score > 0)
     .map(({ archetype, score }) => ({ a: archetype, score }));
@@ -382,6 +420,7 @@ export function planFor(
 
   const all = [...roots, ...modules];
   if (!opts.use) all.sort((x, y) => y.score - x.score);
+  const instead = opts.use ? [] : othersOf(all, scored, words);
   return {
     requirement: text,
     ...(opts.use ? {} : { choose }),
@@ -400,6 +439,7 @@ export function planFor(
         },
       ];
     }),
+    ...(instead.length ? { others: instead } : {}),
     ...(choices ? { choices, parts } : {}),
     ...(choices?.folded ? { near: nearOf(scored, words) } : {}),
     layout,
@@ -428,7 +468,12 @@ export function planLines(plan: Plan): string[] {
   const L = [`plan for "${plan.requirement}"`];
   if (plan.choose)
     L.push(
-      ...plan.archetypes.map((a) => `  ${a.unit} ${a.id} is best for: ${a.bestFor}`),
+      ...plan.archetypes.flatMap((a) => [
+        `  ${a.unit} ${a.id} is best for: ${a.bestFor}`,
+        ...(plan.others ?? [])
+          .filter((o) => o.insteadOf === a.id)
+          .map((o) => `    or, in its place, ${o.id}: ${o.bestFor}`),
+      ]),
       plan.choose,
     );
   if (plan.choices) {
