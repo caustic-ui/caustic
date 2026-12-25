@@ -84,3 +84,71 @@ export function requestWords(archetypes: readonly UnitArchetype[], request: stri
     },
   };
 }
+
+/** One part of a page a request asks for, as written, without the article. */
+export interface AskedPart {
+  text: string;
+  stems: string[];
+}
+
+export interface AskedPage {
+  /** What kind of page it is: "pricing" of "a pricing page". */
+  kind?: AskedPart;
+  /** What the request lists as standing on it. */
+  parts: AskedPart[];
+  /** The stems that only say more about a listed part: "sign up" of "a button to sign up". */
+  aside: ReadonlySet<string>;
+}
+
+const PAGE = /\b(?:(\w+)[ -])?(?:pages?|homepage|site|website|app|shell|screen|workspace)\b/i;
+/** Where a request starts to list what is on the page: "a landing page for a bakery with ...", "a page: ...". */
+const LIST_START = /\b(with|including|includes|contains|showing|shows|lists|has|having)\b|:/i;
+const LIST_BREAK = /[,;.\n]|\b(?:and|then|plus|followed by)\b/i;
+const LEAD_IN =
+  /^(?:(?:shows?|lists?|has|with|(?:ends?|starts?|opens?|begins?|closes?) with)\s+)?(?:(?:an?|the|our|its|their|some)\s+)?/i;
+/** A part is a thing: "what it does" is none, and what follows "of" or "to" says more about the thing. */
+const CLAUSE = /^(?:what|who|how|when|where|why|if|that|it|they|people)\b/i;
+const REST_OF_PART =
+  /\s(?:of|to|for|from|with|in|on|at|by|about|behind|below|above|under|per|up|that|which|who|where)\s.*$/i;
+
+const partOf = (text: string): AskedPart => ({ text, stems: tokenizeWords(text) });
+
+/**
+ * What a request says about the page it asks for. Only a page has parts of its own: "a plan with its price" lists facts of the
+ * plan. What the page is for asks for no part: a landing page for a pricing tool has no plans on it.
+ */
+export function askedPage(request: string): AskedPage {
+  const start = LIST_START.exec(request);
+  const subject = start ? request.slice(0, start.index) : request;
+  const page = PAGE.exec(subject);
+  if (!page) return { parts: [], aside: new Set() };
+  const kind = partOf(page[1] ?? '');
+  const listed = start ? request.slice(start.index + start[0].length).split(LIST_BREAK) : [];
+  const parts = listed
+    .map((text) => text.trim().replace(LEAD_IN, ''))
+    .filter((text) => !CLAUSE.test(text))
+    .map((text) => partOf(text.replace(REST_OF_PART, '')))
+    .filter((p) => p.stems.length > 0);
+  const said = new Set([...tokenizeWords(subject), ...parts.flatMap((p) => p.stems)]);
+  return {
+    ...(kind.stems.length ? { kind } : {}),
+    parts,
+    aside: new Set(listed.flatMap(tokenizeWords).filter((w) => !said.has(w))),
+  };
+}
+
+/**
+ * Whether an archetype is called what the part is called: a word of its id or name, or a whole keyword. Half a keyword names
+ * something else: "code review" is not what a page with reviews asks for.
+ */
+export function namesPart(a: UnitArchetype, { stems }: AskedPart): boolean {
+  const words = [...a.id.split('-'), ...a.name.split(/[ -]/), ...a.keywords];
+  return words
+    .filter((w) => !LAYOUT_WORDS.test(w.toLowerCase()))
+    .map(tokenizeWords)
+    .some((own) => own.length > 0 && own.every((w) => stems.includes(w)));
+}
+
+/** Whether any text of an archetype mentions a part. */
+export const mentionsPart = (a: UnitArchetype, { text }: AskedPart): boolean =>
+  requestWords([a], text).mentionedBy(a.id).length > 0;

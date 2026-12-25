@@ -5,6 +5,7 @@ import {
   bestSlot,
   composeArchetypes,
   scoreArchetypes,
+  slotsOf,
   tokenizeWords,
   type ArchetypeGraph,
   type ComposeDiagnostic,
@@ -14,6 +15,7 @@ import {
 } from '@caustic-ui/catalog';
 import { closest, UsageError } from './args.ts';
 import {
+  archetypesIn,
   blueprintLines,
   blueprintOf,
   componentsIn,
@@ -24,7 +26,15 @@ import {
 } from './blueprint.ts';
 import { choiceLines, choicesOf, type Choices } from './choose.ts';
 import { find } from './find.ts';
-import { requestWords, writtenStems, type RequestWords } from './match.ts';
+import {
+  askedPage,
+  mentionsPart,
+  namesPart,
+  requestWords,
+  writtenStems,
+  type AskedPart,
+  type RequestWords,
+} from './match.ts';
 import { CORE_ARCHETYPE_ORIGIN } from './origin.ts';
 import { run } from './run.ts';
 
@@ -107,16 +117,28 @@ const saysSection = (request: string): boolean =>
 
 type Scored = { a: UnitArchetype; score: number };
 
-/** Orders sections by the `follows` pairs of the graph; the better match first where the graph says nothing. */
-function orderByFollows(items: readonly Scored[], graph: ArchetypeGraph): Scored[] {
+/**
+ * Orders sections by the `follows` pairs of the graph. Where the graph says nothing, or both ways, they stand as the request
+ * lists them, and the better match first among what it does not list.
+ */
+function orderByFollows(
+  items: readonly Scored[],
+  graph: ArchetypeGraph,
+  asked: readonly AskedPart[],
+): Scored[] {
+  const at = new Map(items.map((s) => [s, asked.findIndex((part) => namesPart(s.a, part))]));
   const follows = (x: Scored, y: Scored) =>
     (graph.adj.out[x.a.id] ?? []).some((e) => e.target === y.a.id && e.kind === 'follows');
-  const rest = [...items].toSorted((x, y) => y.score - x.score);
+  const rest = [...items].toSorted(
+    (x, y) => (at.get(x) ?? -1) - (at.get(y) ?? -1) || y.score - x.score,
+  );
   const ordered: Scored[] = [];
   while (rest.length > 0) {
     // One that nothing left has to come before; a pair that follows both ways keeps the order of the scores.
-    const at = rest.findIndex((x) => rest.every((y) => x === y || !follows(y, x) || follows(x, y)));
-    ordered.push(...rest.splice(Math.max(at, 0), 1));
+    const next = rest.findIndex((x) =>
+      rest.every((y) => x === y || !follows(y, x) || follows(x, y)),
+    );
+    ordered.push(...rest.splice(Math.max(next, 0), 1));
   }
   return ordered;
 }
@@ -207,6 +229,45 @@ function pick(
   return { roots: picked, modules: held.slice(0, 3) };
 }
 
+/**
+ * The sections for the parts of a page that nothing on it names yet. A long request scores its best match high, so a section
+ * asked for in one word stays under the limit of `pick`; here each part is a request of its own. `over`: what the parts ask
+ * for beyond MAX_ROOTS.
+ */
+function sectionsForParts(
+  { lib, graph }: ArchetypeSet,
+  frame: UnitArchetype,
+  picked: readonly Scored[],
+  parts: readonly AskedPart[],
+  scored: readonly Scored[],
+): { added: Scored[]; over: string[] } {
+  const slots = Object.values(graph.slots[frame.id] ?? {});
+  // The modules the frame asks for by name stand on every such page: its closing, its links, its last line.
+  const own = new Set(
+    slots.flatMap((s) => s.fits.flatMap((f) => (f.take === 'module' && f.named ? [f.id] : []))),
+  );
+  const there = [
+    ...picked.map((s) => s.a).filter((a) => a !== frame),
+    ...lib.archetypes.filter((a) => own.has(a.id)),
+  ];
+  const sections = lib.archetypes.filter(
+    (a) => a.unit === 'section' && bestSlot(graph, frame.id, a.id) !== undefined,
+  );
+  const room = MAX_ROOTS - picked.length;
+  const found: Scored[] = [];
+  for (const part of parts) {
+    if (there.some((a) => namesPart(a, part))) continue;
+    const named = new Set(sections.filter((a) => namesPart(a, part)));
+    const best = scoreArchetypes(lib.archetypes, part.text).find((s) =>
+      named.has(s.archetype),
+    )?.archetype;
+    if (!best) continue;
+    there.push(best);
+    found.push({ a: best, score: scored.find((s) => s.a === best)?.score ?? 0 });
+  }
+  return { added: found.slice(0, room), over: found.slice(room).map((s) => s.a.id) };
+}
+
 const nearOf = (scored: readonly Scored[], words: RequestWords): NearArchetype[] =>
   scored
     .filter(({ a }) => words.mentionedBy(a.id).length > 0)
@@ -282,6 +343,30 @@ function hostOf(graph: ArchetypeGraph, roots: readonly Scored[], module: string)
   return (places.find((p) => p.named) ?? places[0])?.host;
 }
 
+/**
+ * Puts the section a page is named after in the slot that leads it, such as the plans of a pricing page. What stood there
+ * moves to the slot the section leaves, when that slot takes it.
+ */
+function openWith(
+  graph: ArchetypeGraph,
+  frame: UnitArchetype,
+  id: string,
+  slots: Record<string, string[]>,
+): void {
+  const lead = slotsOf(frame.layout).find(({ slot }) => slot.emphasis === 'focal')?.slot.id;
+  const takes = (slot: string, what: string) =>
+    graph.slots[frame.id]?.[slot]?.fits.some((f) => f.id === what && !f.clashes) === true;
+  const from = Object.keys(slots).find((key) => slots[key]?.includes(id));
+  if (!lead || !from || from === `${frame.id}.${lead}` || !takes(lead, id)) return;
+  const before = slots[`${frame.id}.${lead}`] ?? [];
+  const slot = from.slice(frame.id.length + 1);
+  if (!before.every((other) => takes(slot, other))) return;
+  const rest = [...before, ...(slots[from] ?? []).filter((other) => other !== id)];
+  if (rest.length) slots[from] = rest;
+  else delete slots[from];
+  slots[`${frame.id}.${lead}`] = [id];
+}
+
 export function planFor(
   set: ArchetypeSet,
   requirement: string,
@@ -300,9 +385,9 @@ export function planFor(
     .filter((s) => s.score > 0)
     .map(({ archetype, score }) => ({ a: archetype, score }));
   // A frame is only asked for by words that say what it is: its keywords also name what people put in it.
-  const part = saysSection(text);
+  const sectionOnly = saysSection(text);
   const byItself = ({ a }: Scored) =>
-    a.unit !== 'frame' || (!part && words.describedBy(a.id).length > 0);
+    a.unit !== 'frame' || (!sectionOnly && words.describedBy(a.id).length > 0);
   let { roots, modules } = opts.use
     ? chosen(set, opts.use, scored)
     : pick(set, scored.filter(byItself), text, stems, words);
@@ -321,8 +406,20 @@ export function planFor(
   }
 
   const frame = roots.find((s) => s.a.unit === 'frame');
+  const { kind, parts, aside } = askedPage(frame && !opts.use ? text : '');
+  const asked = [...(kind ? [kind] : []), ...parts];
+  // What a request lists stands on that page. A section the page cannot hold is not what it asks for, and neither is one
+  // that only the words about a listed part name: a button to sign up is no form.
+  if (frame && parts.length)
+    roots = roots.filter((s) => {
+      const names = words.namedBy(s.a.id).flatMap(tokenizeWords);
+      const byAside = names.length > 0 && names.every((w) => aside.has(w));
+      return s === frame || (!byAside && bestSlot(graph, frame.a.id, s.a.id) !== undefined);
+    });
+  const more = frame ? sectionsForParts(set, frame.a, roots, asked, scored) : undefined;
+  if (more) roots = [...roots, ...more.added];
   const others = roots.filter((s) => s !== frame);
-  const sections = opts.use ? others : orderByFollows(others, graph);
+  const sections = opts.use ? others : orderByFollows(others, graph, asked);
   // A section no slot of the frame takes is a page of its own, next to the frame.
   const inFrame = sections.filter((s) => frame && bestSlot(graph, frame.a.id, s.a.id));
   const alone = sections.filter((s) => !inFrame.includes(s));
@@ -332,6 +429,8 @@ export function planFor(
     if (slot) (slots[`${host}.${slot}`] ??= []).push(id);
   };
   if (frame) for (const s of inFrame) place(frame.a.id, s.a.id);
+  const main = kind && inFrame.find((s) => namesPart(s.a, kind))?.a.id;
+  if (frame && main) openWith(graph, frame.a, main, slots);
   const loose = modules.filter((m) => {
     const host = hostOf(graph, roots, m.a.id);
     if (host) place(host, m.a.id);
@@ -360,6 +459,17 @@ export function planFor(
     blueprintOf(set, s.a, pathOf(s.a.id), { placed, hint, expand: true }),
   );
   const components = componentsIn(layout);
+  // A part no archetype of the answer mentions: the agent hears it from plan, not from a gap in the page.
+  const standing = new Set([
+    ...[...roots, ...modules].map((s) => s.a.id),
+    ...layout.flatMap((b) => archetypesIn(b.layout)),
+  ]);
+  const answers = lib.archetypes.filter((a) => standing.has(a.id) || more?.over.includes(a.id));
+  const isComponent = ({ stems: own }: AskedPart) =>
+    Object.keys(catalog.components).some((id) => tokenizeWords(id).every((w) => own.includes(w)));
+  const left = parts.filter(
+    (part) => !answers.some((a) => mentionsPart(a, part)) && !isComponent(part),
+  );
 
   const ids = shown.map((s) => s.a.id);
   const slotArgs = Object.entries(slots);
@@ -394,10 +504,10 @@ export function planFor(
         `Then: ${useCall}. If nothing there does this work, build it from the closest modules and components, and say in one line why nothing fits.`,
       ].join(' ')
     : `Picked by words, not by meaning. If what a pick is best for is not what you need, choose from the list (${listCall}) and run ${useCall}`;
-  const parts = choices
+  const nearParts = choices
     ? find(catalog, text, { limit: MAX_PARTS }).results.map(({ id, intent }) => ({ id, intent }))
     : [];
-  const firstComponents = choices ? parts.map((p) => p.id) : components.slice(0, 6);
+  const firstComponents = choices ? nearParts.map((p) => p.id) : components.slice(0, 6);
   const next = isMcp
     ? [
         ...(composeNext ? [composeNext] : []),
@@ -440,13 +550,23 @@ export function planFor(
       ];
     }),
     ...(instead.length ? { others: instead } : {}),
-    ...(choices ? { choices, parts } : {}),
+    ...(choices ? { choices, parts: nearParts } : {}),
     ...(choices?.folded ? { near: nearOf(scored, words) } : {}),
     layout,
     transitions: [...composed.slots.flatMap((p) => p.transitions), ...composed.transitions],
     diagnostics: opts.use ? composed.diagnostics : [],
     components,
     notes: [
+      ...(more?.over.length
+        ? [
+            `the request asks for more than is laid out here: ${more.over.join(', ')}. For the layout: ${isMcp ? `plan(${JSON.stringify({ requirement: text, use: [frame?.a.id, ...more.over] })})` : run(`plan "${quotedText}" --use ${[frame?.a.id, ...more.over].join(',')}`)}`,
+          ]
+        : []),
+      ...(left.length && frame
+        ? [
+            `no section here is for ${left.map((p) => `"${p.text}"`).join(', ')}. Look for one by meaning in the list (${listCall}); if none fits, build it from modules and components as a section of its own, and say so.`,
+          ]
+        : []),
       ...(frame && alone.length && !opts.use
         ? [
             `${alone.map((s) => s.a.id).join(', ')} fits no slot of ${frame.a.id}: give it a page of its own.`,

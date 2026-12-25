@@ -440,6 +440,15 @@ export function blueprintOf(
   };
 }
 
+/** The archetypes that stand in the slots of a layout, the insides of modules too. */
+export function archetypesIn(node: BlueprintNode): string[] {
+  if ('layout' in node) return node.children.flatMap(archetypesIn);
+  return [
+    ...node.put.flatMap((p) => (p.unit === 'text' || p.unit === 'component' ? [] : [p.id])),
+    ...(node.inside ? archetypesIn(node.inside) : []),
+  ];
+}
+
 /** The components a set of blueprints puts to use: the first pick of each slot and the layout components, no repeats. */
 export function componentsIn(blueprints: readonly Blueprint[]): string[] {
   const ids = new Set<string>();

@@ -28,7 +28,7 @@ export const archetype: SectionArchetype = {
     'essay',
     'comment',
     'postmortem',
-    'review',
+    'session review',
     'reading',
   ],
   sampleQueries: [

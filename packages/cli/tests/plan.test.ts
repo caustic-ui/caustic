@@ -31,6 +31,10 @@ const sections = (requirement: string) =>
     .archetypes.filter((a) => a.unit === 'section')
     .map((a) => a.id);
 const use = (...ids: string[]) => planFor(core, 'three gym memberships', { use: ids });
+/** What is laid out, each with the slot it stands in. */
+const at = (requirement: string) =>
+  plan(requirement).layout.map((b) => [b.id, b.in?.split('.')[1]]);
+const notes = (requirement: string) => plan(requirement).notes.join('\n');
 /** The slot for the evidence of a request for approval. */
 const evidence = (requirement: string) =>
   slot(planFor(core, requirement, { use: ['approval-request'] }).layout, 'request-evidence');
@@ -185,6 +189,49 @@ void describe('what a request is answered with', () => {
     assert.match(printed, /choose from the list \(npx @caustic-ui\/cli archetypes\)/);
     assert.equal(picked.choices, undefined);
     assert.equal(picked.parts, undefined);
+  });
+
+  void it('lays out the sections a page is asked to have, in the order of the request', () => {
+    const page = 'stacked-section-page';
+    const landing = [
+      [page, undefined],
+      ['asymmetric-narrative-chapter', 'opening'],
+      ['concentric-bento-tray', 'body-sections'],
+      ['pinned-footer-comparison-grid', 'body-sections'],
+    ];
+    assert.deepEqual(
+      at('landing page for a host with a hero, features and three pricing plans'),
+      landing,
+    );
+    assert.deepEqual(at('landing page for a bakery: hero, features and pricing'), landing);
+    // The plans open the page that is named after them.
+    for (const requirement of ['pricing page', 'pricing page with an overview'])
+      assert.deepEqual(
+        at(requirement).find(([, slotId]) => slotId === 'opening'),
+        ['pinned-footer-comparison-grid', 'opening'],
+        requirement,
+      );
+  });
+
+  void it('adds no section for what a page is for, for a clause, or for the facts of one thing', () => {
+    for (const [requirement, id] of [
+      ['landing page for a pricing tool with a hero', 'pinned-footer-comparison-grid'],
+      ['landing page with a hero and a button to sign up', 'credential-entry-surface'],
+      ['the name of our company with the year and links to the terms', 'borderless-ruled-flow'],
+      ['landing page', 'concentric-bento-tray'],
+    ] as const)
+      assert.ok(!sections(requirement).includes(id), `${requirement}: no ${id}`);
+  });
+
+  void it('says which part of a page has no section, and which ones are more than it lays out', () => {
+    const none = notes('landing page with a hero, pricing, testimonials and FAQ');
+    assert.match(none, /no section here is for "testimonials", "FAQ"\./);
+    assert.match(none, /build it from modules and components/);
+    assert.match(notes('landing page with a hero and customer reviews'), /"customer reviews"/);
+    assert.equal(notes('landing page with a hero, features and a button'), '');
+    const long = notes('homepage with a hero, a changelog, features and pricing');
+    assert.match(long, /more than is laid out here: pinned-footer-comparison-grid\./);
+    assert.match(long, /--use stacked-section-page,pinned-footer-comparison-grid/);
   });
 
   void it('names another archetype for the same work, which may be made for the special case', () => {
