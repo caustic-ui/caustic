@@ -1012,6 +1012,71 @@ void describe('geometry', () => {
     });
   });
 
+  void test('alignment: alignParts starts each part of the cards on one line, and a narrow container has one column', async () => {
+    await onPage('default', async (page) => {
+      const cards = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('#root [data-slot="switcher-track"] > *')].map((card) => ({
+            left: card.getBoundingClientRect().left,
+            about:
+              card.querySelector('[data-slot="card-description"]')?.getBoundingClientRect()
+                .height ?? 0,
+            parts: [...card.children].map((part) => part.getBoundingClientRect().top),
+          })),
+        );
+      const columns = (found: Awaited<ReturnType<typeof cards>>) =>
+        new Set(found.map((c) => Math.round(c.left))).size;
+      const onOneLine = (found: Awaited<ReturnType<typeof cards>>, what: string) => {
+        const [first, ...others] = found;
+        assert.ok(first);
+        assert.equal(first.parts.length, 4, `${what}: header, price, list and footer`);
+        assert.equal(columns(found), found.length, `${what}: all in one row`);
+        for (const [i, card] of others.entries()) {
+          assert.equal(card.parts.length, first.parts.length, what);
+          for (const [part, top] of card.parts.entries())
+            near(top, first.parts[part] ?? 0, `${what}: part ${part + 1} of card ${i + 2}`);
+        }
+      };
+
+      /** The example in a frame of this width; the frame of the harness does not follow the window. */
+      const render = async (width: string) => {
+        await page.evaluate((w) => {
+          document.documentElement.style.setProperty('--frame-w', w);
+        }, width);
+        await renderFixture(page, 'switcher', { ex: 'alignedParts' });
+      };
+
+      await render('1024px');
+      const three = await cards();
+      assert.equal(three.length, 3);
+      assert.ok(
+        new Set(three.map((c) => Math.round(c.about))).size > 1,
+        'the descriptions wrap to different heights, or this proves nothing',
+      );
+      onOneLine(three, 'three cards');
+
+      await page.evaluate(() => {
+        const track = document.querySelector('#root [data-slot="switcher-track"]');
+        const last = track?.lastElementChild;
+        if (last) track.append(last.cloneNode(true));
+      });
+      const four = await cards();
+      assert.equal(four.length, 4);
+      onOneLine(four, 'four cards');
+
+      await render('390px');
+      const narrow = await cards();
+      assert.equal(narrow.length, 3);
+      assert.equal(columns(narrow), 1, 'one column');
+      const tops = narrow.flatMap((c) => c.parts);
+      assert.deepEqual(
+        tops,
+        tops.toSorted((x, y) => x - y),
+        'one card under the other, in order',
+      );
+    });
+  });
+
   void test('focus ring: hugs one control and never surrounds a region with controls', async () => {
     await onPage('default', async (page) => {
       const found = await mapInSequence(PUBLIC_IDS, async (id) => {
