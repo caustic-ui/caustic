@@ -31,11 +31,16 @@ type ComboboxListboxVariantAxes = { mode?: 'inline' | 'popup'; grouped?: boolean
 
 /**
  * The listbox. inline mode: it is the menu surface itself (applied in the component), follows the input width and
- * scrolls past 220px. popup mode: a plain block inside the panel. Spacing above the list comes from the panel's flex gap.
+ * scrolls past 220px. popup mode: a plain block inside a panel. Spacing above the list comes from the panel's flex gap.
  */
 export const comboboxListboxVariants: VariantFn<ComboboxListboxVariantAxes> = cva('grid min-w-0', {
   variants: {
-    mode: { inline: 'max-h-listbox-max overflow-y-auto', popup: '' },
+    mode: {
+      // The floating list also stays inside the window when that leaves less than 220px.
+      inline:
+        'max-h-[min(var(--cs-size-listbox-max),var(--radix-popover-content-available-height,100dvh))] scroll-py-4 overflow-y-auto overscroll-contain',
+      popup: '',
+    },
     grouped: { true: 'gap-4', false: 'gap-options' },
   },
   defaultVariants: { mode: 'inline', grouped: false },
@@ -129,7 +134,9 @@ export const comboboxPanelVariants: VariantFn<ComboboxPanelVariantAxes> = cva(
       // In place the panel enters once it mounted (it is conditionally mounted, so it has no exit).
       inline: {
         true: 'w-full animate-enter enter-scale origin-top',
-        false: 'z-60 max-h-(--radix-popover-content-available-height) overflow-y-auto',
+        // Floating, it stays inside the window and its list scrolls, so the search and the footer stay in view.
+        false:
+          'z-60 max-h-(--radix-popover-content-available-height) overflow-y-auto [&>[role=listbox]]:min-h-0 [&>[role=listbox]]:overflow-y-auto [&>[role=listbox]]:overscroll-contain',
       },
       // trigger (default): as wide as the trigger. content: as wide as the widest option, never narrower than the trigger and
       // never wider than the room the viewport leaves (popup panel only; in place the panel follows the combobox).

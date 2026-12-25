@@ -23,6 +23,8 @@ import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { radiusClass, type BlockRadius, type Shadow } from '../../lib/common-props.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
+import { useKeyReveal } from '../../hooks/use-key-reveal.ts';
+import { EDGE_GAP } from '../../lib/floating.ts';
 import { FieldContext, useFieldContext } from '../field/field-context.ts';
 import { Input, type InputProps } from '../input/input.tsx';
 import type { FieldSize } from '../input/input.variants.ts';
@@ -338,6 +340,7 @@ export function Combobox({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mergedSearchRef = useMergedRefs(searchInputRef, ref);
   const listId = useId();
+  const { byKey, byPointer, activeRef } = useKeyReveal();
 
   const declared: ComboboxOptionData[] = [
     ...(options ?? []),
@@ -406,9 +409,11 @@ export function Combobox({
       if (n === 0) return;
       e.preventDefault();
       if (!showList) setOpen(true);
+      byKey();
       setActive((a) => (e.key === 'ArrowDown' ? (a + 1) % n : a <= 0 ? n - 1 : a - 1));
     } else if (popup && (e.key === 'Home' || e.key === 'End') && n) {
       e.preventDefault();
+      byKey();
       setActive(e.key === 'Home' ? 0 : n - 1);
     } else if (e.key === 'Enter') {
       const o = showList ? matches[active] : undefined;
@@ -451,6 +456,7 @@ export function Combobox({
     return (
       <button
         key={o.value}
+        ref={active === i ? activeRef : undefined}
         id={optionId(i)}
         type="button"
         role="option"
@@ -464,6 +470,7 @@ export function Combobox({
         className={cn('group', menuItemVariants({ size: size ?? 'md' }), comboboxOptionVariants())}
         onMouseDown={(e) => e.preventDefault()}
         onMouseMove={() => {
+          byPointer();
           if (!off) setActive(i);
         }}
         onClick={() => {
@@ -664,6 +671,7 @@ export function Combobox({
                 side="bottom"
                 align="start"
                 sideOffset={8}
+                collisionPadding={EDGE_GAP}
                 data-enter={entering || undefined}
                 inert={!showList || undefined}
                 className="z-60 w-[var(--radix-popover-trigger-width)] origin-(--radix-popover-content-transform-origin) outline-none data-[state=open]:data-[enter]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side"
@@ -846,6 +854,7 @@ export function Combobox({
             side="bottom"
             align="start"
             sideOffset={8}
+            collisionPadding={EDGE_GAP}
             inert={!wanted || undefined}
             className={cn(
               menuSurfaceVariants({ radius, shadow }),

@@ -159,10 +159,11 @@ export const fixture: Fixture = defineFixture({
   // popup mode: the panel is rendered in place and open, under a default trigger, with the model groups (Model B
   // chosen), a badge on the first model and the connect row. onSelect is injected on the connect row;
   // optionDisabled disables the first model; shimmer sweeps the connect row's label.
-  // The fixture draws in place (ComboboxInPlace), so the specimen shows the list without a floating layer.
-  render: ({ defaultInputValue, mode, onSelect, optionDisabled, shimmer, ...props }) =>
+  // The fixture draws in place (ComboboxInPlace), so the specimen shows the list without a floating layer;
+  // floating keeps the layer.
+  render: ({ defaultInputValue, mode, onSelect, optionDisabled, shimmer, floating, ...props }) =>
     mode === 'popup' ? (
-      <ComboboxInPlace.Provider value>
+      <ComboboxInPlace.Provider value={floating !== true}>
         <div className="w-320">
           <Combobox
             mode="popup"
@@ -203,7 +204,7 @@ export const fixture: Fixture = defineFixture({
         </div>
       </ComboboxInPlace.Provider>
     ) : (
-      <ComboboxInPlace.Provider value>
+      <ComboboxInPlace.Provider value={floating !== true}>
         <div className="w-320">
           <Combobox
             aria-label="Search tokens"

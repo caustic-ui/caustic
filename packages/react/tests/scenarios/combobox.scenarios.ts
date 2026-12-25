@@ -1,5 +1,12 @@
 import type { Scenario } from '../scenario-types.ts';
 
+const many = Array.from({ length: 40 }, (_, i) => ({
+  value: `v${i}`,
+  label: `Option ${i}`,
+}));
+const down = (times: number) =>
+  Array.from({ length: times }, () => ({ do: 'press' as const, key: 'ArrowDown' }));
+
 export const scenarios = [
   {
     name: 'popupWidth content marks the panel',
@@ -225,5 +232,17 @@ export const scenarios = [
         },
       },
     ],
+  },
+  {
+    name: 'the arrow keys keep the active option of the field list in view',
+    props: { floating: true, options: many, defaultInputValue: '' },
+    steps: [{ do: 'press', key: 'Tab' }, ...down(30)],
+    expect: [{ inView: 'option', nth: 29 }],
+  },
+  {
+    name: 'the arrow keys keep the active option of the panel in view, under a search that stays',
+    props: { mode: 'popup', floating: true, options: many, groups: [] },
+    steps: down(30),
+    expect: [{ inView: 'panel' }, { inView: 'search' }, { inView: 'option', nth: 29 }],
   },
 ] satisfies Scenario[];

@@ -1,13 +1,7 @@
 'use client';
 import { ChevronRight } from '../../icons/index.ts';
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-  type JSX,
-} from 'react';
+import type { ComponentProps, JSX, ReactNode } from 'react';
+import { useStackedAction } from '../../hooks/use-stacked-action.ts';
 import { cn } from '../../lib/cn.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 import {
@@ -45,38 +39,6 @@ export interface SectionHeaderProps extends Omit<ComponentProps<'div'>, 'title'>
 
 const headingTags = { 1: 'h1', 2: 'h2', 3: 'h3', 4: 'h4', 5: 'h5', 6: 'h6' } as const;
 
-/**
- * The width of the action when it no longer fits beside the title, which keeps a least width of its own; undefined when it
- * fits. The action has its own width in both layouts, so the answer does not depend on the current one.
- */
-function useStackedAction(enabled: boolean) {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLDivElement>(null);
-  const actionRef = useRef<HTMLDivElement>(null);
-  const [actionWidth, setActionWidth] = useState<number>();
-  useLayoutEffect(() => {
-    const row = rowRef.current;
-    const heading = headingRef.current;
-    const action = actionRef.current;
-    if (!enabled || !row || !heading || !action || typeof ResizeObserver === 'undefined')
-      return undefined;
-    const fit = () => {
-      const titleMin = Number.parseFloat(getComputedStyle(heading).minWidth) || 0;
-      const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
-      // Layout px (clientWidth, offsetWidth), so the answer does not follow the app zoom. Both are rounded: a header one
-      // pixel short still fits, or one that is as wide as its content could go back and forth.
-      const width = action.offsetWidth;
-      setActionWidth(row.clientWidth + 1 < titleMin + gap + width ? width : undefined);
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(row);
-    ro.observe(action);
-    return () => ro.disconnect();
-  }, [enabled]);
-  return { rowRef, headingRef, actionRef, actionWidth: enabled ? actionWidth : undefined };
-}
-
 /** Title, one-sentence description and one action that open a page, section or grouped list. */
 export function SectionHeader({
   size,
@@ -94,7 +56,7 @@ export function SectionHeader({
   const Heading = headingTags[headingLevel];
   const hasEyebrow = eyebrow !== null && eyebrow !== undefined;
   const hasAction = action !== null && action !== undefined;
-  const { rowRef, headingRef, actionRef, actionWidth } = useStackedAction(hasAction);
+  const { rowRef, textRef, actionRef, actionWidth } = useStackedAction(hasAction);
   const stacked = actionWidth !== undefined;
   const layout = hasAction && !stacked ? 'beside' : 'stacked';
   return (
@@ -119,7 +81,7 @@ export function SectionHeader({
             </span>
           )}
           <div
-            ref={headingRef}
+            ref={textRef}
             data-slot="section-header-heading"
             className="flex min-w-section-text-min items-baseline gap-x-chips"
           >

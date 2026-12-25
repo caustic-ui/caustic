@@ -40,7 +40,7 @@ export const entry: CatalogEntryInput = defineEntry({
     headingLevel: 'Heading level of the title: 2 (default), 3 or 4.',
     description:
       'SettingsList: one line under the title (body, text-tertiary). SettingsRow: one line under the label (body, text-tertiary; small at xs).',
-    end: 'Right end of the title row: a ghost Button sm or a link.',
+    end: 'Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description.',
     label:
       'SettingsList: aria-label of the section when it has no title. SettingsRow: the label, required on a row.',
     labelId:

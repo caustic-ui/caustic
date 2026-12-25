@@ -1,6 +1,7 @@
-import { SlidersHorizontal } from '../../icons/index.ts';
+import { Info, SlidersHorizontal } from '../../icons/index.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Button } from '../button/button.tsx';
+import { IconButton } from '../icon-button/icon-button.tsx';
 import { NumberField } from '../number-field/number-field.tsx';
 import { Popover, PopoverDescription } from './popover.tsx';
 
@@ -41,6 +42,19 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // A help mark in the first line is taller than the line and reaches the edge of the scrolling body.
+    help: () => (
+      <Popover inline title="Sharing">
+        <div className="flex items-center gap-4">
+          Link access
+          <span className="inline-flex h-lh items-center">
+            <IconButton size="xs" radius="full" label="About link access">
+              <Info />
+            </IconButton>
+          </span>
+        </div>
+      </Popover>
+    ),
     anchored: () => (
       <div className="flex items-start gap-24">
         <div className="grid justify-items-start gap-10">

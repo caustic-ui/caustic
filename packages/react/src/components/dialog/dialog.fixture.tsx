@@ -1,4 +1,5 @@
-import { Link, Maximize2, Trash2 } from '../../icons/index.ts';
+import { useRef, useState, type JSX } from 'react';
+import { Info, Link, Maximize2, Trash2 } from '../../icons/index.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Button } from '../button/button.tsx';
 import { Card, CardBody, CardHeader, CardTitle } from '../card/card.tsx';
@@ -6,7 +7,10 @@ import { Field } from '../field/field.tsx';
 import { Input } from '../input/input.tsx';
 import { List, ListRow } from '../list/list.tsx';
 import { ListDescription, ListDescriptionRow } from '../list-description/list-description.tsx';
+import { Menu, MenuItem } from '../menu/menu.tsx';
 import { SegmentedControl, SegmentedControlItem } from '../segmented-control/segmented-control.tsx';
+import { IconButton } from '../icon-button/icon-button.tsx';
+import { Tooltip } from '../tooltip/tooltip.tsx';
 import { TagInput } from '../tag-input/tag-input.tsx';
 import {
   Dialog,
@@ -27,11 +31,99 @@ const caseOverlay =
 const stage =
   'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';
 
+interface OpenedByStateProps {
+  from: 'button' | 'row' | 'menu';
+  sendsFocus: boolean;
+  marks: boolean;
+}
+
+/**
+ * State opens the dialog and no trigger is given, as in most apps. from: what opens it. "button" stays, "row" is deleted
+ * while the dialog is open, "menu" is an item of a menu that closes. sendsFocus: onCloseAutoFocus puts focus on the search.
+ * The first control is a help mark with a Tooltip. marks: the name field has data-autofocus.
+ */
+function OpenedByState({ from, sendsFocus, marks }: OpenedByStateProps): JSX.Element {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isDeleted, setIsDeleted] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  const open = () => setIsOpen(true);
+  return (
+    <div className="grid justify-items-start gap-8">
+      <input ref={search} data-slot="dialog-search" aria-label="Search" />
+      <div>
+        {!isDeleted && from !== 'menu' && (
+          <Button data-slot="dialog-opener" size="sm" onClick={open}>
+            Delete theme
+          </Button>
+        )}
+        <Button data-slot="dialog-next" size="sm" variant="ghost">
+          Next theme
+        </Button>
+      </div>
+      {from === 'menu' && (
+        <Menu
+          aria-label="Theme"
+          trigger={
+            <Button data-slot="dialog-opener" size="sm">
+              Theme
+            </Button>
+          }
+        >
+          <MenuItem onSelect={open}>Delete theme</MenuItem>
+        </Menu>
+      )}
+      <Dialog
+        open={isOpen}
+        onOpenChange={(next) => {
+          setIsOpen(next);
+          if (!next && from === 'row') setIsDeleted(true);
+        }}
+        title="Delete theme?"
+        footer={
+          <DialogClose asChild>
+            <Button size="sm">Keep theme</Button>
+          </DialogClose>
+        }
+        {...(sendsFocus
+          ? {
+              onCloseAutoFocus: (e: Event) => {
+                e.preventDefault();
+                search.current?.focus();
+              },
+            }
+          : {})}
+      >
+        <div className="flex items-center gap-4">
+          Name
+          <Tooltip content="Shown in the list of themes." data-slot="dialog-tip">
+            <IconButton data-slot="dialog-help" size="xs" label="About the name">
+              <Info />
+            </IconButton>
+          </Tooltip>
+        </div>
+        <Input
+          aria-label="Name"
+          data-slot="dialog-name"
+          defaultValue="Lagoon"
+          {...(marks ? { 'data-autofocus': '' } : {})}
+        />
+      </Dialog>
+    </div>
+  );
+}
+
 export const fixture: Fixture = defineFixture({
   id: 'dialog',
   playgroundDefaults: { inline: true, open: true },
   // Two renders by frame: the title prop (the sectioned centre) and the compact parts-only dialog (the default case).
-  render: (props: Partial<DialogProps>) => {
+  // from renders the dialog that state opens (OpenedByState).
+  render: ({
+    from,
+    sendsFocus = false,
+    marks = false,
+    ...props
+  }: Partial<DialogProps> & Partial<OpenedByStateProps>) => {
+    if (from) return <OpenedByState from={from} sendsFocus={sendsFocus} marks={marks} />;
     if (props.title !== undefined && props.title !== null)
       return (
         <div data-slot="dialog-overlay" className={caseOverlay}>
@@ -81,6 +173,28 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // A help mark in the first or the last line is taller than the line and reaches the edge of the scrolling body.
+    'help-in-body': () => (
+      <div className={stage}>
+        <Dialog
+          inline
+          defaultOpen
+          title="New server"
+          footer={<Button size="sm">Add server</Button>}
+        >
+          {['Address', 'Access'].map((name) => (
+            <div key={name} className="flex items-center gap-4">
+              {name}
+              <span className="inline-flex h-lh items-center">
+                <IconButton size="xs" radius="full" label={`About ${name}`}>
+                  <Info />
+                </IconButton>
+              </span>
+            </div>
+          ))}
+        </Dialog>
+      </div>
+    ),
     // Rows inside a dialog line up with its title, also in a group (a Card) inside it. flush keeps the same start without a fill.
     'nested-rows': () => (
       <div className={stage}>

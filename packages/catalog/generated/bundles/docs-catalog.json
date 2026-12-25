@@ -8063,7 +8063,7 @@
         "actions": {
           "type": "AlertAction[]",
           "required": false,
-          "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link."
+          "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link. In an alert too narrow for both, the actions go under the message (data-stacked)."
         },
         "children": {
           "type": "ReactNode",
@@ -8132,7 +8132,7 @@
           "actions": {
             "type": "AlertAction[]",
             "required": false,
-            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link."
+            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link. In an alert too narrow for both, the actions go under the message (data-stacked)."
           },
           "children": {
             "type": "ReactNode",
@@ -8218,6 +8218,14 @@
           "default": "info",
           "description": "Status. Sets the edge (-edge), the icon colour, and on soft the wash fill and -text ink. neutral uses border-strong, text-tertiary and surface-muted.",
           "owner": "root"
+        },
+        "dismissible": {
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "owner": "root"
         }
       },
       "sizes": {
@@ -8245,17 +8253,24 @@
           "optional": false
         },
         {
+          "slot": "row",
+          "dataSlot": "alert-row",
+          "el": "div",
+          "parent": "root",
+          "optional": false
+        },
+        {
           "slot": "body",
           "dataSlot": "alert-body",
           "el": "div",
-          "parent": "root",
+          "parent": "row",
           "optional": false
         },
         {
           "slot": "action",
           "dataSlot": "alert-action",
           "el": "div",
-          "parent": "root",
+          "parent": "row",
           "optional": true
         },
         {
@@ -8315,6 +8330,11 @@
           "id": "alert-notice",
           "title": "Alert notice",
           "code": "<>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\" actions={[{ label: 'Open review' }]}>\n    <b>2 plugins are waiting for review.</b> They do not run until you approve them.{' '}\n    <IconButton size=\"xs\" variant=\"ghost\" label=\"Why do they wait?\">\n      <Info aria-hidden />\n    </IconButton>\n  </Alert>\n  <Alert\n    tone=\"warning\"\n    actions={[{ label: 'Try again' }, { label: 'Start in safe mode', primary: true }]}\n  >\n    <b>The app failed to start 3 times.</b> Start in safe mode to turn plugins off and find\n    the cause.\n  </Alert>\n</>"
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow",
+          "code": "<div className=\"grid w-full max-w-popover-md gap-16\">\n  <Alert\n    tone=\"warning\"\n    actions={[{ label: 'Try again' }, { label: 'Safe mode', primary: true }]}\n  >\n    <b>The app failed to start 3 times.</b> Safe mode turns plugins off.\n  </Alert>\n  <Alert tone=\"info\" dismissible dismissLabel=\"Dismiss\" actions={[{ label: 'Open review' }]}>\n    <b>2 plugins are waiting.</b> They do not run until you approve them.\n  </Alert>\n</div>"
         },
         {
           "id": "alert-soft",
@@ -23416,6 +23436,7 @@
         }
       ],
       "guidance": [
+        "In a form, put data-autofocus on the first field. Unset, focus starts on the first control, often a help mark or the close button.",
         "A destructive confirm (title, description and footer buttons) says in its description how to undo.",
         "The compact form fits a two-line decision; pass title for a form with a header, body and several actions."
       ],
@@ -23567,7 +23588,7 @@
         "trigger": {
           "type": "ReactNode",
           "required": false,
-          "description": "Element that opens the dialog (rendered with asChild)."
+          "description": "Element that opens the dialog (rendered with asChild). Optional: a dialog opened with open alone also gives the focus back when it closes."
         }
       },
       "exportProps": {
@@ -23741,7 +23762,7 @@
           "trigger": {
             "type": "ReactNode",
             "required": false,
-            "description": "Element that opens the dialog (rendered with asChild)."
+            "description": "Element that opens the dialog (rendered with asChild). Optional: a dialog opened with open alone also gives the focus back when it closes."
           }
         },
         "DialogBody": {},
@@ -23990,6 +24011,9 @@
           "The close button has no built-in English name: your code supplies closeLabel whenever showClose is true (Sheet passes \"Close\").",
           "Always render a title (the title prop or DialogTitle); a description when there is supporting text. Without a description the sectioned frame drops aria-describedby.",
           "A confirm that must be answered takes role=\"alertdialog\": an outside press no longer dismisses it, Escape still closes it, and initial focus lands on the element marked data-autofocus or else the first footer button, so put the cancelling action first. Name the confirm Button by its outcome and give it tone=\"danger\" only for a destructive one.",
+          "On close, focus returns to the element that had it when the dialog opened, with or without a trigger. If that element is gone, focus goes to the control that opened its menu or popover, else to the first control of the nearest element around it that is left.",
+          "data-autofocus on a control, or on a box around it, takes the first focus in every Dialog and Sheet; the text of an input is selected. onOpenAutoFocus replaces this.",
+          "To send focus somewhere else on close, call preventDefault in onCloseAutoFocus and focus that element. Focus that already moved out of the dialog stays there.",
           "Buttons name the outcome (Detach, Delete theme, Keep theme), not OK / Cancel pairs.",
           "The icon tile is aria-hidden."
         ]
@@ -24007,6 +24031,11 @@
         "sheet"
       ],
       "examples": [
+        {
+          "id": "help-in-body",
+          "title": "Help in body",
+          "code": "const stage =\n  'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';\n\n<div className={stage}>\n  <Dialog\n    inline\n    defaultOpen\n    title=\"New server\"\n    footer={<Button size=\"sm\">Add server</Button>}\n  >\n    {['Address', 'Access'].map((name) => (\n      <div key={name} className=\"flex items-center gap-4\">\n        {name}\n        <span className=\"inline-flex h-lh items-center\">\n          <IconButton size=\"xs\" radius=\"full\" label={`About ${name}`}>\n            <Info />\n          </IconButton>\n        </span>\n      </div>\n    ))}\n  </Dialog>\n</div>"
+        },
         {
           "id": "nested-rows",
           "title": "Nested rows",
@@ -31151,6 +31180,11 @@
       "usedBy": [],
       "examples": [
         {
+          "id": "flush-copy",
+          "title": "Flush copy",
+          "code": "<div className=\"w-[320px]\">\n  <ListDescription flush aria-label=\"Server\">\n    <ListDescriptionRow term=\"Address\" copyValue=\"10.0.0.4\" copyLabel=\"Copy address\">\n      10.0.0.4\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+        },
+        {
           "id": "value-wrap",
           "title": "Value wrap",
           "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
@@ -31539,6 +31573,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "in-scroll",
+          "title": "In scroll",
+          "code": "<div className=\"grid h-160 w-260 content-start overflow-y-auto\">\n  {['Downloads', 'Documents', 'Pictures', 'Projects', 'Website'].map((name) => (\n    <ListRowButton key={name} icon={<Folder />}>\n      {name}\n    </ListRowButton>\n  ))}\n</div>"
+        },
         {
           "id": "lead",
           "title": "Lead",
@@ -31980,7 +32019,8 @@
         }
       ],
       "guidance": [
-        "Destructive items sit last, below a separator, and name the outcome (Delete theme)."
+        "Destructive items sit last, below a separator, and name the outcome (Delete theme).",
+        "A menu longer than the window scrolls inside it. When people must scroll to find an item, group the items or use a searchable list."
       ],
       "labelRequired": false,
       "import": "import { Menu, MenuItem, MenuHeading, MenuGroup, MenuSeparator } from '@caustic-ui/react';",
@@ -32056,7 +32096,7 @@
           "type": "'top' | 'bottom'",
           "default": "bottom",
           "required": false,
-          "description": "Side of the trigger. Flips when there is no room.",
+          "description": "Side of the trigger. Flips when there is no room. A menu longer than the room on that side stays 8px inside the window and scrolls.",
           "values": [
             "top",
             "bottom"
@@ -32144,7 +32184,7 @@
             "type": "'top' | 'bottom'",
             "default": "bottom",
             "required": false,
-            "description": "Side of the trigger. Flips when there is no room.",
+            "description": "Side of the trigger. Flips when there is no room. A menu longer than the room on that side stays 8px inside the window and scrolls.",
             "values": [
               "top",
               "bottom"
@@ -32379,7 +32419,7 @@
       "keyboard": {
         "ArrowDown": "highlight the next item (wraps)",
         "ArrowUp": "highlight the previous item (wraps)",
-        "Home": "highlight the first item",
+        "Home": "highlight the first item (the list scrolls to the highlighted item)",
         "End": "highlight the last item",
         "a–z": "typeahead: highlight the next item whose label starts with the typed text",
         "Enter": "activate the highlighted item",
@@ -32425,6 +32465,11 @@
           "id": "select-and-menu",
           "title": "Select and menu",
           "code": "<>\n  <PickerTrigger\n    open\n    aria-haspopup=\"menu\"\n    trailing={<PickerTriggerChevron />}\n    leading={\n      <Badge token size=\"sm\" swatch=\"var(--cs-color-category-blue)\">\n        lagoon\n      </Badge>\n    }\n  >\n    Theme\n  </PickerTrigger>\n  <Menu aria-label=\"Themes\" inline defaultOpen>\n    <MenuGroup>\n      <MenuHeading>Themes</MenuHeading>\n      <MenuItem selected icon={<Check />} end=\"default\">\n        Lagoon\n      </MenuItem>\n      <MenuItem icon={<Moon />}>Lagoon Dark</MenuItem>\n      <MenuItem\n        data-highlighted=\"\"\n        icon={<Palette />}\n        end={\n          <>\n            <Kbd>⌘</Kbd>\n            <Kbd>3</Kbd>\n          </>\n        }\n      >\n        Orbit Brand\n      </MenuItem>\n    </MenuGroup>\n    <MenuSeparator />\n    <MenuItem icon={<WandSparkles />}>Generate from prompt…</MenuItem>\n    <MenuItem danger icon={<Trash2 />}>\n      Delete theme\n    </MenuItem>\n  </Menu>\n</>"
+        },
+        {
+          "id": "long",
+          "title": "Long",
+          "code": "const themeNames = (count: number) => Array.from({ length: count }, (_, i) => `Theme ${i + 1}`);\n\n<Menu\n  aria-label=\"Themes\"\n  trigger={\n    <Button variant=\"soft\" size=\"sm\">\n      All themes\n    </Button>\n  }\n>\n  {themeNames(40).map((name) => (\n    <MenuItem key={name}>{name}</MenuItem>\n  ))}\n</Menu>"
         },
         {
           "id": "description",
@@ -33519,6 +33564,11 @@
       ],
       "usedBy": [],
       "examples": [
+        {
+          "id": "in-scroll",
+          "title": "In scroll",
+          "code": "<div className=\"h-160 w-260 overflow-y-auto\">\n  <NavList aria-label=\"Pages\">\n    <NavListGroup>\n      {['Home', 'Sessions', 'Projects', 'Files', 'Members', 'Billing'].map((page) => (\n        <NavListItem key={page} current={page === 'Home'}>\n          {page}\n        </NavListItem>\n      ))}\n    </NavListGroup>\n  </NavList>\n</div>"
+        },
         {
           "id": "navigation-list",
           "title": "Navigation list",
@@ -37338,6 +37388,11 @@
         "property-stack"
       ],
       "examples": [
+        {
+          "id": "help",
+          "title": "Help",
+          "code": "<Popover inline title=\"Sharing\">\n  <div className=\"flex items-center gap-4\">\n    Link access\n    <span className=\"inline-flex h-lh items-center\">\n      <IconButton size=\"xs\" radius=\"full\" label=\"About link access\">\n        <Info />\n      </IconButton>\n    </span>\n  </div>\n</Popover>"
+        },
         {
           "id": "anchored",
           "title": "Anchored",
@@ -42447,7 +42502,7 @@
         "end": {
           "type": "ReactNode",
           "required": false,
-          "description": "Right end of the title row: a ghost Button sm or a link."
+          "description": "Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description."
         },
         "gap": {
           "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -42533,7 +42588,7 @@
           "end": {
             "type": "ReactNode",
             "required": false,
-            "description": "Right end of the title row: a ghost Button sm or a link."
+            "description": "Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description."
           },
           "gap": {
             "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -42831,15 +42886,15 @@
           "optional": true
         },
         {
-          "slot": "end",
-          "dataSlot": "settings-list-end",
+          "slot": "description",
+          "dataSlot": "settings-list-description",
           "el": "div",
-          "parent": "title-row",
+          "parent": "header",
           "optional": true
         },
         {
-          "slot": "description",
-          "dataSlot": "settings-list-description",
+          "slot": "end",
+          "dataSlot": "settings-list-end",
           "el": "div",
           "parent": "header",
           "optional": true
@@ -42963,9 +43018,19 @@
       "usedBy": [],
       "examples": [
         {
+          "id": "inset-end",
+          "title": "Inset end",
+          "code": "<SettingsList title=\"Account\" size=\"sm\">\n  <SettingsRow label=\"Password\" description=\"Changed in May\">\n    <Button variant=\"ghost\" size=\"sm\" inset=\"end\">\n      Change\n    </Button>\n  </SettingsRow>\n</SettingsList>"
+        },
+        {
           "id": "default",
           "title": "Default",
           "code": "<SettingsList title=\"Preferences\" description=\"Application defaults.\">\n  <SettingsRow label=\"Auto-save\" labelId=\"auto-save-ex\">\n    <Switch aria-labelledby=\"auto-save-ex\" size=\"sm\" defaultChecked />\n  </SettingsRow>\n</SettingsList>"
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow",
+          "code": "<div className=\"w-full max-w-popover-md\">\n  <SettingsList\n    title=\"Connected accounts\"\n    description=\"Used to sign in and to import projects.\"\n    end={\n      <Button variant=\"ghost\" size=\"sm\">\n        Add an account\n      </Button>\n    }\n  >\n    <SettingsRow label=\"Sync\" labelId=\"narrow-sync-ex\">\n      <Switch aria-labelledby=\"narrow-sync-ex\" size=\"sm\" />\n    </SettingsRow>\n  </SettingsList>\n</div>"
         },
         {
           "id": "readOnly",
@@ -43456,7 +43521,8 @@
         "labelRequired": true,
         "notes": [
           "Title is always rendered. The grabber is decorative and does not drag.",
-          "Focus returns to the trigger on close."
+          "data-autofocus on a control takes the first focus, as in Dialog.",
+          "On close, focus returns to the element that had it when the sheet opened, with or without a trigger, by the rules of Dialog."
         ]
       },
       "flags": {
@@ -53841,7 +53907,7 @@
       },
       "keyboard": {
         "Escape": "close",
-        "Tab": "focus shows the tooltip; leaving focus hides it"
+        "Tab": "focus shows the tooltip; leaving focus hides it. Focus that a dialog, popover or menu moves as it opens or closes does not show it"
       },
       "pointer": [
         "hover opens after delayDuration (250 ms); moving to another tooltip within skipDelayDuration (300 ms) opens it at once; leaving the trigger or the bubble closes it",

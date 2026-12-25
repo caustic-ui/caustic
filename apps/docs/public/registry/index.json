@@ -89,6 +89,7 @@
       },
       "registryDependencies": [
         "button",
+        "hook-use-stacked-action",
         "icon-button",
         "icons",
         "lib-cn",
@@ -380,6 +381,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-tone-scope"
       ]
     },
@@ -649,6 +651,7 @@
         "icon-button",
         "icons",
         "input",
+        "lib-automatic-focus",
         "lib-cn",
         "lib-color-math",
         "lib-color-resolve",
@@ -657,6 +660,7 @@
         "lib-css-vars",
         "lib-cva-types",
         "lib-defined",
+        "lib-floating",
         "lib-merge-refs",
         "lib-portal-container",
         "number-field",
@@ -719,6 +723,7 @@
       "registryDependencies": [
         "field",
         "hook-use-controllable-state",
+        "hook-use-key-reveal",
         "icons",
         "input",
         "lib-cn",
@@ -726,6 +731,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-field-face",
+        "lib-floating",
         "lib-merge-refs",
         "lib-portal-container",
         "menu",
@@ -886,6 +892,7 @@
         "lib-cva-types",
         "lib-defined",
         "lib-field-face",
+        "lib-floating",
         "lib-portal-container",
         "picker-trigger"
       ]
@@ -905,13 +912,18 @@
       },
       "registryDependencies": [
         "hook-use-controllable-state",
+        "hook-use-focus-return",
         "icon-button",
         "icons",
+        "lib-automatic-focus",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-focusable",
+        "lib-merge-refs",
         "lib-portal-container",
+        "lib-region-focus",
         "lib-surface-scope",
         "lib-tone-scope"
       ]
@@ -1199,6 +1211,18 @@
       "registryDependencies": []
     },
     {
+      "id": "hook-use-focus-return",
+      "kind": "lib",
+      "title": "hooks/use-focus-return.ts",
+      "files": [
+        "hooks/use-focus-return.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": [
+        "lib-focusable"
+      ]
+    },
+    {
       "id": "hook-use-hex-input",
       "kind": "lib",
       "title": "hooks/use-hex-input.ts",
@@ -1216,6 +1240,16 @@
       "title": "hooks/use-indicator.ts",
       "files": [
         "hooks/use-indicator.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
+      "id": "hook-use-key-reveal",
+      "kind": "lib",
+      "title": "hooks/use-key-reveal.ts",
+      "files": [
+        "hooks/use-key-reveal.ts"
       ],
       "dependencies": {},
       "registryDependencies": []
@@ -1283,6 +1317,16 @@
       "registryDependencies": []
     },
     {
+      "id": "hook-use-stacked-action",
+      "kind": "lib",
+      "title": "hooks/use-stacked-action.ts",
+      "files": [
+        "hooks/use-stacked-action.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "icon-button",
       "kind": "component",
       "title": "icon-button",
@@ -1301,6 +1345,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-tone-scope"
       ]
     },
@@ -1366,6 +1411,7 @@
         "icon-button",
         "icons",
         "lib-cn",
+        "lib-region-focus",
         "popover"
       ]
     },
@@ -1434,6 +1480,16 @@
         "lib-common-props",
         "lib-cva-types"
       ]
+    },
+    {
+      "id": "lib-automatic-focus",
+      "kind": "lib",
+      "title": "lib/automatic-focus.ts",
+      "files": [
+        "lib/automatic-focus.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
     },
     {
       "id": "lib-calendar-date",
@@ -1613,6 +1669,26 @@
       ]
     },
     {
+      "id": "lib-floating",
+      "kind": "lib",
+      "title": "lib/floating.ts",
+      "files": [
+        "lib/floating.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
+      "id": "lib-focusable",
+      "kind": "lib",
+      "title": "lib/focusable.ts",
+      "files": [
+        "lib/focusable.ts"
+      ],
+      "dependencies": {},
+      "registryDependencies": []
+    },
+    {
       "id": "lib-gradient-math",
       "kind": "lib",
       "title": "lib/gradient-math.ts",
@@ -1775,6 +1851,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-surface-scope"
       ]
     },
@@ -1797,6 +1874,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "menu"
       ]
     },
@@ -1853,10 +1931,12 @@
         "hook-use-controllable-state",
         "hook-use-roving-items",
         "icons",
+        "lib-automatic-focus",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-floating",
         "lib-motion",
         "lib-motion-presets",
         "lib-portal-container",
@@ -1906,6 +1986,7 @@
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "menu"
       ]
     },
@@ -2147,11 +2228,14 @@
         "hook-use-presence",
         "icon-button",
         "icons",
+        "lib-automatic-focus",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
         "lib-defined",
+        "lib-floating",
         "lib-portal-container",
+        "lib-region-focus",
         "lib-surface-scope",
         "lib-tone-scope"
       ]
@@ -2369,6 +2453,7 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-stacked-action",
         "icons",
         "lib-cn",
         "lib-css-vars",
@@ -2463,11 +2548,13 @@
         "class-variance-authority": "0.7.1"
       },
       "registryDependencies": [
+        "hook-use-stacked-action",
         "icons",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",
         "lib-emphasis.generated",
+        "lib-region-focus",
         "lib-surface-scope"
       ]
     },
@@ -2678,7 +2765,9 @@
       },
       "registryDependencies": [
         "combobox",
+        "hook-use-key-reveal",
         "lib-cn",
+        "lib-floating",
         "lib-portal-container",
         "menu"
       ]
@@ -3091,6 +3180,7 @@
       },
       "registryDependencies": [
         "kbd",
+        "lib-automatic-focus",
         "lib-cn",
         "lib-common-props",
         "lib-cva-types",

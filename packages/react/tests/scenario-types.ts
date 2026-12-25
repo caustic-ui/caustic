@@ -38,6 +38,10 @@ export interface Expectation {
   visible?: string;
   /** Slot that must not be visible. */
   hidden?: string;
+  /** Slot that must lie wholly inside the window and inside every box around it that clips or scrolls. */
+  inView?: string;
+  /** Which match of the inView slot, when several render. Default 0. */
+  nth?: number;
   /** Slot that must have the position and height it had before the first step (DL2: a state never moves its element). */
   steady?: string;
 }

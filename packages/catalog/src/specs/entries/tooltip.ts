@@ -36,7 +36,7 @@ export const entry: CatalogEntryInput = defineEntry({
   docs: {
     keyboard: {
       Escape: 'close',
-      Tab: 'focus shows the tooltip; leaving focus hides it',
+      Tab: 'focus shows the tooltip; leaving focus hides it. Focus that a dialog, popover or menu moves as it opens or closes does not show it',
     },
     pointer: [
       'hover opens after delayDuration (250 ms); moving to another tooltip within skipDelayDuration (300 ms) opens it at once; leaving the trigger or the bubble closes it',

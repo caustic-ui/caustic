@@ -14,6 +14,7 @@ export const entry: CatalogEntryInput = defineEntry({
     { id: 'alert', when: 'the message needs no decision and can stay on the page' },
   ],
   guidance: [
+    'In a form, put data-autofocus on the first field. Unset, focus starts on the first control, often a help mark or the close button.',
     'A destructive confirm (title, description and footer buttons) says in its description how to undo.',
     'The compact form fits a two-line decision; pass title for a form with a header, body and several actions.',
   ],
@@ -36,7 +37,8 @@ export const entry: CatalogEntryInput = defineEntry({
     modal: 'Trap focus and hide the page from assistive tech.',
     container:
       'Mount and scope the dialog inside this container element instead of the viewport. With modal enabled, only sibling children of container become inert while the rest of the page stays interactive.',
-    trigger: 'Element that opens the dialog (rendered with asChild).',
+    trigger:
+      'Element that opens the dialog (rendered with asChild). Optional: a dialog opened with open alone also gives the focus back when it closes.',
     title:
       'Header title. Given, the dialog renders the sectioned frame: DialogHeader (icon tile, title, description, close), DialogBody around the children and DialogFooter around footer.',
     description: 'Header supporting text (with title).',
@@ -72,6 +74,9 @@ export const entry: CatalogEntryInput = defineEntry({
       'The close button has no built-in English name: your code supplies closeLabel whenever showClose is true (Sheet passes "Close").',
       'Always render a title (the title prop or DialogTitle); a description when there is supporting text. Without a description the sectioned frame drops aria-describedby.',
       'A confirm that must be answered takes role="alertdialog": an outside press no longer dismisses it, Escape still closes it, and initial focus lands on the element marked data-autofocus or else the first footer button, so put the cancelling action first. Name the confirm Button by its outcome and give it tone="danger" only for a destructive one.',
+      'On close, focus returns to the element that had it when the dialog opened, with or without a trigger. If that element is gone, focus goes to the control that opened its menu or popover, else to the first control of the nearest element around it that is left.',
+      'data-autofocus on a control, or on a box around it, takes the first focus in every Dialog and Sheet; the text of an input is selected. onOpenAutoFocus replaces this.',
+      'To send focus somewhere else on close, call preventDefault in onCloseAutoFocus and focus that element. Focus that already moved out of the dialog stays there.',
       'Buttons name the outcome (Detach, Delete theme, Keep theme), not OK / Cancel pairs.',
       'The icon tile is aria-hidden.',
     ],

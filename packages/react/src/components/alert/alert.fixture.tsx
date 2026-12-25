@@ -50,6 +50,20 @@ export const fixture: Fixture = defineFixture({
         </Alert>
       </>
     ),
+    // The actions do not fit beside the message, so they go under it. The dismiss button stays on the first line.
+    narrow: () => (
+      <div className="grid w-full max-w-popover-md gap-16">
+        <Alert
+          tone="warning"
+          actions={[{ label: 'Try again' }, { label: 'Safe mode', primary: true }]}
+        >
+          <b>The app failed to start 3 times.</b> Safe mode turns plugins off.
+        </Alert>
+        <Alert tone="info" dismissible dismissLabel="Dismiss" actions={[{ label: 'Open review' }]}>
+          <b>2 plugins are waiting.</b> They do not run until you approve them.
+        </Alert>
+      </div>
+    ),
     // soft: matte tinted status wash without a border.
     'alert-soft': () => (
       <>

@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "id": "lib-floating",
+  "kind": "lib",
+  "title": "lib/floating.ts",
+  "version": "2.0.0-alpha.3",
+  "files": [
+    {
+      "path": "lib/floating.ts",
+      "content": "/** Least distance in pixels between a floating panel and the edge of the window (Radix collisionPadding). */\nexport const EDGE_GAP = 8;\n",
+      "sha256": "9f94815d9fb3a10d5a1e402eefcc085a008b086b40f25d32873a88b559cca9da"
+    }
+  ],
+  "dependencies": {},
+  "registryDependencies": []
+}

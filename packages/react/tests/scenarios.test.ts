@@ -136,6 +136,24 @@ async function check(
     problems.push(`slot ${ex.visible} is not visible`);
   if (ex.hidden && (await (await locateSlot(page, id, ex.hidden)).isVisible()))
     problems.push(`slot ${ex.hidden} is still visible`);
+  if (ex.inView) {
+    const cutBy = await (
+      await locateSlot(page, id, ex.inView, ex.nth)
+    ).evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const inside = (r: { top: number; right: number; bottom: number; left: number }) =>
+        box.top >= r.top - 0.5 &&
+        box.right <= r.right + 0.5 &&
+        box.bottom <= r.bottom + 0.5 &&
+        box.left >= r.left - 0.5;
+      if (!inside({ top: 0, left: 0, right: innerWidth, bottom: innerHeight })) return 'the window';
+      for (let up = el.parentElement; up && up !== document.body; up = up.parentElement)
+        if (getComputedStyle(up).overflow !== 'visible' && !inside(up.getBoundingClientRect()))
+          return up.dataset.slot ?? up.tagName.toLowerCase();
+      return null;
+    });
+    if (cutBy !== null) problems.push(`slot ${ex.inView} is cut by ${cutBy}`);
+  }
   if (ex.steady) {
     const now = await placeOf(page, id, ex.steady);
     const was = places.get(ex.steady);

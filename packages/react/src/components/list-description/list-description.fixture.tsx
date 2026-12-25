@@ -37,6 +37,16 @@ export const fixture: Fixture = defineFixture({
     );
   },
   examples: {
+    // The copy button ends on the edge of the list, which clips it: its focus band is inside its edge.
+    'flush-copy': () => (
+      <div className="w-[320px]">
+        <ListDescription flush aria-label="Server">
+          <ListDescriptionRow term="Address" copyValue="10.0.0.4" copyLabel="Copy address">
+            10.0.0.4
+          </ListDescriptionRow>
+        </ListDescription>
+      </div>
+    ),
     'value-wrap': () => (
       <div className="w-[320px]">
         <ListDescription valueWrap termWidth="xs">

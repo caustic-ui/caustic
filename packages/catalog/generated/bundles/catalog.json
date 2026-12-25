@@ -7149,7 +7149,7 @@
           "actions": {
             "type": "AlertAction[]",
             "required": false,
-            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link."
+            "description": "AlertAction = { label: ReactNode; onClick?: () => void; href?: string; primary?: boolean }. One or two actions the alert draws in its tone (Button xs): primary = tone solid (e.g. Upgrade), the others tone soft (e.g. Learn more). href renders a link. In an alert too narrow for both, the actions go under the message (data-stacked)."
           },
           "children": {
             "type": "ReactNode",
@@ -14344,6 +14344,7 @@
         }
       ],
       "guidance": [
+        "In a form, put data-autofocus on the first field. Unset, focus starts on the first control, often a help mark or the close button.",
         "A destructive confirm (title, description and footer buttons) says in its description how to undo.",
         "The compact form fits a two-line decision; pass title for a form with a header, body and several actions."
       ],
@@ -14574,7 +14575,7 @@
           "trigger": {
             "type": "ReactNode",
             "required": false,
-            "description": "Element that opens the dialog (rendered with asChild)."
+            "description": "Element that opens the dialog (rendered with asChild). Optional: a dialog opened with open alone also gives the focus back when it closes."
           }
         },
         "DialogBody": {},
@@ -18069,7 +18070,8 @@
         }
       ],
       "guidance": [
-        "Destructive items sit last, below a separator, and name the outcome (Delete theme)."
+        "Destructive items sit last, below a separator, and name the outcome (Delete theme).",
+        "A menu longer than the window scrolls inside it. When people must scroll to find an item, group the items or use a searchable list."
       ],
       "labelRequired": false,
       "flags": {
@@ -18175,7 +18177,7 @@
             "type": "'top' | 'bottom'",
             "default": "bottom",
             "required": false,
-            "description": "Side of the trigger. Flips when there is no room.",
+            "description": "Side of the trigger. Flips when there is no room. A menu longer than the room on that side stays 8px inside the window and scrolls.",
             "values": [
               "top",
               "bottom"
@@ -22806,7 +22808,7 @@
           "end": {
             "type": "ReactNode",
             "required": false,
-            "description": "Right end of the title row: a ghost Button sm or a link."
+            "description": "Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description."
           },
           "gap": {
             "type": "'auto' | 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",

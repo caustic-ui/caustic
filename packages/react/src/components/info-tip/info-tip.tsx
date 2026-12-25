@@ -2,6 +2,7 @@
 import type { ComponentProps, JSX, ReactNode } from 'react';
 import { Info } from '../../icons/index.ts';
 import { cn } from '../../lib/cn.ts';
+import { controlFocusClass } from '../../lib/region-focus.ts';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import { Popover, PopoverDescription } from '../popover/popover.tsx';
 
@@ -27,8 +28,10 @@ export interface InfoTipProps extends Omit<
   triggerProps?: InfoTipTriggerProps;
 }
 
-const INLINE_TRIGGER_CLASS =
-  'relative inline-flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-text-tertiary outline-none transition-control hover:bg-fill-hover hover:text-text focus-visible:focus-ring active:bg-fill-pressed disabled:cursor-not-allowed disabled:opacity-muted before:absolute before:-inset-2 before:content-[""] [&_svg]:size-icon-only-small';
+const INLINE_TRIGGER_CLASS = cn(
+  'relative inline-flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-text-tertiary outline-none transition-control hover:bg-fill-hover hover:text-text active:bg-fill-pressed disabled:cursor-not-allowed disabled:text-text-disabled before:absolute before:-inset-2 before:content-[""] [&_svg]:size-icon-only-small',
+  controlFocusClass,
+);
 
 /**
  * A small info button that opens a short help panel on press: <InfoTip label="About retention">Kept for 30 days.</InfoTip>.

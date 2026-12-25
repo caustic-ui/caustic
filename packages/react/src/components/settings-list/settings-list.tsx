@@ -33,6 +33,7 @@ import {
   type SettingsNoteStatus,
   type SettingsSize,
 } from './settings-list.variants.ts';
+import { useStackedAction } from '../../hooks/use-stacked-action.ts';
 import { emphasisDefault } from '../../lib/emphasis.generated.ts';
 import {
   SurfaceScopeContext,
@@ -62,7 +63,7 @@ export interface SettingsListProps extends Omit<ComponentProps<'section'>, 'titl
   headingLevel?: 2 | 3 | 4;
   /** One line under the title (body, tertiary). */
   description?: ReactNode;
-  /** Right end of the title row: a ghost Button sm or a link. */
+  /** Right end of the title row: a ghost Button sm or a link. In a list too narrow for both it goes under the description. */
   end?: ReactNode;
   /** aria-label of the section when there is no title. */
   label?: string;
@@ -101,6 +102,8 @@ export function SettingsList({
   const hasEnd = present(end);
   const hasDescription = present(description);
   const hasHeader = hasTitle || hasEnd || hasDescription;
+  const { rowRef, textRef, actionRef, actionWidth } = useStackedAction(hasTitle && hasEnd);
+  const layout = actionWidth === undefined ? 'beside' : 'stacked';
   const Heading = headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2';
   const rowSize = size ?? 'md';
   const look = useContainerVariant('SettingsList', variant, emphasisDefault.SettingsList);
@@ -115,23 +118,25 @@ export function SettingsList({
       className={cn(settingsListSectionVariants(), className)}
     >
       {hasHeader ? (
-        <div data-slot="settings-list-header" className={settingsListHeaderVariants()}>
-          {hasTitle || hasEnd ? (
-            <div data-slot="settings-list-title-row" className={settingsListTitleRowVariants()}>
-              {hasTitle ? (
-                <Heading
-                  id={titleId}
-                  data-slot="settings-list-title"
-                  className={settingsListTitleVariants()}
-                >
-                  {title}
-                </Heading>
-              ) : null}
-              {hasEnd ? (
-                <div data-slot="settings-list-end" className={settingsListEndVariants()}>
-                  {end}
-                </div>
-              ) : null}
+        <div
+          ref={rowRef}
+          data-slot="settings-list-header"
+          data-stacked={layout === 'stacked' || undefined}
+          className={settingsListHeaderVariants({ layout })}
+        >
+          {hasTitle ? (
+            <div
+              ref={textRef}
+              data-slot="settings-list-title-row"
+              className={settingsListTitleRowVariants({ layout })}
+            >
+              <Heading
+                id={titleId}
+                data-slot="settings-list-title"
+                className={settingsListTitleVariants()}
+              >
+                {title}
+              </Heading>
             </div>
           ) : null}
           {hasDescription ? (
@@ -140,6 +145,15 @@ export function SettingsList({
               className={settingsListDescriptionVariants()}
             >
               {description}
+            </div>
+          ) : null}
+          {hasEnd ? (
+            <div
+              ref={actionRef}
+              data-slot="settings-list-end"
+              className={settingsListEndVariants({ layout })}
+            >
+              {end}
             </div>
           ) : null}
         </div>

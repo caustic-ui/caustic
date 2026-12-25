@@ -6,10 +6,13 @@ import type { Tone } from '../../lib/common-props.ts';
 import { Button } from '../button/button.tsx';
 import { IconButton } from '../icon-button/icon-button.tsx';
 import { ToneScopeContext } from '../../lib/tone-scope.ts';
+import { useStackedAction } from '../../hooks/use-stacked-action.ts';
 import {
+  alertActions,
   alertBody,
   alertDismiss,
   alertIcon,
+  alertRow,
   alertSoftAction,
   alertVariants,
   type AlertVariant,
@@ -104,19 +107,22 @@ export function Alert({
   const v = variant ?? emphasisDefault.Alert;
   const hasActions = (actions?.length ?? 0) > 0;
   const hasAction = (action !== null && action !== undefined) || hasActions;
+  const { rowRef, textRef, actionRef, actionWidth } = useStackedAction(hasAction);
+  const stacked = actionWidth !== undefined;
   return (
     <div
       role={t === 'danger' ? 'alert' : 'status'}
       data-slot="alert"
       data-tone={t}
       data-variant={v}
+      data-stacked={stacked || undefined}
       className={cn(
         alertVariants({
           tone: t,
           variant: v,
           size,
-          trailing: hasAction || dismissible,
-          both: hasAction && dismissible,
+          trailing: (hasAction && !stacked) || dismissible,
+          dismissible,
         }),
         className,
       )}
@@ -131,36 +137,39 @@ export function Alert({
         >
           {icon ?? defaultIcon[t]}
         </span>
-        <div data-slot="alert-body" className={alertBody}>
-          {children}
-        </div>
-        {hasAction && (
+        <div ref={rowRef} data-slot="alert-row" className={alertRow({ stacked })}>
           <div
-            data-slot="alert-action"
-            className="flex h-lh flex-none items-center gap-buttons-sm self-center"
+            ref={textRef}
+            data-slot="alert-body"
+            className={cn(alertBody, hasAction && !stacked && 'min-w-section-text-min flex-1')}
           >
-            {actionKeys(actions).map(({ key, action: a }) => {
-              // Tone-matched: primary = tone solid, the rest tone soft.
-              const tv = { tone: t, variant: a.primary ? ('solid' as const) : ('soft' as const) };
-              const face = v === 'soft' && !a.primary ? alertSoftAction[t] : undefined;
-              return a.href !== null && a.href !== undefined ? (
-                <Button key={key} asChild size="xs" className={face} {...tv}>
-                  <a href={a.href} onClick={a.onClick}>
-                    {a.label}
-                  </a>
-                </Button>
-              ) : (
-                <Button key={key} size="xs" className={face} {...tv} onClick={a.onClick}>
-                  {a.label}
-                </Button>
-              );
-            })}
-            {action}
+            {children}
           </div>
-        )}
+          {hasAction && (
+            <div ref={actionRef} data-slot="alert-action" className={alertActions({ stacked })}>
+              {actionKeys(actions).map(({ key, action: a }) => {
+                // Tone-matched: primary = tone solid, the rest tone soft.
+                const tv = { tone: t, variant: a.primary ? ('solid' as const) : ('soft' as const) };
+                const face = v === 'soft' && !a.primary ? alertSoftAction[t] : undefined;
+                return a.href !== null && a.href !== undefined ? (
+                  <Button key={key} asChild size="xs" className={face} {...tv}>
+                    <a href={a.href} onClick={a.onClick}>
+                      {a.label}
+                    </a>
+                  </Button>
+                ) : (
+                  <Button key={key} size="xs" className={face} {...tv} onClick={a.onClick}>
+                    {a.label}
+                  </Button>
+                );
+              })}
+              {action}
+            </div>
+          )}
+        </div>
         {/* label is required by IconButton's type; when the consumer omits dismissLabel it is the empty string, so no name text is drawn (no English fallback). */}
         {dismissible && (
-          <span data-slot="alert-dismiss-box" className={alertDismiss}>
+          <span data-slot="alert-dismiss-box" className={alertDismiss({ stacked })}>
             <IconButton
               data-slot="alert-dismiss"
               size="xs"
