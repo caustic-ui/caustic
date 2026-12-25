@@ -29,7 +29,7 @@ export interface InfoTipProps extends Omit<
 }
 
 const INLINE_TRIGGER_CLASS = cn(
-  'relative inline-flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-text-tertiary outline-none transition-control hover:bg-fill-hover hover:text-text active:bg-fill-pressed disabled:cursor-not-allowed disabled:opacity-muted before:absolute before:-inset-2 before:content-[""] [&_svg]:size-icon-only-small',
+  'relative inline-flex size-20 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-text-tertiary outline-none transition-control hover:bg-fill-hover hover:text-text active:bg-fill-pressed disabled:cursor-not-allowed disabled:text-text-disabled before:absolute before:-inset-2 before:content-[""] [&_svg]:size-icon-only-small',
   controlFocusClass,
 );
 
