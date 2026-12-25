@@ -3,7 +3,7 @@
   "id": "composer",
   "kind": "component",
   "title": "composer",
-  "version": "2.0.0-alpha.3",
+  "version": "2.0.0-alpha.4",
   "files": [
     {
       "path": "components/composer/composer.tsx",

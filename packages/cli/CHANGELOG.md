@@ -1,5 +1,126 @@
 # @caustic-ui/cli
 
+## 2.0.0-alpha.4
+
+### Minor Changes
+
+- 1192444: The first title of a public page is `text-display-lg` (48px), so the first window leads. Inside `stacked-section-page`, `plan` and `compose` say so for the first title of the section in `opening`, whichever section that is, with `gap-display-desc` to the text below it in `text-prose`. Every later title over a whole section keeps `text-display` (36px), and nothing changes inside a product.
+  
+  Below 720px both sizes step down by themselves, to 36px and 30px, so the page needs no size of its own for a narrow window. The title takes up to three lines; what does not fit goes into the text that follows.
+  
+  In the opening chapter the lead had the size of the headline. Under a title of 48px it is a short text in `text-prose`; in later chapters the two still share one size.
+  
+  `@caustic-ui/catalog` exports `holdsPageTitle`, and `publicPageHeading` takes `first`.
+- 8d7d6dc: **Archetypes are frames, sections and modules, and `plan` says what to put in every slot (breaking).**
+  
+  A screen has four units. A frame gives the window its places, a section finishes one purpose, a module is one item, and a component is React code. There are 32 archetypes: 5 frames, 10 sections and 17 modules. The ids of the fourteen you know are the same. Each archetype has a nested layout, whose slots say what may stand in them, how many, and what stays when they are empty. Each also has a method: why it has this shape, what to keep, what may vary, and what happens with little, much, long or missing content and in a narrow window.
+  
+  `caustic plan` gives a frame only when the request needs one, then the sections, and for every slot the first pick with the reason and what else fits. A request about one item gets that module alone. When nothing covers the request, `archetypes` is empty and `near` lists up to three similar ones. `caustic compose` takes modules and components in a slot (`--slot data-grid=table`), and `caustic show <archetype>` prints the layout and the method.
+  
+  Archetype packs (`CAUSTIC_ARCHETYPE_PACKS`) are read by every command and MCP tool, and each answer names the pack an archetype comes from (`origin`). A pack file that is missing or is not JSON gives an error message, not a stack trace.
+  
+  What to change from `2.0.0-alpha.3`:
+  
+  - **CLI and MCP arguments.** `archetypes --tier` is `--unit frame|section|module`, with `--place page|pane|overlay` for sections; what was an `app-frame` or a `solo-screen` is a frame or a section, and a `panel` is a section with `--place pane`. `--topology` is gone. The MCP tool `list_archetypes` has the same arguments, and takes `scroll`, no longer `scrollModel`.
+  - **`plan --json`.** `layout`, `components` and `next` replace `byCategory` and `prompts`. The entries of `archetypes` are short, with `unit` and `in`.
+  - **`compose --json`.** `sequence` and `slots[].items` hold ids, and the whole archetypes are in `layout`. `layoutPrimitives` is gone, and a diagnostic has `ids` in place of `archetypes`. `compose-frame-in-sequence` replaces `compose-multiple-app-frames`, `compose-app-frame-in-sequence`, `compose-solo-screen-mixed` and `compose-solo-stage-adapted`; `compose-grid-fatigue` replaces `compose-topology-fatigue`.
+  - **Bundles.** In `catalog.json`, `docs-catalog.json` and `grammar.json` an archetype has `unit`, `layout` and `method` in place of `tier`, `zones`, `topology` and `rhythm`. `agent-index.json` has a short entry per archetype. `archetype-graph.json` has `slots`, `standsIn` and `families` in place of `slotCompat`, `facets` and `superGraph`.
+  - **Your own packs.** Write them as frames, sections and modules; `archetype.schema.json` has every field. A pack in the old form is refused with one line that says what changed, and the rules of the core archetypes apply to packs too.
+  - **`@caustic-ui/catalog` functions.** `buildArchetypeGraph` and `composeArchetypes` take a `UnitLibrary` (the archetypes, and the jobs from `jobsByComponent(catalog)`), and `scoreArchetypes` takes the new archetypes.
+  - **`@caustic-ui/catalog` names.**
+    - `CompositionArchetype` and `CompositionArchetypesSchema` are now `UnitArchetypeSchema`, and the type `CompositionArchetypeGrammar` is `UnitArchetype`.
+    - `validateSl2Rhythm`, `validateArchetypeSpaceRoles`, `archetypeSpaceRoleRules` and `validateArchetypeRungs` are one function, `unitProblems(library)`, which checks a whole set and says what to change.
+    - `ZONE_SURFACES` and `ZONE_BORDERS` are `BOX_SURFACES` and `BOX_BORDERS`, `ZONE_EMPHASES` is `SLOT_EMPHASES`, and their types follow. `ComposeSlotPlacement` is `ComposePlacement`, and `ArchetypeSlotCompat` is `ArchetypeSlotEntry`.
+    - Gone with the old form: `defineArchetype`, `canonicalSignature`, `zoneRung`, `ARCHETYPE_TIERS`, `TOPOLOGY_KINDS`, `FLOW_AXES`, `ZONE_ALIGNS`, `ARCHETYPE_DIVIDER_RULES`, and the types of tiers, zones, topology and rhythm.
+  
+  New in the data and in `@caustic-ui/catalog`:
+  
+  - Every catalog entry has `jobs`: what the component can do at a place of a screen, such as `pick-view` or `show-status`, with its main job first. The list is empty for a component that only gives a surface, a layout or a place. `caustic show`, the MCP tool `component_info` and the bundles carry it.
+  - `UNIT_ARCHETYPES` holds the archetypes. `slotFits(library, archetype)` lists what can stand in each slot, `placesFor(library, id)` lists every slot something can stand in, and `placementProblems(path, child)` checks one placement.
+  - `componentsFor`, `componentChoices` and `JOB_CHOICES` give the components for a job, the order in which to try them and when each is right. `layoutComponent` names the component that builds a group.
+- 25d8876: The name, the figure, the facts and the action of `choice-offer` are now its direct children. `Switcher alignParts` lines up direct children, so a price with one more line under it moves the list in every option, not in its own alone. The space between the parts is the same as before.
+  
+  `plan`, `show` and `compose` now print the space on both sides of a hairline: `pt-divider` below it, and a note when the gap above it is narrower than the divider space.
+  
+  The mark of an option, such as "Recommended", stands on the line of its name, so the sentence below it is as wide as in the other options. An option no longer has a text measure as its largest width: two options, or a column in a narrow window, fill their space.
+- b1711f1: A page built from `plan` has the same space at its sides as every other page, also in a narrow window.
+  
+  - The header, the body and the footer of `stacked-section-page` are each a `PageContainer` with `width="full"`. Before, `plan` gave the body and the footer `p-page`, which is 64px on each side in spacious density: at 390px only 262px were left for the content, now 342px. The three also start on one line in every window; the header used to start further out.
+  - `sticky-rail-workspace` on its own stands in a `PageContainer`. It had no space at its sides, so in a narrow window its text touched the edges.
+  - The stage of `contextual-product-shell` has no inset and no scroll of its own when it holds `master-detail-split`, whose panes have both.
+  - Sections with backgrounds in turn have the section space above and below only.
+  
+  `@caustic-ui/catalog` exports `layoutComponentHow`, `standsInPageContainer` and `givesUpScroll`.
+- fd14815: **`caustic plan` answers more of what a request says.**
+  
+  - A slot that takes several kinds of content shows first what the request speaks of: a command, changed code, the files to delete or an amount. Without such a word the order of the slot stays.
+  - Under a pick, `plan` names another archetype of the same family that matches almost as well, with what it is best for. A pack may have one for the special case, such as a step that cannot be undone. `plan --json` has them in `others`.
+  - The parts a request lists for a page each get their section: "a landing page with a hero, features and pricing" lays out the features and the plans too, in that order. Plans open a pricing page.
+  - A listed part without a section, such as testimonials or an FAQ, is named in a note with what to do. So is a section beyond the four archetypes one answer lays out.
+  - A number in the request counts: "four plans" lays out four. For more or fewer than a slot holds, the line of the slot says what its archetype does then, and `plan --json` has it in `asked`. What the page width may change to stands beside the width.
+  - A chart inside a section that already switches the period no longer gets a switch of its own: the slot says which one around it does this. `plan --json` and `compose --json` have it in `doneBy`.
+  
+  `@caustic-ui/catalog` exports `fillsForRequest`.
+  
+  What follows a colon or stands in brackets describes the thing before it: "the price: Free ($0), Team ($24)" asks for a pricing section, not for sections called Free and Team.
+- 6533e4f: **`caustic plan` lets the agent choose by meaning when words are not enough.**
+  
+  `plan` matches the words of a request, which misses long sentences and requests from other trades. When its words pick nothing, it now prints what every archetype is best for, in about 4,000 characters; a library too large for that shows how many each family has, and `archetypes --unit <u> --family <f>` opens one. Choose from it and run `plan "<requirement>" --use <id,...>` for the layout and a pick for every slot. A choice that does not fit together gives the diagnostics of `compose` and exits with 1.
+  
+  - Every pick says what it is best for, and how to choose another.
+  - A second section is added only when it names a part of the request the first one leaves open, so a request about deleting files no longer gets a sign-in form.
+  - `caustic archetypes` without filters, or with only `--unit` and `--family`, prints that list. `--json` is as before.
+  - MCP: `plan` takes `use`, and `list_archetypes` takes `brief: true`.
+  - `plan --json`: `choose`, `choices`, `parts` and `diagnostics` are new, archetypes have `bestFor`, and `near` is only there when the list is folded.
+  - `show <archetype> --json` and `component_info` leave out `sampleQueries`; `catalog.json` still has them.
+- f2626ce: For two to four options that people compare part by part, such as plans, `plan`, `show`, `compose` and the MCP tools now name `Switcher` with `alignParts` and `threshold="lg"` in place of `AutoGrid`. Prices, lists and actions then start on one line, four options stand in one row, and a narrow container has one column. Galleries, rows of figures and grids with something else in them keep `AutoGrid` or `BentoGrid`. `@caustic-ui/catalog` exports `layoutComponents` and `LAYOUT_COMPONENT_HOW`.
+  
+  Three slots have a different first pick:
+  
+  - The small tiles of `concentric-bento-tray` take a feature tile first, then a figure.
+  - The evidence of `approval-request` takes facts first, then a list of the things it touches, a command and a diff. The list is new.
+  - `site-mark` of `stacked-section-page` takes the mark first, not a list of links.
+- 55c07e5: `plan` and `compose` print what may vary in every archetype they lay out, and when. Before, only `show` did, so a choice of shape never reached someone who built from the plan.
+  
+  A pricing section has a second shape to choose: one recessed tray around all plans with only the recommended one raised, for a page that pushes one plan. A surface for each plan stays the usual shape. On the tray the other actions are `outline`, because a `soft` fill does not show there.
+  
+  The title of a section is larger on a public page. Inside `stacked-section-page`, `plan` gives the titles over a whole section `text-display` and `gap-display-desc-sm`, and does not name `SectionHeader`, which stops at `text-title-lg`. Inside a product nothing changes. `@caustic-ui/catalog` exports `isPublicPage` and `publicPageHeading`.
+  
+  `caustic check` accepts padding on `<Card variant="ghost">`, which has none of its own, so a plan without a surface can keep the inset of the raised one beside it.
+
+### Patch Changes
+
+- 8f9c6a4: New icon `FolderGit`: a folder with a branch in it, for a Git worktree or a checked-out repository. `GitBranch` stays the mark of a branch that has no folder of its own. It has the body of the other folder icons and a solid form, and `caustic icons worktree` finds it.
+- f466114: `caustic check` no longer advises against the hairline of a bento tray (`border border-tray-edge bg-bg-sunken`). The grammar asks for that edge, and `BentoGrid` and `WellCard` draw it.
+- Updated dependencies [cf77523]
+- Updated dependencies [3ffec88]
+- Updated dependencies [1192444]
+- Updated dependencies [2cb18ed]
+- Updated dependencies [90f5a23]
+- Updated dependencies [6d90985]
+- Updated dependencies [8f9c6a4]
+- Updated dependencies [3b23ae0]
+- Updated dependencies [8d7d6dc]
+- Updated dependencies [ab453db]
+- Updated dependencies [162dca9]
+- Updated dependencies [ae5826b]
+- Updated dependencies [c2384f2]
+- Updated dependencies [112109a]
+- Updated dependencies [244a948]
+- Updated dependencies [6d90985]
+- Updated dependencies [622f6e5]
+- Updated dependencies [25d8876]
+- Updated dependencies [b1711f1]
+- Updated dependencies [fd14815]
+- Updated dependencies [6533e4f]
+- Updated dependencies [f2626ce]
+- Updated dependencies [55c07e5]
+- Updated dependencies [00c3e78]
+- Updated dependencies [c648789]
+- Updated dependencies [423ce9e]
+  - @caustic-ui/react@2.0.0-alpha.4
+  - @caustic-ui/catalog@2.0.0-alpha.4
+
 ## 2.0.0-alpha.3
 
 ### Minor Changes

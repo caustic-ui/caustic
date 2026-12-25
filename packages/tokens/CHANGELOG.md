@@ -1,5 +1,23 @@
 # @caustic-ui/tokens
 
+## 2.0.0-alpha.4
+
+### Minor Changes
+
+- 3b23ae0: High contrast has one set of rules for every part. In forced colours (Windows high contrast) the colour tokens become system colours: paper is `Canvas`, text and every edge `CanvasText`, what is not available `GrayText`, and what is chosen or focused `Highlight`. Edges and rings drawn as a shadow are kept. This brings back what was lost there: the current `NavList` row, the chosen `ListRowButton`, the highlighted `Menu` item, a pressed `IconButton`, the `Switch`, the bar of `Progress`, radio circles, the edge of `Button`, `Input`, `Select` and number fields, and the edge of cards, lists and tables.
+  
+  With `prefers-contrast: more` (or `data-contrast="more"`), a control, a chosen item or a highlighted item that showed only by a pale fill draws a line inside its edge, and the edge of an invalid field is as dark as its text. Nothing changes outside these two modes.
+  
+  New utilities for your own elements: `contrast-edge` (a fill without an edge), `contrast-selected` (a choice drawn without `bg-fill-selected`), `contrast-cursor` (the item under the arrow keys) and `contrast-keep` (a colour that is the content).
+  
+  **What to change in your code.** Nothing. An element of yours that draws focus with `box-shadow: var(--cs-focus)` now takes the matching outline in forced colours, so a rule you added for that can go. So can a rule that repairs one of the parts above.
+
+### Patch Changes
+
+- 6d90985: `shadow-focus` is one line on an element with a border. It was a box shadow, and a shadow cannot paint on a border, so the border split the band into two lines (a focused `WellCard`, for example). The utility is now the same 2px outline as `focus-ring`: it covers a border and an inset edge alike, keeps the shadow the element already has, and shows in forced colours. It also wins over `outline-none` on the same element. An element with a border class and no focus class of its own no longer shows a 3px band.
+  
+  **What to change in your code.** Nothing if you use `shadow-focus` or `focus-ring`. `var(--shadow-focus)` is gone: use the utility. `var(--cs-focus)` is still a box shadow, so use it only on an element without a border.
+
 ## 2.0.0-alpha.3
 
 ### Minor Changes

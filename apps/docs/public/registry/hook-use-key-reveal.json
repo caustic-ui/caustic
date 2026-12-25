@@ -3,7 +3,7 @@
   "id": "hook-use-key-reveal",
   "kind": "lib",
   "title": "hooks/use-key-reveal.ts",
-  "version": "2.0.0-alpha.3",
+  "version": "2.0.0-alpha.4",
   "files": [
     {
       "path": "hooks/use-key-reveal.ts",

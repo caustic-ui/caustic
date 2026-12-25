@@ -171,7 +171,7 @@ export function buildFoundationMarkdownMap(repoRoot: string): Map<string, string
   const contrast = readJson(join(repoRoot, 'packages/tokens/dist/contrast.json'));
   const domains = getRecord(grammar, 'domains');
   const meta = getRecord(tokens, 'meta');
-  const version = getString(meta, 'version', '2.0.0-alpha.3');
+  const version = getString(meta, 'version', '2.0.0-alpha.4');
 
   // Direct copies of canonical docs
   for (const [out, src] of [

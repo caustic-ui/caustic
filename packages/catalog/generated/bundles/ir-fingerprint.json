@@ -1,10 +1,10 @@
 {
-  "version": "2.0.0-alpha.3",
-  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "5ee7153f8101",
+  "version": "2.0.0-alpha.4",
+  "generatedFrom": "@caustic-ui/react 2.0.0-alpha.4, @caustic-ui/tokens 2.0.0-alpha.4",
+  "dsFingerprint": "9b45474164d4",
   "inputs": {
-    "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
-    "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
+    "packages/catalog/package.json": "09c6265517306af63699717d86ce681454b362ce5da574c792282429d565cc84",
+    "packages/icons/package.json": "b201ad801a27086003eaf2c237fa9e84321cd44fb1c5adc674c6899ac6af7d2c",
     "packages/ir/src/emitters/build-ir.ts": "524c157bb645390e82867e3bd396ed3dcb1f19808ac6ab90a7ed3f05047a438a",
     "packages/ir/src/emitters/emit-catalog-ir.ts": "9141291e91c03354742f29dba99f25af3b17fe59f1590ab0cdcc8bf91a2b28f8",
     "packages/ir/src/emitters/emit-react-contracts.ts": "e8f63d3beeef1cf91f55e1bc1d9426da7e55d168b6ecb3b813ce786a738819b5",
@@ -70,7 +70,7 @@
     "packages/ir/src/rules/check-rules.ts": "f231df4d4c5b8be0ea68282bcf81f95876695c813c8590ee0a2701c9ed7e7f91",
     "packages/ir/src/rules/predicates.ts": "3f16a70490efbebb960bf0f6fa03595e26670303c68839a90715ca4c7e7a122d",
     "packages/ir/src/rules/wording-linter.ts": "e7c8c766d31e8c9e8361e1c142a56ccf05e5e5fa3551a33b5cd2189fe68e0acb",
-    "packages/react/package.json": "4dc3cdd2260d7b6dba3bfef383f17d6cdeac93405e3a2391343fba3978bcb8b6",
-    "packages/tokens/package.json": "d0d820ca0aded6a1e5e27fc8a9daf6861db0055fb8f4d770e6ec4391daaa3663"
+    "packages/react/package.json": "1ff860a5141150481c347e239a1f155d9d7edc790b7ac1b3523bafaf084ce505",
+    "packages/tokens/package.json": "edad537d67b1b5a8f9e5dec25669cb838f68e76df011b21dd078abf39acee2b8"
   }
 }
