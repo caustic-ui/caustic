@@ -109,13 +109,12 @@ export const archetype: SectionArchetype = {
         role: 'Smaller claims or figures that back up the large one.',
         emphasis: 'supporting',
         takes: [
-          { take: 'module', id: 'metric-figure' },
           { take: 'module', id: 'feature-tile' },
+          { take: 'module', id: 'metric-figure' },
         ],
         count: { min: 1, typical: 4, max: 7 },
         span: 1,
         measure: 'measure-narrow',
-        typography: 'TL3-3',
       },
     ],
   },
@@ -132,6 +131,11 @@ export const archetype: SectionArchetype = {
         what: 'columns',
         options: ['two', 'three', 'four'],
         when: 'Two for three tiles, four only for figures that need little width',
+      },
+      {
+        what: 'what the small tiles hold',
+        options: ['claims', 'figures'],
+        when: 'Figures when the tray sums up numbers, or when a real number proves the claim of the wide tile',
       },
       {
         what: 'corners',

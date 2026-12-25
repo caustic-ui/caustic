@@ -37,7 +37,7 @@
       ],
       "summary": "Why a step needs a person, what exactly it would change, and the choice to allow or refuse it, in one place.",
       "bestFor": "A step an agent or a teammate may not take alone: deleting data, sending a payment, changing production.",
-      "signature": "module|review-triage|M1/M2|stack(text:body,component:show-diff+component:show-code-output+component:list-facts,component:ask-approval,text:note)"
+      "signature": "module|review-triage|M1/M2|stack(text:body,component:list-facts+component:list-records+component:show-code-output+component:show-diff,component:ask-approval,text:note)"
     },
     "asymmetric-narrative-chapter": {
       "id": "asymmetric-narrative-chapter",
@@ -400,7 +400,7 @@
       ],
       "summary": "A recessed tray that hugs bright tiles of unequal size, one wide tile leading and small ones around it.",
       "bestFor": "Showing what a product can do at a glance: features, themes, integrations, or a cluster of figures with one that matters most.",
-      "signature": "section|showcase|M3|grid:bg-bg-sunken(module:feature-tile+module:chart-panel+module:analytics/showcase,module:metric-figure+module:feature-tile*)"
+      "signature": "section|showcase|M3|grid:bg-bg-sunken(module:feature-tile+module:chart-panel+module:analytics/showcase,module:feature-tile+module:metric-figure*)"
     },
     "contextual-product-shell": {
       "id": "contextual-product-shell",
@@ -1138,7 +1138,7 @@
       ],
       "summary": "A slim header, whole sections one under the other, and a footer with links, all in one page that scrolls as a document.",
       "bestFor": "Public pages that are read from top to bottom: a landing page, a pricing page, an about page, the first page of documentation.",
-      "signature": "frame|narrative|M1|stack(row:bg-bg(component:go-to-place+component:show-picture,component:go-to-place*,row(component:quiet-action,component:main-action)),stack:bg-bg(section:asymmetric-narrative-chapter@page+section:narrative/showcase/comparison@page,section:concentric-bento-tray@page+section:showcase/comparison/proof/narrative@page+section:recessed-metric-well@page+section:borderless-ruled-flow@page+section:chronological-activity-spine@page*,module:closing-invitation+section:credential-entry-surface@page),stack:bg-bg(grid(module:link-group*),module:legal-line))"
+      "signature": "frame|narrative|M1|stack(row:bg-bg(component:show-picture+component:go-to-place,component:go-to-place*,row(component:quiet-action,component:main-action)),stack:bg-bg(section:asymmetric-narrative-chapter@page+section:narrative/showcase/comparison@page,section:concentric-bento-tray@page+section:showcase/comparison/proof/narrative@page+section:recessed-metric-well@page+section:borderless-ruled-flow@page+section:chronological-activity-spine@page*,module:closing-invitation+section:credential-entry-surface@page),stack:bg-bg(grid(module:link-group*),module:legal-line))"
     },
     "sticky-rail-workspace": {
       "id": "sticky-rail-workspace",
@@ -2111,21 +2111,26 @@
       },
       "request-evidence": {
         "takes": [
-          "component:show-diff",
+          "component:list-facts",
+          "component:list-records",
           "component:show-code-output",
-          "component:list-facts"
+          "component:show-diff"
         ],
         "fits": [
           {
-            "id": "code-diff",
+            "id": "list-description",
             "take": "component"
           },
           {
-            "id": "change-detail",
+            "id": "list",
             "take": "component"
           },
           {
-            "id": "token-diff",
+            "id": "table",
+            "take": "component"
+          },
+          {
+            "id": "tree",
             "take": "component"
           },
           {
@@ -2137,7 +2142,15 @@
             "take": "component"
           },
           {
-            "id": "list-description",
+            "id": "code-diff",
+            "take": "component"
+          },
+          {
+            "id": "change-detail",
+            "take": "component"
+          },
+          {
+            "id": "token-diff",
             "take": "component"
           }
         ]
@@ -2640,17 +2653,17 @@
       },
       "supporting-tiles": {
         "takes": [
-          "module:metric-figure",
-          "module:feature-tile"
+          "module:feature-tile",
+          "module:metric-figure"
         ],
         "fits": [
           {
-            "id": "metric-figure",
+            "id": "feature-tile",
             "take": "module",
             "named": true
           },
           {
-            "id": "feature-tile",
+            "id": "metric-figure",
             "take": "module",
             "named": true
           }
@@ -4199,10 +4212,14 @@
     "stacked-section-page": {
       "site-mark": {
         "takes": [
-          "component:go-to-place",
-          "component:show-picture"
+          "component:show-picture",
+          "component:go-to-place"
         ],
         "fits": [
+          {
+            "id": "aspect-frame",
+            "take": "component"
+          },
           {
             "id": "app-tile",
             "take": "component"
@@ -4221,10 +4238,6 @@
           },
           {
             "id": "text-link",
-            "take": "component"
-          },
-          {
-            "id": "aspect-frame",
             "take": "component"
           }
         ]
@@ -4935,6 +4948,7 @@
       "stacked-section-page.footer-links"
     ],
     "list": [
+      "approval-request.request-evidence",
       "filterable-collection-index.collection-grid",
       "recessed-metric-well.data-grid"
     ],
@@ -5098,6 +5112,7 @@
       "setting-row.setting-control"
     ],
     "table": [
+      "approval-request.request-evidence",
       "chart-panel.chart",
       "detail-band.band-content",
       "filterable-collection-index.collection-grid",
@@ -5174,6 +5189,7 @@
       "conversation-turn.turn-work"
     ],
     "tree": [
+      "approval-request.request-evidence",
       "contextual-product-shell.navigation-pane",
       "conversation-turn.turn-sources",
       "filterable-collection-index.collection-grid",

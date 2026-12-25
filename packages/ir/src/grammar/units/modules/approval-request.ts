@@ -54,12 +54,13 @@ export const archetype: ModuleArchetype = {
       {
         kind: 'slot',
         id: 'request-evidence',
-        role: 'Exactly what would change: the lines, the command or the amounts.',
+        role: 'Exactly what would change: the amounts, the things it touches, the command or the lines.',
         emphasis: 'primary',
         takes: [
-          { take: 'component', job: 'show-diff' },
-          { take: 'component', job: 'show-code-output' },
           { take: 'component', job: 'list-facts' },
+          { take: 'component', job: 'list-records' },
+          { take: 'component', job: 'show-code-output' },
+          { take: 'component', job: 'show-diff' },
         ],
         optional: true,
         whenEmpty: 'hide',

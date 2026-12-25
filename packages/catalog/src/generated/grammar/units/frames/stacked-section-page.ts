@@ -123,8 +123,8 @@ export const archetype: FrameArchetype = {
             role: 'Says whose page this is, and leads to the first page.',
             emphasis: 'chrome',
             takes: [
-              { take: 'component', job: 'go-to-place' },
               { take: 'component', job: 'show-picture' },
+              { take: 'component', job: 'go-to-place' },
             ],
           },
           {

@@ -1145,11 +1145,11 @@
                 "takes": [
                   {
                     "take": "component",
-                    "job": "go-to-place"
+                    "job": "show-picture"
                   },
                   {
                     "take": "component",
-                    "job": "show-picture"
+                    "job": "go-to-place"
                   }
                 ]
               },
@@ -1676,6 +1676,14 @@
             "when": "Two for three tiles, four only for figures that need little width"
           },
           {
+            "what": "what the small tiles hold",
+            "options": [
+              "claims",
+              "figures"
+            ],
+            "when": "Figures when the tray sums up numbers, or when a real number proves the claim of the wide tile"
+          },
+          {
             "what": "corners",
             "options": [
               "lg around md",
@@ -1744,7 +1752,6 @@
           },
           {
             "measure": "measure-narrow",
-            "typography": "TL3-3",
             "kind": "slot",
             "id": "supporting-tiles",
             "role": "Smaller claims or figures that back up the large one.",
@@ -1752,11 +1759,11 @@
             "takes": [
               {
                 "take": "module",
-                "id": "metric-figure"
+                "id": "feature-tile"
               },
               {
                 "take": "module",
-                "id": "feature-tile"
+                "id": "metric-figure"
               }
             ],
             "count": {
@@ -5704,12 +5711,16 @@
           {
             "kind": "slot",
             "id": "request-evidence",
-            "role": "Exactly what would change: the lines, the command or the amounts.",
+            "role": "Exactly what would change: the amounts, the things it touches, the command or the lines.",
             "emphasis": "primary",
             "takes": [
               {
                 "take": "component",
-                "job": "show-diff"
+                "job": "list-facts"
+              },
+              {
+                "take": "component",
+                "job": "list-records"
               },
               {
                 "take": "component",
@@ -5717,7 +5728,7 @@
               },
               {
                 "take": "component",
-                "job": "list-facts"
+                "job": "show-diff"
               }
             ],
             "optional": true,
