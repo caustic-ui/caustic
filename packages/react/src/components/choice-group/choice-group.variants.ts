@@ -83,7 +83,7 @@ export const choiceGroupCardVariants: VariantFn<ChoiceGroupCardVariantAxes> = cv
   {
     variants: {
       variant: {
-        surface: 'bg-surface',
+        surface: 'bg-surface contrast-edge',
         outline:
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',
       },
@@ -271,7 +271,7 @@ export const choiceGroupAnswerVariants: VariantFn<ChoiceGroupAnswerVariantAxes> 
   {
     variants: {
       variant: {
-        surface: 'bg-surface',
+        surface: 'bg-surface contrast-edge',
         // The hairline steps from border-subtle to border on hover, keeping resting rows quiet.
         outline:
           'bg-transparent inset-ring inset-ring-border-subtle data-[state=unchecked]:not-disabled:hover:inset-ring-border',

@@ -15,7 +15,7 @@
       0.12,
       0.16
     ],
-    "pairs": 386,
+    "pairs": 426,
     "below": [
       {
         "theme": "light-more",
@@ -562,6 +562,306 @@
         "inkHue": 180,
         "inkChroma": 0.16
       }
+    },
+    {
+      "theme": "light-more",
+      "fg": "swatch-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 3.92,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.89,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "swatch-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 3.87,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 3.85,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "swatch-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 3.98,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against surface",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "swatch-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 3.98,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against surface-raised",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "success-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.55,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.35,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "success-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.22,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.1,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "success-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.95,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against surface",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "success-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.95,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against surface-raised",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "warning-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.39,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.2,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "warning-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.06,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 4.95,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "warning-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.77,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against surface",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "warning-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.77,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against surface-raised",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "danger-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.48,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.29,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "danger-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.15,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.04,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "danger-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.87,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against surface",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "danger-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.87,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against surface-raised",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "info-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.5,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.3,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "info-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.17,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.05,
+        "paperHue": 15,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "light-more",
+      "fg": "info-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.89,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against surface",
+      "sweep": true,
+      "worstHue": null
+    },
+    {
+      "theme": "light-more",
+      "fg": "info-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.89,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against surface-raised",
+      "sweep": true,
+      "worstHue": null
     },
     {
       "theme": "light-more",
@@ -1206,6 +1506,366 @@
       "worstHue": {
         "ratio": 5.19,
         "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "swatch-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 5.32,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.3,
+        "paperHue": 30,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "swatch-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 5.3,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.29,
+        "paperHue": 285,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "swatch-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 5.33,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.29,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "swatch-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 5.25,
+      "pass": true,
+      "warn": false,
+      "note": "swatch-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 5.19,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "success-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 11.21,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 11.13,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "success-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 11.56,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 11.49,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "success-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 10.68,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 10.61,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "success-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 10.02,
+      "pass": true,
+      "warn": false,
+      "note": "success-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 9.93,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "warning-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 11.75,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 11.67,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "warning-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 12.11,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 12.05,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "warning-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 11.19,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 11.12,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "warning-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 10.5,
+      "pass": true,
+      "warn": false,
+      "note": "warning-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 10.41,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "danger-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 7.6,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 7.55,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "danger-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 7.84,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 7.79,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "danger-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 7.24,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 7.19,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "danger-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 6.8,
+      "pass": true,
+      "warn": false,
+      "note": "danger-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 6.74,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "info-edge",
+      "bg": "bg",
+      "min": 3,
+      "ratio": 10.14,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against bg",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 10.07,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "info-edge",
+      "bg": "bg-sunken",
+      "min": 3,
+      "ratio": 10.45,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against bg-sunken",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 10.39,
+        "paperHue": 195,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "info-edge",
+      "bg": "surface",
+      "min": 3,
+      "ratio": 9.66,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against surface",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 9.59,
+        "paperHue": 180,
+        "paperChroma": 0.03,
+        "inkHue": 0,
+        "inkChroma": 0
+      }
+    },
+    {
+      "theme": "dark-more",
+      "fg": "info-edge",
+      "bg": "surface-raised",
+      "min": 3,
+      "ratio": 9.06,
+      "pass": true,
+      "warn": false,
+      "note": "info-edge against surface-raised",
+      "sweep": true,
+      "worstHue": {
+        "ratio": 8.98,
+        "paperHue": 180,
         "paperChroma": 0.03,
         "inkHue": 0,
         "inkChroma": 0

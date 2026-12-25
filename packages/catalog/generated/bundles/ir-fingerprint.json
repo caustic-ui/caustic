@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "9d30110266c9",
+  "dsFingerprint": "5ee7153f8101",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -9,12 +9,12 @@
     "packages/ir/src/emitters/emit-catalog-ir.ts": "9141291e91c03354742f29dba99f25af3b17fe59f1590ab0cdcc8bf91a2b28f8",
     "packages/ir/src/emitters/emit-react-contracts.ts": "e8f63d3beeef1cf91f55e1bc1d9426da7e55d168b6ecb3b813ce786a738819b5",
     "packages/ir/src/emitters/fingerprint.ts": "661b94bc239c447c10fefa481491d50b8ab70f08a28b39d758a27957d7743f68",
-    "packages/ir/src/emitters/token-engine.mjs": "bf2075a5a9e83a90a285ac2fc9db31c410aac59c369d65ee5c40b44b478e8480",
+    "packages/ir/src/emitters/token-engine.mjs": "96e3ffefe356667c27578a1f1051b60070123ab9c5c634f0780580bc8cb783db",
     "packages/ir/src/foundation/base.css": "35f7f0fd2be9e2a238617523332aaf3f5fdf17f4914dc47fda4db6e79085b778",
     "packages/ir/src/foundation/principles.json": "c63db1452602cdcf8474aee44caabea1805dcd797114cf16bfe91c3688641807",
     "packages/ir/src/foundation/space-role-grammar.ts": "f40743209faf7c8b415ccfd55615930f44352a1cbdc328b5fb9267a75b49c999",
     "packages/ir/src/foundation/style-vocab.ts": "35b558011c4c81b54040809956158c998e3a01e5646ec68c6a190e0e003abca3",
-    "packages/ir/src/foundation/tokens.mjs": "5488958b3403b7991f4f73db3b52d4686aa6e3c8e771e199ab642eb732f48335",
+    "packages/ir/src/foundation/tokens.mjs": "979a0cae56cc2f3d1f40327105ed7528bb5718813529c57b602000ef05bacdbf",
     "packages/ir/src/foundation/usage.mjs": "10baad9deb43a4924d878ab7a9fb6a762ba4bb3a4d4dd9ae7f1f19ff0716f949",
     "packages/ir/src/grammar/clause-checks.ts": "b68e0f79731f081ed2dd3516d731163dcd45774388dd6435e9bf3dbf69dee091",
     "packages/ir/src/grammar/constitution.ts": "94313ea9c9e1792c9cd816713dbc5d194bf82c8c5752cbafda6314363df3a1d3",

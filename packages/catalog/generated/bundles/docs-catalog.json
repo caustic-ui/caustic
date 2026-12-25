@@ -8058,7 +8058,7 @@
         "action": {
           "type": "ReactNode",
           "required": false,
-          "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone. Popover, Menu and Dialog content opened from it reset the scope."
+          "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone, and a soft one on a soft alert rests one step off the wash, here and in the message. Popover, Menu and Dialog content opened from it reset the scope."
         },
         "actions": {
           "type": "AlertAction[]",
@@ -8127,7 +8127,7 @@
           "action": {
             "type": "ReactNode",
             "required": false,
-            "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone. Popover, Menu and Dialog content opened from it reset the scope."
+            "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone, and a soft one on a soft alert rests one step off the wash, here and in the message. Popover, Menu and Dialog content opened from it reset the scope."
           },
           "actions": {
             "type": "AlertAction[]",
@@ -8340,6 +8340,11 @@
           "id": "alert-soft",
           "title": "Alert soft",
           "code": "<>\n  <Alert variant=\"soft\" tone=\"success\">\n    Saved to 3 devices.\n  </Alert>\n  <Alert variant=\"soft\" tone=\"danger\" actions={[{ label: 'Retry' }]}>\n    Could not reach the computer.\n  </Alert>\n  <Alert variant=\"soft\" tone=\"warning\" size=\"sm\">\n    Key expires in 3 days.\n  </Alert>\n  <Alert variant=\"soft\" tone=\"neutral\" size=\"xs\">\n    Nothing to review yet.\n  </Alert>\n</>"
+        },
+        {
+          "id": "alert-soft-button",
+          "title": "Alert soft button",
+          "code": "<>\n  {(['neutral', 'success', 'warning', 'danger', 'info'] as const).map((tone) => (\n    <Alert key={tone} tone={tone}>\n      <div className=\"grid justify-items-start gap-8\">\n        Three files were left out of the import.\n        <Button variant=\"soft\" size=\"xs\">\n          Show files\n        </Button>\n      </div>\n    </Alert>\n  ))}\n</>"
         },
         {
           "id": "alert-dismissible",
@@ -30826,7 +30831,8 @@
         }
       ],
       "guidance": [
-        "Use code for IDs and other machine values; copyValue adds the copy button on hover."
+        "Use code for IDs and other machine values; copyValue adds the copy button on hover.",
+        "On a page that is not in English, set copyLabel on the list: every copy button is named \"Copy <term>\" otherwise."
       ],
       "labelRequired": false,
       "import": "import { ListDescription, ListDescriptionRow } from '@caustic-ui/react';",
@@ -30850,6 +30856,11 @@
           "type": "ReactNode",
           "required": false,
           "description": "ListDescriptionRow prop. The value content."
+        },
+        "copyLabel": {
+          "type": "CopyLabel",
+          "required": false,
+          "description": "Accessible name of the copy buttons: a string or (term) => string; default \"Copy <term>\" (\"Copy\" when the term is not a string). Set it once on the list to translate; a ListDescriptionRow can override it."
         },
         "flush": {
           "type": "boolean",
@@ -30900,7 +30911,7 @@
           "type": "boolean",
           "default": false,
           "required": false,
-          "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
+          "description": "Values wrap over several lines instead of truncating to one, and each term shares the baseline of the first line of its value. A row can override it."
         },
         "variant": {
           "type": "'surface' | 'ghost'",
@@ -30924,6 +30935,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "ListDescriptionRow prop. The value content."
+          },
+          "copyLabel": {
+            "type": "CopyLabel",
+            "required": false,
+            "description": "Accessible name of the copy buttons: a string or (term) => string; default \"Copy <term>\" (\"Copy\" when the term is not a string). Set it once on the list to translate; a ListDescriptionRow can override it."
           },
           "flush": {
             "type": "boolean",
@@ -30979,7 +30995,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
+            "description": "Values wrap over several lines instead of truncating to one, and each term shares the baseline of the first line of its value. A row can override it."
           },
           "variant": {
             "type": "'surface' | 'ghost'",
@@ -31005,9 +31021,9 @@
             "description": "Set the value with tabular digits at the code size (ids, hashes, counts)."
           },
           "copyLabel": {
-            "type": "string | ((term: ReactNode) => string)",
+            "type": "CopyLabel",
             "required": false,
-            "description": "Accessible name of the copy button: a string, or a function of the term. Unset is \"Copy <term>\" (\"Copy\" when the term is not a string); set it to translate."
+            "description": "Accessible name of the copy button: a string, or a function of the term (overrides the list). Unset is \"Copy <term>\" (\"Copy\" when the term is not a string)."
           },
           "copyValue": {
             "type": "string",
@@ -31187,7 +31203,12 @@
         {
           "id": "value-wrap",
           "title": "Value wrap",
-          "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+          "code": "<div className=\"w-[320px]\">\n  <ListDescription valueWrap termWidth=\"xs\">\n    <ListDescriptionRow term=\"Note\">\n      A longer value that wraps over several lines inside a narrow column instead of being cut\n      off.\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Path\" code copyValue=\"/Users/mina/projects/shared/notes.md\">\n      /Users/mina/projects/shared/notes.md\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Tags\">\n      <ul className=\"m-0 flex list-none flex-wrap gap-4 p-0\">\n        <li>alpha</li>\n        <li>beta</li>\n      </ul>\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
+        },
+        {
+          "id": "copy-label",
+          "title": "Copy label",
+          "code": "<div className=\"mx-auto w-full max-w-[calc(var(--spacing)*480)]\">\n  <ListDescription\n    copyLabel={(term) => (typeof term === 'string' ? `${term} kopieren` : 'Kopieren')}\n  >\n    <ListDescriptionRow term=\"Projekt\" code copyValue=\"ws_8f2a91c4\">\n      ws_8f2a91c4\n    </ListDescriptionRow>\n    <ListDescriptionRow term=\"Schlüssel\" code copyValue=\"key_27b0\">\n      key_27b0\n    </ListDescriptionRow>\n  </ListDescription>\n</div>"
         },
         {
           "id": "description-list",
@@ -31296,7 +31317,7 @@
         "meta": {
           "type": "ReactNode",
           "required": false,
-          "description": "Small text after the title, tertiary."
+          "description": "Small text after the title, tertiary. One line; it truncates too."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -31390,7 +31411,7 @@
           "meta": {
             "type": "ReactNode",
             "required": false,
-            "description": "Small text after the title, tertiary."
+            "description": "Small text after the title, tertiary. One line; it truncates too."
           },
           "onClick": {
             "type": "MouseEventHandler<HTMLButtonElement>",
@@ -31587,6 +31608,11 @@
           "id": "list-row-button",
           "title": "List row button",
           "code": "<div className=\"grid w-full max-w-[calc(var(--spacing)*320)] gap-4\">\n  <ListRowButton icon={<Folder />}>Files</ListRowButton>\n  <ListRowButton icon={<Package />} meta=\"12 packages\" chevron>\n    Dependencies\n  </ListRowButton>\n  <ListRowButton icon={<FileText />} value=\"v2.1\">\n    Changelog\n  </ListRowButton>\n  <ListRowButton icon={<Settings />} selected chevron>\n    Plugins\n  </ListRowButton>\n</div>"
+        },
+        {
+          "id": "long-text",
+          "title": "Long text",
+          "code": "<div className=\"grid w-full max-w-[calc(var(--spacing)*320)] gap-4\">\n  <ListRowButton icon={<FileText />}>\n    Notes from the review of the import screen and its empty states\n  </ListRowButton>\n  <ListRowButton\n    icon={<FileText />}\n    meta=\"Edited in the workspace settings by three people\"\n    chevron\n  >\n    Import screen\n  </ListRowButton>\n</div>"
         },
         {
           "id": "list-row-button-danger",
@@ -32875,6 +32901,7 @@
       ],
       "guidance": [
         "Keep icons consistent: every top-level item has one, or none does.",
+        "Put a row menu in rowActions, never inside the item text: a link must not hold a button.",
         "In sessions, only running shows the agent orb; review means a person must act."
       ],
       "labelRequired": true,
@@ -33187,6 +33214,11 @@
               "navigate"
             ]
           },
+          "rowActions": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Actions at the end of the row: IconButton xs, or a Menu with one as its trigger. They sit beside the link, not in it, and take\nthe place of meta and count while the row is hovered, has keyboard focus or has its menu open; on touch they always show."
+          },
           "status": {
             "type": "'running' | 'review' | 'failed' | 'done'",
             "required": false,
@@ -33448,12 +33480,6 @@
           "optional": true
         },
         {
-          "slot": "label",
-          "dataSlot": "nav-list-label",
-          "el": "span",
-          "optional": false
-        },
-        {
           "slot": "meta",
           "dataSlot": "nav-list-meta",
           "el": "span",
@@ -33462,6 +33488,18 @@
         {
           "slot": "count",
           "dataSlot": "nav-list-count",
+          "el": "span",
+          "optional": true
+        },
+        {
+          "slot": "label",
+          "dataSlot": "nav-list-label",
+          "el": "span",
+          "optional": false
+        },
+        {
+          "slot": "tail",
+          "dataSlot": "nav-list-tail",
           "el": "span",
           "optional": true
         },
@@ -33482,6 +33520,13 @@
           "dataSlot": "nav-list-item",
           "el": "li",
           "optional": false
+        },
+        {
+          "slot": "row-actions",
+          "dataSlot": "nav-list-row-actions",
+          "el": "div",
+          "parent": "item",
+          "optional": true
         },
         {
           "slot": "sub",
@@ -33532,11 +33577,12 @@
         }
       },
       "keyboard": {
-        "Tab": "moves through the links and disclosure buttons in DOM order; nested links are skipped while collapsed",
+        "Tab": "moves through the links, disclosure buttons and row actions in DOM order (the actions of a row come after its link and show while focused); nested links are skipped while collapsed",
         "Enter / Space": "activates the focused item: a link navigates, a disclosure toggles its children"
       },
       "pointer": [
         "hovering an item fills it with fill-hover and darkens its text",
+        "hovering an item with rowActions shows them where its meta and count were",
         "pressing a disclosure item toggles its children; the chevron rotates"
       ],
       "a11y": {
@@ -33544,6 +33590,7 @@
         "notes": [
           "A nav landmark with ul / li groups. The current page uses aria-current=\"page\"; do not rely on the selected fill alone.",
           "A disclosure item is a button with aria-expanded and aria-controls pointing to its sub list; the chevron is decorative. A level-2 sub-item with children works the same way; nested lists are ul inside the parent li, so the levels are exposed by the list structure.",
+          "Row actions are siblings of the link, so each keeps its own name and Tab stop. Name the row in the label (\"Actions for Pricing\"), because every row has the same button.",
           "The nesting guide is decorative (a pseudo-element).",
           "The hot count is a pill with the number as text; give the link a name that includes the meaning when it matters (\"Sessions, 3 need attention\") with aria-label or visually hidden text.",
           "Section headings label the group that follows (aria-labelledby on the ul).",
@@ -33573,6 +33620,11 @@
           "id": "navigation-list",
           "title": "Navigation list",
           "code": "const projectsSub = (\n  <>\n    <NavListSubItem href=\"#orbit-pay\">Orbit Pay</NavListSubItem>\n    <NavListSubItem href=\"#field-notes\">Field Notes</NavListSubItem>\n  </>\n);\n\n<div className=\"mx-auto w-full max-w-[calc(var(--spacing)*260)]\">\n  <NavList aria-label=\"Workspace\">\n    <NavListGroup>\n      <NavListItem icon={<House />} current>\n        Home\n      </NavListItem>\n      <NavListItem icon={<MessageSquare />} count={3} hot>\n        Sessions\n      </NavListItem>\n      <NavListItem icon={<Folder />} defaultExpanded sub={projectsSub}>\n        Projects\n      </NavListItem>\n      <NavListItem icon={<SwatchBook />} count={128}>\n        Themes\n      </NavListItem>\n    </NavListGroup>\n    <NavListGroup\n      heading=\"Library\"\n      headingAction={\n        <IconButton size=\"xs\" label=\"Add\">\n          <Plus />\n        </IconButton>\n      }\n    >\n      <NavListItem icon={<Component />} count={42}>\n        Components\n      </NavListItem>\n      <NavListItem icon={<Image />} count={310}>\n        Assets\n      </NavListItem>\n    </NavListGroup>\n  </NavList>\n</div>"
+        },
+        {
+          "id": "row-actions",
+          "title": "Row actions",
+          "code": "const projectsSub = (\n  <>\n    <NavListSubItem href=\"#orbit-pay\">Orbit Pay</NavListSubItem>\n    <NavListSubItem href=\"#field-notes\">Field Notes</NavListSubItem>\n  </>\n);\n\n<div className=\"mx-auto w-full max-w-[calc(var(--spacing)*260)]\">\n  <NavList aria-label=\"Threads\">\n    <NavListGroup>\n      <NavListItem meta=\"Mon\">Onboarding</NavListItem>\n      {[\n        { name: 'Pricing', meta: 'now', current: true },\n        { name: 'Checkout with a name that is longer than the row', meta: '2h' },\n        { name: 'Empty states for every list in the app' },\n      ].map(({ name, ...row }) => (\n        <NavListItem\n          key={name}\n          {...row}\n          rowActions={\n            <Menu\n              trigger={\n                <IconButton size=\"xs\" label={`Actions for ${name}`}>\n                  <Ellipsis />\n                </IconButton>\n              }\n            >\n              <MenuItem>Rename</MenuItem>\n              <MenuItem danger>Delete</MenuItem>\n            </Menu>\n          }\n        >\n          {name}\n        </NavListItem>\n      ))}\n      <NavListItem\n        count={12}\n        rowActions={\n          <>\n            <IconButton size=\"xs\" label=\"Add to Research\">\n              <Plus />\n            </IconButton>\n            <IconButton size=\"xs\" label=\"Actions for Research\">\n              <Ellipsis />\n            </IconButton>\n          </>\n        }\n        sub={projectsSub}\n      >\n        Research\n      </NavListItem>\n    </NavListGroup>\n  </NavList>\n</div>"
         },
         {
           "id": "nested",
@@ -55340,6 +55392,36 @@
       "glass-thick",
       "glass-shadow-*",
       "selected",
+      "contrast-selected",
+      "bg-fill-selected",
+      "contrast-cursor",
+      "contrast-edge",
+      "bg-surface-muted",
+      "bg-success-wash",
+      "bg-warning-wash",
+      "bg-danger-wash",
+      "bg-info-wash",
+      "bg-category-green-face",
+      "bg-category-yellow-face",
+      "bg-category-coral-face",
+      "bg-category-blue-face",
+      "bg-category-purple-face",
+      "bg-category-cobalt-face",
+      "bg-category-teal-face",
+      "bg-category-orange-face",
+      "bg-category-pink-face",
+      "bg-success-solid",
+      "bg-warning-solid",
+      "bg-danger-solid",
+      "bg-info-solid",
+      "contrast-keep",
+      "bg-current",
+      "text-text-inverse",
+      "text-text-inverse-secondary",
+      "text-success-on",
+      "text-warning-on",
+      "text-danger-on",
+      "text-info-on",
       "orb",
       "orb-sm",
       "orb-lg",

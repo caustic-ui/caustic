@@ -90,7 +90,7 @@ export const sidePanelHeaderVariants: VariantFn<SidePanelHeaderVariantAxes> = cv
 type SidePanelTitleVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 
 export const sidePanelTitleVariants: VariantFn<SidePanelTitleVariantAxes> = cva(
-  'min-w-0 flex-1 truncate font-ui text-balance text-text',
+  'min-w-0 flex-1 truncate font-ui text-text',
   {
     variants: {
       size: {

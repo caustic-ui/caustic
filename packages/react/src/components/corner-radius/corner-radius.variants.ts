@@ -15,7 +15,7 @@ export const cornerRadiusVariants: VariantFn<CornerRadiusVariantAxes> = cva(
 );
 
 export const cornerRadiusStage: StaticVariantFn = cva(
-  'flex items-center justify-center gap-14 rounded-md bg-bg-sunken px-14 py-20',
+  'flex items-center justify-center gap-14 rounded-md bg-bg-sunken contrast-edge px-14 py-20',
 );
 
 // The radius is data: --r holds the border-radius shorthand derived from the value, --shape the corner-shape derived from

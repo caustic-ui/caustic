@@ -143,18 +143,6 @@ export const alertBody =
   'max-w-measure-body text-pretty [&_b]:font-emphasis [&_b]:text-balance [&_strong]:font-emphasis';
 
 /**
- * A quiet action on a soft alert. The soft face of a button is the face of the alert, so it would read as plain text; it
- * rests on the hover step of that face and goes one step deeper under the pointer.
- */
-export const alertSoftAction: Readonly<Record<Tone, string>> = {
-  neutral: 'bg-fill-hover hover:bg-fill-pressed',
-  success: 'bg-success-wash-hover hover:bg-success-wash-pressed',
-  warning: 'bg-warning-wash-hover hover:bg-warning-wash-pressed',
-  danger: 'bg-danger-wash-hover hover:bg-danger-wash-pressed',
-  info: 'bg-info-wash-hover hover:bg-info-wash-pressed',
-};
-
-/**
  * The dismiss slot: centred on the whole alert (align-self center), not on the first text line. With one line of text the
  * button lines up with it; with a title and a description it sits at the middle of the content block. The box is one text
  * line high so the taller xs button overflows into the padding and never adds height to the row (the text stays centred). With the

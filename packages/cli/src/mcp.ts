@@ -224,7 +224,7 @@ export const TOOLS: Tool[] = [
   {
     name: 'find_icons',
     description:
-      'Search or summarize the 330 MIT icons exported from @caustic-ui/react/icons (Lucide-compatible props + Optical Solid emphasis; never hand-code inline <svg>). Omit query and filters for a category/domain summary; pass query/category/domain/solid for matched export names and a ready import line.',
+      'Search or summarize the 331 MIT icons exported from @caustic-ui/react/icons (Lucide-compatible props + Optical Solid emphasis; never hand-code inline <svg>). Omit query and filters for a category/domain summary; pass query/category/domain/solid for matched export names and a ready import line.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -543,7 +543,7 @@ export const RESOURCES: Resource[] = [
     uri: 'caustic://icons.json',
     name: 'Caustic Icons Metadata (JSON)',
     description:
-      'Metadata for all 330 MIT icons exported from @caustic-ui/react/icons (export names, kebab slugs, categories, domains, tags, Optical Solid support).',
+      'Metadata for all 331 MIT icons exported from @caustic-ui/react/icons (export names, kebab slugs, categories, domains, tags, Optical Solid support).',
     mimeType: 'application/json',
   },
   {
@@ -1041,10 +1041,10 @@ async function callTool(
 const MCP_INSTRUCTIONS = [
   ...CORE_DESIGN_CONSTITUTION.map((line) =>
     line.startsWith('Workflow (Progressive Disclosure):')
-      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> plan the screen: frame, sections and a pick for every slot (`plan`), or look around (`discover_components`, `list_archetypes`, `find_components`) -> change a pick and see what does not fit (`compose_archetypes`) -> read an archetype in full or the Root + Sub-part props of a component (`component_info`) & search 330 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify the code (`check`) and the running screen (`audit`).'
+      ? 'Workflow (Progressive Disclosure): Check workspace versions (`info`) -> plan the screen: frame, sections and a pick for every slot (`plan`), or look around (`discover_components`, `list_archetypes`, `find_components`) -> change a pick and see what does not fit (`compose_archetypes`) -> read an archetype in full or the Root + Sub-part props of a component (`component_info`) & search 331 MIT icons (`find_icons` -> `@caustic-ui/react/icons`) -> consult Grammar/Tokens/Fonts (`grammar` / `tokens` / `fonts` / `docs` or `caustic://*` resources) -> verify the code (`check`) and the running screen (`audit`).'
       : line,
   ),
-  'Icons (@caustic-ui/react/icons): 330 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
+  'Icons (@caustic-ui/react/icons): 331 MIT icons are exported from `@caustic-ui/react/icons` (Lucide-compatible props + `emphasis`); search with `find_icons` and never hand-code inline `<svg>`.',
 ].join('\n');
 
 function createServer(catalog: Catalog, readArchetypes: ReadArchetypes, cwd: string): Server {

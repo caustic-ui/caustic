@@ -42,6 +42,21 @@ export const fixture: Fixture = defineFixture({
         </ListRowButton>
       </div>
     ),
+    // The title and the meta each stay on one line and truncate.
+    'long-text': () => (
+      <div className="grid w-full max-w-[calc(var(--spacing)*320)] gap-4">
+        <ListRowButton icon={<FileText />}>
+          Notes from the review of the import screen and its empty states
+        </ListRowButton>
+        <ListRowButton
+          icon={<FileText />}
+          meta="Edited in the workspace settings by three people"
+          chevron
+        >
+          Import screen
+        </ListRowButton>
+      </div>
+    ),
     'list-row-button-danger': () => (
       <div className="grid w-full max-w-[calc(var(--spacing)*320)] gap-4">
         <ListRowButton danger icon={<Trash2 />}>

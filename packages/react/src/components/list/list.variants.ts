@@ -44,7 +44,7 @@ export const listVariants: VariantFn<ListVariantAxes> = cva(
   {
     variants: {
       variant: {
-        grouped: 'bg-surface',
+        grouped: 'bg-surface contrast-edge',
         ghost: 'bg-transparent',
       },
       radius: radiusClass,
@@ -97,7 +97,7 @@ export const listHeadingVariants: VariantFn<ListHeadingVariantAxes> = cva(
 );
 
 /** The heading text; truncates so a long title never pushes the end content out. */
-export const listHeadingTitleVariants: StaticVariantFn = cva('min-w-0 truncate text-balance');
+export const listHeadingTitleVariants: StaticVariantFn = cva('min-w-0 truncate');
 
 export const listHeadingEndVariants: StaticVariantFn = cva('flex flex-none items-center');
 
@@ -234,7 +234,7 @@ type ListTileVariantAxes = { tint?: 'coral' | 'iris' | 'mint' | 'amber' | 'slate
 
 /** Icon tile: an identity colour (solid 9 per mode) with its own on colour for the glyph. */
 export const listTileVariants: VariantFn<ListTileVariantAxes> = cva(
-  'grid size-list-tile flex-none place-items-center rounded-sm [&_svg]:size-icon-md',
+  'grid size-list-tile flex-none place-items-center rounded-sm forced-colors:text-text-inverse [&_svg]:size-icon-md',
   {
     variants: {
       tint: {
@@ -264,7 +264,7 @@ type ListTitleVariantAxes = { off?: boolean };
 /** Title > value > meta: the title is ui-md medium, the value and the end cluster drop to ui-sm. A disabled
  *  choice drops to disabled.text. */
 export const listTitleVariants: VariantFn<ListTitleVariantAxes> = cva(
-  'truncate text-body font-medium text-balance',
+  'truncate text-body font-medium',
   {
     variants: { off: { true: 'text-text-disabled', false: 'text-text' } },
     defaultVariants: { off: false },
@@ -274,7 +274,7 @@ export const listTitleVariants: VariantFn<ListTitleVariantAxes> = cva(
 type ListDescriptionVariantAxes = { off?: boolean };
 
 export const listDescriptionVariants: VariantFn<ListDescriptionVariantAxes> = cva(
-  'truncate text-small font-normal text-pretty',
+  'truncate text-small font-normal',
   {
     variants: { off: { true: 'text-text-disabled', false: 'text-text-tertiary' } },
     defaultVariants: { off: false },

@@ -1921,6 +1921,11 @@
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-swatch-edge: color-mix(in oklab, oklch(0 0 0) 50%, transparent);
+  --cs-color-success-edge: var(--cs-green-500);
+  --cs-color-warning-edge: var(--cs-yellow-500);
+  --cs-color-danger-edge: var(--cs-coral-500);
+  --cs-color-info-edge: var(--cs-blue-500);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -1934,6 +1939,11 @@
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-swatch-edge: color-mix(in oklab, oklch(0 0 0) 50%, transparent);
+  --cs-color-success-edge: var(--cs-green-500);
+  --cs-color-warning-edge: var(--cs-yellow-500);
+  --cs-color-danger-edge: var(--cs-coral-500);
+  --cs-color-info-edge: var(--cs-blue-500);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -1949,6 +1959,11 @@
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-swatch-edge: color-mix(in oklab, oklch(0 0 0) 50%, transparent);
+  --cs-color-success-edge: var(--cs-green-500);
+  --cs-color-warning-edge: var(--cs-yellow-500);
+  --cs-color-danger-edge: var(--cs-coral-500);
+  --cs-color-info-edge: var(--cs-blue-500);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -1964,6 +1979,11 @@
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
     --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
     --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-swatch-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-success-edge: var(--cs-green-200);
+    --cs-color-warning-edge: var(--cs-yellow-200);
+    --cs-color-danger-edge: var(--cs-coral-200);
+    --cs-color-info-edge: var(--cs-blue-200);
     --cs-color-text-secondary: var(--cs-gray-dark-900);
     --cs-color-text-tertiary: var(--cs-gray-dark-800);
     --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -1980,6 +2000,11 @@
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
     --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
     --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-swatch-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-success-edge: var(--cs-green-200);
+    --cs-color-warning-edge: var(--cs-yellow-200);
+    --cs-color-danger-edge: var(--cs-coral-200);
+    --cs-color-info-edge: var(--cs-blue-200);
     --cs-color-text-secondary: var(--cs-gray-dark-900);
     --cs-color-text-tertiary: var(--cs-gray-dark-800);
     --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -1997,6 +2022,11 @@
     --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
     --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
     --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-swatch-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+    --cs-color-success-edge: var(--cs-green-200);
+    --cs-color-warning-edge: var(--cs-yellow-200);
+    --cs-color-danger-edge: var(--cs-coral-200);
+    --cs-color-info-edge: var(--cs-blue-200);
     --cs-color-text-secondary: var(--cs-gray-dark-900);
     --cs-color-text-tertiary: var(--cs-gray-dark-800);
     --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -2013,6 +2043,11 @@
   --cs-color-border-strong: color-mix(in oklab, oklch(1 0 0) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
   --cs-color-tray-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+  --cs-color-swatch-edge: color-mix(in oklab, oklch(1 0 0) 50%, transparent);
+  --cs-color-success-edge: var(--cs-green-200);
+  --cs-color-warning-edge: var(--cs-yellow-200);
+  --cs-color-danger-edge: var(--cs-coral-200);
+  --cs-color-info-edge: var(--cs-blue-200);
   --cs-color-text-secondary: var(--cs-gray-dark-900);
   --cs-color-text-tertiary: var(--cs-gray-dark-800);
   --cs-color-text-placeholder: var(--cs-gray-dark-700);
@@ -2028,6 +2063,11 @@
   --cs-color-border-strong: color-mix(in oklab, var(--cs-gray-light-950) 70%, transparent);
   --cs-color-field-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
   --cs-color-tray-edge: color-mix(in oklab, var(--cs-gray-light-950) 50%, transparent);
+  --cs-color-swatch-edge: color-mix(in oklab, oklch(0 0 0) 50%, transparent);
+  --cs-color-success-edge: var(--cs-green-500);
+  --cs-color-warning-edge: var(--cs-yellow-500);
+  --cs-color-danger-edge: var(--cs-coral-500);
+  --cs-color-info-edge: var(--cs-blue-500);
   --cs-color-text-secondary: var(--cs-gray-light-900);
   --cs-color-text-tertiary: var(--cs-gray-light-800);
   --cs-color-text-placeholder: var(--cs-gray-light-700);
@@ -2446,3 +2486,164 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 }
 /* An app's own "reduce motion" setting: the same rule under data-motion="reduce" on the root. */
 :root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+
+/* Forced colours (Windows high contrast). The tokens are system colours here (tokens.mjs forcedColors), so a fill, an edge
+   or a mark drawn from a token is kept by the browser and follows the palette of the user. */
+@media (forced-colors: active) {
+  :root, [data-theme] {
+    --cs-color-bg: Canvas !important;
+    --cs-color-bg-sunken: Canvas !important;
+    --cs-color-surface: Canvas !important;
+    --cs-color-surface-raised: Canvas !important;
+    --cs-color-surface-muted: Canvas !important;
+    --cs-color-surface-inverse: CanvasText !important;
+    --cs-color-text: CanvasText !important;
+    --cs-color-text-secondary: CanvasText !important;
+    --cs-color-text-tertiary: CanvasText !important;
+    --cs-color-text-placeholder: GrayText !important;
+    --cs-color-text-disabled: GrayText !important;
+    --cs-color-text-inverse: Canvas !important;
+    --cs-color-text-inverse-secondary: Canvas !important;
+    --cs-color-fill-inverse: transparent !important;
+    --cs-color-track-off: Canvas !important;
+    --cs-color-track-surface: Canvas !important;
+    --cs-color-track-thumb: Canvas !important;
+    --cs-color-border-subtle: CanvasText !important;
+    --cs-color-border: CanvasText !important;
+    --cs-color-border-strong: CanvasText !important;
+    --cs-color-field-edge: CanvasText !important;
+    --cs-color-tray-edge: CanvasText !important;
+    --cs-color-fill-hover: transparent !important;
+    --cs-color-fill-pressed: transparent !important;
+    --cs-color-fill-selected: Highlight !important;
+    --cs-color-focus-ring: Highlight !important;
+    --cs-color-focus-field-border: Highlight !important;
+    --cs-color-focus-field-halo: Highlight !important;
+    --cs-color-success: CanvasText !important;
+    --cs-color-success-text: CanvasText !important;
+    --cs-color-success-wash: Canvas !important;
+    --cs-color-success-edge: CanvasText !important;
+    --cs-color-success-solid: CanvasText !important;
+    --cs-color-success-on: Canvas !important;
+    --cs-color-warning: CanvasText !important;
+    --cs-color-warning-text: CanvasText !important;
+    --cs-color-warning-wash: Canvas !important;
+    --cs-color-warning-edge: CanvasText !important;
+    --cs-color-warning-solid: CanvasText !important;
+    --cs-color-warning-on: Canvas !important;
+    --cs-color-danger: CanvasText !important;
+    --cs-color-danger-text: CanvasText !important;
+    --cs-color-danger-wash: Canvas !important;
+    --cs-color-danger-edge: CanvasText !important;
+    --cs-color-danger-solid: CanvasText !important;
+    --cs-color-danger-on: Canvas !important;
+    --cs-color-info: CanvasText !important;
+    --cs-color-info-text: CanvasText !important;
+    --cs-color-info-wash: Canvas !important;
+    --cs-color-info-edge: CanvasText !important;
+    --cs-color-info-solid: CanvasText !important;
+    --cs-color-info-on: Canvas !important;
+    --cs-color-category-green: CanvasText !important;
+    --cs-color-category-green-face: Canvas !important;
+    --cs-color-category-green-edge: CanvasText !important;
+    --cs-color-category-green-ink: CanvasText !important;
+    --cs-color-category-green-text: CanvasText !important;
+    --cs-color-category-yellow: CanvasText !important;
+    --cs-color-category-yellow-face: Canvas !important;
+    --cs-color-category-yellow-edge: CanvasText !important;
+    --cs-color-category-yellow-ink: CanvasText !important;
+    --cs-color-category-yellow-text: CanvasText !important;
+    --cs-color-category-coral: CanvasText !important;
+    --cs-color-category-coral-face: Canvas !important;
+    --cs-color-category-coral-edge: CanvasText !important;
+    --cs-color-category-coral-ink: CanvasText !important;
+    --cs-color-category-coral-text: CanvasText !important;
+    --cs-color-category-blue: CanvasText !important;
+    --cs-color-category-blue-face: Canvas !important;
+    --cs-color-category-blue-edge: CanvasText !important;
+    --cs-color-category-blue-ink: CanvasText !important;
+    --cs-color-category-blue-text: CanvasText !important;
+    --cs-color-category-purple: CanvasText !important;
+    --cs-color-category-purple-face: Canvas !important;
+    --cs-color-category-purple-edge: CanvasText !important;
+    --cs-color-category-purple-ink: CanvasText !important;
+    --cs-color-category-purple-text: CanvasText !important;
+    --cs-color-category-cobalt: CanvasText !important;
+    --cs-color-category-cobalt-face: Canvas !important;
+    --cs-color-category-cobalt-edge: CanvasText !important;
+    --cs-color-category-cobalt-ink: CanvasText !important;
+    --cs-color-category-cobalt-text: CanvasText !important;
+    --cs-color-category-teal: CanvasText !important;
+    --cs-color-category-teal-face: Canvas !important;
+    --cs-color-category-teal-edge: CanvasText !important;
+    --cs-color-category-teal-ink: CanvasText !important;
+    --cs-color-category-teal-text: CanvasText !important;
+    --cs-color-category-orange: CanvasText !important;
+    --cs-color-category-orange-face: Canvas !important;
+    --cs-color-category-orange-edge: CanvasText !important;
+    --cs-color-category-orange-ink: CanvasText !important;
+    --cs-color-category-orange-text: CanvasText !important;
+    --cs-color-category-pink: CanvasText !important;
+    --cs-color-category-pink-face: Canvas !important;
+    --cs-color-category-pink-edge: CanvasText !important;
+    --cs-color-category-pink-ink: CanvasText !important;
+    --cs-color-category-pink-text: CanvasText !important;
+    --cs-color-syntax-keyword: CanvasText !important;
+    --cs-color-syntax-string: CanvasText !important;
+    --cs-color-syntax-property: CanvasText !important;
+    --cs-color-syntax-number: CanvasText !important;
+    --cs-color-syntax-function: CanvasText !important;
+    --cs-color-syntax-type: CanvasText !important;
+    --cs-color-syntax-comment: CanvasText !important;
+    --cs-color-terminal-black: CanvasText !important;
+    --cs-color-terminal-red: CanvasText !important;
+    --cs-color-terminal-green: CanvasText !important;
+    --cs-color-terminal-yellow: CanvasText !important;
+    --cs-color-terminal-blue: CanvasText !important;
+    --cs-color-terminal-magenta: CanvasText !important;
+    --cs-color-terminal-cyan: CanvasText !important;
+    --cs-color-terminal-white: CanvasText !important;
+    --cs-color-terminal-bright-black: CanvasText !important;
+    --cs-color-terminal-bright-red: CanvasText !important;
+    --cs-color-terminal-bright-green: CanvasText !important;
+    --cs-color-terminal-bright-yellow: CanvasText !important;
+    --cs-color-terminal-bright-blue: CanvasText !important;
+    --cs-color-terminal-bright-magenta: CanvasText !important;
+    --cs-color-terminal-bright-cyan: CanvasText !important;
+    --cs-color-terminal-bright-white: CanvasText !important;
+    --cs-color-terminal-selection: Highlight !important;
+    --cs-color-swatch-edge: CanvasText !important;
+    --cs-color-control-thumb: Canvas !important;
+    --cs-color-fill-hover--on-bg: transparent !important;
+    --cs-color-fill-hover--on-bg-sunken: transparent !important;
+    --cs-color-fill-hover--on-surface: transparent !important;
+    --cs-color-fill-hover--on-surface-muted: transparent !important;
+    --cs-color-fill-hover--on-surface-raised: transparent !important;
+    --cs-color-fill-hover--on-surface-inverse: transparent !important;
+    --cs-color-fill-pressed--on-bg: transparent !important;
+    --cs-color-fill-pressed--on-bg-sunken: transparent !important;
+    --cs-color-fill-pressed--on-surface: transparent !important;
+    --cs-color-fill-pressed--on-surface-muted: transparent !important;
+    --cs-color-fill-pressed--on-surface-raised: transparent !important;
+    --cs-color-fill-pressed--on-surface-inverse: transparent !important;
+    --cs-color-fill-selected--on-bg: Highlight !important;
+    --cs-color-fill-selected--on-bg-sunken: Highlight !important;
+    --cs-color-fill-selected--on-surface: Highlight !important;
+    --cs-color-fill-selected--on-surface-muted: Highlight !important;
+    --cs-color-fill-selected--on-surface-raised: Highlight !important;
+    --cs-color-fill-selected--on-surface-inverse: Highlight !important;
+    --cs-elevation-sm: 0 0 0 1px CanvasText !important;
+    --cs-elevation-md: 0 0 0 1px CanvasText !important;
+    --cs-elevation-lg: 0 0 0 1px CanvasText !important;
+    --cs-elevation-thumb: 0 0 0 1px CanvasText !important;
+    --cs-elevation-thumb-sm: 0 0 0 1px CanvasText !important;
+  }
+  /* The browser drops every box shadow, and most edges, the ring of a control and the focus band are one. An element that
+     draws a shadow opts out, because its colours are already the system's; what is inside it stays forced. */
+  :where([class*="shadow-"], [class*="box-shadow:"], [class*="ring-"], [class~="glass"], .cs-glass) { forced-color-adjust: none; }
+  :where([class*="shadow-"], [class*="box-shadow:"], [class*="ring-"], [class~="glass"], .cs-glass) > :where(:not(svg, [class*="shadow-"], [class*="box-shadow:"], [class*="ring-"], [class~="glass"], .cs-glass)) { forced-color-adjust: auto; }
+  /* An app that draws focus with box-shadow: var(--cs-focus) and no outline would show nothing. Its elements take the outline
+     the shadow stands for. The parts of Caustic (data-slot) mark focus themselves, and a text field leaves it to its box. */
+  :focus-visible:not([data-slot], input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, select) { outline: 2px solid var(--cs-color-focus-ring) !important; outline-offset: var(--cs-forced-focus-offset, -1px) !important; }
+  ::selection { background: Highlight; color: HighlightText; }
+}

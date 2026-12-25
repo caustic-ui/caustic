@@ -7144,7 +7144,7 @@
           "action": {
             "type": "ReactNode",
             "required": false,
-            "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone. Popover, Menu and Dialog content opened from it reset the scope."
+            "description": "Free action content (e.g. a Button xs), rendered after actions. The alert provides a tone scope (ToneScopeContext): a Button or IconButton without tone takes the alert tone, and a soft one on a soft alert rests one step off the wash, here and in the message. Popover, Menu and Dialog content opened from it reset the scope."
           },
           "actions": {
             "type": "AlertAction[]",
@@ -17528,7 +17528,8 @@
         }
       ],
       "guidance": [
-        "Use code for IDs and other machine values; copyValue adds the copy button on hover."
+        "Use code for IDs and other machine values; copyValue adds the copy button on hover.",
+        "On a page that is not in English, set copyLabel on the list: every copy button is named \"Copy <term>\" otherwise."
       ],
       "labelRequired": false,
       "flags": {
@@ -17557,6 +17558,11 @@
             "type": "ReactNode",
             "required": false,
             "description": "ListDescriptionRow prop. The value content."
+          },
+          "copyLabel": {
+            "type": "CopyLabel",
+            "required": false,
+            "description": "Accessible name of the copy buttons: a string or (term) => string; default \"Copy <term>\" (\"Copy\" when the term is not a string). Set it once on the list to translate; a ListDescriptionRow can override it."
           },
           "flush": {
             "type": "boolean",
@@ -17612,7 +17618,7 @@
             "type": "boolean",
             "default": false,
             "required": false,
-            "description": "Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it."
+            "description": "Values wrap over several lines instead of truncating to one, and each term shares the baseline of the first line of its value. A row can override it."
           },
           "variant": {
             "type": "'surface' | 'ghost'",
@@ -17638,9 +17644,9 @@
             "description": "Set the value with tabular digits at the code size (ids, hashes, counts)."
           },
           "copyLabel": {
-            "type": "string | ((term: ReactNode) => string)",
+            "type": "CopyLabel",
             "required": false,
-            "description": "Accessible name of the copy button: a string, or a function of the term. Unset is \"Copy <term>\" (\"Copy\" when the term is not a string); set it to translate."
+            "description": "Accessible name of the copy button: a string, or a function of the term (overrides the list). Unset is \"Copy <term>\" (\"Copy\" when the term is not a string)."
           },
           "copyValue": {
             "type": "string",
@@ -17773,7 +17779,7 @@
           "meta": {
             "type": "ReactNode",
             "required": false,
-            "description": "Small text after the title, tertiary."
+            "description": "Small text after the title, tertiary. One line; it truncates too."
           },
           "onClick": {
             "type": "MouseEventHandler<HTMLButtonElement>",
@@ -18468,6 +18474,7 @@
       ],
       "guidance": [
         "Keep icons consistent: every top-level item has one, or none does.",
+        "Put a row menu in rowActions, never inside the item text: a link must not hold a button.",
         "In sessions, only running shows the agent orb; review means a person must act."
       ],
       "labelRequired": true,
@@ -18707,6 +18714,11 @@
               "attention",
               "navigate"
             ]
+          },
+          "rowActions": {
+            "type": "ReactNode",
+            "required": false,
+            "description": "Actions at the end of the row: IconButton xs, or a Menu with one as its trigger. They sit beside the link, not in it, and take\nthe place of meta and count while the row is hovered, has keyboard focus or has its menu open; on touch they always show."
           },
           "status": {
             "type": "'running' | 'review' | 'failed' | 'done'",
@@ -28725,6 +28737,36 @@
       "glass-thick",
       "glass-shadow-*",
       "selected",
+      "contrast-selected",
+      "bg-fill-selected",
+      "contrast-cursor",
+      "contrast-edge",
+      "bg-surface-muted",
+      "bg-success-wash",
+      "bg-warning-wash",
+      "bg-danger-wash",
+      "bg-info-wash",
+      "bg-category-green-face",
+      "bg-category-yellow-face",
+      "bg-category-coral-face",
+      "bg-category-blue-face",
+      "bg-category-purple-face",
+      "bg-category-cobalt-face",
+      "bg-category-teal-face",
+      "bg-category-orange-face",
+      "bg-category-pink-face",
+      "bg-success-solid",
+      "bg-warning-solid",
+      "bg-danger-solid",
+      "bg-info-solid",
+      "contrast-keep",
+      "bg-current",
+      "text-text-inverse",
+      "text-text-inverse-secondary",
+      "text-success-on",
+      "text-warning-on",
+      "text-danger-on",
+      "text-info-on",
       "orb",
       "orb-sm",
       "orb-lg",

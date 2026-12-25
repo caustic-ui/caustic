@@ -1,5 +1,5 @@
 {
-  "count": 330,
+  "count": 331,
   "importPath": "@caustic-ui/react/icons",
   "categories": [
     "actions",
@@ -1724,6 +1724,21 @@
         "directory",
         "workspace",
         "files"
+      ],
+      "hasSolid": true
+    },
+    {
+      "name": "FolderGit",
+      "kebab": "folder-git",
+      "category": "files",
+      "domain": "dev-ops",
+      "tags": [
+        "folder",
+        "git",
+        "worktree",
+        "repository",
+        "branch",
+        "checkout"
       ],
       "hasSolid": true
     },

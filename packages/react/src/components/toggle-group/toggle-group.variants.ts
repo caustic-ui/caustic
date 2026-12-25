@@ -20,7 +20,8 @@ export const toggleGroupVariants: VariantFn<ToggleGroupVariantAxes> = cva(
   {
     variants: {
       variant: {
-        soft: 'bg-bg-sunken',
+        // Radix sets outline: none in the style of the group, so the edge in forced colours is a ring and not contrast-edge.
+        soft: 'bg-bg-sunken forced-colors:inset-ring forced-colors:inset-ring-border-strong',
         ghost: 'bg-transparent',
       },
       orientation: { horizontal: 'flex-row', vertical: 'flex-col' },
@@ -43,7 +44,7 @@ export const toggleGroupItem: VariantFn<ToggleGroupItemVariantAxes> = cva(
     'transition-control outline-none',
     'hover:text-text data-[state=off]:hover:bg-fill-hover focus-visible:focus-ring',
     // On = calm matte raised thumb (no floating shadow or bright ring).
-    'data-[state=on]:bg-surface-raised data-[state=on]:text-text',
+    'data-[state=on]:bg-surface-raised data-[state=on]:text-text data-[state=on]:not-disabled:contrast-selected',
     // Disabled is a colour, not opacity: the label takes disabled.text and an on thumb flattens to disabled.fill.
     'disabled:pointer-events-none disabled:text-text-disabled disabled:data-[state=on]:bg-surface-muted disabled:data-[state=on]:text-text-disabled disabled:data-[state=on]:shadow-none',
     // While the thumb slides (data-moving on the group) the on item has no fill of its own and nothing transitions.

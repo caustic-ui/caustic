@@ -26,7 +26,7 @@ export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
     'hover:text-text focus-visible:focus-ring',
     'disabled:pointer-events-none disabled:bg-transparent disabled:text-text-disabled disabled:shadow-none',
     'aria-[current=page]:bg-surface-raised aria-[current=page]:font-medium aria-[current=page]:text-text',
-    'aria-[current=page]:hover:bg-surface-raised',
+    'aria-[current=page]:hover:bg-surface-raised aria-[current=page]:contrast-selected',
   ],
   {
     variants: {

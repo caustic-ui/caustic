@@ -201,7 +201,7 @@ export const iconButtonToggleVariants: VariantFn<IconButtonToggleVariantAxes> = 
       solid: '',
       soft: '',
       outline: '',
-      ghost: 'bg-bg-sunken disabled:bg-transparent',
+      ghost: 'bg-bg-sunken contrast-edge disabled:bg-transparent',
     },
   },
   defaultVariants: { variant: emphasisDefault.IconButton },

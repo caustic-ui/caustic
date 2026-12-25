@@ -5,7 +5,7 @@ import type { ComponentProps, KeyboardEvent, MouseEvent, ReactNode, JSX } from '
 import { cn } from '../../lib/cn.ts';
 import type { Radius, Size, Tone } from '../../lib/common-props.ts';
 import { TONES } from '../../lib/common-props.ts';
-import { scopedTone, useToneScope } from '../../lib/tone-scope.ts';
+import { scopedFace, scopedTone, useToneScope } from '../../lib/tone-scope.ts';
 import {
   buttonFrameVariants,
   buttonInsetVariants,
@@ -69,7 +69,8 @@ export function Button({
   ...props
 }: ButtonProps): JSX.Element {
   // Inside a coloured container (Alert) a button without its own tone takes the container's tone (lib/tone-scope.ts).
-  const scoped = scopedTone<ButtonVariant>(useToneScope(), toneProp, variantProp, 'soft');
+  const scope = useToneScope();
+  const scoped = scopedTone<ButtonVariant>(scope, toneProp, variantProp, 'soft');
   const tone: Tone = tone2(scoped.tone) ?? 'neutral';
   const variant: ButtonVariant = scoped.variant ?? emphasisDefault.Button;
   // A visible face belongs on the edge itself, so only a ghost button moves outward.
@@ -99,6 +100,7 @@ export function Button({
         buttonVariants({ tone, variant, size, fieldHeight }),
         buttonFrameVariants({ radius }),
         buttonInsetVariants({ inset, size }),
+        scopedFace(scope, tone, variant),
         className,
       )}
       {...props}

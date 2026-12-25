@@ -30,7 +30,7 @@ export const tableVariants: VariantFn<TableVariantAxes> = cva(
   {
     variants: {
       variant: {
-        surface: 'bg-surface',
+        surface: 'bg-surface contrast-edge',
         outline: 'bg-surface shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]',
         ghost: 'bg-transparent',
       },
@@ -114,9 +114,10 @@ export const tableRowVariants: VariantFn<TableRowVariantAxes> = cva(
       // multiple (default, with or without checkboxes): soft fill-hover tint on the selected row.
       // single: the same soft tint on the cells, rounded at the row ends (a row cannot round its own corners).
       selection: {
-        multiple: 'aria-selected:bg-fill-hover aria-selected:hover:bg-fill-hover',
+        multiple:
+          'aria-selected:contrast-selected aria-selected:bg-fill-hover aria-selected:hover:bg-fill-hover',
         single: [
-          'aria-selected:[&>td]:bg-fill-hover',
+          'aria-selected:contrast-selected aria-selected:[&>td]:bg-fill-hover',
           'aria-selected:[&>td:first-child]:rounded-s-md',
           'aria-selected:[&>td:last-child]:rounded-e-md',
         ],

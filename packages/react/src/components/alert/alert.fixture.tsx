@@ -81,6 +81,21 @@ export const fixture: Fixture = defineFixture({
         </Alert>
       </>
     ),
+    // A soft button in the message is one step apart from the wash it lies on, as the buttons from actions are.
+    'alert-soft-button': () => (
+      <>
+        {(['neutral', 'success', 'warning', 'danger', 'info'] as const).map((tone) => (
+          <Alert key={tone} tone={tone}>
+            <div className="grid justify-items-start gap-8">
+              Three files were left out of the import.
+              <Button variant="soft" size="xs">
+                Show files
+              </Button>
+            </div>
+          </Alert>
+        ))}
+      </>
+    ),
     // Dismiss sits at the right, vertically centred on the whole alert, in every variant and size, with or without actions.
     'alert-dismissible': () => (
       <>

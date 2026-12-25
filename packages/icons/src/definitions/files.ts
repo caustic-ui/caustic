@@ -1,5 +1,5 @@
 import { sqBox } from '../geometry.ts';
-import type { IconDef } from '../types.ts';
+import type { IconDef, SvgPrimitive } from '../types.ts';
 
 const FILE_BODY =
   'M5.2 6.8C5.2 4.6 6.1 3.7 8.3 3.7h5.1c.7 0 1.3.3 1.8.8l2.8 2.8c.5.5.8 1.1.8 1.8v8.1c0 2.2-.9 3.1-3.1 3.1H8.3c-2.2 0-3.1-.9-3.1-3.1Z';
@@ -8,6 +8,14 @@ const FILE_FOLD_CUT = 'M13.8 3.2v4.3c0 .7.5 1.2 1.2 1.2h4.2';
 
 const FOLDER_BODY =
   'M3.2 8.2c0-2.1.9-3 3-3h2.6c.9 0 1.5.3 2.1 1l1 1.1c.5.5 1 .7 1.8.7h4.1c2.1 0 3 .9 3 3v4.8c0 2.1-.9 3-3 3H6.2c-2.1 0-3-.9-3-3Z';
+
+/** The fork of FolderGit: GitBranch at the size of the folder body, with dots, because rings of that size close at 16px. */
+const FOLDER_FORK = 'M9.8 11.4v4.6M14.4 12c0 1.7-1.4 2.4-4.6 2.4';
+const forkDots = (r: number): readonly SvgPrimitive[] => [
+  ['circle', { cx: 9.8, cy: 11.2, r, fill: 'currentColor', stroke: 'none' }],
+  ['circle', { cx: 14.4, cy: 11.8, r, fill: 'currentColor', stroke: 'none' }],
+  ['circle', { cx: 9.8, cy: 16.2, r, fill: 'currentColor', stroke: 'none' }],
+];
 
 export const fileIcons: readonly IconDef[] = [
   {
@@ -303,6 +311,20 @@ export const fileIcons: readonly IconDef[] = [
     solid: {
       fill: [['path', { d: FOLDER_BODY }]],
       cut: [['path', { d: 'M3.2 10.6h17.6', stroke: 'currentColor', strokeWidth: 1.7 }]],
+    },
+  },
+  {
+    name: 'FolderGit',
+    category: 'files',
+    domain: 'dev-ops',
+    tags: ['folder', 'git', 'worktree', 'repository', 'branch', 'checkout'],
+    outline: [['path', { d: FOLDER_BODY }], ['path', { d: FOLDER_FORK }], ...forkDots(1.3)],
+    solid: {
+      fill: [['path', { d: FOLDER_BODY }]],
+      cut: [
+        ['path', { d: FOLDER_FORK, stroke: 'currentColor', strokeWidth: 1.7 }],
+        ...forkDots(1.5),
+      ],
     },
   },
   {

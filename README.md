@@ -83,7 +83,7 @@ Inspect the system interactively before installing anything:
 | **SaaS Showcase** | Multi-screen workflows (Overview, Billing, Onboarding, Team) in light & dark | [Explore Showcase](https://caustic-ui.github.io/caustic/showcase) |
 | **Design Language** | Orthogonal grammar rules (`BL` / `SL` / `SZ` / `TL` / `GL` / `CG` / `PL`), boundaries, and layout archetypes | [Read Design Language](https://caustic-ui.github.io/caustic/design-language) |
 | **Agent Grammar & Principles** | Component selection rules, compiled markdown grammar, and CLI + MCP workflow | [Explore Agents Guide](https://caustic-ui.github.io/caustic/agents) |
-| **Caustic Icons** | 330 dedicated MIT icons with optical weight states and SVG / JSX copy | [Browse 330 Icons](https://caustic-ui.github.io/caustic/icons) |
+| **Caustic Icons** | 331 dedicated MIT icons with optical weight states and SVG / JSX copy | [Browse 331 Icons](https://caustic-ui.github.io/caustic/icons) |
 
 ---
 
@@ -156,7 +156,7 @@ Five lockstep-versioned MIT packages, auditable line by line:
 | Package | Role | Install |
 |---|---|---|
 | [`@caustic-ui/react`](./packages/react/README.md) | React 19 UI primitives, layout primitives, unified `AppShell`, and Agent UI | `npm install @caustic-ui/react` |
-| [`@caustic-ui/icons`](./packages/icons/README.md) | 330 dedicated MIT icons with `muted` / `default` / `selected` emphasis | `npm install @caustic-ui/icons` |
+| [`@caustic-ui/icons`](./packages/icons/README.md) | 331 dedicated MIT icons with `muted` / `default` / `selected` emphasis | `npm install @caustic-ui/icons` |
 | [`@caustic-ui/tokens`](./packages/tokens/README.md) | Semantic light/dark/compact tokens, Tailwind v4 `@theme`, Hangul tracking & font URLs | `npm install @caustic-ui/tokens` |
 | [`@caustic-ui/catalog`](./packages/catalog/README.md) | Compiled catalog JSON, Design Grammar v2, and compiled context docs | `npm install @caustic-ui/catalog` |
 | [`@caustic-ui/cli`](./packages/cli/README.md) | Registry CLI (`add`/`diff`/`update`), font helper (`fonts`), planner (`plan`), linter (`check`), MCP server | `npx @caustic-ui/cli init` |

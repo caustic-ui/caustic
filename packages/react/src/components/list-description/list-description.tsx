@@ -23,6 +23,11 @@ type ListDescriptionSize = 'xs' | 'sm' | 'md' | 'lg';
 /** Whether the list lets values wrap, read by its rows. */
 const WrapContext = createContext<boolean>(false);
 
+type CopyLabel = string | ((term: ReactNode) => string);
+
+/** The name of the copy buttons, read by its rows. */
+const CopyLabelContext = createContext<CopyLabel | undefined>(undefined);
+
 /** The list size, read by its rows. */
 const SizeContext = createContext<ListDescriptionSize | undefined>(undefined);
 
@@ -43,8 +48,8 @@ export interface ListDescriptionRowProps extends Omit<
   copyValue?: string;
   /** The copy button was activated; the argument is copyValue. The value is also written to the clipboard when available. */
   onCopy?: (value: string) => void;
-  /** Accessible name of the copy button: a string, or a function of the term. Unset is "Copy <term>" ("Copy" when the term is not a string); set it to translate. */
-  copyLabel?: string | ((term: ReactNode) => string);
+  /** Accessible name of the copy button: a string, or a function of the term (overrides the list). Unset is "Copy <term>" ("Copy" when the term is not a string). */
+  copyLabel?: CopyLabel;
   /** Let this value wrap over several lines (overrides the list). */
   valueWrap?: boolean;
 }
@@ -60,6 +65,8 @@ export interface ListDescriptionProps extends ComponentProps<'dl'> {
   termWidth?: 'auto' | 'xs' | 'sm' | 'md' | 'lg';
   /** Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. Default false. */
   valueWrap?: boolean;
+  /** Accessible name of every copy button in the list, as a function of the term. Set it to translate the default "Copy <term>". A row can override it. */
+  copyLabel?: CopyLabel;
   /**
    * Settings-page look: no surface (variant ghost unless set), no corner and no inline padding on the rows, so the terms
    * line up with the page content. The row dividers stay.
@@ -78,6 +85,7 @@ export function ListDescription({
   size,
   termWidth,
   valueWrap = false,
+  copyLabel,
   flush = false,
   className,
   children,
@@ -103,7 +111,9 @@ export function ListDescription({
           )}
           {...props}
         >
-          <AlignedContext.Provider value={aligned}>{children}</AlignedContext.Provider>
+          <CopyLabelContext.Provider value={copyLabel}>
+            <AlignedContext.Provider value={aligned}>{children}</AlignedContext.Provider>
+          </CopyLabelContext.Provider>
         </dl>
       </WrapContext.Provider>
     </SizeContext.Provider>
@@ -116,7 +126,7 @@ export function ListDescriptionRow({
   code = false,
   copyValue,
   onCopy,
-  copyLabel,
+  copyLabel: rowCopyLabel,
   valueWrap: rowWrap,
   className,
   children,
@@ -126,6 +136,8 @@ export function ListDescriptionRow({
   const listWrap = useContext(WrapContext);
   const aligned = useContext(AlignedContext);
   const valueWrap = rowWrap ?? listWrap;
+  const listCopyLabel = useContext(CopyLabelContext);
+  const copyLabel = rowCopyLabel ?? listCopyLabel;
   const copy = () => {
     if (copyValue === null || copyValue === undefined) return;
     onCopy?.(copyValue);
@@ -156,7 +168,11 @@ export function ListDescriptionRow({
           {children}
         </div>
         {copyValue !== null && copyValue !== undefined && (
-          <div data-slot="list-description-action" role="none" className={listDescriptionAction()}>
+          <div
+            data-slot="list-description-action"
+            role="none"
+            className={listDescriptionAction({ valueWrap })}
+          >
             <IconButton
               size="xs"
               label={

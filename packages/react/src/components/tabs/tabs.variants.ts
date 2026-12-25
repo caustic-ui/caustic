@@ -60,7 +60,7 @@ export const tabsTriggerVariants: VariantFn<TabsTriggerVariantAxes> = cva(
       variant: {
         // The label has no side padding, so the band sits outside the tab and the bar takes its colour (tabsIndicatorVariants).
         underline: 'focus-visible:shadow-none focus-visible:outline-offset-0',
-        soft: 'px-16 hover:bg-fill-hover data-[state=active]:bg-(--tab-soft) data-[state=active]:text-(--tab-text) disabled:data-[state=active]:bg-surface-muted group-data-[moving]/tabs-list:transition-none group-data-[moving]/tabs-list:data-[state=active]:not-disabled:bg-transparent',
+        soft: 'px-16 hover:bg-fill-hover data-[state=active]:not-disabled:contrast-selected data-[state=active]:bg-(--tab-soft) data-[state=active]:text-(--tab-text) disabled:data-[state=active]:bg-surface-muted group-data-[moving]/tabs-list:transition-none group-data-[moving]/tabs-list:data-[state=active]:not-disabled:bg-transparent',
       },
       size: {
         sm: 'h-control-md text-small font-medium [:where(&)_svg]:size-icon-small',

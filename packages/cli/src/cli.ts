@@ -87,7 +87,7 @@ const NEXT: readonly (readonly [string, string])[] = [
     'your own choice of archetypes and components, and what does not fit',
   ],
   [run('find "<need>"'), 'route a need to fitting components'],
-  [run('icons [query]'), 'search 330 MIT icons in @caustic-ui/react/icons (never hand-code <svg>)'],
+  [run('icons [query]'), 'search 331 MIT icons in @caustic-ui/react/icons (never hand-code <svg>)'],
   [run('show <id…> --depth api'), 'full Root + Compound Sub-part props, variants, and guidance'],
   [run('tokens | grammar'), `the tokens and ${GRAMMAR_DOMAIN_IDS.length}-domain design grammar`],
   [run('prompt <id>'), 'a ready prompt that installs and fits a component'],
@@ -115,7 +115,7 @@ const USAGE: readonly (readonly [string, string?])[] = [
   ['find "<need>" [--scope core|studio|all] [--category c] [--limit n]'],
   [
     'icons [query] [--category c] [--domain d] [--solid] [--limit n]',
-    'search 330 MIT icons in @caustic-ui/react/icons (omit query for category/domain summary)',
+    'search 331 MIT icons in @caustic-ui/react/icons (omit query for category/domain summary)',
   ],
   [
     'show <id…> [--depth brief|api|full]',

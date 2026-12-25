@@ -1,4 +1,4 @@
-// `caustic icons`: search and summarize the 330 MIT icons exported from `@caustic-ui/react/icons`.
+// `caustic icons`: search and summarize the 331 MIT icons exported from `@caustic-ui/react/icons`.
 import { loadIcons, type IconMetaEntry, type IconsBundle } from '@caustic-ui/catalog';
 import { closest, UsageError } from './args.ts';
 import { bundleFile } from './info.ts';

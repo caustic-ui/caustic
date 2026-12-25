@@ -115,7 +115,7 @@ export const settingsListSurfaceVariants: VariantFn<SettingsListSurfaceVariantAx
   {
     variants: {
       variant: {
-        surface: ['overflow-hidden bg-surface', clippedFocusClass],
+        surface: ['overflow-hidden bg-surface contrast-edge', clippedFocusClass],
         ghost: ['overflow-hidden bg-transparent', clippedFocusClass],
         bare: 'bg-transparent',
       },

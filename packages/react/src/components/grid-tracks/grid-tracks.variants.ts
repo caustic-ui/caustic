@@ -94,7 +94,7 @@ type GridTracksUnitVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 // The three units share one column width (owner 2026-10-27): equal grid columns, at least the item minimum below, so
 // fr, px and Auto are the same size and every row's switch lines up.
 export const gridTracksUnit: VariantFn<GridTracksUnitVariantAxes> = cva(
-  'inline-grid shrink-0 grid-flow-col auto-cols-fr gap-px bg-fill-pressed p-2',
+  'inline-grid shrink-0 grid-flow-col auto-cols-fr gap-px bg-fill-pressed contrast-edge p-2',
   {
     variants: {
       size: {
@@ -115,7 +115,7 @@ export const gridTracksUnitItem: VariantFn<GridTracksUnitItemVariantAxes> = cva(
   [
     'cursor-pointer whitespace-nowrap bg-transparent px-8 font-ui font-medium text-text-tertiary outline-none',
     'transition-control hover:text-text focus-visible:focus-ring',
-    'aria-checked:bg-surface-raised aria-checked:text-text aria-checked:shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
+    'aria-checked:not-disabled:contrast-selected aria-checked:bg-surface-raised aria-checked:text-text aria-checked:shadow-[inset_0_0_0_1px_var(--cs-color-border)]',
     'disabled:pointer-events-none disabled:text-text-disabled disabled:aria-checked:text-text-disabled',
   ],
   {

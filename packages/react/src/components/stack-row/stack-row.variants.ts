@@ -59,7 +59,7 @@ export const stackRowLeadVariants: VariantFn<StackRowLeadVariantAxes> = cva(
     variants: {
       lead: {
         swatch: 'group-data-[state=hidden]/stack-row:opacity-64',
-        icon: 'size-control-xs place-items-center rounded-xs bg-fill-pressed text-text-secondary [&_svg]:size-icon-sm group-data-[state=hidden]/stack-row:text-text-disabled',
+        icon: 'size-control-xs place-items-center rounded-xs bg-fill-pressed contrast-edge text-text-secondary [&_svg]:size-icon-sm group-data-[state=hidden]/stack-row:text-text-disabled',
       },
     },
     defaultVariants: { lead: 'swatch' },

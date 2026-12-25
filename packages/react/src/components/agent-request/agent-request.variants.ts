@@ -363,13 +363,13 @@ export const agentRequestSubtitleVariants: VariantFn<AgentRequestSubtitleVariant
   {
     variants: {
       kind: {
-        proposal: 'text-small text-pretty text-text-tertiary',
-        review: 'text-small text-pretty text-text-tertiary',
-        permission: 'text-small text-pretty text-text-secondary',
-        question: 'text-small text-pretty text-text-secondary',
+        proposal: 'text-small text-text-tertiary',
+        review: 'text-small text-text-tertiary',
+        permission: 'text-small text-text-secondary',
+        question: 'text-small text-text-secondary',
       },
       record: {
-        false: 'max-w-measure-body',
+        false: 'max-w-measure-body text-pretty',
         true: 'min-w-0 truncate text-small text-text-tertiary',
       },
     },

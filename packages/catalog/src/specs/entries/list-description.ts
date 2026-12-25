@@ -13,7 +13,10 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   pairs: ['badge', 'card', 'section-header'],
   consider: [{ id: 'table', when: 'there are many facts or several objects to compare' }],
-  guidance: ['Use code for IDs and other machine values; copyValue adds the copy button on hover.'],
+  guidance: [
+    'Use code for IDs and other machine values; copyValue adds the copy button on hover.',
+    'On a page that is not in English, set copyLabel on the list: every copy button is named "Copy <term>" otherwise.',
+  ],
   category: 'list',
   jobs: ['list-facts'],
   props: {
@@ -23,12 +26,12 @@ export const entry: CatalogEntryInput = defineEntry({
     copyValue:
       'ListDescriptionRow prop. Text to copy; adds the action column with a copy IconButton xs (aria-label "Copy <term>").',
     copyLabel:
-      'ListDescriptionRow prop. Accessible name of the copy button: a string or (term) => string; default "Copy <term>" ("Copy" when the term is not a string). Set it to translate.',
+      'Accessible name of the copy buttons: a string or (term) => string; default "Copy <term>" ("Copy" when the term is not a string). Set it once on the list to translate; a ListDescriptionRow can override it.',
     term: 'ListDescriptionRow prop. The label.',
     children: 'ListDescriptionRow prop. The value content.',
     termWidth: 'Width of the term column: auto 140, xs 64, sm 96, md 128, lg 160.',
     valueWrap:
-      'Values wrap over several lines instead of truncating to one, and each term aligns to the first line of its value. A row can override it.',
+      'Values wrap over several lines instead of truncating to one, and each term shares the baseline of the first line of its value. A row can override it.',
     flush:
       'Settings-page look: variant ghost unless set, radius none and no inline padding on the rows, so terms line up with the page content. Dividers stay.',
     'aria-label': 'Accessible name of the list when it needs one.',

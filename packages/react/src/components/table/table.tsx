@@ -94,7 +94,7 @@ const pageButton =
   'inline-flex h-control-md min-w-control-md items-center justify-center gap-icon-text-sm rounded-sm px-8 text-small tabular-nums text-text-secondary outline-none transition-control press hover:bg-fill-hover hover:text-text focus-visible:focus-ring disabled:pointer-events-none disabled:text-text-disabled [&_svg]:size-icon-only-small';
 /** The current page is a calm matte raised thumb with a subtle edge; the focus band covers the edge. */
 const pageCurrent =
-  'bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
+  'contrast-selected bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
 const noSelectedKeys: string[] = [];
 const colWidth = (w?: number): CSSProperties | undefined =>
   w === null || w === undefined ? undefined : cssVars({ '--col-w': `${w}px` });
