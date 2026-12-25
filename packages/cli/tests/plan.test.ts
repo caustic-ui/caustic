@@ -39,7 +39,7 @@ const notes = (requirement: string) => plan(requirement).notes.join('\n');
 const evidence = (requirement: string) =>
   slot(planFor(core, requirement, { use: ['approval-request'] }).layout, 'request-evidence');
 /** The slot for the options of a comparison. */
-const peers = (requirement: string) =>
+const optionsFor = (requirement: string) =>
   slot(planFor(core, requirement, { use: ['pinned-footer-comparison-grid'] }).layout, 'peer-sheet');
 const size = (lines: string[]) => lines.join('\n').length;
 const run = (...args: string[]) =>
@@ -484,10 +484,10 @@ void describe('the picks for a slot', () => {
       ['pricing plans with a 30 day trial', 3],
       ['plans from 4,000 a year', 3],
     ] as const) {
-      assert.equal(peers(requirement).count?.typical, typical, requirement);
-      assert.equal(peers(requirement).asked, undefined, requirement);
+      assert.equal(optionsFor(requirement).count?.typical, typical, requirement);
+      assert.equal(optionsFor(requirement).asked, undefined, requirement);
     }
-    assert.deepEqual(peers('five plans with one for companies').asked, {
+    assert.deepEqual(optionsFor('five plans with one for companies').asked, {
       n: 5,
       instead: cases.many,
     });
@@ -495,6 +495,39 @@ void describe('the picks for a slot', () => {
     assert.ok(five.includes(`The request asks for 5: ${cases.many}`));
     assert.match(planLines(plan('compare four plans')).join('\n'), /the second one leads/);
     assert.ok(!planLines(plan('compare plans')).join('\n').includes(cases.many));
+  });
+
+  void it('leaves out a control that a slot around it already is for the whole', () => {
+    const well = catalog.archetypes.find((a) => a.id === 'recessed-metric-well');
+    const chart = catalog.archetypes.find((a) => a.id === 'chart-panel');
+    assert.ok(well?.unit === 'section' && well.layout.kind === 'stack' && chart);
+    const range = (role: string | undefined) => {
+      const [first, ...rest] = well.layout.kind === 'stack' ? well.layout.children : [well.layout];
+      const period = {
+        kind: 'slot',
+        id: 'well-period',
+        role: role ?? '',
+        emphasis: 'supporting',
+        takes: [{ take: 'component', job: 'pick-view' }],
+      } as const;
+      const host: typeof well = role
+        ? {
+            ...well,
+            layout: { kind: 'stack', gap: 'sections', children: [period, first, ...rest] },
+          }
+        : well;
+      return slot(
+        [blueprintOf(core, chart, [{ host, slot: 'chart-sheet' }], { expand: true })],
+        'chart-range',
+      );
+    };
+    assert.equal(
+      range('Changes the period of the figures and the charts together.').doneBy,
+      'recessed-metric-well.well-period',
+    );
+    // Without one outside, or with one for something else, the chart keeps its own.
+    assert.equal(range(undefined).doneBy, undefined);
+    assert.equal(range('Shows the figures of one team or of all.').doneBy, undefined);
   });
 
   void it('names the component that builds a group, and none where the shell does it', () => {

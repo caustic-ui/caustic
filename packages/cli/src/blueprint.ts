@@ -14,6 +14,7 @@ import {
   placementProblems,
   publicPageHeading,
   slotCandidates,
+  slotsOf,
   standsInPageContainer,
   tokenizeWords,
   type AnyFill,
@@ -72,6 +73,8 @@ export interface BlueprintSlot {
   or: SlotPick[];
   /** How many more fit beyond `or`. */
   more?: number;
+  /** The slot around it that already does this for the whole, as `<archetype>.<slot>`: this one is left out. */
+  doneBy?: string;
   /** A job no component can do yet, and what to do instead. */
   missing?: { job: string; instead: string };
   /** The insides of the first module in `put`. */
@@ -322,6 +325,35 @@ function picksFor(
   return [...unique.filter((p) => !p.clash), ...unique.filter((p) => p.clash)];
 }
 
+/** Controls that change what other slots show. Two of one kind with the same reach leave a person to guess which one counts. */
+const VIEW_JOBS: ReadonlySet<ComponentJob> = new Set<ComponentJob>([
+  'pick-view',
+  'pick-date',
+  'filter',
+  'search',
+]);
+/** Roles that share this many words speak of the same change, such as "changes the period". */
+const SAME_CHANGE = 2;
+
+const viewJob = (slot: UnitSlot<AnyFill>): ComponentJob | undefined => {
+  const [first] = slot.takes;
+  return first.take === 'component' && VIEW_JOBS.has(first.job) ? first.job : undefined;
+};
+
+/** The slot of an archetype around this one that does the same for all of it. Only a slot that may be left out gives way. */
+function doneOutside(slot: UnitSlot<AnyFill>, path: readonly PlacementStep[]): string | undefined {
+  const job = viewJob(slot);
+  if (!job || !slot.optional) return undefined;
+  const own = new Set(tokenizeWords(slot.role));
+  for (const { host, slot: around } of path)
+    for (const { slot: outer } of slotsOf(host.layout)) {
+      const shared = new Set(tokenizeWords(outer.role).filter((w) => own.has(w)));
+      if (outer.id !== around && viewJob(outer) === job && shared.size >= SAME_CHANGE)
+        return `${host.id}.${outer.id}`;
+    }
+  return undefined;
+}
+
 /** The number a request asks for of what stands in a slot: by the name of the slot, or of the module in it. */
 function askedFor(
   slot: UnitSlot<AnyFill>,
@@ -419,6 +451,7 @@ function buildNode(
   const module = put.find((p) => p.unit === 'module');
   const child = module && set.lib.archetypes.find((a) => a.id === module.id);
   const look = boxLook(node, use, within);
+  const doneBy = placed.length ? undefined : doneOutside(node, path);
   return {
     slot: node.id,
     role: node.role,
@@ -432,6 +465,7 @@ function buildNode(
     put,
     or: others.slice(0, MAX_OTHER),
     ...(others.length > MAX_OTHER ? { more: others.length - MAX_OTHER } : {}),
+    ...(doneBy ? { doneBy } : {}),
     ...(missing && !placed.length ? { missing } : {}),
     ...(child && opts.expand
       ? {
@@ -492,6 +526,7 @@ export function componentsIn(blueprints: readonly Blueprint[]): string[] {
       node.children.forEach(walk);
       return;
     }
+    if (node.doneBy) return;
     for (const p of node.put) if (p.unit === 'component') ids.add(p.id);
     if (node.use) ids.add(node.use);
     if (node.inside) walk(node.inside);
@@ -531,6 +566,8 @@ export function countText(c: SlotCount | undefined): string {
 const pickText = (p: SlotPick): string => (p.unit === 'text' ? `${p.id} text` : p.id);
 
 function slotLine(s: BlueprintSlot): string {
+  if (s.doneBy)
+    return `- ${s.slot}: leave it out, ${s.doneBy.split('.')[1] ?? s.doneBy} does this for all of it.`;
   const [first] = s.put;
   const count = countText(s.count);
   const archetype = first !== undefined && first.unit !== 'text' && first.unit !== 'component';
