@@ -21,9 +21,11 @@ export {
   componentChoices,
   layoutAround,
   layoutComponent,
+  layoutComponentHow,
   layoutComponents,
   isPublicPage,
   publicPageHeading,
+  standsInPageContainer,
   type JobChoice,
 } from './specs/component-choices.ts';
 export * from './generated/rules/predicates.ts';
@@ -56,6 +58,7 @@ export {
   UnitArchetypeSchema,
   asksForArchetype,
   componentsFor,
+  givesUpScroll,
   placementProblems,
   placesFor,
   slotCandidates,

@@ -216,6 +216,13 @@ export const isPublicPage = (a: UnitArchetype): boolean =>
   a.unit === 'frame' && a.scrollModel === 'document';
 
 /**
+ * A band of a public page: its header, its body or its footer. It holds what stands in it away from the edges of the window.
+ * The inset roles page and bar are one size in every window, so in a narrow one the page would keep the space of a wide one.
+ */
+const isPageBand = (a: UnitArchetype, node: UnitLayout<AnyFill>): boolean =>
+  isPublicPage(a) && node.kind !== 'slot' && (node.pad === 'page' || node.pad === 'bar');
+
+/**
  * How the heading of a section looks on a public page, where it is larger than in a product. Undefined for any other box,
  * and for a heading beside something else: the archetype says itself how large that one is.
  */
@@ -236,6 +243,18 @@ export const LAYOUT_COMPONENT_HOW: Readonly<Record<string, string>> = {
     'alignParts and threshold="lg": one row, one column when narrow; the items are its direct children, and every item has the same 2 to 6 parts as direct children, in the same order; gap="sm" when they share a tray',
 };
 
+/** How to set the component of a band of a public page. */
+const PAGE_BAND_HOW =
+  'width="full" with these classes: it has the side space of every page, less in a narrow window; what it holds is centred at its own width (mx-auto w-full max-w-page-*) and adds no side space';
+
+/** How to set a layout component of an archetype, where its id alone does not say. */
+export const layoutComponentHow = (a: UnitArchetype, id: string): string | undefined =>
+  id === 'page-container' && isPublicPage(a) ? PAGE_BAND_HOW : LAYOUT_COMPONENT_HOW[id];
+
+/** An archetype on a page of its own gets its width and its side space there; in a frame the frame gives them. */
+export const standsInPageContainer = (a: UnitArchetype): boolean =>
+  a.unit !== 'module' && a.pageWidth !== undefined && a.pageWidth !== 'full';
+
 /**
  * The layout component that builds a group or a scrolling place, or undefined when plain flex or grid does it. `outer`:
  * the outermost box of the archetype. `inside`: the layout component around it, which may already do its part. `onPage`: the
@@ -252,6 +271,7 @@ export function layoutComponent(
 ): string | undefined {
   // The shell brings its bar, its panes and their scrolling.
   if (inside === 'app-shell') return undefined;
+  if (isPageBand(a, node)) return 'page-container';
   if (outer && a.unit === 'frame' && node.kind !== 'split') {
     if (a.scrollModel === 'viewport-stage') return 'cover';
     // A frame that scrolls as a document is a page: its sections bring their own width.
@@ -289,7 +309,6 @@ export function layoutComponents(a: UnitArchetype): string[] {
       ...inner.flatMap((c) => walk(c, false, layoutAround(use, around))),
     ];
   };
-  // A section on a page of its own gets its width there; in a frame the frame gives it.
-  const page = a.unit === 'section' && a.pageWidth !== 'full' ? ['page-container'] : [];
+  const page = standsInPageContainer(a) ? ['page-container'] : [];
   return [...new Set([...page, ...walk(a.layout, true, undefined)])];
 }

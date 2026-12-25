@@ -2,15 +2,17 @@
 // to put there, why, what else fits, and what stays when it is empty. `plan`, `compose` and `show` print the same tree.
 import {
   JOB_WITHOUT_COMPONENT,
-  LAYOUT_COMPONENT_HOW,
   componentChoices,
   componentsFor,
+  givesUpScroll,
   layoutAround,
   isPublicPage,
   layoutComponent,
+  layoutComponentHow,
   placementProblems,
   publicPageHeading,
   slotCandidates,
+  standsInPageContainer,
   tokenizeWords,
   type AnyFill,
   type ArchetypeGraph,
@@ -142,21 +144,27 @@ interface Within {
   gap?: NonNullable<UnitLayout<AnyFill>['pad']>;
   /** Side by side with something else. */
   beside?: boolean;
+  /** A frame with panes of its own stands here: the panes scroll and run to the edges, so this box does neither. */
+  panes?: boolean;
 }
 
 function boxLook(
   node: UnitLayout<AnyFill>,
-  { gap }: Within,
+  use: string | undefined,
+  { gap, panes }: Within,
 ): { classes: string[]; notes: string[] } {
   const { surface, border } = node;
   const repeats = node.kind === 'slot' && node.count !== undefined && node.count.typical > 1;
   const ruled = border === 'divider-top' || border === 'divider-bottom';
   // A line has no inside: the divider space stands on both sides of it (BL3), also in a stack with a narrower gap.
   const spaced = border === 'divider-top' && !repeats && gap !== undefined && !node.pad;
+  // A page container brings its own inset. Only a bar keeps its height, which is lower than the space around a page.
+  const inPage = use === 'page-container';
+  const inset = panes || (inPage && node.pad !== 'bar') ? 'none' : (node.pad ?? 'none');
   return {
     classes: [
       ...(surface && surface !== 'bg-bg' && node.rung !== 'ghost' ? [surface] : []),
-      ...(node.pad && node.pad !== 'none' ? [`p-${node.pad}`] : []),
+      ...(inset === 'none' ? [] : [`${inPage ? 'py' : 'p'}-${inset}`]),
       ...(node.radius ? [`rounded-${node.radius}`] : []),
       ...(border && border !== 'none' && border !== 'concentric-tray' && !(ruled && repeats)
         ? [BORDER[border]]
@@ -172,20 +180,30 @@ function boxLook(
       ...(ruled && repeats ? ['a hairline between the items'] : []),
       ...(spaced && gap !== 'divider' ? ['the same divider space above its hairline'] : []),
       ...(border === 'concentric-tray' ? ['a tray that hugs its tiles'] : []),
-      ...(node.ownScroll ? ['scrolls by itself'] : []),
+      ...(inPage && node.border && node.border !== 'none'
+        ? [
+            'its hairline runs to both edges of the window, and its content is as wide as the widest section',
+          ]
+        : []),
+      ...(panes
+        ? ['no inset and no scroll: the panes in it run to its edges and scroll by themselves']
+        : node.ownScroll
+          ? ['scrolls by itself']
+          : []),
       ...(node.typography ? [`type ${node.typography}`] : []),
     ],
   };
 }
 
 function groupLook(
+  host: UnitArchetype,
   node: Exclude<UnitLayout<AnyFill>, { kind: 'slot' }>,
   use: string | undefined,
   within: Within,
   heading: ReturnType<typeof publicPageHeading>,
 ) {
-  const how = use === undefined ? undefined : LAYOUT_COMPONENT_HOW[use];
-  const box = boxLook(node, within);
+  const how = use === undefined ? undefined : layoutComponentHow(host, use);
+  const box = boxLook(node, use, within);
   const collapse = node.kind === 'split' || node.kind === 'grid' ? node.collapseBelow : undefined;
   const narrow =
     node.kind === 'split' && node.whenNarrow
@@ -302,7 +320,20 @@ function buildNode(
     const heading = onPage
       ? publicPageHeading(node, { beside: within.beside ?? false })
       : undefined;
-    const look = groupLook(node, use, within, heading);
+    const [only, ...more] = node.children;
+    const [child, ...rest] =
+      only.kind === 'slot' && !more.length
+        ? (opts.placed?.get(`${host.id}.${only.id}`) ?? []).flatMap(
+            (id) => set.lib.archetypes.find((a) => a.id === id) ?? [],
+          )
+        : [];
+    const panes =
+      node.ownScroll === true &&
+      only.kind === 'slot' &&
+      child !== undefined &&
+      !rest.length &&
+      givesUpScroll({ host, slot: only.id }, child);
+    const look = groupLook(host, node, use, { ...within, panes }, heading);
     const inside: Within = {
       use: layoutAround(use, within.use),
       ...(node.kind === 'stack' ? { gap: node.gap } : {}),
@@ -335,7 +366,7 @@ function buildNode(
   )[0];
   const module = put.find((p) => p.unit === 'module');
   const child = module && set.lib.archetypes.find((a) => a.id === module.id);
-  const look = boxLook(node, within);
+  const look = boxLook(node, use, within);
   return {
     slot: node.id,
     role: node.role,
@@ -371,10 +402,7 @@ export function blueprintOf(
   const pageWidth = a.unit === 'module' ? undefined : a.pageWidth;
   const layout = buildNode(set, a, a.layout, path, opts, { outer: true });
   const inPage =
-    a.unit === 'section' &&
-    !last &&
-    pageWidth !== 'full' &&
-    set.catalog.components['page-container'];
+    !last && standsInPageContainer(a) && set.catalog.components['page-container'] !== undefined;
   return {
     id: a.id,
     name: a.name,

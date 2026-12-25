@@ -266,6 +266,7 @@ export const archetype: FrameArchetype = {
       'Each section has one purpose, and a reader who stops after any of them has a complete answer',
       'One solid action in view at a time; the opening and the closing offer the same one',
       'Header, sections and footer share one middle line, and the content of the header and the footer is as wide as the widest section',
+      'The page alone keeps the space at its sides, the same in header, body and footer, and a section adds none of its own',
     ],
     vary: [
       {
@@ -291,7 +292,7 @@ export const archetype: FrameArchetype = {
       {
         what: 'background of the sections',
         options: ['bg-bg throughout', 'bg-bg and bg-bg-sunken in turn'],
-        when: 'In turn when three or more open sections in a row are hard to tell apart. Every section then takes the inset section and touches the next one, its background runs to both edges of the window, and a section with a recessed tray always gets bg-bg',
+        when: 'In turn when three or more open sections in a row are hard to tell apart. Every section then touches the next one and has the inset section above and below it, its background runs to both edges of the window, and what it holds keeps the side space of the page. A section with a recessed tray always gets bg-bg',
       },
       {
         what: 'action in the header',
@@ -312,7 +313,7 @@ export const archetype: FrameArchetype = {
       empty:
         'A section without content is left out, and the turn of the backgrounds is counted anew. The header keeps its mark, and the footer keeps its last line.',
       narrow:
-        'The header keeps the mark, the action and one control that opens the rest. Every section folds to one column by its own rule, and the groups of links stand in two columns, then in one.',
+        'The space at the sides shrinks to that of every other page. The header keeps the mark, the action and one control that opens the rest. Every section folds to one column by its own rule, and the groups of links stand in two columns, then in one.',
     },
   },
 };

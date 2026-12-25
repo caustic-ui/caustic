@@ -4,8 +4,8 @@ import graphJson from '../../../packages/catalog/generated/bundles/archetype-gra
 import type { ArchetypeGraph } from '../../../packages/catalog/src/generated/rules/archetype-graph-builder.ts';
 import {
   JOB_WITHOUT_COMPONENT,
-  LAYOUT_COMPONENT_HOW,
   componentChoices,
+  layoutComponentHow,
   layoutComponents,
 } from '../../../packages/catalog/src/specs/component-choices.ts';
 import type {
@@ -122,7 +122,7 @@ export const groupsOf = (
 ): { id: string; name: string; how?: string | undefined }[] =>
   layoutComponents(a).flatMap((id) => {
     const component = components[id];
-    return component ? [{ id, name: component.name, how: LAYOUT_COMPONENT_HOW[id] }] : [];
+    return component ? [{ id, name: component.name, how: layoutComponentHow(a, id) }] : [];
   });
 
 /** Every slot this archetype can stand in, by the archetype that has it. */

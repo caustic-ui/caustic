@@ -490,6 +490,52 @@ void describe('what may vary', () => {
   });
 });
 
+void describe('the space at the sides of a page', () => {
+  const page = 'stacked-section-page';
+  const section = 'pinned-footer-comparison-grid';
+
+  void it('comes from one page container per band of a public page, and never from an inset of one size', () => {
+    const layout = use(page, section).layout;
+    const bands = groups(layout, 'page-container');
+    assert.deepEqual(
+      bands.map((g) => g.id),
+      ['page-header', 'page-body', 'page-footer'],
+    );
+    for (const band of bands) {
+      assert.doesNotMatch(band.classes, /(^| )p-/, `${band.id ?? ''}: ${band.classes}`);
+      assert.match(band.notes.join('; '), /width="full" .*adds no side space/);
+    }
+    // The header keeps the height of a bar, and the line of a band is not cut off at the content.
+    assert.match(bands[0]?.classes ?? '', /(^| )py-bar( |$)/);
+    assert.match(bands[0]?.notes.join('; ') ?? '', /hairline runs to both edges/);
+    assert.doesNotMatch(planLines(use(page, section)).join('\n'), /[ {]p-page/);
+    assert.equal(layout.find((b) => b.id === section)?.use, undefined, 'the frame has the space');
+  });
+
+  void it('is there for a frame with a page width on its own, and once inside a shell', () => {
+    const id = 'sticky-rail-workspace';
+    assert.equal(use(id).layout[0]?.use, 'page-container');
+    const inShell = use('contextual-product-shell', id).layout;
+    assert.equal(inShell.find((b) => b.id === id)?.use, undefined);
+    assert.match(around(inShell, 'work-stage').classes, /p-card-sm/);
+  });
+
+  void it('is left out of a stage that holds panes, which run to its edges', () => {
+    const shell = 'contextual-product-shell';
+    const compose = runCompose(core, {
+      root: shell,
+      slots: { [`${shell}.work-stage`]: ['master-detail-split'] },
+    });
+    for (const layout of [use(shell, 'master-detail-split').layout, compose.layout]) {
+      const stage = around(layout, 'work-stage');
+      assert.doesNotMatch(stage.classes, /(^| )p-/);
+      assert.match(stage.notes.join('; '), /no inset and no scroll/);
+      assert.doesNotMatch(stage.notes.join('; '), /(^|; )scrolls by itself/);
+    }
+    assert.match(around(use(shell).layout, 'work-stage').notes.join('; '), /scrolls by itself/);
+  });
+});
+
 void describe('the title of a section', () => {
   const id = 'pinned-footer-comparison-grid';
   void it('is text-display on a public page, for the plans as for the closing', () => {

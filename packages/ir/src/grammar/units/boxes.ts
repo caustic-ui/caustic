@@ -134,10 +134,10 @@ const holdsOnly = (node: UnitLayout<AnyFill>, slot: string): boolean =>
     : node.children.length === 1 && node.children.every((c) => holdsOnly(c, slot));
 
 /**
- * A frame with scrolling panes divides the pane it stands in again, so that pane no longer scrolls. Only a pane with
- * nothing else in it can give up its scroll.
+ * A frame with scrolling panes divides the pane it stands in again, so that pane no longer scrolls and has no inset. Only a
+ * pane with nothing else in it can give them up.
  */
-function givesUpScroll({ host, slot }: PlacementStep, child: UnitArchetype): boolean {
+export function givesUpScroll({ host, slot }: PlacementStep, child: UnitArchetype): boolean {
   return (
     child.unit === 'frame' &&
     boxesOf(child).some(({ node }) => node.ownScroll) &&

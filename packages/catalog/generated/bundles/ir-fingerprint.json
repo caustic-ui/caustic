@@ -1,7 +1,7 @@
 {
   "version": "2.0.0-alpha.3",
   "generatedFrom": "@caustic-ui/react 2.0.0-alpha.3, @caustic-ui/tokens 2.0.0-alpha.3",
-  "dsFingerprint": "3df820551e3a",
+  "dsFingerprint": "cffeee8ef401",
   "inputs": {
     "packages/catalog/package.json": "82fc49dd19fb35a5602cf970a96a3bff29810651f2c550778f7a3f775a473845",
     "packages/icons/package.json": "ee67290d395c361d36875bb5ec67ad4ac8feefc38fcc39bd27aaf332e499c626",
@@ -21,12 +21,12 @@
     "packages/ir/src/grammar/grammar-values.ts": "67c55219ff1942375f0f1e672d307c609afb1bd1c6722b6e65468671e64510a9",
     "packages/ir/src/grammar/grammar.ts": "cc15cd0d7c43b1b450c595382d7a1ca05bc48c27d4c6564ffee79c0c6bcf9adf",
     "packages/ir/src/grammar/units/archetypes.ts": "f45c7b15d3bc5f9a5bb899b062d8d8f4ea1104fb37dedeef252596b10b4270ea",
-    "packages/ir/src/grammar/units/boxes.ts": "15ab7cfa89902b8c0b1bcb1d711e7c9b2b4e825a838364812649fd3c658a1c3a",
+    "packages/ir/src/grammar/units/boxes.ts": "ab929e5473ba2ac4169ae152e39633429c1cabbfec0a8634d34730ab7a4097af",
     "packages/ir/src/grammar/units/frames/centered-focus-stage.ts": "36dc590891fd7ca25ba2ab2a37d0ee0fd23f49bae5994776e6b08577db0efd01",
     "packages/ir/src/grammar/units/frames/contextual-product-shell.ts": "7540e712cfa8bc975ee029790da75760d4deefefb05a30e7a59fb69666e6682b",
     "packages/ir/src/grammar/units/frames/index.ts": "1383e30ca0f60a73fb53bc1877f660c2a32ad7b2f82827fb20175af91b13c041",
     "packages/ir/src/grammar/units/frames/master-detail-split.ts": "e7d58ed81268d84d1cd17261800ac56c59a6cc40585a897885c2b54d685a881a",
-    "packages/ir/src/grammar/units/frames/stacked-section-page.ts": "af81f9922e13ab9183cd99ceb10df67aba6e4b3b6cd7bb1cf50ec250df703e2c",
+    "packages/ir/src/grammar/units/frames/stacked-section-page.ts": "2a335ce07f8dc059ab7403cfe14f43e713fde0b075880762e19c9855c5f2b879",
     "packages/ir/src/grammar/units/frames/sticky-rail-workspace.ts": "899aa252e77d99ede8135220a7c54c24e3fee4ac9e8be2fa91b4bfea0c06a7ac",
     "packages/ir/src/grammar/units/index.ts": "7366cefa480d7a8f2dd7d4ee4ce1e7e2929ca5c422f06d0fa6807a4910733ad5",
     "packages/ir/src/grammar/units/modules/approval-request.ts": "7fb453ed6017ac18a963f3ef38c226ddc2f34280cc82a4202446534e10761ae2",
