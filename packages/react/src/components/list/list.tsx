@@ -102,15 +102,15 @@ interface ListCtx {
   rowActions: ListRowActionsMode;
   handleSize: ListHandleSize;
   disabled: boolean;
-  /** The first enabled choice: the tab stop of a single selection with nothing chosen. */
-  firstValue: string | undefined;
+  /** The first enabled choice, the tab stop of a single selection when no chosen row can take the focus; undefined when one can. */
+  entryValue: string | undefined;
 }
 const ListContext = createContext<ListCtx>({
   rowSize: 'md',
   rowActions: 'none',
   handleSize: 'md',
   disabled: false,
-  firstValue: undefined,
+  entryValue: undefined,
 });
 const SelectionContext = createContext<ListSelection | null>(null);
 const ReorderContext = createContext<ListReorder | null>(null);
@@ -308,13 +308,12 @@ export function List(props: ListProps): JSX.Element {
     disabled: !!row.disabled || !entry.present,
     exiting: !entry.present,
   }));
-  // The first row that can be chosen: present, and not disabled (the same test as its item's `disabled`).
+  // The rows that can be chosen: present, and not disabled (the same test as its item's `disabled`).
   // Read from the entries, not from `rows`: rows also reach useListReorder, and that keeps the memo below from holding.
-  const firstValue = entries
-    .map((e) =>
-      e.present && isRow(e.item) && !e.item.props.disabled ? rowValue(e.item) : undefined,
-    )
-    .find((v) => v !== undefined && v !== null);
+  const openValues = entries.flatMap((e) => {
+    const id = e.present && isRow(e.item) && !e.item.props.disabled ? rowValue(e.item) : undefined;
+    return id === undefined || id === null ? [] : [id];
+  });
   // A controlled order does not list a leaving row: it goes back among the others, where the children still have it.
   const controlled = order && [...order];
   if (controlled)
@@ -328,6 +327,11 @@ export function List(props: ListProps): JSX.Element {
     defined({ mode: selectionMode, indicator, value, defaultValue, onValueChange, disabled }),
   );
   const selection = selectionProp ?? (selectionMode !== 'none' ? ownSelection : null);
+  // Where Tab enters a single choice when no chosen row can take the focus: nothing is chosen, or the chosen row is
+  // filtered out, on another page or disabled.
+  const entryValue = openValues.some((v) => selection?.selected.includes(v))
+    ? undefined
+    : openValues[0];
   const ownReorder = useListReorder({
     items,
     order: controlled,
@@ -394,8 +398,8 @@ export function List(props: ListProps): JSX.Element {
   const surfaceVariant: ListVariant = useContainerVariant('List', variant, emphasisDefault.List);
   const aligned = useAlignedRows(surfaceVariant);
   const listCtx = useMemo<ListCtx>(
-    () => ({ rowSize, rowActions: actionsMode, handleSize, disabled, firstValue }),
-    [rowSize, actionsMode, handleSize, disabled, firstValue],
+    () => ({ rowSize, rowActions: actionsMode, handleSize, disabled, entryValue }),
+    [rowSize, actionsMode, handleSize, disabled, entryValue],
   );
 
   return (
@@ -672,9 +676,7 @@ export function ListRow({
   let trigger: ReactNode = null;
   if (choice) {
     const tabbable =
-      choice.mode === 'multiple' ||
-      checked ||
-      (choice.selected.length === 0 && rowId === list.firstValue);
+      choice.mode === 'multiple' || checked || (rowId !== null && rowId === list.entryValue);
     trigger = (
       <button
         data-slot="list-trigger"
