@@ -18,6 +18,7 @@ type BadgeVariantAxes = {
 // text-secondary. A status tone takes its own wash (soft), edge (outline) and text. Colour is set per tone and variant
 // in compounds, so no two colour classes meet on one element. A status outline reads --cs-outline-* first: only a selected row
 // sets them, and there the badge takes the solid of its tone with the on text, because its own text is lost on the ink.
+// A category outline does the same in categoryTagClass.
 // tone category has no compounds of its own: Badge adds the category classes (categoryTagClass, or the token slots of
 // badgeCategoryTokenClass) after these, so the neutral and status compounds never apply to a category badge.
 // radius: full (pill) by default; xs is the square tag. size is the tag scale shared with Chip: height 20 / 24 / 28 / 32,

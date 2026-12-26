@@ -185,14 +185,16 @@ const iconSize = {
   md: 'size-icon-body',
   lg: 'size-icon-body',
 } as const;
-const dimmedIcon = 'text-text-tertiary in-disabled:text-text-disabled';
+// The quiet parts of a chip (the token icon, the count): tertiary, unless the chip sets --chip-quiet (OUTLINE_QUIET).
+const quiet =
+  'text-[color:var(--chip-quiet,var(--color-text-tertiary))] in-disabled:text-text-disabled';
 
 type ChipIconVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; token?: boolean };
 
 export const chipIconVariants: VariantFn<ChipIconVariantAxes> = cva(
   'inline-flex shrink-0 items-center justify-center [&_svg]:size-full',
   {
-    variants: { size: iconSize, token: { true: dimmedIcon, false: '' } },
+    variants: { size: iconSize, token: { true: quiet, false: '' } },
     defaultVariants: { size: 'sm', token: false },
   },
 );
@@ -219,6 +221,10 @@ export const chipCheckVariants: VariantFn<ChipCheckVariantAxes> = cva(
   },
 );
 
+/** The focus band of a part inside the chip. Where a selected row fills the chip, the band is the text of the chip. */
+export const chipPartFocus =
+  'focus-visible:focus-ring focus-visible:outline-[color:var(--chip-quiet,var(--cs-color-focus-ring))]';
+
 type ChipRemoveVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg'; token?: boolean };
 
 /**
@@ -232,7 +238,8 @@ export const chipRemoveVariants: VariantFn<ChipRemoveVariantAxes> = cva(
   [
     'inline-grid shrink-0 place-items-center text-current opacity-64 outline-none transition-control press-sm',
     'hover:opacity-100 hover:bg-tint-hover active:bg-tint-pressed',
-    'focus-visible:opacity-100 focus-visible:focus-ring in-disabled:opacity-100',
+    chipPartFocus,
+    'focus-visible:opacity-100 in-disabled:opacity-100',
   ],
   {
     variants: {
@@ -249,9 +256,7 @@ export const chipRemoveVariants: VariantFn<ChipRemoveVariantAxes> = cva(
 );
 
 /** Trailing count: tertiary text colour spaced by the parent flex gap. On an ink chip it inherits the on colour. */
-export const chipCountVariants: StaticVariantFn = cva(
-  'tabular-nums text-text-tertiary in-disabled:text-text-disabled',
-);
+export const chipCountVariants: StaticVariantFn = cva(`tabular-nums ${quiet}`);
 
 /** The emphasis values of a chip (the same set as the variant axis). */
 export type ChipCategoryVariant = ChipVariant;
@@ -340,11 +345,19 @@ const OUTLINE_ON_WIDTH =
   'aria-pressed:not-disabled:inset-ring-[1.5px] aria-pressed:not-disabled:focus-visible:inset-ring-0';
 
 /**
+ * The count, the token icon and the running label of an outline category chip take the text of the chip where a selected row
+ * fills it. Elsewhere the names of the row are not set, and each part keeps its own colour.
+ */
+const OUTLINE_QUIET =
+  '[--chip-quiet:var(--cs-outline-quiet)] [--cs-shimmer-rest:var(--cs-outline-quiet)] [--cs-shimmer-peak:var(--cs-outline-shimmer)]';
+
+/**
  * Hover and press of an outline category chip: the tint of its own text colour (currentColor) drawn as a background image,
  * so it keeps the hue over the clear rest and over the face when on, and the category text stays readable in dark.
+ * A selected row fills the chip and sets a light tint in its place, which keeps the dark text on the fill readable.
  */
 const OUTLINE_STATES =
-  'hover:bg-[linear-gradient(var(--color-tint-hover),var(--color-tint-hover))] active:bg-[linear-gradient(var(--color-tint-pressed),var(--color-tint-pressed))]';
+  'hover:bg-[linear-gradient(var(--cs-outline-hover,var(--color-tint-hover)),var(--cs-outline-hover,var(--color-tint-hover)))] active:bg-[linear-gradient(var(--cs-outline-pressed,var(--color-tint-pressed)),var(--cs-outline-pressed,var(--color-tint-pressed)))]';
 
 /**
  * The classes of a category chip (tone category, a hued kind or group; block is neutral and takes the neutral classes).
@@ -363,7 +376,7 @@ export function chipCategoryClass(
     case 'outline':
       // The category edge is an inset ring, so the neutral shadow-edge is cleared, and the disabled edge is
       // restated as the neutral border-subtle.
-      return `${categoryTagClass('outline', key)} shadow-none disabled:shadow-none disabled:inset-ring-border-subtle ${h.onFace} ${OUTLINE_ON_WIDTH} ${h.onRing}${interactive ? ` ${OUTLINE_STATES}` : ''}`;
+      return `${categoryTagClass('outline', key)} shadow-none disabled:shadow-none disabled:inset-ring-border-subtle ${h.onFace} ${OUTLINE_ON_WIDTH} ${h.onRing} ${OUTLINE_QUIET}${interactive ? ` ${OUTLINE_STATES}` : ''}`;
     default:
       // A value outside the variant type draws no hue class.
       return '';

@@ -281,8 +281,15 @@ const inverseFocusField = (edge, halo) =>
 const INVERSE_FOCUS = 45;
 const inverseFocusRing = (colour) =>
   `--${P}-color-focus-ring: ${colour}; --color-focus-ring: ${colour};`;
-/** The edge of a status tag without a fill (Badge outline). Its fill and text are set per tone in the selected utility. */
+/** The edge of a hued tag without a fill (Badge and Chip outline). Its fill and text are set per hue in the selected utility. */
 const inverseOutlineEdge = (colour) => `--${P}-outline-edge: ${colour};`;
+/** The line around a control filled with a status colour (a checked Switch with a tone). The fill keeps its colour, and some of
+    them are close to the ink, so the line carries the shape: this share of paper in ink is over 3:1 on the ink in both themes. */
+const INVERSE_SOLID_EDGE = 64;
+const inverseSolidEdge = (colour) => `--${P}-solid-edge: ${colour};`;
+/** The text of a filled category tag inside a selected item: this share of the category ink in black. The ink alone is 4.49:1 on
+    purple once the browser rounds both colours to 8 bits; with this every category is over 4.6:1. */
+const INVERSE_CATEGORY_INK = 95;
 
 const results = [];
 let failures = 0;
@@ -497,7 +504,7 @@ const inkMix = (weight) =>
     ? `var(--${P}-color-text-inverse)`
     : `color-mix(in oklab, var(--${P}-color-text-inverse) ${weight}%, var(--${P}-color-surface-inverse))`;
 /** The lines inside a selected item in increased contrast. */
-const inverseMore = `${inverseEdges(inkMix(64))} ${inverseOutlineEdge(inkMix(64))} ${inverseFocusField(inkMix(64), inkMix(64))}`;
+const inverseMore = `${inverseEdges(inkMix(64))} ${inverseOutlineEdge(inkMix(64))} ${inverseSolidEdge(inkMix(64))} --${P}-solid-thumb-line: 1px; ${inverseFocusField(inkMix(64), inkMix(64))}`;
 const stop = (i) => `var(--${P}-color-category-${SPECTRUM[i - 1]})`;
 root.push(
   v(
@@ -1645,13 +1652,25 @@ ${FILLS.flatMap((f) =>
     ...NEUTRAL_FACES.map((u) => [u, inverseFillVar(f)]),
   ].map(([u, to]) => `  --${onVar(f, u)}: var(--${to});`),
 ).join('\n')}
-  /* A status tag without a fill (Badge outline) has no colour that reads on the ink of both themes, so inside it takes the solid
-     of its tone and the text made for it. Outside, these names are not set and the tag keeps its own edge and text. */
+  /* A hued tag without a fill (Badge and Chip outline) has no colour that reads on the ink of both themes, so inside it takes the
+     solid of its tone or category and the text made for it, and a quiet part of the tag (a count) takes that text too. Under the
+     pointer a filled tag gets lighter: a tint of its own dark text would take the text under 4.5:1. Outside, these names are not
+     set and the tag keeps its own edge, text and tint. */
 ${TONE_NAMES.flatMap((tone) => [
   `  --${P}-outline-${tone}-fill: var(--${P}-color-${tone}-solid);`,
   `  --${P}-outline-${tone}-text: var(--${P}-color-${tone}-on);`,
 ]).join('\n')}
+${T.categoryHues
+  .flatMap((hue) => [
+    `  --${P}-outline-category-${hue}-fill: var(--${P}-color-category-${hue});`,
+    `  --${P}-outline-category-${hue}-text: color-mix(in oklab, var(--${P}-color-category-${hue}-ink) ${INVERSE_CATEGORY_INK}%, black);`,
+  ])
+  .join('\n')}
+  --${P}-outline-quiet: currentcolor; --${P}-outline-shimmer: color-mix(in oklab, currentcolor 64%, transparent);
+  --${P}-outline-hover: color-mix(in oklab, var(--${P}-color-control-thumb) 12%, transparent);
+  --${P}-outline-pressed: color-mix(in oklab, var(--${P}-color-control-thumb) 20%, transparent);
   ${inverseOutlineEdge('transparent')}
+  ${inverseSolidEdge(inkMix(INVERSE_SOLID_EDGE))}
   /* A focused control or field inside marks itself with paper. The item keeps its own: it lies on the page. */
   & > * { ${inverseFocusRing(inkMix(INVERSE_FOCUS))} ${inverseFocusField(inkMix(16), inkMix(16))} }
   /* In increased contrast the edges of the theme are ink on ink here, so they turn to paper. */
@@ -1661,13 +1680,16 @@ ${TONE_NAMES.flatMap((tone) => [
   }
   /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. So is the
      line around a neutral face, whose fill is the ink itself there, and GrayText is not made for ink: a disabled label is a mix
-     of paper into it. A checked control is filled with paper, so its focus line stands off it. */
+     of paper into it. A checked control is filled with paper, so its focus line stands off it. The text of a category is ink there
+     and so is its mark, so a category tag is filled with paper, as its pale face is. */
   @media (forced-colors: active) {
+${T.categoryHues.map((hue) => `    --${P}-outline-category-${hue}-fill: Canvas; --${P}-outline-category-${hue}-text: CanvasText;`).join('\n')}
+    --${P}-outline-hover: initial; --${P}-outline-pressed: initial;
     &, & * { forced-color-adjust: none; }
     &:focus-visible { outline-offset: 2px; }
     & * { --${P}-color-focus-ring: Canvas; --color-focus-ring: Canvas; }
     & [aria-checked="true"]:focus-visible { outline-offset: 2px; }
-    & > * { ${inverseEdges('Canvas')} ${inverseOutlineEdge('Canvas')} ${inverseFocusField('Canvas', 'Canvas')} --${P}-color-text-disabled: ${inkMix(64)}; --color-text-disabled: ${inkMix(64)}; }
+    & > * { ${inverseEdges('Canvas')} ${inverseOutlineEdge('Canvas')} ${inverseSolidEdge('Canvas')} ${inverseFocusField('Canvas', 'Canvas')} --${P}-color-text-disabled: ${inkMix(64)}; --color-text-disabled: ${inkMix(64)}; }
   }
 }
 /* High contrast, the part a token cannot carry (in forced colours the tokens themselves are system colours, caustic.css). Outside
@@ -1720,8 +1742,8 @@ ${FORCED_ON_INK.map(
 @utility orb-lg { --orb: 28px; --orb-hole: 9px; }
 @utility orb-dot { --orb: 8px; -webkit-mask: none; mask: none; animation-duration: var(--${P}-duration-agent); }
 @utility shimmer {
-  color: var(--${P}-color-text-tertiary);
-  background: linear-gradient(90deg, var(--${P}-color-text-tertiary) 0 35%, var(--${P}-color-text) 50%, var(--${P}-color-text-tertiary) 65% 100%);
+  color: var(--${P}-shimmer-rest, var(--${P}-color-text-tertiary));
+  background: linear-gradient(90deg, var(--${P}-shimmer-rest, var(--${P}-color-text-tertiary)) 0 35%, var(--${P}-shimmer-peak, var(--${P}-color-text)) 50%, var(--${P}-shimmer-rest, var(--${P}-color-text-tertiary)) 65% 100%);
   background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: cs-shimmer var(--${P}-duration-shimmer) linear infinite;
 }

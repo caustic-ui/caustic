@@ -44,17 +44,18 @@ export const categoryInkClass: Record<CategoryKey, string> = {
   block: 'text-text-secondary',
 };
 
-export const categoryTextClass: Record<CategoryKey, string> = {
-  green: 'text-category-green-text',
-  yellow: 'text-category-yellow-text',
-  coral: 'text-category-coral-text',
-  blue: 'text-category-blue-text',
-  purple: 'text-category-purple-text',
-  cobalt: 'text-category-cobalt-text',
-  teal: 'text-category-teal-text',
-  orange: 'text-category-orange-text',
-  pink: 'text-category-pink-text',
-  block: 'text-text-secondary',
+/** A tag without a face: clear, with the text step of the theme. A selected row sets --cs-outline-*, and there it is filled. */
+export const categoryClearClass: Record<CategoryKey, string> = {
+  green: 'bg-[var(--cs-outline-category-green-fill,transparent)] text-[color:var(--cs-outline-category-green-text,var(--color-category-green-text))]',
+  yellow: 'bg-[var(--cs-outline-category-yellow-fill,transparent)] text-[color:var(--cs-outline-category-yellow-text,var(--color-category-yellow-text))]',
+  coral: 'bg-[var(--cs-outline-category-coral-fill,transparent)] text-[color:var(--cs-outline-category-coral-text,var(--color-category-coral-text))]',
+  blue: 'bg-[var(--cs-outline-category-blue-fill,transparent)] text-[color:var(--cs-outline-category-blue-text,var(--color-category-blue-text))]',
+  purple: 'bg-[var(--cs-outline-category-purple-fill,transparent)] text-[color:var(--cs-outline-category-purple-text,var(--color-category-purple-text))]',
+  cobalt: 'bg-[var(--cs-outline-category-cobalt-fill,transparent)] text-[color:var(--cs-outline-category-cobalt-text,var(--color-category-cobalt-text))]',
+  teal: 'bg-[var(--cs-outline-category-teal-fill,transparent)] text-[color:var(--cs-outline-category-teal-text,var(--color-category-teal-text))]',
+  orange: 'bg-[var(--cs-outline-category-orange-fill,transparent)] text-[color:var(--cs-outline-category-orange-text,var(--color-category-orange-text))]',
+  pink: 'bg-[var(--cs-outline-category-pink-fill,transparent)] text-[color:var(--cs-outline-category-pink-text,var(--color-category-pink-text))]',
+  block: 'bg-transparent text-text-secondary',
 };
 
 export const categoryMarkClass: Record<CategoryKey, string> = {
@@ -84,15 +85,15 @@ export const categorySolidClass: Record<CategoryKey, string> = {
 };
 
 export const categoryEdgeClass: Record<CategoryKey, string> = {
-  green: 'inset-ring inset-ring-category-green-edge',
-  yellow: 'inset-ring inset-ring-category-yellow-edge',
-  coral: 'inset-ring inset-ring-category-coral-edge',
-  blue: 'inset-ring inset-ring-category-blue-edge',
-  purple: 'inset-ring inset-ring-category-purple-edge',
-  cobalt: 'inset-ring inset-ring-category-cobalt-edge',
-  teal: 'inset-ring inset-ring-category-teal-edge',
-  orange: 'inset-ring inset-ring-category-orange-edge',
-  pink: 'inset-ring inset-ring-category-pink-edge',
+  green: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-green-edge))]',
+  yellow: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-yellow-edge))]',
+  coral: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-coral-edge))]',
+  blue: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-blue-edge))]',
+  purple: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-purple-edge))]',
+  cobalt: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-cobalt-edge))]',
+  teal: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-teal-edge))]',
+  orange: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-orange-edge))]',
+  pink: 'inset-ring inset-ring-[color:var(--cs-outline-edge,var(--color-category-pink-edge))]',
   block: 'inset-ring inset-ring-border',
 };
 
