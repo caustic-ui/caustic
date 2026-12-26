@@ -573,7 +573,11 @@ async function markFaces(page: Page, seen: string[]): Promise<string[]> {
       const ratio = (Math.max(own, pageLight) + 0.05) / (Math.min(own, pageLight) + 0.05);
       if (ratio < 3 || el.closest(':disabled, [aria-disabled="true"], [data-disabled]')) continue;
       if (el.textContent.trim() === '' && !el.querySelector('svg')) continue;
-      const key = `${el.dataset.slot ?? el.tagName} ${el.className}`;
+      // The same face with other parts in it is another case: a row that holds a badge is measured again.
+      const parts = new Set(
+        [...el.querySelectorAll<HTMLElement>('[data-slot]')].map((part) => part.dataset.slot),
+      );
+      const key = `${el.dataset.slot ?? el.tagName} ${el.className} ${[...parts].join(' ')}`;
       if (measured.includes(key) || keys.includes(key)) continue;
       el.dataset.face = String(keys.length);
       keys.push(key);

@@ -121,8 +121,7 @@ export const badgeTokenVariants: VariantFn<BadgeTokenVariantAxes> = cva(
   {
     variants: {
       tone: {
-        neutral:
-          '[--tone-fill:var(--cs-color-bg-sunken)] [--chip-edge:var(--cs-color-border-subtle)]',
+        neutral: '[--tone-fill:var(--color-bg-sunken)] [--chip-edge:var(--cs-color-border-subtle)]',
         success:
           '[--tone-fill:var(--cs-color-success-wash)] [--chip-edge:var(--cs-color-success-edge)]',
         warning:

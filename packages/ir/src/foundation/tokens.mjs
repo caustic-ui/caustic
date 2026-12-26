@@ -517,6 +517,19 @@ export const contrastRules = [
   ['text', 'track-thumb', 4.5, 'active label on control thumb'],
 ];
 
+/**
+ * The neutral fill inside a selected item (the ink face with paper text), at rest and in each interaction state: the share of
+ * the theme's own text colour mixed into the ink. The mix moves the fill away from the paper text, and each state moves it
+ * further, so a text role reads at least as well on the fill as on the ink around it and a pressed control keeps its shape.
+ * A fill moved toward the paper would leave secondary text under 4.5:1 from a share of about 0.1.
+ */
+export const inverseFill = {
+  rest: 0.3,
+  'fill-hover': 0.45,
+  'fill-pressed': 0.55,
+  'fill-selected': 0.6,
+};
+
 /* ── Dimension & effect scales ───────────────────────────────────── */
 // Space (FOUNDATION.md): names are pixels (p-12 is 12px). The canonical ladder below is primary: 4px apart up to 32,
 // then 48, 64 and 96. 20 and 28 sit on it so role proportions such as a 20 head gap inside a 24 inset can be named;

@@ -1,6 +1,7 @@
 import { Droplet, SquareStack } from '../../icons/index.ts';
 import type { ReactNode } from 'react';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { Button } from '../button/button.tsx';
 import { NumberField } from '../number-field/index.ts';
 import { PropertyStack, type PropertyItem, type PropertyStackLabels } from './property-stack.tsx';
 
@@ -97,6 +98,28 @@ export const fixture: Fixture = defineFixture({
           <PropertyStack key={size} size={size} labels={labels} items={items.slice(0, 2)} />
         ))}
       </div>
+    ),
+    // The paint being edited: the row inverts, and its opacity field and soft button invert with it. The label clips, so the
+    // button draws its focus band inside its edge.
+    'selected-paint': () => (
+      <PropertyStack
+        labels={labels}
+        selected="token"
+        items={[
+          {
+            id: 'token',
+            color: 'var(--cs-color-surface-inverse)',
+            label: 'accent/solid',
+            meta: (
+              <Button size="xs" variant="soft" className="focus-visible:-outline-offset-2">
+                Detach
+              </Button>
+            ),
+            opacity: 100,
+          },
+          { id: 'plain', color: '#e2763f', label: 'E2763F', opacity: 60 },
+        ]}
+      />
     ),
     // The effect being edited below the list is the selected row.
     'effects-stack-editing-effect': () => (
