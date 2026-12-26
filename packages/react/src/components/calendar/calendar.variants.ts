@@ -66,7 +66,7 @@ export const calendarDayVariants: VariantFn<CalendarDayVariantAxes> = cva(
     'data-[in-range]:not-disabled:selected',
     // The selected endpoints: the ink solid, hover included.
     'data-[selected]:bg-surface-inverse data-[selected]:text-text-inverse',
-    'data-[span]:not-data-[segment-start]:rounded-l-none data-[span]:not-data-[segment-end]:rounded-r-none',
+    'data-[span]:not-data-[segment-start]:rounded-s-none data-[span]:not-data-[segment-end]:rounded-e-none',
     'data-[selected]:font-medium',
     'disabled:pointer-events-none disabled:text-text-disabled',
   ],
