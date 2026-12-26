@@ -1,5 +1,10 @@
 import type { Scenario } from '../scenario-types.ts';
 
+const tabFromBefore = [
+  { do: 'focus', slot: 'demo-before' },
+  { do: 'press', key: 'Tab' },
+] as const;
+
 export const scenarios = [
   {
     name: 'overflow state at rest',
@@ -211,5 +216,39 @@ export const scenarios = [
       { do: 'click', slot: 'demo-edit' },
     ],
     expect: [{ slot: 'viewport', attr: { tabindex: '0' } }],
+  },
+  {
+    name: 'mounted in an inert view, then shown: Tab goes to the first control',
+    props: { kept: true, controls: true, hiddenBy: 'inert', label: 'Layers' },
+    steps: [{ do: 'update', props: { hiddenBy: null } }, ...tabFromBefore],
+    expect: [{ focused: 'demo-row' }, { slot: 'viewport', attr: { tabindex: null } }],
+  },
+  {
+    name: 'mounted in a view that a class hides, then shown: Tab goes to the first control',
+    props: { kept: true, controls: true, hiddenBy: 'class', label: 'Layers' },
+    steps: [{ do: 'update', props: { hiddenBy: null } }, ...tabFromBefore],
+    expect: [{ focused: 'demo-row' }, { slot: 'viewport', attr: { tabindex: null } }],
+  },
+  {
+    name: 'controls that come while the view is hidden take the tab stop when it is shown',
+    props: { kept: true, label: 'Layers' },
+    steps: [
+      { do: 'update', props: { hiddenBy: 'class' } },
+      { do: 'update', props: { controls: true } },
+      { do: 'update', props: { hiddenBy: null } },
+      ...tabFromBefore,
+    ],
+    expect: [{ focused: 'demo-row' }, { slot: 'viewport', attr: { tabindex: null } }],
+  },
+  {
+    name: 'controls that go while the view is hidden give the tab stop back when it is shown',
+    props: { kept: true, controls: true, label: 'Layers' },
+    steps: [
+      { do: 'update', props: { hiddenBy: 'inert' } },
+      { do: 'update', props: { controls: null } },
+      { do: 'update', props: { hiddenBy: null } },
+      ...tabFromBefore,
+    ],
+    expect: [{ focused: 'viewport' }, { slot: 'viewport', attr: { tabindex: '0' } }],
   },
 ] satisfies Scenario[];

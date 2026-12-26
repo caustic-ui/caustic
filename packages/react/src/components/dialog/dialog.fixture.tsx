@@ -12,6 +12,7 @@ import { SegmentedControl, SegmentedControlItem } from '../segmented-control/seg
 import { IconButton } from '../icon-button/icon-button.tsx';
 import { Tooltip } from '../tooltip/tooltip.tsx';
 import { TagInput } from '../tag-input/tag-input.tsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../tabs/tabs.tsx';
 import {
   Dialog,
   DialogBody,
@@ -32,7 +33,7 @@ const stage =
   'relative grid w-full place-items-center overflow-hidden rounded-md bg-scrim px-16 py-28';
 
 interface OpenedByStateProps {
-  from: 'button' | 'row' | 'menu';
+  from: 'button' | 'row' | 'menu' | 'tab';
   sendsFocus: boolean;
   marks: boolean;
 }
@@ -112,17 +113,77 @@ function OpenedByState({ from, sendsFocus, marks }: OpenedByStateProps): JSX.Ele
   );
 }
 
+/**
+ * A dialog opened from the panel of one tab. Its confirm button closes it and selects the other tab in one update, so the
+ * opener is gone when the focus comes back. The key "o" opens it too, so the opener can be the tab itself. data-changes
+ * counts the calls of onValueChange.
+ */
+function OpenedInTab(): JSX.Element {
+  const [isOpen, setIsOpen] = useState(false);
+  const [tab, setTab] = useState('plan');
+  const [changes, setChanges] = useState(0);
+  return (
+    <>
+      <Tabs
+        data-slot="dialog-tabs"
+        data-changes={changes}
+        value={tab}
+        onKeyDown={(e) => {
+          if (e.key === 'o') setIsOpen(true);
+        }}
+        onValueChange={(next) => {
+          setTab(next);
+          setChanges((n) => n + 1);
+        }}
+      >
+        <TabsList aria-label="Steps">
+          <TabsTrigger data-slot="dialog-tab-plan" value="plan">
+            Plan
+          </TabsTrigger>
+          <TabsTrigger data-slot="dialog-tab-result" value="result">
+            Result
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="plan">
+          <Button data-slot="dialog-opener" size="sm" onClick={() => setIsOpen(true)}>
+            Review
+          </Button>
+        </TabsContent>
+        <TabsContent value="result">The theme is ready.</TabsContent>
+      </Tabs>
+      <Dialog
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        title="Build the theme?"
+        footer={
+          <Button
+            data-slot="dialog-confirm"
+            size="sm"
+            onClick={() => {
+              setIsOpen(false);
+              setTab('result');
+            }}
+          >
+            Build theme
+          </Button>
+        }
+      />
+    </>
+  );
+}
+
 export const fixture: Fixture = defineFixture({
   id: 'dialog',
   playgroundDefaults: { inline: true, open: true },
   // Two renders by frame: the title prop (the sectioned centre) and the compact parts-only dialog (the default case).
-  // from renders the dialog that state opens (OpenedByState).
+  // from renders the dialog that state opens (OpenedByState, and OpenedInTab for "tab").
   render: ({
     from,
     sendsFocus = false,
     marks = false,
     ...props
   }: Partial<DialogProps> & Partial<OpenedByStateProps>) => {
+    if (from === 'tab') return <OpenedInTab />;
     if (from) return <OpenedByState from={from} sendsFocus={sendsFocus} marks={marks} />;
     if (props.title !== undefined && props.title !== null)
       return (

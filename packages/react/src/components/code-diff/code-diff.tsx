@@ -18,6 +18,7 @@ import {
 import { useScrollFocus } from '../../hooks/use-scroll-focus.ts';
 import { cn } from '../../lib/cn.ts';
 import { type BlockRadius, type Size } from '../../lib/common-props.ts';
+import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { Button } from '../button/button.tsx';
 import {
   codeDiffActions,
@@ -176,7 +177,8 @@ export function CodeDiff({
   ...props
 }: CodeDiffProps): JSX.Element {
   const body = useRef<HTMLPreElement>(null);
-  const tabIndex = useScrollFocus(body);
+  const { focusRef, tabIndex } = useScrollFocus();
+  const attachBody = useMergedRefs(body, focusRef);
   const [overflows, setOverflows] = useState(false);
   // No dependency list: the lines can widen the content without resizing the <pre>, so the overflow is measured after each
   // commit (a change of children always comes with one). The observer covers resizes of the <pre> in between.
@@ -254,7 +256,7 @@ export function CodeDiff({
       </div>
       <div data-slot="code-diff-body-frame" className={codeDiffBodyFrame()}>
         <pre
-          ref={body}
+          ref={attachBody}
           data-slot="code-diff-body"
           className={codeDiffBody()}
           tabIndex={tabIndex}

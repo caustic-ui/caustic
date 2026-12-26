@@ -8,6 +8,9 @@ const layerTrails = new WeakMap<Element, RefObject<readonly HTMLElement[]>>();
 /** A menu, a popover or a dialog that is playing its exit: it leaves the page in a moment. */
 const LEAVING = ':is([role=menu], [role=dialog], [role=alertdialog])[data-state=closed]';
 
+/** A tab that is not selected: most tab lists select a tab when it takes the focus. Its list hands the focus to the right one. */
+const OTHER_TAB = '[role=tab][aria-selected=false]';
+
 /** The control that opened a menu, a popover or a dialog. Radix ties the two with ids. */
 function triggerOf(layer: Element): HTMLElement | null {
   if (!layer.matches('[role=menu], [role=dialog], [role=alertdialog]')) return null;
@@ -70,6 +73,7 @@ export function useFocusReturn(isOpen: boolean): FocusReturn {
       (el, i) =>
         el.isConnected &&
         !el.closest(LEAVING) &&
+        !el.matches(OTHER_TAB) &&
         (takesFocus(el) || (i > 0 && getFocusableElements(el).some(takesFocus))),
     );
   }, []);
