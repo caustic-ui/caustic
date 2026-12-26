@@ -40,9 +40,9 @@
     "typescript": "5.9.3"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@types/node": "26.6.3",
-    "playwright": "1.63.0"
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "26.6.12",
+    "playwright": "1.66.1"
   },
   "peerDependencies": {
     "@caustic-ui/react": "workspace:^",
