@@ -792,6 +792,11 @@ void describe('find and discover', () => {
   void it('find avoids role-boost noise and scopes studio queries without hardcoded synonym dictionaries', () => {
     const queue = find(catalog, 'review approval stage queue', { limit: 8 });
     assert.ok(!queue.results.slice(0, 5).some((r) => r.id === 'cover'));
+    // An info button is a Popover or a Tooltip; "what is this" has filler words only and is found as a whole keyword.
+    for (const need of ['info icon', 'what is this', 'What is this?']) {
+      const help = find(catalog, need, { limit: 2 }).results.map((r) => r.id);
+      assert.deepEqual(help, ['popover', 'tooltip'], need);
+    }
     assert.equal(isStudioQuery('color picker with hex swatch and gradient palette', catalog), true);
     assert.equal(
       isStudioQuery('multi-pane code review studio with inspector and sidebar', catalog),
