@@ -50,7 +50,7 @@ interface TreeContextValue {
   setTabStop: (value: string) => void;
   /** A row leaves the DOM: when it was the tab stop, the tree itself takes Tab again. */
   release: (value: string) => void;
-  loadingLabel: string;
+  loadingLabel: string | undefined;
   emptyLabel: ReactNode;
 }
 
@@ -67,8 +67,8 @@ const TreeContext = createContext<TreeContextValue>({
   select: noop,
   setTabStop: noop,
   release: noop,
-  loadingLabel: 'Loading',
-  emptyLabel: 'Empty',
+  loadingLabel: undefined,
+  emptyLabel: undefined,
 });
 
 /** Where an item sits among its siblings; the rows are flat in the DOM, so these become aria-level, -setsize and -posinset. */
@@ -79,6 +79,8 @@ interface TreeLevel {
 }
 
 const TreeLevelContext = createContext<TreeLevel>({ level: 1, setSize: 1, posInSet: 1 });
+
+const hasText = (node: ReactNode): boolean => node !== null && node !== undefined && node !== '';
 
 /** The element children (TreeItem), in order; strings and empty values are dropped. */
 function itemsOf(children: ReactNode) {
@@ -160,9 +162,9 @@ export interface TreeProps extends Omit<
   onExpandedChange?: (expanded: readonly string[]) => void;
   /** Space between the rows: auto (the default) keeps them flush; a token sets none 0, xs 4, sm 8, md 12, lg 16, xl 24. */
   gap?: Gap;
-  /** Text of the busy line in a branch whose children are loading. Unset is 'Loading'. */
+  /** Text beside the busy mark in a branch whose children are loading. Default: none, the mark alone. */
   loadingLabel?: string;
-  /** Text of the line in an open branch that has no children. Unset is 'Empty'. */
+  /** Text of the line in an open branch that has no children. Default: none, and no line. */
   emptyLabel?: ReactNode;
 }
 
@@ -181,8 +183,8 @@ export function Tree({
   defaultExpanded = NO_VALUES,
   onExpandedChange,
   gap,
-  loadingLabel = 'Loading',
-  emptyLabel = 'Empty',
+  loadingLabel,
+  emptyLabel,
   className,
   onKeyDown,
   onFocus,
@@ -407,7 +409,7 @@ export function TreeItem({
   if (busy) body = <TreeNote level={level + 1} busy />;
   else if (open && hasChildren)
     body = <TreeLevelItems level={level + 1}>{children}</TreeLevelItems>;
-  else if (open) body = <TreeNote level={level + 1} busy={false} />;
+  else if (open && hasText(tree.emptyLabel)) body = <TreeNote level={level + 1} busy={false} />;
 
   return (
     <>

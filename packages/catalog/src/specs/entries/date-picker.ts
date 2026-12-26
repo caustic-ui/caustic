@@ -27,11 +27,11 @@ export const entry: CatalogEntryInput = defineEntry({
     open: 'Controlled panel visibility.',
     defaultOpen: 'Uncontrolled initial panel visibility.',
     placeholder:
-      'Shown in the trigger until a value exists. Defaults to "Select a date", since an empty trigger has no other text.',
+      'Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel.',
     locale:
       'Language of the dates in the trigger and of the Calendar, as a BCP 47 tag ("ko-KR"). Default "en-US".',
     panelLabel:
-      'Accessible name of the calendar panel. Defaults to "Choose dates", or "Choose a date" in single mode.',
+      'Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Defaults to "Choose dates", or "Choose a date" in single mode.',
     labels:
       'Texts of the Calendar: its accessible names, and today, next7Days and thisMonth for the footer presets, which have no default text.',
     shortcuts:
@@ -41,7 +41,7 @@ export const entry: CatalogEntryInput = defineEntry({
     invalid: 'Danger trigger edge; also taken from an enclosing Field with an error.',
     name: 'Form field name (ISO value; range as from/to pair of hidden inputs name-from / name-to).',
     formatRangeLength:
-      'Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default “N days” (“1 day”); false hides it.',
+      'Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default: none, as with false.',
     inline:
       'Render the Calendar in place under the trigger, open, without portal or positioning. For docs and examples.',
   },

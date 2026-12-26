@@ -76,8 +76,10 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Controlled sort; the table never reorders rows itself. */
   sort?: { key: string; direction: 'ascending' | 'descending' } | null;
   onSortChange?: (sort: { key: string; direction: 'ascending' | 'descending' }) => void;
-  /** Footer summary; defaults to "<n> of <total> selected" when selectable. */
+  /** Footer summary. Default when selectable: the selected and the total count, "3 / 12". */
   summary?: ReactNode;
+  /** Hidden text of the default summary, for screen readers. Default "<n> of <total> selected". */
+  selectedLabel?: (selected: number, total: number) => string;
   /** Current page (1-based); enables the pager together with pageCount. */
   page?: number;
   pageCount?: number;
@@ -107,6 +109,8 @@ const pageCurrent =
   'contrast-selected bg-surface-raised font-medium text-text shadow-[inset_0_0_0_1px_var(--cs-color-border-subtle)]';
 const noSelectedKeys: string[] = [];
 const defaultSelectRowLabel = (name: string) => `Select ${name}`;
+const defaultSelectedLabel = (selected: number, total: number) =>
+  `${selected} of ${total} selected`;
 const colWidth = (w?: number): CSSProperties | undefined =>
   w === null || w === undefined ? undefined : cssVars({ '--col-w': `${w}px` });
 
@@ -155,6 +159,7 @@ export function Table({
   sort,
   onSortChange,
   summary,
+  selectedLabel = defaultSelectedLabel,
   page,
   pageCount,
   onPageChange,
@@ -216,11 +221,17 @@ export function Table({
   };
   const pager =
     page !== null && page !== undefined && pageCount !== null && pageCount !== undefined;
+  const selectedCount = rows.filter((r) => selected.includes(r.id)).length;
   const footerSummary =
     summary ??
-    (selectable
-      ? `${rows.filter((r) => selected.includes(r.id)).length} of ${rows.length} selected`
-      : null);
+    (selectable ? (
+      <>
+        <span aria-hidden className="tabular-nums">
+          {selectedCount} / {rows.length}
+        </span>
+        <span className="sr-only">{selectedLabel(selectedCount, rows.length)}</span>
+      </>
+    ) : null);
   const hasFooter = (footerSummary !== null && footerSummary !== undefined) || pager;
   const sizeOf = size ?? 'md';
   const look = useContainerVariant('Table', variant, emphasisDefault.Table);

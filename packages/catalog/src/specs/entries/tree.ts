@@ -41,10 +41,9 @@ export const entry: CatalogEntryInput = defineEntry({
     expanded: 'Values of the open branches (controlled).',
     defaultExpanded: 'Values of the branches open at first (uncontrolled).',
     gap: 'Space between rows: auto (flush, the default) or a gap token.',
-    loadingLabel:
-      'Text of the busy line in a loading branch. Unset is Loading; pass it to translate.',
+    loadingLabel: 'Text beside the busy mark in a loading branch. Default: none, the mark alone.',
     emptyLabel:
-      'Text of the line in an open branch that has no children. Unset is Empty; pass it to translate.',
+      'Text of the line in an open branch that has no children. Default: none, and no line.',
     label: 'TreeItem prop. The row text; truncated at the end on one line.',
     textValue: 'TreeItem prop. The text typeahead matches, when label is not a plain string.',
     icon: 'TreeItem prop. Leading glyph in a 16 box centred on the first line (icon-md on md, icon-sm on sm), text-tertiary.',
@@ -52,7 +51,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'TreeItem prop. Leading glyph while the branch is open (an open folder); unset keeps icon.',
     end: 'TreeItem prop. End of the row: counts, marks, a status letter; several nodes sit 8 apart, tabular, text-tertiary (text-secondary on the selected row). It never shrinks; the label gives way.',
     branch:
-      'TreeItem prop. A branch with no children yet: shows the disclosure and, when open, the empty line.',
+      'TreeItem prop. A branch with no children yet: shows the disclosure and, when open, the line with emptyLabel.',
     loading:
       'TreeItem prop. The children are being fetched: the row is a branch and, when open, shows the busy line and aria-busy.',
     muted:

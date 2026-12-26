@@ -27,7 +27,7 @@ export const entry: CatalogEntryInput = defineEntry({
   guidance: [
     'Use layout="grouped" (default) in sidebars and worktree panels; use layout="interleaved" in wide chronological views.',
     'Pass forkFrom and mergedInto on BranchGraphLane so the graph draws connected fork/merge curves when the referenced commit exists in BranchGraphTrunk.',
-    'Localize forkLabel, mergeLabel, and BranchGraphFold label when translating the UI.',
+    'Folded, fork and merge rows show an icon with a count or a name: translate their hidden texts with labels, or write forkLabel, mergeLabel and label.',
   ],
   category: 'data',
   jobs: ['list-events'],
@@ -46,9 +46,13 @@ export const entry: CatalogEntryInput = defineEntry({
     color:
       'BranchGraphLane prop. CategoryHue or "auto" (default): the first free hue, status-like hues last, kept with the lane id while the graph is mounted. Past nine lanes a new lane is neutral. Store a hue with the branch and pass it here to keep it across screens and reloads.',
     forkFrom: 'BranchGraphLane prop. Trunk commit id where the lane forked.',
-    forkLabel: 'BranchGraphLane prop. Localized fork row text.',
+    forkLabel:
+      'BranchGraphLane prop. Fork row text. Default: a branch icon, the trunk name and forkFrom.',
     mergedInto: 'BranchGraphLane prop. Trunk commit id where the lane merged.',
-    mergeLabel: 'BranchGraphLane prop. Localized merge row text.',
+    mergeLabel:
+      'BranchGraphLane prop. Merge row text. Default: a merge icon, the trunk name and mergedInto.',
+    labels:
+      'Hidden texts for screen readers: folded (count), forkedFrom (trunk, commit) and mergedInto (trunk, commit). Default "31 commits folded", "Forked from main 3c9e1f2" and "Merged into main 9f2a1c0". A row with its own label does not use them.',
     current: 'BranchGraphLane prop. Marks the active checkout and rings its top commit dot.',
     muted: 'BranchGraphLane prop. Quiet styling for merged or archived lanes.',
     badges: 'BranchGraphLane prop. Header badges.',
@@ -61,7 +65,7 @@ export const entry: CatalogEntryInput = defineEntry({
     refs: 'BranchGraphCommit prop. Branch/tag badges before the title in interleaved layout.',
     disabled: 'BranchGraphCommit prop. Disables selection and skips keyboard navigation.',
     count: 'BranchGraphFold prop. Number of folded commits.',
-    label: 'BranchGraphFold prop. Localized folded range label.',
+    label: 'BranchGraphFold prop. Folded range label. Default: a fold icon and the count.',
     loading: 'BranchGraphFold prop. Shows a spinner while folded commits expand.',
   },
   events: {
@@ -81,7 +85,7 @@ export const entry: CatalogEntryInput = defineEntry({
     },
     a11yNotes: [
       'Grouped layout exposes role="tree" with roving tabindex; interleaved layout exposes role="listbox" with lane names linked via aria-describedby.',
-      'Decorative SVG gutter lines and dots are aria-hidden; state (current, working, fork/merge) is always conveyed in text.',
+      'Decorative SVG gutter lines and dots are aria-hidden; folded, fork and merge rows carry a hidden text (labels) beside their icon.',
     ],
   },
 });

@@ -9,12 +9,18 @@ import {
 } from './branch-graph.tsx';
 
 // revealOn goes to the feat/menu lane, the part events (onExpand) to its folded range; menuGone takes the lane away.
+// written gives the folded, fork and merge rows their text; without it they show an icon with the count or the trunk.
 function Sample({
   revealOn,
   menuGone,
+  written = false,
   parts,
   ...props
-}: Record<string, unknown> & { parts?: Record<string, unknown> | undefined }) {
+}: Record<string, unknown> & {
+  written?: boolean;
+  parts?: Record<string, unknown> | undefined;
+}) {
+  const fork = written ? { forkLabel: 'Forked from main 3c9e1f2' } : {};
   return (
     <BranchGraph aria-label="Repository branches" defaultValue="a1" {...props}>
       <BranchGraphTrunk name="main" end="2 commits">
@@ -28,6 +34,7 @@ function Sample({
           current
           revealOn={revealOnOf(revealOn)}
           forkFrom="3c9e1f2"
+          {...fork}
           badges={
             <Badge size="xs" tone="info">
               Current
@@ -38,10 +45,22 @@ function Sample({
         >
           <BranchGraphCommit id="wip" kind="working" title="Uncommitted changes" end="3 files" />
           <BranchGraphCommit id="a1" title="Add menu" hash="a1b2c3d" time="47m ago" />
-          <BranchGraphFold count={31} {...parts} />
+          <BranchGraphFold
+            count={31}
+            {...(written ? { label: '31 commits folded' } : {})}
+            {...parts}
+          />
         </BranchGraphLane>
       )}
-      <BranchGraphLane id="review" name="review" forkFrom="3c9e1f2" mergedInto="9f2a1c0" muted />
+      <BranchGraphLane
+        id="review"
+        name="review"
+        forkFrom="3c9e1f2"
+        mergedInto="9f2a1c0"
+        muted
+        {...fork}
+        {...(written ? { mergeLabel: 'Merged into main 9f2a1c0' } : {})}
+      />
     </BranchGraph>
   );
 }
@@ -54,8 +73,8 @@ export const fixture: Fixture = defineFixture({
     </div>
   ),
   examples: {
-    'branch-graph': () => <Sample />,
-    'branch-graph-sm': () => <Sample size="sm" />,
+    'branch-graph': () => <Sample written />,
+    'branch-graph-sm': () => <Sample written size="sm" />,
     'branch-graph-interleaved': () => <Sample layout="interleaved" />,
   },
 });

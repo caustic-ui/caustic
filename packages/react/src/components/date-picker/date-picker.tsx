@@ -21,8 +21,6 @@ import { useFieldContext } from '../field/field-context.ts';
 import { PickerTrigger, PickerTriggerChevron } from '../picker-trigger/picker-trigger.tsx';
 import { datePickerLengthVariants, datePickerVariants } from './date-picker.variants.ts';
 
-const defaultRangeLength = (days: number) => `${days} ${days === 1 ? 'day' : 'days'}`;
-
 export interface DatePickerProps extends Omit<
   ComponentProps<'div'>,
   'defaultValue' | 'onChange' | 'placeholder'
@@ -35,11 +33,11 @@ export interface DatePickerProps extends Omit<
   /** Controlled panel visibility. */
   open?: boolean;
   defaultOpen?: boolean;
-  /** Shown in the trigger until a value exists. Default "Select a date": without it an empty trigger has no text and, outside a Field, no name. */
+  /** Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel. */
   placeholder?: ReactNode;
   /** Language of the dates in the trigger and of the Calendar, as a BCP 47 tag ("ko-KR"). Default "en-US". */
   locale?: string | undefined;
-  /** Accessible name of the calendar panel. Default "Choose dates", or "Choose a date" in single mode. */
+  /** Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Default "Choose dates", or "Choose a date" in single mode. */
   panelLabel?: string | undefined;
   /** Texts of the Calendar: its accessible names and the footer presets. */
   labels?: Partial<CalendarLabels> | undefined;
@@ -51,7 +49,7 @@ export interface DatePickerProps extends Omit<
   invalid?: boolean;
   /**
    * Range length after a complete range, at the right end of the trigger just left of the chevron, in tertiary
-   * (“7 days”). Receives the day count (both ends included). Default: “N days” (“1 day”); false hides it.
+   * (“7 days”). Receives the day count (both ends included). Default: none, as with false.
    */
   formatRangeLength?: ((days: number) => ReactNode) | false | undefined;
   /** Form field name (ISO value; a range posts name-from / name-to). */
@@ -77,7 +75,7 @@ export function DatePicker({
   defaultValue,
   open,
   defaultOpen,
-  placeholder = 'Select a date',
+  placeholder,
   locale = DEFAULT_LOCALE,
   panelLabel,
   labels,
@@ -87,7 +85,7 @@ export function DatePicker({
   invalid,
   name,
   inline = false,
-  formatRangeLength = defaultRangeLength,
+  formatRangeLength,
   onValueChange,
   onOpenChange,
   variant,
@@ -138,11 +136,14 @@ export function DatePicker({
   const length =
     days !== null && days !== undefined && formatRangeLength ? formatRangeLength(days) : null;
 
+  const label = panelLabel ?? (mode === 'single' ? 'Choose a date' : 'Choose dates');
+
   const trigger = (
     <PickerTrigger
       ref={triggerRef}
       data-slot="date-picker-trigger"
-      {...defined({ variant: variant ?? field?.variant, radius, size, placeholder })}
+      {...defined({ variant: variant ?? field?.variant, radius, size })}
+      placeholder={placeholder ?? <span className="sr-only">{label}</span>}
       leading={<CalendarIcon />}
       trailing={
         <>
@@ -181,7 +182,6 @@ export function DatePicker({
       {...extra}
     />
   );
-  const label = panelLabel ?? (mode === 'single' ? 'Choose a date' : 'Choose dates');
   const hidden =
     name &&
     (range ? (

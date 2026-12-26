@@ -73,9 +73,9 @@ const kindRadius: Record<AgentRequestKind, BlockRadius> = {
 };
 
 export interface AgentRequestProps extends Omit<ComponentProps<'div'>, 'title'> {
-  /** proposal (plan mode: orb, "Proposal: " lead-in, footer band), review (floating panel: orb, count title), permission (shield tile) or question (the agent asks; info tile, free body for the choices). */
+  /** proposal (plan mode: orb, footer band), review (floating panel: orb, count title), permission (shield tile) or question (the agent asks; info tile, free body for the choices). */
   kind?: AgentRequestKind;
-  /** The quiet lead-in before the title, joined with ": ". Unset: "Proposal" for a proposal, none for the other kinds. Pass "" for none. */
+  /** The quiet lead-in before the title, joined with ": ". Default: none. A proposal then keeps a hidden "Proposal: " for screen readers; pass "" to drop it. */
   lead?: string;
   /** pending = the question; answered, allowed or denied collapse it into the one-line record (no actions). */
   status?: AgentRequestStatus;
@@ -89,7 +89,7 @@ export interface AgentRequestProps extends Omit<ComponentProps<'div'>, 'title'> 
   shadow?: Shadow;
   /** Padding, type and action buttons. */
   size?: AgentRequestSize;
-  /** The request (proposal: the plan name after "Proposal: "), or the outcome on the record. */
+  /** The request (proposal: the plan name), or the outcome on the record. */
   title: ReactNode;
   /** The line under the title (source, consequence and undo), or the record detail on the title line. */
   subtitle?: ReactNode;
@@ -148,7 +148,8 @@ export function AgentRequest({
   const titleId = useId();
   const s: AgentRequestSize = size ?? 'md';
   const record = status !== 'pending';
-  const prefix = record ? '' : (lead ?? (kind === 'proposal' ? 'Proposal' : ''));
+  const prefix = record ? '' : (lead ?? '');
+  const hiddenLead = !record && lead === undefined && kind === 'proposal';
   // question wears the permission card (tile, md radius, compact inset) with an info tile; a record is the permission card too.
   const k: AgentRequestKind = record ? 'permission' : kind;
   const v: AgentRequestVariant = variant ?? emphasisDefault.AgentRequest;
@@ -289,6 +290,7 @@ export function AgentRequest({
             data-slot="agent-request-title"
             className={cn(agentRequestTitleVariants({ kind: k, record, size: s }))}
           >
+            {hiddenLead && <span className="sr-only">Proposal: </span>}
             {prefix !== '' ? (
               <>
                 {prefix}: {title}

@@ -191,4 +191,22 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'the default summary is the two counts, with a hidden text',
+    props: { selectable: true, defaultSelectedKeys: ['mina'] },
+    steps: [],
+    expect: [{ slot: 'summary', text: '1 / 41 of 4 selected' }],
+  },
+  {
+    name: 'selectedLabel is the hidden text of the default summary',
+    props: { selectable: true, defaultSelectedKeys: ['mina'], selectedLabel: '{value} ausgewählt' },
+    steps: [],
+    expect: [{ slot: 'summary', text: '1 / 41 ausgewählt' }],
+  },
+  {
+    name: 'a given summary is written alone',
+    props: { selectable: true, summary: 'Four members' },
+    steps: [],
+    expect: [{ slot: 'summary', text: 'Four members' }],
+  },
 ] satisfies Scenario[];

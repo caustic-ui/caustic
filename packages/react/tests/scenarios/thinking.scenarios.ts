@@ -45,4 +45,22 @@ export const scenarios = [
     ],
     expect: [{ slot: 'head', attr: { 'aria-expanded': 'true' } }],
   },
+  {
+    name: 'without a label the head is the orb with a hidden name',
+    props: { status: 'thinking' },
+    steps: [],
+    expect: [{ slot: 'head', text: 'Thinking' }, { hidden: 'label' }],
+  },
+  {
+    name: 'statusLabel is the hidden name of a line without a label',
+    props: { status: 'thinking', statusLabel: 'Denkt nach' },
+    steps: [],
+    expect: [{ slot: 'head', text: 'Denkt nach' }],
+  },
+  {
+    name: 'a label is written and takes the place of the hidden name',
+    props: { status: 'done', defaultOpen: true, label: 'Reasoned' },
+    steps: [],
+    expect: [{ slot: 'head', text: 'Reasoned' }, { visible: 'label' }],
+  },
 ] satisfies Scenario[];

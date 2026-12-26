@@ -7004,8 +7004,9 @@
           },
           "lead": {
             "type": "string",
+            "default": "",
             "required": false,
-            "description": "The quiet lead-in before the title, joined to it with a colon. Unset: \"Proposal\" for a proposal, none for the other kinds, so a translated app passes its own word. Pass \"\" for none."
+            "description": "The quiet lead-in before the title, joined to it with a colon. Default: none. A proposal then keeps a hidden \"Proposal: \" for screen readers; a given word replaces it and \"\" drops it."
           },
           "onAction": {
             "type": "(id: string) => void",
@@ -7070,7 +7071,7 @@
           "title": {
             "type": "ReactNode",
             "required": true,
-            "description": "The request. For a proposal, the plan name (it follows the lead, \"Proposal: name\"). For a review, a count title with AgentRequestCount. On a record, the outcome."
+            "description": "The request. For a proposal, the plan name (it follows the lead, if any). For a review, a count title with AgentRequestCount. On a record, the outcome."
           },
           "tone": {
             "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
@@ -7803,7 +7804,7 @@
             "type": "string",
             "default": "Navigation",
             "required": false,
-            "description": "Accessible title of the mobile navigation Sheet. Default \"Navigation\"."
+            "description": "Title of the mobile navigation Sheet. Default: none shown; the Sheet is named \"Navigation\"."
           },
           "onAsideOpenChange": {
             "type": "(open: boolean) => void",
@@ -9105,7 +9106,7 @@
       "guidance": [
         "Use layout=\"grouped\" (default) in sidebars and worktree panels; use layout=\"interleaved\" in wide chronological views.",
         "Pass forkFrom and mergedInto on BranchGraphLane so the graph draws connected fork/merge curves when the referenced commit exists in BranchGraphTrunk.",
-        "Localize forkLabel, mergeLabel, and BranchGraphFold label when translating the UI."
+        "Folded, fork and merge rows show an icon with a count or a name: translate their hidden texts with labels, or write forkLabel, mergeLabel and label."
       ],
       "labelRequired": true,
       "flags": {
@@ -9191,6 +9192,11 @@
             "type": "string",
             "required": false,
             "description": "BranchGraphLane / BranchGraphCommit prop. Unique identifier."
+          },
+          "labels": {
+            "type": "Partial<BranchGraphLabels>",
+            "required": false,
+            "description": "Hidden texts for screen readers: folded (count), forkedFrom (trunk, commit) and mergedInto (trunk, commit). Default \"31 commits folded\", \"Forked from main 3c9e1f2\" and \"Merged into main 9f2a1c0\". A row with its own label does not use them."
           },
           "layout": {
             "type": "'grouped' | 'interleaved'",
@@ -9300,7 +9306,7 @@
           "forkLabel": {
             "type": "ReactNode",
             "required": false,
-            "description": "Localized fork row text. Default \"Forked from {trunk} {forkFrom}\"."
+            "description": "Fork row text. Default: a branch icon, the trunk name and forkFrom, with the hidden text of labels.forkedFrom."
           },
           "id": {
             "type": "string",
@@ -9315,7 +9321,7 @@
           "mergeLabel": {
             "type": "ReactNode",
             "required": false,
-            "description": "Localized merge row text. Default \"Merged into {trunk} {mergedInto}\"."
+            "description": "Merge row text. Default: a merge icon, the trunk name and mergedInto, with the hidden text of labels.mergedInto."
           },
           "meta": {
             "type": "ReactNode",
@@ -9412,7 +9418,7 @@
           "label": {
             "type": "ReactNode",
             "required": false,
-            "description": "Custom row label. Default \"{count} commits folded\"."
+            "description": "Custom row label. Default: a fold icon and the count, with the hidden text of labels.folded."
           },
           "loading": {
             "type": "boolean",
@@ -14251,7 +14257,7 @@
           "formatRangeLength": {
             "type": "((days: number) => ReactNode) | false",
             "required": false,
-            "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default “N days” (“1 day”); false hides it."
+            "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default: none, as with false."
           },
           "inline": {
             "type": "boolean",
@@ -14308,13 +14314,12 @@
           "panelLabel": {
             "type": "string",
             "required": false,
-            "description": "Accessible name of the calendar panel. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
+            "description": "Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
           },
           "placeholder": {
             "type": "ReactNode",
-            "default": "Select a date",
             "required": false,
-            "description": "Shown in the trigger until a value exists. Defaults to \"Select a date\", since an empty trigger has no other text."
+            "description": "Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -15190,7 +15195,7 @@
             "type": "ReactNode",
             "default": "browse",
             "required": false,
-            "description": "The accent word."
+            "description": "The accent word, which says where to press. Defaults to \"browse\"."
           },
           "cancelLabel": {
             "type": "string",
@@ -15237,9 +15242,8 @@
           },
           "label": {
             "type": "ReactNode",
-            "default": "Drop files or",
             "required": false,
-            "description": "Text before the accent \"browse\" word."
+            "description": "Text before the accent \"browse\" word. Default: none."
           },
           "multiple": {
             "type": "boolean",
@@ -19380,7 +19384,7 @@
             "type": "string",
             "default": "More items",
             "required": false,
-            "description": "Heading shown inside the overflow Popover and announced on the trigger. Defaults to More items."
+            "description": "Heading shown inside the overflow Popover and announced on the trigger. Default: no heading; the Popover and the trigger are named \"More items\"."
           }
         }
       }
@@ -25218,6 +25222,11 @@
             "required": false,
             "description": "Controlled selection."
           },
+          "selectedLabel": {
+            "type": "(selected: number, total: number) => string",
+            "required": false,
+            "description": "Hidden text of the default summary, for screen readers: (selected, total) => string. Defaults to \"<n> of <total> selected\"."
+          },
           "selectionMode": {
             "type": "'none' | 'single'",
             "default": "none",
@@ -25253,7 +25262,7 @@
           "summary": {
             "type": "ReactNode",
             "required": false,
-            "description": "Footer summary; defaults to \"<n> of <total> selected\" when selectable."
+            "description": "Footer summary. Default when selectable: the selected and the total count, \"3 / 12\"."
           },
           "toolbar": {
             "type": "ReactNode",
@@ -26488,7 +26497,7 @@
       "jobs": [
         "show-thinking"
       ],
-      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
+      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb while the agent is still thinking.",
       "keywords": [
         "reasoning",
         "chain of thought",
@@ -26537,9 +26546,8 @@
           },
           "label": {
             "type": "string",
-            "default": "Thinking",
             "required": false,
-            "description": "The word of the head."
+            "description": "The word of the head. Default: none, the orb or the chevron stands alone."
           },
           "onOpenChange": {
             "type": "(open: boolean) => void",
@@ -26564,11 +26572,17 @@
             "type": "'thinking' | 'done'",
             "default": "done",
             "required": false,
-            "description": "thinking moves the orb and shimmers the word.",
+            "description": "thinking moves the orb and shimmers the label.",
             "values": [
               "thinking",
               "done"
             ]
+          },
+          "statusLabel": {
+            "type": "string",
+            "default": "Thinking",
+            "required": false,
+            "description": "Hidden word that names the head while it has no label. Defaults to \"Thinking\"."
           }
         }
       }
@@ -27897,9 +27911,8 @@
           },
           "emptyLabel": {
             "type": "ReactNode",
-            "default": "Empty",
             "required": false,
-            "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+            "description": "Text of the line in an open branch that has no children. Default: none, and no line."
           },
           "expanded": {
             "type": "readonly string[]",
@@ -27929,9 +27942,8 @@
           },
           "loadingLabel": {
             "type": "string",
-            "default": "Loading",
             "required": false,
-            "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+            "description": "Text beside the busy mark in a loading branch. Default: none, the mark alone."
           },
           "onExpandedChange": {
             "type": "(expanded: readonly string[]) => void",

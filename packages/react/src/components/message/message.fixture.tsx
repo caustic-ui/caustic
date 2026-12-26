@@ -33,7 +33,7 @@ export const fixture: Fixture = defineFixture({
     'messages-and-thinking': () => (
       <div className="grid gap-16">
         <Message>Generate a dark variant of the theme. Keep the buttons recognizable.</Message>
-        <Thinking defaultOpen>
+        <Thinking label="Thinking" defaultOpen>
           Dark surfaces need the text colour to flip. Moving the fill from surface-inverse to
           text-inverse keeps the contrast on the surface.
         </Thinking>

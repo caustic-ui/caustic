@@ -24,6 +24,7 @@ export const fixture: Fixture = defineFixture({
             today="2026-10-01"
             defaultValue={range}
             labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}
+            formatRangeLength={(days) => (days === 1 ? '1 day' : `${days} days`)}
           />
         </Field>
       </div>

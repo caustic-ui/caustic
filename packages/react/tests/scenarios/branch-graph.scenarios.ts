@@ -92,4 +92,23 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'folded, fork and merge rows show a count or the trunk, with a hidden text',
+    steps: [],
+    expect: [
+      { slot: 'fold', text: '3131 commits folded' },
+      { slot: 'fork', text: 'main 3c9e1f2Forked from main 3c9e1f2' },
+      { slot: 'merge', text: 'main 9f2a1c0Merged into main 9f2a1c0' },
+    ],
+  },
+  {
+    name: 'given labels are written alone',
+    props: { written: true },
+    steps: [],
+    expect: [
+      { slot: 'fold', text: '31 commits folded' },
+      { slot: 'fork', text: 'Forked from main 3c9e1f2' },
+      { slot: 'merge', text: 'Merged into main 9f2a1c0' },
+    ],
+  },
 ] satisfies Scenario[];

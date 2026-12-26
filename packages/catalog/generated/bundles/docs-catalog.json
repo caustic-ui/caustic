@@ -7541,8 +7541,9 @@
         },
         "lead": {
           "type": "string",
+          "default": "",
           "required": false,
-          "description": "The quiet lead-in before the title, joined to it with a colon. Unset: \"Proposal\" for a proposal, none for the other kinds, so a translated app passes its own word. Pass \"\" for none."
+          "description": "The quiet lead-in before the title, joined to it with a colon. Default: none. A proposal then keeps a hidden \"Proposal: \" for screen readers; a given word replaces it and \"\" drops it."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -7602,7 +7603,7 @@
         "title": {
           "type": "ReactNode",
           "required": true,
-          "description": "The request. For a proposal, the plan name (it follows the lead, \"Proposal: name\"). For a review, a count title with AgentRequestCount. On a record, the outcome."
+          "description": "The request. For a proposal, the plan name (it follows the lead, if any). For a review, a count title with AgentRequestCount. On a record, the outcome."
         },
         "tone": {
           "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
@@ -7681,8 +7682,9 @@
           },
           "lead": {
             "type": "string",
+            "default": "",
             "required": false,
-            "description": "The quiet lead-in before the title, joined to it with a colon. Unset: \"Proposal\" for a proposal, none for the other kinds, so a translated app passes its own word. Pass \"\" for none."
+            "description": "The quiet lead-in before the title, joined to it with a colon. Default: none. A proposal then keeps a hidden \"Proposal: \" for screen readers; a given word replaces it and \"\" drops it."
           },
           "onAction": {
             "type": "(id: string) => void",
@@ -7747,7 +7749,7 @@
           "title": {
             "type": "ReactNode",
             "required": true,
-            "description": "The request. For a proposal, the plan name (it follows the lead, \"Proposal: name\"). For a review, a count title with AgentRequestCount. On a record, the outcome."
+            "description": "The request. For a proposal, the plan name (it follows the lead, if any). For a review, a count title with AgentRequestCount. On a record, the outcome."
           },
           "tone": {
             "type": "'neutral' | 'success' | 'warning' | 'danger' | 'info'",
@@ -7999,7 +8001,7 @@
         "labelRequired": false,
         "notes": [
           "proposal and permission are role=\"group\" named by the title; a pending review is role=\"dialog\" with aria-modal false (focus is not trapped, the page is not inert; your code decides what Escape does). The record is a group.",
-          "Provenance is stated in text (\"Proposal\", \"Review\"); the orb and the tile are decorative. The orb stands still while the request waits, so nothing moves.",
+          "Provenance is stated in text (the hidden \"Proposal: \" or your lead, the review title); the orb and the tile are decorative. The orb stands still while the request waits, so nothing moves.",
           "A new request is announced because the transcript is a live region; the component never moves focus on its own.",
           "The decision is stated in text (\"Allowed once\"), not by the tile colour alone. Chip tones carry text (\"AA kept\").",
           "The consequence (how many things change) and the undo path belong in the subtitle of a permission; do not leave it empty for a destructive request."
@@ -8020,7 +8022,7 @@
         {
           "id": "proposal-proposal-and-clarification",
           "title": "Proposal proposal and clarification",
-          "code": "const proposalBody = (\n  <>\n    <AgentRequestProse>\n      I’ll add a list of up to three saved cards above the form, with an “Add card” row.\n    </AgentRequestProse>\n    <AgentRequestSummary>\n      <Chip size=\"sm\">+ 1 component</Chip>\n      <Chip size=\"sm\">4 layers</Chip>\n    </AgentRequestSummary>\n  </>\n);\n\nconst Proposal = (props: Record<string, unknown>) => (\n  <AgentRequest kind=\"proposal\" title=\"Add saved cards\" badge=\"Plan mode\" {...props}>\n    {proposalBody}\n  </AgentRequest>\n);\n\n<div className=\"grid gap-16\">\n  <Proposal />\n  <ChoiceGroup\n    layout=\"answer\"\n    question=\"Should saved cards show the expiry date?\"\n    defaultValue=\"show\"\n  >\n    <ChoiceGroupItem value=\"show\" title=\"Show expiry\" description=\"“Visa •••• 4242, 08/27”\" />\n    <ChoiceGroupItem\n      value=\"hide\"\n      title=\"Hide expiry\"\n      description=\"Shorter rows, details on tap\"\n    />\n  </ChoiceGroup>\n</div>"
+          "code": "const proposalBody = (\n  <>\n    <AgentRequestProse>\n      I’ll add a list of up to three saved cards above the form, with an “Add card” row.\n    </AgentRequestProse>\n    <AgentRequestSummary>\n      <Chip size=\"sm\">+ 1 component</Chip>\n      <Chip size=\"sm\">4 layers</Chip>\n    </AgentRequestSummary>\n  </>\n);\n\nconst Proposal = (props: Record<string, unknown>) => (\n  <AgentRequest kind=\"proposal\" title=\"Add saved cards\" badge=\"Plan mode\" {...props}>\n    {proposalBody}\n  </AgentRequest>\n);\n\n<div className=\"grid gap-16\">\n  <Proposal lead=\"Proposal\" />\n  <ChoiceGroup\n    layout=\"answer\"\n    question=\"Should saved cards show the expiry date?\"\n    defaultValue=\"show\"\n  >\n    <ChoiceGroupItem value=\"show\" title=\"Show expiry\" description=\"“Visa •••• 4242, 08/27”\" />\n    <ChoiceGroupItem\n      value=\"hide\"\n      title=\"Hide expiry\"\n      description=\"Shorter rows, details on tap\"\n    />\n  </ChoiceGroup>\n</div>"
         },
         {
           "id": "review-request-review-request",
@@ -9368,7 +9370,7 @@
           "type": "string",
           "default": "Navigation",
           "required": false,
-          "description": "Accessible title of the mobile navigation Sheet. Default \"Navigation\"."
+          "description": "Title of the mobile navigation Sheet. Default: none shown; the Sheet is named \"Navigation\"."
         },
         "sidebarOpen": {
           "type": "boolean",
@@ -9464,7 +9466,7 @@
             "type": "string",
             "default": "Navigation",
             "required": false,
-            "description": "Accessible title of the mobile navigation Sheet. Default \"Navigation\"."
+            "description": "Title of the mobile navigation Sheet. Default: none shown; the Sheet is named \"Navigation\"."
           },
           "onAsideOpenChange": {
             "type": "(open: boolean) => void",
@@ -12318,7 +12320,7 @@
       "guidance": [
         "Use layout=\"grouped\" (default) in sidebars and worktree panels; use layout=\"interleaved\" in wide chronological views.",
         "Pass forkFrom and mergedInto on BranchGraphLane so the graph draws connected fork/merge curves when the referenced commit exists in BranchGraphTrunk.",
-        "Localize forkLabel, mergeLabel, and BranchGraphFold label when translating the UI."
+        "Folded, fork and merge rows show an icon with a count or a name: translate their hidden texts with labels, or write forkLabel, mergeLabel and label."
       ],
       "labelRequired": true,
       "import": "import { BranchGraph, BranchGraphTrunk, BranchGraphLane, BranchGraphCommit, BranchGraphFold, BRANCH_GRAPH_LANE_COLORS } from '@caustic-ui/react';",
@@ -12371,6 +12373,11 @@
           "type": "string",
           "required": false,
           "description": "BranchGraphLane / BranchGraphCommit prop. Unique identifier."
+        },
+        "labels": {
+          "type": "Partial<BranchGraphLabels>",
+          "required": false,
+          "description": "Hidden texts for screen readers: folded (count), forkedFrom (trunk, commit) and mergedInto (trunk, commit). Default \"31 commits folded\", \"Forked from main 3c9e1f2\" and \"Merged into main 9f2a1c0\". A row with its own label does not use them."
         },
         "layout": {
           "type": "'grouped' | 'interleaved'",
@@ -12435,6 +12442,11 @@
             "type": "string",
             "required": false,
             "description": "BranchGraphLane / BranchGraphCommit prop. Unique identifier."
+          },
+          "labels": {
+            "type": "Partial<BranchGraphLabels>",
+            "required": false,
+            "description": "Hidden texts for screen readers: folded (count), forkedFrom (trunk, commit) and mergedInto (trunk, commit). Default \"31 commits folded\", \"Forked from main 3c9e1f2\" and \"Merged into main 9f2a1c0\". A row with its own label does not use them."
           },
           "layout": {
             "type": "'grouped' | 'interleaved'",
@@ -12544,7 +12556,7 @@
           "forkLabel": {
             "type": "ReactNode",
             "required": false,
-            "description": "Localized fork row text. Default \"Forked from {trunk} {forkFrom}\"."
+            "description": "Fork row text. Default: a branch icon, the trunk name and forkFrom, with the hidden text of labels.forkedFrom."
           },
           "id": {
             "type": "string",
@@ -12559,7 +12571,7 @@
           "mergeLabel": {
             "type": "ReactNode",
             "required": false,
-            "description": "Localized merge row text. Default \"Merged into {trunk} {mergedInto}\"."
+            "description": "Merge row text. Default: a merge icon, the trunk name and mergedInto, with the hidden text of labels.mergedInto."
           },
           "meta": {
             "type": "ReactNode",
@@ -12656,7 +12668,7 @@
           "label": {
             "type": "ReactNode",
             "required": false,
-            "description": "Custom row label. Default \"{count} commits folded\"."
+            "description": "Custom row label. Default: a fold icon and the count, with the hidden text of labels.folded."
           },
           "loading": {
             "type": "boolean",
@@ -12824,7 +12836,7 @@
         "labelRequired": true,
         "notes": [
           "Grouped layout exposes role=\"tree\" with roving tabindex; interleaved layout exposes role=\"listbox\" with lane names linked via aria-describedby.",
-          "Decorative SVG gutter lines and dots are aria-hidden; state (current, working, fork/merge) is always conveyed in text."
+          "Decorative SVG gutter lines and dots are aria-hidden; folded, fork and merge rows carry a hidden text (labels) beside their icon."
         ]
       },
       "flags": {
@@ -12838,17 +12850,17 @@
         {
           "id": "branch-graph",
           "title": "Branch graph",
-          "code": "function Sample({\n  revealOn,\n  menuGone,\n  parts,\n  ...props\n}: Record<string, unknown> & { parts?: Record<string, unknown> | undefined }) {\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold count={31} {...parts} />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane id=\"review\" name=\"review\" forkFrom=\"3c9e1f2\" mergedInto=\"9f2a1c0\" muted />\n    </BranchGraph>\n  );\n}\n\n<Sample />"
+          "code": "function Sample({\n  revealOn,\n  menuGone,\n  written = false,\n  parts,\n  ...props\n}: Record<string, unknown> & {\n  written?: boolean;\n  parts?: Record<string, unknown> | undefined;\n}) {\n  const fork = written ? { forkLabel: 'Forked from main 3c9e1f2' } : {};\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          {...fork}\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold\n            count={31}\n            {...(written ? { label: '31 commits folded' } : {})}\n            {...parts}\n          />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane\n        id=\"review\"\n        name=\"review\"\n        forkFrom=\"3c9e1f2\"\n        mergedInto=\"9f2a1c0\"\n        muted\n        {...fork}\n        {...(written ? { mergeLabel: 'Merged into main 9f2a1c0' } : {})}\n      />\n    </BranchGraph>\n  );\n}\n\n<Sample written />"
         },
         {
           "id": "branch-graph-sm",
           "title": "Branch graph sm",
-          "code": "function Sample({\n  revealOn,\n  menuGone,\n  parts,\n  ...props\n}: Record<string, unknown> & { parts?: Record<string, unknown> | undefined }) {\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold count={31} {...parts} />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane id=\"review\" name=\"review\" forkFrom=\"3c9e1f2\" mergedInto=\"9f2a1c0\" muted />\n    </BranchGraph>\n  );\n}\n\n<Sample size=\"sm\" />"
+          "code": "function Sample({\n  revealOn,\n  menuGone,\n  written = false,\n  parts,\n  ...props\n}: Record<string, unknown> & {\n  written?: boolean;\n  parts?: Record<string, unknown> | undefined;\n}) {\n  const fork = written ? { forkLabel: 'Forked from main 3c9e1f2' } : {};\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          {...fork}\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold\n            count={31}\n            {...(written ? { label: '31 commits folded' } : {})}\n            {...parts}\n          />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane\n        id=\"review\"\n        name=\"review\"\n        forkFrom=\"3c9e1f2\"\n        mergedInto=\"9f2a1c0\"\n        muted\n        {...fork}\n        {...(written ? { mergeLabel: 'Merged into main 9f2a1c0' } : {})}\n      />\n    </BranchGraph>\n  );\n}\n\n<Sample written size=\"sm\" />"
         },
         {
           "id": "branch-graph-interleaved",
           "title": "Branch graph interleaved",
-          "code": "function Sample({\n  revealOn,\n  menuGone,\n  parts,\n  ...props\n}: Record<string, unknown> & { parts?: Record<string, unknown> | undefined }) {\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold count={31} {...parts} />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane id=\"review\" name=\"review\" forkFrom=\"3c9e1f2\" mergedInto=\"9f2a1c0\" muted />\n    </BranchGraph>\n  );\n}\n\n<Sample layout=\"interleaved\" />"
+          "code": "function Sample({\n  revealOn,\n  menuGone,\n  written = false,\n  parts,\n  ...props\n}: Record<string, unknown> & {\n  written?: boolean;\n  parts?: Record<string, unknown> | undefined;\n}) {\n  const fork = written ? { forkLabel: 'Forked from main 3c9e1f2' } : {};\n  return (\n    <BranchGraph aria-label=\"Repository branches\" defaultValue=\"a1\" {...props}>\n      <BranchGraphTrunk name=\"main\" end=\"2 commits\">\n        <BranchGraphCommit id=\"9f2a1c0\" title=\"Merge review branch\" hash=\"9f2a1c0\" time=\"47m ago\" />\n        <BranchGraphCommit id=\"3c9e1f2\" title=\"Add settings tab\" hash=\"3c9e1f2\" time=\"1h ago\" />\n      </BranchGraphTrunk>\n      {menuGone === true ? null : (\n        <BranchGraphLane\n          id=\"feat/menu\"\n          name=\"feat/menu\"\n          current\n          revealOn={revealOnOf(revealOn)}\n          forkFrom=\"3c9e1f2\"\n          {...fork}\n          badges={\n            <Badge size=\"xs\" tone=\"info\">\n              Current\n            </Badge>\n          }\n          end=\"4 commits\"\n          meta=\"worktrees/app-1a2b\"\n        >\n          <BranchGraphCommit id=\"wip\" kind=\"working\" title=\"Uncommitted changes\" end=\"3 files\" />\n          <BranchGraphCommit id=\"a1\" title=\"Add menu\" hash=\"a1b2c3d\" time=\"47m ago\" />\n          <BranchGraphFold\n            count={31}\n            {...(written ? { label: '31 commits folded' } : {})}\n            {...parts}\n          />\n        </BranchGraphLane>\n      )}\n      <BranchGraphLane\n        id=\"review\"\n        name=\"review\"\n        forkFrom=\"3c9e1f2\"\n        mergedInto=\"9f2a1c0\"\n        muted\n        {...fork}\n        {...(written ? { mergeLabel: 'Merged into main 9f2a1c0' } : {})}\n      />\n    </BranchGraph>\n  );\n}\n\n<Sample layout=\"interleaved\" />"
         }
       ]
     },
@@ -23274,7 +23286,7 @@
         "formatRangeLength": {
           "type": "((days: number) => ReactNode) | false",
           "required": false,
-          "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default “N days” (“1 day”); false hides it."
+          "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default: none, as with false."
         },
         "inline": {
           "type": "boolean",
@@ -23321,13 +23333,12 @@
         "panelLabel": {
           "type": "string",
           "required": false,
-          "description": "Accessible name of the calendar panel. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
+          "description": "Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
         },
         "placeholder": {
           "type": "ReactNode",
-          "default": "Select a date",
           "required": false,
-          "description": "Shown in the trigger until a value exists. Defaults to \"Select a date\", since an empty trigger has no other text."
+          "description": "Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -23413,7 +23424,7 @@
           "formatRangeLength": {
             "type": "((days: number) => ReactNode) | false",
             "required": false,
-            "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default “N days” (“1 day”); false hides it."
+            "description": "Formats the range length shown at the right end of the trigger after a complete range (“7 days”). Receives the day count, both ends included. Default: none, as with false."
           },
           "inline": {
             "type": "boolean",
@@ -23470,13 +23481,12 @@
           "panelLabel": {
             "type": "string",
             "required": false,
-            "description": "Accessible name of the calendar panel. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
+            "description": "Accessible name of the calendar panel, and hidden text of an empty trigger without a placeholder. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
           },
           "placeholder": {
             "type": "ReactNode",
-            "default": "Select a date",
             "required": false,
-            "description": "Shown in the trigger until a value exists. Defaults to \"Select a date\", since an empty trigger has no other text."
+            "description": "Shown in the trigger until a value exists. Default: none, the calendar icon alone; screen readers then get panelLabel."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -23622,7 +23632,7 @@
         {
           "id": "range-calendar",
           "title": "Range calendar",
-          "code": "const range = { from: '2026-10-08', to: '2026-10-14' };\n\n<div className=\"grid w-full max-w-300 gap-16\">\n  <Field label=\"Publish window\">\n    <DatePicker\n      inline\n      defaultOpen\n      today=\"2026-10-01\"\n      defaultValue={range}\n      labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}\n    />\n  </Field>\n</div>"
+          "code": "const range = { from: '2026-10-08', to: '2026-10-14' };\n\n<div className=\"grid w-full max-w-300 gap-16\">\n  <Field label=\"Publish window\">\n    <DatePicker\n      inline\n      defaultOpen\n      today=\"2026-10-01\"\n      defaultValue={range}\n      labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}\n      formatRangeLength={(days) => (days === 1 ? '1 day' : `${days} days`)}\n    />\n  </Field>\n</div>"
         }
       ]
     },
@@ -25464,7 +25474,7 @@
           "type": "ReactNode",
           "default": "browse",
           "required": false,
-          "description": "The accent word."
+          "description": "The accent word, which says where to press. Defaults to \"browse\"."
         },
         "cancelLabel": {
           "type": "string",
@@ -25511,9 +25521,8 @@
         },
         "label": {
           "type": "ReactNode",
-          "default": "Drop files or",
           "required": false,
-          "description": "Text before the accent \"browse\" word."
+          "description": "Text before the accent \"browse\" word. Default: none."
         },
         "multiple": {
           "type": "boolean",
@@ -25550,7 +25559,7 @@
             "type": "ReactNode",
             "default": "browse",
             "required": false,
-            "description": "The accent word."
+            "description": "The accent word, which says where to press. Defaults to \"browse\"."
           },
           "cancelLabel": {
             "type": "string",
@@ -25597,9 +25606,8 @@
           },
           "label": {
             "type": "ReactNode",
-            "default": "Drop files or",
             "required": false,
-            "description": "Text before the accent \"browse\" word."
+            "description": "Text before the accent \"browse\" word. Default: none."
           },
           "multiple": {
             "type": "boolean",
@@ -25796,7 +25804,7 @@
         {
           "id": "file-upload",
           "title": "File upload",
-          "code": "const rows: Record<FileUploadItem['status'], FileUploadItem> = {\n  uploading: {\n    id: 'u1',\n    name: 'hero-photo.avif',\n    status: 'uploading',\n    progress: 64,\n    description: '2.6 of 4.1 MB, 4s left',\n  },\n  done: { id: 'd1', name: 'brand-guidelines.pdf', status: 'done', description: '1.2 MB, Uploaded' },\n  warning: {\n    id: 'w1',\n    name: 'pitch-deck.pdf',\n    status: 'warning',\n    description: 'Uploaded, 2 fonts were replaced.',\n  },\n  error: {\n    id: 'e1',\n    name: 'export-final-final.fig',\n    status: 'error',\n    description: '72 MB is over the 50 MB limit.',\n  },\n};\n\nconst hint = 'PNG, SVG, PDF or Figma file, up to 50 MB';\n\n<div className=\"grid w-full max-w-[calc(var(--cs-size-dialog-md)+var(--spacing-control-xl))] gap-16\">\n  <FileUpload hint={hint} files={[rows.uploading, rows.done, rows.warning, rows.error]} />\n</div>"
+          "code": "const rows: Record<FileUploadItem['status'], FileUploadItem> = {\n  uploading: {\n    id: 'u1',\n    name: 'hero-photo.avif',\n    status: 'uploading',\n    progress: 64,\n    description: '2.6 of 4.1 MB, 4s left',\n  },\n  done: { id: 'd1', name: 'brand-guidelines.pdf', status: 'done', description: '1.2 MB, Uploaded' },\n  warning: {\n    id: 'w1',\n    name: 'pitch-deck.pdf',\n    status: 'warning',\n    description: 'Uploaded, 2 fonts were replaced.',\n  },\n  error: {\n    id: 'e1',\n    name: 'export-final-final.fig',\n    status: 'error',\n    description: '72 MB is over the 50 MB limit.',\n  },\n};\n\nconst hint = 'PNG, SVG, PDF or Figma file, up to 50 MB';\n\n<div className=\"grid w-full max-w-[calc(var(--cs-size-dialog-md)+var(--spacing-control-xl))] gap-16\">\n  <FileUpload\n    label=\"Drop files or\"\n    hint={hint}\n    files={[rows.uploading, rows.done, rows.warning, rows.error]}\n  />\n</div>"
         }
       ]
     },
@@ -32830,7 +32838,7 @@
         {
           "id": "messages-and-thinking",
           "title": "Messages and thinking",
-          "code": "<div className=\"grid gap-16\">\n  <Message>Generate a dark variant of the theme. Keep the buttons recognizable.</Message>\n  <Thinking defaultOpen>\n    Dark surfaces need the text colour to flip. Moving the fill from surface-inverse to\n    text-inverse keeps the contrast on the surface.\n  </Thinking>\n  <Message\n    meta=\"Agent, 3 tool calls, 12s\"\n    onCopy={() => {}}\n    onRetry={() => {}}\n    copyLabel=\"Copy\"\n    retryLabel=\"Retry\"\n  >\n    <p>\n      I derived 14 tokens for dark. The fill moves from{' '}\n      <MessageCode>surface-inverse</MessageCode> to <MessageCode>text-inverse</MessageCode>,\n      so buttons stay recognizable and pass AA on every surface.\n    </p>\n  </Message>\n</div>"
+          "code": "<div className=\"grid gap-16\">\n  <Message>Generate a dark variant of the theme. Keep the buttons recognizable.</Message>\n  <Thinking label=\"Thinking\" defaultOpen>\n    Dark surfaces need the text colour to flip. Moving the fill from surface-inverse to\n    text-inverse keeps the contrast on the surface.\n  </Thinking>\n  <Message\n    meta=\"Agent, 3 tool calls, 12s\"\n    onCopy={() => {}}\n    onRetry={() => {}}\n    copyLabel=\"Copy\"\n    retryLabel=\"Retry\"\n  >\n    <p>\n      I derived 14 tokens for dark. The fill moves from{' '}\n      <MessageCode>surface-inverse</MessageCode> to <MessageCode>text-inverse</MessageCode>,\n      so buttons stay recognizable and pass AA on every surface.\n    </p>\n  </Message>\n</div>"
         }
       ]
     },
@@ -34912,7 +34920,7 @@
           "type": "string",
           "default": "More items",
           "required": false,
-          "description": "Heading shown inside the overflow Popover and announced on the trigger. Defaults to More items."
+          "description": "Heading shown inside the overflow Popover and announced on the trigger. Default: no heading; the Popover and the trigger are named \"More items\"."
         }
       },
       "exportProps": {
@@ -34942,7 +34950,7 @@
             "type": "string",
             "default": "More items",
             "required": false,
-            "description": "Heading shown inside the overflow Popover and announced on the trigger. Defaults to More items."
+            "description": "Heading shown inside the overflow Popover and announced on the trigger. Default: no heading; the Popover and the trigger are named \"More items\"."
           }
         }
       },
@@ -35000,7 +35008,7 @@
         "labelRequired": false,
         "notes": [
           "The hidden measurement track uses aria-hidden and inert so screen readers and keyboard focus never see duplicate nodes.",
-          "The +N trigger includes both the visible count text and popoverLabel in its accessible name."
+          "The +N trigger includes both the visible count text and popoverLabel (else \"More items\") in its accessible name."
         ]
       },
       "flags": {
@@ -48101,6 +48109,11 @@
           "required": false,
           "description": "Controlled selection."
         },
+        "selectedLabel": {
+          "type": "(selected: number, total: number) => string",
+          "required": false,
+          "description": "Hidden text of the default summary, for screen readers: (selected, total) => string. Defaults to \"<n> of <total> selected\"."
+        },
         "selectionMode": {
           "type": "'none' | 'single'",
           "default": "none",
@@ -48136,7 +48149,7 @@
         "summary": {
           "type": "ReactNode",
           "required": false,
-          "description": "Footer summary; defaults to \"<n> of <total> selected\" when selectable."
+          "description": "Footer summary. Default when selectable: the selected and the total count, \"3 / 12\"."
         },
         "toolbar": {
           "type": "ReactNode",
@@ -48294,6 +48307,11 @@
             "required": false,
             "description": "Controlled selection."
           },
+          "selectedLabel": {
+            "type": "(selected: number, total: number) => string",
+            "required": false,
+            "description": "Hidden text of the default summary, for screen readers: (selected, total) => string. Defaults to \"<n> of <total> selected\"."
+          },
           "selectionMode": {
             "type": "'none' | 'single'",
             "default": "none",
@@ -48329,7 +48347,7 @@
           "summary": {
             "type": "ReactNode",
             "required": false,
-            "description": "Footer summary; defaults to \"<n> of <total> selected\" when selectable."
+            "description": "Footer summary. Default when selectable: the selected and the total count, \"3 / 12\"."
           },
           "toolbar": {
             "type": "ReactNode",
@@ -48580,7 +48598,7 @@
         {
           "id": "table",
           "title": "Table",
-          "code": "<Table\n  columns={columns}\n  rows={rows}\n  renderCell={renderCell}\n  rowActions={rowActions}\n  toolbar={toolbar}\n  selectable\n  defaultSelectedKeys={['mina']}\n  sort={{ key: 'member', direction: 'descending' }}\n  page={1}\n  pageCount={2}\n  rowLabel={(row) => String(row.member).split(' ')[0] ?? ''}\n/>"
+          "code": "<Members />"
         },
         {
           "id": "sticky-header",
@@ -51315,7 +51333,7 @@
       "jobs": [
         "show-thinking"
       ],
-      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
+      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb while the agent is still thinking.",
       "keywords": [
         "reasoning",
         "chain of thought",
@@ -51362,9 +51380,8 @@
         },
         "label": {
           "type": "string",
-          "default": "Thinking",
           "required": false,
-          "description": "The word of the head."
+          "description": "The word of the head. Default: none, the orb or the chevron stands alone."
         },
         "open": {
           "type": "boolean",
@@ -51384,11 +51401,17 @@
           "type": "'thinking' | 'done'",
           "default": "done",
           "required": false,
-          "description": "thinking moves the orb and shimmers the word.",
+          "description": "thinking moves the orb and shimmers the label.",
           "values": [
             "thinking",
             "done"
           ]
+        },
+        "statusLabel": {
+          "type": "string",
+          "default": "Thinking",
+          "required": false,
+          "description": "Hidden word that names the head while it has no label. Defaults to \"Thinking\"."
         }
       },
       "exportProps": {
@@ -51406,9 +51429,8 @@
           },
           "label": {
             "type": "string",
-            "default": "Thinking",
             "required": false,
-            "description": "The word of the head."
+            "description": "The word of the head. Default: none, the orb or the chevron stands alone."
           },
           "onOpenChange": {
             "type": "(open: boolean) => void",
@@ -51433,11 +51455,17 @@
             "type": "'thinking' | 'done'",
             "default": "done",
             "required": false,
-            "description": "thinking moves the orb and shimmers the word.",
+            "description": "thinking moves the orb and shimmers the label.",
             "values": [
               "thinking",
               "done"
             ]
+          },
+          "statusLabel": {
+            "type": "string",
+            "default": "Thinking",
+            "required": false,
+            "description": "Hidden word that names the head while it has no label. Defaults to \"Thinking\"."
           }
         }
       },
@@ -51501,7 +51529,7 @@
         "labelRequired": false,
         "notes": [
           "The head is a disclosure button; a closed body is inert and aria-hidden.",
-          "The orb and chevron are aria-hidden; the word is the name."
+          "The orb and chevron are aria-hidden; the label is the name, or the hidden statusLabel without one."
         ]
       },
       "flags": {
@@ -51515,7 +51543,7 @@
         {
           "id": "states",
           "title": "States",
-          "code": "const thought =\n  'Dark surfaces need a lighter accent step to hold contrast.\\nMoving accent/solid from 600 to 400 keeps the hue and passes on surface.';\n\n<div className=\"grid w-420 max-w-full gap-8\">\n  <Thinking status=\"thinking\" />\n  <Thinking status=\"thinking\" label=\"Thinking\">\n    {thought}\n  </Thinking>\n  <Thinking>{thought}</Thinking>\n  <Thinking defaultOpen>{thought}</Thinking>\n</div>"
+          "code": "const thought =\n  'Dark surfaces need a lighter accent step to hold contrast.\\nMoving accent/solid from 600 to 400 keeps the hue and passes on surface.';\n\n<div className=\"grid w-420 max-w-full gap-8\">\n  <Thinking status=\"thinking\" label=\"Thinking\" />\n  <Thinking status=\"thinking\" label=\"Thinking\">\n    {thought}\n  </Thinking>\n  <Thinking label=\"Thinking\">{thought}</Thinking>\n  <Thinking label=\"Thinking\" defaultOpen>\n    {thought}\n  </Thinking>\n</div>"
         }
       ]
     },
@@ -54293,9 +54321,8 @@
         },
         "emptyLabel": {
           "type": "ReactNode",
-          "default": "Empty",
           "required": false,
-          "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+          "description": "Text of the line in an open branch that has no children. Default: none, and no line."
         },
         "expanded": {
           "type": "readonly string[]",
@@ -54325,9 +54352,8 @@
         },
         "loadingLabel": {
           "type": "string",
-          "default": "Loading",
           "required": false,
-          "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+          "description": "Text beside the busy mark in a loading branch. Default: none, the mark alone."
         },
         "size": {
           "type": "'sm' | 'md'",
@@ -54371,9 +54397,8 @@
           },
           "emptyLabel": {
             "type": "ReactNode",
-            "default": "Empty",
             "required": false,
-            "description": "Text of the line in an open branch that has no children. Unset is Empty; pass it to translate."
+            "description": "Text of the line in an open branch that has no children. Default: none, and no line."
           },
           "expanded": {
             "type": "readonly string[]",
@@ -54403,9 +54428,8 @@
           },
           "loadingLabel": {
             "type": "string",
-            "default": "Loading",
             "required": false,
-            "description": "Text of the busy line in a loading branch. Unset is Loading; pass it to translate."
+            "description": "Text beside the busy mark in a loading branch. Default: none, the mark alone."
           },
           "onExpandedChange": {
             "type": "(expanded: readonly string[]) => void",
