@@ -95,6 +95,9 @@ export function find(catalog: Catalog, query: string, opts: FindOptions): FindRe
   const q = [...new Set(expanded)];
   const qPhrase = ` ${expanded.join(' ')} `;
   const indexed = comps.map((c) => ({ c, f: fieldsOf(c) }));
+  const whole = query.trim().toLowerCase();
+  // A question of filler words only ("what is this") has no word to score, so it is compared with whole keywords.
+  const asked = q.length ? undefined : whole.replace(/[?!.]+$/, '');
 
   const compRarity = q.map((word) => {
     const df = indexed.filter(
@@ -118,7 +121,7 @@ export function find(catalog: Catalog, query: string, opts: FindOptions): FindRe
       score += weight * rarity;
     }
     for (const k of f.keywords) if (qPhrase.includes(` ${k} `)) score += 3;
-    const whole = query.trim().toLowerCase();
+    if (asked && c.keywords.includes(asked)) score += 3;
     if (whole === c.id || whole === c.name.toLowerCase()) score += 10;
     if (opts.category && score > 0 && c.category === opts.category) score += 5;
     if (score > 0 && preferCore && c.scope === 'core') score += 1.5;

@@ -45,7 +45,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'SettingsList: aria-label of the section when it has no title. SettingsRow: the label, required on a row.',
     labelId:
       'Id of the label element. The control names itself with it (aria-labelledby), or the group does when group is set.',
-    info: 'Info mark after the label: an IconButton with a Tooltip or any node, in an inline-flex box.',
+    info: 'Info mark after the label, in an inline-flex box: an info IconButton (xs) in a Tooltip for a short extra hint, or as the anchor of a Popover for help that touch users must be able to read or that holds links. Text that everyone needs goes in description.',
     badges: 'Badges after the label, 6px apart.',
     lead: 'SettingsRow prop (e.g. undo or secondary button): renders after the label block (never before the label), inline just before the trailing control or at the end of the label row when layout="stacked".',
     leadReveal:

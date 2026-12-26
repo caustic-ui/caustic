@@ -3,13 +3,27 @@ import { defineEntry, type CatalogEntryInput } from '../../schema/catalog.schema
 export const entry: CatalogEntryInput = defineEntry({
   id: 'tooltip',
   intent: 'Name an icon-only control and show its keyboard shortcut on hover or focus.',
-  keywords: ['hint', 'hover text', 'info tip', 'title text', 'label tip'],
+  keywords: [
+    'hint',
+    'hover text',
+    'info tip',
+    'title text',
+    'label tip',
+    'info icon',
+    'help tooltip',
+    'what is this',
+  ],
   pairs: ['icon-button', 'kbd', 'button-group'],
-  consider: [{ id: 'popover', when: 'the content is longer or holds links or controls' }],
+  consider: [
+    {
+      id: 'popover',
+      when: 'the content is longer, holds links or controls, or is help that touch users must be able to read',
+    },
+  ],
   guidance: [
     'It opens after 250 ms, and a neighbouring tooltip opens at once while you move along a toolbar (skipDelayDuration).',
     'Pass the shortcut prop instead of building Kbds by hand.',
-    'The trigger keeps its own aria-label; the tooltip only adds to it. Keep essential instructions out of it; touch users never see a tooltip.',
+    'A tap does not open it: help that touch users must read goes in a Popover on an info IconButton, and text that everyone needs in a visible description.',
   ],
   category: 'overlay',
   props: {
