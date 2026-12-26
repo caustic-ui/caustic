@@ -51,7 +51,6 @@ import { fixture as fontOptions } from './components/font-options/font-options.f
 import { fixture as gradientEditor } from './components/gradient-editor/gradient-editor.fixture.tsx';
 import { fixture as gridTracks } from './components/grid-tracks/grid-tracks.fixture.tsx';
 import { fixture as iconButton } from './components/icon-button/icon-button.fixture.tsx';
-import { fixture as infoTip } from './components/info-tip/info-tip.fixture.tsx';
 import { fixture as input } from './components/input/input.fixture.tsx';
 import { fixture as inspectorBindings } from './components/inspector-bindings/inspector-bindings.fixture.tsx';
 import { fixture as kbd } from './components/kbd/kbd.fixture.tsx';
@@ -171,7 +170,6 @@ export const fixtures: Record<string, Fixture> = {
   'gradient-editor': gradientEditor,
   'grid-tracks': gridTracks,
   'icon-button': iconButton,
-  'info-tip': infoTip,
   input: input,
   'inspector-bindings': inspectorBindings,
   kbd: kbd,

@@ -185,7 +185,10 @@ export interface SettingsRowProps extends Omit<ComponentProps<'div'>, 'children'
   label: ReactNode;
   /** Id of the label element. Give it to the control (aria-labelledby), or to the group when group is set. */
   labelId?: string;
-  /** Info mark after the label: an InfoTip or any node. Rendered in an inline-flex box. */
+  /**
+   * Info mark after the label, in an inline-flex box: an info IconButton (xs) in a Tooltip for a short extra hint, or as the
+   * anchor of a Popover for help that touch users must be able to read or that holds links.
+   */
   info?: ReactNode;
   /** Badges after the label, 6px apart. */
   badges?: ReactNode;

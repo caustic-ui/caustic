@@ -27,7 +27,10 @@ export interface SectionHeaderProps extends Omit<ComponentProps<'div'>, 'title'>
   description?: ReactNode;
   /** Count after the title as muted text (a number or short text), on the title baseline. Not a badge. */
   count?: ReactNode;
-  /** Slot right after the title (and count) for an InfoTip or any small help control. */
+  /**
+   * Slot right after the title (and count) for a small help control: an info IconButton (xs) in a Tooltip for a short extra
+   * hint, or as the anchor of a Popover for help that touch users must be able to read or that holds links.
+   */
   info?: ReactNode;
   /** One action on the right of the title: a Button, a SegmentedControl, a Badge or a SectionHeaderLink. In a header too narrow for both it goes under the description. */
   action?: ReactNode;
