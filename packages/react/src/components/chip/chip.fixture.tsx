@@ -84,6 +84,19 @@ export const fixture: Fixture = defineFixture({
         </div>
       </>
     ),
+    // On, an outline category chip takes the pale face of its hue and the ink made for it, in both themes.
+    'category-outline-toggles': () => (
+      <div className="flex flex-wrap gap-8">
+        {CATEGORIES.map((category) => (
+          <Chip key={category} variant="outline" tone="category" category={category} defaultPressed>
+            {`Plugin ${category}`}
+          </Chip>
+        ))}
+        <Chip variant="outline" tone="category" category="hook" count={12} defaultPressed>
+          With a count
+        </Chip>
+      </div>
+    ),
     // A row of your own with the selected class inverts. An outline category chip inside it is filled with its hue.
     'selected-row': () => (
       <div className="grid gap-4">

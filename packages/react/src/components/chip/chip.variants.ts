@@ -263,7 +263,7 @@ export type ChipCategoryVariant = ChipVariant;
 
 /**
  * Per hue, the classes a category chip adds beyond categoryTagClass. Each on class carries the aria-pressed prefix written
- * out, so Tailwind generates it. onFace = the wash when on, onRing = the mark ring when on (outline), onEdge = the 40% edge when on (soft),
+ * out, so Tailwind generates it. onFace = the wash when on with the ink made for it (the outline text of the dark theme is lost on the wash), onRing = the mark ring when on (outline), onEdge = the 40% edge when on (soft),
  * faceStates = hover and press of the soft face (the face moved toward its ink: category-<hue>-face-hover and -pressed).
  */
 const HUE_CLASSES: Record<
@@ -276,63 +276,72 @@ const HUE_CLASSES: Record<
   }
 > = {
   green: {
-    onFace: 'aria-pressed:not-disabled:bg-category-green-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-green-face aria-pressed:not-disabled:text-category-green-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-green',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-green/40',
     faceStates: 'hover:bg-category-green-face-hover active:bg-category-green-face-pressed',
   },
   yellow: {
-    onFace: 'aria-pressed:not-disabled:bg-category-yellow-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-yellow-face aria-pressed:not-disabled:text-category-yellow-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-yellow',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-yellow/40',
     faceStates: 'hover:bg-category-yellow-face-hover active:bg-category-yellow-face-pressed',
   },
   coral: {
-    onFace: 'aria-pressed:not-disabled:bg-category-coral-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-coral-face aria-pressed:not-disabled:text-category-coral-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-coral',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-coral/40',
     faceStates: 'hover:bg-category-coral-face-hover active:bg-category-coral-face-pressed',
   },
   blue: {
-    onFace: 'aria-pressed:not-disabled:bg-category-blue-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-blue-face aria-pressed:not-disabled:text-category-blue-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-blue',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-blue/40',
     faceStates: 'hover:bg-category-blue-face-hover active:bg-category-blue-face-pressed',
   },
   purple: {
-    onFace: 'aria-pressed:not-disabled:bg-category-purple-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-purple-face aria-pressed:not-disabled:text-category-purple-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-purple',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-purple/40',
     faceStates: 'hover:bg-category-purple-face-hover active:bg-category-purple-face-pressed',
   },
   cobalt: {
-    onFace: 'aria-pressed:not-disabled:bg-category-cobalt-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-cobalt-face aria-pressed:not-disabled:text-category-cobalt-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-cobalt',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-cobalt/40',
     faceStates: 'hover:bg-category-cobalt-face-hover active:bg-category-cobalt-face-pressed',
   },
   teal: {
-    onFace: 'aria-pressed:not-disabled:bg-category-teal-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-teal-face aria-pressed:not-disabled:text-category-teal-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-teal',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-teal/40',
     faceStates: 'hover:bg-category-teal-face-hover active:bg-category-teal-face-pressed',
   },
   orange: {
-    onFace: 'aria-pressed:not-disabled:bg-category-orange-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-orange-face aria-pressed:not-disabled:text-category-orange-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-orange',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-orange/40',
     faceStates: 'hover:bg-category-orange-face-hover active:bg-category-orange-face-pressed',
   },
   pink: {
-    onFace: 'aria-pressed:not-disabled:bg-category-pink-face',
+    onFace:
+      'aria-pressed:not-disabled:bg-category-pink-face aria-pressed:not-disabled:text-category-pink-ink',
     onRing: 'aria-pressed:not-disabled:inset-ring-category-pink',
     onEdge:
       'aria-pressed:not-disabled:inset-ring aria-pressed:not-disabled:inset-ring-category-pink/40',
@@ -346,10 +355,11 @@ const OUTLINE_ON_WIDTH =
 
 /**
  * The count, the token icon and the running label of an outline category chip take the text of the chip where a selected row
- * fills it. Elsewhere the names of the row are not set, and each part keeps its own colour.
+ * fills it, and on the pale face of a chip that is on. Elsewhere the names of the row are not set, and each part keeps its own
+ * colour.
  */
 const OUTLINE_QUIET =
-  '[--chip-quiet:var(--cs-outline-quiet)] [--cs-shimmer-rest:var(--cs-outline-quiet)] [--cs-shimmer-peak:var(--cs-outline-shimmer)]';
+  '[--chip-quiet:var(--cs-outline-quiet)] aria-pressed:not-disabled:[--chip-quiet:currentColor] [--cs-shimmer-rest:var(--cs-outline-quiet)] [--cs-shimmer-peak:var(--cs-outline-shimmer)]';
 
 /**
  * Hover and press of an outline category chip: the tint of its own text colour (currentColor) drawn as a background image,
