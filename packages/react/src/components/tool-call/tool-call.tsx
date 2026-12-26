@@ -1,7 +1,7 @@
 'use client';
 import { ChevronRight, Clock, LoaderCircle } from '../../icons/index.ts';
 import { DrawnCheck } from '../../icons/drawn-check.tsx';
-import { useId, useRef, type ComponentProps, type ReactNode, type JSX } from 'react';
+import { useId, type ComponentProps, type ReactNode, type JSX } from 'react';
 import { ShimmerText } from '../../effects/shimmer-text.tsx';
 import { cn } from '../../lib/cn.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
@@ -314,9 +314,8 @@ export function ToolCallOutput({
   ref,
   ...props
 }: ToolCallOutputProps): JSX.Element {
-  const output = useRef<HTMLPreElement>(null);
-  const attach = useMergedRefs(output, ref);
-  const tabIndex = useScrollFocus(output);
+  const { focusRef, tabIndex } = useScrollFocus();
+  const attach = useMergedRefs(focusRef, ref);
   return (
     <pre
       ref={attach}

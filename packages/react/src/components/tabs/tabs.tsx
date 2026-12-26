@@ -241,9 +241,8 @@ export function TabsContent({
   className,
   ...props
 }: ComponentProps<typeof T.Content>): JSX.Element {
-  const panel = useRef<HTMLDivElement | null>(null);
-  const attach = useMergedRefs(panel, ref);
-  const tabIndex = usePanelFocus(panel);
+  const { focusRef, tabIndex } = usePanelFocus();
+  const attach = useMergedRefs(focusRef, ref);
   return (
     <T.Content
       ref={attach}

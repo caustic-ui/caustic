@@ -1,9 +1,18 @@
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { Button } from '../button/button.tsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs.tsx';
+
+const action = (
+  <Button data-slot="tabs-demo-action" size="sm">
+    Add component
+  </Button>
+);
 
 export const fixture: Fixture = defineFixture({
   id: 'tabs',
-  render: (props) => (
+  // controls puts a button in the Components panel; the other panels stay plain text. section makes that panel a <section>
+  // (asChild), whose element is in the page only while its tab is selected.
+  render: ({ controls, section, ...props }) => (
     <Tabs defaultValue="components" {...props}>
       <TabsList aria-label="Library">
         <TabsTrigger value="tokens" count="128">
@@ -17,8 +26,18 @@ export const fixture: Fixture = defineFixture({
       <TabsContent value="tokens" className="pt-12 text-body text-text-secondary">
         Color, type and space tokens.
       </TabsContent>
-      <TabsContent value="components" className="pt-12 text-body text-text-secondary">
-        Buttons, fields and menus.
+      <TabsContent
+        value="components"
+        asChild={section === true}
+        className="pt-12 text-body text-text-secondary"
+      >
+        {section === true ? (
+          <section>{action}</section>
+        ) : controls === true ? (
+          action
+        ) : (
+          'Buttons, fields and menus.'
+        )}
       </TabsContent>
       <TabsContent value="assets" className="pt-12 text-body text-text-secondary">
         Icons and images.
