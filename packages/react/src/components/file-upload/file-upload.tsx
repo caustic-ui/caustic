@@ -43,9 +43,9 @@ export interface FileUploadItem {
 
 export interface FileUploadProps extends Omit<ComponentProps<'div'>, 'children' | 'onDrop'> {
   files?: FileUploadItem[];
-  /** Text before the accent "browse" word. */
+  /** Text before the accent "browse" word. Default: none. */
   label?: ReactNode;
-  /** The accent word. */
+  /** The accent word, which says where to press. Default "browse". */
   browseLabel?: ReactNode;
   /** Allowed formats and maximum size, written inside the dropzone. */
   hint?: ReactNode;
@@ -81,7 +81,7 @@ const defaultUploadingLabel = (name: string) => `Uploading ${name}`;
 /** Dashed dropzone plus the file list. The host app uploads and feeds the rows back through `files`. */
 export function FileUpload({
   files = NO_FILES,
-  label = 'Drop files or',
+  label,
   browseLabel = 'browse',
   hint,
   accept,
@@ -169,7 +169,7 @@ export function FileUpload({
             data-slot="file-upload-dropzone-label"
             className="text-body font-medium text-balance text-text"
           >
-            {label}{' '}
+            {label !== null && label !== undefined && <>{label} </>}
             <u
               data-slot="file-upload-dropzone-browse"
               className="text-text underline decoration-border-strong underline-offset-2 group-hover:decoration-text"

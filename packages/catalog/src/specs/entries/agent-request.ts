@@ -28,7 +28,7 @@ export const entry: CatalogEntryInput = defineEntry({
   jobs: ['ask-approval'],
   props: {
     kind: 'Which request.',
-    lead: 'The quiet lead-in before the title, joined to it with a colon. Unset: "Proposal" for a proposal, none for the other kinds, so a translated app passes its own word. Pass "" for none.',
+    lead: 'The quiet lead-in before the title, joined to it with a colon. Default: none. A proposal then keeps a hidden "Proposal: " for screen readers; a given word replaces it and "" drops it.',
     status: 'Question or record.',
     tone: 'Status colour: the edge (proposal, review), the tile (permission, question, record) and the soft face. Unset follows the kind: neutral (proposal, review), warning (permission), info (question), success (record), neutral (denied record).',
     variant:
@@ -39,7 +39,7 @@ export const entry: CatalogEntryInput = defineEntry({
       "Root elevation, floating only. Unset: lg for a review panel (none on ghost), none for the resting kinds. A set level on a resting kind takes the hairline's place.",
     size: 'The inset, the type and the action buttons. Inset: proposal xs 12, sm 16, md and lg 24; review xs 12, sm 16, md 24, lg 32; permission and question xs 8, sm 12, md 16, lg 24. The space between the parts follows the inset (header to body / between blocks / body to footer): 8 gives 8 / 4 / 4, 12 gives 12 / 8 / 8, 16 gives 12 / 12 / 8, 24 gives 20 / 16 / 12, 32 gives 28 / 24 / 16. The line above a proposal footer has equal space on both sides: xs 12, sm 16, md and lg 24.',
     title:
-      'The request. For a proposal, the plan name (it follows the lead, "Proposal: name"). For a review, a count title with AgentRequestCount. On a record, the outcome.',
+      'The request. For a proposal, the plan name (it follows the lead, if any). For a review, a count title with AgentRequestCount. On a record, the outcome.',
     subtitle: 'Source line, consequence and undo hint, or the record detail.',
     badge:
       'Header badge, pushed to the end. A string is drawn as a Badge tone info, e.g. "Plan mode"; any other node is rendered as given, so several Badge elements with their own tones can be composed.',
@@ -77,7 +77,7 @@ export const entry: CatalogEntryInput = defineEntry({
     pointer: ['pressing an action reports its id; your code switches the status'],
     a11yNotes: [
       'proposal and permission are role="group" named by the title; a pending review is role="dialog" with aria-modal false (focus is not trapped, the page is not inert; your code decides what Escape does). The record is a group.',
-      'Provenance is stated in text ("Proposal", "Review"); the orb and the tile are decorative. The orb stands still while the request waits, so nothing moves.',
+      'Provenance is stated in text (the hidden "Proposal: " or your lead, the review title); the orb and the tile are decorative. The orb stands still while the request waits, so nothing moves.',
       'A new request is announced because the transcript is a live region; the component never moves focus on its own.',
       'The decision is stated in text ("Allowed once"), not by the tile colour alone. Chip tones carry text ("AA kept").',
       'The consequence (how many things change) and the undo path belong in the subtitle of a permission; do not leave it empty for a destructive request.',

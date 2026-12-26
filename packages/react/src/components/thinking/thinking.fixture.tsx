@@ -16,12 +16,14 @@ export const fixture: Fixture = defineFixture({
   examples: {
     states: () => (
       <div className="grid w-420 max-w-full gap-8">
-        <Thinking status="thinking" />
+        <Thinking status="thinking" label="Thinking" />
         <Thinking status="thinking" label="Thinking">
           {thought}
         </Thinking>
-        <Thinking>{thought}</Thinking>
-        <Thinking defaultOpen>{thought}</Thinking>
+        <Thinking label="Thinking">{thought}</Thinking>
+        <Thinking label="Thinking" defaultOpen>
+          {thought}
+        </Thinking>
       </div>
     ),
   },

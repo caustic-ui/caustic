@@ -117,4 +117,18 @@ export const scenarios = [
     steps: [],
     expect: [{ slot: 'item-action', attr: { 'aria-label': 'Entfernen' } }],
   },
+  {
+    name: 'without a label the zone says only where to press, and keeps its name',
+    steps: [],
+    expect: [
+      { slot: 'dropzone-label', text: 'browse' },
+      { slot: 'dropzone', attr: { 'aria-label': 'Upload files' } },
+    ],
+  },
+  {
+    name: 'a label is written before the browse word',
+    props: { label: 'Dateien ablegen oder', browseLabel: 'auswählen' },
+    steps: [],
+    expect: [{ slot: 'dropzone-label', text: 'Dateien ablegen oder auswählen' }],
+  },
 ] satisfies Scenario[];

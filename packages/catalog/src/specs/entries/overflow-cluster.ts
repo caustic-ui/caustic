@@ -23,7 +23,7 @@ export const entry: CatalogEntryInput = defineEntry({
     gap: 'Spacing between items: xs (4px), sm (8px, default) or md (12px).',
     overflowLabel: 'Formatter for the overflow trigger text. Defaults to +{count}.',
     popoverLabel:
-      'Heading shown inside the overflow Popover and announced on the trigger. Defaults to More items.',
+      'Heading shown inside the overflow Popover and announced on the trigger. Default: no heading; the Popover and the trigger are named "More items".',
   },
   variants: {
     gap: 'Controls horizontal spacing between visible items and inside the overflow Popover.',
@@ -36,7 +36,7 @@ export const entry: CatalogEntryInput = defineEntry({
     pointer: ['Clicking the +N trigger toggles the Popover containing all hidden items.'],
     a11yNotes: [
       'The hidden measurement track uses aria-hidden and inert so screen readers and keyboard focus never see duplicate nodes.',
-      'The +N trigger includes both the visible count text and popoverLabel in its accessible name.',
+      'The +N trigger includes both the visible count text and popoverLabel (else "More items") in its accessible name.',
     ],
   },
 });

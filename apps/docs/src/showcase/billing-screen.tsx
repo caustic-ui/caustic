@@ -697,6 +697,7 @@ export function BillingScreen({ loading }: { loading: boolean }): JSX.Element {
           rows={visibleRows}
           selectedKeys={selectedKeys}
           onSelectedKeysChange={setSelectedKeys}
+          summary={`${visibleRows.filter((row) => selectedKeys.includes(row.id)).length} of ${visibleRows.length} selected`}
           sort={sort}
           onSortChange={setSort}
           page={safePage}

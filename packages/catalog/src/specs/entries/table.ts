@@ -46,7 +46,9 @@ export const entry: CatalogEntryInput = defineEntry({
     selectedKeys: 'Controlled selection.',
     defaultSelectedKeys: 'Uncontrolled initial selection.',
     sort: 'Controlled sort; the table never reorders rows itself.',
-    summary: 'Footer summary; defaults to "<n> of <total> selected" when selectable.',
+    summary: 'Footer summary. Default when selectable: the selected and the total count, "3 / 12".',
+    selectedLabel:
+      'Hidden text of the default summary, for screen readers: (selected, total) => string. Defaults to "<n> of <total> selected".',
     page: 'Current page (1-based); enables the pager together with pageCount.',
     pageCount: 'Total pages.',
     previousLabel:

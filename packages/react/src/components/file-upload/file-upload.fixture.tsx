@@ -43,7 +43,11 @@ export const fixture: Fixture = defineFixture({
   examples: {
     'file-upload': () => (
       <div className="grid w-full max-w-[calc(var(--cs-size-dialog-md)+var(--spacing-control-xl))] gap-16">
-        <FileUpload hint={hint} files={[rows.uploading, rows.done, rows.warning, rows.error]} />
+        <FileUpload
+          label="Drop files or"
+          hint={hint}
+          files={[rows.uploading, rows.done, rows.warning, rows.error]}
+        />
       </div>
     ),
   },

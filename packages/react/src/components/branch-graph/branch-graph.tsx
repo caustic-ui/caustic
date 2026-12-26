@@ -12,7 +12,13 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { ChevronRight, LoaderCircle } from '../../icons/index.ts';
+import {
+  ChevronRight,
+  FoldVertical,
+  GitBranch,
+  GitMerge,
+  LoaderCircle,
+} from '../../icons/index.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { useReveals, type RevealOn } from '../../hooks/use-reveal.ts';
 import type { CategoryHue } from '../../lib/category.ts';
@@ -61,7 +67,7 @@ export interface BranchGraphCommitProps {
 export interface BranchGraphFoldProps {
   /** Number of folded/hidden commits. */
   count: number;
-  /** Custom row label. Default "{count} commits folded". */
+  /** Custom row label. Default: a fold icon and the count, with the hidden text of labels.folded. */
   label?: ReactNode;
   /** Fires when the user clicks or presses Enter/Space on the folded range. */
   onExpand?: () => void;
@@ -92,11 +98,11 @@ export interface BranchGraphLaneProps {
   color?: CategoryHue | 'auto';
   /** Trunk commit id this lane forked from. Draws the fork curve row. */
   forkFrom?: string;
-  /** Localized fork row text. Default "Forked from {trunk} {forkFrom}". */
+  /** Fork row text. Default: a branch icon, the trunk name and forkFrom, with the hidden text of labels.forkedFrom. */
   forkLabel?: ReactNode;
   /** Trunk commit id this lane merged into. Draws the merge curve row. */
   mergedInto?: string;
-  /** Localized merge row text. Default "Merged into {trunk} {mergedInto}". */
+  /** Merge row text. Default: a merge icon, the trunk name and mergedInto, with the hidden text of labels.mergedInto. */
   mergeLabel?: ReactNode;
   /** Marks the active checkout lane and rings its top commit dot. */
   current?: boolean;
@@ -113,6 +119,22 @@ export interface BranchGraphLaneProps {
   /** BranchGraphCommit and BranchGraphFold elements. */
   children?: ReactNode;
 }
+
+/** Hidden texts of the rows that show only an icon with a count or a name; a row with its own label does not use them. */
+export interface BranchGraphLabels {
+  /** A folded range. Default "31 commits folded". */
+  folded: (count: number) => string;
+  /** The fork row of a lane. Default "Forked from main 3c9e1f2". */
+  forkedFrom: (trunk: string, commit: string) => string;
+  /** The merge row of a lane. Default "Merged into main 9f2a1c0". */
+  mergedInto: (trunk: string, commit: string) => string;
+}
+
+const DEFAULT_LABELS: BranchGraphLabels = {
+  folded: (count) => `${count} commits folded`,
+  forkedFrom: (trunk, commit) => `Forked from ${trunk} ${commit}`,
+  mergedInto: (trunk, commit) => `Merged into ${trunk} ${commit}`,
+};
 
 export interface BranchGraphProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Accessible name of the branch graph. Required. */
@@ -133,6 +155,8 @@ export interface BranchGraphProps extends Omit<ComponentProps<'div'>, 'children'
   defaultExpanded?: readonly string[];
   /** Fires when a trunk or lane header expands or collapses. */
   onExpandedChange?: (ids: readonly string[]) => void;
+  /** Hidden texts for screen readers on the folded, fork and merge rows. Keys that are left out keep their English default. */
+  labels?: Partial<BranchGraphLabels>;
   /** BranchGraphTrunk and BranchGraphLane elements. */
   children?: ReactNode;
 }
@@ -263,6 +287,62 @@ function textOf(node: ReactNode, fallback: string): string {
   if (typeof node === 'string') return node;
   if (typeof node === 'number') return String(node);
   return fallback;
+}
+
+const rowIconClass = 'size-icon-caption shrink-0';
+
+/** The text of a folded range: its label, or a fold icon and the count. The spinner takes the place of the icon. */
+function FoldText({ fold, hidden }: { fold: BranchGraphFoldProps; hidden: string }): JSX.Element {
+  const plain = fold.label === undefined || fold.label === null;
+  return (
+    <>
+      {fold.loading ? (
+        <LoaderCircle
+          aria-hidden="true"
+          className={cn(rowIconClass, 'animate-spinner motion-reduce:animate-none')}
+        />
+      ) : (
+        plain && <FoldVertical aria-hidden="true" className={rowIconClass} />
+      )}
+      {plain ? (
+        <>
+          <span aria-hidden="true" className="tabular-nums">
+            {fold.count}
+          </span>
+          <span className="sr-only">{hidden}</span>
+        </>
+      ) : (
+        <span className="min-w-0 truncate">{fold.label}</span>
+      )}
+    </>
+  );
+}
+
+/** The text of a fork or merge row: its label, or an icon with the trunk name and the commit. */
+function LinkText({
+  icon,
+  label,
+  trunk,
+  commit,
+  hidden,
+}: {
+  icon: JSX.Element;
+  label: ReactNode;
+  trunk: string | undefined;
+  commit: string;
+  hidden: (trunk: string, commit: string) => string;
+}): JSX.Element {
+  if (label !== undefined && label !== null)
+    return <span className="min-w-0 truncate">{label}</span>;
+  return (
+    <>
+      {icon}
+      <span aria-hidden="true" className="min-w-0 truncate">
+        {trunk === undefined ? commit : `${trunk} ${commit}`}
+      </span>
+      <span className="sr-only">{hidden(trunk ?? 'trunk', commit)}</span>
+    </>
+  );
 }
 
 interface NavRow {
@@ -415,12 +495,14 @@ export function BranchGraph({
   expanded,
   defaultExpanded,
   onExpandedChange,
+  labels,
   className,
   onKeyDown,
   children,
   ...props
 }: BranchGraphProps): JSX.Element {
   const baseId = useId();
+  const words = { ...DEFAULT_LABELS, ...labels };
   const { trunk, lanes } = useMemo(() => parseGraphChildren(children), [children]);
   const [knownHues, setKnownHues] = useState<LaneHues>(() => assignLaneHues(new Map(), lanes));
   const laneHues = assignLaneHues(knownHues, lanes);
@@ -515,7 +597,7 @@ export function BranchGraph({
             const p = item.props;
             navRows.push({
               key: `fold:${item.key}`,
-              label: textOf(p.label, `${p.count} commits folded`),
+              label: textOf(p.label, words.folded(p.count)),
               kind: 'fold',
               groupId: trunk.id,
               onActivate: () => p.onExpand?.(),
@@ -552,7 +634,7 @@ export function BranchGraph({
             const p = item.props;
             navRows.push({
               key: `fold:${item.key}`,
-              label: textOf(p.label, `${p.count} commits folded`),
+              label: textOf(p.label, words.folded(p.count)),
               kind: 'fold',
               groupId: lid,
               onActivate: () => p.onExpand?.(),
@@ -938,15 +1020,7 @@ export function BranchGraph({
                       dashed
                       color="var(--cs-color-text-tertiary)"
                     />
-                    {f.loading && (
-                      <LoaderCircle
-                        aria-hidden="true"
-                        className="size-icon-caption shrink-0 animate-spinner motion-reduce:animate-none"
-                      />
-                    )}
-                    <span className="min-w-0 truncate">
-                      {f.label ?? `${f.count} commits folded`}
-                    </span>
+                    <FoldText fold={f} hidden={words.folded(f.count)} />
                   </div>
                 );
               }
@@ -1044,9 +1118,13 @@ export function BranchGraph({
                     : {})}
                   color="var(--branch-graph-lane-color)"
                 />
-                <span className="min-w-0 truncate">
-                  {p.mergeLabel ?? `Merged into ${trunk?.props.name ?? 'trunk'} ${p.mergedInto}`}
-                </span>
+                <LinkText
+                  icon={<GitMerge aria-hidden="true" className={rowIconClass} />}
+                  label={p.mergeLabel}
+                  trunk={trunk?.props.name}
+                  commit={p.mergedInto}
+                  hidden={words.mergedInto}
+                />
               </div>
             )}
 
@@ -1133,15 +1211,7 @@ export function BranchGraph({
                         dashed
                         color="var(--branch-graph-lane-color)"
                       />
-                      {f.loading && (
-                        <LoaderCircle
-                          aria-hidden="true"
-                          className="size-icon-caption shrink-0 animate-spinner motion-reduce:animate-none"
-                        />
-                      )}
-                      <span className="min-w-0 truncate">
-                        {f.label ?? `${f.count} commits folded`}
-                      </span>
+                      <FoldText fold={f} hidden={words.folded(f.count)} />
                     </div>
                   );
                 }
@@ -1226,9 +1296,13 @@ export function BranchGraph({
                     : {})}
                   color="var(--branch-graph-lane-color)"
                 />
-                <span className="min-w-0 truncate">
-                  {p.forkLabel ?? `Forked from ${trunk?.props.name ?? 'trunk'} ${p.forkFrom}`}
-                </span>
+                <LinkText
+                  icon={<GitBranch aria-hidden="true" className={rowIconClass} />}
+                  label={p.forkLabel}
+                  trunk={trunk?.props.name}
+                  commit={p.forkFrom}
+                  hidden={words.forkedFrom}
+                />
               </div>
             )}
           </div>

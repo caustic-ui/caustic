@@ -24,10 +24,12 @@ export interface ThinkingProps extends Omit<ComponentProps<'div'>, 'children'> {
   onOpenChange?: (open: boolean) => void;
   /** Opens the thought when it is set: `attention` for something the person has to see, `navigate` for a link or a search result inside. The end of the thinking never opens or closes it, and nothing but the person closes it. */
   revealOn?: RevealOn | undefined;
-  /** thinking = the agent is still reasoning (the orb moves, the word shimmers); done = the thought is finished. */
+  /** thinking = the agent is still reasoning (the orb moves, the label shimmers); done = the thought is finished. */
   status?: 'thinking' | 'done';
-  /** The word of the head. */
+  /** The word of the head. Default: none, the orb or the chevron stands alone. */
   label?: string;
+  /** Hidden word that names the head while it has no label. Default "Thinking". */
+  statusLabel?: string;
   /** The thought text. Without it the line is only the waiting indicator and cannot be opened. */
   children?: string;
 }
@@ -42,14 +44,15 @@ function previewLine(text: string): string {
   return line.length > 160 ? `${line.slice(0, 160)}…` : line;
 }
 
-/** The agent reasoning as one quiet line that opens into the thought. While the agent thinks, a small orb moves and the word shimmers. */
+/** The agent reasoning as one quiet line that opens into the thought. While the agent thinks, a small orb moves and the label, if any, shimmers. */
 export function Thinking({
   open,
   defaultOpen = false,
   onOpenChange,
   revealOn,
   status = 'done',
-  label = 'Thinking',
+  label,
+  statusLabel = 'Thinking',
   className,
   children,
   ...props
@@ -81,7 +84,9 @@ export function Thinking({
           />
         )}
       </span>
-      {live ? (
+      {!label ? (
+        <span className="sr-only">{statusLabel}</span>
+      ) : live ? (
         <ShimmerText className="shrink-0 font-medium text-balance tabular-nums">
           {label}
         </ShimmerText>

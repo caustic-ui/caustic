@@ -207,4 +207,22 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'a proposal without a lead keeps a hidden one',
+    props: { kind: 'proposal' },
+    steps: [],
+    expect: [{ slot: 'title', text: 'Proposal: Add saved cards' }],
+  },
+  {
+    name: 'an empty lead drops the hidden one',
+    props: { kind: 'proposal', lead: '' },
+    steps: [],
+    expect: [{ slot: 'title', text: 'Add saved cards' }],
+  },
+  {
+    name: 'a given lead is written',
+    props: { kind: 'proposal', lead: 'Vorschlag' },
+    steps: [],
+    expect: [{ slot: 'title', text: 'Vorschlag: Add saved cards' }],
+  },
 ] satisfies Scenario[];
