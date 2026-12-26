@@ -360,7 +360,7 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'a raw numeric step on `gap-*`, `gap-x-*`, `gap-y-*` or any padding (`p-*`, `px-*`, `py-*`, `pt-*` …) in files that use Caustic. Zero, the hairline steps up to two pixels (`gap-px`) and the off-ladder steps that `layout-polar-ladder` reports pass. Margins pass here; `layout-sibling-margin` covers them.',
     why: 'A raw step is named by its size, so it stays the same in every theme and density and says nothing about what the space is for. A role names the relationship (`gap-fields` between fields, `p-dialog` inside a dialog), and the theme sizes it.',
-    fix: 'Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. A two-axis role (`cell`, `bar`, `bubble`) is a candidate by its block size on `py-*`, `pt-*` and `pb-*`, and by its inline size on `px-*`, `ps-*` and `pe-*`. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.',
+    fix: 'Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. A two-axis role (`cell`, `bar`, `bubble`) is a candidate by its block size on `py-*`, `pt-*` and `pb-*`, and by its inline size on `px-*`, `ps-*` and `pe-*`. `anchor-popup` is never a candidate: it is the offset of a floating box, not a gap between siblings. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.',
   },
   {
     id: 'space-surface-inset',

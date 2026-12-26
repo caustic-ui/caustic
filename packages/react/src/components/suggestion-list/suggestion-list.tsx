@@ -13,7 +13,7 @@ import {
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import { useKeyReveal } from '../../hooks/use-key-reveal.ts';
-import { EDGE_GAP } from '../../lib/floating.ts';
+import { ANCHOR_GAP, EDGE_GAP } from '../../lib/floating.ts';
 import {
   comboboxBadgeVariants,
   comboboxDescriptionVariants,
@@ -304,7 +304,7 @@ export function SuggestionList({
           data-slot="suggestion-list"
           side={side}
           align="start"
-          sideOffset={8}
+          sideOffset={ANCHOR_GAP}
           collisionPadding={EDGE_GAP}
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}

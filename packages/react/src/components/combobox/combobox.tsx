@@ -24,7 +24,7 @@ import { radiusClass, type BlockRadius, type Shadow } from '../../lib/common-pro
 import type { FieldVariant } from '../../lib/field-face.ts';
 import { useControllableState } from '../../hooks/use-controllable-state.ts';
 import { useKeyReveal } from '../../hooks/use-key-reveal.ts';
-import { EDGE_GAP } from '../../lib/floating.ts';
+import { ANCHOR_GAP, EDGE_GAP } from '../../lib/floating.ts';
 import { FieldContext, useFieldContext } from '../field/field-context.ts';
 import { Input, type InputProps } from '../input/input.tsx';
 import type { FieldSize } from '../input/input.variants.ts';
@@ -670,7 +670,7 @@ export function Combobox({
               <Popover.Content
                 side="bottom"
                 align="start"
-                sideOffset={8}
+                sideOffset={ANCHOR_GAP}
                 collisionPadding={EDGE_GAP}
                 data-enter={entering || undefined}
                 inert={!showList || undefined}
@@ -853,7 +853,7 @@ export function Combobox({
             data-popup-width={popupWidth}
             side="bottom"
             align="start"
-            sideOffset={8}
+            sideOffset={ANCHOR_GAP}
             collisionPadding={EDGE_GAP}
             inert={!wanted || undefined}
             className={cn(

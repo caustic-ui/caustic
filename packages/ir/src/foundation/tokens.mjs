@@ -616,6 +616,8 @@ export const spaceRoles = {
     y: { compact: 8, default: 12, spacious: 12 },
   },
   tray: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
+  // Above the first and below the last line of code. The sides belong to the lines, whose tints reach the edge.
+  'code-body': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64, pad: 'pad-section' },
   page: { kind: 'inset', compact: 24, default: 48, spacious: 64, pad: 'pad-page' },
   // Above and below a horizontal rule.
@@ -665,6 +667,8 @@ export const spaceRoles = {
   turns: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
   'turn-items': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   'tool-rows': { kind: 'gap', compact: 0, default: 0, spacious: 0 },
+  // Floating. Components pass it to Radix as a number (ANCHOR_GAP), so it is the same in every density.
+  'anchor-popup': { kind: 'gap', compact: 8, default: 8, spacious: 8 },
 };
 // The inset that sizes the ratio roles in each density.
 export const surfaceRatioInset = 'card';

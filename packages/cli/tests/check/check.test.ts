@@ -744,8 +744,11 @@ void describe('caustic check', () => {
             : ['py', 'pt', 'pb'].includes(prefix)
               ? scale.y.default
               : undefined;
+        // anchor-popup places a floating box, so it is no answer for a gap or a padding of the same size.
         return (
-          size === px && (kind === undefined || scale.kind !== (kind === 'gap' ? 'inset' : 'gap'))
+          role !== 'anchor-popup' &&
+          size === px &&
+          (kind === undefined || scale.kind !== (kind === 'gap' ? 'inset' : 'gap'))
         );
       }).map((role) => `${prefix}-${role}`);
       assert.deepEqual(candidates(f), expected, f.snippet);
@@ -755,6 +758,7 @@ void describe('caustic check', () => {
     assert.ok(!candidates(fs[1]).includes('p-cell'), 'p-16 is not the 8/16 cell inset');
     assert.ok(candidates(fs[6]).includes('px-cell'), 'px-16 can be a cell');
     assert.ok(candidates(fs[7]).includes('py-cell'), 'py-8 can be a cell');
+    assert.ok(candidates(fs[7]).includes('py-code-body'), 'py-8 can be a code body');
     assert.ok(candidates(fs[8]).includes('pt-cell'), 'pt-8 can be a cell');
     assert.ok(candidates(fs[9]).includes('pb-bar'), 'pb-12 can be a bar');
     assert.ok(candidates(fs[10]).includes('ps-cell'), 'ps-16 can be a cell');

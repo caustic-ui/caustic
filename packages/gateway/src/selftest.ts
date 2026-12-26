@@ -1523,6 +1523,36 @@ const gateCases: { gate: string; name: string; problems: string[]; expect: 'catc
   },
   {
     gate: 'G-9',
+    name: 'a kind word in front of the thing (inset-nav-column)',
+    problems: spaceRoleNameProblems(
+      { 'inset-nav-column': { kind: 'inset', ...values(4, 8, 8) } },
+      {},
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
+    name: 'a kind word in front of the thing (inset-code-block)',
+    problems: spaceRoleNameProblems(
+      { 'inset-code-block': { kind: 'inset', ...values(4, 8, 8) } },
+      {},
+    ),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
+    name: 'a kind word in front of the thing (offset-floating)',
+    problems: spaceRoleNameProblems({ 'offset-floating': { kind: 'gap', ...values(4, 8, 8) } }, {}),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
+    name: 'the inside of a code body used as a gap between code and body (code-body)',
+    problems: spaceRoleNameProblems({ 'code-body': { kind: 'gap', ...values(4, 8, 8) } }, {}),
+    expect: 'catch',
+  },
+  {
+    gate: 'G-9',
     name: 'a modifier with the same value as its base (icon-text-sm)',
     problems: spaceRoleNameProblems(
       { 'icon-text-sm': { kind: 'gap', ...values(4, 8, 8) } },

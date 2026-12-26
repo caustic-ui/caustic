@@ -5,7 +5,7 @@ import { useRef, type ComponentProps, type KeyboardEvent, type ReactNode, type J
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import { defined } from '../../lib/defined.ts';
-import { EDGE_GAP } from '../../lib/floating.ts';
+import { ANCHOR_GAP, EDGE_GAP } from '../../lib/floating.ts';
 import type { Radius, Shadow, Size } from '../../lib/common-props.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
 import { formatValue, parseIso, type DateValue } from '../../lib/calendar-date.ts';
@@ -227,7 +227,7 @@ export function DatePicker({
             aria-label={label}
             side="bottom"
             align="start"
-            sideOffset={8}
+            sideOffset={ANCHOR_GAP}
             collisionPadding={EDGE_GAP}
             className="z-60 origin-(--radix-popover-content-transform-origin) outline-none data-[state=open]:animate-enter data-[state=closed]:animate-exit enter-scale enter-from-side"
             onOpenAutoFocus={(e) => {
