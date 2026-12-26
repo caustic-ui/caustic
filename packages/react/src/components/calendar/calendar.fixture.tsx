@@ -15,5 +15,30 @@ export const fixture: Fixture = defineFixture({
         defaultMonthPickerOpen
       />
     ),
+    // The footer presets appear with the texts the app gives.
+    presets: () => (
+      <Calendar
+        today="2026-10-01"
+        defaultMonth="2026-10"
+        labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}
+      />
+    ),
+    // Month, weekdays and dates follow the locale; the names come from labels.
+    locale: () => (
+      <Calendar
+        today="2026-10-01"
+        defaultMonth="2026-10"
+        locale="de-DE"
+        labels={{
+          previousMonth: 'Voriger Monat',
+          nextMonth: 'Nächster Monat',
+          chooseMonthYear: 'Monat und Jahr wählen',
+          month: 'Monat',
+          year: 'Jahr',
+          today: 'Heute',
+          next7Days: 'Nächste 7 Tage',
+        }}
+      />
+    ),
   },
 });

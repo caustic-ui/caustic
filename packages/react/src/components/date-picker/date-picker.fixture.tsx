@@ -18,7 +18,13 @@ export const fixture: Fixture = defineFixture({
     'range-calendar': () => (
       <div className="grid w-full max-w-300 gap-16">
         <Field label="Publish window">
-          <DatePicker inline defaultOpen today="2026-10-01" defaultValue={range} />
+          <DatePicker
+            inline
+            defaultOpen
+            today="2026-10-01"
+            defaultValue={range}
+            labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}
+          />
         </Field>
       </div>
     ),

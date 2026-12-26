@@ -21,6 +21,7 @@ export const entry: CatalogEntryInput = defineEntry({
   ],
   guidance: [
     'Dates and months are ISO strings (YYYY-MM-DD, YYYY-MM); convert Date objects before passing them in.',
+    'Set locale for month names, weekdays and dates, and labels for the other names. The grid is Gregorian and the week starts on Sunday in every locale.',
     'Rests inline with shadow="none" by default; DatePicker passes shadow="lg" when rendering Calendar inside a popup.',
   ],
   category: 'form',
@@ -36,8 +37,12 @@ export const entry: CatalogEntryInput = defineEntry({
     yearRange:
       'First and last year in the month/year picker. Default: today’s year − 100 to today’s year + 20; the shown year is always included.',
     defaultMonthPickerOpen: 'Open the month/year picker on mount, for docs and tests.',
+    locale:
+      'Language of the month title, month list, weekdays, day names and digits, as a BCP 47 tag ("ko-KR"). Default "en-US", on the server and in the browser.',
+    labels:
+      'Texts that are not dates; keys that are left out keep their default. previousMonth, nextMonth, chooseMonthYear, month and year are accessible names with an English default. today, next7Days and thisMonth are the footer presets and have no default: a preset without a text is not shown.',
     shortcuts:
-      'true = Today, Next 7 days (today through today + 6), This month (first to last day). false hides the footer.',
+      'true (default) = the presets with a text in labels: today, next7Days (today through today + 6), thisMonth (first to last day); single mode has today only. An array of { label, value } replaces them. false hides the footer.',
     radius: 'Panel radius. Unset keeps md.',
     shadow:
       'Panel elevation. Defaults to none for standalone inline use; DatePicker passes shadow="lg" for its popup.',
@@ -88,8 +93,8 @@ export const entry: CatalogEntryInput = defineEntry({
     ],
     a11yNotes: [
       'role="grid" labelled by the title; one tab stop (roving tabindex) on the selected day, else today, else the first day. Arrow keys move focus; the grid scrolls nothing.',
-      'The title is aria-live="polite" so month changes are announced. It sits in a button that opens the month/year picker (Popover: role="dialog", aria-label “Choose month and year”); the two columns are listboxes with roving tabindex and aria-selected options.',
-      'Each day has an accessible name with the full date (“Thursday, October 8, 2026”) and aria-selected; today also has aria-current="date". The visible number alone is not the name.',
+      'The title is aria-live="polite" so month changes are announced. It sits in a button that opens the month/year picker (Popover: role="dialog", aria-label “Choose month and year”, labels.chooseMonthYear); the two columns are listboxes with roving tabindex and aria-selected options.',
+      'Each day has an accessible name with the full date (“Thursday, October 8, 2026”, in the language of locale) and aria-selected; today also has aria-current="date". The visible number alone is not the name.',
       'Selected endpoints use text-inverse on surface-inverse; in-range days use text-text on fill-selected; the state is also in aria-selected. Today uses a muted fill and aria-current="date".',
       'Inside a DatePicker the panel is role="dialog" with aria-label “Choose dates”; the calendar itself adds no role to its root.',
     ],

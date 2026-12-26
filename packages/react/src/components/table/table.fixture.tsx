@@ -1,6 +1,7 @@
 import { Ellipsis, Filter, Search, UserPlus } from '../../icons/index.ts';
 import { useId, type ReactNode } from 'react';
-import { defineFixture, type Fixture } from '../../lib/fixture.ts';
+import { defined } from '../../lib/defined.ts';
+import { defineFixture, labelFrom, type Fixture } from '../../lib/fixture.ts';
 import { Avatar } from '../avatar/avatar.tsx';
 import { Badge } from '../badge/badge.tsx';
 import { Button } from '../button/button.tsx';
@@ -133,7 +134,7 @@ const toolbar = (
 );
 
 // Cases share one page; each pager gets its own name so the landmarks stay unique.
-function Case(props: Record<string, unknown>) {
+function Case({ selectRowLabel, ...props }: Record<string, unknown>) {
   const id = useId();
   return (
     <Table
@@ -146,6 +147,7 @@ function Case(props: Record<string, unknown>) {
       pageCount={2}
       pagerLabel={`Pagination ${id}`}
       {...props}
+      {...defined({ selectRowLabel: labelFrom(selectRowLabel) })}
     />
   );
 }
