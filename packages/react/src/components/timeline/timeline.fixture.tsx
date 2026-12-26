@@ -2,6 +2,8 @@ import { UploadCloud, UserPlus } from '../../icons/index.ts';
 import { defined } from '../../lib/defined.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Avatar } from '../avatar/avatar.tsx';
+import { Badge } from '../badge/badge.tsx';
+import { Kbd } from '../kbd/kbd.tsx';
 import {
   Timeline,
   TimelineItem,
@@ -99,6 +101,27 @@ export const fixture: Fixture = defineFixture({
       <Timeline aria-label="Project history">{checkpoints()}</Timeline>
     ),
     'revision-history-revisions': () => <Revisions />,
+    // The chosen row inverts, and the soft badge and the key cap inside it invert with it.
+    'version-badges': () => (
+      <Timeline aria-label="Versions" selectionMode="single" defaultValue="v2">
+        <TimelineItem
+          itemId="v2"
+          title="Release 2.0"
+          detail={
+            <>
+              Restore with <Kbd>R</Kbd>
+            </>
+          }
+          time={<Badge variant="soft">Current</Badge>}
+        />
+        <TimelineItem
+          itemId="v1"
+          title="Release 1.0"
+          detail="First release"
+          time={<Badge variant="soft">Archived</Badge>}
+        />
+      </Timeline>
+    ),
     'list-activity-activity-feed': () => (
       <div className="mx-auto w-full max-w-[calc(var(--spacing)*480)]">
         <Feed />
