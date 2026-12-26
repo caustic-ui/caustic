@@ -8,6 +8,7 @@ export {
   type CodeDiffDecision,
   type CodeDiffHunkProps,
   type CodeDiffLabels,
+  type CodeDiffLayout,
   type CodeDiffProps,
   type CodeDiffLineProps,
   type CodeDiffTokenProps,
