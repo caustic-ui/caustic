@@ -522,6 +522,7 @@ export const SPACE_ROLES = [
   'panel',
   'bar',
   'tray',
+  'code-body',
   'section',
   'page',
   'divider',
@@ -561,6 +562,7 @@ export const SPACE_ROLES = [
   'turns',
   'turn-items',
   'tool-rows',
+  'anchor-popup',
 ] as const;
 export type SpaceRole = (typeof SPACE_ROLES)[number];
 
@@ -599,6 +601,7 @@ export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {
   panel: { kind: 'inset', compact: 16, default: 24, spacious: 24 },
   bar: { kind: 'inset', compact: 12, default: 16, spacious: 16, y: { compact: 8, default: 12, spacious: 12 } },
   tray: { kind: 'inset', compact: 4, default: 4, spacious: 4 },
+  'code-body': { kind: 'inset', compact: 4, default: 8, spacious: 8 },
   section: { kind: 'inset', compact: 32, default: 48, spacious: 64 },
   page: { kind: 'inset', compact: 24, default: 48, spacious: 64 },
   divider: { kind: 'both', compact: 16, default: 24, spacious: 24 },
@@ -638,6 +641,7 @@ export const SPACE_ROLE_SCALE: Readonly<Record<SpaceRole, SpaceRoleScale>> = {
   turns: { kind: 'gap', compact: 16, default: 24, spacious: 32 },
   'turn-items': { kind: 'gap', compact: 4, default: 8, spacious: 8 },
   'tool-rows': { kind: 'gap', compact: 0, default: 0, spacious: 0 },
+  'anchor-popup': { kind: 'gap', compact: 8, default: 8, spacious: 8 },
 };
 
 /** Space roles sized as a share of the surface inset: header-body, blocks and body-footer. */

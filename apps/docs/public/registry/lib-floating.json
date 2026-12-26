@@ -7,10 +7,12 @@
   "files": [
     {
       "path": "lib/floating.ts",
-      "content": "/** Least distance in pixels between a floating panel and the edge of the window (Radix collisionPadding). */\nexport const EDGE_GAP = 8;\n",
-      "sha256": "9f94815d9fb3a10d5a1e402eefcc085a008b086b40f25d32873a88b559cca9da"
+      "content": "/** Least distance in pixels between a floating panel and the edge of the window (Radix collisionPadding). */\nexport const EDGE_GAP = 8;\n\n/** Distance in pixels between an anchor and the box that floats beside it (Radix sideOffset): the space role `anchor-popup`. */\nexport { ANCHOR_GAP } from './common-props.generated.ts';\n",
+      "sha256": "d29c6b5a100b8c5e8a5f6eaefa5bc94814dd0e262fda6e07f0d7b5e76a89a5a9"
     }
   ],
   "dependencies": {},
-  "registryDependencies": []
+  "registryDependencies": [
+    "lib-common-props.generated"
+  ]
 }

@@ -176,6 +176,7 @@
   --cs-space-bar-x: var(--cs-gap-lg);
   --cs-space-bar-y: var(--cs-gap-md);
   --cs-space-tray: var(--cs-gap-xs);
+  --cs-space-code-body: var(--cs-gap-sm);
   --cs-space-section: var(--cs-pad-section);
   --cs-space-page: var(--cs-pad-page);
   --cs-space-divider: var(--cs-gap-xl);
@@ -215,6 +216,7 @@
   --cs-space-turns: var(--cs-gap-xl);
   --cs-space-turn-items: var(--cs-gap-sm);
   --cs-space-tool-rows: var(--cs-space-0);
+  --cs-space-anchor-popup: var(--cs-gap-sm);
 
   /* page container insets, density steps, surface insets and their ratio roles (surface-inset-<px>) */
   --cs-container-y: var(--cs-gap-xl);
@@ -2133,6 +2135,7 @@
   --cs-pad-panel: var(--cs-gap-lg);
   --cs-space-bar-x: var(--cs-gap-md);
   --cs-space-bar-y: var(--cs-gap-sm);
+  --cs-space-code-body: var(--cs-gap-xs);
   --cs-pad-section: var(--cs-gap-2xl);
   --cs-pad-page: var(--cs-gap-xl);
   --cs-space-divider: var(--cs-gap-lg);

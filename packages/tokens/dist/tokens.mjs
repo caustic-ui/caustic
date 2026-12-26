@@ -3072,6 +3072,12 @@ export default {
       "default": 4,
       "spacious": 4
     },
+    "code-body": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
+    },
     "section": {
       "kind": "inset",
       "compact": 32,
@@ -3297,6 +3303,12 @@ export default {
       "compact": 0,
       "default": 0,
       "spacious": 0
+    },
+    "anchor-popup": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 8,
+      "spacious": 8
     }
   },
   "spaceRoleScale": {
@@ -3395,6 +3407,12 @@ export default {
       "compact": 4,
       "default": 4,
       "spacious": 4
+    },
+    "code-body": {
+      "kind": "inset",
+      "compact": 4,
+      "default": 8,
+      "spacious": 8
     },
     "section": {
       "kind": "inset",
@@ -3636,6 +3654,12 @@ export default {
       "compact": 0,
       "default": 0,
       "spacious": 0
+    },
+    "anchor-popup": {
+      "kind": "gap",
+      "compact": 8,
+      "default": 8,
+      "spacious": 8
     }
   },
   "surfaceRatios": {
@@ -3726,6 +3750,7 @@ export default {
       "space-bar-x": 16,
       "space-bar-y": 12,
       "space-tray": 4,
+      "space-code-body": 8,
       "pad-section": 48,
       "pad-page": 48,
       "space-divider": 24,
@@ -3763,6 +3788,7 @@ export default {
       "space-turns": 24,
       "space-turn-items": 8,
       "space-tool-rows": 0,
+      "space-anchor-popup": 8,
       "pad-section-lg": 64,
       "container-y": 24,
       "container-x": 32,
@@ -3817,6 +3843,7 @@ export default {
       "space-bar-x": 16,
       "space-bar-y": 12,
       "space-tray": 4,
+      "space-code-body": 8,
       "pad-section": 48,
       "pad-page": 48,
       "space-divider": 24,
@@ -3854,6 +3881,7 @@ export default {
       "space-turns": 28,
       "space-turn-items": 8,
       "space-tool-rows": 0,
+      "space-anchor-popup": 8,
       "pad-section-lg": 64,
       "container-y": 32,
       "container-x": 32,
@@ -3908,6 +3936,7 @@ export default {
       "space-bar-x": 16,
       "space-bar-y": 12,
       "space-tray": 4,
+      "space-code-body": 8,
       "pad-section": 64,
       "pad-page": 64,
       "space-divider": 24,
@@ -3945,6 +3974,7 @@ export default {
       "space-turns": 32,
       "space-turn-items": 8,
       "space-tool-rows": 0,
+      "space-anchor-popup": 8,
       "pad-section-lg": 96,
       "container-y": 48,
       "container-x": 48,
@@ -3999,6 +4029,7 @@ export default {
       "space-bar-x": 12,
       "space-bar-y": 8,
       "space-tray": 4,
+      "space-code-body": 4,
       "pad-section": 32,
       "pad-page": 24,
       "space-divider": 16,
@@ -4036,6 +4067,7 @@ export default {
       "space-turns": 16,
       "space-turn-items": 4,
       "space-tool-rows": 0,
+      "space-anchor-popup": 8,
       "pad-section-lg": 48,
       "container-y": 16,
       "container-x": 24,
@@ -4090,6 +4122,7 @@ export default {
       "space-bar-x": 16,
       "space-bar-y": 12,
       "space-tray": 4,
+      "space-code-body": 8,
       "pad-section": 48,
       "pad-page": 32,
       "space-divider": 20,
@@ -4127,6 +4160,7 @@ export default {
       "space-turns": 20,
       "space-turn-items": 8,
       "space-tool-rows": 0,
+      "space-anchor-popup": 8,
       "pad-section-lg": 64,
       "container-y": 20,
       "container-x": 28,

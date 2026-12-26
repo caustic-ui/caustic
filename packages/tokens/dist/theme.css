@@ -239,6 +239,7 @@
   --spacing-popover: var(--cs-space-popover);
   --spacing-dialog: var(--cs-space-dialog);
   --spacing-tray: var(--cs-space-tray);
+  --spacing-code-body: var(--cs-space-code-body);
   --spacing-divider: var(--cs-space-divider);
   --spacing-title-desc: var(--cs-space-title-desc);
   --spacing-display-desc: var(--cs-space-display-desc);
@@ -276,6 +277,7 @@
   --spacing-turns: var(--cs-space-turns);
   --spacing-turn-items: var(--cs-space-turn-items);
   --spacing-tool-rows: var(--cs-space-tool-rows);
+  --spacing-anchor-popup: var(--cs-space-anchor-popup);
   --spacing-container-y: var(--cs-container-y);
   --spacing-container-x: var(--cs-container-x);
   --spacing-container-x-sm: var(--cs-container-x-sm);
@@ -642,16 +644,28 @@
   @keyframes cs-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1); } }
 }
 
-/* Two-axis space roles: p-, px- and py- utilities over --cs-space-<role>-x and -y */
+/* Two-axis space roles: p-, px-, py-, pt-, pb-, ps- and pe- utilities over --cs-space-<role>-x and -y */
 @utility p-cell { padding: var(--cs-space-cell-y) var(--cs-space-cell-x); }
 @utility px-cell { padding-inline: var(--cs-space-cell-x); }
 @utility py-cell { padding-block: var(--cs-space-cell-y); }
+@utility pt-cell { padding-top: var(--cs-space-cell-y); }
+@utility pb-cell { padding-bottom: var(--cs-space-cell-y); }
+@utility ps-cell { padding-inline-start: var(--cs-space-cell-x); }
+@utility pe-cell { padding-inline-end: var(--cs-space-cell-x); }
 @utility p-bubble { padding: var(--cs-space-bubble-y) var(--cs-space-bubble-x); }
 @utility px-bubble { padding-inline: var(--cs-space-bubble-x); }
 @utility py-bubble { padding-block: var(--cs-space-bubble-y); }
+@utility pt-bubble { padding-top: var(--cs-space-bubble-y); }
+@utility pb-bubble { padding-bottom: var(--cs-space-bubble-y); }
+@utility ps-bubble { padding-inline-start: var(--cs-space-bubble-x); }
+@utility pe-bubble { padding-inline-end: var(--cs-space-bubble-x); }
 @utility p-bar { padding: var(--cs-space-bar-y) var(--cs-space-bar-x); }
 @utility px-bar { padding-inline: var(--cs-space-bar-x); }
 @utility py-bar { padding-block: var(--cs-space-bar-y); }
+@utility pt-bar { padding-top: var(--cs-space-bar-y); }
+@utility pb-bar { padding-bottom: var(--cs-space-bar-y); }
+@utility ps-bar { padding-inline-start: var(--cs-space-bar-x); }
+@utility pe-bar { padding-inline-end: var(--cs-space-bar-x); }
 
 /* Surface insets: the padding p-surface and the ratio roles of a surface with that inset, for everything inside it.
    The number is the default size; the inset and its ratios follow data-density together. */
