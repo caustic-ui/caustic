@@ -6,6 +6,7 @@ export {
   type NavListProps,
   type NavListGroupProps,
   type NavListItemProps,
+  type NavListItemElementProps,
   type NavListSubItemProps,
   type NavListKind,
   type NavListStatus,
