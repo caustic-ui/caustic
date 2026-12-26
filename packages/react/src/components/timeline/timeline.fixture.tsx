@@ -1,4 +1,4 @@
-import { UploadCloud, UserPlus } from '../../icons/index.ts';
+import { Check, UploadCloud, UserPlus } from '../../icons/index.ts';
 import { defined } from '../../lib/defined.ts';
 import { defineFixture, type Fixture } from '../../lib/fixture.ts';
 import { Avatar } from '../avatar/avatar.tsx';
@@ -101,7 +101,7 @@ export const fixture: Fixture = defineFixture({
       <Timeline aria-label="Project history">{checkpoints()}</Timeline>
     ),
     'revision-history-revisions': () => <Revisions />,
-    // The chosen row inverts, and the soft badge and the key cap inside it invert with it.
+    // The chosen row inverts, and the soft badge and the key cap inside it invert with it. The status badges are filled there.
     'version-badges': () => (
       <Timeline aria-label="Versions" selectionMode="single" defaultValue="v2">
         <TimelineItem
@@ -112,7 +112,23 @@ export const fixture: Fixture = defineFixture({
               Restore with <Kbd>R</Kbd>
             </>
           }
-          time={<Badge variant="soft">Current</Badge>}
+          time={
+            <span className="flex gap-4">
+              <Badge variant="outline" tone="success" icon={<Check />}>
+                Passed
+              </Badge>
+              <Badge variant="outline" tone="warning">
+                2 warnings
+              </Badge>
+              <Badge variant="outline" tone="danger">
+                1 failed
+              </Badge>
+              <Badge variant="outline" tone="info">
+                3 notes
+              </Badge>
+              <Badge variant="soft">Current</Badge>
+            </span>
+          }
         />
         <TimelineItem
           itemId="v1"

@@ -276,6 +276,13 @@ const inverseEdges = (colour) =>
   );
 const inverseFocusField = (edge, halo) =>
   `--${P}-focus-field-halo: 0 0 0 3px ${halo}; --${P}-focus-field: inset 0 0 0 1px ${edge}, 0 0 0 3px ${halo};`;
+/** The focus band of a control inside a selected item, as a share of paper in ink: 3:1 on the ink and on a paper face (a checked
+    switch) in both themes. The band of the theme is made for the page and is under 3:1 on the ink. */
+const INVERSE_FOCUS = 45;
+const inverseFocusRing = (colour) =>
+  `--${P}-color-focus-ring: ${colour}; --color-focus-ring: ${colour};`;
+/** The edge of a status tag without a fill (Badge outline). Its fill and text are set per tone in the selected utility. */
+const inverseOutlineEdge = (colour) => `--${P}-outline-edge: ${colour};`;
 
 const results = [];
 let failures = 0;
@@ -489,6 +496,8 @@ const inkMix = (weight) =>
   weight === 100
     ? `var(--${P}-color-text-inverse)`
     : `color-mix(in oklab, var(--${P}-color-text-inverse) ${weight}%, var(--${P}-color-surface-inverse))`;
+/** The lines inside a selected item in increased contrast. */
+const inverseMore = `${inverseEdges(inkMix(64))} ${inverseOutlineEdge(inkMix(64))} ${inverseFocusField(inkMix(64), inkMix(64))}`;
 const stop = (i) => `var(--${P}-color-category-${SPECTRUM[i - 1]})`;
 root.push(
   v(
@@ -1636,21 +1645,29 @@ ${FILLS.flatMap((f) =>
     ...NEUTRAL_FACES.map((u) => [u, inverseFillVar(f)]),
   ].map(([u, to]) => `  --${onVar(f, u)}: var(--${to});`),
 ).join('\n')}
-  /* A focused field inside marks itself with paper. The item keeps its own: an item that is a field lies on the page. */
-  & > * { ${inverseFocusField(inkMix(16), inkMix(16))} }
+  /* A status tag without a fill (Badge outline) has no colour that reads on the ink of both themes, so inside it takes the solid
+     of its tone and the text made for it. Outside, these names are not set and the tag keeps its own edge and text. */
+${TONE_NAMES.flatMap((tone) => [
+  `  --${P}-outline-${tone}-fill: var(--${P}-color-${tone}-solid);`,
+  `  --${P}-outline-${tone}-text: var(--${P}-color-${tone}-on);`,
+]).join('\n')}
+  ${inverseOutlineEdge('transparent')}
+  /* A focused control or field inside marks itself with paper. The item keeps its own: it lies on the page. */
+  & > * { ${inverseFocusRing(inkMix(INVERSE_FOCUS))} ${inverseFocusField(inkMix(16), inkMix(16))} }
   /* In increased contrast the edges of the theme are ink on ink here, so they turn to paper. */
   @media (forced-colors: none) {
-    @media (prefers-contrast: more) { & > * { ${inverseEdges(inkMix(64))} ${inverseFocusField(inkMix(64), inkMix(64))} } }
-    :where(:root[data-contrast="more"]) & > * { ${inverseEdges(inkMix(64))} ${inverseFocusField(inkMix(64), inkMix(64))} }
+    @media (prefers-contrast: more) { & > * { ${inverseMore} } }
+    :where(:root[data-contrast="more"]) & > * { ${inverseMore} }
   }
   /* The highlight can be as dark as the ink: focus on the item stands off it, and focus on a control inside is paper. So is the
      line around a neutral face, whose fill is the ink itself there, and GrayText is not made for ink: a disabled label is a mix
-     of paper into it. */
+     of paper into it. A checked control is filled with paper, so its focus line stands off it. */
   @media (forced-colors: active) {
     &, & * { forced-color-adjust: none; }
     &:focus-visible { outline-offset: 2px; }
     & * { --${P}-color-focus-ring: Canvas; --color-focus-ring: Canvas; }
-    & > * { ${inverseEdges('Canvas')} ${inverseFocusField('Canvas', 'Canvas')} --${P}-color-text-disabled: ${inkMix(64)}; --color-text-disabled: ${inkMix(64)}; }
+    & [aria-checked="true"]:focus-visible { outline-offset: 2px; }
+    & > * { ${inverseEdges('Canvas')} ${inverseOutlineEdge('Canvas')} ${inverseFocusField('Canvas', 'Canvas')} --${P}-color-text-disabled: ${inkMix(64)}; --color-text-disabled: ${inkMix(64)}; }
   }
 }
 /* High contrast, the part a token cannot carry (in forced colours the tokens themselves are system colours, caustic.css). Outside

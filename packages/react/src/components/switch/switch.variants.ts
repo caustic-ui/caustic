@@ -8,7 +8,8 @@ type SwitchVariantAxes = {
 };
 
 // tone sets the --tone-* slots the on state reads. neutral uses the unified matte charcoal surface-inverse emphasis;
-// the status tones colour the on state only.
+// the status tones colour the on state only. neutral reads the names a selected row inverts, so there the track is paper and
+// the thumb is ink.
 export const switchVariants: VariantFn<SwitchVariantAxes> = cva(
   [
     'group relative inline-flex shrink-0 items-center rounded-full bg-surface-muted p-2 shadow-[inset_0_0_0_1px_var(--cs-color-border)] transition-control',
@@ -21,7 +22,7 @@ export const switchVariants: VariantFn<SwitchVariantAxes> = cva(
     variants: {
       tone: {
         neutral:
-          '[--tone-solid:var(--cs-color-surface-inverse)] [--thumb-on:var(--cs-color-text-inverse)]',
+          '[--tone-solid:var(--color-surface-inverse)] [--thumb-on:var(--color-text-inverse)]',
         success:
           '[--tone-solid:var(--cs-color-success-solid)] [--thumb-on:var(--cs-color-control-thumb)]',
         warning:

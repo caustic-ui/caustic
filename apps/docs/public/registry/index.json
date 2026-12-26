@@ -610,7 +610,9 @@
       "files": [
         "components/code-diff/code-diff.tsx",
         "components/code-diff/code-diff.variants.ts",
-        "components/code-diff/index.ts"
+        "components/code-diff/index.ts",
+        "components/code-diff/split.ts",
+        "components/code-diff/use-split-layout.ts"
       ],
       "dependencies": {
         "class-variance-authority": "0.7.1"
