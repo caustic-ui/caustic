@@ -17,6 +17,7 @@ import { cssVars } from '../../lib/css-vars.ts';
 
 export interface FontAxis {
   tag: string;
+  /** Accessible name of the slider and the field of this axis ("Weight"); used as it is. */
   label: string;
   min: number;
   max: number;
@@ -88,7 +89,7 @@ export function FontOptions({
             </span>
             <Slider
               data-slot="font-options-axis-slider"
-              aria-label={`${a.label} axis`}
+              aria-label={a.label}
               min={a.min}
               max={a.max}
               step={1}
@@ -98,7 +99,7 @@ export function FontOptions({
             />
             <span data-slot="font-options-axis-field" className="flex w-axis-field-w">
               <NumberField
-                aria-label={`${a.label} axis`}
+                aria-label={a.label}
                 min={a.min}
                 max={a.max}
                 step={1}

@@ -29,7 +29,13 @@ export interface PaginationProps extends Omit<ComponentProps<'nav'>, 'defaultVal
   pageCount?: number;
   /** Page numbers shown on each side of the current page. */
   siblingCount?: number;
-  /** Prev and Next as chevron and word (text, default) or as square chevron-only buttons (icon). */
+  /** Accessible name of the previous button, and its word with stepLabel text. Default name "Previous page". */
+  previousLabel?: string;
+  /** Accessible name of the next button, and its word with stepLabel text. Default name "Next page". */
+  nextLabel?: string;
+  /** Accessible name of the other page numbers. Default "Page <n>". */
+  pageLabel?: (page: number) => string;
+  /** The previous and next buttons as square chevrons (icon, default), or with previousLabel and nextLabel written beside the chevron (text). A button without its label stays a chevron. */
   stepLabel?: 'text' | 'icon';
 }
 
@@ -68,14 +74,19 @@ const STEP_ICON_CLASS = {
   },
 } as const;
 
-/** Moves between pages of a long result: numbered pages with Prev/Next. */
+const defaultPageLabel = (page: number) => `Page ${page}`;
+
+/** Moves between pages of a long result: numbered pages between a previous and a next button. */
 export function Pagination({
   value,
   defaultValue = 1,
   onValueChange,
   pageCount,
   siblingCount = 1,
-  stepLabel = 'text',
+  previousLabel,
+  nextLabel,
+  pageLabel = defaultPageLabel,
+  stepLabel = 'icon',
   variant,
   radius,
   size,
@@ -92,9 +103,13 @@ export function Pagination({
   const page = Math.min(Math.max(current, 1), count);
   const go = (next: number) => setCurrent(Math.min(Math.max(next, 1), count));
   const button = cn(paginationButton({ variant, radius, size }));
-  const step = cn(button, paginationStepVariants({ stepLabel }));
-  const iconClass = STEP_ICON_CLASS[stepLabel][size ?? 'md'];
-  const words = stepLabel === 'text';
+  // Only a word the app gives is written; a step without one is the square chevron.
+  const previousWord = stepLabel === 'text' ? previousLabel : undefined;
+  const nextWord = stepLabel === 'text' ? nextLabel : undefined;
+  const stepClass = (word: string | undefined) =>
+    cn(button, paginationStepVariants({ stepLabel: word ? 'text' : 'icon' }));
+  const iconClass = (word: string | undefined) =>
+    STEP_ICON_CLASS[word ? 'text' : 'icon'][size ?? 'md'];
   return (
     <nav
       data-slot="pagination"
@@ -106,13 +121,13 @@ export function Pagination({
       <button
         type="button"
         data-slot="pagination-prev"
-        aria-label="Previous page"
+        aria-label={previousLabel ?? 'Previous page'}
         disabled={page <= 1}
-        className={step}
+        className={stepClass(previousWord)}
         onClick={() => go(page - 1)}
       >
-        <ChevronLeft className={iconClass} aria-hidden />
-        {words && 'Prev'}
+        <ChevronLeft className={iconClass(previousWord)} aria-hidden />
+        {previousWord}
       </button>
       {pageWindow(page, count, siblingCount).map((slot) =>
         typeof slot === 'number' ? (
@@ -122,7 +137,7 @@ export function Pagination({
             data-slot="pagination-page"
             className={button}
             aria-current={slot === page ? 'page' : undefined}
-            aria-label={slot === page ? undefined : `Page ${slot}`}
+            aria-label={slot === page ? undefined : pageLabel(slot)}
             onClick={() => go(slot)}
           >
             {slot}
@@ -141,13 +156,13 @@ export function Pagination({
       <button
         type="button"
         data-slot="pagination-next"
-        aria-label="Next page"
+        aria-label={nextLabel ?? 'Next page'}
         disabled={page >= count}
-        className={step}
+        className={stepClass(nextWord)}
         onClick={() => go(page + 1)}
       >
-        {words && 'Next'}
-        <ChevronRight className={iconClass} aria-hidden />
+        {nextWord}
+        <ChevronRight className={iconClass(nextWord)} aria-hidden />
       </button>
     </nav>
   );

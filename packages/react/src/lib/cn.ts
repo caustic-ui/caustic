@@ -21,11 +21,15 @@ const twMerge = extendTailwindMerge<'surface-inset'>({
     },
     classGroups: {
       duration: [{ duration: scales.duration }],
-      // Two-axis space roles (p-cell, px-cell, py-cell) are padding utilities with no spacing value: p-cell then px-16
-      // keeps both (px wins), px-16 then p-cell keeps only p-cell.
+      // Two-axis space roles (p-cell, px-cell, pb-cell …) are padding utilities with no spacing value: p-cell then px-16
+      // keeps both (px wins), px-16 then p-cell keeps only p-cell. They have no pl- or pr- form.
       p: [{ p: scales.twoAxisInsets }],
       px: [{ px: scales.twoAxisInsets }],
       py: [{ py: scales.twoAxisInsets }],
+      pt: [{ pt: scales.twoAxisInsets }],
+      pb: [{ pb: scales.twoAxisInsets }],
+      ps: [{ ps: scales.twoAxisInsets }],
+      pe: [{ pe: scales.twoAxisInsets }],
       // surface-inset-16 then surface-inset-24 keeps the last: a surface has one inset.
       'surface-inset': [{ 'surface-inset': scales.surfaceInsets }],
     },

@@ -3,18 +3,32 @@ import { defineEntry, type CatalogEntryInput } from '../../schema/catalog.schema
 export const entry: CatalogEntryInput = defineEntry({
   id: 'popover',
   intent:
-    'A floating panel anchored to an element, with an optional title and close button: compact controls on press.',
-  keywords: ['flyout', 'popup', 'callout', 'dropdown panel', 'peek'],
+    'A floating panel anchored to an element, with an optional title and close button: compact controls or help on press.',
+  keywords: [
+    'flyout',
+    'popup',
+    'callout',
+    'dropdown panel',
+    'peek',
+    'info icon',
+    'info tip',
+    'help button',
+    'explain a setting',
+    'what is this',
+  ],
   pairs: ['button', 'icon-button', 'number-field', 'color-picker'],
   consider: [
     { id: 'dialog', when: 'the panel asks for a blocking decision' },
     { id: 'menu', when: 'the panel is a list of actions' },
-    { id: 'tooltip', when: 'it only names an icon control or shows its shortcut' },
+    {
+      id: 'tooltip',
+      when: 'it only names an icon control, shows its shortcut or adds a hint that nobody needs to finish the task',
+    },
   ],
   guidance: [
     'Give it a title (and showClose with closeLabel) when it holds controls; a tooltip is the compact hint, a popover is a panel you can operate.',
     'Width comes from size, not content; lay out the inner grid or rows yourself.',
-    'A hover preview is a Tooltip; a popover always opens on press.',
+    'It opens on press, so touch users can read it: hang help from an info IconButton. An extra hint is a Tooltip; text that everyone needs stays visible.',
   ],
   category: 'overlay',
   labelRequired: true,
@@ -51,6 +65,7 @@ export const entry: CatalogEntryInput = defineEntry({
     pointer: ['pressing the anchor toggles the panel; pressing outside closes it'],
     a11yNotes: [
       'The anchor has aria-haspopup="dialog" and aria-expanded; the panel is role="dialog" labelled by its title (or aria-label).',
+      'For help on an info button, give the IconButton a label ("About retention") and the panel the same aria-label, because it has no title.',
       'The arrow is aria-hidden and has no hit area.',
     ],
   },

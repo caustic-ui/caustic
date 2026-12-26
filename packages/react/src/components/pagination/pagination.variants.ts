@@ -48,12 +48,15 @@ export const paginationButton: VariantFn<PaginationButtonVariantAxes> = cva(
 
 type PaginationStepVariantAxes = { stepLabel?: 'text' | 'icon' };
 
-/** Prev and Next (owner 2026-10-28, proposal A as an option): text (default) = chevron and word; icon = the chevron alone in a
- *  square button as tall as the page buttons (the aria-label keeps the name). */
-export const paginationStepVariants: VariantFn<PaginationStepVariantAxes> = cva('', {
-  variants: { stepLabel: { text: '', icon: 'aspect-square px-0' } },
-  defaultVariants: { stepLabel: 'text' },
-});
+/** The previous and next buttons: icon (default) = the chevron alone in a square button as tall as the page buttons (the
+ *  aria-label keeps the name); text = chevron and word. The chevrons point outward in a right-to-left page too. */
+export const paginationStepVariants: VariantFn<PaginationStepVariantAxes> = cva(
+  '[&_svg]:rtl:-scale-x-100',
+  {
+    variants: { stepLabel: { text: '', icon: 'aspect-square px-0' } },
+    defaultVariants: { stepLabel: 'icon' },
+  },
+);
 
 type PaginationGapVariantAxes = { size?: 'xs' | 'sm' | 'md' | 'lg' };
 

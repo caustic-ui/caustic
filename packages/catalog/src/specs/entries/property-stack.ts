@@ -48,7 +48,7 @@ export const entry: CatalogEntryInput = defineEntry({
     readOnly:
       'true makes the whole stack read-only. A record keyed by item id makes those rows read-only.',
     labels:
-      'All accessible names and text come from here. The library ships no English defaults. list names the row list ("Fill layers", "Effects"). The row action labels are a stem that the row name is appended to ("Hide" gives "Hide Linear"), or a builder (n => "Hide " + n). styles and add name the header buttons ("Styles", "Add fill"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button.',
+      'All accessible names and text come from here. Only controls that would have no name keep an English default: color ("Linear color"), styles, replaceAll, opacity and detailClose. color names the swatch of a paint row. list names the row list ("Fill layers", "Effects"). The row action labels are a stem that the row name is appended to ("Hide" gives "Hide Linear"), or a builder (n => "Hide " + n). styles and add name the header buttons ("Styles", "Add fill"), and add is drawn only while it is set. mixedPaints is the mixed summary text, and replaceAll names its Replace all button. opacity is the aria-label of the paint opacity field, and mixed is its placeholder while the value is mixed. detailClose names the popover close button.',
     invalid:
       'A record keyed by item id. Set an item to true to mark its opacity field invalid (aria-invalid, data-invalid, danger edge). Your code sets it.',
     describedBy:

@@ -22,6 +22,7 @@ import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import { usePortalContainer } from '../../lib/portal-container.ts';
 import { defined } from '../../lib/defined.ts';
+import { ANCHOR_GAP } from '../../lib/floating.ts';
 import type { Size } from '../../lib/common-props.ts';
 import type { FieldVariant } from '../../lib/field-face.ts';
 import type { Variants } from 'motion/react';
@@ -289,7 +290,13 @@ export function Select({
             {/* forceMount keeps the content mounted while the exit plays. AnimatePresence removes it when the exit ends. */}
             <AnimatePresence>
               {isOpen && (
-                <RS.Content key="select" forceMount asChild position="popper" sideOffset={8}>
+                <RS.Content
+                  key="select"
+                  forceMount
+                  asChild
+                  position="popper"
+                  sideOffset={ANCHOR_GAP}
+                >
                   <motion.div
                     data-slot="select"
                     variants={listboxVariantsOf(reduced)}

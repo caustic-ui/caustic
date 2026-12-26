@@ -99,7 +99,7 @@ export const CHECK_RULES: CheckRule[] = [
     scope: 'design-system',
     description: 'A className utility that the Caustic theme does not produce.',
     catches:
-      'a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-card` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries).',
+      'a `className` utility that the Caustic theme does not produce: `bg-red-500`, `text-gray-600`, `text-sm`, `shadow-2xl`, `shadow-card`, `md:p-card` (Tailwind default `sm:`/`md:`/`lg:`/`xl:`/`2xl:` breakpoints are removed; Caustic exposes semantic `compact:`/`medium:`/`wide:` breakpoints and `@container` queries). So does a two-axis space role on a padding it has no utility for: `pl-cell` is `ps-cell`, `pr-bar` is `pe-bar`.',
     why: "The Caustic theme replaces Tailwind's palette and scales. An unknown utility either compiles to nothing or bypasses the tokens, so the screen drifts from the system and breaks in the other theme.",
     fix: 'Use the token utility for the same job: `bg-danger-solid`, a space role such as `p-card` or `gap-header-body`, `text-text-secondary`, `text-small`, `shadow-md`. `npx @caustic-ui/cli tokens <group>` lists what exists. If no token fits, use the nearest one rather than a literal.',
   },
@@ -361,7 +361,7 @@ export const CHECK_RULES: CheckRule[] = [
     catches:
       'a raw numeric step on `gap-*`, `gap-x-*`, `gap-y-*` or any padding (`p-*`, `px-*`, `py-*`, `pt-*` …) in files that use Caustic. Zero, the hairline steps up to two pixels (`gap-px`) and the off-ladder steps that `layout-polar-ladder` reports pass. Margins pass here; `layout-sibling-margin` covers them.',
     why: 'A raw step is named by its size, so it stays the same in every theme and density and says nothing about what the space is for. A role names the relationship (`gap-fields` between fields, `p-dialog` inside a dialog), and the theme sizes it.',
-    fix: 'Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.',
+    fix: 'Name the relationship the space shows and use its role. The message lists the roles of the fitting kind whose default size is the same as the step, as candidates only: take one only if it names this relationship, never because the size matches. A two-axis role (`cell`, `bar`, `bubble`) is a candidate by its block size on `py-*`, `pt-*` and `pb-*`, and by its inline size on `px-*`, `ps-*` and `pe-*`. `anchor-popup` is never a candidate: it is the offset of a floating box, not a gap between siblings. If no role names it, keep the raw step. `npx @caustic-ui/cli grammar` lists every role.',
   },
   {
     id: 'space-surface-inset',

@@ -26,6 +26,15 @@ export interface OklchValue {
 /** The rows the editor shows: OKLCH channels, HSL channels, or one hex field. The value is OKLCH in every space. */
 type ChannelSpace = 'oklch' | 'hsl' | 'hex';
 
+/** Accessible names of the channel sliders and their fields, and of the hex field. */
+export interface ChannelSliderLabels {
+  lightness: string;
+  chroma: string;
+  hue: string;
+  saturation: string;
+  hex: string;
+}
+
 export interface ChannelSliderProps extends Omit<
   ComponentProps<'div'>,
   'onChange' | 'defaultValue'
@@ -43,6 +52,8 @@ export interface ChannelSliderProps extends Omit<
   spaces?: ChannelSpace[];
   /** Accessible name of the space switch. */
   spaceLabel?: string;
+  /** Accessible names of the rows; a key left out keeps its English default (Lightness, Chroma, Hue, Saturation, Hex). */
+  labels?: Partial<ChannelSliderLabels>;
   /** Footnote under the rows. */
   note?: ReactNode;
   disabled?: boolean;
@@ -52,6 +63,13 @@ export interface ChannelSliderProps extends Omit<
   size?: Exclude<Size, 'xl'>;
 }
 
+const DEFAULT_LABELS: ChannelSliderLabels = {
+  lightness: 'Lightness',
+  chroma: 'Chroma',
+  hue: 'Hue',
+  saturation: 'Saturation',
+  hex: 'Hex',
+};
 const DEFAULT: OklchValue = { l: 0.66, c: 0.17, h: 42 };
 const MAX_C = 0.37;
 /** The value field beside each row: the sm field (32), as the hex field and the readout of the editor. */
@@ -139,6 +157,7 @@ export function ChannelSlider({
   onSpaceChange,
   spaces = SPACES,
   spaceLabel = 'Color space',
+  labels,
   note,
   disabled = false,
   variant,
@@ -156,6 +175,7 @@ export function ChannelSlider({
     defaultValue: defaultSpace,
     onChange: onSpaceChange,
   });
+  const names = { ...DEFAULT_LABELS, ...labels };
   const swatch = color(round(v.l, 2), round(v.c, 2), Math.round(v.h));
   const rgb = oklchToRgb(v);
   const hex = rgbToHex(rgb);
@@ -244,7 +264,7 @@ export function ChannelSlider({
             <ColorTrackSlider
               field={FIELD}
               label="L"
-              aria-label="Lightness"
+              aria-label={names.lightness}
               unit="%"
               {...defined({ size })}
               disabled={disabled}
@@ -258,7 +278,7 @@ export function ChannelSlider({
             <ColorTrackSlider
               field={FIELD}
               label="C"
-              aria-label="Chroma"
+              aria-label={names.chroma}
               {...defined({ size })}
               disabled={disabled}
               thumbColor={swatch}
@@ -272,7 +292,7 @@ export function ChannelSlider({
             <ColorTrackSlider
               field={FIELD}
               label="H"
-              aria-label="Hue"
+              aria-label={names.hue}
               unit="°"
               {...defined({ size })}
               disabled={disabled}
@@ -290,7 +310,7 @@ export function ChannelSlider({
             <ColorTrackSlider
               field={FIELD}
               label="H"
-              aria-label="Hue"
+              aria-label={names.hue}
               unit="°"
               {...defined({ size })}
               disabled={disabled}
@@ -304,7 +324,7 @@ export function ChannelSlider({
             <ColorTrackSlider
               field={FIELD}
               label="S"
-              aria-label="Saturation"
+              aria-label={names.saturation}
               unit="%"
               {...defined({ size })}
               disabled={disabled}
@@ -318,7 +338,7 @@ export function ChannelSlider({
             <ColorTrackSlider
               field={FIELD}
               label="L"
-              aria-label="Lightness"
+              aria-label={names.lightness}
               unit="%"
               {...defined({ size })}
               disabled={disabled}
@@ -334,7 +354,7 @@ export function ChannelSlider({
         {mode === 'hex' && (
           <div data-slot="channel-slider-hex" className="flex items-center gap-10">
             <Input
-              aria-label="Hex"
+              aria-label={names.hex}
               prefix="#"
               size="sm"
               variant="outline"

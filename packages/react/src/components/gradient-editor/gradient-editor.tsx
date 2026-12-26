@@ -885,6 +885,7 @@ export function GradientEditor({
           onKeyDownCapture={(e) => {
             if (isReadOnly('stopPosition') && gestureKeys.has(e.key)) e.stopPropagation();
           }}
+          aria-label={labels.stops}
           stopLabel={labels.stop}
           stops={stopsMixed ? [] : stops}
           selected={sel}

@@ -502,7 +502,7 @@ root.push(
 
 // A space role points at the surface padding it reuses, else at the size step (gap-xs … gap-5xl) with its value,
 // else at the raw step (0, 2, 20 and 28 have no size step). An alias points at its target role; a two-axis role
-// (cell, bubble) gets one variable per axis, read by its p-/px-/py- utilities; a ratio role takes its default value.
+// (cell, bubble) gets one variable per axis, read by its padding utilities; a ratio role takes its default value.
 function spaceStepValue(px) {
   const step = Object.entries(T.spaceSemantic).find(([k, n]) => k.startsWith('gap-') && n === px);
   if (step) return `var(--${P}-${step[0]})`;
@@ -1558,8 +1558,12 @@ function tailwindTheme() {
     '  @keyframes cs-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1); } }',
   );
   L.push('}', '');
-  // Two-axis space roles: one name, the utility picks the axis (p-cell is y then x, px-cell and py-cell one axis).
-  L.push('/* Two-axis space roles: p-, px- and py- utilities over --cs-space-<role>-x and -y */');
+  // Two-axis space roles: one name, the utility picks the axis (p-cell is y then x, px-cell and py-cell one axis, pt-, pb-,
+  // ps- and pe-cell one side). Tailwind sorts utilities by property, so one side wins over an axis and an axis over p-. There
+  // is no pl- or pr-: ps- and pe- are the same sides and also turn with the text direction.
+  L.push(
+    '/* Two-axis space roles: p-, px-, py-, pt-, pb-, ps- and pe- utilities over --cs-space-<role>-x and -y */',
+  );
   for (const role of twoAxisRoles) {
     const x = `var(--${P}-space-${role}-x)`;
     const y = `var(--${P}-space-${role}-y)`;
@@ -1567,6 +1571,10 @@ function tailwindTheme() {
       `@utility p-${role} { padding: ${y} ${x}; }`,
       `@utility px-${role} { padding-inline: ${x}; }`,
       `@utility py-${role} { padding-block: ${y}; }`,
+      `@utility pt-${role} { padding-top: ${y}; }`,
+      `@utility pb-${role} { padding-bottom: ${y}; }`,
+      `@utility ps-${role} { padding-inline-start: ${x}; }`,
+      `@utility pe-${role} { padding-inline-end: ${x}; }`,
     );
   }
   L.push(
@@ -1803,7 +1811,7 @@ function twMergeScales() {
     animate: names('animate'),
     // font-emphasis: without it tailwind-merge reads the name as a font family and drops font-ui beside it.
     fontWeight: Object.keys(T.weight),
-    // p-cell, px-cell, py-cell: padding utilities with no spacing value, merged as p, px and py.
+    // p-cell, px-cell, pb-cell …: padding utilities with no spacing value, merged as p, px, pb and so on.
     twoAxisInsets: twoAxisRoles,
     // surface-inset-<px>: one surface states one inset, the last one wins.
     surfaceInsets: T.surfaceInsets.map(String),

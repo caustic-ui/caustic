@@ -488,7 +488,7 @@ export const fixture: Fixture = defineFixture({
             actions={tray()}
           />
         </List>
-        <List heading="Hover" rowActions="hover">
+        <List heading="Hover" rowActions="hover" rowActionsLabel="Row actions">
           <ListRow title="tokens.css" description="112 lines" actions={tools} />
           <ListRow title="PricingCard.tsx" description="48 lines" actions={tools} />
         </List>

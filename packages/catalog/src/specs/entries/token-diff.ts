@@ -13,6 +13,8 @@ export const entry: CatalogEntryInput = defineEntry({
   jobs: ['show-diff'],
   props: {
     rows: '{ name: string; from: string; to: string }[].',
+    changeLabel:
+      'Accessible name of a row, from the row. Unset, "<name> changed from <from> to <to>".',
     variant: 'Look of the values (see variants).',
     radius: 'Value corner by radius token.',
     size: 'Mono type and row gap: mono-sm 2px, mono-md 4px, mono-relaxed 4px, mono-lg 6px for xs, sm, md, lg. The default size is md.',
@@ -25,7 +27,7 @@ export const entry: CatalogEntryInput = defineEntry({
   docs: {
     pointer: ['read-only'],
     a11yNotes: [
-      'The change is stated in the row aria-label ("changed from 12 to 20"); del and ins carry the removed / added semantics, so the colors are not the only signal.',
+      'The change is stated in the row aria-label (changeLabel, by default "changed from 12 to 20"); del and ins carry the removed / added semantics, so the colors are not the only signal.',
       'text-text-tertiary is used for the decorative arrow (not the disabled colour: nothing here is disabled).',
     ],
   },

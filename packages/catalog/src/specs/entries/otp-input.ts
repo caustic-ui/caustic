@@ -30,6 +30,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'Cell face. soft (default) = recessed bg-bg-sunken cells; outline = matte surface squircle with a quiet 1px border. Invalid swaps the edge to danger.',
     radius: 'Corner radius of every cell by radius token. Default md. The root is a bare row.',
     size: 'Cell box and type: xs 32 × 40 (mono), sm 40 × 48 (mono-md), md 44 × 52 (mono-lg), lg 48 × 64 (mono-lg).',
+    'aria-label': 'Accessible name of the group of cells. Default "Verification code".',
     cellLabel:
       'aria-label of each cell from its 0-based index and the length, so it can be translated. Default `Digit ${index + 1}`.',
     length: 'Number of cells.',

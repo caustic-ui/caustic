@@ -32,6 +32,10 @@ export const entry: CatalogEntryInput = defineEntry({
       'Danger edge (danger-edge); also taken from an enclosing Field with an error. Dropped while disabled.',
     disabled:
       'Disables the control and the remove buttons; disabled face, edge and text. The tags take text-disabled and a border-subtle edge, the remove glyph included.',
+    removeLabel:
+      'Accessible name of the remove button of a tag; the tag is appended. Default "Remove".',
+    addedLabel: 'Live message after tags are added, from the list of added tags.',
+    removedLabel: 'Live message after a tag is removed, from the tag.',
     variant: 'Field face (see variants).',
     radius: 'Field corner by radius token.',
     gap: 'Space between the tags (see variants).',
@@ -61,7 +65,7 @@ export const entry: CatalogEntryInput = defineEntry({
     a11yNotes: [
       'Wrap in Field; the Field label targets the control (htmlFor).',
       'The Chip remove button is 16px (below 24px); Backspace gives an equivalent keyboard path.',
-      'Announce additions and removals politely (aria-live region), for example "pricing added".',
+      'Additions and removals are announced politely (aria-live region), by default "pricing added" and "pricing removed"; addedLabel and removedLabel set the text.',
     ],
   },
 });

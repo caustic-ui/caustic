@@ -3,7 +3,8 @@
 // packages/ir/src/foundation/tokens.mjs and the gateway selftest runs them on bad tables to prove each one fails.
 //
 // A name has one of four shapes, built only from the words below:
-// - singular `card`: the inside of that thing (an inset, p-card);
+// - singular `card`: the inside of that thing (an inset, p-card). A thing named with two words is one entry in the list
+//   (`tool-row`, `code-body`), so it is singular and never read as A-B;
 // - plural `cards`: the space between equals (gap-cards);
 // - `A-B` `icon-text`: the space between two different parts, A before B in reading order (gap-icon-text);
 // - `<part>-items` `header-items`: the space between the mixed items inside one part (gap-header-items).
@@ -33,7 +34,10 @@ export const SPACE_WORDS: readonly SpaceWord[] = [
   { word: 'header', order: 50, meaning: 'Header of a surface.' },
   { word: 'body', order: 51, meaning: 'Body of a surface.' },
   { word: 'footer', order: 52, meaning: 'Footer of a surface.' },
+  { word: 'anchor', order: 60, meaning: 'Control or text a floating box belongs to.' },
+  { word: 'popup', order: 61, meaning: 'Box that floats beside its anchor.' },
   { word: 'block', order: null, meaning: 'A content block inside a body.' },
+  { word: 'code-body', order: null, meaning: 'Lines of a code or diff block, without its header.' },
   { word: 'chip', order: null, meaning: 'Chip or badge.' },
   { word: 'button', order: null, meaning: 'Button.' },
   { word: 'icon-button', order: null, meaning: 'Icon-only button.' },
@@ -70,6 +74,12 @@ export const SPACE_WORDS: readonly SpaceWord[] = [
 
 /** The only modifiers: `-sm` (a smaller value of the same relationship) and `-side` (side by side, not stacked). */
 export const SPACE_ROLE_MODIFIERS: readonly string[] = ['sm', 'side'];
+
+/**
+ * Gap roles that place a floating box (`sideOffset`) and do not space siblings. They are gaps by name and size, but nothing
+ * may offer them as a `gap-*`: not the raw step rule of `caustic check`, not the list of gaps agents get.
+ */
+export const FLOATING_SPACE_ROLES: readonly string[] = ['anchor-popup'];
 
 export type SpaceRoleShape = 'singular' | 'plural' | 'pair' | 'items';
 

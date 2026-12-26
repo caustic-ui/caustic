@@ -1400,23 +1400,6 @@
       ]
     },
     {
-      "id": "info-tip",
-      "kind": "component",
-      "title": "info-tip",
-      "files": [
-        "components/info-tip/index.ts",
-        "components/info-tip/info-tip.tsx"
-      ],
-      "dependencies": {},
-      "registryDependencies": [
-        "icon-button",
-        "icons",
-        "lib-cn",
-        "lib-region-focus",
-        "popover"
-      ]
-    },
-    {
       "id": "input",
       "kind": "component",
       "title": "input",
@@ -1677,7 +1660,9 @@
         "lib/floating.ts"
       ],
       "dependencies": {},
-      "registryDependencies": []
+      "registryDependencies": [
+        "lib-common-props.generated"
+      ]
     },
     {
       "id": "lib-focusable",
@@ -2511,6 +2496,7 @@
         "lib-defined",
         "lib-emphasis.generated",
         "lib-field-face",
+        "lib-floating",
         "lib-merge-refs",
         "lib-motion",
         "lib-motion-presets",

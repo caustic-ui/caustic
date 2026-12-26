@@ -192,4 +192,9 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'labels.stops names the strip',
+    steps: [],
+    expect: [{ slot: 'strip', attr: { 'aria-label': 'Stops' } }],
+  },
 ] satisfies Scenario[];

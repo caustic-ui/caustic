@@ -28,6 +28,12 @@ export const entry: CatalogEntryInput = defineEntry({
       'Rows: { id, name, status: "uploading" | "done" | "warning" | "error", progress?: number (0–100), description?: ReactNode, icon?: ReactNode }.',
     label: 'Text before the accent "browse" word.',
     browseLabel: 'The accent word.',
+    uploadingLabel:
+      'Accessible name of the progress bar of a row: (name) => string. Defaults to "Uploading <name>".',
+    cancelLabel:
+      'Accessible name of the row action while the file uploads. Defaults to "Cancel upload".',
+    removeLabel:
+      'Row action of a finished or failed file: an accessible name, and the text of the button on a failed row. Defaults to "Remove".',
     hint: 'Allowed formats and maximum size, written inside the dropzone.',
     accept: 'Native accept list for the picker.',
     multiple: 'Allow several files.',

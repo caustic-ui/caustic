@@ -34,6 +34,10 @@ export function without(
   return Object.fromEntries(Object.entries(props).filter(([key]) => !keys.includes(key)));
 }
 
+/** A label function as a scenario gives it: props are JSON there, so it arrives as a text where `{value}` stands for the argument. */
+export const labelFrom = (text: unknown): ((value: string | number) => string) | undefined =>
+  typeof text === 'string' ? (value) => text.replaceAll('{value}', String(value)) : undefined;
+
 /** The revealOn prop as a fixture receives it, for a fixture that routes it to one part; anything else is no signal. */
 export function revealOnOf(value: unknown): RevealOn | undefined {
   return value === 'attention' || value === 'navigate' ? value : undefined;

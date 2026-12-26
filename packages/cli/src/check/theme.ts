@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { closest, defined, distance } from './text.ts';
-import { PALETTE, splitVariants, utilityRoot } from './classes.ts';
+import { PALETTE, splitVariants, twoAxisPadding, utilityRoot } from './classes.ts';
 
 const TONE_OF_HUE: Record<string, string> = {
   red: 'danger',
@@ -230,6 +230,12 @@ async function build(stylesPath: string): Promise<Theme> {
         (n) => n.startsWith(root + '-') && utilityRoot(n)?.root === root,
       );
       let value = r?.value ?? bare.slice(root.length + 1);
+      // pl-cell and pr-cell: a two-axis role names its sides by the text direction.
+      const logical = root === 'pl' ? 'ps' : root === 'pr' ? 'pe' : undefined;
+      if (logical !== undefined && twoAxisPadding(root, value) !== undefined) {
+        const side = `${logical}-${value}`;
+        if (compiles(side)) return [prefix + (important ? '!' : '') + side];
+      }
       // A Tailwind palette colour maps to the semantic family it usually means (red-500 → danger).
       const hue = value.match(PALETTE)?.[1];
       const mapped = hue ? TONE_OF_HUE[hue] : undefined;

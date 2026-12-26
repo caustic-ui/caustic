@@ -409,4 +409,16 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'the hover actions are no group without a label',
+    props: { rowActions: 'hover' },
+    steps: [],
+    expect: [{ slot: 'tools', attr: { role: null, 'aria-label': null } }],
+  },
+  {
+    name: 'rowActionsLabel names the group of hover actions',
+    props: { rowActions: 'hover', rowActionsLabel: 'Aktionen' },
+    steps: [],
+    expect: [{ slot: 'tools', attr: { role: 'group', 'aria-label': 'Aktionen' } }],
+  },
 ] satisfies Scenario[];

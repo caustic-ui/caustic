@@ -131,6 +131,8 @@ async function check(
     if (got !== ex.text)
       problems.push(`text of slot ${ex.slot ?? 'root'} is "${got}", expected "${ex.text}"`);
   }
+  if (ex.named !== undefined && (await page.getByLabel(ex.named, { exact: true }).count()) === 0)
+    problems.push(`no element is named "${ex.named}"`);
   if (ex.focused) {
     const focused = await (
       await locateSlot(page, id, ex.focused)

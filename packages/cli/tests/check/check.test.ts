@@ -58,6 +58,9 @@ void describe('caustic check', () => {
       '6:leading-tight',
       '7:md:p-16',
       '8:bg-surfase-muted',
+      // A two-axis role has pt-, pb-, ps- and pe-, but no pl- or pr-: line 9 passes. `top-bar` on line 5 is the app's own.
+      '10:pl-cell',
+      '10:compact:pr-bar',
     ]);
     const tp = fs.find((f) => f.snippet === 'text-inverse');
     const surfase = fs.find((f) => f.snippet === 'bg-surfase-muted');
@@ -66,6 +69,9 @@ void describe('caustic check', () => {
     assert.match(tp.fix, /text-text-inverse/);
     assert.match(surfase.fix, /bg-surface-muted/);
     assert.match(padding.message, /"md:" variant/);
+    const fixOf = (snippet: string) => fs.find((f) => f.snippet === snippet)?.fix;
+    assert.equal(fixOf('pl-cell'), 'Nearest token utilities: ps-cell.');
+    assert.equal(fixOf('compact:pr-bar'), 'Nearest token utilities: compact:pe-bar.');
     assert.equal(
       tp.docs,
       'https://github.com/caustic-ui/caustic/blob/main/packages/catalog/skills/caustic/reference/check.md#token-unknown-class',
@@ -731,10 +737,15 @@ void describe('caustic check', () => {
         '7:advisory:md:gap-8',
         '11:advisory:px-16',
         '11:advisory:py-8',
+        '12:advisory:pt-8',
+        '12:advisory:pb-12',
+        '12:advisory:ps-16',
+        '12:advisory:pe-16',
+        '12:advisory:pl-16',
       ],
     );
     // Candidates come from the role table: every role of the fitting kind whose default equals the step, and no other.
-    // A two-axis role is a candidate per axis (px, py) and never for a uniform or one-side padding.
+    // A two-axis role is a candidate by the size of the axis (px, ps, pe or py, pt, pb), never for p-, pl- or pr-.
     for (const f of fs) {
       const px = Number(/-(\d+)$/.exec(f.snippet)?.[1]);
       const prefix = prefixOf(f.snippet);
@@ -742,13 +753,16 @@ void describe('caustic check', () => {
       const expected = SPACE_ROLES.filter((role) => {
         const scale = SPACE_ROLE_SCALE[role];
         const size =
-          scale.y === undefined || prefix === 'px'
+          scale.y === undefined || ['px', 'ps', 'pe'].includes(prefix)
             ? scale.default
-            : prefix === 'py'
+            : ['py', 'pt', 'pb'].includes(prefix)
               ? scale.y.default
               : undefined;
+        // anchor-popup places a floating box, so it is no answer for a gap or a padding of the same size.
         return (
-          size === px && (kind === undefined || scale.kind !== (kind === 'gap' ? 'inset' : 'gap'))
+          role !== 'anchor-popup' &&
+          size === px &&
+          (kind === undefined || scale.kind !== (kind === 'gap' ? 'inset' : 'gap'))
         );
       }).map((role) => `${prefix}-${role}`);
       assert.deepEqual(candidates(f), expected, f.snippet);
@@ -758,6 +772,11 @@ void describe('caustic check', () => {
     assert.ok(!candidates(fs[1]).includes('p-cell'), 'p-16 is not the 8/16 cell inset');
     assert.ok(candidates(fs[6]).includes('px-cell'), 'px-16 can be a cell');
     assert.ok(candidates(fs[7]).includes('py-cell'), 'py-8 can be a cell');
+    assert.ok(candidates(fs[7]).includes('py-code-body'), 'py-8 can be a code body');
+    assert.ok(candidates(fs[8]).includes('pt-cell'), 'pt-8 can be a cell');
+    assert.ok(candidates(fs[9]).includes('pb-bar'), 'pb-12 can be a bar');
+    assert.ok(candidates(fs[10]).includes('ps-cell'), 'ps-16 can be a cell');
+    assert.ok(!candidates(fs[12]).includes('pl-cell'), 'pl-cell does not exist');
     const none = await findings('no-caustic.tsx', {
       rules: ['space-raw-step', 'space-role-misuse'],
     });

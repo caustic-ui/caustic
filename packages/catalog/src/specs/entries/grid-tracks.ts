@@ -19,7 +19,8 @@ export const entry: CatalogEntryInput = defineEntry({
   props: {
     tracks: 'Controlled tracks. size is null for auto.',
     defaultTracks: 'Uncontrolled initial tracks; unset starts as 1fr, 240px, Auto.',
-    heading: 'Optional heading above the list.',
+    heading: 'Optional heading above the list; it also names the group.',
+    'aria-label': 'Accessible name of the group when there is no heading, or instead of it.',
     footer:
       'Layout space under the list for your own action, such as a Button "Add column". The component draws no add action.',
     trackLabel:

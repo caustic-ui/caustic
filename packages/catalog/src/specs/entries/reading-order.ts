@@ -29,6 +29,10 @@ export const entry: CatalogEntryInput = defineEntry({
     order: 'Controlled order: the item ids from first to last.',
     defaultOrder: 'Uncontrolled initial order. Defaults to the order of the children.',
     'aria-label': 'Accessible name of the list.',
+    instructions:
+      'Hidden instruction the rows are described by. Unset, it lists the keys in English.',
+    announce:
+      'Builds the live message from an event: type (picked, moved, dropped or cancelled), title, position (1-based) and size. Unset, an English sentence. A function written for List fits here too.',
     itemId:
       'ReadingOrderItem prop. Stable identity (order array, announcements); rendered as data-item-id.',
     children: 'ReadingOrderItem prop. Element description.',
@@ -62,8 +66,8 @@ export const entry: CatalogEntryInput = defineEntry({
       'releasing over another row drops there and reports onReorder; releasing outside the list cancels',
     ],
     a11yNotes: [
-      'Dragging is never the only way: every row is a real button; aria-pressed while picked up; aria-describedby points to a hidden instruction ("Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel").',
-      'The live region announces "Picked up Plan name, position 1 of 5", "Moved to position 2 of 5", "Dropped at position 2 of 5" and "Cancelled, back at position 1 of 5".',
+      'Dragging is never the only way: every row is a real button; aria-pressed while picked up; aria-describedby points to a hidden instruction (instructions; by default "Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel").',
+      'The live region reads the text of announce, by default "Picked up Plan name, position 1 of 5", "Moved to position 2 of 5", "Dropped at position 2 of 5" and "Cancelled, back at position 1 of 5".',
       'The warning is text ("Reads after price") in a Badge, not only the tinted number.',
       'The list is an ordered list: the number is also the position for assistive technology; the visual badge is decorative (aria-hidden).',
     ],

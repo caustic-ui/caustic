@@ -101,7 +101,6 @@ const WITHOUT_JOBS: readonly { why: string; ids: readonly string[] }[] = [
     why: 'wraps or serves another component, which does the job',
     ids: [
       'field',
-      'info-tip',
       'kbd',
       'picker-trigger',
       'settings-list',

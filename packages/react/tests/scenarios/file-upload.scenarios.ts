@@ -82,6 +82,39 @@ export const scenarios = [
       {
         visible: 'item-progress',
       },
+      { slot: 'item-progress', attr: { 'aria-label': 'Uploading hero-photo.avif' } },
+      { slot: 'item-action', attr: { 'aria-label': 'Cancel upload' } },
     ],
+  },
+  {
+    name: 'an uploading row takes its names from the props',
+    props: {
+      status: 'uploading',
+      uploadingLabel: '{value} wird hochgeladen',
+      cancelLabel: 'Abbrechen',
+    },
+    steps: [],
+    expect: [
+      { slot: 'item-progress', attr: { 'aria-label': 'hero-photo.avif wird hochgeladen' } },
+      { slot: 'item-action', attr: { 'aria-label': 'Abbrechen' } },
+    ],
+  },
+  {
+    name: 'a failed row has a Remove button by default',
+    props: { status: 'error' },
+    steps: [],
+    expect: [{ slot: 'item-action', text: 'Remove' }],
+  },
+  {
+    name: 'removeLabel is the text of the button on a failed row',
+    props: { status: 'error', removeLabel: 'Entfernen' },
+    steps: [],
+    expect: [{ slot: 'item-action', text: 'Entfernen' }],
+  },
+  {
+    name: 'removeLabel names the icon button of a finished row',
+    props: { status: 'done', removeLabel: 'Entfernen' },
+    steps: [],
+    expect: [{ slot: 'item-action', attr: { 'aria-label': 'Entfernen' } }],
   },
 ] satisfies Scenario[];

@@ -117,6 +117,11 @@ export interface NavListGroupProps extends Omit<ComponentProps<'ul'>, 'children'
   children?: ReactNode;
 }
 
+/** Attributes of the outer `li` of an entry: the props of `li` without its children, and data-* keys. */
+export type NavListItemElementProps = Omit<ComponentProps<'li'>, 'children'> & {
+  [key: `data-${string}`]: string | number | boolean | undefined;
+};
+
 export interface NavListItemProps extends Omit<
   ComponentProps<'a'>,
   'children' | 'ref' | 'onClick' | 'onSelect' | 'href'
@@ -161,6 +166,11 @@ export interface NavListItemProps extends Omit<
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** The item is activated (pointer, Enter or Space); for rows that switch a view in place rather than follow a link. */
   onSelect?: (event: MouseEvent<HTMLElement>) => void;
+  /**
+   * Attributes and ref of the outer `li`; every other prop goes to the link or button in it. In a windowed list, set
+   * aria-posinset and aria-setsize here on every mounted row, and measure the row with ref.
+   */
+  itemProps?: NavListItemElementProps;
 }
 
 export interface NavListSubItemProps extends Omit<ComponentProps<'a'>, 'ref' | 'onClick' | 'href'> {
@@ -181,6 +191,11 @@ export interface NavListSubItemProps extends Omit<ComponentProps<'a'>, 'ref' | '
   onExpandedChange?: (expanded: boolean) => void;
   /** With `sub`: opens the entry when it is set. navigate: the current page is inside; attention: an entry inside needs the person. It never closes it. */
   revealOn?: RevealOn | undefined;
+  /**
+   * Attributes and ref of the outer `li`; every other prop goes to the link or button in it. In a windowed list, set
+   * aria-posinset and aria-setsize here on every mounted row, and measure the row with ref.
+   */
+  itemProps?: NavListItemElementProps;
 }
 
 /** The number of nodes a slot holds; those in a fragment count one by one. */
@@ -392,6 +407,7 @@ export function NavListItem({
   asChild = false,
   onClick,
   onSelect,
+  itemProps,
   className,
   children,
   ...props
@@ -521,9 +537,13 @@ export function NavListItem({
     );
   return (
     <li
+      {...itemProps}
       data-slot="nav-list-item"
-      className={navListItemVariants({ actions: actionCount > 0, disclosure })}
-      style={actionCount > 0 ? itemStyle : undefined}
+      className={cn(
+        navListItemVariants({ actions: actionCount > 0, disclosure }),
+        itemProps?.className,
+      )}
+      style={actionCount > 0 ? { ...itemProps?.style, ...itemStyle } : itemProps?.style}
     >
       {link}
       {actionCount > 0 && (
@@ -564,6 +584,7 @@ export function NavListSubItem({
   defaultExpanded = false,
   onExpandedChange,
   revealOn,
+  itemProps,
   className,
   children,
   ...props
@@ -625,7 +646,11 @@ export function NavListSubItem({
       </button>
     );
   return (
-    <li data-slot="nav-list-sub-item" className={navListItemVariants()}>
+    <li
+      {...itemProps}
+      data-slot="nav-list-sub-item"
+      className={cn(navListItemVariants(), itemProps?.className)}
+    >
       {link}
       {disclosure && (
         <NavReveal open={open}>

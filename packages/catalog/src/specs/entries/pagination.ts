@@ -2,7 +2,8 @@ import { defineEntry, type CatalogEntryInput } from '../../schema/catalog.schema
 
 export const entry: CatalogEntryInput = defineEntry({
   id: 'pagination',
-  intent: 'Move between pages of a long result, with page numbers and Prev and Next.',
+  intent:
+    'Move between pages of a long result, with page numbers between a previous and a next button.',
   keywords: ['pager', 'page numbers', 'next page', 'previous page', 'paging', 'results'],
   pairs: ['table', 'list', 'card'],
   consider: [{ id: 'scroll-area', when: 'the result reads better as one continuous scroll' }],
@@ -23,11 +24,17 @@ export const entry: CatalogEntryInput = defineEntry({
     defaultValue: 'Uncontrolled initial page.',
     pageCount: 'Total pages.',
     siblingCount: 'Page numbers shown on each side of the current page.',
+    previousLabel:
+      'Accessible name of the previous button, and the word on it with stepLabel text. The name defaults to "Previous page"; no word is written by default.',
+    nextLabel:
+      'Accessible name of the next button, and the word on it with stepLabel text. The name defaults to "Next page"; no word is written by default.',
+    pageLabel:
+      'Accessible name of a page number that is not the current one: (page) => string. Defaults to "Page <n>".',
     stepLabel:
-      'Prev and Next as chevron and word (text) or as square chevron-only buttons (icon), keeping aria-label "Previous page" / "Next page".',
+      'The previous and next buttons as square chevrons (icon, default), or with previousLabel and nextLabel written beside the chevron (text). A button without its label stays a chevron.',
   },
   events: {
-    onValueChange: 'a page number or Prev / Next changes the page',
+    onValueChange: 'a page number or the previous or next button changes the page',
   },
   variants: {
     variant:
@@ -35,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
     radius:
       'Corner radius of every button by radius token. Default md (squircle); pass full for pills. The root is a bare row.',
     stepLabel:
-      'Prev and Next. text = chevron and word; icon = the chevron alone in a square button the height of the page buttons. The aria-labels stay.',
+      'The previous and next buttons. icon (default) = the chevron alone in a square button the height of the page buttons; text = chevron and the word from previousLabel or nextLabel.',
   },
   docs: {
     keyboard: {
@@ -45,11 +52,11 @@ export const entry: CatalogEntryInput = defineEntry({
     },
     pointer: [
       'click on a page number selects it',
-      'Prev / Next step one page and are disabled at the ends',
+      'the previous and next buttons step one page and are disabled at the ends',
     ],
     a11yNotes: [
-      'The current page has aria-current="page"; other numbers have aria-label "Page N".',
-      'Prev and Next keep their accessible names when their text is shortened.',
+      'The current page has aria-current="page"; other numbers have aria-label "Page N" (pageLabel).',
+      'The previous and next buttons have an accessible name with or without a word. Written words are also the name, so both say the same.',
       'The disabled end button uses the disabled attribute.',
     ],
   },

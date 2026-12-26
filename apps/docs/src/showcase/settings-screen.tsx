@@ -280,6 +280,7 @@ export function SettingsScreen({ loading = false }: { loading?: boolean }): JSX.
                         <DatePicker
                           aria-label="Compliance snapshot date"
                           mode="single"
+                          labels={{ today: 'Today' }}
                           value={auditFreezeDate}
                           onValueChange={(next) => {
                             if (typeof next === 'string') setAuditFreezeDate(next);

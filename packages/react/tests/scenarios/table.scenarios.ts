@@ -21,6 +21,36 @@ export const scenarios = [
     expect: [{ slot: 'heading', text: 'Aktionen' }],
   },
   {
+    name: 'checkboxes and pager have English names by default',
+    props: { selectable: true, page: 1, pageCount: 2 },
+    steps: [],
+    expect: [
+      { slot: 'head-check', attr: { 'aria-label': 'Select all' } },
+      { slot: 'row-check', attr: { 'aria-label': 'Select Mina Kang' } },
+      { slot: 'page-prev', attr: { 'aria-label': 'Previous page' } },
+      { slot: 'page-next', attr: { 'aria-label': 'Next page' } },
+    ],
+  },
+  {
+    name: 'the names of checkboxes and pager come from the props',
+    props: {
+      selectable: true,
+      page: 1,
+      pageCount: 2,
+      selectAllLabel: 'Alle auswählen',
+      selectRowLabel: '{value} auswählen',
+      previousLabel: 'Vorherige Seite',
+      nextLabel: 'Nächste Seite',
+    },
+    steps: [],
+    expect: [
+      { slot: 'head-check', attr: { 'aria-label': 'Alle auswählen' } },
+      { slot: 'row-check', attr: { 'aria-label': 'Mina Kang auswählen' } },
+      { slot: 'page-prev', attr: { 'aria-label': 'Vorherige Seite' } },
+      { slot: 'page-next', attr: { 'aria-label': 'Nächste Seite' } },
+    ],
+  },
+  {
     name: 'select all',
     props: {
       selectable: true,

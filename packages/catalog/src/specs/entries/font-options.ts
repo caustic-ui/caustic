@@ -21,7 +21,7 @@ export const entry: CatalogEntryInput = defineEntry({
     radius: 'Corner radius of the sample stage.',
     sample: 'Sample text.',
     cssFamily: 'font-family of the sample (data), e.g. "Geist, sans-serif".',
-    axes: 'Variable axes of the font. label names the axis for assistive tech ("Weight", "Optical size").',
+    axes: 'Variable axes of the font. label is the accessible name of the slider and the field, used as it is ("Weight", "Optical size").',
     value: 'Controlled axis values.',
     defaultValue: 'Uncontrolled initial value. Defaults to wght 600 and opsz 36.',
     disabled:
@@ -42,7 +42,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'dragging an axis slider updates the field and the sample live; typing a value in the field moves the slider',
     ],
     a11yNotes: [
-      'Each axis slider has an aria-label ("Weight axis") shared with its field.',
+      'Each axis slider is named by the label of its axis ("Weight"), as is its field.',
       'The sample is decorative: it repeats text that already exists in the preview; mark it aria-hidden or give it a role="img" label.',
     ],
   },

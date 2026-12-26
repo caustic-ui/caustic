@@ -75,7 +75,7 @@ Separate sibling elements exclusively with parent gap utilities (flex/grid gap-*
 
 Pick the role by relationship; the theme and density set its size.
 
-**Naming:** A role name says which relationship it spaces. A singular word is the inside of that thing (p-card). A plural is the space between equals (gap-cards). A-B is the space between two different parts, in reading order (gap-icon-text). <part>-items is the space between the mixed items inside one part (gap-header-items). The only modifiers are -sm and -side (side by side instead of stacked). Choose the role whose relationship matches, never one that happens to have the same size; when its size looks wrong, report the mismatch instead of borrowing another role. Layout primitives (AutoGrid, Switcher, ScrollRail, Separator) have no role of their own: they take a gap option and the caller picks the role.
+**Naming:** A role name says which relationship it spaces. A singular word is the inside of that thing (p-card), also when the thing has a name of two words (py-code-body is the inside of a code body). A plural is the space between equals (gap-cards). A-B is the space between two different parts, in reading order (gap-icon-text). <part>-items is the space between the mixed items inside one part (gap-header-items). The only modifiers are -sm and -side (side by side instead of stacked). Choose the role whose relationship matches, never one that happens to have the same size; when its size looks wrong, report the mismatch instead of borrowing another role. Layout primitives (AutoGrid, Switcher, ScrollRail, Separator) have no role of their own: they take a gap option and the caller picks the role.
 
 | Relationship | Tier | Role | Compact | Default | Spacious |
 |---|---|---|---|---|---|
@@ -108,6 +108,8 @@ Pick the role by relationship; the theme and density set its size.
 | Above and below a horizontal rule (gap above, padding below) | `T3` | `divider` | 16px | 24px | 24px |
 | Card padding (dialogs and sheets: dialog) | `T3` | `card` | 16px | 24px | 24px |
 | Inset of a bar: top bar, action bar, pane footer (px-bar alone when a shell size sets the height) | `T3` | `bar` | 12px | 16px | 16px |
+| Edge of a code or diff body to its first and last line (py-code-body; the lines pad their own sides) | `T1` | `code-body` | 4px | 8px | 8px |
+| Anchor to the box that floats beside it (a listbox, a calendar), set as its offset and never as a gap between siblings | `T1` | `anchor-popup` | 8px | 8px | 8px |
 | Choice tiles in a grid | `T3` | `tiles` | 8px | 12px | 12px |
 | Card grid (bento tiles: bento-tiles) | `T4` | `cards` | 12px | 16px | 32px |
 | Large columns side by side | `T4` | `columns` | 24px | 32px | 48px |
@@ -137,14 +139,14 @@ Name layout spacing by role. Each role points at a step on the canonical ladder,
 - **Size steps (`gap-*`):** `gap-xs` (4px by default), `gap-sm` (8px by default), `gap-md` (12px by default), `gap-lg` (16px by default), `gap-xl` (24px by default), `gap-2xl` (32px by default), `gap-3xl` (48px by default), `gap-4xl` (64px by default), `gap-5xl` (96px by default)
 - **Padding steps (`pad-*`):** `pad-control-x` (12px by default), `pad-control-y` (6px by default), `pad-card-sm` (16px by default), `pad-card` (24px by default), `pad-panel` (24px by default), `pad-section` (48px by default), `pad-section-lg` (64px by default), `pad-page` (48px by default)
 
-Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goes with either. Density columns as in SL3.
+Inset roles go with `p-*`, `px-*`, `py-*`, and on one side with `pt-*`, `pb-*`, `ps-*`, `pe-*` (a two-axis role has no `pl-*` or `pr-*`); gap roles go with `gap-*`; `both` goes with either. Density columns as in SL3.
 
 | Role | Kind | Compact | Default | Spacious |
 |---|---|---|---|---|
 | `chip` | inset | 4px | 8px | 8px |
 | `option` | inset | 8px | 12px | 12px |
-| `cell` | inset, two-axis: the columns are `px-cell`, `py-cell` is 4px / 8px / 8px; `p-cell` sets both | 12px | 16px | 16px |
-| `bubble` | inset, two-axis: the columns are `px-bubble`, `py-bubble` is 8px / 12px / 12px; `p-bubble` sets both | 12px | 16px | 16px |
+| `cell` | inset, two-axis: the columns are `px-cell`, `py-cell` is 4px / 8px / 8px; `p-cell` sets both; one side: `pt-cell`, `pb-cell` (block size), `ps-cell`, `pe-cell` (inline size) | 12px | 16px | 16px |
+| `bubble` | inset, two-axis: the columns are `px-bubble`, `py-bubble` is 8px / 12px / 12px; `p-bubble` sets both; one side: `pt-bubble`, `pb-bubble` (block size), `ps-bubble`, `pe-bubble` (inline size) | 12px | 16px | 16px |
 | `tooltip` | inset | 8px | 12px | 12px |
 | `alert` | inset | 8px | 12px | 12px |
 | `popover` | inset | 12px | 16px | 16px |
@@ -152,8 +154,9 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `card` | inset | 16px | 24px | 24px |
 | `dialog` | inset | 16px | 24px | 24px |
 | `panel` | inset | 16px | 24px | 24px |
-| `bar` | inset, two-axis: the columns are `px-bar`, `py-bar` is 8px / 12px / 12px; `p-bar` sets both | 12px | 16px | 16px |
+| `bar` | inset, two-axis: the columns are `px-bar`, `py-bar` is 8px / 12px / 12px; `p-bar` sets both; one side: `pt-bar`, `pb-bar` (block size), `ps-bar`, `pe-bar` (inline size) | 12px | 16px | 16px |
 | `tray` | inset | 4px | 4px | 4px |
+| `code-body` | inset | 4px | 8px | 8px |
 | `section` | inset | 32px | 48px | 64px |
 | `page` | inset | 24px | 48px | 64px |
 | `divider` | both | 16px | 24px | 24px |
@@ -193,6 +196,7 @@ Inset roles go with `p-*`, `px-*`, `py-*`; gap roles go with `gap-*`; `both` goe
 | `turns` | gap | 16px | 24px | 32px |
 | `turn-items` | gap | 4px | 8px | 8px |
 | `tool-rows` | gap | 0px | 0px | 0px |
+| `anchor-popup` | gap | 8px | 8px | 8px |
 
 ## Domain C: Sizing & Density Law (SZ1-SZ3)
 

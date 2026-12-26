@@ -15,6 +15,7 @@ import { useMergedRefs } from '../../lib/merge-refs.ts';
 import { cn } from '../../lib/cn.ts';
 import type { BlockRadius, Shadow, Size } from '../../lib/common-props.ts';
 import {
+  DEFAULT_LOCALE,
   addDays,
   addMonths,
   daysInMonth,
@@ -22,8 +23,10 @@ import {
   formatLongDate,
   formatMonthTitle,
   lastOfMonth,
+  monthNames,
   monthOf,
   normalizeRange,
+  numberFormat,
   shiftMonth,
   todayIso,
   utcTodayIso,
@@ -54,6 +57,34 @@ export interface CalendarShortcut {
   value: DateValue;
 }
 
+/** Every text of the calendar that is not a date. Names have an English default; the footer presets have none. */
+export interface CalendarLabels {
+  /** Name of the button to the month before. Default "Previous month". */
+  previousMonth: string;
+  /** Name of the button to the month after. Default "Next month". */
+  nextMonth: string;
+  /** Name of the month/year picker. Default "Choose month and year". */
+  chooseMonthYear: string;
+  /** Name of the month column in the picker. Default "Month". */
+  month: string;
+  /** Name of the year column in the picker. Default "Year". */
+  year: string;
+  /** Footer preset that selects today. Not shown without a text. */
+  today?: string;
+  /** Footer preset for today and the six days after it (range mode). Not shown without a text. */
+  next7Days?: string;
+  /** Footer preset for the first to the last day of this month (range mode). Not shown without a text. */
+  thisMonth?: string;
+}
+
+const DEFAULT_LABELS: CalendarLabels = {
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  chooseMonthYear: 'Choose month and year',
+  month: 'Month',
+  year: 'Year',
+};
+
 /** Common props: radius and shadow style the panel; size sets the day cells. */
 export interface CalendarProps extends Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> {
   /** Corner of the panel. Unset keeps md. */
@@ -73,7 +104,11 @@ export interface CalendarProps extends Omit<ComponentProps<'div'>, 'defaultValue
   defaultMonth?: string;
   /** Override of “today” (ISO date). Defaults to the current date. */
   today?: string | undefined;
-  /** true = Today, Next 7 days, This month. false hides the footer. In single mode `true` shows Today only. */
+  /** Language of month names, weekdays and dates, as a BCP 47 tag ("ko-KR"). Default "en-US". The week starts on Sunday in every locale. */
+  locale?: string | undefined;
+  /** Accessible names and the texts of the footer presets. Keys that are left out keep their default. */
+  labels?: Partial<CalendarLabels> | undefined;
+  /** true (default) = the presets that have a text in `labels`: today, next7Days, thisMonth (in single mode today only). An array replaces them; false hides the footer. */
   shortcuts?: boolean | CalendarShortcut[] | undefined;
   /** Render in place; the calendar is itself the panel, so this only matters inside DatePicker. */
   inline?: boolean;
@@ -90,6 +125,10 @@ const asRange = (v: DateValue | null): DateRange | null =>
 
 const subscribeNoop = () => () => {};
 
+/** A footer preset, or nothing while the app gives no text for it. */
+const preset = (label: string | undefined, value: DateValue): CalendarShortcut[] =>
+  label ? [{ label, value }] : [];
+
 /** Month grid for one date or a date range. Dates are ISO strings; no Date objects cross the API. */
 export function Calendar({
   mode = 'range',
@@ -98,6 +137,8 @@ export function Calendar({
   month: monthProp,
   defaultMonth,
   today: todayProp,
+  locale = DEFAULT_LOCALE,
+  labels,
   shortcuts = true,
   inline: _inline,
   yearRange,
@@ -192,20 +233,22 @@ export function Calendar({
     setMonth(monthOf(typeof next === 'string' ? next : next.from));
   };
 
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const digits = numberFormat(locale);
   const list: CalendarShortcut[] =
     shortcuts === false
       ? []
       : Array.isArray(shortcuts)
         ? shortcuts
         : [
-            { label: 'Today', value: today },
+            ...preset(text.today, today),
             ...(mode === 'range'
               ? [
-                  { label: 'Next 7 days', value: { from: today, to: addDays(today, 6) } },
-                  {
-                    label: 'This month',
-                    value: { from: firstOfMonth(monthOf(today)), to: lastOfMonth(monthOf(today)) },
-                  },
+                  ...preset(text.next7Days, { from: today, to: addDays(today, 6) }),
+                  ...preset(text.thisMonth, {
+                    from: firstOfMonth(monthOf(today)),
+                    to: lastOfMonth(monthOf(today)),
+                  }),
                 ]
               : []),
           ];
@@ -251,26 +294,28 @@ export function Calendar({
         <IconButton
           data-slot="calendar-prev"
           size="xs"
-          label="Previous month"
+          label={text.previousMonth}
           onClick={() => setMonth(addMonths(month, -1))}
         >
-          <ChevronLeft />
+          <ChevronLeft className="rtl:-scale-x-100" />
         </IconButton>
         <MonthYearPicker
           defaultOpen={defaultMonthPickerOpen ?? false}
           month={month}
           today={today}
           yearRange={yearRange}
+          locale={locale}
+          text={text}
           titleId={titleId}
           onMonth={setMonth}
         />
         <IconButton
           data-slot="calendar-next"
           size="xs"
-          label="Next month"
+          label={text.nextMonth}
           onClick={() => setMonth(addMonths(month, 1))}
         >
-          <ChevronRight />
+          <ChevronRight className="rtl:-scale-x-100" />
         </IconButton>
       </div>
       <div
@@ -282,15 +327,15 @@ export function Calendar({
         onMouseLeave={() => setHover(null)}
       >
         <div role="row" className="contents">
-          {weekdayNames().map((name) => (
+          {weekdayNames(locale).map((name) => (
             <span
-              key={name}
+              key={name.long}
               role="columnheader"
               data-slot="calendar-weekday"
               className={calendarWeekdayVariants()}
             >
-              <abbr title={name} className="no-underline">
-                {name[0]}
+              <abbr title={name.long} className="no-underline">
+                {name.narrow}
               </abbr>
             </span>
           ))}
@@ -309,10 +354,10 @@ export function Calendar({
                     tabIndex={-1}
                     data-slot="calendar-outside-day"
                     data-date={d}
-                    aria-label={formatLongDate(d)}
+                    aria-label={formatLongDate(d, locale)}
                     className={cn(calendarDayVariants({ size }))}
                   >
-                    <span>{Number(d.slice(8))}</span>
+                    <span>{digits.format(Number(d.slice(8)))}</span>
                   </button>
                 );
               }
@@ -338,7 +383,7 @@ export function Calendar({
                   tabIndex={d === tabDate ? 0 : -1}
                   aria-selected={selected || inRange}
                   aria-current={d === today ? 'date' : undefined}
-                  aria-label={formatLongDate(d)}
+                  aria-label={formatLongDate(d, locale)}
                   data-selected={selected ? '' : undefined}
                   data-in-range={inRange ? '' : undefined}
                   data-range-start={complete && d === sel?.from ? '' : undefined}
@@ -354,7 +399,7 @@ export function Calendar({
                     if (pending) setHover(d);
                   }}
                 >
-                  <span>{Number(d.slice(8))}</span>
+                  <span>{digits.format(Number(d.slice(8)))}</span>
                 </button>
               );
             })}
@@ -379,17 +424,13 @@ export function Calendar({
   );
 }
 
-const MONTHS = Array.from({ length: 12 }, (_, i) =>
-  new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2026, i, 1)),
-  ),
-);
-
 interface MonthYearPickerProps {
   defaultOpen: boolean;
   month: string;
   today: string;
   yearRange: [number, number] | undefined;
+  locale: string;
+  text: CalendarLabels;
   titleId: string;
   onMonth: (month: string) => void;
 }
@@ -400,6 +441,8 @@ function MonthYearPicker({
   month,
   today,
   yearRange,
+  locale,
+  text,
   titleId,
   onMonth,
 }: MonthYearPickerProps) {
@@ -412,6 +455,7 @@ function MonthYearPicker({
     { length: Math.max(to, y) - Math.min(from, y) + 1 },
     (_, i) => Math.min(from, y) + i,
   );
+  const digits = numberFormat(locale);
   const set = (year: number, mon: number) =>
     onMonth(`${String(year).padStart(4, '0')}-${String(mon).padStart(2, '0')}`);
 
@@ -423,7 +467,7 @@ function MonthYearPicker({
       align="center"
       size="xs"
       arrow
-      aria-label="Choose month and year"
+      aria-label={text.chooseMonthYear}
       anchor={
         <button type="button" data-slot="calendar-title-button" className={calendarTitleVariants()}>
           <b
@@ -432,7 +476,7 @@ function MonthYearPicker({
             aria-live="polite"
             className="font-medium text-balance"
           >
-            {formatMonthTitle(month)}
+            {formatMonthTitle(month, locale)}
           </b>
           <ChevronDown
             aria-hidden
@@ -443,15 +487,15 @@ function MonthYearPicker({
     >
       <div data-slot="calendar-picker" className={calendarPickerVariants()}>
         <PickerColumn
-          label="Month"
-          items={MONTHS.map((name, i) => ({ key: i + 1, text: name }))}
+          label={text.month}
+          items={monthNames(locale).map((name, i) => ({ key: i + 1, text: name }))}
           value={m}
           onChange={(v) => set(y, v)}
           onCommit={() => setOpen(false)}
         />
         <PickerColumn
-          label="Year"
-          items={years.map((v) => ({ key: v, text: String(v) }))}
+          label={text.year}
+          items={years.map((v) => ({ key: v, text: digits.format(v) }))}
           value={y}
           onChange={(v) => set(v, m)}
           onCommit={() => setOpen(false)}

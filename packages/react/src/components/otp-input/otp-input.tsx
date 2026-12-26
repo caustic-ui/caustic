@@ -43,6 +43,8 @@ export interface OtpInputProps extends Omit<ComponentProps<'div'>, 'defaultValue
   onValueChange?: (value: string) => void;
   /** Called with the whole code when every cell is filled. */
   onComplete?: (value: string) => void;
+  /** Accessible name of the group of cells. Default "Verification code". */
+  'aria-label'?: string;
   /** aria-label of each cell from its 0-based index and the length. Default `Digit ${index + 1}`. */
   cellLabel?: (index: number, length: number) => string;
 }
@@ -76,6 +78,7 @@ export function OtpInput({
   radius,
   size: sizeProp,
   className,
+  'aria-label': ariaLabel = 'Verification code',
   ...props
 }: OtpInputProps): JSX.Element {
   const field = useFieldContext();
@@ -237,7 +240,7 @@ export function OtpInput({
   return (
     <div
       role="group"
-      aria-label="Verification code"
+      aria-label={ariaLabel}
       aria-describedby={field?.describedBy}
       data-slot="otp-input"
       className={cn('flex items-center gap-8', className)}

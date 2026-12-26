@@ -4,6 +4,7 @@ export {
   type ReadingOrderProps,
   type ReadingOrderItemProps,
   type ReadingOrderEvent,
+  type ReadingOrderAnnouncement,
 } from './reading-order.tsx';
 export {
   readingOrderVariants,

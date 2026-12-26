@@ -138,6 +138,11 @@ export interface AutoLayoutLabels {
   paddingRight: string;
   paddingBottom: string;
   paddingLeft: string;
+  /** Letters shown in the four side fields. Default T, R, B, L. */
+  paddingTopShort?: string | undefined;
+  paddingRightShort?: string | undefined;
+  paddingBottomShort?: string | undefined;
+  paddingLeftShort?: string | undefined;
   clip: string;
   tracksHeading: string;
   addTrack: string;
@@ -264,7 +269,7 @@ export interface AutoLayoutProps extends Omit<ComponentProps<'div'>, 'defaultVal
         >
       >
     | undefined;
-  /** Every text and accessible name; no English default. */
+  /** Every text and accessible name; no English default, except the letters of the side fields. */
   labels: AutoLayoutLabels;
   /** A numeric field text changed. */
   onDraftChange?: ((draft: AutoLayoutDraft) => void) | undefined;
@@ -585,22 +590,22 @@ export function AutoLayout({
               <>
                 <NumberField
                   aria-label={labels.paddingTop}
-                  label="T"
+                  label={labels.paddingTopShort ?? 'T'}
                   {...padField(['paddingTop'], ['top'], 'paddingTop')}
                 />
                 <NumberField
                   aria-label={labels.paddingRight}
-                  label="R"
+                  label={labels.paddingRightShort ?? 'R'}
                   {...padField(['paddingRight'], ['right'], 'paddingRight')}
                 />
                 <NumberField
                   aria-label={labels.paddingBottom}
-                  label="B"
+                  label={labels.paddingBottomShort ?? 'B'}
                   {...padField(['paddingBottom'], ['bottom'], 'paddingBottom')}
                 />
                 <NumberField
                   aria-label={labels.paddingLeft}
-                  label="L"
+                  label={labels.paddingLeftShort ?? 'L'}
                   {...padField(['paddingLeft'], ['left'], 'paddingLeft')}
                 />
               </>

@@ -13882,6 +13882,7 @@
       ],
       "guidance": [
         "Dates and months are ISO strings (YYYY-MM-DD, YYYY-MM); convert Date objects before passing them in.",
+        "Set locale for month names, weekdays and dates, and labels for the other names. The grid is Gregorian and the week starts on Sunday in every locale.",
         "Rests inline with shadow=\"none\" by default; DatePicker passes shadow=\"lg\" when rendering Calendar inside a popup."
       ],
       "labelRequired": false,
@@ -13912,6 +13913,17 @@
           "type": "boolean",
           "required": false,
           "description": "Render in place, without portal or positioning (the calendar is itself the panel, so this only matters inside DatePicker)."
+        },
+        "labels": {
+          "type": "Partial<CalendarLabels>",
+          "required": false,
+          "description": "Texts that are not dates; keys that are left out keep their default. previousMonth, nextMonth, chooseMonthYear, month and year are accessible names with an English default. today, next7Days and thisMonth are the footer presets and have no default: a preset without a text is not shown."
+        },
+        "locale": {
+          "type": "string",
+          "default": "en-US",
+          "required": false,
+          "description": "Language of the month title, month list, weekdays, day names and digits, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\", on the server and in the browser."
         },
         "mode": {
           "type": "'single' | 'range'",
@@ -13958,7 +13970,7 @@
           "type": "boolean | CalendarShortcut[]",
           "default": true,
           "required": false,
-          "description": "true = Today, Next 7 days (today through today + 6), This month (first to last day). false hides the footer."
+          "description": "true (default) = the presets with a text in labels: today, next7Days (today through today + 6), thisMonth (first to last day); single mode has today only. An array of { label, value } replaces them. false hides the footer."
         },
         "size": {
           "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -14010,6 +14022,17 @@
             "type": "boolean",
             "required": false,
             "description": "Render in place, without portal or positioning (the calendar is itself the panel, so this only matters inside DatePicker)."
+          },
+          "labels": {
+            "type": "Partial<CalendarLabels>",
+            "required": false,
+            "description": "Texts that are not dates; keys that are left out keep their default. previousMonth, nextMonth, chooseMonthYear, month and year are accessible names with an English default. today, next7Days and thisMonth are the footer presets and have no default: a preset without a text is not shown."
+          },
+          "locale": {
+            "type": "string",
+            "default": "en-US",
+            "required": false,
+            "description": "Language of the month title, month list, weekdays, day names and digits, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\", on the server and in the browser."
           },
           "mode": {
             "type": "'single' | 'range'",
@@ -14066,7 +14089,7 @@
             "type": "boolean | CalendarShortcut[]",
             "default": true,
             "required": false,
-            "description": "true = Today, Next 7 days (today through today + 6), This month (first to last day). false hides the footer."
+            "description": "true (default) = the presets with a text in labels: today, next7Days (today through today + 6), thisMonth (first to last day); single mode has today only. An array of { label, value } replaces them. false hides the footer."
           },
           "size": {
             "type": "'xs' | 'sm' | 'md' | 'lg'",
@@ -14280,8 +14303,8 @@
         "labelRequired": false,
         "notes": [
           "role=\"grid\" labelled by the title; one tab stop (roving tabindex) on the selected day, else today, else the first day. Arrow keys move focus; the grid scrolls nothing.",
-          "The title is aria-live=\"polite\" so month changes are announced. It sits in a button that opens the month/year picker (Popover: role=\"dialog\", aria-label “Choose month and year”); the two columns are listboxes with roving tabindex and aria-selected options.",
-          "Each day has an accessible name with the full date (“Thursday, October 8, 2026”) and aria-selected; today also has aria-current=\"date\". The visible number alone is not the name.",
+          "The title is aria-live=\"polite\" so month changes are announced. It sits in a button that opens the month/year picker (Popover: role=\"dialog\", aria-label “Choose month and year”, labels.chooseMonthYear); the two columns are listboxes with roving tabindex and aria-selected options.",
+          "Each day has an accessible name with the full date (“Thursday, October 8, 2026”, in the language of locale) and aria-selected; today also has aria-current=\"date\". The visible number alone is not the name.",
           "Selected endpoints use text-inverse on surface-inverse; in-range days use text-text on fill-selected; the state is also in aria-selected. Today uses a muted fill and aria-current=\"date\".",
           "Inside a DatePicker the panel is role=\"dialog\" with aria-label “Choose dates”; the calendar itself adds no role to its root."
         ]
@@ -14304,6 +14327,16 @@
           "id": "month-year-picker",
           "title": "Month year picker",
           "code": "<Calendar\n  today=\"2026-10-01\"\n  defaultMonth=\"2026-10\"\n  defaultValue={{ from: '2026-10-08', to: '2026-10-14' }}\n  defaultMonthPickerOpen\n/>"
+        },
+        {
+          "id": "presets",
+          "title": "Presets",
+          "code": "<Calendar\n  today=\"2026-10-01\"\n  defaultMonth=\"2026-10\"\n  labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}\n/>"
+        },
+        {
+          "id": "locale",
+          "title": "Locale",
+          "code": "<Calendar\n  today=\"2026-10-01\"\n  defaultMonth=\"2026-10\"\n  locale=\"de-DE\"\n  labels={{\n    previousMonth: 'Voriger Monat',\n    nextMonth: 'Nächster Monat',\n    chooseMonthYear: 'Monat und Jahr wählen',\n    month: 'Monat',\n    year: 'Jahr',\n    today: 'Heute',\n    next7Days: 'Nächste 7 Tage',\n  }}\n/>"
         }
       ]
     },
@@ -23055,7 +23088,7 @@
         }
       ],
       "guidance": [
-        "Values are ISO date strings; the trigger formats them in English, as in Oct 8 – Oct 14, 2026.",
+        "Values are ISO date strings; the trigger formats them for locale, as in Oct 8 – Oct 14, 2026 for en-US.",
         "In range mode the panel stays open between the start and the end; a shortcut sets both at once."
       ],
       "labelRequired": true,
@@ -23097,6 +23130,17 @@
           "required": false,
           "description": "Danger trigger edge; also taken from an enclosing Field with an error."
         },
+        "labels": {
+          "type": "Partial<CalendarLabels>",
+          "required": false,
+          "description": "Texts of the Calendar: its accessible names, and today, next7Days and thisMonth for the footer presets, which have no default text."
+        },
+        "locale": {
+          "type": "string",
+          "default": "en-US",
+          "required": false,
+          "description": "Language of the dates in the trigger and of the Calendar, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\"."
+        },
         "mode": {
           "type": "'single' | 'range'",
           "default": "range",
@@ -23117,11 +23161,16 @@
           "required": false,
           "description": "Controlled panel visibility."
         },
+        "panelLabel": {
+          "type": "string",
+          "required": false,
+          "description": "Accessible name of the calendar panel. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
+        },
         "placeholder": {
           "type": "ReactNode",
           "default": "Select a date",
           "required": false,
-          "description": "Shown in the trigger until a value exists."
+          "description": "Shown in the trigger until a value exists. Defaults to \"Select a date\", since an empty trigger has no other text."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -23152,7 +23201,7 @@
         "shortcuts": {
           "type": "boolean | CalendarShortcut[]",
           "required": false,
-          "description": "Passed to the Calendar footer."
+          "description": "Passed to the Calendar footer: true (default) shows the presets with a text in labels."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
@@ -23220,6 +23269,17 @@
             "required": false,
             "description": "Danger trigger edge; also taken from an enclosing Field with an error."
           },
+          "labels": {
+            "type": "Partial<CalendarLabels>",
+            "required": false,
+            "description": "Texts of the Calendar: its accessible names, and today, next7Days and thisMonth for the footer presets, which have no default text."
+          },
+          "locale": {
+            "type": "string",
+            "default": "en-US",
+            "required": false,
+            "description": "Language of the dates in the trigger and of the Calendar, as a BCP 47 tag (\"ko-KR\"). Default \"en-US\"."
+          },
           "mode": {
             "type": "'single' | 'range'",
             "default": "range",
@@ -23250,11 +23310,16 @@
             "required": false,
             "description": "Controlled panel visibility."
           },
+          "panelLabel": {
+            "type": "string",
+            "required": false,
+            "description": "Accessible name of the calendar panel. Defaults to \"Choose dates\", or \"Choose a date\" in single mode."
+          },
           "placeholder": {
             "type": "ReactNode",
             "default": "Select a date",
             "required": false,
-            "description": "Shown in the trigger until a value exists."
+            "description": "Shown in the trigger until a value exists. Defaults to \"Select a date\", since an empty trigger has no other text."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -23285,7 +23350,7 @@
           "shortcuts": {
             "type": "boolean | CalendarShortcut[]",
             "required": false,
-            "description": "Passed to the Calendar footer."
+            "description": "Passed to the Calendar footer: true (default) shows the presets with a text in labels."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg'",
@@ -23379,7 +23444,7 @@
       "a11y": {
         "labelRequired": true,
         "notes": [
-          "Trigger aria-haspopup=\"dialog\"; the panel is role=\"dialog\" aria-label “Choose dates” (“Choose a date” in single mode) and returns focus to the trigger on close.",
+          "Trigger aria-haspopup=\"dialog\"; the panel is role=\"dialog\" aria-label “Choose dates” (“Choose a date” in single mode; panelLabel) and returns focus to the trigger on close.",
           "Wrap in Field for the visible label. The trigger’s accessible name is label + current value.",
           "The calendar icon is aria-hidden.",
           "Typing a date into the trigger is not supported; a keyboard user uses the calendar grid."
@@ -23400,7 +23465,7 @@
         {
           "id": "range-calendar",
           "title": "Range calendar",
-          "code": "const range = { from: '2026-10-08', to: '2026-10-14' };\n\n<div className=\"grid w-full max-w-300 gap-16\">\n  <Field label=\"Publish window\">\n    <DatePicker inline defaultOpen today=\"2026-10-01\" defaultValue={range} />\n  </Field>\n</div>"
+          "code": "const range = { from: '2026-10-08', to: '2026-10-14' };\n\n<div className=\"grid w-full max-w-300 gap-16\">\n  <Field label=\"Publish window\">\n    <DatePicker\n      inline\n      defaultOpen\n      today=\"2026-10-01\"\n      defaultValue={range}\n      labels={{ today: 'Today', next7Days: 'Next 7 days', thisMonth: 'This month' }}\n    />\n  </Field>\n</div>"
         }
       ]
     },
@@ -25244,6 +25309,12 @@
           "required": false,
           "description": "The accent word."
         },
+        "cancelLabel": {
+          "type": "string",
+          "default": "Cancel upload",
+          "required": false,
+          "description": "Accessible name of the row action while the file uploads. Defaults to \"Cancel upload\"."
+        },
         "disabled": {
           "type": "boolean",
           "default": false,
@@ -25293,6 +25364,17 @@
           "required": false,
           "description": "Allow several files."
         },
+        "removeLabel": {
+          "type": "string",
+          "default": "Remove",
+          "required": false,
+          "description": "Row action of a finished or failed file: an accessible name, and the text of the button on a failed row. Defaults to \"Remove\"."
+        },
+        "uploadingLabel": {
+          "type": "(name: string) => string",
+          "required": false,
+          "description": "Accessible name of the progress bar of a row: (name) => string. Defaults to \"Uploading <name>\"."
+        },
         "uploadLabel": {
           "type": "string",
           "default": "Upload files",
@@ -25312,6 +25394,12 @@
             "default": "browse",
             "required": false,
             "description": "The accent word."
+          },
+          "cancelLabel": {
+            "type": "string",
+            "default": "Cancel upload",
+            "required": false,
+            "description": "Accessible name of the row action while the file uploads. Defaults to \"Cancel upload\"."
           },
           "disabled": {
             "type": "boolean",
@@ -25371,6 +25459,17 @@
             "type": "(id: string) => void",
             "required": false,
             "description": "a row action is pressed; the payload is the row id (cancel while uploading, remove otherwise)"
+          },
+          "removeLabel": {
+            "type": "string",
+            "default": "Remove",
+            "required": false,
+            "description": "Row action of a finished or failed file: an accessible name, and the text of the button on a failed row. Defaults to \"Remove\"."
+          },
+          "uploadingLabel": {
+            "type": "(name: string) => string",
+            "required": false,
+            "description": "Accessible name of the progress bar of a row: (name) => string. Defaults to \"Uploading <name>\"."
           },
           "uploadLabel": {
             "type": "string",
@@ -28299,7 +28398,6 @@
         "floating-panel",
         "gradient-editor",
         "grid-tracks",
-        "info-tip",
         "inspector-bindings",
         "list",
         "list-description",
@@ -28341,328 +28439,6 @@
           "id": "inset",
           "title": "Inset",
           "code": "<div className=\"grid w-320 gap-blocks rounded-md bg-surface p-card font-ui text-body text-text\">\n  <div className=\"flex items-center gap-header-items\">\n    <IconButton label=\"Undo\" inset=\"start\">\n      <Undo2 />\n    </IconButton>\n    <span className=\"flex-1 font-medium\">History</span>\n    <IconButton label=\"More\" inset=\"end\">\n      <Ellipsis />\n    </IconButton>\n  </div>\n  <p className=\"text-pretty\">Every change to this file, newest first.</p>\n</div>"
-        }
-      ]
-    },
-    "info-tip": {
-      "id": "info-tip",
-      "name": "InfoTip",
-      "scope": "core",
-      "category": "overlay",
-      "jobs": [],
-      "intent": "A small info button beside a label that opens a short help panel on press.",
-      "keywords": [
-        "info icon",
-        "help tooltip",
-        "hint",
-        "help button",
-        "explain a setting",
-        "what is this",
-        "learn more"
-      ],
-      "pairs": [
-        "settings-list",
-        "section-header",
-        "field"
-      ],
-      "consider": [
-        {
-          "id": "tooltip",
-          "when": "the text only names or labels a control and needs no interaction"
-        },
-        {
-          "id": "popover",
-          "when": "the panel has a title, controls or more than a short note"
-        }
-      ],
-      "guidance": [
-        "Use it for one or two sentences of help next to a label, a SettingsRow info slot or a SectionHeader slot.",
-        "It opens on press, never on hover: a popover is not a tooltip. A hover hint that cannot be pressed is a Tooltip.",
-        "A string child renders as a description; pass nodes for richer content (links are allowed because the panel is a popover)."
-      ],
-      "labelRequired": false,
-      "import": "import { InfoTip } from '@caustic-ui/react';",
-      "exports": [
-        "InfoTip"
-      ],
-      "el": "button",
-      "props": {
-        "align": {
-          "type": "'center' | 'start' | 'end'",
-          "default": "start",
-          "required": false,
-          "description": "Alignment of the panel against the button. Default start.",
-          "values": [
-            "center",
-            "start",
-            "end"
-          ]
-        },
-        "buttonSize": {
-          "type": "'xs' | 'sm' | 'inline'",
-          "default": "xs",
-          "required": false,
-          "description": "Hit target of the info button: xs (28, default), sm (32), or inline (20 visual box with expanded 24 hit target for tight label lines).",
-          "values": [
-            "xs",
-            "sm",
-            "inline"
-          ]
-        },
-        "children": {
-          "type": "ReactNode",
-          "required": true,
-          "description": "The help text. A string renders as a description."
-        },
-        "defaultOpen": {
-          "type": "boolean",
-          "default": true,
-          "required": false,
-          "description": "Initial open state when uncontrolled."
-        },
-        "inline": {
-          "type": "boolean",
-          "default": false,
-          "required": false,
-          "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
-        },
-        "label": {
-          "type": "string",
-          "required": true,
-          "description": "Accessible name of the info button, for example \"About retention\". Required."
-        },
-        "open": {
-          "type": "boolean",
-          "required": false,
-          "description": "Controlled open state."
-        },
-        "radius": {
-          "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-          "required": false,
-          "description": "Corner radius of the panel. Default md.",
-          "values": [
-            "none",
-            "xs",
-            "sm",
-            "md",
-            "lg",
-            "xl"
-          ]
-        },
-        "shadow": {
-          "type": "'none' | 'sm' | 'md' | 'lg'",
-          "required": false,
-          "description": "Elevation of the panel. Default md.",
-          "values": [
-            "none",
-            "sm",
-            "md",
-            "lg"
-          ]
-        },
-        "side": {
-          "type": "'top' | 'bottom' | 'left' | 'right'",
-          "default": "top",
-          "required": false,
-          "description": "Side of the button the panel opens on. Default top.",
-          "values": [
-            "top",
-            "bottom",
-            "left",
-            "right"
-          ]
-        },
-        "size": {
-          "type": "'xs' | 'sm' | 'md' | 'lg'",
-          "default": "md",
-          "required": false,
-          "description": "Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md.",
-          "values": [
-            "xs",
-            "sm",
-            "md",
-            "lg"
-          ]
-        },
-        "title": {
-          "type": "ReactNode",
-          "required": false,
-          "description": "Optional heading that names the panel."
-        },
-        "triggerProps": {
-          "type": "InfoTipTriggerProps",
-          "default": {},
-          "required": false,
-          "description": "Extra props forwarded to the trigger button (such as disabled, id, className, or data-*)."
-        }
-      },
-      "exportProps": {
-        "InfoTip": {
-          "align": {
-            "type": "'center' | 'start' | 'end'",
-            "default": "start",
-            "required": false,
-            "description": "Alignment of the panel against the button. Default start.",
-            "values": [
-              "center",
-              "start",
-              "end"
-            ]
-          },
-          "buttonSize": {
-            "type": "'xs' | 'sm' | 'inline'",
-            "default": "xs",
-            "required": false,
-            "description": "Hit target of the info button: xs (28, default), sm (32), or inline (20 visual box with expanded 24 hit target for tight label lines).",
-            "values": [
-              "xs",
-              "sm",
-              "inline"
-            ]
-          },
-          "children": {
-            "type": "ReactNode",
-            "required": true,
-            "description": "The help text. A string renders as a description."
-          },
-          "defaultOpen": {
-            "type": "boolean",
-            "default": true,
-            "required": false,
-            "description": "Initial open state when uncontrolled."
-          },
-          "inline": {
-            "type": "boolean",
-            "default": false,
-            "required": false,
-            "description": "Render the surface in place, open, directly after the anchor; no portal or positioning."
-          },
-          "label": {
-            "type": "string",
-            "required": true,
-            "description": "Accessible name of the info button, for example \"About retention\". Required."
-          },
-          "onOpenChange": {
-            "type": "(open: boolean) => void",
-            "required": false,
-            "description": "the panel opens or closes"
-          },
-          "open": {
-            "type": "boolean",
-            "required": false,
-            "description": "Controlled open state."
-          },
-          "radius": {
-            "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
-            "required": false,
-            "description": "Corner radius of the panel. Default md.",
-            "values": [
-              "none",
-              "xs",
-              "sm",
-              "md",
-              "lg",
-              "xl"
-            ]
-          },
-          "shadow": {
-            "type": "'none' | 'sm' | 'md' | 'lg'",
-            "required": false,
-            "description": "Elevation of the panel. Default md.",
-            "values": [
-              "none",
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          "side": {
-            "type": "'top' | 'bottom' | 'left' | 'right'",
-            "default": "top",
-            "required": false,
-            "description": "Side of the button the panel opens on. Default top.",
-            "values": [
-              "top",
-              "bottom",
-              "left",
-              "right"
-            ]
-          },
-          "size": {
-            "type": "'xs' | 'sm' | 'md' | 'lg'",
-            "default": "md",
-            "required": false,
-            "description": "Panel width and inset, and the space between the blocks inside. The space follows the inset. Default md.",
-            "values": [
-              "xs",
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          "title": {
-            "type": "ReactNode",
-            "required": false,
-            "description": "Optional heading that names the panel."
-          },
-          "triggerProps": {
-            "type": "InfoTipTriggerProps",
-            "default": {},
-            "required": false,
-            "description": "Extra props forwarded to the trigger button (such as disabled, id, className, or data-*)."
-          }
-        }
-      },
-      "variants": {},
-      "sizes": {
-        "values": [
-          "xs",
-          "sm",
-          "md",
-          "lg"
-        ],
-        "default": "md"
-      },
-      "parts": [],
-      "slots": [
-        {
-          "slot": "root",
-          "dataSlot": "info-tip",
-          "el": "button",
-          "optional": true
-        }
-      ],
-      "events": {
-        "onOpenChange": {
-          "payload": "boolean",
-          "when": "the panel opens or closes",
-          "owner": "root"
-        }
-      },
-      "keyboard": {},
-      "pointer": [],
-      "a11y": {
-        "labelRequired": false,
-        "notes": [
-          "The button is named by label and exposes aria-expanded and aria-controls. Escape and an outside press close the panel and focus returns to the button.",
-          "The panel is non-modal and does not open on hover or focus alone."
-        ]
-      },
-      "flags": {
-        "agent": false,
-        "floating": false,
-        "field": false
-      },
-      "uses": [
-        "icon-button",
-        "popover"
-      ],
-      "usedBy": [],
-      "examples": [
-        {
-          "id": "open",
-          "title": "Open",
-          "code": "<div className=\"flex min-h-[120px] items-end gap-4 text-small text-text\">\n  Retention\n  <InfoTip label=\"About retention\" defaultOpen inline>\n    Runs are kept for 30 days, then deleted.\n  </InfoTip>\n</div>"
         }
       ]
     },
@@ -32900,7 +32676,7 @@
         }
       ],
       "guidance": [
-        "Keep icons consistent: every top-level item has one, or none does.",
+        "Keep icons consistent: every top-level item has one, or none does. In a windowed list a mix also shifts the labels as rows mount.",
         "Put a row menu in rowActions, never inside the item text: a link must not hold a button.",
         "In sessions, only running shows the agent orb; review means a person must act."
       ],
@@ -33180,6 +32956,11 @@
             "required": false,
             "description": "Leading glyph (sized to the icon column)."
           },
+          "itemProps": {
+            "type": "NavListItemElementProps",
+            "required": false,
+            "description": "Attributes and ref of the outer `li`; every other prop goes to the link or button in it. In a windowed list, set\naria-posinset and aria-setsize here on every mounted row, and measure the row with ref."
+          },
           "leading": {
             "type": "ReactNode",
             "required": false,
@@ -33269,6 +33050,11 @@
             "type": "string",
             "required": false,
             "description": "Link target; without it the entry renders a button."
+          },
+          "itemProps": {
+            "type": "NavListItemElementProps",
+            "required": false,
+            "description": "Attributes and ref of the outer `li`; every other prop goes to the link or button in it. In a windowed list, set\naria-posinset and aria-setsize here on every mounted row, and measure the row with ref."
           },
           "onClick": {
             "type": "(event: MouseEvent<HTMLElement>) => void",
@@ -33591,6 +33377,7 @@
           "A nav landmark with ul / li groups. The current page uses aria-current=\"page\"; do not rely on the selected fill alone.",
           "A disclosure item is a button with aria-expanded and aria-controls pointing to its sub list; the chevron is decorative. A level-2 sub-item with children works the same way; nested lists are ul inside the parent li, so the levels are exposed by the list structure.",
           "Row actions are siblings of the link, so each keeps its own name and Tab stop. Name the row in the label (\"Actions for Pricing\"), because every row has the same button.",
+          "A windowed list mounts only the rows in view: give every mounted row aria-posinset (its place, from 1) and aria-setsize (the length of the whole list) through itemProps, so a screen reader announces the real position.",
           "The nesting guide is decorative (a pseudo-element).",
           "The hot count is a pill with the number as text; give the link a name that includes the meaning when it matters (\"Sessions, 3 need attention\") with aria-label or visually hidden text.",
           "Section headings label the group that follows (aria-labelledby on the ul).",
@@ -33615,6 +33402,11 @@
           "id": "in-scroll",
           "title": "In scroll",
           "code": "<div className=\"h-160 w-260 overflow-y-auto\">\n  <NavList aria-label=\"Pages\">\n    <NavListGroup>\n      {['Home', 'Sessions', 'Projects', 'Files', 'Members', 'Billing'].map((page) => (\n        <NavListItem key={page} current={page === 'Home'}>\n          {page}\n        </NavListItem>\n      ))}\n    </NavListGroup>\n  </NavList>\n</div>"
+        },
+        {
+          "id": "windowed-rows",
+          "title": "Windowed rows",
+          "code": "<div className=\"h-160 w-260 overflow-y-auto\">\n  <NavList aria-label=\"Runs\">\n    <NavListGroup>\n      {[41, 42, 43, 44, 45, 46].map((run) => (\n        <NavListItem\n          key={run}\n          href={`#run-${run}`}\n          current={run === 42}\n          itemProps={{ 'aria-posinset': run, 'aria-setsize': 500, 'data-index': run - 1 }}\n        >\n          Run {run}\n        </NavListItem>\n      ))}\n    </NavListGroup>\n  </NavList>\n</div>"
         },
         {
           "id": "navigation-list",
@@ -35561,7 +35353,7 @@
       "jobs": [
         "go-to-page"
       ],
-      "intent": "Move between pages of a long result, with page numbers and Prev and Next.",
+      "intent": "Move between pages of a long result, with page numbers between a previous and a next button.",
       "keywords": [
         "pager",
         "page numbers",
@@ -35599,11 +35391,28 @@
           "required": false,
           "description": "Uncontrolled initial page."
         },
+        "nextLabel": {
+          "type": "string",
+          "default": "Next page",
+          "required": false,
+          "description": "Accessible name of the next button, and the word on it with stepLabel text. The name defaults to \"Next page\"; no word is written by default."
+        },
         "pageCount": {
           "type": "number",
           "default": 1,
           "required": false,
           "description": "Total pages."
+        },
+        "pageLabel": {
+          "type": "(page: number) => string",
+          "required": false,
+          "description": "Accessible name of a page number that is not the current one: (page) => string. Defaults to \"Page <n>\"."
+        },
+        "previousLabel": {
+          "type": "string",
+          "default": "Previous page",
+          "required": false,
+          "description": "Accessible name of the previous button, and the word on it with stepLabel text. The name defaults to \"Previous page\"; no word is written by default."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -35640,9 +35449,9 @@
         },
         "stepLabel": {
           "type": "'text' | 'icon'",
-          "default": "text",
+          "default": "icon",
           "required": false,
-          "description": "Prev and Next as chevron and word (text) or as square chevron-only buttons (icon), keeping aria-label \"Previous page\" / \"Next page\".",
+          "description": "The previous and next buttons as square chevrons (icon, default), or with previousLabel and nextLabel written beside the chevron (text). A button without its label stays a chevron.",
           "values": [
             "text",
             "icon"
@@ -35672,16 +35481,33 @@
             "required": false,
             "description": "Uncontrolled initial page."
           },
+          "nextLabel": {
+            "type": "string",
+            "default": "Next page",
+            "required": false,
+            "description": "Accessible name of the next button, and the word on it with stepLabel text. The name defaults to \"Next page\"; no word is written by default."
+          },
           "onValueChange": {
             "type": "(value: number) => void",
             "required": false,
-            "description": "a page number or Prev / Next changes the page"
+            "description": "a page number or the previous or next button changes the page"
           },
           "pageCount": {
             "type": "number",
             "default": 1,
             "required": false,
             "description": "Total pages."
+          },
+          "pageLabel": {
+            "type": "(page: number) => string",
+            "required": false,
+            "description": "Accessible name of a page number that is not the current one: (page) => string. Defaults to \"Page <n>\"."
+          },
+          "previousLabel": {
+            "type": "string",
+            "default": "Previous page",
+            "required": false,
+            "description": "Accessible name of the previous button, and the word on it with stepLabel text. The name defaults to \"Previous page\"; no word is written by default."
           },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full'",
@@ -35718,9 +35544,9 @@
           },
           "stepLabel": {
             "type": "'text' | 'icon'",
-            "default": "text",
+            "default": "icon",
             "required": false,
-            "description": "Prev and Next as chevron and word (text) or as square chevron-only buttons (icon), keeping aria-label \"Previous page\" / \"Next page\".",
+            "description": "The previous and next buttons as square chevrons (icon, default), or with previousLabel and nextLabel written beside the chevron (text). A button without its label stays a chevron.",
             "values": [
               "text",
               "icon"
@@ -35772,8 +35598,8 @@
             "text",
             "icon"
           ],
-          "default": "text",
-          "description": "Prev and Next. text = chevron and word; icon = the chevron alone in a square button the height of the page buttons. The aria-labels stay.",
+          "default": "icon",
+          "description": "The previous and next buttons. icon (default) = the chevron alone in a square button the height of the page buttons; text = chevron and the word from previousLabel or nextLabel.",
           "owner": "root"
         }
       },
@@ -35826,7 +35652,7 @@
       "events": {
         "onValueChange": {
           "payload": "number",
-          "when": "a page number or Prev / Next changes the page",
+          "when": "a page number or the previous or next button changes the page",
           "owner": "root"
         }
       },
@@ -35837,13 +35663,13 @@
       },
       "pointer": [
         "click on a page number selects it",
-        "Prev / Next step one page and are disabled at the ends"
+        "the previous and next buttons step one page and are disabled at the ends"
       ],
       "a11y": {
         "labelRequired": true,
         "notes": [
-          "The current page has aria-current=\"page\"; other numbers have aria-label \"Page N\".",
-          "Prev and Next keep their accessible names when their text is shortened.",
+          "The current page has aria-current=\"page\"; other numbers have aria-label \"Page N\" (pageLabel).",
+          "The previous and next buttons have an accessible name with or without a word. Written words are also the name, so both say the same.",
           "The disabled end button uses the disabled attribute."
         ]
       },
@@ -35863,7 +35689,7 @@
         {
           "id": "pagination-icon-steps",
           "title": "Pagination icon steps",
-          "code": "<>\n  <Pagination aria-label=\"Pagination, text steps\" pageCount={12} value={2} />\n  <Pagination aria-label=\"Pagination, icon steps\" pageCount={12} value={2} stepLabel=\"icon\" />\n</>"
+          "code": "<>\n  <Pagination\n    aria-label=\"Pagination, text steps\"\n    pageCount={12}\n    value={2}\n    stepLabel=\"text\"\n    previousLabel=\"Previous\"\n    nextLabel=\"Next\"\n  />\n  <Pagination aria-label=\"Pagination, icon steps\" pageCount={12} value={2} stepLabel=\"icon\" />\n</>"
         }
       ]
     },
@@ -37030,13 +36856,18 @@
       "scope": "core",
       "category": "overlay",
       "jobs": [],
-      "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls on press.",
+      "intent": "A floating panel anchored to an element, with an optional title and close button: compact controls or help on press.",
       "keywords": [
         "flyout",
         "popup",
         "callout",
         "dropdown panel",
-        "peek"
+        "peek",
+        "info icon",
+        "info tip",
+        "help button",
+        "explain a setting",
+        "what is this"
       ],
       "pairs": [
         "button",
@@ -37055,13 +36886,13 @@
         },
         {
           "id": "tooltip",
-          "when": "it only names an icon control or shows its shortcut"
+          "when": "it only names an icon control, shows its shortcut or adds a hint that nobody needs to finish the task"
         }
       ],
       "guidance": [
         "Give it a title (and showClose with closeLabel) when it holds controls; a tooltip is the compact hint, a popover is a panel you can operate.",
         "Width comes from size, not content; lay out the inner grid or rows yourself.",
-        "A hover preview is a Tooltip; a popover always opens on press."
+        "It opens on press, so touch users can read it: hang help from an info IconButton. An extra hint is a Tooltip; text that everyone needs stays visible."
       ],
       "labelRequired": true,
       "import": "import { Popover, PopoverTitle, PopoverDescription } from '@caustic-ui/react';",
@@ -37422,6 +37253,7 @@
         "labelRequired": true,
         "notes": [
           "The anchor has aria-haspopup=\"dialog\" and aria-expanded; the panel is role=\"dialog\" labelled by its title (or aria-label).",
+          "For help on an info button, give the IconButton a label (\"About retention\") and the panel the same aria-label, because it has no title.",
           "The arrow is aria-hidden and has no hit area."
         ]
       },
@@ -37435,7 +37267,6 @@
       ],
       "usedBy": [
         "calendar",
-        "info-tip",
         "overflow-cluster",
         "property-stack"
       ],
@@ -37444,6 +37275,11 @@
           "id": "help",
           "title": "Help",
           "code": "<Popover inline title=\"Sharing\">\n  <div className=\"flex items-center gap-4\">\n    Link access\n    <span className=\"inline-flex h-lh items-center\">\n      <IconButton size=\"xs\" radius=\"full\" label=\"About link access\">\n        <Info />\n      </IconButton>\n    </span>\n  </div>\n</Popover>"
+        },
+        {
+          "id": "info-button",
+          "title": "Info button",
+          "code": "<div className=\"flex items-center gap-4 text-small text-text\">\n  Retention\n  <Popover\n    aria-label=\"About retention\"\n    side=\"top\"\n    anchor={\n      <IconButton label=\"About retention\" size=\"xs\" radius=\"full\">\n        <Info />\n      </IconButton>\n    }\n  >\n    <PopoverDescription>Kept for 30 days.</PopoverDescription>\n  </Popover>\n</div>"
         },
         {
           "id": "anchored",
@@ -41148,7 +40984,7 @@
         "info": {
           "type": "ReactNode",
           "required": false,
-          "description": "Slot after the title for an IconButton with a Tooltip or other small help control."
+          "description": "Slot after the title for a small help control: an info IconButton (xs) in a Tooltip for a short extra hint, or as the anchor of a Popover for help that touch users must be able to read or that holds links. Text that everyone needs goes in description."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg'",
@@ -41204,7 +41040,7 @@
           "info": {
             "type": "ReactNode",
             "required": false,
-            "description": "Slot after the title for an IconButton with a Tooltip or other small help control."
+            "description": "Slot after the title for a small help control: an info IconButton (xs) in a Tooltip for a short extra hint, or as the anchor of a Popover for help that touch users must be able to read or that holds links. Text that everyone needs goes in description."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg'",
@@ -42747,7 +42583,7 @@
           "info": {
             "type": "ReactNode",
             "required": false,
-            "description": "Info mark after the label: an InfoTip or any node. Rendered in an inline-flex box."
+            "description": "Info mark after the label, in an inline-flex box: an info IconButton (xs) in a Tooltip for a short extra hint, or as the\nanchor of a Popover for help that touch users must be able to read or that holds links."
           },
           "label": {
             "type": "ReactNode",
@@ -47910,6 +47746,12 @@
           "required": false,
           "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
         },
+        "nextLabel": {
+          "type": "string",
+          "default": "Next page",
+          "required": false,
+          "description": "Accessible name of the next button of the pager. Defaults to \"Next page\"."
+        },
         "page": {
           "type": "number",
           "required": false,
@@ -47925,6 +47767,12 @@
           "default": "Pagination",
           "required": false,
           "description": "Accessible name of the pager nav. Distinguish it when several tables share a page."
+        },
+        "previousLabel": {
+          "type": "string",
+          "default": "Previous page",
+          "required": false,
+          "description": "Accessible name of the previous button of the pager. Defaults to \"Previous page\"."
         },
         "radius": {
           "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
@@ -47959,7 +47807,7 @@
         "rowLabel": {
           "type": "(row: TableRow) => string",
           "required": false,
-          "description": "Accessible name for the row checkbox (\"Select Mina\"). Defaults to the first column value."
+          "description": "Name of a row, given to selectRowLabel for its checkbox (\"Mina\"). Defaults to the first column value."
         },
         "rows": {
           "type": "TableRow[]",
@@ -47971,6 +47819,12 @@
           "default": false,
           "required": false,
           "description": "Adds the checkbox column and aria-selected on rows."
+        },
+        "selectAllLabel": {
+          "type": "string",
+          "default": "Select all",
+          "required": false,
+          "description": "Accessible name of the checkbox in the header. Defaults to \"Select all\"."
         },
         "selectedKeys": {
           "type": "string[]",
@@ -47986,6 +47840,11 @@
             "none",
             "single"
           ]
+        },
+        "selectRowLabel": {
+          "type": "(name: string) => string",
+          "required": false,
+          "description": "Accessible name of a row checkbox, from the name of the row: (name) => string. Defaults to \"Select <name>\"."
         },
         "size": {
           "type": "'sm' | 'md' | 'lg' | 'xl'",
@@ -48060,6 +47919,12 @@
             "required": false,
             "description": "Caps the scroll area height in px; the body scrolls under the sticky header. Unset, the table grows with its rows and nothing scrolls under the header. With variant ghost the header is filled (bg) only when maxHeight is set."
           },
+          "nextLabel": {
+            "type": "string",
+            "default": "Next page",
+            "required": false,
+            "description": "Accessible name of the next button of the pager. Defaults to \"Next page\"."
+          },
           "onPageChange": {
             "type": "(page: number) => void",
             "required": false,
@@ -48096,6 +47961,12 @@
             "required": false,
             "description": "Accessible name of the pager nav. Distinguish it when several tables share a page."
           },
+          "previousLabel": {
+            "type": "string",
+            "default": "Previous page",
+            "required": false,
+            "description": "Accessible name of the previous button of the pager. Defaults to \"Previous page\"."
+          },
           "radius": {
             "type": "'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl'",
             "default": "md",
@@ -48129,7 +48000,7 @@
           "rowLabel": {
             "type": "(row: TableRow) => string",
             "required": false,
-            "description": "Accessible name for the row checkbox (\"Select Mina\"). Defaults to the first column value."
+            "description": "Name of a row, given to selectRowLabel for its checkbox (\"Mina\"). Defaults to the first column value."
           },
           "rows": {
             "type": "TableRow[]",
@@ -48141,6 +48012,12 @@
             "default": false,
             "required": false,
             "description": "Adds the checkbox column and aria-selected on rows."
+          },
+          "selectAllLabel": {
+            "type": "string",
+            "default": "Select all",
+            "required": false,
+            "description": "Accessible name of the checkbox in the header. Defaults to \"Select all\"."
           },
           "selectedKeys": {
             "type": "string[]",
@@ -48156,6 +48033,11 @@
               "none",
               "single"
             ]
+          },
+          "selectRowLabel": {
+            "type": "(name: string) => string",
+            "required": false,
+            "description": "Accessible name of a row checkbox, from the name of the row: (name) => string. Defaults to \"Select <name>\"."
           },
           "size": {
             "type": "'sm' | 'md' | 'lg' | 'xl'",
@@ -48403,7 +48285,7 @@
         "notes": [
           "Native table: th scope=\"col\" in thead; the header of the actions column is visually hidden text (rowActionsLabel).",
           "A sorted heading sets aria-sort=\"ascending\" or \"descending\"; the sort control is a real button and its glyph is aria-hidden.",
-          "Row checkboxes are named \"Select <name>\"; the header one \"Select all\", with the mixed state.",
+          "Row checkboxes are named \"Select <name>\" (rowLabel, selectRowLabel); the header one \"Select all\" (selectAllLabel), with the mixed state.",
           "With selectionMode single or onRowActivate the rows are focusable (roving tabindex, arrow keys); the chosen row is also marked by aria-selected, not by its fill alone.",
           "Selected rows set aria-selected; selection is also shown by the checkbox, not by tint alone.",
           "The pager is a nav labelled \"Pagination\"; the current page has aria-current=\"page\".",
@@ -53538,7 +53420,10 @@
         "hover text",
         "info tip",
         "title text",
-        "label tip"
+        "label tip",
+        "info icon",
+        "help tooltip",
+        "what is this"
       ],
       "pairs": [
         "icon-button",
@@ -53548,13 +53433,13 @@
       "consider": [
         {
           "id": "popover",
-          "when": "the content is longer or holds links or controls"
+          "when": "the content is longer, holds links or controls, or is help that touch users must be able to read"
         }
       ],
       "guidance": [
         "It opens after 250 ms, and a neighbouring tooltip opens at once while you move along a toolbar (skipDelayDuration).",
         "Pass the shortcut prop instead of building Kbds by hand.",
-        "The trigger keeps its own aria-label; the tooltip only adds to it. Keep essential instructions out of it; touch users never see a tooltip."
+        "A tap does not open it: help that touch users must read goes in a Popover on an info IconButton, and text that everyone needs in a visible description."
       ],
       "labelRequired": false,
       "import": "import { Tooltip, TooltipProvider } from '@caustic-ui/react';",
@@ -54974,6 +54859,7 @@
       "popover",
       "dialog",
       "tray",
+      "code-body",
       "divider",
       "title-desc",
       "display-desc",
@@ -55011,6 +54897,7 @@
       "turns",
       "turn-items",
       "tool-rows",
+      "anchor-popup",
       "container-y",
       "container-x",
       "container-x-sm",
@@ -55397,12 +55284,24 @@
       "p-cell",
       "px-cell",
       "py-cell",
+      "pt-cell",
+      "pb-cell",
+      "ps-cell",
+      "pe-cell",
       "p-bubble",
       "px-bubble",
       "py-bubble",
+      "pt-bubble",
+      "pb-bubble",
+      "ps-bubble",
+      "pe-bubble",
       "p-bar",
       "px-bar",
       "py-bar",
+      "pt-bar",
+      "pb-bar",
+      "ps-bar",
+      "pe-bar",
       "surface-inset-8",
       "surface-inset-12",
       "surface-inset-16",

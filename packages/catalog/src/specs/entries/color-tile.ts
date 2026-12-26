@@ -21,6 +21,8 @@ export const entry: CatalogEntryInput = defineEntry({
     onColor:
       'Text color on the tile; set as --tile-fg. Unset: white or black, whichever contrasts more with a hex color (white for any other CSS color).',
     value: 'Value text ("#B4532A").',
+    passLabel: 'Hidden word after the ratio of a passing audit. Default "passes".',
+    failLabel: 'Hidden word after the ratio of a failing audit. Default "fails".',
     audit: 'Contrast results: against = label ("White"), ratio, pass = ratio >= 4.5.',
   },
   variants: {

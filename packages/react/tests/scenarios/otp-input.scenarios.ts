@@ -96,4 +96,15 @@ export const scenarios = [
       },
     ],
   },
+  {
+    name: 'the cells have an English group name by default',
+    steps: [],
+    expect: [{ slot: 'root', attr: { 'aria-label': 'Verification code' } }],
+  },
+  {
+    name: 'aria-label names the group',
+    props: { 'aria-label': 'Prüfcode' },
+    steps: [],
+    expect: [{ slot: 'root', attr: { 'aria-label': 'Prüfcode' } }],
+  },
 ] satisfies Scenario[];
