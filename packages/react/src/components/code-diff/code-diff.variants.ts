@@ -102,13 +102,58 @@ export const codeDiffLine: VariantFn<CodeDiffLineVariantAxes> = cva(
 /** The hunk: a block of lines under its own header band. */
 export const codeDiffHunk: StaticVariantFn = cva('block');
 
-/** The hunk header: an inset band (bg.sunken) with the hunk range in mono tertiary and the hunk's own review actions at the end. */
-export const codeDiffHunkHeader: StaticVariantFn = cva(
-  'flex min-h-32 flex-wrap items-center gap-x-8 gap-y-4 whitespace-normal bg-bg-sunken py-4 pl-12 pr-8 font-mono text-code-sm text-text-tertiary',
+/** The split table. Wrapping lines: every row halves the width. Lines that scroll: all rows share two columns, each half the width or as wide as its longest line. */
+export const codeDiffTable: StaticVariantFn = cva(
+  'grid grid-cols-[minmax(max-content,1fr)_minmax(max-content,1fr)] group-data-[wrap]/diff:block',
 );
 
+/** A hunk in the split table. */
+export const codeDiffGroup: StaticVariantFn = cva(
+  'col-span-full grid grid-cols-subgrid group-data-[wrap]/diff:block',
+);
+
+/** A row of the split table: the old line and the new one, as tall as the taller of the two. */
+export const codeDiffRow: StaticVariantFn = cva(
+  'col-span-full grid grid-cols-subgrid group-data-[wrap]/diff:grid-cols-2',
+);
+
+/** A row across both columns. */
+export const codeDiffFull: StaticVariantFn = cva('col-span-full block');
+
+/** A cell of comments or of content the diff does not know. It takes the width of its column and never widens it. */
+export const codeDiffComments: StaticVariantFn = cva('block w-0 min-w-full');
+
+type CodeDiffSideVariantAxes = { side?: 'before' | 'after' };
+
+/** The hairline between the two columns, on every cell of the right one. */
+export const codeDiffSide: VariantFn<CodeDiffSideVariantAxes> = cva('', {
+  variants: { side: { before: '', after: 'border-s border-border-subtle' } },
+  defaultVariants: { side: 'before' },
+});
+
+/** The side of a row that has no line. */
+export const codeDiffBlank: StaticVariantFn = cva('block');
+
+/** The headings of the two columns, on the start line of the file icon and the hunk header. */
+export const codeDiffColumns: StaticVariantFn = cva([
+  codeDiffRow(),
+  'border-b border-border-subtle font-ui text-small text-text-secondary',
+]);
+
+export const codeDiffColumn: StaticVariantFn = cva('min-w-0 truncate pb-8 pl-12 pr-12');
+
+/** The hunk header: an inset band (bg.sunken) with the hunk range in mono tertiary and the hunk's own review actions at the end. */
+export const codeDiffHunkHeader: StaticVariantFn = cva(
+  'flex min-h-32 flex-wrap items-center gap-x-8 gap-y-4 whitespace-normal bg-bg-sunken contrast-edge py-4 pl-12 pr-8 font-mono text-code-sm text-text-tertiary',
+);
+
+export const codeDiffHunkTitle: StaticVariantFn = cva(
+  'min-w-0 break-all text-balance group-data-[layout=split]/diff:sticky group-data-[layout=split]/diff:start-12',
+);
+
+/** In a split diff that scrolls sideways the header is as wide as the lines, so the range and the actions stay in view. */
 export const codeDiffHunkActions: StaticVariantFn = cva(
-  'ms-auto flex shrink-0 items-center gap-buttons-sm font-ui',
+  'ms-auto flex shrink-0 items-center gap-buttons-sm font-ui group-data-[layout=split]/diff:sticky group-data-[layout=split]/diff:end-8',
 );
 
 /** A review comment under a line: raised, in the interface voice, aligned with the code past the number and sign columns (34 + 16, rounded to 48). */
