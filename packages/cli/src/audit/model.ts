@@ -94,12 +94,14 @@ const quote = (s: string): string => s.replace(/["\\]/g, '\\$&');
 export class PageModel {
   readonly nodes: readonly Entry[];
   readonly viewport: Snapshot['viewport'];
+  readonly scrolled: boolean;
   private readonly kids: number[][];
   private readonly counts = new Map<string, number>();
 
   constructor(snapshot: Snapshot) {
     this.nodes = snapshot.nodes.map((n, index) => ({ ...n, index }));
     this.viewport = snapshot.viewport;
+    this.scrolled = snapshot.scrolled;
     this.kids = snapshot.nodes.map(() => []);
     for (const n of this.nodes) {
       this.kids[n.parent]?.push(n.index);

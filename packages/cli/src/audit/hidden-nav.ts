@@ -2,8 +2,8 @@
 import { isControl, type Entry, type PageModel } from './model.ts';
 import type { RawAuditFinding } from './types.ts';
 
-/** From this width on, the main navigation has room. */
-const DESKTOP = 1024;
+/** From this width on, the main navigation has room. The rule does not run below it. */
+export const DESKTOP = 1024;
 const MIN_LINKS = 3;
 
 // The whole name has to say "menu" or "navigation": "More menu" and "Account menu" open something else.
@@ -23,7 +23,6 @@ const isSearch = (n: Entry): boolean =>
   (isControl(n) && SEARCH_NAME.test(n.label));
 
 export function hiddenNav(model: PageModel): RawAuditFinding[] {
-  if (model.viewport.w < DESKTOP) return [];
   const button = model.nodes.find(
     (n) =>
       n.visible &&

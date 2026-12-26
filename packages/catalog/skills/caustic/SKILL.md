@@ -51,7 +51,9 @@ Read a reference only when the step below sends you to it.
    finding names its rule and a fix. → [reference/check.md](reference/check.md)
    Then measure the running app: `npx @caustic-ui/cli audit <url> [--route /path]` for the screens you changed. It finds
    rows off their shared edge, handles beside their line, focus rings around regions, nested outlines and hidden navigation,
-   in both themes. It needs Playwright; when it exits with 2, tell the user the install command it prints.
+   in both themes. Add `--viewport 390x844` for a narrow window, and use `--cdp <address>` for a screen behind a sign-in that
+   the user has open in a browser. A `not run:` line is a rule that did not check the page. It needs Playwright; when it exits
+   with 2, tell the user what it prints.
    → [reference/check.md](reference/check.md#audit)
 6. **Critique.** One short pass against the Caustic Design Grammar: hierarchy, density, ink first, depth, agent screens,
    focus. Fix what it finds, then run `check` and `audit` again. → [reference/critique.md](reference/critique.md)

@@ -36,7 +36,8 @@ Every command takes `--json`, which writes structured output to stdout. Text out
 | `npx @caustic-ui/cli grammar [domain]` | Prints machine-readable Design Grammar v2, all of it or one domain (`npx @caustic-ui/cli --help` lists the domains), with the sizes of your app's theme beside the defaults (see [Your theme](#your-theme)). |
 | `npx @caustic-ui/cli fonts [cdn\|local\|next\|system] [--dir path] [--force]` | Configures Geist, Geist Mono, and SUIT Variable fonts for your runtime (auto-detects Electron `local`, Next.js `next`, or web `cdn`). `local` downloads `SUIT-Variable.woff2` (v2.0.5, SHA-256 verified) and `OFL.txt` and generates a local `fonts.css`. |
 | `npx @caustic-ui/cli check <files…> [--rules a,b] [--github] [--advisory] [--list-rules]` | Checks code against the tokens, component APIs, layout/typography/geometry rules, and CSS. `--rules` runs only the named rules, `--github` prints GitHub annotations, `--advisory` also shows advisory findings, and `--list-rules` lists every rule. Rules and files listed as `ignoreRules` and `ignoreFiles` in `.caustic/config.json` are skipped. |
-| `npx @caustic-ui/cli audit <url> [--theme light\|dark\|both] [--route path]… [--rules a,b] [--advisory]` | Opens a running app in a browser and measures what code does not show. See [Audit a running app](#audit-a-running-app). |
+| `npx @caustic-ui/cli audit <url> [--viewport WxH]… [--theme light\|dark\|both] [--route path]… [--rules a,b] [--advisory]` | Opens a running app in a browser and measures what code does not show. See [Audit a running app](#audit-a-running-app). |
+| `npx @caustic-ui/cli audit [url] --cdp <address> [--viewport WxH]… [--rules a,b] [--advisory]` | Measures the page a running browser has open, without reloading it. See [A page that is already open](#a-page-that-is-already-open). |
 | `npx @caustic-ui/cli init [--dir path] [--force] [--no-skill] [--no-client] [--target dir] [--alias a] [--css file] [--registry url] [--fonts cdn\|local\|next\|system]` | Writes `caustic.json`, which records the component folder, import alias, stylesheet entry and registry, and installs the agent skill into `.claude/skills/caustic`. `--dir` changes the skill folder, `--no-skill` skips the skill, `--no-client` skips client config injection, `--force` rewrites an existing `caustic.json`, and `--fonts` configures or recommends runtime font setup. |
 | `npx @caustic-ui/cli init --client claude\|agents\|cursor\|vscode [--dry-run]` | Writes or refreshes the Caustic block in `CLAUDE.md`, `AGENTS.md` or `.cursor/rules/caustic.mdc`. For `claude`, `cursor`, and `vscode`, also adds the `caustic` MCP server to `.mcp.json`, `.cursor/mcp.json`, or `.vscode/mcp.json`. Only the text between the Caustic markers is replaced, and other entries stay. `--dry-run` prints the diff instead of writing. |
 | `npx @caustic-ui/cli add <id…> [--force] [--install] [--registry location]` | Copies components, with the components and styles they use, from the registry into the app. A file that differs from the registry is not overwritten unless `--force` is given. `--install` runs the package install command. `--registry` reads from another registry location, in place of `CAUSTIC_REGISTRY` and the one in `caustic.json`. |
@@ -51,8 +52,8 @@ Every command takes `--json`, which writes structured output to stdout. Text out
   - `check` and `audit` exit `1` when they find errors.
   - `add` exits `1` when it keeps an existing file that differs from the registry, and `update` exits `1` when it
     refuses a conflicting file.
-- `2`: the catalog or an input could not be read; for `audit`, Playwright is missing or the page did not open. This is an
-  environment problem, not a code problem.
+- `2`: the catalog or an input could not be read; for `audit`, Playwright is missing, the page did not open or no rule
+  could run. This is an environment problem, not a code problem.
 
 ## Audit a running app
 
@@ -64,13 +65,13 @@ npx @caustic-ui/cli audit http://localhost:5173 --route /inbox --route /settings
 ```
 
 ```text
-http://localhost:5173/inbox
+http://localhost:5173/inbox at 1440x900
   light, dark: [audit-axis-drift] (warning) li.row "Sent"
     at #folders > li:nth-child(3)
     Its content starts at x 16px; 4 of 5 rows in this list start at 12px, so it sits 4px to the right.
     → Give this row the same start padding (and border width) as the other rows.
 
-0 errors, 1 warning in 1 page
+0 errors, 1 warning in 2 pages
 ```
 
 | Rule | Severity | Finds |
@@ -87,10 +88,36 @@ http://localhost:5173/inbox
   requests are sent; point it at a development server.
 - `--route` names paths on the address to measure instead of the address itself. `--theme` is `both` by default and sets
   the system colour scheme and `data-theme`. `--rules` runs only the named rules, and `--advisory` shows advisory findings.
-- The page is measured at 1440 by 900, as it first loads. A page behind a sign-in shows its sign-in screen.
+- `--viewport` sets the window size, 1440x900 by default. Repeat it to measure several:
+  `--viewport 1440x900 --viewport 390x844`. Each finding names its size, and the same fault at two sizes is two findings.
+- The page is measured as it first loads. A page behind a sign-in shows its sign-in screen; use `--cdp` for the page after it.
+- A rule that did not run is named with the reason: `not run: audit-hidden-nav on http://localhost:5173/ at 390x844: it
+  needs a window at least 1024px wide`. With `--json`, `rules` lists every rule for each page and size, with `status` `ran` or
+  `skipped` and the `reason`. When no rule ran, the exit code is `2`.
 - A rule that cannot tell a fault from an intended difference (an indented tree row, centred content, a table, a virtual
   list) says nothing. A clean run is not a full review.
-- For an Electron app, give the address of the renderer's dev server.
+- For an Electron app, give the address of the renderer's dev server, or use `--cdp`.
+
+### A page that is already open
+
+`--cdp` measures a page in a browser that is already running, for example one behind a sign-in. Start the browser
+or Electron app with `--remote-debugging-port=9222`, go to the screen, and run the audit. Chrome also needs
+`--user-data-dir=<folder>`: it ignores the port on your everyday profile, so sign in once in that new one.
+
+```sh
+npx @caustic-ui/cli audit --cdp http://127.0.0.1:9222                                # the only open tab
+npx @caustic-ui/cli audit http://localhost:5173/inbox --cdp http://127.0.0.1:9222    # one of several
+```
+
+- The page is measured in the theme and at the size it has. It is not loaded, reloaded or closed. `--theme` and `--route`
+  cannot be combined with `--cdp`.
+- `--viewport` resizes the page for the measurement. The size, focus and scroll position are put back at the end, also after
+  Ctrl-C. A process that is killed outright cannot do that; then close the tab and open it again.
+- `audit-region-focus` is skipped, because pressing Tab moves the focus and can close an open menu. Name it to run it:
+  `--rules audit-region-focus`. `audit-chroma-area` is skipped when the page is scrolled.
+- Addresses are printed without their query and hash, which can hold a token.
+- It needs Playwright 1.60 or newer, but not the browser download.
+- Anyone who can reach the debugging port controls that browser. Keep it on your own machine and close it afterwards.
 
 ## Your theme
 

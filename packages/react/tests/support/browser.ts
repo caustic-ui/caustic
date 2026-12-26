@@ -1,9 +1,9 @@
 // The harness for the React tests: one Vite dev server over tests/harness and one Chrome. Each test file starts its own
 // pair, because node:test runs every file in its own process; the startup cost is accepted for isolation.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { createServer } from 'vite';
@@ -67,6 +67,31 @@ async function launchBrowser(): Promise<Browser> {
     );
     return chromium.launch();
   }
+}
+
+/** A browser with a profile of its own that takes debugging connections, as a person's does. `cdp` is its address. */
+export async function launchDebuggable(
+  width: number,
+  height: number,
+): Promise<{ context: BrowserContext; cdp: string; close(): Promise<void> }> {
+  const profile = mkdtempSync(join(tmpdir(), 'caustic-debuggable-'));
+  const options = {
+    // A free port on the loopback address. No viewport, so the size of a page is that of its window.
+    args: ['--remote-debugging-port=0', `--window-size=${width},${height}`],
+    viewport: null,
+  };
+  const context = await chromium
+    .launchPersistentContext(profile, options)
+    .catch(() => chromium.launchPersistentContext(profile, { ...options, channel: 'chrome' }));
+  const [port = ''] = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n');
+  return {
+    context,
+    cdp: `http://127.0.0.1:${port}`,
+    close: async () => {
+      await context.close();
+      rmSync(profile, { recursive: true, force: true });
+    },
+  };
 }
 
 export async function startHarness(): Promise<Harness> {

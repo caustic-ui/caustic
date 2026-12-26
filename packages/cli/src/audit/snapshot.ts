@@ -76,6 +76,8 @@ export type SnapNode = {
 export type Snapshot = {
   readonly nodes: readonly SnapNode[];
   readonly viewport: { readonly w: number; readonly h: number };
+  /** The page is not at its start. */
+  readonly scrolled: boolean;
 };
 
 const px = (v: string): number => Number.parseFloat(v) || 0;
@@ -316,5 +318,9 @@ export function collectSnapshot(): Snapshot {
     value: { elements, previous: -1 },
     configurable: true,
   });
-  return { nodes, viewport: { w: window.innerWidth, h: window.innerHeight } };
+  return {
+    nodes,
+    viewport: { w: window.innerWidth, h: window.innerHeight },
+    scrolled: Math.abs(sx) >= 1 || Math.abs(sy) >= 1,
+  };
 }

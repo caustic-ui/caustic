@@ -6,7 +6,7 @@ import type { RawAuditFinding } from './types.ts';
 import { inPage } from './page.ts';
 
 /** Enough to pass the header, the sidebar and the main content; a longer page repeats the same kinds of control. */
-const MAX_TABS = 120;
+export const MAX_TABS = 120;
 const MAX_SHARE = 0.25;
 /** A smaller container is a row or a card, which may act on Enter itself; nothing on the page says whether it does. */
 const MIN_REGION = 0.05;
@@ -66,6 +66,20 @@ function readFocus(): Step {
   };
 }
 
+/**
+ * Runs in the page before a Tab. An editor may take Tab as a character, so the focus leaves it first; the next Tab goes on
+ * from where it was. What has focus inside a frame cannot be seen, so a frame is left too.
+ */
+function leaveEditor(): void {
+  let at = document.activeElement;
+  while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+  if (
+    at instanceof HTMLElement &&
+    (at.isContentEditable || at.matches('textarea, iframe, [role="textbox"]'))
+  )
+    at.blur();
+}
+
 /** The share of the screen a box can cover: at most its whole width and height. */
 const share = (n: Entry, viewport: PageModel['viewport']): number =>
   (Math.min(n.box.w, viewport.w) * Math.min(n.box.h, viewport.h)) / (viewport.w * viewport.h);
@@ -112,12 +126,18 @@ function judge(model: PageModel, focused: Entry, ring: Entry): RawAuditFinding |
   };
 }
 
-export async function regionFocus(page: Page, model: PageModel): Promise<RawAuditFinding[]> {
+/** `inUse`: a person works in this page, so a Tab must not type into it. */
+export async function regionFocus(
+  page: Page,
+  model: PageModel,
+  inUse: boolean,
+): Promise<RawAuditFinding[]> {
   const found = new Map<number, RawAuditFinding>();
   const seen = new Set<number>();
   let last: Step | undefined;
   // One Tab at a time: each step depends on where the last one ended.
   const step = async (left: number): Promise<void> => {
+    if (inUse) await inPage(page, leaveEditor);
     await page.keyboard.press('Tab');
     await page.waitForTimeout(30);
     const now = await inPage(page, readFocus);

@@ -547,11 +547,12 @@ export const CHECK_RULES: CheckRule[] = [
     id: 'inline-svg',
     severity: 'warning',
     scope: 'component-adoption',
-    description: 'A hand-written <svg> in a file that uses @caustic-ui/react.',
+    description:
+      'A hand-drawn icon: an <svg> in a file that uses @caustic-ui/react and is not a chart.',
     catches:
-      'an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass.',
+      'an `<svg>` element written in JSX in a file that imports Caustic components. Nested `<svg>` elements count once, at the outer one. Files that do not use Caustic pass, and so does a chart: an `<svg>` larger than an icon whose shapes are calculated from data (`x={x(row.day)}` or `height={row.value * 2}` for each row, `d={line(rows)}`, a dash length from a value). Paths taken from a list or a table are an icon. When the shapes are drawn in another file or by a library, `role="graphics-document"` or a non-empty `aria-roledescription`, together with an accessible name, marks the chart.',
     why: 'A hand-drawn icon does not follow the icon grid, stroke weight, optical size and colour tokens of the Caustic icon set, so it looks off next to the icons around it and does not change with the size of the control it sits in.',
-    fix: 'Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For an illustration or a chart that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.',
+    fix: 'Use a glyph from `@caustic-ui/react/icons` (`npx @caustic-ui/cli icons "<need>"`). For a chart the check does not recognise, add `role="graphics-document"` and an `aria-label`. For an illustration that no icon covers, keep the `<svg>`, mark it `aria-hidden` when it is decorative, and put `// caustic-disable-next-line inline-svg: <reason>` on the line above it.',
   },
   {
     id: 'icon-role-mismatch',
