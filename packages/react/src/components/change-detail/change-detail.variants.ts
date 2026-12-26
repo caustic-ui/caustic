@@ -50,9 +50,9 @@ type ChangeDetailKindVariantAxes = {
 
 /** Change tag: the kind in its status colours (mod info, add success, del danger). soft (default) is the status wash with its
  *  1px status edge and semibold status text, so the tag reads at a glance in both themes; outline and ghost drop the fill.
- *  A fixed 40px width keeps MOD, ADD and DEL, and so every path, in one column. */
+ *  It shows the mark of the kind, or a word (ChangeDetailItem then sets a minimum width of 40px, so short words, and every path, stay in one column). */
 export const changeDetailKindVariants: VariantFn<ChangeDetailKindVariantAxes> = cva(
-  'inline-grid w-40 place-items-center rounded-xs px-6 text-caption font-medium',
+  'inline-grid place-items-center rounded-xs px-6 text-caption font-medium [&_svg]:size-icon-caption',
   {
     variants: {
       kind: {

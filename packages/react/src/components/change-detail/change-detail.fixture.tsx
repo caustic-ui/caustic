@@ -11,7 +11,11 @@ const Changes = ({
   kind,
   ...props
 }: Partial<ChangeDetailProps> & Pick<Partial<ChangeDetailItemProps>, 'kind'>) => (
-  <ChangeDetail aria-label="Changes in this revision" {...props}>
+  <ChangeDetail
+    aria-label="Changes in this revision"
+    labels={{ mod: 'MOD', add: 'ADD', del: 'DEL' }}
+    {...props}
+  >
     <ChangeDetailItem
       {...defined({ kind })}
       path="Pro › fill"
@@ -32,5 +36,13 @@ export const fixture: Fixture = defineFixture({
   render: (props) => <Changes {...props} />,
   examples: {
     'change-detail': () => <Changes />,
+    // Without labels the tag shows the mark of the kind: a pencil, a plus or a minus.
+    'change-detail-marks': () => (
+      <ChangeDetail aria-label="Changes in this revision">
+        <ChangeDetailItem path="Cards › radius" from="12" to="20" />
+        <ChangeDetailItem kind="add" path="Pro › Badge" to="Popular" />
+        <ChangeDetailItem kind="del" path="Team › Divider" from="Rectangle 14" />
+      </ChangeDetail>
+    ),
   },
 });

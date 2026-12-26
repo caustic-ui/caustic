@@ -1,5 +1,5 @@
 'use client';
-import { ArrowRight } from '../../icons/index.ts';
+import { ArrowRight, Minus, Pencil, Plus } from '../../icons/index.ts';
 import {
   createContext,
   useContext,
@@ -25,8 +25,31 @@ import {
 } from './change-detail.variants.ts';
 import { cssVars } from '../../lib/css-vars.ts';
 
-/** variant / size of the list, read by every item. */
+type Kind = 'mod' | 'add' | 'del';
+
+/** One change as plain text, for its accessible name. */
+export interface ChangeDetailChange {
+  kind: 'mod' | 'add' | 'del';
+  /** The path, its separators read as spaces. */
+  path: string;
+  from?: string | undefined;
+  to?: string | undefined;
+}
+
+export interface ChangeDetailLabels {
+  /** Tag text of a modified row, a short word such as "MOD". Default: none, the tag shows a pencil. */
+  mod: string;
+  /** Tag text of an added row. Default: none, the tag shows a plus. */
+  add: string;
+  /** Tag text of a deleted row. Default: none, the tag shows a minus. */
+  del: string;
+  /** Accessible name of a row. Default "Modified <path>, from <from> to <to>", with Added and Deleted for the other kinds. */
+  change: (change: ChangeDetailChange) => string;
+}
+
+/** variant / size / labels of the list, read by every item. */
 const ChangeDetailContext = createContext<{
+  labels?: Partial<ChangeDetailLabels>;
   variant?: Exclude<Variant, 'solid'>;
   size?: Exclude<Size, 'xl'>;
 }>({});
@@ -37,6 +60,8 @@ export interface ChangeDetailProps extends ComponentProps<'ul'> {
   size?: Exclude<Size, 'xl'>;
   /** Accessible name of the list. */
   'aria-label'?: string;
+  /** Tag text of each kind and the accessible name of a row; a key left out keeps its default. */
+  labels?: Partial<ChangeDetailLabels>;
 }
 
 /** The changes of one revision: kind, layer path and old / new values. Machine output, read-only. */
@@ -44,10 +69,11 @@ export function ChangeDetail({
   variant,
   radius,
   size,
+  labels,
   className,
   ...props
 }: ChangeDetailProps): JSX.Element {
-  const contextValue = useMemo(() => defined({ variant, size }), [variant, size]);
+  const contextValue = useMemo(() => defined({ variant, size, labels }), [variant, size, labels]);
   return (
     <ChangeDetailContext.Provider value={contextValue}>
       <ul
@@ -63,12 +89,11 @@ export function ChangeDetail({
   );
 }
 
-type Kind = 'mod' | 'add' | 'del';
-const KIND_TEXT: Record<Kind, string> = { mod: 'MOD', add: 'ADD', del: 'DEL' };
+const KIND_GLYPH = { mod: Pencil, add: Plus, del: Minus } as const;
 const KIND_WORD: Record<Kind, string> = { mod: 'Modified', add: 'Added', del: 'Deleted' };
 
 export interface ChangeDetailItemProps extends Omit<ComponentProps<'li'>, 'children'> {
-  /** Kind of change; selects the tag text and tint. */
+  /** Kind of change; selects the tag mark (or its text, see labels of ChangeDetail) and tint. */
   kind?: Kind;
   /** Where the change is. */
   path: ReactNode;
@@ -81,6 +106,11 @@ export interface ChangeDetailItemProps extends Omit<ComponentProps<'li'>, 'child
   /** Swatch before the new value: a CSS color (set as --swatch) or a ready element. */
   toSwatch?: ReactNode;
 }
+
+const defaultChange = ({ kind, path, from, to }: ChangeDetailChange) =>
+  `${KIND_WORD[kind]} ${path}${from !== undefined ? `, from ${from}` : ''}${
+    to !== undefined ? `${from !== undefined ? ' to' : ', to'} ${to}` : ''
+  }`;
 
 const swatch = (value: ReactNode) =>
   typeof value === 'string' ? (
@@ -107,14 +137,21 @@ export function ChangeDetailItem({
   className,
   ...props
 }: ChangeDetailItemProps): JSX.Element {
-  const { variant, size } = useContext(ChangeDetailContext);
+  const { variant, size, labels } = useContext(ChangeDetailContext);
+  const word = labels?.[kind];
+  const Glyph = KIND_GLYPH[kind];
   const p = text(path),
     f = text(from),
     t = text(to);
   const label =
-    p === null || p === undefined
+    p === null
       ? undefined
-      : `${KIND_WORD[kind]} ${p.replace(/\s*›\s*/g, ' ')}${f !== null && f !== undefined ? `, from ${f}` : ''}${t !== null && t !== undefined ? `${f !== null && f !== undefined ? ' to' : ', to'} ${t}` : ''}`;
+      : (labels?.change ?? defaultChange)({
+          kind,
+          path: p.replace(/\s*›\s*/g, ' '),
+          from: f ?? undefined,
+          to: t ?? undefined,
+        });
   return (
     <li
       data-slot="change-detail-item"
@@ -133,9 +170,9 @@ export function ChangeDetailItem({
           data-slot="change-detail-kind"
           data-kind={kind}
           aria-hidden="true"
-          className={cn(changeDetailKindVariants({ kind, variant, size }))}
+          className={cn(changeDetailKindVariants({ kind, variant, size }), word && 'min-w-40')}
         >
-          {KIND_TEXT[kind]}
+          {word || <Glyph />}
         </span>
       </span>
       <span data-slot="change-detail-path" className={cn(changeDetailPathVariants({ size }))}>
