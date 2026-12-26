@@ -1427,17 +1427,27 @@ void describe('geometry', () => {
   });
 });
 
-/** `caustic audit` on two pages of tests/support/audit: one breaks every rule once, one differs only on purpose. */
+/** A page with a strong area, wholly covered by an element with the given background. */
+const coveredPage = (cover: string): string =>
+  `<!doctype html><title>Cover</title><div id="under" style="height: 300px; background: #1f5fff"><div id="cover" style="height: 100%; background: ${cover}"></div></div>`;
+
+/**
+ * `caustic audit` on two pages of tests/support/audit (one breaks every rule once, one differs only on purpose) and on
+ * coveredPage, served at /cover?<background>.
+ */
 void describe('caustic audit', () => {
   let server: Server | undefined;
   let origin = '';
 
   before(async () => {
     server = createServer((request, response) => {
-      const name = /^\/(broken|intended)$/.exec(request.url ?? '')?.[1];
-      response.statusCode = name ? 200 : 404;
+      const url = request.url ?? '';
+      const name = /^\/(broken|intended)$/.exec(url)?.[1];
+      const cover = /^\/cover\?(.+)$/.exec(url)?.[1];
+      response.statusCode = name || cover ? 200 : 404;
       response.setHeader('content-type', 'text/html');
-      response.end(name ? readFileSync(join(testsDir, `support/audit/${name}.html`)) : '');
+      if (cover) response.end(coveredPage(decodeURIComponent(cover)));
+      else response.end(name ? readFileSync(join(testsDir, `support/audit/${name}.html`)) : '');
     });
     const listening = once(server, 'listening');
     server.listen(0, '127.0.0.1');
@@ -1505,6 +1515,21 @@ void describe('caustic audit', () => {
     assert.deepEqual(await audit('--route', '/intended', '--theme', 'light'), {
       status: 0,
       findings: [],
+    });
+  });
+
+  void test('sees through a background only when its alpha is 0, not when its blue channel is', async () => {
+    const covers = [
+      ['rgb(255, 0, 0)', '#cover'],
+      ['rgb(255, 255, 0)', '#cover'],
+      ['rgba(0, 0, 0, 0)', '#under'],
+      ['rgb(255 0 0 / 0%)', '#under'],
+      ['oklch(0.6 0.2 30 / 0)', '#under'],
+    ] as const;
+    const routes = covers.flatMap(([cover]) => ['--route', `/cover?${encodeURIComponent(cover)}`]);
+    assert.deepEqual(await audit(...routes, '--theme', 'light', '--rules', 'audit-chroma-area'), {
+      status: 0,
+      findings: covers.map(([, owner]) => `audit-chroma-area ${owner} light`),
     });
   });
 });
