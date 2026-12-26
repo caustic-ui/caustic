@@ -1921,11 +1921,14 @@
       "jobs": [
         "show-diff"
       ],
-      "intent": "Let a person review code the agent wrote as a unified diff with line numbers and Accept or Reject.",
+      "intent": "Let a person review code the agent wrote as a diff, in one column or side by side, with line numbers and Accept or Reject.",
       "keywords": [
         "patch",
         "changes",
         "unified diff",
+        "split diff",
+        "side by side",
+        "compare versions",
         "pull request",
         "code review",
         "changeset",
@@ -4568,7 +4571,7 @@
       "jobs": [
         "show-thinking"
       ],
-      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb and a shimmering word while the agent is still thinking.",
+      "intent": "Show the agent reasoning as one quiet line that opens into the thought, with a moving orb while the agent is still thinking.",
       "keywords": [
         "reasoning",
         "chain of thought",
