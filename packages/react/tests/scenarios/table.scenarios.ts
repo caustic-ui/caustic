@@ -7,6 +7,19 @@ export const scenarios = [
     steps: [],
     expect: [{ slot: 'grid', attr: { 'data-fit': 'content' } }],
   },
+  // Without data columns the heading of the actions column is the only one.
+  {
+    name: 'the actions column is headed "Actions" by default',
+    props: { columns: [] },
+    steps: [],
+    expect: [{ slot: 'heading', text: 'Actions' }],
+  },
+  {
+    name: 'rowActionsLabel names the actions column',
+    props: { columns: [], rowActionsLabel: 'Aktionen' },
+    steps: [],
+    expect: [{ slot: 'heading', text: 'Aktionen' }],
+  },
   {
     name: 'select all',
     props: {

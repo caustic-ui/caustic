@@ -29,7 +29,8 @@ export const entry: CatalogEntryInput = defineEntry({
     rowLabel:
       'Accessible name for the row checkbox ("Select Mina"). Defaults to the first column value.',
     rowActions:
-      'Adds a trailing 40px column with an empty header; render an IconButton xs with aria-label "Row actions".',
+      'Adds a trailing 40px column whose header is visually hidden; render an IconButton xs with aria-label "Row actions".',
+    rowActionsLabel: 'Visually hidden header of the rowActions column. Defaults to "Actions".',
     toolbar:
       'Content of the toolbar row (search field, filter and primary buttons; use a flexible spacer to push actions to the end).',
     selectionMode:
@@ -76,7 +77,7 @@ export const entry: CatalogEntryInput = defineEntry({
       'hovering a body row fills it with fill-hover',
     ],
     a11yNotes: [
-      'Native table: th scope="col" in thead; the actions column header is empty but present.',
+      'Native table: th scope="col" in thead; the header of the actions column is visually hidden text (rowActionsLabel).',
       'A sorted heading sets aria-sort="ascending" or "descending"; the sort control is a real button and its glyph is aria-hidden.',
       'Row checkboxes are named "Select <name>"; the header one "Select all", with the mixed state.',
       'With selectionMode single or onRowActivate the rows are focusable (roving tabindex, arrow keys); the chosen row is also marked by aria-selected, not by its fill alone.',

@@ -28,10 +28,12 @@ export interface Expectation {
   args?: unknown[];
   /** Exact number of calls of the event. */
   calls?: number;
-  /** Slot the attr checks read. Default root. */
+  /** Slot the attr and text checks read. Default root. */
   slot?: string;
   /** Attributes of the slot; null means the attribute must be absent. */
   attr?: Record<string, string | null>;
+  /** Whole text of the slot, visually hidden text included. */
+  text?: string;
   /** Slot that must hold focus (or contain the focused element). */
   focused?: string;
   /** Slot that must be visible. */

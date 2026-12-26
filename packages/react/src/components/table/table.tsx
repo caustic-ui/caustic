@@ -52,8 +52,10 @@ export interface TableProps extends Omit<ComponentProps<'div'>, 'children'> {
   renderCell?: (row: TableRow, column: TableColumn) => ReactNode;
   /** Accessible name for the row checkbox ("Select Mina"). Defaults to the first column value. */
   rowLabel?: (row: TableRow) => string;
-  /** Adds a trailing 40px column with an empty header. */
+  /** Adds a trailing 40px column whose header is visually hidden (rowActionsLabel). */
   rowActions?: (row: TableRow) => ReactNode;
+  /** Visually hidden header of the rowActions column. Default "Actions". */
+  rowActionsLabel?: string;
   /** Content of the toolbar row. */
   toolbar?: ReactNode;
   /** Adds the checkbox column and aria-selected on rows. */
@@ -129,6 +131,7 @@ export function Table({
   renderCell,
   rowLabel,
   rowActions,
+  rowActionsLabel = 'Actions',
   toolbar,
   selectable = false,
   selectionMode = 'none',
@@ -318,7 +321,7 @@ export function Table({
               })}
               {rowActions && (
                 <th data-slot="table-heading" scope="col" className={cn(heading, 'w-40')}>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{rowActionsLabel}</span>
                 </th>
               )}
             </tr>

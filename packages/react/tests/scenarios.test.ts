@@ -126,6 +126,11 @@ async function check(
       : [];
   });
   problems.push(...attrProblems.flat());
+  if (ex.text !== undefined) {
+    const got = await (await locateSlot(page, id, ex.slot ?? 'root')).textContent();
+    if (got !== ex.text)
+      problems.push(`text of slot ${ex.slot ?? 'root'} is "${got}", expected "${ex.text}"`);
+  }
   if (ex.focused) {
     const focused = await (
       await locateSlot(page, id, ex.focused)
